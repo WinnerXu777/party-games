@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party Games Platform – Brainstorm</title>
+<meta name="claude:search" content="A brainstorm board for a mobile-friendly party games platform. It lists sixteen card, board, word, drawing and social game candidates with player counts, how each plays on phones, build effort and risks. You can filter by pass-the-phone or own-phones play, star favourites and copy a shortlist. Also covers a suggested launch lineup and platform options, in a dark neon party style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14102b; --bg2:#0d0a20; --panel:#1e1941; --line:rgba(255,255,255,.12);
+    --text:#f4f1ff; --muted:#a9a3cf; --pink:#ff4f9a; --lime:#c6ff4d; --cyan:#4dd6ff; --amber:#ffc24d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Instrument Sans",system-ui,sans-serif; color:var(--text); line-height:1.5;
+    background:radial-gradient(900px 500px at 85% -5%, rgba(255,79,154,.22), transparent 60%),
+               radial-gradient(800px 500px at 0% 10%, rgba(77,214,255,.14), transparent 60%),
+               linear-gradient(var(--bg),var(--bg2));
+    min-height:100vh; padding:32px 18px 80px;
+  }
+  .wrap{max-width:1040px; margin:0 auto}
+  h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif; margin:0; letter-spacing:-.02em}
+  h1{font-size:clamp(34px,6.5vw,60px); font-weight:800; line-height:1.02}
+  h1 em{font-style:normal; color:var(--pink)}
+  h2{font-size:clamp(24px,4vw,32px); font-weight:800; margin-bottom:6px}
+  h3{font-size:19px; font-weight:800}
+  .lede{color:var(--muted); font-size:18px; max-width:62ch; margin:14px 0 0}
+  section{margin-top:56px}
+  .sub{color:var(--muted); margin:0 0 18px; max-width:68ch}
+
+  .criteria{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:24px}
+  .crit{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px}
+  .crit b{display:block; color:var(--lime); font-family:"Bricolage Grotesque"; font-size:17px}
+  .crit span{color:var(--muted); font-size:14px}
+
+  .filters{display:flex; flex-wrap:wrap; gap:8px 22px; margin-bottom:18px}
+  .fgroup{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .fgroup small{color:var(--muted); text-transform:uppercase; letter-spacing:.1em; font-size:11px; margin-right:4px}
+  .chip{border:1px solid var(--line); background:transparent; color:var(--text); border-radius:999px; padding:6px 13px; font:500 14px "Instrument Sans"; cursor:pointer}
+  .chip:hover{background:rgba(255,255,255,.08)}
+  .chip[aria-pressed="true"]{background:var(--pink); border-color:var(--pink); color:#2a0016; font-weight:600}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px}
+  .game{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:10px; position:relative}
+  .game.picked{border-color:var(--lime); box-shadow:0 0 0 1px var(--lime) inset}
+  .top{display:flex; gap:12px; align-items:flex-start}
+  .icon{font-size:34px; line-height:1; width:52px; height:52px; border-radius:14px; background:rgba(255,255,255,.07); display:grid; place-items:center; flex:none}
+  .star{margin-left:auto; border:0; background:transparent; color:var(--muted); font-size:26px; cursor:pointer; line-height:1; padding:2px 4px}
+  .star[aria-pressed="true"]{color:var(--lime)}
+  .meta{color:var(--muted); font-size:13px}
+  .pitch{margin:0}
+  .hook{margin:0; font-size:14px; color:#d8d3f5}
+  .hook b,.watch b{color:var(--cyan); font-weight:600}
+  .watch{margin:0; font-size:14px; color:#d8d3f5}
+  .watch b{color:var(--amber)}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:4px}
+  .tag{font-size:12px; border-radius:999px; padding:3px 10px; background:rgba(255,255,255,.08); color:var(--muted)}
+  .tag.mode{background:rgba(77,214,255,.14); color:var(--cyan)}
+  .scores{display:flex; gap:16px; font-size:12px; color:var(--muted); flex-wrap:wrap}
+  .scores b{color:var(--text); letter-spacing:2px; font-weight:500}
+  .effort{font-weight:700; color:var(--lime)}
+  .empty{color:var(--muted); padding:24px; text-align:center; border:1px dashed var(--line); border-radius:16px}
+
+  .short{margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px 18px}
+  .short textarea{width:100%; min-height:70px; background:#120e28; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font:14px "Instrument Sans"; resize:vertical; margin:10px 0}
+  .btn{border:0; border-radius:999px; padding:10px 18px; font:600 14px "Instrument Sans"; cursor:pointer; background:var(--lime); color:#1b2600}
+  .btn.ghost{background:rgba(255,255,255,.1); color:var(--text)}
+  .btn:hover{filter:brightness(1.08)}
+
+  .waves{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px}
+  .wave{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px 20px}
+  .wave .n{font-family:"Bricolage Grotesque"; font-weight:800; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--pink)}
+  .wave h3{margin:4px 0 8px}
+  .wave ul{margin:0; padding-left:18px}
+  .wave li{margin:5px 0}
+  .wave p{color:var(--muted); font-size:14px; margin:10px 0 0}
+
+  .opts{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px}
+  .opt{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px 20px}
+  .opt.rec{border-color:var(--pink); box-shadow:0 0 0 1px var(--pink) inset}
+  .opt .badge{display:inline-block; background:var(--pink); color:#2a0016; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; border-radius:999px; padding:2px 10px; margin-bottom:8px}
+  .opt ul{margin:8px 0 0; padding-left:18px; color:#d8d3f5; font-size:15px}
+  .opt li{margin:4px 0}
+  .callout{margin-top:18px; background:linear-gradient(135deg,rgba(255,79,154,.18),rgba(77,214,255,.12)); border:1px solid var(--line); border-radius:20px; padding:18px 22px}
+  .callout b{color:var(--lime)}
+  code{background:rgba(255,255,255,.1); border-radius:6px; padding:1px 6px; font-size:.92em}
+  ul.q{padding-left:20px} ul.q li{margin:8px 0}
+  footer{margin-top:60px; color:var(--muted); font-size:13px}
+  button:focus-visible{outline:3px solid var(--cyan); outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Party games<br>for <em>phones</em></h1>
+  <p class="lede">Calculate 24 showed that one small file can be a real game. This is the next step: card, board, word and social games people play together, on the phones already in their pockets. Here are sixteen candidates, a suggested launch lineup, and the platform choices that decide what we can build.</p>
+
+  <div class="criteria">
+    <div class="crit"><b>Fun in 30 seconds</b><span>A new player gets the rules from one screen.</span></div>
+    <div class="crit"><b>Phone makes it better</b><span>Hidden hands, secret roles, sliders, a timer, a narrator.</span></div>
+    <div class="crit"><b>Cheap to build</b><span>Small rules, small art, no moderation headaches.</span></div>
+    <div class="crit"><b>Safe to ship</b><span>Mechanics are free to use; names, art and word lists must be ours.</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>The candidates</h2>
+  <p class="sub">Star the ones you like. The shortlist box at the bottom builds a list you can copy and send back to me.</p>
+
+  <div class="filters">
+    <div class="fgroup" id="fMode"><small>Play mode</small></div>
+    <div class="fgroup" id="fTag"><small>Type</small></div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="short">
+    <b>Your shortlist (<span id="count">0</span>)</b>
+    <textarea id="shortText" readonly placeholder="Star some games above and they will show up here."></textarea>
+    <button class="btn" id="copy">Copy shortlist</button>
+    <span class="meta" id="copyMsg" style="margin-left:10px"></span>
+  </div>
+</section>
+
+<section>
+  <h2>Suggested launch order</h2>
+  <p class="sub">Start with games that need no server, so each one ships as fast as Calculate 24 did. Add live multiplayer once the first wave proves people want this.</p>
+  <div class="waves">
+    <div class="wave">
+      <div class="n">Wave 1 · no server</div>
+      <h3>One phone, passed around</h3>
+      <ul><li>Odd One Out</li><li>Pass the Charades</li><li>Hot Potato Prompts</li><li>Werewolf Night (phone as narrator)</li></ul>
+      <p>Static pages on free hosting. Gets a real platform shell and a real audience quickly.</p>
+    </div>
+    <div class="wave">
+      <div class="n">Wave 2 · first live rooms</div>
+      <h3>Everyone on their own phone</h3>
+      <ul><li>Make 24 Race (smallest possible test)</li><li>Liar's Dice</li><li>One Word Clue</li></ul>
+      <p>Join with a room code. Make 24 Race first: our rules and solver already exist, so any bug is the room system's fault.</p>
+    </div>
+    <div class="wave">
+      <div class="n">Wave 3 · flagships</div>
+      <h3>The ones people will show friends</h3>
+      <ul><li>Caption Clash</li><li>Spectrum Dial</li><li>Secret Missions</li><li>Telephone Doodle</li></ul>
+      <p>Biggest laughs, biggest build. Drawing and caption games also need content packs and light moderation.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Platform shapes</h2>
+  <p class="sub">This is the biggest decision, because it decides which of the games above are possible at all.</p>
+  <div class="opts">
+    <div class="opt">
+      <h3>A · Pass the phone</h3>
+      <ul><li>Static pages, no accounts, no server.</li><li>Free on Vercel's Hobby plan, like Calculate 24.</li><li>Secrets only via "hold to peek", so it's weak for hidden hands.</li></ul>
+    </div>
+    <div class="opt rec">
+      <span class="badge">Recommended</span>
+      <h3>B · Room code, phones as controllers</h3>
+      <ul><li>Host makes a room, others join with a 4-letter code or QR.</li><li>Private hands, secret roles and simultaneous answers all work.</li><li>Needs a small realtime backend, with one state machine per room.</li><li>Free tiers exist, but I'd check current limits before committing.</li></ul>
+    </div>
+    <div class="opt">
+      <h3>C · Shared screen + phones</h3>
+      <ul><li>B plus a "display" role: a TV or laptop shows the public board.</li><li>Best for Word Grid Spies and Caption Clash.</li><li>Same backend as B, just one more screen type.</li></ul>
+    </div>
+  </div>
+  <div class="callout">
+    <b>The idea that ties it together:</b> write each game as a plain function, <code>(state, action) → new state</code>, with no screens inside it. In pass-the-phone mode it runs in the browser. In room mode the same code runs on the server and phones just send actions. One game, both modes, and the fair-play rules (who sees what) live in one place.
+  </div>
+</section>
+
+<section>
+  <h2>Questions that would sharpen this</h2>
+  <ul class="q">
+    <li><b>Where are people?</b> Same room (couch, bar, family dinner) or remote on a video call? Remote makes live rooms essential.</li>
+    <li><b>Who's playing?</b> Family-friendly only, or an adult mode with edgier prompts?</li>
+    <li><b>Accounts?</b> I'd start with none: a nickname and a room code. Scores and history can come later.</li>
+    <li><b>Languages?</b> Word games need word lists per language, so the first language is a real scope call.</li>
+  </ul>
+</section>
+
+<footer>Rules and mechanics of classic games are free to use. Names, artwork and card text usually aren't, so every game here would get its own name, look and content. One caution: Cards Against Humanity's text is licensed for non-commercial use only, so we'd write our own prompts.</footer>
+</div>
+
+<script>
+/*GAMES_START*/
+const GAMES = [
+  {id:"odd", name:"Odd One Out", icon:"🕵️", pitch:"Everyone gets the same secret word except one person. Give one-word clues, then vote out the imposter.", players:"3–10", modes:["pass","room"], tags:["social","word"], hook:"The phone is the secret reveal: hold to peek, release and it hides.", effort:"S", watch:"Needs a large word list across several categories.", party:5, phone:4},
+  {id:"wolf", name:"Werewolf Night", icon:"🐺", pitch:"Hidden roles, night and day phases, village votes someone out. The phone is the narrator nobody wants to be.", players:"6–15", modes:["pass","room"], tags:["social"], hook:"Reads the night phases aloud and handles timers, secret role reveals and vote counting.", effort:"M", watch:"Mafia/Werewolf is a public-domain mechanic, but pick our own role names and art.", party:5, phone:5},
+  {id:"m24", name:"Make 24 Race", icon:"🧮", pitch:"Everyone sees the same four cards. First valid solution wins the round.", players:"2–12", modes:["room"], tags:["number","card"], hook:"Reuses the Calculate 24 solver and cards we already built.", effort:"S", watch:"Rounds are fast, so the server must timestamp answers fairly.", party:3, phone:4},
+  {id:"dice", name:"Liar's Dice", icon:"🎲", pitch:"Everyone rolls dice in secret. Take turns bidding how many of a face are on the whole table; call a bluff or raise.", players:"2–8", modes:["room"], tags:["board"], hook:"Your dice live on your phone; shake to roll. Nobody can peek.", effort:"M", watch:"Hidden dice must be held on the server, not in the browser.", party:4, phone:5},
+  {id:"spies", name:"Word Grid Spies", icon:"🗝️", pitch:"Two teams, a grid of words. Spymasters know which words are theirs and give one-word clues to steer teammates.", players:"4–10", modes:["room"], tags:["word","social"], hook:"Spymaster key on a private phone, public board on a shared screen.", effort:"M", watch:"Closest to a trademarked game. Own name, own words, own look.", party:5, phone:3},
+  {id:"char", name:"Pass the Charades", icon:"🎭", pitch:"Deck of prompts, a timer and team scores. Act it out, the team guesses, pass the phone.", players:"4–20", modes:["pass"], tags:["word"], hook:"Timer, prompt deck and scoring in one place. Tilt to skip can work with a tap fallback.", effort:"S", watch:"Motion sensors need a permission prompt on iPhones.", party:4, phone:3},
+  {id:"doodle", name:"Telephone Doodle", icon:"🖍️", pitch:"Write a phrase, the next person draws it, the next describes the drawing, and so on. Reveal every chain at the end.", players:"4–10", modes:["room"], tags:["drawing"], hook:"Touch canvas is natural, and the final reveal is where the laughs are.", effort:"L", watch:"Drawings need temporary storage and some moderation.", party:5, phone:5},
+  {id:"caption", name:"Caption Clash", icon:"💬", pitch:"A prompt appears, everyone secretly writes a funny answer, the judge picks a winner. The judge rotates.", players:"3–10", modes:["room"], tags:["card","word"], hook:"Anonymous simultaneous answers, then a reveal.", effort:"M", watch:"Content is the product. We'd write original prompt packs.", party:5, phone:4},
+  {id:"dial", name:"Spectrum Dial", icon:"🎯", pitch:"One player sees a secret spot on a scale like hot to cold. They give a clue and the team slides a dial to guess.", players:"4–12", modes:["pass","room"], tags:["word"], hook:"A slider is the most phone-native control there is.", effort:"M", watch:"Needs good scale pairs and a clear scoring zone.", party:4, phone:5},
+  {id:"clue", name:"One Word Clue", icon:"🤝", pitch:"Everyone secretly writes one clue word for a mystery word. Duplicate clues cancel out. One player guesses from what's left.", players:"3–8", modes:["room"], tags:["word"], hook:"Simultaneous private typing, automatic duplicate removal.", effort:"S", watch:"Spelling and near-duplicates (plural, typo) need a sensible matching rule.", party:4, phone:4},
+  {id:"bluff", name:"Bluff Cards", icon:"🃏", pitch:"Play cards face down and claim their rank. Anyone can call your bluff. First to empty their hand wins.", players:"3–8", modes:["room"], tags:["card"], hook:"Private hands on your own phone, a shared pile in the middle.", effort:"M", watch:"Standard deck keeps it legally clear.", party:4, phone:4},
+  {id:"eights", name:"Crazy Eights Plus", icon:"🂡", pitch:"Shedding card game with a standard deck and optional house-rule cards. Bots can fill empty seats.", players:"2–6", modes:["room"], tags:["card"], hook:"Hands stay private, bots solve the missing-player problem.", effort:"M", watch:"Don't copy Uno's card designs; stick to a standard deck.", party:3, phone:4},
+  {id:"blind", name:"Blind Hand", icon:"🙈", pitch:"A co-op card game where you see everyone's cards except your own, and give hints to build sequences together.", players:"2–5", modes:["room"], tags:["card"], hook:"The phone shows every hand but yours, which is hard to do with real cards.", effort:"L", watch:"Hanabi's mechanic is the model; keep our own name and theme.", party:3, phone:4},
+  {id:"missions", name:"Secret Missions", icon:"🛡️", pitch:"Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.", players:"5–10", modes:["room"], tags:["social"], hook:"Secret ballots and hidden roles handled automatically.", effort:"M", watch:"Needs careful balance across player counts.", party:4, phone:4},
+  {id:"fleet", name:"Hidden Fleet", icon:"🚢", pitch:"Two players each hide ships on a grid and take turns guessing coordinates.", players:"2", modes:["room"], tags:["board"], hook:"Each phone holds its own hidden grid.", effort:"S", watch:"Two players only, so it's a filler, not a party centrepiece.", party:2, phone:5},
+  {id:"potato", name:"Hot Potato Prompts", icon:"💣", pitch:"A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.", players:"3–12", modes:["pass"], tags:["social"], hook:"A random fuse is pure phone magic, with zero rules to explain.", effort:"S", watch:"Prompt packs for different moods (family, spicy, icebreaker).", party:3, phone:4}
+];
+/*GAMES_END*/
+
+const MODE_LABEL = {pass:"Pass the phone", room:"Own phones"};
+const TAG_LABEL = {social:"Social", word:"Word", card:"Card", board:"Board & dice", drawing:"Drawing", number:"Number"};
+const EFFORT = {S:"Small build", M:"Medium build", L:"Large build"};
+let fMode = "all", fTag = "all";
+const picked = new Set();
+try { JSON.parse(localStorage.getItem("pg-picks") || "[]").forEach(x => picked.add(x)); } catch (e) {}
+const save = () => { try { localStorage.setItem("pg-picks", JSON.stringify([...picked])); } catch (e) {} };
+const dots = n => "●".repeat(n) + "○".repeat(5 - n);
+const $ = id => document.getElementById(id);
+
+function chips(el, options, current, onPick) {
+  options.forEach(([val, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = label; b.dataset.val = val;
+    b.setAttribute("aria-pressed", String(val === current));
+    b.onclick = () => { onPick(val); el.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.val === val))); renderGrid(); };
+    el.appendChild(b);
+  });
+}
+chips($("fMode"), [["all","All"], ["pass","Pass the phone"], ["room","Own phones"]], fMode, v => fMode = v);
+chips($("fTag"), [["all","All"], ...Object.entries(TAG_LABEL)], fTag, v => fTag = v);
+
+function renderGrid() {
+  const grid = $("grid"); grid.innerHTML = "";
+  const list = GAMES.filter(g => (fMode === "all" || g.modes.includes(fMode)) && (fTag === "all" || g.tags.includes(fTag)));
+  if (!list.length) { grid.innerHTML = '<div class="empty">No games match those filters.</div>'; }
+  list.forEach(g => {
+    const d = document.createElement("article");
+    d.className = "game" + (picked.has(g.id) ? " picked" : "");
+    d.innerHTML = `
+      <div class="top">
+        <div class="icon" aria-hidden="true">${g.icon}</div>
+        <div><h3>${g.name}</h3><div class="meta">${g.players} players</div></div>
+        <button class="star" aria-label="Shortlist ${g.name}" aria-pressed="${picked.has(g.id)}">${picked.has(g.id) ? "★" : "☆"}</button>
+      </div>
+      <p class="pitch">${g.pitch}</p>
+      <p class="hook"><b>Phone angle:</b> ${g.hook}</p>
+      <p class="watch"><b>Watch out:</b> ${g.watch}</p>
+      <div class="scores"><span>Party <b>${dots(g.party)}</b></span><span>Phone-native <b>${dots(g.phone)}</b></span><span class="effort">${EFFORT[g.effort]}</span></div>
+      <div class="tags">${g.modes.map(m => `<span class="tag mode">${MODE_LABEL[m]}</span>`).join("")}${g.tags.map(t => `<span class="tag">${TAG_LABEL[t]}</span>`).join("")}</div>`;
+    d.querySelector(".star").onclick = () => { picked.has(g.id) ? picked.delete(g.id) : picked.add(g.id); save(); renderGrid(); renderShort(); };
+    grid.appendChild(d);
+  });
+}
+function renderShort() {
+  const names = GAMES.filter(g => picked.has(g.id)).map(g => g.name);
+  $("count").textContent = names.length;
+  $("shortText").value = names.length ? "My party games shortlist: " + names.join(", ") : "";
+}
+$("copy").onclick = async () => {
+  const t = $("shortText").value, m = $("copyMsg");
+  if (!t) { m.textContent = "Star some games first."; return; }
+  try { await navigator.clipboard.writeText(t); m.textContent = "Copied!"; }
+  catch (e) { $("shortText").select(); m.textContent = "Select the text and copy it."; }
+};
+renderGrid(); renderShort();
+</script>
+</body>
+</html>
