@@ -210,10 +210,11 @@
   const people=g=>g.min===g.max?`${g.min} people`:g.min===1?`1 to ${g.max} people`:`${g.min} to ${g.max} people`;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const big=document.getElementById("big"), small=document.getElementById("small"), count=document.getElementById("count");
-  const BIGART={derby:()=>`<div class="art dd">${derbyArt()}</div>`, c24:()=>`<div class="art c24">${c24Art()}</div>`};
+  const BIGART={derby:()=>`<div class="art dd">${derbyArt()}</div>`, c24:()=>`<div class="art c24">${c24Art()}</div>`, manor:()=>`<div class="art" style="background:${SM.manor.bg}">${SM.manor.art()}</div>`};
   const PLAYSTYLE={
     derby:`background:#2B1A12;color:#FFC24D;font-family:'Lilita One',sans-serif`,
-    c24:`background:#2B5BD7;color:#fff;font:700 24px Caveat,cursive;padding:8px 28px`
+    c24:`background:#2B5BD7;color:#fff;font:700 24px Caveat,cursive;padding:8px 28px`,
+    manor:`background:#E8B04A;color:#14102B;font:600 16px Cinzel,serif;padding:10px 26px`
   };
   const genericArt=g=>{const t=g.theme||{};return `<div class="art gen" style="background:${esc(t.bg||"#ddd")}"><h3 class="ttl" style="color:${esc(t.ink||"#222")};font-family:var(--display)">${esc(g.name)}</h3></div>`};
   const coverArt=g=>`<div class="art"><img class="cv" alt="" src="${esc(g.cover)}"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">${esc(g.name)}</span></div>`;

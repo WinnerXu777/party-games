@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midnight Manor</title>
+<meta name="description" content="A murder at midnight. Search a mansion that is rebuilt every game, question your friends, and name who did it, with what, and where. Pass the phone, 2 to 6 detectives.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Midnight Manor. Theme: midnight indigo, candle gold, velvet burgundy, parchment. See BRIEF.md. */
+:root{--bg:#14102B;--bg2:#1E1740;--bg3:#2A2150;--ink:#F3E9D2;--gold:#E8B04A;--vel:#7A2E4D;--mut:#B9AE96;--line:#3a2d63;--paper:#F3E9D2;--pink:#1b1230;--bad:#E5646E;--ok:#7BD389}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#2A1B4A,#14102B 60%) fixed;color:var(--ink);font:400 18px/1.45 "Crimson Pro",Georgia,serif;min-height:100vh;min-height:100dvh}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:0;letter-spacing:.01em}
+button{font:600 15px Cinzel,Georgia,serif;letter-spacing:.02em;color:var(--pink);background:var(--gold);border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #5b4a8f}
+button.danger{background:var(--vel);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+a{color:var(--gold)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #5b4a8f;border-radius:999px;color:var(--ink);text-decoration:none;font:600 14px Cinzel,serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50% 50% 45% 45%;border:2px solid #0008;flex:none}
+.dot img{width:100%;height:100%;object-fit:contain}
+
+/* setup */
+.setup{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.setup h1{font-size:clamp(34px,9vw,52px);line-height:1.02;font-weight:800;margin:14px 0 6px}
+.setup .tag{color:var(--mut);margin:0 0 18px;max-width:46ch}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:14px;letter-spacing:.08em;color:var(--gold);margin-bottom:10px}
+.stepper{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.stepper b{font:800 30px Cinzel;min-width:1.4em;text-align:center}
+.stepper button{width:44px;padding:0;font-size:22px}
+.seat{display:flex;align-items:center;gap:10px;margin:8px 0}
+.seat input{flex:1;min-width:0;font:400 18px "Crimson Pro",serif;color:var(--ink);background:#14102B;border:1px solid #5b4a8f;border-radius:10px;padding:9px 12px;min-height:44px}
+.seat small{color:var(--mut);display:block;line-height:1.1}
+select{font:400 18px "Crimson Pro",serif;color:var(--ink);background:#14102B;border:1px solid #5b4a8f;border-radius:10px;padding:8px 10px;min-height:44px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* gate */
+.gate{min-height:100dvh;display:grid;place-content:center;text-align:center;padding:24px;gap:10px}
+.gate .big{width:84px;height:84px;margin:0 auto 6px;border-radius:50% 50% 45% 45%;border:4px solid #0009}
+.gate .big img{width:100%;height:100%;object-fit:contain}
+.gate p{margin:0;color:var(--mut)}
+.gate h2{font-size:clamp(30px,9vw,46px);font-weight:800}
+.gate button{margin-top:18px;padding:14px 26px;font-size:17px}
+
+/* play */
+.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#14102Bcc;position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+.who{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.who b{font:600 16px Cinzel;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--mut);display:block;font-size:14px;line-height:1.1}
+.tools{display:flex;gap:6px}
+.tools button{padding:8px 12px;min-height:44px;font-size:13px}
+.stage{display:grid;gap:12px;padding:12px;max-width:1180px;margin:0 auto}
+@media(max-width:699px){.boardwrap{max-height:46vh}}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:start}}
+.boardcol{min-width:0}
+.zoombar{display:flex;gap:6px;margin-bottom:8px}
+.zoombar button{padding:6px 14px;min-height:44px}
+.boardwrap{overflow:auto;max-height:min(66vh,680px);background:#0C0920;border:1px solid var(--line);border-radius:14px;overscroll-behavior:contain}
+.boardwrap svg{display:block;height:auto}
+.panel{min-width:0}
+.status{font-style:italic;margin:0 0 10px;min-height:2.6em}
+.dice{display:inline-flex;gap:8px;vertical-align:middle;margin-left:8px}
+.die{width:38px;height:38px;border-radius:8px;background:var(--paper);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;gap:1px}
+.die i{width:100%;height:100%;border-radius:50%}
+.die i.on{background:var(--pink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chips button{background:var(--bg3);color:var(--ink);border:1px solid #5b4a8f;font-size:14px}
+.hint{color:var(--mut);font-size:16px;margin:0 0 10px}
+.banner{background:var(--paper);color:var(--pink);border-radius:12px;padding:10px 14px;margin:0 0 12px;display:flex;gap:12px;align-items:center}
+.banner b{font-family:Cinzel}
+.hand{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.pcard{flex:none;width:104px;min-height:132px;background:var(--paper);color:var(--pink);border-radius:10px;padding:0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 #0006;scroll-snap-align:start}
+.pcard .band{height:26px;display:flex;align-items:center;justify-content:center;font:600 11px Cinzel;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.pcard.suspect .band{background:#7A2E4D}.pcard.weapon .band{background:#3C4A5E}.pcard.room .band{background:#4B6B45}
+.pcard .art{height:56px;display:grid;place-items:center}
+.pcard .art img{width:100%;height:100%;object-fit:cover}
+.pcard .art .dot{width:30px;height:30px}
+.pcard .nm{font:600 15px/1.15 Cinzel;text-align:center;padding:6px 6px 10px}
+.pcard.pick{cursor:pointer;border:0;text-align:inherit;width:100%;min-height:0;flex-direction:row;align-items:center;border-radius:12px}
+.pcard.pick .band{height:auto;align-self:stretch;width:84px;flex:none;font-size:11px}
+.pcard.pick .nm{font-size:18px;padding:14px;text-align:left;flex:1}
+.logrow{margin:0;padding:0;list-style:none;font-size:17px}
+.logrow li{padding:5px 0;border-bottom:1px dashed var(--line)}
+
+/* modals */
+.scrim{position:fixed;inset:0;background:#0B0820d9;display:grid;place-items:end center;z-index:50;padding:0}
+@media(min-width:700px){.scrim{place-items:center;padding:20px}}
+.sheet{background:var(--bg2);border:1px solid #5b4a8f;border-radius:18px 18px 0 0;width:min(560px,100%);max-height:92dvh;overflow:auto;padding:18px 18px 22px}
+@media(min-width:700px){.sheet{border-radius:18px}}
+.sheet h2{font-size:20px;margin-bottom:8px;color:var(--gold)}
+.sheet h3{font-size:13px;letter-spacing:.1em;margin:14px 0 8px;color:var(--mut)}
+.sheet p{margin:6px 0}
+.sheet .row{margin-top:16px;justify-content:flex-end}
+.chipset{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--bg3);color:var(--ink);border:1px solid #5b4a8f;font:400 17px "Crimson Pro",serif;border-radius:999px;padding:8px 14px;min-height:44px;letter-spacing:0}
+.chip[aria-checked=true]{background:var(--gold);color:var(--pink);border-color:var(--gold);font-weight:600}
+.warn{background:#3a1626;border:1px solid var(--vel);border-radius:10px;padding:10px 12px;margin-top:12px}
+.result{text-align:center}
+.result .big{font:800 30px Cinzel;margin:6px 0}
+.cardfile{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.cardfile .pcard{width:110px}
+
+/* notebook */
+.nb{background:var(--paper);color:var(--pink);border-radius:12px;padding:6px 14px 12px;background-image:repeating-linear-gradient(#0000 0 35px,#9fb4d655 35px 36px)}
+.nb h3{color:#7A2E4D;margin:12px 0 2px}
+.nb .r{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #1b123022}
+.nb .r span.n{flex:1;font-size:19px}
+.nb .r.own span.n{color:#6a5d40}
+.nb button.m{min-width:56px;min-height:36px;padding:2px 10px;background:#fff8;color:var(--pink);border:1px solid #1b123055;border-radius:8px;font:600 18px Cinzel}
+.nb .m.x{background:#e7c9cc;color:#8a1c28}.nb .m.q{background:#f6e3a8}.nb .m.y{background:#c9e8cc;color:#1d6a2e}
+.nb .tag{font-size:13px;color:#6a5d40}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:var(--pink);border-radius:12px;padding:10px 16px;font-weight:600;z-index:80;max-width:min(92vw,460px);box-shadow:0 6px 24px #0008;display:none}
+@media (prefers-reduced-motion:no-preference){.gate>*{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js"></script>
+<script>
+"use strict";
+/* The frontend never decides a rule: everything shown comes from game.view(p), every move goes through game.act(p, action). */
+const E = GameEngine, PG = PartyGames, KEY = "party-games.manor.v1", D = E.data;
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SUS = id => D.SUSPECTS.find(x => x.id === id), WEA = id => D.WEAPONS.find(x => x.id === id), ROM = id => D.ROOMS.find(x => x.id === id);
+const cardName = id => (SUS(id) || WEA(id) || ROM(id) || { name: id }).name;
+const ASSET = "../../assets/games/manor/generated/";
+let AVAIL = new Set();
+let game = null;
+let ui = { mode: "setup", viewer: 0, gateFor: 0, gateNote: "", showReveal: false, zoom: innerWidth < 700 ? 1.8 : 1, center: true };
+let setup = { n: 4, names: ["", "", "", "", "", ""], dice: 1 };
+let nbs = [];
+
+/* ---------- storage ---------- */
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ save: game && !game.isOver() ? game.save() : null, ui: { mode: ui.mode, viewer: ui.viewer, gateFor: ui.gateFor, gateNote: ui.gateNote, showReveal: ui.showReveal }, nbs, setup })); } catch (e) {} }
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+let saved = load();
+if (saved && saved.setup) setup = Object.assign(setup, saved.setup);
+
+/* ---------- optional generated art (falls back to drawn shapes) ---------- */
+async function loadArt() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try { const r = await fetch(ASSET + "available.json", { cache: "no-cache" }); if (r.ok) AVAIL = new Set((await r.json()).files || []); } catch (e) {}
+}
+const art = f => AVAIL.has(f) ? ASSET + f : null;
+
+/* ---------- small pieces ---------- */
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 3600); }
+function pawnDot(id) { const s = SUS(id), a = art("pawn_" + id + ".png"); return `<span class="dot" style="background:${s.color}">${a ? `<img src="${a}" alt="">` : ""}</span>`; }
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const dieFace = n => `<span class="die" role="img" aria-label="${n}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[n].includes(i) ? "on" : ""}"></i>`).join("")}</span>`;
+function cardEl(c, tag, attrs) {
+  const a = art(({ suspect: "portrait_", weapon: "weapon_", room: "room_" }[c.type]) + c.id + ".png");
+  const inner = c.type === "suspect" ? `<span class="dot" style="background:${SUS(c.id).color}"></span>` : "";
+  return `<${tag || "div"} class="pcard ${c.type} ${attrs && attrs.pick ? "pick" : ""}" ${attrs && attrs.attr || ""}><span class="band">${c.type}</span><span class="art">${a ? `<img src="${a}" alt="">` : inner}</span><span class="nm">${esc(c.name)}</span></${tag || "div"}>`;
+}
+function openModal(html, bind, closable = true) {
+  const m = $("#modal");
+  m.innerHTML = `<div class="scrim" role="presentation"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  const sc = $(".scrim", m);
+  if (closable) { sc.addEventListener("click", e => { if (e.target === sc) closeModal(); }); document.onkeydown = e => { if (e.key === "Escape") closeModal(); }; }
+  const f = $(".sheet button, .sheet [tabindex]", m); if (f) f.focus();
+  if (bind) bind($(".sheet", m));
+}
+function closeModal() { $("#modal").innerHTML = ""; document.onkeydown = null; }
+
+/* ---------- screens ---------- */
+function render() {
+  const keep = $("#bw") ? { l: $("#bw").scrollLeft, t: $("#bw").scrollTop } : null;
+  const app = $("#app");
+  if (ui.mode === "setup") app.innerHTML = renderSetup();
+  else if (ui.mode === "gate") app.innerHTML = renderGate();
+  else if (ui.mode === "over") app.innerHTML = renderOver();
+  else app.innerHTML = renderPlay();
+  if (ui.mode === "play") {
+    const bw = $("#bw");
+    if (bw) { if (ui.center || !keep) centerOnPawn(); else { bw.scrollLeft = keep.l; bw.scrollTop = keep.t; } }
+    ui.center = false;
+  }
+  const f = $("#app [data-autofocus]"); if (f && !$("#modal .sheet")) f.focus();
+}
+
+function renderSetup() {
+  const n = setup.n;
+  const seats = Array.from({ length: n }, (_, i) => { const s = D.SUSPECTS[i]; return `<div class="seat"><span class="dot" style="background:${s.color}"></span><label style="flex:1;display:block"><small>${s.name}</small><input data-name="${i}" maxlength="16" value="${esc(setup.names[i])}" placeholder="Detective ${i + 1}" autocomplete="off"></label></div>`; }).join("");
+  const resume = saved && saved.save ? `<div class="card"><h2>A case is open</h2><p>Pick up where you left off.</p><div class="row" style="justify-content:flex-start"><button data-a="resume">Resume game</button><button class="ghost" data-a="discard">Discard it</button></div></div>` : "";
+  return `<main class="setup">
+    <a class="back" href="../../">Games</a>
+    <h1>Midnight Manor</h1>
+    <p class="tag">A murder at midnight. The mansion is rebuilt every game. Pass the phone, question your friends, and name who did it, with what, and where.</p>
+    ${resume}
+    <div class="card"><h2>Detectives</h2>
+      <div class="stepper"><button class="ghost" data-a="less" aria-label="Fewer detectives" ${n <= 2 ? "disabled" : ""}>&minus;</button><b aria-live="polite">${n}</b><button class="ghost" data-a="more" aria-label="More detectives" ${n >= 6 ? "disabled" : ""}>+</button><span>players, passing one phone</span></div>
+      ${seats}
+    </div>
+    <div class="card"><h2>Movement</h2><label>Dice per turn <select data-dice><option value="1" ${setup.dice === 1 ? "selected" : ""}>One die (slower, more tunnels)</option><option value="2" ${setup.dice === 2 ? "selected" : ""}>Two dice (faster)</option></select></label></div>
+    <div class="row" style="justify-content:flex-start"><button data-a="start" data-autofocus>Open the case</button><button class="ghost" data-a="help">How to play</button></div>
+  </main>`;
+}
+
+function renderGate() {
+  const p = game.view(null).players[ui.gateFor], s = SUS(p.suspectId), a = art("pawn_" + s.id + ".png");
+  return `<main class="gate"><div class="big" style="background:${s.color}">${a ? `<img src="${a}" alt="">` : ""}</div>
+    <p>Pass the phone to</p><h2>${esc(p.name)}</h2><p>${s.name}</p>${ui.gateNote ? `<p>${esc(ui.gateNote)}</p>` : ""}
+    <button data-a="go" data-autofocus>I'm ${esc(p.name)}, show my screen</button></main>`;
+}
+
+function topbar(V) {
+  const me = V.players[ui.viewer], s = SUS(me.suspectId);
+  return `<header class="top"><a class="back" href="../../">Games</a><div class="who">${pawnDot(me.suspectId)}<div style="min-width:0"><b>${esc(me.name)}</b><small>${s.name}</small></div></div>
+    <div class="tools"><button class="ghost" data-a="notebook">Notebook</button><button class="ghost" data-a="log" aria-label="The story so far">Log</button><button class="ghost" data-a="help" aria-label="How to play">?</button></div></header>`;
+}
+
+function renderPlay() {
+  const V = game.view(ui.viewer);
+  if (V.phase === "disprove" && V.pending.disprover === ui.viewer) return renderDisprove(V);
+  const T = new Set(V.canAct.map(a => a.type));
+  const rooms = V.reachable.filter(d => d.kind === "room");
+  const hand = V.hand.slice().sort((a, b) => ["suspect", "weapon", "room"].indexOf(a.type) - ["suspect", "weapon", "room"].indexOf(b.type));
+  const inRoom = V.players[V.me].position.type === "room" ? V.players[V.me].position.roomId : null;
+  const reveal = V.reveal ? `<div class="banner" role="status"><b>${esc(V.players[V.reveal.by].name)} showed you</b><span>${esc(V.reveal.card.name)}</span></div>` : "";
+  const hintMove = V.phase === "move" && V.reachable.length ? `<p class="hint">Tap a glowing square on the board${rooms.length ? ", or choose a room:" : "."}</p>` : "";
+  return `${topbar(V)}<main class="stage">
+    <section class="boardcol"><div class="zoombar"><button class="ghost" data-a="zout" aria-label="Zoom out">&minus;</button><button class="ghost" data-a="zin" aria-label="Zoom in">+</button><button class="ghost" data-a="find">Find my pawn</button></div>
+      <div class="boardwrap" id="bw" tabindex="0" aria-label="Mansion board">${boardSVG(V)}</div></section>
+    <section class="panel">
+      <p class="status">${esc(V.message)}${V.dice.length ? `<span class="dice" aria-label="Rolled ${V.roll}">${V.dice.map(dieFace).join("")}</span>` : ""}</p>
+      ${reveal}
+      <div class="actions">
+        ${T.has("roll") ? `<button data-a="roll" data-autofocus>Roll the ${setupDiceLabel()}</button>` : ""}
+        ${T.has("tunnel") ? `<button class="ghost" data-a="tunnel">Use secret tunnel</button>` : ""}
+        ${T.has("suggest") ? `<button data-a="suggest" ${V.phase === "start" ? 'class="ghost"' : ""}>Make a suggestion</button>` : ""}
+        ${T.has("accuse") ? `<button class="danger" data-a="accuse">Accuse</button>` : ""}
+        ${T.has("endTurn") ? `<button class="ghost" data-a="end">End turn</button>` : ""}
+      </div>
+      ${hintMove}
+      ${rooms.length ? `<div class="chips">${rooms.map(r => `<button data-move="${r.key}">Enter ${esc(ROM(r.roomId).name)} (${r.steps === 0 ? "here" : r.steps + (r.steps === 1 ? " step" : " steps")})</button>`).join("")}</div>` : ""}
+      <h3 style="font-size:13px;letter-spacing:.1em;color:var(--mut);margin:14px 0 6px">YOUR CARDS (${hand.length})</h3>
+      <div class="hand">${hand.map(c => cardEl(c)).join("")}</div>
+      <p class="hint">${inRoom ? "You are in the " + esc(ROM(inRoom).name) + "." : "You are in the hallways."} Other detectives: ${V.players.filter(p => p.index !== V.me).map(p => esc(p.name) + (p.eliminated ? " (out)" : "") + ", " + p.handSize + " cards").join("; ")}.</p>
+    </section></main>`;
+}
+function setupDiceLabel() { return game.config.options && game.config.options.dice === 2 ? "dice" : "die"; }
+
+function renderDisprove(V) {
+  const p = V.pending, s = V.players;
+  return `<main class="setup"><h1 style="font-size:30px;margin-top:20px">${esc(s[p.suggester].name)} is asking</h1>
+    <p>${esc(s[p.suggester].name)} suggests <b>${esc(cardName(p.suspect))}</b> with the <b>${esc(cardName(p.weapon))}</b> in the <b>${esc(cardName(p.room))}</b>.</p>
+    <p class="tag">You hold at least one of those cards. Pick one to show ${esc(s[p.suggester].name)} only. Nobody else should look.</p>
+    <div style="display:grid;gap:10px">${p.options.map(c => cardEl(c, "button", { pick: true, attr: `data-card="${c.id}"` })).join("")}</div></main>`;
+}
+
+function renderOver() {
+  const V = game.view(null), sol = V.solution, w = V.winner != null ? V.players[V.winner].name : null;
+  const cards = [{ type: "suspect", id: sol.suspect, name: cardName(sol.suspect) }, { type: "weapon", id: sol.weapon, name: cardName(sol.weapon) }, { type: "room", id: sol.room, name: cardName(sol.room) }];
+  return `<main class="setup"><a class="back" href="../../">Games</a>
+    <h1 style="font-size:clamp(30px,8vw,44px)">${w ? esc(w) + " solved it" : "The culprit walks free"}</h1>
+    <p class="tag">${esc(V.message)}</p>
+    <div class="card"><h2>The case file</h2><div class="cardfile">${cards.map(c => cardEl(c)).join("")}</div>
+      <p style="text-align:center">It was <b>${esc(cardName(sol.suspect))}</b> with the <b>${esc(cardName(sol.weapon))}</b> in the <b>${esc(cardName(sol.room))}</b>.</p></div>
+    <div class="row" style="justify-content:flex-start"><button data-a="again" data-autofocus>Same detectives, new mansion</button><button class="ghost" data-a="newsetup">Change players</button></div>
+    <div class="card" style="margin-top:16px"><h2>The story</h2><ul class="logrow">${V.log.slice().map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></main>`;
+}
+
+/* ---------- the board ---------- */
+const C = 20, TINT = { greenhouse: "#2E5A43", foyer: "#5A4A78", observatory: "#2B3F6B", cellar: "#4B2A3A", trophy: "#6A5328", archive: "#3F4A3A", music: "#6A3550", gallery: "#4A4036", clock: "#3C4A5E" };
+function boardSVG(V) {
+  const b = V.board, hall = art("tile_hallway.png");
+  let s = `<svg viewBox="0 0 500 500" style="width:${ui.zoom * 100}%" role="img" aria-label="The mansion: nine rooms joined by hallways">`;
+  s += `<defs>${Object.values(b.rooms).map(r => `<clipPath id="c-${r.id}"><rect x="${r.x * C}" y="${r.y * C}" width="${r.w * C}" height="${r.h * C}" rx="6"/></clipPath>`).join("")}${hall ? `<pattern id="hall" width="${C * 3}" height="${C * 3}" patternUnits="userSpaceOnUse"><image href="${hall}" width="${C * 3}" height="${C * 3}"/></pattern>` : ""}</defs>`;
+  s += `<rect width="500" height="500" fill="#0C0920"/>${hall ? `<rect width="500" height="500" fill="url(#hall)" opacity=".5"/>` : ""}`;
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+    const t = b.tiles[y][x]; if (t.type === "room") continue;
+    const fill = t.type === "door" ? "#E8B04A" : t.type === "start" ? "#3a2a5a" : ((x + y) % 2 ? "#2a2145" : "#2f2550");
+    s += `<rect x="${x * C + .5}" y="${y * C + .5}" width="${C - 1}" height="${C - 1}" rx="3" fill="${fill}" ${hall && t.type === "hallway" ? 'fill-opacity=".45"' : ""}/>`;
+  }
+  Object.values(b.rooms).forEach(r => {
+    const ra = art("room_" + r.id + ".png"), w = r.name.split(" "), cx = (r.x + r.w / 2) * C, cy = (r.y + r.h / 2) * C;
+    s += `<rect x="${r.x * C}" y="${r.y * C}" width="${r.w * C}" height="${r.h * C}" rx="6" fill="${TINT[r.id] || "#444"}" stroke="#E8B04A66" stroke-width="1.5"/>`;
+    if (ra) s += `<image href="${ra}" x="${r.x * C}" y="${r.y * C}" width="${r.w * C}" height="${r.h * C}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c-${r.id})"/>`;
+    s += `<text x="${cx}" y="${cy - (w.length > 1 ? 3 : -4)}" text-anchor="middle" font-family="Cinzel,serif" font-weight="600" font-size="11" fill="#F3E9D2" stroke="#14102B" stroke-width="3" paint-order="stroke">${w.map((t, i) => `<tspan x="${cx}" dy="${i ? 12 : 0}">${esc(t)}</tspan>`).join("")}</text>`;
+    if (r.tunnelTo) s += `<g><circle cx="${r.x * C + 13}" cy="${r.y * C + 13}" r="8" fill="#14102B" stroke="#E8B04A"/><text x="${r.x * C + 13}" y="${r.y * C + 17}" text-anchor="middle" font-size="11" fill="#E8B04A"><title>Secret tunnel to ${esc(ROM(r.tunnelTo).name)}</title>&#8644;</text></g>`;
+  });
+  V.reachable.forEach(d => {
+    if (d.kind === "tile") s += `<rect data-move="${d.key}" tabindex="0" role="button" aria-label="Move here, ${d.steps} steps" x="${d.x * C + 1}" y="${d.y * C + 1}" width="${C - 2}" height="${C - 2}" rx="4" fill="#E8B04A" opacity=".62" style="cursor:pointer"/>`;
+    else { const r = b.rooms[d.roomId]; s += `<rect data-move="${d.key}" tabindex="0" role="button" aria-label="Enter ${esc(r.name)}" x="${r.x * C}" y="${r.y * C}" width="${r.w * C}" height="${r.h * C}" rx="6" fill="#E8B04A" opacity=".26" stroke="#E8B04A" stroke-width="2.5" style="cursor:pointer"/>`; }
+  });
+  const used = {};
+  V.players.forEach(p => {
+    const sc = SUS(p.suspectId).color; let cx, cy;
+    if (p.position.type === "room") { const r = b.rooms[p.position.roomId], k = used[r.id] = (used[r.id] || 0) + 1; cx = (r.x + .8 + (k - 1) * 1.25) * C + C / 2; cy = (r.y + r.h - 1.4) * C + C / 2; }
+    else { cx = p.position.x * C + C / 2; cy = p.position.y * C + C / 2; }
+    if (p.index === V.me) { boardSVG.me = { x: cx, y: cy }; }
+    const pa = art("pawn_" + p.suspectId + ".png");
+    s += `<g opacity="${p.eliminated ? .45 : 1}">${p.isTurn ? `<circle cx="${cx}" cy="${cy}" r="${C * .8}" fill="none" stroke="#fff" stroke-width="2"/>` : ""}<ellipse cx="${cx}" cy="${cy + C * .3}" rx="${C * .34}" ry="${C * .14}" fill="#0007"/>` +
+      (pa ? `<image href="${pa}" x="${cx - C * .7}" y="${cy - C * .8}" width="${C * 1.4}" height="${C * 1.4}"/>` : `<path d="M${cx - C * .3} ${cy + C * .32}Q${cx - C * .28} ${cy - C * .02} ${cx} ${cy - C * .05}Q${cx + C * .28} ${cy - C * .02} ${cx + C * .3} ${cy + C * .32}Z" fill="${sc}" stroke="#0009"/><circle cx="${cx}" cy="${cy - C * .24}" r="${C * .22}" fill="${sc}" stroke="#0009"/>`) +
+      `<title>${esc(p.name)} (${SUS(p.suspectId).name})</title></g>`;
+  });
+  return s + "</svg>";
+}
+function centerOnPawn() {
+  const bw = $("#bw"), svg = bw && $("svg", bw), m = boardSVG.me; if (!svg || !m) return;
+  const k = svg.clientWidth / 500;
+  bw.scrollLeft = Math.max(0, m.x * k - bw.clientWidth / 2); bw.scrollTop = Math.max(0, m.y * k - bw.clientHeight / 2);
+}
+
+/* ---------- flow ---------- */
+function startGame() {
+  const n = setup.n, names = Array.from({ length: n }, (_, i) => (setup.names[i] || "").trim() || "Detective " + (i + 1));
+  game = PG.createLocal(E, { players: n, names, options: { dice: setup.dice } });
+  nbs = Array.from({ length: n }, () => ({}));
+  toGate(0, "");
+}
+function toGate(p, note) { ui.mode = "gate"; ui.gateFor = p; ui.gateNote = note || ""; persist(); render(); window.scrollTo(0, 0); }
+function afterAct(events) {
+  const acc = events.find(e => e.type === "accused");
+  if (events.some(e => e.type === "disproved")) ui.showReveal = true;
+  const go = () => { closeModal(); continueFlow(); };
+  if (acc) {
+    const who = esc(game.view(null).players[acc.player].name);
+    const line = `${esc(cardName(acc.suspect))}, ${esc(cardName(acc.weapon))}, ${esc(cardName(acc.room))}`;
+    openModal(acc.correct
+      ? `<div class="result"><h2>Case closed</h2><p class="big">${who} was right</p><p>${line}</p><div class="row" style="justify-content:center"><button data-a="x">See the case file</button></div></div>`
+      : `<div class="result"><h2>Wrong accusation</h2><p class="big">${who} is out</p><p>${line} was not the answer. ${who} keeps their cards and still has to show them when asked.</p><div class="row" style="justify-content:center"><button data-a="x">Pass the phone on</button></div></div>`,
+      s => { $("[data-a=x]", s).onclick = go; }, false);
+    persist(); render(); return;
+  }
+  continueFlow();
+}
+function continueFlow() {
+  const pub = game.view(null);
+  if (pub.over) { ui.mode = "over"; persist(); render(); window.scrollTo(0, 0); return; }
+  if (pub.pending) return toGate(pub.pending.disprover, "Someone needs to show a card. Make sure only " + pub.players[pub.pending.disprover].name + " is looking.");
+  if (pub.turn !== ui.viewer) return toGate(pub.turn, ui.showReveal ? "Someone has a card to show you." : "");
+  persist(); render();
+}
+function act(action) {
+  try { const ev = game.act(ui.viewer, action); afterAct(ev); }
+  catch (e) { toast(e.message); }
+}
+function nbOf(v) { return nbs[v] || (nbs[v] = {}); }
+
+/* ---------- dialogs ---------- */
+function pickDialog(title, groups, note, danger, confirmLabel, onDone) {
+  const sel = {};
+  const html = `<h2>${title}</h2>` + groups.map(g => `<h3>${g.label}</h3><div class="chipset" role="radiogroup" aria-label="${g.label}">${g.items.map(i => `<button class="chip" role="radio" aria-checked="false" data-g="${g.key}" data-id="${i.id}">${i.color ? `<span class="dot" style="background:${i.color}"></span>` : ""}${esc(i.name)}</button>`).join("")}</div>`).join("") +
+    (note ? `<div class="${danger ? "warn" : "hint"}">${note}</div>` : "") + `<div class="row"><button class="ghost" data-a="cancel">Cancel</button><button data-a="ok" disabled class="${danger ? "danger" : ""}">${confirmLabel}</button></div>`;
+  openModal(html, s => {
+    s.addEventListener("click", e => {
+      const c = e.target.closest(".chip");
+      if (c) { sel[c.dataset.g] = c.dataset.id; s.querySelectorAll(`.chip[data-g=${c.dataset.g}]`).forEach(x => x.setAttribute("aria-checked", x === c)); $("[data-a=ok]", s).disabled = !groups.every(g => sel[g.key]); }
+      const a = e.target.closest("[data-a]");
+      if (a && a.dataset.a === "cancel") closeModal();
+      if (a && a.dataset.a === "ok") { closeModal(); onDone(sel); }
+    });
+  });
+}
+function suggestDialog() {
+  const V = game.view(ui.viewer), pos = V.players[V.me].position; if (pos.type !== "room") return toast("You must be inside a room to make a suggestion.");
+  pickDialog("Make a suggestion", [{ key: "s", label: "Who?", items: D.SUSPECTS }, { key: "w", label: "With what?", items: D.WEAPONS }],
+    `The room is the <b>${esc(ROM(pos.roomId).name)}</b>, where you are standing.`, false, "Suggest", s => act({ type: "suggest", suspect: s.s, weapon: s.w }));
+}
+function accuseDialog() {
+  pickDialog("Make your accusation", [{ key: "s", label: "Who did it?", items: D.SUSPECTS }, { key: "w", label: "With what?", items: D.WEAPONS }, { key: "r", label: "Where?", items: D.ROOMS }],
+    "<b>This ends the game for you if you are wrong.</b> You will keep your cards, but you cannot move or guess again.", true, "Accuse", s => act({ type: "accuse", suspect: s.s, weapon: s.w, room: s.r }));
+}
+function notebookDialog() {
+  const V = game.view(ui.viewer), mine = new Set(V.hand.map(c => c.id)), nb = nbOf(ui.viewer);
+  const groups = [["Suspects", D.SUSPECTS], ["Weapons", D.WEAPONS], ["Rooms", D.ROOMS]];
+  const MARK = { x: "✕", q: "?", y: "✓" };
+  const body = () => groups.map(([t, list]) => `<h3>${t}</h3>` + list.map(i => mine.has(i.id)
+    ? `<div class="r own"><span class="n">${esc(i.name)}</span><span class="tag">in your hand</span></div>`
+    : `<div class="r"><span class="n">${esc(i.name)}</span><button class="m ${nb[i.id] || ""}" data-id="${i.id}" aria-label="${esc(i.name)}: ${nb[i.id] ? { x: "ruled out", q: "maybe", y: "prime suspect" }[nb[i.id]] : "unmarked"}">${MARK[nb[i.id]] || "&nbsp;"}</button></div>`).join("")).join("");
+  openModal(`<h2>Detective notebook</h2><p class="hint">Tap to cycle: ruled out, maybe, prime suspect, blank. Only you can see this page, and it is saved on this phone.</p><div class="nb" id="nbb">${body()}</div><div class="row"><button data-a="close">Close</button></div>`, s => {
+    s.addEventListener("click", e => {
+      const m = e.target.closest("button.m");
+      if (m) { const order = ["", "x", "q", "y"], cur = nb[m.dataset.id] || ""; const nx = order[(order.indexOf(cur) + 1) % 4]; if (nx) nb[m.dataset.id] = nx; else delete nb[m.dataset.id]; $("#nbb", s).innerHTML = body(); persist(); }
+      if (e.target.closest("[data-a=close]")) closeModal();
+    });
+  });
+}
+function logDialog() { const V = game.view(null); openModal(`<h2>The story so far</h2><ul class="logrow">${V.log.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("")}</ul><div class="row"><button data-a="close">Close</button></div>`, s => { $("[data-a=close]", s).onclick = closeModal; }); }
+function helpDialog() {
+  openModal(`<h2>How to play</h2>
+  <p>One suspect, one weapon and one room are sealed in the case file. Everything else is dealt to the detectives. Work out the three hidden cards before anyone else does.</p>
+  <h3>On your turn</h3>
+  <p><b>Roll</b>, then walk that many squares through the hallways, or step through a door into a room. Other detectives block hallway squares. If you start your turn in a corner room, you can take the <b>secret tunnel</b> to the opposite corner instead of rolling.</p>
+  <p>Inside a room, <b>make a suggestion</b>: name a suspect and a weapon. The room is the one you are in. Going clockwise, the first detective holding any of the three cards must secretly show you one. Nobody else sees which.</p>
+  <p>Once you are sure, <b>accuse</b>: suspect, weapon and room. If you are right, you win. If you are wrong, you are out, but you still show cards when asked.</p>
+  <h3>Passing the phone</h3><p>The phone asks who it is going to before every private screen. Only look when it is your turn to.</p>
+  <div class="row"><button data-a="close">Got it</button></div>`, s => { $("[data-a=close]", s).onclick = closeModal; });
+}
+function revealDialog(V) {
+  const nb = nbOf(ui.viewer); if (!nb[V.reveal.card.id]) nb[V.reveal.card.id] = "x";
+  openModal(`<div class="result"><h2>${esc(V.players[V.reveal.by].name)} showed you</h2><div class="cardfile">${cardEl(V.reveal.card)}</div><p>That card is not in the case file. Your notebook has been updated.</p><div class="row" style="justify-content:center"><button data-a="close">Got it</button></div></div>`, s => { $("[data-a=close]", s).onclick = closeModal; });
+  persist();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const mv = e.target.closest("[data-move]"); if (mv && ui.mode === "play") return act({ type: "move", to: mv.dataset.move });
+  const cd = e.target.closest("[data-card]"); if (cd && ui.mode === "play") return act({ type: "disprove", card: cd.dataset.card });
+  const a = e.target.closest("[data-a]"); if (!a || $("#modal").contains(a)) return;
+  switch (a.dataset.a) {
+    case "less": setup.n = Math.max(2, setup.n - 1); render(); break;
+    case "more": setup.n = Math.min(6, setup.n + 1); render(); break;
+    case "start": persist(); startGame(); break;
+    case "resume": { const g = saved && PG.restoreLocal(E, saved.save); if (!g) { toast("That game could not be restored."); break; } game = g; nbs = saved.nbs || []; Object.assign(ui, saved.ui); ui.mode = "gate"; ui.gateFor = game.view(null).pending ? game.view(null).pending.disprover : game.view(null).turn; ui.gateNote = "Welcome back."; render(); break; }
+    case "discard": saved = null; try { localStorage.removeItem(KEY); } catch (x) {} render(); break;
+    case "help": helpDialog(); break;
+    case "go": { ui.viewer = ui.gateFor; ui.mode = "play"; ui.center = true; persist(); render(); const V = game.view(ui.viewer); if (ui.showReveal && V.reveal) { ui.showReveal = false; revealDialog(V); } else ui.showReveal = false; break; }
+    case "roll": act({ type: "roll" }); break;
+    case "tunnel": ui.center = true; act({ type: "tunnel" }); break;
+    case "suggest": suggestDialog(); break;
+    case "accuse": accuseDialog(); break;
+    case "end": act({ type: "endTurn" }); break;
+    case "notebook": notebookDialog(); break;
+    case "log": logDialog(); break;
+    case "zin": ui.zoom = Math.min(3, ui.zoom + .4); render(); break;
+    case "zout": ui.zoom = Math.max(1, ui.zoom - .4); render(); break;
+    case "find": centerOnPawn(); break;
+    case "again": { const names = game.names.slice(); game = PG.createLocal(E, { players: names.length, names, options: { dice: setup.dice } }); nbs = names.map(() => ({})); toGate(0, ""); break; }
+    case "newsetup": ui.mode = "setup"; game = null; saved = null; try { localStorage.removeItem(KEY); } catch (x) {} render(); break;
+  }
+});
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("rect[data-move]")) { e.preventDefault(); act({ type: "move", to: e.target.dataset.move }); } });
+document.addEventListener("input", e => { if (e.target.dataset.name != null) setup.names[+e.target.dataset.name] = e.target.value; });
+document.addEventListener("change", e => { if (e.target.matches("[data-dice]")) setup.dice = +e.target.value; });
+
+loadArt().then(render);
+render();
+</script>
+</body>
+</html>
