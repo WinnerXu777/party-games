@@ -4,9 +4,10 @@ This folder is the hand-off point for art. The game is a **top-down (bird's-eye)
 
 ```
 assets/
-  manifest.json        <- the shopping list: every asset, its size, and a ready-to-use prompt
+  manifest.json        <- the shopping list: every asset, its size, and a ready-to-use prompt (GENERATED, see below)
   README.md            <- this file
   tools/postprocess.py <- cleans raw AI images into game-ready PNGs
+  tools/build_manifest.js <- the source of manifest.json: edit prompts there, then `node assets/tools/build_manifest.js`
   raw/                 <- DROP RAW MODEL OUTPUT HERE (same relative path as in the manifest)
   generated/           <- game-ready files + available.json (written by the script)
 ```
@@ -14,6 +15,8 @@ assets/
 ## For Antigravity: kickoff prompt
 
 > Read `assets/README.md` and `assets/manifest.json`. Using Nano Banana Pro, generate every **tier 1** image asset (then tier 2 if time allows). For each asset build the prompt as `manifest.style + " " + asset.prompt` and use `manifest.negative` as the negative prompt. If an asset has `reference`, attach that already-approved image so the character stays identical. Save each raw result to `assets/raw/<asset.path>` (keep the same folder and file name). Then run `python3 assets/tools/postprocess.py`, open `games/dune-derby/index.html` through a local web server (`python3 -m http.server` from the repo root), and check the result against the quality checklist below. Regenerate any asset that fails. Do not change `manifest.json` prompts without telling me why.
+>
+> **Polish pass (only after tier 1 and 2 work in the game):** then do tier 3, which is a richer 2.5D look. For those assets use `manifest.style_polish` and `manifest.negative_polish` instead of `style` and `negative`. Generate the `camels25/<id>_e.png` east-facing sprite first for each camel, approve it, then generate its `_s`, `_w`, `_n`, `_cheer` and `_run_e` images with it as the `reference`. Keep ONE camera angle and ONE light direction across everything (it is written into each prompt). Then do the UI kit (`ui25/`), board (`board25/`, `tiles25/`), props and scenes. The `models` list is for a separate 3D tool and is optional.
 
 ## Workflow
 
@@ -65,6 +68,40 @@ Rogues (nobody owns them; the **grey die** moves them **counter-clockwise** and 
 
 The blanket color and the badge (digit, moon or sun) are how players tell camels apart, even when small or colorblind. They must be exact. Dusk and Dawn must stand out clearly as black and white next to the colored racers.
 
+## Polish pass: richer UI, 2.5D art and 3D (tier 3)
+
+Tier 1 and 2 are a clean flat top-down look that works today. Tier 3 asks for a **premium, toy-like 2.5D / soft-3D look** and a full UI kit. It is a separate set of files, so it can be built and judged without touching what already works.
+
+**One camera, one light.** Every 2.5D prompt shares the same camera (high three-quarter view, about 50 degrees, orthographic) and light (key from the upper left, cool fill, soft rim). Mixing angles or light directions is the fastest way to make the set look amateur. If a result breaks this, regenerate it.
+
+**Why the camels come in four directions.** A flat top-down sprite can simply be rotated to follow the loop. A 3D-looking camel cannot: rotate it and the lighting, the hump and the feet look wrong. So each camel gets four views (`_e` right, `_s` down, `_w` left, `_n` up). On the board a racer uses the view it is heading in on that side of the loop; a rogue uses the **opposite** one, because it runs backwards. Generate `_e` first and use it as the reference for the other three so the character stays identical.
+
+| Group | Folder | What | Count |
+|---|---|---|---|
+| Camels (7, incl. Dusk and Dawn) | `camels25/` | 4 directions + cheer + east trot strip | 42 |
+| Board | `board25/`, `tiles25/` | raised track tiles A/B, island, track frame, finish gate, podium, oasis and quicksand tokens | 8 |
+| Props and scenes | `props/`, `scenes/` | palm, cactus, rocks, tent, grandstand; phone backdrop, splash art, share card | 8 |
+| UI kit | `ui25/`, `fx25/` | primary/secondary buttons (+pressed), dialog panel, player cards, leg plaque, race card, pyramid, 6 dice, coin, trophy, 7 icons, 6 player tokens, logo, app icon, confetti, sparkle, dust | 36 |
+| 3D models | `models/` | 7 camels, pyramid, die, tile, palm, podium, trophy as `.glb` | 13 |
+
+**Rules for the UI kit**
+- Buttons, panels and cards are drawn **without text**; the game adds the text. Items with `nine_slice` in the manifest (left, top, right, bottom in px) are meant to stretch, so keep their corners generous and their middle plain.
+- Icons must read at 28 px, player tokens must be told apart by **symbol as well as colour** (colour-blind players), and the die faces are blank because the game draws the number.
+- The logo is the only image allowed to contain text: check "Dune Derby" is spelled exactly.
+
+**No baked shadows.** The game draws its own soft shadow under each camel and token. Do not paint a ground shadow or floor under any sprite.
+
+### 3D models (optional, different tool)
+
+The `models` list in the manifest is for an image-to-3D or 3D generator, not Nano Banana Pro. Use the approved `camels25/<id>_e.png` as the image reference so the 3D camel matches the 2D one. Every model has a triangle budget (`tris_max`) so it stays light on phones. There are two ways to use them:
+
+1. **Pre-rendered (recommended first):** render each model from the four directions and save the renders over the matching `camels25/` files. You get true 3D lighting and perfect consistency with no change to the game engine.
+2. **Live 3D (later):** swap the DOM board for a three.js scene that loads the `.glb` files. This is a bigger project (new renderer, camera, performance work on low-end phones) and only worth it once the game itself is proven fun.
+
+### Status of tier 3
+
+Everything in tier 3 is `wired: false`: **the game does not read these files yet.** The post-processing script already handles them (it cuts out backgrounds, fits and aligns them and lists them in `available.json`), so they can be generated and checked now. The next code step is to hook them up: pick the camel view by heading, use the UI kit sprites, nine-slice the buttons and panels, and add the props and scenes. That hookup is best done once the first approved sprites exist, so it can be tested against real art.
+
 ## Quality checklist (an asset passes only if all are true)
 
 - Right subject, right pose, **seen from directly above, facing right**, whole body in frame (nothing cropped).
@@ -76,6 +113,7 @@ The blanket color and the badge (digit, moon or sun) are how players tell camels
 - Strips: all frames the same size and style, not touching.
 - Board art (`board/`): calm in the middle of each tile and in the centre of the island, because camels and the pyramid are drawn on top. Tiles A and B must look like the same family.
 - Tokens (`tiles/`): round, bold, readable at about 40 px across.
+- 2.5D set: same camera angle and light direction in every image; four direction views of one camel have identical size, proportions and colors; no baked shadow.
 - **Original work only.** Do not imitate any published board game's characters, art or logo.
 
 ## Check it in the game

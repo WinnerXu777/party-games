@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "view": "top-down",
   "game": "Dune Derby",
   "generated_dir": "assets/generated",
@@ -7,9 +7,13 @@
   "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt (if the tool has one) = negative. If the tool has no negative prompt field, append 'Avoid: ' + negative.",
   "style": "Cute casual mobile-game illustration. Chunky, friendly shapes; clean flat-vector look with soft cel shading and a small highlight; medium-thick warm dark-brown outline (#2B1A12); warm desert-sunset palette (peach, apricot, sand, terracotta) with a few saturated accent colors; slightly exaggerated, rounded proportions; must stay readable when shown at 64 px tall.",
   "negative": "text, letters, numbers (unless the prompt asks for them), logos, watermark, signature, photorealism, 3D render, glossy plastic look, thin hairline outlines, blurry edges, extra limbs, cropped subject, drop shadow on the background, background gradient, border or frame",
+  "style_polish": "Premium mobile board-game art in a polished 2.5D / soft 3D look, like a high-end stylised toy: plump, rounded, chunky forms; soft clay-and-vinyl materials with a little subsurface glow; gentle global illumination and soft ambient occlusion; small crisp specular highlights; warm key light from the upper left, cool soft fill, subtle rim light; rich but cohesive desert-sunset palette (peach, apricot, sand, terracotta) with a few saturated accent colors; very clean edges, no noise; must stay readable when shown at 64 px.",
+  "negative_polish": "text, letters, numbers (unless the prompt asks for them), logos, watermark, signature, photorealistic uncanny detail, flat unlit look, inconsistent lighting direction, baked ground shadow or floor, noisy texture, harsh outlines, blurry edges, extra limbs, cropped subject, border or frame, background gradient",
+  "styles_note": "Assets with \"style\": \"polish\" use style_polish and negative_polish instead of style and negative.",
   "tiers": {
     "1": "Needed for the game to look great. Generate these first.",
-    "2": "Nice to have. Generate after tier 1 is verified in the game."
+    "2": "Nice to have. Generate after tier 1 is verified in the game.",
+    "3": "Polish pass: richer 2.5D art, a full UI kit and 3D models. Only start after tier 1 works in the game; most of it needs a small code hookup (see README)."
   },
   "assets": [
     {
@@ -547,6 +551,1799 @@
       "wired": false,
       "prompt": "Square app icon: a smiling cartoon camel head wearing a red headband, centered on a warm sunset-orange background with a pale sun circle behind it. Fills the whole square, no rounded-corner mask, no text.",
       "notes": "For the home-screen icon later."
+    },
+    {
+      "id": "camel25_poppy_e",
+      "path": "camels25/poppy_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "Square game character sprite: a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush red (#E63946) saddle blanket with white piping and a round white badge showing the number 1, and a red headband. Cheeky, fiery expression. facing RIGHT (east), a three-quarter side view. Full body, all four feet visible, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for each camel: it is the character reference for the other three directions and the extras. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel25_poppy_s",
+      "path": "camels25/poppy_s.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/poppy_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing DOWN toward the viewer (south), front three-quarter view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_poppy_w",
+      "path": "camels25/poppy_w.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/poppy_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing LEFT (west), a three-quarter side view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_poppy_n",
+      "path": "camels25/poppy_n.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/poppy_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing UP, away from the viewer (north), seen from behind and above. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_poppy_cheer",
+      "path": "camels25/poppy_cheer.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/poppy_e.png",
+      "prompt": "Use the attached reference image: the SAME character. New pose: celebrating a win, front hooves in the air, head tossed up, mouth open in a cheer, tiny golden sparkles around it. facing DOWN toward the viewer (south), front three-quarter view. Centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner pose on the podium (front view)."
+    },
+    {
+      "id": "camel25_indigo_e",
+      "path": "camels25/indigo_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "Square game character sprite: a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush blue (#2F6FED) saddle blanket with white piping and a round white badge showing the number 2, and a blue headband. Calm, half-lidded expression. facing RIGHT (east), a three-quarter side view. Full body, all four feet visible, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for each camel: it is the character reference for the other three directions and the extras. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel25_indigo_s",
+      "path": "camels25/indigo_s.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/indigo_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing DOWN toward the viewer (south), front three-quarter view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_indigo_w",
+      "path": "camels25/indigo_w.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/indigo_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing LEFT (west), a three-quarter side view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_indigo_n",
+      "path": "camels25/indigo_n.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/indigo_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing UP, away from the viewer (north), seen from behind and above. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_indigo_cheer",
+      "path": "camels25/indigo_cheer.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/indigo_e.png",
+      "prompt": "Use the attached reference image: the SAME character. New pose: celebrating a win, front hooves in the air, head tossed up, mouth open in a cheer, tiny golden sparkles around it. facing DOWN toward the viewer (south), front three-quarter view. Centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner pose on the podium (front view)."
+    },
+    {
+      "id": "camel25_jade_e",
+      "path": "camels25/jade_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "Square game character sprite: a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush green (#1FA971) saddle blanket with white piping and a round white badge showing the number 3, and a green headband. Bubbly, open-mouth smile. facing RIGHT (east), a three-quarter side view. Full body, all four feet visible, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for each camel: it is the character reference for the other three directions and the extras. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel25_jade_s",
+      "path": "camels25/jade_s.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/jade_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing DOWN toward the viewer (south), front three-quarter view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_jade_w",
+      "path": "camels25/jade_w.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/jade_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing LEFT (west), a three-quarter side view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_jade_n",
+      "path": "camels25/jade_n.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/jade_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing UP, away from the viewer (north), seen from behind and above. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_jade_cheer",
+      "path": "camels25/jade_cheer.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/jade_e.png",
+      "prompt": "Use the attached reference image: the SAME character. New pose: celebrating a win, front hooves in the air, head tossed up, mouth open in a cheer, tiny golden sparkles around it. facing DOWN toward the viewer (south), front three-quarter view. Centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner pose on the podium (front view)."
+    },
+    {
+      "id": "camel25_plum_e",
+      "path": "camels25/plum_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "Square game character sprite: a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush purple (#8E44AD) saddle blanket with white piping and a round white badge showing the number 4, and a purple headband. Sassy, one eyebrow raised. facing RIGHT (east), a three-quarter side view. Full body, all four feet visible, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for each camel: it is the character reference for the other three directions and the extras. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel25_plum_s",
+      "path": "camels25/plum_s.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/plum_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing DOWN toward the viewer (south), front three-quarter view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_plum_w",
+      "path": "camels25/plum_w.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/plum_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing LEFT (west), a three-quarter side view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_plum_n",
+      "path": "camels25/plum_n.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/plum_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing UP, away from the viewer (north), seen from behind and above. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_plum_cheer",
+      "path": "camels25/plum_cheer.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/plum_e.png",
+      "prompt": "Use the attached reference image: the SAME character. New pose: celebrating a win, front hooves in the air, head tossed up, mouth open in a cheer, tiny golden sparkles around it. facing DOWN toward the viewer (south), front three-quarter view. Centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner pose on the podium (front view)."
+    },
+    {
+      "id": "camel25_sunny_e",
+      "path": "camels25/sunny_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "Square game character sprite: a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush yellow (#F2B705) saddle blanket with white piping and a round white badge showing the number 5, and a yellow headband. Goofy, tongue poking out a little. facing RIGHT (east), a three-quarter side view. Full body, all four feet visible, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for each camel: it is the character reference for the other three directions and the extras. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel25_sunny_s",
+      "path": "camels25/sunny_s.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/sunny_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing DOWN toward the viewer (south), front three-quarter view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_sunny_w",
+      "path": "camels25/sunny_w.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/sunny_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing LEFT (west), a three-quarter side view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_sunny_n",
+      "path": "camels25/sunny_n.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/sunny_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing UP, away from the viewer (north), seen from behind and above. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_sunny_cheer",
+      "path": "camels25/sunny_cheer.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/sunny_e.png",
+      "prompt": "Use the attached reference image: the SAME character. New pose: celebrating a win, front hooves in the air, head tossed up, mouth open in a cheer, tiny golden sparkles around it. facing DOWN toward the viewer (south), front three-quarter view. Centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner pose on the podium (front view)."
+    },
+    {
+      "id": "camel25_dusk_e",
+      "path": "camels25/dusk_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "Square game character sprite: a plump, stylised 3D toy camel with charcoal-black fur (#3D3D49) and soft lighter highlights, one round hump, a dark indigo-black blanket with silver piping and a round silver badge with a white crescent moon, and a silver headband. Mysterious, mischievous grin. It is a rogue camel that runs the wrong way. facing RIGHT (east), a three-quarter side view. Full body, all four feet visible, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for each camel: it is the character reference for the other three directions and the extras. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel25_dusk_s",
+      "path": "camels25/dusk_s.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dusk_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing DOWN toward the viewer (south), front three-quarter view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_dusk_w",
+      "path": "camels25/dusk_w.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dusk_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing LEFT (west), a three-quarter side view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_dusk_n",
+      "path": "camels25/dusk_n.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dusk_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing UP, away from the viewer (north), seen from behind and above. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_dusk_cheer",
+      "path": "camels25/dusk_cheer.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dusk_e.png",
+      "prompt": "Use the attached reference image: the SAME character. New pose: celebrating a win, front hooves in the air, head tossed up, mouth open in a cheer, tiny golden sparkles around it. facing DOWN toward the viewer (south), front three-quarter view. Centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner pose on the podium (front view)."
+    },
+    {
+      "id": "camel25_dawn_e",
+      "path": "camels25/dawn_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "Square game character sprite: a plump, stylised 3D toy camel with creamy white fur (#F4EFE6) and soft grey-blue shading, one round hump, a pale-gold blanket with white piping and a round gold badge with a little black sun, and a gold headband. Cheeky, bright expression. It is a rogue camel that runs the wrong way. facing RIGHT (east), a three-quarter side view. Full body, all four feet visible, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for each camel: it is the character reference for the other three directions and the extras. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel25_dawn_s",
+      "path": "camels25/dawn_s.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dawn_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing DOWN toward the viewer (south), front three-quarter view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_dawn_w",
+      "path": "camels25/dawn_w.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dawn_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing LEFT (west), a three-quarter side view. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_dawn_n",
+      "path": "camels25/dawn_n.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dawn_e.png",
+      "prompt": "Use the attached reference image: the SAME character, same proportions, colors, materials, blanket, badge and headband. New view: facing UP, away from the viewer (north), seen from behind and above. Same camera angle and lighting as the reference. Full body, centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "One of four directions (e = right, s = down, w = left, n = up). On the board a racer uses the direction it is heading along that side of the loop; a rogue uses the OPPOSITE one, because it runs backwards. Keep scale and body height identical across the four."
+    },
+    {
+      "id": "camel25_dawn_cheer",
+      "path": "camels25/dawn_cheer.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dawn_e.png",
+      "prompt": "Use the attached reference image: the SAME character. New pose: celebrating a win, front hooves in the air, head tossed up, mouth open in a cheer, tiny golden sparkles around it. facing DOWN toward the viewer (south), front three-quarter view. Centered, filling about 85% of the frame. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner pose on the podium (front view)."
+    },
+    {
+      "id": "camel25_poppy_run_e",
+      "path": "camels25/poppy_run_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        1280,
+        320
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/poppy_e.png",
+      "prompt": "Use the attached reference image: the SAME character. Horizontal sprite sheet of exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps, same scale and same body position in every frame. Each frame is a trotting cycle, facing RIGHT (east), a three-quarter side view: (1) front legs reaching forward, (2) legs gathered under the body, (3) back legs reaching forward, (4) legs gathered again; the hump and head bob slightly. Image aspect ratio 4:1. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "East-facing trot loop. Optional: other directions can be added later (use the same pattern with _s, _w, _n)."
+    },
+    {
+      "id": "camel25_indigo_run_e",
+      "path": "camels25/indigo_run_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        1280,
+        320
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/indigo_e.png",
+      "prompt": "Use the attached reference image: the SAME character. Horizontal sprite sheet of exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps, same scale and same body position in every frame. Each frame is a trotting cycle, facing RIGHT (east), a three-quarter side view: (1) front legs reaching forward, (2) legs gathered under the body, (3) back legs reaching forward, (4) legs gathered again; the hump and head bob slightly. Image aspect ratio 4:1. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "East-facing trot loop. Optional: other directions can be added later (use the same pattern with _s, _w, _n)."
+    },
+    {
+      "id": "camel25_jade_run_e",
+      "path": "camels25/jade_run_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        1280,
+        320
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/jade_e.png",
+      "prompt": "Use the attached reference image: the SAME character. Horizontal sprite sheet of exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps, same scale and same body position in every frame. Each frame is a trotting cycle, facing RIGHT (east), a three-quarter side view: (1) front legs reaching forward, (2) legs gathered under the body, (3) back legs reaching forward, (4) legs gathered again; the hump and head bob slightly. Image aspect ratio 4:1. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "East-facing trot loop. Optional: other directions can be added later (use the same pattern with _s, _w, _n)."
+    },
+    {
+      "id": "camel25_plum_run_e",
+      "path": "camels25/plum_run_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        1280,
+        320
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/plum_e.png",
+      "prompt": "Use the attached reference image: the SAME character. Horizontal sprite sheet of exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps, same scale and same body position in every frame. Each frame is a trotting cycle, facing RIGHT (east), a three-quarter side view: (1) front legs reaching forward, (2) legs gathered under the body, (3) back legs reaching forward, (4) legs gathered again; the hump and head bob slightly. Image aspect ratio 4:1. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "East-facing trot loop. Optional: other directions can be added later (use the same pattern with _s, _w, _n)."
+    },
+    {
+      "id": "camel25_sunny_run_e",
+      "path": "camels25/sunny_run_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        1280,
+        320
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/sunny_e.png",
+      "prompt": "Use the attached reference image: the SAME character. Horizontal sprite sheet of exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps, same scale and same body position in every frame. Each frame is a trotting cycle, facing RIGHT (east), a three-quarter side view: (1) front legs reaching forward, (2) legs gathered under the body, (3) back legs reaching forward, (4) legs gathered again; the hump and head bob slightly. Image aspect ratio 4:1. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "East-facing trot loop. Optional: other directions can be added later (use the same pattern with _s, _w, _n)."
+    },
+    {
+      "id": "camel25_dusk_run_e",
+      "path": "camels25/dusk_run_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        1280,
+        320
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dusk_e.png",
+      "prompt": "Use the attached reference image: the SAME character. Horizontal sprite sheet of exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps, same scale and same body position in every frame. Each frame is a trotting cycle, facing RIGHT (east), a three-quarter side view: (1) front legs reaching forward, (2) legs gathered under the body, (3) back legs reaching forward, (4) legs gathered again; the hump and head bob slightly. Image aspect ratio 4:1. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "East-facing trot loop. Optional: other directions can be added later (use the same pattern with _s, _w, _n)."
+    },
+    {
+      "id": "camel25_dawn_run_e",
+      "path": "camels25/dawn_run_e.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        1280,
+        320
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "reference": "camels25/dawn_e.png",
+      "prompt": "Use the attached reference image: the SAME character. Horizontal sprite sheet of exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps, same scale and same body position in every frame. Each frame is a trotting cycle, facing RIGHT (east), a three-quarter side view: (1) front legs reaching forward, (2) legs gathered under the body, (3) back legs reaching forward, (4) legs gathered again; the hump and head bob slightly. Image aspect ratio 4:1. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "East-facing trot loop. Optional: other directions can be added later (use the same pattern with _s, _w, _n)."
+    },
+    {
+      "id": "board25_tile_a",
+      "path": "board25/tile_a.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single raised board space: a chunky rounded-square slab of warm sandstone, top face light sand with a soft hand-painted texture, a visible thick front edge (darker terracotta) giving it clear depth, small chipped corners. High three-quarter view, centered, the top face fills about 80% of the width. Calm, uncluttered top because a camel stands on it. No numbers. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "The 16 track spaces. The game places a number and an arrow on top. Generate A, then B as a variation."
+    },
+    {
+      "id": "board25_tile_b",
+      "path": "board25/tile_b.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "reference": "board25/tile_a.png",
+      "prompt": "Use the attached reference image: the same slab, same size, same camera and lighting, but slightly darker and more terracotta on top, with a different arrangement of pebbles and cracks. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Alternates with tile A like a checkerboard."
+    },
+    {
+      "id": "board25_island",
+      "path": "board25/island.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        1024,
+        640
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A lush oasis island, a raised chunky rounded-rectangle block of grass with a golden-sand rim and visible rocky side, soft green lawn on top, a few small palms and flowers only in the far corners; the large middle and the top band stay flat and empty for game pieces. Wide image, aspect ratio 8:5. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Sits in the middle of the loop. The pyramid, dice and labels are drawn on top, so keep the middle quiet."
+    },
+    {
+      "id": "board25_frame",
+      "path": "board25/track_frame.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        1024,
+        768
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A rectangular raised wooden-and-stone frame for a board game track, a rounded rectangle ring about as thick as one board space, warm sandstone with terracotta trim and small gold corner studs, EMPTY inside and outside (the inside will show the island, the ring holds 16 spaces). Aspect ratio 4:3. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Optional chunky frame that holds the 16 spaces together."
+    },
+    {
+      "id": "board25_finish",
+      "path": "board25/finish_gate.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        512,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A finish gate over a track: two chunky wooden posts with a black-and-white checkered banner across the top, tassels and two little flags, and a checkered strip lying on the ground between the posts. Seen from the high three-quarter view, centered, wide image 4:3. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Straddles the line between space 16 and space 1."
+    },
+    {
+      "id": "board25_podium",
+      "path": "board25/podium.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        512,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A three-step winners' podium in golden sandstone with small stars on the front, the middle step tallest. Empty (no characters). ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "The winner stands on it at the end."
+    },
+    {
+      "id": "token25_oasis",
+      "path": "tiles25/oasis.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A tiny 3D oasis game token: a round chunky disc of sand with a glossy blue pond, two plump palm trees with glossy green fronds, sparkles. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Helpful trap marker. Bold, readable at 48 px."
+    },
+    {
+      "id": "token25_quicksand",
+      "path": "tiles25/quicksand.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "A tiny 3D quicksand game token: a round chunky disc of golden-brown sand with a deep spiralling whirlpool in the middle, a few bubbles and a half-sunk little bone. Slightly ominous but cute. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Sneaky trap marker."
+    },
+    {
+      "id": "prop_palm",
+      "path": "props/palm.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "bottom",
+      "prompt": "A single plump stylised palm tree with a curved trunk and glossy green fronds. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Scenery around the board. Bottom-aligned."
+    },
+    {
+      "id": "prop_cactus",
+      "path": "props/cactus.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        192,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "bottom",
+      "prompt": "A cute round saguaro cactus with two arms and a tiny pink flower. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Scenery."
+    },
+    {
+      "id": "prop_rocks",
+      "path": "props/rocks.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "bottom",
+      "prompt": "A little cluster of three smooth sandstone rocks with a tuft of dry grass. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Scenery."
+    },
+    {
+      "id": "prop_tent",
+      "path": "props/tent.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "bottom",
+      "prompt": "A striped terracotta-and-cream bazaar tent with a little pennant, door open, a cushion and a lantern in front. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Scenery."
+    },
+    {
+      "id": "prop_grandstand",
+      "path": "props/grandstand.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        512,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "bottom",
+      "prompt": "A small wooden grandstand with bunting, filled with tiny simple cheering desert-folk spectators in colorful clothes, no faces in detail. Seen from the front three-quarter view. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Scenery for the top of the board."
+    },
+    {
+      "id": "scene_backdrop",
+      "path": "scenes/desert_backdrop.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Tall phone-sized background: a soft out-of-focus stylised 3D desert at golden hour seen from above and slightly ahead, rolling dunes, warm peach-to-apricot light, long soft shadows, gentle atmospheric haze, a few distant palms. Very low contrast and no objects in the center, because the game board sits on top. Portrait 9:16.",
+      "notes": "Behind the whole screen."
+    },
+    {
+      "id": "scene_splash",
+      "path": "scenes/splash.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait 9:16 key art: five colorful stylised 3D toy camels (red, blue, green, purple, yellow) racing toward the viewer round a curved sandy track at sunset, a black camel and a white camel running the opposite way between them, dust and confetti flying, a grandstand and palm trees behind. Large clear area at the top for the logo. No text.",
+      "notes": "Home-screen / splash art."
+    },
+    {
+      "id": "scene_share",
+      "path": "scenes/share_card.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "background",
+      "size": [
+        1200,
+        630
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Wide 1200x630 social-share art: a close three-quarter view of two stylised 3D toy camels (one red, one white) neck and neck on a sandy track, big sunset sun behind, dust and sparkles, empty area on the left third for a title. No text.",
+      "notes": "Link-preview image."
+    },
+    {
+      "id": "ui_btn_primary",
+      "path": "ui25/btn_primary.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        384,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A wide rounded-rectangle button, glossy golden-yellow with a lighter top highlight and a darker gold lip along the bottom edge. Empty (no label). Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Main call-to-action button. Keep the corners generous. Text is added by the game.",
+      "nine_slice": [
+        48,
+        40,
+        48,
+        52
+      ]
+    },
+    {
+      "id": "ui_btn_primary_pressed",
+      "path": "ui25/btn_primary_pressed.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        384,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "The same button, pressed in: slightly darker, the bottom lip squashed thin. Empty. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Pressed state.",
+      "reference": "ui25/btn_primary.png",
+      "nine_slice": [
+        48,
+        40,
+        48,
+        52
+      ]
+    },
+    {
+      "id": "ui_btn_secondary",
+      "path": "ui25/btn_secondary.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        384,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A wide rounded-rectangle button, glossy chocolate-brown wood with a lighter top highlight and a darker lip. Empty. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Secondary buttons (leg bet, race bet, tile).",
+      "nine_slice": [
+        48,
+        40,
+        48,
+        52
+      ]
+    },
+    {
+      "id": "ui_panel",
+      "path": "ui25/panel.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A rounded dialog panel: warm cream parchment inside a thick carved brown wooden frame with gold corner studs, soft inner shadow. Empty inside. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Background of the pop-up sheets. Must stretch cleanly.",
+      "nine_slice": [
+        72,
+        72,
+        72,
+        72
+      ]
+    },
+    {
+      "id": "ui_player_card",
+      "path": "ui25/player_card.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A small rounded card holder with a brown wooden frame and a cream inner area, a tiny golden ring at the top left. Empty. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Player scoreboard cards. A highlighted twin is ui_player_card_active.",
+      "nine_slice": [
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "ui_player_card_active",
+      "path": "ui25/player_card_active.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "The same card but glowing: a bright golden rim and a soft warm glow, slightly lifted. Empty. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Whose turn it is.",
+      "reference": "ui25/player_card.png",
+      "nine_slice": [
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "id": "ui_chip_leg",
+      "path": "ui25/leg_plaque.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A small rounded rectangular plaque in plain pale metal with a thin brown rim and a tiny camel-hoof emblem at the top; empty center for a number. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Leg-bet tile (the game tints it with the camel color and adds the value 5, 3 or 2)."
+    },
+    {
+      "id": "ui_card_race",
+      "path": "ui25/race_card.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        192,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A playing-card-style secret bet card, back side: deep terracotta with a gold camel-head emblem in the center and an ornate border. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Secret race bet card back."
+    },
+    {
+      "id": "ui25_pyramid",
+      "path": "ui25/pyramid.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "A chunky golden sandstone pyramid dice shaker with brick lines, a round opening at the top and an ivory die peeking out, glossy and toy-like. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Roll button and the island. (Replaces the tier-2 flat pyramid.)"
+    },
+    {
+      "id": "ui25_die_poppy",
+      "path": "ui25/die_poppy.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        160,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single chunky glossy red (#E63946) six-sided die with rounded corners and soft white inset edges, blank faces (no pips, no numbers), seen from the high three-quarter view. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Racing die for poppy. The game draws the rolled value on top."
+    },
+    {
+      "id": "ui25_die_indigo",
+      "path": "ui25/die_indigo.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        160,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single chunky glossy blue (#2F6FED) six-sided die with rounded corners and soft white inset edges, blank faces (no pips, no numbers), seen from the high three-quarter view. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Racing die for indigo. The game draws the rolled value on top."
+    },
+    {
+      "id": "ui25_die_jade",
+      "path": "ui25/die_jade.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        160,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single chunky glossy green (#1FA971) six-sided die with rounded corners and soft white inset edges, blank faces (no pips, no numbers), seen from the high three-quarter view. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Racing die for jade. The game draws the rolled value on top."
+    },
+    {
+      "id": "ui25_die_plum",
+      "path": "ui25/die_plum.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        160,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single chunky glossy purple (#8E44AD) six-sided die with rounded corners and soft white inset edges, blank faces (no pips, no numbers), seen from the high three-quarter view. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Racing die for plum. The game draws the rolled value on top."
+    },
+    {
+      "id": "ui25_die_sunny",
+      "path": "ui25/die_sunny.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        160,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single chunky glossy yellow (#F2B705) six-sided die with rounded corners and soft white inset edges, blank faces (no pips, no numbers), seen from the high three-quarter view. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Racing die for sunny. The game draws the rolled value on top."
+    },
+    {
+      "id": "ui25_die_grey",
+      "path": "ui25/die_grey.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        160,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single chunky glossy six-sided die split down the middle: one half jet black, the other half ivory white, rounded corners, blank faces (no pips, no numbers), high three-quarter view. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "The grey die that moves the rogue camels."
+    },
+    {
+      "id": "ui25_coin",
+      "path": "ui25/coin.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A shiny gold coin with a raised rim and a simple camel-head profile embossed in the middle. Front view. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Replaces the coin emoji. (Replaces the tier-2 flat coin.)"
+    },
+    {
+      "id": "ui_coin_stack",
+      "path": "ui25/coin_stack.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A neat stack of five shiny gold coins with a few more scattered beside it. ONE shared camera for every 2.5D asset: a high three-quarter view, about 50 degrees above the horizon, orthographic (no wide-angle distortion); key light from the upper left, soft cool fill from the right; the game draws its own soft ground shadow, so do NOT paint a cast shadow or ground under the subject. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Optional: for the scoreboard."
+    },
+    {
+      "id": "ui_trophy",
+      "path": "ui25/trophy.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A glossy golden trophy cup with two handles and a small camel emblem, sparkles. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Winner screen."
+    },
+    {
+      "id": "ui_icon_leg",
+      "path": "ui25/icon_leg.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single UI icon of a small checkered flag on a pole. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Action icon, readable at 28 px."
+    },
+    {
+      "id": "ui_icon_race",
+      "path": "ui25/icon_race.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single UI icon of a closed envelope with a gold wax seal. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Action icon, readable at 28 px."
+    },
+    {
+      "id": "ui_icon_tile",
+      "path": "ui25/icon_tile.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single UI icon of a small palm tree growing out of a sand tile. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Action icon, readable at 28 px."
+    },
+    {
+      "id": "ui_icon_eye",
+      "path": "ui25/icon_eye.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single UI icon of a friendly open eye. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Action icon, readable at 28 px."
+    },
+    {
+      "id": "ui_icon_help",
+      "path": "ui25/icon_help.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single UI icon of a question mark inside a circle. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Action icon, readable at 28 px."
+    },
+    {
+      "id": "ui_icon_close",
+      "path": "ui25/icon_close.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single UI icon of an X inside a circle. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Action icon, readable at 28 px."
+    },
+    {
+      "id": "ui_icon_menu",
+      "path": "ui25/icon_menu.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single UI icon of three horizontal bars. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Action icon, readable at 28 px."
+    },
+    {
+      "id": "ui_token_p1",
+      "path": "ui25/token_p1.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A round jeweled player token with a star symbol embossed in white, a distinct jewel color (player 1 of 6, all six clearly different), glossy. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Player markers. Must stay distinguishable for colour-blind players, so the symbol must be crisp."
+    },
+    {
+      "id": "ui_token_p2",
+      "path": "ui25/token_p2.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A round jeweled player token with a diamond symbol embossed in white, a distinct jewel color (player 2 of 6, all six clearly different), glossy. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Player markers. Must stay distinguishable for colour-blind players, so the symbol must be crisp."
+    },
+    {
+      "id": "ui_token_p3",
+      "path": "ui25/token_p3.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A round jeweled player token with a club symbol embossed in white, a distinct jewel color (player 3 of 6, all six clearly different), glossy. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Player markers. Must stay distinguishable for colour-blind players, so the symbol must be crisp."
+    },
+    {
+      "id": "ui_token_p4",
+      "path": "ui25/token_p4.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A round jeweled player token with a spade symbol embossed in white, a distinct jewel color (player 4 of 6, all six clearly different), glossy. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Player markers. Must stay distinguishable for colour-blind players, so the symbol must be crisp."
+    },
+    {
+      "id": "ui_token_p5",
+      "path": "ui25/token_p5.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A round jeweled player token with a circle symbol embossed in white, a distinct jewel color (player 5 of 6, all six clearly different), glossy. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Player markers. Must stay distinguishable for colour-blind players, so the symbol must be crisp."
+    },
+    {
+      "id": "ui_token_p6",
+      "path": "ui25/token_p6.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A round jeweled player token with a triangle symbol embossed in white, a distinct jewel color (player 6 of 6, all six clearly different), glossy. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Player markers. Must stay distinguishable for colour-blind players, so the symbol must be crisp."
+    },
+    {
+      "id": "ui_logo25",
+      "path": "ui25/logo.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        1024,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "Game logo wordmark that reads exactly \"Dune Derby\" (two words, correct spelling), chunky inflated 3D golden letters with a thick warm-brown outline, glossy highlights, little sparkles, a plump cartoon camel peeking over the letter D. Wide 8:3. Straight-on view. No other text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "The only asset that may contain text. Check the spelling carefully. (Replaces the tier-2 flat logo.)"
+    },
+    {
+      "id": "ui_app_icon25",
+      "path": "ui25/app_icon.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "App icon: a plump stylised 3D toy camel head with a red headband and a big grin, front view, on a glowing sunset-orange rounded square with a pale sun circle behind it. No text. Fill the whole rounded square. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Home-screen icon."
+    },
+    {
+      "id": "fx25_confetti",
+      "path": "fx25/confetti.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        1024,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "align": "center",
+      "prompt": "A horizontal sheet of 12 separate bright confetti pieces (ribbons, stars, circles) in red, blue, green, purple, yellow and white, well spaced. Aspect 4:1. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Cut up by the game for the win celebration."
+    },
+    {
+      "id": "fx25_sparkle",
+      "path": "fx25/sparkle.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "A single soft four-point golden sparkle with a white glowing center. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Oasis and win effects."
+    },
+    {
+      "id": "fx25_dust",
+      "path": "fx25/dust.png",
+      "tier": 3,
+      "style": "polish",
+      "kind": "strip",
+      "size": [
+        512,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "align": "center",
+      "prompt": "4 frames in one row, evenly spaced: a soft stylised dust puff growing and fading, creamy volumetric cloud shapes, frame 1 small, frame 4 large and thin. Aspect 4:1. Polished mobile-game UI element in the same soft 3D toy style: glossy candy-like surfaces, thick warm-brown rim, subtle inner bevel and a bright top highlight. Straight-on view (no tilt), no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Landing puff.",
+      "frames": 4
+    }
+  ],
+  "models": [
+    {
+      "id": "model_camel_poppy",
+      "path": "models/camel_poppy.glb",
+      "tris_max": 15000,
+      "tool": "3D generator (e.g. Meshy / image-to-3D, from camels25/poppy_e.png)",
+      "wired": false,
+      "prompt": "Stylised plump toy camel, a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush red (#E63946) saddle blanket with white piping and a round white badge showing the number 1, and a red headband. Cheeky, fiery expression. Standing neutral pose, four legs on the ground, symmetrical, readable silhouette. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Use the 2.5D east-facing sprite as the image reference so the 3D model matches the 2D art. Optional extras if the tool can do it: a rigged version with idle, trot (loop) and cheer clips."
+    },
+    {
+      "id": "model_camel_indigo",
+      "path": "models/camel_indigo.glb",
+      "tris_max": 15000,
+      "tool": "3D generator (e.g. Meshy / image-to-3D, from camels25/indigo_e.png)",
+      "wired": false,
+      "prompt": "Stylised plump toy camel, a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush blue (#2F6FED) saddle blanket with white piping and a round white badge showing the number 2, and a blue headband. Calm, half-lidded expression. Standing neutral pose, four legs on the ground, symmetrical, readable silhouette. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Use the 2.5D east-facing sprite as the image reference so the 3D model matches the 2D art. Optional extras if the tool can do it: a rigged version with idle, trot (loop) and cheer clips."
+    },
+    {
+      "id": "model_camel_jade",
+      "path": "models/camel_jade.glb",
+      "tris_max": 15000,
+      "tool": "3D generator (e.g. Meshy / image-to-3D, from camels25/jade_e.png)",
+      "wired": false,
+      "prompt": "Stylised plump toy camel, a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush green (#1FA971) saddle blanket with white piping and a round white badge showing the number 3, and a green headband. Bubbly, open-mouth smile. Standing neutral pose, four legs on the ground, symmetrical, readable silhouette. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Use the 2.5D east-facing sprite as the image reference so the 3D model matches the 2D art. Optional extras if the tool can do it: a rigged version with idle, trot (loop) and cheer clips."
+    },
+    {
+      "id": "model_camel_plum",
+      "path": "models/camel_plum.glb",
+      "tris_max": 15000,
+      "tool": "3D generator (e.g. Meshy / image-to-3D, from camels25/plum_e.png)",
+      "wired": false,
+      "prompt": "Stylised plump toy camel, a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush purple (#8E44AD) saddle blanket with white piping and a round white badge showing the number 4, and a purple headband. Sassy, one eyebrow raised. Standing neutral pose, four legs on the ground, symmetrical, readable silhouette. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Use the 2.5D east-facing sprite as the image reference so the 3D model matches the 2D art. Optional extras if the tool can do it: a rigged version with idle, trot (loop) and cheer clips."
+    },
+    {
+      "id": "model_camel_sunny",
+      "path": "models/camel_sunny.glb",
+      "tris_max": 15000,
+      "tool": "3D generator (e.g. Meshy / image-to-3D, from camels25/sunny_e.png)",
+      "wired": false,
+      "prompt": "Stylised plump toy camel, a plump, stylised 3D toy camel with soft caramel fur (#D9A55B), cream muzzle, big shiny eyes, one round hump, a plush yellow (#F2B705) saddle blanket with white piping and a round white badge showing the number 5, and a yellow headband. Goofy, tongue poking out a little. Standing neutral pose, four legs on the ground, symmetrical, readable silhouette. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Use the 2.5D east-facing sprite as the image reference so the 3D model matches the 2D art. Optional extras if the tool can do it: a rigged version with idle, trot (loop) and cheer clips."
+    },
+    {
+      "id": "model_camel_dusk",
+      "path": "models/camel_dusk.glb",
+      "tris_max": 15000,
+      "tool": "3D generator (e.g. Meshy / image-to-3D, from camels25/dusk_e.png)",
+      "wired": false,
+      "prompt": "Stylised plump toy camel, a plump, stylised 3D toy camel with charcoal-black fur (#3D3D49) and soft lighter highlights, one round hump, a dark indigo-black blanket with silver piping and a round silver badge with a white crescent moon, and a silver headband. Mysterious, mischievous grin. It is a rogue camel that runs the wrong way. Standing neutral pose, four legs on the ground, symmetrical, readable silhouette. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Use the 2.5D east-facing sprite as the image reference so the 3D model matches the 2D art. Optional extras if the tool can do it: a rigged version with idle, trot (loop) and cheer clips."
+    },
+    {
+      "id": "model_camel_dawn",
+      "path": "models/camel_dawn.glb",
+      "tris_max": 15000,
+      "tool": "3D generator (e.g. Meshy / image-to-3D, from camels25/dawn_e.png)",
+      "wired": false,
+      "prompt": "Stylised plump toy camel, a plump, stylised 3D toy camel with creamy white fur (#F4EFE6) and soft grey-blue shading, one round hump, a pale-gold blanket with white piping and a round gold badge with a little black sun, and a gold headband. Cheeky, bright expression. It is a rogue camel that runs the wrong way. Standing neutral pose, four legs on the ground, symmetrical, readable silhouette. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Use the 2.5D east-facing sprite as the image reference so the 3D model matches the 2D art. Optional extras if the tool can do it: a rigged version with idle, trot (loop) and cheer clips."
+    },
+    {
+      "id": "model_pyramid",
+      "path": "models/pyramid_shaker.glb",
+      "tris_max": 6000,
+      "tool": "3D generator",
+      "wired": false,
+      "prompt": "Golden sandstone pyramid dice shaker with an opening at the top. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Optional shake animation."
+    },
+    {
+      "id": "model_die",
+      "path": "models/die.glb",
+      "tris_max": 2000,
+      "tool": "3D generator",
+      "wired": false,
+      "prompt": "Chunky six-sided die with rounded corners, blank white faces, no pips (the game draws values). glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "The game tints it per camel."
+    },
+    {
+      "id": "model_tile",
+      "path": "models/track_tile.glb",
+      "tris_max": 2000,
+      "tool": "3D generator",
+      "wired": false,
+      "prompt": "Chunky rounded-square sandstone slab, flat top. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "16 are placed around the loop."
+    },
+    {
+      "id": "model_palm",
+      "path": "models/palm.glb",
+      "tris_max": 6000,
+      "tool": "3D generator",
+      "wired": false,
+      "prompt": "Plump stylised palm tree. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": "Scenery."
+    },
+    {
+      "id": "model_podium",
+      "path": "models/podium.glb",
+      "tris_max": 3000,
+      "tool": "3D generator",
+      "wired": false,
+      "prompt": "Three-step winners podium in golden sandstone. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": ""
+    },
+    {
+      "id": "model_trophy",
+      "path": "models/trophy.glb",
+      "tris_max": 5000,
+      "tool": "3D generator",
+      "wired": false,
+      "prompt": "Golden trophy cup with two handles. glTF binary (.glb), +Y up, camel faces +Z, origin at the centre of the feet, real-world-ish scale (a camel is about 1 unit long), PBR materials, one 1024px texture set at most, no animation unless stated, clean quads/triangles, no hidden or intersecting geometry.",
+      "notes": ""
     }
   ],
   "audio": [
