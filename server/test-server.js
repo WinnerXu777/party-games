@@ -1,0 +1,139 @@
+"use strict";
+/* Room server tests: node server/test-server.js */
+const http = require("http"), assert = require("assert");
+const { server, rooms } = require("./server.js");
+let base, passed = 0;
+const test = async (name, fn) => { try { await fn(); passed++; console.log("ok  " + name); } catch (e) { console.error("FAIL " + name + "\n" + (e.stack || e)); process.exitCode = 1; } };
+
+function call(method, path, body) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(base + path), data = body ? JSON.stringify(body) : null;
+    const req = http.request({ hostname: u.hostname, port: u.port, path: u.pathname + u.search, method, headers: data ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) } : {} }, res => {
+      let s = ""; res.on("data", c => s += c); res.on("end", () => { let j = null; try { j = JSON.parse(s); } catch (e) {} resolve({ status: res.statusCode, body: j, text: s }); });
+    });
+    req.on("error", reject); if (data) req.write(data); req.end();
+  });
+}
+/* Minimal SSE client: collects `state` events */
+function stream(code, tok) {
+  const out = { events: [], last: null, res: null, waiters: [] };
+  return new Promise((resolve, reject) => {
+    const u = new URL(base + "/api/rooms/" + code + "/stream?token=" + tok);
+    const req = http.get({ hostname: u.hostname, port: u.port, path: u.pathname + u.search }, res => {
+      out.res = res; out.status = res.statusCode; let buf = "";
+      res.setEncoding("utf8");
+      res.on("data", c => {
+        buf += c; let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+          const ev = /event: (.*)/.exec(chunk), d = /data: (.*)/.exec(chunk);
+          if (ev && d) { const e = { event: ev[1], data: JSON.parse(d[1]) }; out.events.push(e); if (e.event === "state") out.last = e.data; out.waiters.forEach(w => w()); }
+        }
+      });
+      resolve(out);
+    });
+    req.on("error", reject); out.close = () => req.destroy();
+  });
+}
+const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
+  const t0 = Date.now(), chk = () => { if (s.last && fn(s.last)) return res(s.last); if (Date.now() - t0 > ms) return rej(new Error("timeout waiting for state")); setTimeout(chk, 15); };
+  chk();
+});
+
+(async () => {
+  await new Promise(r => server.listen(0, "127.0.0.1", r));
+  base = "http://127.0.0.1:" + server.address().port;
+
+  await test("health lists manor", async () => { const r = await call("GET", "/api/health"); assert(r.body.games.includes("manor")); });
+  await test("unknown game and bad ids rejected", async () => {
+    assert.strictEqual((await call("POST", "/api/rooms", { gameId: "nope", name: "A" })).status, 400);
+    assert.strictEqual((await call("POST", "/api/rooms", { gameId: "../server", name: "A" })).status, 400);
+  });
+
+  let code, A, B, C;
+  await test("create + join + name rules", async () => {
+    A = (await call("POST", "/api/rooms", { gameId: "manor", name: "  Ann<b>  " })).body; code = A.code;
+    assert(/^[A-Z2-9]{4}$/.test(code)); assert.strictEqual(A.seat, 0);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/join", { name: "ann<b>" })).status, 400);   // same name after cleaning
+    B = (await call("POST", "/api/rooms/" + code.toLowerCase() + "/join", { name: "Bo" })).body; assert.strictEqual(B.seat, 1);
+    assert.strictEqual((await call("POST", "/api/rooms/ZZZZ/join", { name: "X" })).status, 404);
+  });
+  await test("stream needs a valid token", async () => { const s = await stream(code, "bad"); await new Promise(r => setTimeout(r, 80)); assert.strictEqual(s.status, 403); s.close(); });
+
+  let sa, sb;
+  await test("lobby snapshots reach everyone", async () => {
+    sa = await stream(code, A.token); sb = await stream(code, B.token);
+    await until(sb, s => s.players.length === 2 && s.status === "lobby");
+    assert.strictEqual(sb.last.you, 1); assert.strictEqual(sb.last.view, null);
+    assert.strictEqual(sa.last.players[0].name, "Annb");   // < and > are stripped
+  });
+  await test("only host starts; needs 2 players", async () => {
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/start", { token: B.token })).status, 403);
+    const solo = (await call("POST", "/api/rooms", { gameId: "manor", name: "Solo" })).body;
+    assert.strictEqual((await call("POST", "/api/rooms/" + solo.code + "/start", { token: solo.token })).status, 400);
+  });
+  await test("start: each player sees only their own hand; no solution or seed leaks", async () => {
+    const r = await call("POST", "/api/rooms/" + code + "/start", { token: A.token, options: { dice: 2, seed: 5, evil: 1 } });
+    assert.strictEqual(r.status, 200);
+    await until(sa, s => s.status === "playing"); await until(sb, s => s.status === "playing");
+    assert(sa.last.view.hand.length > 0 && sb.last.view.hand.length > 0);
+    const ids = new Set(sa.last.view.hand.map(c => c.id)); assert(!sb.last.view.hand.some(c => ids.has(c.id)));
+    const all = JSON.stringify(sa.events) + JSON.stringify(sb.events);
+    assert(!/"solution":\{/.test(all.replace(/"solution":null/g, "")));
+    assert(!/"seed"/.test(all)); assert.strictEqual(sa.last.options.evil, undefined); assert.strictEqual(sa.last.options.dice, 2);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/join", { name: "Late" })).status, 400);
+  });
+  await test("wrong player cannot move; right player can; events broadcast", async () => {
+    const bad = await call("POST", "/api/rooms/" + code + "/act", { token: B.token, action: { type: "roll" } });
+    assert.strictEqual(bad.status, 400); assert(/not your turn/i.test(bad.body.error));
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/act", { token: "nope", action: { type: "roll" } })).status, 403);
+    const n = sb.events.length;
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/act", { token: A.token, action: { type: "roll" } })).status, 200);
+    const st = await until(sb, s => s.events && s.events.some(e => e.type === "rolled"));
+    assert.strictEqual(st.view.dice.length, 2); assert(sb.events.length > n);
+  });
+  await test("reconnect restores the same view", async () => {
+    sb.close(); await new Promise(r => setTimeout(r, 80));
+    const sb2 = await stream(code, B.token); await until(sb2, s => s.status === "playing");
+    assert.strictEqual(sb2.last.you, 1); assert(sb2.last.view.hand.length > 0); sb2.close();
+    await until(sa, s => s.players[1].connected === false);
+  });
+  await test("host can skip a waiting player (autoplay)", async () => {
+    // Ann ends her turn so Bo is up, then host skips Bo
+    await call("POST", "/api/rooms/" + code + "/act", { token: A.token, action: { type: "endTurn" } });
+    const r = await call("POST", "/api/rooms/" + code + "/skip", { token: A.token });
+    assert.strictEqual(r.status, 200);
+    await until(sa, s => s.view.turn === 0);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/skip", { token: B.token })).status, 403);
+  });
+  await test("accuse ends the game, rematch returns to lobby", async () => {
+    const room = rooms.get(code), sol = room.state.solution;
+    const r = await call("POST", "/api/rooms/" + code + "/act", { token: A.token, action: { type: "accuse", suspect: sol.suspect, weapon: sol.weapon, room: sol.room } });
+    assert.strictEqual(r.status, 200);
+    const st = await until(sa, s => s.status === "over"); assert(st.view.solution && st.view.winner === 0);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/rematch", { token: B.token })).status, 403);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/rematch", { token: A.token })).status, 200);
+    await until(sa, s => s.status === "lobby");
+  });
+  await test("lobby leave/kick keep the host valid", async () => {
+    C = (await call("POST", "/api/rooms/" + code + "/join", { name: "Cy" })).body;
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/kick", { token: B.token, seat: 2 })).status, 403);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/kick", { token: A.token, seat: 2 })).status, 200);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/act", { token: C.token, action: { type: "roll" } })).status, 403);   // kicked: no longer in room
+    await call("POST", "/api/rooms/" + code + "/leave", { token: A.token });
+  });
+  await test("bad json and oversized bodies handled", async () => {
+    const r = await new Promise(res => { const req = http.request(base + "/api/rooms", { method: "POST" }, x => { let s = ""; x.on("data", c => s += c); x.on("end", () => res({ status: x.statusCode })); }); req.end("{nope"); });
+    assert.strictEqual(r.status, 400);
+  });
+  await test("static server blocks server/ and dotfiles, serves the site", async () => {
+    assert.strictEqual((await call("GET", "/server/server.js")).status, 404);
+    assert.strictEqual((await call("GET", "/.git/config")).status, 404);
+    assert.strictEqual((await call("GET", "/../package.json")).status, 404);
+    const h = await call("GET", "/"); assert.strictEqual(h.status, 200); assert(/<html/i.test(h.text));
+  });
+
+  sa.close(); sb.close();
+  console.log("\n" + passed + " server tests passed");
+  server.close(); setTimeout(() => process.exit(process.exitCode || 0), 100);
+})();

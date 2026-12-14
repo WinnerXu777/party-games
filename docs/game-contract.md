@@ -40,7 +40,15 @@ const game = PartyGames.createLocal(GameEngine, { players: 4, names: [...], opti
 game.view(p)  game.actions(p)  game.act(p, action)  game.subscribe(fn)  game.isOver()  game.save()  game.restart()
 ```
 
-`createLocal` is pass-the-phone. Later `createRoom(code)` will return the same interface over the network, so a frontend written against `game.*` works in both.
+`createLocal` is pass-the-phone. Room play uses `PartyGames.createRoom / joinRoom / resumeRoom` (see `platform/transport.js`): the room object has `view()`, `subscribe(fn(snapshot, events))`, an async `act(action)` that rejects with the engine's plain-language error, plus `start/leave/kick/skip/rematch`. In a room each phone is one fixed seat and the server sends only `view(state, seat)`, so never render from anything else.
+
+### Optional engine hooks for room play
+
+- `onlineOptions: ["dice"]`: the only `config.options` keys a room host may set (the server picks the seed itself).
+- `waitingOn(state) -> [seat]`: who the game is waiting for right now.
+- `autoplay(state, seat) -> action | null`: the default move for a player who is offline or has left, so nobody is stuck. The server plays it after about 25 seconds, or when the host taps Skip.
+
+A game is available online when `games/<id>/engine.js` exists and the page uses the room transport. Midnight Manor is the reference (`games/manor/index.html`, "online rooms" section).
 
 ## Pass-the-phone rules
 

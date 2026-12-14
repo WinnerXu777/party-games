@@ -44,6 +44,58 @@
     return api;
   }
 
+
+  /* ---- room client ---- */
+  async function roomCall(server, path, body) {
+    let r;
+    try { r = await fetch(server + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); }
+    catch (e) { throw new Error("Could not reach the game server. Check your connection and try again."); }
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(j.error || "The server said no (" + r.status + ").");
+    return j;
+  }
+  function connect(server, info) {
+    return new Promise((resolve, reject) => {
+      const subs = new Set(), closers = new Set(), conns = new Set();
+      let snap = null, es = null, done = false, first = true, closed = false;
+      const room = {
+        code: info.code, token: info.token,
+        get snapshot() { return snap; },
+        get me() { return snap ? snap.you : info.seat; },
+        view: () => snap && snap.view,
+        subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
+        onClose(fn) { closers.add(fn); },
+        onConnection(fn) { conns.add(fn); },      // fn(true|false): stream connected / lost and retrying
+        act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
+        start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
+        kick: seat => roomCall(server, "/api/rooms/" + info.code + "/kick", { token: info.token, seat }),
+        skip: () => roomCall(server, "/api/rooms/" + info.code + "/skip", { token: info.token }),
+        rematch: () => roomCall(server, "/api/rooms/" + info.code + "/rematch", { token: info.token }),
+        leave() { const p = roomCall(server, "/api/rooms/" + info.code + "/leave", { token: info.token }).catch(() => {}); room.close(); return p; },
+        close() { closed = true; if (es) es.close(); }
+      };
+      es = new EventSource(server + "/api/rooms/" + info.code + "/stream?token=" + info.token);
+      const tm = setTimeout(() => { if (!done) { done = true; closed = true; es.close(); reject(new Error("Could not reach the game server. Check your connection and try again.")); } }, 10000);
+      es.onopen = () => conns.forEach(f => f(true));
+      es.addEventListener("state", ev => {
+        snap = JSON.parse(ev.data); clearTimeout(tm);
+        if (!done) { done = true; resolve(room); }
+        const events = snap.events || [];
+        subs.forEach(f => { try { f(snap, events, first); } catch (e) { console.error(e); } }); first = false;
+      });
+      es.addEventListener("kicked", () => { closed = true; es.close(); closers.forEach(f => f("You were removed from the room.")); });
+      es.onerror = () => {
+        if (es.readyState !== 2) conns.forEach(f => f(false));
+        if (es.readyState === 2 && !closed) {
+          clearTimeout(tm);            // the browser gave up: the room is gone or the token is no longer valid
+          closed = true;
+          if (!done) { done = true; reject(new Error("That room is gone or the link is no longer valid.")); }
+          else closers.forEach(f => f("The room has closed."));
+        }
+      };
+    });
+  }
+
   const PartyGames = {
     /** Start a new local (pass-the-phone) game. config = {players, names?, options?, seed?} */
     createLocal(Engine, config) {
@@ -54,8 +106,25 @@
     restoreLocal(Engine, json) {
       try { const d = JSON.parse(json); if (d.id !== Engine.id) return null; return wrap(Engine, d.state, Math.random, d.config); } catch (e) { return null; }
     },
-    /** Room-code play over the network. Not available yet: the backend will provide it with the same interface. */
-    createRoom() { throw new Error("Room play is not available yet."); },
+    /* ---- Room-code play over the network (needs server/server.js running somewhere) ----
+       const base = await PartyGames.detectServer();            // null when no room server is reachable
+       const room = await PartyGames.createRoom({server: base, gameId: "manor", name: "Ann"});   // or joinRoom({server, code, name}) / resumeRoom({server, code, token})
+       room.subscribe((snap, events) => render(snap));          // snap = {code, status:"lobby"|"playing"|"over", you, host, players[], view, ...}
+       await room.act({type: "roll"});                          // rejects with Error(message) when illegal
+       room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.rematch(); room.close();
+       room.view() is the engine's view for THIS seat only; the server never sends anyone else's hidden information. */
+    async detectServer() {
+      const tries = [];
+      if (root.PARTY_SERVER) tries.push(String(root.PARTY_SERVER).replace(/\/+$/, ""));
+      if (root.location && /^https?:/.test(root.location.protocol)) tries.push("");
+      for (const base of tries) {
+        try { const r = await fetch(base + "/api/health", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.ok) return base || root.location.origin; } } catch (e) {}
+      }
+      return null;
+    },
+    createRoom(o) { return roomCall(o.server, "/api/rooms", { gameId: o.gameId, name: o.name }).then(r => connect(o.server, r)); },
+    joinRoom(o) { return roomCall(o.server, "/api/rooms/" + encodeURIComponent(String(o.code || "").trim().toUpperCase()) + "/join", { name: o.name }).then(r => connect(o.server, r)); },
+    resumeRoom(o) { return connect(o.server, { code: o.code, token: o.token, seat: null }); },
     seededRng: mulberry32
   };
   root.PartyGames = PartyGames;
