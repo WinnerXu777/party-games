@@ -19,6 +19,7 @@ A server is needed (not `file://`) because the home page reads `games.json` and 
 |---|---|---|
 | **Dune Derby** | playable, [`games/dune-derby/`](games/dune-derby/) | desert sunset, top-down looping track, two rogue camels |
 | **Calculate 24** | playable, [`games/calculate-24/`](games/calculate-24/) | school notebook |
+| **Midnight Manor** (a mystery deduction game, rules engine done and tested, frontend and art to do; `games/manor/`) | engine ready, frontend and art next | midnight indigo and candle gold, see `games/manor/BRIEF.md` |
 | Odd One Out, Werewolf Night, Make 24 Race, Liar's Dice, Word Grid Spies, Pass the Charades, Telephone Doodle, Caption Clash, Spectrum Dial, One Word Clue, Bluff Cards, Crazy Eights Plus, Blind Hand, Secret Missions, Hidden Fleet, Hot Potato Prompts | workspace ready, frontend and art in progress | one theme each, see each `BRIEF.md` |
 
 ## How the repo is organised

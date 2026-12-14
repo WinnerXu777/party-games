@@ -1,0 +1,615 @@
+{
+  "version": 1,
+  "game": "Midnight Manor",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/manor/generated",
+  "raw_dir": "assets/games/manor/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #14102B, #F3E9D2, #E8B04A and #7A2E4D.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "manor_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Midnight Manor\" spelled exactly, in Cinzel-style lettering, over a bold illustration that says what the game is (A murder at midnight. Search a mansion that is rebuilt every game, question your friends with clever guesses, and name who did it, with what, and where.). A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "manor_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Midnight Manor\" in the style of Cinzel, in #F3E9D2 and #E8B04A, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "manor_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "manor_portrait_ruby",
+      "path": "portrait_ruby.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bust portrait of Baroness Ruby: an elegant older noblewoman in a crimson gown with a high collar and a pearl brooch, silver-streaked hair in an updo, a knowing half smile. Painted gouache illustration, three-quarter view. An original character, not based on any existing board-game or film character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_portrait_saffron",
+      "path": "portrait_saffron.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bust portrait of Chef Saffron: a cheerful round-faced chef in an orange scarf and a tall white chef's hat, a wooden spoon tucked behind one ear, twinkling eyes. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "portrait_ruby.png"
+    },
+    {
+      "id": "manor_portrait_pearl",
+      "path": "portrait_pearl.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bust portrait of Madame Pearl: a poised society widow in ivory silk with a veiled small hat and a triple pearl necklace, sharp eyes. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "portrait_ruby.png"
+    },
+    {
+      "id": "manor_portrait_fern",
+      "path": "portrait_fern.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A bust portrait of Dr. Fern: a calm botanist-physician with round spectacles, a green tweed jacket, a small fern pinned to the lapel, a satchel strap. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "portrait_ruby.png"
+    },
+    {
+      "id": "manor_portrait_indigo",
+      "path": "portrait_indigo.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bust portrait of Captain Indigo: a weathered retired sea captain with a trimmed white beard, a deep-blue double-breasted coat with brass buttons and a peaked cap. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "portrait_ruby.png"
+    },
+    {
+      "id": "manor_portrait_orchid",
+      "path": "portrait_orchid.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bust portrait of Professor Orchid: an eccentric scholar in a violet velvet jacket with a bow tie, wild grey hair, a monocle and a tiny orchid in the buttonhole. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "portrait_ruby.png"
+    },
+    {
+      "id": "manor_pawn_ruby",
+      "path": "pawn_ruby.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A glossy game pawn (rounded head, tapering body, round base) in deep crimson, seen from a slight angle above, soft highlight, simple and bold. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_pawn_saffron",
+      "path": "pawn_saffron.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "The same glossy game pawn shape in saffron orange. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "pawn_ruby.png"
+    },
+    {
+      "id": "manor_pawn_pearl",
+      "path": "pawn_pearl.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "The same glossy game pawn shape in pearl ivory. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "pawn_ruby.png"
+    },
+    {
+      "id": "manor_pawn_fern",
+      "path": "pawn_fern.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The same glossy game pawn shape in fern green. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "pawn_ruby.png"
+    },
+    {
+      "id": "manor_pawn_indigo",
+      "path": "pawn_indigo.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "The same glossy game pawn shape in indigo blue. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "pawn_ruby.png"
+    },
+    {
+      "id": "manor_pawn_orchid",
+      "path": "pawn_orchid.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "The same glossy game pawn shape in orchid violet. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "pawn_ruby.png"
+    },
+    {
+      "id": "manor_weapon_teacup",
+      "path": "weapon_teacup.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A delicate china teacup and saucer with a faint curl of suspicious green steam, painted in the same gouache style as the portraits, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_shears",
+      "path": "weapon_shears.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A pair of old garden shears with wooden handles and a leaf caught in the blades, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_poker",
+      "path": "weapon_poker.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A black iron fireplace poker with a curled brass handle, a few embers at the tip, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_scarf",
+      "path": "weapon_scarf.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A long silk scarf in midnight blue with gold embroidery, loosely coiled, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_decanter",
+      "path": "weapon_decanter.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A cut-crystal decanter half full of amber liquid with a glass stopper, catching candlelight, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_bust",
+      "path": "weapon_bust.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small white marble bust of a stern bearded man on a square plinth, one chipped ear, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_greenhouse",
+      "path": "room_greenhouse.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a Victorian greenhouse: glass panes, rows of potted ferns and orchids, a brick path, a watering can. Warm light. Square, fills the whole frame, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_foyer",
+      "path": "room_foyer.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a grand marble foyer: a black and white checker floor, a sweeping staircase at the top edge, a round table with flowers, a large chandelier shadow. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_observatory",
+      "path": "room_observatory.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a domed observatory: a big brass telescope on a circular wooden floor with star charts. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_cellar",
+      "path": "room_cellar.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a wine cellar: stone floor, wooden wine racks along the walls, barrels, a single candle. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_trophy",
+      "path": "room_trophy.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a trophy room: a red carpet, a long glass display case, silver cups, a big armchair, mounted antlers on the walls. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_archive",
+      "path": "room_archive.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a private archive: tall shelves of ledgers, a rolling ladder, a reading desk with a green lamp. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_music",
+      "path": "room_music.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a music room: a grand piano, a harp, a velvet settee on a patterned rug. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_gallery",
+      "path": "room_gallery.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a long portrait gallery: polished parquet, a runner rug, frames along both walls, a bench in the middle. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_clock",
+      "path": "room_clock.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down illustrated floor plan of a clock tower room: a huge brass gear mechanism on the floor, a stopped pendulum, wooden beams. Square, no text.",
+      "notes": ""
+    },
+    {
+      "id": "manor_tile_hallway",
+      "path": "tile_hallway.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        256,
+        256
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A seamless top-down tile of a dark wooden hallway floor with a faded runner carpet pattern in burgundy and gold, calm and low contrast so pawns read well on top.",
+      "notes": "",
+      "seamless": "mirror"
+    },
+    {
+      "id": "manor_tile_door",
+      "path": "tile_door.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A top-down door threshold tile: a small arched wooden door seen from above set in a stone sill, gold hinge, centred, facing downwards. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_tile_start",
+      "path": "tile_start.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A top-down round gold ring with a small inner star engraved on a dark wood floor, for a starting square. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_tunnel_badge",
+      "path": "tunnel_badge.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A round brass badge with a stylised dark archway and a tiny lantern, the symbol for a secret tunnel. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_card_back",
+      "path": "card_back.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "The back of a playing card: deep indigo with a gold border and an ornate pattern of a keyhole and crescent moon, centred, portrait 2:3.",
+      "notes": ""
+    },
+    {
+      "id": "manor_notebook_paper",
+      "path": "notebook_paper.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A seamless tile of aged cream notebook paper with faint blue ruled lines, subtle stains and a left margin, portrait.",
+      "notes": "",
+      "seamless": "mirror"
+    },
+    {
+      "id": "manor_die_faces",
+      "path": "die_faces.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1536,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal strip of exactly 6 ivory dice faces showing 1 to 6 pips in one row, rounded squares with gold pips, evenly spaced. Aspect 6:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 6,
+      "align": "center"
+    },
+    {
+      "id": "manor_stamp_solved",
+      "path": "stamp_solved.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A circular red rubber stamp reading exactly CASE CLOSED, slightly rotated, ink texture, distressed edges. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_stamp_wrong",
+      "path": "stamp_wrong.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A rectangular dark-red rubber stamp reading exactly WRONG ACCUSATION, slightly rotated, ink texture, distressed edges. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_manor_exterior",
+      "path": "manor_exterior.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1024,
+        768
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A moonlit gothic manor house seen from the front across a lawn: a lit window or two in warm gold, bare trees, drifting fog, a crescent moon. No people, no text. Wide 4:3.",
+      "notes": ""
+    }
+  ]
+}

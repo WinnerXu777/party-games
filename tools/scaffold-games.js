@@ -462,6 +462,68 @@ const G = [
     ["hazard_stripes", "A seamless diagonal black-and-yellow hazard stripe pattern, bold and flat.", [512, 512], null]
   ],
   sfx: ["fuse_hiss_loop", "pass_pop", "fuse_faster_loop", "boom", "penalty_trombone"]
+},
+{
+  id: "manor", name: "Midnight Manor", min: 2, max: 6, modes: ["pass", "room"], engineReady: true,
+  pitch: "A murder at midnight. Search a mansion that is rebuilt every game, question your friends with clever guesses, and name who did it, with what, and where.",
+  theme: {name: "Midnight", bg: "#14102B", ink: "#F3E9D2", accent: "#E8B04A", extra: "#7A2E4D", display: "Cinzel", body: "Crimson Pro", vibe: "A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms."},
+  rules: [
+    "2 to 6 detectives. Secretly, the case file holds one suspect, one weapon and one room. The other 18 of the 21 cards are dealt out evenly (some hands are one card longer).",
+    "The mansion is generated fresh each game: nine rooms on a 25x25 grid, each a random rectangle inside its zone, with doors cut into the walls. The four corner rooms are joined by secret tunnels, diagonally (Greenhouse to Clock Room, Observatory to Music Room).",
+    "On your turn: roll one die (option: two), then move through hallways to any square within that many steps, or step through a door into a room. Other detectives block hallway squares, never rooms. At the very start of a turn, if you are in a corner room you may use its tunnel instead of rolling.",
+    "In a room you may make one suggestion per turn: name a suspect and a weapon (the room is the one you are in). Clockwise from you, the first detective holding any of the three named cards must show you one of them, privately. Nobody else sees which. If nobody can, say so.",
+    "At any point in your turn you may accuse: name suspect, weapon and room. Right: you win. Wrong: you are out, but you keep your cards and still must disprove suggestions. The last detective standing also wins.",
+    "You cannot roll after making a suggestion, and you cannot make a second suggestion in the same turn. Ending a turn without doing anything is allowed."
+  ],
+  config: "{ players: 2..6, names?: [..], seed?: number, options: { dice: 1 | 2 (default 1), seed?: number } }   // a seed rebuilds the same mansion and case, for tests and rematches",
+  phases: ["start (roll or tunnel)", "move (after rolling)", "act (suggest / accuse / end turn)", "disprove (another detective is choosing a card)", "over"],
+  view: "{ phase:'start'|'move'|'act'|'disprove'|'over', turn, me, board:{size,tiles[y][x]:{type:'hallway'|'door'|'start'|'room',roomId,startKey?},rooms:{[id]:{id,name,x,y,w,h,anchor,doors:[{x,y,entryX,entryY}],tunnelTo,flavor}},starts,tunnelPairs}, players:[{index,name,suspectId,eliminated,position:{type:'tile',x,y}|{type:'room',roomId},handSize,isTurn}], roll, dice:[..], moved, suggested, reachable:[{key,kind:'tile'|'room',x?,y?,roomId?,steps}] (only for the player whose turn it is), hand:[{id,name,type:'suspect'|'weapon'|'room'}] (private), canAct:[action], pending:{suggester,disprover,suspect,weapon,room,options:[card]} (options only for the disprover), reveal:{by,card} (only for the suggester, until their turn ends), winner, over, solution (only when over), message, log:[strings], cards:{suspects:[{id,name,color,accent,startKey}],weapons:[{id,name}],rooms:[{id,name,flavor}]} }",
+  actions: ["{ type:'roll' }", "{ type:'tunnel' } (only at the very start of the turn, from a corner room)", "{ type:'move', to: reachable[i].key } e.g. 'tile:12,7' or 'room:trophy'", "{ type:'suggest', suspect, weapon } (the room is the one you stand in)", "{ type:'disprove', card } (by the detective who was asked; card is one of pending.options)", "{ type:'accuse', suspect, weapon, room }", "{ type:'endTurn' }"],
+  events: ["rolled {player, dice, total}", "moved {player, from, to, steps}", "tunnel {player, from, to}", "suggested {player, suspect, weapon, room}", "disproverAsked {disprover}", "disproved {by, to}  (never names the card)", "undisproved", "accused {player, suspect, weapon, room, correct}", "eliminated {player}", "turn {player}", "gameOver {winner}  (winner null if everyone is out)"],
+  hidden: "The case file (until the game ends), every hand, and which card was shown to the suggester. Events and the log never name the card shown; only `view(suggester).reveal` does.",
+  screens: ["Setup: number of detectives, names, pick or auto-assign suspect pawns, 1 or 2 dice, optional seed", "Pass-the-phone gate before every private screen (hand, disprove choice, reveal)", "Table: the mansion board (zoomable and pannable on a phone), pawns, room labels, tunnel badges, glowing reachable squares and rooms", "Action bar: Roll, Use tunnel, Suggest, Accuse, End turn, with only the legal ones enabled (`canAct`)", "Your hand: cards fanned at the bottom", "Suggest dialog (suspect and weapon pickers; the room is shown)", "Accuse dialog (suspect, weapon, room, with a clear 'this ends the game for you if wrong' warning)", "Disprove screen for the card holder: choose which matching card to show", "Reveal screen for the suggester: the card shown, with who showed it", "Detective notebook: checklist of every suspect, weapon and room, saved per seat, one tap to cycle blank / crossed off / maybe", "Log drawer (the story so far)", "Game over: the case file revealed card by card, the winner, play again", "How to play"],
+  content: ["content/flavor.json: for each of the 6 suspects a two-sentence original bio and a short catchphrase; for each of the 9 rooms a one-sentence description; for each of the 6 weapons a one-sentence description; 30 'case opening' lines that begin the log ('A cold wind blows through the Greenhouse...'); 12 lines for the game-over screen. All original, playful rather than gory, family friendly."],
+  art: [
+    ["portrait_ruby", "A bust portrait of Baroness Ruby: an elegant older noblewoman in a crimson gown with a high collar and a pearl brooch, silver-streaked hair in an updo, a knowing half smile. Painted gouache illustration, three-quarter view. An original character, not based on any existing board-game or film character.", [512, 512], "#00FF00"],
+    ["portrait_saffron", "A bust portrait of Chef Saffron: a cheerful round-faced chef in an orange scarf and a tall white chef's hat, a wooden spoon tucked behind one ear, twinkling eyes. Same gouache style and framing as portrait_ruby. An original character.", [512, 512], "#00FF00", {reference: "portrait_ruby.png"}],
+    ["portrait_pearl", "A bust portrait of Madame Pearl: a poised society widow in ivory silk with a veiled small hat and a triple pearl necklace, sharp eyes. Same gouache style and framing as portrait_ruby. An original character.", [512, 512], "#00FF00", {reference: "portrait_ruby.png"}],
+    ["portrait_fern", "A bust portrait of Dr. Fern: a calm botanist-physician with round spectacles, a green tweed jacket, a small fern pinned to the lapel, a satchel strap. Same gouache style and framing as portrait_ruby. An original character.", [512, 512], "#FF00FF", {reference: "portrait_ruby.png"}],
+    ["portrait_indigo", "A bust portrait of Captain Indigo: a weathered retired sea captain with a trimmed white beard, a deep-blue double-breasted coat with brass buttons and a peaked cap. Same gouache style and framing as portrait_ruby. An original character.", [512, 512], "#00FF00", {reference: "portrait_ruby.png"}],
+    ["portrait_orchid", "A bust portrait of Professor Orchid: an eccentric scholar in a violet velvet jacket with a bow tie, wild grey hair, a monocle and a tiny orchid in the buttonhole. Same gouache style and framing as portrait_ruby. An original character.", [512, 512], "#00FF00", {reference: "portrait_ruby.png"}],
+    ["pawn_ruby", "A glossy game pawn (rounded head, tapering body, round base) in deep crimson, seen from a slight angle above, soft highlight, simple and bold.", [192, 192], "#00FF00"],
+    ["pawn_saffron", "The same glossy game pawn shape in saffron orange.", [192, 192], "#00FF00", {reference: "pawn_ruby.png"}],
+    ["pawn_pearl", "The same glossy game pawn shape in pearl ivory.", [192, 192], "#00FF00", {reference: "pawn_ruby.png"}],
+    ["pawn_fern", "The same glossy game pawn shape in fern green.", [192, 192], "#FF00FF", {reference: "pawn_ruby.png"}],
+    ["pawn_indigo", "The same glossy game pawn shape in indigo blue.", [192, 192], "#00FF00", {reference: "pawn_ruby.png"}],
+    ["pawn_orchid", "The same glossy game pawn shape in orchid violet.", [192, 192], "#00FF00", {reference: "pawn_ruby.png"}],
+    ["weapon_teacup", "A delicate china teacup and saucer with a faint curl of suspicious green steam, painted in the same gouache style as the portraits, three-quarter view.", [384, 384], "#FF00FF"],
+    ["weapon_shears", "A pair of old garden shears with wooden handles and a leaf caught in the blades, gouache style, three-quarter view.", [384, 384], "#00FF00"],
+    ["weapon_poker", "A black iron fireplace poker with a curled brass handle, a few embers at the tip, gouache style, three-quarter view.", [384, 384], "#00FF00"],
+    ["weapon_scarf", "A long silk scarf in midnight blue with gold embroidery, loosely coiled, gouache style, three-quarter view.", [384, 384], "#00FF00"],
+    ["weapon_decanter", "A cut-crystal decanter half full of amber liquid with a glass stopper, catching candlelight, gouache style, three-quarter view.", [384, 384], "#00FF00"],
+    ["weapon_bust", "A small white marble bust of a stern bearded man on a square plinth, one chipped ear, gouache style, three-quarter view.", [384, 384], "#FF00FF"],
+    ["room_greenhouse", "A top-down illustrated floor plan of a Victorian greenhouse: glass panes, rows of potted ferns and orchids, a brick path, a watering can. Warm light. Square, fills the whole frame, no text.", [512, 512], null],
+    ["room_foyer", "A top-down illustrated floor plan of a grand marble foyer: a black and white checker floor, a sweeping staircase at the top edge, a round table with flowers, a large chandelier shadow. Square, no text.", [512, 512], null],
+    ["room_observatory", "A top-down illustrated floor plan of a domed observatory: a big brass telescope on a circular wooden floor with star charts. Square, no text.", [512, 512], null],
+    ["room_cellar", "A top-down illustrated floor plan of a wine cellar: stone floor, wooden wine racks along the walls, barrels, a single candle. Square, no text.", [512, 512], null],
+    ["room_trophy", "A top-down illustrated floor plan of a trophy room: a red carpet, a long glass display case, silver cups, a big armchair, mounted antlers on the walls. Square, no text.", [512, 512], null],
+    ["room_archive", "A top-down illustrated floor plan of a private archive: tall shelves of ledgers, a rolling ladder, a reading desk with a green lamp. Square, no text.", [512, 512], null],
+    ["room_music", "A top-down illustrated floor plan of a music room: a grand piano, a harp, a velvet settee on a patterned rug. Square, no text.", [512, 512], null],
+    ["room_gallery", "A top-down illustrated floor plan of a long portrait gallery: polished parquet, a runner rug, frames along both walls, a bench in the middle. Square, no text.", [512, 512], null],
+    ["room_clock", "A top-down illustrated floor plan of a clock tower room: a huge brass gear mechanism on the floor, a stopped pendulum, wooden beams. Square, no text.", [512, 512], null],
+    ["tile_hallway", "A seamless top-down tile of a dark wooden hallway floor with a faded runner carpet pattern in burgundy and gold, calm and low contrast so pawns read well on top.", [256, 256], null, {seamless: "mirror"}],
+    ["tile_door", "A top-down door threshold tile: a small arched wooden door seen from above set in a stone sill, gold hinge, centred, facing downwards.", [192, 192], "#00FF00"],
+    ["tile_start", "A top-down round gold ring with a small inner star engraved on a dark wood floor, for a starting square.", [192, 192], "#00FF00"],
+    ["tunnel_badge", "A round brass badge with a stylised dark archway and a tiny lantern, the symbol for a secret tunnel.", [192, 192], "#00FF00"],
+    ["card_back", "The back of a playing card: deep indigo with a gold border and an ornate pattern of a keyhole and crescent moon, centred, portrait 2:3.", [512, 768], null],
+    ["notebook_paper", "A seamless tile of aged cream notebook paper with faint blue ruled lines, subtle stains and a left margin, portrait.", [512, 512], null, {seamless: "mirror"}],
+    ["die_faces", "A horizontal strip of exactly 6 ivory dice faces showing 1 to 6 pips in one row, rounded squares with gold pips, evenly spaced. Aspect 6:1.", [1536, 256], "#FF00FF", {frames: 6}],
+    ["stamp_solved", "A circular red rubber stamp reading exactly CASE CLOSED, slightly rotated, ink texture, distressed edges.", [384, 384], "#00FF00"],
+    ["stamp_wrong", "A rectangular dark-red rubber stamp reading exactly WRONG ACCUSATION, slightly rotated, ink texture, distressed edges.", [512, 256], "#00FF00"],
+    ["manor_exterior", "A moonlit gothic manor house seen from the front across a lawn: a lit window or two in warm gold, bare trees, drifting fog, a crescent moon. No people, no text. Wide 4:3.", [1024, 768], null]
+  ],
+  reference: "`games/manor/reference/` holds the author's earlier prototype client (`prototype-main.js`, `prototype-styles.css`) and a README saying what to keep (layout ideas, the detective notebook) and what not to (socket.io, shared imports, any brand names or art). The finished game must be original: do not recreate the look, characters, rooms or weapons of any existing mystery board game.",
+  sfx: ["door_creak", "footsteps_wood", "dice_roll", "tunnel_slide", "card_flip", "reveal_sting", "accuse_drumroll", "case_closed_chime", "wrong_buzz", "ambient_night_loop", "clock_tick_loop"]
 }
 ];
 
@@ -483,7 +545,7 @@ function brief(g) {
 > Generated from \`tools/scaffold-games.js\`. Do not edit this file. If something is missing or wrong, write it in \`games/${g.id}/NEEDS.md\` and Claude will update the brief and the engine.
 
 **Players:** ${g.min === g.max ? g.min : g.min + " to " + g.max}   **Modes:** ${g.modes.map(m => ({pass: "pass the phone", room: "own phones (room code, later)", solo: "single player"}[m])).join(", ")}
-**Owner split:** Antigravity builds \`games/${g.id}/index.html\`, art, fixtures and content. Claude writes \`games/${g.id}/engine.js\` and its tests. Read \`docs/game-contract.md\` first.
+**Owner split:** Antigravity builds \`games/${g.id}/index.html\`, art, fixtures and content. ${g.engineReady ? "Claude has **already written and tested** \`games/" + g.id + "/engine.js\` (run \`node games/" + g.id + "/test-engine.js\`), so build against the real engine from the start; fixtures are still welcome for screenshots." : "Claude writes \`games/" + g.id + "/engine.js\` and its tests."} Read \`docs/game-contract.md\` first.
 
 ${g.pitch}
 
@@ -538,9 +600,9 @@ ${bullets(g.events.map(e => "`" + e + "`"))}
 
 Hidden information: ${g.hidden}
 
-The shapes above are the contract. Claude implements the engine to match. Build the frontend against fixtures in \`games/${g.id}/fixtures/\` (one JSON file per phase containing a sample \`view\`), then switch to the real engine once \`engine.js\` exists. Use \`PartyGames.createLocal(GameEngine, config)\` from \`platform/transport.js\`.
+The shapes above are the contract. ${g.engineReady ? "The engine already matches them (see `engine.js`; its tests show every case)." : "Claude implements the engine to match."} ${g.engineReady ? "Build against the real engine; to screenshot a state quickly, write a sample \`view\` to \`games/" + g.id + "/fixtures/<phase>.json\`." : "Build the frontend against fixtures in \`games/" + g.id + "/fixtures/\` (one JSON file per phase containing a sample \`view\`), then switch to the real engine once \`engine.js\` exists."} Use \`PartyGames.createLocal(GameEngine, config)\` from \`platform/transport.js\`.
 
-## Content to write
+${g.reference ? '## Reference\n\n' + g.reference + '\n\n' : ''}## Content to write
 
 ${g.content.length ? bullets(g.content) : "None."}
 
@@ -595,6 +657,7 @@ function manifest(g) {
 }
 
 function main() {
+  G.sort((a, b) => (b.id === "manor") - (a.id === "manor"));   /* the author's own game leads the shelf */
   const registry = [];
   PLAYABLE.forEach(p => registry.push(p));
   G.forEach(g => {
@@ -608,7 +671,7 @@ function main() {
   let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
   registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });
   /* games without built-in cover art on the home page stay hidden until a cover exists */
-  const HAS_BUILTIN = new Set(["derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
+  const HAS_BUILTIN = new Set(["manor", "derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
   registry.forEach(r => { if (r.hidden == null && !HAS_BUILTIN.has(r.id)) r.hidden = true; });
   w(f, JSON.stringify({note: "Registry for the home page. Set status to 'playable' when a game ships; set 'cover' to a generated cover image path; remove 'hidden' to show a game on the shelf.", games: registry}, null, 2) + "\n");
   console.log(G.length + " game workspaces, " + registry.length + " registry entries");
