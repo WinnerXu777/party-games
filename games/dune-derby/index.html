@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dune Derby</title>
+<meta name="claude:search" content="Dune Derby is a camel-racing betting party game for two to six players sharing one phone. Five camels race across a desert track, hop over and stack on each other, and you bet coins on which will lead each leg and who wins the whole race. It has animated hopping camels, a dice pyramid, desert tiles and a sunset look, in the style of camel race board games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b1a12; --card:#3a2418; --card2:#4a2f20; --cream:#fff4df; --gold:#ffc24d; --muted:#d8b98f;
+    --good:#7bd88f; --bad:#ff8a80; --ground:46px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:Nunito,system-ui,sans-serif; color:var(--cream); background:#1f130d; min-height:100vh; min-height:100dvh}
+  h1,h2,h3,.disp{font-family:"Lilita One",Nunito,sans-serif; font-weight:400; letter-spacing:.01em}
+  button{font:inherit; color:inherit; cursor:pointer}
+  button:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .hidden{display:none!important}
+  .app{max-width:560px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; position:relative; padding-bottom:env(safe-area-inset-bottom)}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+
+  /* ---------- setup ---------- */
+  #setup{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:28px 22px; gap:18px;
+    background:radial-gradient(500px 360px at 50% 0, rgba(255,170,90,.35), transparent 70%), #1f130d}
+  .logo{font-size:clamp(46px,14vw,74px); line-height:.95; color:var(--gold); text-shadow:0 4px 0 #8a4a14, 0 10px 24px rgba(0,0,0,.4)}
+  .logo small{display:block; color:var(--cream); font-size:.42em; text-shadow:0 3px 0 #6b3a14; letter-spacing:.08em}
+  .tag{color:var(--muted); max-width:34ch; margin:0}
+  .parade{display:flex; gap:2px; justify-content:center; margin:6px 0}
+  .parade .pc{width:62px; height:50px}
+  .stepper{display:flex; align-items:center; gap:14px; background:var(--card); border-radius:999px; padding:6px}
+  .stepper button{width:44px; height:44px; border-radius:50%; border:0; background:var(--card2); font-size:24px; font-weight:800}
+  .stepper b{min-width:150px; font-size:18px}
+  .btn{border:0; border-radius:16px; padding:14px 22px; font-weight:800; font-size:17px; background:var(--card2); color:var(--cream)}
+  .btn:hover{filter:brightness(1.15)}
+  .btn:disabled{opacity:.45; cursor:default; filter:none}
+  .btn.primary{background:linear-gradient(#ffd36e,#ffb02e); color:#3a2000; box-shadow:0 4px 0 #b36f0b}
+  .btn.primary:active{transform:translateY(2px); box-shadow:0 2px 0 #b36f0b}
+  .btn.wide{width:100%; max-width:320px}
+  .linkish{background:none; border:0; color:var(--muted); text-decoration:underline; font-weight:700}
+
+  /* ---------- game ---------- */
+  #game{display:flex; flex-direction:column; flex:1}
+  .hud{display:flex; align-items:center; gap:10px; padding:10px 12px; background:#2a190f}
+  .badge{background:var(--gold); color:#3a2000; border-radius:999px; padding:3px 12px; font-family:"Lilita One"; font-size:15px}
+  .dice{display:flex; gap:6px; margin:0 auto; align-items:center}
+  .dice i{width:20px; height:20px; border-radius:6px; display:grid; place-items:center; font:800 11px Nunito; color:#fff; font-style:normal; transition:opacity .3s, transform .3s}
+  .dice i.used{opacity:.25; transform:scale(.8)}
+  .iconbtn{width:36px; height:36px; border-radius:50%; border:0; background:var(--card2); font-weight:800}
+
+  .world{position:relative; height:330px; overflow:hidden; background:#ffb27a}
+  .world>.layer{position:absolute; left:0; right:0; pointer-events:none}
+  .sky{top:0; bottom:0; background:linear-gradient(#ffd7a4 0%, #ff9c6a 62%, #ffcf8f 100%) center/cover}
+  .sun{position:absolute; right:14%; top:26px; width:70px; height:70px; border-radius:50%; background:radial-gradient(circle at 40% 40%, #fff7c4, #ffd55c 60%, #ffb830); box-shadow:0 0 60px 20px rgba(255,220,120,.55)}
+  .far,.near{bottom:0; background-repeat:repeat-x; background-position:0 100%}
+  .far{height:190px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200' viewBox='0 0 600 200'%3E%3Cpath d='M0 120 Q75 60 150 108 T300 96 T450 112 T600 120 V200 H0Z' fill='%23f1b17c'/%3E%3C/svg%3E"); background-size:600px 200px}
+  .near{height:130px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='140' viewBox='0 0 500 140'%3E%3Cpath d='M0 80 Q60 30 130 72 T250 64 T380 78 T500 80 V140 H0Z' fill='%23e39a58'/%3E%3C/svg%3E"); background-size:500px 140px}
+  .scroller{position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none}
+  .scroller::-webkit-scrollbar{display:none}
+  .track{position:relative; height:100%}
+  .track::before{content:""; position:absolute; left:0; right:0; bottom:0; height:var(--ground); background:linear-gradient(#e9b068 0 6px, #d69245 6px); box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
+  .cell{position:absolute; top:0; bottom:0; border-right:2px dashed rgba(110,60,20,.18)}
+  .cell .num{position:absolute; left:0; right:0; bottom:8px; text-align:center; font:800 13px Nunito; color:rgba(70,35,10,.75)}
+  .cell.start .num::after{content:""}
+  .cell.valid{background:rgba(255,255,255,.28); outline:3px solid var(--gold); outline-offset:-3px; cursor:pointer; animation:glow 1s ease-in-out infinite alternate; z-index:60}
+  @keyframes glow{from{background:rgba(255,255,255,.12)}to{background:rgba(255,255,255,.4)}}
+  .cell.fin{border-right:0}
+  .cell.fin::before{content:""; position:absolute; left:0; top:0; bottom:var(--ground); width:22px; background:repeating-conic-gradient(#fff 0 25%, #2b1a12 0 50%) 0 0/11px 11px; box-shadow:2px 0 0 rgba(43,26,18,.5)}
+  .cell.fin .num{left:28px; right:auto; width:auto; bottom:auto; top:10px; background:#2b1a12; color:#fff; font:400 12px "Lilita One"; padding:2px 7px; border-radius:6px}
+  .startlbl{position:absolute; left:6px; top:12px; font:400 14px "Lilita One"; color:rgba(70,35,10,.6)}
+  .camel{position:absolute; left:0; bottom:calc(var(--ground) - 8px); width:68px; height:54px; transform-origin:50% 100%; will-change:transform}
+  .camel .csvg,.camel img.still{width:100%; height:100%; display:block; object-fit:contain; transform-origin:50% 100%}
+  .camel .csvg{animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{50%{transform:scale(1.025,.975)}}
+  .csvg .leg{transform-box:fill-box; transform-origin:50% 0}
+  .running .la{animation:gal .18s ease-in-out infinite alternate}
+  .running .lb{animation:gal .18s ease-in-out infinite alternate-reverse}
+  @keyframes gal{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+  .camel .runspr{display:none; width:100%; height:100%; background-size:400% 100%; background-repeat:no-repeat}
+  .camel.hasrun.running .runspr{display:block; animation:runstrip .36s linear infinite}
+  .camel.hasrun.running .still,.camel.hasrun.running .csvg{display:none}
+  @keyframes runstrip{0%,24.9%{background-position:0 0}25%,49.9%{background-position:33.333% 0}50%,74.9%{background-position:66.666% 0}75%,100%{background-position:100% 0}}
+  .camel.cheer{animation:cheer .5s ease-in-out 4}
+  @keyframes cheer{50%{margin-bottom:34px}}
+  .puff{position:absolute; bottom:calc(var(--ground) - 4px); width:30px; height:20px; border-radius:50%; background:rgba(255,236,200,.85); animation:puff .55s ease-out forwards; pointer-events:none; z-index:5}
+  @keyframes puff{from{transform:scale(.3); opacity:.9}to{transform:scale(2.2,1.4) translateY(-6px); opacity:0}}
+  .tilemark{position:absolute; bottom:calc(var(--ground) - 2px); width:72px; height:46px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; pointer-events:none; z-index:4; font-weight:800; line-height:1}
+  .tilemark span{font-size:26px}
+  .tilemark img{height:34px}
+  .tilemark b{font:400 13px "Lilita One"; padding:1px 7px; border-radius:8px; background:rgba(43,26,18,.85); color:#fff; margin-top:-2px}
+  .tilemark.oasis b{color:#9df3a8}.tilemark.sand b{color:#ffb4a0}
+  .tilemark i{position:absolute; top:0; right:6px; font-style:normal; font-size:12px; background:#fff; color:#2b1a12; border-radius:50%; width:18px; height:18px; display:grid; place-items:center}
+
+  .bigdie{position:absolute; left:50%; top:46%; width:92px; height:92px; margin:-46px 0 0 -46px; border-radius:22px; display:grid; place-items:center; color:#fff; font:400 58px "Lilita One"; box-shadow:0 10px 0 rgba(0,0,0,.25), inset 0 0 0 5px rgba(255,255,255,.5); z-index:100; animation:diepop .6s cubic-bezier(.2,1.4,.4,1) both}
+  .bigdie small{position:absolute; bottom:-30px; left:50%; transform:translateX(-50%); font:800 14px Nunito; white-space:nowrap; background:rgba(43,26,18,.85); border-radius:999px; padding:3px 12px}
+  .bigdie.out{animation:dieout .25s ease-in both}
+  @keyframes diepop{from{transform:scale(0) rotate(-300deg)}to{transform:scale(1) rotate(0)}}
+  @keyframes dieout{to{transform:scale(.4) translateY(-60px); opacity:0}}
+  .toast{position:absolute; left:50%; top:10px; transform:translateX(-50%) translateY(-20px); background:rgba(43,26,18,.92); padding:7px 16px; border-radius:999px; font-weight:800; font-size:14px; opacity:0; transition:.25s; z-index:120; white-space:nowrap; pointer-events:none}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .floaty{position:fixed; font:400 20px "Lilita One"; z-index:300; pointer-events:none; animation:floaty 1s ease-out forwards; text-shadow:0 2px 0 rgba(0,0,0,.5)}
+  @keyframes floaty{from{transform:translateY(0); opacity:1}to{transform:translateY(-46px); opacity:0}}
+  .banner{position:absolute; left:8px; right:8px; bottom:8px; z-index:130; background:var(--gold); color:#3a2000; border-radius:14px; padding:8px 12px; font-weight:800; display:flex; align-items:center; gap:10px; justify-content:space-between}
+  .banner button{border:0; background:#3a2000; color:#fff; border-radius:10px; padding:6px 12px; font-weight:800}
+
+  .minimap{position:relative; height:26px; background:#2a190f; border-bottom:1px solid #4a2f20; margin:0}
+  .minimap .tick{position:absolute; top:0; bottom:0; width:1px; background:rgba(255,255,255,.08)}
+  .minimap .fl{position:absolute; right:0; top:0; bottom:0; width:6%; background:repeating-conic-gradient(#fff 0 25%, #222 0 50%) 0 0/6px 6px; opacity:.7}
+  .minimap .dot{position:absolute; width:14px; height:14px; margin-left:-7px; border-radius:50%; border:2px solid #fff; transition:left .4s ease, bottom .3s}
+
+  .players{display:flex; gap:8px; padding:10px 12px; overflow-x:auto; scrollbar-width:none}
+  .pl{flex:none; min-width:96px; background:var(--card); border-radius:14px; padding:8px 10px; border:2px solid transparent; position:relative}
+  .pl.on{border-color:var(--gold); background:var(--card2)}
+  .pl .top{display:flex; align-items:center; gap:6px; font-weight:800; font-size:14px}
+  .pl .sym{width:22px; height:22px; border-radius:50%; background:#fff; color:#2b1a12; display:grid; place-items:center; font-size:12px}
+  .pl .coin{margin-top:2px; font:400 18px "Lilita One"; color:var(--gold)}
+  .pl .chips{display:flex; gap:4px; margin-top:4px; min-height:16px; flex-wrap:wrap}
+  .pl .chips i{font:800 11px Nunito; font-style:normal; border-radius:5px; padding:1px 6px; color:#fff}
+  .pl .chips em{font-style:normal; font-size:11px; color:var(--muted)}
+
+  .actions{padding:4px 12px 14px; display:flex; flex-direction:column; gap:10px; margin-top:auto; position:relative}
+  .turn{display:flex; align-items:center; gap:8px; font:400 20px "Lilita One"}
+  .turn .sym{width:28px; height:28px; border-radius:50%; background:#fff; color:#2b1a12; display:grid; place-items:center; font-size:15px; font-family:Nunito; font-weight:800}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .grid3 .btn{padding:10px 4px; font-size:14.5px; line-height:1.15}
+  .grid3 .btn small{display:block; font-weight:700; font-size:10.5px; opacity:.8; margin-top:3px}
+  #rollBtn{display:flex; align-items:center; justify-content:center; gap:10px; font-size:19px; width:100%}
+  .pyr{width:30px; height:26px}
+  .shake{animation:shk .45s ease-in-out}
+  @keyframes shk{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-6px) rotate(-3deg)}40%{transform:translateX(6px) rotate(3deg)}60%{transform:translateX(-4px) rotate(-2deg)}80%{transform:translateX(4px) rotate(2deg)}}
+  .peek{position:relative}
+  .peekpop{position:absolute; bottom:110%; left:0; right:0; background:#fff; color:var(--ink); border-radius:12px; padding:10px 12px; font-weight:800; font-size:14px; box-shadow:0 8px 24px rgba(0,0,0,.4); z-index:20}
+
+  /* ---------- sheet + overlay ---------- */
+  .scrim{position:fixed; inset:0; background:rgba(10,5,2,.6); z-index:200; display:flex; align-items:flex-end; justify-content:center}
+  .scrim.center{align-items:center; padding:16px}
+  .sheet{width:100%; max-width:560px; background:#33201a; border-radius:22px 22px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); animation:up .22s ease-out; max-height:88vh; overflow:auto}
+  .scrim.center .sheet{border-radius:22px; animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes up{from{transform:translateY(40px); opacity:0}}
+  @keyframes pop{from{transform:scale(.85); opacity:0}}
+  .sheet h2{margin:0 0 4px; font-size:24px; color:var(--gold)}
+  .sheet p.note{color:var(--muted); font-size:14px; margin:4px 0 12px}
+  .sheet .close{float:right; width:34px; height:34px; border-radius:50%; border:0; background:var(--card2); font-weight:800}
+  .row{display:flex; align-items:center; gap:12px; width:100%; border:0; background:var(--card2); border-radius:14px; padding:8px 14px; margin:6px 0; text-align:left; font-size:17px}
+  .row:disabled{opacity:.4}
+  .row .mini{width:56px; height:44px; flex:none}
+  .row b{flex:1}
+  .row .val{font:400 22px "Lilita One"; background:var(--gold); color:#3a2000; border-radius:10px; min-width:38px; text-align:center; padding:2px 8px}
+  .seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px}
+  .seg button{border:0; border-radius:12px; padding:10px; font-weight:800; background:var(--card2)}
+  .seg button[aria-pressed="true"]{background:var(--gold); color:#3a2000}
+  .big2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .big2 .btn{padding:16px 10px; font-size:17px}
+  .big2 .btn span{display:block; font-size:26px}
+  .big2 .btn small{display:block; font-weight:700; font-size:12px; opacity:.8; margin-top:4px}
+  ol.how{padding-left:20px; margin:8px 0 14px} ol.how li{margin:7px 0; line-height:1.35}
+  table.res{width:100%; border-collapse:collapse; margin:8px 0 14px}
+  table.res td{padding:6px 4px; border-bottom:1px solid rgba(255,255,255,.1); font-weight:700}
+  table.res td:last-child{text-align:right; font:400 20px "Lilita One"}
+  .pos{color:var(--good)}.neg{color:var(--bad)}
+  .rank{display:flex; gap:6px; justify-content:center; margin:8px 0 12px}
+  .rank div{text-align:center; font-size:12px; font-weight:800}
+  .rank .pc{width:56px; height:44px}
+  .winner{font-size:30px; text-align:center; color:var(--gold); margin:0}
+  .sub{text-align:center; color:var(--muted); margin:2px 0 8px; font-weight:700}
+  .conf{position:fixed; top:-12px; width:10px; height:14px; z-index:400; pointer-events:none; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .ribbon{position:absolute; top:8px; left:8px; z-index:110; background:rgba(43,26,18,.85); border-radius:999px; padding:3px 12px; font-weight:800; font-size:12px}
+  @media (prefers-reduced-motion:reduce){.csvg,.camel .csvg{animation:none!important}.cell.valid{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="setup">
+    <h1 class="logo">Dune<br>Derby<small>CAMEL RACING PARTY GAME</small></h1>
+    <div class="parade" id="parade"></div>
+    <p class="tag">Five camels. One finish line. Bet on the winners, trip up your friends, and pass the phone.</p>
+    <div class="stepper"><button id="minus" aria-label="Fewer players">−</button><b id="pcount">3 players</b><button id="plus" aria-label="More players">+</button></div>
+    <button class="btn primary wide" id="start">Start the race</button>
+    <button class="btn wide" id="demo">Watch a demo race</button>
+    <button class="linkish" id="howSetup">How to play</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="hud">
+      <span class="badge" id="leg">Leg 1</span>
+      <div class="dice" id="dice" aria-label="Dice left in the pyramid"></div>
+      <button class="iconbtn" id="helpBtn" aria-label="How to play">?</button>
+      <button class="iconbtn" id="quitBtn" aria-label="Leave race">✕</button>
+    </div>
+    <div class="world" id="world">
+      <div class="layer sky" id="sky"><div class="sun"></div></div>
+      <div class="layer far" id="far"></div>
+      <div class="layer near" id="near"></div>
+      <div class="scroller" id="scroller"><div class="track" id="track"></div></div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="minimap" id="minimap" aria-hidden="true"></div>
+    <div class="players" id="players"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+</div>
+<div class="sr" id="sr" aria-live="polite"></div>
+
+<script>
+/*ENGINE_START*/
+const Engine = (() => {
+  const TRACK = 16, FINISH = TRACK + 1;
+  const CAMELS = [
+    {id:"poppy",  name:"Poppy",  color:"#e63946"},
+    {id:"indigo", name:"Indigo", color:"#2f6fed"},
+    {id:"jade",   name:"Jade",   color:"#1fa971"},
+    {id:"plum",   name:"Plum",   color:"#8e44ad"},
+    {id:"sunny",  name:"Sunny",  color:"#f2b705"}
+  ];
+  const LEG_TILES = [5, 3, 2];
+  const RACE_PAYOUT = [8, 5, 3, 2, 1];
+  const rint = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+  const snap = g => g.cells.map(c => c.slice());
+  const advance = g => { g.turn = (g.turn + 1) % g.n; };
+
+  function newGame(n, rng = Math.random) {
+    const g = {
+      n, coins: Array(n).fill(3), turn: 0, leg: 1, over: false,
+      cells: Array.from({length: FINISH + 1}, () => []),   // cells[1..16] = stacks bottom->top, cells[17] = finish
+      pyramid: [0, 1, 2, 3, 4],
+      legTiles: CAMELS.map(() => LEG_TILES.slice()),
+      legBets: [], tiles: Array(n).fill(null),
+      winnerBets: [], loserBets: []
+    };
+    const order = [0, 1, 2, 3, 4];
+    for (let i = order.length - 1; i > 0; i--) { const j = rint(rng, 0, i); [order[i], order[j]] = [order[j], order[i]]; }
+    for (const c of order) g.cells[rint(rng, 1, 3)].push(c);
+    return g;
+  }
+
+  function findCell(g, camel) {
+    for (let c = 1; c <= FINISH; c++) if (g.cells[c].includes(camel)) return c;
+    throw new Error("camel missing");
+  }
+  function ranking(g) {                       // best first: furthest, then highest in its stack
+    const r = [];
+    for (let c = FINISH; c >= 1; c--) for (let i = g.cells[c].length - 1; i >= 0; i--) r.push(g.cells[c][i]);
+    return r;
+  }
+  function tileAt(g, cell) {
+    for (let i = 0; i < g.n; i++) { const t = g.tiles[i]; if (t && t.cell === cell) return {owner: i, side: t.side}; }
+    return null;
+  }
+
+  function moveStack(g, camel, steps, events) {
+    const from = findCell(g, camel);
+    const stack = g.cells[from].splice(g.cells[from].indexOf(camel));   // the camel and everyone on its back
+    const to = from + steps;
+    if (to > TRACK) {
+      g.cells[FINISH].push(...stack);
+      events.push({type: "move", stack, from, to: FINISH, cells: snap(g), reason: "roll"});
+      return;
+    }
+    g.cells[to].push(...stack);
+    events.push({type: "move", stack, from, to, cells: snap(g), reason: "roll"});
+    const t = tileAt(g, to);
+    if (!t) return;
+    g.coins[t.owner] += 1;
+    events.push({type: "tile", owner: t.owner, cell: to, side: t.side});
+    events.push({type: "coin", player: t.owner, delta: 1});
+    g.cells[to].splice(g.cells[to].length - stack.length);
+    const to2 = to + t.side;
+    if (to2 > TRACK) g.cells[FINISH].push(...stack);
+    else if (t.side > 0) g.cells[to2].push(...stack);        // oasis: land on top
+    else g.cells[to2].unshift(...stack);                     // quicksand: slide underneath
+    events.push({type: "move", stack, from: to, to: Math.min(to2, FINISH), cells: snap(g), reason: t.side > 0 ? "oasis" : "quicksand"});
+  }
+
+  function endLeg(g, events, final) {
+    const rank = ranking(g);
+    const results = g.legBets.map(b => ({
+      player: b.p, camel: b.camel, value: b.value,
+      delta: b.camel === rank[0] ? b.value : b.camel === rank[1] ? 1 : -1
+    }));
+    for (const r of results) g.coins[r.player] += r.delta;
+    events.push({type: "legEnd", leg: g.leg, ranking: rank, results, final});
+    if (!final) {
+      g.legTiles = CAMELS.map(() => LEG_TILES.slice());
+      g.legBets = []; g.tiles = Array(g.n).fill(null);
+      g.pyramid = [0, 1, 2, 3, 4]; g.leg++;
+    }
+  }
+
+  function endRace(g, events) {
+    const rank = ranking(g), winner = rank[0], loser = rank[rank.length - 1], bets = [];
+    const settle = (list, target, kind) => {
+      let k = 0;
+      for (const b of list) {
+        if (b.camel === target) { const d = RACE_PAYOUT[Math.min(k++, RACE_PAYOUT.length - 1)]; g.coins[b.p] += d; bets.push({player: b.p, camel: b.camel, kind, delta: d}); }
+        else { g.coins[b.p] -= 1; bets.push({player: b.p, camel: b.camel, kind, delta: -1}); }
+      }
+    };
+    settle(g.winnerBets, winner, "winner");
+    settle(g.loserBets, loser, "loser");
+    g.over = true;
+    events.push({type: "raceEnd", ranking: rank, winner, loser, bets, coins: g.coins.slice()});
+  }
+
+  function afterAction(g, events) {
+    if (g.cells[FINISH].length) { endLeg(g, events, true); endRace(g, events); return; }
+    if (!g.pyramid.length) endLeg(g, events, false);
+    advance(g);
+  }
+
+  function roll(g0, rng = Math.random) {
+    const g = structuredClone(g0), events = [];
+    if (g.over) throw new Error("The race is over");
+    const p = g.turn;
+    const camel = g.pyramid.splice(rint(rng, 0, g.pyramid.length - 1), 1)[0];
+    const value = rint(rng, 1, 3);
+    events.push({type: "roll", player: p, camel, value});
+    g.coins[p] += 1;
+    events.push({type: "coin", player: p, delta: 1});
+    moveStack(g, camel, value, events);
+    afterAction(g, events);
+    return {g, events};
+  }
+
+  function legBet(g0, camel) {
+    const g = structuredClone(g0);
+    if (g.over) throw new Error("The race is over");
+    if (!g.legTiles[camel].length) throw new Error("No bets left on that camel");
+    const value = g.legTiles[camel].shift(), p = g.turn;
+    g.legBets.push({p, camel, value});
+    advance(g);
+    return {g, events: [{type: "legBet", player: p, camel, value}]};
+  }
+
+  function raceBet(g0, camel, kind) {
+    const g = structuredClone(g0);
+    if (g.over) throw new Error("The race is over");
+    const list = kind === "winner" ? g.winnerBets : g.loserBets, p = g.turn;
+    if (list.some(b => b.p === p && b.camel === camel)) throw new Error("You already used that camel");
+    list.push({p, camel});
+    advance(g);
+    return {g, events: [{type: "raceBet", player: p, kind}]};
+  }
+
+  function canPlaceTile(g, cell, player = g.turn) {
+    if (cell < 2 || cell > TRACK) return false;
+    if (g.cells[cell].length) return false;
+    for (let i = 0; i < g.n; i++) {
+      if (i === player) continue;
+      const t = g.tiles[i];
+      if (t && Math.abs(t.cell - cell) <= 1) return false;
+    }
+    return true;
+  }
+
+  function placeTile(g0, cell, side) {
+    const g = structuredClone(g0);
+    if (g.over) throw new Error("The race is over");
+    if (side !== 1 && side !== -1) throw new Error("Bad tile side");
+    if (!canPlaceTile(g, cell)) throw new Error("You can't put a tile there");
+    const p = g.turn;
+    g.tiles[p] = {cell, side};
+    advance(g);
+    return {g, events: [{type: "tilePlace", player: p, cell, side}]};
+  }
+
+  return {TRACK, FINISH, CAMELS, LEG_TILES, RACE_PAYOUT, newGame, ranking, canPlaceTile, roll, legBet, raceBet, placeTile,
+          _moveStack: moveStack, _endLeg: endLeg, _endRace: endRace, _findCell: findCell};
+})();
+/*ENGINE_END*/
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const USE_GENERATED_ASSETS = true;           // the artifact build sets this to false
+const ASSET_BASE = "../../assets/generated/";
+
+(() => {
+  const {TRACK, FINISH, CAMELS} = Engine;
+  const CW = 72, CAMEL_W = 68, LH = 32, HOP = 46;
+  const SYM = ["★", "♦", "♣", "♠", "●", "▲"];
+  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T = ms => RM ? 1 : ms;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const $ = s => document.querySelector(s);
+
+  let G = null, busy = false, demo = false, nPlayers = 3, placing = null, AVAIL = new Set();
+  const camEls = [];
+
+  /* ---------- optional generated art ---------- */
+  async function loadAvailable() {
+    if (!USE_GENERATED_ASSETS || !/^https?:$/.test(location.protocol)) return;
+    try {
+      const r = await fetch(ASSET_BASE + "available.json", {cache: "no-cache"});
+      if (r.ok) AVAIL = new Set((await r.json()).files || []);
+    } catch (e) {}
+  }
+  const has = f => AVAIL.has(f);
+  const url = f => ASSET_BASE + f;
+
+  /* ---------- camel art ---------- */
+  function camelSVG(i) {
+    const c = CAMELS[i], n = i + 1;
+    return `<svg class="csvg" viewBox="0 0 100 80" aria-hidden="true">
+      <g class="tail"><path d="M18 38 C7 40 7 52 12 60" fill="none" stroke="#b9843f" stroke-width="4.5" stroke-linecap="round"/><circle cx="12" cy="61" r="4" fill="#6b4423"/></g>
+      <g class="leg la"><path d="M29 52 V69" stroke="#c48f46" stroke-width="7" stroke-linecap="round"/><circle cx="29" cy="70" r="4.2" fill="#5b3a1e"/></g>
+      <g class="leg lb"><path d="M40 52 V69" stroke="#c48f46" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="70" r="4.2" fill="#5b3a1e"/></g>
+      <g class="leg lb"><path d="M59 52 V69" stroke="#c48f46" stroke-width="7" stroke-linecap="round"/><circle cx="59" cy="70" r="4.2" fill="#5b3a1e"/></g>
+      <g class="leg la"><path d="M70 52 V69" stroke="#c48f46" stroke-width="7" stroke-linecap="round"/><circle cx="70" cy="70" r="4.2" fill="#5b3a1e"/></g>
+      <ellipse cx="46" cy="43" rx="31" ry="16" fill="#d9a55b"/>
+      <ellipse cx="46" cy="52" rx="25" ry="6" fill="#b9843f" opacity=".35"/>
+      <path d="M29 36 C29 12 59 12 61 36Z" fill="#d9a55b"/>
+      <path d="M27 33 C27 27 63 27 64 33 L62 50 C52 55 38 55 29 50Z" fill="${c.color}" stroke="#fff" stroke-width="1.6"/>
+      <circle cx="45" cy="41" r="7.2" fill="#fff"/>
+      <text x="45" y="45.2" text-anchor="middle" font-size="11" font-weight="800" fill="${c.color}" font-family="Lilita One, Nunito, sans-serif">${n}</text>
+      <path d="M69 38 C78 36 81 27 81 19" fill="none" stroke="#d9a55b" stroke-width="11.5" stroke-linecap="round"/>
+      <ellipse cx="86" cy="17" rx="10.5" ry="7.5" fill="#d9a55b"/>
+      <ellipse cx="94" cy="19.5" rx="5" ry="4.4" fill="#ecc78a"/>
+      <path d="M77 14 L90 10" stroke="${c.color}" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M80 11 L78 3 L85 8Z" fill="#b9843f"/>
+      <circle cx="87.5" cy="15" r="2" fill="#2b1a12"/><circle cx="88" cy="14.4" r=".7" fill="#fff"/>
+      <path d="M91 23 q3 2 6 0" fill="none" stroke="#6b4423" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="96" cy="18.5" r=".9" fill="#6b4423"/>
+    </svg>`;
+  }
+  function camelInner(i, pose = "") {
+    const id = CAMELS[i].id;
+    if (has(`camels/${id}.png`)) {
+      const src = pose === "cheer" && has(`camels/${id}_cheer.png`) ? `camels/${id}_cheer.png` : `camels/${id}.png`;
+      const run = has(`camels/${id}_run.png`) ? `<div class="runspr" style="background-image:url(${url(`camels/${id}_run.png`)})"></div>` : "";
+      return `<img class="still" alt="" src="${url(src)}">${run}`;
+    }
+    return camelSVG(i);
+  }
+  const miniCamel = i => `<div class="mini pc">${camelInner(i)}</div>`;
+
+  /* ---------- track ---------- */
+  const cx = c => (c - 1) * CW + (CW - CAMEL_W) / 2;
+  const tf = (x, y, sx = 1, sy = 1) => `translate(${x}px,${-y}px) scale(${sx},${sy})`;
+
+  function applyBackgrounds() {
+    if (has("backgrounds/sky.png")) $("#sky").style.backgroundImage = `url(${url("backgrounds/sky.png")})`;
+    if (has("backgrounds/dunes_far.png")) { const f = $("#far"); f.style.backgroundImage = `url(${url("backgrounds/dunes_far.png")})`; f.style.backgroundSize = "auto 100%"; }
+    if (has("backgrounds/dunes_near.png")) { const f = $("#near"); f.style.backgroundImage = `url(${url("backgrounds/dunes_near.png")})`; f.style.backgroundSize = "auto 100%"; }
+  }
+
+  function buildTrack() {
+    const tr = $("#track"); tr.innerHTML = "";
+    tr.style.width = FINISH * CW + "px";
+    for (let c = 1; c <= FINISH; c++) {
+      const d = document.createElement("div");
+      d.className = "cell" + (c === FINISH ? " fin" : "");
+      d.dataset.cell = c; d.style.left = (c - 1) * CW + "px"; d.style.width = CW + "px";
+      d.innerHTML = `<span class="num">${c === FINISH ? "FINISH" : c}</span>`;
+      tr.appendChild(d);
+    }
+    tr.insertAdjacentHTML("beforeend", `<span class="startlbl">START ➜</span><div id="tilelayer"></div>`);
+    camEls.length = 0;
+    CAMELS.forEach((c, i) => {
+      const e = document.createElement("div");
+      e.className = "camel" + (has(`camels/${c.id}_run.png`) ? " hasrun" : "");
+      e.innerHTML = camelInner(i); e._x = 0; e._y = 0;
+      e.setAttribute("aria-label", c.name);
+      tr.appendChild(e); camEls[i] = e;
+    });
+    const mm = $("#minimap"); mm.innerHTML = '<div class="fl"></div>';
+    for (let c = 1; c < FINISH; c++) mm.insertAdjacentHTML("beforeend", `<div class="tick" style="left:${(c / FINISH) * 100}%"></div>`);
+    CAMELS.forEach((c, i) => mm.insertAdjacentHTML("beforeend", `<div class="dot" id="dot${i}" style="background:${c.color}"></div>`));
+    $("#scroller").scrollLeft = 0;
+  }
+
+  function place(cam, c, lvl) {
+    const e = camEls[cam], x = cx(c), y = lvl * LH;
+    e._x = x; e._y = y; e.style.transform = tf(x, y); e.style.zIndex = 10 + lvl;
+  }
+  function layout(cells) {
+    cells.forEach((stack, c) => stack.forEach((cam, lvl) => place(cam, c, lvl)));
+    cells.forEach((stack, c) => stack.forEach((cam, lvl) => {
+      const d = $("#dot" + cam); if (!d) return;
+      d.style.left = ((c - 0.5) / FINISH) * 100 + "%"; d.style.bottom = 3 + lvl * 3 + "px"; d.style.zIndex = lvl;
+    }));
+  }
+  async function glideTo(e, x, y, ms) {
+    const x0 = e._x, y0 = e._y;
+    e._x = x; e._y = y; e.style.transform = tf(x, y);
+    if (x0 === x && y0 === y) return;
+    await e.animate([{transform: tf(x0, y0)}, {transform: tf(x, y)}], {duration: ms, easing: "ease-out"}).finished.catch(() => {});
+  }
+
+  /* ---------- animation ---------- */
+  async function hopOnce(e, x1, y1) {
+    const x0 = e._x, y0 = e._y, lift = Math.max(y0, y1) + HOP;
+    e._x = x1; e._y = y1; e.style.transform = tf(x1, y1);
+    await e.animate([
+      {transform: tf(x0, y0, 1, 1)},
+      {transform: tf((x0 + x1) / 2, lift, .94, 1.1), offset: .45},
+      {transform: tf(x1, y1, 1.1, .88), offset: .92},
+      {transform: tf(x1, y1, 1, 1)}
+    ], {duration: T(300), easing: "ease-in-out"}).finished.catch(() => {});
+  }
+  function puff(x) {
+    const p = document.createElement("div"); p.className = "puff"; p.style.left = x + "px";
+    $("#track").appendChild(p); setTimeout(() => p.remove(), 600);
+  }
+  function follow(x) {
+    const s = $("#scroller");
+    s.scrollTo({left: Math.max(0, x - s.clientWidth * .5), behavior: RM ? "auto" : "smooth"});
+  }
+  async function animateMove(ev) {
+    const target = {};
+    ev.cells.forEach((st, c) => st.forEach((cam, l) => target[cam] = {c, l}));
+    const cams = ev.stack.map(i => camEls[i]);
+    const steps = Math.max(1, Math.abs(ev.to - ev.from));
+    const dir = ev.to >= ev.from ? 1 : -1;
+    const start = cams.map(e => ({x: e._x, y: e._y}));
+    cams.forEach(e => e.classList.add("running"));
+    for (let k = 1; k <= steps; k++) {
+      const last = k === steps;
+      follow(start[0].x + dir * k * CW + CAMEL_W / 2);
+      await Promise.all(cams.map((e, i) => {
+        const t = target[ev.stack[i]];
+        const x1 = last ? cx(t.c) : start[i].x + dir * k * CW;
+        const y1 = start[i].y + (t.l * LH - start[i].y) * (k / steps);
+        return hopOnce(e, x1, y1);
+      }));
+      puff(cx(ev.from + dir * k) + CAMEL_W / 2 - 15);
+    }
+    cams.forEach(e => e.classList.remove("running"));
+    // others that were pushed up/down glide into place
+    await Promise.all(camEls.map((e, i) => {
+      if (ev.stack.includes(i)) return null;
+      const t = target[i]; return t ? glideTo(e, cx(t.c), t.l * LH, T(220)) : null;
+    }));
+    layout(ev.cells);
+    $("#sr").textContent = `${ev.stack.map(i => CAMELS[i].name).join(" and ")} moved to space ${Math.min(ev.to, TRACK)}`;
+  }
+
+  function toast(msg, ms = 1500) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+  }
+  function floaty(text, color, anchor) {
+    const r = anchor.getBoundingClientRect(), f = document.createElement("div");
+    f.className = "floaty"; f.textContent = text; f.style.color = color;
+    f.style.left = r.left + r.width / 2 - 20 + "px"; f.style.top = r.top + "px";
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+  }
+  function setCoinText(p, v) { const e = $(`.pl[data-i="${p}"] .coin`); if (e) e.textContent = "🪙 " + v; }
+  function confetti() {
+    if (RM) return;
+    const cols = ["#ffc24d", "#e63946", "#2f6fed", "#1fa971", "#8e44ad", "#fff"];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement("div"); c.className = "conf";
+      c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % cols.length];
+      c.style.animationDuration = 2 + Math.random() * 2.2 + "s"; c.style.animationDelay = Math.random() * .8 + "s";
+      document.body.appendChild(c); setTimeout(() => c.remove(), 5200);
+    }
+  }
+
+  async function showDie(ev) {
+    const c = CAMELS[ev.camel], d = document.createElement("div");
+    d.className = "bigdie"; d.style.background = c.color;
+    d.innerHTML = `${ev.value}<small>${c.name} runs ${ev.value}</small>`;
+    $("#world").appendChild(d);
+    const pb = $("#rollBtn"); if (pb) { pb.classList.add("shake"); setTimeout(() => pb.classList.remove("shake"), 500); }
+    await sleep(T(950));
+    d.classList.add("out"); await sleep(T(250)); d.remove();
+  }
+
+  /* ---------- overlays ---------- */
+  function scrim(html, center = true) {
+    const s = document.createElement("div"); s.className = "scrim" + (center ? " center" : "");
+    s.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+    document.body.appendChild(s); return s;
+  }
+  function closeScrims() { document.querySelectorAll(".scrim").forEach(s => s.remove()); }
+  const rankRow = ranking => `<div class="rank">${ranking.map((c, i) => `<div>${miniCamel(c)}${["🥇", "🥈", "3rd", "4th", "5th"][i]}</div>`).join("")}</div>`;
+
+  function showLegEnd(ev) {
+    if (ev.final && !ev.results.length) return Promise.resolve();
+    if (demo) { toast(`Leg ${ev.leg} complete`, 1200); return sleep(T(900)); }
+    const rows = ev.results.length
+      ? ev.results.map(r => `<tr><td>${SYM[r.player]} Player ${r.player + 1} · ${CAMELS[r.camel].name} (${r.value})</td><td class="${r.delta > 0 ? "pos" : "neg"}">${r.delta > 0 ? "+" : ""}${r.delta}</td></tr>`).join("")
+      : `<tr><td>Nobody placed a leg bet this leg.</td><td></td></tr>`;
+    return new Promise(res => {
+      const s = scrim(`<h2>Leg ${ev.leg} complete</h2>${rankRow(ev.ranking)}<table class="res">${rows}</table><button class="btn primary wide" style="max-width:none" id="go">${ev.final ? "See the finish" : "Next leg"}</button>`);
+      s.querySelector("#go").onclick = () => { s.remove(); res(); };
+    });
+  }
+
+  async function showRaceEnd(ev) {
+    camEls[ev.winner].classList.add("cheer");
+    const wi = camEls[ev.winner].querySelector("img.still");
+    if (wi && has(`camels/${CAMELS[ev.winner].id}_cheer.png`)) wi.src = url(`camels/${CAMELS[ev.winner].id}_cheer.png`);
+    confetti(); await sleep(T(1400));
+    if (demo) {
+      const s = scrim(`<p class="winner disp">🏁 ${CAMELS[ev.winner].name} wins!</p><p class="sub">${CAMELS[ev.loser].name} finished last.</p><button class="btn primary wide" style="max-width:none" id="again">Race again</button><button class="btn wide" style="max-width:none;margin-top:8px" id="home">Back to start</button>`);
+      s.querySelector("#again").onclick = () => { s.remove(); startDemo(); };
+      s.querySelector("#home").onclick = () => { s.remove(); toSetup(); };
+      return;
+    }
+    const order = ev.coins.map((c, i) => ({i, c})).sort((a, b) => b.c - a.c);
+    const best = order[0].c;
+    const bets = ev.bets.length
+      ? ev.bets.map(b => `<tr><td>${SYM[b.player]} Player ${b.player + 1} · ${b.kind === "winner" ? "Winner" : "Last"}: ${CAMELS[b.camel].name}</td><td class="${b.delta > 0 ? "pos" : "neg"}">${b.delta > 0 ? "+" : ""}${b.delta}</td></tr>`).join("")
+      : `<tr><td>No secret bets were placed.</td><td></td></tr>`;
+    const stand = order.map((o, k) => `<tr><td>${k === 0 || o.c === best ? "🏆" : k + 1 + "."} ${SYM[o.i]} Player ${o.i + 1}</td><td>🪙 ${o.c}</td></tr>`).join("");
+    const s = scrim(`<p class="winner disp">🏁 ${CAMELS[ev.winner].name} wins!</p><p class="sub">${CAMELS[ev.loser].name} finished last.</p>${rankRow(ev.ranking)}
+      <h2 style="font-size:19px">Secret bets revealed</h2><table class="res">${bets}</table>
+      <h2 style="font-size:19px">Final coins</h2><table class="res">${stand}</table>
+      <button class="btn primary wide" style="max-width:none" id="again">Play again</button>
+      <button class="btn wide" style="max-width:none;margin-top:8px" id="home">Back to start</button>`);
+    s.querySelector("#again").onclick = () => { s.remove(); startGame(G.n); };
+    s.querySelector("#home").onclick = () => { s.remove(); toSetup(); };
+  }
+
+  async function play(events) {
+    for (const ev of events) {
+      if (ev.type === "roll") await showDie(ev);
+      else if (ev.type === "move") await animateMove(ev);
+      else if (ev.type === "tile") {
+        const e = $(`.cell[data-cell="${ev.cell}"]`); if (e) floaty(ev.side > 0 ? "🌴 +1" : "🌀 +1", "#fff", e);
+        await sleep(T(250));
+      }
+      else if (ev.type === "coin") {
+        const anchor = $(`.pl[data-i="${ev.player}"]`);
+        if (anchor) { floaty("+" + ev.delta + " 🪙", "#ffc24d", anchor); const cur = parseInt(($(`.pl[data-i="${ev.player}"] .coin`) || {}).textContent.replace(/\D/g, "")) || 0; setCoinText(ev.player, cur + ev.delta); }
+      }
+      else if (ev.type === "legBet") toast(`${CAMELS[ev.camel].name} · leg bet ${ev.value}`);
+      else if (ev.type === "raceBet") toast("Secret bet placed 🤫");
+      else if (ev.type === "tilePlace") toast(ev.side > 0 ? "Oasis placed 🌴" : "Quicksand placed 🌀");
+      else if (ev.type === "legEnd") await showLegEnd(ev);
+      else if (ev.type === "raceEnd") await showRaceEnd(ev);
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function renderDice() {
+    $("#dice").innerHTML = CAMELS.map((c, i) => `<i class="${G.pyramid.includes(i) ? "" : "used"}" style="background:${c.color}">${G.pyramid.includes(i) ? "" : "✓"}</i>`).join("");
+    $("#leg").textContent = "Leg " + G.leg;
+  }
+  function renderTiles() {
+    const L = $("#tilelayer"); L.innerHTML = "";
+    G.tiles.forEach((t, owner) => {
+      if (!t) return;
+      const m = document.createElement("div");
+      m.className = "tilemark " + (t.side > 0 ? "oasis" : "sand"); m.style.left = (t.cell - 1) * CW + "px";
+      const art = t.side > 0 ? "tiles/oasis.png" : "tiles/quicksand.png";
+      m.innerHTML = (has(art) ? `<img alt="" src="${url(art)}">` : `<span>${t.side > 0 ? "🌴" : "🌀"}</span>`) + `<b>${t.side > 0 ? "+1" : "−1"}</b><i>${SYM[owner]}</i>`;
+      L.appendChild(m);
+    });
+  }
+  function renderPlayers() {
+    $("#players").innerHTML = G.coins.map((c, i) => {
+      const chips = G.legBets.filter(b => b.p === i).map(b => `<i style="background:${CAMELS[b.camel].color}">${b.value}</i>`).join("");
+      const tile = G.tiles[i] ? `<em>${G.tiles[i].side > 0 ? "🌴" : "🌀"}@${G.tiles[i].cell}</em>` : "";
+      return `<div class="pl ${i === G.turn && !G.over ? "on" : ""}" data-i="${i}"><div class="top"><span class="sym">${SYM[i]}</span>P${i + 1}</div><div class="coin">🪙 ${c}</div><div class="chips">${chips}${tile}</div></div>`;
+    }).join("");
+    const on = $(".pl.on"); if (on) on.scrollIntoView({inline: "nearest", block: "nearest"});
+  }
+  function renderActions() {
+    const a = $("#actions");
+    if (demo) { a.innerHTML = `<button class="btn" id="stopDemo">Stop demo</button>`; $("#stopDemo").onclick = () => { demo = false; toSetup(); }; return; }
+    if (G.over) { a.innerHTML = ""; return; }
+    const p = G.turn, d = busy ? "disabled" : "";
+    a.innerHTML = `
+      <div class="turn"><span class="sym">${SYM[p]}</span> Player ${p + 1}'s turn <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
+      <button class="btn primary" id="rollBtn" ${d}><svg class="pyr" viewBox="0 0 30 26"><path d="M15 2 L28 24 H2Z" fill="#f2b35d" stroke="#8a4a14" stroke-width="2" stroke-linejoin="round"/><path d="M15 2 L15 24" stroke="#8a4a14" stroke-width="1.5"/></svg>Roll the pyramid <small style="margin:0">+1 🪙</small></button>
+      <div class="grid3">
+        <button class="btn" id="legBtn" ${d}>Leg bet<small>who leads now</small></button>
+        <button class="btn" id="raceBtn" ${d}>Race bet 🤫<small>secret pick</small></button>
+        <button class="btn" id="tileBtn" ${d}>Desert tile<small>+1 or −1 trap</small></button>
+      </div>
+      <div class="peek"><button class="btn" id="peekBtn" style="width:100%;padding:10px">👁 Hold to peek at my secret bets</button></div>`;
+    $("#rollBtn").onclick = () => perform(g => Engine.roll(g));
+    $("#legBtn").onclick = openLegSheet; $("#raceBtn").onclick = () => openRaceSheet("winner"); $("#tileBtn").onclick = openTileSheet;
+    const pb = $("#peekBtn"), peek = $(".peek");
+    const show = () => {
+      const w = G.winnerBets.filter(b => b.p === p).map(b => CAMELS[b.camel].name), l = G.loserBets.filter(b => b.p === p).map(b => CAMELS[b.camel].name);
+      const pop = document.createElement("div"); pop.className = "peekpop";
+      pop.innerHTML = `Player ${p + 1}'s secret bets<br>Winner: ${w.join(", ") || "none"}<br>Last: ${l.join(", ") || "none"}`;
+      peek.appendChild(pop);
+    };
+    const hide = () => peek.querySelectorAll(".peekpop").forEach(x => x.remove());
+    pb.addEventListener("pointerdown", show); ["pointerup", "pointerleave", "pointercancel"].forEach(t => pb.addEventListener(t, hide));
+    pb.addEventListener("contextmenu", e => e.preventDefault());
+  }
+  function refresh() { layout(G.cells); renderTiles(); renderPlayers(); renderActions(); renderDice(); }
+
+  async function perform(fn) {
+    if (busy || G.over) return;
+    busy = true; closeScrims(); renderActions();
+    try { const r = fn(G); await play(r.events); G = r.g; }
+    catch (e) { toast(e.message); }
+    busy = false; refresh();
+    if (!G.over && !demo) { const p = G.turn; setTimeout(() => toast(`Pass the phone to ${SYM[p]} Player ${p + 1}`, 1300), 200); }
+  }
+
+  /* ---------- sheets ---------- */
+  function sheet(html) { closeScrims(); const s = scrim(`<button class="close" aria-label="Close">✕</button>${html}`, false); s.querySelector(".close").onclick = () => s.remove(); s.addEventListener("click", e => { if (e.target === s) s.remove(); }); return s; }
+
+  function openLegSheet() {
+    const s = sheet(`<h2>Leg bet</h2><p class="note">Pays the tile value if your camel leads when the pyramid is empty, 1 coin if it's 2nd, otherwise you lose 1. Tiles get smaller as they sell.</p>
+      ${CAMELS.map((c, i) => { const top = G.legTiles[i][0]; return `<button class="row" data-c="${i}" ${top ? "" : "disabled"}>${miniCamel(i)}<b>${c.name}</b><span class="val">${top || "—"}</span></button>`; }).join("")}`);
+    s.querySelectorAll(".row").forEach(b => b.onclick = () => perform(g => Engine.legBet(g, +b.dataset.c)));
+  }
+  function openRaceSheet(kind = "winner") {
+    const p = G.turn, used = k => (k === "winner" ? G.winnerBets : G.loserBets).filter(b => b.p === p).map(b => b.camel);
+    const s = sheet(`<h2>Secret race bet</h2><p class="note">Nobody sees your pick until the end. Right: 8, 5, 3, 2, then 1 coin in the order bets were placed. Wrong: lose 1.</p>
+      <div class="seg"><button data-k="winner" aria-pressed="${kind === "winner"}">Will WIN</button><button data-k="loser" aria-pressed="${kind === "loser"}">Will finish LAST</button></div>
+      ${CAMELS.map((c, i) => `<button class="row" data-c="${i}" ${used(kind).includes(i) ? "disabled" : ""}>${miniCamel(i)}<b>${c.name}</b></button>`).join("")}`);
+    s.querySelectorAll(".seg button").forEach(b => b.onclick = () => openRaceSheet(b.dataset.k));
+    s.querySelectorAll(".row").forEach(b => b.onclick = () => perform(g => Engine.raceBet(g, +b.dataset.c, kind)));
+  }
+  function openTileSheet() {
+    const mine = G.tiles[G.turn];
+    const s = sheet(`<h2>Desert tile</h2><p class="note">Place a trap on an empty space. You earn 1 coin each time a camel lands on it.${mine ? ` (This moves your tile from space ${mine.cell}.)` : ""}</p>
+      <div class="big2"><button class="btn" data-s="1"><span>🌴</span>Oasis<small>camel hops forward 1</small></button><button class="btn" data-s="-1"><span>🌀</span>Quicksand<small>camel slips back 1, under</small></button></div>`);
+    s.querySelectorAll("button[data-s]").forEach(b => b.onclick = () => beginPlacing(+b.dataset.s));
+  }
+  function beginPlacing(side) {
+    closeScrims(); placing = {side};
+    $("#track").classList.add("placing");
+    document.querySelectorAll(".cell").forEach(c => { if (+c.dataset.cell <= TRACK && Engine.canPlaceTile(G, +c.dataset.cell)) c.classList.add("valid"); });
+    const b = document.createElement("div"); b.className = "banner"; b.id = "placeBanner";
+    b.innerHTML = `<span>Tap a glowing space for your ${side > 0 ? "Oasis 🌴" : "Quicksand 🌀"}</span><button id="cancelPlace">Cancel</button>`;
+    $("#world").appendChild(b); $("#cancelPlace").onclick = endPlacing;
+    const first = document.querySelector(".cell.valid"); if (first) follow(+first.dataset.cell * CW);
+  }
+  function endPlacing() {
+    placing = null; $("#track").classList.remove("placing");
+    document.querySelectorAll(".cell.valid").forEach(c => c.classList.remove("valid"));
+    const b = $("#placeBanner"); if (b) b.remove();
+  }
+  $("#track").addEventListener("click", e => {
+    const c = e.target.closest(".cell"); if (!placing || !c || !c.classList.contains("valid")) return;
+    const side = placing.side, cell = +c.dataset.cell; endPlacing();
+    perform(g => Engine.placeTile(g, cell, side));
+  });
+
+  const HOW = `<h2>How to play</h2><ol class="how">
+    <li>Five camels race <b>16 spaces</b>. Nobody owns a camel. You <b>bet</b> on them and share one phone.</li>
+    <li>On your turn do <b>one</b> thing: <b>roll the pyramid</b> (a random camel runs 1–3 and you get 1 🪙), take a <b>leg bet</b>, make a <b>secret race bet</b>, or place a <b>desert tile</b>.</li>
+    <li>A camel that lands on another <b>stacks on top</b>, and it carries every camel on its back.</li>
+    <li>A <b>leg</b> ends when all 5 dice are out. Leg bets pay the tile (5, 3 or 2) for 1st place, 1 for 2nd, and cost 1 otherwise.</li>
+    <li><b>Oasis</b> pushes a camel forward 1. <b>Quicksand</b> pushes it back 1, underneath. You earn 1 🪙 whenever a camel lands on your tile.</li>
+    <li>The first camel past space 16 ends the race. Secret bets pay 8, 5, 3, 2, 1 if right and cost 1 if wrong. <b>Most coins wins.</b></li></ol>
+    <button class="btn primary wide" style="max-width:none" id="okHow">Got it</button>`;
+  function openHow() { const s = scrim(HOW); s.querySelector("#okHow").onclick = () => s.remove(); }
+
+  /* ---------- flow ---------- */
+  function showGameScreen() { $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden"); }
+  function toSetup() { demo = false; busy = false; closeScrims(); endPlacing(); $("#game").classList.add("hidden"); $("#setup").classList.remove("hidden"); }
+  function startGame(n) {
+    demo = false; busy = false; closeScrims(); nPlayers = n;
+    G = Engine.newGame(n); showGameScreen(); buildTrack(); applyBackgrounds();
+    layout(G.cells); renderTiles(); renderPlayers(); renderActions(); renderDice();
+    CAMELS.forEach((_, i) => {          // camels drop in from above, one by one
+      const e = camEls[i];
+      e.animate([{transform: tf(e._x, e._y + 180), opacity: 0}, {transform: tf(e._x, e._y, 1.1, .9), opacity: 1, offset: .75}, {transform: tf(e._x, e._y), opacity: 1}],
+        {duration: T(520), delay: T(i * 110), easing: "ease-in", fill: "backwards"});
+    });
+    let seen = false; try { seen = !!localStorage.getItem("dd-seen"); localStorage.setItem("dd-seen", "1"); } catch (e) {}
+    if (!seen) openHow();
+  }
+  async function startDemo() {
+    demo = true; busy = true; closeScrims();
+    G = Engine.newGame(2); showGameScreen(); buildTrack(); applyBackgrounds(); refresh();
+    $("#world").insertAdjacentHTML("beforeend", `<span class="ribbon">Demo race</span>`);
+    await sleep(T(700));
+    while (demo && !G.over) { const r = Engine.roll(G); await play(r.events); if (!demo) return; G = r.g; refresh(); await sleep(T(250)); }
+    busy = false;
+  }
+
+  /* ---------- setup screen ---------- */
+  $("#parade").innerHTML = CAMELS.map((_, i) => `<div class="pc">${camelInner(i)}</div>`).join("");
+  const setN = n => { nPlayers = Math.max(2, Math.min(6, n)); $("#pcount").textContent = nPlayers + " players"; };
+  $("#minus").onclick = () => setN(nPlayers - 1); $("#plus").onclick = () => setN(nPlayers + 1);
+  $("#start").onclick = () => startGame(nPlayers); $("#demo").onclick = startDemo;
+  $("#howSetup").onclick = openHow; $("#helpBtn").onclick = openHow;
+  $("#quitBtn").onclick = () => { const s = scrim(`<h2>Leave this race?</h2><p class="note">The current race will be lost.</p><button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Keep racing</button>`); s.querySelector("#yes").onclick = toSetup; s.querySelector("#no").onclick = () => s.remove(); };
+  $("#scroller").addEventListener("scroll", () => {
+    const x = $("#scroller").scrollLeft; $("#far").style.backgroundPositionX = -x * .22 + "px"; $("#near").style.backgroundPositionX = -x * .5 + "px";
+  }, {passive: true});
+
+  loadAvailable().then(() => { $("#parade").innerHTML = CAMELS.map((_, i) => `<div class="pc">${camelInner(i)}</div>`).join(""); });
+  window.__dd = {get G() { return G; }, get busy() { return busy; }, camEls, Engine};
+})();
+</script>
+</body>
+</html>

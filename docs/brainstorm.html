@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Party Games Platform – Brainstorm</title>
-<meta name="claude:search" content="A brainstorm board for a mobile-friendly party games platform. It lists sixteen card, board, word, drawing and social game candidates with player counts, how each plays on phones, build effort and risks. You can filter by pass-the-phone or own-phones play, star favourites and copy a shortlist. Also covers a suggested launch lineup and platform options, in a dark neon party style.">
+<meta name="claude:search" content="A brainstorm board for a mobile-friendly party games platform. It lists seventeen card, board, word, drawing and social game candidates with player counts, how each plays on phones, build effort and risks. You can filter by pass-the-phone or own-phones play, star favourites and copy a shortlist. Also covers a suggested launch lineup and platform options, in a dark neon party style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,7 +98,7 @@
 
 <header>
   <h1>Party games<br>for <em>phones</em></h1>
-  <p class="lede">Calculate 24 showed that one small file can be a real game. This is the next step: card, board, word and social games people play together, on the phones already in their pockets. Here are sixteen candidates, a suggested launch lineup, and the platform choices that decide what we can build.</p>
+  <p class="lede">Calculate 24 showed that one small file can be a real game. This is the next step: card, board, word and social games people play together, on the phones already in their pockets. Here are seventeen candidates, a suggested launch lineup, and the platform choices that decide what we can build.</p>
 
   <div class="criteria">
     <div class="crit"><b>Fun in 30 seconds</b><span>A new player gets the rules from one screen.</span></div>
@@ -205,6 +205,7 @@ const GAMES = [
   {id:"blind", name:"Blind Hand", icon:"🙈", pitch:"A co-op card game where you see everyone's cards except your own, and give hints to build sequences together.", players:"2–5", modes:["room"], tags:["card"], hook:"The phone shows every hand but yours, which is hard to do with real cards.", effort:"L", watch:"Hanabi's mechanic is the model; keep our own name and theme.", party:3, phone:4},
   {id:"missions", name:"Secret Missions", icon:"🛡️", pitch:"Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.", players:"5–10", modes:["room"], tags:["social"], hook:"Secret ballots and hidden roles handled automatically.", effort:"M", watch:"Needs careful balance across player counts.", party:4, phone:4},
   {id:"fleet", name:"Hidden Fleet", icon:"🚢", pitch:"Two players each hide ships on a grid and take turns guessing coordinates.", players:"2", modes:["room"], tags:["board"], hook:"Each phone holds its own hidden grid.", effort:"S", watch:"Two players only, so it's a filler, not a party centrepiece.", party:2, phone:5},
+  {id:"derby", name:"Dune Derby", icon:"🐪", pitch:"Five camels race across the desert. Bet on who leads each leg, make secret bets on the winner and the loser, and drop traps. Camels hop onto each other and stack, and the top one carries the rest.", players:"2–6", modes:["pass","room"], tags:["board","card"], hook:"The phone runs the dice pyramid, the stacking and all the betting maths, and animates every hop. Secret bets hide behind hold-to-peek.", effort:"M", watch:"First prototype is built (games/dune-derby). Original name, art and rules text; only the camel-race betting idea is borrowed.", party:4, phone:4},
   {id:"potato", name:"Hot Potato Prompts", icon:"💣", pitch:"A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.", players:"3–12", modes:["pass"], tags:["social"], hook:"A random fuse is pure phone magic, with zero rules to explain.", effort:"S", watch:"Prompt packs for different moods (family, spicy, icebreaker).", party:3, phone:4}
 ];
 /*GAMES_END*/

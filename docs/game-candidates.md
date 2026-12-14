@@ -1,6 +1,6 @@
 # Game candidates
 
-Sixteen candidates for the party games platform. Mechanics of classic games are free to use; every game gets its own name, art and content.
+Seventeen candidates for the party games platform. Mechanics of classic games are free to use; every game gets its own name, art and content.
 
 | Game | Players | Play mode | Effort | Party | Phone-native |
 |---|---|---|---|---|---|
@@ -19,6 +19,7 @@ Sixteen candidates for the party games platform. Mechanics of classic games are 
 | 🙈 **Blind Hand** | 2–5 | Own phones | Large | 3/5 | 4/5 |
 | 🛡️ **Secret Missions** | 5–10 | Own phones | Medium | 4/5 | 4/5 |
 | 🚢 **Hidden Fleet** | 2 | Own phones | Small | 2/5 | 5/5 |
+| 🐪 **Dune Derby** | 2–6 | Pass the phone / Own phones | Medium | 4/5 | 4/5 |
 | 💣 **Hot Potato Prompts** | 3–12 | Pass the phone | Small | 3/5 | 4/5 |
 
 ## Details
@@ -113,6 +114,12 @@ Two players each hide ships on a grid and take turns guessing coordinates.
 - **Phone angle:** Each phone holds its own hidden grid.
 - **Watch out:** Two players only, so it's a filler, not a party centrepiece.
 
+### 🐪 Dune Derby
+Five camels race across the desert. Bet on who leads each leg, make secret bets on the winner and the loser, and drop traps. Camels hop onto each other and stack, and the top one carries the rest.
+
+- **Phone angle:** The phone runs the dice pyramid, the stacking and all the betting maths, and animates every hop. Secret bets hide behind hold-to-peek.
+- **Watch out:** First prototype is built (games/dune-derby). Original name, art and rules text; only the camel-race betting idea is borrowed.
+
 ### 💣 Hot Potato Prompts
 A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.
 
@@ -121,8 +128,8 @@ A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it 
 
 ## Suggested launch order
 
-1. **Wave 1, no server (pass the phone):** Odd One Out, Pass the Charades, Hot Potato Prompts, Werewolf Night.
-2. **Wave 2, first live rooms:** Make 24 Race (smallest test), Liar's Dice, One Word Clue.
+1. **Wave 1, no server (pass the phone):** Odd One Out, Pass the Charades, Hot Potato Prompts, Werewolf Night, and the Dune Derby prototype (already built).
+2. **Wave 2, first live rooms:** Make 24 Race (smallest test), Liar's Dice, One Word Clue, Dune Derby on separate phones.
 3. **Wave 3, flagships:** Caption Clash, Spectrum Dial, Secret Missions, Telephone Doodle.
 
 ## Platform shapes
@@ -131,4 +138,4 @@ A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it 
 - **B. Room code, phones as controllers (recommended):** needs a small realtime backend, one state machine per room.
 - **C. Shared screen + phones:** B plus a display role for the public board.
 
-**Key idea:** write each game as a pure function `(state, action) -> new state`. It runs in the browser for pass-the-phone and on the server for rooms.
+**Key idea:** write each game as a pure function `(state, action) -> new state`. It runs in the browser for pass-the-phone and on the server for rooms. Dune Derby's engine already works this way.

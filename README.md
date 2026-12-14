@@ -4,12 +4,29 @@ A platform of mobile-friendly party games: card, board, word, drawing and social
 
 Starting point: [Calculate 24](https://github.com/WinnerXu777/calculate-24), a single-file game that proved small games can ship fast on free hosting.
 
-## Where we are
+## Games
 
-Brainstorming. Nothing is built yet.
+| Game | Status | Where |
+|---|---|---|
+| **Dune Derby** | playable prototype | [`games/dune-derby/`](games/dune-derby/) |
 
-- [`docs/game-candidates.md`](docs/game-candidates.md): sixteen game candidates, a suggested launch order and platform options.
-- [`docs/brainstorm.html`](docs/brainstorm.html): the same list as an interactive page (filter, star favourites, copy a shortlist). Open it in a browser.
+**Dune Derby** is a camel-racing betting game for 2–6 players sharing one phone: five camels hop and stack on each other, you bet on legs and on the overall winner and loser, and you drop Oasis and Quicksand traps. It animates every hop, dice roll and payout. The rules engine is a pure function `(state, action) -> new state`, so the same code can later run on a server for room-code play.
+
+To play locally, serve the repo root and open the page (a server is needed for generated art to load):
+
+```bash
+python3 -m http.server 8000      # then open http://localhost:8000/games/dune-derby/
+node games/dune-derby/test-engine.js   # rules tests (15 tests incl. 4,000 random full games)
+```
+
+## Art pipeline
+
+[`assets/`](assets/) is the hand-off folder for generated art (Nano Banana Pro via Antigravity or any image tool). `assets/manifest.json` lists every image with a ready prompt; `assets/README.md` explains the workflow; `assets/tools/postprocess.py` turns raw model output into game-ready sprites. Drop art in and the game picks it up automatically, no code changes.
+
+## Planning
+
+- [`docs/game-candidates.md`](docs/game-candidates.md): seventeen game candidates, a suggested launch order and platform options.
+- [`docs/brainstorm.html`](docs/brainstorm.html): the same list as an interactive page (filter, star favourites, copy a shortlist).
 
 ## Direction (draft)
 
