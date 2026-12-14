@@ -12,46 +12,49 @@
   /* ------------------------------------------------------------------ data */
   const BOARD_SIZE = 25;
 
+  /* A midnight murder in a lantern-lit garden mansion. name = Chinese, py = pinyin, en = English gloss, glyph = one character for the pawn. */
   const SUSPECTS = [
-    { id: "ruby",    name: "Baroness Ruby",     color: "#C63B3B", accent: "#FFCABF", startKey: "ruby" },
-    { id: "saffron", name: "Chef Saffron",      color: "#E08A2E", accent: "#FFE0B8", startKey: "saffron" },
-    { id: "pearl",   name: "Madame Pearl",      color: "#EBEBDF", accent: "#FFFFFF", startKey: "pearl" },
-    { id: "fern",    name: "Dr. Fern",          color: "#4F925C", accent: "#D5F3D9", startKey: "fern" },
-    { id: "indigo",  name: "Captain Indigo",    color: "#396DBF", accent: "#CEE3FF", startKey: "indigo" },
-    { id: "orchid",  name: "Professor Orchid",  color: "#7A4C8F", accent: "#EFD8FF", startKey: "orchid" }
+    { id: "hongxiu", name: "红袖夫人", py: "Hóngxiù Fūrén", en: "Lady Hongxiu",     glyph: "红", color: "#C63B3B", accent: "#FFCABF", startKey: "hongxiu", blurb: "Red Sleeves, a widow who never raises her voice" },
+    { id: "jin",     name: "金掌柜",   py: "Jīn Zhǎngguì", en: "Shopkeeper Jin",   glyph: "金", color: "#D99A2B", accent: "#FFE7B0", startKey: "jin",     blurb: "Golden shopkeeper who counts everything twice" },
+    { id: "bai",     name: "白师爷",   py: "Bái Shīye",    en: "Secretary Bai",    glyph: "白", color: "#EDE7D6", accent: "#FFFFFF", startKey: "bai",     blurb: "Pale clerk who knows every family secret" },
+    { id: "qingzhu", name: "青竹郎中", py: "Qīngzhú Lángzhōng", en: "Doctor Qingzhu", glyph: "青", color: "#4F925C", accent: "#D5F3D9", startKey: "qingzhu", blurb: "Green-bamboo physician with a satchel of herbs" },
+    { id: "lan",     name: "蓝镖头",   py: "Lán Biāotóu",  en: "Captain Lan",      glyph: "蓝", color: "#396DBF", accent: "#CEE3FF", startKey: "lan",     blurb: "Blue-coated escort captain, scarred and blunt" },
+    { id: "zishan",  name: "紫衫书生", py: "Zǐshān Shūshēng", en: "Scholar Zishan", glyph: "紫", color: "#7A4C8F", accent: "#EFD8FF", startKey: "zishan",  blurb: "Purple-robed scholar who quotes poems at the wrong moments" }
   ];
 
   const WEAPONS = [
-    { id: "teacup",   name: "Poisoned Teacup" },
-    { id: "shears",   name: "Garden Shears" },
-    { id: "poker",    name: "Fireplace Poker" },
-    { id: "scarf",    name: "Silk Scarf" },
-    { id: "decanter", name: "Crystal Decanter" },
-    { id: "bust",     name: "Marble Bust" }
+    { id: "tea",      name: "毒茶盏",   py: "Dú Chá Zhǎn",    en: "Poisoned Teacup" },
+    { id: "ruyi",     name: "玉如意",   py: "Yù Rúyì",        en: "Jade Ruyi Scepter" },
+    { id: "scissors", name: "鸳鸯剪",   py: "Yuānyāng Jiǎn",  en: "Embroidery Scissors" },
+    { id: "silk",     name: "白绫",     py: "Bái Líng",       en: "White Silk Sash" },
+    { id: "abacus",   name: "铁算盘",   py: "Tiě Suànpán",    en: "Iron Abacus" },
+    { id: "censer",   name: "铜香炉",   py: "Tóng Xiānglú",   en: "Bronze Incense Burner" }
   ];
 
   /* nine rooms on a 3x3 grid of zones; each room is a random rectangle inside its zone.
-     doors: how many doors to cut. The four corner rooms (tunnel:true) are joined by secret tunnels, diagonally. */
+     doors: how many doors to cut. The four corner rooms are joined by secret tunnels, diagonally
+     (Apothecary to Rockery Grotto, Star Tower to Opera Stage). */
   const ROOMS = [
-    { id: "greenhouse", name: "Greenhouse",       zone: { x1: 0,  y1: 0,  x2: 6,  y2: 6  }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 0, col: 0, doors: 1, flavor: "Glass and ferns" },
-    { id: "foyer",      name: "Grand Foyer",      zone: { x1: 8,  y1: 0,  x2: 16, y2: 6  }, minW: 6, maxW: 8, minH: 5, maxH: 6, row: 0, col: 1, doors: 4, flavor: "Marble and chandeliers" },
-    { id: "observatory",name: "Observatory",      zone: { x1: 18, y1: 0,  x2: 24, y2: 6  }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 0, col: 2, doors: 1, flavor: "Brass telescope under a dome" },
-    { id: "cellar",     name: "Wine Cellar",      zone: { x1: 0,  y1: 8,  x2: 6,  y2: 16 }, minW: 5, maxW: 6, minH: 6, maxH: 8, row: 1, col: 0, doors: 2, flavor: "Racks and cobwebs" },
-    { id: "trophy",     name: "Trophy Room",      zone: { x1: 8,  y1: 8,  x2: 16, y2: 12 }, minW: 5, maxW: 7, minH: 4, maxH: 5, row: 1, col: 1, doors: 2, flavor: "Mounted heads and silver cups" },
-    { id: "archive",    name: "Archive",          zone: { x1: 18, y1: 8,  x2: 24, y2: 16 }, minW: 5, maxW: 6, minH: 6, maxH: 8, row: 1, col: 2, doors: 2, flavor: "Ladders and locked drawers" },
-    { id: "music",      name: "Music Room",       zone: { x1: 0,  y1: 18, x2: 6,  y2: 24 }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 2, col: 0, doors: 1, flavor: "Grand piano and velvet drapes" },
-    { id: "gallery",    name: "Portrait Gallery", zone: { x1: 8,  y1: 18, x2: 16, y2: 24 }, minW: 6, maxW: 8, minH: 5, maxH: 6, row: 2, col: 1, doors: 2, flavor: "Eyes that follow you" },
-    { id: "clock",      name: "Clock Room",       zone: { x1: 18, y1: 18, x2: 24, y2: 24 }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 2, col: 2, doors: 1, flavor: "Gears and a stopped pendulum" }
+    { id: "yaofang",  name: "药房",   py: "Yàofáng",  en: "Apothecary",       zone: { x1: 0,  y1: 0,  x2: 6,  y2: 6  }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 0, col: 0, doors: 1, flavor: "Drawers of herbs and a bubbling clay pot" },
+    { id: "datang",   name: "大堂",   py: "Dàtáng",   en: "Grand Hall",       zone: { x1: 8,  y1: 0,  x2: 16, y2: 6  }, minW: 6, maxW: 8, minH: 5, maxH: 6, row: 0, col: 1, doors: 4, flavor: "Red pillars, carved screens and a great lantern" },
+    { id: "guanxing", name: "观星楼", py: "Guānxīng Lóu", en: "Star Tower",   zone: { x1: 18, y1: 0,  x2: 24, y2: 6  }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 0, col: 2, doors: 1, flavor: "A bronze star chart under a round roof" },
+    { id: "chashi",   name: "茶室",   py: "Cháshì",   en: "Tea Room",         zone: { x1: 0,  y1: 8,  x2: 6,  y2: 16 }, minW: 5, maxW: 6, minH: 6, maxH: 8, row: 1, col: 0, doors: 2, flavor: "Low tables, steaming kettles and bamboo mats" },
+    { id: "zhangfang",name: "账房",   py: "Zhàngfáng",en: "Counting House",   zone: { x1: 8,  y1: 8,  x2: 16, y2: 12 }, minW: 5, maxW: 7, minH: 4, maxH: 5, row: 1, col: 1, doors: 2, flavor: "Ledgers stacked high, a brush in every hand" },
+    { id: "zangjing", name: "藏经阁", py: "Zàngjīng Gé", en: "Sutra Pavilion", zone: { x1: 18, y1: 8,  x2: 24, y2: 16 }, minW: 5, maxW: 6, minH: 6, maxH: 8, row: 1, col: 2, doors: 2, flavor: "Scrolls to the ceiling and one locked chest" },
+    { id: "xitai",    name: "戏台",   py: "Xìtái",    en: "Opera Stage",      zone: { x1: 0,  y1: 18, x2: 6,  y2: 24 }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 2, col: 0, doors: 1, flavor: "Painted curtains and costumes left mid-scene" },
+    { id: "citang",   name: "祠堂",   py: "Cítáng",   en: "Ancestral Hall",   zone: { x1: 8,  y1: 18, x2: 16, y2: 24 }, minW: 6, maxW: 8, minH: 5, maxH: 6, row: 2, col: 1, doors: 2, flavor: "Rows of tablets and a single flickering candle" },
+    { id: "jiashan",  name: "假山",   py: "Jiǎshān",  en: "Rockery Grotto",   zone: { x1: 18, y1: 18, x2: 24, y2: 24 }, minW: 5, maxW: 6, minH: 5, maxH: 6, row: 2, col: 2, doors: 1, flavor: "A winding cave of garden rock beside the pond" }
   ];
 
   /* where each detective starts (a nearby free hallway tile is used) */
   const STARTS = {
-    ruby: { x: 11, y: 24 }, saffron: { x: 18, y: 17 }, pearl: { x: 8, y: 0 },
-    fern: { x: 24, y: 11 }, indigo: { x: 18, y: 0 }, orchid: { x: 0, y: 18 }
+    hongxiu: { x: 11, y: 24 }, jin: { x: 18, y: 17 }, bai: { x: 8, y: 0 },
+    qingzhu: { x: 24, y: 11 }, lan: { x: 18, y: 0 }, zishan: { x: 0, y: 18 }
   };
 
   const byId = (list, id) => list.find(x => x.id === id);
-  const nameOf = (list, id) => { const x = byId(list, id); return x ? x.name : String(id); };
+  /* log text: Chinese name with the English gloss, so every table can follow the story */
+  const nameOf = (list, id) => { const x = byId(list, id); return x ? x.name + " (" + x.en + ")" : String(id); };
   const walkable = t => t === "hallway" || t === "door" || t === "start";
 
   /* ------------------------------------------------------------- seeded rng for the board */
@@ -77,7 +80,7 @@
         const zw = bp.zone.x2 - bp.zone.x1 + 1, zh = bp.zone.y2 - bp.zone.y1 + 1;
         const w = randInt(rng, bp.minW, Math.min(bp.maxW, zw)), h = randInt(rng, bp.minH, Math.min(bp.maxH, zh));
         const x = randInt(rng, bp.zone.x1, bp.zone.x2 - w + 1), y = randInt(rng, bp.zone.y1, bp.zone.y2 - h + 1);
-        const room = { id: bp.id, name: bp.name, x, y, w, h, anchor: { x: x + Math.floor(w / 2), y: y + Math.floor(h / 2) }, doors: [], tunnelTo: null, row: bp.row, col: bp.col, flavor: bp.flavor };
+        const room = { id: bp.id, name: bp.name, py: bp.py, en: bp.en, x, y, w, h, anchor: { x: x + Math.floor(w / 2), y: y + Math.floor(h / 2) }, doors: [], tunnelTo: null, row: bp.row, col: bp.col, flavor: bp.flavor };
         grid[bp.row + "," + bp.col] = room.id;
         board.rooms[room.id] = room;
         for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) board.tiles[yy][xx] = { type: "room", roomId: room.id };
@@ -126,8 +129,8 @@
     if (Object.keys(board.rooms).length !== ROOMS.length) return false;
     for (const s of SUSPECTS) if (!board.starts[s.startKey]) return false;
     for (const r of Object.values(board.rooms)) if (!r.doors.length) return false;
-    const seen = new Set([tileKey(board.starts.ruby.x, board.starts.ruby.y)]);
-    const q = [board.starts.ruby];
+    const seen = new Set([tileKey(board.starts.hongxiu.x, board.starts.hongxiu.y)]);
+    const q = [board.starts.hongxiu];
     while (q.length) {
       const cur = q.shift();
       for (const n of nbrs(cur.x, cur.y)) {
@@ -200,9 +203,9 @@
       room: ROOMS[randInt(srng, 0, ROOMS.length - 1)].id
     };
     const deck = [];
-    SUSPECTS.forEach(s => { if (s.id !== solution.suspect) deck.push({ id: s.id, name: s.name, type: "suspect" }); });
-    WEAPONS.forEach(s => { if (s.id !== solution.weapon) deck.push({ id: s.id, name: s.name, type: "weapon" }); });
-    ROOMS.forEach(s => { if (s.id !== solution.room) deck.push({ id: s.id, name: s.name, type: "room" }); });
+    SUSPECTS.forEach(s => { if (s.id !== solution.suspect) deck.push({ id: s.id, name: s.name, en: s.en, type: "suspect" }); });
+    WEAPONS.forEach(s => { if (s.id !== solution.weapon) deck.push({ id: s.id, name: s.name, en: s.en, type: "weapon" }); });
+    ROOMS.forEach(s => { if (s.id !== solution.room) deck.push({ id: s.id, name: s.name, en: s.en, type: "room" }); });
     shuffle(deck, lcg(seed + 913));
     const names = config.names || [];
     const players = [];
@@ -298,9 +301,9 @@
         const from = me.position;
         me.position = d.kind === "room" ? { type: "room", roomId: d.roomId } : { type: "tile", x: d.x, y: d.y };
         s.moved = true; s.reach = [];
-        log(s, d.kind === "room" ? me.name + " entered the " + s.board.rooms[d.roomId].name + "." : me.name + " moved " + d.steps + (d.steps === 1 ? " step." : " steps."));
+        log(s, d.kind === "room" ? me.name + " entered the " + nameOf(ROOMS, d.roomId) + "." : me.name + " moved " + d.steps + (d.steps === 1 ? " step." : " steps."));
         ev.push({ type: "moved", player: p, from, to: me.position, steps: d.steps });
-        s.message = d.kind === "room" ? "You are in the " + s.board.rooms[d.roomId].name + ". Make a suggestion or end your turn." : "End your turn when ready.";
+        s.message = d.kind === "room" ? "You are in the " + nameOf(ROOMS, d.roomId) + ". Make a suggestion or end your turn." : "End your turn when ready.";
         break;
       }
       case "tunnel": {
@@ -311,9 +314,9 @@
         if (s.rolled || s.moved || s.suggested) fail("A secret tunnel can only be used at the very start of your turn.");
         me.position = { type: "room", roomId: room.tunnelTo };
         s.moved = true; s.rolled = true; s.roll = 0; s.reach = [];
-        log(s, me.name + " slipped through a secret tunnel to the " + s.board.rooms[room.tunnelTo].name + ".");
+        log(s, me.name + " slipped through a secret tunnel to the " + nameOf(ROOMS, room.tunnelTo) + ".");
         ev.push({ type: "tunnel", player: p, from: rid, to: room.tunnelTo });
-        s.message = "You are in the " + s.board.rooms[room.tunnelTo].name + ". Make a suggestion or end your turn.";
+        s.message = "You are in the " + nameOf(ROOMS, room.tunnelTo) + ". Make a suggestion or end your turn.";
         break;
       }
       case "suggest": {
@@ -324,7 +327,7 @@
         if (!byId(WEAPONS, action.weapon)) fail("Pick a weapon.");
         s.suggested = true; s.reach = [];
         const room = s.board.rooms[rid];
-        log(s, me.name + " suggests " + nameOf(SUSPECTS, action.suspect) + " with the " + nameOf(WEAPONS, action.weapon) + " in the " + room.name + ".");
+        log(s, me.name + " suggests " + nameOf(SUSPECTS, action.suspect) + " with the " + nameOf(WEAPONS, action.weapon) + " in the " + nameOf(ROOMS, rid) + ".");
         ev.push({ type: "suggested", player: p, suspect: action.suspect, weapon: action.weapon, room: rid });
         const want = new Set([action.suspect, action.weapon, rid]);
         let found = null;
@@ -404,7 +407,7 @@
       winner: s.winner, over: s.over,
       solution: s.over ? s.solution : null,
       message: s.message, log: s.log.slice(-60),
-      cards: { suspects: SUSPECTS, weapons: WEAPONS, rooms: ROOMS.map(r => ({ id: r.id, name: r.name, flavor: r.flavor })) }
+      cards: { suspects: SUSPECTS, weapons: WEAPONS, rooms: ROOMS.map(r => ({ id: r.id, name: r.name, py: r.py, en: r.en, flavor: r.flavor })) }
     };
     return v;
   }

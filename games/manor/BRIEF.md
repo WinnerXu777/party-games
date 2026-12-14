@@ -5,35 +5,35 @@
 **Players:** 2 to 6   **Modes:** pass the phone
 **Owner split:** Antigravity builds `games/manor/index.html`, art, fixtures and content. Claude has **already written and tested** `games/manor/engine.js` (run `node games/manor/test-engine.js`), so build against the real engine from the start; fixtures are still welcome for screenshots. Claude has also built a **working first frontend** at `games/manor/index.html` (pass the phone, with drawn placeholders for every image). Your job is polish and art: keep the flow and the engine calls, make it beautiful, and replace the placeholders. The page already reads generated art from `assets/games/manor/generated/available.json` using the file names in the manifest, so generated images appear as soon as they exist. Read `docs/game-contract.md` first.
 
-A murder at midnight. Search a mansion that is rebuilt every game, question your friends with clever guesses, and name who did it, with what, and where.
+A murder at midnight in a lantern-lit garden mansion. The house is rebuilt every game: search its halls, question your friends with clever guesses, and name who did it, with what, and where.
 
 ## Rules (what the engine implements)
 
 - 2 to 6 detectives. Secretly, the case file holds one suspect, one weapon and one room. The other 18 of the 21 cards are dealt out evenly (some hands are one card longer).
-- The mansion is generated fresh each game: nine rooms on a 25x25 grid, each a random rectangle inside its zone, with doors cut into the walls. The four corner rooms are joined by secret tunnels, diagonally (Greenhouse to Clock Room, Observatory to Music Room).
+- The mansion is generated fresh each game: nine rooms on a 25x25 grid, each a random rectangle inside its zone, with doors cut into the walls. The four corner rooms are joined by secret tunnels, diagonally (Apothecary to Rockery Grotto, Star Tower to Opera Stage).
 - On your turn: roll one die (option: two), then move through hallways to any square within that many steps, or step through a door into a room. Other detectives block hallway squares, never rooms. At the very start of a turn, if you are in a corner room you may use its tunnel instead of rolling.
 - In a room you may make one suggestion per turn: name a suspect and a weapon (the room is the one you are in). Clockwise from you, the first detective holding any of the three named cards must show you one of them, privately. Nobody else sees which. If nobody can, say so.
 - At any point in your turn you may accuse: name suspect, weapon and room. Right: you win. Wrong: you are out, but you keep your cards and still must disprove suggestions. The last detective standing also wins.
 - You cannot roll after making a suggestion, and you cannot make a second suggestion in the same turn. Ending a turn without doing anything is allowed.
 
-## Theme: Midnight
+## Theme: Lacquer and lantern
 
-A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms.
+A Jiangnan garden mansion on a moonless night: lacquer black and deep red, vermilion pillars, lantern gold, rice-paper cream, jade green, carved lattice windows, ink-brush lettering, a little wink in the illustrations. Mysterious and cosy rather than horror. Every name is shown in Chinese characters with a small English gloss beneath. Original characters and places.
 
 | | |
 |---|---|
-| Background | `#14102B` |
-| Text | `#F3E9D2` |
-| Accent | `#E8B04A` |
-| Secondary | `#7A2E4D` |
-| Display font | Cinzel (Google Fonts; swap for a close equivalent if it is unavailable) |
-| Body font | Crimson Pro |
+| Background | `#1B1215` |
+| Text | `#F4EBD9` |
+| Accent | `#D9A441` |
+| Secondary | `#B3261E` |
+| Display font | Ma Shan Zheng (brush titles) and Noto Serif SC (Google Fonts; swap for a close equivalent if it is unavailable) |
+| Body font | Noto Serif SC for Chinese, Crimson Pro for English |
 
 This theme belongs to this game alone. The home page is white; do not use its look here, and do not reuse another game's look. Add a small **Games** link (`href="../../"`) in a corner, drawn in this game's style.
 
 ## Screens to build
 
-- Setup: number of detectives, names, pick or auto-assign suspect pawns, 1 or 2 dice, optional seed
+- Setup: number of detectives, names, suspects assigned in order, 1 or 2 dice
 - Pass-the-phone gate before every private screen (hand, disprove choice, reveal)
 - Table: the mansion board (zoomable and pannable on a phone), pawns, room labels, tunnel badges, glowing reachable squares and rooms
 - Action bar: Roll, Use tunnel, Suggest, Accuse, End turn, with only the legal ones enabled (`canAct`)
@@ -62,7 +62,7 @@ Phases: start (roll or tunnel) → move (after rolling) → act (suggest / accus
 `view(state, p)` returns (fields marked private are only present for the player who may see them):
 
 ```
-{ phase:'start'|'move'|'act'|'disprove'|'over', turn, me, board:{size,tiles[y][x]:{type:'hallway'|'door'|'start'|'room',roomId,startKey?},rooms:{[id]:{id,name,x,y,w,h,anchor,doors:[{x,y,entryX,entryY}],tunnelTo,flavor}},starts,tunnelPairs}, players:[{index,name,suspectId,eliminated,position:{type:'tile',x,y}|{type:'room',roomId},handSize,isTurn}], roll, dice:[..], moved, suggested, reachable:[{key,kind:'tile'|'room',x?,y?,roomId?,steps}] (only for the player whose turn it is), hand:[{id,name,type:'suspect'|'weapon'|'room'}] (private), canAct:[action], pending:{suggester,disprover,suspect,weapon,room,options:[card]} (options only for the disprover), reveal:{by,card} (only for the suggester, until their turn ends), winner, over, solution (only when over), message, log:[strings], cards:{suspects:[{id,name,color,accent,startKey}],weapons:[{id,name}],rooms:[{id,name,flavor}]} }
+{ phase:'start'|'move'|'act'|'disprove'|'over', turn, me, board:{size,tiles[y][x]:{type:'hallway'|'door'|'start'|'room',roomId,startKey?},rooms:{[id]:{id,name,py,en,x,y,w,h,anchor,doors:[{x,y,entryX,entryY}],tunnelTo,flavor}},starts,tunnelPairs}, players:[{index,name,suspectId,eliminated,position:{type:'tile',x,y}|{type:'room',roomId},handSize,isTurn}], roll, dice:[..], moved, suggested, reachable:[{key,kind:'tile'|'room',x?,y?,roomId?,steps}] (only for the player whose turn it is), hand:[{id,name,type:'suspect'|'weapon'|'room'}] (private), canAct:[action], pending:{suggester,disprover,suspect,weapon,room,options:[card]} (options only for the disprover), reveal:{by,card} (only for the suggester, until their turn ends), winner, over, solution (only when over), message, log:[strings], cards:{suspects:[{id,name(中文),py,en,glyph,color,accent,startKey}],weapons:[{id,name,py,en}],rooms:[{id,name,py,en,flavor}]} }
 ```
 
 Actions accepted by `act(state, p, action)`:
@@ -93,19 +93,15 @@ Hidden information: The case file (until the game ends), every hand, and which c
 
 The shapes above are the contract. The engine already matches them (see `engine.js`; its tests show every case). Build against the real engine; to screenshot a state quickly, write a sample `view` to `games/manor/fixtures/<phase>.json`. Use `PartyGames.createLocal(GameEngine, config)` from `platform/transport.js`.
 
-## Reference
-
-`games/manor/reference/` holds the author's earlier prototype client (`prototype-main.js`, `prototype-styles.css`) and a README saying what to keep (layout ideas, the detective notebook) and what not to (socket.io, shared imports, any brand names or art). The finished game must be original: do not recreate the look, characters, rooms or weapons of any existing mystery board game.
-
 ## Content to write
 
-- content/flavor.json: for each of the 6 suspects a two-sentence original bio and a short catchphrase; for each of the 9 rooms a one-sentence description; for each of the 6 weapons a one-sentence description; 30 'case opening' lines that begin the log ('A cold wind blows through the Greenhouse...'); 12 lines for the game-over screen. All original, playful rather than gory, family friendly.
+- content/flavor.json: for each of the 6 suspects a two-sentence original bio and a short catchphrase, each in Chinese with an English translation; for each of the 9 rooms and 6 weapons a one-sentence description in Chinese with an English translation; 30 'case opening' lines for the log; 12 lines for the game-over screen. All original, playful rather than gory, family friendly. Have a native Chinese speaker check the Chinese before it ships.
 
 ## Art
 
 Image prompts: `assets/games/manor/manifest.json`. Generate, drop raw files in `assets/games/manor/raw/`, run `python3 assets/tools/postprocess.py --dir assets/games/manor`. Where an image is missing, render the element with CSS or inline SVG instead; the game must work with no generated art. A `cover.png` (1:1) is used on the home page shelf.
 
-Sound ideas (optional, a different tool): `door_creak`, `footsteps_wood`, `dice_roll`, `tunnel_slide`, `card_flip`, `reveal_sting`, `accuse_drumroll`, `case_closed_chime`, `wrong_buzz`, `ambient_night_loop`, `clock_tick_loop`.
+Sound ideas (optional, a different tool): `wooden_door_creak`, `footsteps_stone`, `dice_roll`, `tunnel_slide`, `card_flip`, `reveal_guzheng_sting`, `accuse_drumroll`, `case_closed_gong`, `wrong_buzz`, `night_crickets_loop`, `bamboo_flute_loop`.
 
 ## Definition of done
 

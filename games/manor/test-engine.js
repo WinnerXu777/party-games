@@ -10,11 +10,11 @@ t("boards are valid for many seeds (rooms, doors, starts, tunnels)", () => {
     const b = E.createBoard(seed);
     assert.strictEqual(Object.keys(b.rooms).length, 9);
     Object.values(b.rooms).forEach(r => assert.ok(r.doors.length >= 1, "door " + seed));
-    assert.strictEqual(b.rooms.greenhouse.tunnelTo, "clock");
-    assert.strictEqual(b.rooms.clock.tunnelTo, "greenhouse");
-    assert.strictEqual(b.rooms.observatory.tunnelTo, "music");
+    assert.strictEqual(b.rooms.yaofang.tunnelTo, "jiashan");
+    assert.strictEqual(b.rooms.jiashan.tunnelTo, "yaofang");
+    assert.strictEqual(b.rooms.guanxing.tunnelTo, "xitai");
     assert.strictEqual(Object.keys(b.starts).length, 6);
-    assert.ok(b.rooms.foyer.doors.length >= 2, "foyer has doors");
+    assert.ok(b.rooms.datang.doors.length >= 2, "datang has doors");
   }
 });
 t("same seed gives the same case and the same board", () => {
@@ -82,76 +82,76 @@ const place = (s, p, roomId) => { s = JSON.parse(JSON.stringify(s)); s.players[p
 
 t("suggest needs a room, once per turn, then no rolling", () => {
   let s = mk(3, 5);
-  assert.throws(() => E.act(s, 0, { type: "suggest", suspect: "ruby", weapon: "poker" }, Math.random), /inside a room/);
-  s = place(s, 0, "trophy");
-  s = E.act(s, 0, { type: "suggest", suspect: "ruby", weapon: "poker" }, Math.random).state;
+  assert.throws(() => E.act(s, 0, { type: "suggest", suspect: "hongxiu", weapon: "ruyi" }, Math.random), /inside a room/);
+  s = place(s, 0, "zhangfang");
+  s = E.act(s, 0, { type: "suggest", suspect: "hongxiu", weapon: "ruyi" }, Math.random).state;
   if (s.pending) { const d = s.pending.disprover; s = E.act(s, d, { type: "disprove", card: s.pending.options[0].id }, Math.random).state; }
-  assert.throws(() => E.act(s, 0, { type: "suggest", suspect: "ruby", weapon: "poker" }, Math.random), /already made/);
+  assert.throws(() => E.act(s, 0, { type: "suggest", suspect: "hongxiu", weapon: "ruyi" }, Math.random), /already made/);
   assert.throws(() => E.act(s, 0, { type: "roll" }, Math.random), /after making a suggestion/);
 });
 t("disproof goes clockwise from the suggester and only the disprover sees options", () => {
   let s = mk(4, 21);
-  s = place(s, 0, "trophy");
+  s = place(s, 0, "zhangfang");
   /* rig hands: player 2 holds the weapon, player 3 holds the room, player 1 nothing relevant */
   s.players.forEach(p => p.hand = []);
-  s.players[2].hand = [{ id: "poker", name: "Fireplace Poker", type: "weapon" }];
-  s.players[3].hand = [{ id: "trophy", name: "Trophy Room", type: "room" }];
-  const r = E.act(s, 0, { type: "suggest", suspect: "ruby", weapon: "poker" }, Math.random);
+  s.players[2].hand = [{ id: "ruyi", name: "玉如意", type: "weapon" }];
+  s.players[3].hand = [{ id: "zhangfang", name: "账房", type: "room" }];
+  const r = E.act(s, 0, { type: "suggest", suspect: "hongxiu", weapon: "ruyi" }, Math.random);
   assert.strictEqual(r.state.pending.disprover, 2);
   assert.ok(r.events.some(e => e.type === "disproverAsked" && e.disprover === 2));
   assert.strictEqual(E.view(r.state, 2).pending.options.length, 1);
   assert.deepStrictEqual(E.view(r.state, 0).pending.options, []);
   assert.deepStrictEqual(E.view(r.state, 3).pending.options, []);
   assert.throws(() => E.act(r.state, 0, { type: "endTurn" }, Math.random), /Waiting for/);
-  assert.throws(() => E.act(r.state, 3, { type: "disprove", card: "trophy" }, Math.random), /Nobody is waiting/);
-  assert.throws(() => E.act(r.state, 2, { type: "disprove", card: "trophy" }, Math.random), /matching cards/);
-  const d = E.act(r.state, 2, { type: "disprove", card: "poker" }, Math.random);
-  assert.ok(!JSON.stringify(d.events).includes("poker"), "events must not leak the card");
+  assert.throws(() => E.act(r.state, 3, { type: "disprove", card: "zhangfang" }, Math.random), /Nobody is waiting/);
+  assert.throws(() => E.act(r.state, 2, { type: "disprove", card: "zhangfang" }, Math.random), /matching cards/);
+  const d = E.act(r.state, 2, { type: "disprove", card: "ruyi" }, Math.random);
+  assert.ok(!JSON.stringify(d.events).includes("ruyi"), "events must not leak the card");
   assert.ok(!d.state.log.join(" ").includes("showed"), "log must not leak the card");
-  assert.strictEqual(E.view(d.state, 0).reveal.card.id, "poker");
+  assert.strictEqual(E.view(d.state, 0).reveal.card.id, "ruyi");
   assert.strictEqual(E.view(d.state, 1).reveal, null);
   assert.strictEqual(E.view(d.state, null).reveal, null);
   assert.strictEqual(d.state.pending, null);
 });
 t("the suggester's own cards never disprove, and nobody holding means undisproved", () => {
-  let s = place(mk(3, 8), 0, "archive");
+  let s = place(mk(3, 8), 0, "zangjing");
   s.players.forEach(p => p.hand = []);
-  s.players[0].hand = [{ id: "ruby", name: "Baroness Ruby", type: "suspect" }];
-  const r = E.act(s, 0, { type: "suggest", suspect: "ruby", weapon: "poker" }, Math.random);
+  s.players[0].hand = [{ id: "hongxiu", name: "红袖夫人", type: "suspect" }];
+  const r = E.act(s, 0, { type: "suggest", suspect: "hongxiu", weapon: "ruyi" }, Math.random);
   assert.strictEqual(r.state.pending, null);
   assert.ok(r.events.some(e => e.type === "undisproved"));
 });
 t("a reveal lasts until the end of the suggester's turn", () => {
-  let s = place(mk(3, 9), 0, "gallery");
+  let s = place(mk(3, 9), 0, "citang");
   s.players.forEach(p => p.hand = []);
-  s.players[1].hand = [{ id: "bust", name: "Marble Bust", type: "weapon" }];
-  s = E.act(s, 0, { type: "suggest", suspect: "pearl", weapon: "bust" }, Math.random).state;
-  s = E.act(s, 1, { type: "disprove", card: "bust" }, Math.random).state;
+  s.players[1].hand = [{ id: "abacus", name: "铁算盘", type: "weapon" }];
+  s = E.act(s, 0, { type: "suggest", suspect: "bai", weapon: "abacus" }, Math.random).state;
+  s = E.act(s, 1, { type: "disprove", card: "abacus" }, Math.random).state;
   assert.ok(E.view(s, 0).reveal);
   s = E.act(s, 0, { type: "endTurn" }, Math.random).state;
   assert.strictEqual(E.view(s, 0).reveal, null);
   assert.strictEqual(s.turn, 1);
 });
 t("secret tunnels: corner rooms only, only at the start of the turn", () => {
-  let s = place(mk(3, 5), 0, "trophy");
+  let s = place(mk(3, 5), 0, "zhangfang");
   assert.throws(() => E.act(s, 0, { type: "tunnel" }, Math.random), /no secret tunnel/);
   assert.ok(!E.actions(s, 0).some(a => a.type === "tunnel"));
-  s = place(mk(3, 5), 0, "greenhouse");
+  s = place(mk(3, 5), 0, "yaofang");
   assert.ok(E.actions(s, 0).some(a => a.type === "tunnel"));
   const r = E.act(s, 0, { type: "tunnel" }, Math.random);
-  assert.deepStrictEqual(r.state.players[0].position, { type: "room", roomId: "clock" });
+  assert.deepStrictEqual(r.state.players[0].position, { type: "room", roomId: "jiashan" });
   assert.throws(() => E.act(r.state, 0, { type: "roll" }, Math.random), /already rolled/);
-  let late = E.act(place(mk(3, 5), 0, "greenhouse"), 0, { type: "roll" }, () => 0.5).state;
+  let late = E.act(place(mk(3, 5), 0, "yaofang"), 0, { type: "roll" }, () => 0.5).state;
   assert.throws(() => E.act(late, 0, { type: "tunnel" }, Math.random), /start of your turn/);
   assert.throws(() => E.act(mk(3, 5), 0, { type: "tunnel" }, Math.random), /from a room/);
 });
 t("leaving a room starts at its doors and does not re-enter the same room", () => {
-  let s = place(mk(2, 14), 0, "foyer");
+  let s = place(mk(2, 14), 0, "datang");
   s = E.act(s, 0, { type: "roll" }, () => 0.5).state;
   const r = E.reachable(s, 0, 4);
   assert.ok(r.length > 0);
-  assert.ok(!r.some(d => d.kind === "room" && d.roomId === "foyer"));
-  const doors = s.board.rooms.foyer.doors.map(d => "tile:" + d.x + "," + d.y);
+  assert.ok(!r.some(d => d.kind === "room" && d.roomId === "datang"));
+  const doors = s.board.rooms.datang.doors.map(d => "tile:" + d.x + "," + d.y);
   assert.ok(r.some(d => doors.includes(d.key) && d.steps === 1));
 });
 t("hallway squares are blocked by other detectives", () => {
@@ -166,15 +166,15 @@ t("hallway squares are blocked by other detectives", () => {
 });
 t("wrong accusation eliminates, the turn passes, and the player can still disprove", () => {
   let s = mk(3, 5);
-  const wrong = { type: "accuse", suspect: s.solution.suspect === "ruby" ? "fern" : "ruby", weapon: s.solution.weapon, room: s.solution.room };
+  const wrong = { type: "accuse", suspect: s.solution.suspect === "hongxiu" ? "qingzhu" : "hongxiu", weapon: s.solution.weapon, room: s.solution.room };
   const r = E.act(s, 0, wrong, Math.random);
   assert.ok(r.state.players[0].eliminated);
   assert.strictEqual(r.state.turn, 1);
   assert.ok(!r.state.over);
-  s = place(r.state, 1, "trophy"); s.players[0].hand = [{ id: "bust", name: "Marble Bust", type: "weapon" }]; s.players[2].hand = [];
-  s = E.act(s, 1, { type: "suggest", suspect: "pearl", weapon: "bust" }, Math.random).state;
+  s = place(r.state, 1, "zhangfang"); s.players[0].hand = [{ id: "abacus", name: "铁算盘", type: "weapon" }]; s.players[2].hand = [];
+  s = E.act(s, 1, { type: "suggest", suspect: "bai", weapon: "abacus" }, Math.random).state;
   assert.strictEqual(s.pending.disprover, 0);
-  s = E.act(s, 0, { type: "disprove", card: "bust" }, Math.random).state;
+  s = E.act(s, 0, { type: "disprove", card: "abacus" }, Math.random).state;
   assert.throws(() => E.act(s, 0, { type: "endTurn" }, Math.random), /not your turn|out of the running/);
   s = E.act(s, 1, { type: "endTurn" }, Math.random).state;
   assert.strictEqual(s.turn, 2, "eliminated player 0 is skipped");
@@ -190,12 +190,12 @@ t("correct accusation wins and reveals the case file", () => {
 });
 t("last detective standing wins; two players: one wrong accusation ends it", () => {
   const s = mk(2, 5);
-  const wrong = { type: "accuse", suspect: s.solution.suspect === "ruby" ? "fern" : "ruby", weapon: s.solution.weapon, room: s.solution.room };
+  const wrong = { type: "accuse", suspect: s.solution.suspect === "hongxiu" ? "qingzhu" : "hongxiu", weapon: s.solution.weapon, room: s.solution.room };
   const r = E.act(s, 0, wrong, Math.random);
   assert.ok(r.state.over); assert.strictEqual(r.state.winner, 1);
 });
 t("accusation input is validated", () => {
-  assert.throws(() => E.act(mk(3, 5), 0, { type: "accuse", suspect: "nobody", weapon: "poker", room: "foyer" }, Math.random), /Name a suspect/);
+  assert.throws(() => E.act(mk(3, 5), 0, { type: "accuse", suspect: "nobody", weapon: "ruyi", room: "datang" }, Math.random), /Name a suspect/);
   assert.throws(() => E.act(mk(3, 5), 0, { type: "dance" }, Math.random), /Unknown move/);
   assert.throws(() => E.act(mk(3, 5), 0, null, Math.random), /not a move/);
 });

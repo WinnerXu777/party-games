@@ -5,7 +5,7 @@
   "generated_dir": "assets/games/manor/generated",
   "raw_dir": "assets/games/manor/raw",
   "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
-  "style": "A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #14102B, #F3E9D2, #E8B04A and #7A2E4D.",
+  "style": "A Jiangnan garden mansion on a moonless night: lacquer black and deep red, vermilion pillars, lantern gold, rice-paper cream, jade green, carved lattice windows, ink-brush lettering, a little wink in the illustrations. Mysterious and cosy rather than horror. Every name is shown in Chinese characters with a small English gloss beneath. Original characters and places. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #1B1215, #F4EBD9, #D9A441 and #B3261E.",
   "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
   "tiers": {
     "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
@@ -23,7 +23,7 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Midnight Manor\" spelled exactly, in Cinzel-style lettering, over a bold illustration that says what the game is (A murder at midnight. Search a mansion that is rebuilt every game, question your friends with clever guesses, and name who did it, with what, and where.). A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the Chinese title 子夜深宅 in large brush-calligraphy characters with the small English subtitle \"Midnight Manor\" beneath it, both spelled exactly, in Ma Shan Zheng (brush titles) and Noto Serif SC-style lettering, over a bold illustration that says what the game is (A murder at midnight in a lantern-lit garden mansion. The house is rebuilt every game: search its halls, question your friends with clever guesses, and name who did it, with what, and where.). A Jiangnan garden mansion on a moonless night: lacquer black and deep red, vermilion pillars, lantern gold, rice-paper cream, jade green, carved lattice windows, ink-brush lettering, a little wink in the illustrations. Mysterious and cosy rather than horror. Every name is shown in Chinese characters with a small English gloss beneath. Original characters and places. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
       "notes": "Shown on the home page. The only image that must contain text: check the spelling."
     },
     {
@@ -38,7 +38,7 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "Title lettering reading exactly \"Midnight Manor\" in the style of Cinzel, in #F3E9D2 and #E8B04A, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "Title lettering reading exactly the Chinese title 子夜深宅 in large brush-calligraphy characters with the small English subtitle \"Midnight Manor\" beneath it, both spelled exactly in the style of Ma Shan Zheng (brush titles) and Noto Serif SC, in #F4EBD9 and #D9A441, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "In-game header art. Check spelling."
     },
     {
@@ -52,12 +52,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "Portrait phone background for the game: A moonlit manor at midnight: deep indigo night, candle-gold light, velvet burgundy, aged-parchment notebook pages. Gothic and cosy rather than horror: soft fog, warm window light, a little wink in the illustrations. Original characters and rooms. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "prompt": "Portrait phone background for the game: A Jiangnan garden mansion on a moonless night: lacquer black and deep red, vermilion pillars, lantern gold, rice-paper cream, jade green, carved lattice windows, ink-brush lettering, a little wink in the illustrations. Mysterious and cosy rather than horror. Every name is shown in Chinese characters with a small English gloss beneath. Original characters and places. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
       "notes": "Behind every screen."
     },
     {
-      "id": "manor_portrait_ruby",
-      "path": "portrait_ruby.png",
+      "id": "manor_portrait_hongxiu",
+      "path": "portrait_hongxiu.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -67,12 +67,12 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A bust portrait of Baroness Ruby: an elegant older noblewoman in a crimson gown with a high collar and a pearl brooch, silver-streaked hair in an updo, a knowing half smile. Painted gouache illustration, three-quarter view. An original character, not based on any existing board-game or film character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A bust portrait of Lady Hongxiu (红袖夫人), a poised widow in her forties in a deep red silk qipao-style jacket with long flowing sleeves, hair in a neat bun with a gold hairpin, calm unreadable eyes. Painted in the style of a Chinese gongbi illustration with soft gouache colour. Three-quarter view. An original character, not based on any film, game or existing board-game character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
-      "id": "manor_portrait_saffron",
-      "path": "portrait_saffron.png",
+      "id": "manor_portrait_jin",
+      "path": "portrait_jin.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -82,13 +82,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A bust portrait of Chef Saffron: a cheerful round-faced chef in an orange scarf and a tall white chef's hat, a wooden spoon tucked behind one ear, twinkling eyes. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A bust portrait of Shopkeeper Jin (金掌柜), a plump cheerful shopkeeper in a gold brocade changshan jacket and a small round black cap, holding a small abacus, shrewd twinkling eyes. Same gongbi-gouache style and framing as portrait_hongxiu. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "portrait_ruby.png"
+      "reference": "portrait_hongxiu.png"
     },
     {
-      "id": "manor_portrait_pearl",
-      "path": "portrait_pearl.png",
+      "id": "manor_portrait_bai",
+      "path": "portrait_bai.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -98,13 +98,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A bust portrait of Madame Pearl: a poised society widow in ivory silk with a veiled small hat and a triple pearl necklace, sharp eyes. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A bust portrait of Secretary Bai (白师爷), a thin pale clerk in a plain off-white scholar's gown with a thin moustache and a brush pen tucked behind one ear, quiet watchful look. Same gongbi-gouache style and framing as portrait_hongxiu. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "portrait_ruby.png"
+      "reference": "portrait_hongxiu.png"
     },
     {
-      "id": "manor_portrait_fern",
-      "path": "portrait_fern.png",
+      "id": "manor_portrait_qingzhu",
+      "path": "portrait_qingzhu.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -114,13 +114,13 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "A bust portrait of Dr. Fern: a calm botanist-physician with round spectacles, a green tweed jacket, a small fern pinned to the lapel, a satchel strap. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A bust portrait of Doctor Qingzhu (青竹郎中), a calm travelling physician in a bamboo-green robe with a woven herb satchel strap and a small jade pendant, a sprig of bamboo in the collar. Same gongbi-gouache style and framing as portrait_hongxiu. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "portrait_ruby.png"
+      "reference": "portrait_hongxiu.png"
     },
     {
-      "id": "manor_portrait_indigo",
-      "path": "portrait_indigo.png",
+      "id": "manor_portrait_lan",
+      "path": "portrait_lan.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -130,13 +130,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A bust portrait of Captain Indigo: a weathered retired sea captain with a trimmed white beard, a deep-blue double-breasted coat with brass buttons and a peaked cap. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A bust portrait of Captain Lan (蓝镖头), a broad-shouldered escort captain with a short beard and a scar across one eyebrow, in a deep-blue martial jacket with cloth-button fastenings and a leather wrist guard. Same gongbi-gouache style and framing as portrait_hongxiu. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "portrait_ruby.png"
+      "reference": "portrait_hongxiu.png"
     },
     {
-      "id": "manor_portrait_orchid",
-      "path": "portrait_orchid.png",
+      "id": "manor_portrait_zishan",
+      "path": "portrait_zishan.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -146,13 +146,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A bust portrait of Professor Orchid: an eccentric scholar in a violet velvet jacket with a bow tie, wild grey hair, a monocle and a tiny orchid in the buttonhole. Same gouache style and framing as portrait_ruby. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A bust portrait of Scholar Zishan (紫衫书生), a lanky young scholar in a violet robe with a folded paper fan and a scroll under one arm, slightly absent-minded smile, a small ink smudge on his cheek. Same gongbi-gouache style and framing as portrait_hongxiu. An original character. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "portrait_ruby.png"
+      "reference": "portrait_hongxiu.png"
     },
     {
-      "id": "manor_pawn_ruby",
-      "path": "pawn_ruby.png",
+      "id": "manor_pawn_hongxiu",
+      "path": "pawn_hongxiu.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -162,12 +162,12 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A glossy game pawn (rounded head, tapering body, round base) in deep crimson, seen from a slight angle above, soft highlight, simple and bold. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A glossy round lacquer game token like a xiangqi or Go piece, deep red with a thin gold rim and a carved shallow ring, seen from a slight angle above, soft highlight. NO characters or letters on it (the game overlays a character). Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
-      "id": "manor_pawn_saffron",
-      "path": "pawn_saffron.png",
+      "id": "manor_pawn_jin",
+      "path": "pawn_jin.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -177,13 +177,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "The same glossy game pawn shape in saffron orange. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "The same glossy round lacquer game token in golden-orange. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "pawn_ruby.png"
+      "reference": "pawn_hongxiu.png"
     },
     {
-      "id": "manor_pawn_pearl",
-      "path": "pawn_pearl.png",
+      "id": "manor_pawn_bai",
+      "path": "pawn_bai.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -193,13 +193,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "The same glossy game pawn shape in pearl ivory. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "The same glossy round lacquer game token in ivory white. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "pawn_ruby.png"
+      "reference": "pawn_hongxiu.png"
     },
     {
-      "id": "manor_pawn_fern",
-      "path": "pawn_fern.png",
+      "id": "manor_pawn_qingzhu",
+      "path": "pawn_qingzhu.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -209,13 +209,13 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "The same glossy game pawn shape in fern green. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "The same glossy round lacquer game token in jade green. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "pawn_ruby.png"
+      "reference": "pawn_hongxiu.png"
     },
     {
-      "id": "manor_pawn_indigo",
-      "path": "pawn_indigo.png",
+      "id": "manor_pawn_lan",
+      "path": "pawn_lan.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -225,13 +225,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "The same glossy game pawn shape in indigo blue. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "The same glossy round lacquer game token in royal blue. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "pawn_ruby.png"
+      "reference": "pawn_hongxiu.png"
     },
     {
-      "id": "manor_pawn_orchid",
-      "path": "pawn_orchid.png",
+      "id": "manor_pawn_zishan",
+      "path": "pawn_zishan.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -241,13 +241,13 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "The same glossy game pawn shape in orchid violet. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "The same glossy round lacquer game token in violet purple. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
-      "reference": "pawn_ruby.png"
+      "reference": "pawn_hongxiu.png"
     },
     {
-      "id": "manor_weapon_teacup",
-      "path": "weapon_teacup.png",
+      "id": "manor_weapon_tea",
+      "path": "weapon_tea.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -257,72 +257,12 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "A delicate china teacup and saucer with a faint curl of suspicious green steam, painted in the same gouache style as the portraits, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A delicate blue-and-white porcelain teacup with a lid and saucer, a faint curl of suspicious green steam, painted in the same gongbi-gouache style as the portraits, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
-      "id": "manor_weapon_shears",
-      "path": "weapon_shears.png",
-      "tier": 2,
-      "kind": "sprite",
-      "size": [
-        384,
-        384
-      ],
-      "background": "chroma",
-      "chroma": "#00FF00",
-      "wired": false,
-      "prompt": "A pair of old garden shears with wooden handles and a leaf caught in the blades, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
-      "notes": ""
-    },
-    {
-      "id": "manor_weapon_poker",
-      "path": "weapon_poker.png",
-      "tier": 2,
-      "kind": "sprite",
-      "size": [
-        384,
-        384
-      ],
-      "background": "chroma",
-      "chroma": "#00FF00",
-      "wired": false,
-      "prompt": "A black iron fireplace poker with a curled brass handle, a few embers at the tip, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
-      "notes": ""
-    },
-    {
-      "id": "manor_weapon_scarf",
-      "path": "weapon_scarf.png",
-      "tier": 2,
-      "kind": "sprite",
-      "size": [
-        384,
-        384
-      ],
-      "background": "chroma",
-      "chroma": "#00FF00",
-      "wired": false,
-      "prompt": "A long silk scarf in midnight blue with gold embroidery, loosely coiled, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
-      "notes": ""
-    },
-    {
-      "id": "manor_weapon_decanter",
-      "path": "weapon_decanter.png",
-      "tier": 2,
-      "kind": "sprite",
-      "size": [
-        384,
-        384
-      ],
-      "background": "chroma",
-      "chroma": "#00FF00",
-      "wired": false,
-      "prompt": "A cut-crystal decanter half full of amber liquid with a glass stopper, catching candlelight, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
-      "notes": ""
-    },
-    {
-      "id": "manor_weapon_bust",
-      "path": "weapon_bust.png",
+      "id": "manor_weapon_ruyi",
+      "path": "weapon_ruyi.png",
       "tier": 2,
       "kind": "sprite",
       "size": [
@@ -332,12 +272,72 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "A small white marble bust of a stern bearded man on a square plinth, one chipped ear, gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A carved pale-green jade ruyi scepter with a cloud-shaped head and a red silk tassel, same gongbi-gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
-      "id": "manor_room_greenhouse",
-      "path": "room_greenhouse.png",
+      "id": "manor_weapon_scissors",
+      "path": "weapon_scissors.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A pair of old embroidery scissors shaped like a crane with long thin blades, a thread of red silk caught in them, same gongbi-gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_silk",
+      "path": "weapon_silk.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A long white silk sash lightly coiled, with a faint embroidered plum-blossom edge, same gongbi-gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_abacus",
+      "path": "weapon_abacus.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A heavy iron abacus with dark wood frame and black bead rows, one bead missing, same gongbi-gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_weapon_censer",
+      "path": "weapon_censer.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bronze three-legged incense burner with dragon-head handles and a thin trail of smoke, same gongbi-gouache style, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "manor_room_yaofang",
+      "path": "room_yaofang.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -346,12 +346,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a Victorian greenhouse: glass panes, rows of potted ferns and orchids, a brick path, a watering can. Warm light. Square, fills the whole frame, no text.",
+      "prompt": "A top-down illustrated floor plan of a traditional Chinese apothecary: a long counter, a wall of small labelled drawers (no readable text), clay pots, hanging dried herbs, a mortar and pestle. Square, fills the whole frame, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_foyer",
-      "path": "room_foyer.png",
+      "id": "manor_room_datang",
+      "path": "room_datang.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -360,12 +360,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a grand marble foyer: a black and white checker floor, a sweeping staircase at the top edge, a round table with flowers, a large chandelier shadow. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of a grand hall in a Chinese mansion: polished dark floor, a central carpet, a carved screen, red pillars at the corners, a big hanging lantern shadow, an eight-immortals table. Square, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_observatory",
-      "path": "room_observatory.png",
+      "id": "manor_room_guanxing",
+      "path": "room_guanxing.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -374,12 +374,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a domed observatory: a big brass telescope on a circular wooden floor with star charts. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of a round star-gazing tower: a bronze armillary sphere in the middle, star charts on a circular wooden floor, lanterns around the edge. Square, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_cellar",
-      "path": "room_cellar.png",
+      "id": "manor_room_chashi",
+      "path": "room_chashi.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -388,12 +388,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a wine cellar: stone floor, wooden wine racks along the walls, barrels, a single candle. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of a tea room: low tables on bamboo mats, a tea tray with small cups, a charcoal stove with a kettle, cushions, a hanging scroll shadow. Square, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_trophy",
-      "path": "room_trophy.png",
+      "id": "manor_room_zhangfang",
+      "path": "room_zhangfang.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -402,12 +402,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a trophy room: a red carpet, a long glass display case, silver cups, a big armchair, mounted antlers on the walls. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of a counting house: a big desk with ledgers and an abacus, brush stands, a strongbox, stacked account books. Square, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_archive",
-      "path": "room_archive.png",
+      "id": "manor_room_zangjing",
+      "path": "room_zangjing.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -416,12 +416,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a private archive: tall shelves of ledgers, a rolling ladder, a reading desk with a green lamp. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of a sutra pavilion: tall shelves of scrolls, a rolling ladder, a reading table with an oil lamp, a locked camphor chest. Square, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_music",
-      "path": "room_music.png",
+      "id": "manor_room_xitai",
+      "path": "room_xitai.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -430,12 +430,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a music room: a grand piano, a harp, a velvet settee on a patterned rug. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of an opera stage: a raised wooden stage with a painted backdrop, costume racks at the sides, drums and gongs, red curtains. Square, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_gallery",
-      "path": "room_gallery.png",
+      "id": "manor_room_citang",
+      "path": "room_citang.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -444,12 +444,12 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a long portrait gallery: polished parquet, a runner rug, frames along both walls, a bench in the middle. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of an ancestral hall: an altar table with rows of memorial tablets, incense burners, white candles, kneeling cushions on a stone floor. Square, no text.",
       "notes": ""
     },
     {
-      "id": "manor_room_clock",
-      "path": "room_clock.png",
+      "id": "manor_room_jiashan",
+      "path": "room_jiashan.png",
       "tier": 2,
       "kind": "background",
       "size": [
@@ -458,7 +458,7 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A top-down illustrated floor plan of a clock tower room: a huge brass gear mechanism on the floor, a stopped pendulum, wooden beams. Square, no text.",
+      "prompt": "A top-down illustrated floor plan of a rockery grotto in a garden: weathered Taihu rocks forming winding passages, a small pond with lotus leaves, a stone bridge. Square, no text.",
       "notes": ""
     },
     {
@@ -472,7 +472,7 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A seamless top-down tile of a dark wooden hallway floor with a faded runner carpet pattern in burgundy and gold, calm and low contrast so pawns read well on top.",
+      "prompt": "A seamless top-down tile of a courtyard floor of grey stone slabs with a faint pattern of rope-like inlay, calm and low contrast so pawns read well on top.",
       "notes": "",
       "seamless": "mirror"
     },
@@ -488,7 +488,7 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A top-down door threshold tile: a small arched wooden door seen from above set in a stone sill, gold hinge, centred, facing downwards. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A top-down circular moon-gate doorway threshold tile: a red wooden door ajar seen from above in a round stone frame, brass studs, facing downwards. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
@@ -503,7 +503,7 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A top-down round gold ring with a small inner star engraved on a dark wood floor, for a starting square. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A top-down round gold-and-red ring with a small inner cloud motif carved into dark stone, for a starting square. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
@@ -518,7 +518,7 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A round brass badge with a stylised dark archway and a tiny lantern, the symbol for a secret tunnel. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A round bronze badge with a dark arched cave mouth between two rocks and a tiny lantern, the symbol for a secret tunnel. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
@@ -532,7 +532,7 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "The back of a playing card: deep indigo with a gold border and an ornate pattern of a keyhole and crescent moon, centred, portrait 2:3.",
+      "prompt": "The back of a playing card: lacquer red with a gold border and an ornate pattern of lattice windows and a crescent moon, centred, portrait 2:3.",
       "notes": ""
     },
     {
@@ -546,7 +546,7 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A seamless tile of aged cream notebook paper with faint blue ruled lines, subtle stains and a left margin, portrait.",
+      "prompt": "A seamless tile of cream rice-paper notebook page with faint vertical red column lines like a traditional ledger, subtle fibres, portrait.",
       "notes": "",
       "seamless": "mirror"
     },
@@ -562,7 +562,7 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "A horizontal strip of exactly 6 ivory dice faces showing 1 to 6 pips in one row, rounded squares with gold pips, evenly spaced. Aspect 6:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A horizontal strip of exactly 6 ivory dice faces showing 1 to 6 pips in one row, rounded squares, pips in red (the one-pip in a larger red circle), evenly spaced. Aspect 6:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "",
       "frames": 6,
       "align": "center"
@@ -579,7 +579,7 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A circular red rubber stamp reading exactly CASE CLOSED, slightly rotated, ink texture, distressed edges. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A circular red seal stamp in the style of a Chinese chop, containing the two characters 结案 in seal script, slightly rotated, ink texture, distressed edges. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
@@ -594,7 +594,7 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": false,
-      "prompt": "A rectangular dark-red rubber stamp reading exactly WRONG ACCUSATION, slightly rotated, ink texture, distressed edges. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "A rectangular vermilion seal stamp containing the two characters 错认 in seal script, slightly rotated, ink texture, distressed edges. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": ""
     },
     {
@@ -608,7 +608,7 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "A moonlit gothic manor house seen from the front across a lawn: a lit window or two in warm gold, bare trees, drifting fog, a crescent moon. No people, no text. Wide 4:3.",
+      "prompt": "A moonlit Jiangnan-style garden mansion seen from the front: white walls and dark tiled upturned roofs, a round moon gate, red lanterns glowing on the eaves, a willow, drifting mist, a full moon. No people. No text. Wide 4:3.",
       "notes": ""
     }
   ]

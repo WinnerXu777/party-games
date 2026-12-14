@@ -43,15 +43,15 @@
       "status": "playable",
       "path": "games/manor/",
       "brief": "games/manor/BRIEF.md",
-      "pitch": "A murder at midnight. Search a mansion that is rebuilt every game, question your friends with clever guesses, and name who did it, with what, and where.",
+      "pitch": "A murder at midnight in a lantern-lit garden mansion. The house is rebuilt every game: search its halls, question your friends with clever guesses, and name who did it, with what, and where.",
       "modes": [
         "pass"
       ],
       "theme": {
-        "name": "Midnight",
-        "bg": "#14102B",
-        "ink": "#F3E9D2",
-        "accent": "#E8B04A"
+        "name": "Lacquer and lantern",
+        "bg": "#1B1215",
+        "ink": "#F4EBD9",
+        "accent": "#D9A441"
       }
     },
     {
