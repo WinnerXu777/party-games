@@ -103,6 +103,20 @@
   a.play{text-decoration:none; display:inline-block}
   .msg{padding:18px 20px; border:1px solid var(--rail); border-radius:16px; color:var(--ink-soft); max-width:60ch}
   footer{border-top:1px solid var(--rail); padding-top:22px; color:var(--ink-soft); font-size:14px; max-width:70ch}
+  /* phone: two games side by side, so more of the shelf is visible while browsing */
+  @media (max-width:640px){
+    .site{gap:36px}
+    .big,.small{grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 12px}
+    .big .art{border-radius:16px}
+    .big .meta{flex-direction:column; align-items:flex-start; gap:8px; padding-top:9px}
+    .big .meta b{font-size:15px}
+    .big .meta small{font-size:12.5px; line-height:1.35}
+    .big .meta small:nth-of-type(2){display:none}
+    .play,a.play{padding:8px 18px!important; font-size:15px!important; line-height:1!important}
+    .small .art{border-radius:14px}
+    .small .meta{gap:6px}
+    h2.sec{font-size:26px}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>

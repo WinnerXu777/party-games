@@ -1,0 +1,279 @@
+#!/usr/bin/env node
+/* Party Games room server: lets friends play the same game from their own phones.
+
+   Zero dependencies (Node 18+). Run:  node server/server.js            (PORT, ALLOWED_ORIGIN optional)
+   It does two jobs, so one small host is enough:
+     1. a JSON + Server-Sent-Events API under /api  (rooms, seats, moves)
+     2. serves the static site from the repo root   (so http://localhost:8787 is the whole thing)
+   The static site can also stay on Vercel: set window.PARTY_SERVER in platform/config.js to this server's URL.
+
+   The server is authoritative. It loads each game's pure rules engine (games/<id>/engine.js), keeps the real state
+   in memory, and sends every player ONLY engine.view(state, seat), so hidden information never leaves the server.
+
+   API (all JSON; `token` is the secret a player gets when they create or join):
+     GET  /api/health                      -> { ok, games: [ids with an engine] }
+     POST /api/rooms        { gameId, name }            -> { code, token, seat }
+     POST /api/rooms/:code/join   { name }              -> { code, token, seat }
+     GET  /api/rooms/:code/stream?token=...             Server-Sent Events: a `state` event with your snapshot on connect and after every change
+     POST /api/rooms/:code/start  { token, options }    host only, lobby -> playing
+     POST /api/rooms/:code/act    { token, action }     your move (the engine's action)
+     POST /api/rooms/:code/leave  { token }
+     POST /api/rooms/:code/kick   { token, seat }       host only, lobby only
+     POST /api/rooms/:code/skip   { token }             host only: play the default move for whoever the game is waiting on
+     POST /api/rooms/:code/rematch { token }            host only, game over -> lobby with the same players
+   Errors are { error: "plain sentence" } with a 4xx status. */
+"use strict";
+const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto"), url = require("url");
+
+const ROOT = path.join(__dirname, "..");
+const PORT = +process.env.PORT || 8787;
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const MAX_ROOMS = 500, MAX_BODY = 16 * 1024;
+const AFK_MS = 25 * 1000;                 // a disconnected player is auto-played after this long
+const LOBBY_TTL = 60 * 60 * 1000, GAME_TTL = 6 * 60 * 60 * 1000;
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/* ---------- engines (loaded on demand, only ids that look like game folders) ---------- */
+const engines = {};
+function engineFor(id) {
+  if (!/^[a-z0-9-]{1,24}$/.test(String(id))) return null;
+  if (engines[id] !== undefined) return engines[id];
+  const f = path.join(ROOT, "games", id, "engine.js");
+  try { engines[id] = fs.existsSync(f) ? require(f) : null; } catch (e) { console.error("engine failed to load:", id, e.message); engines[id] = null; }
+  return engines[id];
+}
+function listGames() {
+  try { return fs.readdirSync(path.join(ROOT, "games")).filter(id => engineFor(id)); } catch (e) { return []; }
+}
+const rng = () => crypto.randomInt(0, 4294967296) / 4294967296;
+
+/* ---------- rooms ---------- */
+const rooms = new Map();
+const now = () => Date.now();
+const token = () => crypto.randomBytes(16).toString("hex");
+function newCode() { for (let t = 0; t < 50; t++) { let c = ""; for (let i = 0; i < 4; i++) c += ALPHABET[crypto.randomInt(0, ALPHABET.length)]; if (!rooms.has(c)) return c; } throw new Error("Could not make a room code."); }
+const cleanName = (n, fallback) => String(n == null ? "" : n).replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 16) || fallback;
+class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+const bad = (msg, status = 400) => { throw new HttpError(status, msg); };
+
+function makePlayer(name) { return { token: token(), name, streams: new Set(), lastSeen: now(), left: false }; }
+const connected = p => p.streams.size > 0;
+function seatOf(room, tok) { const i = room.players.findIndex(p => p.token === tok); if (i < 0) bad("You are not in this room. Join again with the code.", 403); return i; }
+function getRoom(code) { const r = rooms.get(String(code || "").toUpperCase()); if (!r) bad("That room code does not exist. Check it with your friend.", 404); return r; }
+
+function snapshot(room, seat) {
+  const E = room.engine;
+  return {
+    code: room.code, gameId: room.gameId, status: room.status, seq: room.seq,
+    you: seat, host: room.host, minPlayers: E.minPlayers, maxPlayers: E.maxPlayers,
+    options: room.options || {},
+    players: room.players.map((p, i) => ({ seat: i, name: p.name, connected: connected(p) && !p.left, left: p.left })),
+    view: room.status === "lobby" ? null : E.view(room.state, seat)
+  };
+}
+function send(res, event, data) { res.write("event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n"); }
+function broadcast(room, events, by) {
+  room.updated = now();
+  room.players.forEach((p, i) => {
+    if (!p.streams.size) return;
+    const snap = snapshot(room, i);
+    if (events && events.length) snap.events = events, snap.by = by;
+    p.streams.forEach(res => { try { send(res, "state", snap); } catch (e) {} });
+  });
+}
+function bump(room) { room.seq++; }
+
+/* ---------- API handlers ---------- */
+function createRoom(b, ip) {
+  if (rooms.size >= MAX_ROOMS) bad("The server is full right now. Try again in a few minutes.", 503);
+  const engine = engineFor(b.gameId);
+  if (!engine) bad("That game is not available online yet.");
+  const p = makePlayer(cleanName(b.name, "Host"));
+  const room = { code: newCode(), gameId: b.gameId, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, seq: 0, created: now(), updated: now(), lastEvents: [] };
+  rooms.set(room.code, room);
+  return { code: room.code, token: p.token, seat: 0 };
+}
+function joinRoom(code, b) {
+  const room = getRoom(code);
+  if (room.status !== "lobby") bad("That game has already started. Ask your friend to start a new room.");
+  if (room.players.length >= room.engine.maxPlayers) bad("That room is full.");
+  const name = cleanName(b.name, "Player " + (room.players.length + 1));
+  if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) bad("Someone in this room already uses that name. Pick another.");
+  const p = makePlayer(name);
+  room.players.push(p); bump(room);
+  broadcast(room);
+  return { code: room.code, token: p.token, seat: room.players.length - 1 };
+}
+function startRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (seat !== room.host) bad("Only the host can start the game.", 403);
+  if (room.status !== "lobby") bad("The game has already started.");
+  const E = room.engine, n = room.players.length;
+  if (n < E.minPlayers) bad("This game needs at least " + E.minPlayers + " players.");
+  const options = {};                                   // only the options a game lists as safe for hosts; never the seed
+  (E.onlineOptions || []).forEach(k => { if (b.options && typeof b.options === "object" && b.options[k] != null) options[k] = b.options[k]; });
+  room.options = options;
+  try { room.state = E.newGame({ players: n, names: room.players.map(p => p.name), options }, rng); } catch (e) { bad(e.message); }
+  room.status = "playing"; room.players.forEach(p => { p.left = false; }); bump(room);
+  broadcast(room, [{ type: "started" }], seat);
+  return { ok: true };
+}
+function actRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (room.status !== "playing") bad("The game is not running.");
+  if (room.players[seat].left) bad("You left this game.", 403);
+  return applyAct(room, seat, b.action);
+}
+function applyAct(room, seat, action) {
+  let r;
+  try { r = room.engine.act(room.state, seat, action, rng); } catch (e) { bad(e.message || "That move is not allowed."); }
+  room.state = r.state; bump(room);
+  if (room.engine.isOver && room.engine.isOver(room.state)) room.status = "over";
+  broadcast(room, r.events, seat);
+  return { ok: true };
+}
+function leaveRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (room.status === "lobby") {
+    const [gone] = room.players.splice(seat, 1);
+    gone.streams.forEach(res => { try { res.end(); } catch (e) {} });
+    if (!room.players.length) { rooms.delete(room.code); return { ok: true }; }
+    if (room.host === seat) room.host = 0; else if (room.host > seat) room.host--;
+    bump(room); broadcast(room);
+  } else {
+    room.players[seat].left = true; room.players[seat].lastSeen = 0;
+    bump(room); broadcast(room, [{ type: "left", seat }], seat);
+    if (room.players.every(p => p.left)) rooms.delete(room.code);
+  }
+  return { ok: true };
+}
+function kickPlayer(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (seat !== room.host) bad("Only the host can remove players.", 403);
+  if (room.status !== "lobby") bad("You can only remove players before the game starts.");
+  const t = b.seat | 0;
+  if (t === seat || !room.players[t]) bad("Pick another player to remove.");
+  const [gone] = room.players.splice(t, 1);
+  gone.streams.forEach(res => { try { send(res, "kicked", {}); res.end(); } catch (e) {} });
+  if (room.host > t) room.host--;
+  bump(room); broadcast(room);
+  return { ok: true };
+}
+function waitingSeats(room) { return room.engine.waitingOn ? room.engine.waitingOn(room.state) : []; }
+function autoplaySeats(room, seats) {
+  for (const seat of seats) {
+    if (room.status !== "playing") break;
+    let a; try { a = room.engine.autoplay(room.state, seat, rng); } catch (e) { continue; }
+    if (a) { try { applyAct(room, seat, a); room.lastEvents = []; broadcast(room, [{ type: "autoplayed", seat }], seat); } catch (e) {} }
+  }
+}
+function skipRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (seat !== room.host) bad("Only the host can skip a player.", 403);
+  if (room.status !== "playing") bad("The game is not running.");
+  if (!room.engine.autoplay) bad("This game cannot skip players.");
+  const w = waitingSeats(room).filter(s => s !== seat);
+  if (!w.length) bad("Nobody else is being waited for.");
+  autoplaySeats(room, w);
+  return { ok: true };
+}
+function rematchRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (seat !== room.host) bad("Only the host can start a rematch.", 403);
+  if (room.status !== "over") bad("The game is not over yet.");
+  room.players = room.players.filter(p => !p.left);
+  room.host = Math.max(0, room.players.findIndex(p => p.token === b.token));
+  room.status = "lobby"; room.state = null; bump(room); broadcast(room);
+  return { ok: true };
+}
+function openStream(req, res, code, q) {
+  const room = getRoom(code), seat = seatOf(room, q.token), p = room.players[seat];
+  res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache, no-transform", "Connection": "keep-alive", "X-Accel-Buffering": "no", "Access-Control-Allow-Origin": ALLOWED_ORIGIN });
+  res.write("retry: 2000\n\n");
+  p.streams.add(res); p.left = false; p.lastSeen = now();
+  send(res, "state", snapshot(room, seat));
+  if (p.streams.size === 1) { bump(room); broadcast(room); }      // tell the others this player is back
+  const ping = setInterval(() => { try { res.write(": ping\n\n"); } catch (e) {} }, 20000);
+  req.on("close", () => {
+    clearInterval(ping); p.streams.delete(res); p.lastSeen = now();
+    if (rooms.get(room.code) === room && !p.streams.size) { bump(room); broadcast(room); }
+  });
+}
+
+/* ---------- http plumbing ---------- */
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".md": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".woff2": "font/woff2" };
+const BLOCKED = /^\/(server|\.git|\.github|node_modules|tools)(\/|$)|\/\./;
+function json(res, status, obj) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": ALLOWED_ORIGIN }); res.end(JSON.stringify(obj)); }
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let n = 0, chunks = [];
+    req.on("data", c => { n += c.length; if (n > MAX_BODY) { reject(new HttpError(413, "That request is too large.")); req.destroy(); } else chunks.push(c); });
+    req.on("end", () => { if (!chunks.length) return resolve({}); try { const b = JSON.parse(Buffer.concat(chunks).toString("utf8")); resolve(b && typeof b === "object" ? b : {}); } catch (e) { reject(new HttpError(400, "That request was not valid JSON.")); } });
+    req.on("error", reject);
+  });
+}
+const hits = new Map();
+function limited(ip) { const t = now(), a = (hits.get(ip) || []).filter(x => t - x < 60000); a.push(t); hits.set(ip, a); return a.length > 120; }
+
+async function handleApi(req, res, u) {
+  const ip = req.socket.remoteAddress || "?";
+  if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" }); return res.end(); }
+  if (limited(ip)) return json(res, 429, { error: "Too many requests. Wait a moment." });
+  const parts = u.pathname.split("/").filter(Boolean);                 // ["api", "rooms", CODE, action]
+  try {
+    if (req.method === "GET" && parts[1] === "health") return json(res, 200, { ok: true, games: listGames(), rooms: rooms.size });
+    if (parts[1] !== "rooms") bad("Not found.", 404);
+    if (req.method === "GET" && parts[3] === "stream") return openStream(req, res, parts[2], u.query);
+    if (req.method !== "POST") bad("Not found.", 404);
+    const b = await readBody(req);
+    if (!parts[2]) return json(res, 200, createRoom(b, ip));
+    const code = parts[2];
+    const h = { join: joinRoom, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, rematch: rematchRoom }[parts[3]];
+    if (!h) bad("Not found.", 404);
+    return json(res, 200, h(code, b));
+  } catch (e) {
+    if (e instanceof HttpError) return json(res, e.status, { error: e.message });
+    console.error(e); return json(res, 500, { error: "Something went wrong on the server." });
+  }
+}
+
+function serveStatic(req, res, u) {
+  if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
+  let p = decodeURIComponent(u.pathname);
+  if (BLOCKED.test(p) || p.includes("\0")) { res.writeHead(404); return res.end("Not found"); }
+  let f = path.normalize(path.join(ROOT, p));
+  if (!f.startsWith(ROOT + path.sep) && f !== ROOT) { res.writeHead(403); return res.end(); }
+  try { if (fs.statSync(f).isDirectory()) f = path.join(f, "index.html"); } catch (e) { res.writeHead(404); return res.end("Not found"); }
+  fs.readFile(f, (err, data) => {
+    if (err) { res.writeHead(404); return res.end("Not found"); }
+    res.writeHead(200, { "Content-Type": MIME[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-cache" });
+    res.end(req.method === "HEAD" ? undefined : data);
+  });
+}
+
+const server = http.createServer((req, res) => {
+  const u = url.parse(req.url, true);
+  if (u.pathname.startsWith("/api/")) return handleApi(req, res, u);
+  serveStatic(req, res, u);
+});
+
+/* ---------- housekeeping ---------- */
+const sweep = setInterval(() => {
+  const t = now();
+  for (const room of rooms.values()) {
+    const idle = t - room.updated, anyone = room.players.some(connected);
+    if ((room.status === "lobby" && idle > LOBBY_TTL && !anyone) || (idle > GAME_TTL && !anyone)) { rooms.delete(room.code); continue; }
+    /* nobody is connected for the seat the game is waiting on: play the default move so the others are not stuck */
+    if (room.status === "playing" && room.engine.autoplay && room.engine.waitingOn) {
+      const w = waitingSeats(room).filter(s => { const p = room.players[s]; return p && (p.left || (!connected(p) && t - p.lastSeen > AFK_MS)); });
+      if (w.length) autoplaySeats(room, w);
+    }
+  }
+  for (const [ip, a] of hits) { const keep = a.filter(x => t - x < 60000); if (keep.length) hits.set(ip, keep); else hits.delete(ip); }
+}, 5000);
+sweep.unref();
+
+if (require.main === module) {
+  server.listen(PORT, () => console.log("Party Games server on http://localhost:" + PORT + "  (games with an engine: " + listGames().join(", ") + ")"));
+}
+module.exports = { server, rooms, AFK_MS };

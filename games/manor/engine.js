@@ -412,9 +412,22 @@
     return v;
   }
 
+  /* Room play: who the game is waiting on right now, and the default move for a player who has gone offline. */
+  function waitingOn(s) {
+    if (s.over) return [];
+    return s.pending ? [s.pending.disprover] : [s.turn];
+  }
+  function autoplay(s, p) {
+    if (s.over) return null;
+    if (s.pending && s.pending.disprover === p) return { type: "disprove", card: s.pending.options[0].id };
+    if (!s.pending && s.turn === p) return { type: "endTurn" };
+    return null;
+  }
+
   const GameEngine = {
     id: "manor", minPlayers: 2, maxPlayers: 6,
     newGame, view, actions, act,
+    waitingOn, autoplay, onlineOptions: ["dice"],
     isOver: s => !!s.over,
     /* exposed for tests and for the frontend's static data (names, colours) */
     data: { SUSPECTS, WEAPONS, ROOMS, STARTS, BOARD_SIZE }, createBoard, reachable
