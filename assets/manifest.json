@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "version": 2,
+  "view": "top-down",
   "game": "Dune Derby",
   "generated_dir": "assets/generated",
   "raw_dir": "assets/raw",
@@ -23,8 +24,8 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": true,
-      "prompt": "Square game character sprite. Poppy, a small, cute, round-bodied one-humped racing camel in side view, facing RIGHT, full body with all four feet visible. Caramel-tan fur (#D9A55B), lighter cream muzzle, big friendly eyes, small ears, fluffy tail tuft. Wears a red (#E63946) saddle blanket with white trim and a round white badge on it showing the number 1 in red, plus a matching red headband. Personality: fiery and competitive: confident grin, determined eyebrows. Standing in an energetic ready-to-race pose, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Generate this FIRST for every camel. It is the character reference for that camel's other poses. Keep the number badge exactly as specified."
+      "prompt": "Square game character sprite. Poppy, a small, cute racing camel seen from DIRECTLY ABOVE (top-down, bird's-eye view, no perspective), facing RIGHT: a rounded oval body with one round hump showing as a slightly lighter circle in the middle, a long neck and a small head with a cream muzzle pointing right, two ears, four short rounded legs poking out from the corners of the body (two on each long side), and a small tail tuft at the left end. The whole camel is one compact oval about twice as long as it is wide. Caramel-tan fur (#D9A55B). On its back, around the hump, a red (#E63946) rectangular saddle blanket with white trim, and on the hump a round white badge showing the number 1 in red. A matching red headband around the head. Personality: fiery and competitive. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for every camel (it is the character reference for the other poses). The game rotates the sprite to follow the track, so the camel MUST face exactly RIGHT, perfectly horizontal, and be seen from straight above. Keep the badge exactly as specified."
     },
     {
       "id": "camel_indigo",
@@ -38,8 +39,8 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": true,
-      "prompt": "Square game character sprite. Indigo, a small, cute, round-bodied one-humped racing camel in side view, facing RIGHT, full body with all four feet visible. Caramel-tan fur (#D9A55B), lighter cream muzzle, big friendly eyes, small ears, fluffy tail tuft. Wears a blue (#2F6FED) saddle blanket with white trim and a round white badge on it showing the number 2 in blue, plus a matching blue headband. Personality: cool and calm: half-lidded eyes, relaxed smirk. Standing in an energetic ready-to-race pose, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Generate this FIRST for every camel. It is the character reference for that camel's other poses. Keep the number badge exactly as specified."
+      "prompt": "Square game character sprite. Indigo, a small, cute racing camel seen from DIRECTLY ABOVE (top-down, bird's-eye view, no perspective), facing RIGHT: a rounded oval body with one round hump showing as a slightly lighter circle in the middle, a long neck and a small head with a cream muzzle pointing right, two ears, four short rounded legs poking out from the corners of the body (two on each long side), and a small tail tuft at the left end. The whole camel is one compact oval about twice as long as it is wide. Caramel-tan fur (#D9A55B). On its back, around the hump, a blue (#2F6FED) rectangular saddle blanket with white trim, and on the hump a round white badge showing the number 2 in blue. A matching blue headband around the head. Personality: cool and calm. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for every camel (it is the character reference for the other poses). The game rotates the sprite to follow the track, so the camel MUST face exactly RIGHT, perfectly horizontal, and be seen from straight above. Keep the badge exactly as specified."
     },
     {
       "id": "camel_jade",
@@ -53,8 +54,8 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": true,
-      "prompt": "Square game character sprite. Jade, a small, cute, round-bodied one-humped racing camel in side view, facing RIGHT, full body with all four feet visible. Caramel-tan fur (#D9A55B), lighter cream muzzle, big friendly eyes, small ears, fluffy tail tuft. Wears a green (#1FA971) saddle blanket with white trim and a round white badge on it showing the number 3 in green, plus a matching green headband. Personality: cheerful and bubbly: big open smile, bright eyes. Standing in an energetic ready-to-race pose, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Generate this FIRST for every camel. It is the character reference for that camel's other poses. Keep the number badge exactly as specified."
+      "prompt": "Square game character sprite. Jade, a small, cute racing camel seen from DIRECTLY ABOVE (top-down, bird's-eye view, no perspective), facing RIGHT: a rounded oval body with one round hump showing as a slightly lighter circle in the middle, a long neck and a small head with a cream muzzle pointing right, two ears, four short rounded legs poking out from the corners of the body (two on each long side), and a small tail tuft at the left end. The whole camel is one compact oval about twice as long as it is wide. Caramel-tan fur (#D9A55B). On its back, around the hump, a green (#1FA971) rectangular saddle blanket with white trim, and on the hump a round white badge showing the number 3 in green. A matching green headband around the head. Personality: cheerful and bubbly. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for every camel (it is the character reference for the other poses). The game rotates the sprite to follow the track, so the camel MUST face exactly RIGHT, perfectly horizontal, and be seen from straight above. Keep the badge exactly as specified."
     },
     {
       "id": "camel_plum",
@@ -68,8 +69,8 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": true,
-      "prompt": "Square game character sprite. Plum, a small, cute, round-bodied one-humped racing camel in side view, facing RIGHT, full body with all four feet visible. Caramel-tan fur (#D9A55B), lighter cream muzzle, big friendly eyes, small ears, fluffy tail tuft. Wears a purple (#8E44AD) saddle blanket with white trim and a round white badge on it showing the number 4 in purple, plus a matching purple headband. Personality: sassy: one eyebrow raised, sly smile. Standing in an energetic ready-to-race pose, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Generate this FIRST for every camel. It is the character reference for that camel's other poses. Keep the number badge exactly as specified."
+      "prompt": "Square game character sprite. Plum, a small, cute racing camel seen from DIRECTLY ABOVE (top-down, bird's-eye view, no perspective), facing RIGHT: a rounded oval body with one round hump showing as a slightly lighter circle in the middle, a long neck and a small head with a cream muzzle pointing right, two ears, four short rounded legs poking out from the corners of the body (two on each long side), and a small tail tuft at the left end. The whole camel is one compact oval about twice as long as it is wide. Caramel-tan fur (#D9A55B). On its back, around the hump, a purple (#8E44AD) rectangular saddle blanket with white trim, and on the hump a round white badge showing the number 4 in purple. A matching purple headband around the head. Personality: sassy. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for every camel (it is the character reference for the other poses). The game rotates the sprite to follow the track, so the camel MUST face exactly RIGHT, perfectly horizontal, and be seen from straight above. Keep the badge exactly as specified."
     },
     {
       "id": "camel_sunny",
@@ -83,13 +84,43 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": true,
-      "prompt": "Square game character sprite. Sunny, a small, cute, round-bodied one-humped racing camel in side view, facing RIGHT, full body with all four feet visible. Caramel-tan fur (#D9A55B), lighter cream muzzle, big friendly eyes, small ears, fluffy tail tuft. Wears a yellow (#F2B705) saddle blanket with white trim and a round white badge on it showing the number 5 in yellow, plus a matching yellow headband. Personality: goofy and excitable: wide eyes, tongue poking out a little. Standing in an energetic ready-to-race pose, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Generate this FIRST for every camel. It is the character reference for that camel's other poses. Keep the number badge exactly as specified."
+      "prompt": "Square game character sprite. Sunny, a small, cute racing camel seen from DIRECTLY ABOVE (top-down, bird's-eye view, no perspective), facing RIGHT: a rounded oval body with one round hump showing as a slightly lighter circle in the middle, a long neck and a small head with a cream muzzle pointing right, two ears, four short rounded legs poking out from the corners of the body (two on each long side), and a small tail tuft at the left end. The whole camel is one compact oval about twice as long as it is wide. Caramel-tan fur (#D9A55B). On its back, around the hump, a yellow (#F2B705) rectangular saddle blanket with white trim, and on the hump a round white badge showing the number 5 in yellow. A matching yellow headband around the head. Personality: goofy and excitable. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for every camel (it is the character reference for the other poses). The game rotates the sprite to follow the track, so the camel MUST face exactly RIGHT, perfectly horizontal, and be seen from straight above. Keep the badge exactly as specified."
+    },
+    {
+      "id": "camel_dusk",
+      "path": "camels/dusk.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": true,
+      "prompt": "Square game character sprite. Dusk, a small, cute black rogue racing camel seen from DIRECTLY ABOVE (top-down, bird's-eye view, no perspective), facing RIGHT: a rounded oval body with one round hump showing as a slightly lighter circle in the middle, a long neck and a small head with a cream muzzle pointing right, two ears, four short rounded legs poking out from the corners of the body (two on each long side), and a small tail tuft at the left end. The whole camel is one compact oval about twice as long as it is wide. charcoal black (#3D3D49) fur with slightly lighter charcoal highlights. On its back, around the hump, a dark indigo-black blanket with silver trim, and on the hump a round silver badge with a white crescent moon. A silver headband. Personality: mysterious and mischievous, a rogue camel that runs the WRONG way. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for every camel (it is the character reference for the other poses). The game rotates the sprite to follow the track, so the camel MUST face exactly RIGHT, perfectly horizontal, and be seen from straight above. Keep the badge exactly as specified. Rogues run the opposite way round the track and carry riders backwards; they must read as clearly black / white next to the five colored racers."
+    },
+    {
+      "id": "camel_dawn",
+      "path": "camels/dawn.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": true,
+      "prompt": "Square game character sprite. Dawn, a small, cute white rogue racing camel seen from DIRECTLY ABOVE (top-down, bird's-eye view, no perspective), facing RIGHT: a rounded oval body with one round hump showing as a slightly lighter circle in the middle, a long neck and a small head with a cream muzzle pointing right, two ears, four short rounded legs poking out from the corners of the body (two on each long side), and a small tail tuft at the left end. The whole camel is one compact oval about twice as long as it is wide. creamy white (#F4EFE6) fur with soft grey-blue shading. On its back, around the hump, a pale gold blanket with white trim, and on the hump a round gold badge with a little black sun. A gold headband. Personality: cheeky and bright, a rogue camel that runs the WRONG way. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Generate this FIRST for every camel (it is the character reference for the other poses). The game rotates the sprite to follow the track, so the camel MUST face exactly RIGHT, perfectly horizontal, and be seen from straight above. Keep the badge exactly as specified. Rogues run the opposite way round the track and carry riders backwards; they must read as clearly black / white next to the five colored racers."
     },
     {
       "id": "camel_poppy_cheer",
       "path": "camels/poppy_cheer.png",
-      "tier": 1,
+      "tier": 2,
       "kind": "sprite",
       "size": [
         256,
@@ -99,13 +130,13 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/poppy.png",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. New pose: celebrating a win, mid-jump with both front hooves in the air, mouth open in a joyful cheer, tail flicking. Side view facing right, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Shown when this camel wins the race."
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. New pose, still seen from directly above and facing RIGHT: celebrating, head thrown up with mouth open in a cheer, front legs stretched out wide, tail flicking, a few tiny golden sparkles around it. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Shown on the island podium when this camel wins the race. Same orientation rules as the base sprite."
     },
     {
       "id": "camel_indigo_cheer",
       "path": "camels/indigo_cheer.png",
-      "tier": 1,
+      "tier": 2,
       "kind": "sprite",
       "size": [
         256,
@@ -115,13 +146,13 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/indigo.png",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. New pose: celebrating a win, mid-jump with both front hooves in the air, mouth open in a joyful cheer, tail flicking. Side view facing right, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Shown when this camel wins the race."
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. New pose, still seen from directly above and facing RIGHT: celebrating, head thrown up with mouth open in a cheer, front legs stretched out wide, tail flicking, a few tiny golden sparkles around it. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Shown on the island podium when this camel wins the race. Same orientation rules as the base sprite."
     },
     {
       "id": "camel_jade_cheer",
       "path": "camels/jade_cheer.png",
-      "tier": 1,
+      "tier": 2,
       "kind": "sprite",
       "size": [
         256,
@@ -131,13 +162,13 @@
       "chroma": "#FF00FF",
       "wired": true,
       "reference": "camels/jade.png",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. New pose: celebrating a win, mid-jump with both front hooves in the air, mouth open in a joyful cheer, tail flicking. Side view facing right, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Shown when this camel wins the race."
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. New pose, still seen from directly above and facing RIGHT: celebrating, head thrown up with mouth open in a cheer, front legs stretched out wide, tail flicking, a few tiny golden sparkles around it. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Shown on the island podium when this camel wins the race. Same orientation rules as the base sprite."
     },
     {
       "id": "camel_plum_cheer",
       "path": "camels/plum_cheer.png",
-      "tier": 1,
+      "tier": 2,
       "kind": "sprite",
       "size": [
         256,
@@ -147,13 +178,13 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/plum.png",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. New pose: celebrating a win, mid-jump with both front hooves in the air, mouth open in a joyful cheer, tail flicking. Side view facing right, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Shown when this camel wins the race."
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. New pose, still seen from directly above and facing RIGHT: celebrating, head thrown up with mouth open in a cheer, front legs stretched out wide, tail flicking, a few tiny golden sparkles around it. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Shown on the island podium when this camel wins the race. Same orientation rules as the base sprite."
     },
     {
       "id": "camel_sunny_cheer",
       "path": "camels/sunny_cheer.png",
-      "tier": 1,
+      "tier": 2,
       "kind": "sprite",
       "size": [
         256,
@@ -163,8 +194,40 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/sunny.png",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. New pose: celebrating a win, mid-jump with both front hooves in the air, mouth open in a joyful cheer, tail flicking. Side view facing right, centered, filling about 85% of the frame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Shown when this camel wins the race."
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. New pose, still seen from directly above and facing RIGHT: celebrating, head thrown up with mouth open in a cheer, front legs stretched out wide, tail flicking, a few tiny golden sparkles around it. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Shown on the island podium when this camel wins the race. Same orientation rules as the base sprite."
+    },
+    {
+      "id": "camel_dusk_cheer",
+      "path": "camels/dusk_cheer.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": true,
+      "reference": "camels/dusk.png",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. New pose, still seen from directly above and facing RIGHT: celebrating, head thrown up with mouth open in a cheer, front legs stretched out wide, tail flicking, a few tiny golden sparkles around it. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Shown on the island podium when this camel wins the race. Same orientation rules as the base sprite."
+    },
+    {
+      "id": "camel_dawn_cheer",
+      "path": "camels/dawn_cheer.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": true,
+      "reference": "camels/dawn.png",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. New pose, still seen from directly above and facing RIGHT: celebrating, head thrown up with mouth open in a cheer, front legs stretched out wide, tail flicking, a few tiny golden sparkles around it. Centered, filling about 90% of the frame width. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Shown on the island podium when this camel wins the race. Same orientation rules as the base sprite."
     },
     {
       "id": "camel_poppy_run",
@@ -180,9 +243,9 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/poppy.png",
-      "align": "bottom",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, same scale and same ground line in every frame, wide empty gaps between frames. Frames show a bouncy gallop cycle, side view facing right: (1) front legs reaching forward and back legs pushed behind, (2) all four legs gathered under the body, body low, (3) legs stretched out in the air, (4) landing, legs reaching down. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Played in a loop while the camel hops. Frames are re-centered and baseline-aligned by the post-processing script, so exact spacing from the model is not needed, but each frame must be a separate, non-touching figure."
+      "align": "center",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps between frames, same scale in every frame. Each frame is the camel seen from directly above, facing RIGHT, in a trotting cycle: (1) left front and right back legs reaching forward, other two pushed back, (2) all legs gathered under the body, (3) right front and left back legs reaching forward, the others pushed back, (4) all legs gathered again with the body slightly stretched. Head bobs a little. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Looped while the camel hops along the track. Frames are re-centered by the post-processing script, but each frame must be a separate, non-touching figure and the body must stay in the middle of the frame."
     },
     {
       "id": "camel_indigo_run",
@@ -198,9 +261,9 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/indigo.png",
-      "align": "bottom",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, same scale and same ground line in every frame, wide empty gaps between frames. Frames show a bouncy gallop cycle, side view facing right: (1) front legs reaching forward and back legs pushed behind, (2) all four legs gathered under the body, body low, (3) legs stretched out in the air, (4) landing, legs reaching down. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Played in a loop while the camel hops. Frames are re-centered and baseline-aligned by the post-processing script, so exact spacing from the model is not needed, but each frame must be a separate, non-touching figure."
+      "align": "center",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps between frames, same scale in every frame. Each frame is the camel seen from directly above, facing RIGHT, in a trotting cycle: (1) left front and right back legs reaching forward, other two pushed back, (2) all legs gathered under the body, (3) right front and left back legs reaching forward, the others pushed back, (4) all legs gathered again with the body slightly stretched. Head bobs a little. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Looped while the camel hops along the track. Frames are re-centered by the post-processing script, but each frame must be a separate, non-touching figure and the body must stay in the middle of the frame."
     },
     {
       "id": "camel_jade_run",
@@ -216,9 +279,9 @@
       "chroma": "#FF00FF",
       "wired": true,
       "reference": "camels/jade.png",
-      "align": "bottom",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, same scale and same ground line in every frame, wide empty gaps between frames. Frames show a bouncy gallop cycle, side view facing right: (1) front legs reaching forward and back legs pushed behind, (2) all four legs gathered under the body, body low, (3) legs stretched out in the air, (4) landing, legs reaching down. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Played in a loop while the camel hops. Frames are re-centered and baseline-aligned by the post-processing script, so exact spacing from the model is not needed, but each frame must be a separate, non-touching figure."
+      "align": "center",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps between frames, same scale in every frame. Each frame is the camel seen from directly above, facing RIGHT, in a trotting cycle: (1) left front and right back legs reaching forward, other two pushed back, (2) all legs gathered under the body, (3) right front and left back legs reaching forward, the others pushed back, (4) all legs gathered again with the body slightly stretched. Head bobs a little. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Looped while the camel hops along the track. Frames are re-centered by the post-processing script, but each frame must be a separate, non-touching figure and the body must stay in the middle of the frame."
     },
     {
       "id": "camel_plum_run",
@@ -234,9 +297,9 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/plum.png",
-      "align": "bottom",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, same scale and same ground line in every frame, wide empty gaps between frames. Frames show a bouncy gallop cycle, side view facing right: (1) front legs reaching forward and back legs pushed behind, (2) all four legs gathered under the body, body low, (3) legs stretched out in the air, (4) landing, legs reaching down. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Played in a loop while the camel hops. Frames are re-centered and baseline-aligned by the post-processing script, so exact spacing from the model is not needed, but each frame must be a separate, non-touching figure."
+      "align": "center",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps between frames, same scale in every frame. Each frame is the camel seen from directly above, facing RIGHT, in a trotting cycle: (1) left front and right back legs reaching forward, other two pushed back, (2) all legs gathered under the body, (3) right front and left back legs reaching forward, the others pushed back, (4) all legs gathered again with the body slightly stretched. Head bobs a little. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Looped while the camel hops along the track. Frames are re-centered by the post-processing script, but each frame must be a separate, non-touching figure and the body must stay in the middle of the frame."
     },
     {
       "id": "camel_sunny_run",
@@ -252,13 +315,78 @@
       "chroma": "#00FF00",
       "wired": true,
       "reference": "camels/sunny.png",
-      "align": "bottom",
-      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket, badge number and headband. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, same scale and same ground line in every frame, wide empty gaps between frames. Frames show a bouncy gallop cycle, side view facing right: (1) front legs reaching forward and back legs pushed behind, (2) all four legs gathered under the body, body low, (3) legs stretched out in the air, (4) landing, legs reaching down. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Played in a loop while the camel hops. Frames are re-centered and baseline-aligned by the post-processing script, so exact spacing from the model is not needed, but each frame must be a separate, non-touching figure."
+      "align": "center",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps between frames, same scale in every frame. Each frame is the camel seen from directly above, facing RIGHT, in a trotting cycle: (1) left front and right back legs reaching forward, other two pushed back, (2) all legs gathered under the body, (3) right front and left back legs reaching forward, the others pushed back, (4) all legs gathered again with the body slightly stretched. Head bobs a little. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Looped while the camel hops along the track. Frames are re-centered by the post-processing script, but each frame must be a separate, non-touching figure and the body must stay in the middle of the frame."
     },
     {
-      "id": "bg_sky",
-      "path": "backgrounds/sky.png",
+      "id": "camel_dusk_run",
+      "path": "camels/dusk_run.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1024,
+        256
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": true,
+      "reference": "camels/dusk.png",
+      "align": "center",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps between frames, same scale in every frame. Each frame is the camel seen from directly above, facing RIGHT, in a trotting cycle: (1) left front and right back legs reaching forward, other two pushed back, (2) all legs gathered under the body, (3) right front and left back legs reaching forward, the others pushed back, (4) all legs gathered again with the body slightly stretched. Head bobs a little. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Looped while the camel hops along the track. Frames are re-centered by the post-processing script, but each frame must be a separate, non-touching figure and the body must stay in the middle of the frame."
+    },
+    {
+      "id": "camel_dawn_run",
+      "path": "camels/dawn_run.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1024,
+        256
+      ],
+      "frames": 4,
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": true,
+      "reference": "camels/dawn.png",
+      "align": "center",
+      "prompt": "Use the attached reference image: the SAME character, same colors, outline, proportions, blanket and badge. Make a horizontal sprite sheet: exactly 4 frames in ONE row, evenly spaced, equal size, no overlap, wide empty gaps between frames, same scale in every frame. Each frame is the camel seen from directly above, facing RIGHT, in a trotting cycle: (1) left front and right back legs reaching forward, other two pushed back, (2) all legs gathered under the body, (3) right front and left back legs reaching forward, the others pushed back, (4) all legs gathered again with the body slightly stretched. Head bobs a little. Image aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Looped while the camel hops along the track. Frames are re-centered by the post-processing script, but each frame must be a separate, non-touching figure and the body must stay in the middle of the frame."
+    },
+    {
+      "id": "board_tile_a",
+      "path": "board/tile_sand_a.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        256,
+        256
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Top-down game board space: a square slab of warm sandy stone seen from directly above, slightly rounded corners filling the whole image edge to edge, soft hand-painted sand texture with a few tiny pebbles and ripples, a thin lighter bevel at the top edge. Keep the centre calm and uncluttered because a camel stands on it. No numbers, no arrows.",
+      "notes": "Drawn behind every other track space. Cropped by the game's rounded corners. Generate two variants so the board looks checkered; see board_tile_b."
+    },
+    {
+      "id": "board_tile_b",
+      "path": "board/tile_sand_b.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        256,
+        256
+      ],
+      "background": "opaque",
+      "wired": true,
+      "reference": "board/tile_sand_a.png",
+      "prompt": "Use the attached reference image: the same style and size of sandy stone slab seen from directly above, but a little darker and more terracotta (#E9B872), with a different arrangement of pebbles and ripples. Fills the whole image edge to edge. Calm centre, no numbers, no arrows.",
+      "notes": "Alternates with tile A in a checkerboard."
+    },
+    {
+      "id": "board_island",
+      "path": "board/island.png",
       "tier": 1,
       "kind": "background",
       "size": [
@@ -267,40 +395,37 @@
       ],
       "background": "opaque",
       "wired": true,
-      "prompt": "Warm desert sunset sky, wide landscape image. Soft vertical gradient from pale gold at the top through peach to apricot-orange near the bottom, a few long soft clouds, a large low glowing sun on the right third. No ground, no horizon objects, no birds. Aspect ratio 2:1.",
-      "notes": "Stretched behind the track. Keep the lower third calm and uncluttered; camels run in front of it."
+      "prompt": "Top-down view of a lush oasis garden island, wide landscape image seen from directly above: a soft green lawn with darker green tufts, a sandy golden rim around the edge, a few tiny palm tops, flowers and rocks near the corners. The centre and the upper strip must stay calm and uncluttered because game pieces are drawn on top. Aspect ratio 2:1. Fills the image edge to edge.",
+      "notes": "The island in the middle of the loop. The pyramid, dice and labels are drawn over it, so keep it quiet."
     },
     {
-      "id": "bg_dunes_far",
-      "path": "backgrounds/dunes_far.png",
-      "tier": 1,
+      "id": "board_backdrop",
+      "path": "board/backdrop.png",
+      "tier": 2,
       "kind": "background",
       "size": [
-        2048,
-        256
+        1024,
+        1024
       ],
-      "background": "chroma",
-      "chroma": "#00FF00",
-      "seamless": "mirror",
+      "background": "opaque",
       "wired": true,
-      "prompt": "Horizontal strip of distant sand-dune silhouettes: soft rolling shapes along the bottom edge, light apricot sand (#F1B17C) with very subtle shading and no outline, nothing in the upper half. Aspect ratio 4:1. The left and right edges should sit at roughly the same height. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Post-processing mirrors it to make it tile seamlessly. Scrolls slowly (parallax)."
+      "prompt": "Seamless-looking top-down desert sand surface seen from directly above, warm peach-apricot sand with soft wind ripples and a few faint footprints, very low contrast so it sits quietly behind a game board. Fills the whole image edge to edge. No objects, no horizon.",
+      "notes": "Fills the area behind the track. Low contrast, please."
     },
     {
-      "id": "bg_dunes_near",
-      "path": "backgrounds/dunes_near.png",
+      "id": "board_finish_line",
+      "path": "board/finish_line.png",
       "tier": 1,
-      "kind": "background",
+      "kind": "sprite",
       "size": [
-        2048,
-        256
+        512,
+        96
       ],
       "background": "chroma",
-      "chroma": "#00FF00",
-      "seamless": "mirror",
+      "chroma": "#FF00FF",
       "wired": true,
-      "prompt": "Horizontal strip of nearer sand dunes, slightly darker terracotta-sand (#E39A58) with soft cel-shaded ridges and a couple of small rocks and one tiny cactus, along the bottom edge, nothing in the upper half. Aspect ratio 4:1. Left and right edges at roughly the same height. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Scrolls faster than the far dunes."
+      "prompt": "A black-and-white checkered finish line strip seen from directly above, lying flat across a track: two rows of crisp checks, with a little soft shadow along the edges so it looks painted on sand. Wide image, aspect ratio about 5:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "Laid across the border between space 16 and space 1."
     },
     {
       "id": "tile_oasis",
@@ -314,8 +439,8 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": true,
-      "prompt": "Square game tile icon: a tiny oasis, two small palm trees with lush green fronds leaning over a little round blue pond with a lighter rim, a few sparkles. Side view, centered, sits on a small mound of sand. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "A helpful trap marker (camel hops forward). Drawn at about 34 px tall on the track, so keep the shape bold. Uses magenta key because of the green fronds."
+      "prompt": "Round game token seen from directly above: a tiny oasis, a round blue pond with a lighter rim, two small palm trees with lush green fronds whose tops show from above, a few sparkles, sitting on a circular patch of sand. Circular silhouette, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "A helpful trap marker (the camel gets one extra step). Drawn at about 40 px across, so keep the shape bold and round. Magenta key because of the green fronds."
     },
     {
       "id": "tile_quicksand",
@@ -329,53 +454,8 @@
       "background": "chroma",
       "chroma": "#00FF00",
       "wired": true,
-      "prompt": "Square game tile icon: a quicksand pit seen from a slight angle: a round swirl of darker golden-brown sand spiralling inward, a few small bubbles and ripples, tiny dust puffs. Slightly ominous but still cute. Centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "A sneaky trap marker (camel slips back). Same size rules as the oasis."
-    },
-    {
-      "id": "track_finish",
-      "path": "track/finish_flag.png",
-      "tier": 2,
-      "kind": "sprite",
-      "size": [
-        256,
-        512
-      ],
-      "background": "chroma",
-      "chroma": "#00FF00",
-      "wired": false,
-      "prompt": "Tall finish-line gate: two wooden poles holding a black-and-white checkered banner across the top, little tassels, a few small flags. Front view, centered, vertical image 1:2. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Planned for the end of the track."
-    },
-    {
-      "id": "track_start",
-      "path": "track/start_banner.png",
-      "tier": 2,
-      "kind": "sprite",
-      "size": [
-        512,
-        256
-      ],
-      "background": "chroma",
-      "chroma": "#00FF00",
-      "wired": false,
-      "prompt": "Start gate: two poles with a striped terracotta-and-cream fabric banner between them, little pennants. No lettering on the banner. Front view, centered, wide image 2:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Planned."
-    },
-    {
-      "id": "track_ground",
-      "path": "track/ground_tile.png",
-      "tier": 2,
-      "kind": "background",
-      "size": [
-        512,
-        128
-      ],
-      "background": "opaque",
-      "seamless": "mirror",
-      "wired": false,
-      "prompt": "Side-view strip of sandy ground: a lighter sunlit top edge, warm sand body with a few pebbles and tiny footprints. Fills the whole image edge to edge. Aspect ratio 4:1.",
-      "notes": "Planned: replaces the flat colored ground band."
+      "prompt": "Round game token seen from directly above: a quicksand pit, a round swirl of darker golden-brown sand spiralling inward, a few small bubbles and ripples, tiny dust puffs. Slightly ominous but still cute. Circular silhouette, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "notes": "A sneaky trap marker (the camel slips back and ends up underneath). Same size rules as the oasis."
     },
     {
       "id": "ui_pyramid",
@@ -390,7 +470,7 @@
       "chroma": "#00FF00",
       "wired": false,
       "prompt": "Square game icon: a golden sandstone pyramid-shaped dice shaker, brick lines, a small round opening on top with a die peeking out. Front view, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
-      "notes": "Planned for the Roll button."
+      "notes": "Planned for the Roll button and the island."
     },
     {
       "id": "ui_coin",
@@ -436,7 +516,7 @@
       "chroma": "#00FF00",
       "wired": false,
       "align": "center",
-      "prompt": "Horizontal sprite sheet of exactly 4 frames in one row, evenly spaced: a cartoon dust puff growing and fading, soft cream-colored cloud shapes with a light outline, frame 1 small, frame 4 large and thin. Aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
+      "prompt": "Horizontal sprite sheet of exactly 4 frames in one row, evenly spaced: a cartoon dust puff seen from above growing and fading, soft cream-colored cloud shapes with a light outline, frame 1 small, frame 4 large and thin. Aspect ratio 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject itself must not contain that background color.",
       "notes": "Planned: replaces the CSS dust puff."
     },
     {

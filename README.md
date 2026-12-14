@@ -10,7 +10,7 @@ Starting point: [Calculate 24](https://github.com/WinnerXu777/calculate-24), a s
 |---|---|---|
 | **Dune Derby** | playable prototype | [`games/dune-derby/`](games/dune-derby/) |
 
-**Dune Derby** is a camel-racing betting game for 2–6 players sharing one phone: five camels hop and stack on each other, you bet on legs and on the overall winner and loser, and you drop Oasis and Quicksand traps. It animates every hop, dice roll and payout. The rules engine is a pure function `(state, action) -> new state`, so the same code can later run on a server for room-code play.
+**Dune Derby** is a camel-racing betting game for 2–6 players sharing one phone. It is drawn **top-down on a looping track**: five camels run clockwise and stack on each other, while a black camel (Dusk) and a white camel (Dawn) run **backwards** and carry whoever is on their back. You bet on legs and on the overall winner and loser, and you drop Oasis and Quicksand traps. It animates every hop, dice roll and payout. The rules engine is a pure function `(state, action) -> new state`, so the same code can later run on a server for room-code play.
 
 To play locally, serve the repo root and open the page (a server is needed for generated art to load):
 

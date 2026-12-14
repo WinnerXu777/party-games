@@ -8,7 +8,8 @@
 What it does, per manifest entry (only if a raw file exists):
   * chroma-key background -> transparent (flood fill from the image border, so the
     same color INSIDE the subject is kept), plus a soft edge and colour-fringe cleanup
-  * sprite: crop to the subject, scale to fit, centre horizontally, feet on the bottom
+  * sprite: crop to the subject, scale to fit and centre it ("align": "bottom" in the manifest
+            puts the subject on the bottom edge instead; the top-down art does not need that)
   * strip:  split into N frames, scale all frames by the SAME factor, re-centre and
             align each frame so the animation does not jitter
   * background: cover-crop to size; "seamless: mirror" makes a horizontally tileable image
@@ -131,9 +132,9 @@ def bbox_crop(im):
     return im.crop(bb) if bb else im
 
 
-def make_sprite(im, size):
+def make_sprite(im, size, align="center"):
     w, h = size
-    sub, x, y = fit(bbox_crop(im), w - 2 * MARGIN, h - 2 * MARGIN)
+    sub, x, y = fit(bbox_crop(im), w - 2 * MARGIN, h - 2 * MARGIN, align)
     out = Image.new("RGBA", size, (0, 0, 0, 0))
     out.paste(sub, (x + MARGIN, y + MARGIN), sub)
     return out
@@ -187,9 +188,9 @@ def process(a, tol):
         im = im.convert("RGBA")
     kind = a["kind"]
     if kind == "sprite":
-        out = make_sprite(im, tuple(a["size"]))
+        out = make_sprite(im, tuple(a["size"]), a.get("align", "center"))
     elif kind == "strip":
-        out = make_strip(im, tuple(a["size"]), a["frames"], a.get("align", "bottom"))
+        out = make_strip(im, tuple(a["size"]), a["frames"], a.get("align", "center"))
     else:
         out = mirror_tile(im, tuple(a["size"])) if a.get("seamless") == "mirror" else cover(im, tuple(a["size"]))
         if a.get("background") == "opaque":

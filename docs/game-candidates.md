@@ -115,10 +115,10 @@ Two players each hide ships on a grid and take turns guessing coordinates.
 - **Watch out:** Two players only, so it's a filler, not a party centrepiece.
 
 ### 🐪 Dune Derby
-Five camels race across the desert. Bet on who leads each leg, make secret bets on the winner and the loser, and drop traps. Camels hop onto each other and stack, and the top one carries the rest.
+Five camels race across the desert. Bet on who leads each leg, make secret bets on the winner and the loser, and drop traps. Camels hop onto each other and stack, and the top one carries the rest. Two rogue camels, one black and one white, run the loop the wrong way and carry riders backwards.
 
 - **Phone angle:** The phone runs the dice pyramid, the stacking and all the betting maths, and animates every hop. Secret bets hide behind hold-to-peek.
-- **Watch out:** First prototype is built (games/dune-derby). Original name, art and rules text; only the camel-race betting idea is borrowed.
+- **Watch out:** Top-down prototype with rogue camels is built (games/dune-derby). Original name, art and rules text; only the camel-race betting idea is borrowed.
 
 ### 💣 Hot Potato Prompts
 A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.
