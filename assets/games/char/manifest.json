@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "game": "Pass the Charades",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/char/generated",
+  "raw_dir": "assets/games/char/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A theatre stage: red velvet curtains with gold tassels, spotlight, gilded frames, programme-style lettering. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #8E1F2F, #F7DD9A, #F7DD9A and #6E1523.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "char_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Pass the Charades\" spelled exactly, in Abril Fatface-style lettering, over a bold illustration that says what the game is (A deck of prompts, a timer and team scores. Act it out, your team guesses, pass the phone.). A theatre stage: red velvet curtains with gold tassels, spotlight, gilded frames, programme-style lettering. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "char_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Pass the Charades\" in the style of Abril Fatface, in #F7DD9A and #F7DD9A, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "char_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A theatre stage: red velvet curtains with gold tassels, spotlight, gilded frames, programme-style lettering. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "char_curtains",
+      "path": "curtains.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A pair of red velvet stage curtains tied back with gold tassels, framing an empty stage, symmetric, front view. Portrait.",
+      "notes": ""
+    },
+    {
+      "id": "char_mask_comedy",
+      "path": "mask_comedy.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A gold comedy theatre mask, shiny, smiling, ornate. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "char_mask_tragedy",
+      "path": "mask_tragedy.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A gold tragedy theatre mask, shiny, sad, ornate, same style as the comedy mask. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "mask_comedy.png"
+    },
+    {
+      "id": "char_spotlight_floor",
+      "path": "spotlight_floor.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A soft warm circle of spotlight light on a dark wooden stage floor, top-down. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "char_ticket",
+      "path": "ticket.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A vintage gold theatre ticket stub, perforated edge, empty for text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

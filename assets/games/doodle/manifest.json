@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "game": "Telephone Doodle",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/doodle/generated",
+  "raw_dir": "assets/games/doodle/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Brown kraft paper, wax crayons, tape, scribbles, marker lettering. Messy on purpose and joyful. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #C8A27A, #3C2A1E, #E55D4F and #2F6FED.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "doodle_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Telephone Doodle\" spelled exactly, in Permanent Marker-style lettering, over a bold illustration that says what the game is (Write a phrase, the next person draws it, the next describes the drawing, and so on. Reveal the chain at the end.). Brown kraft paper, wax crayons, tape, scribbles, marker lettering. Messy on purpose and joyful. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "doodle_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Telephone Doodle\" in the style of Permanent Marker, in #3C2A1E and #E55D4F, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "doodle_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: Brown kraft paper, wax crayons, tape, scribbles, marker lettering. Messy on purpose and joyful. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "doodle_crayons",
+      "path": "crayons.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bunch of six wax crayons in different colours, loosely fanned, hand-drawn look. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "doodle_tape",
+      "path": "tape.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        96
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A strip of translucent washi tape, slightly torn at the ends. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "doodle_scribble_frame",
+      "path": "scribble_frame.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        640,
+        480
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A wobbly hand-drawn crayon rectangle frame, empty inside, thick uneven line. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "doodle_paper_texture",
+      "path": "paper_texture.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Seamless-feeling brown kraft paper texture with faint fibres, top-down, very low contrast.",
+      "notes": ""
+    },
+    {
+      "id": "doodle_eraser",
+      "path": "eraser.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A chunky pink eraser, worn, hand-drawn. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

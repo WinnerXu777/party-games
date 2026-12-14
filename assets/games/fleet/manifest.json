@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "game": "Hidden Fleet",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/fleet/generated",
+  "raw_dir": "assets/games/fleet/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A naval blueprint: royal-blue paper, white linework, a coordinate grid, red hit markers, a stamped compass rose. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #123A7A, #D8E8FF, #E5484D and #1F57B3.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "fleet_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Hidden Fleet\" spelled exactly, in Share Tech Mono-style lettering, over a bold illustration that says what the game is (Two players each hide ships on a grid and take turns guessing coordinates.). A naval blueprint: royal-blue paper, white linework, a coordinate grid, red hit markers, a stamped compass rose. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "fleet_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Hidden Fleet\" in the style of Share Tech Mono, in #D8E8FF and #E5484D, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "fleet_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A naval blueprint: royal-blue paper, white linework, a coordinate grid, red hit markers, a stamped compass rose. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "fleet_grid_paper",
+      "path": "grid_paper.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A royal-blue blueprint grid paper with fine white lines, subtle paper fibre, top-down, portrait.",
+      "notes": ""
+    },
+    {
+      "id": "fleet_ship_5",
+      "path": "ship_5.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        1280,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A top-down white-line blueprint drawing of a battleship, length 5 cells (aspect 5:1), outline style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "fleet_ship_4",
+      "path": "ship_4.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        1024,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A top-down white-line blueprint drawing of a cruiser, length 4 cells (aspect 4:1), same style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "ship_5.png"
+    },
+    {
+      "id": "fleet_ship_3",
+      "path": "ship_3.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A top-down white-line blueprint drawing of a destroyer, length 3 cells (aspect 3:1), same style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "ship_5.png"
+    },
+    {
+      "id": "fleet_ship_2",
+      "path": "ship_2.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A top-down white-line blueprint drawing of a patrol boat, length 2 cells (aspect 2:1), same style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "ship_5.png"
+    },
+    {
+      "id": "fleet_peg_hit",
+      "path": "peg_hit.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A red marker peg seen from above, glossy. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "fleet_peg_miss",
+      "path": "peg_miss.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A white marker peg seen from above, glossy. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "fleet_compass",
+      "path": "compass.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A stamped compass rose in white lines, clean and elegant. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

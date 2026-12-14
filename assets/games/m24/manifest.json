@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Make 24 Race",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/m24/generated",
+  "raw_dir": "assets/games/m24/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "The same school-notebook family as Calculate 24 (see games/calculate-24/index.html for the exact look): graph paper, blue ballpoint, red pen, pencil, with a stopwatch and speed lines for the race. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #F4FBFF, #1B2333, #2B5BD7 and #FF6B6B.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "m24_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Make 24 Race\" spelled exactly, in Caveat-style lettering, over a bold illustration that says what the game is (Everyone sees the same four cards. First valid solution wins the round.). The same school-notebook family as Calculate 24 (see games/calculate-24/index.html for the exact look): graph paper, blue ballpoint, red pen, pencil, with a stopwatch and speed lines for the race. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "m24_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Make 24 Race\" in the style of Caveat, in #1B2333 and #2B5BD7, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "m24_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: The same school-notebook family as Calculate 24 (see games/calculate-24/index.html for the exact look): graph paper, blue ballpoint, red pen, pencil, with a stopwatch and speed lines for the race. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "m24_stopwatch",
+      "path": "stopwatch.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A cute hand-drawn stopwatch with a blue ballpoint outline, a red pen second hand and a yellow highlighter ring. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "m24_speed_lines",
+      "path": "speed_lines.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "Three red ballpoint speed lines streaking to the left, hand drawn. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "m24_gold_star",
+      "path": "gold_star.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A hand-drawn yellow star sticker with a slightly crumpled paper look. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "m24_pencil",
+      "path": "pencil.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A yellow pencil lying diagonally, slightly worn eraser, hand-drawn style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "game": "Bluff Cards",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/bluff/generated",
+  "raw_dir": "assets/games/bluff/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A private card room: burgundy baize, gold edging, dark wood, soft lamp light, elegant serif type. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #5B1A2B, #F7E7C6, #E8C77A and #3E0F1D.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "bluff_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Bluff Cards\" spelled exactly, in Playfair Display-style lettering, over a bold illustration that says what the game is (Play cards face down and claim their rank. Anyone can call your bluff. First to empty their hand wins.). A private card room: burgundy baize, gold edging, dark wood, soft lamp light, elegant serif type. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "bluff_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Bluff Cards\" in the style of Playfair Display, in #F7E7C6 and #E8C77A, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "bluff_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A private card room: burgundy baize, gold edging, dark wood, soft lamp light, elegant serif type. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "bluff_card_back",
+      "path": "card_back.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        448
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A playing card back: burgundy with a gold diamond lattice pattern and ornate border, front view, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "bluff_card_face",
+      "path": "card_face.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        448
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A blank ivory playing card face with rounded corners and a thin gold inner border, empty center, for overlaying rank and suit. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "bluff_suits",
+      "path": "suits.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1024,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A horizontal sheet of exactly 4 playing-card suit symbols in one row (spade, heart, diamond, club), clean and elegant, black and red, evenly spaced. Aspect 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 4,
+      "align": "center"
+    },
+    {
+      "id": "bluff_baize",
+      "path": "baize.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A burgundy felt card-table surface texture, top-down, subtle, slightly lighter in the centre.",
+      "notes": ""
+    },
+    {
+      "id": "bluff_chip",
+      "path": "chip.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A gold-rimmed burgundy poker-style chip, front view, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

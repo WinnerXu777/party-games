@@ -1,0 +1,616 @@
+#!/usr/bin/env node
+/* Generates, for every upcoming game:
+     games/<id>/BRIEF.md            rules, theme, screens and the engine contract (what the frontend can rely on)
+     assets/games/<id>/manifest.json image asset list with ready-to-use prompts
+     games/<id>/fixtures/ and content/ folders
+   and the registry games.json that drives the home page.
+   Edit the data below and re-run:  node tools/scaffold-games.js
+   (BRIEF.md files and manifests are overwritten. Files in fixtures/, content/, index.html are never touched.) */
+const fs = require("fs"), path = require("path");
+const ROOT = path.join(__dirname, "..");
+
+/* ---------------- shared prompt pieces ---------------- */
+const NEG = "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient";
+const CHROMA = k => ` Place the subject on a perfectly flat, solid, single-color chroma-key background of ${k}: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.`;
+const MODEL_SIZES = {sq: [640, 640]};
+
+/* ---------------- the games ---------------- */
+const G = [
+{
+  id: "odd", name: "Odd One Out", min: 3, max: 10, modes: ["pass", "room"],
+  pitch: "Everyone gets the same secret word except one person. Give one-word clues, then vote out the odd one.",
+  theme: {name: "Stakeout", bg: "#0F2A33", ink: "#FFE9B8", accent: "#FFB347", extra: "#1E5560", display: "Permanent Marker", body: "Nunito", vibe: "A midnight stakeout: deep teal, a warm spotlight cone, one orange suspect standing out in a crowd of identical teal ones, hand-marker lettering."},
+  rules: [
+    "Each round the engine deals a secret word to every player except one, the odd one, who gets a different but related word (so they cannot tell at first). Players do not know who is odd, including the odd player.",
+    "Clue round: in turn order every player says one word out loud that fits their secret word. The phone only shows whose turn it is and a timer; clues are spoken, not typed.",
+    "After 2 clue rounds there is a short discussion, then everyone votes on who is odd (a vote cannot be for yourself).",
+    "If the odd one is found (strictly the most votes, ties count as not found) they get one chance to guess the table's word. A correct guess still wins them the round.",
+    "Scoring: odd survives or guesses right, odd +3. Odd caught and wrong, each correct voter +1. First to 10 points wins."
+  ],
+  config: "{ players, names, options: { wordPack: 'general', targetScore: 10, clueRounds: 2 } }",
+  phases: ["deal (each player privately sees their word)", "clues (turn order, spoken)", "discuss", "vote", "guess (odd only)", "result", "over"],
+  view: "{ phase, round, me, myWord (only in deal), turn (player index in clues), clueRound, voted: [bool per player], votes (only in result), odd (only in result/over), tableWord (only in result/over), scores: [], deadline? }",
+  actions: ["{ type:'seen' } player confirms they looked at their word (deal)", "{ type:'clueDone' } the current speaker finished their clue (clues)", "{ type:'startVote' }", "{ type:'vote', target }", "{ type:'guess', word } (odd only)", "{ type:'next' } go to next round"],
+  events: ["dealt", "clueTurn {player}", "voteCast {player}", "revealed {odd, votes}", "guessResult {correct}", "scored {deltas}"],
+  hidden: "Each player's own word and who is odd. The odd player's view must not reveal that they are odd until result.",
+  screens: ["Pass-the-phone gate", "Word reveal (hold or tap to reveal, then hide)", "Clue turn with timer and a row of players showing who has spoken", "Vote grid of players", "Odd's guess screen (word field + suggestions)", "Result with the reveal moment (spotlight on the odd one)", "Scoreboard / game over", "How to play"],
+  content: ["content/words.json: 120 word pairs [common, odd] across 6 themed packs (food, places, animals, jobs, objects, activities). Each pair must be close enough to confuse (e.g. 'tea' / 'coffee'). Original wording, family friendly."],
+  art: [
+    ["avatars_a", "A horizontal sprite sheet of exactly 5 separate cartoon suspects in one row, evenly spaced, same size and style, each a bust (head and shoulders) with a distinct hat, hairstyle and skin tone, simple flat shapes in teal and warm tones. Aspect 5:1.", [1280, 256], "#FF00FF", {frames: 5}],
+    ["avatars_b", "A horizontal sprite sheet of exactly 5 more separate cartoon suspects in one row, evenly spaced, same style as the first sheet but different people. Aspect 5:1.", [1280, 256], "#FF00FF", {frames: 5, reference: "avatars_a.png"}],
+    ["spotlight", "A soft warm spotlight cone shining down, translucent, brightest at the top fading to nothing at the bottom, transparent-looking glow shape.", [512, 768], "#FF00FF"],
+    ["magnifier", "A chunky detective magnifying glass, brass rim, clear lens with a small glint, cartoon style.", [256, 256], "#FF00FF"],
+    ["badge_odd", "A round orange 'odd one' badge with a single question-mark silhouette, no letters other than the question mark.", [256, 256], "#FF00FF"]
+  ],
+  sfx: ["clue_tick", "vote_cast", "reveal_sting (suspenseful)", "caught_win", "odd_escapes"]
+},
+{
+  id: "wolf", name: "Werewolf Night", min: 6, max: 15, modes: ["pass", "room"],
+  pitch: "Hidden roles, night and day phases. The village votes someone out. The phone is the narrator.",
+  theme: {name: "Moonlit village", bg: "#1B1B4B", ink: "#E9E4FF", accent: "#F4EFD0", extra: "#3A2F7A", display: "Cinzel", body: "Lora", vibe: "A storybook night village: indigo sky, a pale moon, black pine silhouettes, warm lit windows, carved-serif lettering."},
+  rules: [
+    "Secret roles: werewolves (about a quarter of the players), a seer, a doctor, and plain villagers. The engine deals roles and runs the narrator.",
+    "Night: the phone calls roles one at a time. Werewolves agree a victim, the seer peeks at one player's team, the doctor protects one player.",
+    "Dawn: the phone announces who died (if the doctor saved the victim, nobody died). The dead stay out and do not talk.",
+    "Day: everyone discusses, then votes to eliminate one player; strict plurality, a tie means nobody is eliminated.",
+    "Villagers win when all werewolves are out. Werewolves win when they equal or outnumber the villagers."
+  ],
+  config: "{ players, names, options: { wolves: auto, seer: true, doctor: true, revealRoleOnDeath: true } }",
+  phases: ["roleReveal", "night (steps: wolves, seer, doctor)", "dawn", "discuss", "vote", "voteResult", "over"],
+  view: "{ phase, me, myRole (private), myTeammates (wolves only), alive: [bool], night: { step, youActNow, options: [player idx] , seerResult? }, dawn: { died: [idx], saved: bool }, vote: { voted: [bool] }, voteResult: { votes, eliminated, role? }, winner? , rolesRevealed? (over only) }",
+  actions: ["{ type:'seen' } (roleReveal)", "{ type:'nightPick', target } (wolves/seer/doctor on their step)", "{ type:'nightSkip' }", "{ type:'advance' } continue after dawn or results", "{ type:'vote', target }", "{ type:'startVote' }"],
+  events: ["roleDealt", "nightStep {step}", "died {player}", "saved", "voteCast {player}", "eliminated {player, role}", "gameOver {winner}"],
+  hidden: "Roles, who wolves picked, doctor choice, seer result. In pass-the-phone mode each role picks in turn behind a 'close your eyes' gate; frontends must never show picks on screen to the table.",
+  screens: ["Pass-the-phone gate", "Role card reveal", "Night narrator screen ('Everyone close your eyes') with calm animation", "Role pick screens (wolves, seer, doctor) with player grid", "Dawn announcement", "Discussion timer", "Vote grid and result", "Game over with all roles revealed", "How to play"],
+  content: [],
+  art: [
+    ["moon", "A big pale cream full moon with soft craters and a faint glow ring, storybook style.", [512, 512], "#00FF00"],
+    ["pines", "A wide horizontal strip of black pine-tree silhouettes of varying height, flat shapes, nothing else. Aspect 4:1.", [2048, 512], "#00FF00", {seamless: "mirror"}],
+    ["role_wolf", "A round role card emblem: a snarling wolf head in cream on dark indigo, ornate border.", [320, 320], "#FF00FF"],
+    ["role_seer", "A round role card emblem: an open eye inside a crystal ball, cream on dark indigo, ornate border.", [320, 320], "#FF00FF"],
+    ["role_doctor", "A round role card emblem: a cross and a small heart on dark indigo, ornate border.", [320, 320], "#FF00FF"],
+    ["role_villager", "A round role card emblem: a little cottage with a lit window on dark indigo, ornate border.", [320, 320], "#FF00FF"],
+    ["tombstone", "A small cute rounded tombstone with a cross, a few flowers.", [256, 256], "#FF00FF"]
+  ],
+  sfx: ["night_ambience (loop)", "wolf_howl", "dawn_rooster", "vote_drum", "elimination_sting", "village_wins", "wolves_win"]
+},
+{
+  id: "m24", name: "Make 24 Race", min: 2, max: 12, modes: ["room", "pass"],
+  pitch: "Everyone sees the same four cards. First valid solution wins the round.",
+  theme: {name: "Graph paper", bg: "#F4FBFF", ink: "#1B2333", accent: "#2B5BD7", extra: "#FF6B6B", display: "Caveat", body: "Patrick Hand", vibe: "The same school-notebook family as Calculate 24 (see games/calculate-24/index.html for the exact look): graph paper, blue ballpoint, red pen, pencil, with a stopwatch and speed lines for the race."},
+  rules: [
+    "Each round the engine shows the same four numbers (1 to 13) to everyone; every puzzle is guaranteed solvable.",
+    "Players race to build an expression using all four numbers exactly once with + - x / and brackets that equals 24 (fractions allowed, division by zero is invalid).",
+    "The first valid answer wins the round (+1). A wrong answer locks that player out for 3 seconds. After 40 seconds with no winner, a hint number-pair is shown and after 70 seconds the round is skipped.",
+    "First to 7 round wins takes the game.",
+    "Pass-the-phone variant (one shared screen): each player has a big buzzer zone; first buzz gets 15 seconds to enter their answer on the shared keypad."
+  ],
+  config: "{ players, names, options: { targetWins: 7, lockoutSeconds: 3 } }",
+  phases: ["countdown", "playing", "roundOver", "over"],
+  view: "{ phase, round, numbers: [4 ints], scores: [], lockedOut: [bool], buzzed: player|null (pass variant), winner? , solution? (roundOver), deadline }",
+  actions: ["{ type:'submit', expr: '8/(3-8/3)' } expression string; engine parses it, checks numbers used once and the value", "{ type:'buzz' } (pass variant)", "{ type:'next' }", "{ type:'timeUp' }"],
+  events: ["roundStarted", "wrongAnswer {player, reason}", "roundWon {player, expr}", "lockout {player}", "hint {pair}", "gameOver {winner}"],
+  hidden: "None, except in the pass variant who may answer now.",
+  screens: ["Lobby / player count", "Countdown 3-2-1", "Race screen: four number cards, operator keys, bracket keys, expression line, per-player lockout indicators", "Round result with the solution written like homework", "Scoreboard / game over", "How to play"],
+  content: [],
+  art: [
+    ["stopwatch", "A cute hand-drawn stopwatch with a blue ballpoint outline, a red pen second hand and a yellow highlighter ring.", [256, 256], "#00FF00"],
+    ["speed_lines", "Three red ballpoint speed lines streaking to the left, hand drawn.", [512, 256], "#00FF00"],
+    ["gold_star", "A hand-drawn yellow star sticker with a slightly crumpled paper look.", [256, 256], "#00FF00"],
+    ["pencil", "A yellow pencil lying diagonally, slightly worn eraser, hand-drawn style.", [512, 128], "#00FF00"]
+  ],
+  sfx: ["buzz", "correct_chime", "wrong_buzz", "tick_last_10", "round_win"]
+},
+{
+  id: "dice", name: "Liar's Dice", min: 2, max: 8, modes: ["pass", "room"],
+  pitch: "Everyone rolls dice in secret. Take turns bidding how many of a face are on the whole table, or call the liar.",
+  theme: {name: "Tavern table", bg: "#1F5B3F", ink: "#F4D58D", accent: "#F4D58D", extra: "#7A4A21", display: "Rye", body: "Lora", vibe: "A candle-lit tavern: green felt, dark wood, brass lettering, ivory dice with black pips, a leather cup."},
+  rules: [
+    "Each player starts with 5 dice and secretly rolls them under a cup.",
+    "In turn, a player makes a bid: a quantity and a face ('four 3s' means at least four 3s among ALL dice on the table). A new bid must raise the quantity, or keep the quantity and raise the face.",
+    "Instead of bidding you may call 'liar' on the previous bid. All cups are lifted and counted. If the bid was true the caller loses a die; if false the bidder loses a die. 1s are wild (count as any face) unless the option is turned off; a bid on 1s is not allowed in the default rules.",
+    "The loser of a challenge starts the next round. A player with no dice is out. Last player with dice wins."
+  ],
+  config: "{ players, names, options: { startDice: 5, onesWild: true } }",
+  phases: ["rolling (each sees own dice)", "bidding", "reveal", "over"],
+  view: "{ phase, me, turn, myDice: [ints] (private), diceCounts: [per player], bid: {by, qty, face}|null, history: [bids], reveal?: { dice: [[...] per player], counted, bidTrue, loser }, winner? }",
+  actions: ["{ type:'seen' } (finished looking at own dice)", "{ type:'bid', qty, face }", "{ type:'call' }", "{ type:'next' }"],
+  events: ["rolled", "bid {player, qty, face}", "called {player}", "revealed {...}", "lostDie {player}", "eliminated {player}", "gameOver {winner}"],
+  hidden: "Each player's dice until a call.",
+  screens: ["Pass-the-phone gate", "Peek at my dice under a cup (tap to lift, tap to drop)", "Bidding screen: current bid, bid history, quantity stepper and face picker, 'Liar!' button", "Dramatic reveal with all dice shown and counted", "Players list with dice icons remaining", "Game over", "How to play"],
+  content: [],
+  art: [
+    ["die_faces", "A horizontal sprite sheet of exactly 6 ivory six-sided dice in one row showing faces 1 to 6, evenly spaced, same size, black pips, soft shading, brass-rimmed corners. Aspect 6:1.", [1536, 256], "#FF00FF", {frames: 6}],
+    ["cup", "A leather dice cup turned upside down, stitched seam, brass band, three-quarter view.", [320, 320], "#FF00FF"],
+    ["candle", "A small lit candle in a brass holder with a soft flame.", [192, 256], "#FF00FF"],
+    ["coaster", "A round wooden coaster with a brass ring, empty center.", [256, 256], "#FF00FF"],
+    ["liar_stamp", "A bold red ink stamp mark shaped like a hand pointing outward, rough edges, no letters.", [320, 320], "#00FF00"]
+  ],
+  sfx: ["dice_rattle", "cup_slam", "bid_tap", "gasp", "die_lost", "winner_cheer"]
+},
+{
+  id: "spies", name: "Word Grid Spies", min: 4, max: 10, modes: ["pass", "room"],
+  pitch: "Two teams, a grid of words. Spymasters know which words are theirs and give one-word clues.",
+  theme: {name: "Case file", bg: "#E6CC9A", ink: "#3A2A14", accent: "#C23B3B", extra: "#2E5E9E", display: "Special Elite", body: "Special Elite", vibe: "A manila case file on a desk: typewriter type, paper clips, red and blue ink stamps, coffee ring."},
+  rules: [
+    "Two teams (red, blue) share a 5x5 grid of 25 words. A secret key says which words belong to red (9 or 8), blue (8 or 9), are bystanders (7) or are the assassin (1). The team with more words goes first.",
+    "Each team has one spymaster who sees the key. On their turn the spymaster gives one single-word clue and a number (how many words relate).",
+    "Their team guesses words one at a time by tapping them (at most number + 1 guesses). A team word reveals and they may continue; a bystander ends the turn; the other team's word ends the turn and helps them; the assassin ends the game and that team loses.",
+    "First team to reveal all their words wins."
+  ],
+  config: "{ players, names, options: { teams: assigned by engine or chosen, wordPack: 'general' } }",
+  phases: ["teamSetup", "spymasterClue", "guessing", "over"],
+  view: "{ phase, team: me's team, role: 'spymaster'|'operative', turnTeam, clue: {word, count}|null, guessesLeft, grid: [ { word, revealedAs?: 'red'|'blue'|'bystander'|'assassin', key?: (spymaster view only, or when over) } x25 ], remaining: { red, blue }, winner? }",
+  actions: ["{ type:'assign' } (engine assigns teams and spymasters; or { type:'chooseSpymaster', team, player })", "{ type:'clue', word, count }", "{ type:'guess', index }", "{ type:'endTurn' }"],
+  events: ["clueGiven", "revealed {index, as}", "turnEnded", "assassin {team}", "gameOver {winner}"],
+  hidden: "The key grid. In pass-the-phone mode a spymaster peeks at the key with hold-to-peek, while the table looks away; operatives never see it.",
+  screens: ["Team setup", "Spymaster key peek screen (hold to peek, auto-hide)", "Clue entry (word + number) with validation (the word must not be on the board; one word)", "Board: 5x5 cards that flip with team-coloured agent art", "Turn banner and remaining counts", "Game over with the full key revealed", "How to play"],
+  content: ["content/words.json: 400 single words (nouns), original selection, mixed difficulty, no proper nouns that are trademarks."],
+  art: [
+    ["folder", "A manila file folder, slightly open, a paper clip on the corner, top-down view.", [512, 384], "#FF00FF"],
+    ["card_back", "A blank cream index card with a thin top rule and soft paper texture, top-down view.", [320, 224], "#FF00FF"],
+    ["agent_red", "A flat cartoon spy agent silhouette in a red trench coat and hat, front view, ink-stamp look.", [256, 256], "#00FF00"],
+    ["agent_blue", "The same style cartoon spy agent silhouette in a blue trench coat and hat, front view.", [256, 256], "#00FF00", {reference: "agent_red.png"}],
+    ["bystander", "A plain tan cardboard figure of an ordinary citizen, flat ink-stamp look.", [256, 256], "#FF00FF"],
+    ["assassin", "A black ink-stamp skull-and-dagger emblem, bold and simple.", [256, 256], "#FF00FF"],
+    ["stamp_top_secret", "A red rubber-stamp rectangle with rough edges and the words TOP SECRET inside, slightly rotated.", [512, 192], "#00FF00"]
+  ],
+  sfx: ["card_flip", "typewriter_key", "stamp_thud", "assassin_sting", "team_wins"]
+},
+{
+  id: "char", name: "Pass the Charades", min: 4, max: 20, modes: ["pass"],
+  pitch: "A deck of prompts, a timer and team scores. Act it out, your team guesses, pass the phone.",
+  theme: {name: "Theatre", bg: "#8E1F2F", ink: "#F7DD9A", accent: "#F7DD9A", extra: "#6E1523", display: "Abril Fatface", body: "Lora", vibe: "A theatre stage: red velvet curtains with gold tassels, spotlight, gilded frames, programme-style lettering."},
+  rules: [
+    "Players split into teams. The phone is held by the actor, who sees a prompt (a movie, an animal, an action, a person) and acts it out without speaking while their team guesses.",
+    "A 60-second timer runs. The actor taps Correct (+1 for the team) or Skip (next prompt, limited to 3 skips per turn).",
+    "When time is up the phone passes to the next team. After everyone has acted 2 times, the highest score wins.",
+    "Prompt decks by category with an easy / hard setting; no prompt repeats in a game."
+  ],
+  config: "{ players, names, options: { teams: 2, turnSeconds: 60, rounds: 2, categories: ['movies','animals','actions','people'], skips: 3 } }",
+  phases: ["teamSetup", "ready (actor takes the phone)", "acting", "turnResult", "over"],
+  view: "{ phase, team, actor, prompt (only to the actor view: acting phase), category, secondsLeft (frontend clock from deadline), skipsLeft, turnScore, scores: [per team], turnsLeft }",
+  actions: ["{ type:'start' } actor taps ready", "{ type:'correct' }", "{ type:'skip' }", "{ type:'timeUp' }", "{ type:'next' }"],
+  events: ["turnStarted", "correct {prompt}", "skipped", "turnEnded {score}", "gameOver {winner}"],
+  hidden: "The current prompt (only the actor's phone shows it; the team must not see the screen).",
+  screens: ["Team setup", "Hand-over screen ('Actor, take the phone, face away from the team')", "Acting screen: prompt, big timer ring, Correct and Skip", "Turn result: prompts guessed this turn", "Scoreboard between turns", "Game over", "How to play"],
+  content: ["content/prompts.json: 300 prompts across movies, animals, actions, people, with an 'easy'|'hard' tag. Original, family friendly, generic titles (no trademarked character names)."],
+  art: [
+    ["curtains", "A pair of red velvet stage curtains tied back with gold tassels, framing an empty stage, symmetric, front view. Portrait.", [1080, 1920], null],
+    ["mask_comedy", "A gold comedy theatre mask, shiny, smiling, ornate.", [256, 256], "#00FF00"],
+    ["mask_tragedy", "A gold tragedy theatre mask, shiny, sad, ornate, same style as the comedy mask.", [256, 256], "#00FF00", {reference: "mask_comedy.png"}],
+    ["spotlight_floor", "A soft warm circle of spotlight light on a dark wooden stage floor, top-down.", [512, 512], "#00FF00"],
+    ["ticket", "A vintage gold theatre ticket stub, perforated edge, empty for text.", [384, 192], "#00FF00"]
+  ],
+  sfx: ["timer_tick", "timer_end_buzzer", "correct_ding", "skip_swish", "applause"]
+},
+{
+  id: "doodle", name: "Telephone Doodle", min: 4, max: 10, modes: ["pass", "room"],
+  pitch: "Write a phrase, the next person draws it, the next describes the drawing, and so on. Reveal the chain at the end.",
+  theme: {name: "Kraft paper and crayon", bg: "#C8A27A", ink: "#3C2A1E", accent: "#E55D4F", extra: "#2F6FED", display: "Permanent Marker", body: "Patrick Hand", vibe: "Brown kraft paper, wax crayons, tape, scribbles, marker lettering. Messy on purpose and joyful."},
+  rules: [
+    "Every player starts a chain by writing a short phrase. Chains are passed on: the next player draws the phrase, the next player writes what they think the drawing shows, then the next draws that, and so on.",
+    "Each player only sees the one item before theirs in the chain, never the whole chain.",
+    "After every chain has gone through every player (or after N steps), chains are revealed one at a time as a storybook, with each author named.",
+    "There is no winner: players vote their favourite chain for fun (optional crown)."
+  ],
+  config: "{ players, names, options: { drawSeconds: 60, writeSeconds: 40, promptSeed: 'free'|'suggested' } }",
+  phases: ["write (everyone writes a starting phrase)", "round (draw or describe, alternating)", "reveal (chain by chain)", "over"],
+  view: "{ phase, round, task: 'write'|'draw'|'describe', input: (previous item shown to this player: text or strokes), submitted: [bool per player], reveal: { chainOwner, items: [ {by, kind:'text'|'drawing', data} ], index } , deadline }",
+  actions: ["{ type:'submitText', text }", "{ type:'submitDrawing', strokes: [ { color, width, points: [[x,y]...] } ] } normalised 0..1 coordinates", "{ type:'revealNext' }", "{ type:'crown', chain }"],
+  events: ["submitted {player}", "roundAdvanced", "revealStep {chain, index}", "crowned {chain}"],
+  hidden: "Everything except the one previous item shown to the current player.",
+  screens: ["Pass-the-phone gate", "Write screen (phrase suggestions)", "Draw screen: canvas with finger drawing, 6 crayon colours, 3 brush sizes, undo, clear, timer", "Describe screen showing the previous drawing", "Waiting for others", "Reveal: chain as a flip-through storybook", "Game over", "How to play"],
+  content: ["content/phrases.json: 150 funny starter phrases ('a cat teaching yoga'), original."],
+  art: [
+    ["crayons", "A bunch of six wax crayons in different colours, loosely fanned, hand-drawn look.", [384, 384], "#00FF00"],
+    ["tape", "A strip of translucent washi tape, slightly torn at the ends.", [384, 96], "#00FF00"],
+    ["scribble_frame", "A wobbly hand-drawn crayon rectangle frame, empty inside, thick uneven line.", [640, 480], "#00FF00"],
+    ["paper_texture", "Seamless-feeling brown kraft paper texture with faint fibres, top-down, very low contrast.", [1024, 1024], null],
+    ["eraser", "A chunky pink eraser, worn, hand-drawn.", [256, 160], "#00FF00"]
+  ],
+  sfx: ["crayon_scribble", "paper_flip", "timer_end", "reveal_drumroll", "laugh_chime"]
+},
+{
+  id: "caption", name: "Caption Clash", min: 3, max: 10, modes: ["pass", "room"],
+  pitch: "A prompt appears, everyone secretly writes a funny answer, the judge picks the winner.",
+  theme: {name: "Comic pop", bg: "#FFD93D", ink: "#1A1A1A", accent: "#E5383B", extra: "#2F6FED", display: "Bangers", body: "Nunito", vibe: "Comic-book pop art: bright yellow, halftone dots, thick black outlines, speech bubbles, POW bursts."},
+  rules: [
+    "Each round one player is the judge. The engine shows a prompt (a fill-in-the-blank or a situation).",
+    "Everyone else secretly writes one funny answer (max 80 characters). When all are in, answers are shown anonymously and shuffled to the judge.",
+    "The judge picks the funniest. That author scores a point and is named. The judge role rotates.",
+    "First to 5 points wins. Optional house rule: each player may swap their prompt once per game."
+  ],
+  config: "{ players, names, options: { targetScore: 5, answerChars: 80, packs: ['everyday','work','school'] } }",
+  phases: ["prompt", "writing", "judging", "roundResult", "over"],
+  view: "{ phase, judge, prompt, submitted: [bool], answers: [ {id, text} ] (shuffled, only in judging, no authors), pick?, winnerAuthor? (roundResult), scores: [] }",
+  actions: ["{ type:'submit', text } (not the judge)", "{ type:'pick', answerId } (judge only)", "{ type:'next' }"],
+  events: ["promptShown", "submitted {player}", "judgingStarted", "picked {author, text}", "scored", "gameOver {winner}"],
+  hidden: "Authors of answers until the judge picks; in pass-the-phone mode the writing screens are separate turns behind gates.",
+  screens: ["Pass-the-phone gate", "Prompt + write box with character count", "Waiting", "Judge screen: answers as speech bubbles to tap", "Round result with POW burst on the winner", "Scoreboard / game over", "How to play"],
+  content: ["content/prompts.json: 200 original prompts (mix of fill-in-the-blank and situations), family friendly."],
+  art: [
+    ["pow_burst", "A bold comic POW starburst shape, yellow and red with a black outline, no letters.", [384, 384], "#00FF00"],
+    ["bubble", "An empty white comic speech bubble with a black outline and a tail at the bottom left.", [512, 320], "#00FF00"],
+    ["halftone", "A seamless halftone dot pattern in deep yellow on lighter yellow, comic print look.", [512, 512], null],
+    ["judge_gavel", "A chunky cartoon gavel with a comic outline and small impact lines.", [320, 320], "#00FF00"],
+    ["crown", "A cartoon golden crown, comic outline, sparkles.", [256, 256], "#00FF00"]
+  ],
+  sfx: ["pop", "answer_in", "judge_drumroll", "winner_pow", "next_whoosh"]
+},
+{
+  id: "dial", name: "Spectrum Dial", min: 4, max: 12, modes: ["pass", "room"],
+  pitch: "One player sees a secret spot on a scale like hot to cold. They give a clue and the team sets the dial.",
+  theme: {name: "Retro radio", bg: "#0E6E6E", ink: "#FFF3D6", accent: "#FF7A45", extra: "#12807F", display: "Bungee", body: "Nunito", vibe: "A 1960s radio panel: teal metal, cream lettering, brass bezels, an orange needle, glowing scale."},
+  rules: [
+    "Each round shows a spectrum with two poles (for example 'Hot' and 'Cold', 'Ordinary job' and 'Cool job').",
+    "The psychic secretly sees where a target sits on the scale (0 to 100, a small scoring band around it). They give a clue (a short phrase, spoken or typed) that points at that spot.",
+    "The team discusses and the guesser slides the dial and locks it in. Then the target is revealed.",
+    "Scoring by distance: inside the centre band 4 points, next band 3, next 2, otherwise 0. Rotate the psychic. First team to 10 wins; or play co-op for a high score."
+  ],
+  config: "{ players, names, options: { targetScore: 10, mode: 'team'|'coop', typedClue: false } }",
+  phases: ["psychicPeek", "clue", "guessing", "reveal", "over"],
+  view: "{ phase, psychic, poles: [left, right], target (psychic only, before reveal; and in reveal), clue, dial (0..100, live), locked: bool, reveal: { target, bands: [..], points }, scores }",
+  actions: ["{ type:'seen' }", "{ type:'clue', text } (optional if spoken)", "{ type:'setDial', value } (live)", "{ type:'lock' }", "{ type:'next' }"],
+  events: ["targetSet", "clueGiven", "dialMoved {value}", "locked", "revealed {target, points}", "gameOver {winner}"],
+  hidden: "The target value until reveal; hold-to-peek for the psychic in pass mode.",
+  screens: ["Pass-the-phone gate to the psychic", "Peek view: the dial with the target band visible", "Clue entry (or 'say it aloud')", "Guess view: the dial with a draggable needle, hidden target", "Reveal: the cover opens, bands light up, points tally", "Scoreboard", "How to play"],
+  content: ["content/spectrums.json: 150 [leftPole, rightPole] pairs, original, family friendly (like 'Bad pizza topping' / 'Great pizza topping')."],
+  art: [
+    ["dial_face", "A big semicircular radio dial face seen from the front: teal panel, cream tick marks and a brass bezel, empty centre, no numbers.", [768, 448], "#FF00FF"],
+    ["needle", "A slim orange dial needle with a round brass hub, drawn pointing straight up.", [128, 384], "#FF00FF"],
+    ["target_bands", "A semicircular arc divided into 5 coloured bands (orange, yellow, cream, yellow, orange) like a bullseye wedge, drawn centred, no text.", [768, 448], "#FF00FF"],
+    ["knob", "A big chunky cream radio knob with a brass edge and a notch, front view.", [256, 256], "#FF00FF"],
+    ["cover_flap", "A teal metal cover flap that hides the dial, with two small hinge screws.", [768, 448], "#FF00FF"]
+  ],
+  sfx: ["knob_click", "static_burst", "lock_clunk", "reveal_ding", "score_bells"]
+},
+{
+  id: "clue", name: "One Word Clue", min: 3, max: 8, modes: ["pass", "room"],
+  pitch: "Everyone secretly writes one clue word for a mystery word. Duplicate clues cancel out. One player guesses.",
+  theme: {name: "Sticky notes", bg: "#FFF8E7", ink: "#3C2A1E", accent: "#FF7A9A", extra: "#FFE680", display: "Permanent Marker", body: "Patrick Hand", vibe: "A pastel corkboard of sticky notes: pink, yellow, mint, scribbled in marker, pushpins and tape."},
+  rules: [
+    "Co-op. Each round one player is the guesser. The other players see the same mystery word (the guesser looks away).",
+    "Everyone except the guesser secretly writes ONE single-word clue. Clues that are the same (or the same root, such as 'run' and 'running') cancel each other out and are crossed off.",
+    "Remaining clues are shown to the guesser, who gets one guess. Correct: +1 card. Wrong: lose this card and one more from the deck. A pass costs nothing but gives no card.",
+    "Play 13 rounds; try to beat your best score."
+  ],
+  config: "{ players, names, options: { rounds: 13, wordPack: 'general' } }",
+  phases: ["pick guesser", "writeClues (non-guessers)", "review (non-guessers flag duplicates)", "guess", "result", "over"],
+  view: "{ phase, round, guesser, word (non-guessers only, hidden from the guesser), submitted: [bool], clues: [ {text, crossedOut?: bool, by? (result only)} ] (review/guess/result), guess, correct?, score }",
+  actions: ["{ type:'seen' }", "{ type:'clue', word }", "{ type:'flag', index } (mark as duplicate/invalid during review)", "{ type:'confirmReview' }", "{ type:'guess', word } or { type:'pass' }", "{ type:'next' }"],
+  events: ["clueIn {player}", "crossedOut {index, reason}", "guessMade {word}", "result {correct}", "gameOver {score}"],
+  hidden: "The mystery word from the guesser; clue authors until result.",
+  screens: ["Pass-the-phone gate", "Guesser look-away screen", "Mystery word reveal for clue writers", "Write one clue (single-word validation)", "Review screen with the stack of sticky notes where duplicates get crossed out", "Guess screen", "Result with the word flipping over", "Final score with a rating line", "How to play"],
+  content: ["content/words.json: 300 single words, original, mixed difficulty."],
+  art: [
+    ["note_pink", "A square pink sticky note with a curled corner and a soft shadow-free flat look, blank.", [320, 320], "#00FF00"],
+    ["note_yellow", "A square yellow sticky note, same style as the pink one, blank.", [320, 320], "#FF00FF", {reference: "note_pink.png"}],
+    ["note_mint", "A square mint-green sticky note, same style as the pink one, blank.", [320, 320], "#FF00FF", {reference: "note_pink.png"}],
+    ["pushpin", "A round red push pin seen from above at an angle, glossy.", [160, 160], "#00FF00"],
+    ["cross_out", "A hand-drawn red marker cross-out scribble, loose and wide, transparent middle.", [384, 256], "#00FF00"],
+    ["cork", "A top-down corkboard texture, seamless-feeling, low contrast.", [1024, 1024], null]
+  ],
+  sfx: ["marker_write", "note_stick", "cross_out_scribble", "correct_ding", "wrong_thud"]
+},
+{
+  id: "bluff", name: "Bluff Cards", min: 3, max: 8, modes: ["pass", "room"],
+  pitch: "Play cards face down and claim their rank. Anyone can call your bluff. First to empty their hand wins.",
+  theme: {name: "Card room", bg: "#5B1A2B", ink: "#F7E7C6", accent: "#E8C77A", extra: "#3E0F1D", display: "Playfair Display", body: "Lora", vibe: "A private card room: burgundy baize, gold edging, dark wood, soft lamp light, elegant serif type."},
+  rules: [
+    "A standard 52-card deck is dealt to all players. The first player plays 1 to 4 cards face down and claims their rank ('two Kings'). Cards are never shown unless challenged.",
+    "The next player must play cards claiming the same rank (or the next rank up if the Rank Climb option is on) or call 'Bluff!' on the previous play.",
+    "If called, the cards are turned over. If any card does not match the claim the player who played them takes the entire pile; if all match, the caller takes the pile.",
+    "A player who takes the pile starts the next round. First player to play their last card without being caught wins."
+  ],
+  config: "{ players, names, options: { rankClimb: false, maxPlay: 4 } }",
+  phases: ["playing", "challenge reveal", "over"],
+  view: "{ phase, me, turn, hand: [cards] (private), handCounts: [], pileSize, claim: { by, rank, count }|null, lastReveal?: { cards, truthful, taker }, winner? }",
+  actions: ["{ type:'play', cards: [indexes into hand], rank }", "{ type:'bluff' }", "{ type:'next' }"],
+  events: ["played {player, count, rank}", "bluffCalled {by}", "revealed {cards, truthful}", "tookPile {player, size}", "gameOver {winner}"],
+  hidden: "Hands, and the true identity of the played cards until challenged.",
+  screens: ["Pass-the-phone gate", "Hand fan (tap to select up to 4)", "Table: pile, last claim, players' card counts, Play and Bluff buttons", "Reveal flip animation", "Game over", "How to play"],
+  content: [],
+  art: [
+    ["card_back", "A playing card back: burgundy with a gold diamond lattice pattern and ornate border, front view, no letters.", [320, 448], "#00FF00"],
+    ["card_face", "A blank ivory playing card face with rounded corners and a thin gold inner border, empty center, for overlaying rank and suit.", [320, 448], "#00FF00"],
+    ["suits", "A horizontal sheet of exactly 4 playing-card suit symbols in one row (spade, heart, diamond, club), clean and elegant, black and red, evenly spaced. Aspect 4:1.", [1024, 256], "#00FF00", {frames: 4}],
+    ["baize", "A burgundy felt card-table surface texture, top-down, subtle, slightly lighter in the centre.", [1080, 1920], null],
+    ["chip", "A gold-rimmed burgundy poker-style chip, front view, no letters.", [192, 192], "#00FF00"]
+  ],
+  sfx: ["card_deal", "card_slap", "bluff_call_sting", "pile_sweep", "win_chime"]
+},
+{
+  id: "eights", name: "Crazy Eights Plus", min: 2, max: 6, modes: ["pass", "room"],
+  pitch: "A shedding card game with a standard deck and optional house-rule cards. Bots can fill empty seats.",
+  theme: {name: "Diner", bg: "#B8F0DE", ink: "#1B2333", accent: "#E5383B", extra: "#FFFFFF", display: "Righteous", body: "Nunito", vibe: "A 1950s diner: mint and cherry red, chrome, checkerboard floor tiles, milkshake and jukebox details, rounded retro lettering."},
+  rules: [
+    "Deal 7 cards (5 with 5 or more players). Flip one card to start the discard pile.",
+    "On your turn play a card matching the top card by suit or rank, or an Eight (wild: choose the suit). If you cannot play, draw until you can (or draw one and pass, option).",
+    "Optional house cards: 2 = next player draws 2; Queen = skip; Ace = reverse direction. Toggleable.",
+    "First to empty their hand wins the round and scores the points left in the others' hands (8 = 50, faces = 10, others pip value); first to 100 wins.",
+    "Bots: the engine provides a simple bot policy so empty seats play automatically."
+  ],
+  config: "{ players, names, bots: [bool per seat], options: { houseCards: true, drawUntilPlayable: true, targetScore: 100 } }",
+  phases: ["playing", "suitPick", "roundOver", "over"],
+  view: "{ phase, me, turn, hand: [cards] (private), handCounts: [], top: card, chosenSuit?, drawPile: n, direction, penaltyPending?: n, legal: [hand indexes], scores, roundWinner? }",
+  actions: ["{ type:'play', cardIndex, suit? } (suit required for an Eight)", "{ type:'draw' }", "{ type:'pass' }", "{ type:'next' }"],
+  events: ["dealt", "played {player, card}", "drew {player, n}", "suitChosen {suit}", "skipped {player}", "reversed", "roundOver {winner, points}", "gameOver {winner}"],
+  hidden: "Hands. Bots act via engine.botMove(state, p) and appear as normal players.",
+  screens: ["Setup (players, bots, house rules)", "Pass-the-phone gate", "Table: your hand fan, discard pile, players with card counts, direction arrow", "Suit picker for an Eight", "Round result", "Game over", "How to play"],
+  content: [],
+  art: [
+    ["card_back", "A playing card back: cherry red with a white retro star pattern and a chrome border, front view, no letters.", [320, 448], "#00FF00"],
+    ["card_face", "A blank white playing card face with rounded corners and a thin red inner border, empty centre.", [320, 448], "#00FF00"],
+    ["suits", "A horizontal sheet of exactly 4 playing-card suit symbols in one row (spade, heart, diamond, club), chunky retro style, evenly spaced. Aspect 4:1.", [1024, 256], "#00FF00", {frames: 4}],
+    ["checker_floor", "A seamless black-and-white diner checkerboard floor, slight 3/4 perspective is NOT wanted: top-down, flat.", [1024, 1024], null],
+    ["jukebox", "A cute retro jukebox in mint and chrome with glowing arches, front view.", [384, 512], "#FF00FF"],
+    ["milkshake", "A tall pink milkshake glass with a cherry and a striped straw.", [192, 320], "#00FF00"]
+  ],
+  sfx: ["card_deal", "card_play", "draw_flip", "skip_sting", "reverse_whoosh", "win_jingle"]
+},
+{
+  id: "blind", name: "Blind Hand", min: 2, max: 5, modes: ["pass", "room"],
+  pitch: "A co-op card game where you see everyone's cards except your own and give hints to build something together.",
+  theme: {name: "Night fireworks", bg: "#0B1030", ink: "#F4F1FF", accent: "#FF5E7E", extra: "#FFD166", display: "Fredoka", body: "Nunito", vibe: "A summer festival night: deep navy sky, glowing paper lanterns, fireworks in pink, gold, cyan, green and violet, soft bokeh."},
+  rules: [
+    "Five colours of fireworks, each built by playing cards numbered 1 to 5 in order. Each player holds 4 cards (5 with 2 or 3 players) but sees only OTHER players' cards (the cards face outward).",
+    "On your turn do one of: give a hint (spend a hint token: point to all of one colour or all of one number in another player's hand), discard a card (regain a hint token and draw), or play a card from your own hand to a firework.",
+    "A correct play extends that colour's firework. A wrong play costs one of 3 fuses (lives); losing all fuses ends the game. Completing a colour (5) restores a hint token.",
+    "The game ends when all five fireworks are complete (perfect 25), fuses run out, or the deck runs out and each player gets one last turn. Score = sum of the firework heights."
+  ],
+  config: "{ players, names, options: { colours: 5, hintTokens: 8, fuses: 3 } }",
+  phases: ["playing", "lastRound", "over"],
+  view: "{ phase, me, turn, others: [ {player, hand: [ {colour, number, knowsColour, knowsNumber} ]} ] (NOT my own cards), myHint: [ {colourHint?, numberHint?} ] for each card in my hand (what I know, never the card itself), fireworks: {colour: height}, hintTokens, fuses, deckSize, discard: [cards], log: [recent moves], score }",
+  actions: ["{ type:'hint', to, kind:'colour'|'number', value }", "{ type:'play', cardIndex }", "{ type:'discard', cardIndex }"],
+  events: ["hinted {from, to, kind, value, positions}", "played {player, card, ok}", "discarded {player, card}", "fuseLost", "fireworkComplete {colour}", "gameOver {score}"],
+  hidden: "Each player's own hand. Frontends must NEVER render myHand identities; only the hint knowledge. In pass-the-phone mode, other players' cards are shown to the holder only.",
+  screens: ["Pass-the-phone gate", "Table: fireworks rising columns, other players' hands facing the viewer, my hand as card backs with hint pips", "Hint picker (colour or number)", "Play/discard confirm", "Move log", "Game over with the score tier text and a fireworks finale", "How to play"],
+  content: [],
+  art: [
+    ["lantern", "A glowing round paper lantern in warm orange, hanging from a string, festival style.", [256, 384], "#00FF00"],
+    ["firework_rows", "A horizontal sheet of exactly 5 firework bursts in one row, each a different colour (pink, gold, cyan, green, violet), evenly spaced, same size, glowing starburst shapes. Aspect 5:1.", [1280, 256], "#00FF00", {frames: 5}],
+    ["card_back", "A navy playing card back with gold starburst pattern, rounded corners, no letters.", [320, 448], "#00FF00"],
+    ["fuse", "A small cartoon fuse with a glowing spark, curved, used as a life icon.", [192, 192], "#00FF00"],
+    ["night_sky", "A deep navy night sky with soft distant bokeh lights and faint stars, calm, portrait.", [1080, 1920], null],
+    ["token_hint", "A glowing round hint token in gold with a lightbulb symbol, front view.", [192, 192], "#00FF00"]
+  ],
+  sfx: ["firework_launch", "firework_burst", "fuse_hiss", "hint_ping", "discard_whoosh", "finale"]
+},
+{
+  id: "missions", name: "Secret Missions", min: 5, max: 10, modes: ["pass", "room"],
+  pitch: "Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.",
+  theme: {name: "Classified briefing", bg: "#2E3A46", ink: "#E9EDF2", accent: "#C23B3B", extra: "#4A5968", display: "Oswald", body: "Nunito", vibe: "A classified briefing room: slate grey, redacted black bars, red stamps, blueprint maps, condensed stencil type."},
+  rules: [
+    "Players are secretly Loyal or Saboteur (about one third saboteurs; saboteurs know each other). There are 5 missions.",
+    "Each mission a leader proposes a crew of a stated size. Everyone votes approve or reject in secret, revealed together. A rejected crew passes the leadership; 5 rejections in a row and the saboteurs win.",
+    "An approved crew secretly plays 'success' or 'sabotage' (Loyals must play success). One sabotage fails the mission (two needed on mission 4 with 7 or more players).",
+    "First side to 3 mission wins takes the game. If the Loyals win 3 missions the saboteurs get one chance to name the commander for an upset win (optional)."
+  ],
+  config: "{ players, names, options: { assassinTwist: false } }",
+  phases: ["roleReveal", "propose", "vote", "voteResult", "mission", "missionResult", "over"],
+  view: "{ phase, me, myRole (private), knownSaboteurs (saboteurs only), leader, missionNo, crewSize, crew: [], votes (voteResult only: per player approve/reject), missionResults: [success|fail], failVotes (missionResult only: count, not who), rejections, winner? }",
+  actions: ["{ type:'seen' }", "{ type:'propose', crew: [players] }", "{ type:'vote', approve }", "{ type:'mission', success }", "{ type:'next' }"],
+  events: ["roleDealt", "crewProposed {leader, crew}", "voteRevealed {votes}", "missionPlayed", "missionResult {success, fails}", "leaderChanged", "gameOver {winner}"],
+  hidden: "Roles, individual mission cards (only the count of sabotage cards is public).",
+  screens: ["Pass-the-phone gate", "Role dossier reveal", "Crew selection grid", "Vote buttons then the simultaneous reveal board", "Mission card choice (success / sabotage) behind a gate", "Mission result with redaction animation", "Game over with roles unredacted", "How to play"],
+  content: [],
+  art: [
+    ["dossier", "A closed grey-green dossier folder with a red 'CLASSIFIED' band, stencil look, top-down.", [512, 384], "#FF00FF"],
+    ["redaction_bar", "A thick black redaction bar with slightly rough ends, horizontal.", [512, 96], "#FF00FF"],
+    ["stamp_approved", "A green rubber stamp mark reading nothing, just a bold check mark inside a rough rounded rectangle.", [320, 224], "#FF00FF"],
+    ["stamp_rejected", "A red rubber stamp mark: a bold X inside a rough rounded rectangle.", [320, 224], "#00FF00"],
+    ["map_blueprint", "A slate-blue tactical map of an abstract city grid with faint contour lines, calm, low contrast, portrait.", [1080, 1920], null],
+    ["badge_loyal", "A round steel agent badge with a star, front view.", [256, 256], "#FF00FF"],
+    ["badge_saboteur", "A round dark steel badge with a cracked red star, front view, same style as the loyal badge.", [256, 256], "#00FF00", {reference: "badge_loyal.png"}]
+  ],
+  sfx: ["stamp_thud", "vote_flip", "mission_success", "mission_fail", "tension_loop", "winner_sting"]
+},
+{
+  id: "fleet", name: "Hidden Fleet", min: 2, max: 2, modes: ["pass", "room"],
+  pitch: "Two players each hide ships on a grid and take turns guessing coordinates.",
+  theme: {name: "Blueprint", bg: "#123A7A", ink: "#D8E8FF", accent: "#E5484D", extra: "#1F57B3", display: "Share Tech Mono", body: "Share Tech Mono", vibe: "A naval blueprint: royal-blue paper, white linework, a coordinate grid, red hit markers, a stamped compass rose."},
+  rules: [
+    "Each player secretly places a fleet on a 10x10 grid: ships of length 5, 4, 3, 3 and 2, horizontal or vertical, not overlapping.",
+    "Players take turns calling a coordinate. The engine answers Hit, Miss, or Sunk (naming the ship class).",
+    "First player to sink all enemy ships wins. Option: salvo mode (one shot per remaining ship per turn).",
+    "Pass-the-phone: each player places their fleet privately, then the phone is passed after every shot with a gate that hides the other player's board."
+  ],
+  config: "{ players: 2, names, options: { fleet: [5,4,3,3,2], salvo: false } }",
+  phases: ["placing (each player)", "battle", "over"],
+  view: "{ phase, me, turn, myBoard: { ships: [ {x,y,len,dir,sunk, hits:[...] } ], shotsAgainstMe: [ {x,y,hit} ] }, enemyBoard: { shots: [ {x,y,result:'hit'|'miss'|'sunk'} ], sunkShips: [len] }, placementLegal?, winner?, lastShot? }",
+  actions: ["{ type:'place', ships: [ {len, x, y, dir:'h'|'v'} ] }", "{ type:'fire', x, y }", "{ type:'ready' }"],
+  events: ["placed {player}", "shot {by, x, y, result}", "sunk {by, len}", "turnChanged", "gameOver {winner}"],
+  hidden: "Each fleet's position until sunk (or game over).",
+  screens: ["Pass-the-phone gate", "Placement: drag ships onto the grid with rotate, auto-place and clear", "Battle: enemy radar grid to tap, own mini grid, last-shot readout", "Hit/miss/sunk animation", "Game over with both fleets revealed", "How to play"],
+  content: [],
+  art: [
+    ["grid_paper", "A royal-blue blueprint grid paper with fine white lines, subtle paper fibre, top-down, portrait.", [1080, 1920], null],
+    ["ship_5", "A top-down white-line blueprint drawing of a battleship, length 5 cells (aspect 5:1), outline style.", [1280, 256], "#FF00FF"],
+    ["ship_4", "A top-down white-line blueprint drawing of a cruiser, length 4 cells (aspect 4:1), same style.", [1024, 256], "#FF00FF", {reference: "ship_5.png"}],
+    ["ship_3", "A top-down white-line blueprint drawing of a destroyer, length 3 cells (aspect 3:1), same style.", [768, 256], "#FF00FF", {reference: "ship_5.png"}],
+    ["ship_2", "A top-down white-line blueprint drawing of a patrol boat, length 2 cells (aspect 2:1), same style.", [512, 256], "#FF00FF", {reference: "ship_5.png"}],
+    ["peg_hit", "A red marker peg seen from above, glossy.", [128, 128], "#00FF00"],
+    ["peg_miss", "A white marker peg seen from above, glossy.", [128, 128], "#FF00FF"],
+    ["compass", "A stamped compass rose in white lines, clean and elegant.", [384, 384], "#FF00FF"]
+  ],
+  sfx: ["radar_ping", "splash_miss", "explosion_hit", "ship_sunk", "victory_horn"]
+},
+{
+  id: "potato", name: "Hot Potato Prompts", min: 3, max: 12, modes: ["pass"],
+  pitch: "A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.",
+  theme: {name: "Fuse orange", bg: "#FF6B2C", ink: "#FFFFFF", accent: "#FFD93D", extra: "#1A1A1A", display: "Bowlby One", body: "Nunito", vibe: "A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble."},
+  rules: [
+    "A category prompt appears ('Name a fruit', 'Things in a kitchen'). A hidden fuse with a random length (15 to 45 seconds) starts.",
+    "The holder says an answer out loud (no repeats within the round), then passes the phone and taps Next. The prompt changes each pass.",
+    "When the fuse runs out the bomb goes off in the current holder's hands: they take the penalty (a point, or a dare card). Rounds continue; fewest penalty points after N rounds wins.",
+    "The phone must never show how much fuse is left, only that the sparks are getting faster in the last seconds (a subtle audio and visual cue)."
+  ],
+  config: "{ players, names, options: { rounds: 5, fuseMin: 15, fuseMax: 45, dares: false, categories: ['everyday','food','places'] } }",
+  phases: ["ready", "burning", "boom", "roundResult", "over"],
+  view: "{ phase, holder, prompt, passes, spark: 0..1 (rises only in the last seconds, never exposes the exact time), boomOn?: player, penalty: [per player], round, dare? }",
+  actions: ["{ type:'start' }", "{ type:'pass' } holder says an answer then passes", "{ type:'tick', ms } (frontend clock: engine decides when the fuse is out)", "{ type:'next' }"],
+  events: ["fuseLit", "passed {from, to, prompt}", "boom {player}", "penalty {player}", "gameOver {winner}"],
+  hidden: "The fuse length.",
+  screens: ["Setup", "Ready (hold the phone)", "Burning: big prompt, big Pass button, the bomb animating with growing shake", "Boom explosion and penalty", "Round scoreboard", "Game over", "How to play"],
+  content: ["content/prompts.json: 200 category prompts ('Name a ...'), original, family friendly.", "content/dares.json (optional): 60 harmless dares."],
+  art: [
+    ["bomb", "A cute cartoon round black bomb with a glossy highlight, a short rope fuse and a bright yellow spark, front view.", [384, 384], "#FF00FF"],
+    ["spark_frames", "A horizontal sprite sheet of exactly 4 fuse spark frames in one row, bright yellow and orange sparks, evenly spaced, increasing in size. Aspect 4:1.", [1024, 256], "#00FF00", {frames: 4}],
+    ["explosion", "A cartoon explosion cloud with a starburst in yellow, orange and white, outlined, no letters.", [512, 512], "#00FF00"],
+    ["soot_face", "A sooty blackened cartoon face with big white eyes and a dazed look, for the penalty screen.", [320, 320], "#00FF00"],
+    ["hazard_stripes", "A seamless diagonal black-and-yellow hazard stripe pattern, bold and flat.", [512, 512], null]
+  ],
+  sfx: ["fuse_hiss_loop", "pass_pop", "fuse_faster_loop", "boom", "penalty_trombone"]
+}
+];
+
+/* ---------------- playable entries (hand built) ---------------- */
+const PLAYABLE = [
+  {id: "derby", name: "Dune Derby", min: 2, max: 6, status: "playable", path: "games/dune-derby/", pitch: "Bet on camels as they race round the dunes. Two rogue camels run the wrong way.", modes: ["pass"], theme: {bg: "#F4A768", ink: "#2B1A12", accent: "#FFC24D"}},
+  {id: "c24", name: "Calculate 24", min: 1, max: 6, status: "playable", path: "games/calculate-24/", pitch: "Make 24 from four numbers using plus, minus, times and divide.", modes: ["solo"], theme: {bg: "#FFFEFA", ink: "#2B5BD7", accent: "#D63B3B"}}
+];
+
+/* ---------------- generators ---------------- */
+const w = (p, s) => { fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, s); };
+const bullets = a => a.map(x => `- ${x}`).join("\n");
+const num = a => a.map((x, i) => `${i + 1}. ${x}`).join("\n");
+
+function brief(g) {
+  const t = g.theme;
+  return `# ${g.name}
+
+> Generated from \`tools/scaffold-games.js\`. Do not edit this file. If something is missing or wrong, write it in \`games/${g.id}/NEEDS.md\` and Claude will update the brief and the engine.
+
+**Players:** ${g.min === g.max ? g.min : g.min + " to " + g.max}   **Modes:** ${g.modes.map(m => ({pass: "pass the phone", room: "own phones (room code, later)", solo: "single player"}[m])).join(", ")}
+**Owner split:** Antigravity builds \`games/${g.id}/index.html\`, art, fixtures and content. Claude writes \`games/${g.id}/engine.js\` and its tests. Read \`docs/game-contract.md\` first.
+
+${g.pitch}
+
+## Rules (what the engine implements)
+
+${bullets(g.rules)}
+
+## Theme: ${t.name}
+
+${t.vibe}
+
+| | |
+|---|---|
+| Background | \`${t.bg}\` |
+| Text | \`${t.ink}\` |
+| Accent | \`${t.accent}\` |
+| Secondary | \`${t.extra}\` |
+| Display font | ${t.display} (Google Fonts; swap for a close equivalent if it is unavailable) |
+| Body font | ${t.body} |
+
+This theme belongs to this game alone. The home page is white; do not use its look here, and do not reuse another game's look. Add a small **Games** link (\`href="../../"\`) in a corner, drawn in this game's style.
+
+## Screens to build
+
+${bullets(g.screens)}
+
+Also: a how-to-play sheet, a settings sheet (sound on/off, reduced motion respected), and a clear way to restart.
+
+## Engine contract
+
+Config passed to \`newGame\`:
+
+\`\`\`
+${g.config}
+\`\`\`
+
+Phases: ${g.phases.join(" → ")}
+
+\`view(state, p)\` returns (fields marked private are only present for the player who may see them):
+
+\`\`\`
+${g.view}
+\`\`\`
+
+Actions accepted by \`act(state, p, action)\`:
+
+${bullets(g.actions)}
+
+Events returned from \`act\` (for animation; the UI must also render correctly from \`view()\` alone):
+
+${bullets(g.events.map(e => "`" + e + "`"))}
+
+Hidden information: ${g.hidden}
+
+The shapes above are the contract. Claude implements the engine to match. Build the frontend against fixtures in \`games/${g.id}/fixtures/\` (one JSON file per phase containing a sample \`view\`), then switch to the real engine once \`engine.js\` exists. Use \`PartyGames.createLocal(GameEngine, config)\` from \`platform/transport.js\`.
+
+## Content to write
+
+${g.content.length ? bullets(g.content) : "None."}
+
+## Art
+
+Image prompts: \`assets/games/${g.id}/manifest.json\`. Generate, drop raw files in \`assets/games/${g.id}/raw/\`, run \`python3 assets/tools/postprocess.py --dir assets/games/${g.id}\`. Where an image is missing, render the element with CSS or inline SVG instead; the game must work with no generated art. A \`cover.png\` (1:1) is used on the home page shelf.
+
+Sound ideas (optional, a different tool): ${g.sfx.map(s => "`" + s + "`").join(", ")}.
+
+## Definition of done
+
+${num([
+  "Works at 360 px wide and up, no sideways scroll, tap targets at least 44 px, visible keyboard focus, respects reduced motion.",
+  "Every screen listed above exists and matches this theme. Nothing from any other game or the home page's white look appears.",
+  "Rules are not re-implemented in the frontend. Everything the player may see comes from `game.view(p)`; hidden information is never in the DOM before it should be.",
+  "Pass-the-phone gate shown before any private screen. No secret is visible while the phone changes hands.",
+  "Illegal actions show the engine's error message in plain words.",
+  "A refresh does not lose the game (use `game.save()` and localStorage in try/catch).",
+  "Fixtures exist for every phase and match the view shapes above.",
+  "No external requests except Google Fonts. No secrets in the repo.",
+  "Committed on branch `ag/" + g.id + "`, with a short note listing anything the engine needs."
+])}
+
+When the game is ready, Claude flips its entry in \`games.json\` to \`playable\`.
+`;
+}
+
+function manifest(g) {
+  const t = g.theme;
+  const style = `${t.vibe} Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on ${t.bg}, ${t.ink}, ${t.accent} and ${t.extra}.`;
+  const A = [];
+  const add = (id, p, tier, kind, size, key, prompt, notes, extra = {}) => A.push(Object.assign({id: `${g.id}_${id}`, path: p, tier, kind, size, background: key ? "chroma" : "opaque", ...(key ? {chroma: key} : {}), wired: false, prompt: prompt + (key ? CHROMA(key) : ""), notes: notes || ""}, extra));
+  add("cover", "cover.png", 1, "background", [640, 640], null, `Square box-art cover for the home-page shelf of a party-game site: the game title "${g.name}" spelled exactly, in ${t.display}-style lettering, over a bold illustration that says what the game is (${g.pitch}). ${t.vibe} Title in the upper area, illustration below, strong silhouette that works at 170 px.`, "Shown on the home page. The only image that must contain text: check the spelling.");
+  add("logo", "logo.png", 1, "sprite", [768, 256], "#FF00FF", `Title lettering reading exactly "${g.name}" in the style of ${t.display}, in ${t.ink} and ${t.accent}, with a slight outline and depth. Wide image 3:1, centered.`, "In-game header art. Check spelling.");
+  add("bg", "bg.png", 1, "background", [1080, 1920], null, `Portrait phone background for the game: ${t.vibe} Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.`, "Behind every screen.");
+  g.art.forEach(([id, desc, size, key, extra]) => {
+    const ex = extra || {};
+    const kind = ex.frames ? "strip" : key ? "sprite" : "background";
+    const o = {};
+    if (ex.frames) { o.frames = ex.frames; o.align = "center"; }
+    if (ex.seamless) o.seamless = ex.seamless;
+    if (ex.reference) o.reference = ex.reference;
+    add(id, `${id}.png`, 2, kind, size, key, desc, "", o);
+  });
+  return {
+    version: 1, game: g.name, view: "see BRIEF.md", generated_dir: `assets/games/${g.id}/generated`, raw_dir: `assets/games/${g.id}/raw`,
+    how_to_build_a_prompt: "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+    style, negative: NEG,
+    tiers: {"1": "Cover, logo and background: do these first (the cover also shows on the home page).", "2": "Game-specific art."},
+    assets: A
+  };
+}
+
+function main() {
+  const registry = [];
+  PLAYABLE.forEach(p => registry.push(p));
+  G.forEach(g => {
+    w(path.join(ROOT, "games", g.id, "BRIEF.md"), brief(g));
+    w(path.join(ROOT, "assets", "games", g.id, "manifest.json"), JSON.stringify(manifest(g), null, 2) + "\n");
+    for (const d of ["fixtures"].concat(g.content.length ? ["content"] : [])) { const f = path.join(ROOT, "games", g.id, d, ".gitkeep"); if (!fs.existsSync(f)) w(f, ""); }
+    for (const d of ["raw", "generated"]) { const f = path.join(ROOT, "assets", "games", g.id, d, ".gitkeep"); if (!fs.existsSync(f)) w(f, ""); }
+    registry.push({id: g.id, name: g.name, min: g.min, max: g.max, status: "soon", path: `games/${g.id}/`, brief: `games/${g.id}/BRIEF.md`, pitch: g.pitch, modes: g.modes, theme: {name: g.theme.name, bg: g.theme.bg, ink: g.theme.ink, accent: g.theme.accent}});
+  });
+  const f = path.join(ROOT, "games.json");
+  let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
+  registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });
+  /* games without built-in cover art on the home page stay hidden until a cover exists */
+  const HAS_BUILTIN = new Set(["derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
+  registry.forEach(r => { if (r.hidden == null && !HAS_BUILTIN.has(r.id)) r.hidden = true; });
+  w(f, JSON.stringify({note: "Registry for the home page. Set status to 'playable' when a game ships; set 'cover' to a generated cover image path; remove 'hidden' to show a game on the shelf.", games: registry}, null, 2) + "\n");
+  console.log(G.length + " game workspaces, " + registry.length + " registry entries");
+}
+main();

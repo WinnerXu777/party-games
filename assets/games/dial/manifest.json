@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "game": "Spectrum Dial",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/dial/generated",
+  "raw_dir": "assets/games/dial/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A 1960s radio panel: teal metal, cream lettering, brass bezels, an orange needle, glowing scale. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #0E6E6E, #FFF3D6, #FF7A45 and #12807F.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "dial_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Spectrum Dial\" spelled exactly, in Bungee-style lettering, over a bold illustration that says what the game is (One player sees a secret spot on a scale like hot to cold. They give a clue and the team sets the dial.). A 1960s radio panel: teal metal, cream lettering, brass bezels, an orange needle, glowing scale. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "dial_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Spectrum Dial\" in the style of Bungee, in #FFF3D6 and #FF7A45, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "dial_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A 1960s radio panel: teal metal, cream lettering, brass bezels, an orange needle, glowing scale. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "dial_dial_face",
+      "path": "dial_face.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        768,
+        448
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A big semicircular radio dial face seen from the front: teal panel, cream tick marks and a brass bezel, empty centre, no numbers. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "dial_needle",
+      "path": "needle.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A slim orange dial needle with a round brass hub, drawn pointing straight up. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "dial_target_bands",
+      "path": "target_bands.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        768,
+        448
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A semicircular arc divided into 5 coloured bands (orange, yellow, cream, yellow, orange) like a bullseye wedge, drawn centred, no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "dial_knob",
+      "path": "knob.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A big chunky cream radio knob with a brass edge and a notch, front view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "dial_cover_flap",
+      "path": "cover_flap.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        768,
+        448
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A teal metal cover flap that hides the dial, with two small hinge screws. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

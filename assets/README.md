@@ -124,6 +124,21 @@ From the repo root run `python3 -m http.server 8000`, then open `http://localhos
 
 `wired: true` means the game already uses that file. `wired: false` assets are planned for later (logo, coin, pyramid icon, dust and sparkle effects and so on). They are still worth generating so the next update can drop them in.
 
+## Per-game asset folders
+
+Each upcoming game has its own folder: `assets/games/<id>/` with a `manifest.json` (prompts in that game's own theme), `raw/` and `generated/`. Same workflow as above, one game at a time:
+
+```bash
+python3 assets/tools/postprocess.py --dir assets/games/odd --check   # what is done / missing
+python3 assets/tools/postprocess.py --dir assets/games/odd           # process raw -> generated
+```
+
+Every game starts with three images: **`cover.png`** (the home-page shelf cover, which must contain the exact title), **`logo.png`** and **`bg.png`**. Do those first for each game, because the cover is what players see before anything else. Then the game-specific art listed in its manifest. If an image is missing the frontend should draw that element with CSS or SVG instead.
+
+Kickoff prompt for one game:
+
+> Read `AGENTS.md`, `docs/game-contract.md`, `games/<id>/BRIEF.md` and `assets/games/<id>/manifest.json`. Generate the tier 1 images with Nano Banana Pro using `manifest.style` plus each asset prompt (attach `reference` images where listed), save raw files to `assets/games/<id>/raw/<path>`, run postprocess with `--dir assets/games/<id>`, then build the game frontend in `games/<id>/index.html` against fixtures you write in `games/<id>/fixtures/`. Work on branch `ag/<id>`. Do not edit any other game, `platform/`, `docs/`, or the BRIEF; put requests in `games/<id>/NEEDS.md`.
+
 ## Audio (not for Nano Banana Pro)
 
 `manifest.json` also lists 11 sound effects and music loops under `audio`. Those need a different tool (an audio generator or a licensed sound library). Save them to `generated/audio/` as MP3. They are not wired up yet; the game is silent for now.

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "game": "Hot Potato Prompts",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/potato/generated",
+  "raw_dir": "assets/games/potato/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #FF6B2C, #FFFFFF, #FFD93D and #1A1A1A.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "potato_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Hot Potato Prompts\" spelled exactly, in Bowlby One-style lettering, over a bold illustration that says what the game is (A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.). A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "potato_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Hot Potato Prompts\" in the style of Bowlby One, in #FFFFFF and #FFD93D, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "potato_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "potato_bomb",
+      "path": "bomb.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A cute cartoon round black bomb with a glossy highlight, a short rope fuse and a bright yellow spark, front view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "potato_spark_frames",
+      "path": "spark_frames.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1024,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A horizontal sprite sheet of exactly 4 fuse spark frames in one row, bright yellow and orange sparks, evenly spaced, increasing in size. Aspect 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 4,
+      "align": "center"
+    },
+    {
+      "id": "potato_explosion",
+      "path": "explosion.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A cartoon explosion cloud with a starburst in yellow, orange and white, outlined, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "potato_soot_face",
+      "path": "soot_face.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A sooty blackened cartoon face with big white eyes and a dazed look, for the penalty screen. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "potato_hazard_stripes",
+      "path": "hazard_stripes.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A seamless diagonal black-and-yellow hazard stripe pattern, bold and flat.",
+      "notes": ""
+    }
+  ]
+}

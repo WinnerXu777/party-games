@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party games</title>
+<meta name="claude:search" content="Home page of a mobile party-games website. A white page that shelves each game as its own themed cover: a desert-sunset camel race (Dune Derby), a school-notebook maths puzzle (Calculate 24) and a dozen more on the way. Filter by how many people are playing, then pick a game and pass the phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bangers&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Bungee&family=Caveat:wght@500;700&family=Cinzel:wght@600;800&family=Hanken+Grotesk:wght@400;500;600;700&family=Lilita+One&family=Permanent+Marker&family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  /* Plan. The site is a white room; the games are the colour. Chrome is porcelain, ink and hairlines only.
+     Each cover owns its palette, type and drawing, and nothing from one game leaks into another.
+     Layout: left-aligned editorial header, two large covers for what is playable, a grid of smaller covers for what is coming. */
+  :root{
+    --paper:#FFFFFF; --porcelain:#F3F5F8; --rail:#E1E5EB; --ink:#1B2333; --ink-soft:#5B6579; --accent:#1B2333;
+    --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+    --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink); font:400 16px/1.55 var(--body); -webkit-text-size-adjust:100%}
+  button{font:inherit; color:inherit; cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+  .note{background:var(--porcelain); border-bottom:1px solid var(--rail); padding:10px 20px; font-size:14px; color:var(--ink-soft)}
+  .note b{color:var(--ink); font-weight:600}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
+
+  /* ---------- the proposed page ---------- */
+  .site{padding:28px 0 72px; display:grid; gap:56px}
+  .brand{font:italic 500 28px/1 var(--display); letter-spacing:-.01em}
+  .hero{display:grid; gap:18px}
+  .hero h1{margin:0; max-width:14ch; font:500 clamp(40px,8vw,84px)/.98 var(--display); letter-spacing:-.02em; text-wrap:balance}
+  .hero p{margin:0; font-size:18px; color:var(--ink-soft); max-width:48ch}
+  .filter{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding-top:6px}
+  .filter span{font-weight:600; font-size:14px}
+  .seg{display:flex; border:1px solid var(--rail); border-radius:999px; padding:3px}
+  .seg button{border:0; background:none; border-radius:999px; padding:7px 15px; font-weight:600; font-size:14px; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff}
+  .count{font-size:14px; color:var(--ink-soft)}
+  h2.sec{margin:0 0 6px; font:500 30px/1.1 var(--display)}
+  p.sub{margin:0 0 22px; color:var(--ink-soft); max-width:56ch}
+
+  /* covers */
+  .big{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:36px 28px}
+  .small{display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:28px 20px}
+  .g[hidden]{display:none}
+  .art{position:relative; overflow:hidden; container-type:inline-size; border-radius:22px; box-shadow:0 18px 36px -22px rgba(27,35,51,.45), 0 2px 6px rgba(27,35,51,.08)}
+  .big .art{aspect-ratio:4/3}
+  .small .art{aspect-ratio:1/1; border-radius:18px}
+  .art > svg.fill{position:absolute; inset:0; width:100%; height:100%}
+  .ttl{position:absolute; left:6cqw; top:5cqw; margin:0; line-height:.95}
+  .meta{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:14px 2px 0}
+  .meta b{display:block; font-weight:600}
+  .meta small{display:block; color:var(--ink-soft); font-size:13.5px; line-height:1.45; max-width:40ch}
+  .soon{flex:none; font-size:12px; font-weight:600; color:var(--ink-soft); border:1px solid var(--rail); border-radius:999px; padding:2px 10px}
+  .small .meta{padding-top:10px}
+  .small .meta b{font-size:14.5px}
+  .play{flex:none; border:0; border-radius:999px; padding:10px 26px; font-size:19px; line-height:1}
+
+  /* dune derby cover */
+  .dd{background:linear-gradient(180deg,#FBD7A0 0%,#F4A768 55%,#DD7C47 100%)}
+  .dd .sun{position:absolute; right:-6cqw; top:-9cqw; width:34cqw; height:34cqw; border-radius:50%; background:radial-gradient(circle,#FFF3D2 0 55%,rgba(255,243,210,.0) 72%)}
+  .dd .ttl{white-space:nowrap; font:400 10.5cqw/.92 "Lilita One",sans-serif; color:#FFC24D; text-shadow:0 .9cqw 0 #8A4A14, 0 2cqw 3cqw rgba(60,25,5,.35)}
+  .dd .mb{position:absolute; left:14cqw; top:23cqw; width:72cqw; height:48cqw}
+  .dd .cell{position:absolute; width:12cqw; height:12cqw; padding:.45cqw}
+  .dd .cell i{display:block; width:100%; height:100%; border-radius:2.2cqw; background:linear-gradient(#FBE3B6,#F0C486); box-shadow:inset 0 -.6cqw 0 rgba(130,75,20,.28), 0 .3cqw .6cqw rgba(90,50,10,.25)}
+  .dd .cell.b i{background:linear-gradient(#F5D39D,#E9B872)}
+  .dd .isl{position:absolute; left:12cqw; top:12cqw; width:48cqw; height:24cqw; padding:.45cqw}
+  .dd .isl i{display:block; height:100%; border-radius:3.4cqw; background:radial-gradient(circle at 30% 25%,#8FCF78,#55A357 55%,#3F8749); box-shadow:inset 0 0 0 .8cqw rgba(214,160,86,.85)}
+  .dd .fl{position:absolute; left:.45cqw; top:11.4cqw; width:11cqw; height:1.2cqw; background:repeating-conic-gradient(#2B1A12 0 25%,#fff 0 50%) 0 0/1.2cqw 1.2cqw}
+  .dd .cm{position:absolute; width:11cqw; height:11cqw; display:grid; place-items:center; filter:drop-shadow(0 .5cqw .4cqw rgba(60,30,10,.4))}
+  .dd .cm svg{width:100%; height:auto}
+  .dd .cm b{position:absolute; width:3.6cqw; height:3.6cqw; border-radius:50%; background:var(--bb); color:var(--bf); display:grid; place-items:center; font:400 2.6cqw "Lilita One"}
+  .dd .back{position:absolute; left:14cqw; top:73cqw; font:400 2.6cqw "Lilita One"; color:#fff6e0; opacity:.9}
+
+  /* calculate 24 cover */
+  .c24{background:#FFFEFA}
+  .c24 .lines{position:absolute; inset:0; background:repeating-linear-gradient(180deg,transparent 0 7.4cqw,#C9DBF3 7.4cqw 7.7cqw); background-position:0 6.5cqw}
+  .c24 .marg{position:absolute; left:15cqw; top:0; bottom:0; width:.5cqw; background:#F2A4A4}
+  .c24 .hole{position:absolute; left:4cqw; width:4.6cqw; height:4.6cqw; border-radius:50%; background:#EEF2F8; box-shadow:inset 0 .4cqw .8cqw rgba(27,35,51,.22)}
+  .c24 .ttl{left:19cqw; top:6cqw; font:700 12.5cqw/.95 Caveat,cursive; color:#2B5BD7; transform:rotate(-2deg); transform-origin:left}
+  .c24 .nums{position:absolute; left:19cqw; top:31cqw; display:flex; gap:4cqw}
+  .c24 .nums b{width:11.5cqw; height:11.5cqw; display:grid; place-items:center; font:700 9cqw/1 Caveat,cursive; color:#2B5BD7; border:.55cqw solid #2B5BD7; border-radius:2.4cqw 3cqw 2cqw 2.8cqw}
+  .c24 .nums b:nth-child(2){transform:rotate(3deg)} .c24 .nums b:nth-child(3){transform:rotate(-2deg)} .c24 .nums b:nth-child(4){transform:rotate(2deg)}
+  .c24 .eq{position:absolute; left:19cqw; top:52cqw; font:500 7.6cqw/1 Caveat,cursive; color:#4B5563}
+  .c24 .eq em{font-style:normal; font-weight:700; color:#D63B3B; position:relative; padding:0 1.6cqw}
+  .c24 .eq em::before{content:""; position:absolute; inset:-1.2cqw -.5cqw -.8cqw; border:.5cqw solid #D63B3B; border-radius:50%/55%; transform:rotate(-4deg)}
+  .c24 .star{position:absolute; right:7cqw; top:7cqw; width:12cqw; transform:rotate(12deg)}
+  .c24 .pen{position:absolute; right:-4cqw; bottom:3cqw; width:44cqw; transform:rotate(-14deg)}
+  .c24 .tag{position:absolute; left:19cqw; bottom:5cqw; font:500 5.2cqw Caveat,cursive; color:#6B7686}
+
+  /* small covers */
+  .sm .ttl{font-size:15cqw; left:7cqw; top:7cqw; right:7cqw}
+  .sm svg.fill{pointer-events:none}
+
+  /* generic cover for games without drawn art */
+  .gen{display:flex; align-items:flex-end}
+  .gen .ttl{position:static; padding:7cqw; font-size:15cqw}
+  .art img.cv{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  a.cov{display:block; border-radius:22px; text-decoration:none; color:inherit}
+  a.cov:focus-visible{outline:3px solid var(--ink); outline-offset:4px}
+  a.play{text-decoration:none; display:inline-block}
+  .msg{padding:18px 20px; border:1px solid var(--rail); border-radius:16px; color:var(--ink-soft); max-width:60ch}
+  footer{border-top:1px solid var(--rail); padding-top:22px; color:var(--ink-soft); font-size:14px; max-width:70ch}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap site">
+  <header><div class="brand">Party games</div></header>
+
+  <section class="hero">
+    <h1>Pick a game. Pass the phone.</h1>
+    <p>Short games for a table of friends. One phone is enough, and there is nothing to sign up for.</p>
+    <div class="filter" role="group" aria-label="How many people are playing">
+      <span>People at the table</span>
+      <div class="seg" id="seg">
+        <button type="button" data-r="0,99" aria-pressed="true">Any</button>
+        <button type="button" data-r="2,2" aria-pressed="false">2</button>
+        <button type="button" data-r="3,4" aria-pressed="false">3 to 4</button>
+        <button type="button" data-r="5,8" aria-pressed="false">5 to 8</button>
+        <button type="button" data-r="9,99" aria-pressed="false">9 or more</button>
+      </div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section id="playSec">
+    <h2 class="sec">Play now</h2>
+    <p class="sub">These run in your browser, on a phone or a laptop.</p>
+    <div class="big" id="big"></div>
+  </section>
+
+  <section id="soonSec">
+    <h2 class="sec">On the way</h2>
+    <p class="sub">Each of these gets its own look before it ships.</p>
+    <div class="small" id="small"></div>
+  </section>
+
+  <footer>Every game here uses original names, art and rules text. They are inspired by classic party and board games and are not affiliated with any published game.</footer>
+</main>
+<noscript><p style="padding:20px">This page needs JavaScript to show the games.</p></noscript>
+<script>
+(() => {
+  /* ---------- shared pieces ---------- */
+  const RING=[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]];
+  const HEAD=[0,0,0,0,0,90,90,90,180,180,180,180,180,270,270,270];
+  const CAM=[
+    {c:"#E63946",fur:"#E2B77C",f2:"#C99A5E",ln:"#8A6238",tr:"#fff"},
+    {c:"#2F6FED",fur:"#E2B77C",f2:"#C99A5E",ln:"#8A6238",tr:"#fff"},
+    {c:"#1FA971",fur:"#E2B77C",f2:"#C99A5E",ln:"#8A6238",tr:"#fff"},
+    {c:"#8E44AD",fur:"#E2B77C",f2:"#C99A5E",ln:"#8A6238",tr:"#fff"},
+    {c:"#F2B705",fur:"#E2B77C",f2:"#C99A5E",ln:"#8A6238",tr:"#fff"},
+    {c:"#2E3140",fur:"#4A4E5E",f2:"#353846",ln:"#20232E",tr:"#C9CEDA",g:"☾",bb:"#C9CEDA",bf:"#20232E"},
+    {c:"#E9D9A6",fur:"#FCFBF8",f2:"#E6E9EF",ln:"#8F98AB",tr:"#fff",g:"☀",bb:"#E9D9A6",bf:"#6B5316"}
+  ];
+  const camel=i=>{const c=CAM[i];return `<svg viewBox="0 0 128 72" aria-hidden="true">
+    <ellipse cx="40" cy="9" rx="9" ry="5" fill="${c.f2}"/><ellipse cx="84" cy="9" rx="9" ry="5" fill="${c.f2}"/><ellipse cx="40" cy="63" rx="9" ry="5" fill="${c.f2}"/><ellipse cx="84" cy="63" rx="9" ry="5" fill="${c.f2}"/>
+    <path d="M16 31 C5 27 2 40 9 44 C14 42 16 40 16 38Z" fill="${c.f2}" stroke="${c.ln}" stroke-width="2.4"/>
+    <ellipse cx="58" cy="36" rx="44" ry="25" fill="${c.fur}" stroke="${c.ln}" stroke-width="3"/>
+    <rect x="36" y="13" width="38" height="46" rx="10" fill="${c.c}" stroke="${c.tr}" stroke-width="2.6"/>
+    <ellipse cx="97" cy="36" rx="13" ry="12" fill="${c.fur}" stroke="${c.ln}" stroke-width="3"/>
+    <ellipse cx="111" cy="36" rx="14" ry="11.5" fill="${c.fur}" stroke="${c.ln}" stroke-width="3"/>
+    <ellipse cx="121" cy="36" rx="7" ry="7.5" fill="${i===6?"#EEF0F4":"#F3DDB6"}" stroke="${c.ln}" stroke-width="2"/>
+    <path d="M106 25 V47" stroke="${c.c}" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="113" cy="28" r="2.3" fill="#1B2333"/><circle cx="113" cy="44" r="2.3" fill="#1B2333"/></svg>`};
+
+  /* ---------- the big covers ---------- */
+  function derbyArt(){
+    const S=12, st={2:[0],3:[1,2],6:[4],12:[5,3],15:[6]};
+    let h=`<div class="sun"></div><h3 class="ttl">Dune Derby</h3><div class="mb">`;
+    RING.forEach(([c,r])=>{h+=`<div class="cell${(c+r)%2?" b":""}" style="left:${c*S}cqw;top:${r*S}cqw"><i></i></div>`});
+    h+=`<div class="fl"></div><div class="isl"><i></i></div>`;
+    Object.entries(st).forEach(([p,stack])=>stack.forEach((cam,l)=>{
+      const [c,r]=RING[p-1], rot=HEAD[p-1]+(cam>4?180:0), x=(c+.5)*S-5.5+l*.6, y=(r+.5)*S-5.5-l*1.3;
+      h+=`<div class="cm" style="left:${x}cqw;top:${y}cqw;z-index:${5+l};--bb:${CAM[cam].bb||"#fff"};--bf:${CAM[cam].bf||CAM[cam].c}"><div style="width:100%;transform:rotate(${rot}deg)">${camel(cam)}</div><b>${CAM[cam].g||cam+1}</b></div>`;
+    }));
+    return h+`</div>`;
+  }
+  const c24Art=()=>`<div class="lines"></div><div class="marg"></div>
+    <i class="hole" style="top:12cqw"></i><i class="hole" style="top:34cqw"></i><i class="hole" style="top:56cqw"></i>
+    <h3 class="ttl">Calculate 24</h3>
+    <div class="nums"><b>3</b><b>3</b><b>8</b><b>8</b></div>
+    <div class="eq">8 ÷ (3 − 8 ÷ 3) = <em>24</em></div>
+    <svg class="star" viewBox="0 0 40 40"><path d="M20 2l5.4 12.2 13.2 1.2-10 8.8 3 13-11.6-7-11.6 7 3-13-10-8.8 13.2-1.2z" fill="#FFD84D" stroke="#E0A800" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="pen" viewBox="0 0 200 30"><path d="M4 15 L26 5 H186 a8 8 0 0 1 0 20 H26Z" fill="#FFD84D" stroke="#C99A00" stroke-width="2"/><path d="M4 15 L26 5 V25Z" fill="#F4D9B0" stroke="#C99A00" stroke-width="2"/><path d="M4 15 L12 11.5 V18.5Z" fill="#4B5563"/><rect x="170" y="5" width="16" height="20" fill="#F29BB0"/></svg>
+    <div class="tag">Make 24 from four numbers.</div>`;
+
+  /* ---------- the small covers (own palette, font, drawing) ---------- */
+  const T=(t,css)=>`<h3 class="ttl" style="${css}">${t}</h3>`;
+  const SM={
+    odd:{bg:"#0F2A33",art:()=>{let d="";for(let r=0;r<3;r++)for(let c=0;c<3;c++){const odd=r===1&&c===2;d+=`<circle cx="${30+c*20}" cy="${52+r*17}" r="6.5" fill="${odd?"#FFB347":"#1E5560"}"/>`}return `<svg class="fill" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice"><circle cx="70" cy="69" r="13" fill="none" stroke="#FFB34766" stroke-width="1.5"/>${d}</svg>`+T("Odd One Out","font:400 15cqw/1 'Permanent Marker';color:#FFE9B8")}},
+    wolf:{bg:"linear-gradient(#1B1B4B,#3A2F7A)",art:()=>`<svg class="fill" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice"><circle cx="72" cy="38" r="14" fill="#F4EFD0"/><circle cx="77" cy="34" r="12" fill="#2A2766"/><g fill="#0C0C26"><path d="M0 100V78l10-24 10 24 6-14 8 20 9-26 10 30 8-18 9 22 10-16 10 26 10-30V100z"/></g></svg>`+T("Werewolf Night","font:800 12.5cqw/1 Cinzel;color:#E9E4FF")},
+    m24:{bg:"#F4FBFF",art:()=>`<svg class="fill" viewBox="0 0 100 100"><defs><pattern id="gp" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#C5DDF2" stroke-width=".6"/></pattern></defs><rect width="100" height="100" fill="url(#gp)"/><g stroke="#FF6B6B" stroke-width="2.4" stroke-linecap="round"><path d="M6 66H26"/><path d="M10 74H34"/><path d="M6 82H22"/></g><text x="38" y="88" font-family="Caveat" font-weight="700" font-size="50" fill="#2B5BD7">24</text><circle cx="82" cy="36" r="9" fill="none" stroke="#2B5BD7" stroke-width="2"/><path d="M82 36V30M82 36l4 2" stroke="#2B5BD7" stroke-width="2" stroke-linecap="round"/></svg>`+T("Make 24 Race","font:700 17cqw/.9 Caveat;color:#2B5BD7")},
+    dice:{bg:"radial-gradient(circle at 50% 60%,#2F7A55,#1F5B3F 70%)",art:()=>{const die=(x,y,r,p)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-13" y="-13" width="26" height="26" rx="5" fill="#fff"/>${p.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.6" fill="#1B2333"/>`).join("")}</g>`;return `<svg class="fill" viewBox="0 0 100 100">${die(36,72,-12,[[-6,-6],[6,6],[0,0],[-6,6],[6,-6]])}${die(68,66,14,[[-6,-6],[6,6],[0,0]])}</svg>`+T("Liar's Dice","font:400 15cqw/1 Rye;color:#F4D58D")}},
+    spies:{bg:"#E6CC9A",art:()=>{let d="";for(let r=0;r<3;r++)for(let c=0;c<3;c++){d+=`<rect x="${14+c*24}" y="${46+r*16}" width="21" height="13" rx="2" fill="${(r+c)%4===0?"#C23B3B":(r+c)%3===0?"#2E5E9E":"#FBF3DF"}" stroke="#3A2A14" stroke-width=".8"/>`}return `<svg class="fill" viewBox="0 0 100 100">${d}<g transform="rotate(-14 72 30)"><rect x="46" y="22" width="48" height="16" rx="2" fill="none" stroke="#C23B3B" stroke-width="2"/><text x="70" y="34" text-anchor="middle" font-family="Special Elite" font-size="9" fill="#C23B3B">SECRET</text></g></svg>`+T("Word Grid Spies","font:400 12.5cqw/1 'Special Elite';color:#3A2A14")}},
+    char:{bg:"repeating-linear-gradient(90deg,#8E1F2F 0 7%,#A62A3B 7% 14%)",art:()=>`<svg class="fill" viewBox="0 0 100 100"><path d="M0 0H100V12Q50 22 0 12Z" fill="#6E1523"/><g fill="#F7DD9A"><circle cx="50" cy="66" r="21"/></g><path d="M38 60q3-4 6 0M56 60q3-4 6 0" stroke="#8E1F2F" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 70q12 14 24 0" stroke="#8E1F2F" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`+T("Pass the Charades","font:400 13cqw/1 'Abril Fatface';color:#F7DD9A")},
+    doodle:{bg:"#C8A27A",art:()=>`<svg class="fill" viewBox="0 0 100 100"><g fill="none" stroke-linecap="round" stroke-width="3.2"><path d="M12 70q10-22 20 0t20 0 20 0 14-8" stroke="#E55D4F"/><path d="M14 84q12-14 22 0t22 0 22-2" stroke="#2F6FED"/><circle cx="78" cy="48" r="9" stroke="#F2B705"/></g></svg>`+T("Telephone Doodle","font:400 14cqw/1 'Permanent Marker';color:#3C2A1E")},
+    caption:{bg:"radial-gradient(circle,#FFC800 1.4px,transparent 1.6px) 0 0/10px 10px,#FFD93D",art:()=>`<svg class="fill" viewBox="0 0 100 100"><path d="M18 52h64a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H48l-12 10v-10H18a6 6 0 0 1-6-6V58a6 6 0 0 1 6-6z" fill="#fff" stroke="#1A1A1A" stroke-width="2.4"/><path d="M22 62h50M22 71h32" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round"/></svg>`+T("Caption Clash","font:400 17cqw/.9 Bangers;color:#1A1A1A;letter-spacing:.02em")},
+    dial:{bg:"#0E6E6E",art:()=>`<svg class="fill" viewBox="0 0 100 100"><path d="M14 84a36 36 0 0 1 72 0z" fill="#12807F" stroke="#FFF3D6" stroke-width="2.4"/><path d="M50 84L68 58" stroke="#FF7A45" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="84" r="5" fill="#FFF3D6"/><g stroke="#FFF3D6" stroke-width="1.6"><path d="M22 70l4 2M34 58l3 3M50 52v5M66 58l-3 3M78 70l-4 2"/></g></svg>`+T("Spectrum Dial","font:400 12.5cqw/1 Bungee;color:#FFF3D6")},
+    clue:{bg:"#FFF8E7",art:()=>`<svg class="fill" viewBox="0 0 100 100"><g stroke="#00000014"><rect x="12" y="46" width="34" height="34" fill="#FFB3C7" transform="rotate(-6 29 63)"/><rect x="40" y="52" width="34" height="34" fill="#FFE680" transform="rotate(5 57 69)"/><rect x="58" y="42" width="30" height="30" fill="#A6E3C5" transform="rotate(-3 73 57)"/></g><g stroke="#3C2A1E" stroke-width="2" stroke-linecap="round"><path d="M20 62h18M48 68h18M64 55h14"/></g></svg>`+T("One Word Clue","font:400 14cqw/1 'Permanent Marker';color:#3C2A1E")},
+    fleet:{bg:"#123A7A",art:()=>`<svg class="fill" viewBox="0 0 100 100"><defs><pattern id="bp" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#FFFFFF33" stroke-width=".7"/></pattern></defs><rect width="100" height="100" fill="url(#bp)"/><path d="M20 76h38l8-8H28z" fill="none" stroke="#D8E8FF" stroke-width="2"/><path d="M42 68V52l12 16" fill="none" stroke="#D8E8FF" stroke-width="2"/><path d="M72 52l10 10m0-10L72 62" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/></svg>`+T("Hidden Fleet","font:400 13cqw/1 'Special Elite';color:#D8E8FF")},
+    potato:{bg:"#FF6B2C",art:()=>`<svg class="fill" viewBox="0 0 100 100"><circle cx="48" cy="68" r="22" fill="#1A1A1A"/><ellipse cx="40" cy="60" rx="6" ry="4" fill="#ffffff30" transform="rotate(-30 40 60)"/><path d="M58 48q6-8 14-6" stroke="#E8E1D0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M76 38l3-8M72 36l-6-6M80 42l8-2" stroke="#FFD93D" stroke-width="2.6" stroke-linecap="round"/><circle cx="74" cy="40" r="3.4" fill="#FFD93D"/></svg>`+T("Hot Potato Prompts","font:400 14.5cqw/.9 Bangers;color:#fff;letter-spacing:.02em")}
+  };
+
+  
+  /* ---------- the shelf, driven by games.json ---------- */
+  const people=g=>g.min===g.max?`${g.min} people`:g.min===1?`1 to ${g.max} people`:`${g.min} to ${g.max} people`;
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const big=document.getElementById("big"), small=document.getElementById("small"), count=document.getElementById("count");
+  const BIGART={derby:()=>`<div class="art dd">${derbyArt()}</div>`, c24:()=>`<div class="art c24">${c24Art()}</div>`};
+  const PLAYSTYLE={
+    derby:`background:#2B1A12;color:#FFC24D;font-family:'Lilita One',sans-serif`,
+    c24:`background:#2B5BD7;color:#fff;font:700 24px Caveat,cursive;padding:8px 28px`
+  };
+  const genericArt=g=>{const t=g.theme||{};return `<div class="art gen" style="background:${esc(t.bg||"#ddd")}"><h3 class="ttl" style="color:${esc(t.ink||"#222")};font-family:var(--display)">${esc(g.name)}</h3></div>`};
+  const coverArt=g=>`<div class="art"><img class="cv" alt="" src="${esc(g.cover)}"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">${esc(g.name)}</span></div>`;
+
+  function card(g){
+    const el=document.createElement("article"); el.className="g"; el.dataset.min=g.min; el.dataset.max=g.max;
+    if(g.status==="playable"){
+      const art=g.cover?coverArt(g):(BIGART[g.id]?BIGART[g.id]():genericArt(g));
+      const t=g.theme||{}, ps=PLAYSTYLE[g.id]||`background:${esc(t.ink||"#222")};color:${esc(t.bg||"#fff")}`;
+      el.innerHTML=`<a class="cov" href="${esc(g.path)}" aria-label="Play ${esc(g.name)}">${art}</a><div class="meta"><div><b>${esc(g.name)}</b><small>${people(g)}</small><small>${esc(g.pitch||"")}</small></div><a class="play" href="${esc(g.path)}" style="${ps}">Play</a></div>`;
+      big.appendChild(el);
+    } else {
+      el.classList.add("sm");
+      const art=g.cover?coverArt(g):(SM[g.id]?`<div class="art" style="background:${SM[g.id].bg}">${SM[g.id].art()}</div>`:genericArt(g));
+      el.innerHTML=`${art}<div class="meta"><div><b>${esc(g.name)}</b><small>${people(g)}</small></div><span class="soon">Soon</span></div>`;
+      small.appendChild(el);
+    }
+  }
+  function apply(lo,hi){
+    let n=0,p=0;
+    document.querySelectorAll(".g").forEach(el=>{
+      const ok=+el.dataset.min<=hi&&+el.dataset.max>=lo; el.hidden=!ok;
+      if(ok){n++; if(el.parentElement.id==="big")p++}
+    });
+    document.getElementById("playSec").hidden=!p;
+    document.getElementById("soonSec").hidden=!(n-p);
+    count.textContent=p?`${p} to play now, ${n-p} on the way`:`Nothing to play yet for that group. ${n-p} on the way`;
+  }
+  document.querySelectorAll("#seg button").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    const [lo,hi]=b.dataset.r.split(",").map(Number); apply(lo,hi);
+  }));
+  (async()=>{
+    let reg=window.__GAMES__;
+    if(!reg){ try{ reg=await (await fetch("games.json",{cache:"no-cache"})).json(); }catch(e){} }
+    if(!reg||!reg.games){
+      big.innerHTML=`<div class="msg">The game list could not load. If you opened this file directly, serve the folder instead (python3 -m http.server) and open it in the browser.</div>`;
+      document.getElementById("soonSec").hidden=true; return;
+    }
+    reg.games.filter(g=>!g.hidden||g.cover).forEach(card);
+    apply(0,99);
+  })();
+
+})();
+</script>
+</body>
+</html>

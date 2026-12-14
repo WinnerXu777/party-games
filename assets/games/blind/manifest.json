@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "game": "Blind Hand",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/blind/generated",
+  "raw_dir": "assets/games/blind/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A summer festival night: deep navy sky, glowing paper lanterns, fireworks in pink, gold, cyan, green and violet, soft bokeh. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #0B1030, #F4F1FF, #FF5E7E and #FFD166.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "blind_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Blind Hand\" spelled exactly, in Fredoka-style lettering, over a bold illustration that says what the game is (A co-op card game where you see everyone's cards except your own and give hints to build something together.). A summer festival night: deep navy sky, glowing paper lanterns, fireworks in pink, gold, cyan, green and violet, soft bokeh. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "blind_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Blind Hand\" in the style of Fredoka, in #F4F1FF and #FF5E7E, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "blind_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A summer festival night: deep navy sky, glowing paper lanterns, fireworks in pink, gold, cyan, green and violet, soft bokeh. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "blind_lantern",
+      "path": "lantern.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A glowing round paper lantern in warm orange, hanging from a string, festival style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "blind_firework_rows",
+      "path": "firework_rows.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1280,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A horizontal sheet of exactly 5 firework bursts in one row, each a different colour (pink, gold, cyan, green, violet), evenly spaced, same size, glowing starburst shapes. Aspect 5:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 5,
+      "align": "center"
+    },
+    {
+      "id": "blind_card_back",
+      "path": "card_back.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        448
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A navy playing card back with gold starburst pattern, rounded corners, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "blind_fuse",
+      "path": "fuse.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A small cartoon fuse with a glowing spark, curved, used as a life icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "blind_night_sky",
+      "path": "night_sky.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A deep navy night sky with soft distant bokeh lights and faint stars, calm, portrait.",
+      "notes": ""
+    },
+    {
+      "id": "blind_token_hint",
+      "path": "token_hint.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        192
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A glowing round hint token in gold with a lightbulb symbol, front view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

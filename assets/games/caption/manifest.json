@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "game": "Caption Clash",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/caption/generated",
+  "raw_dir": "assets/games/caption/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Comic-book pop art: bright yellow, halftone dots, thick black outlines, speech bubbles, POW bursts. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #FFD93D, #1A1A1A, #E5383B and #2F6FED.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "caption_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Caption Clash\" spelled exactly, in Bangers-style lettering, over a bold illustration that says what the game is (A prompt appears, everyone secretly writes a funny answer, the judge picks the winner.). Comic-book pop art: bright yellow, halftone dots, thick black outlines, speech bubbles, POW bursts. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "caption_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Caption Clash\" in the style of Bangers, in #1A1A1A and #E5383B, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "caption_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: Comic-book pop art: bright yellow, halftone dots, thick black outlines, speech bubbles, POW bursts. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "caption_pow_burst",
+      "path": "pow_burst.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bold comic POW starburst shape, yellow and red with a black outline, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "caption_bubble",
+      "path": "bubble.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "An empty white comic speech bubble with a black outline and a tail at the bottom left. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "caption_halftone",
+      "path": "halftone.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A seamless halftone dot pattern in deep yellow on lighter yellow, comic print look.",
+      "notes": ""
+    },
+    {
+      "id": "caption_judge_gavel",
+      "path": "judge_gavel.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A chunky cartoon gavel with a comic outline and small impact lines. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "caption_crown",
+      "path": "crown.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A cartoon golden crown, comic outline, sparkles. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

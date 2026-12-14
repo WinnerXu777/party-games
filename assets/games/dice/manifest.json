@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "game": "Liar's Dice",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/dice/generated",
+  "raw_dir": "assets/games/dice/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A candle-lit tavern: green felt, dark wood, brass lettering, ivory dice with black pips, a leather cup. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #1F5B3F, #F4D58D, #F4D58D and #7A4A21.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "dice_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Liar's Dice\" spelled exactly, in Rye-style lettering, over a bold illustration that says what the game is (Everyone rolls dice in secret. Take turns bidding how many of a face are on the whole table, or call the liar.). A candle-lit tavern: green felt, dark wood, brass lettering, ivory dice with black pips, a leather cup. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "dice_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Liar's Dice\" in the style of Rye, in #F4D58D and #F4D58D, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "dice_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A candle-lit tavern: green felt, dark wood, brass lettering, ivory dice with black pips, a leather cup. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "dice_die_faces",
+      "path": "die_faces.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1536,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal sprite sheet of exactly 6 ivory six-sided dice in one row showing faces 1 to 6, evenly spaced, same size, black pips, soft shading, brass-rimmed corners. Aspect 6:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 6,
+      "align": "center"
+    },
+    {
+      "id": "dice_cup",
+      "path": "cup.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A leather dice cup turned upside down, stitched seam, brass band, three-quarter view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "dice_candle",
+      "path": "candle.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        192,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small lit candle in a brass holder with a soft flame. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "dice_coaster",
+      "path": "coaster.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round wooden coaster with a brass ring, empty center. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "dice_liar_stamp",
+      "path": "liar_stamp.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A bold red ink stamp mark shaped like a hand pointing outward, rough edges, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

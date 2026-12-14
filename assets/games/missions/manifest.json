@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "game": "Secret Missions",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/missions/generated",
+  "raw_dir": "assets/games/missions/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A classified briefing room: slate grey, redacted black bars, red stamps, blueprint maps, condensed stencil type. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #2E3A46, #E9EDF2, #C23B3B and #4A5968.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "missions_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Secret Missions\" spelled exactly, in Oswald-style lettering, over a bold illustration that says what the game is (Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.). A classified briefing room: slate grey, redacted black bars, red stamps, blueprint maps, condensed stencil type. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "missions_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Secret Missions\" in the style of Oswald, in #E9EDF2 and #C23B3B, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "missions_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A classified briefing room: slate grey, redacted black bars, red stamps, blueprint maps, condensed stencil type. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "missions_dossier",
+      "path": "dossier.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A closed grey-green dossier folder with a red 'CLASSIFIED' band, stencil look, top-down. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "missions_redaction_bar",
+      "path": "redaction_bar.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        96
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A thick black redaction bar with slightly rough ends, horizontal. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "missions_stamp_approved",
+      "path": "stamp_approved.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        224
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A green rubber stamp mark reading nothing, just a bold check mark inside a rough rounded rectangle. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "missions_stamp_rejected",
+      "path": "stamp_rejected.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        224
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A red rubber stamp mark: a bold X inside a rough rounded rectangle. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "missions_map_blueprint",
+      "path": "map_blueprint.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A slate-blue tactical map of an abstract city grid with faint contour lines, calm, low contrast, portrait.",
+      "notes": ""
+    },
+    {
+      "id": "missions_badge_loyal",
+      "path": "badge_loyal.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round steel agent badge with a star, front view. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "missions_badge_saboteur",
+      "path": "badge_saboteur.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A round dark steel badge with a cracked red star, front view, same style as the loyal badge. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "badge_loyal.png"
+    }
+  ]
+}

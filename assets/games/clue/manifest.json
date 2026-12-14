@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "game": "One Word Clue",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/clue/generated",
+  "raw_dir": "assets/games/clue/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A pastel corkboard of sticky notes: pink, yellow, mint, scribbled in marker, pushpins and tape. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #FFF8E7, #3C2A1E, #FF7A9A and #FFE680.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "clue_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"One Word Clue\" spelled exactly, in Permanent Marker-style lettering, over a bold illustration that says what the game is (Everyone secretly writes one clue word for a mystery word. Duplicate clues cancel out. One player guesses.). A pastel corkboard of sticky notes: pink, yellow, mint, scribbled in marker, pushpins and tape. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "clue_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"One Word Clue\" in the style of Permanent Marker, in #3C2A1E and #FF7A9A, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "clue_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A pastel corkboard of sticky notes: pink, yellow, mint, scribbled in marker, pushpins and tape. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "clue_note_pink",
+      "path": "note_pink.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A square pink sticky note with a curled corner and a soft shadow-free flat look, blank. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "clue_note_yellow",
+      "path": "note_yellow.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A square yellow sticky note, same style as the pink one, blank. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "note_pink.png"
+    },
+    {
+      "id": "clue_note_mint",
+      "path": "note_mint.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        320,
+        320
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A square mint-green sticky note, same style as the pink one, blank. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "reference": "note_pink.png"
+    },
+    {
+      "id": "clue_pushpin",
+      "path": "pushpin.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        160,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A round red push pin seen from above at an angle, glossy. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "clue_cross_out",
+      "path": "cross_out.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A hand-drawn red marker cross-out scribble, loose and wide, transparent middle. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "clue_cork",
+      "path": "cork.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1024,
+        1024
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A top-down corkboard texture, seamless-feeling, low contrast.",
+      "notes": ""
+    }
+  ]
+}

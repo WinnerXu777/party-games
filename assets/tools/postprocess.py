@@ -19,6 +19,7 @@ Usage:
     python3 assets/tools/postprocess.py            # process everything that has a raw file
     python3 assets/tools/postprocess.py --check    # just list what is done / missing
     python3 assets/tools/postprocess.py --only camels/poppy.png --tol 80
+    python3 assets/tools/postprocess.py --dir assets/games/odd        # one game's own asset folder
 Requires: Pillow (pip install pillow)
 """
 import argparse
@@ -33,7 +34,7 @@ try:
 except ImportError:
     sys.exit("Pillow is required: pip install pillow")
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]          # the folder that holds manifest.json, raw/ and generated/
 RAW, OUT = ROOT / "raw", ROOT / "generated"
 EXTS = (".png", ".jpg", ".jpeg", ".webp")
 MARGIN = 6
@@ -206,7 +207,14 @@ def main():
     ap.add_argument("--only", help="process only this manifest path (e.g. camels/poppy.png)")
     ap.add_argument("--tol", type=int, default=60, help="background colour tolerance 0-255 (default 60)")
     ap.add_argument("--check", action="store_true", help="only report status")
+    ap.add_argument("--dir", help="asset folder to process (default: assets/). For one game: assets/games/<id>")
     args = ap.parse_args()
+    global ROOT, RAW, OUT
+    if args.dir:
+        ROOT = Path(args.dir).resolve()
+        if not (ROOT / "manifest.json").exists():
+            sys.exit(f"No manifest.json in {ROOT}")
+        RAW, OUT = ROOT / "raw", ROOT / "generated"
 
     manifest = json.loads((ROOT / "manifest.json").read_text())
     assets = manifest["assets"]

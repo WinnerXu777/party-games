@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "game": "Odd One Out",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/odd/generated",
+  "raw_dir": "assets/games/odd/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A midnight stakeout: deep teal, a warm spotlight cone, one orange suspect standing out in a crowd of identical teal ones, hand-marker lettering. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #0F2A33, #FFE9B8, #FFB347 and #1E5560.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "odd_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Odd One Out\" spelled exactly, in Permanent Marker-style lettering, over a bold illustration that says what the game is (Everyone gets the same secret word except one person. Give one-word clues, then vote out the odd one.). A midnight stakeout: deep teal, a warm spotlight cone, one orange suspect standing out in a crowd of identical teal ones, hand-marker lettering. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "odd_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Odd One Out\" in the style of Permanent Marker, in #FFE9B8 and #FFB347, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "odd_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A midnight stakeout: deep teal, a warm spotlight cone, one orange suspect standing out in a crowd of identical teal ones, hand-marker lettering. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "odd_avatars_a",
+      "path": "avatars_a.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1280,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal sprite sheet of exactly 5 separate cartoon suspects in one row, evenly spaced, same size and style, each a bust (head and shoulders) with a distinct hat, hairstyle and skin tone, simple flat shapes in teal and warm tones. Aspect 5:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 5,
+      "align": "center"
+    },
+    {
+      "id": "odd_avatars_b",
+      "path": "avatars_b.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1280,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal sprite sheet of exactly 5 more separate cartoon suspects in one row, evenly spaced, same style as the first sheet but different people. Aspect 5:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 5,
+      "align": "center",
+      "reference": "avatars_a.png"
+    },
+    {
+      "id": "odd_spotlight",
+      "path": "spotlight.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        768
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A soft warm spotlight cone shining down, translucent, brightest at the top fading to nothing at the bottom, transparent-looking glow shape. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "odd_magnifier",
+      "path": "magnifier.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A chunky detective magnifying glass, brass rim, clear lens with a small glint, cartoon style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "odd_badge_odd",
+      "path": "badge_odd.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round orange 'odd one' badge with a single question-mark silhouette, no letters other than the question mark. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,361 @@
+{
+  "note": "Registry for the home page. Set status to 'playable' when a game ships; set 'cover' to a generated cover image path; remove 'hidden' to show a game on the shelf.",
+  "games": [
+    {
+      "id": "derby",
+      "name": "Dune Derby",
+      "min": 2,
+      "max": 6,
+      "status": "playable",
+      "path": "games/dune-derby/",
+      "pitch": "Bet on camels as they race round the dunes. Two rogue camels run the wrong way.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#F4A768",
+        "ink": "#2B1A12",
+        "accent": "#FFC24D"
+      }
+    },
+    {
+      "id": "c24",
+      "name": "Calculate 24",
+      "min": 1,
+      "max": 6,
+      "status": "playable",
+      "path": "games/calculate-24/",
+      "pitch": "Make 24 from four numbers using plus, minus, times and divide.",
+      "modes": [
+        "solo"
+      ],
+      "theme": {
+        "bg": "#FFFEFA",
+        "ink": "#2B5BD7",
+        "accent": "#D63B3B"
+      }
+    },
+    {
+      "id": "odd",
+      "name": "Odd One Out",
+      "min": 3,
+      "max": 10,
+      "status": "soon",
+      "path": "games/odd/",
+      "brief": "games/odd/BRIEF.md",
+      "pitch": "Everyone gets the same secret word except one person. Give one-word clues, then vote out the odd one.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Stakeout",
+        "bg": "#0F2A33",
+        "ink": "#FFE9B8",
+        "accent": "#FFB347"
+      }
+    },
+    {
+      "id": "wolf",
+      "name": "Werewolf Night",
+      "min": 6,
+      "max": 15,
+      "status": "soon",
+      "path": "games/wolf/",
+      "brief": "games/wolf/BRIEF.md",
+      "pitch": "Hidden roles, night and day phases. The village votes someone out. The phone is the narrator.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Moonlit village",
+        "bg": "#1B1B4B",
+        "ink": "#E9E4FF",
+        "accent": "#F4EFD0"
+      }
+    },
+    {
+      "id": "m24",
+      "name": "Make 24 Race",
+      "min": 2,
+      "max": 12,
+      "status": "soon",
+      "path": "games/m24/",
+      "brief": "games/m24/BRIEF.md",
+      "pitch": "Everyone sees the same four cards. First valid solution wins the round.",
+      "modes": [
+        "room",
+        "pass"
+      ],
+      "theme": {
+        "name": "Graph paper",
+        "bg": "#F4FBFF",
+        "ink": "#1B2333",
+        "accent": "#2B5BD7"
+      }
+    },
+    {
+      "id": "dice",
+      "name": "Liar's Dice",
+      "min": 2,
+      "max": 8,
+      "status": "soon",
+      "path": "games/dice/",
+      "brief": "games/dice/BRIEF.md",
+      "pitch": "Everyone rolls dice in secret. Take turns bidding how many of a face are on the whole table, or call the liar.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Tavern table",
+        "bg": "#1F5B3F",
+        "ink": "#F4D58D",
+        "accent": "#F4D58D"
+      }
+    },
+    {
+      "id": "spies",
+      "name": "Word Grid Spies",
+      "min": 4,
+      "max": 10,
+      "status": "soon",
+      "path": "games/spies/",
+      "brief": "games/spies/BRIEF.md",
+      "pitch": "Two teams, a grid of words. Spymasters know which words are theirs and give one-word clues.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Case file",
+        "bg": "#E6CC9A",
+        "ink": "#3A2A14",
+        "accent": "#C23B3B"
+      }
+    },
+    {
+      "id": "char",
+      "name": "Pass the Charades",
+      "min": 4,
+      "max": 20,
+      "status": "soon",
+      "path": "games/char/",
+      "brief": "games/char/BRIEF.md",
+      "pitch": "A deck of prompts, a timer and team scores. Act it out, your team guesses, pass the phone.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "name": "Theatre",
+        "bg": "#8E1F2F",
+        "ink": "#F7DD9A",
+        "accent": "#F7DD9A"
+      }
+    },
+    {
+      "id": "doodle",
+      "name": "Telephone Doodle",
+      "min": 4,
+      "max": 10,
+      "status": "soon",
+      "path": "games/doodle/",
+      "brief": "games/doodle/BRIEF.md",
+      "pitch": "Write a phrase, the next person draws it, the next describes the drawing, and so on. Reveal the chain at the end.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Kraft paper and crayon",
+        "bg": "#C8A27A",
+        "ink": "#3C2A1E",
+        "accent": "#E55D4F"
+      }
+    },
+    {
+      "id": "caption",
+      "name": "Caption Clash",
+      "min": 3,
+      "max": 10,
+      "status": "soon",
+      "path": "games/caption/",
+      "brief": "games/caption/BRIEF.md",
+      "pitch": "A prompt appears, everyone secretly writes a funny answer, the judge picks the winner.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Comic pop",
+        "bg": "#FFD93D",
+        "ink": "#1A1A1A",
+        "accent": "#E5383B"
+      }
+    },
+    {
+      "id": "dial",
+      "name": "Spectrum Dial",
+      "min": 4,
+      "max": 12,
+      "status": "soon",
+      "path": "games/dial/",
+      "brief": "games/dial/BRIEF.md",
+      "pitch": "One player sees a secret spot on a scale like hot to cold. They give a clue and the team sets the dial.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Retro radio",
+        "bg": "#0E6E6E",
+        "ink": "#FFF3D6",
+        "accent": "#FF7A45"
+      }
+    },
+    {
+      "id": "clue",
+      "name": "One Word Clue",
+      "min": 3,
+      "max": 8,
+      "status": "soon",
+      "path": "games/clue/",
+      "brief": "games/clue/BRIEF.md",
+      "pitch": "Everyone secretly writes one clue word for a mystery word. Duplicate clues cancel out. One player guesses.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Sticky notes",
+        "bg": "#FFF8E7",
+        "ink": "#3C2A1E",
+        "accent": "#FF7A9A"
+      }
+    },
+    {
+      "id": "bluff",
+      "name": "Bluff Cards",
+      "min": 3,
+      "max": 8,
+      "status": "soon",
+      "path": "games/bluff/",
+      "brief": "games/bluff/BRIEF.md",
+      "pitch": "Play cards face down and claim their rank. Anyone can call your bluff. First to empty their hand wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Card room",
+        "bg": "#5B1A2B",
+        "ink": "#F7E7C6",
+        "accent": "#E8C77A"
+      },
+      "hidden": true
+    },
+    {
+      "id": "eights",
+      "name": "Crazy Eights Plus",
+      "min": 2,
+      "max": 6,
+      "status": "soon",
+      "path": "games/eights/",
+      "brief": "games/eights/BRIEF.md",
+      "pitch": "A shedding card game with a standard deck and optional house-rule cards. Bots can fill empty seats.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Diner",
+        "bg": "#B8F0DE",
+        "ink": "#1B2333",
+        "accent": "#E5383B"
+      },
+      "hidden": true
+    },
+    {
+      "id": "blind",
+      "name": "Blind Hand",
+      "min": 2,
+      "max": 5,
+      "status": "soon",
+      "path": "games/blind/",
+      "brief": "games/blind/BRIEF.md",
+      "pitch": "A co-op card game where you see everyone's cards except your own and give hints to build something together.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Night fireworks",
+        "bg": "#0B1030",
+        "ink": "#F4F1FF",
+        "accent": "#FF5E7E"
+      },
+      "hidden": true
+    },
+    {
+      "id": "missions",
+      "name": "Secret Missions",
+      "min": 5,
+      "max": 10,
+      "status": "soon",
+      "path": "games/missions/",
+      "brief": "games/missions/BRIEF.md",
+      "pitch": "Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Classified briefing",
+        "bg": "#2E3A46",
+        "ink": "#E9EDF2",
+        "accent": "#C23B3B"
+      },
+      "hidden": true
+    },
+    {
+      "id": "fleet",
+      "name": "Hidden Fleet",
+      "min": 2,
+      "max": 2,
+      "status": "soon",
+      "path": "games/fleet/",
+      "brief": "games/fleet/BRIEF.md",
+      "pitch": "Two players each hide ships on a grid and take turns guessing coordinates.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Blueprint",
+        "bg": "#123A7A",
+        "ink": "#D8E8FF",
+        "accent": "#E5484D"
+      }
+    },
+    {
+      "id": "potato",
+      "name": "Hot Potato Prompts",
+      "min": 3,
+      "max": 12,
+      "status": "soon",
+      "path": "games/potato/",
+      "brief": "games/potato/BRIEF.md",
+      "pitch": "A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "name": "Fuse orange",
+        "bg": "#FF6B2C",
+        "ink": "#FFFFFF",
+        "accent": "#FFD93D"
+      }
+    }
+  ]
+}
