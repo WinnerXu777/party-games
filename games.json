@@ -380,12 +380,13 @@
       "name": "Hot Potato Prompts",
       "min": 3,
       "max": 12,
-      "status": "soon",
+      "status": "playable",
       "path": "games/potato/",
       "brief": "games/potato/BRIEF.md",
       "pitch": "A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.",
       "modes": [
-        "pass"
+        "pass",
+        "room"
       ],
       "theme": {
         "name": "Fuse orange",
