@@ -605,7 +605,7 @@
       "name": "Most Likely To...",
       "min": 3,
       "max": 12,
-      "status": "soon",
+      "status": "playable",
       "path": "games/likely/",
       "brief": "games/likely/BRIEF.md",
       "pitch": "A lighthearted superlative prompt appears, everyone secretly votes for a player in the room, and an animated Polaroid bar chart reveals who takes home the crown.",
