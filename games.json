@@ -70,7 +70,8 @@
         "bg": "#1B1215",
         "ink": "#F4EBD9",
         "accent": "#D9A441"
-      }
+      },
+      "cover": "assets/games/manor/generated/cover.png"
     },
     {
       "id": "odd",
@@ -400,7 +401,7 @@
       "name": "Twenty-One",
       "min": 1,
       "max": 6,
-      "status": "soon",
+      "status": "playable",
       "path": "games/blackjack/",
       "brief": "games/blackjack/BRIEF.md",
       "pitch": "Beat the dealer to 21 without going over. Hit, stand, double down, split. Play chips only, no money.",
