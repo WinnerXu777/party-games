@@ -169,3 +169,18 @@ An arcade game is eligible for a series automatically (`ranking` and `maxPlayers
 | `tools/measure-arcade.js` | the measurements on this page (`limits`, `replay`, `clock`) |
 | `tools/arcade-ui.js` | browser check at 390 px: pass-the-phone and a two-phone room race with a skewed clock |
 | `games/{ridgeleap,brolly,sprinkle,pennant,dollhouse}/BRIEF.md` | the next five games (not registered until they have a page) |
+
+## 10. The second family: secret-plan games (Bump Island)
+
+Not every "everyone at the same moment" game needs the race protocol. When players decide at the same time but nothing has to be timed to the millisecond, use the **ordinary turn contract** with several seats waited on at once:
+
+- `waitingOn(state)` lists everyone who has not decided yet; `act` accepts each player's secret plan in any order; the engine resolves when the last live player has planned. The server's usual default move (`autoplay`) and computer-player hooks cover anyone who is away. No clock, no endpoints, no rate-limit concern: a round is one request per phone.
+- A plan stays in `state` and out of every other seat's `view` until the resolve; `view` only says *who* has planned. The resolve is a pure function in a shared `sim.js` (same determinism rules as section 6), and the result travels in `view.last` (start, plans, sampled frames, end) so every phone animates the same thing.
+- A short resting phase after the resolve (`bump`) makes everyone tap Next, so a quick phone does not skip the animation for the others.
+- Omit the `turn` key: the room bar would say "Waiting for ..." about one person.
+
+Choose this family over a race when a decision is the fun part (aim, bid, bluff, place), and the race family when execution is (timing, dodging). Computer players work the same way as everywhere: `botDecide(view, level, mem, rng)`, here simulating candidate plans through the shared sim.
+
+Reference: `games/bumpisland/` (design in `docs/superpowers/specs/2026-12-15-bump-island-design.md`). Natural next games in this family: Archery in the wind (everyone fires at one target, closest wins) and Marble Drop (one launch each onto the same seeded board). A third family, reaction duels against the server clock, belongs with the race protocol.
+
+Files: `games/bumpisland/{BRIEF.md,sim.js,engine.js,test-engine.js,index.html}`, `assets/games/bumpisland/manifest.json`, `tools/bump-ui.js` (390 px browser check), and one Series test in `server/test-arcade.js`.

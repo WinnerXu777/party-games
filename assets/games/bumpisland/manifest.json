@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "game": "Bump Island",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/bumpisland/generated",
+  "raw_dir": "assets/games/bumpisland/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "Cheerful hand-painted mobile-game art for a bright arctic party game: pale aqua ice (#DDF3FA), deep-blue water (#2E8BC0), coral accents (#FF7A59), soft rounded shapes, thick friendly outlines, readable at 64 px, light from the top left. Original characters.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, real animal brands or mascots",
+  "tiers": {
+    "1": "Cover: do this first (it also shows on the home page).",
+    "2": "Game art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "bump_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the title \"Bump Island\" spelled exactly in chunky rounded coral lettering, over a round ice floe seen from above with five little penguin-like blobs in different colours bumping each other, one flying off into the blue water with a splash. Title in the upper area, strong silhouette that works at 170 px."
+    },
+    {
+      "id": "bump_floe",
+      "path": "floe.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A perfectly round ice floe seen straight from above, pale aqua with soft cracks and a thicker white rim, transparent outside the circle."
+    },
+    {
+      "id": "bump_water",
+      "path": "water.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Seamless top-down deep-blue water texture with gentle light ripples, calm and flat so sprites on it stay readable."
+    },
+    {
+      "id": "bump_blob",
+      "path": "blob.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "One round penguin-like blob seen from above, chubby body, tiny flippers and beak, plain light-grey body so it can be tinted by the player colour, transparent background."
+    },
+    {
+      "id": "bump_splash",
+      "path": "splash.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A cartoon water splash ring seen from above, white and light blue, transparent background."
+    },
+    {
+      "id": "bump_arrow",
+      "path": "arrow.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A chunky white arrow pointing up with a soft dark-blue outline, to be tinted and rotated."
+    }
+  ]
+}

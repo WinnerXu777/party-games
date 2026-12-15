@@ -676,6 +676,26 @@
       "hidden": true
     },
     {
+      "id": "bumpisland",
+      "name": "Bump Island",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/bumpisland/",
+      "brief": "games/bumpisland/BRIEF.md",
+      "pitch": "Little penguins slide around on a round ice floe that melts a ring at a time. Everyone secretly picks a push, all pushes happen at once, and whoever is still on the ice at the end is the winner.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#DDF3FA",
+        "ink": "#12385B",
+        "accent": "#FF7A59"
+      },
+      "hidden": true
+    },
+    {
       "id": "circuit",
       "name": "Circuit Out",
       "min": 1,

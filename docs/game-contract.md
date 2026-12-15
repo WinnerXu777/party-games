@@ -60,6 +60,8 @@ The host can start a series from the room lobby: 3, 5 or 10 games, a list of gam
 ### Real-time race games (arcade)
 Games where every phone plays at the same moment (dodge, jump, collect) follow `docs/arcade-contract.md`: the engine replays each phone's **input log** through a shared `sim.js` instead of taking turns, the server stamps the race clock (`server/arcade.js`) and runs the computer players, and race calls have their own rate budget. `games/glowpath/` is the reference; `tools/measure-arcade.js` holds the measurements behind the design.
 
+Games where everyone decides secretly at the same time but then watches one shared result (Bump Island) need no race protocol: wait on several seats at once and resolve when the last has acted. See section 10 of `docs/arcade-contract.md`.
+
 ### Room play with a few lines: `platform/room-shell.js`
 
 A pass-the-phone page can join rooms by calling `RoomShell.boot("<id>", game => {...})` (see the header of `platform/room-shell.js`). It returns true when the URL has `?room=CODE` and hands the page a `createLocal`-shaped `game` backed by the room, so the page's own rendering keeps working. The shell also adds the room bar (code, whose turn, connection, Leave, host's "Back to the lobby") and does the lobby redirects of the contract below. `games/hex/index.html` is the smallest example. Games with secrets still need their own pass-the-phone gates skipped in room mode (the phone is one fixed seat).
