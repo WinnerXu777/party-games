@@ -79,6 +79,7 @@ const humans = room => room.players.filter(p => !p.bot);
 function seatOf(room, tok) { if (!tok || typeof tok !== "string") bad("You are not in this room. Join again with the code.", 403); const i = room.players.findIndex(p => p.token === tok); if (i < 0) bad("You are not in this room. Join again with the code.", 403); return i; }
 function getRoom(code) { const r = rooms.get(String(code || "").toUpperCase()); if (!r) bad("That room code does not exist. Check it with your friend.", 404); return r; }
 
+function seriesView(room) { const v = Series.publicView(room.series, room.players); if (v) v.counted = room.status === "over" ? !!room.gameCounted : null; return v; }   // counted: did the game that just ended give points?
 function snapshot(room, seat) {
   const E = room.engine;                                // null until the host picks a game
   return {
@@ -88,7 +89,7 @@ function snapshot(room, seat) {
     options: room.options || {},
     canBots: E ? !!E.botDecide : null, botLevels: BOT_LEVELS,
     players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
-    series: Series.publicView(room.series, room.players),
+    series: seriesView(room),
     seriesGames: listGames().filter(id => Series.eligible(engineFor(id))),
     view: room.status === "lobby" ? null : E.view(room.state, seat)
   };
@@ -122,7 +123,7 @@ function joinRoom(code, b) {
   const name = cleanName(b.name, "Player " + (room.players.length + 1));
   if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) bad("Someone in this room already uses that name. Pick another.");
   const p = makePlayer(name);
-  room.players.push(p); bump(room);
+  room.players.push(p); refit(room); bump(room);
   broadcast(room);
   return { code: room.code, token: p.token, seat: room.players.length - 1 };
 }
@@ -139,7 +140,8 @@ function startRoom(code, b) {
   (E.onlineOptions || []).forEach(k => { if (b.options && typeof b.options === "object" && b.options[k] != null) options[k] = b.options[k]; });
   room.options = options;
   try { room.state = E.newGame({ players: n, names: room.players.map(p => p.name), options }, rng); } catch (e) { bad(e.message); }
-  room.status = "playing"; room.players.forEach(p => { p.left = false; }); room.botMem = {}; bump(room);
+  if (room.series && room.series.done) room.series = null;                          // a finished series does not follow the next game
+  room.status = "playing"; room.gameCounted = null; room.players.forEach(p => { p.left = false; }); room.botMem = {}; bump(room);
   broadcast(room, [{ type: "started" }], seat);
   pumpBots(room);
   return { ok: true };
@@ -161,7 +163,7 @@ function addBot(code, b) {
   if (!BOT_LEVELS.includes(b.level)) bad("Pick easy, medium or hard.");
   if (room.engine && !room.engine.botDecide) bad(room.engine.id + " has no computer players yet.");
   if (room.players.length >= ROOM_MAX) bad("That room is full.");
-  room.players.push(makeBot(room, b.level)); bump(room);
+  room.players.push(makeBot(room, b.level)); refit(room); bump(room);
   broadcast(room);
   return { ok: true };
 }
@@ -205,6 +207,7 @@ function applyAct(room, seat, action) {
 }
 /* ---------- series: points across several games (see server/series.js) ---------- */
 function recordSeries(room) {
+  room.gameCounted = false;
   if (!room.series || room.series.done) return;
   let groups = null;
   try { groups = room.engine.ranking ? room.engine.ranking(room.state) : null; } catch (e) { console.error("ranking failed:", room.engine.id, e.message); }
@@ -213,12 +216,22 @@ function recordSeries(room) {
     const gone = room.players.map((p, i) => p.left ? i : -1).filter(i => i >= 0);
     if (gone.length) groups = groups.map(g => g.filter(s => !gone.includes(s))).filter(g => g.length).concat([gone]);
   }
+  const before = room.series.played;
   room.series = Series.recordGame(room.series, { gameId: room.gameId, ids: room.players.map(p => p.id), groups });
+  room.gameCounted = room.series.played > before;
 }
 function chooseNextGame(room) {
   if (!room.series || room.series.done || room.series.order !== "random") return;
   const next = Series.pickNext(room.series, loadEngines(), room.players.length, room.players.some(p => p.bot), rng);
   if (next) { room.gameId = next; room.engine = engineFor(next); room.options = {}; }
+  else { room.gameId = null; room.engine = null; room.options = {}; }          // nothing in the list fits this group: the lobby says so
+}
+/* After anyone joins, leaves, is removed or a computer is added: keep the selected game if it still fits, otherwise pick another from the list. */
+function refit(room) {
+  const s = room.series, E = room.engine, n = room.players.length;
+  if (!s || s.done || s.order !== "random") return;
+  const fits = E && Series.eligible(E) && E.minPlayers <= n && n <= E.maxPlayers && (!room.players.some(p => p.bot) || typeof E.botDecide === "function");
+  if (!fits) chooseNextGame(room);
 }
 function seriesRoom(code, b) {
   const room = getRoom(code), seat = seatOf(room, b.token);
@@ -238,9 +251,10 @@ function leaveRoom(code, b) {
     gone.streams.forEach(res => { try { res.end(); } catch (e) {} });
     if (!humans(room).length) { rooms.delete(room.code); return { ok: true }; }
     if (room.host === seat) room.host = room.players.findIndex(p => !p.bot); else if (room.host > seat) room.host--;
-    bump(room); broadcast(room);
+    refit(room); bump(room); broadcast(room);
   } else {
     room.players[seat].left = true; room.players[seat].lastSeen = 0;
+    if (room.host === seat) { const next = room.players.findIndex((p, i) => i !== seat && !p.bot && !p.left); if (next >= 0) room.host = next; }   // somebody must be able to take the room back to the lobby
     bump(room); broadcast(room, [{ type: "left", seat }], seat);
     if (humans(room).every(p => p.left)) { clearTimeout(room.botTimer); rooms.delete(room.code); }
   }
@@ -255,7 +269,7 @@ function kickPlayer(code, b) {
   const [gone] = room.players.splice(t, 1);
   gone.streams.forEach(res => { try { send(res, "kicked", {}); res.end(); } catch (e) {} });
   if (room.host > t) room.host--;
-  bump(room); broadcast(room);
+  refit(room); bump(room); broadcast(room);
   return { ok: true };
 }
 function waitingSeats(room) { return room.engine.waitingOn ? room.engine.waitingOn(room.state) : []; }

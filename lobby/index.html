@@ -133,11 +133,11 @@ function roomScreen() {
   const cards = REG.filter(x => x.status === "playable").map(x => {
     const can = S.available.includes(x.id) && (x.modes || []).includes("room"), sel = S.gameId === x.id, t = x.theme || {};
     const cap = x.min === x.max ? x.min + " players" : x.min + " to " + x.max + " players";
-    const note = !can ? "Pass the phone only" : cap;
+    const note = !can ? "Pass the phone only" : active && !(S.seriesGames || []).includes(x.id) ? cap + ", no series points" : cap;
     return `<button class="gc" role="radio" aria-checked="${sel}" ${can ? "" : 'aria-disabled="true"'} ${host ? "" : 'tabindex="-1"'} ${!host && !sel ? "hidden" : ""} data-a="pick" data-id="${esc(x.id)}" style="background:${t.bg || "#eee"};color:${t.ink || "#111"};--ac:${t.accent || "#999"}">
       <span class="tick" aria-hidden="true">✓</span><b>${esc(x.name)}</b><small>${esc(note)}</small></button>`; }).join("");
   let status, canStart = false;
-  if (!S.gameId) status = active && host ? "No game in your list fits " + n + " players" + (S.players.some(p => p.bot) ? " with computers" : "") + ". Pick one below, or change the list." : host ? "Pick a game to start." : "Waiting for " + esc(S.players[S.host].name) + " to pick a game.";
+  if (!S.gameId) status = active && host ? "No game in your list fits " + n + " players" + (S.players.some(p => p.bot) ? " with computers" : "") + ". Pick one below (it will not give series points unless it is in your list), or end the series to change the list." : host ? "Pick a game to start." : "Waiting for " + esc(S.players[S.host].name) + " to pick a game.";
   else if (n < S.minPlayers) status = esc(g.name) + " needs at least " + S.minPlayers + " players. Waiting for " + (S.minPlayers - n) + " more.";
   else if (n > S.maxPlayers) status = esc(g.name) + " takes up to " + S.maxPlayers + " players. " + (host ? "Remove " + (n - S.maxPlayers) + " or pick another game." : "The host needs to remove " + (n - S.maxPlayers) + ".");
   else { canStart = true; status = host ? "Everyone here? Start when you are ready." : "Waiting for " + esc(S.players[S.host].name) + " to start."; }

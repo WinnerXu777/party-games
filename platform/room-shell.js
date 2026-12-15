@@ -19,7 +19,7 @@
   "use strict";
   const PG = root.PartyGames, LOBBY = "../../lobby/";
   const q = new URLSearchParams(root.location.search);
-  let room = null, bar = null, conn = true, sheet = null, sheetOpen = false, shownFor = -1, lastSnap = null;
+  let room = null, bar = null, conn = true, sheet = null, sheetOpen = false, shownFor = "", lastSnap = null;
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function goLobby(code) { if (room) room.close(); root.location.replace(LOBBY + (code ? "?room=" + encodeURIComponent(code) : "")); }
@@ -46,7 +46,7 @@
     if (!bar) { css(); bar = document.createElement("div"); bar.id = "rs-bar"; bar.setAttribute("role", "status"); document.body.appendChild(bar); document.body.classList.add("rs-room"); }
     const v = snap.view || {}, host = snap.host === snap.you, over = snap.status === "over" || v.phase === "over" || v.over;
     let st = "";
-    const sr = snap.series, srLine = sr ? (over ? "Game " + Math.max(sr.played, 1) + " of " + sr.total + (sr.done ? ", done" : "") : "Game " + Math.min(sr.played + 1, sr.total) + " of " + sr.total) : "";
+    const sr = snap.series, srLine = sr ? (over ? (sr.counted === false ? "Game not counted" : "Game " + Math.max(sr.played, 1) + " of " + sr.total + (sr.done ? ", done" : "")) : "Game " + Math.min(sr.played + 1, sr.total) + " of " + sr.total) : "";
     if (over) st = host ? "Game over" : "Game over. Waiting for the host";
     else if (typeof v.turn === "number" && snap.players[v.turn]) st = v.turn === snap.you ? "Your turn" : "Waiting for " + esc(snap.players[v.turn].name);
     bar.innerHTML = `<b>${esc(snap.code)}</b>` + (conn ? "" : `<span class="rs-off">Reconnecting…</span>`) + (srLine ? `<span class="rs-st">${esc(srLine)}</span>` : "") + (st ? `<span class="rs-st">${st}</span>` : "") +
@@ -55,20 +55,31 @@
   }
   const fmt = n => (Math.round(n * 10) / 10).toString();
   function paintSheet(snap) {
-    const sr = snap.series; if (!sr || !sr.last) { if (sheet) sheet.classList.remove("open"); return; }
+    const sr = snap.series; if (!sr || sr.played < 1 && sr.counted !== false) { if (sheet) sheet.classList.remove("open"); return; }
+    const host = snap.host === snap.you, over = snap.status === "over", counted = over && sr.counted === true, skipped = over && sr.counted === false;
+    const sig = JSON.stringify([sr, sheetOpen, host, over, snap.you, snap.players.map(p => p.name)]);
+    if (sheet && sheet._sig === sig) return;                              // nothing changed (a player connecting must not rebuild the open sheet under someone's thumb)
     if (!sheet) { css(); sheet = document.createElement("div"); sheet.id = "rs-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", "Scores"); document.body.appendChild(sheet); }
-    const host = snap.host === snap.you, over = snap.status === "over";
-    const rows = sr.last.places.map(p => `<div class="rs-row${p.seat === snap.you ? " me" : ""}"><span>${p.place}</span><span class="rs-nm">${esc(snap.players[p.seat] ? snap.players[p.seat].name : "?")}</span><span class="rs-gain">+${fmt(p.points)}</span><span class="rs-tot">${fmt(sr.scores[p.seat] || 0)}</span></div>`).join("");
-    sheet.innerHTML = `<div class="rs-card"><h3>Game ${sr.played} of ${sr.total}${sr.done ? ": final scores" : ""}</h3><p class="rs-sub">Places and points for this game, and the running total.</p>
-      <div class="rs-head"><span></span><span>Player</span><span>Points</span><span>Total</span></div>${rows}
+    sheet._sig = sig;
+    const name = i => esc(snap.players[i] ? snap.players[i].name : "?"), me = i => (i === snap.you ? " me" : "");
+    let title, sub, rows;
+    if (counted) {
+      title = "Game " + sr.played + " of " + sr.total + (sr.done ? ": final scores" : ""); sub = "Places and points for this game, and the running total.";
+      rows = sr.last.places.map(p => `<div class="rs-row${me(p.seat)}"><span>${p.place}</span><span class="rs-nm">${name(p.seat)}</span><span class="rs-gain">+${fmt(p.points)}</span><span class="rs-tot">${fmt(sr.scores[p.seat] || 0)}</span></div>`).join("");
+    } else {
+      title = skipped ? "This game did not count" : "Series scores"; sub = skipped ? "It gave no points. The totals are unchanged." : sr.played + " of " + sr.total + " games played.";
+      const order = snap.players.map((_, i) => i).sort((a, b) => (sr.scores[b] || 0) - (sr.scores[a] || 0) || a - b);
+      rows = order.map((i, k) => `<div class="rs-row${me(i)}"><span>${k + 1}</span><span class="rs-nm">${name(i)}</span><span class="rs-gain"></span><span class="rs-tot">${fmt(sr.scores[i] || 0)}</span></div>`).join("");
+    }
+    sheet.innerHTML = `<div class="rs-card"><h3>${title}</h3><p class="rs-sub">${sub}</p>
+      <div class="rs-head"><span></span><span>Player</span><span>${counted ? "Points" : ""}</span><span>Total</span></div>${rows}
       <div class="rs-act"><button data-rs="close">Close</button>${over && host ? `<button class="rs-go" data-rs="lobby">${sr.done ? "Final scores" : "Next game"}</button>` : ""}</div></div>`;
     sheet.classList.toggle("open", sheetOpen);
-    if (sheetOpen && !sheet._focused) { sheet._focused = true; const b = sheet.querySelector("button"); if (b) b.focus(); } else if (!sheetOpen) sheet._focused = false;
+    if (sheetOpen) { const b = sheet.querySelector("button"); if (b) b.focus(); }
   }
-  function trackSheet(snap) {                                           // open it once when a counted game ends, whoever is looking
+  function trackSheet(snap) {                                           // open it once when a game ends (counted or not), whoever is looking
     const sr = snap.series; lastSnap = snap;
-    if (snap.status === "over" && sr && sr.last && shownFor !== sr.played) { shownFor = sr.played; sheetOpen = true; }
-    if (snap.status !== "over") sheetOpen = false;
+    if (snap.status === "over" && sr && sr.counted !== null) { const key = sr.counted ? "g" + sr.played : "nc"; if (shownFor !== key) { shownFor = key; sheetOpen = true; } }
     paintSheet(snap);
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) { sheetOpen = false; if (lastSnap) paintSheet(lastSnap); } });

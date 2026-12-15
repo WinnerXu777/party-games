@@ -281,6 +281,47 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual((await view(R, 0)).status, "lobby");
   });
 
+  /* ---------- series mode: review fixes ---------- */
+  await test("series: when the host leaves during a game, another player becomes host and can carry on", async () => {
+    const R = await mkRoom(["Hal", "Gus", "Xan"]); await setSeries(R, 0, SERIES);
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token });
+    rooms.get(R.code).state.turn = 1;                                                     // make sure a player who stays holds the turn
+    await call("POST", "/api/rooms/" + R.code + "/leave", { token: R.T[0].token });
+    const mid = await view(R, 1); assert.notStrictEqual(mid.host, 0, "the host seat moved to someone who is still here"); assert.strictEqual(mid.host, 1);
+    await finish(R);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[1].token })).status, 200);
+    const v = await view(R, 1); assert.strictEqual(v.series.played, 1); assert.strictEqual(v.players.length, 2);
+  });
+  await test("series: a change in who is in the lobby picks a game that still fits, and says so when none does", async () => {
+    const hex = require("../games/hex/engine.js");
+    let R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, { total: 3, pool: ["hex", "manor"], order: "random" });
+    let room = rooms.get(R.code); room.gameId = "hex"; room.engine = hex;
+    await call("POST", "/api/rooms/" + R.code + "/join", { name: "Cy" });                // three people: Hex Chain takes two
+    assert.strictEqual((await view(R, 0)).gameId, "manor");
+    R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, { total: 3, pool: ["hex"], order: "random" });
+    assert.strictEqual((await view(R, 0)).gameId, "hex");
+    await call("POST", "/api/rooms/" + R.code + "/join", { name: "Cy" });
+    const v = await view(R, 0); assert.strictEqual(v.gameId, null, "nothing fits three players, so no game is selected"); assert.strictEqual(v.series.total, 3);
+  });
+  await test("series: the room says whether the game that just ended counted", async () => {
+    let R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, SERIES);
+    assert.strictEqual((await view(R, 0)).series.counted, null);
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); await finish(R);
+    assert.strictEqual((await view(R, 0)).series.counted, true);
+    R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, SERIES);
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token });
+    const room = rooms.get(R.code); room.engine = Object.assign({}, room.engine, { ranking() { throw new Error("boom"); } }); await finish(R);
+    assert.strictEqual((await view(R, 0)).series.counted, false);
+  });
+  await test("series: after the last game, starting another game does not attach it to the finished series", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, Object.assign({}, SERIES, { total: 1 }));
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); await finish(R);
+    await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token });
+    assert.strictEqual((await view(R, 0)).series.done, true);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token })).status, 200);
+    assert.strictEqual((await view(R, 0)).series, null);
+  });
+
   sa.close(); sb.close();
   console.log("\n" + passed + " server tests passed");
   server.close(); setTimeout(() => process.exit(process.exitCode || 0), 100);

@@ -98,13 +98,10 @@ function botDecide(v, level, mem, rng) {
 const GameEngine = {
   id: "timeline", minPlayers: 2, maxPlayers: 8,
   newGame, view, actions, act, isOver: s => s.phase === "over",
-  ranking: s => {
-    const val = s.scores;                                         // higher is better
-    const out = [];
+  ranking: s => {                                          // score, then lives (the engine's own tie-break); only a full tie shares a place
+    const val = s.scores.map((x, i) => x * 1000 + s.lives[i]), out = [];
     val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
-    const w = s.winner;
-    if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
-    return out.filter(g => g.length);
+    return out;
   },
   waitingOn: s => (s.phase === "over" ? [] : s.phase === "result" ? [s.turn] : [s.turn]),
   autoplay: (s, p) => (s.phase === "over" ? null : s.phase === "result" ? { type: "next" } : p === s.turn ? { type: "place", slot: s.timeline.length >> 1 } : null),

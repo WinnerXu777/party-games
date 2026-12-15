@@ -59,8 +59,6 @@ const GameEngine = { id: "quickdraw", minPlayers: 2, maxPlayers: 4, newGame, vie
   ranking: s => {
     const val = s.scores, out = [];                                         // higher is better
     val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
-    const w = s.winner;
-    if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
     return out.filter(g => g.length);
   } };
 root.GameEngine = GameEngine;
