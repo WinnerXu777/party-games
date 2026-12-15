@@ -65,7 +65,15 @@ for (let i = 0; i < Q.length; i++) {
   }
 }
 const pct = lv => Math.round((results[lv] / Q.length) * 100);
-console.log("ok  200 bilingual questions, answer privacy, duplicate rejection, speed scoring, timeUp");
+// 5. ranking(state): valid ordering, tie grouping, immutability
+const snapRev = JSON.stringify(rev.state);
+const rkRev = E.ranking(rev.state);
+assert.strictEqual(JSON.stringify(rev.state), snapRev, "ranking must not mutate state");
+assert.deepStrictEqual(rkRev, [[0], [1], [2]]);
+const tiedQ = { ...rev.state, n: 4, scores: [1200, 1800, 1200, 500], phase: "over", winner: 1, winners: [1] };
+assert.deepStrictEqual(E.ranking(tiedQ), [[1], [0, 2], [3]], "equal quiz points must stay tied");
+
+console.log("ok  200 bilingual questions, answer privacy, duplicate rejection, speed scoring, timeUp, ranking");
 console.log(`    bot accuracy (200q): easy=${pct("easy")}%  medium=${pct("medium")}%  hard=${pct("hard")}%`);
 assert.ok(pct("easy") >= 35 && pct("easy") <= 58, "easy accuracy out of range");
 assert.ok(pct("medium") >= 60 && pct("medium") <= 80, "medium accuracy out of range");

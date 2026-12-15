@@ -261,6 +261,22 @@
     return { type: "answer", choice, ms };
   }
 
+  function ranking(state) {
+    const seats = [];
+    for (let i = 0; i < state.n; i++) seats.push(i);
+    seats.sort((a, b) => state.scores[b] - state.scores[a]);
+    const groups = [];
+    for (let i = 0; i < seats.length; i++) {
+      const s = seats[i];
+      if (groups.length && state.scores[s] === state.scores[groups[groups.length - 1][0]]) {
+        groups[groups.length - 1].push(s);
+      } else {
+        groups.push([s]);
+      }
+    }
+    return groups;
+  }
+
   function autoplay(state, p, rng) {
     return botDecide(view(state, p), "medium", {}, rng);
   }
@@ -275,6 +291,7 @@
     view,
     isOver,
     waitingOn,
+    ranking,
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide
