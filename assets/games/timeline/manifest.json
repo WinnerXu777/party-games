@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "game": "Timeline Jam",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/timeline/generated",
+  "raw_dir": "assets/games/timeline/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A refined museum archive gallery: obsidian charcoal surfaces, warm ivory exhibit cards, antique brushed gold brass plaques, fine engraved linework. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #231F20, #F6EFE2, #D4A359 and #3A3335.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "timeline_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Timeline Jam\" spelled exactly, in engraved Cinzel-style antique gold (#D4A359) serif lettering, over a bold museum-archive illustration of an ornate brass hourglass, a glowing golden timeline rail with floating ivory artifact cards (a lightbulb, a film reel, a rocket), against obsidian charcoal (#231F20). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "timeline_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Timeline Jam\" in stately engraved Cinzel serif lettering, brushed antique gold (#D4A359) with warm ivory (#F6EFE2) bevel highlights and subtle art-deco divider lines. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "timeline_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: obsidian museum archive gallery wall (#231F20) with faint architectural molding and delicate antique gold (#D4A359) corner filigree framing the outer edges. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "timeline_plaque",
+      "path": "brass_plaque.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [512, 192],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal brushed antique brass museum exhibit nameplate with four tiny corner rivets and a clean blank gold center, no text, stylized 2D game UI prop. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Year stamp banner."
+    },
+    {
+      "id": "timeline_hourglass",
+      "path": "hourglass.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "An ornate brass museum hourglass filled with glowing golden sand inside clear glass bulbs, stylized 2D icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Archive motif icon."
+    },
+    {
+      "id": "timeline_seal",
+      "path": "archive_seal.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round antique gold museum curator medallion with a laurel wreath border and blank dark charcoal center, no text, stylized 2D game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Life / Curator pass icon."
+    },
+    {
+      "id": "timeline_compass",
+      "path": "compass_rose.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A delicate antique gold brass eight-point compass rose star with ivory enamel inlays, stylized 2D game emblem. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Timeline header ornament."
+    }
+  ]
+}

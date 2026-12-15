@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Hex Chain",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/hex/generated",
+  "raw_dir": "assets/games/hex/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Moroccan ceramic zellige mosaic art: deep midnight-cobalt glazed background, warm ivory-cream porcelain inlays, hand-fired terracotta clay hexes with subtle geometric star filigree. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #132A3E, #FDF6E3, #E07A5F and #1F4361.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "hex_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Hex Chain\" spelled exactly, in ornate Cinzel serif gold-cream lettering, over a sunlit Moroccan ceramic hexagonal mosaic board with glowing terracotta and cream glazed hex tiles forming an interlocking bridge across midnight-blue tiles. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "hex_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Hex Chain\" in refined Cinzel serif lettering, warm cream #FDF6E3 with terracotta #E07A5F geometric hexagon ornament dividers, subtle ceramic glaze sheen. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "hex_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: deep Moroccan midnight-blue glazed ceramic courtyard wall (#132A3E) with faint geometric zellige star tile lines (#1F4361), very calm and low contrast in the middle where the hex board sits, ornate terracotta-accented border motifs near the top and bottom edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "hex_tile_terracotta",
+      "path": "tile_terracotta.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single pointy-top hexagonal Moroccan ceramic tile glazed in warm terracotta (#E07A5F) with delicate cream geometric star inlay in the center and crisp beveled edge. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Player 0 tile."
+    },
+    {
+      "id": "hex_tile_cream",
+      "path": "tile_cream.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single pointy-top hexagonal Moroccan porcelain tile glazed in warm cream ivory (#FDF6E3) with delicate cobalt-blue geometric star inlay in the center and crisp beveled edge. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Player 1 tile."
+    },
+    {
+      "id": "hex_tile_empty",
+      "path": "tile_empty.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A recessed pointy-top hexagonal stone mortar socket in deep slate blue (#1F4361) ready to receive a ceramic tile, subtle inner bevel. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Empty board slot."
+    },
+    {
+      "id": "hex_medallion",
+      "path": "border_medallion.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "An ornate 8-point Moroccan ceramic compass star medallion in terracotta (#E07A5F), cream (#FDF6E3), and cobalt (#1F4361), clean flat vector-style illustration. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Lobby and victory ornament."
+    }
+  ]
+}

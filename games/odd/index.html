@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odd One Out — Stakeout</title>
+<meta name="description" content="Everyone gets the same secret word except one person. Give one-word clues, then vote out the odd one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* Odd One Out — Theme: Stakeout (midnight teal, warm spotlight cone, orange suspect, hand-marker lettering) */
+:root {
+  --bg: #0F2A33;
+  --bg-deep: #091B22;
+  --sec: #1E5560;
+  --card: #143742;
+  --card-hi: #1A4654;
+  --ink: #FFE9B8;
+  --mut: #9CC2C9;
+  --acc: #FFB347;
+  --acc-hot: #FF8C24;
+  --line: #2B6B78;
+  --danger: #FF6B5A;
+  --ok: #5EE0A8;
+  --shadow: 0 12px 32px rgba(0, 0, 0, .45);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(85% 48% at 50% -6%, rgba(255, 179, 71, .22), transparent 68%),
+    radial-gradient(60% 45% at 85% 95%, rgba(30, 85, 96, .45), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+h1, h2, h3, .marker {
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: .02em;
+}
+button, input, select {
+  font-family: inherit;
+}
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: var(--acc);
+  color: var(--bg-deep);
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+}
+button:hover:not(:disabled) { background: #FFC368; }
+button:active:not(:disabled) { transform: scale(.97); }
+button:disabled { opacity: .42; cursor: not-allowed; }
+button.ghost {
+  background: rgba(30, 85, 96, .45);
+  color: var(--ink);
+  border-color: var(--line);
+}
+button.ghost:hover:not(:disabled) { background: var(--sec); }
+button.danger { background: var(--danger); color: #190909; }
+button.full { width: 100%; font-size: 17px; padding: 13px 20px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(9, 27, 34, .88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(43, 107, 120, .6);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: rgba(30, 85, 96, .35);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+}
+.back:hover { background: var(--sec); }
+.top-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 179, 71, .16);
+  border: 1px solid rgba(255, 179, 71, .45);
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 85, 96, .45);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+/* Main container */
+.wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 16px 14px 48px;
+}
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  font-size: 18px;
+  color: var(--acc);
+  margin-bottom: 10px;
+}
+.muted { color: var(--mut); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+/* Spotlight hero */
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 14px 10px 10px;
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-size: clamp(34px, 10vw, 52px);
+  line-height: 1.04;
+  color: var(--ink);
+  text-shadow: 0 4px 20px rgba(255, 179, 71, .35);
+}
+.hero p {
+  margin: 8px auto 0;
+  max-width: 38ch;
+  color: var(--mut);
+  font-size: 15px;
+}
+.lineup-svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  display: block;
+  margin: 10px auto 4px;
+}
+
+/* Error toast */
+.err {
+  background: rgba(255, 107, 90, .18);
+  border: 1.5px solid var(--danger);
+  color: #FFD7D2;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  display: none;
+}
+.err.show { display: block; }
+
+/* Fixture bar (only shown in fixture preview mode when engine.js is not loaded) */
+.fixbar {
+  background: rgba(255, 179, 71, .12);
+  border: 1.5px dashed var(--acc);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--acc);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 8px;
+}
+.fix-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fix-pills button {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+.fix-pills button.active {
+  background: var(--acc);
+  color: var(--bg-deep);
+}
+
+/* Setup form */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.stepper b {
+  font-family: "Permanent Marker", cursive;
+  font-size: 28px;
+  min-width: 1.5em;
+  text-align: center;
+  color: var(--acc);
+}
+.stepper button { width: 44px; padding: 0; font-size: 22px; }
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.badge-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sec);
+  border: 1.5px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  flex: none;
+}
+input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+label.fld {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+
+/* Pass-the-phone gate */
+.gate {
+  text-align: center;
+  padding: 28px 16px;
+}
+.gate-cone {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 179, 71, .35), rgba(30, 85, 96, .5) 68%, transparent);
+  border: 2px solid var(--acc);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 36px rgba(255, 179, 71, .28);
+}
+.gate h2 {
+  font-size: clamp(28px, 8vw, 40px);
+  color: var(--ink);
+  margin: 6px 0 8px;
+}
+.gate p { color: var(--mut); margin: 0 0 20px; }
+
+/* Secret Word Card */
+.dossier {
+  position: relative;
+  border-radius: 18px;
+  padding: 26px 18px;
+  text-align: center;
+  background: linear-gradient(160deg, #194452, #0C232B);
+  border: 2px solid var(--acc);
+  user-select: none;
+  -webkit-user-select: none;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.dossier .stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--acc);
+  border-radius: 6px;
+  color: var(--acc);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  margin-bottom: 14px;
+}
+.secret-word {
+  font-family: "Permanent Marker", cursive;
+  font-size: clamp(32px, 9vw, 48px);
+  color: var(--ink);
+  min-height: 1.4em;
+  display: grid;
+  place-items: center;
+  letter-spacing: .03em;
+  transition: filter .18s ease, opacity .18s ease;
+}
+.secret-word.hidden {
+  filter: blur(14px);
+  opacity: .25;
+}
+.peek-btn {
+  margin-top: 14px;
+  background: var(--sec);
+  color: var(--ink);
+  border: 2px solid var(--acc);
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+/* Clue timer & player strip */
+.timer-ring {
+  width: 136px;
+  height: 136px;
+  margin: 8px auto 12px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.timer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.timer-num {
+  font-family: "Permanent Marker", cursive;
+  font-size: 38px;
+  color: var(--acc);
+}
+.speaker-name {
+  font-family: "Permanent Marker", cursive;
+  font-size: clamp(26px, 8vw, 36px);
+  color: var(--ink);
+  margin: 4px 0;
+}
+.roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 14px 0;
+}
+.suspect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--bg-deep);
+  border: 1.5px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mut);
+}
+.suspect-chip.active {
+  background: rgba(255, 179, 71, .2);
+  border-color: var(--acc);
+  color: var(--ink);
+  box-shadow: 0 0 14px rgba(255, 179, 71, .3);
+}
+.suspect-chip.done {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+/* Vote grid */
+.vote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.vote-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: 14px;
+  background: var(--bg-deep);
+  border: 2px solid var(--line);
+  color: var(--ink);
+  min-height: 92px;
+  text-align: center;
+}
+.vote-card.selected {
+  background: rgba(255, 179, 71, .2);
+  border-color: var(--acc);
+  box-shadow: 0 0 18px rgba(255, 179, 71, .35);
+}
+.vote-card .av {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sec);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+/* Guess suggestions */
+.sug-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.sug-btn {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-deep);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  font-size: 14px;
+}
+
+/* Result spotlight reveal */
+.spotlight-stage {
+  position: relative;
+  padding: 20px 14px;
+  border-radius: 18px;
+  background:
+    radial-gradient(65% 85% at 50% 0%, rgba(255, 179, 71, .38), transparent 72%),
+    var(--bg-deep);
+  border: 2px solid var(--acc);
+  text-align: center;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.odd-name {
+  font-family: "Permanent Marker", cursive;
+  font-size: clamp(32px, 9vw, 46px);
+  color: var(--acc);
+  margin: 6px 0;
+}
+.word-reveal-box {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: rgba(30, 85, 96, .6);
+  border: 1.5px solid var(--line);
+}
+.tally-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.tally-name { width: 96px; font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tally-bar-bg { flex: 1; height: 14px; border-radius: 999px; background: var(--bg-deep); overflow: hidden; border: 1px solid var(--line); }
+.tally-bar { height: 100%; background: var(--sec); border-radius: 999px; transition: width .4s ease; }
+.tally-bar.is-odd { background: var(--acc); }
+.tally-cnt { width: 26px; text-align: right; font-weight: 800; font-size: 14px; }
+
+/* Scoreboard */
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.score-row.leader {
+  border-color: var(--acc);
+  background: rgba(255, 179, 71, .12);
+}
+.score-pts {
+  font-family: "Permanent Marker", cursive;
+  font-size: 20px;
+  color: var(--acc);
+}
+
+/* Modal / Sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 12, 16, .78);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(43, 107, 120, .4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to Party Games">← Games</a>
+  <div class="top-meta">
+    <span class="pill" id="phasePill">Stakeout</span>
+  </div>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixBarMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <p>Everyone gets the same secret word — except <strong>one Odd One Out</strong>, who gets a closely related word and doesn't know they're odd.</p>
+    <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
+      <li><strong style="color:var(--ink)">Secret Deal:</strong> Pass the phone. Hold or tap to peek at your word, then hide it.</li>
+      <li><strong style="color:var(--ink)">Clue Rounds:</strong> In turn order, say <em>one word out loud</em> that hints at your secret word without giving it away.</li>
+      <li><strong style="color:var(--ink)">Discuss &amp; Vote:</strong> Debate who sounded suspicious, then secretly vote on the phone (no voting for yourself).</li>
+      <li><strong style="color:var(--ink)">Last Chance:</strong> If caught (strictly most votes), the Odd One gets one guess at the table's word to still steal the round!</li>
+    </ol>
+    <p class="small muted">Scoring: Odd survives or guesses right → <strong>+3</strong>. Odd caught &amp; wrong → each correct voter <strong>+1</strong>. First to 10 wins.</p>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Stakeout Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="toggle-row">
+      <span>Sound Effects</span>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="toggle-row">
+      <span>Reduce Motion</span>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px;display:grid;gap:10px">
+      <button class="danger full" id="btnRestart">Restart / New Game</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.odd.save.v1";
+  const PREF_KEY = "partygames.odd.prefs.v1";
+  const PHASES = ["deal", "clues", "discuss", "vote", "guess", "result", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+
+  // Web Audio lightweight SFX (no external audio files)
+  let actx = null;
+  function beep(freq, dur, type, vol) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol || 0.08, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    tick: () => beep(660, 0.06, "sine", 0.05),
+    vote: () => beep(420, 0.11, "triangle", 0.09),
+    reveal: () => { beep(220, 0.25, "sawtooth", 0.07); setTimeout(() => beep(330, 0.3, "triangle", 0.09), 180); },
+    win: () => { [440, 554, 659].forEach((f, i) => setTimeout(() => beep(f, 0.18, "triangle", 0.09), i * 110)); }
+  };
+
+  // App state
+  let game = null;              // PartyGames transport instance when engine.js exists
+  let names = ["Maya", "Leo", "Sam", "Nora", "Kai"];
+  let options = { wordPack: "food", targetScore: 10, clueRounds: 2 };
+  let wordPacks = null;
+  let fixtureMode = false;
+  let fixturePhase = "deal";
+  let fixtureData = null;
+
+  // UI-only transient state (never holds hidden rules!)
+  let gateFor = null;           // player index waiting on pass-the-phone screen
+  let wordVisible = false;
+  let selectedVote = null;
+  let timerId = null;
+  let secondsLeft = 0;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function lineupSvg(highlightIdx) {
+    const spots = [50, 115, 180, 245, 310];
+    const figs = spots.map((x, i) => {
+      const hi = i === highlightIdx;
+      const fill = hi ? "#FFB347" : "#1E5560";
+      const stroke = hi ? "#FFE9B8" : "#2B6B78";
+      return `<g transform="translate(${x},68)">
+        ${hi ? `<polygon points="0,-68 -44,44 44,44" fill="url(#cone)" opacity="0.55"/>` : ""}
+        <circle cx="0" cy="-14" r="13" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+        <path d="M-20,26 C-20,4 20,4 20,26 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+      </g>`;
+    }).join("");
+    return `<svg class="lineup-svg" viewBox="0 0 360 112" aria-hidden="true">
+      <defs>
+        <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFB347" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#FFB347" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${figs}
+      <line x1="16" y1="98" x2="344" y2="98" stroke="#2B6B78" stroke-width="2" stroke-dasharray="6 6"/>
+    </svg>`;
+  }
+
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  function startTimer(sec) {
+    stopTimer();
+    if (!sec || sec <= 0) return;
+    secondsLeft = sec;
+    timerId = setInterval(() => {
+      secondsLeft = Math.max(0, secondsLeft - 1);
+      const el = document.getElementById("timerNum");
+      const ring = document.getElementById("timerProg");
+      if (el) el.textContent = secondsLeft + "s";
+      if (ring) {
+        const C = 2 * Math.PI * 56;
+        ring.style.strokeDashoffset = String(C * (1 - secondsLeft / sec));
+      }
+      if (secondsLeft <= 5 && secondsLeft > 0) sfx.tick();
+      if (secondsLeft === 0) stopTimer();
+    }, 1000);
+  }
+
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function currentPlayerIndex(v) {
+    if (!v) return 0;
+    if (typeof v.me === "number") return v.me;
+    if (typeof v.turn === "number") return v.turn;
+    return 0;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "deal" || pub.phase === "vote" || pub.phase === "guess") {
+      const p = gateFor != null ? gateFor : currentPlayerIndex(pub);
+      return game.view(p);
+    }
+    return pub;
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      // Advance fixture preview linearly so reviewers can click through every screen
+      const idx = PHASES.indexOf(fixturePhase);
+      const next = PHASES[(idx + 1) % PHASES.length];
+      loadFixture(next);
+      return;
+    }
+    try {
+      const prevPhase = game.view(null).phase;
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      const nextPub = game.view(null);
+      wordVisible = false;
+      selectedVote = null;
+      if ((nextPub.phase === "deal" || nextPub.phase === "vote" || nextPub.phase === "guess") &&
+          (nextPub.phase !== prevPhase || nextPub.turn !== p)) {
+        gateFor = typeof nextPub.turn === "number" ? nextPub.turn : 0;
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move isn't allowed right now.");
+    }
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "voteCast") sfx.vote();
+      if (ev.type === "revealed") sfx.reveal();
+      if (ev.type === "scored") sfx.win();
+    });
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    wordVisible = false;
+    selectedVote = null;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      gateFor = (phase === "deal" || phase === "vote" || phase === "guess") ? fixtureData.me : null;
+      render();
+    } catch (e) {
+      showErr("Could not load fixture ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "active" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.addEventListener("click", () => loadFixture(b.dataset.fix)));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.addEventListener("click", () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); });
+  }
+
+  function renderSetup() {
+    stopTimer();
+    $pill.textContent = "Stakeout";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "odd";
+    $app.innerHTML = `
+      <div class="hero">
+        <h1>Odd One Out</h1>
+        <p>Everyone gets the same secret word — except one suspect. Spot the odd one before they slip away.</p>
+        ${lineupSvg(3)}
+      </div>
+
+      <div class="card">
+        <h2>Suspects (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+          <span class="small muted">3 to 10 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="badge-num">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        <h2>Case Options</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optPack">Word Pack</label>
+            <select id="optPack">
+              <option value="general" ${options.wordPack === "general" ? "selected" : ""}>All Packs (120)</option>
+              <option value="food" ${options.wordPack === "food" ? "selected" : ""}>Food</option>
+              <option value="places" ${options.wordPack === "places" ? "selected" : ""}>Places</option>
+              <option value="animals" ${options.wordPack === "animals" ? "selected" : ""}>Animals</option>
+              <option value="jobs" ${options.wordPack === "jobs" ? "selected" : ""}>Jobs</option>
+              <option value="objects" ${options.wordPack === "objects" ? "selected" : ""}>Objects</option>
+              <option value="activities" ${options.wordPack === "activities" ? "selected" : ""}>Activities</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optTarget">Target Score</label>
+            <select id="optTarget">
+              <option value="6" ${options.targetScore === 6 ? "selected" : ""}>6 pts (Quick)</option>
+              <option value="10" ${options.targetScore === 10 ? "selected" : ""}>10 pts (Standard)</option>
+              <option value="15" ${options.targetScore === 15 ? "selected" : ""}>15 pts (Long)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Start Stakeout</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase using the contract fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.addEventListener("input", () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); });
+    });
+    document.getElementById("optPack").onchange = e => { options.wordPack = e.target.value; };
+    document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        gateFor = 0;
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("deal");
+  }
+
+  function renderGate(playerIdx, subtitle) {
+    stopTimer();
+    const who = names[playerIdx] || ("Player " + (playerIdx + 1));
+    $pill.textContent = "Pass Phone";
+    $app.innerHTML = `
+      <div class="card gate">
+        <div class="gate-cone" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 64 64">
+            <circle cx="32" cy="22" r="12" fill="#FFB347"/>
+            <path d="M12,54 C12,36 52,36 52,54 Z" fill="#FFB347"/>
+          </svg>
+        </div>
+        <p class="small" style="text-transform:uppercase;letter-spacing:.1em;color:var(--acc)">Pass the phone to</p>
+        <h2>${esc(who)}</h2>
+        <p>${esc(subtitle)}</p>
+        <button class="full" id="btnUnlock">I'm ${esc(who)} — Ready</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
+  }
+
+  function renderView(v) {
+    stopTimer();
+    const pNames = names;
+    const pname = i => pNames[i] || ("Player " + (i + 1));
+
+    if (gateFor != null && (v.phase === "deal" || v.phase === "vote" || v.phase === "guess")) {
+      const msg = v.phase === "deal"
+        ? "Make sure nobody else is peeking at the screen."
+        : v.phase === "vote"
+          ? "Cast your secret vote for who you think is the Odd One."
+          : "You were caught! Take your one shot to guess the table's word.";
+      renderGate(gateFor, msg);
+      return;
+    }
+
+    $pill.textContent = "Round " + (v.round || 1) + " · " + v.phase;
+
+    if (v.phase === "deal") {
+      const me = currentPlayerIndex(v);
+      $app.innerHTML = `
+        <div class="card">
+          <p class="small muted center" style="margin:0 0 8px">Agent dossier for <strong style="color:var(--ink)">${esc(pname(me))}</strong></p>
+          <div class="dossier">
+            <div class="stamp">Top Secret Word</div>
+            <div class="secret-word ${wordVisible ? "" : "hidden"}" id="secWord">${wordVisible ? esc(v.myWord || "???") : "CLASSIFIED"}</div>
+            <button class="peek-btn" id="btnPeek">${wordVisible ? "Hide Word" : "Hold or Tap to Reveal"}</button>
+          </div>
+          <p class="small muted center" style="margin:0 0 14px">Memorize your word. You don't know if you match the group or if you're the Odd One!</p>
+          <button class="full" id="btnSeen">Got It — Hide &amp; Pass</button>
+        </div>`;
+      const btnPeek = document.getElementById("btnPeek");
+      btnPeek.onclick = () => { wordVisible = !wordVisible; render(); };
+      document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
+      return;
+    }
+
+    if (v.phase === "clues") {
+      const turn = v.turn || 0;
+      const dur = v.deadline || 25;
+      const C = 2 * Math.PI * 56;
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="pill">Clue Round ${v.clueRound || 1}</span>
+          <p class="muted small" style="margin:10px 0 2px">Now speaking (say ONE word out loud)</p>
+          <div class="speaker-name">${esc(pname(turn))}</div>
+          <div class="timer-ring">
+            <svg width="136" height="136" viewBox="0 0 136 136">
+              <circle cx="68" cy="68" r="56" fill="none" stroke="#1E5560" stroke-width="10"/>
+              <circle id="timerProg" cx="68" cy="68" r="56" fill="none" stroke="#FFB347" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-num" id="timerNum">${dur}s</div>
+          </div>
+          <div class="roster">
+            ${(v.scores || names).map((_, i) => `
+              <span class="suspect-chip ${i === turn ? "active" : i < turn ? "done" : ""}">
+                ${i < turn ? "✓" : i === turn ? "●" : "○"} ${esc(pname(i))}
+              </span>`).join("")}
+          </div>
+          <button class="full" id="btnClueDone">Clue Spoken — Next</button>
+        </div>`;
+      startTimer(dur);
+      document.getElementById("btnClueDone").onclick = () => doAct(turn, { type: "clueDone" });
+      return;
+    }
+
+    if (v.phase === "discuss") {
+      const dur = v.deadline || 60;
+      const C = 2 * Math.PI * 56;
+      $app.innerHTML = `
+        <div class="card center">
+          <h2>Stakeout Debrief</h2>
+          <p class="muted">Compare everyone's clues out loud. Who sounded just a little bit off?</p>
+          <div class="timer-ring">
+            <svg width="136" height="136" viewBox="0 0 136 136">
+              <circle cx="68" cy="68" r="56" fill="none" stroke="#1E5560" stroke-width="10"/>
+              <circle id="timerProg" cx="68" cy="68" r="56" fill="none" stroke="#FFB347" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-num" id="timerNum">${dur}s</div>
+          </div>
+          ${lineupSvg(-1)}
+          <button class="full" id="btnStartVote" style="margin-top:10px">Ready — Start Voting</button>
+        </div>`;
+      startTimer(dur);
+      document.getElementById("btnStartVote").onclick = () => doAct(currentPlayerIndex(v), { type: "startVote" });
+      return;
+    }
+
+    if (v.phase === "vote") {
+      const me = currentPlayerIndex(v);
+      const count = (v.scores || names).length;
+      $app.innerHTML = `
+        <div class="card">
+          <h2>Cast Your Vote</h2>
+          <p class="small muted">Voting as <strong style="color:var(--ink)">${esc(pname(me))}</strong>. Pick who you suspect is the Odd One Out (you cannot vote for yourself).</p>
+          <div class="vote-grid">
+            ${Array.from({ length: count }, (_, i) => {
+              const isSelf = i === me;
+              return `<button class="vote-card ${selectedVote === i ? "selected" : ""}" data-target="${i}" ${isSelf ? "disabled" : ""}>
+                <span class="av">${esc(pname(i).slice(0, 2).toUpperCase())}</span>
+                <strong>${esc(pname(i))}</strong>
+                <span class="small muted">${isSelf ? "You" : (selectedVote === i ? "Suspect" : "Tap to pick")}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          <button class="full" id="btnConfirmVote" ${selectedVote == null ? "disabled" : ""}>Lock In Vote</button>
+        </div>`;
+      $app.querySelectorAll(".vote-card[data-target]").forEach(b => {
+        b.onclick = () => { selectedVote = +b.dataset.target; render(); };
+      });
+      document.getElementById("btnConfirmVote").onclick = () => doAct(me, { type: "vote", target: selectedVote });
+      return;
+    }
+
+    if (v.phase === "guess") {
+      const me = currentPlayerIndex(v);
+      const suggestions = (wordPacks && wordPacks.packs && wordPacks.packs[options.wordPack])
+        ? wordPacks.packs[options.wordPack].slice(0, 6).map(p => p[0])
+        : ["Coffee", "Tea", "Pancake", "Waffle", "Pizza", "Apple"];
+      $app.innerHTML = `
+        <div class="card">
+          <h2>Caught in the Spotlight!</h2>
+          <p class="muted"><strong style="color:var(--acc)">${esc(pname(me))}</strong>, the table voted you out — but if you guess the table's secret word, you still win the round (+3)!</p>
+          <label class="fld" for="guessInp">Your guess for the table's word</label>
+          <input type="text" id="guessInp" placeholder="Type the table's word..." autocomplete="off">
+          <p class="small muted" style="margin:12px 0 4px">Or tap a quick idea:</p>
+          <div class="sug-row">
+            ${suggestions.map(w => `<button class="sug-btn" data-w="${esc(w)}">${esc(w)}</button>`).join("")}
+          </div>
+          <button class="full" id="btnSubmitGuess">Submit Final Guess</button>
+        </div>`;
+      const inp = document.getElementById("guessInp");
+      $app.querySelectorAll(".sug-btn").forEach(b => { b.onclick = () => { inp.value = b.dataset.w; inp.focus(); }; });
+      document.getElementById("btnSubmitGuess").onclick = () => doAct(me, { type: "guess", word: inp.value.trim() });
+      return;
+    }
+
+    if (v.phase === "result" || v.phase === "over") {
+      const isOver = v.phase === "over";
+      const scores = v.scores || [];
+      const votes = v.votes || [];
+      const counts = scores.map(() => 0);
+      votes.forEach(t => { if (typeof t === "number" && counts[t] != null) counts[t]++; });
+      const maxV = Math.max(1, ...counts);
+      const sorted = scores.map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s);
+      const topScore = sorted[0] ? sorted[0].s : 0;
+
+      $app.innerHTML = `
+        <div class="spotlight-stage">
+          <span class="pill">${isOver ? "Case Closed" : "Spotlight Reveal"}</span>
+          ${lineupSvg(typeof v.odd === "number" ? v.odd % 5 : 2)}
+          <div class="small muted">The Odd One Out was</div>
+          <div class="odd-name">${esc(pname(v.odd))}</div>
+          <div class="word-reveal-box">
+            <span class="small muted">Table word:</span>
+            <strong style="color:var(--ink);margin-left:6px">${esc(v.tableWord || "—")}</strong>
+          </div>
+        </div>
+
+        ${votes.length ? `
+          <div class="card">
+            <h2>Vote Breakdown</h2>
+            ${scores.map((_, i) => `
+              <div class="tally-row">
+                <span class="tally-name">${esc(pname(i))}</span>
+                <div class="tally-bar-bg">
+                  <div class="tally-bar ${i === v.odd ? "is-odd" : ""}" style="width:${Math.round((counts[i] / maxV) * 100)}%"></div>
+                </div>
+                <span class="tally-cnt">${counts[i]}</span>
+              </div>`).join("")}
+          </div>` : ""}
+
+        <div class="card">
+          <h2>${isOver ? "Final Standings" : "Scoreboard"}</h2>
+          ${sorted.map((row, rank) => `
+            <div class="score-row ${row.s === topScore && row.s > 0 ? "leader" : ""}">
+              <span><strong>#${rank + 1}</strong> ${esc(pname(row.i))}</span>
+              <span class="score-pts">${row.s}</span>
+            </div>`).join("")}
+        </div>
+
+        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>
+      `;
+      document.getElementById("btnNext").onclick = () => {
+        if (isOver && game) { game.restart(); saveLocal(); gateFor = 0; render(); }
+        else doAct(0, { type: "next" });
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Controls
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Load word packs for guess suggestions
+  fetch("./content/words.json").then(r => r.json()).then(d => { wordPacks = d; }).catch(() => {});
+
+  // Restore saved local game if engine.js is present
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "odd") {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

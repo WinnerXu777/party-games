@@ -1,0 +1,24 @@
+{
+  "phase": "diveEnd",
+  "dive": 1,
+  "totalDives": 3,
+  "oxygen": 0,
+  "maxOxygen": 25,
+  "turn": 0,
+  "path": [
+    { "index": 1, "tier": 1, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 2, "tier": 2, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 3, "tier": 3, "hasTreasure": true, "stackCount": 2, "diver": null }
+  ],
+  "divers": [
+    { "pos": 0, "returning": true, "safe": true, "carryingCount": 0, "carryingTiers": [], "banked": 14 },
+    { "pos": 6, "returning": true, "safe": false, "carryingCount": 3, "carryingTiers": [2, 3, 3], "banked": 0 },
+    { "pos": 0, "returning": true, "safe": true, "carryingCount": 0, "carryingTiers": [], "banked": 8 }
+  ],
+  "lastSummary": {
+    "reason": "Oxygen tank depleted!",
+    "safeDivers": [0, 2],
+    "drownedDivers": [1],
+    "gained": [14, 0, 8]
+  }
+}

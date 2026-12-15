@@ -1,0 +1,14 @@
+{
+  "phase": "roleReveal",
+  "me": 1,
+  "myRole": "saboteur",
+  "knownSaboteurs": [1, 4],
+  "leader": 0,
+  "missionNo": 1,
+  "crewSize": 2,
+  "crew": [],
+  "votes": null,
+  "missionResults": [],
+  "failVotes": null,
+  "rejections": 0
+}

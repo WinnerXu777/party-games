@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Ladder — Wooden Letterpress</title>
+<meta name="description" content="Morph one 4-letter word into another, changing a single letterpress block at a time in minimum steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* Word Ladder — Theme: Wooden Letterpress (#F5EFE2 bg, #2B1D12 ink, #B5542D stamp-rust, #E5D8BF woodblock) */
+:root {
+  --bg: #F5EFE2;
+  --paper: #FBF8F0;
+  --ink: #2B1D12;
+  --soft: #6B5644;
+  --accent: #B5542D;
+  --accent-deep: #8C3B1C;
+  --sec: #E5D8BF;
+  --sec-dark: #D4C2A1;
+  --ok: #3A6B4C;
+  --display: "Special Elite", "Courier New", monospace;
+  --body: "Nunito", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 500 16px/1.45 var(--body);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(181, 84, 45, 0.05), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(43, 29, 18, 0.025) 0 1px, transparent 1px 28px);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .disp {
+  font-family: var(--display);
+  margin: 0;
+}
+button, input, select { font-family: inherit; color: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  color: #FBF8F0;
+  font-family: var(--display);
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 2px 3px 0 var(--ink);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+button:hover:not(:disabled) { background: #C46038; }
+button:active:not(:disabled) { transform: translate(1px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.sec-btn {
+  background: var(--sec);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(43, 29, 18, 0.45);
+}
+button.sec-btn:hover:not(:disabled) { background: var(--sec-dark); }
+button.ink-btn {
+  background: var(--ink);
+  color: var(--paper);
+}
+button.full { width: 100%; font-size: 17px; padding: 12px 18px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(245, 239, 226, 0.95);
+  border-bottom: 2px solid var(--ink);
+  backdrop-filter: blur(4px);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  font: 400 15px var(--display);
+}
+.games-link:hover { background: var(--sec); }
+.phase-tag {
+  padding: 4px 12px;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--accent-deep);
+  font: 400 14px var(--display);
+  transform: rotate(-1deg);
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 17px;
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 14px 12px 48px;
+}
+
+.card {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 4px 4px 0 var(--sec-dark);
+}
+.card h2 { font-size: 22px; margin-bottom: 8px; }
+.soft { color: var(--soft); }
+.small { font-size: 14px; }
+.center { text-align: center; }
+
+.err {
+  display: none;
+  background: #FCEAE4;
+  border: 2px solid var(--accent-deep);
+  color: var(--accent-deep);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.err.show { display: block; }
+
+.fixbar {
+  background: var(--sec);
+  border: 2px dashed var(--ink);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+.fixbar-title { font: 400 14px var(--display); margin-bottom: 6px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 44px; padding: 6px 12px; font-size: 14px; box-shadow: none; }
+
+/* Stats Header */
+.meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--sec);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font: 400 15px var(--display);
+}
+.par-chip {
+  padding: 2px 8px;
+  border: 1.5px solid var(--accent);
+  color: var(--accent-deep);
+  background: var(--paper);
+  border-radius: 4px;
+}
+
+/* Ladder Rungs */
+.ladder-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.rung-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rung-num {
+  width: 24px;
+  text-align: right;
+  font: 400 13px var(--display);
+  color: var(--soft);
+}
+.tile-group {
+  display: flex;
+  gap: 7px;
+}
+.letter-tile {
+  width: 52px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+  background: linear-gradient(180deg, #EFE4CE, var(--sec));
+  box-shadow: 0 3px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  font: 400 28px/1 var(--display);
+  color: var(--ink);
+  user-select: none;
+}
+.letter-tile.changed {
+  background: linear-gradient(180deg, #C7623A, var(--accent));
+  color: #FBF8F0;
+  border-color: var(--accent-deep);
+}
+.letter-tile.target-tile {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.letter-tile.goal-match {
+  border-color: var(--ok);
+  box-shadow: 0 3px 0 var(--ok);
+}
+
+.rung-arrow {
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Word Entry Form */
+.entry-box {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.word-input {
+  flex: 1;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  background: #FFF;
+  color: var(--ink);
+  font: 400 24px var(--display);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.hint-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #F4E8D1;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  font-size: 14px;
+}
+.act-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.act-row button { font-size: 14px; padding: 8px 10px; }
+
+.stars-row {
+  font-size: 32px;
+  letter-spacing: 6px;
+  color: var(--accent);
+  margin: 6px 0;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 14px;
+  background: var(--sec);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 2px 3px 0 var(--ink);
+}
+.mode-card.selected {
+  background: var(--accent);
+  color: var(--paper);
+}
+.mode-card small { font-family: var(--body); font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 29, 18, 0.62);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 60;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 -6px 24px rgba(43, 29, 18, 0.35);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--sec);
+  padding-bottom: 8px;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sec);
+}
+.rules-list { padding-left: 18px; margin: 8px 0 0; }
+.rules-list li { margin-bottom: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="games-link" href="../../">← Games</a>
+  <span class="phase-tag" id="phasePill">Letterpress</span>
+  <div class="icon-row">
+    <button type="button" class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+    <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="fixtureBar"></div>
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play Word Ladder</h2>
+      <button type="button" class="icon-btn" data-close="helpSheet" aria-label="Close">✕</button>
+    </div>
+    <p style="margin:0 0 8px">Climb from the starting word to the target word using wooden letterpress blocks.</p>
+    <ol class="rules-list">
+      <li><strong>Change One Letter:</strong> Each new rung must be a valid 4-letter English word that differs from the previous word by <em>exactly one letter</em>.</li>
+      <li><strong>Beat Par:</strong> Every puzzle has a Par step count (shortest path). Reach the target at or under Par for 3 stars!</li>
+      <li><strong>Stuck?</strong> Tap <strong>Undo</strong> to step back a rung, or <strong>Hint</strong> for a letterpress clue.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Printshop Settings</h2>
+      <button type="button" class="icon-btn" data-close="settingsSheet" aria-label="Close">✕</button>
+    </div>
+    <div class="set-row">
+      <div>
+        <strong>Sound Effects</strong>
+        <div class="small soft">Typewriter clacks &amp; stamp bell</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleSound">On</button>
+    </div>
+    <div class="set-row">
+      <div>
+        <strong>Reduced Motion</strong>
+        <div class="small soft">Disable stamp transitions</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button type="button" class="ink-btn full" id="btnRestart">Back to Desk (Restart)</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script>
+(() => {
+  "use strict";
+
+  const GAME_ID = "ladder";
+  const SAVE_KEY = "pg_save_ladder_v1";
+  const PREF_KEY = "pg_prefs_ladder_v1";
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (saved) prefs = { ...prefs, ...saved };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  const sfx = {
+    stamp() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(240, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(95, ctx.currentTime + 0.06);
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.07);
+    },
+    undo() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(340, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(210, ctx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.07, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.09);
+    },
+    err() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(150, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(115, ctx.currentTime + 0.16);
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.17);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.17);
+    },
+    bell() {
+      const ctx = getCtx(); if (!ctx) return;
+      [660, 880, 1108].forEach((f, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "sine";
+        const t = ctx.currentTime + i * 0.08;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.3);
+      });
+    }
+  };
+
+  let options = { mode: "daily", puzzleIndex: 0 };
+  let game = null;
+  let draftWord = "";
+
+  const FIXTURES = [
+    { key: "playing", label: "Active Ladder" },
+    { key: "over", label: "Solved Stamp" }
+  ];
+  let fixtureMode = false;
+  let fixtureKey = null;
+  let fixtureData = null;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("phasePill");
+  const $err = document.getElementById("errBox");
+  const $fix = document.getElementById("fixtureBar");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function showErr(msg) {
+    $err.textContent = msg;
+    $err.classList.add("show");
+    clearTimeout(showErr._t);
+    showErr._t = setTimeout(() => $err.classList.remove("show"), 4000);
+  }
+  function clearErr() { $err.classList.remove("show"); }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+  function hasEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
+  }
+  function getActiveView() {
+    if (fixtureMode && fixtureData) return fixtureData;
+    if (game) return game.view(0);
+    return null;
+  }
+
+  function diffCount(a, b) {
+    let d = 0;
+    for (let i = 0; i < 4; i++) if (a[i] !== b[i]) d++;
+    return d;
+  }
+
+  async function loadFixture(key) {
+    clearErr();
+    fixtureMode = true;
+    fixtureKey = key;
+    draftWord = "";
+    try {
+      const res = await fetch("./fixtures/" + key + ".json");
+      if (!res.ok) throw new Error("Could not load fixture " + key + ".json");
+      fixtureData = await res.json();
+      render();
+    } catch (e) { showErr(e.message); }
+  }
+
+  function doAct(action) {
+    clearErr();
+    if (fixtureMode) {
+      if (!fixtureData) return;
+      const v = fixtureData;
+      if (action.type === "step") {
+        const w = String(action.word || "").trim().toUpperCase();
+        if (!/^[A-Z]{4}$/.test(w)) { sfx.err(); showErr("Enter a 4-letter English word."); return; }
+        const last = v.chain[v.chain.length - 1];
+        if (diffCount(last, w) !== 1) { sfx.err(); showErr("Change exactly one letter from " + last + "."); return; }
+        if (v.chain.includes(w)) { sfx.err(); showErr(w + " is already on your ladder."); return; }
+        v.chain.push(w);
+        v.steps = v.chain.length - 1;
+        draftWord = "";
+        if (w === v.target) {
+          v.phase = "over";
+          v.solved = true;
+          v.stars = v.steps <= v.par ? 3 : (v.steps <= v.par + 2 ? 2 : 1);
+          v.optimalPath = v.chain.slice();
+          sfx.bell();
+        } else {
+          sfx.stamp();
+        }
+        render();
+      } else if (action.type === "undo") {
+        if (v.chain.length <= 1) return;
+        v.chain.pop();
+        v.steps = v.chain.length - 1;
+        sfx.undo();
+        render();
+      } else if (action.type === "hint") {
+        v.hintUsed = true;
+        v.hint = v.hint || "Turn COLD into a CORD, then a WORD.";
+        sfx.stamp();
+        render();
+      } else if (action.type === "giveUp") {
+        v.phase = "over";
+        v.solved = false;
+        v.stars = 0;
+        v.optimalPath = ["COLD", "CORD", "WORD", "WORM", "WARM"];
+        render();
+      } else if (action.type === "next") {
+        loadFixture("playing");
+      }
+      return;
+    }
+    if (!game) return;
+    try {
+      const events = game.act(0, action);
+      saveLocal();
+      if (action.type === "step") draftWord = "";
+      handleEvents(events);
+      render();
+    } catch (e) {
+      sfx.err();
+      showErr(e.message || "That word cannot be placed.");
+    }
+  }
+
+  function handleEvents(events) {
+    if (!Array.isArray(events)) return;
+    for (const ev of events) {
+      if (ev.type === "stepped" || ev.type === "hintShown") sfx.stamp();
+      if (ev.type === "undone") sfx.undo();
+      if (ev.type === "solved") sfx.bell();
+    }
+  }
+
+  function renderWordTiles(word, prevWord, isTarget) {
+    return `<div class="tile-group">
+      ${word.split("").map((ch, idx) => {
+        const changed = prevWord && prevWord[idx] !== ch;
+        return `<span class="letter-tile ${isTarget ? "target-tile" : ""} ${changed ? "changed" : ""}">${esc(ch)}</span>`;
+      }).join("")}
+    </div>`;
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fix.innerHTML = ""; return; }
+    $fix.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode</div>
+        <div class="fix-pills">
+          ${FIXTURES.map(f => `<button type="button" class="${fixtureKey === f.key ? "" : "sec-btn"}" data-fix="${f.key}">${f.label}</button>`).join("")}
+          <button type="button" class="sec-btn" id="exitFix">Lobby</button>
+        </div>
+      </div>`;
+    $fix.querySelectorAll("[data-fix]").forEach(b => { b.onclick = () => loadFixture(b.dataset.fix); });
+    const ex = document.getElementById("exitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Printshop";
+    const engineReady = hasEngine();
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:14px">
+        <div class="tile-group" style="justify-content:center;margin-bottom:10px" aria-hidden="true">
+          <span class="letter-tile">W</span>
+          <span class="letter-tile changed">O</span>
+          <span class="letter-tile">R</span>
+          <span class="letter-tile">D</span>
+        </div>
+        <h1 style="font-size:clamp(30px,9vw,42px);line-height:1.05">Word <span style="color:var(--accent)">Ladder</span></h1>
+        <p class="soft small" style="margin:6px auto 0;max-width:36ch">Swap one wooden type block at a time to transform the start word into the target.</p>
+      </div>
+
+      <div class="card">
+        <h2>Choose Edition</h2>
+        <div class="mode-grid">
+          <button type="button" class="mode-card ${options.mode === "daily" ? "selected" : ""}" id="modeDaily">
+            <span>Daily Press</span>
+            <small>Today's curated 4-letter puzzle</small>
+          </button>
+          <button type="button" class="mode-card ${options.mode === "practice" ? "selected" : ""}" id="modePractice">
+            <span>Practice Set</span>
+            <small>40 hand-verified ladders</small>
+          </button>
+        </div>
+
+        ${engineReady
+          ? `<button type="button" class="full" id="btnStart">Set the Type</button>`
+          : `<button type="button" class="full" id="btnPreview">Preview Ladder (Fixture Mode)</button>
+             <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — interactive preview loads from fixtures.</p>`}
+      </div>
+    `;
+
+    document.getElementById("modeDaily").onclick = () => { options.mode = "daily"; render(); };
+    document.getElementById("modePractice").onclick = () => { options.mode = "practice"; render(); };
+
+    const sb = document.getElementById("btnStart");
+    if (sb) sb.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: 1, names: ["Printer"], options: { ...options } });
+        saveLocal();
+        sfx.stamp();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const pb = document.getElementById("btnPreview");
+    if (pb) pb.onclick = () => loadFixture("playing");
+  }
+
+  function renderGame(v) {
+    const isOver = v.phase === "over";
+    const chain = v.chain || [v.start || "COLD"];
+    const lastWord = chain[chain.length - 1];
+    $pill.textContent = isOver ? (v.solved ? "Stamped!" : "Revealed") : ("Step " + (v.steps || 0));
+
+    $app.innerHTML = `
+      <div class="meta-bar">
+        <span>${v.mode === "daily" ? "DAILY PRESS" : "PUZZLE #" + ((v.puzzleIndex || 0) + 1)}</span>
+        <span>STEPS: <strong>${v.steps || 0}</strong></span>
+        <span class="par-chip">PAR ${v.par || 4}</span>
+      </div>
+
+      ${isOver ? `
+        <div class="card center" style="border-color:var(--accent)">
+          <div class="small soft disp">${v.solved ? "PRESS COMPLETE" : "OPTIMAL EDITION"}</div>
+          <h2 style="font-size:28px;color:var(--accent);margin-top:4px">${v.solved ? "Ladder Complete!" : "Solution Revealed"}</h2>
+          ${v.solved ? `<div class="stars-row" aria-label="${v.stars} of 3 stars">${"★".repeat(v.stars || 1)}${"☆".repeat(3 - (v.stars || 1))}</div>` : ""}
+          <p class="small soft" style="margin:4px 0 12px">
+            ${v.solved
+              ? `Reached <strong>${esc(v.target)}</strong> in <strong>${v.steps}</strong> steps (Par ${v.par}).`
+              : `Optimal path from ${esc(v.start)} to ${esc(v.target)} (${v.par} steps):`}
+          </p>
+          <div class="ladder-stack">
+            ${(v.solved ? chain : (v.optimalPath || chain)).map((w, idx, arr) => `
+              <div class="rung-row">
+                <span class="rung-num">${idx === 0 ? "★" : idx}</span>
+                ${renderWordTiles(w, idx > 0 ? arr[idx - 1] : null, idx === arr.length - 1)}
+              </div>
+            `).join("")}
+          </div>
+          <button type="button" class="full" id="btnNext">Next Ladder →</button>
+        </div>
+      ` : `
+        <div class="card">
+          <div class="ladder-stack" aria-label="Word ladder progress">
+            ${chain.map((w, idx) => `
+              <div class="rung-row">
+                <span class="rung-num">${idx === 0 ? "●" : idx}</span>
+                ${renderWordTiles(w, idx > 0 ? chain[idx - 1] : null, false)}
+              </div>
+              <div class="rung-arrow" aria-hidden="true">↓</div>
+            `).join("")}
+            <div class="rung-row" aria-label="Target word ${esc(v.target)}">
+              <span class="rung-num">⚑</span>
+              ${renderWordTiles(v.target || "WARM", null, true)}
+            </div>
+          </div>
+
+          <form id="stepForm" class="entry-box" autocomplete="off">
+            <input type="text" id="wordInp" class="word-input" maxlength="4" value="${esc(draftWord)}" placeholder="${esc(lastWord)}" aria-label="Next 4-letter word">
+            <button type="submit">Stamp</button>
+          </form>
+
+          ${v.hintUsed && v.hint ? `<div class="hint-box"><strong>Hint:</strong> ${esc(v.hint)}</div>` : ""}
+
+          <div class="act-row">
+            <button type="button" class="sec-btn" id="btnUndo" ${chain.length <= 1 ? "disabled" : ""}>↶ Undo</button>
+            <button type="button" class="sec-btn" id="btnHint" ${v.hintUsed ? "disabled" : ""}>✦ Hint</button>
+            <button type="button" class="sec-btn" id="btnGiveUp">Give Up</button>
+          </div>
+        </div>
+      `}
+    `;
+
+    const form = document.getElementById("stepForm");
+    if (form) {
+      const inp = document.getElementById("wordInp");
+      inp.oninput = () => {
+        inp.value = inp.value.replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 4);
+        draftWord = inp.value;
+      };
+      form.onsubmit = e => {
+        e.preventDefault();
+        doAct({ type: "step", word: inp.value });
+      };
+    }
+    const undoBtn = document.getElementById("btnUndo");
+    if (undoBtn) undoBtn.onclick = () => doAct({ type: "undo" });
+    const hintBtn = document.getElementById("btnHint");
+    if (hintBtn) hintBtn.onclick = () => doAct({ type: "hint" });
+    const giveBtn = document.getElementById("btnGiveUp");
+    if (giveBtn) giveBtn.onclick = () => doAct({ type: "giveUp" });
+    const nextBtn = document.getElementById("btnNext");
+    if (nextBtn) nextBtn.onclick = () => doAct({ type: "next" });
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderGame(v);
+  }
+
+  // Sheets & Settings
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    draftWord = "";
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  if (hasEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) game = restored;
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

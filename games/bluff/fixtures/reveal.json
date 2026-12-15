@@ -1,0 +1,28 @@
+{
+  "phase": "reveal",
+  "me": 1,
+  "turn": 1,
+  "hand": [
+    { "rank": "7", "suit": "diamonds" },
+    { "rank": "A", "suit": "clubs" },
+    { "rank": "Q", "suit": "hearts" },
+    { "rank": "4", "suit": "spades" },
+    { "rank": "9", "suit": "diamonds" },
+    { "rank": "J", "suit": "clubs" }
+  ],
+  "handCounts": [11, 6, 12, 13],
+  "pileSize": 10,
+  "claim": {
+    "by": 0,
+    "rank": "K",
+    "count": 2
+  },
+  "lastReveal": {
+    "cards": [
+      { "rank": "K", "suit": "clubs" },
+      { "rank": "5", "suit": "hearts" }
+    ],
+    "truthful": false,
+    "taker": 0
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "phase": "reveal",
+  "round": 3,
+  "totalRounds": 8,
+  "me": 0,
+  "lot": {
+    "name": "Sealed Crate from the Orient Express",
+    "kind": "mystery",
+    "blurb": "Stamped 'FRAGILE — ROYAL CARRIAGE 4.' Rattles like fine jewels inside.",
+    "value": null
+  },
+  "coins": [78, 65, 84, 52],
+  "estate": [24, 30, 12, 36],
+  "collections": [
+    [{ "name": "Crystal Phonograph of Vienna", "kind": "luxury", "value": 24 }],
+    [{ "name": "Ivory Mahjong Yacht", "kind": "luxury", "value": 30 }],
+    [{ "name": "Velvet Peacock Monocle", "kind": "luxury", "value": 12 }],
+    [{ "name": "Sapphire Caviar Carousel", "kind": "luxury", "value": 28 }, { "name": "Unlabeled Hatbox from 1924", "kind": "mystery", "value": 8 }]
+  ],
+  "hasBid": [false, false, false, false]
+}

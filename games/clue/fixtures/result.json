@@ -1,0 +1,16 @@
+{
+  "phase": "result",
+  "round": 4,
+  "guesser": 0,
+  "word": "Lighthouse",
+  "submitted": [false, true, true, true],
+  "clues": [
+    { "text": "Beacon", "crossedOut": false, "by": 1 },
+    { "text": "Ocean", "crossedOut": true, "by": 2 },
+    { "text": "Ocean", "crossedOut": true, "by": 3 },
+    { "text": "Tower", "crossedOut": false, "by": 4 }
+  ],
+  "guess": "Lighthouse",
+  "correct": true,
+  "score": 4
+}

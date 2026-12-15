@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Hot Take Meter",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/hottake/generated",
+  "raw_dir": "assets/games/hottake/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A glowing late-night talk-show broadcast studio: deep midnight purple stage, warm studio-gold marquee lights, retro chrome microphone, bold comic-broadcast energy, crisp glowing highlights. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #1B1035, #FFF6E5, #FF9F1C and #2E1C59.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "hottake_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Hot Take Meter\" spelled exactly, in Bangers-style bold studio lettering in #FF9F1C gold and #FFF6E5 warm cream, over a glowing semicircular studio gauge meter with a fiery needle and a vintage late-night broadcast microphone on a deep purple #1B1035 stage with #2E1C59 spotlight curtains. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "hottake_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Hot Take Meter\" in the style of Bangers, in studio gold #FF9F1C and warm cream #FFF6E5 with a bold dark purple #1B1035 outline and subtle marquee bulb dots. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "hottake_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a late-night studio talk-show party game: deep midnight purple #1B1035 velvet stage backdrop with subtle #2E1C59 pleated curtains at the far edges and soft warm studio-gold #FF9F1C rim lighting at the top corners. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "hottake_mic",
+      "path": "studio_mic.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A chunky retro late-night broadcast desk microphone in brushed studio gold #FF9F1C and warm cream #FFF6E5 highlights with a dark purple #1B1035 stand, stylized cartoon mobile-game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Statement card / host icon."
+    },
+    {
+      "id": "hottake_on_air",
+      "path": "on_air_sign.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        160
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A retro rectangular broadcast lightbox sign in dark purple #2E1C59 frame with warm glowing amber-gold #FF9F1C front panel and clean geometric soundwave icon (no letters), crisp cartoon style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Studio header accent."
+    },
+    {
+      "id": "hottake_flame",
+      "path": "flame_badge.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A stylized playful cartoon studio flame badge in bright gold #FF9F1C, coral orange, and warm cream #FFF6E5 inner spark, clean dark purple outline. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Hot take accent badge."
+    },
+    {
+      "id": "hottake_trophy",
+      "path": "studio_trophy.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A gleaming gold #FF9F1C late-night TV host trophy shaped like a miniature golden microphone on a deep purple #2E1C59 star pedestal, polished mobile-game art. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Winner trophy on game over."
+    }
+  ]
+}

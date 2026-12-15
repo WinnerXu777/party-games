@@ -1,0 +1,13 @@
+{
+  "phase": "prompt",
+  "round": 1,
+  "totalRounds": 10,
+  "me": 0,
+  "prompt": "Most likely to accidentally join a parade while on vacation",
+  "pack": "adventure",
+  "allowSelfVote": true,
+  "turn": 0,
+  "voted": [false, false, false, false, false],
+  "crowns": [[], [], [], [], []],
+  "scores": [0, 0, 0, 0, 0]
+}

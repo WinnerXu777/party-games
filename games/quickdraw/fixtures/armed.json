@@ -1,0 +1,12 @@
+{
+  "phase": "armed",
+  "round": 3,
+  "players": 4,
+  "scores": [2, 1, 2, 0],
+  "targetScore": 5,
+  "decoys": [
+    { "atMs": 1100, "color": "#FFB800", "label": "WAIT!" },
+    { "atMs": 2250, "color": "#FF2E63", "label": "FAKE!" }
+  ],
+  "signalAtMs": 3600
+}

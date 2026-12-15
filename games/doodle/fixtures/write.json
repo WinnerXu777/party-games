@@ -1,0 +1,9 @@
+{
+  "phase": "write",
+  "round": 0,
+  "task": "write",
+  "input": null,
+  "submitted": [false, true, false, false],
+  "reveal": null,
+  "deadline": 36
+}

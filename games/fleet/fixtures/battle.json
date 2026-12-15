@@ -1,0 +1,38 @@
+{
+  "phase": "battle",
+  "me": 0,
+  "turn": 0,
+  "myBoard": {
+    "ships": [
+      { "x": 1, "y": 1, "len": 5, "dir": "h", "sunk": false, "hits": [[2, 1]] },
+      { "x": 8, "y": 2, "len": 4, "dir": "v", "sunk": false, "hits": [] },
+      { "x": 3, "y": 5, "len": 3, "dir": "h", "sunk": true, "hits": [[3, 5], [4, 5], [5, 5]] },
+      { "x": 1, "y": 7, "len": 3, "dir": "v", "sunk": false, "hits": [] },
+      { "x": 6, "y": 8, "len": 2, "dir": "h", "sunk": false, "hits": [] }
+    ],
+    "shotsAgainstMe": [
+      { "x": 2, "y": 1, "hit": true },
+      { "x": 3, "y": 5, "hit": true },
+      { "x": 4, "y": 5, "hit": true },
+      { "x": 5, "y": 5, "hit": true },
+      { "x": 0, "y": 0, "hit": false },
+      { "x": 6, "y": 2, "hit": false },
+      { "x": 4, "y": 8, "hit": false }
+    ]
+  },
+  "enemyBoard": {
+    "shots": [
+      { "x": 2, "y": 2, "result": "miss" },
+      { "x": 4, "y": 3, "result": "hit" },
+      { "x": 5, "y": 3, "result": "hit" },
+      { "x": 7, "y": 1, "result": "miss" },
+      { "x": 1, "y": 8, "result": "sunk" },
+      { "x": 2, "y": 8, "result": "sunk" },
+      { "x": 6, "y": 6, "result": "miss" }
+    ],
+    "sunkShips": [2]
+  },
+  "placementLegal": true,
+  "winner": null,
+  "lastShot": { "by": 0, "x": 5, "y": 3, "result": "hit" }
+}

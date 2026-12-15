@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Pebble Pit",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/mancala/generated",
+  "raw_dir": "assets/games/mancala/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Hand-carved dark walnut wood board with smooth polished jade, amber, and river-slate pebbles, warm candlelight rim highlights, tactile tabletop craft illustration. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #2D1E17, #F6EBD8, #52B788 and #4A3225.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "mancala_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Pebble Pit\" spelled exactly, in warm Lora serif cream lettering, over an angled overhead illustration of a carved dark walnut Mancala board filled with gleaming jade-green and smooth amber river stones. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "mancala_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Pebble Pit\" in carved Lora serif lettering, warm ivory #F6EBD8 with polished jade-green #52B788 river stone dot accents and walnut wood outline. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "mancala_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: rich dark walnut woodgrain tabletop (#2D1E17) with subtle warm mahogany grain lines (#4A3225), very calm and low contrast in the middle where the Mancala board sits, soft warm vignette near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "mancala_stone_jade",
+      "path": "stone_jade.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single smooth oval polished jade-green (#52B788) river stone pebble with a soft specular glint, stylized tabletop illustration. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Jade pebble variant."
+    },
+    {
+      "id": "mancala_stone_amber",
+      "path": "stone_amber.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single smooth oval polished honey-amber river pebble with warm caramel translucency and soft specular highlight, stylized tabletop illustration. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Amber pebble variant."
+    },
+    {
+      "id": "mancala_stone_slate",
+      "path": "stone_slate.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single smooth oval polished ivory-cream (#F6EBD8) river pebble with subtle warm quartz veining and soft highlight, stylized tabletop illustration. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Quartz pebble variant."
+    },
+    {
+      "id": "mancala_board_frame",
+      "path": "board_frame.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        768,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "An empty top-down carved walnut wood Mancala board with smooth rounded corners, six recessed circular pits on each side and two elongated oval end stores, warm woodgrain highlights (#4A3225). Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Optional board artwork."
+    }
+  ]
+}

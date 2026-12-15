@@ -1,0 +1,15 @@
+{
+  "phase": "over",
+  "round": 13,
+  "guesser": 2,
+  "word": "Compass",
+  "submitted": [true, true, false, true],
+  "clues": [
+    { "text": "North", "crossedOut": false, "by": 0 },
+    { "text": "Magnet", "crossedOut": false, "by": 1 },
+    { "text": "Sailor", "crossedOut": false, "by": 3 }
+  ],
+  "guess": "Compass",
+  "correct": true,
+  "score": 11
+}

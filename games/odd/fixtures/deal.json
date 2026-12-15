@@ -1,0 +1,22 @@
+{
+  "phase": "deal",
+  "round": 1,
+  "me": 0,
+  "myWord": "Coffee",
+  "turn": 0,
+  "clueRound": 1,
+  "voted": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "scores": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

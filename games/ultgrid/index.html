@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultimate Grid — Architectural Drafting</title>
+<meta name="description" content="9-board nested Tic-Tac-Toe on an architectural drafting table. Your cell choice sends your opponent to the next mini-board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Ultimate Grid — Theme: Architectural Drafting (#F4F1EA bg, #1B263B navy ink, #D94E3B drafting-red, #E2DCD0 secondary) */
+:root {
+  --bg: #F4F1EA;
+  --ink: #1B263B;
+  --ink-soft: #4F5D73;
+  --accent: #D94E3B;
+  --accent-deep: #B53827;
+  --accent-soft: rgba(217, 78, 59, 0.14);
+  --sec: #E2DCD0;
+  --paper: #FAF8F3;
+  --grid-fine: rgba(27, 38, 59, 0.06);
+  --grid-major: rgba(27, 38, 59, 0.12);
+  --display: "Oswald", "Impact", sans-serif;
+  --body: "Nunito", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 500 16px/1.45 var(--body);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 16px 16px, 16px 16px;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .disp {
+  font-family: var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0;
+}
+button, input, select { font-family: inherit; color: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 3px 3px 0 var(--sec);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+button:hover:not(:disabled) { background: #263654; }
+button:active:not(:disabled) { transform: translate(1px, 1px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.sec-btn {
+  background: var(--paper);
+  color: var(--ink);
+}
+button.sec-btn:hover:not(:disabled) { background: var(--sec); }
+button.accent-btn {
+  background: var(--accent);
+  border-color: var(--accent-deep);
+  color: #FFF;
+  box-shadow: 3px 3px 0 rgba(217, 78, 59, 0.25);
+}
+button.accent-btn:hover:not(:disabled) { background: #E35B48; }
+button.full { width: 100%; font-size: 18px; padding: 12px 18px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(244, 241, 234, 0.94);
+  border-bottom: 2px solid var(--ink);
+  backdrop-filter: blur(4px);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  font: 600 15px var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.games-link:hover { background: var(--sec); }
+.phase-tag {
+  padding: 4px 12px;
+  border: 1.5px solid var(--accent);
+  background: var(--paper);
+  color: var(--accent-deep);
+  font: 600 14px var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 17px;
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 14px 12px 48px;
+}
+
+/* Drafting Card */
+.card {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 4px 4px 0 var(--sec);
+  position: relative;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  top: 4px; left: 4px; right: 4px; bottom: 4px;
+  border: 1px solid rgba(27, 38, 59, 0.12);
+  pointer-events: none;
+}
+.card h2 { font-size: 22px; margin-bottom: 8px; }
+.soft { color: var(--ink-soft); }
+.small { font-size: 14px; }
+.center { text-align: center; }
+
+/* Error Banner */
+.err {
+  display: none;
+  background: #FCEAE7;
+  border: 2px solid var(--accent-deep);
+  color: var(--accent-deep);
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.err.show { display: block; }
+
+/* Fixture Bar */
+.fixbar {
+  background: var(--sec);
+  border: 2px dashed var(--ink);
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+.fixbar-title { font: 600 14px var(--display); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 44px; padding: 6px 12px; font-size: 14px; box-shadow: none; }
+
+/* Form Elements */
+input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #FFF;
+  color: var(--ink);
+  font-size: 16px;
+}
+label.fld { display: block; font: 600 13px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin: 10px 0 4px; }
+
+/* Player Strip */
+.players-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.p-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 2px solid var(--sec);
+  border-radius: 4px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.p-card.active-x {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  background: #FFF;
+}
+.p-card.active-o {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px rgba(27, 38, 59, 0.14);
+  background: #FFF;
+}
+.p-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  font: 700 22px var(--display);
+}
+.p-mark.mx { background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent); }
+.p-mark.mo { background: rgba(27, 38, 59, 0.08); color: var(--ink); border: 1.5px solid var(--ink); }
+.p-info { min-width: 0; }
+.p-name { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-sub { font: 600 12px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* Turn Instruction Strip */
+.turn-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: var(--sec);
+  border-left: 4px solid var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 3x3 Macro Board */
+.macro-frame {
+  background: var(--ink);
+  padding: 6px;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 var(--sec);
+  margin-bottom: 14px;
+}
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.mini-board {
+  position: relative;
+  background: var(--paper);
+  padding: 3px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  border: 2px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.mini-board.playable {
+  background: #FFFDF8;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  animation: draftPulse 1.8s ease-in-out infinite;
+}
+.mini-board.win-highlight {
+  background: #FFF3F0;
+  border-color: var(--accent);
+}
+.mini-board.resolved {
+  background: var(--sec);
+}
+@keyframes draftPulse {
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--accent); }
+  50% { box-shadow: inset 0 0 0 2.5px var(--accent); }
+}
+
+.cell-btn {
+  appearance: none;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 1px solid rgba(27, 38, 59, 0.24);
+  border-radius: 1px;
+  background: var(--bg);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow: none;
+  cursor: pointer;
+  position: relative;
+}
+.cell-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.cell-btn:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.mini-board:not(.playable) .cell-btn {
+  background: #EFECE3;
+}
+.cell-btn.last-move {
+  background: #FDE5DE !important;
+  border-color: var(--accent);
+}
+.cell-btn svg {
+  width: 74%;
+  height: 74%;
+  display: block;
+}
+
+/* Won mini-board overlay */
+.mini-stamp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(244, 241, 234, 0.78);
+  pointer-events: none;
+  z-index: 2;
+}
+.mini-stamp.draw-stamp {
+  background: rgba(226, 220, 208, 0.8);
+  font: 700 18px var(--display);
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+}
+.mini-stamp svg {
+  width: 72%;
+  height: 72%;
+}
+
+/* Legend & Spec Footer */
+.spec-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 600 12px var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-top: 1.5px solid var(--ink);
+  padding-top: 8px;
+}
+
+/* Sheets / Modals */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 38, 59, 0.56);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 60;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 18px;
+  box-shadow: 0 -4px 24px rgba(27, 38, 59, 0.3);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--sec);
+  padding-bottom: 8px;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sec);
+}
+.rules-list { padding-left: 18px; margin: 8px 0 0; }
+.rules-list li { margin-bottom: 8px; }
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="games-link" href="../../">← Games</a>
+  <span class="phase-tag" id="phasePill">Drafting</span>
+  <div class="icon-row">
+    <button type="button" class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+    <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="fixtureBar"></div>
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play Ultimate Grid</h2>
+      <button type="button" class="icon-btn" data-close="helpSheet" aria-label="Close">✕</button>
+    </div>
+    <p style="margin:0 0 8px">Nine mini Tic-Tac-Toe boards form one giant 3×3 blueprint. Out-plan your rival across both levels.</p>
+    <ol class="rules-list">
+      <li><strong>Linked Moves:</strong> Whichever cell position (top-left, center, bottom-right, etc.) you play in sends your opponent to that exact mini-board next.</li>
+      <li><strong>Claim Mini-Boards:</strong> Get 3 in a row inside a mini-board to stamp it with your big mark.</li>
+      <li><strong>Free Choice:</strong> If you are sent to a mini-board that is already won or full, you may play in any open cell on any unresolved mini-board.</li>
+      <li><strong>Win the Blueprint:</strong> Claim 3 mini-boards in a row horizontally, vertically, or diagonally to win!</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Drafting Table Settings</h2>
+      <button type="button" class="icon-btn" data-close="settingsSheet" aria-label="Close">✕</button>
+    </div>
+    <div class="set-row">
+      <div>
+        <strong>Sound Effects</strong>
+        <div class="small soft">Pencil strokes &amp; stamp chimes</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleSound">On</button>
+    </div>
+    <div class="set-row">
+      <div>
+        <strong>Reduced Motion</strong>
+        <div class="small soft">Disable pulsing board highlights</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button type="button" class="accent-btn full" id="btnRestart">New Blueprint (Restart)</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script>
+(() => {
+  "use strict";
+
+  const GAME_ID = "ultgrid";
+  const SAVE_KEY = "pg_save_ultgrid_v1";
+  const PREF_KEY = "pg_prefs_ultgrid_v1";
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (saved) prefs = { ...prefs, ...saved };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  // Procedural Web Audio SFX
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  const sfx = {
+    mark(player) {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "triangle";
+      const base = player === 0 ? 520 : 390;
+      osc.frequency.setValueAtTime(base, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.18, ctx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.09, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.09);
+    },
+    claim() {
+      const ctx = getCtx(); if (!ctx) return;
+      [440, 660].forEach((f, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.07);
+        g.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.18);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.07);
+        osc.stop(ctx.currentTime + i * 0.07 + 0.18);
+      });
+    },
+    err() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(170, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(125, ctx.currentTime + 0.16);
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.18);
+    },
+    win() {
+      const ctx = getCtx(); if (!ctx) return;
+      [392, 494, 587, 784].forEach((f, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.09);
+        g.gain.setValueAtTime(0.11, ctx.currentTime + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.28);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.09);
+        osc.stop(ctx.currentTime + i * 0.09 + 0.28);
+      });
+    }
+  };
+
+  let names = ["Architect X", "Drafter O"];
+  let options = { freeChoiceOnWonBoard: true };
+  let game = null;
+
+  const FIXTURES = [
+    { key: "playing", label: "Mid-Game" },
+    { key: "over", label: "Victory" }
+  ];
+  let fixtureMode = false;
+  let fixtureKey = null;
+  let fixtureData = null;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("phasePill");
+  const $err = document.getElementById("errBox");
+  const $fix = document.getElementById("fixtureBar");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(i) { return names[i] || ("Player " + (i + 1)); }
+  function showErr(msg) {
+    $err.textContent = msg;
+    $err.classList.add("show");
+    clearTimeout(showErr._t);
+    showErr._t = setTimeout(() => $err.classList.remove("show"), 4000);
+  }
+  function clearErr() { $err.classList.remove("show"); }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+  function hasEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
+  }
+  function getActiveView() {
+    if (fixtureMode && fixtureData) return fixtureData;
+    if (game) return game.view(null);
+    return null;
+  }
+
+  function svgX(strokeW) {
+    const sw = strokeW || 11;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <line x1="20" y1="20" x2="80" y2="80" stroke="#D94E3B" stroke-width="${sw}" stroke-linecap="square"/>
+      <line x1="80" y1="20" x2="20" y2="80" stroke="#D94E3B" stroke-width="${sw}" stroke-linecap="square"/>
+    </svg>`;
+  }
+  function svgO(strokeW) {
+    const sw = strokeW || 10;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="31" fill="none" stroke="#1B263B" stroke-width="${sw}"/>
+    </svg>`;
+  }
+
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function checkLine(arr) {
+    for (const [a,b,c] of LINES) {
+      if (arr[a] !== null && arr[a] !== "draw" && arr[a] === arr[b] && arr[a] === arr[c]) return { winner: arr[a], line: [a,b,c] };
+    }
+    return null;
+  }
+
+  async function loadFixture(key) {
+    clearErr();
+    fixtureMode = true;
+    fixtureKey = key;
+    try {
+      const res = await fetch("./fixtures/" + key + ".json");
+      if (!res.ok) throw new Error("Could not load fixture " + key + ".json");
+      fixtureData = await res.json();
+      render();
+    } catch (e) { showErr(e.message); }
+  }
+
+  function doPlay(board, cell) {
+    clearErr();
+    if (fixtureMode) {
+      if (!fixtureData || fixtureData.phase !== "playing") return;
+      const v = fixtureData;
+      if (v.macroBoard[board] !== null) { sfx.err(); showErr("That mini-board is already decided."); return; }
+      if (v.activeBoard !== null && v.activeBoard !== board) { sfx.err(); showErr("You must play in the highlighted mini-board."); return; }
+      if (v.boards[board][cell] !== null) { sfx.err(); showErr("That cell is already occupied."); return; }
+      const p = v.turn;
+      v.boards[board][cell] = p;
+      v.lastMove = { board, cell };
+      v.moveCount = (v.moveCount || 0) + 1;
+      sfx.mark(p);
+      const subWin = checkLine(v.boards[board]);
+      if (subWin) {
+        v.macroBoard[board] = subWin.winner;
+        sfx.claim();
+      } else if (v.boards[board].every(x => x !== null)) {
+        v.macroBoard[board] = "draw";
+      }
+      const macroWin = checkLine(v.macroBoard);
+      if (macroWin) {
+        v.phase = "over";
+        v.winner = macroWin.winner;
+        v.winLine = macroWin.line;
+        v.activeBoard = null;
+        sfx.win();
+      } else if (v.macroBoard.every(x => x !== null)) {
+        v.phase = "over";
+        v.winner = "draw";
+        v.activeBoard = null;
+      } else {
+        v.turn = 1 - p;
+        v.activeBoard = v.macroBoard[cell] === null ? cell : null;
+      }
+      render();
+      return;
+    }
+    if (!game) return;
+    const v = game.view(null);
+    try {
+      const events = game.act(v.turn, { type: "play", board, cell });
+      saveLocal();
+      handleEvents(events);
+      render();
+    } catch (e) {
+      sfx.err();
+      showErr(e.message || "Illegal move.");
+    }
+  }
+
+  function handleEvents(events) {
+    if (!Array.isArray(events)) return;
+    for (const ev of events) {
+      if (ev.type === "move") sfx.mark(ev.player);
+      if (ev.type === "subBoardWon") sfx.claim();
+      if (ev.type === "gameOver") sfx.win();
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fix.innerHTML = ""; return; }
+    $fix.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode</div>
+        <div class="fix-pills">
+          ${FIXTURES.map(f => `<button type="button" class="${fixtureKey === f.key ? "accent-btn" : "sec-btn"}" data-fix="${f.key}">${f.label}</button>`).join("")}
+          <button type="button" class="sec-btn" id="exitFix">Lobby</button>
+        </div>
+      </div>`;
+    $fix.querySelectorAll("[data-fix]").forEach(b => { b.onclick = () => loadFixture(b.dataset.fix); });
+    const ex = document.getElementById("exitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Lobby";
+    const engineReady = hasEngine();
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:14px">
+        <svg viewBox="0 0 120 40" width="120" height="40" aria-hidden="true" style="margin-bottom:4px">
+          <line x1="10" y1="20" x2="110" y2="20" stroke="#1B263B" stroke-width="2"/>
+          <circle cx="60" cy="20" r="12" fill="#F4F1EA" stroke="#D94E3B" stroke-width="2.5"/>
+          <line x1="54" y1="14" x2="66" y2="26" stroke="#D94E3B" stroke-width="2.5"/>
+          <line x1="66" y1="14" x2="54" y2="26" stroke="#D94E3B" stroke-width="2.5"/>
+        </svg>
+        <h1 style="font-size:clamp(34px,9vw,46px);line-height:1">Ultimate <span style="color:var(--accent)">Grid</span></h1>
+        <p class="soft small" style="margin:6px auto 0;max-width:38ch">Nine nested boards. Every move directs your rival's next sector.</p>
+      </div>
+
+      <div class="card">
+        <h2>Drafters</h2>
+        <label class="fld" for="p0Name">Player 1 — Drafting Red (X)</label>
+        <input type="text" id="p0Name" maxlength="18" value="${esc(names[0])}">
+        <label class="fld" for="p1Name">Player 2 — Navy Ink (O)</label>
+        <input type="text" id="p1Name" maxlength="18" value="${esc(names[1])}">
+      </div>
+
+      ${engineReady
+        ? `<button type="button" class="accent-btn full" id="btnStart">Open Blueprint</button>`
+        : `<button type="button" class="accent-btn full" id="btnPreview">Preview Board (Fixture Mode)</button>
+           <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — interactive preview loads from fixtures.</p>`}
+    `;
+
+    document.getElementById("p0Name").oninput = e => { names[0] = e.target.value.trim() || "Architect X"; };
+    document.getElementById("p1Name").oninput = e => { names[1] = e.target.value.trim() || "Drafter O"; };
+
+    const sb = document.getElementById("btnStart");
+    if (sb) sb.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: 2, names: names.slice(), options: { ...options } });
+        saveLocal();
+        sfx.claim();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const pb = document.getElementById("btnPreview");
+    if (pb) pb.onclick = () => loadFixture("playing");
+  }
+
+  function renderGame(v) {
+    const isOver = v.phase === "over";
+    $pill.textContent = isOver ? "Complete" : ("Move " + ((v.moveCount || 0) + 1));
+
+    const xCount = (v.macroBoard || []).filter(m => m === 0).length;
+    const oCount = (v.macroBoard || []).filter(m => m === 1).length;
+    const winSet = new Set(v.winLine || []);
+
+    const sectorNames = ["Top-Left", "Top-Center", "Top-Right", "Mid-Left", "Center", "Mid-Right", "Bot-Left", "Bot-Center", "Bot-Right"];
+
+    $app.innerHTML = `
+      <div class="players-strip">
+        <div class="p-card ${!isOver && v.turn === 0 ? "active-x" : ""}">
+          <div class="p-mark mx">X</div>
+          <div class="p-info">
+            <div class="p-name">${esc(pname(0))}</div>
+            <div class="p-sub">${xCount} sector${xCount === 1 ? "" : "s"}</div>
+          </div>
+        </div>
+        <div class="p-card ${!isOver && v.turn === 1 ? "active-o" : ""}">
+          <div class="p-mark mo">O</div>
+          <div class="p-info">
+            <div class="p-name">${esc(pname(1))}</div>
+            <div class="p-sub">${oCount} sector${oCount === 1 ? "" : "s"}</div>
+          </div>
+        </div>
+      </div>
+
+      ${isOver ? `
+        <div class="card center" style="border-color:var(--accent)">
+          <div class="small soft disp">Blueprint Approved</div>
+          <h2 style="font-size:30px;color:var(--accent);margin:4px 0 8px">
+            ${v.winner === "draw" ? "Stalemate Draw!" : esc(pname(v.winner)) + " Wins!"}
+          </h2>
+          <p class="small soft" style="margin:0 0 12px">Final sector tally: ${esc(pname(0))} ${xCount} — ${oCount} ${esc(pname(1))}</p>
+          <button type="button" class="accent-btn full" id="btnRematch">Play Again</button>
+        </div>
+      ` : `
+        <div class="turn-note">
+          <span>${esc(pname(v.turn))}'s Turn (${v.turn === 0 ? "X" : "O"})</span>
+          <span style="color:var(--accent-deep)">${v.activeBoard != null ? "Sector: " + sectorNames[v.activeBoard] : "Free Choice!"}</span>
+        </div>
+      `}
+
+      <div class="macro-frame">
+        <div class="macro-grid" role="grid" aria-label="Ultimate Grid 9-board arena">
+          ${(v.boards || []).map((mini, bIdx) => {
+            const owner = v.macroBoard[bIdx];
+            const isPlayable = !isOver && owner === null && (v.activeBoard === null || v.activeBoard === bIdx);
+            const isWin = winSet.has(bIdx);
+            return `
+              <div class="mini-board ${isPlayable ? "playable" : ""} ${owner !== null ? "resolved" : ""} ${isWin ? "win-highlight" : ""}" aria-label="Sector ${bIdx + 1}">
+                ${mini.map((cell, cIdx) => {
+                  const isLast = v.lastMove && v.lastMove.board === bIdx && v.lastMove.cell === cIdx;
+                  const canTap = isPlayable && cell === null;
+                  return `<button type="button" class="cell-btn ${isLast ? "last-move" : ""}" data-b="${bIdx}" data-c="${cIdx}" ${canTap ? "" : "disabled"} aria-label="Sector ${bIdx + 1} cell ${cIdx + 1}${cell === 0 ? " X" : cell === 1 ? " O" : ""}">
+                    ${cell === 0 ? svgX(12) : cell === 1 ? svgO(11) : ""}
+                  </button>`;
+                }).join("")}
+                ${owner === 0 ? `<div class="mini-stamp">${svgX(10)}</div>` : ""}
+                ${owner === 1 ? `<div class="mini-stamp">${svgO(9)}</div>` : ""}
+                ${owner === "draw" ? `<div class="mini-stamp draw-stamp">DRAW</div>` : ""}
+              </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="spec-bar">
+        <span>SHEET NO. UG-09</span>
+        <span>MOVES: ${v.moveCount || 0}</span>
+        <span>SCALE 3:3</span>
+      </div>
+    `;
+
+    $app.querySelectorAll(".cell-btn[data-b]").forEach(btn => {
+      btn.onclick = () => doPlay(+btn.dataset.b, +btn.dataset.c);
+    });
+    const rm = document.getElementById("btnRematch");
+    if (rm) rm.onclick = () => {
+      if (game) { game.restart(); saveLocal(); render(); }
+      else loadFixture("playing");
+    };
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderGame(v);
+  }
+
+  // Sheets & Settings
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  if (hasEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

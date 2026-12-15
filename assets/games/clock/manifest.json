@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Stop the Clock",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/clock/generated",
+  "raw_dir": "assets/games/clock/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A precision Swiss chronograph timepiece: matte brushed gunmetal steel, luminous crisp white dial indices, a vibrant scarlet red sweep second hand, machined knurled pushers. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #161A1E, #F2F4F7, #E63946 and #2B323B.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "clock_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Stop the Clock\" spelled exactly, in bold condensed Oswald-style lettering, over a sleek dark Swiss chronograph watch face with luminous white ticks and a glowing crimson red stopwatch hand sweeping past 7 seconds on a #161A1E matte metal background. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "clock_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Stop the Clock\" in bold condensed Swiss Oswald style, crisp white #F2F4F7 with a sharp red #E63946 accent line. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "clock_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: matte dark brushed titanium #161A1E with subtle concentric watchmaker dial rings in #2B323B around the outer edges. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "clock_dial",
+      "path": "dial.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A minimalist Swiss chronograph watch bezel and dark charcoal dial with crisp white minute indices and red 12-o'clock triangle marker, no watch hands, no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Stopwatch dial base."
+    },
+    {
+      "id": "clock_hand",
+      "path": "hand_red.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single precision scarlet red #E63946 Swiss stopwatch needle hand pointing straight up, counterweight tail and silver center cap. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Sweep hand sprite."
+    },
+    {
+      "id": "clock_crown",
+      "path": "crown.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A machined brushed steel stopwatch pusher crown button with red anodized collar ring, stylized game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Chronograph pusher icon."
+    },
+    {
+      "id": "clock_bullseye",
+      "path": "bullseye.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A sleek Swiss chronometer precision medal badge in silver and crimson red with concentric target rings, no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Bullseye bonus badge."
+    }
+  ]
+}

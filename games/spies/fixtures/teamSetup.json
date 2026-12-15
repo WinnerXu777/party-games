@@ -1,0 +1,13 @@
+{
+  "phase": "teamSetup",
+  "team": "red",
+  "role": "spymaster",
+  "turnTeam": "red",
+  "clue": null,
+  "guessesLeft": 0,
+  "grid": [],
+  "remaining": {
+    "red": 9,
+    "blue": 8
+  }
+}

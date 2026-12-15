@@ -1,0 +1,10 @@
+{
+  "phase": "over",
+  "round": 8,
+  "totalRounds": 8,
+  "me": 0,
+  "take": "Breakfast food tastes twice as good when eaten for dinner",
+  "pack": "food",
+  "locked": [true, true, true, true, true],
+  "scores": [10, 12, 7, 9, 6]
+}

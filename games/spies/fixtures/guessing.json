@@ -1,0 +1,42 @@
+{
+  "phase": "guessing",
+  "team": "red",
+  "role": "operative",
+  "turnTeam": "red",
+  "clue": {
+    "word": "NAUTICAL",
+    "count": 3
+  },
+  "guessesLeft": 3,
+  "grid": [
+    { "word": "ANCHOR", "revealedAs": "red" },
+    { "word": "LANTERN" },
+    { "word": "COMPASS" },
+    { "word": "VELVET" },
+    { "word": "FALCON" },
+    { "word": "HARBOR" },
+    { "word": "GLACIER" },
+    { "word": "SPHINX" },
+    { "word": "COPPER" },
+    { "word": "ORCHARD" },
+    { "word": "CLOCK", "revealedAs": "bystander" },
+    { "word": "CANYON" },
+    { "word": "VIOLIN", "revealedAs": "blue" },
+    { "word": "BEACON" },
+    { "word": "MUSHROOM" },
+    { "word": "CASTLE" },
+    { "word": "SUBMARINE" },
+    { "word": "PEBBLE" },
+    { "word": "DRAGON" },
+    { "word": "TELESCOPE" },
+    { "word": "BASKET" },
+    { "word": "KETTLE" },
+    { "word": "EMERALD" },
+    { "word": "MAPLE" },
+    { "word": "BRIDGE" }
+  ],
+  "remaining": {
+    "red": 8,
+    "blue": 7
+  }
+}

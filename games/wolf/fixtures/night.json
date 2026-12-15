@@ -1,0 +1,15 @@
+{
+  "phase": "night",
+  "me": 0,
+  "myRole": "wolf",
+  "myTeammates": [0, 3],
+  "alive": [true, true, true, true, true, true],
+  "night": {
+    "step": "wolves",
+    "youActNow": true,
+    "options": [1, 2, 4, 5]
+  },
+  "dawn": null,
+  "vote": null,
+  "voteResult": null
+}

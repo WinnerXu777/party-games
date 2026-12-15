@@ -1,0 +1,27 @@
+{
+  "phase": "over",
+  "level": 3,
+  "difficulty": "standard",
+  "size": 5,
+  "grid": [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0]
+  ],
+  "initialGrid": [
+    [0, 1, 0, 0, 0],
+    [1, 1, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 1, 1],
+    [0, 0, 0, 1, 0]
+  ],
+  "moves": 3,
+  "par": 3,
+  "litCount": 0,
+  "elapsedMs": 18600,
+  "solved": true,
+  "stars": 3,
+  "bestMoves": 3
+}

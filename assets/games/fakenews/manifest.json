@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "game": "Fake News Bureau",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/fakenews/generated",
+  "raw_dir": "assets/games/fakenews/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A 1920s metropolitan vintage broadsheet newspaper pressroom: warm cream newsprint, bold ink-black woodcut linework, crimson red editorial ink stamps, aged parchment tone. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #F2E8D5, #1C1917, #B91C1C and #DDD0B8.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "fakenews_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Fake News Bureau\" spelled exactly, in bold editorial Playfair Display serif ink-black lettering on a vintage broadsheet masthead banner, over a bold woodcut-style illustration of a classic black typewriter, flying newspaper pages, and a crimson red wax seal stamp. Warm newsprint cream background (#F2E8D5). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "fakenews_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Fake News Bureau\" in bold vintage newspaper masthead Playfair Display serif style, ink-black (#1C1917) with a crisp crimson (#B91C1C) double underline flourish. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "fakenews_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: warm aged vintage broadsheet newsprint paper (#F2E8D5) with subtle deckled paper grain and delicate double ink border lines near the outer edges. Very calm and low contrast in the middle where game UI sits, slightly warmer tan (#DDD0B8) near the corners. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "fakenews_press_badge",
+      "path": "press_badge.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A vintage fedora hat band holding a cream cardboard press card with a crimson ribbon accent, blank card face with no text, stylized editorial woodcut 2D icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Reporter avatar badge."
+    },
+    {
+      "id": "fakenews_stamp",
+      "path": "stamp_verified.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A classic wooden-handle rubber ink stamp tilted slightly with crimson red (#B91C1C) ink on its rubber pad, stylized vintage illustration icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Truth reveal stamp icon."
+    },
+    {
+      "id": "fakenews_typewriter",
+      "path": "typewriter.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [320, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A chunky 1920s ink-black mechanical typewriter with brass round keys and a blank cream sheet of paper rolled into the carriage, stylized vintage 2D game prop. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Write phase illustration."
+    },
+    {
+      "id": "fakenews_quill",
+      "path": "newsprint_quill.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A classic brass fountain pen nib resting beside a small crimson inkwell bottle, crisp editorial ink illustration style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Scoreboard decoration."
+    }
+  ]
+}

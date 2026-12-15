@@ -1,0 +1,24 @@
+{
+  "phase": "reveal",
+  "round": 1,
+  "totalRounds": 8,
+  "me": 0,
+  "take": "Cereal is officially a cold soup",
+  "pack": "food",
+  "locked": [true, true, true, true, true],
+  "picks": [
+    { "stance": "disagree", "predict": "disagree" },
+    { "stance": "agree", "predict": "disagree" },
+    { "stance": "disagree", "predict": "depends" },
+    { "stance": "depends", "predict": "disagree" },
+    { "stance": "disagree", "predict": "agree" }
+  ],
+  "counts": {
+    "agree": 1,
+    "depends": 1,
+    "disagree": 3
+  },
+  "majority": ["disagree"],
+  "deltas": [2, 2, 0, 2, 0],
+  "scores": [2, 2, 0, 2, 0]
+}

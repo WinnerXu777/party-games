@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Beat Echo",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/beat/generated",
+  "raw_dir": "assets/games/beat/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A retro 1980s neon pocket synthesizer and drum machine: deep plum #1A1025 plastic body, glowing electric cyan #00F5D4 LEDs, vibrant neon synth pads, synthwave grid sheen, crisp chunky outlines. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #1A1025, #F4F1FF, #00F5D4 and #321E4A.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "beat_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Beat Echo\" spelled exactly, in chunky retro Bungee-style glowing neon lettering, over an angled 1980s pocket drum synthesizer with 6 brightly lit cyan, pink, and yellow drum pads and soundwave rings on a deep plum #1A1025 background. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "beat_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Beat Echo\" in chunky 1980s retro Bungee display lettering, bright white #F4F1FF and electric cyan #00F5D4 with purple #321E4A bevel extrusion. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "beat_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: deep synthwave plum #1A1025 with subtle dark violet #321E4A retro speaker-grille dots and faint cyan #00F5D4 horizon accent lines at the top and bottom edges. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "beat_synth_body",
+      "path": "synth_body.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A cute chunky 1980s pocket synthesizer drum machine icon with speaker grille, two rotary knobs, and glowing cyan LED strip, stylized cartoon vector look. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Hero synth icon."
+    },
+    {
+      "id": "beat_cassette",
+      "path": "cassette.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A retro 1980s neon cassette tape in dark violet #321E4A with glowing cyan #00F5D4 spools and crisp white label stripe, no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Groove memory icon."
+    },
+    {
+      "id": "beat_eq",
+      "path": "eq_bars.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A glowing neon 5-column graphic equalizer bar meter in electric cyan #00F5D4, yellow, and neon pink segments, flat stylized game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Playback indicator icon."
+    },
+    {
+      "id": "beat_headphones",
+      "path": "headphones.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Chunky retro 1980s studio headphones in dark purple #321E4A with glowing cyan #00F5D4 ear cushions, stylized game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Listen phase badge."
+    }
+  ]
+}

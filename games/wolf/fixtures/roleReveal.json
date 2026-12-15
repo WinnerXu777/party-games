@@ -1,0 +1,11 @@
+{
+  "phase": "roleReveal",
+  "me": 0,
+  "myRole": "wolf",
+  "myTeammates": [0, 3],
+  "alive": [true, true, true, true, true, true],
+  "night": null,
+  "dawn": null,
+  "vote": null,
+  "voteResult": null
+}

@@ -1,0 +1,9 @@
+{
+  "phase": "burning",
+  "holder": 2,
+  "prompt": "Name a fruit with seeds on the inside",
+  "passes": 7,
+  "spark": 0.78,
+  "penalty": [0, 1, 0, 1],
+  "round": 3
+}

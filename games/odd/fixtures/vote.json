@@ -1,0 +1,21 @@
+{
+  "phase": "vote",
+  "round": 1,
+  "me": 1,
+  "turn": 1,
+  "clueRound": 2,
+  "voted": [
+    true,
+    false,
+    false,
+    false,
+    false
+  ],
+  "scores": [
+    2,
+    1,
+    3,
+    0,
+    1
+  ]
+}

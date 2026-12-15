@@ -1,0 +1,9 @@
+{
+  "phase": "ready",
+  "holder": 0,
+  "prompt": "Name something you find in a kitchen drawer",
+  "passes": 0,
+  "spark": 0,
+  "penalty": [0, 1, 0, 1],
+  "round": 3
+}

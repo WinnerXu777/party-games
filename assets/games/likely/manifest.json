@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Most Likely To...",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/likely/generated",
+  "raw_dir": "assets/games/likely/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A warm Polaroid scrapbook aesthetic: cream paper textures, coral marker lettering, taped instant photos, whimsical hand-drawn doodle stickers, sunlit cozy table lighting. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #FAF3E8, #2B2118, #E76F51 and #EADBC8.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "likely_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Most Likely To...\" spelled exactly, in Permanent Marker-style hand lettering in coral #E76F51 and deep espresso #2B2118, over a bold illustration of overlapping tilted Polaroid photos taped with coral washi tape and a cheerful golden paper crown perched on the top photo. Warm cream scrapbook background #FAF3E8 with subtle sand paper accents #EADBC8. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "likely_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Most Likely To...\" in the style of Permanent Marker, in #E76F51 coral with a #2B2118 espresso outline and playful tilted scrapbook feel, small golden doodle star accent. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "likely_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a Polaroid scrapbook party game: soft warm cream paper #FAF3E8 with faint sand #EADBC8 dot-grid notebook texture, delicate washi tape corners and gentle warm sunlit edges. Very calm and low contrast in the middle where game UI sits, slightly richer scrapbook corners near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "likely_polaroid_frame",
+      "path": "polaroid_frame.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        600
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A classic thick white instant Polaroid photo frame with a wide bottom chin and a strip of coral #E76F51 patterned washi tape stuck diagonally across the top edge, cozy hand-illustrated vector style, empty warm beige #EADBC8 inner photo square. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Prompt and winner Polaroid frame."
+    },
+    {
+      "id": "likely_crown",
+      "path": "crown.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A playful hand-cut gold and coral paper superlative crown with three rounded points and tiny coral heart and star stickers, warm scrapbook illustration with clean #2B2118 ink outlines. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Superlative winner crown badge."
+    },
+    {
+      "id": "likely_camera",
+      "path": "camera.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A charming retro instant film camera in cream #FAF3E8 and coral #E76F51 with a rainbow stripe and dark espresso #2B2118 lens, clean illustrated mobile-game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Header / shutter accent."
+    },
+    {
+      "id": "likely_washi_tape",
+      "path": "washi_tape.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal strip of torn coral #E76F51 and cream #FAF3E8 diagonal-striped craft washi tape with rough hand-torn ends, flat illustrated style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Scrapbook card tape decoration."
+    }
+  ]
+}

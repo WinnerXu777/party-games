@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Quick Draw Duel",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/quickdraw/generated",
+  "raw_dir": "assets/games/quickdraw/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A high-voltage cyberpunk neon laser tabletop arena: pitch midnight navy #0A0F1C, crisp electric ice-white #E6F1FF highlights, glowing neon-pink #FF2E63 plasma edges, dark cobalt #162238 armor plates, and emerald laser energy. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #0A0F1C, #E6F1FF, #FF2E63 and #162238.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "quickdraw_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Quick Draw Duel\" spelled exactly, in sharp neon Bungee-style lettering, over a top-down cyberpunk laser tabletop arena with 4 glowing neon-pink corner tap pads aimed at a blinding emerald-green central laser core on a deep #0A0F1C background. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "quickdraw_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Quick Draw Duel\" in bold cyberpunk Bungee style, electric white #E6F1FF and neon pink #FF2E63 with crisp dark cobalt #162238 edge bevels. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "quickdraw_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: dark midnight #0A0F1C laser tabletop grid with subtle #162238 circuit corner brackets and faint neon-pink #FF2E63 edge trim. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "quickdraw_emitter",
+      "path": "laser_emitter.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A futuristic circular cyberpunk laser core emitter ring in dark cobalt #162238 with neon-pink #FF2E63 power conduits and a bright center lens, top-down game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Center signal reactor."
+    },
+    {
+      "id": "quickdraw_bolt",
+      "path": "decoy_bolt.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A sharp jagged neon-amber and pink glitch lightning bolt icon representing a fake-out decoy flash, flat crisp vector game sprite. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Decoy flash icon."
+    },
+    {
+      "id": "quickdraw_target",
+      "path": "target_ring.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A sleek neon-emerald green laser crosshair reticle icon with four precision corner ticks, clean vector game sprite. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "True green signal icon."
+    },
+    {
+      "id": "quickdraw_crown",
+      "path": "crown_neon.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A geometric cyberpunk neon-pink #FF2E63 and ice-white #E6F1FF laser crown icon for the duel champion. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Winner crown icon."
+    }
+  ]
+}

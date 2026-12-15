@@ -1,0 +1,14 @@
+{
+  "phase": "guess",
+  "round": 4,
+  "guesser": 0,
+  "submitted": [false, true, true, true],
+  "clues": [
+    { "text": "Beacon", "crossedOut": false },
+    { "text": "Ocean", "crossedOut": true },
+    { "text": "Ocean", "crossedOut": true },
+    { "text": "Tower", "crossedOut": false }
+  ],
+  "guess": null,
+  "score": 3
+}

@@ -1,0 +1,39 @@
+{
+  "phase": "spymasterClue",
+  "team": "red",
+  "role": "spymaster",
+  "turnTeam": "red",
+  "clue": null,
+  "guessesLeft": 0,
+  "grid": [
+    { "word": "ANCHOR", "key": "red" },
+    { "word": "LANTERN", "key": "blue" },
+    { "word": "COMPASS", "key": "red" },
+    { "word": "VELVET", "key": "bystander" },
+    { "word": "FALCON", "key": "blue" },
+    { "word": "HARBOR", "key": "red" },
+    { "word": "GLACIER", "key": "bystander" },
+    { "word": "SPHINX", "key": "assassin" },
+    { "word": "COPPER", "key": "blue" },
+    { "word": "ORCHARD", "key": "red" },
+    { "word": "CLOCK", "key": "bystander" },
+    { "word": "CANYON", "key": "red" },
+    { "word": "VIOLIN", "key": "blue" },
+    { "word": "BEACON", "key": "red" },
+    { "word": "MUSHROOM", "key": "bystander" },
+    { "word": "CASTLE", "key": "blue" },
+    { "word": "SUBMARINE", "key": "red" },
+    { "word": "PEBBLE", "key": "bystander" },
+    { "word": "DRAGON", "key": "blue" },
+    { "word": "TELESCOPE", "key": "red" },
+    { "word": "BASKET", "key": "bystander" },
+    { "word": "KETTLE", "key": "blue" },
+    { "word": "EMERALD", "key": "red" },
+    { "word": "MAPLE", "key": "bystander" },
+    { "word": "BRIDGE", "key": "blue" }
+  ],
+  "remaining": {
+    "red": 9,
+    "blue": 8
+  }
+}

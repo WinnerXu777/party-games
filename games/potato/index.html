@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hot Potato Prompts — Fuse Orange</title>
+<meta name="description" content="A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Hot Potato Prompts — Theme: Fuse orange (hazard orange, black bomb, yellow sparks, chunky lettering, comic shake) */
+:root {
+  --bg: #FF6B2C;
+  --bg-deep: #D94814;
+  --ink: #FFFFFF;
+  --acc: #FFD93D;
+  --sec: #1A1A1A;
+  --card: #242120;
+  --mut: #FFE2CF;
+  --shadow: 0 10px 0 rgba(26, 26, 26, 0.92);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(80% 45% at 50% 8%, rgba(255, 217, 61, 0.3), transparent 65%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  color: var(--ink);
+  font: 700 16px/1.45 "Nunito", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+h1, h2, h3, .chunky {
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+button, input, select { font-family: inherit; }
+button {
+  min-height: 44px;
+  padding: 11px 18px;
+  border-radius: 14px;
+  border: 3px solid var(--sec);
+  background: var(--acc);
+  color: var(--sec);
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 5px 0 var(--sec);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+button:hover:not(:disabled) { transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--sec); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.ghost {
+  background: var(--sec);
+  color: var(--ink);
+  border-color: var(--acc);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+}
+button.full {
+  width: 100%;
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-size: 20px;
+  padding: 14px 20px;
+}
+button.pass-mega {
+  width: 100%;
+  min-height: 70px;
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-size: 26px;
+  background: var(--acc);
+  color: var(--sec);
+  border: 4px solid var(--sec);
+  box-shadow: 0 7px 0 var(--sec);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Hazard Stripe Topbar */
+.hazard-strip {
+  height: 10px;
+  background: repeating-linear-gradient(-45deg, var(--acc) 0 14px, var(--sec) 14px 28px);
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--sec);
+  border-bottom: 3px solid var(--acc);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 2.5px solid var(--acc);
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-size: 14px;
+}
+.top-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--sec);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 165px;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2C2927;
+  color: var(--acc);
+  border: 2px solid var(--acc);
+  box-shadow: none;
+  font-size: 18px;
+}
+
+.wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 14px 14px 52px;
+}
+
+/* Chunky Bomb Card */
+.card {
+  background: var(--card);
+  border: 3.5px solid var(--sec);
+  border-radius: 18px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card.bright {
+  background: #FFFFFF;
+  color: var(--sec);
+}
+.card h2 {
+  font-size: 22px;
+  color: var(--acc);
+  margin-bottom: 10px;
+}
+.card.bright h2 { color: var(--bg-deep); }
+.muted { color: var(--mut); }
+.card.bright .muted { color: #5C4B42; }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+/* Hero */
+.hero { text-align: center; padding: 6px 4px 10px; }
+.hero h1 {
+  font-size: clamp(32px, 9.5vw, 48px);
+  line-height: 1.04;
+  color: var(--ink);
+  text-shadow: 0 5px 0 var(--sec);
+}
+.hero p { margin: 8px auto 0; max-width: 36ch; color: #FFF4EC; font-weight: 800; }
+
+/* Error Banner */
+.err-banner {
+  display: none;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 3px solid var(--acc);
+  background: var(--sec);
+  color: var(--acc);
+  font-weight: 900;
+}
+.err-banner.show { display: block; }
+
+/* Fixture Preview Bar */
+.fixbar {
+  background: var(--sec);
+  border: 2px dashed var(--acc);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acc); margin-bottom: 8px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 5px 10px; font-size: 12px; box-shadow: none; }
+.fix-pills button.active { background: var(--acc); color: var(--sec); }
+
+/* Setup */
+.stepper { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.stepper b { font-family: "Bowlby One", Impact, sans-serif; font-size: 26px; min-width: 34px; text-align: center; color: var(--acc); }
+.name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.p-badge {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--acc);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-size: 14px;
+}
+input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 2.5px solid #4A4440;
+  background: #141211;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label.fld { display: block; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.07em; color: var(--mut); margin-bottom: 5px; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cat-chip { min-height: 44px; padding: 8px 14px; border-radius: 999px; background: #141211; color: var(--mut); border-color: #4A4440; box-shadow: none; }
+.cat-chip.on { background: var(--acc); color: var(--sec); border-color: var(--sec); }
+
+/* Bomb & Shake Animations */
+.bomb-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0 12px;
+}
+.bomb-svg {
+  display: block;
+  transform-origin: 50% 62%;
+}
+.bomb-wobble-low { animation: wobbleLow 0.9s ease-in-out infinite; }
+.bomb-wobble-med { animation: wobbleMed 0.42s ease-in-out infinite; }
+.bomb-wobble-high { animation: wobbleHigh 0.18s linear infinite; }
+@keyframes wobbleLow {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.02); }
+}
+@keyframes wobbleMed {
+  0%, 100% { transform: rotate(-5deg) scale(1.02); }
+  50% { transform: rotate(5deg) scale(1.06); }
+}
+@keyframes wobbleHigh {
+  0% { transform: translate(-3px, 1px) rotate(-7deg) scale(1.07); }
+  25% { transform: translate(3px, -2px) rotate(7deg) scale(1.1); }
+  50% { transform: translate(-3px, -1px) rotate(-6deg) scale(1.08); }
+  75% { transform: translate(3px, 2px) rotate(6deg) scale(1.11); }
+  100% { transform: translate(-3px, 1px) rotate(-7deg) scale(1.07); }
+}
+.spark-glow { animation: sparkFlicker 0.25s ease-in-out infinite alternate; }
+@keyframes sparkFlicker {
+  from { opacity: 0.75; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.16); }
+}
+.boom-pop { animation: boomBurst 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes boomBurst {
+  0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.prompt-banner {
+  background: var(--ink);
+  color: var(--sec);
+  border: 4px solid var(--sec);
+  border-radius: 16px;
+  padding: 18px 16px;
+  margin: 10px 0 16px;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--sec);
+}
+.prompt-banner .txt {
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-size: clamp(22px, 6.5vw, 30px);
+  line-height: 1.2;
+}
+.holder-tag {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2.5px solid var(--acc);
+  font-weight: 900;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Dare Card */
+.dare-box {
+  background: var(--acc);
+  color: var(--sec);
+  border: 3px solid var(--sec);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 12px;
+  text-align: center;
+}
+
+/* Scoreboard */
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid #443E3B;
+  background: #171514;
+  margin-bottom: 8px;
+}
+.score-row.leader {
+  border-color: var(--acc);
+  background: rgba(255, 217, 61, 0.14);
+}
+.score-pts {
+  font-family: "Bowlby One", Impact, sans-serif;
+  font-size: 22px;
+  color: var(--acc);
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(12, 10, 9, 0.78);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 3px solid var(--acc);
+  border-radius: 18px;
+  padding: 18px 16px 22px;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #3F3936;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="hazard-strip" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="games-link" href="../../" aria-label="Back to Games Hub">← Games</a>
+  <span class="top-pill" id="topPill">Fuse Orange</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="errBanner" class="err-banner" role="alert"></div>
+  <div id="fixMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <p><strong>Hot Potato Prompts</strong> is a fast-passing hidden-fuse party game for 3 to 12 players.</p>
+    <ul>
+      <li>When the fuse is lit, a category prompt appears (like <em>"Name a fruit"</em>).</li>
+      <li>The holder shouts a valid answer out loud (no repeats!), taps <strong>PASS!</strong>, and hands the phone to the next player.</li>
+      <li>The fuse length is completely secret (15–45 seconds) — the screen never shows a timer, only faster sparks right before the blast!</li>
+      <li>Whoever is holding the phone at <strong>BOOM!</strong> takes 1 penalty point (and an optional harmless dare).</li>
+      <li>After all rounds, the player with the <strong>fewest penalty points</strong> wins!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Bomb Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Fuse &amp; Boom SFX</strong><div class="small muted">Sparks, pass pops, explosion</div></div>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Stop bomb shake &amp; explosion bounce</div></div>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div class="set-row" style="border-bottom:none">
+      <div><strong>Restart Game</strong><div class="small muted">Reset penalties and return to setup</div></div>
+      <button class="ghost" id="btnRestart">Restart</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__potatoNoEngine=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.potato.v1";
+  const PREF_KEY = "partygames.potato.prefs.v1";
+  const PHASES = ["ready", "burning", "boom", "roundResult", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (p) prefs = { ...prefs, ...p };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  let names = ["Sam", "Priya", "Kai", "Zoe"];
+  let options = {
+    rounds: 5,
+    fuseMin: 15,
+    fuseMax: 45,
+    dares: false,
+    categories: ["everyday", "food", "places"]
+  };
+  let game = null;
+  let fixtureMode = false;
+  let fixturePhase = "ready";
+  let fixtureData = null;
+  let tickHandle = null;
+  let lastSparkAudio = 0;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("topPill");
+  const $err = document.getElementById("errBanner");
+  const $fixMount = document.getElementById("fixMount");
+
+  // Web Audio Bomb & Fuse SFX
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, gainVal, delay) {
+    const ctx = getCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(gainVal || 0.14, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  }
+  const sfx = {
+    passPop() { tone(520, 0.08, "triangle", 0.16, 0); tone(780, 0.09, "sine", 0.14, 0.05); },
+    sparkTick(intensity) {
+      const f = 600 + Math.round((intensity || 0) * 500);
+      tone(f, 0.04, "square", 0.05 + (intensity || 0) * 0.06, 0);
+    },
+    boom() {
+      const ctx = getCtx();
+      if (!ctx) return;
+      // Low explosion rumble
+      tone(95, 0.55, "sawtooth", 0.24, 0);
+      tone(52, 0.65, "triangle", 0.26, 0.05);
+      // Penalty trombone descend
+      tone(293.66, 0.18, "sawtooth", 0.12, 0.35);
+      tone(277.18, 0.18, "sawtooth", 0.12, 0.52);
+      tone(261.63, 0.32, "sawtooth", 0.12, 0.69);
+    }
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function stopClock() {
+    if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+  }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function bombSvg(spark, burning) {
+    const s = Math.max(0, Math.min(1, Number(spark) || 0));
+    const cls = !burning ? "" : (s >= 0.65 ? "bomb-wobble-high" : s >= 0.3 ? "bomb-wobble-med" : "bomb-wobble-low");
+    const sparkScale = burning ? (0.85 + s * 0.75).toFixed(2) : "0.7";
+    return `<svg class="bomb-svg ${cls}" width="152" height="148" viewBox="0 0 160 156" aria-hidden="true">
+      <!-- Rope fuse -->
+      <path d="M84,42 C96,18 122,18 130,30" fill="none" stroke="#E8C07D" stroke-width="7" stroke-linecap="round"/>
+      <!-- Cap -->
+      <rect x="66" y="34" width="28" height="16" rx="5" fill="#3D3835" stroke="#000" stroke-width="4"/>
+      <!-- Bomb sphere -->
+      <circle cx="80" cy="96" r="50" fill="#1A1A1A" stroke="#000" stroke-width="5"/>
+      <!-- Glossy highlight -->
+      <path d="M52,72 A34,34 0 0,1 74,56" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="7" stroke-linecap="round"/>
+      <!-- Caution icon on bomb -->
+      <polygon points="80,76 96,106 64,106" fill="#FFD93D" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="78" y="86" width="4" height="10" rx="2" fill="#1A1A1A"/>
+      <circle cx="80" cy="101" r="2.3" fill="#1A1A1A"/>
+      <!-- Sparks -->
+      <g class="${burning ? "spark-glow" : ""}" transform="translate(132,30) scale(${sparkScale})">
+        <polygon points="0,-18 5,-5 18,0 5,5 0,18 -5,5 -18,0 -5,-5" fill="#FFD93D" stroke="#FF6B2C" stroke-width="2"/>
+        <circle cx="0" cy="0" r="5" fill="#FFFFFF"/>
+      </g>
+    </svg>`;
+  }
+
+  function boomSvg() {
+    return `<svg class="boom-pop" width="196" height="132" viewBox="0 0 220 148" aria-hidden="true" style="display:block;margin:0 auto 6px">
+      <polygon points="110,4 134,36 176,16 168,54 214,62 178,90 202,126 154,116 138,144 110,118 82,144 66,116 18,126 42,90 6,62 52,54 44,16 86,36"
+        fill="#FFD93D" stroke="#1A1A1A" stroke-width="6" stroke-linejoin="round"/>
+      <polygon points="110,24 128,48 160,34 154,64 186,70 160,90 176,114 142,106 128,126 110,108 92,126 78,106 44,114 60,90 34,70 66,64 60,34 92,48"
+        fill="#FF6B2C" stroke="#1A1A1A" stroke-width="4" stroke-linejoin="round"/>
+      <text x="110" y="88" text-anchor="middle" font-family="Bowlby One, Impact, sans-serif" font-size="34" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2">BOOM!</text>
+    </svg>`;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    return game.view(null);
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "passed") sfx.passPop();
+      if (ev.type === "boom") sfx.boom();
+      if (ev.type === "gameOver") sfx.passPop();
+    });
+  }
+
+  function startFuseClock() {
+    stopClock();
+    if (fixtureMode || !game) return;
+    tickHandle = setInterval(() => {
+      try {
+        const cur = game.view(null);
+        if (cur.phase !== "burning") { stopClock(); return; }
+        const events = game.act(cur.holder || 0, { type: "tick", ms: 250 });
+        handleEvents(events);
+        const next = game.view(null);
+        if (next.phase !== "burning") {
+          stopClock();
+          saveLocal();
+          render();
+          return;
+        }
+        // Subtle audio cue only as spark rises near the end
+        const now = Date.now();
+        const sp = Number(next.spark) || 0;
+        const gap = sp > 0.7 ? 260 : sp > 0.35 ? 520 : 1200;
+        if (sp > 0.15 && now - lastSparkAudio >= gap) {
+          lastSparkAudio = now;
+          sfx.sparkTick(sp);
+        }
+        // Update bomb shake smoothly without wiping focus on Pass button
+        const stage = document.getElementById("bombStage");
+        if (stage) stage.innerHTML = bombSvg(next.spark, true);
+      } catch (e) {
+        stopClock();
+      }
+    }, 250);
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      if (action.type === "pass") sfx.passPop();
+      const idx = PHASES.indexOf(fixturePhase);
+      const next = PHASES[(idx + 1) % PHASES.length];
+      loadFixture(next);
+      return;
+    }
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That action isn't allowed right now.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    stopClock();
+    fixtureMode = true;
+    fixturePhase = phase;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      if (phase === "boom") sfx.boom();
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "active" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.onclick = () => { stopClock(); fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function renderSetup() {
+    stopClock();
+    $pill.textContent = "Bomb Setup";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "potato";
+    const cats = ["everyday", "food", "places"];
+
+    $app.innerHTML = `
+      <div class="hero">
+        ${bombSvg(0.25, false)}
+        <h1>Hot Potato Prompts</h1>
+        <p>Shout an answer, hit PASS, and don't be holding the phone when the hidden fuse blows!</p>
+      </div>
+
+      <div class="card">
+        <h2>Players (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+          <span class="small muted">3 to 12 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="p-badge">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        <h2>Fuse Options</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optRounds">Rounds</label>
+            <select id="optRounds">
+              <option value="3" ${options.rounds === 3 ? "selected" : ""}>3 Rounds</option>
+              <option value="5" ${options.rounds === 5 ? "selected" : ""}>5 Rounds</option>
+              <option value="7" ${options.rounds === 7 ? "selected" : ""}>7 Rounds</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optDares">Dare Cards</label>
+            <select id="optDares">
+              <option value="false" ${!options.dares ? "selected" : ""}>Penalties Only</option>
+              <option value="true" ${options.dares ? "selected" : ""}>Include Dares!</option>
+            </select>
+          </div>
+        </div>
+        <label class="fld" style="margin-top:12px">Prompt Categories</label>
+        <div class="cat-chips">
+          ${cats.map(c => `<button type="button" class="cat-chip ${options.categories.includes(c) ? "on" : ""}" data-cat="${c}">${c[0].toUpperCase() + c.slice(1)}</button>`).join("")}
+        </div>
+      </div>
+
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Light the First Fuse!</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview all 5 contract fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 12) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
+    document.getElementById("optDares").onchange = e => { options.dares = e.target.value === "true"; };
+    $app.querySelectorAll("[data-cat]").forEach(b => {
+      b.onclick = () => {
+        const c = b.dataset.cat;
+        if (options.categories.includes(c)) {
+          if (options.categories.length > 1) options.categories = options.categories.filter(x => x !== c);
+        } else options.categories.push(c);
+        render();
+      };
+    });
+
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options, categories: options.categories.slice() } });
+        saveLocal();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("ready");
+  }
+
+  function renderView(v) {
+    stopClock();
+    const pname = i => names[i] || ("Player " + (i + 1));
+    const holderIdx = typeof v.holder === "number" ? v.holder : 0;
+    const penalties = v.penalty || names.map(() => 0);
+    const round = v.round || 1;
+    $pill.textContent = `Round ${round} / ${options.rounds}`;
+
+    if (v.phase === "ready") {
+      $app.innerHTML = `
+        <div class="card center">
+          ${bombSvg(0, false)}
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em">Hand the Phone to</div>
+          <h2 style="font-size:34px;color:var(--ink);margin:4px 0 8px">${esc(pname(holderIdx))}</h2>
+          <p class="muted" style="margin:0 0 18px">Hold tight! As soon as you tap below, the hidden fuse ignites. Shout an answer and pass fast!</p>
+          <button class="full" id="btnLightFuse">Light the Fuse!</button>
+        </div>`;
+      document.getElementById("btnLightFuse").onclick = () => doAct(holderIdx, { type: "start" });
+      return;
+    }
+
+    if (v.phase === "burning") {
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="holder-tag">Holding: ${esc(pname(holderIdx))} · Passes: ${v.passes || 0}</span>
+          <div class="bomb-stage" id="bombStage">
+            ${bombSvg(v.spark, true)}
+          </div>
+          <div class="prompt-banner">
+            <div class="txt">${esc(v.prompt || "Name something fast!")}</div>
+          </div>
+          <button class="pass-mega" id="btnPass">PASS THE BOMB! →</button>
+          <p class="small muted" style="margin:10px 0 0">Say your answer out loud first, then tap PASS and hand it over!</p>
+        </div>`;
+      document.getElementById("btnPass").onclick = () => doAct(holderIdx, { type: "pass" });
+      startFuseClock();
+      return;
+    }
+
+    if (v.phase === "boom") {
+      const victim = typeof v.boomOn === "number" ? v.boomOn : holderIdx;
+      $app.innerHTML = `
+        <div class="card center">
+          ${boomSvg()}
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em">Caught Holding the Bomb!</div>
+          <h2 style="font-size:36px;color:var(--acc);margin:4px 0">${esc(pname(victim))}</h2>
+          <p style="margin:6px 0 0"><strong>+1 Penalty Point!</strong> (${v.passes || 0} passes survived this round)</p>
+          ${v.dare ? `
+            <div class="dare-box">
+              <div class="small" style="font-weight:900;text-transform:uppercase;letter-spacing:.08em">Bonus Dare Card</div>
+              <div style="font-size:18px;font-weight:900;margin-top:4px">${esc(v.dare)}</div>
+            </div>` : ""}
+        </div>
+        <button class="full" id="btnAfterBoom">See Scoreboard</button>
+      `;
+      document.getElementById("btnAfterBoom").onclick = () => doAct(victim, { type: "next" });
+      return;
+    }
+
+    if (v.phase === "roundResult" || v.phase === "over") {
+      const isOver = v.phase === "over";
+      // Fewest penalty points wins!
+      const ranked = penalties.map((pt, i) => ({ i, pt })).sort((a, b) => a.pt - b.pt);
+      const best = ranked[0] ? ranked[0].pt : 0;
+      const winners = ranked.filter(r => r.pt === best).map(r => pname(r.i));
+
+      $app.innerHTML = `
+        ${isOver ? `
+          <div class="card center">
+            ${bombSvg(0, false)}
+            <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em">Coolest Hands at the Table</div>
+            <h2 style="font-size:32px;color:var(--acc);margin-top:4px">${esc(winners.join(" & "))} ${winners.length > 1 ? "Tie!" : "Wins!"}</h2>
+            <p class="small muted" style="margin:6px 0 0">Fewest penalty points after ${round} rounds.</p>
+          </div>` : ""}
+
+        <div class="card">
+          <h2>${isOver ? "Final Penalty Tally" : "Round " + round + " Standings"}</h2>
+          <p class="small muted" style="margin:0 0 10px">Lowest penalty score leads!</p>
+          ${ranked.map((r, idx) => `
+            <div class="score-row ${r.pt === best ? "leader" : ""}">
+              <span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span class="score-pts">${r.pt} 💥</span>
+            </div>`).join("")}
+        </div>
+
+        <button class="full" id="btnNext">${isOver ? "Play Again!" : "Next Round →"}</button>
+      `;
+      document.getElementById("btnNext").onclick = () => {
+        if (isOver && game) { game.restart(); saveLocal(); render(); }
+        else doAct(holderIdx, { type: "next" });
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Prefs
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    stopClock();
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game if engine.js is loaded
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "potato") {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

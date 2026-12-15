@@ -1,0 +1,11 @@
+{
+  "phase": "ready",
+  "team": 0,
+  "actor": 0,
+  "category": "movies",
+  "secondsLeft": 60,
+  "skipsLeft": 3,
+  "turnScore": 0,
+  "scores": [4, 3],
+  "turnsLeft": 5
+}

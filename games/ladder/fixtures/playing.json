@@ -1,0 +1,12 @@
+{
+  "phase": "playing",
+  "mode": "daily",
+  "puzzleIndex": 13,
+  "start": "COLD",
+  "target": "WARM",
+  "par": 4,
+  "hintUsed": false,
+  "chain": ["COLD", "CORD", "WORD"],
+  "steps": 2,
+  "maxSteps": 12
+}

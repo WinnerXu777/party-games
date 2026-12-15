@@ -1,0 +1,9 @@
+{
+  "phase": "over",
+  "round": 4,
+  "totalRounds": 4,
+  "me": 0,
+  "teller": 3,
+  "voted": [true, true, true, true],
+  "scores": [5, 8, 4, 7]
+}

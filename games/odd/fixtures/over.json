@@ -1,0 +1,30 @@
+{
+  "phase": "over",
+  "round": 4,
+  "me": 0,
+  "turn": 0,
+  "clueRound": 2,
+  "voted": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "votes": [
+    2,
+    2,
+    0,
+    2,
+    2
+  ],
+  "odd": 2,
+  "tableWord": "Volcano",
+  "scores": [
+    10,
+    7,
+    6,
+    8,
+    5
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "phase": "bidding",
+  "me": 2,
+  "turn": 2,
+  "myDice": [
+    2,
+    4,
+    4,
+    1,
+    6
+  ],
+  "diceCounts": [
+    5,
+    4,
+    5,
+    3
+  ],
+  "bid": {
+    "by": 1,
+    "qty": 5,
+    "face": 4
+  },
+  "history": [
+    {
+      "by": 0,
+      "qty": 3,
+      "face": 3
+    },
+    {
+      "by": 1,
+      "qty": 5,
+      "face": 4
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "phase": "over",
+  "round": 6,
+  "me": 0,
+  "turn": 0,
+  "prompt": {
+    "prompt": "In 1903, what unusual passenger accompanied the first transcontinental automobile trip across the US?",
+    "category": "history"
+  },
+  "written": [true, true, true, true],
+  "voted": [true, true, true, true],
+  "entries": [
+    { "id": "e0", "text": "A pit bull wearing leather driving goggles.", "author": null, "isTruth": true, "voters": [0, 3] },
+    { "id": "e1", "text": "A crate of homing pigeons for sending repair orders.", "author": 0, "isTruth": false, "voters": [1, 2] },
+    { "id": "e2", "text": "A traveling circus acrobat hired to crank the engine.", "author": 1, "isTruth": false, "voters": [] },
+    { "id": "e3", "text": "A pet parrot trained to shout road directions.", "author": 2, "isTruth": false, "voters": [] },
+    { "id": "e4", "text": "A brass band tuba player to clear livestock off roads.", "author": 3, "isTruth": false, "voters": [] }
+  ],
+  "truth": "A pit bull wearing leather driving goggles.",
+  "deltas": [4, 0, 0, 2],
+  "scores": [16, 12, 9, 11]
+}

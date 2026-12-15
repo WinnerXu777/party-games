@@ -1,0 +1,22 @@
+{
+  "phase": "guess",
+  "round": 1,
+  "me": 3,
+  "turn": 3,
+  "clueRound": 2,
+  "voted": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "scores": [
+    2,
+    1,
+    3,
+    0,
+    1
+  ],
+  "deadline": 20
+}

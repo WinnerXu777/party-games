@@ -1,0 +1,56 @@
+{
+  "phase": "over",
+  "round": 3,
+  "task": "write",
+  "input": null,
+  "submitted": [true, true, true, true],
+  "reveal": {
+    "chainOwner": 0,
+    "index": 3,
+    "items": [
+      {
+        "by": 0,
+        "kind": "text",
+        "data": "A penguin riding a skateboard downhill"
+      },
+      {
+        "by": 1,
+        "kind": "drawing",
+        "data": [
+          {
+            "color": "#26211D",
+            "width": 0.018,
+            "points": [[0.42, 0.24], [0.46, 0.16], [0.54, 0.16], [0.58, 0.24], [0.6, 0.44], [0.58, 0.62], [0.42, 0.62], [0.4, 0.44], [0.42, 0.24]]
+          },
+          {
+            "color": "#E55D4F",
+            "width": 0.022,
+            "points": [[0.24, 0.72], [0.45, 0.7], [0.76, 0.66]]
+          }
+        ]
+      },
+      {
+        "by": 2,
+        "kind": "text",
+        "data": "A bowling pin surfing on a giant carrot"
+      },
+      {
+        "by": 3,
+        "kind": "drawing",
+        "data": [
+          {
+            "color": "#2F6FED",
+            "width": 0.018,
+            "points": [[0.48, 0.18], [0.52, 0.18], [0.55, 0.36], [0.58, 0.56], [0.42, 0.56], [0.45, 0.36], [0.48, 0.18]]
+          },
+          {
+            "color": "#F29D38",
+            "width": 0.028,
+            "points": [[0.22, 0.66], [0.52, 0.68], [0.78, 0.62]]
+          }
+        ]
+      }
+    ]
+  },
+  "deadline": null
+}

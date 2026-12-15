@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caption Clash — Comic Pop</title>
+<meta name="description" content="A prompt appears, everyone secretly writes a funny answer, the judge picks the winner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* Caption Clash — Theme: Comic pop (bright yellow, halftone dots, thick black outlines, speech bubbles, POW bursts) */
+:root {
+  --bg: #FFD93D;
+  --ink: #1A1A1A;
+  --acc: #E5383B;
+  --sec: #2F6FED;
+  --paper: #FFFDF5;
+  --mut: #4B4229;
+  --border: 3px solid #1A1A1A;
+  --pop-shadow: 5px 5px 0 #1A1A1A;
+  --pop-shadow-sm: 3px 3px 0 #1A1A1A;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(rgba(26, 26, 26, 0.12) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(229, 56, 59, 0.08) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  color: var(--ink);
+  font: 700 16px/1.45 "Nunito", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+h1, h2, h3, .comic {
+  font-family: "Bangers", Impact, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.05em;
+}
+button, input, select, textarea { font-family: inherit; }
+button {
+  min-height: 44px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: var(--border);
+  background: var(--acc);
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: var(--pop-shadow-sm);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #1A1A1A; }
+button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1A1A1A; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.sec { background: var(--sec); color: #FFFFFF; }
+button.ghost { background: var(--paper); color: var(--ink); }
+button.full { width: 100%; font-family: "Bangers", Impact, sans-serif; font-size: 24px; letter-spacing: 0.06em; padding: 12px 20px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--sec);
+  outline-offset: 2px;
+}
+
+/* Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--sec);
+  border-bottom: 4px solid var(--ink);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  box-shadow: var(--pop-shadow-sm);
+}
+.top-pill {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 165px;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 14px 14px 52px;
+}
+
+/* Comic Panel Card */
+.panel {
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--pop-shadow);
+}
+.panel h2 {
+  font-size: 26px;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.panel.blue { background: #E9F0FF; }
+.muted { color: var(--mut); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 6px 4px 12px;
+}
+.hero h1 {
+  font-size: clamp(44px, 12vw, 64px);
+  line-height: 0.96;
+  color: var(--acc);
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+.hero p {
+  margin: 8px auto 0;
+  max-width: 36ch;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+/* Error Banner */
+.err-banner {
+  display: none;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: var(--border);
+  background: var(--acc);
+  color: #FFFFFF;
+  font-weight: 900;
+  box-shadow: var(--pop-shadow-sm);
+}
+.err-banner.show { display: block; }
+
+/* Fixture Preview Bar */
+.fixbar {
+  background: var(--ink);
+  color: var(--bg);
+  border: var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title {
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button {
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-width: 2px;
+  box-shadow: none;
+}
+.fix-pills button.active { background: var(--bg); color: var(--ink); }
+
+/* Setup */
+.stepper { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.stepper b { font-family: "Bangers", Impact, sans-serif; font-size: 30px; min-width: 32px; text-align: center; }
+.name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.num-badge {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  background: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 20px;
+}
+input[type="text"], select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: var(--border);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+textarea { min-height: 104px; resize: vertical; }
+.pack-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pack-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+}
+.pack-chip.on { background: var(--sec); color: #FFFFFF; }
+
+/* Prompt Card */
+.prompt-box {
+  background: var(--ink);
+  color: var(--bg);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  box-shadow: 5px 5px 0 var(--acc);
+}
+.prompt-label {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--acc);
+  color: #FFFFFF;
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.prompt-copy {
+  font-size: clamp(20px, 5.5vw, 25px);
+  line-height: 1.3;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+/* Character Counter */
+.char-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0 12px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.char-count.warn { color: var(--acc); }
+
+/* Waiting Chips */
+.wait-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.wait-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 900;
+}
+.wait-chip.done { background: #B8F2C6; }
+.wait-chip.judge { background: var(--sec); color: #FFFFFF; }
+
+/* Speech Bubbles for Judging */
+.bubble-list { display: grid; gap: 14px; margin-bottom: 14px; }
+.speech-btn {
+  position: relative;
+  text-align: left;
+  width: 100%;
+  background: #FFFFFF;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  padding: 16px 18px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.35;
+  box-shadow: var(--pop-shadow-sm);
+}
+.speech-btn::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 26px;
+  width: 18px;
+  height: 12px;
+  background: #FFFFFF;
+  border-left: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: skewX(-30deg);
+}
+.speech-btn.selected {
+  background: #FFE8EC;
+  border-color: var(--acc);
+  box-shadow: 5px 5px 0 var(--acc);
+}
+.speech-btn.selected::after { background: #FFE8EC; border-color: var(--acc); }
+
+/* POW Winner Burst */
+.pow-stage {
+  position: relative;
+  text-align: center;
+  padding: 14px 12px 18px;
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--pop-shadow);
+  overflow: hidden;
+}
+.pow-pop { animation: powBounce 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes powBounce {
+  0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.winner-quote {
+  font-size: 21px;
+  font-weight: 900;
+  margin: 8px 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+/* Scoreboard */
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: #FFFFFF;
+  margin-bottom: 8px;
+}
+.score-row.leader { background: var(--bg); box-shadow: 3px 3px 0 var(--ink); }
+.score-pts { font-family: "Bangers", Impact, sans-serif; font-size: 28px; color: var(--acc); }
+
+/* Gate */
+.gate { text-align: center; padding: 26px 16px; }
+.gate-who {
+  font-family: "Bangers", Impact, sans-serif;
+  font-size: clamp(38px, 11vw, 54px);
+  color: var(--sec);
+  -webkit-text-stroke: 1.5px var(--ink);
+  text-shadow: 3px 3px 0 var(--ink);
+  margin: 4px 0 8px;
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(26, 26, 26, 0.72);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  padding: 18px 16px 22px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 2px dashed rgba(26, 26, 26, 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="games-link" href="../../" aria-label="Back to Games Hub">← Games</a>
+  <span class="top-pill" id="topPill">Comic Pop</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="errBanner" class="err-banner" role="alert"></div>
+  <div id="fixMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <p><strong>Caption Clash</strong> is a hilarious punchline showdown for 3 to 10 players.</p>
+    <ul>
+      <li>Each round, one player is the <strong>Judge</strong> and reads the comic prompt aloud.</li>
+      <li>Everyone else secretly takes the phone behind a pass-the-phone gate and writes one funny caption (max 80 characters).</li>
+      <li>When all captions are in, the Judge reads the anonymous speech bubbles aloud and taps the funniest one!</li>
+      <li>That author scores <strong>+1 point</strong> with a comic POW! burst. The Judge role rotates, and first to the target score wins!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Comic Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Comic SFX</strong><div class="small muted">Pops, drumrolls, POW bursts</div></div>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Disable bounce &amp; burst animations</div></div>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div class="set-row" style="border-bottom:none">
+      <div><strong>Restart Match</strong><div class="small muted">Clear saved match and return to setup</div></div>
+      <button class="ghost" id="btnRestart">Restart</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__captionNoEngine=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.caption.v1";
+  const PREF_KEY = "partygames.caption.prefs.v1";
+  const PHASES = ["prompt", "writing", "judging", "roundResult", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (p) prefs = { ...prefs, ...p };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  let names = ["Maya", "Devon", "Sora", "Liam"];
+  let options = { targetScore: 5, answerChars: 80, packs: ["everyday", "work", "school"] };
+  let game = null;
+  let fixtureMode = false;
+  let fixturePhase = "prompt";
+  let fixtureData = null;
+  let gateFor = null;
+  let activeWriter = 1;
+  let selectedAnswerId = null;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("topPill");
+  const $err = document.getElementById("errBanner");
+  const $fixMount = document.getElementById("fixMount");
+
+  // Web Audio Comic Pop SFX
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function beep(freq, dur, type, gainVal, delay) {
+    const ctx = getCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || "square";
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(gainVal || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  }
+  const sfx = {
+    pop() { beep(520, 0.08, "triangle", 0.16, 0); beep(780, 0.08, "triangle", 0.12, 0.05); },
+    answerIn() { beep(440, 0.09, "sine", 0.14, 0); beep(660, 0.12, "sine", 0.14, 0.07); },
+    drumroll() { for (let i = 0; i < 5; i++) beep(160 + i * 25, 0.05, "triangle", 0.1, i * 0.06); },
+    winnerPow() {
+      beep(330, 0.1, "sawtooth", 0.16, 0);
+      beep(523.25, 0.14, "square", 0.15, 0.08);
+      beep(784, 0.28, "square", 0.16, 0.16);
+    },
+    nextWhoosh() { beep(320, 0.12, "sine", 0.1, 0); beep(480, 0.1, "sine", 0.08, 0.06); }
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function powBurstSvg(label) {
+    return `<svg class="pow-pop" width="164" height="104" viewBox="0 0 180 110" aria-hidden="true" style="display:block;margin:0 auto 6px">
+      <polygon points="90,4 108,28 140,12 134,42 174,44 146,66 168,94 128,86 116,108 90,88 64,108 52,86 12,94 34,66 6,44 46,42 40,12 72,28"
+        fill="#E5383B" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
+      <polygon points="90,18 104,36 128,26 124,48 152,50 132,66 146,84 118,78 108,94 90,80 72,94 62,78 34,84 48,66 28,50 56,48 52,26 76,36"
+        fill="#FFD93D" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
+      <text x="90" y="66" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="34" fill="#1A1A1A" letter-spacing="2">${esc(label)}</text>
+    </svg>`;
+  }
+
+  function findNextWriter(v) {
+    const sub = v.submitted || [];
+    for (let i = 0; i < sub.length; i++) {
+      if (i !== v.judge && !sub[i]) return i;
+    }
+    return null;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "writing" && gateFor == null) return game.view(activeWriter);
+    if (pub.phase === "judging" && gateFor == null) return game.view(pub.judge);
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "promptShown") sfx.pop();
+      if (ev.type === "submitted") sfx.answerIn();
+      if (ev.type === "judgingStarted") sfx.drumroll();
+      if (ev.type === "picked" || ev.type === "scored" || ev.type === "gameOver") sfx.winnerPow();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      if (action.type === "submit") sfx.answerIn();
+      else if (action.type === "pick") sfx.winnerPow();
+      else sfx.nextWhoosh();
+      const idx = PHASES.indexOf(fixturePhase);
+      const next = PHASES[(idx + 1) % PHASES.length];
+      loadFixture(next);
+      return;
+    }
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      selectedAnswerId = null;
+      const nextPub = game.view(null);
+      if (nextPub.phase === "writing") {
+        const nw = findNextWriter(nextPub);
+        activeWriter = nw != null ? nw : 0;
+        gateFor = nw;
+      } else if (nextPub.phase === "judging") {
+        gateFor = nextPub.judge;
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move isn't allowed right now.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    selectedAnswerId = null;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      if (phase === "writing") {
+        const nw = findNextWriter(fixtureData);
+        activeWriter = nw != null ? nw : 1;
+        gateFor = activeWriter;
+      } else if (phase === "judging") {
+        gateFor = fixtureData.judge;
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "active" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Issue #1";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "caption";
+    const allPacks = ["everyday", "work", "school"];
+
+    $app.innerHTML = `
+      <div class="hero">
+        ${powBurstSvg("CLASH!")}
+        <h1>Caption Clash</h1>
+        <p>Write the funniest punchline in secret. The Judge picks the winner!</p>
+      </div>
+
+      <div class="panel">
+        <h2>Players (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+          <span class="small muted">3 to 10 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="num-badge">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="panel blue">
+        <h2>Match Rules</h2>
+        <label class="small" for="optTarget" style="display:block;font-weight:900;margin-bottom:4px">First to Score</label>
+        <select id="optTarget">
+          <option value="3" ${options.targetScore === 3 ? "selected" : ""}>3 Points (Quick)</option>
+          <option value="5" ${options.targetScore === 5 ? "selected" : ""}>5 Points (Standard)</option>
+          <option value="7" ${options.targetScore === 7 ? "selected" : ""}>7 Points (Epic)</option>
+        </select>
+        <div class="small" style="font-weight:900;margin-top:12px">Prompt Packs</div>
+        <div class="pack-chips">
+          ${allPacks.map(pk => `<button type="button" class="pack-chip ${options.packs.includes(pk) ? "on" : ""}" data-pack="${pk}">${pk[0].toUpperCase() + pk.slice(1)}</button>`).join("")}
+        </div>
+      </div>
+
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Start the Clash!</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — click through all 5 contract fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+    $app.querySelectorAll("[data-pack]").forEach(b => {
+      b.onclick = () => {
+        const pk = b.dataset.pack;
+        if (options.packs.includes(pk)) {
+          if (options.packs.length > 1) options.packs = options.packs.filter(x => x !== pk);
+        } else options.packs.push(pk);
+        render();
+      };
+    });
+
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options, packs: options.packs.slice() } });
+        saveLocal();
+        gateFor = null;
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("prompt");
+  }
+
+  function renderGate(playerIdx, title, subtitle) {
+    const who = names[playerIdx] || ("Player " + (playerIdx + 1));
+    $pill.textContent = "Pass Phone";
+    $app.innerHTML = `
+      <div class="panel gate">
+        <div class="small" style="text-transform:uppercase;font-weight:900;color:var(--acc)">${esc(title)}</div>
+        <div class="gate-who">${esc(who)}</div>
+        <p style="margin:0 0 18px">${esc(subtitle)}</p>
+        <button class="full sec" id="btnUnlock">I'm ${esc(who)} — Show Screen</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => {
+      sfx.pop();
+      gateFor = null;
+      render();
+    };
+  }
+
+  function renderView(v) {
+    const pname = i => names[i] || ("Player " + (i + 1));
+    const judgeIdx = typeof v.judge === "number" ? v.judge : 0;
+    const scores = v.scores || names.map(() => 0);
+    const submitted = v.submitted || names.map(() => false);
+
+    if (gateFor != null && (v.phase === "writing" || v.phase === "judging")) {
+      if (v.phase === "writing") {
+        renderGate(gateFor, "Secret Caption Turn", "Pass the phone so nobody peeks at your punchline!");
+      } else {
+        renderGate(gateFor, "Judge's Turn", "All captions are in! Hand the phone to the Judge to read them aloud.");
+      }
+      return;
+    }
+
+    if (v.phase === "prompt") {
+      $pill.textContent = "Judge: " + pname(judgeIdx);
+      $app.innerHTML = `
+        <div class="panel center">
+          <div class="small" style="font-weight:900;text-transform:uppercase;color:var(--sec)">This Round's Judge</div>
+          <h2 style="font-size:34px;margin:2px 0 8px">${esc(pname(judgeIdx))}</h2>
+          <p class="small muted" style="margin:0">Read the prompt out loud to the whole table!</p>
+        </div>
+        <div class="prompt-box">
+          <span class="prompt-label">CAPTION THIS!</span>
+          <div class="prompt-copy">${esc(v.prompt || "")}</div>
+        </div>
+        <button class="full" id="btnBeginWriting">Pass Phone to Writers</button>
+      `;
+      document.getElementById("btnBeginWriting").onclick = () => {
+        if (fixtureMode) { loadFixture("writing"); return; }
+        doAct(judgeIdx, { type: "next" });
+      };
+      return;
+    }
+
+    if (v.phase === "writing") {
+      const me = activeWriter;
+      const maxLen = options.answerChars || 80;
+      const allIn = submitted.every((ok, i) => i === judgeIdx || ok);
+      $pill.textContent = "Writing";
+
+      $app.innerHTML = `
+        <div class="prompt-box">
+          <span class="prompt-label">PROMPT · JUDGE: ${esc(pname(judgeIdx))}</span>
+          <div class="prompt-copy">${esc(v.prompt || "")}</div>
+        </div>
+
+        ${!allIn ? `
+          <div class="panel">
+            <h2>${esc(pname(me))}'s Punchline</h2>
+            <textarea id="ansInput" maxlength="${maxLen}" placeholder="Write your funniest caption here..."></textarea>
+            <div class="char-row">
+              <span class="small muted">Keep it snappy &amp; secret!</span>
+              <span class="char-count" id="charCnt">0 / ${maxLen}</span>
+            </div>
+            <button class="full" id="btnSubmitAns">Lock In Caption!</button>
+          </div>` : `
+          <div class="panel center">
+            <h2>All Captions Are In!</h2>
+            <p class="muted">Waiting for the Judge to start reading...</p>
+          </div>`}
+
+        <div class="panel blue">
+          <h2 style="font-size:20px">Submission Status</h2>
+          <div class="wait-grid">
+            ${scores.map((_, i) => {
+              if (i === judgeIdx) return `<span class="wait-chip judge">★ ${esc(pname(i))} (Judge)</span>`;
+              return `<span class="wait-chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+            }).join("")}
+          </div>
+        </div>`;
+
+      const inp = document.getElementById("ansInput");
+      const cnt = document.getElementById("charCnt");
+      if (inp && cnt) {
+        inp.oninput = () => {
+          const len = inp.value.length;
+          cnt.textContent = len + " / " + maxLen;
+          cnt.classList.toggle("warn", len >= maxLen - 10);
+        };
+      }
+      const subBtn = document.getElementById("btnSubmitAns");
+      if (subBtn && inp) {
+        subBtn.onclick = () => {
+          const txt = inp.value.trim();
+          if (!txt) { showErr("Write a funny answer before locking it in!"); return; }
+          doAct(me, { type: "submit", text: txt });
+        };
+      }
+      return;
+    }
+
+    if (v.phase === "judging") {
+      const answers = v.answers || [];
+      $pill.textContent = "Judging";
+
+      $app.innerHTML = `
+        <div class="prompt-box">
+          <span class="prompt-label">JUDGE ${esc(pname(judgeIdx))} PICKS!</span>
+          <div class="prompt-copy">${esc(v.prompt || "")}</div>
+        </div>
+        <div class="panel">
+          <h2>Tap the Funniest Speech Bubble</h2>
+          <p class="small muted" style="margin:0 0 12px">Read every caption aloud dramatically — authors stay secret until you pick!</p>
+          <div class="bubble-list">
+            ${answers.map(a => `
+              <button type="button" class="speech-btn ${selectedAnswerId === a.id ? "selected" : ""}" data-aid="${esc(a.id)}">
+                “${esc(a.text)}”
+              </button>`).join("")}
+          </div>
+          <button class="full" id="btnPickWinner" ${selectedAnswerId == null ? "disabled" : ""}>Crown This Winner!</button>
+        </div>`;
+
+      $app.querySelectorAll("[data-aid]").forEach(b => {
+        b.onclick = () => { sfx.pop(); selectedAnswerId = b.dataset.aid; render(); };
+      });
+      document.getElementById("btnPickWinner").onclick = () => doAct(judgeIdx, { type: "pick", answerId: selectedAnswerId });
+      return;
+    }
+
+    if (v.phase === "roundResult" || v.phase === "over") {
+      const isOver = v.phase === "over";
+      const answers = v.answers || [];
+      const winAns = answers.find(a => a.id === v.pick);
+      const winAuthor = typeof v.winnerAuthor === "number" ? pname(v.winnerAuthor) : "Mystery Author";
+      const ranked = scores.map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s);
+      const topScore = ranked[0] ? ranked[0].s : 0;
+      $pill.textContent = isOver ? "Champion!" : "Round Winner";
+
+      $app.innerHTML = `
+        <div class="pow-stage">
+          ${powBurstSvg(isOver ? "CHAMP!" : "POW!")}
+          <div class="small" style="font-weight:900;text-transform:uppercase;color:var(--sec)">${isOver ? "Winning Punchline &amp; Match Victor" : "Round Winner (+1 Point)"}</div>
+          <h2 style="font-size:36px;margin-top:2px">${esc(winAuthor)}</h2>
+          ${winAns ? `<div class="winner-quote">“${esc(winAns.text)}”</div>` : ""}
+          <p class="small muted" style="margin:4px 0 0">Prompt: ${esc(v.prompt || "")}</p>
+        </div>
+
+        <div class="panel">
+          <h2>${isOver ? "Final Scoreboard" : "Scoreboard"}</h2>
+          ${ranked.map((r, idx) => `
+            <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
+              <span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span class="score-pts">${r.s}</span>
+            </div>`).join("")}
+        </div>
+
+        <button class="full sec" id="btnNext">${isOver ? "Play Again!" : "Next Round →"}</button>
+      `;
+
+      document.getElementById("btnNext").onclick = () => {
+        if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
+        else doAct(judgeIdx, { type: "next" });
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Prefs
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game if engine.js is loaded
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "caption") {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

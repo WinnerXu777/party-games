@@ -1,0 +1,11 @@
+{
+  "phase": "take",
+  "round": 1,
+  "totalRounds": 8,
+  "me": 0,
+  "take": "Cereal is officially a cold soup",
+  "pack": "food",
+  "turn": 0,
+  "locked": [false, false, false, false, false],
+  "scores": [0, 0, 0, 0, 0]
+}

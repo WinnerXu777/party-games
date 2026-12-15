@@ -1,0 +1,25 @@
+{
+  "phase": "result",
+  "round": 1,
+  "me": 1,
+  "turn": 1,
+  "stacks": [
+    { "count": 2, "revealed": ["rose"], "unflipped": 1 },
+    { "count": 2, "revealed": ["rose", "rose"], "unflipped": 0 },
+    { "count": 1, "revealed": ["rose"], "unflipped": 0 },
+    { "count": 1, "revealed": [], "unflipped": 1 }
+  ],
+  "totalCoasters": 6,
+  "highestBid": 4,
+  "highestBidder": 1,
+  "passed": [true, false, true, true],
+  "flipsNeeded": 4,
+  "flipsDone": 4,
+  "points": [0, 1, 0, 0],
+  "coastersLeft": [4, 4, 4, 4],
+  "eliminated": [false, false, false, false],
+  "outcome": {
+    "challenger": 1,
+    "succeeded": true
+  }
+}

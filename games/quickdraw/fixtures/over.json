@@ -1,0 +1,17 @@
+{
+  "phase": "over",
+  "round": 8,
+  "players": 4,
+  "scores": [3, 2, 5, 1],
+  "targetScore": 5,
+  "roundResult": {
+    "type": "win",
+    "player": 2,
+    "reactionMs": 194
+  },
+  "fastestDraw": {
+    "player": 2,
+    "reactionMs": 182
+  },
+  "winner": 2
+}

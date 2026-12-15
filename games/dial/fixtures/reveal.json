@@ -1,0 +1,37 @@
+{
+  "phase": "reveal",
+  "psychic": 0,
+  "poles": [
+    "Bad pizza topping",
+    "Great pizza topping"
+  ],
+  "target": 74,
+  "clue": "Roasted garlic & basil",
+  "dial": 72,
+  "locked": true,
+  "reveal": {
+    "target": 74,
+    "bands": [
+      {
+        "points": 2,
+        "min": 58,
+        "max": 90
+      },
+      {
+        "points": 3,
+        "min": 65,
+        "max": 83
+      },
+      {
+        "points": 4,
+        "min": 71,
+        "max": 77
+      }
+    ],
+    "points": 4
+  },
+  "scores": [
+    8,
+    3
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "phase": "bet",
+  "round": 1,
+  "totalRounds": 7,
+  "me": 1,
+  "turn": 1,
+  "question": {
+    "q": "How many dimples are on a standard Titleist golf ball?",
+    "unit": "dimples"
+  },
+  "submitted": [true, false, false, false],
+  "slots": [
+    { "id": "low", "label": "All Too High", "value": null, "authors": [], "odds": 6 },
+    { "id": "s0", "label": "180", "value": 180, "authors": [2], "odds": 4 },
+    { "id": "s1", "label": "312", "value": 312, "authors": [0], "odds": 2 },
+    { "id": "s2", "label": "420", "value": 420, "authors": [1], "odds": 3 },
+    { "id": "s3", "label": "650", "value": 650, "authors": [3], "odds": 4 }
+  ],
+  "myBets": [],
+  "chips": [4, 4, 4, 4]
+}

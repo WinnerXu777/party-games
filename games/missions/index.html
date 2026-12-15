@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secret Missions — Party Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2E3A46;
+    --bg-deep: #222C36;
+    --surface: #394756;
+    --secondary: #4A5968;
+    --ink: #E9EDF2;
+    --muted: #B2C0CE;
+    --accent: #C23B3B;
+    --accent-hi: #DC4B4B;
+    --ok: #46B982;
+    --warn: #E2A94B;
+    --redact: #11161C;
+    --border: rgba(233, 237, 242, 0.18);
+    --font-disp: "Oswald", "Arial Narrow", sans-serif;
+    --font-body: "Nunito", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(233, 237, 242, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(233, 237, 242, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    padding-bottom: 48px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent-hi);
+    outline-offset: 2px;
+  }
+
+  /* Top Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(34, 44, 54, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--secondary);
+  }
+  .games-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 4px;
+    border: 1.5px solid var(--secondary);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-disp);
+    font-size: 0.92rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .games-link:hover { background: var(--secondary); border-color: var(--ink); }
+
+  .ops-pill {
+    font-family: var(--font-disp);
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 4px;
+    background: var(--redact);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 155px;
+  }
+
+  .top-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 4px;
+    border: 1.5px solid var(--secondary);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-disp);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--secondary); }
+
+  /* Main Container */
+  .shell {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 14px 12px 32px;
+  }
+
+  /* Error Banner */
+  .err-banner {
+    display: none;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    background: rgba(194, 59, 59, 0.22);
+    border: 1.5px solid var(--accent-hi);
+    color: #FFD9D9;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .err-banner.show { display: block; }
+
+  /* Fixture Preview Bar */
+  .fixbar {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--bg-deep);
+    border: 1.5px dashed var(--secondary);
+  }
+  .fixbar-title {
+    font-family: var(--font-disp);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fix-pills button { min-height: 36px; padding: 5px 9px; font-size: 0.78rem; }
+
+  /* Persistent Mission & Rejection Tracker */
+  .ops-board {
+    background: var(--bg-deep);
+    border: 1.5px solid var(--secondary);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .ops-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mission-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .m-node {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--secondary);
+    background: var(--surface);
+    font-family: var(--font-disp);
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+  }
+  .m-node.success { background: var(--ok); border-color: #2D8A5E; color: #0B2519; font-weight: 700; }
+  .m-node.fail { background: var(--accent); border-color: #8E2323; color: #FFF; font-weight: 700; }
+  .m-node.current { border-color: var(--ink); color: var(--ink); box-shadow: 0 0 0 2px rgba(233, 237, 242, 0.25); }
+
+  .rej-track {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .rej-pip {
+    width: 14px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--surface);
+    border: 1px solid var(--secondary);
+  }
+  .rej-pip.used { background: var(--accent); border-color: var(--accent-hi); }
+
+  /* Cards */
+  .card {
+    background: rgba(41, 52, 64, 0.95);
+    border: 1.5px solid var(--secondary);
+    border-radius: 8px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(14, 19, 24, 0.35);
+  }
+  .card h1, .card h2 {
+    font-family: var(--font-disp);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 8px;
+  }
+  .card h1 { font-size: clamp(1.6rem, 6vw, 2.15rem); line-height: 1.1; }
+  .card h2 { font-size: 1.15rem; }
+
+  .stamp {
+    display: inline-block;
+    font-family: var(--font-disp);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border: 2px solid var(--accent-hi);
+    color: #FF8E8E;
+    transform: rotate(-2deg);
+    margin-bottom: 8px;
+  }
+  .stamp.ok { border-color: var(--ok); color: var(--ok); transform: rotate(1.5deg); }
+
+  .small { font-size: 0.86rem; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+
+  /* Buttons */
+  button {
+    font-family: var(--font-disp);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: 0.98rem;
+    min-height: 46px;
+    padding: 10px 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--secondary);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-accent { background: var(--accent); border-color: var(--accent-hi); color: #FFF; }
+  .btn-accent:hover:not(:disabled) { background: var(--accent-hi); }
+  .btn-ok { background: #2D8A5E; border-color: var(--ok); color: #FFF; }
+  .btn-ok:hover:not(:disabled) { background: #37A470; }
+  .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--bg-deep); }
+  .btn-primary:hover:not(:disabled) { background: #FFFFFF; }
+  .btn-ghost { background: transparent; border-color: var(--secondary); color: var(--ink); }
+  .btn-ghost:hover:not(:disabled) { background: rgba(233, 237, 242, 0.08); }
+  .full { width: 100%; display: block; }
+
+  /* Inputs */
+  .stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .stepper b { font-family: var(--font-disp); font-size: 1.35rem; min-width: 28px; text-align: center; }
+  .name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .code-num {
+    width: 30px; height: 30px;
+    border-radius: 4px;
+    background: var(--bg-deep);
+    border: 1px solid var(--secondary);
+    font-family: var(--font-disp);
+    font-size: 0.85rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  input[type="text"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1.5px solid var(--secondary);
+    background: var(--bg-deep);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .opt-row:last-child { border-bottom: none; }
+
+  /* Redaction Bar */
+  .dossier-box {
+    background: var(--bg-deep);
+    border: 1.5px solid var(--secondary);
+    border-radius: 6px;
+    padding: 20px 16px;
+    margin: 12px 0 16px;
+    text-align: center;
+  }
+  .redact-bar {
+    position: relative;
+    display: inline-block;
+    min-width: 210px;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-family: var(--font-disp);
+    font-size: 1.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--redact);
+    color: transparent;
+    user-select: none;
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+  .redact-bar::after {
+    content: "████████████";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #252E38;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    transition: opacity 0.3s ease;
+  }
+  .redact-bar.revealed {
+    background: rgba(70, 185, 130, 0.14);
+    color: var(--ok);
+    border: 1.5px solid var(--ok);
+  }
+  .redact-bar.revealed.saboteur {
+    background: rgba(194, 59, 59, 0.2);
+    color: #FF8E8E;
+    border: 1.5px solid var(--accent-hi);
+  }
+  .redact-bar.revealed::after { opacity: 0; pointer-events: none; }
+
+  /* Agent Grid */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .agent-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 74px;
+    padding: 10px 8px;
+    background: var(--bg-deep);
+    border: 1.5px solid var(--secondary);
+    border-radius: 6px;
+    font-family: var(--font-body);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .agent-btn strong { font-family: var(--font-disp); font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .agent-btn.selected {
+    border-color: var(--ink);
+    background: rgba(233, 237, 242, 0.14);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  /* Vote Reveal Board */
+  .vote-board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 16px;
+  }
+  .vote-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--bg-deep);
+    border: 1.5px solid var(--secondary);
+  }
+  .v-badge {
+    font-family: var(--font-disp);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+  .v-badge.yes { background: rgba(70, 185, 130, 0.2); color: var(--ok); border: 1px solid var(--ok); }
+  .v-badge.no { background: rgba(194, 59, 59, 0.22); color: #FF9494; border: 1px solid var(--accent-hi); }
+
+  /* Mission Outcome Cards */
+  .outcome-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .out-card {
+    width: 92px;
+    height: 112px;
+    border-radius: 6px;
+    border: 2px solid var(--secondary);
+    background: var(--redact);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-disp);
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    animation: unredact 0.55s ease both;
+  }
+  .out-card.ok { background: rgba(70, 185, 130, 0.18); border-color: var(--ok); color: var(--ok); }
+  .out-card.fail { background: rgba(194, 59, 59, 0.24); border-color: var(--accent-hi); color: #FF9494; }
+  @keyframes unredact {
+    0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Vote Choice Pair */
+  .choice-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 6px;
+  }
+  .choice-big {
+    min-height: 86px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 1.05rem;
+  }
+
+  /* Modal Sheets */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 19, 24, 0.8);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--bg-deep);
+    border: 2px solid var(--secondary);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .sheet-head h2 { margin: 0; font-family: var(--font-disp); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="games-link" href="../../" aria-label="Back to Games hub">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Games
+    </a>
+    <span class="ops-pill" id="phasePill">Briefing Room</span>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="errBox" class="err-banner" role="alert" aria-live="assertive"></div>
+    <div id="fixBarMount"></div>
+    <div id="opsMount"></div>
+    <div id="app"></div>
+  </main>
+
+  <!-- How to Play Sheet -->
+  <div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="helpTitle">Mission Briefing: How to Play</h2>
+        <button class="btn-ghost" data-close="helpSheet">Close</button>
+      </div>
+      <p><strong>Hidden Teams:</strong> Every player is secretly either a <strong>Loyal Agent</strong> or a <strong>Saboteur</strong>. Saboteurs know who their fellow saboteurs are.</p>
+      <p><strong>1. Propose Crew:</strong> The current Mission Leader picks a crew of the required size for the mission.</p>
+      <p><strong>2. Secret Vote:</strong> Everyone secretly votes to Approve or Reject the crew, then all votes flip at once. 5 rejections in a row gives Saboteurs the win!</p>
+      <p><strong>3. Run the Mission:</strong> Each approved crew member secretly plays <strong>Success</strong> or <strong>Sabotage</strong> (Loyals must play Success). Usually 1 Sabotage fails the mission (2 needed on Mission 4 with 7+ players).</p>
+      <p><strong>Winning:</strong> First side to 3 mission outcomes wins the operation.</p>
+      <button class="btn-primary full" data-close="helpSheet" style="margin-top:12px">Understood</button>
+    </div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="setTitle">Briefing Settings</h2>
+        <button class="btn-ghost" data-close="settingsSheet">Close</button>
+      </div>
+      <div class="opt-row">
+        <div><strong>Sound Effects</strong><div class="small muted">Stamps, vote flips &amp; mission alarms</div></div>
+        <button id="toggleSound">On</button>
+      </div>
+      <div class="opt-row">
+        <div><strong>Reduced Motion</strong><div class="small muted">Disable redaction &amp; card animations</div></div>
+        <button id="toggleMotion">Auto</button>
+      </div>
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+        <button class="btn-accent full" id="btnRestart">Abort &amp; Restart Operation</button>
+        <button class="btn-ghost full" data-close="settingsSheet">Return to Briefing</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "pg_missions_save_v1";
+  const PREF_KEY = "pg_missions_prefs_v1";
+  const PHASES = ["roleReveal", "propose", "vote", "voteResult", "mission", "missionResult", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const sp = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (sp && typeof sp === "object") prefs = { ...prefs, ...sp };
+  } catch (e) {}
+
+  function applyMotionPref() {
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+  }
+  applyMotionPref();
+
+  // Web Audio Briefing SFX
+  let actx = null;
+  function tone(freq, dur, type, vol, endFreq) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, now);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      g.gain.setValueAtTime(vol || 0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    stamp: () => tone(120, 0.14, "triangle", 0.13, 52),
+    flip: () => tone(520, 0.08, "sine", 0.06, 740),
+    success: () => { [440, 554.37, 659.25].forEach((f, i) => setTimeout(() => tone(f, 0.2, "triangle", 0.08), i * 100)); },
+    fail: () => { tone(210, 0.28, "sawtooth", 0.07, 150); setTimeout(() => tone(150, 0.34, "sawtooth", 0.07, 110), 220); },
+    win: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => setTimeout(() => tone(f, 0.24, "triangle", 0.08), i * 110)); }
+  };
+
+  // App State
+  let game = null;
+  let names = ["Elena", "Marcus", "Tessa", "Devon", "Nadia", "Owen"];
+  let options = { assassinTwist: false };
+  let fixtureMode = false;
+  let fixturePhase = "roleReveal";
+  let fixtureData = null;
+
+  // UI-only transient state
+  let gateFor = null;
+  let dossierUnredacted = false;
+  let selectedCrew = [];
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+  const $opsMount = document.getElementById("opsMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(i) {
+    return (names[i] && names[i].trim()) ? names[i] : ("Agent " + (i + 1));
+  }
+  function hasRealEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "missions";
+  }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function blueprintSvg() {
+    return `<svg viewBox="0 0 380 86" width="100%" style="display:block;margin:8px 0 4px;border-radius:4px;border:1px solid rgba(233,237,242,0.16)" aria-hidden="true">
+      <rect width="380" height="86" fill="#222C36"/>
+      <g stroke="rgba(233,237,242,0.12)" stroke-width="1">
+        <line x1="0" y1="22" x2="380" y2="22"/><line x1="0" y1="44" x2="380" y2="44"/><line x1="0" y1="66" x2="380" y2="66"/>
+        <line x1="64" y1="0" x2="64" y2="86"/><line x1="128" y1="0" x2="128" y2="86"/><line x1="192" y1="0" x2="192" y2="86"/>
+        <line x1="256" y1="0" x2="256" y2="86"/><line x1="320" y1="0" x2="320" y2="86"/>
+      </g>
+      <circle cx="96" cy="43" r="24" fill="none" stroke="#4A5968" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="96" cy="43" r="12" fill="none" stroke="#C23B3B" stroke-width="1.5"/>
+      <circle cx="96" cy="43" r="3" fill="#C23B3B"/>
+      <polyline points="96,43 166,28 242,54 316,32" fill="none" stroke="#E9EDF2" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <circle cx="166" cy="28" r="4" fill="#46B982"/>
+      <circle cx="242" cy="54" r="4" fill="#C23B3B"/>
+      <circle cx="316" cy="32" r="4" fill="#E9EDF2"/>
+    </svg>`;
+  }
+
+  function findNextActingPlayer() {
+    if (!game) return null;
+    for (let i = 0; i < names.length; i++) {
+      const acts = game.actions(i);
+      if (acts && acts.length > 0) return i;
+    }
+    return null;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "roleReveal" || pub.phase === "vote" || pub.phase === "mission" || pub.phase === "propose") {
+      const p = gateFor != null ? gateFor : findNextActingPlayer();
+      return p != null ? game.view(p) : pub;
+    }
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "crewProposed") sfx.stamp();
+      if (ev.type === "voteRevealed") sfx.flip();
+      if (ev.type === "missionResult") { if (ev.success) sfx.success(); else sfx.fail(); }
+      if (ev.type === "gameOver") sfx.win();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      dossierUnredacted = false;
+      selectedCrew = [];
+      const pub = game.view(null);
+      if (pub.phase === "roleReveal" || pub.phase === "vote" || pub.phase === "mission") {
+        gateFor = findNextActingPlayer();
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "Action rejected by operations command.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    dossierUnredacted = false;
+    selectedCrew = [];
+    showErr("");
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      gateFor = (phase === "roleReveal" || phase === "vote" || phase === "mission")
+        ? (typeof fixtureData.me === "number" ? fixtureData.me : 0)
+        : null;
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "btn-accent" : "btn-ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function renderOpsTracker(v) {
+    if (!v) { $opsMount.innerHTML = ""; return; }
+    const results = v.missionResults || [];
+    const mNo = v.missionNo || 1;
+    const rej = v.rejections || 0;
+    $opsMount.innerHTML = `
+      <div class="ops-board" aria-label="Mission progress">
+        <div class="ops-row">
+          <span class="small" style="font-family:var(--font-disp);letter-spacing:.08em;text-transform:uppercase">Missions</span>
+          <div class="mission-dots">
+            ${[1, 2, 3, 4, 5].map(n => {
+              const r = results[n - 1];
+              const cls = r === "success" ? "success" : r === "fail" ? "fail" : (n === mNo && v.phase !== "over" ? "current" : "");
+              const sym = r === "success" ? "✓" : r === "fail" ? "✕" : n;
+              return `<span class="m-node ${cls}" title="Mission ${n}">${sym}</span>`;
+            }).join("")}
+          </div>
+        </div>
+        <div class="rej-track">
+          <span>Rejections (${rej}/5):</span>
+          ${[0, 1, 2, 3, 4].map(i => `<span class="rej-pip ${i < rej ? "used" : ""}"></span>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderSetup() {
+    $opsMount.innerHTML = "";
+    $pill.textContent = "Ops Setup";
+    const ready = hasRealEngine();
+    $app.innerHTML = `
+      <section class="card">
+        <span class="stamp">Classified Briefing</span>
+        <h1>Secret Missions</h1>
+        <p class="small muted">Assemble your crew, read the room, and complete three missions before hidden saboteurs sink the operation.</p>
+        ${blueprintSvg()}
+      </section>
+
+      <div class="card">
+        <h2>Operatives (${names.length})</h2>
+        <div class="stepper">
+          <button id="decP" aria-label="Remove operative">−</button>
+          <b>${names.length}</b>
+          <button id="incP" aria-label="Add operative">+</button>
+          <span class="small muted">5 to 10 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="code-num">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        <h2>Operation Directives</h2>
+        <div class="opt-row">
+          <div>
+            <strong>Commander Assassin Twist</strong>
+            <div class="small muted">If Loyals win 3 missions, Saboteurs get 1 shot to name the Commander</div>
+          </div>
+          <button class="${options.assassinTwist ? "btn-accent" : ""}" id="optTwist">${options.assassinTwist ? "On" : "Off"}</button>
+        </div>
+      </div>
+
+      ${ready
+        ? `<button class="btn-accent full" id="btnStart">Launch Operation</button>`
+        : `<button class="btn-accent full" id="btnPreview">Preview Briefing Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 5) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Agent " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Agent " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optTwist").onclick = () => { options.assassinTwist = !options.assassinTwist; render(); };
+
+    const st = document.getElementById("btnStart");
+    if (st) st.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        sfx.stamp();
+        gateFor = findNextActingPlayer();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const pr = document.getElementById("btnPreview");
+    if (pr) pr.onclick = () => loadFixture("roleReveal");
+  }
+
+  function renderGate(playerIdx, subtitle) {
+    $pill.textContent = "Clearance Gate";
+    $app.innerHTML = `
+      <div class="card center" style="padding:28px 18px">
+        <span class="stamp">Eyes Only</span>
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin-top:6px">Pass the Phone to</div>
+        <h1 style="margin:6px 0 10px">${esc(pname(playerIdx))}</h1>
+        <p class="muted" style="margin:0 0 18px">${esc(subtitle)}</p>
+        <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Verify Clearance</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => { gateFor = null; sfx.stamp(); render(); };
+  }
+
+  function renderView(v) {
+    if (gateFor != null && (v.phase === "roleReveal" || v.phase === "vote" || v.phase === "mission")) {
+      const msg = v.phase === "roleReveal"
+        ? "Confirm nobody is looking over your shoulder before unredacting your dossier."
+        : v.phase === "vote"
+          ? "Cast your secret vote to Approve or Reject the proposed mission crew."
+          : "You are on the active mission crew. Secretly submit your mission outcome card.";
+      renderGate(gateFor, msg);
+      return;
+    }
+
+    if (v.phase === "roleReveal") {
+      const me = typeof v.me === "number" ? v.me : 0;
+      const isSab = v.myRole === "saboteur";
+      $pill.textContent = "Role Dossier";
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="stamp">Agent Dossier</span>
+          <p class="small muted" style="margin:0">Clearance for <strong style="color:var(--ink)">${esc(pname(me))}</strong></p>
+          <div class="dossier-box">
+            <div class="small muted" style="margin-bottom:8px">ASSIGNED ALLEGIANCE</div>
+            <div class="redact-bar ${dossierUnredacted ? "revealed" : ""} ${isSab ? "saboteur" : ""}">
+              ${isSab ? "SABOTEUR" : "LOYAL AGENT"}
+            </div>
+            ${dossierUnredacted ? `
+              <p class="small" style="margin:14px 0 0">
+                ${isSab
+                  ? "Blend in with the crew and secretly fail 3 missions — or force 5 crew rejections."
+                  : "Identify trustworthy teammates and complete 3 missions without sabotage."}
+              </p>
+              ${isSab && Array.isArray(v.knownSaboteurs) && v.knownSaboteurs.length > 0 ? `
+                <div style="margin-top:12px;padding:10px;border-radius:5px;background:rgba(194,59,59,0.16);border:1px solid var(--accent-hi);font-size:0.88rem">
+                  <strong>Known Saboteurs:</strong> ${v.knownSaboteurs.map(i => esc(pname(i))).join(", ")}
+                </div>` : ""}
+            ` : `<p class="small muted" style="margin:12px 0 0">Tap below to lift the redaction bar.</p>`}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn-ghost full" id="btnUnredact">${dossierUnredacted ? "Re-Redact Dossier" : "Lift Redaction Bar"}</button>
+            <button class="btn-primary full" id="btnSeen">Memorized — Redact &amp; Pass</button>
+          </div>
+        </div>`;
+      document.getElementById("btnUnredact").onclick = () => { dossierUnredacted = !dossierUnredacted; sfx.flip(); render(); };
+      document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
+      return;
+    }
+
+    if (v.phase === "propose") {
+      const leader = typeof v.leader === "number" ? v.leader : 0;
+      const need = v.crewSize || 2;
+      $pill.textContent = "Mission " + (v.missionNo || 1) + " · Crew";
+      $app.innerHTML = `
+        <div class="card">
+          <span class="stamp">Mission #${v.missionNo || 1}</span>
+          <h2>Leader: ${esc(pname(leader))}</h2>
+          <p class="small muted">Select exactly <strong style="color:var(--ink)">${need} operatives</strong> for this mission (${selectedCrew.length}/${need} selected).</p>
+          <div class="agent-grid">
+            ${names.map((n, i) => {
+              const picked = selectedCrew.includes(i);
+              return `<button class="agent-btn ${picked ? "selected" : ""}" data-idx="${i}">
+                <strong>${esc(n)}</strong>
+                <span class="small muted">${picked ? "✓ On Crew" : (i === leader ? "Leader" : "Tap to assign")}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          <button class="btn-accent full" id="btnPropose" ${selectedCrew.length !== need ? "disabled" : ""}>
+            Propose Crew (${selectedCrew.length}/${need})
+          </button>
+        </div>`;
+      $app.querySelectorAll(".agent-btn[data-idx]").forEach(b => {
+        b.onclick = () => {
+          const idx = +b.dataset.idx;
+          if (selectedCrew.includes(idx)) selectedCrew = selectedCrew.filter(x => x !== idx);
+          else if (selectedCrew.length < need) selectedCrew = [...selectedCrew, idx];
+          sfx.flip();
+          render();
+        };
+      });
+      document.getElementById("btnPropose").onclick = () => doAct(leader, { type: "propose", crew: selectedCrew.slice() });
+      return;
+    }
+
+    if (v.phase === "vote") {
+      const me = typeof v.me === "number" ? v.me : 0;
+      const crew = v.crew || [];
+      $pill.textContent = "Crew Vote";
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="stamp">Secret Ballot</span>
+          <h2>Approve Proposed Crew?</h2>
+          <p class="small muted">Voting as <strong style="color:var(--ink)">${esc(pname(me))}</strong></p>
+          <div class="dossier-box">
+            <div class="small muted">PROPOSED BY ${esc(pname(v.leader || 0)).toUpperCase()}</div>
+            <div style="font-family:var(--font-disp);font-size:1.2rem;margin-top:6px;letter-spacing:.05em">
+              ${crew.map(i => esc(pname(i))).join(" · ") || "—"}
+            </div>
+          </div>
+          <div class="choice-pair">
+            <button class="btn-ok choice-big" id="btnApprove">
+              <span>✓ Approve</span>
+              <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Send this crew</span>
+            </button>
+            <button class="btn-accent choice-big" id="btnReject">
+              <span>✕ Reject</span>
+              <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Pass leadership</span>
+            </button>
+          </div>
+        </div>`;
+      document.getElementById("btnApprove").onclick = () => doAct(me, { type: "vote", approve: true });
+      document.getElementById("btnReject").onclick = () => doAct(me, { type: "vote", approve: false });
+      return;
+    }
+
+    if (v.phase === "voteResult") {
+      const votes = v.votes || [];
+      const yesCount = votes.filter(Boolean).length;
+      const noCount = votes.length - yesCount;
+      const approved = yesCount > noCount;
+      $pill.textContent = "Vote Board";
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="stamp ${approved ? "ok" : ""}">${approved ? "Crew Approved" : "Crew Rejected"}</span>
+          <h2>${yesCount} Approve — ${noCount} Reject</h2>
+          <p class="small muted">${approved
+            ? "The crew departs for Mission #" + (v.missionNo || 1) + "."
+            : "Leadership passes to the next operative."}</p>
+          <div class="vote-board">
+            ${votes.map((yes, i) => `
+              <div class="vote-cell">
+                <span>${esc(pname(i))}</span>
+                <span class="v-badge ${yes ? "yes" : "no"}">${yes ? "APPROVE" : "REJECT"}</span>
+              </div>`).join("")}
+          </div>
+          <button class="btn-primary full" id="btnNext">${approved ? "Begin Secret Mission" : "Next Leader"}</button>
+        </div>`;
+      document.getElementById("btnNext").onclick = () => doAct(0, { type: "next" });
+      return;
+    }
+
+    if (v.phase === "mission") {
+      const me = typeof v.me === "number" ? v.me : 0;
+      const isLoyal = v.myRole === "loyal";
+      $pill.textContent = "Mission #" + (v.missionNo || 1);
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="stamp">In the Field</span>
+          <h2>Mission #${v.missionNo || 1} Action</h2>
+          <p class="small muted">Operative: <strong style="color:var(--ink)">${esc(pname(me))}</strong>. Your choice is shuffled anonymously.</p>
+          ${isLoyal ? `<p class="small" style="color:var(--ok)">As a Loyal Agent, you must play Mission Success.</p>` : ""}
+          <div class="choice-pair">
+            <button class="btn-ok choice-big" id="btnSuccess">
+              <span>★ Success</span>
+              <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Complete objective</span>
+            </button>
+            <button class="btn-accent choice-big" id="btnSabotage">
+              <span>✕ Sabotage</span>
+              <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Compromise mission</span>
+            </button>
+          </div>
+        </div>`;
+      document.getElementById("btnSuccess").onclick = () => doAct(me, { type: "mission", success: true });
+      document.getElementById("btnSabotage").onclick = () => doAct(me, { type: "mission", success: false });
+      return;
+    }
+
+    if (v.phase === "missionResult") {
+      const crewCount = (v.crew && v.crew.length) ? v.crew.length : (v.crewSize || 3);
+      const fails = typeof v.failVotes === "number" ? v.failVotes : 0;
+      const successes = Math.max(0, crewCount - fails);
+      const lastRes = (v.missionResults && v.missionResults.length)
+        ? v.missionResults[v.missionResults.length - 1]
+        : (fails > 0 ? "fail" : "success");
+      const ok = lastRes === "success";
+      const cards = [
+        ...Array.from({ length: successes }, () => "ok"),
+        ...Array.from({ length: fails }, () => "fail")
+      ];
+      $pill.textContent = "Debrief";
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="stamp ${ok ? "ok" : ""}">${ok ? "Mission Succeeded" : "Mission Sabotaged"}</span>
+          <h2>${fails === 0 ? "Zero Sabotage Detected" : fails + " Sabotage Card" + (fails > 1 ? "s" : "") + " Found"}</h2>
+          <p class="small muted">Anonymous mission cards unredacted in random order:</p>
+          <div class="outcome-cards">
+            ${cards.map((c, idx) => `
+              <div class="out-card ${c}" style="animation-delay:${idx * 120}ms">
+                <span style="font-size:1.5rem">${c === "ok" ? "★" : "✕"}</span>
+                <span>${c === "ok" ? "SUCCESS" : "SABOTAGE"}</span>
+              </div>`).join("")}
+          </div>
+          <button class="btn-primary full" id="btnNext">Proceed to Next Briefing</button>
+        </div>`;
+      document.getElementById("btnNext").onclick = () => doAct(0, { type: "next" });
+      return;
+    }
+
+    if (v.phase === "over") {
+      const loyalsWin = v.winner === "loyals" || v.winner === "loyal";
+      const roles = v.rolesRevealed || [];
+      $pill.textContent = "Declassified";
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="stamp ${loyalsWin ? "ok" : ""}">Operation Complete</span>
+          <h1>${loyalsWin ? "Loyal Agents Prevail!" : "Saboteurs Control the Operation!"}</h1>
+          <p class="small muted">All agent dossiers are now fully unredacted.</p>
+          ${blueprintSvg()}
+        </div>
+        ${roles.length ? `
+          <div class="card">
+            <h2>Unredacted Roster</h2>
+            <div class="vote-board">
+              ${roles.map((r, i) => `
+                <div class="vote-cell">
+                  <span>${esc(pname(i))}</span>
+                  <span class="v-badge ${r === "saboteur" ? "no" : "yes"}">${r === "saboteur" ? "SABOTEUR" : "LOYAL"}</span>
+                </div>`).join("")}
+            </div>
+          </div>` : ""}
+        <button class="btn-accent full" id="btnPlayAgain">Start New Operation</button>`;
+      document.getElementById("btnPlayAgain").onclick = () => {
+        if (game) { game.restart(); saveLocal(); gateFor = findNextActingPlayer(); render(); }
+        else { fixtureMode = false; fixtureData = null; render(); }
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) {
+      renderSetup();
+    } else {
+      renderOpsTracker(v);
+      renderView(v);
+    }
+  }
+
+  // Sheets & Settings
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    applyMotionPref();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game
+  if (hasRealEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) {
+          game = restored;
+          names = restored.names.slice();
+          const pub = game.view(null);
+          if (pub.phase === "roleReveal" || pub.phase === "vote" || pub.phase === "mission") {
+            gateFor = findNextActingPlayer();
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

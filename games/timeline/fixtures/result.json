@@ -1,0 +1,30 @@
+{
+  "phase": "result",
+  "round": 4,
+  "turn": 1,
+  "timeline": [
+    { "title": "Johannes Gutenberg's Printing Press", "year": 1440, "category": "inventions" },
+    { "title": "First Modern Olympic Games in Athens", "year": 1896, "category": "history" },
+    { "title": "Disney's Snow White and the Seven Dwarfs Released", "year": 1937, "category": "movies" },
+    { "title": "Apollo 11 Moon Landing", "year": 1969, "category": "science" }
+  ],
+  "activeCard": {
+    "title": "Disney's Snow White and the Seven Dwarfs Released",
+    "year": 1937,
+    "category": "movies"
+  },
+  "lastPlacement": {
+    "player": 1,
+    "chosenSlot": 2,
+    "correctSlot": 2,
+    "correct": true,
+    "card": {
+      "title": "Disney's Snow White and the Seven Dwarfs Released",
+      "year": 1937,
+      "category": "movies"
+    }
+  },
+  "lives": [3, 2, 3],
+  "scores": [2, 2, 1],
+  "eliminated": [false, false, false]
+}

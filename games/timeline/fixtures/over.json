@@ -1,0 +1,33 @@
+{
+  "phase": "over",
+  "round": 16,
+  "turn": 0,
+  "timeline": [
+    { "title": "Johannes Gutenberg's Printing Press", "year": 1440, "category": "inventions" },
+    { "title": "First Hot Air Balloon Flight", "year": 1783, "category": "inventions" },
+    { "title": "First Modern Olympic Games in Athens", "year": 1896, "category": "history" },
+    { "title": "Disney's Snow White and the Seven Dwarfs Released", "year": 1937, "category": "movies" },
+    { "title": "Apollo 11 Moon Landing", "year": 1969, "category": "science" },
+    { "title": "Toy Story Premieres in Theaters", "year": 1995, "category": "movies" }
+  ],
+  "activeCard": {
+    "title": "Toy Story Premieres in Theaters",
+    "year": 1995,
+    "category": "movies"
+  },
+  "lastPlacement": {
+    "player": 0,
+    "chosenSlot": 5,
+    "correctSlot": 5,
+    "correct": true,
+    "card": {
+      "title": "Toy Story Premieres in Theaters",
+      "year": 1995,
+      "category": "movies"
+    }
+  },
+  "lives": [2, 0, 1],
+  "scores": [8, 4, 5],
+  "eliminated": [false, true, false],
+  "winner": 0
+}

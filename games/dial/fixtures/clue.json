@@ -1,0 +1,17 @@
+{
+  "phase": "clue",
+  "psychic": 0,
+  "poles": [
+    "Bad pizza topping",
+    "Great pizza topping"
+  ],
+  "target": 74,
+  "clue": "",
+  "dial": 50,
+  "locked": false,
+  "reveal": null,
+  "scores": [
+    4,
+    3
+  ]
+}

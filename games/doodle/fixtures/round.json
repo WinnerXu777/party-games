@@ -1,0 +1,9 @@
+{
+  "phase": "round",
+  "round": 1,
+  "task": "draw",
+  "input": "A penguin riding a skateboard downhill",
+  "submitted": [false, true, true, false],
+  "reveal": null,
+  "deadline": 52
+}
