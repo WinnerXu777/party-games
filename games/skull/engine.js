@@ -1,4 +1,4 @@
-/* Skull & Rose: rules engine. Contract: games/skull/BRIEF.md. Pure functions, no DOM, no Math.random.
+/* Thorn & Bloom: rules engine. Contract: games/skull/BRIEF.md. Pure functions, no DOM, no Math.random.
    Everyone has 3 roses and 1 skull coaster. Put one down face up on your mat, then add more or start a bid for how many coasters you can
    flip without finding a skull. The highest bidder flips their own stack first, then other players' stacks. */
 (function (root) {

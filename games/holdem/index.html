@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hold'em Night — Back Room</title>
+<meta name="description" content="No-limit Texas hold'em with play chips. Two hole cards, five on the table, best five-card hand wins the pot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Hold'em Night — Theme: Back Room (#1A1A2E dark navy, #F3EEE0 warm cream, #E4572E lamp orange, #2E8B6A green felt) */
+:root {
+  --bg: #1A1A2E;
+  --bg-deep: #10101E;
+  --panel: #22223B;
+  --text: #F3EEE0;
+  --dim: #B5B0A4;
+  --accent: #E4572E;
+  --accent-hi: #F3754E;
+  --felt: #2E8B6A;
+  --felt-deep: #1C5B44;
+  --ivory: #FAF6EC;
+  --ink: #191922;
+  --crimson: #C92A37;
+  --gold: #F4C95D;
+  --shadow: 0 14px 32px rgba(5, 5, 14, 0.62);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(75% 40% at 50% 0%, rgba(228, 87, 46, 0.24), transparent 62%),
+    radial-gradient(120% 90% at 50% 45%, var(--bg) 0%, var(--bg-deep) 100%);
+  color: var(--text);
+  font: 600 16px/1.46 "Nunito", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .disp {
+  font-family: "Abril Fatface", Georgia, serif;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+button, input, select { font-family: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(243, 238, 224, 0.28);
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  color: #FFF9F2;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 #0C0C18, 0 6px 14px rgba(0, 0, 0, 0.38);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.07); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #0C0C18; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button.ghost {
+  background: rgba(26, 26, 46, 0.8);
+  color: var(--text);
+  border-color: rgba(243, 238, 224, 0.3);
+  box-shadow: none;
+}
+button.ghost:hover:not(:disabled) { border-color: var(--accent-hi); background: rgba(38, 38, 66, 0.92); }
+button.felt-btn {
+  background: linear-gradient(180deg, #37A37D, var(--felt-deep));
+  border-color: rgba(243, 238, 224, 0.35);
+}
+button.fold-btn {
+  background: rgba(201, 42, 55, 0.22);
+  border-color: rgba(243, 130, 140, 0.55);
+  color: #FFD6DA;
+  box-shadow: none;
+}
+button.full { width: 100%; font-size: 16px; padding: 12px 18px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent-hi);
+  outline-offset: 2px;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(16, 16, 30, 0.94);
+  border-bottom: 1.5px solid rgba(228, 87, 46, 0.42);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(228, 87, 46, 0.55);
+  background: rgba(228, 87, 46, 0.14);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+}
+.back:hover { background: rgba(228, 87, 46, 0.28); }
+.pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 87, 46, 0.55);
+  background: rgba(228, 87, 46, 0.16);
+  color: #FFC3AE;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: rgba(34, 34, 59, 0.8);
+  color: var(--text);
+  border: 1.5px solid rgba(243, 238, 224, 0.3);
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 14px 68px;
+}
+.panel {
+  background: linear-gradient(180deg, rgba(34, 34, 59, 0.94), rgba(22, 22, 40, 0.97));
+  border: 1.5px solid rgba(243, 238, 224, 0.2);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.panel h2 { font-size: 20px; color: var(--gold); margin-bottom: 10px; }
+.muted { color: var(--dim); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+.err {
+  background: rgba(201, 42, 55, 0.36);
+  border: 1.5px solid #FF9EA6;
+  color: #FFF0F2;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  display: none;
+}
+.err.show { display: block; }
+
+.fixbar {
+  background: rgba(16, 16, 30, 0.92);
+  border: 1.5px dashed var(--accent);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-hi); margin-bottom: 8px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 4px 10px; font-size: 12px; box-shadow: none; }
+
+/* Oval Felt Table */
+.poker-table {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 210, 150, 0.14), transparent 62%),
+    radial-gradient(ellipse at 50% 50%, var(--felt) 0%, var(--felt-deep) 88%);
+  border: 8px solid #2D1E1B;
+  border-radius: 36px;
+  padding: 16px 12px;
+  margin-bottom: 14px;
+  box-shadow: inset 0 0 0 2px rgba(244, 201, 93, 0.42), inset 0 0 36px rgba(0, 0, 0, 0.5), var(--shadow);
+}
+.pot-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pot-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(16, 16, 30, 0.78);
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 14px;
+}
+.blinds-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 16, 30, 0.55);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Community board */
+.board-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 14px;
+  flex-wrap: nowrap;
+}
+.card-slot {
+  width: 54px;
+  height: 76px;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(243, 238, 224, 0.28);
+  background: rgba(16, 16, 30, 0.22);
+  flex-shrink: 0;
+}
+.card {
+  width: 54px;
+  height: 76px;
+  border-radius: 8px;
+  background: var(--ivory);
+  color: var(--ink);
+  border: 1.5px solid #D9D2C0;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 5px;
+  flex-shrink: 0;
+}
+.card.lg { width: 66px; height: 94px; }
+.card.red { color: var(--crimson); }
+.card.best-hi {
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 0 0 2px rgba(244, 201, 93, 0.55), 0 6px 16px rgba(0, 0, 0, 0.5);
+  transform: translateY(-4px);
+}
+.card.back {
+  padding: 0;
+  background: #22223B;
+  border-color: var(--accent);
+  overflow: hidden;
+}
+.card-corner { display: flex; flex-direction: column; align-items: center; line-height: 1; width: 16px; }
+.card-corner.bot { align-self: flex-end; transform: rotate(180deg); }
+.card-rank { font-family: "Abril Fatface", Georgia, serif; font-size: 14px; }
+.card.lg .card-rank { font-size: 17px; }
+.card-suit-sm { font-size: 11px; }
+.card-mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; opacity: 0.9; pointer-events: none; }
+.card.lg .card-mid { font-size: 28px; }
+
+/* Seats */
+.seats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.seat {
+  background: rgba(16, 16, 30, 0.78);
+  border: 1.5px solid rgba(243, 238, 224, 0.22);
+  border-radius: 12px;
+  padding: 8px 9px;
+  position: relative;
+}
+.seat.active {
+  border-color: var(--accent-hi);
+  box-shadow: 0 0 16px rgba(228, 87, 46, 0.45);
+  background: rgba(34, 34, 59, 0.92);
+}
+.seat.folded { opacity: 0.52; }
+.seat-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.seat-name { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1A1A2E;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.seat-chips { font-size: 12px; color: var(--gold); font-weight: 800; margin-top: 2px; }
+.seat-meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(228, 87, 46, 0.24);
+  color: #FFC3AE;
+}
+.tag.win { background: rgba(46, 139, 106, 0.36); color: #9CF2CF; }
+
+/* Hole cards + actions */
+.hole-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hole-cards { display: flex; gap: 8px; justify-content: center; }
+.act-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.raise-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(243, 238, 224, 0.16);
+}
+.raise-box input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 36px;
+}
+.quick-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.quick-row button { min-height: 40px; padding: 6px 4px; font-size: 12px; }
+
+/* Showdown list */
+.sd-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(16, 16, 30, 0.65);
+  border: 1.5px solid rgba(243, 238, 224, 0.18);
+  margin-bottom: 8px;
+}
+.sd-card.winner { border-color: var(--gold); background: rgba(46, 139, 106, 0.24); }
+
+/* Setup */
+.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 12px; }
+.stepper b { font-size: 26px; min-width: 36px; text-align: center; color: var(--gold); font-family: "Abril Fatface", serif; }
+.name-row { margin-bottom: 8px; }
+.name-row input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(243, 238, 224, 0.28);
+  background: rgba(16, 16, 30, 0.8);
+  color: var(--text);
+  font-size: 15px;
+}
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label.fld { display: block; font-size: 13px; color: var(--dim); margin-bottom: 4px; }
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(243, 238, 224, 0.28);
+  background: rgba(16, 16, 30, 0.9);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 8, 18, 0.8);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #252542, #151529);
+  border: 2px solid var(--accent);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sheet ul, .sheet ol { padding-left: 20px; margin: 8px 0 0; }
+.sheet li { margin-bottom: 6px; }
+.rank-table {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.rank-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(16, 16, 30, 0.55);
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(243, 238, 224, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to all games">← Games</a>
+  <span class="pill" id="phasePill">Back Room</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixBarMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play + Hand Ranking Cheat Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle" style="color:var(--gold)">How to Play Hold'em Night</h2>
+      <button class="ghost" data-close="helpSheet" aria-label="Close">Close</button>
+    </div>
+    <p class="muted small" style="margin-top:0">No-limit Texas hold'em with play chips only — no real money.</p>
+    <ul>
+      <li><strong>Blinds &amp; Deal:</strong> The dealer button (<strong>D</strong>) rotates each hand. Two seats post the small and big blinds, and everyone gets 2 private hole cards.</li>
+      <li><strong>Four Rounds:</strong> Pre-flop, Flop (3 shared cards), Turn (4th), and River (5th). On your turn, Fold, Check/Call, Raise, or go All-In.</li>
+      <li><strong>Showdown:</strong> Make the best 5-card hand from your 2 hole cards and the 5 board cards. Side pots are handled automatically for all-in players.</li>
+    </ul>
+    <h3 style="color:var(--gold);font-size:17px;margin-top:14px">Hand Rankings (Best to Lowest)</h3>
+    <div class="rank-table">
+      <div class="rank-item"><strong>1. Royal / Straight Flush</strong><span class="muted">A-K-Q-J-10 suited</span></div>
+      <div class="rank-item"><strong>2. Four of a Kind</strong><span class="muted">Four matching ranks</span></div>
+      <div class="rank-item"><strong>3. Full House</strong><span class="muted">Three of a kind + pair</span></div>
+      <div class="rank-item"><strong>4. Flush</strong><span class="muted">Any 5 of the same suit</span></div>
+      <div class="rank-item"><strong>5. Straight</strong><span class="muted">5 cards in sequence</span></div>
+      <div class="rank-item"><strong>6. Three of a Kind</strong><span class="muted">Three matching ranks</span></div>
+      <div class="rank-item"><strong>7. Two Pair</strong><span class="muted">Two different pairs</span></div>
+      <div class="rank-item"><strong>8. Pair</strong><span class="muted">Two matching ranks</span></div>
+      <div class="rank-item"><strong>9. High Card</strong><span class="muted">Highest single card</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle" style="color:var(--gold)">Table Settings</h2>
+      <button class="ghost" data-close="settingsSheet" aria-label="Close">Close</button>
+    </div>
+    <div class="setting-row">
+      <span>Table Sound Effects</span>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="setting-row">
+      <span>Reduced Motion</span>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="full" id="btnRestart">New Table / Restart</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.holdem.save.v1";
+  const PREF_KEY = "partygames.holdem.prefs.v1";
+  const PHASES = ["hand", "showdown", "handOver", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  // Web Audio SFX (card_deal, chip_stack, check_tap, all_in_push, fold_swish, pot_win)
+  let actx = null;
+  function tone(f, d, type, vol, delay) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(vol || 0.08, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    card_deal: () => { tone(340, 0.05, "sine", 0.06, 0); tone(440, 0.04, "triangle", 0.05, 0.04); },
+    chip_stack: () => { tone(1180, 0.04, "triangle", 0.06, 0); tone(1480, 0.04, "sine", 0.05, 0.03); },
+    check_tap: () => { tone(210, 0.05, "sine", 0.1, 0); tone(210, 0.05, "sine", 0.08, 0.08); },
+    all_in_push: () => { [260, 390, 520].forEach((f, i) => tone(f, 0.12, "triangle", 0.08, i * 0.05)); },
+    fold_swish: () => { tone(240, 0.09, "sine", 0.05, 0); tone(160, 0.1, "sine", 0.04, 0.05); },
+    pot_win: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.09)); }
+  };
+
+  let game = null;
+  let names = ["Rory", "Sasha", "Toby"];
+  let options = { startingChips: 1000, smallBlind: 10, blindsDoubleEvery: 8, maxHands: 0 };
+  let fixtureMode = false;
+  let fixturePhase = "hand";
+  let fixtureData = null;
+
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+
+  let gateFor = null;
+  let peekOpen = false;
+  let raiseDraft = 0;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(v, i) { return (v && v.names && v.names[i]) || names[i] || ("Seat " + (i + 1)); }
+  function suitSym(s) { return { hearts: "♥", diamonds: "♦", clubs: "♣", spades: "♠" }[s] || "♠"; }
+  function isRed(s) { return s === "hearts" || s === "diamonds"; }
+  function cardKey(c) { return c ? (c.rank + ":" + c.suit) : ""; }
+
+  function cardBackSvg() {
+    return `<svg viewBox="0 0 66 94" width="100%" height="100%" aria-hidden="true" style="display:block">
+      <rect x="1" y="1" width="64" height="92" rx="7" fill="#1E1E36" stroke="#E4572E" stroke-width="2"/>
+      <rect x="6" y="6" width="54" height="82" rx="4" fill="none" stroke="#F4C95D" stroke-width="1" opacity="0.65"/>
+      <polygon points="33,26 45,47 33,68 21,47" fill="#E4572E" opacity="0.85"/>
+      <circle cx="33" cy="47" r="6" fill="#F4C95D"/>
+    </svg>`;
+  }
+
+  function renderCard(c, opts) {
+    const lg = opts && opts.lg;
+    const hi = opts && opts.hi;
+    const cls = "card" + (lg ? " lg" : "") + (hi ? " best-hi" : "");
+    if (!c) return `<div class="${cls} back" aria-label="Hidden card">${cardBackSvg()}</div>`;
+    const sym = suitSym(c.suit);
+    return `<div class="${cls} ${isRed(c.suit) ? "red" : ""}" aria-label="${esc(c.rank + " of " + c.suit)}">
+      <div class="card-corner"><span class="card-rank">${esc(c.rank)}</span><span class="card-suit-sm">${sym}</span></div>
+      <div class="card-mid">${sym}</div>
+      <div class="card-corner bot"><span class="card-rank">${esc(c.rank)}</span><span class="card-suit-sm">${sym}</span></div>
+    </div>`;
+  }
+
+  function saveLocal() {
+    if (!game || inGameRoom()) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    if (inGameRoom()) return game.view();
+    const pub = game.view(null);
+    if (pub.phase === "hand" && typeof pub.turn === "number") return game.view(pub.turn);
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "dealt" || ev.type === "boardCards") sfx.card_deal();
+      else if (ev.type === "action") {
+        if (ev.kind === "fold") sfx.fold_swish();
+        else if (ev.kind === "check") sfx.check_tap();
+        else if (ev.kind === "allin") sfx.all_in_push();
+        else sfx.chip_stack();
+      } else if (ev.type === "potAwarded" || ev.type === "gameOver") sfx.pot_win();
+    });
+  }
+
+  function doAct(seat, action) {
+    showErr("");
+    if (inGameRoom()) { game.act(game.me, action); return; }
+    if (fixtureMode) {
+      sfx.chip_stack();
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const prev = game.view(null);
+      const events = game.act(seat, action);
+      saveLocal();
+      handleEvents(events);
+      const next = game.view(null);
+      peekOpen = false;
+      if (next.phase === "hand" && typeof next.turn === "number" && (next.phase !== prev.phase || next.turn !== seat)) {
+        gateFor = next.turn;
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move is not allowed.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    peekOpen = true;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      gateFor = null;
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Back Room";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "holdem";
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:16px">
+        <div style="display:inline-flex;gap:6px;margin-bottom:10px">
+          ${renderCard({ rank: "A", suit: "spades" })}
+          ${renderCard({ rank: "A", suit: "hearts" })}
+        </div>
+        <h1 style="font-size:clamp(32px,9vw,46px);color:var(--text);text-shadow:0 4px 18px rgba(0,0,0,0.6)">Hold'em Night</h1>
+        <p class="muted" style="margin:6px auto 0;max-width:38ch">Two hole cards, five on the felt, play chips only — no real money.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Seats at the Table (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+        </div>
+        ${names.map((nm, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(nm)}" data-pidx="${i}" aria-label="Player ${i + 1} name" placeholder="Player ${i + 1}">
+          </div>`).join("")}
+      </div>
+
+      <div class="panel">
+        <h2>Table Options</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optChips">Starting Chips</label>
+            <select id="optChips">
+              ${[500, 1000, 2000, 5000].map(c => `<option value="${c}" ${options.startingChips === c ? "selected" : ""}>${c} chips</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optSB">Starting Blinds</label>
+            <select id="optSB">
+              ${[5, 10, 25, 50].map(b => `<option value="${b}" ${options.smallBlind === b ? "selected" : ""}>${b} / ${b * 2}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optDouble">Blinds Double</label>
+            <select id="optDouble">
+              <option value="0" ${options.blindsDoubleEvery === 0 ? "selected" : ""}>Never</option>
+              ${[4, 8, 12].map(d => `<option value="${d}" ${options.blindsDoubleEvery === d ? "selected" : ""}>Every ${d} hands</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optMaxH">Hand Limit</label>
+            <select id="optMaxH">
+              <option value="0" ${options.maxHands === 0 ? "selected" : ""}>Last standing</option>
+              ${[10, 20, 30].map(h => `<option value="${h}" ${options.maxHands === h ? "selected" : ""}>${h} hands</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${hasEngine ? `<button class="full" id="btnStart">Deal the First Hand</button>` : ""}
+        <button class="ghost full" id="btnPreview">Preview Fixtures</button>
+      </div>`;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => {
+      if (names.length < 8) {
+        const pool = ["Rory", "Sasha", "Toby", "Mina", "Kieran", "Jules", "Owen", "Nadia"];
+        names.push(pool[names.length] || ("Player " + (names.length + 1)));
+        render();
+      }
+    };
+    $app.querySelectorAll("[data-pidx]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.pidx] = inp.value; }; });
+    document.getElementById("optChips").onchange = e => { options.startingChips = +e.target.value; };
+    document.getElementById("optSB").onchange = e => { options.smallBlind = +e.target.value; };
+    document.getElementById("optDouble").onchange = e => { options.blindsDoubleEvery = +e.target.value; };
+    document.getElementById("optMaxH").onchange = e => { options.maxHands = +e.target.value; };
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) {
+      startBtn.onclick = () => {
+        showErr("");
+        const cleanNames = names.map((n, i) => (n || "").trim() || ("Player " + (i + 1)));
+        names = cleanNames;
+        game = PartyGames.createLocal(window.GameEngine, { players: cleanNames.length, names: cleanNames, options });
+        saveLocal();
+        peekOpen = false;
+        const v0 = game.view(null);
+        gateFor = v0.phase === "hand" && typeof v0.turn === "number" ? v0.turn : null;
+        sfx.card_deal();
+        render();
+      };
+    }
+    document.getElementById("btnPreview").onclick = () => loadFixture("hand");
+  }
+
+  function renderGate(v, seat) {
+    $pill.textContent = "Pass the Phone";
+    $app.innerHTML = `
+      <div class="panel center" style="padding:28px 18px">
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Hand #${v.hand} · ${esc(v.round)}</div>
+        <h2 style="font-size:28px;margin:8px 0">Pass to ${esc(pname(v, seat))}</h2>
+        <p class="muted" style="margin:0 0 20px">Keep your two hole cards hidden from the rest of the table.</p>
+        <button class="full" id="btnRevealGate">I'm ${esc(pname(v, seat))} — Take My Turn</button>
+      </div>`;
+    document.getElementById("btnRevealGate").onclick = () => { gateFor = null; peekOpen = false; render(); };
+  }
+
+  function renderFeltTable(v, winBestSet) {
+    const boardSlots = [];
+    for (let i = 0; i < 5; i++) {
+      const c = v.board && v.board[i];
+      boardSlots.push(c ? renderCard(c, { hi: winBestSet && winBestSet.has(cardKey(c)) }) : `<div class="card-slot" aria-hidden="true"></div>`);
+    }
+    const sideNote = v.sidePots && v.sidePots.length > 1
+      ? `<span class="blinds-pill">${v.sidePots.map((sp, idx) => (idx === 0 ? "Main " : "Side " + idx + " ") + sp.amount).join(" · ")}</span>`
+      : "";
+
+    return `
+      <div class="poker-table">
+        <div class="pot-banner">
+          <span class="pot-pill">Pot: ${v.pot} chips</span>
+          <span class="blinds-pill">Blinds ${v.blinds.small}/${v.blinds.big}</span>
+          ${sideNote}
+        </div>
+        <div class="board-row" aria-label="Community cards">${boardSlots.join("")}</div>
+        <div class="seats-grid">
+          ${v.chips.map((ch, i) => {
+            const isAct = v.phase === "hand" && v.turn === i;
+            const fld = v.folded && v.folded[i];
+            const ai = v.allIn && v.allIn[i];
+            const bet = (v.bets && v.bets[i]) || 0;
+            const out = !(v.inHand && v.inHand[i]) && ch === 0;
+            const wonRec = v.winners && v.winners.find(w => w.player === i);
+            return `<div class="seat ${isAct ? "active" : ""} ${fld || out ? "folded" : ""}">
+              <div class="seat-top">
+                <span class="seat-name">${esc(pname(v, i))}${v.me === i ? " (You)" : ""}</span>
+                ${v.button === i ? `<span class="d-btn" title="Dealer button">D</span>` : ""}
+              </div>
+              <div class="seat-chips">${ch} chips</div>
+              <div class="seat-meta">
+                ${wonRec ? `<span class="tag win">+${wonRec.amount}</span>`
+                  : out ? "Eliminated"
+                  : ai ? `<span class="tag">All-In${bet ? " · " + bet : ""}</span>`
+                  : fld ? "Folded"
+                  : bet > 0 ? ("Bet: " + bet) : "In hand"}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }
+
+  function renderHand(v) {
+    $pill.textContent = `Hand ${v.hand} · ${String(v.round || "preflop").toUpperCase()}`;
+    const actingSeat = inGameRoom() ? v.me : v.turn;
+    const isMyTurn = inGameRoom() ? (v.turn === v.me && v.legal && v.legal.length > 0) : (typeof v.turn === "number" && v.legal && v.legal.length > 0);
+    const showHole = inGameRoom() || peekOpen;
+    const myCards = v.myCards || [];
+
+    const holeHtml = myCards.length ? `
+      <div class="panel">
+        <div class="hole-bar">
+          <div>
+            <div class="small muted" style="text-transform:uppercase;letter-spacing:0.1em">${esc(pname(v, v.me != null ? v.me : 0))}'s Cards</div>
+            <div class="small muted" style="margin-top:2px">${inGameRoom() ? "Visible only on your phone" : (showHole ? "Tap Hide before passing" : "Tap Peek to view your cards")}</div>
+          </div>
+          <div class="hole-cards">
+            ${showHole ? myCards.map(c => renderCard(c, { lg: true })).join("") : renderCard(null, { lg: true }) + renderCard(null, { lg: true })}
+          </div>
+          ${inGameRoom() ? "" : `<button class="ghost" id="btnPeek">${showHole ? "Hide" : "Peek"}</button>`}
+        </div>
+      </div>` : "";
+
+    let actionHtml = "";
+    if (isMyTurn) {
+      const leg = v.legal || [];
+      const canRaise = leg.includes("raise");
+      const canAllIn = leg.includes("allin");
+      const minR = v.minRaise || 0;
+      const maxR = v.maxRaise || minR;
+      if (raiseDraft < minR || raiseDraft > maxR) raiseDraft = minR;
+      const myBet = (v.bets && v.bets[actingSeat]) || 0;
+      const toCall = v.toCall || 0;
+      const halfPot = Math.max(minR, Math.min(maxR, myBet + toCall + Math.round((v.pot + toCall) / 2)));
+      const fullPot = Math.max(minR, Math.min(maxR, myBet + toCall + v.pot + toCall));
+
+      actionHtml = `
+        <div class="panel">
+          <div class="small muted center" style="text-transform:uppercase;letter-spacing:0.1em">${esc(pname(v, v.turn))}'s Action${toCall > 0 ? " · " + toCall + " to call" : ""}</div>
+          <div class="act-row">
+            <button class="fold-btn" id="btnFold" ${leg.includes("fold") ? "" : "disabled"}>Fold</button>
+            ${leg.includes("check")
+              ? `<button class="felt-btn" id="btnCheck">Check</button>`
+              : `<button class="felt-btn" id="btnCall" ${leg.includes("call") ? "" : "disabled"}>Call ${toCall}</button>`}
+            <button id="btnAllIn" ${canAllIn ? "" : "disabled"}>All-In</button>
+          </div>
+          ${canRaise ? `
+            <div class="raise-box">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+                <span class="small muted">Raise to (total this round)</span>
+                <strong style="color:var(--gold);font-size:18px" id="raiseReadout">${raiseDraft} chips</strong>
+              </div>
+              <input type="range" id="raiseSlider" min="${minR}" max="${maxR}" step="${Math.max(1, v.blinds.small)}" value="${raiseDraft}" aria-label="Raise amount">
+              <div class="quick-row">
+                <button class="ghost" data-q="${minR}">Min</button>
+                <button class="ghost" data-q="${halfPot}">½ Pot</button>
+                <button class="ghost" data-q="${fullPot}">Pot</button>
+                <button class="ghost" data-q="${maxR}">All-In</button>
+              </div>
+              <button class="full" id="btnRaise">Raise to ${raiseDraft}</button>
+            </div>` : ""}
+        </div>`;
+    } else {
+      const who = typeof v.turn === "number" ? pname(v, v.turn) : "table";
+      actionHtml = `
+        <div class="panel center" style="padding:18px">
+          <p style="margin:0">Waiting for <strong>${esc(who)}</strong>…</p>
+        </div>`;
+    }
+
+    $app.innerHTML = renderFeltTable(v, null) + holeHtml + actionHtml;
+
+    const pk = document.getElementById("btnPeek");
+    if (pk) pk.onclick = () => { peekOpen = !peekOpen; render(); };
+    if (isMyTurn) {
+      const bFold = document.getElementById("btnFold");
+      const bCheck = document.getElementById("btnCheck");
+      const bCall = document.getElementById("btnCall");
+      const bAllIn = document.getElementById("btnAllIn");
+      if (bFold) bFold.onclick = () => doAct(actingSeat, { type: "fold" });
+      if (bCheck) bCheck.onclick = () => doAct(actingSeat, { type: "check" });
+      if (bCall) bCall.onclick = () => doAct(actingSeat, { type: "call" });
+      if (bAllIn && !bAllIn.disabled) bAllIn.onclick = () => doAct(actingSeat, { type: "allin" });
+
+      const slider = document.getElementById("raiseSlider");
+      const bRaise = document.getElementById("btnRaise");
+      if (slider && bRaise) {
+        const setR = val => {
+          raiseDraft = Math.max(v.minRaise, Math.min(v.maxRaise, Math.round(val)));
+          slider.value = raiseDraft;
+          document.getElementById("raiseReadout").textContent = raiseDraft + " chips";
+          bRaise.textContent = "Raise to " + raiseDraft;
+        };
+        slider.oninput = () => setR(+slider.value);
+        $app.querySelectorAll("[data-q]").forEach(q => q.onclick = () => setR(+q.dataset.q));
+        bRaise.onclick = () => doAct(actingSeat, raiseDraft >= v.maxRaise ? { type: "allin" } : { type: "raise", to: raiseDraft });
+      }
+    }
+  }
+
+  function renderShowdownOrOver(v) {
+    const isShowdown = v.phase === "showdown";
+    $pill.textContent = isShowdown ? `Hand ${v.hand} · Showdown` : `Hand ${v.hand} · Result`;
+    const winBestSet = new Set();
+    if (v.showdown) {
+      v.showdown.filter(s => s.won).forEach(s => (s.best || []).forEach(c => winBestSet.add(cardKey(c))));
+    }
+    const leadSeat = (v.chips.some((c, i) => c > 0 || (v.inHand && v.inHand[i]))) ? v.button : 0;
+    const canNext = !inGameRoom() || v.me === leadSeat;
+
+    const winnersLine = (v.winners || []).map(w => `${esc(pname(v, w.player))} wins ${w.amount} chips`).join(" · ");
+
+    const sdHtml = v.showdown ? `
+      <div class="panel">
+        <h2>Showdown</h2>
+        ${v.showdown.map(row => `
+          <div class="sd-card ${row.won ? "winner" : ""}">
+            <div>
+              <strong>${esc(pname(v, row.player))}</strong>
+              <div class="small" style="color:${row.won ? "var(--gold)" : "var(--dim)"}">${esc(row.handName)}${row.won ? " · +" + row.amount + " chips" : ""}</div>
+            </div>
+            <div class="hole-cards">
+              ${(row.cards || []).map(c => renderCard(c, { hi: row.won && winBestSet.has(cardKey(c)) })).join("")}
+            </div>
+          </div>`).join("")}
+      </div>` : `
+      <div class="panel center">
+        <h2 style="margin-bottom:6px">Pot Awarded</h2>
+        <p style="margin:0;font-size:18px;color:var(--gold);font-weight:800">${winnersLine}</p>
+        <p class="muted small" style="margin:4px 0 0">Everyone else folded.</p>
+      </div>`;
+
+    $app.innerHTML = renderFeltTable(v, winBestSet) + sdHtml + `
+      <div class="panel center">
+        ${canNext
+          ? `<button class="full" id="btnNext">Deal Next Hand</button>`
+          : `<p class="muted" style="margin:4px 0">Waiting for <strong>${esc(pname(v, leadSeat))}</strong> to deal the next hand…</p>`}
+      </div>`;
+
+    const nx = document.getElementById("btnNext");
+    if (nx) nx.onclick = () => doAct(leadSeat, { type: "next" });
+  }
+
+  function renderOver(v) {
+    $pill.textContent = "Final Standings";
+    const order = v.chips.map((c, i) => ({ i, c, name: pname(v, i) })).sort((a, b) => b.c - a.c);
+    $app.innerHTML = `
+      <div class="panel center" style="padding:24px 16px">
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Table Complete · ${v.hand} Hands</div>
+        <h1 style="font-size:34px;color:var(--gold);margin:8px 0">${esc(pname(v, v.winner))} Wins!</h1>
+        <p class="muted small" style="margin:0 0 18px">Play chips only — no real money.</p>
+        <div style="text-align:left;margin-bottom:18px">
+          ${order.map((row, idx) => `
+            <div class="sd-card ${idx === 0 ? "winner" : ""}">
+              <span><strong>#${idx + 1} ${esc(row.name)}</strong></span>
+              <span style="color:var(--gold);font-weight:800">${row.c} chips</span>
+            </div>`).join("")}
+        </div>
+        ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Again</button>`}
+      </div>`;
+    const pa = document.getElementById("btnPlayAgain");
+    if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; render(); };
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) { renderSetup(); return; }
+    if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "hand") {
+      renderGate(v, gateFor);
+      return;
+    }
+    if (v.phase === "hand") renderHand(v);
+    else if (v.phase === "showdown" || v.phase === "handOver") renderShowdownOrOver(v);
+    else if (v.phase === "over") renderOver(v);
+    else renderSetup();
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    closeSheet("settingsSheet");
+    if (inGameRoom()) return;
+    clearSave(); game = null; fixtureMode = false; gateFor = null; render();
+  };
+
+  // Boot
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "holdem" && window.RoomShell &&
+    RoomShell.boot("holdem", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+
+  if (!inRoom) {
+    if (!roomMode && window.GameEngine && window.GameEngine.id === "holdem") {
+      try {
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (saved) {
+          game = PartyGames.loadLocal(window.GameEngine, saved);
+          const v0 = game.view(null);
+          if (v0 && v0.names) names = v0.names.slice();
+        }
+      } catch (e) { clearSave(); game = null; }
+    }
+    render();
+  }
+})();
+</script>
+</body>
+</html>

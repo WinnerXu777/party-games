@@ -1,0 +1,36 @@
+{
+  "id": "blackjack",
+  "phase": "payout",
+  "round": 2,
+  "rounds": 10,
+  "me": 0,
+  "turn": null,
+  "names": ["Clara", "Devon", "Sora"],
+  "options": { "rounds": 10, "startingChips": 500, "minBet": 10, "maxBet": 100 },
+  "chips": [540, 530, 500],
+  "out": [false, false, false],
+  "shoeLeft": 191,
+  "bets": [40, 20, 50],
+  "ready": [true, true, true],
+  "hands": [
+    [{ "cards": [{ "rank": "8", "suit": "spades" }, { "rank": "J", "suit": "clubs" }], "bet": 40, "state": "stood", "total": 18, "soft": false }],
+    [{ "cards": [{ "rank": "A", "suit": "diamonds" }, { "rank": "K", "suit": "clubs" }], "bet": 20, "state": "blackjack", "total": 21, "soft": true }],
+    [{ "cards": [{ "rank": "10", "suit": "hearts" }, { "rank": "7", "suit": "clubs" }], "bet": 50, "state": "stood", "total": 17, "soft": false }]
+  ],
+  "dealer": {
+    "cards": [
+      { "rank": "6", "suit": "diamonds" },
+      { "rank": "10", "suit": "spades" },
+      { "rank": "7", "suit": "hearts" }
+    ],
+    "hidden": false,
+    "total": 23,
+    "soft": false
+  },
+  "myActions": [],
+  "outcome": [
+    [{ "result": "win", "net": 40 }],
+    [{ "result": "blackjack", "net": 30 }],
+    [{ "result": "win", "net": 50 }]
+  ]
+}

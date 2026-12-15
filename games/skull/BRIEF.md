@@ -1,4 +1,4 @@
-# Skull & Rose
+# Thorn & Bloom
 
 **Players:** 3 to 6   **Modes:** pass the phone, own phones (room code, later)
 **Category:** Push-Your-Luck

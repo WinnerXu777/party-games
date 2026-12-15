@@ -378,7 +378,7 @@ const G = [
   sfx: ["firework_launch", "firework_burst", "fuse_hiss", "hint_ping", "discard_whoosh", "finale"]
 },
 {
-  id: "missions", name: "Secret Missions", min: 5, max: 10, modes: ["pass", "room"],
+  id: "missions", name: "Operation Redact", min: 5, max: 10, modes: ["pass", "room"],
   pitch: "Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.",
   theme: {name: "Classified briefing", bg: "#2E3A46", ink: "#E9EDF2", accent: "#C23B3B", extra: "#4A5968", display: "Oswald", body: "Nunito", vibe: "A classified briefing room: slate grey, redacted black bars, red stamps, blueprint maps, condensed stencil type."},
   rules: [

@@ -1,0 +1,35 @@
+{
+  "id": "minigolf",
+  "phase": "over",
+  "hole": 9,
+  "holes": 9,
+  "me": 0,
+  "turn": null,
+  "names": ["Pip", "Sunny", "Bram"],
+  "options": { "holes": 9, "course": "garden" },
+  "course": {
+    "name": "Grand Gazebo Finale",
+    "w": 100,
+    "h": 160,
+    "par": 4,
+    "tee": [50, 148],
+    "cup": [50, 18],
+    "cupRadius": 3.2,
+    "ballRadius": 1.6,
+    "walls": [[0, 118, 64, 118], [36, 86, 100, 86], [0, 52, 62, 52]],
+    "sand": [[68, 92, 26, 20]],
+    "water": [[6, 58, 24, 22]],
+    "bumpers": [[78, 68, 5]]
+  },
+  "balls": [[50, 18], [50, 18], [50, 18]],
+  "strokes": [4, 5, 4],
+  "done": [true, true, true],
+  "scorecard": [
+    [2, 2, 3, 3, 3, 3, 4, 4, 4],
+    [3, 3, 4, 3, 4, 3, 5, 4, 5],
+    [2, 3, 3, 4, 3, 4, 4, 5, 4]
+  ],
+  "pars": [2, 2, 3, 3, 3, 3, 4, 4, 4],
+  "totals": [28, 34, 32],
+  "winner": 0
+}

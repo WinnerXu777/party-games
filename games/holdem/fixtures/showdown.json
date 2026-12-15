@@ -1,0 +1,64 @@
+{
+  "id": "holdem",
+  "phase": "showdown",
+  "round": "river",
+  "hand": 3,
+  "me": 0,
+  "turn": null,
+  "button": 1,
+  "names": ["Rory", "Sasha", "Toby"],
+  "options": { "startingChips": 1000, "smallBlind": 10, "blindsDoubleEvery": 8, "maxHands": 0 },
+  "board": [
+    { "rank": "A", "suit": "spades" },
+    { "rank": "10", "suit": "hearts" },
+    { "rank": "7", "suit": "spades" },
+    { "rank": "2", "suit": "clubs" },
+    { "rank": "4", "suit": "spades" }
+  ],
+  "pot": 360,
+  "sidePots": [],
+  "chips": [1220, 820, 960],
+  "bets": [0, 0, 0],
+  "committed": [160, 160, 40],
+  "folded": [false, false, true],
+  "allIn": [false, false, false],
+  "inHand": [true, true, true],
+  "blinds": { "small": 10, "big": 20 },
+  "myCards": [
+    { "rank": "K", "suit": "spades" },
+    { "rank": "Q", "suit": "spades" }
+  ],
+  "toCall": 0,
+  "legal": [],
+  "winners": [{ "player": 0, "amount": 360 }],
+  "showdown": [
+    {
+      "player": 0,
+      "cards": [{ "rank": "K", "suit": "spades" }, { "rank": "Q", "suit": "spades" }],
+      "handName": "Flush",
+      "best": [
+        { "rank": "A", "suit": "spades" },
+        { "rank": "K", "suit": "spades" },
+        { "rank": "Q", "suit": "spades" },
+        { "rank": "7", "suit": "spades" },
+        { "rank": "4", "suit": "spades" }
+      ],
+      "won": true,
+      "amount": 360
+    },
+    {
+      "player": 1,
+      "cards": [{ "rank": "A", "suit": "hearts" }, { "rank": "J", "suit": "diamonds" }],
+      "handName": "Pair",
+      "best": [
+        { "rank": "A", "suit": "spades" },
+        { "rank": "A", "suit": "hearts" },
+        { "rank": "J", "suit": "diamonds" },
+        { "rank": "10", "suit": "hearts" },
+        { "rank": "7", "suit": "spades" }
+      ],
+      "won": false,
+      "amount": 0
+    }
+  ]
+}

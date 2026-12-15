@@ -520,6 +520,8 @@
   </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/words.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script>
 (function () {
@@ -620,9 +622,13 @@
     return 0;
   }
 
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "spymasterClue") {
       const p = findActingPlayerForPhase(pub);
@@ -643,6 +649,11 @@
   function doAct(p, action) {
     showErr("");
     stopPeek();
+    if (inGameRoom()) {
+      game.act(game.me, action);
+      if (action.type === "clue") { clueWordInput = ""; clueCountInput = 2; }
+      return;
+    }
     if (fixtureMode) {
       const idx = PHASES.indexOf(fixturePhase);
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
@@ -809,54 +820,62 @@
   }
 
   function renderView(v) {
-    if (v.phase === "spymasterClue" && gateForTeam) {
+    if (!inGameRoom() && v.phase === "spymasterClue" && gateForTeam) {
       renderSpymasterGate(gateForTeam);
       return;
     }
 
     const rem = v.remaining || { red: 9, blue: 8 };
     const isRedTurn = v.turnTeam === "red";
+    const pNames = (v.names && v.names.length) ? v.names : names;
 
     if (v.phase === "teamSetup") {
       $pill.textContent = "Team Setup";
-      const redList = names.filter((_, i) => i % 2 === 0);
-      const blueList = names.filter((_, i) => i % 2 === 1);
+      const redList = pNames.map((n, i) => ({ n, i })).filter(x => x.i % 2 === 0);
+      const blueList = pNames.map((n, i) => ({ n, i })).filter(x => x.i % 2 === 1);
+      const smRed = (v.spymasters && v.spymasters.red != null) ? v.spymasters.red : 0;
+      const smBlue = (v.spymasters && v.spymasters.blue != null) ? v.spymasters.blue : 1;
+      const canControl = !inGameRoom() || v.me === 0;
       $app.innerHTML = `
         <div class="dossier-card">
           ${paperclipSvg()}
           <span class="stamp">Briefing</span>
           <h2>Team &amp; Spymaster Setup</h2>
-          <p class="small muted">Red goes first (9 agents) and Blue has 8 agents. Assign teams automatically or tap a player to appoint them Spymaster.</p>
+          <p class="small muted">First team has 9 agents, the other has 8. ${canControl ? "Appoint spymasters or start the board." : "Waiting for host to deal the board…"}</p>
           <div class="teams-grid">
             <div class="team-col red">
               <strong style="color:var(--red)">RED AGENCY</strong>
-              ${redList.map((n, idx) => `
+              ${redList.map(x => `
                 <div class="roster-item">
-                  <span>${esc(n)}</span>
-                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="red" data-sm-idx="${idx * 2}">${idx === 0 ? "★ SM" : "Make SM"}</button>
+                  <span>${esc(x.n)}</span>
+                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="red" data-sm-idx="${x.i}" ${canControl ? "" : "disabled"}>${x.i === smRed ? "★ SM" : "Make SM"}</button>
                 </div>`).join("")}
             </div>
             <div class="team-col blue">
               <strong style="color:var(--blue)">BLUE AGENCY</strong>
-              ${blueList.map((n, idx) => `
+              ${blueList.map(x => `
                 <div class="roster-item">
-                  <span>${esc(n)}</span>
-                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="blue" data-sm-idx="${idx * 2 + 1}">${idx === 0 ? "★ SM" : "Make SM"}</button>
+                  <span>${esc(x.n)}</span>
+                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="blue" data-sm-idx="${x.i}" ${canControl ? "" : "disabled"}>${x.i === smBlue ? "★ SM" : "Make SM"}</button>
                 </div>`).join("")}
             </div>
           </div>
-          <button class="btn-ink full" id="btnAssign">Assign Teams &amp; Deal Board</button>
+          ${canControl ? `<button class="btn-ink full" id="btnAssign">Assign Teams &amp; Deal Board</button>` : ""}
         </div>`;
-      $app.querySelectorAll("[data-sm-team]").forEach(b => {
-        b.onclick = () => doAct(0, { type: "chooseSpymaster", team: b.dataset.smTeam, player: +b.dataset.smIdx });
-      });
-      document.getElementById("btnAssign").onclick = () => doAct(0, { type: "assign" });
+      if (canControl) {
+        $app.querySelectorAll("[data-sm-team]").forEach(b => {
+          b.onclick = () => doAct(0, { type: "chooseSpymaster", team: b.dataset.smTeam, player: +b.dataset.smIdx });
+        });
+        document.getElementById("btnAssign").onclick = () => doAct(0, { type: "assign" });
+      }
       return;
     }
 
     if (v.phase === "spymasterClue") {
       $pill.textContent = (isRedTurn ? "Red" : "Blue") + " Clue";
       const grid = v.grid || [];
+      const isMyClueTurn = !inGameRoom() || (v.role === "spymaster" && v.team === v.turnTeam);
+      const showKeyOnGrid = (inGameRoom() && v.role === "spymaster") || peeking;
       const errMsg = clueWordInput ? validateClue(clueWordInput, grid) : "";
       const canSubmit = clueWordInput.trim().length > 0 && !errMsg;
 
@@ -870,10 +889,11 @@
         <div class="dossier-card">
           ${paperclipSvg()}
           <span class="stamp ${isRedTurn ? "" : "blue"}">${isRedTurn ? "Red" : "Blue"} Spymaster</span>
-          <p class="small muted" style="margin:4px 0 10px">Hold the button below to peek at the secret color key. Release to hide it immediately.</p>
-          <button class="peek-hold full ${peeking ? "peeking" : ""}" id="btnHoldPeek" aria-pressed="${peeking}">
-            ${peeking ? "KEY VISIBLE — RELEASE TO HIDE" : "HOLD TO PEEK AT SECRET KEY"}
-          </button>
+          ${!inGameRoom() ? `
+            <p class="small muted" style="margin:4px 0 10px">Hold the button below to peek at the secret color key. Release to hide it immediately.</p>
+            <button class="peek-hold full ${peeking ? "peeking" : ""}" id="btnHoldPeek" aria-pressed="${peeking}">
+              ${peeking ? "KEY VISIBLE — RELEASE TO HIDE" : "HOLD TO PEEK AT SECRET KEY"}
+            </button>` : `<p class="small muted" style="margin:4px 0 10px">You are a <strong>${esc(v.team)} ${esc(v.role)}</strong>.</p>`}
 
           <div class="grid-5x5" aria-label="Word grid">
             ${grid.map(cell => {
@@ -882,7 +902,7 @@
               if (cell.revealedAs) {
                 cls = "rev-" + cell.revealedAs;
                 mark = tileBadge(cell.revealedAs);
-              } else if (peeking && cell.key) {
+              } else if (showKeyOnGrid && cell.key) {
                 cls = "key-" + cell.key;
                 mark = cell.key === "assassin" ? "☠" : cell.key.toUpperCase();
               }
@@ -893,58 +913,59 @@
             }).join("")}
           </div>
 
-          <h2>Transmit Clue</h2>
-          <div class="clue-form">
-            <input type="text" id="clueWord" placeholder="One-word clue" maxlength="24" value="${esc(clueWordInput)}" autocomplete="off" aria-label="Clue word">
-            <select id="clueCount" aria-label="Clue count">
-              ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}" ${clueCountInput === n ? "selected" : ""}>${n}</option>`).join("")}
-            </select>
-          </div>
-          <div class="val-hint" id="clueErr">${esc(errMsg)}</div>
-          <button class="${isRedTurn ? "btn-red" : "btn-blue"} full" id="btnSendClue" ${canSubmit ? "" : "disabled"}>
-            Stamp Clue &amp; Hand to Operatives
-          </button>
+          ${isMyClueTurn ? `
+            <h2>Transmit Clue</h2>
+            <div class="clue-form">
+              <input type="text" id="clueWord" placeholder="One-word clue" maxlength="24" value="${esc(clueWordInput)}" autocomplete="off" aria-label="Clue word">
+              <select id="clueCount" aria-label="Clue count">
+                ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}" ${clueCountInput === n ? "selected" : ""}>${n}</option>`).join("")}
+              </select>
+            </div>
+            <div class="val-hint" id="clueErr">${esc(errMsg)}</div>
+            <button class="${isRedTurn ? "btn-red" : "btn-blue"} full" id="btnSendClue" ${canSubmit ? "" : "disabled"}>
+              Stamp Clue &amp; Hand to Operatives
+            </button>`
+          : `<p class="center small muted" style="margin:12px 0 0">Waiting for the <strong>${isRedTurn ? "Red" : "Blue"} Spymaster</strong> to transmit a clue…</p>`}
         </div>`;
 
       const holdBtn = document.getElementById("btnHoldPeek");
-      const startPeek = () => {
-        if (peeking) return;
-        peeking = true;
-        sfx.flip();
-        render();
-        // Auto-hide safety after 8 seconds even if pointerup is missed
-        peekTimer = setTimeout(() => { stopPeek(); render(); }, 8000);
-      };
-      const endPeek = () => {
-        if (!peeking) return;
-        stopPeek();
-        render();
-      };
-      holdBtn.addEventListener("pointerdown", e => { e.preventDefault(); startPeek(); });
-      holdBtn.addEventListener("pointerup", endPeek);
-      holdBtn.addEventListener("pointerleave", endPeek);
-      holdBtn.addEventListener("pointercancel", endPeek);
-      holdBtn.addEventListener("blur", endPeek);
-      holdBtn.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); startPeek(); } });
-      holdBtn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") endPeek(); });
+      if (holdBtn) {
+        const startPeek = () => {
+          if (peeking) return;
+          peeking = true;
+          sfx.flip();
+          render();
+          peekTimer = setTimeout(() => { stopPeek(); render(); }, 8000);
+        };
+        const endPeek = () => { if (!peeking) return; stopPeek(); render(); };
+        holdBtn.addEventListener("pointerdown", e => { e.preventDefault(); startPeek(); });
+        holdBtn.addEventListener("pointerup", endPeek);
+        holdBtn.addEventListener("pointerleave", endPeek);
+        holdBtn.addEventListener("pointercancel", endPeek);
+        holdBtn.addEventListener("blur", endPeek);
+        holdBtn.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); startPeek(); } });
+        holdBtn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") endPeek(); });
+      }
 
-      const inp = document.getElementById("clueWord");
-      inp.addEventListener("input", () => {
-        clueWordInput = inp.value;
-        sfx.type();
-        const err = validateClue(clueWordInput, grid);
-        const errEl = document.getElementById("clueErr");
-        const subBtn = document.getElementById("btnSendClue");
-        if (errEl) errEl.textContent = clueWordInput ? err : "";
-        if (subBtn) subBtn.disabled = !(clueWordInput.trim().length > 0 && !err);
-      });
-      document.getElementById("clueCount").onchange = e => { clueCountInput = +e.target.value; };
-      document.getElementById("btnSendClue").onclick = () => {
-        const err = validateClue(clueWordInput, grid);
-        if (err) { showErr(err); return; }
-        const p = game ? findActingPlayerForPhase(game.view(null)) : 0;
-        doAct(p, { type: "clue", word: clueWordInput.trim().toUpperCase(), count: clueCountInput });
-      };
+      if (isMyClueTurn) {
+        const inp = document.getElementById("clueWord");
+        inp.addEventListener("input", () => {
+          clueWordInput = inp.value;
+          sfx.type();
+          const err = validateClue(clueWordInput, grid);
+          const errEl = document.getElementById("clueErr");
+          const subBtn = document.getElementById("btnSendClue");
+          if (errEl) errEl.textContent = clueWordInput ? err : "";
+          if (subBtn) subBtn.disabled = !(clueWordInput.trim().length > 0 && !err);
+        });
+        document.getElementById("clueCount").onchange = e => { clueCountInput = +e.target.value; };
+        document.getElementById("btnSendClue").onclick = () => {
+          const err = validateClue(clueWordInput, grid);
+          if (err) { showErr(err); return; }
+          const p = inGameRoom() ? v.me : (game ? findActingPlayerForPhase(game.view(null)) : 0);
+          doAct(p, { type: "clue", word: clueWordInput.trim().toUpperCase(), count: clueCountInput });
+        };
+      }
       return;
     }
 
@@ -952,6 +973,8 @@
       $pill.textContent = (isRedTurn ? "Red" : "Blue") + " Guessing";
       const grid = v.grid || [];
       const clue = v.clue || { word: "—", count: 0 };
+      const canGuess = !inGameRoom() || (v.role === "operative" && v.team === v.turnTeam);
+      const showKey = inGameRoom() && v.role === "spymaster";
 
       $app.innerHTML = `
         <div class="score-strip">
@@ -974,26 +997,31 @@
           <div class="grid-5x5" role="group" aria-label="Word grid">
             ${grid.map((cell, idx) => {
               const rev = cell.revealedAs;
-              const cls = rev ? ("rev-" + rev) : "";
-              return `<button class="word-tile ${cls}" data-idx="${idx}" ${rev ? "disabled" : ""}>
+              let cls = rev ? ("rev-" + rev) : (showKey && cell.key ? ("key-" + cell.key) : "");
+              let mark = rev ? tileBadge(rev) : (showKey && cell.key ? (cell.key === "assassin" ? "☠" : cell.key.toUpperCase()) : "");
+              return `<button class="word-tile ${cls}" data-idx="${idx}" ${rev || !canGuess ? "disabled" : ""}>
                 <span>${esc(cell.word)}</span>
-                ${rev ? `<span class="tile-mark">${esc(tileBadge(rev))}</span>` : ""}
+                ${mark ? `<span class="tile-mark">${esc(mark)}</span>` : ""}
               </button>`;
             }).join("")}
           </div>
-          <button class="btn-ghost full" id="btnEndTurn">End Turn Early</button>
+          ${canGuess
+            ? `<button class="btn-ghost full" id="btnEndTurn">End Turn Early</button>`
+            : `<p class="center small muted" style="margin:8px 0 0">Waiting for ${isRedTurn ? "Red" : "Blue"} operatives to guess…</p>`}
         </div>`;
 
-      $app.querySelectorAll(".word-tile[data-idx]").forEach(b => {
-        b.onclick = () => {
-          const p = game ? findActingPlayerForPhase(game.view(null)) : 0;
-          doAct(p, { type: "guess", index: +b.dataset.idx });
+      if (canGuess) {
+        $app.querySelectorAll(".word-tile[data-idx]").forEach(b => {
+          b.onclick = () => {
+            const p = inGameRoom() ? v.me : (game ? findActingPlayerForPhase(game.view(null)) : 0);
+            doAct(p, { type: "guess", index: +b.dataset.idx });
+          };
+        });
+        document.getElementById("btnEndTurn").onclick = () => {
+          const p = inGameRoom() ? v.me : (game ? findActingPlayerForPhase(game.view(null)) : 0);
+          doAct(p, { type: "endTurn" });
         };
-      });
-      document.getElementById("btnEndTurn").onclick = () => {
-        const p = game ? findActingPlayerForPhase(game.view(null)) : 0;
-        doAct(p, { type: "endTurn" });
-      };
+      }
       return;
     }
 
@@ -1016,10 +1044,11 @@
               </div>`;
             }).join("")}
           </div>
-          <button class="${winRed ? "btn-red" : "btn-blue"} full" id="btnPlayAgain">Open New Case</button>
+          ${inGameRoom() ? "" : `<button class="${winRed ? "btn-red" : "btn-blue"} full" id="btnPlayAgain">Open New Case</button>`}
         </div>`;
-      document.getElementById("btnPlayAgain").onclick = () => {
-        if (game) { game.restart(); saveLocal(); gateForTeam = null; render(); }
+      const pa = document.getElementById("btnPlayAgain");
+      if (pa) pa.onclick = () => {
+        if (game) { clearSave(); game = null; gateForTeam = null; render(); }
         else { fixtureMode = false; fixtureData = null; render(); }
       };
     }
@@ -1057,33 +1086,42 @@
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
   document.getElementById("btnRestart").onclick = () => {
+    closeSheet("settingsSheet");
+    if (inGameRoom()) return;
     clearSave();
     stopPeek();
     game = null;
     fixtureMode = false;
     fixtureData = null;
     gateForTeam = null;
-    closeSheet("settingsSheet");
     render();
   };
 
-  // Restore saved local game
-  if (hasRealEngine()) {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) {
-          game = restored;
-          names = restored.names.slice();
-          const pub = game.view(null);
-          gateForTeam = pub.phase === "spymasterClue" ? (pub.turnTeam || "red") : null;
+  const inRoom = roomMode && hasRealEngine() && window.RoomShell &&
+    RoomShell.boot("spies", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) {
+    if (!roomMode && hasRealEngine()) {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const restored = PartyGames.loadLocal(window.GameEngine, raw);
+          if (restored) {
+            game = restored;
+            names = restored.names.slice();
+            const pub = game.view(null);
+            gateForTeam = pub.phase === "spymasterClue" ? (pub.turnTeam || "red") : null;
+          }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
+    render();
   }
-
-  render();
 })();
 </script>
 </body>

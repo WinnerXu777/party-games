@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "game": "Secret Missions",
+  "game": "Operation Redact",
   "view": "see BRIEF.md",
   "generated_dir": "assets/games/missions/generated",
   "raw_dir": "assets/games/missions/raw",
@@ -23,7 +23,7 @@
       ],
       "background": "opaque",
       "wired": false,
-      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Secret Missions\" spelled exactly, in Oswald-style lettering, over a bold illustration that says what the game is (Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.). A classified briefing room: slate grey, redacted black bars, red stamps, blueprint maps, condensed stencil type. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Operation Redact\" spelled exactly, in Oswald-style lettering, over a bold illustration that says what the game is (Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.). A classified briefing room: slate grey, redacted black bars, red stamps, blueprint maps, condensed stencil type. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
       "notes": "Shown on the home page. The only image that must contain text: check the spelling."
     },
     {
@@ -38,7 +38,7 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "Title lettering reading exactly \"Secret Missions\" in the style of Oswald, in #E9EDF2 and #C23B3B, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "Title lettering reading exactly \"Operation Redact\" in the style of Oswald, in #E9EDF2 and #C23B3B, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "In-game header art. Check spelling."
     },
     {

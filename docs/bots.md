@@ -42,7 +42,7 @@ Per game:
 - **Pebble Pit (mancala)**: a real look-ahead over the rules: easy 1 move deep (and often random), medium 4, hard 9 with alpha-beta, preferring extra turns and captures.
 - **Hex Chain**: scores a position by how many more tiles each side needs for its chain (cheapest route, enemy tiles block). Easy plays near the action with noise, medium plays the best one-move gain, hard looks three moves ahead over the best candidates. Bots use the pie rule: they swap a strong opening tile and open modestly themselves.
 - **Ultimate Grid**: easy takes a small board when it can and blocks the obvious; medium and hard run Monte Carlo tree search (350 and 4000 playouts).
-- **Timeline Jam**: the computer "remembers" each year with an error (easy about 45 years off, medium 12, hard 3) and places the card by what it remembers. It only knows the title shown on the card.
+- **Chronicle Line**: the computer "remembers" each year with an error (easy about 45 years off, medium 12, hard 3) and places the card by what it remembers. It only knows the title shown on the card.
 
 ## 4. How bots are tested
 
@@ -59,7 +59,7 @@ Every engine's own file has the full note above its `botDecide`. In short (stren
 |---|---|---|---|
 | Liar's Dice (`dice`) | bids what it holds | plays the odds, calls on evidence | reads the table's bids, bluffs a little |
 | Hidden Fleet (`fleet`) | random shots, finishes a ship it finds | checkerboard hunt, follows a line | counts every placement that still fits, fires at the likeliest square |
-| Skull & Rose (`skull`) | cautious, never bluffs | bids on odds | adds occasional bluffs (wins of 450: 70 / 121 / 259) |
+| Thorn & Bloom (`skull`) | cautious, never bluffs | bids on odds | adds occasional bluffs (wins of 450: 70 / 121 / 259) |
 | Crazy Eights Plus (`eights`) | any legal card | keeps the commonest suit | plans suit calls and penalty stacks (wins of 600: 138 / 223 / 239) |
 | Bluff Cards (`bluff`) | calls rarely, slips | hypergeometric odds from the claims so far | adds a pile-size term and bluffs; share against three mediums 0.00 / 0.27 / 0.73 |
 | Twenty-One (`blackjack`) | random stand | rule of thumb | full basic strategy plus card counting (return per chip: -0.048 / -0.007 / +0.012) |

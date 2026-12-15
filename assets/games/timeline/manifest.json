@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "game": "Timeline Jam",
+  "game": "Chronicle Line",
   "view": "see BRIEF.md",
   "generated_dir": "assets/games/timeline/generated",
   "raw_dir": "assets/games/timeline/raw",
@@ -20,7 +20,7 @@
       "size": [640, 640],
       "background": "opaque",
       "wired": false,
-      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Timeline Jam\" spelled exactly, in engraved Cinzel-style antique gold (#D4A359) serif lettering, over a bold museum-archive illustration of an ornate brass hourglass, a glowing golden timeline rail with floating ivory artifact cards (a lightbulb, a film reel, a rocket), against obsidian charcoal (#231F20). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Chronicle Line\" spelled exactly, in engraved Cinzel-style antique gold (#D4A359) serif lettering, over a bold museum-archive illustration of an ornate brass hourglass, a glowing golden timeline rail with floating ivory artifact cards (a lightbulb, a film reel, a rocket), against obsidian charcoal (#231F20). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
       "notes": "Shown on the home page. The only image that must contain text: check the spelling."
     },
     {
@@ -32,7 +32,7 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "Title lettering reading exactly \"Timeline Jam\" in stately engraved Cinzel serif lettering, brushed antique gold (#D4A359) with warm ivory (#F6EFE2) bevel highlights and subtle art-deco divider lines. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "Title lettering reading exactly \"Chronicle Line\" in stately engraved Cinzel serif lettering, brushed antique gold (#D4A359) with warm ivory (#F6EFE2) bevel highlights and subtle art-deco divider lines. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "In-game header art. Check spelling."
     },
     {

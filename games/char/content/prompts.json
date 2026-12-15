@@ -1499,6 +1499,606 @@
       "prompt": "Dog Groomer",
       "category": "people",
       "difficulty": "hard"
+    },
+    {
+      "prompt": "Firefighter climbing a ladder",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Airline pilot checking gauges",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Baker kneading bread dough",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Dentist inspecting a molar",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Librarian shushing a noisy room",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Orchestra conductor leading a finale",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Lifeguard scanning the waves",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Chef flipping a tall pancake",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Florist arranging a giant bouquet",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Barber trimming a bushy beard",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Watchmaker fixing tiny gears",
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Beekeeper harvesting honeycomb",
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Glassblower shaping a glowing vase",
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Astronomer adjusting a telescope",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Puppeteer working marionette strings",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Archaeologist brushing dust off a fossil",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Locksmith picking a stubborn padlock",
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Tailor measuring a royal cloak",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Blacksmith hammering a glowing horseshoe",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Postman dodging a barking dog",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Dog walker tangled in five leashes",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Window washer on a skyscraper",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Sculptor chiseling marble",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Tour guide holding an umbrella high",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "DJ mixing records at a party",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Referee blowing a whistle and signaling foul",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Magician pulling a rabbit from a hat",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Acrobat walking a tightrope",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Veterinarian listening to a puppy's heartbeat",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Farmer milking a stubborn cow",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Zookeeper feeding a tall giraffe",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Painter stepping back to admire a canvas",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Carpenter sawing a wooden plank",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Plumber tightening a leaky pipe",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Photographer asking everyone to smile",
+      "category": "jobs",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Barista pouring latte foam art",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "Stunt driver dodging barrels",
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Cartographer drawing an ancient map",
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Lighthouse keeper polishing the giant lens",
+      "category": "jobs",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Deep-sea diver exploring a shipwreck",
+      "category": "jobs",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A crowded subway car at rush hour",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A quiet library with creaky floors",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A sunny beach with scorching hot sand",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A windy mountain summit",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A bustling night market food stall",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A haunted attic full of cobwebs",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A slippery ice skating rink",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A zero-gravity space station",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A bowling alley during a strike",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A rainy bus stop with a broken umbrella",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A roaring waterfall overlook",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A tiny elevator packed with people",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A tropical jungle with swinging vines",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A desert oasis with a mirage",
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A museum hall with laser alarms",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A cozy campfire roasting marshmallows",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A roller coaster climbing the highest hill",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A noisy bowling arcade",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A botanical greenhouse full of tall palms",
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A medieval castle drawbridge",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A pirate ship rocking in a storm",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A bakery right before opening time",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A barber shop with a spinning pole",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A ski slope with fresh powder",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A treehouse with a rope ladder",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A farmer's market pumpkin patch",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A submarine deep under the ocean",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A bustling train station platform",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A quiet fishing pier at sunrise",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A circus tent under the big top",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A rooftop garden above a busy street",
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A clock tower with giant ticking gears",
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A pottery studio with spinning wheels",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A sunny vineyard during harvest",
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A snowy log cabin fireplace",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A coral reef full of darting fish",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A lighthouse balcony in thick fog",
+      "category": "places",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A county fair Ferris wheel",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A movie theater during a scary scene",
+      "category": "places",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A hot-air balloon drifting over hills",
+      "category": "places",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A stubborn pickle jar lid",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A tangled pair of wired headphones",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A toaster popping up hot toast",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A squeaky shopping cart wheel",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A grandfather clock chiming midnight",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A wind-up music box ballerina",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A bouncing pogo stick",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A leaky garden hose",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A giant folding paper fan",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A boomerang returning fast",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A spinning dreidel or top",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A heavy bowling ball",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A squeaky rubber duck",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A stubborn umbrella flipping inside out",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A shaky Jenga tower",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A crackling walkie-talkie",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A vintage typewriter dinging at line end",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A melting ice cream cone",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A ticking kitchen egg timer",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A giant magnifying glass",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A pair of creaky roller skates",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A slippery bar of soap",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A tangled kite string",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A whistling tea kettle",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A swinging hammock",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A rattling maraca",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A heavy anchor dropping overboard",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A telescope extending out",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A pop-up camping tent",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A creaky rocking chair",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A glowing lantern in the dark",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A spinning windmill",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A wobbly unicycle",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A giant accordion",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A pocket compass spinning wildly",
+      "category": "objects",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A snow globe being shaken",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A metronome ticking steadily",
+      "category": "objects",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "A pair of chopsticks picking up a pea",
+      "category": "objects",
+      "difficulty": "medium"
+    },
+    {
+      "prompt": "A stubborn zipper stuck halfway",
+      "category": "objects",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "A giant beach ball in the wind",
+      "category": "objects",
+      "difficulty": "easy"
     }
   ]
 }

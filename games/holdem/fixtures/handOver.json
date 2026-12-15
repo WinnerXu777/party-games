@@ -1,0 +1,33 @@
+{
+  "id": "holdem",
+  "phase": "handOver",
+  "round": "turn",
+  "hand": 4,
+  "me": 0,
+  "turn": null,
+  "button": 2,
+  "names": ["Rory", "Sasha", "Toby"],
+  "options": { "startingChips": 1000, "smallBlind": 10, "blindsDoubleEvery": 8, "maxHands": 0 },
+  "board": [
+    { "rank": "9", "suit": "clubs" },
+    { "rank": "9", "suit": "diamonds" },
+    { "rank": "3", "suit": "hearts" },
+    { "rank": "K", "suit": "clubs" }
+  ],
+  "pot": 140,
+  "sidePots": [],
+  "chips": [1300, 760, 940],
+  "bets": [0, 0, 0],
+  "committed": [60, 60, 20],
+  "folded": [false, true, true],
+  "allIn": [false, false, false],
+  "inHand": [true, true, true],
+  "blinds": { "small": 10, "big": 20 },
+  "myCards": [
+    { "rank": "K", "suit": "spades" },
+    { "rank": "9", "suit": "hearts" }
+  ],
+  "toCall": 0,
+  "legal": [],
+  "winners": [{ "player": 0, "amount": 140 }]
+}

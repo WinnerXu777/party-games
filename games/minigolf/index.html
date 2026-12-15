@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Putt Garden — Crazy Golf</title>
+<meta name="description" content="Nine sunny mini-golf holes with walls, sand, water, and bumpers. Aim, putt, and finish with the fewest strokes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Putt Garden — Theme: Sunny Crazy Golf (#D9F2C2 grass light, #1F3D2B forest ink, #FF7A3D candy orange, #4AA3DF pond blue) */
+:root {
+  --bg: #D9F2C2;
+  --bg-deep: #BFE59F;
+  --card: #F5FCEB;
+  --ink: #1F3D2B;
+  --ink-dim: #4D6F5A;
+  --orange: #FF7A3D;
+  --orange-deep: #D9571D;
+  --blue: #4AA3DF;
+  --blue-deep: #257BB5;
+  --grass-a: #6CC551;
+  --grass-b: #5FB645;
+  --shadow: 0 10px 26px rgba(31, 61, 43, 0.16);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(85% 45% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  color: var(--ink);
+  font: 600 16px/1.46 "Nunito", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .disp {
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.15;
+}
+button, input, select { font-family: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--orange-deep);
+  background: linear-gradient(180deg, #FF9561, var(--orange));
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 var(--orange-deep);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.05); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--orange-deep); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+button.blue {
+  background: linear-gradient(180deg, #64B8F0, var(--blue));
+  border-color: var(--blue-deep);
+  box-shadow: 0 3px 0 var(--blue-deep);
+}
+button.ghost {
+  background: var(--card);
+  color: var(--ink);
+  border-color: rgba(31, 61, 43, 0.25);
+  box-shadow: none;
+}
+button.ghost:hover:not(:disabled) { border-color: var(--orange); background: #FFFFFF; }
+button.full { width: 100%; font-size: 16px; padding: 12px 18px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--blue-deep);
+  outline-offset: 2px;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #1F3D2B;
+  color: var(--card);
+  border-bottom: 3px solid var(--orange);
+  box-shadow: 0 4px 14px rgba(31, 61, 43, 0.24);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(217, 242, 194, 0.45);
+  background: rgba(108, 197, 81, 0.22);
+  color: var(--bg);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+}
+.back:hover { background: rgba(108, 197, 81, 0.36); }
+.pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 122, 61, 0.22);
+  border: 1px solid rgba(255, 122, 61, 0.55);
+  color: #FFD9C4;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: rgba(217, 242, 194, 0.14);
+  color: var(--bg);
+  border: 1.5px solid rgba(217, 242, 194, 0.4);
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 12px 72px;
+}
+
+.panel {
+  background: var(--card);
+  border: 2px solid rgba(31, 61, 43, 0.16);
+  border-radius: 18px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.panel h2 { font-size: 21px; color: var(--ink); margin-bottom: 8px; }
+.muted { color: var(--ink-dim); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+.err {
+  background: #FFE2DC;
+  border: 2px solid var(--orange-deep);
+  color: #7D2608;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  display: none;
+}
+.err.show { display: block; }
+
+.fixbar {
+  background: #FFFFFF;
+  border: 2px dashed var(--blue);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.fixbar-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--blue-deep); margin-bottom: 6px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 4px 10px; font-size: 12px; box-shadow: none; }
+
+/* Course header & balls strip */
+.hole-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.par-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 800;
+}
+.players-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.p-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid rgba(31, 61, 43, 0.16);
+  font-size: 13px;
+  font-weight: 800;
+}
+.p-chip.active { border-color: var(--orange); background: #FFF2EB; }
+.p-chip.holed { opacity: 0.65; border-color: var(--grass-a); }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0, 0, 0, 0.25); flex-shrink: 0; }
+
+/* Course canvas */
+.course-shell {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto 10px;
+  padding: 8px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #F6A654, #E07B2F);
+  border: 3px solid #A8541A;
+  box-shadow: 0 10px 24px rgba(31, 61, 43, 0.22);
+}
+canvas#courseCanvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 100 / 160;
+  border-radius: 12px;
+  background: var(--grass-a);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Aim sliders */
+.ctrl-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ctrl-box label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+.ctrl-box input[type="range"] { width: 100%; accent-color: var(--orange); height: 34px; }
+
+/* Scorecard table */
+.sc-wrap { overflow-x: auto; margin: 10px 0; }
+table.sc {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.sc th, table.sc td {
+  padding: 6px 6px;
+  text-align: center;
+  border-bottom: 1px solid rgba(31, 61, 43, 0.14);
+}
+table.sc th { background: rgba(74, 163, 223, 0.14); color: var(--ink); font-weight: 800; }
+table.sc td:first-child, table.sc th:first-child { text-align: left; font-weight: 800; }
+table.sc tr.win-row { background: rgba(108, 197, 81, 0.22); }
+
+/* Setup */
+.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 12px; }
+.stepper b { font-size: 26px; min-width: 36px; text-align: center; color: var(--orange-deep); font-family: "Baloo 2", sans-serif; }
+.name-row { margin-bottom: 8px; }
+.name-row input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(31, 61, 43, 0.2);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 15px;
+}
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid rgba(31, 61, 43, 0.2);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(31, 61, 43, 0.65);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 3px solid var(--orange);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(31, 61, 43, 0.35);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sheet ul { padding-left: 20px; margin: 8px 0 0; }
+.sheet li { margin-bottom: 8px; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(31, 61, 43, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to all games">← Games</a>
+  <span class="pill" id="phasePill">Putt Garden</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixBarMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play Putt Garden</h2>
+      <button class="ghost" data-close="helpSheet" aria-label="Close">Close</button>
+    </div>
+    <ul>
+      <li><strong>Aim &amp; Putt:</strong> Drag back from your ball on the green (or adjust the Angle and Power sliders) and tap <strong>Putt!</strong></li>
+      <li><strong>Hazards:</strong> Painted walls bounce your ball, <strong>sand bunkers</strong> slow it down quickly, <strong>water ponds</strong> return the ball to where you hit it (+1 penalty stroke), and round <strong>bumpers</strong> launch it away fast!</li>
+      <li><strong>Cup Speed:</strong> Aim gently near the cup—a ball moving too fast will skip right over it.</li>
+      <li><strong>Turn Order &amp; Scoring:</strong> The player farthest from the cup putts next. Maximum 8 strokes per hole. Fewest total strokes wins!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Garden Settings</h2>
+      <button class="ghost" data-close="settingsSheet" aria-label="Close">Close</button>
+    </div>
+    <div class="setting-row">
+      <span>Sound Effects</span>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="setting-row">
+      <span>Reduced Motion</span>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="full" id="btnRestart">New Round / Restart</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/courses.js" onerror="window.__NO_COURSES=true"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.minigolf.save.v1";
+  const PREF_KEY = "partygames.minigolf.prefs.v1";
+  const PHASES = ["aim", "holeOver", "over"];
+  const BALL_COLORS = ["#FF595E", "#1982C4", "#FFCA3A", "#6A4C93", "#FF7A3D", "#2EC4B6"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  const isReducedMotion = () => prefs.reducedMotion || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // Web Audio SFX
+  let actx = null;
+  function tone(f, d, type, vol, delay) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(vol || 0.08, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    putt_tap: () => { tone(280, 0.05, "triangle", 0.1, 0); },
+    wall_bounce: () => { tone(420, 0.05, "sine", 0.06, 0); },
+    splash: () => { tone(220, 0.12, "sine", 0.08, 0); tone(140, 0.18, "triangle", 0.07, 0.08); },
+    cup_drop: () => { tone(523.25, 0.1, "triangle", 0.09, 0); tone(659.25, 0.14, "triangle", 0.09, 0.09); tone(783.99, 0.2, "triangle", 0.09, 0.18); },
+    hole_cheer: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, 0.2, "triangle", 0.08, i * 0.09)); }
+  };
+
+  let game = null;
+  let names = ["Pip", "Sunny"];
+  let options = { holes: 9, course: "garden" };
+  let fixtureMode = false;
+  let fixturePhase = "aim";
+  let fixtureData = null;
+
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+
+  let aimAngle = 270; // straight up
+  let aimPower = 48;
+  let lastAimKey = "";
+  let lastAnimSig = "";
+  let animPos = null; // { player, x, y }
+  let animRaf = null;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(v, i) { return (v && v.names && v.names[i]) || names[i] || ("Player " + (i + 1)); }
+
+  function saveLocal() {
+    if (!game || inGameRoom()) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    if (inGameRoom()) return game.view();
+    return game.view(0);
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "putt") sfx.putt_tap();
+      else if (ev.type === "bounced") sfx.wall_bounce();
+      else if (ev.type === "splash") sfx.splash();
+      else if (ev.type === "holed") sfx.cup_drop();
+      else if (ev.type === "gameOver") sfx.hole_cheer();
+    });
+  }
+
+  function doAct(seat, action) {
+    showErr("");
+    if (inGameRoom()) { game.act(game.me, action); return; }
+    if (fixtureMode) {
+      sfx.putt_tap();
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const events = game.act(seat, action);
+      saveLocal();
+      handleEvents(events);
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move is not allowed.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function drawCourse(canvas, v, showAim) {
+    if (!canvas || !v || !v.course) return;
+    const c = v.course;
+    const ctx = canvas.getContext("2d");
+    const S = 5; // 100x160 -> 500x800
+    ctx.clearRect(0, 0, 500, 800);
+
+    // Striped lawn
+    for (let y = 0; y < 160; y += 10) {
+      ctx.fillStyle = (Math.floor(y / 10) % 2 === 0) ? "#6CC551" : "#60B947";
+      ctx.fillRect(0, y * S, 500, 10 * S);
+    }
+
+    // Sand bunkers
+    (c.sand || []).forEach(r => {
+      ctx.fillStyle = "#F5DC9B";
+      ctx.strokeStyle = "#D4B36A";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(r[0] * S, r[1] * S, r[2] * S, r[3] * S, 16);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Water ponds
+    (c.water || []).forEach(r => {
+      ctx.fillStyle = "#4AA3DF";
+      ctx.strokeStyle = "#2A7EB5";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(r[0] * S, r[1] * S, r[2] * S, r[3] * S, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo((r[0] + 4) * S, (r[1] + r[3] * 0.4) * S);
+      ctx.lineTo((r[0] + r[2] - 8) * S, (r[1] + r[3] * 0.4) * S);
+      ctx.stroke();
+    });
+
+    // Tee mat
+    ctx.fillStyle = "#429636";
+    ctx.beginPath();
+    ctx.roundRect((c.tee[0] - 8) * S, (c.tee[1] - 4) * S, 16 * S, 8 * S, 8);
+    ctx.fill();
+
+    // Walls (candy-painted wooden rails)
+    ctx.lineCap = "round";
+    (c.walls || []).forEach(w => {
+      ctx.strokeStyle = "#8C3D12";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(w[0] * S, w[1] * S);
+      ctx.lineTo(w[2] * S, w[3] * S);
+      ctx.stroke();
+      ctx.strokeStyle = "#FF7A3D";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(w[0] * S, w[1] * S);
+      ctx.lineTo(w[2] * S, w[3] * S);
+      ctx.stroke();
+    });
+
+    // Bumpers
+    (c.bumpers || []).forEach(b => {
+      ctx.fillStyle = "#FF595E";
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(b[0] * S, b[1] * S, b[2] * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFCA3A";
+      ctx.beginPath();
+      ctx.arc(b[0] * S, b[1] * S, b[2] * S * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Cup + Flag
+    ctx.fillStyle = "#172E20";
+    ctx.beginPath();
+    ctx.arc(c.cup[0] * S, c.cup[1] * S, (c.cupRadius || 3.2) * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#E8F7DC";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // Flag pole
+    ctx.strokeStyle = "#FFF";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(c.cup[0] * S, c.cup[1] * S);
+    ctx.lineTo(c.cup[0] * S, (c.cup[1] - 12) * S);
+    ctx.stroke();
+    ctx.fillStyle = "#FF7A3D";
+    ctx.beginPath();
+    ctx.moveTo(c.cup[0] * S, (c.cup[1] - 12) * S);
+    ctx.lineTo((c.cup[0] + 9) * S, (c.cup[1] - 9) * S);
+    ctx.lineTo(c.cup[0] * S, (c.cup[1] - 6) * S);
+    ctx.closePath();
+    ctx.fill();
+
+    // Last shot trail faint line
+    if (v.lastShot && v.lastShot.path && v.lastShot.path.length > 1) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(v.lastShot.path[0][0] * S, v.lastShot.path[0][1] * S);
+      for (let i = 1; i < v.lastShot.path.length; i++) ctx.lineTo(v.lastShot.path[i][0] * S, v.lastShot.path[i][1] * S);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Aim line for active ball
+    if (showAim && typeof v.turn === "number" && v.balls[v.turn] && !animPos) {
+      const b = v.balls[v.turn];
+      const rad = aimAngle * Math.PI / 180;
+      const len = 8 + (aimPower / 100) * 34;
+      const tx = b[0] + Math.cos(rad) * len;
+      const ty = b[1] + Math.sin(rad) * len;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 5;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(b[0] * S, b[1] * S);
+      ctx.lineTo(tx * S, ty * S);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Arrowhead
+      ctx.fillStyle = "#FF7A3D";
+      ctx.beginPath();
+      ctx.arc(tx * S, ty * S, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Balls
+    (v.balls || []).forEach((b, i) => {
+      if (!b) return;
+      if (v.done && v.done[i] && (!animPos || animPos.player !== i)) return;
+      const px = (animPos && animPos.player === i) ? animPos.x : b[0];
+      const py = (animPos && animPos.player === i) ? animPos.y : b[1];
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath();
+      ctx.arc(px * S + 2, py * S + 3, (c.ballRadius || 1.6) * S + 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = BALL_COLORS[i % BALL_COLORS.length];
+      ctx.strokeStyle = i === v.turn ? "#FFFFFF" : "#1F3D2B";
+      ctx.lineWidth = i === v.turn ? 4 : 2.5;
+      ctx.beginPath();
+      ctx.arc(px * S, py * S, (c.ballRadius || 1.6) * S + 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  function maybeAnimateShot(canvas, v, showAim) {
+    if (!v.lastShot || !v.lastShot.path || v.lastShot.path.length < 2) return;
+    const sig = v.hole + ":" + v.lastShot.player + ":" + v.lastShot.strokes + ":" + v.lastShot.path.length;
+    if (sig === lastAnimSig) return;
+    lastAnimSig = sig;
+    if (isReducedMotion()) return;
+    if (animRaf) cancelAnimationFrame(animRaf);
+    const path = v.lastShot.path;
+    let idx = 0;
+    const step = () => {
+      if (idx >= path.length) {
+        animPos = null;
+        drawCourse(canvas, v, showAim);
+        return;
+      }
+      animPos = { player: v.lastShot.player, x: path[idx][0], y: path[idx][1] };
+      drawCourse(canvas, v, false);
+      idx += Math.max(1, Math.ceil(path.length / 26));
+      animRaf = requestAnimationFrame(step);
+    };
+    animRaf = requestAnimationFrame(step);
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Putt Garden";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "minigolf";
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:14px">
+        <h1 style="font-size:clamp(34px,10vw,48px);color:var(--ink)">Putt Garden</h1>
+        <p class="muted" style="margin:6px auto 0;max-width:36ch">Nine sunny crazy-golf holes with walls, sand, ponds, and bumpers. Fewest strokes wins!</p>
+      </div>
+
+      <div class="panel">
+        <h2>Players (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+        </div>
+        ${names.map((nm, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(nm)}" data-pidx="${i}" aria-label="Player ${i + 1} name" placeholder="Player ${i + 1}">
+          </div>`).join("")}
+      </div>
+
+      <div class="panel">
+        <h2>Course Length</h2>
+        <select id="optHoles" aria-label="Number of holes">
+          <option value="3" ${options.holes === 3 ? "selected" : ""}>3 Holes (Quick)</option>
+          <option value="6" ${options.holes === 6 ? "selected" : ""}>6 Holes (Standard)</option>
+          <option value="9" ${options.holes === 9 ? "selected" : ""}>9 Holes (Full Garden)</option>
+        </select>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${hasEngine ? `<button class="full" id="btnStart">Tee Off!</button>` : ""}
+        <button class="ghost full" id="btnPreview">Preview Fixtures</button>
+      </div>`;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 1) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => {
+      if (names.length < 6) {
+        const pool = ["Pip", "Sunny", "Bram", "Clover", "Wren", "Moss"];
+        names.push(pool[names.length] || ("Player " + (names.length + 1)));
+        render();
+      }
+    };
+    $app.querySelectorAll("[data-pidx]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.pidx] = inp.value; }; });
+    document.getElementById("optHoles").onchange = e => { options.holes = +e.target.value; };
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) {
+      startBtn.onclick = () => {
+        showErr("");
+        const cleanNames = names.map((n, i) => (n || "").trim() || ("Player " + (i + 1)));
+        names = cleanNames;
+        lastAnimSig = "";
+        lastAimKey = "";
+        game = PartyGames.createLocal(window.GameEngine, { players: cleanNames.length, names: cleanNames, options });
+        saveLocal();
+        render();
+      };
+    }
+    document.getElementById("btnPreview").onclick = () => loadFixture("aim");
+  }
+
+  function renderAim(v) {
+    $pill.textContent = `Hole ${v.hole} / ${v.holes} · Par ${v.course.par}`;
+    const actingSeat = inGameRoom() ? v.me : v.turn;
+    const isMyTurn = inGameRoom() ? (v.turn === v.me) : (typeof v.turn === "number");
+
+    // Default aim toward cup when turn/ball changes
+    const b = typeof v.turn === "number" ? v.balls[v.turn] : null;
+    const aKey = v.hole + ":" + v.turn + ":" + (b ? b[0] + "," + b[1] : "");
+    if (b && aKey !== lastAimKey) {
+      lastAimKey = aKey;
+      const deg = Math.atan2(v.course.cup[1] - b[1], v.course.cup[0] - b[0]) * 180 / Math.PI;
+      aimAngle = Math.round(((deg % 360) + 360) % 360);
+      aimPower = Math.max(15, Math.min(85, Math.round(Math.hypot(v.course.cup[0] - b[0], v.course.cup[1] - b[1]) * 0.72)));
+    }
+
+    const lastNote = v.lastShot
+      ? `<div class="small center muted" style="margin-bottom:8px">Last shot: <strong>${esc(pname(v, v.lastShot.player))}</strong> — ${
+          v.lastShot.result === "holed" ? "Holed in " + v.lastShot.strokes + "!"
+          : v.lastShot.result === "water" ? "Splash! +1 penalty stroke"
+          : v.lastShot.result === "out" ? "Reached 8-stroke limit"
+          : "Rolled to rest"
+        }</div>` : "";
+
+    $app.innerHTML = `
+      <div class="panel" style="padding:12px">
+        <div class="hole-head">
+          <h2 style="margin:0">Hole ${v.hole}: ${esc(v.course.name || "Garden")}</h2>
+          <span class="par-badge">Par ${v.course.par}</span>
+        </div>
+        <div class="players-row">
+          ${v.names.map((nm, i) => `
+            <span class="p-chip ${i === v.turn ? "active" : ""} ${v.done && v.done[i] ? "holed" : ""}">
+              <span class="dot" style="background:${BALL_COLORS[i % BALL_COLORS.length]}"></span>
+              ${esc(nm)} · ${v.strokes[i]}${v.done && v.done[i] ? " ✓" : ""}
+            </span>`).join("")}
+        </div>
+        ${lastNote}
+        <div class="course-shell">
+          <canvas id="courseCanvas" width="500" height="800" aria-label="Mini-golf course"></canvas>
+        </div>
+        ${isMyTurn ? `
+          <div class="small muted center" style="margin-bottom:8px">Drag back on the green to aim, or use the sliders below</div>
+          <div class="ctrl-grid">
+            <div class="ctrl-box">
+              <label for="angSlider"><span>Angle</span><span id="angVal">${aimAngle}°</span></label>
+              <input type="range" id="angSlider" min="0" max="359" value="${aimAngle}">
+            </div>
+            <div class="ctrl-box">
+              <label for="pwrSlider"><span>Power</span><span id="pwrVal">${aimPower}%</span></label>
+              <input type="range" id="pwrSlider" min="5" max="100" value="${aimPower}">
+            </div>
+          </div>
+          <button class="full" id="btnPutt">Putt! (${aimPower}%)</button>`
+        : `<div class="center muted" style="padding:8px">Waiting for <strong>${esc(pname(v, v.turn))}</strong> to putt…</div>`}
+      </div>`;
+
+    const canvas = document.getElementById("courseCanvas");
+    drawCourse(canvas, v, isMyTurn);
+    maybeAnimateShot(canvas, v, isMyTurn);
+
+    if (isMyTurn) {
+      const angS = document.getElementById("angSlider");
+      const pwrS = document.getElementById("pwrSlider");
+      const syncUI = () => {
+        angS.value = aimAngle;
+        pwrS.value = aimPower;
+        document.getElementById("angVal").textContent = aimAngle + "°";
+        document.getElementById("pwrVal").textContent = aimPower + "%";
+        document.getElementById("btnPutt").textContent = "Putt! (" + aimPower + "%)";
+        drawCourse(canvas, v, true);
+      };
+      angS.oninput = () => { aimAngle = +angS.value; syncUI(); };
+      pwrS.oninput = () => { aimPower = +pwrS.value; syncUI(); };
+      document.getElementById("btnPutt").onclick = () => doAct(actingSeat, { type: "putt", angle: aimAngle, power: aimPower });
+
+      // Drag-to-aim (slingshot pull back from ball)
+      let dragging = false;
+      const updateFromPtr = e => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = (e.clientX - rect.left) * (100 / rect.width);
+        const cy = (e.clientY - rect.top) * (160 / rect.height);
+        const ball = v.balls[v.turn];
+        if (!ball) return;
+        const dx = ball[0] - cx;
+        const dy = ball[1] - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 2) {
+          aimAngle = Math.round(((Math.atan2(dy, dx) * 180 / Math.PI) % 360 + 360) % 360);
+          aimPower = Math.max(5, Math.min(100, Math.round(dist * 2.1)));
+          syncUI();
+        }
+      };
+      canvas.onpointerdown = e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); dragging = true; updateFromPtr(e); };
+      canvas.onpointermove = e => { if (dragging) updateFromPtr(e); };
+      canvas.onpointerup = () => { dragging = false; };
+      canvas.onpointercancel = () => { dragging = false; };
+    }
+  }
+
+  function renderScorecardTable(v) {
+    const played = v.scorecard[0] ? v.scorecard[0].length : 0;
+    const best = Math.min(...(v.totals || [0]));
+    return `<div class="sc-wrap"><table class="sc">
+      <thead>
+        <tr>
+          <th>Player</th>
+          ${Array.from({ length: played }, (_, i) => `<th>H${i + 1}<br><span class="small muted">p${v.pars[i]}</span></th>`).join("")}
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${v.names.map((nm, i) => `
+          <tr class="${v.phase === "over" && v.totals[i] === best ? "win-row" : ""}">
+            <td><span class="dot" style="display:inline-block;vertical-align:middle;margin-right:5px;background:${BALL_COLORS[i % BALL_COLORS.length]}"></span>${esc(nm)}</td>
+            ${(v.scorecard[i] || []).map(st => `<td>${st}</td>`).join("")}
+            <td><strong>${v.totals[i]}</strong></td>
+          </tr>`).join("")}
+      </tbody>
+    </table></div>`;
+  }
+
+  function renderHoleOver(v) {
+    $pill.textContent = `Hole ${v.hole} Complete`;
+    const leadSeat = v.lastShot ? v.lastShot.player : 0;
+    const canNext = !inGameRoom() || v.me === leadSeat;
+    $app.innerHTML = `
+      <div class="panel center">
+        <h2>Hole ${v.hole}: ${esc(v.course.name || "Garden")} Complete!</h2>
+        <p class="muted small" style="margin:0 0 8px">Par ${v.course.par}</p>
+        ${renderScorecardTable(v)}
+        ${canNext
+          ? `<button class="full" id="btnNext">${v.hole >= v.holes ? "Final Standings" : "Next Hole →"}</button>`
+          : `<p class="muted small">Waiting for <strong>${esc(pname(v, leadSeat))}</strong> to continue…</p>`}
+      </div>`;
+    const nx = document.getElementById("btnNext");
+    if (nx) nx.onclick = () => doAct(leadSeat, { type: "next" });
+  }
+
+  function renderOver(v) {
+    $pill.textContent = "Final Scorecard";
+    const totalPar = (v.pars || []).reduce((a, b) => a + b, 0);
+    const best = Math.min(...v.totals);
+    const winners = v.names.filter((_, i) => v.totals[i] === best);
+    const solo = v.names.length === 1;
+    const vsPar = v.totals[0] - totalPar;
+    const parText = vsPar === 0 ? "Even Par!" : (vsPar < 0 ? Math.abs(vsPar) + " Under Par!" : "+" + vsPar + " Over Par");
+
+    $app.innerHTML = `
+      <div class="panel center" style="padding:22px 14px">
+        <div class="small muted">Course Complete · Total Par ${totalPar}</div>
+        <h1 style="font-size:34px;color:var(--orange-deep);margin:6px 0">
+          ${solo ? parText : (winners.length > 1 ? winners.map(esc).join(" & ") + " Tie!" : esc(winners[0]) + " Wins!")}
+        </h1>
+        ${renderScorecardTable(v)}
+        ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Again</button>`}
+      </div>`;
+    const pa = document.getElementById("btnPlayAgain");
+    if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; render(); };
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) { renderSetup(); return; }
+    if (v.phase === "aim") renderAim(v);
+    else if (v.phase === "holeOver") renderHoleOver(v);
+    else if (v.phase === "over") renderOver(v);
+    else renderSetup();
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    closeSheet("settingsSheet");
+    if (inGameRoom()) return;
+    clearSave(); game = null; fixtureMode = false; render();
+  };
+
+  // Boot
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "minigolf" && window.RoomShell &&
+    RoomShell.boot("minigolf", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+
+  if (!inRoom) {
+    if (!roomMode && window.GameEngine && window.GameEngine.id === "minigolf") {
+      try {
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (saved) {
+          game = PartyGames.loadLocal(window.GameEngine, saved);
+          const v0 = game.view(null);
+          if (v0 && v0.names) names = v0.names.slice();
+        }
+      } catch (e) { clearSave(); game = null; }
+    }
+    render();
+  }
+})();
+</script>
+</body>
+</html>

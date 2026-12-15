@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "game": "Skull & Rose",
+  "game": "Thorn & Bloom",
   "view": "see BRIEF.md",
   "generated_dir": "assets/games/skull/generated",
   "raw_dir": "assets/games/skull/raw",
@@ -20,7 +20,7 @@
       "size": [640, 640],
       "background": "opaque",
       "wired": false,
-      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Skull & Rose\" spelled exactly, in dramatic Abril Fatface-style ivory (#F9EFE6) and crimson-rose (#E05263) lettering, over a bold gilded botanical illustration of two ornate round coasters overlapping — one blooming crimson rose, one stylized golden-ivory skull ringed with thorns — set on deep plum velvet (#1C1427). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Thorn & Bloom\" spelled exactly, in dramatic Abril Fatface-style ivory (#F9EFE6) and crimson-rose (#E05263) lettering, over a bold gilded botanical illustration of two ornate round coasters overlapping — one blooming crimson rose, one stylized golden-ivory skull ringed with thorns — set on deep plum velvet (#1C1427). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
       "notes": "Shown on the home page. The only image that must contain text: check the spelling."
     },
     {
@@ -32,7 +32,7 @@
       "background": "chroma",
       "chroma": "#FF00FF",
       "wired": false,
-      "prompt": "Title lettering reading exactly \"Skull & Rose\" in high-contrast Abril Fatface display serif style, warm ivory (#F9EFE6) with crimson rose (#E05263) ampersand and delicate gold botanical vine flourishes. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "prompt": "Title lettering reading exactly \"Thorn & Bloom\" in high-contrast Abril Fatface display serif style, warm ivory (#F9EFE6) with crimson rose (#E05263) ampersand and delicate gold botanical vine flourishes. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
       "notes": "In-game header art. Check spelling."
     },
     {

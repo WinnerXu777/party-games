@@ -1,4 +1,4 @@
-# Timeline Jam
+# Chronicle Line
 
 **Players:** 2 to 8   **Modes:** pass the phone, own phones (room code, later)
 **Category:** Trivia & Wagers

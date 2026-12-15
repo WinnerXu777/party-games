@@ -552,6 +552,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/triplets.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
@@ -683,9 +685,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     return Array.from({ length: n }, (_, i) => names[i] || ("Player " + (i + 1)));
   }
 
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+  let lastRevealRound = null;
+
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "write") {
       return game.view(typeof pub.teller === "number" ? pub.teller : 0);
@@ -707,6 +714,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function doAct(p, action) {
     showErr("");
+    if (inGameRoom()) {
+      game.act(game.me, action);
+      selectedCard = null;
+      if (action.type === "submit") { draftT1 = ""; draftT2 = ""; draftFib = ""; showStarters = false; }
+      return;
+    }
     if (fixtureMode) {
       sfx.punch();
       const idx = PHASES.indexOf(fixturePhase);
@@ -860,6 +873,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderWrite(v, pNames) {
     const teller = typeof v.teller === "number" ? v.teller : 0;
     $pill.textContent = `Write • ${pNames[teller]}`;
+    if (inGameRoom() && v.me !== teller) {
+      $app.innerHTML = `
+        <div class="card center" style="padding:26px 16px">
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:900">Round ${v.round} of ${v.totalRounds}</div>
+          <h2 style="font-size:26px;margin:8px 0">Waiting for ${esc(pNames[teller])}</h2>
+          <p class="small muted" style="margin:0">${esc(pNames[teller])} is secretly writing two truths and one fib…</p>
+        </div>`;
+      return;
+    }
     if (!starterSample.length) pickStarters();
 
     $app.innerHTML = `
@@ -935,6 +957,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const teller = typeof v.teller === "number" ? v.teller : 0;
     $pill.textContent = `Discuss • R${v.round}`;
     const stmts = v.statements || [];
+    const canStartVote = !inGameRoom() || v.me === teller;
 
     $app.innerHTML = `
       <div class="card center" style="padding:14px 16px">
@@ -951,9 +974,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>
         </div>`).join("")}
 
-      <button class="full" id="btnStartVote">Everyone Ready — Start Voting</button>`;
+      ${canStartVote
+        ? `<button class="full" id="btnStartVote">Everyone Ready — Start Voting</button>`
+        : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[teller])}</strong> to open voting…</p></div>`}`;
 
-    document.getElementById("btnStartVote").onclick = () => doAct(teller, { type: "startVote" });
+    const sv = document.getElementById("btnStartVote");
+    if (sv) sv.onclick = () => doAct(teller, { type: "startVote" });
   }
 
   function renderVote(v, pNames) {
@@ -967,6 +993,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const cls = v.voted && v.voted[i] ? "done" : (i === me ? "cur" : "");
       return `<span class="chip ${cls}">${esc(n)}${v.voted && v.voted[i] ? " ✓" : ""}</span>`;
     }).join("");
+
+    if (inGameRoom() && (me === teller || (v.voted && v.voted[me]))) {
+      const still = pNames.filter((_, i) => i !== teller && !(v.voted && v.voted[i]));
+      $app.innerHTML = `
+        <div class="chips">${chips}</div>
+        <div class="card center" style="padding:22px 16px">
+          <h2 style="margin-bottom:6px">${me === teller ? "Players Are Voting!" : "Vote Locked In"}</h2>
+          <p class="small muted" style="margin:0">Waiting for ${esc(still.join(", ") || "everyone")}…</p>
+        </div>`;
+      return;
+    }
 
     $app.innerHTML = `
       <div class="chips">${chips}</div>
@@ -1002,12 +1039,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function renderReveal(v, pNames) {
     const teller = typeof v.teller === "number" ? v.teller : 0;
+    if (lastRevealRound !== v.round) {
+      lastRevealRound = v.round;
+      scratched = [false, false, false];
+    }
     const stmts = v.statements || [];
     const votes = v.votes || [];
     const fibIdx = typeof v.fibIndex === "number" ? v.fibIndex : 0;
     const deltas = v.deltas || [];
     const allScratched = scratched.every(Boolean);
     const fibRevealed = scratched[fibIdx];
+    const canNext = !inGameRoom() || v.me === teller;
     $pill.textContent = `Scratch • R${v.round}`;
 
     $app.innerHTML = `
@@ -1051,7 +1093,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               <span class="pts-badge">+${deltas[i] || 0} pts (Total ${v.scores ? v.scores[i] : 0})</span>
             </div>`).join("")}
         </div>
-        <button class="full" id="btnNext">${v.round >= v.totalRounds ? "See Grand Prize Scoreboard" : "Next Storyteller"}</button>
+        ${canNext
+          ? `<button class="full" id="btnNext">${v.round >= v.totalRounds ? "See Grand Prize Scoreboard" : "Next Storyteller"}</button>`
+          : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[teller])}</strong> to continue…</p></div>`}
       ` : `<p class="small muted center">Scratch the foil tickets to unlock the round scoreboard!</p>`}`;
 
     const btnAll = document.getElementById("btnScratchAll");
@@ -1072,7 +1116,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       };
     });
     const btnNext = document.getElementById("btnNext");
-    if (btnNext) btnNext.onclick = () => doAct(0, { type: "next" });
+    if (btnNext) btnNext.onclick = () => doAct(teller, { type: "next" });
   }
 
   function renderOver(v, pNames) {
@@ -1099,9 +1143,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>`).join("")}
       </div>
 
-      <button class="full" id="btnPlayAgain">Play Another Round</button>`;
+      ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Another Round</button>`}`;
 
-    document.getElementById("btnPlayAgain").onclick = () => {
+    const pa = document.getElementById("btnPlayAgain");
+    if (pa) pa.onclick = () => {
       if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
       clearSave();
       game = null;
@@ -1115,7 +1160,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const v = getActiveView();
     if (!v) { renderSetup(); return; }
     const pNames = playerNames(v);
-    if (gateFor != null && (v.phase === "write" || v.phase === "vote")) {
+    if (!inGameRoom() && gateFor != null && (v.phase === "write" || v.phase === "vote")) {
       renderGate(v, pNames);
       return;
     }
@@ -1146,6 +1191,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
+    if (inGameRoom()) return;
     clearSave();
     game = null;
     fixtureMode = false;
@@ -1156,13 +1202,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
 
   applyPrefs();
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "fib") {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) game = PartyGames.restoreLocal(window.GameEngine, raw);
-    } catch (e) {}
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "fib" && window.RoomShell &&
+    RoomShell.boot("fib", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) {
+    if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "fib") {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) game = PartyGames.loadLocal(window.GameEngine, raw);
+      } catch (e) {}
+    }
+    render();
   }
-  render();
 })();
 </script>
 </body>

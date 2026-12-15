@@ -300,6 +300,9 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/prompts.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
   "use strict";
@@ -354,9 +357,13 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   }
 
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "write" || pub.phase === "vote") {
       const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
@@ -367,6 +374,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
 
   function doAct(p, action) {
     showErr("");
+    if (inGameRoom()) { game.act(game.me, action); selectedEntry = null; return; }
     if (fixtureMode) {
       sfx.stamp();
       const idx = PHASES.indexOf(fixturePhase);
@@ -378,8 +386,8 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
       const events = game.act(p, action);
       saveLocal();
       (events || []).forEach(ev => {
-        if (ev.type === "fakeSubmitted" || ev.type === "voteCast") sfx.clack();
-        if (ev.type === "editionRevealed") sfx.stamp();
+        if (ev.type === "submitted" || ev.type === "voted") sfx.clack();
+        if (ev.type === "revealed") sfx.stamp();
       });
       const nextPub = game.view(null);
       selectedEntry = null;
@@ -508,8 +516,8 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
   }
 
   function renderView(v) {
-    const pname = i => names[i] || ("Reporter " + (i + 1));
-    if (gateFor != null && (v.phase === "write" || v.phase === "vote")) {
+    const pname = i => (v.names && v.names[i]) || names[i] || ("Reporter " + (i + 1));
+    if (!inGameRoom() && gateFor != null && (v.phase === "write" || v.phase === "vote")) {
       renderGate(gateFor, v.phase === "write"
         ? "Draft a convincing fake answer without letting anyone peek."
         : "Read the wire bulletins and vote for the real truth.");
@@ -520,6 +528,19 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
 
     if (v.phase === "write") {
       const me = typeof v.me === "number" ? v.me : (v.turn || 0);
+      if (inGameRoom() && v.written && v.written[me]) {
+        const waiting = (v.written || []).map((w, i) => (!w ? pname(i) : null)).filter(Boolean);
+        $app.innerHTML = `
+          <div class="wire-box">
+            <div class="wire-tag">Wire Dispatch · ${esc(v.prompt ? v.prompt.category : "news")}</div>
+            <div class="wire-prompt">${esc(v.prompt ? v.prompt.prompt : "")}</div>
+          </div>
+          <div class="card center" style="padding:22px 16px">
+            <h2>Dispatch Filed!</h2>
+            <p class="small muted">Waiting for ${esc(waiting.join(", ") || "the newsroom")}…</p>
+          </div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="wire-box">
           <div class="wire-tag">Wire Dispatch · ${esc(v.prompt ? v.prompt.category : "news")}</div>
@@ -529,7 +550,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
           <h2>${esc(pname(me))}'s Fake Headline</h2>
           <p class="small muted">Sound factual and authoritative! Every rival who votes for your bluff earns you +1 point.</p>
           <label class="fld" for="fakeTxt">Your Plausible Fake Answer</label>
-          <textarea id="fakeTxt" maxlength="160" placeholder="Type a believable definition or fact..."></textarea>
+          <textarea id="fakeTxt" maxlength="140" placeholder="Type a believable definition or fact..."></textarea>
           <button class="full" id="btnFile" style="margin-top:12px">File Dispatch</button>
         </div>`;
       const ta = document.getElementById("fakeTxt");
@@ -539,13 +560,26 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
           showErr("Write a short, convincing answer (at least 3 characters).");
           return;
         }
-        doAct(me, { type: "submitFake", text: text || "A brass pocket watch chain." });
+        doAct(me, { type: "submit", text: text || "A brass pocket watch chain." });
       };
       return;
     }
 
     if (v.phase === "vote") {
       const me = typeof v.me === "number" ? v.me : (v.turn || 0);
+      if (inGameRoom() && v.voted && v.voted[me]) {
+        const waiting = (v.voted || []).map((w, i) => (!w ? pname(i) : null)).filter(Boolean);
+        $app.innerHTML = `
+          <div class="wire-box">
+            <div class="wire-tag">Fact-Check Ballot · ${esc(v.prompt ? v.prompt.category : "news")}</div>
+            <div class="wire-prompt">${esc(v.prompt ? v.prompt.prompt : "")}</div>
+          </div>
+          <div class="card center" style="padding:22px 16px">
+            <h2>Ballot Stamped!</h2>
+            <p class="small muted">Waiting for ${esc(waiting.join(", ") || "other reporters")}…</p>
+          </div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="wire-box">
           <div class="wire-tag">Fact-Check Ballot · ${esc(v.prompt ? v.prompt.category : "news")}</div>
@@ -573,6 +607,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
     if (v.phase === "reveal" || v.phase === "over") {
       const isOver = v.phase === "over";
       const ranked = (v.scores || []).map((s, i) => ({ i, s, d: (v.deltas && v.deltas[i]) || 0 })).sort((a, b) => b.s - a.s);
+      const canNext = !inGameRoom() || v.me === 0;
       $app.innerHTML = `
         <div class="wire-box">
           <div class="wire-tag">${isOver ? "Final Edition" : "Truth Verified"}</div>
@@ -583,11 +618,12 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
           <div class="ballot">
             ${(v.entries || []).map(en => {
               const voters = (en.voters || []).map(pname).join(", ");
+              const by = en.isTruth ? "Genuine Fact" : "Fake by " + ((en.authors && en.authors.length ? en.authors : [en.author]).map(pname).join(" & "));
               return `<div class="bulletin ${en.isTruth ? "truth" : ""}">
                 ${en.isTruth ? `<div class="stamp">VERIFIED TRUTH</div><br>` : ""}
                 <span>${esc(en.text)}</span>
                 <div class="byline">
-                  ${en.isTruth ? "Genuine Fact" : "Fake by " + esc(pname(en.author))}
+                  ${esc(by)}
                   · ${voters ? "Picked by: " + esc(voters) : "No votes"}
                 </div>
               </div>`;
@@ -604,8 +640,8 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
               </div>`).join("")}
           </div>
           ${isOver
-            ? `<button class="full" id="btnAgain" style="margin-top:12px">Start New Edition</button>`
-            : `<button class="full" id="btnNext" style="margin-top:12px">Next Wire Story</button>`}
+            ? (inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:12px">Start New Edition</button>`)
+            : (canNext ? `<button class="full" id="btnNext" style="margin-top:12px">Next Wire Story</button>` : `<p class="small muted center" style="margin-top:12px">Waiting for ${esc(pname(0))} to continue…</p>`)}
         </div>`;
       const nxt = document.getElementById("btnNext");
       if (nxt) nxt.onclick = () => doAct(0, { type: "next" });
@@ -631,19 +667,30 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
   document.getElementById("btnToggleSfx").onclick = e => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? "On" : "Off"; if (sfxOn) sfx.clack(); };
   document.getElementById("btnRestart").onclick = () => {
     document.getElementById("settingsSheet").classList.remove("open");
+    if (inGameRoom()) return;
     clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "fakenews") {
-    try {
-      const saved = localStorage.getItem(SAVE_KEY);
-      if (saved) {
-        const restored = PartyGames.restoreLocal(window.GameEngine, saved);
-        if (restored) { game = restored; names = restored.names.slice(); }
-      }
-    } catch (e) {}
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "fakenews" && window.RoomShell &&
+    RoomShell.boot("fakenews", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(() => render());
+      render();
+    });
+  if (!inRoom) {
+    if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "fakenews") {
+      try {
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (saved) {
+          const restored = PartyGames.loadLocal(window.GameEngine, saved);
+          if (restored) { game = restored; names = restored.names.slice(); }
+        }
+      } catch (e) {}
+    }
+    render();
   }
-  render();
 })();
 </script>
 </body>

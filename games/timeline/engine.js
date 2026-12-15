@@ -1,4 +1,4 @@
-/* Timeline Jam: rules engine. Contract: games/timeline/BRIEF.md. Pure functions, no DOM, no Math.random.
+/* Chronicle Line: rules engine. Contract: games/timeline/BRIEF.md. Pure functions, no DOM, no Math.random.
    Curators take turns placing an event card into a shared timeline. A right slot scores a point, a wrong slot costs a life. */
 (function (root) {
 "use strict";

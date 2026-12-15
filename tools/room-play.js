@@ -44,6 +44,18 @@ const MOVES = {
     const rd = p.locator('#btnReady'); if (await rd.count()) { await rd.click({ timeout: 2000 }); return true; }
     const lk = p.locator('#btnLockTime'); if (await lk.count()) { await lk.click({ timeout: 2000 }); return true; }
     const pu = p.locator('#btnPusher'); if (await pu.count()) { await pu.click({ timeout: 2000 }); await p.waitForTimeout(500 + Math.random() * 2500); await pu.click({ timeout: 2000 }).catch(() => {}); return true; } return false; },
+  blackjack: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click({ timeout: 2000 }); return true; }
+    const pb = p.locator('#btnPlaceBet'); if (await pb.count()) { await pb.click({ timeout: 2000 }); return true; }
+    const dbl = p.locator('#btnDouble:not([disabled])'); if (await dbl.count() && Math.random() < 0.15) { await dbl.click({ timeout: 2000 }); return true; }
+    const h = p.locator('#btnHit:not([disabled])'), st = p.locator('#btnStand:not([disabled])'); if (await h.count() && Math.random() < 0.45) { await h.click({ timeout: 2000 }); return true; }
+    if (await st.count()) { await st.click({ timeout: 2000 }); return true; } return false; },
+  holdem: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click({ timeout: 2000 }); return true; }
+    const r = Math.random(); const f = p.locator('#btnFold:not([disabled])'), c = p.locator('#btnCheck:not([disabled])'), k = p.locator('#btnCall:not([disabled])'), a = p.locator('#btnAllIn:not([disabled])');
+    if (r < 0.06 && await a.count()) { await a.click({ timeout: 2000 }); return true; }
+    if (r < 0.5 && await f.count() && !(await c.count())) { await f.click({ timeout: 2000 }); return true; }
+    if (await c.count()) { await c.click({ timeout: 2000 }); return true; } if (await k.count()) { await k.click({ timeout: 2000 }); return true; } if (await f.count()) { await f.click({ timeout: 2000 }); return true; } return false; },
+  minigolf: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click({ timeout: 2000 }); return true; }
+    const sl = p.locator('#pwrSlider'); if (await sl.count()) { await sl.fill(String(25 + Math.floor(Math.random() * 60))); await p.locator('#angSlider').fill(String(Math.floor(Math.random() * 360))); const b = p.locator('#btnPutt'); if (await b.count()) { await b.click({ timeout: 2000 }); await p.waitForTimeout(2500); return true; } } return false; },
   hex: async p => { const n = await p.locator('.hex-cell.empty').count(); if (!n) return false; await p.locator('.hex-cell.empty').nth(Math.floor(Math.random() * n)).click({ force: true }); return true; },
   mancala: async p => { const l = p.locator('.pit-btn.playable'); if (!(await l.count())) return false; await l.nth(Math.floor(Math.random() * await l.count())).click(); return true; },
   ultgrid: async p => { const l = p.locator('.cell-btn:not(:disabled)'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
@@ -61,7 +73,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
   for (let i = 0; i < maxSteps && !over; i++) {
     const bar = await a.textContent('#rs-bar', {timeout: 3000}).then(x => x.replace(/\s+/g, ' ')).catch(async e => { if (/lobby/.test(a.url()) && moves > 3) return 'Game over (host tapped Play Again)'; console.log('BAR GONE at step', i, 'moves', moves, a.url(), errs); process.exit(1); });
     if (/Game over/.test(bar)) { over = true; break; }
-    if (/Your turn/.test(bar) || game === 'skull' || game === 'clock' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
+    if (/Your turn/.test(bar) || game === 'skull' || game === 'minigolf' || game === 'blackjack' || game === 'holdem' || game === 'clock' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
   }
   ok(over, game + ': game finished after ' + moves + ' human moves');
   if (over && /lobby/.test(a.url())) { ok(true, 'game ended and the room is back in the lobby'); } else if (over) { await a.screenshot({ path: SP + '/play_' + game + '.png' }); const b = await a.$('[data-rs=lobby]'); ok(!!b, 'host sees "Back to the lobby"'); await b.click(); await a.waitForURL(/lobby/); await a.waitForSelector('div.code'); ok(true, 'back in the lobby with the room'); }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Secret Missions — Party Games</title>
+<title>Operation Redact — Classified Briefing</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -561,6 +561,7 @@
   </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script>
 (function () {
@@ -674,9 +675,13 @@
     return null;
   }
 
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "roleReveal" || pub.phase === "vote" || pub.phase === "mission" || pub.phase === "propose") {
       const p = gateFor != null ? gateFor : findNextActingPlayer();
@@ -696,6 +701,11 @@
 
   function doAct(p, action) {
     showErr("");
+    if (inGameRoom()) {
+      game.act(game.me, action);
+      selectedCrew = [];
+      return;
+    }
     if (fixtureMode) {
       const idx = PHASES.indexOf(fixturePhase);
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
@@ -784,7 +794,7 @@
     $app.innerHTML = `
       <section class="card">
         <span class="stamp">Classified Briefing</span>
-        <h1>Secret Missions</h1>
+        <h1>Operation Redact</h1>
         <p class="small muted">Assemble your crew, read the room, and complete three missions before hidden saboteurs sink the operation.</p>
         ${blueprintSvg()}
       </section>
@@ -856,7 +866,7 @@
   }
 
   function renderView(v) {
-    if (gateFor != null && (v.phase === "roleReveal" || v.phase === "vote" || v.phase === "mission")) {
+    if (!inGameRoom() && gateFor != null && (v.phase === "roleReveal" || v.phase === "vote" || v.phase === "mission")) {
       const msg = v.phase === "roleReveal"
         ? "Confirm nobody is looking over your shoulder before unredacting your dossier."
         : v.phase === "vote"
@@ -866,20 +876,28 @@
       return;
     }
 
+    const pNames = (v.names && v.names.length) ? v.names : names;
+    const pNameOf = i => pNames[i] || ("Agent " + (i + 1));
+
     if (v.phase === "roleReveal") {
       const me = typeof v.me === "number" ? v.me : 0;
       const isSab = v.myRole === "saboteur";
       $pill.textContent = "Role Dossier";
+      if (inGameRoom() && v.seen && v.seen[me]) {
+        const still = pNames.filter((_, i) => !v.seen[i]);
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp ok">Clearance Confirmed</span><h2>Waiting for Agents</h2><p class="small muted">Waiting for ${esc(still.join(", ") || "everyone")} to review their dossiers…</p></div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="card center">
           <span class="stamp">Agent Dossier</span>
-          <p class="small muted" style="margin:0">Clearance for <strong style="color:var(--ink)">${esc(pname(me))}</strong></p>
+          <p class="small muted" style="margin:0">Clearance for <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong></p>
           <div class="dossier-box">
             <div class="small muted" style="margin-bottom:8px">ASSIGNED ALLEGIANCE</div>
-            <div class="redact-bar ${dossierUnredacted ? "revealed" : ""} ${isSab ? "saboteur" : ""}">
+            <div class="redact-bar ${dossierUnredacted || inGameRoom() ? "revealed" : ""} ${isSab ? "saboteur" : ""}">
               ${isSab ? "SABOTEUR" : "LOYAL AGENT"}
             </div>
-            ${dossierUnredacted ? `
+            ${dossierUnredacted || inGameRoom() ? `
               <p class="small" style="margin:14px 0 0">
                 ${isSab
                   ? "Blend in with the crew and secretly fail 3 missions — or force 5 crew rejections."
@@ -887,16 +905,17 @@
               </p>
               ${isSab && Array.isArray(v.knownSaboteurs) && v.knownSaboteurs.length > 0 ? `
                 <div style="margin-top:12px;padding:10px;border-radius:5px;background:rgba(194,59,59,0.16);border:1px solid var(--accent-hi);font-size:0.88rem">
-                  <strong>Known Saboteurs:</strong> ${v.knownSaboteurs.map(i => esc(pname(i))).join(", ")}
+                  <strong>Known Saboteurs:</strong> ${v.knownSaboteurs.map(i => esc(pNameOf(i))).join(", ")}
                 </div>` : ""}
             ` : `<p class="small muted" style="margin:12px 0 0">Tap below to lift the redaction bar.</p>`}
           </div>
           <div style="display:flex;flex-direction:column;gap:10px">
-            <button class="btn-ghost full" id="btnUnredact">${dossierUnredacted ? "Re-Redact Dossier" : "Lift Redaction Bar"}</button>
-            <button class="btn-primary full" id="btnSeen">Memorized — Redact &amp; Pass</button>
+            ${inGameRoom() ? "" : `<button class="btn-ghost full" id="btnUnredact">${dossierUnredacted ? "Re-Redact Dossier" : "Lift Redaction Bar"}</button>`}
+            <button class="btn-primary full" id="btnSeen">${inGameRoom() ? "Ready for Briefing" : "Memorized — Redact & Pass"}</button>
           </div>
         </div>`;
-      document.getElementById("btnUnredact").onclick = () => { dossierUnredacted = !dossierUnredacted; sfx.flip(); render(); };
+      const un = document.getElementById("btnUnredact");
+      if (un) un.onclick = () => { dossierUnredacted = !dossierUnredacted; sfx.flip(); render(); };
       document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
       return;
     }
@@ -904,14 +923,19 @@
     if (v.phase === "propose") {
       const leader = typeof v.leader === "number" ? v.leader : 0;
       const need = v.crewSize || 2;
+      const twoFails = v.failsNeeded >= 2;
       $pill.textContent = "Mission " + (v.missionNo || 1) + " · Crew";
+      if (inGameRoom() && v.me !== leader) {
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp">Mission #${v.missionNo || 1}</span><h2>Waiting for ${esc(pNameOf(leader))}</h2><p class="small muted">${esc(pNameOf(leader))} is selecting ${need} operatives${twoFails ? " (requires 2 sabotages to fail)" : ""}…</p></div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="card">
           <span class="stamp">Mission #${v.missionNo || 1}</span>
-          <h2>Leader: ${esc(pname(leader))}</h2>
-          <p class="small muted">Select exactly <strong style="color:var(--ink)">${need} operatives</strong> for this mission (${selectedCrew.length}/${need} selected).</p>
+          <h2>Leader: ${esc(pNameOf(leader))}</h2>
+          <p class="small muted">Select exactly <strong style="color:var(--ink)">${need} operatives</strong> for this mission (${selectedCrew.length}/${need} selected).${twoFails ? " <strong>2 sabotage cards needed to fail!</strong>" : ""}</p>
           <div class="agent-grid">
-            ${names.map((n, i) => {
+            ${pNames.map((n, i) => {
               const picked = selectedCrew.includes(i);
               return `<button class="agent-btn ${picked ? "selected" : ""}" data-idx="${i}">
                 <strong>${esc(n)}</strong>
@@ -940,15 +964,20 @@
       const me = typeof v.me === "number" ? v.me : 0;
       const crew = v.crew || [];
       $pill.textContent = "Crew Vote";
+      if (inGameRoom() && v.voted && v.voted[me]) {
+        const still = pNames.filter((_, i) => !v.voted[i]);
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp ok">Ballot Sealed</span><h2>Vote Submitted</h2><p class="small muted">Waiting for ${esc(still.join(", ") || "everyone")}…</p></div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="card center">
           <span class="stamp">Secret Ballot</span>
           <h2>Approve Proposed Crew?</h2>
-          <p class="small muted">Voting as <strong style="color:var(--ink)">${esc(pname(me))}</strong></p>
+          <p class="small muted">Voting as <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong></p>
           <div class="dossier-box">
-            <div class="small muted">PROPOSED BY ${esc(pname(v.leader || 0)).toUpperCase()}</div>
+            <div class="small muted">PROPOSED BY ${esc(pNameOf(v.leader || 0)).toUpperCase()}</div>
             <div style="font-family:var(--font-disp);font-size:1.2rem;margin-top:6px;letter-spacing:.05em">
-              ${crew.map(i => esc(pname(i))).join(" · ") || "—"}
+              ${crew.map(i => esc(pNameOf(i))).join(" · ") || "—"}
             </div>
           </div>
           <div class="choice-pair">
@@ -972,6 +1001,8 @@
       const yesCount = votes.filter(Boolean).length;
       const noCount = votes.length - yesCount;
       const approved = yesCount > noCount;
+      const leader = typeof v.leader === "number" ? v.leader : 0;
+      const canNext = !inGameRoom() || v.me === leader;
       $pill.textContent = "Vote Board";
       $app.innerHTML = `
         <div class="card center">
@@ -983,39 +1014,50 @@
           <div class="vote-board">
             ${votes.map((yes, i) => `
               <div class="vote-cell">
-                <span>${esc(pname(i))}</span>
+                <span>${esc(pNameOf(i))}</span>
                 <span class="v-badge ${yes ? "yes" : "no"}">${yes ? "APPROVE" : "REJECT"}</span>
               </div>`).join("")}
           </div>
-          <button class="btn-primary full" id="btnNext">${approved ? "Begin Secret Mission" : "Next Leader"}</button>
+          ${canNext
+            ? `<button class="btn-primary full" id="btnNext">${approved ? "Begin Secret Mission" : "Next Leader"}</button>`
+            : `<p class="small muted">Waiting for ${esc(pNameOf(leader))} to continue…</p>`}
         </div>`;
-      document.getElementById("btnNext").onclick = () => doAct(0, { type: "next" });
+      const nx = document.getElementById("btnNext");
+      if (nx) nx.onclick = () => doAct(leader, { type: "next" });
       return;
     }
 
     if (v.phase === "mission") {
       const me = typeof v.me === "number" ? v.me : 0;
       const isLoyal = v.myRole === "loyal";
+      const crew = v.crew || [];
+      const crewPos = crew.indexOf(me);
+      const alreadyPlayed = crewPos >= 0 && v.missionPlayedBy && v.missionPlayedBy[crewPos];
       $pill.textContent = "Mission #" + (v.missionNo || 1);
+      if (inGameRoom() && (crewPos < 0 || alreadyPlayed)) {
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp">In the Field</span><h2>${crewPos < 0 ? "Mission in Progress" : "Order Submitted"}</h2><p class="small muted">Waiting for the active crew (${crew.map(pNameOf).map(esc).join(", ")}) to finish Mission #${v.missionNo || 1}…</p></div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="card center">
           <span class="stamp">In the Field</span>
           <h2>Mission #${v.missionNo || 1} Action</h2>
-          <p class="small muted">Operative: <strong style="color:var(--ink)">${esc(pname(me))}</strong>. Your choice is shuffled anonymously.</p>
+          <p class="small muted">Operative: <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong>. Your choice is shuffled anonymously.</p>
           ${isLoyal ? `<p class="small" style="color:var(--ok)">As a Loyal Agent, you must play Mission Success.</p>` : ""}
           <div class="choice-pair">
             <button class="btn-ok choice-big" id="btnSuccess">
               <span>★ Success</span>
               <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Complete objective</span>
             </button>
-            <button class="btn-accent choice-big" id="btnSabotage">
+            <button class="btn-accent choice-big" id="btnSabotage" ${isLoyal ? "disabled" : ""}>
               <span>✕ Sabotage</span>
               <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Compromise mission</span>
             </button>
           </div>
         </div>`;
       document.getElementById("btnSuccess").onclick = () => doAct(me, { type: "mission", success: true });
-      document.getElementById("btnSabotage").onclick = () => doAct(me, { type: "mission", success: false });
+      const sabBtn = document.getElementById("btnSabotage");
+      if (sabBtn && !sabBtn.disabled) sabBtn.onclick = () => doAct(me, { type: "mission", success: false });
       return;
     }
 
@@ -1027,6 +1069,8 @@
         ? v.missionResults[v.missionResults.length - 1]
         : (fails > 0 ? "fail" : "success");
       const ok = lastRes === "success";
+      const leader = typeof v.leader === "number" ? v.leader : 0;
+      const canNext = !inGameRoom() || v.me === leader;
       const cards = [
         ...Array.from({ length: successes }, () => "ok"),
         ...Array.from({ length: fails }, () => "fail")
@@ -1044,9 +1088,12 @@
                 <span>${c === "ok" ? "SUCCESS" : "SABOTAGE"}</span>
               </div>`).join("")}
           </div>
-          <button class="btn-primary full" id="btnNext">Proceed to Next Briefing</button>
+          ${canNext
+            ? `<button class="btn-primary full" id="btnNext">Proceed to Next Briefing</button>`
+            : `<p class="small muted">Waiting for ${esc(pNameOf(leader))} to continue…</p>`}
         </div>`;
-      document.getElementById("btnNext").onclick = () => doAct(0, { type: "next" });
+      const nx = document.getElementById("btnNext");
+      if (nx) nx.onclick = () => doAct(leader, { type: "next" });
       return;
     }
 
@@ -1067,14 +1114,15 @@
             <div class="vote-board">
               ${roles.map((r, i) => `
                 <div class="vote-cell">
-                  <span>${esc(pname(i))}</span>
+                  <span>${esc(pNameOf(i))}</span>
                   <span class="v-badge ${r === "saboteur" ? "no" : "yes"}">${r === "saboteur" ? "SABOTEUR" : "LOYAL"}</span>
                 </div>`).join("")}
             </div>
           </div>` : ""}
-        <button class="btn-accent full" id="btnPlayAgain">Start New Operation</button>`;
-      document.getElementById("btnPlayAgain").onclick = () => {
-        if (game) { game.restart(); saveLocal(); gateFor = findNextActingPlayer(); render(); }
+        ${inGameRoom() ? "" : `<button class="btn-accent full" id="btnPlayAgain">Start New Operation</button>`}`;
+      const pa = document.getElementById("btnPlayAgain");
+      if (pa) pa.onclick = () => {
+        if (game) { clearSave(); game = null; gateFor = null; render(); }
         else { fixtureMode = false; fixtureData = null; render(); }
       };
     }
@@ -1116,34 +1164,43 @@
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
   document.getElementById("btnRestart").onclick = () => {
+    closeSheet("settingsSheet");
+    if (inGameRoom()) return;
     clearSave();
     game = null;
     fixtureMode = false;
     fixtureData = null;
     gateFor = null;
-    closeSheet("settingsSheet");
     render();
   };
 
-  // Restore saved local game
-  if (hasRealEngine()) {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) {
-          game = restored;
-          names = restored.names.slice();
-          const pub = game.view(null);
-          if (pub.phase === "roleReveal" || pub.phase === "vote" || pub.phase === "mission") {
-            gateFor = findNextActingPlayer();
+  const inRoom = roomMode && hasRealEngine() && window.RoomShell &&
+    RoomShell.boot("missions", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) {
+    if (!roomMode && hasRealEngine()) {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const restored = PartyGames.loadLocal(window.GameEngine, raw);
+          if (restored) {
+            game = restored;
+            names = restored.names.slice();
+            const pub = game.view(null);
+            if (pub.phase === "roleReveal" || pub.phase === "vote" || pub.phase === "mission") {
+              gateFor = findNextActingPlayer();
+            }
           }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
+    render();
   }
-
-  render();
 })();
 </script>
 </body>

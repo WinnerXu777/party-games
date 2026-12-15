@@ -600,6 +600,8 @@ label.fld {
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__charNoEngine=true"></script>
 <script>
 (function () {
@@ -714,9 +716,13 @@ label.fld {
     </svg>`;
   }
 
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "acting" && !gateLocked && typeof pub.actor === "number") {
       return game.view(pub.actor);
@@ -739,6 +745,7 @@ label.fld {
 
   function doAct(p, action) {
     showErr("");
+    if (inGameRoom()) { game.act(game.me, action); return; }
     if (fixtureMode) {
       if (action.type === "correct") sfx.correctDing();
       else if (action.type === "skip") sfx.skipSwish();
@@ -937,27 +944,51 @@ label.fld {
 
   function renderView(v) {
     stopTimer();
-    const pname = i => names[i] || ("Actor " + (i + 1));
+    const pname = i => (v.names && v.names[i]) || names[i] || ("Actor " + (i + 1));
     const tname = t => TEAM_NAMES[t] || ("Team " + (t + 1));
     const scores = v.scores || [0, 0];
 
     if (v.phase === "teamSetup") {
+      if (inGameRoom()) {
+        $pill.textContent = "Teams Ready";
+        const rosters = v.teamRosters || [];
+        $app.innerHTML = `
+          <div class="playbill center">
+            ${masksSvg()}
+            <h2>Tonight's Cast</h2>
+            <div class="ornament-divider">Teams</div>
+            ${rosters.map((r, ti) => `
+              <div class="score-row">
+                <strong>${esc(tname(ti))}</strong>
+                <span class="small">${r.map(pname).map(esc).join(", ")}</span>
+              </div>`).join("")}
+          </div>
+          ${v.me === 0
+            ? `<button class="full" id="btnContinueStage">Raise the Curtain</button>`
+            : `<div class="playbill center"><p class="small muted" style="margin:0">Waiting for ${esc(pname(0))} to raise the curtain…</p></div>`}`;
+        const cb = document.getElementById("btnContinueStage");
+        if (cb) cb.onclick = () => doAct(0, { type: "next" });
+        return;
+      }
       renderSetup(true);
       return;
     }
 
-    if (v.phase === "ready" || (v.phase === "acting" && gateLocked)) {
+    if (v.phase === "ready" || (!inGameRoom() && v.phase === "acting" && gateLocked)) {
       $pill.textContent = "Pass to Actor";
       const actorIdx = typeof v.actor === "number" ? v.actor : 0;
       const teamIdx = typeof v.team === "number" ? v.team : 0;
+      const isMyTurn = !inGameRoom() || v.me === actorIdx;
       $app.innerHTML = `
         <div class="playbill gate-box">
           ${masksSvg()}
           <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(tname(teamIdx))} · Turns Left: ${v.turnsLeft ?? "—"}</div>
           <div class="actor-spotlight">${esc(pname(actorIdx))}</div>
-          <div class="warning-strip">Actor, take the phone and face away from your team!</div>
-          <p class="small muted" style="margin:0 0 18px">No one else may see the screen. Tap below when you are ready for the spotlight and the ${v.secondsLeft || options.turnSeconds}s clock.</p>
-          <button class="full" id="btnActorReady">I'm ${esc(pname(actorIdx))} — Start Turn</button>
+          ${isMyTurn
+            ? `<div class="warning-strip">Actor, face away from your team!</div>
+               <p class="small muted" style="margin:0 0 18px">No one else may see your screen. Tap below when you are ready for the ${v.secondsLeft || options.turnSeconds}s clock.</p>
+               <button class="full" id="btnActorReady">I'm ${esc(pname(actorIdx))} — Start Turn</button>`
+            : `<p class="small muted" style="margin:10px 0 0">Waiting for <strong>${esc(pname(actorIdx))}</strong> to take the stage…</p>`}
         </div>
         <div class="playbill">
           <h2>Current Standings</h2>
@@ -967,7 +998,8 @@ label.fld {
               <span class="score-pts">${s}</span>
             </div>`).join("")}
         </div>`;
-      document.getElementById("btnActorReady").onclick = () => {
+      const btnR = document.getElementById("btnActorReady");
+      if (btnR) btnR.onclick = () => {
         gateLocked = false;
         if (v.phase === "ready") doAct(actorIdx, { type: "start" });
         else render();
@@ -978,9 +1010,25 @@ label.fld {
     if (v.phase === "acting") {
       const actorIdx = typeof v.actor === "number" ? v.actor : 0;
       const teamIdx = typeof v.team === "number" ? v.team : 0;
+      const isActor = !inGameRoom() || v.me === actorIdx;
       const sec = typeof v.secondsLeft === "number" ? v.secondsLeft : (v.deadline || options.turnSeconds);
       const C = 2 * Math.PI * 62;
       $pill.textContent = tname(teamIdx);
+
+      if (!isActor) {
+        $app.innerHTML = `
+          <div class="playbill center" style="padding:26px 16px">
+            ${masksSvg()}
+            <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(tname(teamIdx))} On Stage</div>
+            <h2 style="font-size:28px;margin:8px 0">${esc(pname(actorIdx))} is Acting!</h2>
+            <p class="muted small" style="margin:0 0 14px">Watch ${esc(pname(actorIdx))} and shout out guesses! The secret prompt is visible only on their phone.</p>
+            <div class="stats-strip" style="justify-content:center;gap:20px">
+              <span>Turn Score: <strong style="color:var(--cream)">+${v.turnScore || 0}</strong></span>
+              <span>Skips Left: <strong style="color:var(--cream)">${v.skipsLeft ?? 0}</strong></span>
+            </div>
+          </div>`;
+        return;
+      }
 
       $app.innerHTML = `
         <div class="playbill">
@@ -1022,6 +1070,7 @@ label.fld {
       const actorIdx = typeof v.actor === "number" ? v.actor : 0;
       const teamIdx = typeof v.team === "number" ? v.team : 0;
       const guessed = Array.isArray(v.guessedPrompts) ? v.guessedPrompts : turnLog;
+      const canNext = !inGameRoom() || v.me === actorIdx;
       $pill.textContent = "Curtain Call";
 
       $app.innerHTML = `
@@ -1044,9 +1093,12 @@ label.fld {
           <p class="small muted center" style="margin:8px 0 0">Turns remaining in show: ${v.turnsLeft ?? 0}</p>
         </div>
 
-        <button class="full" id="btnNextTurn">Next Actor's Turn</button>
+        ${canNext
+          ? `<button class="full" id="btnNextTurn">Next Actor's Turn</button>`
+          : `<div class="playbill center"><p class="small muted" style="margin:0">Waiting for ${esc(pname(actorIdx))} to continue…</p></div>`}
       `;
-      document.getElementById("btnNextTurn").onclick = () => doAct(actorIdx, { type: "next" });
+      const btnNT = document.getElementById("btnNextTurn");
+      if (btnNT) btnNT.onclick = () => doAct(actorIdx, { type: "next" });
       return;
     }
 
@@ -1068,10 +1120,11 @@ label.fld {
               <span class="score-pts">${r.s}</span>
             </div>`).join("")}
         </div>
-        <button class="full" id="btnPlayAgain">Encore — Play Again</button>
+        ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Encore — Play Again</button>`}
       `;
-      document.getElementById("btnPlayAgain").onclick = () => {
-        if (game) { game.restart(); saveLocal(); gateLocked = true; render(); }
+      const btnPA = document.getElementById("btnPlayAgain");
+      if (btnPA) btnPA.onclick = () => {
+        if (game) { clearSave(); game = null; gateLocked = true; render(); }
         else { fixtureMode = false; fixtureData = null; render(); }
       };
     }
@@ -1109,28 +1162,37 @@ label.fld {
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("btnRestart").onclick = () => {
+    closeSheet("settingsSheet");
+    if (inGameRoom()) return;
     stopTimer();
     clearSave();
     game = null;
     fixtureMode = false;
     fixtureData = null;
     gateLocked = true;
-    closeSheet("settingsSheet");
     render();
   };
 
-  // Restore saved local game if engine.js is loaded
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "char") {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) { game = restored; names = restored.names.slice(); }
-      }
-    } catch (e) {}
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "char" && window.RoomShell &&
+    RoomShell.boot("char", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) {
+    if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "char") {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const restored = PartyGames.loadLocal(window.GameEngine, raw);
+          if (restored) { game = restored; names = restored.names.slice(); }
+        }
+      } catch (e) {}
+    }
+    render();
   }
-
-  render();
 })();
 </script>
 </body>
