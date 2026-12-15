@@ -439,7 +439,7 @@ const G = [
 {
   id: "potato", name: "Hot Potato Prompts", min: 3, max: 12, modes: ["pass"],
   pitch: "A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.",
-  theme: {name: "Fuse orange", bg: "#C45222", ink: "#FFFFFF", accent: "#FFD93D", extra: "#1A1A1A", display: "Bowlby One", body: "Nunito", vibe: "A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble."},
+  theme: {name: "Fuse orange", bg: "#FF6B2C", ink: "#FFFFFF", accent: "#FFD93D", extra: "#1A1A1A", display: "Bowlby One", body: "Nunito", vibe: "A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble."},
   rules: [
     "A category prompt appears ('Name a fruit', 'Things in a kitchen'). A hidden fuse with a random length (15 to 45 seconds) starts.",
     "The holder says an answer out loud (no repeats within the round), then passes the phone and taps Next. The prompt changes each pass.",
@@ -816,7 +816,7 @@ function main() {
     else if (fs.existsSync(path.join(ROOT, cov)) && !r.cover) r.cover = cov;
   });
   const META = {bank: {pitch: "Roll, set aside, and decide whether to bank. Bust and you lose the turn."}, fence: {pitch: "Draw fences on a grid of posts. Close a field to claim it and go again."}, drop: {pitch: "Four in a row with a twist: each player has an Anvil and a Shifter."}, quiz: {pitch: "Fast questions on your own phone, in English and Chinese. Quicker right answers score more.", accent: "#FFD23F"}};
-  registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; });
+  registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; if (r.id === "potato") r.theme.bg = "#C45222"; });   // the home page draws white text on this; the art palette keeps the brighter orange
   const f = path.join(ROOT, "games.json");
   let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
   registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover && !/\.webp$/.test(r.cover || "")) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });
