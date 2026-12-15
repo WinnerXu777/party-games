@@ -443,6 +443,8 @@ input[type="text"], select {
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/words.js"></script>
 <script src="./engine.js" onerror="window.__clueNoEngine=true"></script>
 <script>
 (function () {
@@ -459,9 +461,11 @@ input[type="text"], select {
   } catch (e) {}
   if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
 
+  const roomMode = new URLSearchParams(location.search).has("room");
   let names = ["Avery", "Ben", "Cleo", "Dante", "Emi"];
   let options = { rounds: 13, wordPack: "general" };
   let game = null;
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let fixtureMode = false;
   let fixturePhase = "pickGuesser";
   let fixtureData = null;
@@ -560,6 +564,7 @@ input[type="text"], select {
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "writeClues" && gateFor == null) return game.view(activeWriter);
     if (pub.phase === "review" && gateFor == null) return game.view(firstNonGuesser(pub));
@@ -591,6 +596,11 @@ input[type="text"], select {
       const idx = PHASES.indexOf(fixturePhase);
       const next = PHASES[(idx + 1) % PHASES.length];
       loadFixture(next);
+      return;
+    }
+    if (inGameRoom()) {
+      game.act(game.me, action);
+      render();
       return;
     }
     try {
@@ -742,10 +752,15 @@ input[type="text"], select {
     const pname = i => names[i] || ("Player " + (i + 1));
     const guesserIdx = typeof v.guesser === "number" ? v.guesser : 0;
     const round = v.round || 1;
+    const totalRounds = v.totalRounds || options.rounds;
     const score = v.score || 0;
     const phase = v.phase === "pick guesser" ? "pickGuesser" : v.phase;
+    const room = inGameRoom();
+    const isGuesser = !room || game.me === guesserIdx;
+    const reviewerIdx = firstNonGuesser(v);
+    const isReviewer = !room || game.me === reviewerIdx;
 
-    if (gateFor != null && (phase === "writeClues" || phase === "review" || phase === "guess")) {
+    if (!room && gateFor != null && (phase === "writeClues" || phase === "review" || phase === "guess")) {
       if (phase === "writeClues") {
         renderGate(gateFor, "Clue Writer Turn", `Make sure ${pname(guesserIdx)} (the Guesser) isn't peeking!`);
       } else if (phase === "review") {
@@ -756,7 +771,7 @@ input[type="text"], select {
       return;
     }
 
-    $pill.textContent = `Card ${round}/${options.rounds} · Score ${score}`;
+    $pill.textContent = `Card ${round}/${totalRounds} · Score ${score}`;
 
     if (phase === "pickGuesser") {
       $app.innerHTML = `
@@ -764,16 +779,58 @@ input[type="text"], select {
           ${stickyClusterSvg()}
           <div class="small muted">Round ${round} Guesser</div>
           <h2 style="font-size:34px;margin:4px 0">${esc(pname(guesserIdx))}</h2>
-          <p style="font-size:21px;margin:10px 0 16px"><strong>${esc(pname(guesserIdx))}, look away now!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
-          <button class="full" id="btnGuesserReady">${esc(pname(guesserIdx))} Is Looking Away</button>
+          <p style="font-size:21px;margin:10px 0 16px"><strong>${esc(pname(guesserIdx))}, get ready!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
+          ${isGuesser
+            ? `<button class="full" id="btnGuesserReady">${room ? "I'm Ready — Start Round" : esc(pname(guesserIdx)) + " Is Looking Away"}</button>`
+            : `<p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to confirm…</p>`}
         </div>`;
-      document.getElementById("btnGuesserReady").onclick = () => doAct(guesserIdx, { type: "seen" });
+      const btn = document.getElementById("btnGuesserReady");
+      if (btn) btn.onclick = () => doAct(guesserIdx, { type: "seen" });
       return;
     }
 
     if (phase === "writeClues") {
-      const me = activeWriter;
+      const me = room ? game.me : activeWriter;
       const submitted = v.submitted || [];
+      if (room && me === guesserIdx) {
+        $app.innerHTML = `
+          <div class="note yellow center">
+            <h2>You Are the Guesser!</h2>
+            <p class="muted">Everyone else is writing secret one-word clues for your mystery word…</p>
+          </div>
+          <div class="note">
+            <h2 style="font-size:18px">Board Progress</h2>
+            <div class="chip-row">
+              ${names.map((_, i) => {
+                if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
+                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+              }).join("")}
+            </div>
+          </div>`;
+        return;
+      }
+      if (room && submitted[me]) {
+        $app.innerHTML = `
+          <div class="note pink center">
+            <div class="small muted">Mystery Word</div>
+            <div class="mystery-word">${esc(v.word || "—")}</div>
+          </div>
+          <div class="note yellow center">
+            <h2>Clue Pinned!</h2>
+            <p class="muted">Waiting for the other writers to stick their clues…</p>
+          </div>
+          <div class="note">
+            <h2 style="font-size:18px">Board Progress</h2>
+            <div class="chip-row">
+              ${names.map((_, i) => {
+                if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
+                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+              }).join("")}
+            </div>
+          </div>`;
+        return;
+      }
+
       $app.innerHTML = `
         <div class="note pink center">
           <div class="small muted">Mystery Word (Keep secret from ${esc(pname(guesserIdx))}!)</div>
@@ -814,10 +871,18 @@ input[type="text"], select {
     }
 
     if (phase === "review") {
+      if (room && game.me === guesserIdx) {
+        $app.innerHTML = `
+          <div class="note yellow center">
+            <h2>Checking for Duplicate Clues…</h2>
+            <p class="muted">Hang tight while the clue writers cross out any matching notes!</p>
+          </div>`;
+        return;
+      }
       const clues = v.clues || [];
       $app.innerHTML = `
         <div class="note pink center" style="padding:14px">
-          <div class="small muted">Mystery Word (Guesser still looking away!)</div>
+          <div class="small muted">Mystery Word (Hidden from ${esc(pname(guesserIdx))})</div>
           <div class="mystery-word" style="font-size:28px;padding:2px">${esc(v.word || "—")}</div>
         </div>
 
@@ -826,20 +891,24 @@ input[type="text"], select {
           <p class="small muted" style="margin:0 0 8px">Tap any sticky note that matches another clue (or shares the same root word) to scribble it out.</p>
           <div class="sticky-grid">
             ${clues.map((c, idx) => `
-              <button type="button" class="clue-sticky ${c.crossedOut ? "crossed" : ""}" data-flag="${idx}">
+              <button type="button" class="clue-sticky ${c.crossedOut ? "crossed" : ""}" data-flag="${idx}" ${isReviewer ? "" : "disabled"}>
                 <span class="pin-dot" aria-hidden="true"></span>
                 ${c.crossedOut ? `<span class="cross-tag">CROSSED</span>` : ""}
                 <span class="clue-word">${esc(c.text)}</span>
-                <span class="clue-author">${c.crossedOut ? "Tap to restore" : "Tap to cross out"}</span>
+                <span class="clue-author">${c.crossedOut ? "Crossed out" : (isReviewer ? "Tap to cross out" : "Kept")}</span>
               </button>`).join("")}
           </div>
-          <button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button>
+          ${isReviewer
+            ? `<button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button>`
+            : `<p class="small muted center" style="margin:8px 0 0">Waiting for <strong>${esc(pname(reviewerIdx))}</strong> to confirm the board…</p>`}
         </div>`;
 
-      $app.querySelectorAll("[data-flag]").forEach(b => {
-        b.onclick = () => doAct(firstNonGuesser(v), { type: "flag", index: +b.dataset.flag });
-      });
-      document.getElementById("btnConfirmReview").onclick = () => doAct(firstNonGuesser(v), { type: "confirmReview" });
+      if (isReviewer) {
+        $app.querySelectorAll("[data-flag]").forEach(b => {
+          b.onclick = () => doAct(reviewerIdx, { type: "flag", index: +b.dataset.flag });
+        });
+        document.getElementById("btnConfirmReview").onclick = () => doAct(reviewerIdx, { type: "confirmReview" });
+      }
       return;
     }
 
@@ -857,23 +926,29 @@ input[type="text"], select {
                   <span class="pin-dot" aria-hidden="true"></span>
                   <span class="clue-word">${esc(c.text)}</span>
                 </div>`).join("")
-              : `<div class="note pink center" style="grid-column:1/-1;margin:0">All clues cancelled out! You may Pass safely.</div>`}
+              : `<div class="note pink center" style="grid-column:1/-1;margin:0">All clues cancelled out! ${isGuesser ? "You may Pass safely." : ""}</div>`}
           </div>
-          <label class="small" for="guessInp" style="display:block;margin-bottom:6px">Your one guess:</label>
-          <input type="text" id="guessInp" placeholder="Type the mystery word..." autocomplete="off" style="margin-bottom:12px">
-          <div class="btn-row">
-            <button id="btnGuess">Guess Word</button>
-            <button class="ghost" id="btnPass">Pass (Safe)</button>
-          </div>
+          ${isGuesser ? `
+            <label class="small" for="guessInp" style="display:block;margin-bottom:6px">Your one guess:</label>
+            <input type="text" id="guessInp" placeholder="Type the mystery word..." autocomplete="off" style="margin-bottom:12px">
+            <div class="btn-row">
+              <button id="btnGuess">Guess Word</button>
+              <button class="ghost" id="btnPass">Pass (Safe)</button>
+            </div>
+          ` : `
+            <p class="muted center" style="margin:10px 0 0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to guess…</p>
+          `}
         </div>`;
 
-      const inp = document.getElementById("guessInp");
-      document.getElementById("btnGuess").onclick = () => {
-        const w = inp.value.trim();
-        if (!w) { showErr("Type a guess or tap Pass!"); return; }
-        doAct(guesserIdx, { type: "guess", word: w });
-      };
-      document.getElementById("btnPass").onclick = () => doAct(guesserIdx, { type: "pass" });
+      if (isGuesser) {
+        const inp = document.getElementById("guessInp");
+        document.getElementById("btnGuess").onclick = () => {
+          const w = inp.value.trim();
+          if (!w) { showErr("Type a guess or tap Pass!"); return; }
+          doAct(guesserIdx, { type: "guess", word: w });
+        };
+        document.getElementById("btnPass").onclick = () => doAct(guesserIdx, { type: "pass" });
+      }
       return;
     }
 
@@ -893,12 +968,12 @@ input[type="text"], select {
         ${isOver ? `
           <div class="note yellow center">
             <h2>Final Co-op Score</h2>
-            <div class="mystery-word" style="font-size:48px">${score} / ${options.rounds}</div>
-            <p style="font-size:20px;margin:4px 0 0">${esc(ratingLine(score, options.rounds))}</p>
+            <div class="mystery-word" style="font-size:48px">${score} / ${totalRounds}</div>
+            <p style="font-size:20px;margin:4px 0 0">${esc(ratingLine(score, totalRounds))}</p>
           </div>` : `
           <div class="note yellow center">
             <div class="small muted">Cooperative Score</div>
-            <div class="mystery-word" style="font-size:34px;padding:2px">${score} / ${options.rounds}</div>
+            <div class="mystery-word" style="font-size:34px;padding:2px">${score} / ${totalRounds}</div>
           </div>`}
 
         <div class="note">
@@ -913,10 +988,15 @@ input[type="text"], select {
           </div>
         </div>
 
-        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Mystery Card →"}</button>
+        ${isOver
+          ? (room ? "" : `<button class="full" id="btnNext">Play Again</button>`)
+          : (isGuesser
+              ? `<button class="full" id="btnNext">Next Mystery Card →</button>`
+              : `<div class="note center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to draw the next card…</p></div>`)}
       `;
 
-      document.getElementById("btnNext").onclick = () => {
+      const btnNext = document.getElementById("btnNext");
+      if (btnNext) btnNext.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
         else doAct(guesserIdx, { type: "next" });
       };
@@ -925,6 +1005,8 @@ input[type="text"], select {
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
@@ -939,7 +1021,7 @@ input[type="text"], select {
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
-  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => closeSheet(b.dataset.close); });
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
@@ -964,8 +1046,8 @@ input[type="text"], select {
     render();
   };
 
-  // Restore saved local game if engine.js is loaded
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "clue") {
+  // Restore saved local game if engine.js is loaded (not in room mode)
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "clue") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -975,7 +1057,15 @@ input[type="text"], select {
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "clue" && window.RoomShell &&
+    RoomShell.boot("clue", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>

@@ -256,7 +256,7 @@
       "name": "One Word Clue",
       "min": 3,
       "max": 8,
-      "status": "soon",
+      "status": "playable",
       "path": "games/clue/",
       "brief": "games/clue/BRIEF.md",
       "pitch": "Everyone secretly writes one clue word for a mystery word. Duplicate clues cancel out. One player guesses.",
