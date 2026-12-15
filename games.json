@@ -341,7 +341,7 @@
       "name": "Secret Missions",
       "min": 5,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/missions/",
       "brief": "games/missions/BRIEF.md",
       "pitch": "Hidden teams. Each round a leader picks a crew, everyone votes, and the crew secretly succeeds or sabotages.",
