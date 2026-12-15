@@ -79,3 +79,9 @@ It starts a room in the lobby, adds computer players, plays one human seat throu
 4. One commit on `ag/engines-a` with a short note in the message of anything you were unsure about. Then start the next game.
 
 If you get stuck on a rule the brief leaves open, choose the simplest reading, write the choice at the top of `engine.js`, and move on.
+
+## Three new games: pages for you, engines for Claude
+
+`blackjack` (Twenty-One), `holdem` (Hold'em Night) and `minigolf` (Putt Garden) were added at the user's request. Their `BRIEF.md` files, art manifests and empty `fixtures/` exist. Claude writes the three engines. You build `games/<id>/index.html`, the fixtures (one per phase) and art as for every other game, following the BRIEF. For `minigolf` you also author `games/minigolf/content/courses.json` (9 original holes, format in the BRIEF); Claude's tests simulate a computer player on each hole and send back any hole it cannot finish.
+
+These are chip games with play chips only: no money, no real-money wording anywhere on the page.

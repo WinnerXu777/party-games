@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "game": "Hold'em Night",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/holdem/generated",
+  "raw_dir": "assets/games/holdem/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A smoky back-room game: dark navy, a round green felt table under a single hanging lamp, warm orange light pools, chunky chip stacks, bold poster lettering. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #1A1A2E, #F3EEE0, #E4572E and #2E8B6A.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "holdem_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Hold'em Night\" spelled exactly, in Abril Fatface-style lettering, over a bold illustration that says what the game is (Texas hold'em with play chips. Two hole cards, five on the table, best five-card hand wins the pot. Fill empty seats with computer players.). A smoky back-room game: dark navy, a round green felt table under a single hanging lamp, warm orange light pools, chunky chip stacks, bold poster lettering. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "holdem_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Hold'em Night\" in the style of Abril Fatface, in #F3EEE0 and #E4572E, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "holdem_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A smoky back-room game: dark navy, a round green felt table under a single hanging lamp, warm orange light pools, chunky chip stacks, bold poster lettering. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "holdem_cardback",
+      "path": "cardback.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        768
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A playing-card back, navy with an orange lamp-shaped crest in the middle and a thin cream border, portrait, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "holdem_chips",
+      "path": "chips.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1280,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A sprite sheet of exactly 5 round casino-style chips in a row, evenly spaced, denominations shown by colour and edge pattern only (white, red, blue, green, black), no numbers or letters. Aspect 5:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 5,
+      "align": "center"
+    },
+    {
+      "id": "holdem_lamp",
+      "path": "lamp.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A single hanging pendant lamp with a wide cone shade, warm light glow below, dark background elements only, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "holdem_button",
+      "path": "button.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round white dealer button disc with a thin gold rim, blank, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    }
+  ]
+}

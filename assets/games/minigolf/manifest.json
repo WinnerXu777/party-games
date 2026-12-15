@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "game": "Putt Garden",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/minigolf/generated",
+  "raw_dir": "assets/games/minigolf/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A sunny crazy-golf garden: bright grass greens, painted wooden walls in candy colours, a striped windmill and a little pond, round cheerful lettering. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #D9F2C2, #1F3D2B, #FF7A3D and #4AA3DF.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "minigolf_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Putt Garden\" spelled exactly, in Baloo 2-style lettering, over a bold illustration that says what the game is (Nine tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.). A sunny crazy-golf garden: bright grass greens, painted wooden walls in candy colours, a striped windmill and a little pond, round cheerful lettering. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "minigolf_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Putt Garden\" in the style of Baloo 2, in #1F3D2B and #FF7A3D, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "minigolf_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A sunny crazy-golf garden: bright grass greens, painted wooden walls in candy colours, a striped windmill and a little pond, round cheerful lettering. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "minigolf_ball",
+      "path": "ball.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small white golf ball with a faint shadow, top-down, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "minigolf_windmill",
+      "path": "windmill.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        384
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A cute striped miniature windmill seen from above, four blades, candy colours, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "minigolf_flag",
+      "path": "flag.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A little red flag on a thin pole in a golf cup, top-down angled, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "minigolf_grass",
+      "path": "grass.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A seamless bright striped mown grass texture, top-down, light and dark green stripes, no objects, no letters.",
+      "notes": ""
+    }
+  ]
+}

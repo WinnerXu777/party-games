@@ -523,7 +523,90 @@ const G = [
     ["manor_exterior", "A moonlit Jiangnan-style garden mansion seen from the front: white walls and dark tiled upturned roofs, a round moon gate, red lanterns glowing on the eaves, a willow, drifting mist, a full moon. No people. No text. Wide 4:3.", [1024, 768], null]
   ],
   sfx: ["wooden_door_creak", "footsteps_stone", "dice_roll", "tunnel_slide", "card_flip", "reveal_guzheng_sting", "accuse_drumroll", "case_closed_gong", "wrong_buzz", "night_crickets_loop", "bamboo_flute_loop"]
-}
+},
+{
+  id: "blackjack", name: "Twenty-One", min: 1, max: 6, modes: ["pass", "room"],
+  pitch: "Beat the dealer to 21 without going over. Hit, stand, double down, split. Play chips only, no money.",
+  theme: {name: "Velvet table", bg: "#0E3B2E", ink: "#FBF3DC", accent: "#E3B341", extra: "#7A1F2B", display: "Playfair Display", body: "Nunito", vibe: "A quiet card-room table: deep green felt, an oval betting line in gold thread, burgundy chip stacks, ivory cards with a small crest on the back."},
+  rules: [
+    "Standard 52-card shoe of 4 decks, reshuffled when fewer than a quarter remain. Each player starts with 500 play chips. There is no money anywhere in the game.",
+    "Each round every player places a bet (min 10, max 100, in steps of 10). Then each player and the dealer get two cards; one dealer card stays face down.",
+    "Card values: 2 to 10 as printed, J Q K 10, an Ace 11 or 1 (whichever is best without going over 21).",
+    "A player's two-card 21 is a blackjack and pays 3 to 2 unless the dealer also has one (a push, the bet comes back).",
+    "In seat order a player can Hit (take a card), Stand, Double (double the bet, take exactly one card, only on the first two cards) or Split (a pair becomes two hands with a second equal bet, once per round, split aces get one card each). Over 21 is a bust and loses at once.",
+    "The dealer then reveals and draws to 16 or less and stands on every 17 (including soft 17). A winning hand pays 1 to 1; a tie is a push.",
+    "A player with no chips is out. The game is over after the chosen number of rounds (default 10) or when everyone is out. Most chips wins. With 1 player it is a solo session scored by chips won."
+  ],
+  config: "{ players, names, options: { rounds: 10, startingChips: 500, minBet: 10, maxBet: 100 } }",
+  phases: ["betting (everyone bets at once, secretly until the deal)", "playing (seat order)", "dealer (dealer plays out)", "payout", "over"],
+  view: "{ phase, round, me, turn, chips: [], bets: [] (hidden others' until dealt), hands: [[ {cards:[...], bet, state:'active'|'stood'|'bust'|'blackjack'|'doubled'} ]] per player, dealer: { cards: [first card shown, second hidden as null until the dealer plays], total? }, myActions: ['hit','stand','double','split'], outcome (payout phase: per player per hand result and net chips), winner? }",
+  actions: ["{ type:'bet', amount } (betting)", "{ type:'hit' }", "{ type:'stand' }", "{ type:'double' }", "{ type:'split' }", "{ type:'next' } (payout to next round)"],
+  events: ["betPlaced {player}", "dealt", "cardDrawn {player, hand, card}", "stood {player}", "busted {player, hand}", "dealerCard {card}", "dealerBust", "payout {player, hand, result, net}", "gameOver {winner}"],
+  hidden: "The dealer's face-down card until the dealer plays. Other players' bets until everyone has bet (optional; fine to show once placed).",
+  screens: ["Setup (players, rounds, starting chips)", "Betting (chip buttons, repeat last bet)", "Table: dealer on top, hands in a row, active hand highlighted, action buttons Hit/Stand/Double/Split", "Dealer reveal", "Round payout", "Final standings", "How to play"],
+  content: [],
+  art: [
+    ["cardback", "A playing-card back, burgundy with a small gold crest in the middle and a thin gold border, portrait, no letters.", [512, 768], "#00FF00"],
+    ["chips", "A sprite sheet of exactly 5 round casino-style chips in a row, evenly spaced, denominations shown only by colour and edge pattern (white, red, green, black, gold), no numbers or letters. Aspect 5:1.", [1280, 256], "#FF00FF", {frames: 5}],
+    ["felt", "A seamless dark green felt table texture with a faint oval gold-thread betting line, top-down, no letters.", [768, 512], null]
+  ],
+  sfx: ["card_deal", "chip_stack", "card_flip", "bust_thud", "blackjack_chime", "win_jingle"]
+},
+{
+  id: "holdem", name: "Hold'em Night", min: 2, max: 8, modes: ["pass", "room"],
+  pitch: "Texas hold'em with play chips. Two hole cards, five on the table, best five-card hand wins the pot. Fill empty seats with computer players.",
+  theme: {name: "Back room", bg: "#1A1A2E", ink: "#F3EEE0", accent: "#E4572E", extra: "#2E8B6A", display: "Abril Fatface", body: "Nunito", vibe: "A smoky back-room game: dark navy, a round green felt table under a single hanging lamp, warm orange light pools, chunky chip stacks, bold poster lettering."},
+  rules: [
+    "No-limit Texas hold'em with play chips only. There is no money anywhere in the game. Everyone starts with 1000 chips; blinds start at 10/20 and double every 8 hands (option).",
+    "The dealer button moves left each hand. The two players left of it post the small and big blind (heads-up: the button posts the small blind and acts first before the flop).",
+    "Each player gets two private hole cards. Betting rounds: pre-flop, flop (3 shared cards), turn (1), river (1). On their turn a player can Fold, Check (if nothing to call), Call, Raise (at least the size of the last raise, up to all their chips) or go All-in.",
+    "A player who is all-in can only win the part of the pot they covered (side pots are built by the engine).",
+    "At showdown the best five-card hand from the seven available wins; ties split the pot (the odd chip goes to the first player left of the button). Hand ranks from best: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.",
+    "A player with no chips is out. The last player with chips wins, or the player with the most chips after the chosen number of hands."
+  ],
+  config: "{ players, names, options: { startingChips: 1000, smallBlind: 10, blindsDoubleEvery: 8, maxHands: 0 } }",
+  phases: ["hand (betting rounds: preflop, flop, turn, river)", "showdown", "handOver", "over"],
+  view: "{ phase, round: 'preflop'|'flop'|'turn'|'river', hand, me, turn, button, myCards (private, 2), board: [], pot, sidePots: [], chips: [], bets: [] (this round), folded: [bool], allIn: [bool], toCall (for me), minRaise, maxRaise, legal: ['fold','check','call','raise','allin'], showdown?: [{player, cards, handName, won}], winners?, blinds: {small, big}, winner? }",
+  actions: ["{ type:'fold' }", "{ type:'check' }", "{ type:'call' }", "{ type:'raise', to } (total bet for this round)", "{ type:'allin' }", "{ type:'next' } (after showdown)"],
+  events: ["handStarted {button}", "blindsPosted", "dealt", "action {player, kind, amount}", "boardCards {cards}", "showdown {results}", "potAwarded {player, amount}", "eliminated {player}", "gameOver {winner}"],
+  hidden: "Hole cards of every player until showdown (and folded hands are never shown). The undealt deck.",
+  screens: ["Setup (players, chips, blinds)", "Table: oval felt, players around it with chip counts and the dealer button, board in the middle, pot", "My cards (tap to peek in pass-the-phone mode, always visible in rooms)", "Action bar: Fold / Check or Call amount / Raise with a slider and quick buttons (min, half pot, pot, all-in)", "Showdown reveal with the winning five highlighted and the hand name", "Hand result", "Final standings", "How to play with a hand-ranking cheat sheet"],
+  content: [],
+  art: [
+    ["cardback", "A playing-card back, navy with an orange lamp-shaped crest in the middle and a thin cream border, portrait, no letters.", [512, 768], "#00FF00"],
+    ["chips", "A sprite sheet of exactly 5 round casino-style chips in a row, evenly spaced, denominations shown by colour and edge pattern only (white, red, blue, green, black), no numbers or letters. Aspect 5:1.", [1280, 256], "#FF00FF", {frames: 5}],
+    ["lamp", "A single hanging pendant lamp with a wide cone shade, warm light glow below, dark background elements only, no letters.", [512, 384], "#00FF00"],
+    ["button", "A round white dealer button disc with a thin gold rim, blank, no letters.", [256, 256], "#FF00FF"]
+  ],
+  sfx: ["card_deal", "chip_stack", "check_tap", "all_in_push", "fold_swish", "pot_win"]
+},
+{
+  id: "minigolf", name: "Putt Garden", min: 1, max: 6, modes: ["pass", "room"],
+  pitch: "Nine tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
+  theme: {name: "Putt garden", bg: "#D9F2C2", ink: "#1F3D2B", accent: "#FF7A3D", extra: "#4AA3DF", display: "Baloo 2", body: "Nunito", vibe: "A sunny crazy-golf garden: bright grass greens, painted wooden walls in candy colours, a striped windmill and a little pond, round cheerful lettering."},
+  rules: [
+    "Nine holes, each a small top-down course in a 100 by 160 unit space. Each has a tee, a cup, walls the ball bounces off, and some have sand (slows the ball a lot), water (the ball returns to where it was hit from, plus one penalty stroke), round bumpers (bounce away fast) and a moving windmill blade (optional later).",
+    "Players take turns, one putt each, in order. On your turn you set a direction (angle) and power (0 to 100) and putt. The engine simulates the whole shot with fixed time steps (no randomness) and returns the path so the page can animate it.",
+    "The ball goes in if it reaches the cup at a speed below the cup limit; a faster ball skips over. A hole ends for a player when the ball is in. A player may take at most 8 strokes on a hole (then it counts 8 and they are picked up).",
+    "On each hole the player with the farthest ball goes next (the engine decides who is up). Everyone starts a hole from the tee.",
+    "Score is total strokes over the holes, lowest wins; each hole also shows par. Ties share the win. A solo player plays against par."
+  ],
+  config: "{ players, names, options: { holes: 9, course: 'garden' } }",
+  phases: ["aim (current player picks angle and power)", "rolling (the page animates the path returned by the putt)", "holeOver (hole scorecard)", "over"],
+  view: "{ phase, hole, holes, me, turn, course: { w, h, par, tee:[x,y], cup:[x,y], cupRadius, walls:[[x1,y1,x2,y2]], sand:[[x,y,w,h]], water:[[x,y,w,h]], bumpers:[[x,y,r]] }, balls: [[x,y]|null] per player (null = holed), strokes: [] this hole, scorecard: [[strokes per hole]], par: [], lastShot?: { player, path: [[x,y]] sampled every 2 steps, result: 'rolled'|'water'|'holed'|'out' }, winner? }",
+  actions: ["{ type:'putt', angle, power } (angle in degrees 0 to 360, 0 = right, 90 = down; power 0 to 100) (aim, current player only)", "{ type:'next' } (after holeOver)"],
+  events: ["putt {player, angle, power}", "bounced {x, y}", "splash {player}", "holed {player, strokes}", "holeOver {hole}", "gameOver {winner}"],
+  hidden: "Nothing is hidden. Everyone sees every ball and every shot.",
+  screens: ["Setup (players, holes)", "Course view with a drag-to-aim line from the ball (angle and power), a Putt button, other players' balls in their colours, strokes and par at the top", "Shot animation following lastShot.path (also for other players' putts in a room)", "Hole scorecard after each hole", "Final scorecard with a winner", "How to play"],
+  content: ["content/courses.json: 9 original holes in the format described under view.course (coordinate space w=100, h=160, y grows downward). Hole 1 is a straight gentle hole; the last is the hardest. Keep every hole solvable in par strokes; Claude's tests simulate a computer player on every hole, so a hole that cannot be holed in 8 strokes by it will be sent back."],
+  art: [
+    ["ball", "A small white golf ball with a faint shadow, top-down, no letters.", [128, 128], "#FF00FF"],
+    ["windmill", "A cute striped miniature windmill seen from above, four blades, candy colours, no letters.", [384, 384], "#FF00FF"],
+    ["flag", "A little red flag on a thin pole in a golf cup, top-down angled, no letters.", [256, 256], "#FF00FF"],
+    ["grass", "A seamless bright striped mown grass texture, top-down, light and dark green stripes, no objects, no letters.", [512, 512], null]
+  ],
+  sfx: ["putt_tap", "wall_bounce", "bumper_boing", "splash", "cup_drop", "hole_cheer"]
+},
 ];
 
 /* ---------------- playable entries (hand built) ---------------- */

@@ -395,6 +395,69 @@
       }
     },
     {
+      "id": "blackjack",
+      "name": "Twenty-One",
+      "min": 1,
+      "max": 6,
+      "status": "soon",
+      "path": "games/blackjack/",
+      "brief": "games/blackjack/BRIEF.md",
+      "pitch": "Beat the dealer to 21 without going over. Hit, stand, double down, split. Play chips only, no money.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Velvet table",
+        "bg": "#0E3B2E",
+        "ink": "#FBF3DC",
+        "accent": "#E3B341"
+      },
+      "hidden": true
+    },
+    {
+      "id": "holdem",
+      "name": "Hold'em Night",
+      "min": 2,
+      "max": 8,
+      "status": "soon",
+      "path": "games/holdem/",
+      "brief": "games/holdem/BRIEF.md",
+      "pitch": "Texas hold'em with play chips. Two hole cards, five on the table, best five-card hand wins the pot. Fill empty seats with computer players.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Back room",
+        "bg": "#1A1A2E",
+        "ink": "#F3EEE0",
+        "accent": "#E4572E"
+      },
+      "hidden": true
+    },
+    {
+      "id": "minigolf",
+      "name": "Putt Garden",
+      "min": 1,
+      "max": 6,
+      "status": "soon",
+      "path": "games/minigolf/",
+      "brief": "games/minigolf/BRIEF.md",
+      "pitch": "Nine tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "name": "Putt garden",
+        "bg": "#D9F2C2",
+        "ink": "#1F3D2B",
+        "accent": "#FF7A3D"
+      },
+      "hidden": true
+    },
+    {
       "id": "auction",
       "name": "Blind Auction",
       "min": 3,
