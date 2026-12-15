@@ -1,24 +1,26 @@
 # Brolly Dash
 
-> Stub. A real-time race for the arcade family: read `docs/arcade-contract.md` and copy `games/glowpath/` (`sim.js`, `engine.js`, `test-engine.js`, `index.html`). This page says what is different. Not registered in `games.json` until the game has a page; Claude writes `sim.js` and `engine.js` first, then Antigravity can build or restyle the page.
+> A real-time race for the "arcade" family: every phone dodges the same weather at the same moment. Read `docs/arcade-contract.md` first: it explains the race protocol every game of this family shares (this game copies Glowpath's). If something is missing or wrong, write it in `games/brolly/NEEDS.md` and Claude will update the brief, the engine and the simulation.
 
 **Players:** 1 to 8   **Modes:** pass the phone, own phones (room code, everyone races at the same moment)
-**Owner split:** Claude writes `sim.js`, `engine.js`, the tests and a first working page; Antigravity owns art and polish. Read `docs/game-contract.md` first.
+**Owner split:** Claude wrote `engine.js`, `sim.js`, the tests, the server side and a complete working `index.html` with procedural art (everything is drawn with canvas shapes, no image files needed). Antigravity may replace the drawing and add the art listed in `assets/games/brolly/manifest.json` without touching `sim.js` or `engine.js`.
 
-Rain, hail and falling flowerpots: slide your umbrella along a ledge and dodge what drops from the clouds.
+Rain, hail and falling flowerpots: slide your umbrella along a rooftop ledge, catch the coins and keep your three raincoats dry. Everyone gets the same weather at the same time; the highest score wins.
 
-## Controls (one line)
+## Rules (what the engine and the simulation implement)
 
-One thumb: drag anywhere to slide left and right (the umbrella follows the finger). Tap to open the umbrella for a one-second shield.
-
-## Rules (draft)
-
-- Top-down-ish view of a rooftop ledge with 7 columns. Objects fall from above in waves made from the seed: hail (small, fast), flowerpots (big, slow, 2 columns wide) and coins.
-- You move continuously sideways; there is no jumping. The umbrella can be opened for 1 second (a shield) with a cooldown of 5 seconds. A hit costs one of 3 raincoats.
-- Coins add 3 points. Surviving is worth 1 point per second. The wave pattern speeds up over time.
-- Score = seconds survived + 3 per coin + 40 per raincoat left at the end. Equal scores share a place. 45 or 60 seconds.
+- The weather is a schedule of falling things made from a seed the server picks when the race starts. It is the same for every player, so the race is fair and no positions need to travel between phones.
+- A front view of a rooftop ledge, 7 columns wide. Things appear at the top (from the clouds) and fall. Your umbrella is at the bottom and slides along the ledge at up to 9 columns a second toward the position you choose (25 positions, a quarter of a column apart).
+- **Hail**: small and fast. **Flowerpots**: big (two columns wide) and slow, never two close together that would shut the whole ledge. **Coins**: worth 3 points, caught by the umbrella. Everything falls faster as the race goes on (up to 45% faster after a minute).
+- Anything but a coin that touches the umbrella costs one of your **3 raincoats**. You flash for one second afterwards and things bounce off harmlessly. With no raincoat left your run ends where you stand.
+- **Tap** (or the OPEN UMBRELLA button, or space) opens the umbrella for one second: it blocks everything and scoops coins from 1.4 columns away instead of 0.6. After opening it needs 5 seconds before it can open again.
+- Score = whole seconds survived + 3 per coin + 40 per raincoat left when time is up (only if you were still dry at the end). Equal scores share a place.
+- Race length is the host's choice: 30, 45 or 60 seconds (`options.length`, 5 to 90 allowed by the engine).
+- Pass-the-phone: each player takes a turn on the same weather and the scores are compared at the end. Room: everyone plays together; a countdown ends at the same instant on every phone.
 
 ## Theme: Rainy rooftops
+
+Pale rain-washed sky, grey-blue clouds at the top, terracotta roof tiles along the bottom, an orange-and-coral umbrella. Round friendly lettering (Fredoka), warm body text (Nunito).
 
 | | |
 |---|---|
@@ -29,17 +31,50 @@ One thumb: drag anywhere to slide left and right (the umbrella follows the finge
 | Display font | Fredoka (Google Fonts) |
 | Body font | Nunito |
 
-This theme belongs to this game alone. Do not reuse another game's look, and do not use the home page's white theme here. Small **Games** link (`href="../../"`) in a corner. Original names, art and rules text only: nothing here imitates a published game.
+This theme belongs to this game alone. Do not reuse it in another game, and do not use the home page's white theme here. The small **Games** link (`href="../../"`) is in the top-left corner.
 
-## What is different from Glowpath
+## Screens
 
-- A falling-blocks dodger: the run is time-driven rather than distance-driven (the camera does not move), so `sim.js` has no `z`; the course is a schedule of `{t, column, kind}` spawns. The shared protocol is unchanged.
-- Inputs are analogue: the log holds `[frame, column*4+1]` target positions (7 columns, 3 sub-steps each) sampled at most every 3 frames, and `[frame, 2]` for the umbrella. Keep entries per tick under the engine's 1500 limit (about 20 a second at most).
-- Bots track the lowest-risk column from the next two waves; levels differ in how far ahead they look and how often they overshoot.
+- Setup (pass-the-phone): 1 to 6 players with names, race length, How to play
+- "Pass the phone to <name>" gate, then a 3-2-1-Go countdown over the ledge
+- The run: canvas front view (clouds, rain streaks, rooftops, the ledge, falling hail, pots and coins, the umbrella with a person under it, a bubble when open), HUD with score, coins, 3 raincoats and a time bar, a full-width OPEN UMBRELLA button that fills while it recharges
+- Between players: that player's score and the pass screen
+- Final standings
+- Room only: "Getting ready" list while phones load, the live standings strip during the run, "Waiting for the others" after your run ends, then the same final standings
 
-## Same as Glowpath (do not redesign)
+Controls: drag anywhere on the canvas (relative to where the umbrella is, so your finger never hides it); a short touch with almost no movement is a tap; arrow keys and space on a keyboard. Touch targets are at least 44 px (the button is 64 px high). `prefers-reduced-motion` switches off shake, sparks, rain, cloud drift and the pots' wobble. Sound is off until the player switches it on.
 
-- Phases `ready`, `running`, `over`; actions `ready`, `tick {from, upTo, log}`, `end` (server only); the replay-verified input log; `E.arcade` descriptor; `view` with `seed` hidden until `running`, `runners`, `mine`, `ranking`, `scores`; no `turn` key.
-- 60 fixed steps a second, no `Math.random`, no `Date.now`, no `Math.sin/cos/pow/exp/log` in `sim.js` or `engine.js`.
-- Three computer levels (easy, medium, hard) that really differ, run headlessly from `sim.js`; pass-the-phone is a time trial on one seed, one runner after another.
-- Mobile first at 390 px, touch targets of at least 44 px, no sideways scroll, `prefers-reduced-motion` respected, sound off by default with a toggle, plain canvas 2D with no libraries and no build step.
+## Engine contract
+
+Config passed to `newGame`:
+
+```
+{ players: 1..8, names, options: { length: 45 } }
+```
+
+Phases: ready → running → over. There is no `turn` key on purpose: everyone acts at once.
+
+`view(state, p)` (p = seat, or null for the public view):
+
+```
+{ id, phase, me, n, names, fps: 60, frames, length,
+  seed,                         // null in `ready`; the weather's seed once the race is running
+  ready: [bool],                // who has loaded the page (ready phase)
+  runners: [{ seat, name, secs, score, coins, lives, hits, f, done, dnf, out }],   // public: everyone's verified progress
+  mine,                         // your own verified run state (null for the public view and before the race), so a reloaded phone can carry on
+  ranking?, scores? }           // only in `over`: ranking = number[][] best first, ties share a group
+```
+
+Actions accepted by `act(state, p, action)`:
+
+- `{ type:'ready' }` the page has loaded (room pages send it by themselves)
+- `{ type:'tick', from, upTo, log }` progress: `log` is the list of `[frame, code]` inputs from frame `from` up to frame `upTo`: `10..34` slide to position `code - 10` (the page sends at most one every 3 frames, and only when the position changed), `2` open the umbrella. The engine replays them through `sim.js`; a phone never sends a score.
+- `{ type:'end' }` only the server's race clock (seat `null`) may send it
+
+Events: `started`, `progress {seat}`, `finished {seat, score, dnf}`, `over`.
+
+Hidden information: none, except that the seed is withheld until the race is on.
+
+## Art
+
+`assets/games/brolly/manifest.json` lists optional sprites and backgrounds. The page draws everything with shapes so the game plays with none of them; each image that lands in `assets/games/brolly/generated/` should replace its shape (wire them in `drawObj()` and `drawUmbrella()` in `index.html`; keep a front view with the light from above).

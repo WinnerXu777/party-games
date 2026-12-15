@@ -752,6 +752,46 @@
       "hidden": true
     },
     {
+      "id": "brolly",
+      "name": "Brolly Dash",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/brolly/",
+      "brief": "games/brolly/BRIEF.md",
+      "pitch": "Rain, hail and falling flowerpots: slide your umbrella along a rooftop ledge, catch the coins and keep your three raincoats dry. Everyone gets the same weather at the same time; the highest score wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#CFE8F5",
+        "ink": "#1D3557",
+        "accent": "#F4A261"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Race length",
+          "choices": [
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
       "id": "bumpisland",
       "name": "Bump Island",
       "min": 2,

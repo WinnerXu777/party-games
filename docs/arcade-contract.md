@@ -169,7 +169,8 @@ An arcade game is eligible for a series automatically (`ranking` and `maxPlayers
 | `tools/measure-arcade.js` | the measurements on this page (`limits`, `replay`, `clock`) |
 | `tools/arcade-ui.js` | browser check at 390 px: pass-the-phone and a two-phone room race with a skewed clock |
 | `games/ridgeleap/*`, `tools/ridge-ui.js` | Ridge Leap, the second race game (section 11) |
-| `games/{brolly,sprinkle,pennant,dollhouse}/BRIEF.md` | the next four race games (not registered until they have a page) |
+| `games/brolly/*`, `tools/brolly-ui.js` | Brolly Dash, the third race game (section 12) |
+| `games/{sprinkle,pennant,dollhouse}/BRIEF.md` | the next three race games (not registered until they have a page) |
 
 ## 10. The second family: secret-plan games (Bump Island)
 
@@ -196,3 +197,14 @@ Ridge Leap copied Glowpath's engine almost line for line (ready, running, over; 
 - **Scores that depend on consistency, not speed.** The runner moves at a fixed pace, so distance is nearly equal for everyone; the ranking comes from falls, perfect-landing streaks and stars. This is deliberate: it keeps a one-minute race decided by nerve rather than by who started 100 ms earlier, which suits the clock-sync limits in section 4.
 
 Files: `games/ridgeleap/{BRIEF.md,sim.js,engine.js,test-engine.js,index.html}`, `assets/games/ridgeleap/manifest.json`, `tools/ridge-ui.js` (390 px browser check, two phones and a computer, countdown within 100 ms, server-verified score equals the browser's), and one Series test in `server/test-arcade.js`.
+
+## 12. The third race game (Brolly Dash): a position as the input
+
+Brolly Dash (a rooftop dodger) again copies Glowpath's engine. What is new:
+
+- **An analogue input sampled into a log.** The player drags a finger; the page turns the drag into one of 25 umbrella positions (a quarter of a column apart) and sends `[frame, 10 + position]` only when the position changed and at most once every 3 frames, so a hard-dragging player produces about 20 entries a second, a tenth of the engine's per-tick limit. The sim moves the umbrella toward the last chosen position at a fixed top speed, so the log is the *intent* and the physics is the sim's: a phone cannot teleport. The shield is code 2. `checkLog` accepts exactly those codes.
+- **A schedule, not a track.** The camera never moves, so the course is a list of `{f, k, x, vy}` spawns sorted by frame. Fairness is proved the same way as in Ridge Leap, by play: `a hard computer player is never hit` runs 40 seeds, and the pot rule (two pots that fall together are at least 4.2 columns apart) is checked on 150 seeds.
+- **Computer players that cannot see the future.** A bot tries every umbrella position on a copy of its run and keeps the cheapest, but the copy has the spawn list switched off, so it only dodges what is already on the screen, exactly what a person sees. It found one genuine pattern problem in the first draft: two rows of hail 68 frames apart need "wait, then move", which needs a delayed plan, so the hard and medium levels try plans of the form "stay for d frames, then go to k". Levels differ in how often they look, how far ahead, how many positions they try, how often they zone out, and whether they use the shield (easy never does).
+- **No distance, no early end.** Everyone survives for the same number of seconds unless they run out of raincoats, so the ranking comes from raincoats kept (40 each) and coins (3 each), the same shape of score as Ridge Leap.
+
+Files: `games/brolly/{BRIEF.md,sim.js,engine.js,test-engine.js,index.html}`, `assets/games/brolly/manifest.json`, `tools/brolly-ui.js` (390 px browser check, two phones and a computer), and one Series test in `server/test-arcade.js`.
