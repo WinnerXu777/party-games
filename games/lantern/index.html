@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lantern Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Source+Sans+3:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D1518;
+    --bg-deep: #080E10;
+    --surface: #152227;
+    --surface-2: #1E3138;
+    --border: #2F4B54;
+    --ink: #DCE8E6;
+    --muted: #9CB4B2;
+    --amber: #F4B942;
+    --amber-ink: #1A1302;
+    --ochre: #D9822B;
+    --sky: #4EA8DE;
+    --crimson: #E63946;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Source Sans 3", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(244,185,66,.12), transparent 44%),
+      radial-gradient(circle at 82% 85%, rgba(78,168,222,.10), transparent 46%),
+      var(--bg);
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--amber); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+
+  h1 { font-family: "Cinzel", Georgia, serif; font-size: 28px; line-height: 1.15; margin: 4px 0 6px; color: var(--amber); }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-family: "Cinzel", Georgia, serif; font-size: 18px; margin: 0 0 10px; color: var(--ink); }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { font-weight: 700; font-size: 14px; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; }
+  .stepper button { width: 44px; min-height: 44px; background: var(--surface-2); border: 1px solid var(--border); font-size: 20px; padding: 0; }
+  .stepper span { min-width: 28px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
+
+  .names-grid { display: grid; gap: 8px; }
+  .name-row { display: flex; gap: 6px; align-items: center; }
+  .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); font-size: 14px; }
+  .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); font-size: 13px; }
+
+  .btn-primary { width: 100%; background: var(--amber); color: var(--amber-ink); font-size: 16px; padding: 13px 16px; }
+  .btn-crimson { width: 100%; background: var(--crimson); color: #fff; font-size: 16px; padding: 13px 16px; }
+
+  .scores-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .score-chip { flex: 1 1 88px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+  .score-chip.active { border-color: var(--amber); }
+  .score-chip.thief-chip { border-color: var(--crimson); }
+  .score-chip .pts { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--amber); }
+
+  .role-bar { padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
+  .role-bar.thief { border-color: var(--crimson); background: rgba(230,57,70,.12); }
+  .role-bar.noise { border-color: var(--amber); background: rgba(244,185,66,.12); }
+
+  .map-box { background: var(--bg-deep); border: 1.5px solid var(--border); border-radius: 16px; padding: 8px; margin-bottom: 10px; }
+  .map-svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+
+  .move-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .move-btn { background: var(--surface-2); border: 1.5px solid var(--border); color: var(--ink); font-size: 14px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .move-btn.thief-move { border-color: var(--crimson); }
+  .move-btn.stay-move { border-color: var(--amber); }
+
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .handover { text-align: center; padding: 26px 16px; }
+  .handover .big-name { font-family: "Cinzel", Georgia, serif; font-size: 26px; color: var(--amber); margin: 8px 0 10px; }
+
+  .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg-deep); margin-bottom: 8px; border: 1px solid var(--border); }
+  .rank-row.first { border-color: var(--amber); background: rgba(244,185,66,.12); }
+  .rank-place { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--amber); width: 34px; }
+  .rank-name { flex: 1; font-weight: 700; }
+  .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+  .err { background: rgba(230,57,70,.2); border: 1px solid var(--crimson); color: #FFD0D4; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; display: none; }
+  .err.show { display: block; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="pill" id="topPill">3–6 players</span>
+  </header>
+
+  <main>
+    <div id="errBox" class="err" role="alert"></div>
+
+    <section id="scrSetup" class="screen active">
+      <h1>Lantern Hunt</h1>
+      <p class="subtitle">One hidden Thief slips across 16 lantern posts for 8 turns while the rest hunt by footprints and noise rings. Everyone plays Thief once.</p>
+
+      <div class="card">
+        <div class="row">
+          <span class="label">Players</span>
+          <div class="stepper">
+            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
+            <span id="lblCount">4</span>
+            <button type="button" id="btnMore" aria-label="More players">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Players</h2>
+        <div id="namesGrid" class="names-grid"></div>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-primary">Begin the Hunt</button>
+    </section>
+
+    <section id="scrPlay" class="screen">
+      <h1>Lantern Hunt</h1>
+      <div id="scoresStrip" class="scores-strip"></div>
+      <div id="playArea"></div>
+    </section>
+
+    <section id="scrOver" class="screen">
+      <h1>Final Standings</h1>
+      <div id="overCard" class="card"></div>
+      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+    </section>
+  </main>
+</div>
+
+<script src="./engine.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = window.GameEngine;
+  const MAP = E.MAP;
+  const NODE_BY_ID = {};
+  MAP.nodes.forEach(n => { NODE_BY_ID[n.id] = n; });
+  const $ = id => document.getElementById(id);
+
+  let mode = "local";
+  let room = null;
+  let state = null;
+  let cfgCount = 4;
+  let cfgSeats = [
+    { name: "Player 1", bot: "human" },
+    { name: "Wren", bot: "hard" },
+    { name: "Rook", bot: "medium" },
+    { name: "Lark", bot: "hard" }
+  ];
+  let localRevealSeat = null;
+  let botTimer = null;
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function showErr(msg) {
+    const el = $("errBox");
+    if (!msg) { el.classList.remove("show"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+
+  function showScreen(id) {
+    ["scrSetup", "scrPlay", "scrOver"].forEach(s => $(s).classList.toggle("active", s === id));
+  }
+
+  function renderSetup() {
+    $("lblCount").textContent = String(cfgCount);
+    $("btnLess").disabled = cfgCount <= E.minPlayers;
+    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    $("topPill").textContent = `${cfgCount} rounds · 16 posts`;
+    while (cfgSeats.length < cfgCount) {
+      const idx = cfgSeats.length + 1;
+      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
+    }
+    const grid = $("namesGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < cfgCount; i++) {
+      const row = document.createElement("div");
+      row.className = "name-row";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 18;
+      inp.value = cfgSeats[i].name;
+      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
+      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
+      [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = t;
+        if (cfgSeats[i].bot === v) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => { cfgSeats[i].bot = sel.value; });
+      row.appendChild(inp);
+      row.appendChild(sel);
+      grid.appendChild(row);
+    }
+  }
+
+  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
+  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+
+  function renderScores(v) {
+    const strip = $("scoresStrip");
+    strip.innerHTML = "";
+    for (let i = 0; i < v.n; i++) {
+      const isT = i === v.thief;
+      const chip = document.createElement("div");
+      chip.className = "score-chip" + (i === v.activeSeat ? " active" : "") + (isT ? " thief-chip" : "");
+      chip.innerHTML = `<span>${isT ? "🗝 " : "🏮 "}${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      strip.appendChild(chip);
+    }
+  }
+
+  function buildMapSvg(v, legalIds) {
+    const legalSet = new Set(legalIds);
+    const fpMap = {};
+    v.footprints.forEach(f => { fpMap[f.node] = f.age; });
+    const huntersByNode = {};
+    Object.entries(v.hunterPos).forEach(([s, pos]) => {
+      if (!huntersByNode[pos]) huntersByNode[pos] = [];
+      huntersByNode[pos].push(Number(s));
+    });
+
+    const lines = MAP.edges.map(([a, b]) => {
+      const na = NODE_BY_ID[a], nb = NODE_BY_ID[b];
+      return `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#2A444D" stroke-width="1.3" stroke-linecap="round"/>`;
+    }).join("");
+
+    const nodes = MAP.nodes.map(nd => {
+      const isThiefHere = v.thiefPos === nd.id;
+      const hs = huntersByNode[nd.id] || [];
+      const hasNoise = hs.some(s => v.noise[s]);
+      const fpAge = fpMap[nd.id];
+      const isLegal = legalSet.has(nd.id);
+
+      let ring = "";
+      if (hasNoise) {
+        ring += `<circle cx="${nd.x}" cy="${nd.y}" r="8.2" fill="none" stroke="#F4B942" stroke-width="0.9" stroke-dasharray="2 1.5" opacity="0.85"/>`;
+      }
+      if (isLegal) {
+        ring += `<circle cx="${nd.x}" cy="${nd.y}" r="6.4" fill="rgba(244,185,66,0.18)" stroke="#F4B942" stroke-width="1.1"/>`;
+      }
+
+      let fill = "#1C2E35";
+      let stroke = "#4B6D78";
+      let label = "";
+      if (isThiefHere) {
+        fill = "#E63946"; stroke = "#FFE5E7"; label = "T";
+      } else if (hs.length > 0) {
+        fill = "#4EA8DE"; stroke = "#E8F6FF"; label = hs.map(s => s + 1).join("");
+      } else if (fpAge !== undefined) {
+        fill = fpAge === 1 ? "#D9822B" : "#7A4B1C";
+        stroke = "#F4B942";
+        label = "•";
+      }
+
+      return `<g data-node="${nd.id}" style="cursor:${isLegal ? "pointer" : "default"}">
+        ${ring}
+        <circle cx="${nd.x}" cy="${nd.y}" r="4.6" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/>
+        ${label ? `<text x="${nd.x}" y="${nd.y + 1.5}" text-anchor="middle" font-size="4.2" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace">${label}</text>` : ""}
+        <text x="${nd.x}" y="${nd.y + 9.2}" text-anchor="middle" font-size="3.1" fill="#9CB4B2" font-family="Source Sans 3, sans-serif">${escapeHtml(nd.name)}</text>
+      </g>`;
+    }).join("");
+
+    return `<svg class="map-svg" viewBox="0 0 100 102" role="img" aria-label="Village lantern map">${lines}${nodes}</svg>`;
+  }
+
+  function legalForView(v, seat) {
+    if (v.phase !== "play" || seat !== v.activeSeat) return [];
+    if (seat === v.thief) {
+      return v.thiefPos ? MAP.adj[v.thiefPos].slice() : [];
+    }
+    const cur = v.hunterPos[seat];
+    return cur ? [cur].concat(MAP.adj[cur]) : [];
+  }
+
+  function renderOver(v) {
+    showScreen("scrOver");
+    $("topPill").textContent = "Complete";
+    const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
+    const rk = [];
+    for (const s of seats) {
+      if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
+      else rk.push([s]);
+    }
+    const card = $("overCard");
+    card.innerHTML = "";
+    rk.forEach((group, idx) => {
+      group.forEach(seat => {
+        const row = document.createElement("div");
+        row.className = "rank-row" + (idx === 0 ? " first" : "");
+        row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
+          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-pts">${v.scores[seat]} pts</span>`;
+        card.appendChild(row);
+      });
+    });
+    $("btnAgain").style.display = mode === "room" ? "none" : "block";
+  }
+
+  function renderPlayView(v, seatToAct, onMove, onNext) {
+    showScreen("scrPlay");
+    $("topPill").textContent = `Rd ${v.round + 1}/${v.totalRounds} · Turn ${v.turn}/${v.maxTurns}`;
+    renderScores(v);
+    const area = $("playArea");
+
+    if (v.phase === "roundOver" && v.lastOutcome) {
+      const o = v.lastOutcome;
+      const canNext = mode === "local" || v.seat === 0;
+      const headline = o.caught
+        ? `${escapeHtml(v.names[o.catcher])} caught ${escapeHtml(v.names[o.thief])} at ${escapeHtml(NODE_BY_ID[o.thiefPos].name)}!`
+        : `${escapeHtml(v.names[o.thief])} escaped at ${escapeHtml(NODE_BY_ID[o.thiefPos].name)}!`;
+      const gainedRows = v.names.map((nm, i) =>
+        `<div class="rank-row"><span class="rank-name">${i === o.thief ? "🗝 " : "🏮 "}${escapeHtml(nm)}</span><span class="rank-pts">+${o.gained[i]} (total ${v.scores[i]})</span></div>`
+      ).join("");
+      area.innerHTML = `<div class="card">
+        <h2>Round ${o.round} Over</h2>
+        <p style="font-weight:700;color:var(--amber);margin:0 0 10px;">${headline}</p>
+        <div class="map-box">${buildMapSvg(v, [])}</div>
+        ${gainedRows}
+        ${canNext
+          ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:8px;">${v.round + 1 >= v.totalRounds ? "Final Standings" : "Next Round"}</button>`
+          : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
+      </div>`;
+      const nb = $("btnNextRound");
+      if (nb) nb.addEventListener("click", onNext);
+      return;
+    }
+
+    const canAct = seatToAct !== null && seatToAct === v.activeSeat;
+    const isMyThief = canAct && seatToAct === v.thief;
+    const legal = canAct ? legalForView(v, seatToAct) : [];
+    const myNoise = (seatToAct !== null && seatToAct !== v.thief) ? !!v.noise[seatToAct] : false;
+
+    let barClass = "role-bar";
+    let barText = "";
+    if (canAct) {
+      if (isMyThief) {
+        barClass += " thief";
+        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Thief):</strong> Slip to a connected post. Keep your screen hidden!`;
+      } else {
+        if (myNoise) barClass += " noise";
+        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Hunter):</strong> ${myNoise ? "Lantern hums — Thief is within 2 steps! " : ""}Move to a connected post or hold your post.`;
+      }
+    } else {
+      const activeIsThief = v.activeSeat === v.thief;
+      barText = `Waiting for <strong>${escapeHtml(v.names[v.activeSeat])}</strong> (${activeIsThief ? "Thief" : "Hunter"})…`;
+    }
+
+    let movesHtml = "";
+    if (canAct) {
+      const curPos = isMyThief ? v.thiefPos : v.hunterPos[seatToAct];
+      movesHtml = `<div class="card"><h2>Choose destination</h2><div class="move-grid" id="moveGrid">` +
+        legal.map(id => {
+          const nd = NODE_BY_ID[id];
+          const isStay = id === curPos;
+          return `<button type="button" class="move-btn${isMyThief ? " thief-move" : isStay ? " stay-move" : ""}" data-to="${id}">
+            <span>${escapeHtml(nd.name)}</span>
+            <span>${isStay ? "Hold" : "→"}</span>
+          </button>`;
+        }).join("") + `</div></div>`;
+    }
+
+    area.innerHTML = `<div class="${barClass}">${barText}</div>
+      <div class="map-box" id="mapBox">${buildMapSvg(v, legal)}
+        <div class="legend">
+          <span><i class="dot" style="background:#4EA8DE"></i>Hunter</span>
+          <span><i class="dot" style="background:#D9822B"></i>Footprints</span>
+          <span><i class="dot" style="border:1.5px dashed #F4B942"></i>Noise (≤2 steps)</span>
+          ${v.thiefPos ? `<span><i class="dot" style="background:#E63946"></i>Thief</span>` : ""}
+        </div>
+      </div>
+      ${movesHtml}`;
+
+    if (canAct) {
+      const mg = $("moveGrid");
+      if (mg) {
+        mg.addEventListener("click", e => {
+          const b = e.target.closest("button[data-to]");
+          if (b) onMove(b.dataset.to);
+        });
+      }
+      const mb = $("mapBox");
+      if (mb) {
+        mb.addEventListener("click", e => {
+          const g = e.target.closest("g[data-node]");
+          if (g && legal.includes(g.dataset.node)) onMove(g.dataset.node);
+        });
+      }
+    }
+  }
+
+  // --- Local Mode ---
+  function stepLocal() {
+    showErr("");
+    if (!state) return;
+    if (E.isOver(state)) { renderOver(E.view(state, null)); return; }
+
+    if (state.phase === "roundOver") {
+      renderPlayView(E.view(state, null), null, () => {}, () => {
+        state = E.act(state, 0, { type: "next" }, Math.random).state;
+        localRevealSeat = null;
+        stepLocal();
+      });
+      return;
+    }
+
+    const active = E.waitingOn(state)[0];
+    if (cfgSeats[active].bot !== "human") {
+      renderPlayView(E.view(state, null), null, () => {}, () => {});
+      clearTimeout(botTimer);
+      botTimer = setTimeout(() => {
+        const a = E.botDecide(E.view(state, active), cfgSeats[active].bot, {}, Math.random);
+        state = E.act(state, active, a, Math.random).state;
+        localRevealSeat = null;
+        stepLocal();
+      }, 240);
+      return;
+    }
+
+    const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
+    const needsHandover = humanCount > 1 && active === state.thief && localRevealSeat !== active;
+    if (needsHandover) {
+      showScreen("scrPlay");
+      const vPub = E.view(state, null);
+      $("topPill").textContent = `Rd ${vPub.round + 1}/${vPub.totalRounds} · Turn ${vPub.turn}/${vPub.maxTurns}`;
+      renderScores(vPub);
+      $("playArea").innerHTML = `<div class="card handover">
+        <div class="subtitle">Everyone else close your eyes! Pass the phone to the Thief:</div>
+        <div class="big-name">${escapeHtml(vPub.names[active])}</div>
+        <button type="button" id="btnReady" class="btn-crimson">I am ${escapeHtml(vPub.names[active])} (Show Map)</button>
+      </div>`;
+      $("btnReady").addEventListener("click", () => { localRevealSeat = active; stepLocal(); });
+      return;
+    }
+
+    const v = E.view(state, active);
+    renderPlayView(v, active, (to) => {
+      try {
+        state = E.act(state, active, { type: "move", to }, Math.random).state;
+        localRevealSeat = null;
+        stepLocal();
+      } catch (e) { showErr(e.message); }
+    }, () => {});
+  }
+
+  $("btnStart").addEventListener("click", () => {
+    clearTimeout(botTimer);
+    const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
+    state = E.newGame({ players: cfgCount, names }, Math.random);
+    localRevealSeat = null;
+    stepLocal();
+  });
+
+  $("btnAgain").addEventListener("click", () => {
+    clearTimeout(botTimer);
+    state = null;
+    showScreen("scrSetup");
+    renderSetup();
+  });
+
+  renderSetup();
+
+  if (window.RoomShell && typeof window.RoomShell.boot === "function") {
+    window.RoomShell.boot("lantern", function (g) {
+      mode = "room";
+      room = g;
+      g.onError(msg => showErr(msg));
+      g.onUpdate(v => {
+        showErr("");
+        if (v.phase === "over") { renderOver(v); return; }
+        renderPlayView(v, v.seat, (to) => room.act({ type: "move", to }), () => room.act({ type: "next" }));
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
