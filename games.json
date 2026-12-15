@@ -676,6 +676,42 @@
       "hidden": true
     },
     {
+      "id": "boomhill",
+      "name": "Boomhill",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/boomhill/",
+      "brief": "games/boomhill/BRIEF.md",
+      "pitch": "Little tanks on a hill. Pick an angle and power, fire, and watch the ground change. Last tank standing wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#3A2250",
+        "ink": "#FFE9D6",
+        "accent": "#FF6F91"
+      },
+      "roomOptions": [
+        {
+          "key": "mode",
+          "label": "How we shoot",
+          "choices": [
+            {
+              "v": "turns",
+              "label": "Turns (one at a time)"
+            },
+            {
+              "v": "volley",
+              "label": "Volley (all aim in secret, fire together)"
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
       "id": "breeze",
       "name": "Bullseye Breeze",
       "min": 2,

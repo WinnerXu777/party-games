@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "game": "Boomhill",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/boomhill/generated",
+  "raw_dir": "assets/games/boomhill/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "Layered paper-cut toy diorama at sunset for a cheerful mobile artillery game: purple and green paper hills, peach sky, chunky shapes, thick outlines, readable at 64 px. Original characters, no real vehicles or brands.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, realistic weapons or violence, border or frame",
+  "tiers": {
+    "1": "Cover: do this first (it also shows on the home page).",
+    "2": "Game art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "boom_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the title \"Boomhill\" spelled exactly in chunky stencil lettering, over paper-cut purple and green hills with three little colourful toy tanks lobbing shells in arcs and a round puff of dust, peach sunset sky. Title in the upper area, strong silhouette that works at 170 px."
+    },
+    {
+      "id": "boom_tank",
+      "path": "tank.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A small chubby toy tank seen from the side, plain light-grey body so it can be tinted, a round turret and a separate barrel pointing right, transparent background."
+    },
+    {
+      "id": "boom_hills",
+      "path": "hills.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1024,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Seamless-width layered paper-cut hills at sunset in purples with a peach sky, calm and low-contrast so tanks stay readable."
+    },
+    {
+      "id": "boom_boom",
+      "path": "explosion.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A cartoon dust-and-spark explosion puff, cream and orange, seen from the side, transparent background."
+    },
+    {
+      "id": "boom_flag",
+      "path": "flag.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A small wind-sock flag on a pole, blowing to the right, transparent background."
+    }
+  ]
+}

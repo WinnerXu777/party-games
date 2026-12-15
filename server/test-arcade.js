@@ -249,6 +249,37 @@ const validPartition = (g, n) => { const flat = g.flat().sort(); return flat.len
     s.close();
   });
 
+  for (const mode of ["volley", "turns"]) await test("series: three Boomhill games in " + mode + " mode with two computers; every game hands out 6 points", async () => {
+    hits.clear();
+    const host = (await call("POST", "/api/rooms", { name: "Ann" })).body, code = host.code, tok = host.token;
+    await call("POST", "/api/rooms/" + code + "/select", { token: tok, gameId: "boomhill" });
+    await call("POST", "/api/rooms/" + code + "/bot", { token: tok, level: "easy" }); await call("POST", "/api/rooms/" + code + "/bot", { token: tok, level: "hard" });
+    const s = await stream(code, tok);
+    const sr = await call("POST", "/api/rooms/" + code + "/series", { token: tok, total: 3, pool: ["boomhill"], order: "random" }); assert.strictEqual(sr.status, 200, JSON.stringify(sr.body));
+    const places = [];
+    for (let g = 1; g <= 3; g++) {
+      await until(s, x => x.status === "lobby" && x.gameId === "boomhill");
+      assert.strictEqual((await call("POST", "/api/rooms/" + code + "/start", { token: tok, options: { mode } })).status, 200);
+      const t0 = Date.now(); let acted = null;
+      while (!(s.last && s.last.status === "over" && s.last.series && s.last.series.played === g)) {
+        assert(Date.now() - t0 < 30000, "game " + g + " did not finish");
+        const v = s.last && s.last.status === "playing" && s.last.view;
+        if (v && v.tanks[v.me].alive) {
+          const key = g + ":" + v.step, mine = v.mode === "turns" ? v.turn === v.me : !v.mine;
+          if (key !== acted && mine) { acted = key; await call("POST", "/api/rooms/" + code + "/act", { token: tok, action: { type: "fire", angle: 45 + 5 * v.step, power: 60, weapon: "shell" } }); }
+        }
+        await sleep(25);
+      }
+      const over = s.last; assert.strictEqual(over.series.counted, true, "the game counted for the series");
+      places.push(over.series.last.places.slice().sort((a, b) => a.seat - b.seat));
+      if (g < 3) assert.strictEqual((await call("POST", "/api/rooms/" + code + "/lobby", { token: tok })).status, 200);
+    }
+    const fin = s.last.series; assert.strictEqual(fin.done, true); assert.strictEqual(fin.played, 3);
+    places.forEach((p, i) => assert.strictEqual(p.reduce((a, x) => a + x.points, 0), 6, "game " + (i + 1) + " hands out 3+2+1 points"));
+    assert.strictEqual(fin.scores.reduce((a, x) => a + x, 0), 18);
+    s.close();
+  });
+
   await sleep(50);
   console.log(passed + " arcade tests passed");
   server.close(); process.exit(process.exitCode || 0);
