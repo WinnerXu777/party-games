@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "game": "Bullseye Breeze",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/breeze/generated",
+  "raw_dir": "assets/games/breeze/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "Cheerful hand-painted mobile-game art for a sunny village archery fair: warm parchment (#FFF1CC), grass green (#2F9E5A), target red (#E8573E), gold, soft rounded shapes, thick friendly outlines, readable at 64 px. Original characters.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame",
+  "tiers": {
+    "1": "Cover: do this first (it also shows on the home page).",
+    "2": "Game art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "breeze_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the title \"Bullseye Breeze\" spelled exactly in chunky rounded red lettering, over a striped archery target with several colourful arrows blown sideways by swirling wind lines, bunting and a flag. Title in the upper area, strong silhouette that works at 170 px."
+    },
+    {
+      "id": "breeze_target",
+      "path": "target.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        512
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A round archery target seen straight on: rings red, cream, green, cream, gold bullseye, on a small wooden stand base cropped out, transparent background."
+    },
+    {
+      "id": "breeze_lawn",
+      "path": "lawn.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Seamless grass lawn texture seen from above with soft mowing stripes, calm so markers stay readable."
+    },
+    {
+      "id": "breeze_arrow",
+      "path": "arrow.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A small cartoon arrow seen from the front, white shaft with a thick colour-tintable fletching, transparent background."
+    },
+    {
+      "id": "breeze_flag",
+      "path": "flag.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "transparent",
+      "wired": false,
+      "prompt": "A small wind-sock flag on a pole, blowing to the right, transparent background."
+    }
+  ]
+}

@@ -676,6 +676,46 @@
       "hidden": true
     },
     {
+      "id": "breeze",
+      "name": "Bullseye Breeze",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/breeze/",
+      "brief": "games/breeze/BRIEF.md",
+      "pitch": "A windy archery range. Everyone secretly picks where to aim, the wind is shown to all, and every arrow lands at the same moment. Read the wind, cancel it, and hit the middle.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#FFF1CC",
+        "ink": "#3B2A1A",
+        "accent": "#2F9E5A"
+      },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5 rounds"
+            },
+            {
+              "v": 3,
+              "label": "3 rounds (quick)"
+            },
+            {
+              "v": 7,
+              "label": "7 rounds (long)"
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
       "id": "bumpisland",
       "name": "Bump Island",
       "min": 2,

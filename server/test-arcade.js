@@ -185,6 +185,7 @@ const validPartition = (g, n) => { const flat = g.flat().sort(); return flat.len
   });
 
   await test("series: three Bump Island games (secret plans, not a race) with two computers; every game hands out 6 points", async () => {
+    hits.clear();                                                  // earlier tests in this file used up the per-address budget
     const BS = require("../games/bumpisland/sim.js");
     const host = (await call("POST", "/api/rooms", { name: "Ann" })).body, code = host.code, tok = host.token;
     await call("POST", "/api/rooms/" + code + "/select", { token: tok, gameId: "bumpisland" });
@@ -202,6 +203,39 @@ const validPartition = (g, n) => { const flat = g.flat().sort(); return flat.len
         if (v && v.blobs[v.me].alive) {
           if (v.phase === "plan" && !v.mine) await call("POST", "/api/rooms/" + code + "/act", { token: tok, action: { type: "plan", dir: BS.towardCentre(v.blobs[v.me]), strength: 1 } });
           else if (v.phase === "bump" && !v.planned[v.me]) await call("POST", "/api/rooms/" + code + "/act", { token: tok, action: { type: "next" } });
+        }
+        await sleep(25);
+      }
+      const over = s.last; assert.strictEqual(over.series.counted, true, "the game counted for the series");
+      places.push(over.series.last.places.slice().sort((a, b) => a.seat - b.seat));
+      if (g < 3) assert.strictEqual((await call("POST", "/api/rooms/" + code + "/lobby", { token: tok })).status, 200);
+    }
+    const fin = s.last.series; assert.strictEqual(fin.done, true); assert.strictEqual(fin.played, 3);
+    places.forEach((p, i) => assert.strictEqual(p.reduce((a, x) => a + x.points, 0), 6, "game " + (i + 1) + " hands out 3+2+1 points"));
+    assert.strictEqual(fin.scores.reduce((a, x) => a + x, 0), 18); assert.deepStrictEqual(fin.scores, [0, 1, 2].map(seat => places.reduce((a, p) => a + p[seat].points, 0)));
+    s.close();
+  });
+
+  await test("series: three Bullseye Breeze games (secret aims, not a race) with two computers; every game hands out 6 points", async () => {
+    hits.clear();                                                  // earlier tests in this file used up the per-address budget
+    const BS = require("../games/breeze/sim.js");
+    const host = (await call("POST", "/api/rooms", { name: "Ann" })).body, code = host.code, tok = host.token;
+    await call("POST", "/api/rooms/" + code + "/select", { token: tok, gameId: "breeze" });
+    await call("POST", "/api/rooms/" + code + "/bot", { token: tok, level: "easy" }); await call("POST", "/api/rooms/" + code + "/bot", { token: tok, level: "hard" });
+    const s = await stream(code, tok);
+    const sr = await call("POST", "/api/rooms/" + code + "/series", { token: tok, total: 3, pool: ["breeze"], order: "random" }); assert.strictEqual(sr.status, 200, JSON.stringify(sr.body));
+    const places = [];
+    for (let g = 1; g <= 3; g++) {
+      await until(s, x => x.status === "lobby" && x.gameId === "breeze");
+      assert.strictEqual((await call("POST", "/api/rooms/" + code + "/start", { token: tok, options: {} })).status, 200);
+      const t0 = Date.now(); let acted = null;
+      while (!(s.last && s.last.status === "over" && s.last.series && s.last.series.played === g)) {
+        assert(Date.now() - t0 < 20000, "game " + g + " did not finish");
+        const v = s.last && s.last.status === "playing" && s.last.view;
+        if (v) {
+          const key = g + ":" + v.round + ":" + v.phase;
+          if (key !== acted && v.phase === "plan" && !v.mine) { acted = key; await call("POST", "/api/rooms/" + code + "/act", { token: tok, action: Object.assign({ type: "plan", style: "steady" }, BS.cancel(v.range, v)) }); }
+          else if (key !== acted && v.phase === "reveal" && !v.planned[v.me]) { acted = key; await call("POST", "/api/rooms/" + code + "/act", { token: tok, action: { type: "next" } }); }
         }
         await sleep(25);
       }
