@@ -193,6 +193,25 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual((await call("GET", "/api/health")).body.ok, true);
     assert(!rooms.has(R.code), "room with no humans left should be removed");
   });
+  await test("Dune Derby runs in a room: computers race, secret bets stay hidden until the end", async () => {
+    const R = (await call("POST", "/api/rooms", { name: "Hana", gameId: "derby" })).body;
+    await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "hard" });
+    await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "easy" });
+    const s = await stream(R.code, R.token); await until(s, x => x.players.length === 3);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token })).status, 200);
+    await until(s, x => x.status === "playing");
+    let acted = -1;                                  // act once per snapshot, so the test stays under the per-IP rate limit
+    for (let i = 0; i < 6000 && s.last.status !== "over"; i++) {
+      const v = s.last.view;
+      if (v.turn === 0 && !v.over && s.last.seq !== acted) { acted = s.last.seq; await call("POST", "/api/rooms/" + R.code + "/act", { token: R.token, action: { type: "roll" } }); }
+      else await new Promise(r => setTimeout(r, 5));
+      const others = [...v.winnerBets, ...v.loserBets].filter(b => b.p !== 0);
+      if (!v.over) assert(others.every(b => b.camel === null), "other players' race bets must be hidden");
+    }
+    assert.strictEqual(s.last.status, "over");
+    assert(s.last.view.over && s.last.view.coins.length === 3);
+    s.close();
+  });
   await test("bad json and oversized bodies handled", async () => {
     const r = await new Promise(res => { const req = http.request(base + "/api/rooms", { method: "POST" }, x => { let s = ""; x.on("data", c => s += c); x.on("end", () => res({ status: x.statusCode })); }); req.end("{nope"); });
     assert.strictEqual(r.status, 400);

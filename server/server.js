@@ -36,17 +36,23 @@ const LOBBY_TTL = 60 * 60 * 1000, GAME_TTL = 6 * 60 * 60 * 1000;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 /* ---------- engines (loaded on demand, only ids that look like game folders) ---------- */
-const engines = {};
+let engines = null;                                   // game id -> engine (an engine's own id, else its folder name)
+function loadEngines() {
+  if (engines) return engines;
+  engines = {};
+  let dirs = []; try { dirs = fs.readdirSync(path.join(ROOT, "games")); } catch (e) {}
+  for (const dir of dirs) {
+    if (!/^[a-z0-9-]{1,24}$/.test(dir)) continue;
+    const f = path.join(ROOT, "games", dir, "engine.js");
+    try { if (fs.existsSync(f)) { const E = require(f); engines[E.id || dir] = E; } } catch (e) { console.error("engine failed to load:", dir, e.message); }
+  }
+  return engines;
+}
 function engineFor(id) {
   if (!/^[a-z0-9-]{1,24}$/.test(String(id))) return null;
-  if (engines[id] !== undefined) return engines[id];
-  const f = path.join(ROOT, "games", id, "engine.js");
-  try { engines[id] = fs.existsSync(f) ? require(f) : null; } catch (e) { console.error("engine failed to load:", id, e.message); engines[id] = null; }
-  return engines[id];
+  return loadEngines()[id] || null;
 }
-function listGames() {
-  try { return fs.readdirSync(path.join(ROOT, "games")).filter(id => engineFor(id)); } catch (e) { return []; }
-}
+function listGames() { return Object.keys(loadEngines()); }
 const rng = () => crypto.randomInt(0, 4294967296) / 4294967296;
 
 /* ---------- rooms ---------- */

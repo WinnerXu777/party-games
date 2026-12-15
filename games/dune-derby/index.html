@@ -175,7 +175,7 @@
   .rank{display:flex; gap:6px; justify-content:center; margin:8px 0 12px}
   .rank div{text-align:center; font-size:12px; font-weight:800}
   .rank .mini{width:54px; height:34px; display:grid; place-items:center; margin:0 auto 2px}
-  .rank .mini svg{width:100%; height:auto}
+  .rank .mini svg,.rank .mini img{width:100%; height:auto}
   .winner{font-size:30px; text-align:center; color:var(--gold); margin:0}
   .sub{text-align:center; color:var(--muted); margin:2px 0 8px; font-weight:700}
   .conf{position:fixed; top:-12px; width:10px; height:14px; z-index:400; pointer-events:none; animation:fall linear forwards}
@@ -191,6 +191,7 @@
     <h1 class="logo">Dune<br>Derby<small>CAMEL RACING PARTY GAME</small></h1>
     <div class="parade" id="parade"></div>
     <p class="tag">Five camels race round the loop. Two rogue camels run the wrong way. Bet, trap, and pass the phone.</p>
+    <a class="linkish" id="roomLink" href="../../lobby/" style="display:block;text-align:center;margin:0 auto 12px">Friends on their own phones? Make a room</a>
     <div class="stepper"><button id="minus" aria-label="Fewer players">−</button><b id="pcount">3 players</b><button id="plus" aria-label="More players">+</button></div>
     <button class="btn primary wide" id="start">Start the race</button>
     <button class="btn wide" id="demo">Watch a demo race</button>
@@ -216,6 +217,8 @@
 </div>
 <div class="sr" id="sr" aria-live="polite"></div>
 
+<script src="../../platform/config.js"></script>
+<script src="../../platform/transport.js"></script>
 <script src="./engine.js"></script>
 <script>
 const Engine = window.GameEngine;       // the rules live in engine.js (also used by rooms and computer players)
@@ -239,6 +242,11 @@ const ASSET_BASE = "../../assets/generated/";
   const $ = s => document.querySelector(s);
 
   let G = null, busy = false, demo = false, nPlayers = 3, placing = null, AVAIL = new Set(), S = 60;
+  const PG = window.PartyGames, LOBBY = "../../lobby/";
+  let online = null;                       // { room, live, q: [{view, events, first}], draining } while playing in a room
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const nm = i => esc((G && G.names && G.names[i]) || "Player " + (i + 1));
+  const who = () => online ? online.room.me : G.turn;      // whose secret bets and tile this screen shows
   const camEls = [];
 
   /* ---------- optional generated art ---------- */
@@ -428,7 +436,7 @@ const ASSET_BASE = "../../assets/generated/";
     if (ev.final && !ev.results.length) return Promise.resolve();
     if (demo) { toast(`Leg ${ev.leg} complete`, 1200); return sleep(T(900)); }
     const rows = ev.results.length
-      ? ev.results.map(r => `<tr><td>${SYM[r.player]} Player ${r.player + 1} · ${CAMELS[r.camel].name} (${r.value})</td><td class="${r.delta > 0 ? "pos" : "neg"}">${r.delta > 0 ? "+" : ""}${r.delta}</td></tr>`).join("")
+      ? ev.results.map(r => `<tr><td>${SYM[r.player]} ${nm(r.player)} · ${CAMELS[r.camel].name} (${r.value})</td><td class="${r.delta > 0 ? "pos" : "neg"}">${r.delta > 0 ? "+" : ""}${r.delta}</td></tr>`).join("")
       : `<tr><td>Nobody placed a leg bet this leg.</td><td></td></tr>`;
     return new Promise(res => {
       const s = scrim(`<h2>Leg ${ev.leg} complete</h2>${rankRow(ev.ranking)}<table class="res">${rows}</table><button class="btn primary wide" style="max-width:none" id="go">${ev.final ? "See the finish" : "Next leg"}</button>`);
@@ -445,14 +453,25 @@ const ASSET_BASE = "../../assets/generated/";
     }
     const order = ev.coins.map((c, i) => ({i, c})).sort((a, b) => b.c - a.c), best = order[0].c;
     const bets = ev.bets.length
-      ? ev.bets.map(b => `<tr><td>${SYM[b.player]} Player ${b.player + 1} · ${b.kind === "winner" ? "Winner" : "Last"}: ${CAMELS[b.camel].name}</td><td class="${b.delta > 0 ? "pos" : "neg"}">${b.delta > 0 ? "+" : ""}${b.delta}</td></tr>`).join("")
+      ? ev.bets.map(b => `<tr><td>${SYM[b.player]} ${nm(b.player)} · ${b.kind === "winner" ? "Winner" : "Last"}: ${CAMELS[b.camel].name}</td><td class="${b.delta > 0 ? "pos" : "neg"}">${b.delta > 0 ? "+" : ""}${b.delta}</td></tr>`).join("")
       : `<tr><td>No secret bets were placed.</td><td></td></tr>`;
-    const stand = order.map((o, k) => `<tr><td>${o.c === best ? "🏆" : k + 1 + "."} ${SYM[o.i]} Player ${o.i + 1}</td><td>🪙 ${o.c}</td></tr>`).join("");
+    const stand = order.map((o, k) => `<tr><td>${o.c === best ? "🏆" : k + 1 + "."} ${SYM[o.i]} ${nm(o.i)}</td><td>🪙 ${o.c}</td></tr>`).join("");
     const s = scrim(`<p class="winner disp">🏁 ${CAMELS[ev.winner].name} wins!</p><p class="sub">${CAMELS[ev.loser].name} finished last.</p>${rankRow(ev.ranking)}
       <h2 style="font-size:19px">Secret bets revealed</h2><table class="res">${bets}</table>
       <h2 style="font-size:19px">Final coins</h2><table class="res">${stand}</table>
-      <button class="btn primary wide" style="max-width:none" id="again">Play again</button><button class="btn wide" style="max-width:none;margin-top:8px" id="home">Back to start</button>`);
+      ${online ? endButtons() : `<button class="btn primary wide" style="max-width:none" id="again">Play again</button><button class="btn wide" style="max-width:none;margin-top:8px" id="home">Back to start</button>`}`);
+    if (online) return wireEnd(s);
     s.querySelector("#again").onclick = () => { s.remove(); startGame(G.n); }; s.querySelector("#home").onclick = () => { s.remove(); toSetup(); };
+  }
+  /* room: after the race the host takes everyone back to the lobby; the others wait and may leave */
+  function amHost() { return online && online.room.snapshot && online.room.snapshot.host === online.room.me; }
+  function endButtons() {
+    return (amHost() ? `<button class="btn primary wide" style="max-width:none" id="lobbyBtn">Back to the lobby</button>` : `<p class="sub">Waiting for the host to go back to the lobby.</p>`)
+      + `<button class="btn wide" style="max-width:none;margin-top:8px" id="leaveBtn">Leave room</button>`;
+  }
+  function wireEnd(s) {
+    const l = s.querySelector("#lobbyBtn"); if (l) l.onclick = () => online.room.lobby().catch(e => toast(e.message));
+    s.querySelector("#leaveBtn").onclick = leaveRoom;
   }
 
   async function play(events) {
@@ -495,31 +514,45 @@ const ASSET_BASE = "../../assets/generated/";
     $("#players").innerHTML = G.coins.map((c, i) => {
       const chips = G.legBets.filter(b => b.p === i).map(b => `<i style="background:${CAMELS[b.camel].color}">${b.value}</i>`).join("");
       const tile = G.tiles[i] ? `<em>${G.tiles[i].side > 0 ? "🌴" : "🌀"}@${G.tiles[i].cell}</em>` : "";
-      return `<div class="pl ${i === G.turn && !G.over ? "on" : ""}" data-i="${i}"><div class="top"><span class="sym">${SYM[i]}</span>P${i + 1}</div><div class="coin">🪙 ${c}</div><div class="chips">${chips}${tile}</div></div>`;
+      return `<div class="pl ${i === G.turn && !G.over ? "on" : ""}" data-i="${i}"><div class="top"><span class="sym">${SYM[i]}</span>${online ? nm(i) + (i === online.room.me ? " (you)" : "") : "P" + (i + 1)}</div><div class="coin">🪙 ${c}</div><div class="chips">${chips}${tile}</div></div>`;
     }).join("");
     const on = $(".pl.on"); if (on) on.scrollIntoView({inline: "nearest", block: "nearest"});
   }
   function renderActions() {
     const a = $("#actions");
     if (demo) { a.innerHTML = `<button class="btn" id="stopDemo">Stop demo</button>`; $("#stopDemo").onclick = () => { demo = false; toSetup(); }; return; }
+    if (online && G.over) { a.innerHTML = `<div class="turn">The race is over.</div>${endButtons()}`; wireEnd(a); return; }
     if (G.over) { a.innerHTML = ""; return; }
     const p = G.turn, d = busy ? "disabled" : "";
-    a.innerHTML = `
-      <div class="turn"><span class="sym">${SYM[p]}</span> Player ${p + 1}'s turn <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
+    const mine = !online || p === online.room.me;
+    const warn = online && !online.live ? `<div class="turn" style="color:var(--bad)" role="status">Connection lost. Reconnecting…</div>` : "";
+    const peekBtn = `<div class="peek"><button class="btn" id="peekBtn" style="width:100%;padding:10px">👁 Hold to peek at my secret bets</button></div>`;
+    if (!mine) {
+      const sp = online.room.snapshot && online.room.snapshot.players[p], away = sp && !sp.bot && !sp.connected;
+      a.innerHTML = `${warn}<div class="turn"><span class="sym">${SYM[p]}</span> Waiting for ${nm(p)}${sp && sp.bot ? " (computer)" : away ? " (offline)" : ""}… <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
+        ${away && amHost() ? `<button class="btn" id="skipBtn">Skip ${nm(p)}</button>` : ""}${peekBtn}`;
+      const sk = $("#skipBtn"); if (sk) sk.onclick = () => online.room.skip().catch(e => toast(e.message));
+      wirePeek(p); return;
+    }
+    a.innerHTML = `${warn}
+      <div class="turn"><span class="sym">${SYM[p]}</span> ${online ? "Your turn" : nm(p) + "'s turn"} <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
       <button class="btn primary" id="rollBtn" ${d}><svg class="pyrbtn" viewBox="0 0 30 26"><path d="M15 2 L28 24 H2Z" fill="#f2b35d" stroke="#8a4a14" stroke-width="2" stroke-linejoin="round"/><path d="M15 2 L15 24" stroke="#8a4a14" stroke-width="1.5"/></svg>Roll the pyramid <small style="margin:0">+1 🪙</small></button>
       <div class="grid3">
         <button class="btn" id="legBtn" ${d}>Leg bet<small>who leads now</small></button>
         <button class="btn" id="raceBtn" ${d}>Race bet 🤫<small>secret pick</small></button>
         <button class="btn" id="tileBtn" ${d}>Desert tile<small>+1 or −1 trap</small></button>
       </div>
-      <div class="peek"><button class="btn" id="peekBtn" style="width:100%;padding:10px">👁 Hold to peek at my secret bets</button></div>`;
-    $("#rollBtn").onclick = () => perform(g => Engine.roll(g));
+      ${peekBtn}`;
+    $("#rollBtn").onclick = () => go({type: "roll"});
     $("#legBtn").onclick = openLegSheet; $("#raceBtn").onclick = () => openRaceSheet("winner"); $("#tileBtn").onclick = openTileSheet;
-    const pb = $("#peekBtn"), peek = $(".peek");
+    wirePeek(p);
+  }
+  function wirePeek(turnOf) {
+    const p = online ? online.room.me : turnOf, pb = $("#peekBtn"), peek = $(".peek");
     const show = () => {
-      const w = G.winnerBets.filter(b => b.p === p).map(b => CAMELS[b.camel].name), l = G.loserBets.filter(b => b.p === p).map(b => CAMELS[b.camel].name);
+      const w = G.winnerBets.filter(b => b.p === p && b.camel != null).map(b => CAMELS[b.camel].name), l = G.loserBets.filter(b => b.p === p && b.camel != null).map(b => CAMELS[b.camel].name);
       const pop = document.createElement("div"); pop.className = "peekpop";
-      pop.innerHTML = `Player ${p + 1}'s secret bets<br>Winner: ${w.join(", ") || "none"}<br>Last: ${l.join(", ") || "none"}`; peek.appendChild(pop);
+      pop.innerHTML = `${online ? "Your" : nm(p) + "'s"} secret bets<br>Winner: ${w.join(", ") || "none"}<br>Last: ${l.join(", ") || "none"}`; peek.appendChild(pop);
     };
     const hide = () => peek.querySelectorAll(".peekpop").forEach(x => x.remove());
     pb.addEventListener("pointerdown", show); ["pointerup", "pointerleave", "pointercancel"].forEach(t => pb.addEventListener(t, hide)); pb.addEventListener("contextmenu", e => e.preventDefault());
@@ -531,7 +564,19 @@ const ASSET_BASE = "../../assets/generated/";
     busy = true; closeScrims(); renderActions();
     try { const r = fn(G); await play(r.events); G = r.g; } catch (e) { toast(e.message); }
     busy = false; refresh();
-    if (!G.over && !demo) { const p = G.turn; setTimeout(() => toast(`Pass the phone to ${SYM[p]} Player ${p + 1}`, 1300), 200); }
+    if (!G.over && !demo) { const p = G.turn; setTimeout(() => toast(`Pass the phone to ${SYM[p]} ${nm(p)}`, 1300), 200); }
+  }
+  /* one entry point for every move: pass-the-phone runs the rules here, a room sends it to the server and the answer comes back as a snapshot */
+  function go(a) {
+    if (online) return onlineAct(a);
+    perform(g => a.type === "roll" ? Engine.roll(g) : a.type === "legBet" ? Engine.legBet(g, a.camel) : a.type === "raceBet" ? Engine.raceBet(g, a.camel, a.kind) : Engine.placeTile(g, a.cell, a.side));
+  }
+  async function onlineAct(a) {
+    if (busy || G.over) return;
+    busy = true; closeScrims(); renderActions();
+    try { await online.room.act(a); }
+    catch (e) { toast(e.message); busy = false; renderActions(); return; }
+    setTimeout(() => { if (online && !online.draining && !online.q.length && busy) { busy = false; refresh(); } }, 4000);     // the stream is slow or down: let the player try again
   }
 
   /* ---------- sheets ---------- */
@@ -539,25 +584,25 @@ const ASSET_BASE = "../../assets/generated/";
   function openLegSheet() {
     const s = sheet(`<h2>Leg bet</h2><p class="note">Pays the tile value if your camel leads when the leg ends, 1 coin if it's 2nd, otherwise you lose 1. Tiles get smaller as they sell. (Rogue camels can't be bet on, but a racer riding one still counts.)</p>
       ${CAMELS.slice(0, RACERS).map((c, i) => { const top = G.legTiles[i][0]; return `<button class="row" data-c="${i}" ${top ? "" : "disabled"}>${miniCamel(i)}<b>${c.name}</b><span class="val">${top || "—"}</span></button>`; }).join("")}`);
-    s.querySelectorAll(".row").forEach(b => b.onclick = () => perform(g => Engine.legBet(g, +b.dataset.c)));
+    s.querySelectorAll(".row").forEach(b => b.onclick = () => go({type: "legBet", camel: +b.dataset.c}));
   }
   function openRaceSheet(kind = "winner") {
-    const p = G.turn, used = k => (k === "winner" ? G.winnerBets : G.loserBets).filter(b => b.p === p).map(b => b.camel);
+    const p = who(), used = k => (k === "winner" ? G.winnerBets : G.loserBets).filter(b => b.p === p).map(b => b.camel);
     const s = sheet(`<h2>Secret race bet</h2><p class="note">Nobody sees your pick until the end. Right: 8, 5, 3, 2, then 1 coin in the order bets were placed. Wrong: lose 1.</p>
       <div class="seg"><button data-k="winner" aria-pressed="${kind === "winner"}">Will WIN</button><button data-k="loser" aria-pressed="${kind === "loser"}">Will finish LAST</button></div>
       ${CAMELS.slice(0, RACERS).map((c, i) => `<button class="row" data-c="${i}" ${used(kind).includes(i) ? "disabled" : ""}>${miniCamel(i)}<b>${c.name}</b></button>`).join("")}`);
     s.querySelectorAll(".seg button").forEach(b => b.onclick = () => openRaceSheet(b.dataset.k));
-    s.querySelectorAll(".row").forEach(b => b.onclick = () => perform(g => Engine.raceBet(g, +b.dataset.c, kind)));
+    s.querySelectorAll(".row").forEach(b => b.onclick = () => go({type: "raceBet", camel: +b.dataset.c, kind}));
   }
   function openTileSheet() {
-    const mine = G.tiles[G.turn];
+    const mine = G.tiles[who()];
     const s = sheet(`<h2>Desert tile</h2><p class="note">Place a trap on an empty space. You earn 1 coin each time a camel lands on it. It works in the direction each camel runs, so it affects the rogues too.${mine ? ` (This moves your tile from space ${mine.cell}.)` : ""}</p>
       <div class="big2"><button class="btn" data-s="1"><span>🌴</span>Oasis<small>one extra step the way it runs</small></button><button class="btn" data-s="-1"><span>🌀</span>Quicksand<small>one step back, underneath</small></button></div>`);
     s.querySelectorAll("button[data-s]").forEach(b => b.onclick = () => beginPlacing(+b.dataset.s));
   }
   function beginPlacing(side) {
     closeScrims(); placing = {side};
-    document.querySelectorAll(".cell").forEach(c => { if (Engine.canPlaceTile(G, +c.dataset.cell)) c.classList.add("valid"); });
+    document.querySelectorAll(".cell").forEach(c => { if (Engine.canPlaceTile(G, +c.dataset.cell, who())) c.classList.add("valid"); });
     const b = document.createElement("div"); b.className = "banner"; b.id = "placeBanner";
     b.innerHTML = `<span>Tap a glowing space for your ${side > 0 ? "Oasis 🌴" : "Quicksand 🌀"}</span><button id="cancelPlace">Cancel</button>`;
     $("#stage").after(b); $("#cancelPlace").onclick = endPlacing;
@@ -565,7 +610,7 @@ const ASSET_BASE = "../../assets/generated/";
   function endPlacing() { placing = null; document.querySelectorAll(".cell.valid").forEach(c => c.classList.remove("valid")); const b = $("#placeBanner"); if (b) b.remove(); }
   $("#board").addEventListener("click", e => {
     const c = e.target.closest(".cell"); if (!placing || !c || !c.classList.contains("valid")) return;
-    const side = placing.side, cell = +c.dataset.cell; endPlacing(); perform(g => Engine.placeTile(g, cell, side));
+    const side = placing.side, cell = +c.dataset.cell; endPlacing(); go({type: "placeTile", cell, side});
   });
 
   const HOW = `<h2>How to play</h2><ol class="how">
@@ -610,8 +655,57 @@ const ASSET_BASE = "../../assets/generated/";
   $("#minus").onclick = () => setN(nPlayers - 1); $("#plus").onclick = () => setN(nPlayers + 1);
   $("#start").onclick = () => startGame(nPlayers); $("#demo").onclick = startDemo;
   $("#howSetup").onclick = openHow; $("#helpBtn").onclick = openHow;
-  $("#quitBtn").onclick = () => { const s = scrim(`<h2>Leave this race?</h2><p class="note">The current race will be lost.</p><button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Keep racing</button>`); s.querySelector("#yes").onclick = toSetup; s.querySelector("#no").onclick = () => s.remove(); };
+  $("#quitBtn").onclick = () => { if (online) return confirmLeave(); const s = scrim(`<h2>Leave this race?</h2><p class="note">The current race will be lost.</p><button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Keep racing</button>`); s.querySelector("#yes").onclick = toSetup; s.querySelector("#no").onclick = () => s.remove(); };
   window.addEventListener("resize", () => { if (!G || $("#game").classList.contains("hidden")) return; sizeBoard(); layout(G.cells); });
+
+  /* ---------- playing in a room (friends on their own phones) ---------- */
+  function goLobby(code) { if (online) online.room.close(); location.replace(LOBBY + (code ? "?room=" + encodeURIComponent(code) : "")); }
+  function leaveRoom() { const r = online.room; r.leave(); PG.clearSession(); online = null; location.replace(LOBBY); }
+  function confirmLeave() {
+    const s = scrim(`<h2>Leave this room?</h2><p class="note">The race goes on without you: a computer takes your turns.</p><button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Stay</button>`);
+    s.querySelector("#yes").onclick = leaveRoom; s.querySelector("#no").onclick = () => s.remove();
+  }
+  function onSnap(snap, events, first) {
+    if (!online) return;
+    if (snap.status === "lobby" || snap.gameId !== "derby") return goLobby(snap.code);
+    online.q.push({view: snap.view, events: events || [], first});
+    if (!online.draining) drain();
+  }
+  async function drain() {
+    online.draining = true;
+    while (online && online.q.length) {
+      const it = online.q.shift();
+      if (it.first) {
+        G = it.view; showGameScreen(); buildBoard(); busy = false; refresh();
+        let seen = false; try { seen = !!localStorage.getItem("dd-seen"); localStorage.setItem("dd-seen", "1"); } catch (e) {}
+        if (!seen) openHow(); else if (G.over) showResume();
+        continue;
+      }
+      const turnBefore = G.turn;
+      busy = true;
+      if (it.events.length) { closeScrims(); renderActions(); try { await play(it.events); } catch (e) {} }
+      G = it.view; busy = online.q.length > 0; refresh();
+      if (!G.over && G.turn === online.room.me && (turnBefore !== G.turn || it.events.length)) toast("Your turn", 1300);
+    }
+    if (online) { online.draining = false; busy = false; if (G) refresh(); }
+  }
+  function showResume() { /* a finished race is shown by the actions panel (back to the lobby / leave) */ }
+  async function bootOnline() {
+    const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase(); if (!code || !PG) return;
+    const s = PG.loadSession();
+    if (!s || s.code !== code) return goLobby(code);            // an invite link for a room this phone has not joined: the lobby handles joining
+    $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden");
+    $("#actions").innerHTML = `<div class="turn">Connecting to your room…</div>`;
+    let room;
+    try { room = await PG.resumeRoom({server: s.server, code: s.code, token: s.token}); }
+    catch (e) { PG.clearSession(); return location.replace(LOBBY); }
+    online = {room, live: true, q: [], draining: false};
+    room.onConnection(v => { if (online && online.room === room) { online.live = v; if (G && !online.draining) renderActions(); } });
+    room.onClose(msg => { if (online && online.room === room) { toast(msg || "The room closed."); PG.clearSession(); online = null; setTimeout(() => location.replace(LOBBY), 1200); } });
+    room.subscribe(onSnap);
+    onSnap(room.snapshot, [], true);
+  }
+  bootOnline();
 
   loadAvailable().then(paintParade);
   window.__dd = {get G() { return G; }, get busy() { return busy; }, get S() { return S; }, camEls, slot, Engine};

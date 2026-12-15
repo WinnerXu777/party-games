@@ -10,7 +10,8 @@
       "path": "games/dune-derby/",
       "pitch": "Bet on camels as they race round the dunes. Two rogue camels run the wrong way.",
       "modes": [
-        "pass"
+        "pass",
+        "room"
       ],
       "theme": {
         "bg": "#F4A768",
