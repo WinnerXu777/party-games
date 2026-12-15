@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Torchkeep — 2.5D State-Sync Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@500;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121016;
+    --surface: #1D1A24;
+    --surface-2: #2A2535;
+    --border: #423A52;
+    --ink: #F6EFE6;
+    --muted: #B2A8BE;
+    --amber: #F4A938;
+    --amber-ink: #1C1202;
+    --teal: #2DD4BF;
+    --crimson: #E63946;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 14px; min-height: 100dvh; overflow-x: hidden; user-select: none; -webkit-user-select: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 8px 12px; font-weight: 700; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+  .wrap { max-width: 540px; margin: 0 auto; padding: 10px 12px 24px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--amber); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 12px; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+
+  h1 { font-family: "Cinzel", Georgia, serif; font-size: 24px; margin: 0 0 2px; color: var(--amber); }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 8px; line-height: 1.35; }
+
+  .net-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .net-btn { flex: 1 1 88px; min-height: 44px; font-size: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 6px 8px; }
+  .net-btn.active { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+
+  .hud { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-family: "JetBrains Mono", monospace; font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; margin-bottom: 8px; color: var(--muted); }
+  .hud strong { color: var(--ink); }
+
+  .canvas-box { position: relative; background: #0B090F; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+
+  .overlay { position: absolute; inset: 0; background: rgba(12,10,16,.84); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .overlay.show { display: flex; }
+  .overlay h2 { font-family: "Cinzel", Georgia, serif; font-size: 28px; margin: 0 0 8px; color: var(--amber); }
+  .overlay p { color: var(--ink); margin: 0 0 16px; max-width: 300px; }
+  .btn-primary { background: var(--amber); color: var(--amber-ink); font-size: 15px; padding: 12px 22px; }
+
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px; }
+  .joy-pad { width: 124px; height: 124px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); position: relative; touch-action: none; flex-shrink: 0; }
+  .joy-knob { width: 48px; height: 48px; border-radius: 50%; background: var(--amber); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 3px 10px rgba(0,0,0,.45); pointer-events: none; }
+
+  .act-btns { display: flex; gap: 10px; align-items: center; }
+  .act-btn { width: 68px; height: 68px; border-radius: 50%; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,.22); }
+  .act-btn.slash { background: var(--crimson); color: #fff; }
+  .act-btn.dash { background: var(--teal); color: #05221E; }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="pill" id="stagePill">Stage 1/3</span>
+  </header>
+
+  <main>
+    <h1 id="stageTitle">Torchkeep</h1>
+    <p class="hint" id="stageHint">2.5D Server-Authoritative State Sync prototype (20 Hz server + CSP + 100 ms interpolation).</p>
+
+    <div class="net-bar" role="group" aria-label="Simulated network condition">
+      <button type="button" class="net-btn" data-net="lan">LAN · 0ms</button>
+      <button type="button" class="net-btn active" data-net="wifi">Wi-Fi · 80ms</button>
+      <button type="button" class="net-btn" data-net="4g">Flaky 4G · 180ms</button>
+      <button type="button" class="net-btn active" id="btnGhost">Ghost: ON</button>
+    </div>
+
+    <div class="hud" id="netHud">
+      <span>RTT <strong id="hRtt">80ms</strong></span>
+      <span>Pending <strong id="hPend">0</strong></span>
+      <span>Recon <strong id="hRecon">0</strong></span>
+      <span>Drops <strong id="hDrop">0</strong></span>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="cv" width="520" height="360" aria-label="Torchkeep 2.5D isometric dungeon"></canvas>
+      <div class="overlay" id="endOverlay">
+        <h2 id="endTitle">Victory!</h2>
+        <p id="endDesc">All 3 dungeon stages cleared.</p>
+        <button type="button" id="btnRestart" class="btn-primary">Play Again</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="joy-pad" id="joyPad" aria-label="Move joystick">
+        <div class="joy-knob" id="joyKnob"></div>
+      </div>
+      <div class="act-btns">
+        <button type="button" class="act-btn dash" id="btnDash">Dash</button>
+        <button type="button" class="act-btn slash" id="btnSlash">Slash</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="./sim.js"></script>
+<script src="./net-loop.js"></script>
+<script>
+(function () {
+  "use strict";
+  const Sim = window.TorchkeepSim;
+  const Net = window.TorchkeepNet;
+  const $ = id => document.getElementById(id);
+  const cv = $("cv");
+  const ctx = cv.getContext("2d");
+
+  const HERO_COLORS = ["#F4A938", "#E63946", "#2DD4BF", "#60A5FA"];
+  let showGhost = true;
+  let session = null;
+  let simClockMs = 0;
+  let accumMs = 0;
+  let lastFrameMs = performance.now();
+
+  // Input state (keyboard + virtual joystick)
+  const keys = {};
+  let joyDx = 0, joyDy = 0;
+  let wantAtk = 0, wantDash = 0;
+
+  function initSession(rttMs, jitterMs, lossPct) {
+    session = Net.createSession({ players: 4, seat: 0, rttMs, jitterMs, lossPct });
+    simClockMs = 0;
+    accumMs = 0;
+    $("endOverlay").classList.remove("show");
+    $("hRtt").textContent = rttMs + "ms" + (lossPct ? ` (${lossPct}%)` : "");
+  }
+
+  initSession(80, 20, 0);
+
+  // Netcode preset buttons
+  document.querySelectorAll(".net-btn[data-net]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".net-btn[data-net]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const mode = btn.dataset.net;
+      if (mode === "lan") { session.netCfg.rttMs = 0; session.netCfg.jitterMs = 0; session.netCfg.lossPct = 0; }
+      else if (mode === "wifi") { session.netCfg.rttMs = 80; session.netCfg.jitterMs = 20; session.netCfg.lossPct = 0; }
+      else { session.netCfg.rttMs = 180; session.netCfg.jitterMs = 50; session.netCfg.lossPct = 8; }
+      $("hRtt").textContent = session.netCfg.rttMs + "ms" + (session.netCfg.lossPct ? ` (${session.netCfg.lossPct}%)` : "");
+    });
+  });
+
+  $("btnGhost").addEventListener("click", () => {
+    showGhost = !showGhost;
+    $("btnGhost").textContent = showGhost ? "Ghost: ON" : "Ghost: OFF";
+    $("btnGhost").classList.toggle("active", showGhost);
+  });
+
+  $("btnRestart").addEventListener("click", () => {
+    initSession(session.netCfg.rttMs, session.netCfg.jitterMs, session.netCfg.lossPct);
+  });
+
+  // Keyboard controls (WASD / Arrows + Space / Shift)
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "Space") { wantAtk = 1; e.preventDefault(); }
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") { wantDash = 1; }
+  });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+  // Touch/pointer buttons
+  $("btnSlash").addEventListener("pointerdown", e => { e.preventDefault(); wantAtk = 1; });
+  $("btnDash").addEventListener("pointerdown", e => { e.preventDefault(); wantDash = 1; });
+
+  // Virtual Joystick
+  const joyPad = $("joyPad");
+  const joyKnob = $("joyKnob");
+  let joyPointerId = null;
+
+  function updateJoy(clientX, clientY) {
+    const rect = joyPad.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.36;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    // Convert screen-space joystick to isometric world-space axes so UP moves visually up!
+    const sx = dx / maxR;
+    const sy = dy / maxR;
+    joyDx = sx * 0.75 + sy * 0.75;
+    joyDy = sy * 0.75 - sx * 0.75;
+  }
+
+  joyPad.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    joyPointerId = e.pointerId;
+    joyPad.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyPad.addEventListener("pointermove", e => {
+    if (e.pointerId === joyPointerId) updateJoy(e.clientX, e.clientY);
+  });
+  function resetJoy() {
+    joyPointerId = null; joyDx = 0; joyDy = 0;
+    joyKnob.style.transform = "translate(-50%, -50%)";
+  }
+  joyPad.addEventListener("pointerup", resetJoy);
+  joyPad.addEventListener("pointercancel", resetJoy);
+
+  function sampleInput() {
+    let sx = 0, sy = 0;
+    if (keys["ArrowRight"] || keys["KeyD"]) sx += 1;
+    if (keys["ArrowLeft"] || keys["KeyA"]) sx -= 1;
+    if (keys["ArrowDown"] || keys["KeyS"]) sy += 1;
+    if (keys["ArrowUp"] || keys["KeyW"]) sy -= 1;
+    let dx = joyDx, dy = joyDy;
+    if (sx !== 0 || sy !== 0) {
+      // Screen-aligned keyboard to isometric world axes
+      dx = sx * 0.75 + sy * 0.75;
+      dy = sy * 0.75 - sx * 0.75;
+    }
+    const inp = { dx, dy, atk: wantAtk, dash: wantDash };
+    wantAtk = 0;
+    wantDash = 0;
+    return inp;
+  }
+
+  // --- 2.5D Isometric Projection ---
+  const TILE_W = 50;
+  const TILE_H = 26;
+  const ORIGIN_X = cv.width * 0.45;
+  const ORIGIN_Y = 58;
+
+  function iso(x, y) {
+    return {
+      sx: ORIGIN_X + (x - y) * (TILE_W / 2),
+      sy: ORIGIN_Y + (x + y) * (TILE_H / 2)
+    };
+  }
+
+  function drawDiamond(x, y, fill, stroke) {
+    const p = iso(x, y);
+    const hw = TILE_W / 2, hh = TILE_H / 2;
+    ctx.beginPath();
+    ctx.moveTo(p.sx, p.sy);
+    ctx.lineTo(p.sx + hw, p.sy + hh);
+    ctx.lineTo(p.sx, p.sy + TILE_H);
+    ctx.lineTo(p.sx - hw, p.sy + hh);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+
+  function drawWallBlock(tx, ty) {
+    const p = iso(tx, ty);
+    const hw = TILE_W / 2, hh = TILE_H / 2, h = 20;
+    // Top face
+    ctx.beginPath();
+    ctx.moveTo(p.sx, p.sy - h);
+    ctx.lineTo(p.sx + hw, p.sy + hh - h);
+    ctx.lineTo(p.sx, p.sy + TILE_H - h);
+    ctx.lineTo(p.sx - hw, p.sy + hh - h);
+    ctx.closePath();
+    ctx.fillStyle = "#3B3448";
+    ctx.fill();
+    ctx.strokeStyle = "#524964";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // Left face
+    ctx.beginPath();
+    ctx.moveTo(p.sx - hw, p.sy + hh - h);
+    ctx.lineTo(p.sx, p.sy + TILE_H - h);
+    ctx.lineTo(p.sx, p.sy + TILE_H);
+    ctx.lineTo(p.sx - hw, p.sy + hh);
+    ctx.closePath();
+    ctx.fillStyle = "#262130";
+    ctx.fill();
+    // Right face
+    ctx.beginPath();
+    ctx.moveTo(p.sx + hw, p.sy + hh - h);
+    ctx.lineTo(p.sx, p.sy + TILE_H - h);
+    ctx.lineTo(p.sx, p.sy + TILE_H);
+    ctx.lineTo(p.sx + hw, p.sy + hh);
+    ctx.closePath();
+    ctx.fillStyle = "#1B1723";
+    ctx.fill();
+  }
+
+  function drawRenderState(rs) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // Warm torchlight radial backdrop
+    const grad = ctx.createRadialGradient(cv.width / 2, cv.height * 0.45, 30, cv.width / 2, cv.height * 0.5, 290);
+    grad.addColorStop(0, "#1E1928");
+    grad.addColorStop(1, "#0B090F");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+
+    // 1. Floor tiles
+    const grid = rs.grid;
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < grid[y].length; x++) {
+        if (grid[y][x] === "#") continue;
+        const checker = (x + y) % 2 === 0;
+        drawDiamond(x, y, checker ? "#24202D" : "#201C28", "#2E293A");
+      }
+    }
+
+    // 2. Pressure plates
+    rs.plates.forEach(pl => {
+      const p = iso(pl.x - 0.5, pl.y - 0.5);
+      drawDiamond(pl.x - 0.5, pl.y - 0.5, pl.active ? "rgba(244,169,56,0.55)" : "rgba(244,169,56,0.16)", "#F4A938");
+      ctx.fillStyle = pl.active ? "#FFF4D1" : "#F4A938";
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy + TILE_H / 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 3. Exit portal
+    const ep = iso(rs.exit.x - 0.5, rs.exit.y - 0.5);
+    drawDiamond(rs.exit.x - 0.5, rs.exit.y - 0.5, rs.doorOpen ? "rgba(45,212,191,0.48)" : "rgba(120,110,130,0.18)", rs.doorOpen ? "#2DD4BF" : "#554D66");
+    ctx.fillStyle = rs.doorOpen ? "#99F6E4" : "#6E657E";
+    ctx.font = "700 10px JetBrains Mono, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(rs.doorOpen ? "EXIT" : "LOCK", ep.sx, ep.sy + TILE_H / 2 + 3);
+
+    // 4. Depth-sorted drawables (walls + players + enemies)
+    const drawables = [];
+    for (let y = 0; y < grid.length; y++) {
+      for (let x = 0; x < grid[y].length; x++) {
+        if (grid[y][x] === "#") drawables.push({ depth: x + y, draw: () => drawWallBlock(x, y) });
+      }
+    }
+
+    // Server authoritative ghost for local hero (when Netcode Ghost is ON)
+    const me = rs.players[0];
+    if (showGhost && me && me.authX !== undefined) {
+      drawables.push({
+        depth: me.authX + me.authY - 0.05,
+        draw: () => {
+          const gp = iso(me.authX, me.authY);
+          ctx.save();
+          ctx.strokeStyle = "rgba(45,212,191,0.85)";
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(gp.sx, gp.sy + 4, 11, 6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+
+    rs.players.forEach((pl, idx) => {
+      drawables.push({
+        depth: pl.x + pl.y,
+        draw: () => {
+          const p = iso(pl.x, pl.y);
+          // Shadow
+          ctx.fillStyle = "rgba(0,0,0,0.45)";
+          ctx.beginPath();
+          ctx.ellipse(p.sx, p.sy + 5, 10, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Revive ring if downed
+          if (pl.down) {
+            ctx.strokeStyle = "#F4A938";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(p.sx, p.sy + 4, 17, 9, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Slash arc
+          if (pl.slashT > 0) {
+            ctx.strokeStyle = "rgba(255,244,209,0.85)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(p.sx, p.sy - 4, 24, 13, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Hero cylinder / cloak body
+          const col = HERO_COLORS[idx % HERO_COLORS.length];
+          ctx.fillStyle = pl.down ? "#5A5266" : col;
+          ctx.beginPath();
+          ctx.roundRect(p.sx - 8, p.sy - (pl.down ? 4 : 18), 16, pl.down ? 10 : 22, 6);
+          ctx.fill();
+          ctx.strokeStyle = idx === 0 ? "#FFF8E1" : "rgba(0,0,0,0.4)";
+          ctx.lineWidth = idx === 0 ? 2 : 1;
+          ctx.stroke();
+
+          // HP bar above hero
+          ctx.fillStyle = "#0B090F";
+          ctx.fillRect(p.sx - 10, p.sy - 26, 20, 4);
+          ctx.fillStyle = "#2DD4BF";
+          ctx.fillRect(p.sx - 10, p.sy - 26, 20 * (pl.hp / pl.maxHp), 4);
+        }
+      });
+    });
+
+    rs.enemies.forEach(en => {
+      drawables.push({
+        depth: en.x + en.y,
+        draw: () => {
+          const p = iso(en.x, en.y);
+          const isBoss = en.kind === "boss";
+          // Boss shockwave warning or blast
+          if (isBoss && en.waveWarn > 0) {
+            ctx.strokeStyle = "rgba(230,57,70,0.8)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(p.sx, p.sy + 4, 58, 30, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          if (isBoss && en.waveT > 0) {
+            ctx.fillStyle = "rgba(230,57,70,0.38)";
+            ctx.beginPath();
+            ctx.ellipse(p.sx, p.sy + 4, 62, 32, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Shadow
+          ctx.fillStyle = "rgba(0,0,0,0.45)";
+          ctx.beginPath();
+          ctx.ellipse(p.sx, p.sy + 5, isBoss ? 18 : 10, isBoss ? 9 : 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Body
+          ctx.fillStyle = en.hurtT > 0 ? "#FFFFFF" : (isBoss ? "#D62828" : "#84CC16");
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy - (isBoss ? 14 : 6), isBoss ? 18 : 10, 0, Math.PI * 2);
+          ctx.fill();
+          // HP bar
+          const bw = isBoss ? 36 : 18;
+          ctx.fillStyle = "#0B090F";
+          ctx.fillRect(p.sx - bw / 2, p.sy - (isBoss ? 38 : 22), bw, 4);
+          ctx.fillStyle = "#E63946";
+          ctx.fillRect(p.sx - bw / 2, p.sy - (isBoss ? 38 : 22), bw * (en.hp / en.maxHp), 4);
+        }
+      });
+    });
+
+    drawables.sort((a, b) => a.depth - b.depth);
+    for (let i = 0; i < drawables.length; i++) drawables[i].draw();
+  }
+
+  function loop(now) {
+    const frameDt = Math.min(0.05, (now - lastFrameMs) / 1000);
+    lastFrameMs = now;
+    accumMs += frameDt * 1000;
+
+    // Fixed 20 Hz simulation tick (50 ms)
+    while (accumMs >= 50) {
+      accumMs -= 50;
+      simClockMs += 50;
+      session.sendClientInput(simClockMs, sampleInput());
+      session.stepAuthoritativeServer(simClockMs);
+      session.processIncomingSnapshots(simClockMs);
+    }
+
+    const rs = session.getRenderState(simClockMs, frameDt);
+    drawRenderState(rs);
+
+    $("stagePill").textContent = `Stage ${rs.stage + 1}/${Sim.STAGES.length}`;
+    $("stageTitle").textContent = rs.stageName;
+    $("stageHint").textContent = rs.stageHint;
+    $("hPend").textContent = String(rs.stats.pendingCount);
+    $("hRecon").textContent = String(rs.stats.reconciliations);
+    $("hDrop").textContent = String(rs.stats.droppedPackets);
+
+    if (rs.status === "victory" || rs.status === "defeat") {
+      $("endTitle").textContent = rs.status === "victory" ? "Torchkeep Cleared!" : "Party Fallen";
+      $("endDesc").textContent = rs.status === "victory"
+        ? "All 3 stages conquered in 2.5D Server-Authoritative State Sync."
+        : "Every hero fell in the dungeon. Try again!";
+      $("endOverlay").classList.add("show");
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
