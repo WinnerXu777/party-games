@@ -89,6 +89,7 @@ function snapshot(room, seat) {
     canBots: E ? !!E.botDecide : null, botLevels: BOT_LEVELS,
     players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
     series: Series.publicView(room.series, room.players),
+    seriesGames: listGames().filter(id => Series.eligible(engineFor(id))),
     view: room.status === "lobby" ? null : E.view(room.state, seat)
   };
 }

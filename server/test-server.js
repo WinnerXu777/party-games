@@ -240,7 +240,7 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual((await setSeries(R, 0, Object.assign({}, SERIES, { total: 0 }))).status, 400);
     const none = await setSeries(R, 0, Object.assign({}, SERIES, { pool: ["nope", "../x"] })); assert.strictEqual(none.status, 400); assert(/at least one game/i.test(none.body.error));
     assert.strictEqual((await setSeries(R, 0, SERIES)).status, 200);
-    const v = await view(R, 1); assert.strictEqual(v.series.total, 3); assert.strictEqual(v.series.played, 0); assert.strictEqual(v.gameId, "manor", "next game is already chosen");
+    const v = await view(R, 1); assert.strictEqual(v.series.total, 3); assert.strictEqual(v.series.played, 0); assert.strictEqual(v.gameId, "manor", "next game is already chosen"); assert(v.seriesGames.includes("manor")); assert(!v.seriesGames.includes("c24"), "solo games are not offered");
     assert.strictEqual((await setSeries(R, 0, { off: true })).status, 200); assert.strictEqual((await view(R, 0)).series, null);
   });
   await test("series: three games add up, it finishes, and cannot be restarted mid-way", async () => {
