@@ -236,7 +236,7 @@
       "name": "Spectrum Dial",
       "min": 4,
       "max": 12,
-      "status": "soon",
+      "status": "playable",
       "path": "games/dial/",
       "brief": "games/dial/BRIEF.md",
       "pitch": "One player sees a secret spot on a scale like hot to cold. They give a clue and the team sets the dial.",

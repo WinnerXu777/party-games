@@ -367,6 +367,8 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/spectrums.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
@@ -399,7 +401,9 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     reveal: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.08), i * 95))
   };
 
+  const roomMode = new URLSearchParams(location.search).has("room");
   let game = null;
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let names = ["Alex", "Jules", "Priya", "Owen"];
   let options = { targetScore: 10, mode: "team", typedClue: true };
   let fixtureMode = false;
@@ -482,12 +486,20 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     </div>`;
   }
 
-  function saveLocal() { if (game) try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function saveLocal() { if (game && !inGameRoom()) try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "locked") sfx.lock();
+      if (ev.type === "revealed") sfx.reveal();
+    });
+  }
 
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "psychicPeek" || pub.phase === "clue") {
       return game.view(pub.psychic);
@@ -506,14 +518,16 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
       return;
     }
+    if (inGameRoom()) {
+      game.act(game.me, action);
+      if (action.type !== "setDial") render();
+      return;
+    }
     try {
       const prev = game.view(null);
       const events = game.act(p, action);
       saveLocal();
-      (events || []).forEach(ev => {
-        if (ev.type === "locked") sfx.lock();
-        if (ev.type === "revealed") sfx.reveal();
-      });
+      handleEvents(events);
       const next = game.view(null);
       if (next.phase === "psychicPeek" && prev.phase !== "psychicPeek") {
         gateFor = next.psychic;
@@ -692,8 +706,10 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
   function renderView(v) {
     const pname = i => names[i] || ("Player " + (i + 1));
     const poles = v.poles || ["Left", "Right"];
+    const guesser = typeof v.guesser === "number" ? v.guesser : ((v.psychic + 1) % Math.max(1, names.length));
+    if (typeof v.dial === "number") localDial = v.dial;
 
-    if (gateFor != null && v.phase === "psychicPeek") {
+    if (!inGameRoom() && gateFor != null && v.phase === "psychicPeek") {
       renderGate(gateFor);
       return;
     }
@@ -708,22 +724,46 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       </div>`;
 
     if (v.phase === "psychicPeek") {
+      const amPsychic = !inGameRoom() || game.me === v.psychic;
+      if (!amPsychic) {
+        $app.innerHTML = `
+          ${renderScores(v.scores)}
+          <div class="radio-card center">
+            <h2>Psychic Peeking…</h2>
+            ${polesHtml}
+            <p class="muted">Waiting for <strong>${esc(pname(v.psychic))}</strong> to view the secret frequency.</p>
+          </div>`;
+        return;
+      }
+      const showNow = inGameRoom() ? true : targetVisible;
       $app.innerHTML = `
         <div class="radio-card">
           <p class="small muted center" style="margin:0 0 10px">Psychic: <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong></p>
           ${polesHtml}
-          ${renderDialSvg({ showTarget: targetVisible, target: v.target, dial: v.target || 50, interactive: false })}
+          ${renderDialSvg({ showTarget: showNow, target: v.target, dial: v.target || 50, interactive: false })}
           <div style="display:grid;gap:10px;margin-top:10px">
-            <button class="ghost full" id="btnPeek">${targetVisible ? "Close Shutter (Hide Target)" : "Open Shutter (Peek at Target)"}</button>
+            ${inGameRoom() ? "" : `<button class="ghost full" id="btnPeek">${targetVisible ? "Close Shutter (Hide Target)" : "Open Shutter (Peek at Target)"}</button>`}
             <button class="full" id="btnSeen">Got It — Lock Shutter &amp; Give Clue</button>
           </div>
         </div>`;
-      document.getElementById("btnPeek").onclick = () => { targetVisible = !targetVisible; render(); };
+      const bp = document.getElementById("btnPeek");
+      if (bp) bp.onclick = () => { targetVisible = !targetVisible; render(); };
       document.getElementById("btnSeen").onclick = () => doAct(v.psychic, { type: "seen" });
       return;
     }
 
     if (v.phase === "clue") {
+      const amPsychic = !inGameRoom() || game.me === v.psychic;
+      if (!amPsychic) {
+        $app.innerHTML = `
+          ${renderScores(v.scores)}
+          <div class="radio-card center">
+            <h2>Clue Incoming…</h2>
+            ${polesHtml}
+            <p class="muted">Waiting for <strong>${esc(pname(v.psychic))}</strong> to give a clue.</p>
+          </div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="radio-card">
           <h2>Give Your Clue</h2>
@@ -743,26 +783,34 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     }
 
     if (v.phase === "guessing") {
+      const canGuess = !inGameRoom() || game.me === guesser;
       $app.innerHTML = `
         ${renderScores(v.scores)}
         <div class="radio-card">
           ${v.clue ? `<div class="clue-box"><div class="lbl">${esc(pname(v.psychic))}'s Clue</div><div class="txt">"${esc(v.clue)}"</div></div>` : ""}
           ${polesHtml}
-          ${renderDialSvg({ showTarget: false, target: 50, dial: localDial, interactive: true })}
-          <div class="slider-row">
-            <input type="range" id="dialSlider" min="0" max="100" value="${localDial}" aria-label="Dial position">
-            <span class="freq-readout" id="freqReadout">${localDial}%</span>
-          </div>
-          <p class="small muted center" style="margin:0 0 12px">Drag the needle or slide the tuner, then lock it in!</p>
-          <button class="full" id="btnLock">Lock In Dial</button>
+          ${renderDialSvg({ showTarget: false, target: 50, dial: localDial, interactive: canGuess })}
+          ${canGuess ? `
+            <div class="slider-row">
+              <input type="range" id="dialSlider" min="0" max="100" value="${localDial}" aria-label="Dial position">
+              <span class="freq-readout" id="freqReadout">${localDial}%</span>
+            </div>
+            <p class="small muted center" style="margin:0 0 12px">Drag the needle or slide the tuner, then lock it in!</p>
+            <button class="full" id="btnLock">Lock In Dial</button>
+          ` : `
+            <p class="muted center" style="margin:12px 0 0">Waiting for <strong>${esc(pname(guesser))}</strong> to tune and lock the dial…</p>
+          `}
         </div>`;
-      bindDialDragging(0);
-      document.getElementById("btnLock").onclick = () => { sfx.lock(); doAct(0, { type: "lock" }); };
+      if (canGuess) {
+        bindDialDragging(guesser);
+        document.getElementById("btnLock").onclick = () => { sfx.lock(); doAct(guesser, { type: "lock" }); };
+      }
       return;
     }
 
     if (v.phase === "reveal" || v.phase === "over") {
       const isOver = v.phase === "over";
+      const canAdvance = !inGameRoom() || game.me === 0;
       const rev = v.reveal || { target: v.target || 50, points: 0 };
       $app.innerHTML = `
         <div class="radio-card center">
@@ -776,9 +824,14 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
           <p class="small muted">Target was <strong>${rev.target}%</strong> · Your dial landed at <strong>${v.dial}%</strong></p>
         </div>
         ${renderScores(v.scores)}
-        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>
+        ${isOver
+          ? (inGameRoom() ? "" : `<button class="full" id="btnNext">Play Again</button>`)
+          : (canAdvance
+              ? `<button class="full" id="btnNext">Next Round</button>`
+              : `<div class="radio-card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(0))}</strong> to start the next round…</p></div>`)}
       `;
-      document.getElementById("btnNext").onclick = () => {
+      const btnNext = document.getElementById("btnNext");
+      if (btnNext) btnNext.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); gateFor = game.view(null).psychic || 0; render(); }
         else doAct(0, { type: "next" });
       };
@@ -787,6 +840,8 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
@@ -817,7 +872,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     closeSheet("settingsSheet"); render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dial") {
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dial") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -827,7 +882,15 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "dial" && window.RoomShell &&
+    RoomShell.boot("dial", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>
