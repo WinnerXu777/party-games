@@ -77,7 +77,7 @@
       "name": "Odd One Out",
       "min": 3,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/odd/",
       "brief": "games/odd/BRIEF.md",
       "pitch": "Everyone gets the same secret word except one person. Give one-word clues, then vote out the odd one.",
