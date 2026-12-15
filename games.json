@@ -646,7 +646,7 @@
       "name": "Two Truths & a Fib",
       "min": 3,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/fib/",
       "brief": "games/fib/BRIEF.md",
       "pitch": "The active Storyteller privately enters 2 true statements and 1 fib (with optional starter ideas). The 3 statements shuffle onto gold-foil scratch tickets, everyone votes on which ticket is the fib, and a tap-to-scratch foil reveal exposes the fib!",
