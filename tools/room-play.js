@@ -2,10 +2,14 @@
    Needs Playwright (`npm i -g playwright` or use the preinstalled one) and a running server:
      PORT=8791 BOT_DELAY_MS=100 node server/server.js &
      node tools/room-play.js <gameId> <computerPlayers> <maxSteps>
+   SERIES=1 plays it as game 1 of a 3-game series at 360 px wide and checks the results sheet: it fits the screen, its buttons are not covered by the page, the page's own
+   controls are not hidden by the room bar, and "Next game" leads to game 2.
+   SERIES=1 BARONLY=1 does not play: it only starts the game and checks that the room bar hides nothing on the first screen (for pages with no MOVES entry yet).
    Add an entry to MOVES for your game: an async function that makes ONE legal click on the page for the human seat and returns true if it did.
    Paces itself (~450 ms per move) because the server allows 120 requests a minute per address. */
 const { chromium } = require('playwright');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), game = process.argv[2], bots = +(process.argv[3] || 1), maxSteps = +(process.argv[4] || 400);
+const SERIES = !!process.env.SERIES, GUESTS = +(process.env.GUESTS || 0);   // GUESTS=n: n more people join from the host's page (for games with no computer players; they never move)
 const MOVES = {
   bluff: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; }
     const bl = p.locator('#btnBluff:not([disabled])'); if (await bl.count() && Math.random() < 0.5) { await bl.click(); return true; }
@@ -18,11 +22,11 @@ const MOVES = {
     const d = p.locator('#btnDraw'); if (await d.count()) { await d.click(); return true; } return false; },
   skull: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; }
     const fl = p.locator('[data-flip]'); if (await fl.count()) { await fl.first().click(); return true; }
-    const ra = p.locator('#btnRaise'); if (await ra.count() && Math.random() < 0.5) { await ra.click(); return true; }
-    const pa = p.locator('#btnPass'); if (await pa.count()) { await pa.click(); return true; }
-    const ob = p.locator('#btnOpenBid'); if (await ob.count() && Math.random() < 0.35) { await ob.click(); return true; }
-    const r = p.locator('#btnPlaceRose'); if (await r.count()) { await r.click(); return true; }
-    const sk = p.locator('#btnPlaceSkull'); if (await sk.count()) { await sk.click(); return true; }
+    const ra = p.locator('#btnRaise:not([disabled])'); if (await ra.count() && Math.random() < 0.5) { await ra.click(); return true; }
+    const pa = p.locator('#btnPass:not([disabled])'); if (await pa.count()) { await pa.click(); return true; }
+    const ob = p.locator('#btnOpenBid:not([disabled])'); if (await ob.count() && Math.random() < 0.35) { await ob.click(); return true; }
+    const r = p.locator('#btnPlaceRose:not([disabled])'); if (await r.count()) { await r.click(); return true; }
+    const sk = p.locator('#btnPlaceSkull:not([disabled])'); if (await sk.count()) { await sk.click(); return true; }
     if (await ob.count()) { await ob.click(); return true; } return false; },
   fleet: async p => { if (await p.locator('#btnAuto').count()) { await p.locator('#btnAuto').click(); const l = p.locator('#btnLockFleet'); if (!(await l.isDisabled())) { await l.click(); return true; } return false; }
     const c = p.locator('[data-fx]:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
@@ -69,14 +73,25 @@ const MOVES = {
   ultgrid: async p => { const l = p.locator('.cell-btn:not(:disabled)'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
   timeline: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; } const l = p.locator('.slot-btn'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
 };
+const barHides = a => a.evaluate(() => { const b = document.getElementById('rs-bar'); if (!b) return []; const br = b.getBoundingClientRect(), out = [];
+  document.querySelectorAll('button,a[href],input,select,[role=button]').forEach(e => { if (b.contains(e) || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return; const r = e.getBoundingClientRect(); if (r.width < 4 || r.bottom < 0 || r.top > innerHeight) return;
+    const cx = r.x + r.width / 2, cy = r.y + r.height / 2; if (cx > br.left && cx < br.right && cy > br.top && cy < br.bottom && b.contains(document.elementFromPoint(cx, cy))) out.push((e.id || e.className || e.tagName).toString().slice(0, 30)); }); return out; });
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 (async () => {
-  const br = await chromium.launch(); const c = await br.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', hasTouch: true }); const a = await c.newPage();
+  const br = await chromium.launch(); const c = await br.newContext({ viewport: { width: SERIES ? 360 : 390, height: SERIES ? 740 : 800 }, reducedMotion: 'reduce', hasTouch: true }); const a = await c.newPage();
   const errs = []; a.on('pageerror', e => errs.push(e.message)); a.on('console', m => { if (m.type()==='error' && !/404|favicon|available\.json|png|webp|jpg|status of 400/.test(m.text())) errs.push(m.text()); });
   await a.goto(B + '/lobby/'); await a.fill('[data-name]', 'Ann'); await a.click('[data-a=create]'); await a.waitForSelector('div.code');
-  await a.click('.gc[data-id=' + game + ']');
+  if (GUESTS) { const code = (await a.locator('.codebox .code').innerText()).replace(/\s/g, ''); await a.evaluate(async ([code, n]) => { window.__g = []; for (let i = 0; i < n; i++) window.__g.push(await PartyGames.joinRoom({ server: location.origin, code, name: 'Guest' + (i + 1) })); }, [code, GUESTS]); await a.waitForFunction(n => document.querySelectorAll('.who').length >= n, GUESTS + 1); }
+  if (!SERIES) await a.click('.gc[data-id=' + game + ']');
   for (let i = 0; i < bots; i++) { await a.selectOption('[data-bot-level]', ['easy', 'medium', 'hard'][i % 3]); await a.click('[data-a=addbot]'); await a.waitForFunction(n => document.querySelectorAll('.who').length >= n, i + 2); }
+  if (SERIES) { await a.waitForSelector('#series-panel'); await a.waitForTimeout(800); await a.click('[data-a="sr-none"]'); await a.check('[data-sr-game="' + game + '"]'); await a.click('[data-a="sr-total"][data-n="3"]'); await a.click('[data-a="sr-start"]'); await a.waitForSelector('#series-table'); }
   await a.click('[data-a=start]'); await a.waitForURL(new RegExp('games/' + game)); await a.waitForSelector('#rs-bar', {timeout: 8000}).catch(async e => { console.log('NO BAR', errs, a.url(), (await a.innerText('body')).slice(0,200)); process.exit(1); });
+  if (process.env.BARONLY) {                                         // no playing: is anything on the page's first screen hidden under the room bar once scrolled to the bottom?
+    await a.waitForTimeout(800); await a.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await a.waitForTimeout(250);
+    const h = await barHides(a); ok(!h.length, game + ': the room bar hides none of the first screen\'s controls ' + h.join(', ')); await a.screenshot({ path: SP + '/bar_' + game + '.png' });
+    ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), game + ': no sideways scroll'); ok(errs.length === 0, 'no page errors ' + errs.join(' | ').slice(0, 300));
+    await br.close(); console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
+  }
   let moves = 0, over = false;
   for (let i = 0; i < maxSteps && !over; i++) {
     const bar = await a.textContent('#rs-bar', {timeout: 3000}).then(x => x.replace(/\s+/g, ' ')).catch(async e => { if (/lobby/.test(a.url()) && moves > 3) return 'Game over (host tapped Play Again)'; console.log('BAR GONE at step', i, 'moves', moves, a.url(), errs); process.exit(1); });
@@ -84,6 +99,26 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
     if (/Your turn/.test(bar) || game === 'skull' || game === 'minigolf' || game === 'blackjack' || game === 'holdem' || game === 'clock' || game === 'quiz' || game === 'bank' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
   }
   ok(over, game + ': game finished after ' + moves + ' human moves');
+  if (over && SERIES) {
+    const hit = sel => a.evaluate(sel => { const e = document.querySelector(sel); if (!e) return 'missing'; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === t || e.contains(t) ? 'ok' : 'covered by ' + (t && (t.id || t.className || t.tagName)); }, sel);
+    const open = await a.waitForSelector('#rs-sheet.open', { timeout: 6000 }).then(() => true, () => false); ok(open, game + ': the results sheet opens when the game ends');
+    if (open) {
+      await a.waitForTimeout(400); await a.screenshot({ path: SP + '/sheet_' + game + '.png' });
+      const fit = await a.evaluate(() => { const r = document.querySelector('#rs-sheet .rs-card').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1; });
+      ok(fit, game + ': the sheet fits the screen with no sideways scroll');
+      const rows = await a.locator('#rs-sheet .rs-row').count(); ok(rows === bots + 1, game + ': one sheet row per player (' + rows + ')');
+      ok(/Winner/.test(await a.locator('#rs-sheet').innerText()) === false, game + ': game 1 of 3 is not shown as the final table');
+      ok(await hit('#rs-sheet [data-rs=close]') === 'ok', game + ': the sheet\'s Close button is tappable');
+      ok(await hit('#rs-sheet .rs-go') === 'ok', game + ': the sheet\'s Next game button is tappable (' + await hit('#rs-sheet .rs-go') + ')');
+      await a.click('#rs-sheet [data-rs=close]'); await a.waitForTimeout(250);
+      ok(await hit('#rs-bar [data-rs=lobby]') === 'ok', game + ': the bar\'s Next game button is tappable (' + await hit('#rs-bar [data-rs=lobby]') + ')');
+      await a.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await a.waitForTimeout(250);   // content under the bar is fine while it can be scrolled clear: check the bottom of the page
+      const hidden = await barHides(a);
+      ok(!hidden.length, game + ': the room bar hides none of the page\'s own controls ' + hidden.join(', '));
+      await a.screenshot({ path: SP + '/sheet_closed_' + game + '.png' });
+      await a.click('#rs-bar [data-rs=lobby]'); await a.waitForSelector('#series-table', { timeout: 6000 }).catch(() => {}); ok(/Game 2 of 3/.test(await a.locator('.sr-progress').innerText().catch(() => '')), game + ': Next game leads to game 2');
+    }
+  } else
   if (over && /lobby/.test(a.url())) { ok(true, 'game ended and the room is back in the lobby'); } else if (over) { await a.screenshot({ path: SP + '/play_' + game + '.png' }); const b = await a.$('[data-rs=lobby]'); ok(!!b, 'host sees "Back to the lobby"'); await b.click(); await a.waitForURL(/lobby/); await a.waitForSelector('div.code'); ok(true, 'back in the lobby with the room'); }
   ok(errs.length === 0, 'no page errors ' + errs.join(' | ').slice(0, 300));
   await br.close(); console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);

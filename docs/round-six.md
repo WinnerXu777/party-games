@@ -69,7 +69,7 @@ Your idea 5. Each round shows three random words from a list you write (200 word
 ## Stay out of these
 
 - Do not touch `arcade-games` or any real-time race game; do not start the arcade ideas yet.
-- Do not edit the lobby, the room shell or the server. If you need a per-round deadline field, teams or a host seat, write it in `docs/NEEDS-round-six.md` and design around its absence (page-sent `timeUp` works today).
+- Do not edit the lobby, the room shell or the server. Teams and a host seat do not exist; write what you need in `docs/NEEDS-round-six.md` and design around their absence. **A per-round time limit now exists** (read the `deadline(state)` hook in `docs/game-contract.md`, section "Optional engine hooks for room play"): the engine says how long a phase may last and which action ends it, the server keeps the clock and shows a countdown in the room bar. `chain` (write and vote phases) should use it instead of the page-sent `timeUp`; the page still plays the same action itself in pass-the-phone mode, where there is no server. Your `act` must accept that action from seat `null` and refuse it from a player in a room.
 - No dependencies, no secrets, no real-money wording (play points only).
 
 ## Smaller items after the games, only if there is time
