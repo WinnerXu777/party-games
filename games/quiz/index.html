@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Know It All</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Sans+SC:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1B102E;
+    --bg-deep: #120A20;
+    --surface: #2A1A45;
+    --surface-2: #38235B;
+    --border: #553B82;
+    --ink: #FAF6FF;
+    --muted: #C2B3DC;
+    --gold: #FFD23F;
+    --mint: #2CEAA3;
+    --magenta: #FF4D8D;
+    --sky: #5BC0EB;
+    --amber: #FF9F1C;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(circle at 18% 0%, rgba(255,210,63,.16), transparent 40%),
+      radial-gradient(circle at 86% 12%, rgba(255,77,141,.18), transparent 44%),
+      radial-gradient(circle at 50% 100%, rgba(44,234,163,.12), transparent 48%),
+      var(--bg);
+  }
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .wrap { max-width: 540px; margin: 0 auto; padding: 12px 14px 86px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .games-link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+    border-radius: 999px; text-decoration: none; color: var(--gold); font-weight: 700; font-size: 14px;
+    background: var(--surface); border: 1.5px solid var(--border);
+  }
+  .games-link:hover { border-color: var(--gold); color: var(--ink); }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .pill { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--border); color: var(--gold); }
+  .icon-btn { min-width: 44px; padding: 0 10px; background: var(--surface); border: 1.5px solid var(--border); color: var(--ink); }
+
+  h1, h2, h3 { font-family: "Syne", "Noto Sans SC", sans-serif; margin: 0; }
+  .hero { text-align: center; padding: 8px 0 14px; }
+  .hero h1 { font-size: clamp(28px, 8vw, 42px); color: var(--gold); }
+  .hero p { margin: 6px auto 0; color: var(--muted); max-width: 36ch; font-size: 14px; }
+
+  .panel {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.35);
+  }
+  .small { font-size: 13px; }
+  .muted { color: var(--muted); }
+  .full { width: 100%; }
+  .btn-primary { background: linear-gradient(180deg, #FFE066, var(--gold)); color: #1A102B; }
+  .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); }
+  .btn-danger { background: var(--magenta); color: #fff; }
+
+  .err { display: none; background: rgba(255,77,141,.2); border: 1.5px solid var(--magenta); color: #FFD6E5; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; }
+  .err.show { display: block; }
+
+  /* Timer bar */
+  .timer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; font-weight: 700; }
+  .cat-tag { padding: 3px 9px; border-radius: 999px; background: rgba(91,192,235,.16); color: var(--sky); border: 1px solid rgba(91,192,235,.4); text-transform: uppercase; letter-spacing: .05em; }
+  .diff-tag { color: var(--gold); }
+  .timer-track { height: 8px; background: var(--bg-deep); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .timer-fill { height: 100%; background: linear-gradient(90deg, var(--mint), var(--gold), var(--magenta)); width: 100%; transition: width .12s linear; }
+
+  /* Question text */
+  .q-en { font-size: 19px; font-weight: 700; line-height: 1.35; margin: 0 0 6px; }
+  .q-zh { font-size: 17px; font-weight: 700; line-height: 1.4; color: #E8DCFF; margin: 0 0 14px; }
+
+  /* 4 Choice tiles */
+  .choices-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .choice-btn {
+    width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px;
+    background: var(--bg-deep); border: 2px solid var(--border); color: var(--ink);
+    display: flex; align-items: center; gap: 12px; min-height: 54px;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--gold); background: #22133C; }
+  .choice-badge {
+    width: 30px; height: 30px; border-radius: 8px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #160C26;
+  }
+  .cb0 { background: var(--magenta); }
+  .cb1 { background: var(--sky); }
+  .cb2 { background: var(--gold); }
+  .cb3 { background: var(--mint); }
+  .choice-txt { display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+  .choice-zh { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .choice-btn.correct { border-color: var(--mint); background: rgba(44,234,163,.16); }
+  .choice-btn.wrong { border-color: var(--magenta); background: rgba(255,77,141,.16); opacity: .75; }
+  .choice-btn.picked { border-color: var(--gold); }
+
+  /* Chips & leaderboard */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--bg-deep); border: 1px solid var(--border); color: var(--muted); }
+  .chip.done { border-color: var(--mint); color: var(--mint); }
+
+  .lb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--border); margin-bottom: 7px; }
+  .lb-row.win { border-color: var(--gold); background: rgba(255,210,63,.12); }
+  .lb-gain { font-size: 12px; font-weight: 700; color: var(--mint); margin-left: 6px; }
+
+  .lang-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .lang-btn { background: var(--bg-deep); border: 1.5px solid var(--border); color: var(--muted); }
+  .lang-btn.sel { border-color: var(--gold); color: var(--gold); background: rgba(255,210,63,.12); }
+
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 10px 0 14px; }
+  .stepper b { font-family: "Syne", sans-serif; font-size: 26px; color: var(--gold); min-width: 34px; text-align: center; }
+  .name-row { margin-bottom: 8px; }
+  input[type="text"], select {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    background: var(--bg-deep); border: 1.5px solid var(--border); color: var(--ink);
+  }
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80; background: rgba(12,6,22,.82);
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 500px; max-height: 86dvh; overflow-y: auto;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px;
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="games-link" href="../../">← Games</a>
+    <div class="top-right">
+      <span class="pill" id="phasePill">Quiz</span>
+      <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="err" id="errBox" role="alert"></div>
+  <main id="app"></main>
+</div>
+
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle" style="color:var(--gold)">How to Play Know It All</h2>
+      <button class="btn-ghost" data-close="helpSheet">Close</button>
+    </div>
+    <ul class="small" style="padding-left:18px;line-height:1.6;margin:0">
+      <li>Each round shows one question with four answers and a <strong>15-second</strong> clock.</li>
+      <li>Lock in your answer fast — correct answers earn <strong>500 base points + up to 500 speed bonus</strong>!</li>
+      <li>Switch between <strong>English</strong>, <strong>中文</strong>, or <strong>Both</strong> anytime in Settings.</li>
+      <li>After all rounds finish, the highest total score takes the spotlight!</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle" style="color:var(--gold)">Studio Settings</h2>
+      <button class="btn-ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="pref-row" style="flex-direction:column;align-items:stretch">
+      <strong>Display Language / 显示语言</strong>
+      <div class="lang-seg" id="setLangSeg">
+        <button class="lang-btn" data-lang="both">Both 双语</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="zh">中文</button>
+      </div>
+    </div>
+    <div class="pref-row">
+      <div><strong>Sound Effects</strong><div class="small muted">Buzzer &amp; reveal chimes</div></div>
+      <button class="btn-ghost" id="toggleSound">On</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Disable smooth timer transitions</div></div>
+      <button class="btn-ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+      <button class="btn-danger full" id="btnRestart">New Local Quiz</button>
+      <button class="btn-ghost full" data-close="settingsSheet">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/questions.js"></script>
+<script src="./engine.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "pg_quiz_save_v1";
+  const PREF_KEY = "pg_quiz_prefs_v1";
+  const TIME_LIMIT_MS = 15000;
+  const LETTERS = ["A", "B", "C", "D"];
+  const CAT_LABELS = {
+    science: { en: "Science", zh: "科学自然" },
+    geography: { en: "Geography", zh: "世界地理" },
+    history: { en: "History", zh: "世界历史" },
+    arts: { en: "Arts & Lit", zh: "艺术文学" },
+    math: { en: "Math & Logic", zh: "数学逻辑" },
+    sports: { en: "Sports", zh: "体育竞技" },
+    food: { en: "Food & Culture", zh: "美食文化" },
+    tech: { en: "Tech", zh: "科技发明" }
+  };
+
+  let prefs = { sound: true, reducedMotion: false, lang: "both" };
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (p && typeof p === "object") prefs = { ...prefs, ...p };
+  } catch (e) {}
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  applyMotion();
+
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol || 0.06, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    lock: () => tone(587, 0.1, "triangle", 0.06),
+    reveal: () => { tone(440, 0.14, "sine", 0.06); setTimeout(() => tone(659, 0.2, "sine", 0.06), 90); },
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.07), i * 95)); }
+  };
+
+  let game = null;
+  let roomMode = false;
+  let names = ["Maya", "Liam", "Zoe"];
+  let options = { rounds: 10, lang: prefs.lang || "both" };
+  let gateFor = null;
+
+  // Client-side round timer (pure UI; sends { type: "timeUp" } to engine when 15s elapses)
+  let timerId = null;
+  let roundKey = "";
+  let roundStartAt = 0;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+
+  function inRoom() { return roomMode && game && game.isRoom; }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg; $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function saveLocal() { if (!game || inRoom()) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+  function nextUnanswered(v) {
+    if (!v || !Array.isArray(v.answered)) return null;
+    for (let i = 0; i < v.answered.length; i++) if (!v.answered[i]) return i;
+    return null;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "answered") sfx.lock();
+      if (ev.type === "revealed") sfx.reveal();
+      if (ev.type === "gameOver") sfx.win();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (!game) return;
+    if (inRoom()) { game.act(game.me, action); return; }
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      const pub = game.view(null);
+      if (pub.phase === "question") {
+        gateFor = nextUnanswered(pub);
+        roundStartAt = Date.now();
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That action is not allowed right now.");
+    }
+  }
+
+  function startRoundTimer(v, activeSeat) {
+    stopTimer();
+    const key = v.round + ":" + (inRoom() ? "room" : activeSeat);
+    if (roundKey !== key) {
+      roundKey = key;
+      roundStartAt = Date.now();
+    }
+    const tick = () => {
+      const elapsed = Date.now() - roundStartAt;
+      const leftMs = Math.max(0, TIME_LIMIT_MS - elapsed);
+      const fill = document.getElementById("timerFill");
+      const lbl = document.getElementById("timerSec");
+      if (fill) fill.style.width = ((leftMs / TIME_LIMIT_MS) * 100).toFixed(1) + "%";
+      if (lbl) lbl.textContent = (leftMs / 1000).toFixed(1) + "s";
+      if (leftMs <= 0) {
+        stopTimer();
+        // Host in room mode (or active player in local mode) triggers timeUp
+        if (!inRoom() || v.me === 0) {
+          doAct(inRoom() ? 0 : activeSeat, { type: "timeUp" });
+        }
+      }
+    };
+    tick();
+    timerId = setInterval(tick, 100);
+  }
+
+  function renderSetup() {
+    stopTimer();
+    $pill.textContent = "Setup";
+    $app.innerHTML = `
+      <div class="hero">
+        <h1>Know It All</h1>
+        <p>Fast bilingual trivia across 8 categories. Answer accurately and beat the 15-second studio clock!</p>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:16px;color:var(--gold);margin-bottom:6px">Contestants (${names.length})</h2>
+        <div class="stepper">
+          <button class="btn-ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="btn-ghost" id="incP" aria-label="Add player">+</button>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+      <div class="panel">
+        <h2 style="font-size:16px;color:var(--gold);margin-bottom:10px">Show Options</h2>
+        <div style="margin-bottom:12px">
+          <label class="small muted" for="optRounds" style="display:block;margin-bottom:4px">Rounds</label>
+          <select id="optRounds">
+            <option value="5" ${options.rounds === 5 ? "selected" : ""}>5 Rounds (Quick)</option>
+            <option value="10" ${options.rounds === 10 ? "selected" : ""}>10 Rounds (Standard)</option>
+            <option value="15" ${options.rounds === 15 ? "selected" : ""}>15 Rounds (Marathon)</option>
+          </select>
+        </div>
+        <div>
+          <span class="small muted" style="display:block;margin-bottom:6px">Language / 显示语言</span>
+          <div class="lang-seg">
+            <button class="lang-btn ${prefs.lang === "both" ? "sel" : ""}" data-setup-lang="both">Both 双语</button>
+            <button class="lang-btn ${prefs.lang === "en" ? "sel" : ""}" data-setup-lang="en">English</button>
+            <button class="lang-btn ${prefs.lang === "zh" ? "sel" : ""}" data-setup-lang="zh">中文</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary full" id="btnStart">Start the Show</button>
+    `;
+    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
+    $app.querySelectorAll("[data-setup-lang]").forEach(b => {
+      b.onclick = () => { prefs.lang = b.dataset.setupLang; options.lang = prefs.lang; savePrefs(); render(); };
+    });
+    document.getElementById("btnStart").onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, {
+          players: names.length, names: names.slice(), options: { rounds: options.rounds, lang: prefs.lang }
+        });
+        gateFor = 0;
+        roundKey = "";
+        saveLocal();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+  }
+
+  function renderView(v) {
+    const pNames = v.names || names;
+    const lang = prefs.lang || v.lang || "both";
+    const showEn = lang === "en" || lang === "both";
+    const showZh = lang === "zh" || lang === "both";
+    $pill.textContent = v.phase === "over" ? "Finale" : ("Q " + v.round + " / " + v.totalRounds);
+
+    // Local pass-the-phone gate so players don't see each other's picks
+    if (!inRoom() && v.phase === "question" && gateFor != null) {
+      stopTimer();
+      $app.innerHTML = `
+        <div class="panel" style="text-align:center;padding:28px 16px">
+          <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px">Pass the Phone To</p>
+          <h2 style="font-size:32px;color:var(--gold);margin-bottom:8px">${esc(pNames[gateFor])}</h2>
+          <p class="small muted" style="margin:0 0 20px">Question ${v.round} of ${v.totalRounds}. Get ready — the 15-second clock starts when you tap!</p>
+          <button class="btn-primary full" id="btnUnlock">I'm ${esc(pNames[gateFor])} — Show Question</button>
+        </div>`;
+      document.getElementById("btnUnlock").onclick = () => {
+        gateFor = null;
+        roundKey = "";
+        render();
+      };
+      return;
+    }
+
+    if (v.phase === "question") {
+      const q = v.question;
+      const seat = inRoom() ? v.me : nextUnanswered(v);
+      const alreadyAnswered = seat == null || (v.answered && v.answered[seat]);
+      const cat = CAT_LABELS[q.category] || { en: q.category, zh: q.category };
+      const catText = lang === "zh" ? cat.zh : (lang === "en" ? cat.en : cat.en + " · " + cat.zh);
+      const stars = "★".repeat(q.difficulty || 1) + "☆".repeat(3 - (q.difficulty || 1));
+
+      $app.innerHTML = `
+        <div class="panel">
+          <div class="timer-head">
+            <span class="cat-tag">${esc(catText)}</span>
+            <span class="diff-tag" aria-label="Difficulty ${q.difficulty} of 3">${stars}</span>
+            <span id="timerSec" style="color:var(--gold)">15.0s</span>
+          </div>
+          <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+
+          ${showEn ? `<p class="q-en">${esc(q.en)}</p>` : ""}
+          ${showZh ? `<p class="q-zh">${esc(q.zh)}</p>` : ""}
+
+          ${alreadyAnswered ? `
+            <div style="text-align:center;padding:16px 8px">
+              <strong style="color:var(--mint);font-size:17px">Answer Locked In!</strong>
+              <p class="small muted" style="margin:6px 0 0">Waiting for the rest of the stage…</p>
+            </div>` : `
+            <div class="choices-grid">
+              ${[0, 1, 2, 3].map(i => `
+                <button class="choice-btn" data-ch="${i}">
+                  <span class="choice-badge cb${i}">${LETTERS[i]}</span>
+                  <span class="choice-txt">
+                    ${showEn ? `<span>${esc(q.choicesEn[i])}</span>` : ""}
+                    ${showZh ? `<span class="${showEn ? "choice-zh" : ""}">${esc(q.choicesZh[i])}</span>` : ""}
+                  </span>
+                </button>`).join("")}
+            </div>`}
+
+          <div class="chips" aria-label="Answered status">
+            ${pNames.map((nm, i) => `<span class="chip ${v.answered[i] ? "done" : ""}">${v.answered[i] ? "✓" : "…"} ${esc(nm)}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      startRoundTimer(v, seat != null ? seat : 0);
+
+      $app.querySelectorAll("[data-ch]").forEach(b => {
+        b.onclick = () => {
+          const ms = Math.max(0, Math.min(TIME_LIMIT_MS, Date.now() - roundStartAt));
+          doAct(seat, { type: "answer", choice: +b.dataset.ch, ms });
+        };
+      });
+      return;
+    }
+
+    stopTimer();
+
+    if (v.phase === "reveal") {
+      const q = v.question;
+      const rev = v.reveal || { answer: 0, picks: [], gained: [] };
+      const canNext = !inRoom() || v.me === 0;
+      const order = pNames.map((nm, i) => ({ i, nm, score: v.scores[i] || 0, gain: rev.gained[i] || 0, pick: rev.picks[i] }))
+        .sort((a, b) => b.score - a.score);
+
+      $app.innerHTML = `
+        <div class="panel">
+          <div class="small muted" style="margin-bottom:6px">Round ${v.round} Reveal</div>
+          ${showEn ? `<p class="q-en" style="font-size:16px">${esc(q.en)}</p>` : ""}
+          ${showZh ? `<p class="q-zh" style="font-size:15px">${esc(q.zh)}</p>` : ""}
+          <div class="choices-grid" style="margin-top:10px">
+            ${[0, 1, 2, 3].map(i => {
+              const isAns = i === rev.answer;
+              const isMine = v.myChoice === i;
+              return `<div class="choice-btn ${isAns ? "correct" : (isMine ? "wrong" : "")}" style="cursor:default">
+                <span class="choice-badge cb${i}">${isAns ? "✓" : LETTERS[i]}</span>
+                <span class="choice-txt">
+                  ${showEn ? `<span>${esc(q.choicesEn[i])}</span>` : ""}
+                  ${showZh ? `<span class="${showEn ? "choice-zh" : ""}">${esc(q.choicesZh[i])}</span>` : ""}
+                </span>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:15px;color:var(--gold);margin-bottom:10px">Scoreboard</h2>
+          ${order.map(r => `
+            <div class="lb-row">
+              <span><strong>${esc(r.nm)}</strong>${r.gain > 0 ? `<span class="lb-gain">+${r.gain}</span>` : `<span class="small muted" style="margin-left:6px">${r.pick == null ? "(no answer)" : "×"}</span>`}</span>
+              <strong style="color:var(--gold)">${r.score}</strong>
+            </div>`).join("")}
+          ${canNext
+            ? `<button class="btn-primary full" id="btnNext" style="margin-top:8px">${v.round >= v.totalRounds ? "Final Podium" : "Next Question"}</button>`
+            : `<p class="small muted" style="text-align:center;margin:8px 0 0">Waiting for ${esc(pNames[0])} to continue…</p>`}
+        </div>
+      `;
+      const bn = document.getElementById("btnNext");
+      if (bn) bn.onclick = () => doAct(0, { type: "next" });
+      return;
+    }
+
+    if (v.phase === "over") {
+      const order = pNames.map((nm, i) => ({ i, nm, score: v.scores[i] || 0, win: (v.winners || []).includes(i) }))
+        .sort((a, b) => b.score - a.score);
+      $app.innerHTML = `
+        <div class="hero">
+          <h1>Show Complete!</h1>
+          <p>${v.winners.length === 1 ? esc(pNames[v.winners[0]]) + " takes the crown!" : v.winners.map(i => esc(pNames[i])).join(" & ") + " tie for first!"}</p>
+        </div>
+        <div class="panel">
+          <h2 style="font-size:16px;color:var(--gold);margin-bottom:10px">Final Podium</h2>
+          ${order.map((r, idx) => `
+            <div class="lb-row ${r.win ? "win" : ""}">
+              <span><strong>#${idx + 1} ${r.win ? "★ " : ""}${esc(r.nm)}</strong></span>
+              <strong style="color:var(--gold);font-size:18px">${r.score}</strong>
+            </div>`).join("")}
+          ${inRoom() ? "" : `<button class="btn-primary full" id="btnAgain" style="margin-top:10px">Play Another Show</button>`}
+        </div>
+      `;
+      const again = document.getElementById("btnAgain");
+      if (again) again.onclick = () => { game.restart(); gateFor = 0; roundKey = ""; saveLocal(); render(); };
+    }
+  }
+
+  function render() {
+    if (!game) { renderSetup(); return; }
+    const v = inRoom() ? game.view() : game.view(gateFor != null ? gateFor : nextUnanswered(game.view(null)));
+    renderView(v);
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  function paintLangBtns() {
+    document.querySelectorAll("#setLangSeg [data-lang]").forEach(b => {
+      b.classList.toggle("sel", b.dataset.lang === prefs.lang);
+    });
+  }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    paintLangBtns();
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("btnRestart").style.display = inRoom() ? "none" : "";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("#setLangSeg [data-lang]").forEach(b => {
+    b.onclick = () => { prefs.lang = b.dataset.lang; savePrefs(); paintLangBtns(); render(); };
+  });
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound; savePrefs();
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion; applyMotion(); savePrefs();
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    stopTimer(); clearSave(); game = null; gateFor = null; closeSheet("settingsSheet"); render();
+  };
+
+  const joined = typeof RoomShell !== "undefined" && RoomShell.boot("quiz", g => {
+    roomMode = true;
+    game = g;
+    names = g.names.slice();
+    gateFor = null;
+    roundKey = "";
+    g.onError = showErr;
+    g.subscribe(events => {
+      names = g.names.slice();
+      if (events) handleEvents(events);
+      render();
+    });
+    render();
+  });
+
+  if (!joined) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw && window.GameEngine) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) {
+          game = restored;
+          names = restored.names.slice();
+          const pub = game.view(null);
+          if (pub.phase === "question") gateFor = nextUnanswered(pub);
+        }
+      }
+    } catch (e) {}
+    render();
+  }
+})();
+</script>
+</body>
+</html>

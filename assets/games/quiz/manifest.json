@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "game": "Know It All",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/quiz/generated",
+  "raw_dir": "assets/games/quiz/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "A lively midnight quiz-show studio stage: deep plum #1B102E, spotlight gold #FFD23F, electric mint #2CEAA3, neon magenta #FF4D8D, crisp sky blue #5BC0EB, warm ivory #FAF6FF. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "quiz_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Know It All\" spelled exactly, in bold Syne spotlight-gold lettering, over a vibrant game-show studio podium with four glowing colored buzzer buttons, a sparkling lightning bolt timer, and sweeping stage spotlights. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. Check spelling."
+    },
+    {
+      "id": "quiz_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Know It All\" in bold Syne display style, spotlight gold #FFD23F with electric mint #2CEAA3 highlights and deep plum outline. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "quiz_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a midnight quiz-show studio: deep plum #1B102E with soft diagonal spotlight beams near the top corners and faint studio light bokeh around the edges. Very calm and low contrast in the middle where game UI sits. No text, no characters.",
+      "notes": "Behind every screen."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "bank",
+  "phase": "busted",
+  "me": 0,
+  "turn": 0,
+  "names": ["Nadia", "Kieran", "Tessa"],
+  "target": 3000,
+  "scores": [1250, 900, 1400],
+  "turnPoints": 0,
+  "diceLeft": 2,
+  "tray": [2, 6],
+  "keptThisTurn": [[4, 4, 4, 1]],
+  "finalRound": false,
+  "finalTriggeredBy": null,
+  "lastEvent": "Nadia rolled a bust and lost 500 unbanked points!",
+  "winner": null,
+  "winners": []
+}

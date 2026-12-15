@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "game": "Fence Line",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/fence/generated",
+  "raw_dir": "assets/games/fence/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "A sunlit countryside meadow survey map: warm linen parchment #F3ECD8, deep sage ink #1F3326, neat wooden fence posts, colorful claimed pastures in terracotta #C8553D, slate blue #3A6EA5, ochre gold #D99B26, and meadow green #5C9154. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "fence_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Fence Line\" spelled exactly, in Fraunces serif deep-sage lettering, over a charming top-down sunlit illustration of a grid of wooden fence posts with terracotta and slate-blue fences enclosing bright patchwork meadows. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. Check spelling."
+    },
+    {
+      "id": "fence_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Fence Line\" in warm Fraunces serif style, deep sage #1F3326 and terracotta #C8553D accents with a crisp cream highlight. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "fence_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a sunlit countryside survey game: soft warm linen parchment #F3ECD8 with delicate faint topographic contour lines and botanical sprigs tucked near the edges. Very calm and low contrast in the middle where game UI sits. No text, no characters.",
+      "notes": "Behind every screen."
+    }
+  ]
+}

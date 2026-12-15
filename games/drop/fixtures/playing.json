@@ -1,0 +1,25 @@
+{
+  "id": "drop",
+  "phase": "playing",
+  "me": 0,
+  "turn": 0,
+  "names": ["Kai", "Sora"],
+  "rows": 6,
+  "cols": 7,
+  "board": [
+    [null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null],
+    [null, null, null, 0, null, null, null],
+    [null, null, 1, 1, 0, null, null],
+    [null, 0, 0, 1, 1, null, null]
+  ],
+  "specials": [
+    { "anvil": 1, "shift": 1 },
+    { "anvil": 1, "shift": 0 }
+  ],
+  "lastMove": { "player": 1, "col": 3, "row": 4, "kind": "normal" },
+  "winLine": null,
+  "winner": null,
+  "draw": false
+}
