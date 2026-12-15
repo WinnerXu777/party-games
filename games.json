@@ -625,7 +625,7 @@
       "name": "Fake News Bureau",
       "min": 3,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/fakenews/",
       "brief": "games/fakenews/BRIEF.md",
       "pitch": "An obscure real fact or rare word appears on the wire; everyone secretly writes a convincing fake answer; mixed with the real truth, players vote on which one is real.",
