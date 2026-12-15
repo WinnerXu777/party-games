@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>涂鸦猜词 Doodle Guess — 夜市花灯</title>
+<meta name="description" content="一个人画，大家猜。Draw the secret Chinese word while your friends race to guess it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* 涂鸦猜词 Doodle Guess — Theme: Night Market Lanterns (#FFE9B0 lantern yellow, #3B1F1A ink brown, #D7263D red lantern, #1B7F79 jade green) */
+:root {
+  --bg: #FFE9B0;
+  --bg-warm: #F9D98C;
+  --paper: #FFF7DF;
+  --ink: #3B1F1A;
+  --ink-dim: #734F44;
+  --red: #D7263D;
+  --red-deep: #A81B2E;
+  --jade: #1B7F79;
+  --jade-deep: #125E59;
+  --bamboo: #C99342;
+  --bamboo-dark: #8C5E1F;
+  --chalk: #FFFDF7;
+  --shadow: 0 10px 26px rgba(59, 31, 26, 0.16);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(90% 42% at 50% 0%, rgba(215, 38, 61, 0.14), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-warm) 100%);
+  color: var(--ink);
+  font: 500 16px/1.48 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .brush {
+  font-family: "ZCOOL KuaiLe", "Noto Sans SC", cursive, sans-serif;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+button, input, select { font-family: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--red-deep);
+  background: linear-gradient(180deg, #EA3B51, var(--red));
+  color: #FFFDF7;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 var(--red-deep);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.06); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--red-deep); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+button.jade {
+  background: linear-gradient(180deg, #249A93, var(--jade));
+  border-color: var(--jade-deep);
+  box-shadow: 0 3px 0 var(--jade-deep);
+}
+button.ghost {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: rgba(59, 31, 26, 0.28);
+  box-shadow: none;
+}
+button.ghost:hover:not(:disabled) { border-color: var(--red); background: #FFFDF5; }
+button.full { width: 100%; font-size: 16px; padding: 12px 18px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--jade);
+  outline-offset: 2px;
+}
+
+.en {
+  display: block;
+  font-family: "Noto Sans SC", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.78;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+/* Lantern garland header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #3B1F1A;
+  color: var(--bg);
+  border-bottom: 3px solid var(--red);
+  box-shadow: 0 4px 16px rgba(59, 31, 26, 0.28);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 233, 176, 0.45);
+  background: rgba(215, 38, 61, 0.24);
+  color: var(--bg);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}
+.back:hover { background: rgba(215, 38, 61, 0.4); }
+.pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 233, 176, 0.16);
+  border: 1px solid rgba(255, 233, 176, 0.45);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: rgba(255, 233, 176, 0.12);
+  color: var(--bg);
+  border: 1.5px solid rgba(255, 233, 176, 0.4);
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 14px 12px 72px;
+}
+
+.card-panel {
+  background: var(--paper);
+  border: 2px solid rgba(59, 31, 26, 0.2);
+  border-radius: 18px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.card-panel h2 { font-size: 22px; color: var(--red-deep); margin-bottom: 8px; }
+.muted { color: var(--ink-dim); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+.err {
+  background: #FDE2E5;
+  border: 2px solid var(--red);
+  color: var(--red-deep);
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  display: none;
+}
+.err.show { display: block; }
+
+.fixbar {
+  background: #FFFDF5;
+  border: 2px dashed var(--jade);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.fixbar-title { font-size: 12px; font-weight: 800; color: var(--jade-deep); margin-bottom: 6px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 4px 10px; font-size: 12px; box-shadow: none; }
+
+/* Bamboo framed canvas */
+.board-frame {
+  background: linear-gradient(135deg, #D9A554, var(--bamboo) 50%, #B37B2D);
+  padding: 8px;
+  border-radius: 16px;
+  border: 2px solid var(--bamboo-dark);
+  box-shadow: 0 8px 20px rgba(59, 31, 26, 0.22);
+  margin-bottom: 10px;
+}
+.board-inner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--chalk);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(59, 31, 26, 0.16);
+}
+canvas#drawCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+canvas#drawCanvas.readonly { cursor: default; touch-action: auto; }
+
+/* Status ribbon with countdown ring */
+.turn-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.timer-ring {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.timer-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.timer-num { font-weight: 800; font-size: 15px; color: var(--red-deep); }
+
+/* Character hint slots */
+.hint-slots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.char-slot {
+  width: 44px;
+  height: 48px;
+  border-radius: 10px;
+  border: 2px solid var(--jade);
+  background: #FFFDF7;
+  display: grid;
+  place-items: center;
+  font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+  font-size: 24px;
+  color: var(--ink);
+}
+.char-slot.blank {
+  border-style: dashed;
+  color: rgba(27, 127, 121, 0.4);
+}
+
+/* Drawing tools */
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.swatch {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #FFFDF7;
+  box-shadow: 0 0 0 1.5px rgba(59, 31, 26, 0.35);
+}
+.swatch.active {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 3px var(--red);
+}
+.size-row { display: flex; gap: 6px; align-items: center; }
+.size-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.size-btn.active { border-color: var(--red); background: #FFE6E9; }
+
+/* Word choice cards */
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.choice-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 14px 16px;
+  background: #FFFDF7;
+  color: var(--ink);
+  border: 2px solid var(--bamboo);
+  box-shadow: 0 4px 0 rgba(140, 94, 31, 0.3);
+}
+.choice-btn:hover { border-color: var(--red); background: #FFF8EC; }
+.choice-word { font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif; font-size: 28px; color: var(--red-deep); }
+.diff-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(27, 127, 121, 0.14);
+  color: var(--jade-deep);
+}
+.diff-tag.hard { background: rgba(215, 38, 61, 0.15); color: var(--red-deep); }
+
+/* Guess input & feed */
+.guess-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.guess-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid rgba(59, 31, 26, 0.28);
+  background: #FFFDF7;
+  color: var(--ink);
+  font-size: 16px;
+}
+.feed {
+  max-height: 170px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.feed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #FFFDF7;
+  border: 1px solid rgba(59, 31, 26, 0.14);
+  font-size: 14px;
+}
+.feed-item.correct { background: #E3F7F4; border-color: var(--jade); color: var(--jade-deep); font-weight: 700; }
+.feed-item.close { background: #FFF3D1; border-color: var(--bamboo); }
+
+/* Score chips */
+.score-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.s-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1.5px solid rgba(59, 31, 26, 0.2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.s-pill.drawer { border-color: var(--red); background: #FFE6E9; color: var(--red-deep); }
+.s-pill.solved { border-color: var(--jade); background: #E3F7F4; color: var(--jade-deep); }
+
+/* Setup */
+.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0 12px; }
+.stepper b { font-size: 26px; min-width: 36px; text-align: center; color: var(--red-deep); font-family: "ZCOOL KuaiLe", sans-serif; }
+.name-row { margin-bottom: 8px; }
+.name-row input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(59, 31, 26, 0.22);
+  background: #FFFDF7;
+  color: var(--ink);
+  font-size: 15px;
+}
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label.fld { display: block; font-size: 13px; font-weight: 700; color: var(--ink-dim); margin-bottom: 4px; }
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid rgba(59, 31, 26, 0.22);
+  background: #FFFDF7;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(59, 31, 26, 0.65);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 3px solid var(--red);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(59, 31, 26, 0.4);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sheet ul { padding-left: 20px; margin: 8px 0 0; }
+.sheet li { margin-bottom: 8px; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(59, 31, 26, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to all games">← 游戏大厅 Games</a>
+  <span class="pill" id="phasePill">涂鸦猜词</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="玩法说明 How to play" title="玩法说明">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="设置 Settings" title="设置">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixBarMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle" style="color:var(--red-deep)">玩法说明 <span class="en">How to Play Doodle Guess</span></h2>
+      <button class="ghost" data-close="helpSheet" aria-label="关闭 Close">关闭 Close</button>
+    </div>
+    <ul>
+      <li><strong>轮流作画 · Take Turns Drawing：</strong>每轮一位玩家从 3 个中文词里选 1 个画出来，不能写字、字母或数字。<span class="en">Pick 1 of 3 Chinese words and draw it—no letters, numbers, or characters.</span></li>
+      <li><strong>抢答猜词 · Race to Guess：</strong>其他玩家看画输入中文猜词，随着时间推进会揭晓部分汉字提示。每人每轮最多猜 8 次。<span class="en">Type Chinese guesses; character hints appear over time. Up to 8 guesses per turn.</span></li>
+      <li><strong>计分规则 · Scoring：</strong>第 1 名猜中得 5 分，第 2 名 3 分，第 3 名 2 分，之后 1 分；每有一人猜中，画手得 2 分。<span class="en">1st: 5 pts, 2nd: 3 pts, 3rd: 2 pts, others: 1 pt. Drawer earns 2 pts per solver.</span></li>
+      <li><strong>仅限真人 · People Only：</strong>本作不含电脑玩家。<span class="en">No computer players—made for friends together.</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle" style="color:var(--red-deep)">设置 <span class="en">Settings</span></h2>
+      <button class="ghost" data-close="settingsSheet" aria-label="关闭 Close">关闭 Close</button>
+    </div>
+    <div class="setting-row">
+      <span>音效 <span class="en">Sound Effects</span></span>
+      <button class="ghost" id="toggleSound">开 On</button>
+    </div>
+    <div class="setting-row">
+      <span>减少动效 <span class="en">Reduced Motion</span></span>
+      <button class="ghost" id="toggleMotion">自动 Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="full" id="btnRestart">重新开始 <span class="en">Restart Game</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/words.js" onerror="window.__NO_WORDS=true"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.draw.save.v1";
+  const PREF_KEY = "partygames.draw.prefs.v1";
+  const PHASES = ["pick", "draw", "reveal", "over"];
+  const PALETTE = ["#222222", "#d7263d", "#1b7f79", "#f4a21d", "#2c6bed", "#8b3dff", "#7a4a21", "#ffffff"];
+  const SIZES = [{ w: 5, label: "细" }, { w: 12, label: "中" }, { w: 24, label: "粗" }];
+  const DIFF_ZH = { easy: "简单 Easy", medium: "中等 Medium", hard: "困难 Hard" };
+
+  let prefs = { sound: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  // Web Audio SFX
+  let actx = null;
+  function tone(f, d, type, vol, delay) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(vol || 0.08, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    guess_ding: () => { tone(660, 0.14, "triangle", 0.09, 0); tone(880, 0.18, "triangle", 0.09, 0.09); },
+    wrong_buzz: () => { tone(190, 0.12, "sawtooth", 0.06, 0); },
+    hint_pop: () => { tone(520, 0.08, "sine", 0.07, 0); },
+    turn_gong: () => { tone(240, 0.35, "triangle", 0.1, 0); tone(360, 0.3, "sine", 0.06, 0.04); },
+    win_drum: () => { [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.09)); }
+  };
+
+  let game = null;
+  let names = ["小雨", "阿哲", "林琳"];
+  let options = { rounds: 2, seconds: 90, difficulty: "mixed" };
+  let fixtureMode = false;
+  let fixturePhase = "pick";
+  let fixtureData = null;
+
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+
+  let gateFor = null;
+  let localGuessSeat = null; // in pass-the-phone draw phase: null = drawer view, number = guesser view (hides secret word!)
+  let penColor = PALETTE[0];
+  let penWidth = SIZES[1].w;
+  let liveStroke = null;
+
+  // Countdown clock per turnNo
+  let clockTurnNo = null;
+  let clockStartMs = 0;
+  let clockTimer = null;
+  let sentHint1 = false;
+  let sentHint2 = false;
+  let sentTimeUp = false;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(v, i) { return (v && v.names && v.names[i]) || names[i] || ("玩家" + (i + 1)); }
+
+  function saveLocal() {
+    if (!game || inGameRoom()) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    if (inGameRoom()) return game.view();
+    const pub = game.view(null);
+    if (pub.phase === "pick") return game.view(pub.drawer);
+    if (pub.phase === "draw") {
+      return localGuessSeat != null ? game.view(localGuessSeat) : game.view(pub.drawer);
+    }
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "guessed") ev.correct ? sfx.guess_ding() : sfx.wrong_buzz();
+      else if (ev.type === "hint") sfx.hint_pop();
+      else if (ev.type === "turnOver") sfx.turn_gong();
+      else if (ev.type === "gameOver") sfx.win_drum();
+    });
+  }
+
+  function doAct(seat, action) {
+    showErr("");
+    if (inGameRoom()) { game.act(game.me, action); return; }
+    if (fixtureMode) {
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const prev = game.view(null);
+      const events = game.act(seat, action);
+      saveLocal();
+      handleEvents(events);
+      const next = game.view(null);
+      if (next.phase === "pick" && next.phase !== prev.phase) {
+        gateFor = next.drawer;
+        localGuessSeat = null;
+      } else if (next.phase !== "draw") {
+        localGuessSeat = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "操作无效 Invalid action.");
+    }
+  }
+
+  function stopClock() {
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+  }
+  function syncClock(v) {
+    if (!v || v.phase !== "draw" || fixtureMode) {
+      stopClock();
+      clockTurnNo = null;
+      return;
+    }
+    if (clockTurnNo !== v.turnNo) {
+      clockTurnNo = v.turnNo;
+      clockStartMs = Date.now();
+      sentHint1 = v.hintLevel >= 1;
+      sentHint2 = v.hintLevel >= 2;
+      sentTimeUp = false;
+    }
+    if (!clockTimer) {
+      clockTimer = setInterval(() => {
+        const cur = getActiveView();
+        if (!cur || cur.phase !== "draw") { stopClock(); return; }
+        const elapsed = (Date.now() - clockStartMs) / 1000;
+        const total = cur.seconds || 90;
+        const left = Math.max(0, Math.ceil(total - elapsed));
+        const numEl = document.getElementById("timerNum");
+        const arcEl = document.getElementById("timerArc");
+        if (numEl) numEl.textContent = left;
+        if (arcEl) {
+          const frac = Math.max(0, Math.min(1, left / total));
+          arcEl.style.strokeDashoffset = String(138 * (1 - frac));
+        }
+        const iAmDrawer = inGameRoom() ? (cur.me === cur.drawer) : (localGuessSeat == null);
+        if (iAmDrawer && !fixtureMode && game) {
+          if (!sentHint1 && cur.hintLevel < 1 && elapsed >= total * 0.4) {
+            sentHint1 = true;
+            doAct(cur.drawer, { type: "hint" });
+          } else if (!sentHint2 && cur.hintLevel < 2 && elapsed >= total * 0.7) {
+            sentHint2 = true;
+            doAct(cur.drawer, { type: "hint" });
+          } else if (!sentTimeUp && elapsed >= total) {
+            sentTimeUp = true;
+            doAct(cur.drawer, { type: "timeUp" });
+          }
+        }
+      }, 400);
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      gateFor = null;
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">预览模式 Fixture Preview</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">返回设置 Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function drawStrokesOnCanvas(canvas, strokes, extraStroke) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, 1000, 750);
+    ctx.fillStyle = "#FFFDF7";
+    ctx.fillRect(0, 0, 1000, 750);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const list = extraStroke ? strokes.concat([extraStroke]) : strokes;
+    list.forEach(st => {
+      if (!st || !st.points || !st.points.length) return;
+      ctx.strokeStyle = st.color || "#222222";
+      ctx.fillStyle = st.color || "#222222";
+      ctx.lineWidth = st.width || 8;
+      if (st.points.length === 1) {
+        ctx.beginPath();
+        ctx.arc(st.points[0][0], st.points[0][1], (st.width || 8) / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(st.points[0][0], st.points[0][1]);
+        for (let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i][0], st.points[i][1]);
+        ctx.stroke();
+      }
+    });
+  }
+
+  function renderSetup() {
+    stopClock();
+    $pill.textContent = "涂鸦猜词 · 设置";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "draw";
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:14px">
+        <h1 style="font-size:clamp(36px,10vw,50px);color:var(--red-deep)">涂鸦猜词</h1>
+        <div class="small muted" style="font-weight:700;letter-spacing:0.08em">DOODLE GUESS · 夜市花灯</div>
+        <p class="muted small" style="margin:6px auto 0;max-width:38ch">一个人画，大家猜。仅限真人同玩，不含电脑玩家。<span class="en">Draw the secret Chinese word while friends guess. People only.</span></p>
+      </div>
+
+      <div class="card-panel">
+        <h2>玩家人数 Players (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="减少玩家 Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="增加玩家 Add player">+</button>
+        </div>
+        ${names.map((nm, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="16" value="${esc(nm)}" data-pidx="${i}" aria-label="玩家 ${i + 1} 名字" placeholder="玩家 ${i + 1}">
+          </div>`).join("")}
+      </div>
+
+      <div class="card-panel">
+        <h2>游戏选项 Options</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optRounds">每人作画轮数 <span class="en">Turns each</span></label>
+            <select id="optRounds">
+              ${[1, 2, 3].map(r => `<option value="${r}" ${options.rounds === r ? "selected" : ""}>每人 ${r} 次 (${r} each)</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optSecs">每轮时间 <span class="en">Draw time</span></label>
+            <select id="optSecs">
+              ${[60, 90, 120].map(s => `<option value="${s}" ${options.seconds === s ? "selected" : ""}>${s} 秒 (${s}s)</option>`).join("")}
+            </select>
+          </div>
+          <div style="grid-column:1 / -1">
+            <label class="fld" for="optDiff">词库难度 <span class="en">Difficulty</span></label>
+            <select id="optDiff">
+              <option value="easy" ${options.difficulty === "easy" ? "selected" : ""}>简单 Easy</option>
+              <option value="mixed" ${options.difficulty === "mixed" ? "selected" : ""}>综合 Mixed</option>
+              <option value="hard" ${options.difficulty === "hard" ? "selected" : ""}>困难 Hard</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${hasEngine ? `<button class="full" id="btnStart">开始游戏 <span class="en">Start Game</span></button>` : ""}
+        <button class="ghost full" id="btnPreview">预览界面 <span class="en">Preview Fixtures</span></button>
+      </div>`;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => {
+      if (names.length < 10) {
+        const pool = ["小雨", "阿哲", "林琳", "浩然", "思琪", "子墨", "佳宁", "明宇", "欣怡", "嘉豪"];
+        names.push(pool[names.length] || ("玩家" + (names.length + 1)));
+        render();
+      }
+    };
+    $app.querySelectorAll("[data-pidx]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.pidx] = inp.value; }; });
+    document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
+    document.getElementById("optSecs").onchange = e => { options.seconds = +e.target.value; };
+    document.getElementById("optDiff").onchange = e => { options.difficulty = e.target.value; };
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) {
+      startBtn.onclick = () => {
+        showErr("");
+        const cleanNames = names.map((n, i) => (n || "").trim() || ("玩家" + (i + 1)));
+        names = cleanNames;
+        game = PartyGames.createLocal(window.GameEngine, { players: cleanNames.length, names: cleanNames, options });
+        saveLocal();
+        gateFor = game.view(null).drawer;
+        localGuessSeat = null;
+        render();
+      };
+    }
+    document.getElementById("btnPreview").onclick = () => loadFixture("pick");
+  }
+
+  function renderGate(v, seat) {
+    $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 传手机`;
+    $app.innerHTML = `
+      <div class="card-panel center" style="padding:28px 16px">
+        <div class="small muted">私密选词 · Private Word Pick</div>
+        <h2 style="font-size:30px;margin:10px 0">请传给 ${esc(pname(v, seat))}</h2>
+        <p class="muted small" style="margin:0 0 20px">本轮由你作画，别让其他人看到题目。<span class="en">Pass the phone to ${esc(pname(v, seat))} to pick a secret word.</span></p>
+        <button class="full" id="btnRevealGate">我是 ${esc(pname(v, seat))}，开始选词 <span class="en">I'm ${esc(pname(v, seat))} — Pick Word</span></button>
+      </div>`;
+    document.getElementById("btnRevealGate").onclick = () => { gateFor = null; render(); };
+  }
+
+  function renderScoreStrip(v) {
+    return `<div class="score-strip">
+      ${v.scores.map((sc, i) => {
+        const isD = i === v.drawer;
+        const isS = v.solved && v.solved[i];
+        return `<span class="s-pill ${isD ? "drawer" : isS ? "solved" : ""}">${isD ? "🎨 " : isS ? "✓ " : ""}${esc(pname(v, i))} · ${sc}分</span>`;
+      }).join("")}
+    </div>`;
+  }
+
+  function renderPick(v) {
+    stopClock();
+    $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 选词`;
+    const isDrawer = inGameRoom() ? (v.me === v.drawer) : true;
+    const choices = v.choices || [];
+
+    if (!isDrawer) {
+      $app.innerHTML = renderScoreStrip(v) + `
+        <div class="card-panel center" style="padding:28px 16px">
+          <h2 style="font-size:26px">等待 ${esc(pname(v, v.drawer))} 选词…</h2>
+          <p class="muted small">Waiting for ${esc(pname(v, v.drawer))} to choose a word…</p>
+        </div>`;
+      return;
+    }
+
+    $app.innerHTML = renderScoreStrip(v) + `
+      <div class="card-panel">
+        <h2>选一个词来画 <span class="en">${esc(pname(v, v.drawer))}, pick a word to draw</span></h2>
+        <p class="muted small" style="margin:0">切勿在画板上写汉字、字母或数字。<span class="en">No characters, letters, or numbers on the canvas.</span></p>
+        <div class="choice-grid">
+          ${choices.map((c, idx) => `
+            <button class="choice-btn" data-pick="${idx}">
+              <div>
+                <div class="choice-word">${esc(c.word)}</div>
+                <div class="small muted">${esc(c.category)} · ${Array.from(c.word).length} 字</div>
+              </div>
+              <span class="diff-tag ${c.difficulty === "hard" ? "hard" : ""}">${DIFF_ZH[c.difficulty] || esc(c.difficulty)}</span>
+            </button>`).join("")}
+        </div>
+      </div>`;
+
+    $app.querySelectorAll("[data-pick]").forEach(btn => {
+      btn.onclick = () => doAct(v.drawer, { type: "pick", index: +btn.dataset.pick });
+    });
+  }
+
+  function renderDraw(v) {
+    $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 作画猜词`;
+    const isDrawer = inGameRoom() ? (v.me === v.drawer) : (localGuessSeat == null);
+    const total = v.seconds || 90;
+    const elapsed = clockTurnNo === v.turnNo ? (Date.now() - clockStartMs) / 1000 : 0;
+    const left = Math.max(0, Math.ceil(total - elapsed));
+    const dashOffset = 138 * (1 - Math.max(0, Math.min(1, left / total)));
+
+    const hintHtml = (v.hint || []).map(ch => `<div class="char-slot ${ch ? "" : "blank"}">${ch ? esc(ch) : "？"}</div>`).join("");
+
+    let localToggle = "";
+    if (!inGameRoom() && !fixtureMode) {
+      const guessers = v.names.map((_, i) => i).filter(i => i !== v.drawer && !(v.solved && v.solved[i]) && !(v.passed && v.passed[i]));
+      localToggle = `
+        <div class="card-panel" style="padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between">
+          <span class="small muted">同机模式切换视角 <span class="en">Pass-the-phone view</span></span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button class="${localGuessSeat == null ? "" : "ghost"} small" id="btnViewDrawer">🎨 ${esc(pname(v, v.drawer))}</button>
+            ${guessers.map(g => `<button class="${localGuessSeat === g ? "jade" : "ghost"} small" data-gseat="${g}">猜：${esc(pname(v, g))}</button>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    const headerBanner = isDrawer
+      ? `<div>
+          <div class="small muted">题目 Secret Word (${esc(v.category || "")} · ${DIFF_ZH[v.difficulty] || ""})</div>
+          <div class="brush" style="font-size:30px;color:var(--red-deep)">${esc(v.word || "")}</div>
+        </div>`
+      : `<div>
+          <div class="small muted">${esc(pname(v, v.drawer))} 正在画 · ${esc(v.category || "")} (${v.wordLength || 0} 字)</div>
+          <div class="hint-slots">${hintHtml}</div>
+        </div>`;
+
+    const drawerTools = isDrawer ? `
+      <div class="card-panel" style="padding:12px">
+        <div class="palette" role="group" aria-label="画笔颜色 Brush colors">
+          ${PALETTE.map(c => `<button class="swatch ${penColor === c ? "active" : ""}" data-col="${c}" style="background:${c}" aria-label="颜色 ${c}"></button>`).join("")}
+        </div>
+        <div class="tool-row">
+          <div class="size-row">
+            ${SIZES.map(s => `<button class="ghost size-btn ${penWidth === s.w ? "active" : ""}" data-sz="${s.w}" aria-label="画笔大小 ${s.label}"><span style="width:${Math.min(22, s.w + 4)}px;height:${Math.min(22, s.w + 4)}px;border-radius:50%;background:var(--ink);display:block"></span></button>`).join("")}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="ghost" id="btnUndo" ${(v.strokes && v.strokes.length) ? "" : "disabled"}>撤销 Undo</button>
+            <button class="ghost" id="btnClear" ${(v.strokes && v.strokes.length) ? "" : "disabled"}>清空 Clear</button>
+            <button class="jade" id="btnEndTurn">结束本轮 Finish</button>
+          </div>
+        </div>
+      </div>` : "";
+
+    const activeGuesser = inGameRoom() ? v.me : localGuessSeat;
+    const alreadyDone = activeGuesser != null && ((v.solved && v.solved[activeGuesser]) || (v.passed && v.passed[activeGuesser]));
+    const guessBox = !isDrawer ? `
+      <div class="card-panel" style="padding:12px">
+        ${alreadyDone
+          ? `<div class="center" style="color:var(--jade-deep);font-weight:700">
+              ${v.solved && v.solved[activeGuesser] ? ("✓ 你猜对了！答案是「" + esc(v.word || "") + "」") : "已放弃本轮，等待其他人…"}
+              <span class="en">${v.solved && v.solved[activeGuesser] ? "Correct! Waiting for others…" : "Passed. Waiting for others…"}</span>
+            </div>`
+          : `<form class="guess-form" id="guessForm">
+              <input type="text" id="guessInput" autocomplete="off" maxlength="30" placeholder="输入中文猜词… Type Chinese guess" aria-label="输入猜词">
+              <button type="submit" class="jade" id="btnGuessSend">猜 Send</button>
+              <button type="button" class="ghost" id="btnPass">放弃 Pass</button>
+            </form>
+            <div class="small muted" style="margin-top:6px">剩余次数 Guesses left: ${v.guessesLeft != null ? v.guessesLeft : 8}</div>`}
+      </div>` : "";
+
+    const feedHtml = `
+      <div class="card-panel" style="padding:12px">
+        <div class="small muted" style="font-weight:700">猜词记录 Guess Feed</div>
+        <div class="feed">
+          ${!(v.guesses && v.guesses.length)
+            ? `<div class="small muted center" style="padding:8px">还没有猜词记录 · No guesses yet</div>`
+            : v.guesses.slice().reverse().map(g => {
+                if (g.correct) return `<div class="feed-item correct"><span>🎉 ${esc(pname(v, g.player))} 猜对了！</span><span class="small">Correct!</span></div>`;
+                return `<div class="feed-item ${g.close ? "close" : ""}"><span><strong>${esc(pname(v, g.player))}：</strong>${esc(g.text || "")}</span>${g.close ? `<span class="small" style="color:var(--red-deep);font-weight:800">很接近 Close!</span>` : ""}</div>`;
+              }).join("")}
+        </div>
+      </div>`;
+
+    $app.innerHTML = renderScoreStrip(v) + localToggle + `
+      <div class="turn-ribbon">
+        ${headerBanner}
+        <div class="timer-ring" aria-label="剩余时间 ${left} 秒">
+          <svg width="52" height="52" viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(59,31,26,0.16)" stroke-width="5"/>
+            <circle id="timerArc" cx="26" cy="26" r="22" fill="none" stroke="#D7263D" stroke-width="5" stroke-dasharray="138" stroke-dashoffset="${dashOffset}" stroke-linecap="round"/>
+          </svg>
+          <span class="timer-num" id="timerNum">${left}</span>
+        </div>
+      </div>
+      <div class="board-frame">
+        <div class="board-inner">
+          <canvas id="drawCanvas" width="1000" height="750" class="${isDrawer ? "" : "readonly"}"></canvas>
+        </div>
+      </div>
+      ${drawerTools}${guessBox}${feedHtml}`;
+
+    const canvas = document.getElementById("drawCanvas");
+    drawStrokesOnCanvas(canvas, v.strokes || [], liveStroke);
+
+    if (isDrawer) {
+      let drawing = false;
+      let pts = [];
+      const toPt = e => {
+        const r = canvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) * (1000 / r.width))));
+        const y = Math.max(0, Math.min(750, Math.round((e.clientY - r.top) * (750 / r.height))));
+        return [x, y];
+      };
+      canvas.onpointerdown = e => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        drawing = true;
+        pts = [toPt(e)];
+        liveStroke = { color: penColor, width: penWidth, points: pts };
+        drawStrokesOnCanvas(canvas, v.strokes || [], liveStroke);
+      };
+      canvas.onpointermove = e => {
+        if (!drawing) return;
+        const p = toPt(e);
+        const last = pts[pts.length - 1];
+        const dist = Math.hypot(p[0] - last[0], p[1] - last[1]);
+        if (dist >= 18 && pts.length < 398) {
+          pts.push(p);
+          drawStrokesOnCanvas(canvas, v.strokes || [], liveStroke);
+        }
+      };
+      const finishStroke = () => {
+        if (!drawing) return;
+        drawing = false;
+        const toSend = pts.slice();
+        liveStroke = null;
+        if (toSend.length) doAct(v.drawer, { type: "stroke", color: penColor, width: penWidth, points: toSend });
+      };
+      canvas.onpointerup = finishStroke;
+      canvas.onpointercancel = finishStroke;
+
+      $app.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { penColor = b.dataset.col; render(); });
+      $app.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { penWidth = +b.dataset.sz; render(); });
+      document.getElementById("btnUndo").onclick = () => doAct(v.drawer, { type: "undo" });
+      document.getElementById("btnClear").onclick = () => doAct(v.drawer, { type: "clear" });
+      document.getElementById("btnEndTurn").onclick = () => doAct(v.drawer, { type: "timeUp" });
+    } else {
+      const form = document.getElementById("guessForm");
+      if (form) {
+        form.onsubmit = e => {
+          e.preventDefault();
+          const inp = document.getElementById("guessInput");
+          const txt = inp ? inp.value.trim() : "";
+          if (!txt) return;
+          doAct(activeGuesser, { type: "guess", text: txt });
+        };
+      }
+      const passBtn = document.getElementById("btnPass");
+      if (passBtn) passBtn.onclick = () => doAct(activeGuesser, { type: "pass" });
+    }
+
+    const vd = document.getElementById("btnViewDrawer");
+    if (vd) vd.onclick = () => { localGuessSeat = null; render(); };
+    $app.querySelectorAll("[data-gseat]").forEach(b => b.onclick = () => { localGuessSeat = +b.dataset.gseat; render(); });
+    syncClock(v);
+  }
+
+  function renderReveal(v) {
+    stopClock();
+    $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 揭晓`;
+    const canNext = !inGameRoom() || v.me === v.drawer;
+    $app.innerHTML = renderScoreStrip(v) + `
+      <div class="card-panel center">
+        <div class="small muted">本轮答案 Answer (${esc(v.category || "")})</div>
+        <div class="brush" style="font-size:44px;color:var(--red-deep);margin:6px 0">${esc(v.word || "")}</div>
+        <div class="board-frame" style="max-width:340px;margin:10px auto">
+          <div class="board-inner"><canvas id="revealCanvas" width="1000" height="750" class="readonly"></canvas></div>
+        </div>
+        <div style="text-align:left;margin:12px 0">
+          ${(v.results || []).map(r => `
+            <div class="feed-item ${r.points > 0 ? "correct" : ""}" style="margin-bottom:6px">
+              <span><strong>${esc(pname(v, r.player))}</strong> ${r.drawer ? "🎨 画手 Drawer" : ("第 " + r.order + " 名猜中")}</span>
+              <span>+${r.points} 分</span>
+            </div>`).join("")}
+        </div>
+        ${canNext
+          ? `<button class="full" id="btnNext">${v.turnNo >= v.totalTurns ? "查看总排名 See Final Scores" : "下一轮 Next Turn"}</button>`
+          : `<p class="muted small">等待 ${esc(pname(v, v.drawer))} 进入下一轮…</p>`}
+      </div>`;
+    drawStrokesOnCanvas(document.getElementById("revealCanvas"), v.strokes || [], null);
+    const nx = document.getElementById("btnNext");
+    if (nx) nx.onclick = () => doAct(v.drawer, { type: "next" });
+  }
+
+  function renderOver(v) {
+    stopClock();
+    $pill.textContent = "最终排名 Final";
+    const order = v.scores.map((sc, i) => ({ i, sc, name: pname(v, i) })).sort((a, b) => b.sc - a.sc);
+    $app.innerHTML = `
+      <div class="card-panel center" style="padding:24px 16px">
+        <div class="small muted">游戏结束 Game Over</div>
+        <h1 style="font-size:38px;color:var(--red-deep);margin:8px 0">${esc(pname(v, v.winner))} 获胜！</h1>
+        <div class="small muted" style="margin-bottom:16px">${esc(pname(v, v.winner))} Wins!</div>
+        <div style="text-align:left;margin-bottom:18px">
+          ${order.map((row, idx) => `
+            <div class="feed-item ${idx === 0 ? "correct" : ""}" style="margin-bottom:6px">
+              <span><strong>#${idx + 1} ${esc(row.name)}</strong></span>
+              <span style="font-weight:800">${row.sc} 分</span>
+            </div>`).join("")}
+        </div>
+        ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">再来一局 <span class="en">Play Again</span></button>`}
+      </div>`;
+    const pa = document.getElementById("btnPlayAgain");
+    if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; render(); };
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) { renderSetup(); return; }
+    if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "pick") {
+      renderGate(v, gateFor);
+      return;
+    }
+    if (v.phase === "pick") renderPick(v);
+    else if (v.phase === "draw") renderDraw(v);
+    else if (v.phase === "reveal") renderReveal(v);
+    else if (v.phase === "over") renderOver(v);
+    else renderSetup();
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "开 On" : "关 Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "减少 Reduced" : "自动 Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "开 On" : "关 Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "减少 Reduced" : "自动 Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    closeSheet("settingsSheet");
+    if (inGameRoom()) return;
+    stopClock(); clearSave(); game = null; fixtureMode = false; gateFor = null; render();
+  };
+
+  // Boot
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "draw" && window.RoomShell &&
+    RoomShell.boot("draw", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+
+  if (!inRoom) {
+    if (!roomMode && window.GameEngine && window.GameEngine.id === "draw") {
+      try {
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (saved) {
+          game = PartyGames.loadLocal(window.GameEngine, saved);
+          const v0 = game.view(null);
+          if (v0 && v0.names) names = v0.names.slice();
+        }
+      } catch (e) { clearSave(); game = null; }
+    }
+    render();
+  }
+})();
+</script>
+</body>
+</html>

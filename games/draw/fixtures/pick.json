@@ -1,0 +1,22 @@
+{
+  "id": "draw",
+  "phase": "pick",
+  "turnNo": 1,
+  "totalTurns": 6,
+  "me": 0,
+  "drawer": 0,
+  "names": ["小雨", "阿哲", "林琳"],
+  "options": { "rounds": 2, "seconds": 90, "difficulty": "mixed" },
+  "scores": [0, 0, 0],
+  "seconds": 90,
+  "strokes": [],
+  "guesses": [],
+  "solved": [false, false, false],
+  "passed": [false, false, false],
+  "hintLevel": 0,
+  "choices": [
+    { "word": "包子", "category": "美食", "difficulty": "easy" },
+    { "word": "大熊猫", "category": "动物", "difficulty": "medium" },
+    { "word": "画蛇添足", "category": "成语", "difficulty": "hard" }
+  ]
+}

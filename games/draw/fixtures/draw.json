@@ -1,0 +1,28 @@
+{
+  "id": "draw",
+  "phase": "draw",
+  "turnNo": 1,
+  "totalTurns": 6,
+  "me": 1,
+  "drawer": 0,
+  "names": ["小雨", "阿哲", "林琳"],
+  "options": { "rounds": 2, "seconds": 90, "difficulty": "mixed" },
+  "scores": [0, 0, 0],
+  "seconds": 90,
+  "strokes": [
+    { "color": "#222222", "width": 10, "points": [[320, 420], [360, 260], [500, 220], [640, 260], [680, 420], [500, 520], [320, 420]] },
+    { "color": "#d7263d", "width": 8, "points": [[450, 390], [500, 430], [550, 390]] }
+  ],
+  "guesses": [
+    { "player": 2, "text": "小猫", "close": false },
+    { "player": 1, "text": "小熊猫", "close": true }
+  ],
+  "solved": [false, false, false],
+  "passed": [false, false, false],
+  "hintLevel": 1,
+  "wordLength": 3,
+  "hint": [null, "熊", null],
+  "category": "动物",
+  "difficulty": "medium",
+  "guessesLeft": 7
+}

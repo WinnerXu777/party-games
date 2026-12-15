@@ -464,7 +464,7 @@
       "name": "涂鸦猜词 Doodle Guess",
       "min": 3,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/draw/",
       "brief": "games/draw/BRIEF.md",
       "pitch": "一个人画，大家猜。Draw the secret Chinese word on your phone while your friends race to guess it. Words from food and animals to idioms.",
