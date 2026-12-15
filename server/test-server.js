@@ -2,7 +2,7 @@
 /* Room server tests: node server/test-server.js */
 process.env.BOT_DELAY_MS = "0";                       // computer players answer at once in tests
 const http = require("http"), assert = require("assert");
-const { server, rooms } = require("./server.js");
+const { server, rooms, hits } = require("./server.js");
 let base, passed = 0;
 const test = async (name, fn) => { try { await fn(); passed++; console.log("ok  " + name); } catch (e) { console.error("FAIL " + name + "\n" + (e.stack || e)); process.exitCode = 1; } };
 
@@ -221,6 +221,64 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual((await call("GET", "/.git/config")).status, 404);
     assert.strictEqual((await call("GET", "/../package.json")).status, 404);
     const h = await call("GET", "/"); assert.strictEqual(h.status, 200); assert(/<html/i.test(h.text));
+  });
+
+  /* ---------- series mode ---------- */
+  const mkRoom = async names => { hits.clear(); const H = (await call("POST", "/api/rooms", { name: names[0] })).body, T = [H]; for (const n of names.slice(1)) T.push((await call("POST", "/api/rooms/" + H.code + "/join", { name: n })).body); return { code: H.code, T }; };
+  const SERIES = { total: 3, pool: ["manor"], order: "random" };
+  const setSeries = (R, who, body) => call("POST", "/api/rooms/" + R.code + "/series", Object.assign({ token: R.T[who].token }, body));
+  const snap = R => { const room = rooms.get(R.code); return room.series; };
+  const finish = async (R, win) => {                       // the player whose turn it is makes the winning accusation
+    const room = rooms.get(R.code), sol = room.state.solution, seat = win == null ? room.state.turn : win, tok = room.players[seat].token;
+    const r = await call("POST", "/api/rooms/" + R.code + "/act", { token: tok, action: { type: "accuse", suspect: sol.suspect, weapon: sol.weapon, room: sol.room } });
+    assert.strictEqual(r.status, 200, JSON.stringify(r.body)); return seat;
+  };
+  const view = (R, who) => new Promise((res, rej) => stream(R.code, R.T[who].token).then(s => until(s, x => true).then(x => { s.close(); res(x); }, rej), rej));
+  await test("series: only the host sets it up, and bad settings are refused in plain words", async () => {
+    const R = await mkRoom(["Hal", "Gus"]);
+    assert.strictEqual((await setSeries(R, 1, SERIES)).status, 403);
+    assert.strictEqual((await setSeries(R, 0, Object.assign({}, SERIES, { total: 0 }))).status, 400);
+    const none = await setSeries(R, 0, Object.assign({}, SERIES, { pool: ["nope", "../x"] })); assert.strictEqual(none.status, 400); assert(/at least one game/i.test(none.body.error));
+    assert.strictEqual((await setSeries(R, 0, SERIES)).status, 200);
+    const v = await view(R, 1); assert.strictEqual(v.series.total, 3); assert.strictEqual(v.series.played, 0); assert.strictEqual(v.gameId, "manor", "next game is already chosen");
+    assert.strictEqual((await setSeries(R, 0, { off: true })).status, 200); assert.strictEqual((await view(R, 0)).series, null);
+  });
+  await test("series: three games add up, it finishes, and cannot be restarted mid-way", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, SERIES);
+    for (let g = 1; g <= 3; g++) {
+      assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token })).status, 200);
+      const w = await finish(R);
+      const v = await view(R, 0); assert.strictEqual(v.series.played, g); assert.strictEqual(v.series.done, g === 3);
+      assert.strictEqual(v.series.last.gameId, "manor"); assert.strictEqual(v.series.last.places.length, 2);
+      assert.deepStrictEqual(v.series.last.places.filter(p => p.place === 1).map(p => p.seat), [w]); assert.strictEqual(v.series.scores.reduce((a, b) => a + b, 0), 3 * g);
+      assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token })).status, 200);
+      if (g < 3) { const l = await view(R, 0); assert.strictEqual(l.status, "lobby"); assert.strictEqual(l.gameId, "manor"); const bad = await setSeries(R, 0, SERIES); assert.strictEqual(bad.status, 400); assert(/already/i.test(bad.body.error)); }
+    }
+    assert.strictEqual((await view(R, 0)).series.done, true);
+  });
+  await test("series: a guest who leaves between games drops off the table; the others keep their points", async () => {
+    const R = await mkRoom(["Hal", "Gus", "Xan"]); await setSeries(R, 0, Object.assign({}, SERIES, { total: 2 }));
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); await finish(R);
+    await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token });
+    const before = await view(R, 0); assert.strictEqual(before.series.scores.reduce((a, b) => a + b, 0), 6);   // 3 + 2 + 1
+    await call("POST", "/api/rooms/" + R.code + "/leave", { token: R.T[1].token });             // Gus leaves: seats shift
+    const after = await view(R, 0); assert.strictEqual(after.players.length, 2); assert.deepStrictEqual(after.series.scores, [before.series.scores[0], before.series.scores[2]]);
+  });
+  await test("series: when the host leaves mid-series, the next host keeps the same table", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, SERIES);
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); await finish(R);
+    await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token });
+    await call("POST", "/api/rooms/" + R.code + "/leave", { token: R.T[0].token });
+    const v = await view(R, 1); assert.strictEqual(v.host, v.you); assert.strictEqual(v.series.total, 3); assert.strictEqual(v.series.played, 1);
+  });
+  await test("series: a ranking that throws does not count the game and does not stall the room", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, SERIES);
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token });
+    const room = rooms.get(R.code); room.engine = Object.assign({}, room.engine, { ranking() { throw new Error("boom"); } });
+    await finish(R);
+    const v = await view(R, 0); assert.strictEqual(v.status, "over"); assert.strictEqual(v.series.played, 0);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token })).status, 200);
+    assert.strictEqual((await view(R, 0)).status, "lobby");
   });
 
   sa.close(); sb.close();

@@ -22,10 +22,12 @@
      POST /api/rooms/:code/leave  { token }
      POST /api/rooms/:code/kick   { token, seat }       host only, lobby only
      POST /api/rooms/:code/skip   { token }             host only: play the default move for whoever the game is waiting on
+     POST /api/rooms/:code/series { token, total, pool, order } host only, lobby only: play a series of games with a points table ({ token, off: true } ends it)
      POST /api/rooms/:code/lobby  { token }             host only, game over -> back to the lobby with the same players (alias: /rematch)
    Errors are { error: "plain sentence" } with a 4xx status. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto"), url = require("url");
+const Series = require("./series.js");
 
 const ROOT = path.join(__dirname, "..");
 const PORT = +process.env.PORT || 8787;
@@ -64,13 +66,13 @@ const cleanName = (n, fallback) => String(n == null ? "" : n).replace(/[\u0000-\
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const bad = (msg, status = 400) => { throw new HttpError(status, msg); };
 
-function makePlayer(name) { return { token: token(), name, streams: new Set(), lastSeen: now(), left: false, bot: null }; }
+function makePlayer(name) { return { id: crypto.randomBytes(8).toString("hex"), token: token(), name, streams: new Set(), lastSeen: now(), left: false, bot: null }; }
 const BOT_NAMES = ["Pixel", "Biscuit", "Comet", "Nimbus", "Pebble", "Juniper", "Maple", "Echo"], BOT_LEVELS = ["easy", "medium", "hard"];
 const BOT_DELAY_MS = process.env.BOT_DELAY_MS != null ? +process.env.BOT_DELAY_MS : null;      // tests set 0; normally bots pause like a person would
 function makeBot(room, level) {
   const taken = new Set(room.players.map(p => p.name.toLowerCase()));
   const name = BOT_NAMES.find(n => !taken.has(n.toLowerCase())) || "Bot " + (room.players.length + 1);
-  return { token: null, name, streams: new Set(), lastSeen: now(), left: false, bot: level };
+  return { id: crypto.randomBytes(8).toString("hex"), token: null, name, streams: new Set(), lastSeen: now(), left: false, bot: level };
 }
 const connected = p => !!p.bot || p.streams.size > 0;                            // a computer player is always at the table
 const humans = room => room.players.filter(p => !p.bot);
@@ -85,7 +87,8 @@ function snapshot(room, seat) {
     roomMax: ROOM_MAX, available: listGames(),
     options: room.options || {},
     canBots: E ? !!E.botDecide : null, botLevels: BOT_LEVELS,
-    players: room.players.map((p, i) => ({ seat: i, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
+    players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
+    series: Series.publicView(room.series, room.players),
     view: room.status === "lobby" ? null : E.view(room.state, seat)
   };
 }
@@ -107,7 +110,7 @@ function createRoom(b, ip) {
   let engine = null;                                    // the game is optional here: a room is a group of friends first, and the host picks the game in the lobby
   if (b.gameId != null) { engine = engineFor(b.gameId); if (!engine) bad("That game is not available online yet."); }
   const p = makePlayer(cleanName(b.name, "Host"));
-  const room = { code: newCode(), gameId: engine ? b.gameId : null, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, seq: 0, created: now(), updated: now(), lastEvents: [] };
+  const room = { code: newCode(), gameId: engine ? b.gameId : null, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, series: null, seq: 0, created: now(), updated: now(), lastEvents: [] };
   rooms.set(room.code, room);
   return { code: room.code, token: p.token, seat: 0 };
 }
@@ -193,10 +196,38 @@ function applyAct(room, seat, action) {
   let r;
   try { r = room.engine.act(room.state, seat, action, rng); } catch (e) { bad(e.message || "That move is not allowed."); }
   room.state = r.state; bump(room);
-  if (room.engine.isOver && room.engine.isOver(room.state)) room.status = "over";
+  if (room.engine.isOver && room.engine.isOver(room.state)) { room.status = "over"; recordSeries(room); }
   if (room.engine.botObserve) room.players.forEach((p, i) => { if (p.bot) { try { room.engine.botObserve(room.engine.view(room.state, i), r.events, p.bot, (room.botMem[i] = room.botMem[i] || {})); } catch (e) { console.error("botObserve failed:", e.message); } } });
   broadcast(room, r.events, seat);
   if (room.status === "playing") pumpBots(room);
+  return { ok: true };
+}
+/* ---------- series: points across several games (see server/series.js) ---------- */
+function recordSeries(room) {
+  if (!room.series || room.series.done) return;
+  let groups = null;
+  try { groups = room.engine.ranking ? room.engine.ranking(room.state) : null; } catch (e) { console.error("ranking failed:", room.engine.id, e.message); }
+  const n = room.players.length;
+  if (Series.validRanking(groups, n)) {                               // someone who left mid-game finishes below everyone who stayed
+    const gone = room.players.map((p, i) => p.left ? i : -1).filter(i => i >= 0);
+    if (gone.length) groups = groups.map(g => g.filter(s => !gone.includes(s))).filter(g => g.length).concat([gone]);
+  }
+  room.series = Series.recordGame(room.series, { gameId: room.gameId, ids: room.players.map(p => p.id), groups });
+}
+function chooseNextGame(room) {
+  if (!room.series || room.series.done || room.series.order !== "random") return;
+  const next = Series.pickNext(room.series, loadEngines(), room.players.length, room.players.some(p => p.bot), rng);
+  if (next) { room.gameId = next; room.engine = engineFor(next); room.options = {}; }
+}
+function seriesRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (seat !== room.host) bad("Only the host can set up a series.", 403);
+  if (room.status !== "lobby") bad("Set up the series in the lobby, between games.");
+  if (b.off) { room.series = null; bump(room); broadcast(room); return { ok: true }; }
+  if (room.series && room.series.played > 0 && !room.series.done) bad("A series is already running. Finish it, or end it first.");
+  const engines = loadEngines(), pool = (Array.isArray(b.pool) ? b.pool : []).filter(id => typeof id === "string" && Series.eligible(engines[id]));
+  try { room.series = Series.newSeries({ total: b.total, pool, order: b.order || "random" }); } catch (e) { bad(e.message); }
+  chooseNextGame(room); bump(room); broadcast(room);
   return { ok: true };
 }
 function leaveRoom(code, b) {
@@ -249,6 +280,7 @@ function rematchRoom(code, b) {
   if (seat !== room.host) bad("Only the host can take the room back to the lobby.", 403);
   if (room.status !== "over") bad("The game is not over yet.");
   room.players = room.players.filter(p => !p.left);
+  chooseNextGame(room);
   room.host = Math.max(0, room.players.findIndex(p => p.token === b.token));
   room.status = "lobby"; room.state = null; bump(room); broadcast(room);
   return { ok: true };
@@ -295,7 +327,7 @@ async function handleApi(req, res, u) {
     const b = await readBody(req);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
-    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
+    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, series: seriesRoom, rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
     if (!h) bad("Not found.", 404);
     return json(res, 200, h(code, b));
   } catch (e) {
@@ -343,4 +375,4 @@ sweep.unref();
 if (require.main === module) {
   server.listen(PORT, () => console.log("Party Games server on http://localhost:" + PORT + "  (games with an engine: " + listGames().join(", ") + ")"));
 }
-module.exports = { server, rooms, AFK_MS };
+module.exports = { server, rooms, hits, AFK_MS };
