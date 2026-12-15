@@ -42,16 +42,17 @@
       "#rs-sheet .rs-act{display:flex;gap:8px;margin-top:12px}#rs-sheet button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer;flex:1}#rs-sheet button.rs-go{background:#ffd34d}#rs-sheet button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}";
     document.head.appendChild(st);
   }
+  const T = (s, v) => root.PGLang ? root.PGLang.t(s, v) : v ? String(s).replace(/\{([a-zA-Z]+)\}/g, (m, k) => (k in v ? v[k] : m)) : s;   // English when lang.js is not loaded (Node tests)
   function paintBar(snap) {
     if (!bar) { css(); bar = document.createElement("div"); bar.id = "rs-bar"; bar.setAttribute("role", "status"); document.body.appendChild(bar); document.body.classList.add("rs-room"); }
     const v = snap.view || {}, host = snap.host === snap.you, over = snap.status === "over" || v.phase === "over" || v.over;
     let st = "";
-    const sr = snap.series, srLine = sr ? (over ? (sr.counted === false ? "Game not counted" : "Game " + Math.max(sr.played, 1) + " of " + sr.total + (sr.done ? ", done" : "")) : "Game " + Math.min(sr.played + 1, sr.total) + " of " + sr.total) : "";
-    if (over) st = host ? "Game over" : "Game over. Waiting for the host";
-    else if (typeof v.turn === "number" && snap.players[v.turn]) st = v.turn === snap.you ? "Your turn" : "Waiting for " + esc(snap.players[v.turn].name);
-    bar.innerHTML = `<b>${esc(snap.code)}</b>` + (conn ? "" : `<span class="rs-off">Reconnecting…</span>`) + (srLine ? `<span class="rs-st">${esc(srLine)}</span>` : "") + (snap.clock && !over ? `<span class="rs-clock" aria-hidden="true" data-left="${Math.round(snap.clock.msLeft)}" data-at="${Date.now()}">${clockText(snap.clock.msLeft)}</span>` : "") + (st ? `<span class="rs-st">${st}</span>` : "") +
-      (sr && sr.played > 0 ? `<button data-rs="scores">Scores</button>` : "") +
-      (over && host ? `<button class="rs-go" data-rs="lobby">${sr ? (sr.done ? "Final scores" : "Next game") : "Back to the lobby"}</button>` : "") + `<button data-rs="leave">Leave</button>`;
+    const sr = snap.series, srLine = sr ? (over ? (sr.counted === false ? T("Game not counted") : T("Game {i} of {t}", { i: Math.max(sr.played, 1), t: sr.total }) + (sr.done ? T(", done") : "")) : T("Game {i} of {t}", { i: Math.min(sr.played + 1, sr.total), t: sr.total })) : "";
+    if (over) st = T(host ? "Game over" : "Game over. Waiting for the host");
+    else if (typeof v.turn === "number" && snap.players[v.turn]) st = v.turn === snap.you ? T("Your turn") : T("Waiting for {name}", { name: esc(snap.players[v.turn].name) });
+    bar.innerHTML = `<b>${esc(snap.code)}</b>` + (conn ? "" : `<span class="rs-off">${T("Reconnecting…")}</span>`) + (srLine ? `<span class="rs-st">${esc(srLine)}</span>` : "") + (snap.clock && !over ? `<span class="rs-clock" aria-hidden="true" data-left="${Math.round(snap.clock.msLeft)}" data-at="${Date.now()}">${clockText(snap.clock.msLeft)}</span>` : "") + (st ? `<span class="rs-st">${st}</span>` : "") +
+      (sr && sr.played > 0 ? `<button data-rs="scores">${T("Scores")}</button>` : "") +
+      (over && host ? `<button class="rs-go" data-rs="lobby">${T(sr ? (sr.done ? "Final scores" : "Next game") : "Back to the lobby")}</button>` : "") + `<button data-rs="leave">${T("Leave")}</button>`;
   }
   const fmt = n => (Math.round(n * 10) / 10).toString();
   const clockText = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
@@ -66,29 +67,29 @@
     };
     if (counted && !sr.done) {
       const rows = sr.last.places.map(p => ({ seat: p.seat, name: nm(p.seat), place: p.place, tied: sr.last.places.filter(x => x.place === p.place).length > 1, gain: p.points, total: sr.scores[p.seat] || 0, me: mine(p.seat) }));
-      return { title: "Game " + sr.played + " of " + sr.total, sub: "Places and points for this game, and the running total." + (rows.some(r => r.tied) ? " Tied players share the points for the places they cover." : ""), showPoints: true, pointsLabel: "Points", rows };
+      return { title: T("Game {i} of {t}", { i: sr.played, t: sr.total }), sub: T("Places and points for this game, and the running total.") + (rows.some(r => r.tied) ? " " + T("Tied players share the points for the places they cover.") : ""), showPoints: true, pointsLabel: T("Points"), rows };
     }
     if (counted) {                                                          // the last game: the final table, ordered by the series total
       const gain = {}; sr.last.places.forEach(p => { gain[p.seat] = p.points; });
       const rows = byTotal().map(r => Object.assign(r, { gain: gain[r.seat] || 0 })), win = rows.filter(r => r.place === 1).map(r => r.name);
-      const sub = win.length === 1 ? "Winner: " + win[0] : "Winners: " + win.slice(0, -1).join(", ") + " and " + win[win.length - 1] + " (tied)";
-      return { title: "Final scores", sub, showPoints: true, pointsLabel: "Last game", rows };
+      const sub = win.length === 1 ? T("Winner: {name}", { name: win[0] }) : T("Winners: {names} (tied)", { names: win.slice(0, -1).join(", ") + T(" and ") + win[win.length - 1] });
+      return { title: T("Final scores"), sub, showPoints: true, pointsLabel: T("Last game"), rows };
     }
-    return { title: skipped ? "This game did not count" : "Series scores", sub: skipped ? "It gave no points. The totals are unchanged." : sr.played + " of " + sr.total + " games played.", showPoints: false, pointsLabel: "", rows: byTotal() };
+    return { title: T(skipped ? "This game did not count" : "Series scores"), sub: skipped ? T("It gave no points. The totals are unchanged.") : T("{p} of {t} games played.", { p: sr.played, t: sr.total }), showPoints: false, pointsLabel: "", rows: byTotal() };
   }
   if (typeof document === "undefined") { if (typeof module !== "undefined") module.exports = { sheetModel, clockText }; return; }   // loaded by a Node test: only the pure model
   function paintSheet(snap) {
     const sr = snap.series; if (!sr || sr.played < 1 && sr.counted !== false) { if (sheet) sheet.classList.remove("open"); return; }
     const host = snap.host === snap.you, over = snap.status === "over", counted = over && sr.counted === true, skipped = over && sr.counted === false;
-    const sig = JSON.stringify([sr, sheetOpen, host, over, snap.you, snap.players.map(p => p.name)]);
+    const sig = JSON.stringify([sr, sheetOpen, host, over, snap.you, snap.players.map(p => p.name), root.PGLang ? PGLang.get() : "en"]);
     if (sheet && sheet._sig === sig) return;                              // nothing changed (a player connecting must not rebuild the open sheet under someone's thumb)
-    if (!sheet) { css(); sheet = document.createElement("div"); sheet.id = "rs-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", "Scores"); document.body.appendChild(sheet); }
+    if (!sheet) { css(); sheet = document.createElement("div"); sheet.id = "rs-sheet"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", T("Scores")); document.body.appendChild(sheet); }
     sheet._sig = sig;
     const m = sheetModel(snap);
-    const rows = m.rows.map(r => `<div class="rs-row${r.me ? " me" : ""}"><span>${r.place}</span><span class="rs-nm">${esc(r.name)}${r.tied ? `<small class="rs-tie">tied</small>` : ""}</span><span class="rs-gain">${m.showPoints ? "+" + fmt(r.gain) : ""}</span><span class="rs-tot">${fmt(r.total)}</span></div>`).join("");
+    const rows = m.rows.map(r => `<div class="rs-row${r.me ? " me" : ""}"><span>${r.place}</span><span class="rs-nm">${esc(r.name)}${r.tied ? `<small class="rs-tie">${T("tied")}</small>` : ""}</span><span class="rs-gain">${m.showPoints ? "+" + fmt(r.gain) : ""}</span><span class="rs-tot">${fmt(r.total)}</span></div>`).join("");
     sheet.innerHTML = `<div class="rs-card"><h3>${esc(m.title)}</h3><p class="rs-sub">${esc(m.sub)}</p>
-      <div class="rs-head"><span></span><span>Player</span><span>${esc(m.pointsLabel)}</span><span>Total</span></div>${rows}
-      <div class="rs-act"><button data-rs="close">Close</button>${over && host ? `<button class="rs-go" data-rs="lobby">${sr.done ? "Final scores" : "Next game"}</button>` : ""}</div></div>`;
+      <div class="rs-head"><span></span><span>${T("Player")}</span><span>${esc(m.pointsLabel)}</span><span>${T("Total")}</span></div>${rows}
+      <div class="rs-act"><button data-rs="close">${T("Close")}</button>${over && host ? `<button class="rs-go" data-rs="lobby">${T(sr.done ? "Final scores" : "Next game")}</button>` : ""}</div></div>`;
     const wasOpen = sheet.classList.contains("open");
     if (sheetOpen && !wasOpen) sheetFrom = document.activeElement;
     sheet.classList.toggle("open", sheetOpen);
@@ -119,12 +120,12 @@
     if (b.dataset.rs === "close") { sheetOpen = false; if (lastSnap) paintSheet(lastSnap); }
     else if (b.dataset.rs === "scores") { sheetOpen = true; if (lastSnap) paintSheet(lastSnap); }
     else if (b.dataset.rs === "lobby") room.lobby().catch(x => toast(x.message));
-    else if (b.dataset.rs === "leave") { if (!root.confirm("Leave this room? A computer will take your turns.")) return; const r = room; r.leave(); PG.clearSession(); room = null; root.location.replace(LOBBY); }
+    else if (b.dataset.rs === "leave") { if (!root.confirm(T("Leave this room? A computer will take your turns."))) return; const r = room; r.leave(); PG.clearSession(); room = null; root.location.replace(LOBBY); }
   });
   function toast(msg) {
     let t = document.getElementById("rs-toast");
     if (!t) { t = document.createElement("div"); t.id = "rs-toast"; t.setAttribute("role", "alert"); t.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:9001;background:#fff;color:#111;font:600 14px system-ui,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:min(92vw,420px)"; document.body.appendChild(t); }
-    t.textContent = msg; t.style.display = "block"; clearTimeout(t._t); t._t = setTimeout(() => { t.style.display = "none"; }, 2600);
+    t.textContent = T(msg); t.style.display = "block"; clearTimeout(t._t); t._t = setTimeout(() => { t.style.display = "none"; }, 2600);
   }
 
   /* a createLocal-shaped object backed by the room */
@@ -157,12 +158,13 @@
       const snap0 = room.snapshot; if (snap0.status === "lobby" || snap0.gameId !== gameId) return goLobby(code);
       const game = adapter(room); let first = true;
       room.onConnection(v => { conn = v; if (room) paintBar(room.snapshot); });
-      room.onClose(msg => { toast(msg || "The room closed."); PG.clearSession(); room = null; setTimeout(() => root.location.replace(LOBBY), 1200); });
+      room.onClose(msg => { toast(msg || T("The room closed.")); PG.clearSession(); room = null; setTimeout(() => root.location.replace(LOBBY), 1200); });
       room.subscribe((snap, events) => {
         if (snap.status === "lobby" || snap.gameId !== gameId) return goLobby(snap.code);
         paintBar(snap); trackSheet(snap); if (!first) game._emit(events);
       });
       paintBar(room.snapshot); trackSheet(room.snapshot);
+      if (root.PGLang) root.PGLang.onChange(() => { if (room) { paintBar(room.snapshot); trackSheet(room.snapshot); } });
       onGame(game); first = false;
     })();
     return true;

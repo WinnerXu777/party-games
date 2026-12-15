@@ -17,7 +17,10 @@
         "bg": "#F4A768",
         "ink": "#2B1A12",
         "accent": "#FFC24D"
-      }
+      },
+      "content": "any",
+      "nameZh": "沙丘赛驼",
+      "pitchZh": "押注哪只骆驼先跑完沙丘赛道。小心，有两只淘气的骆驼会反方向跑。"
     },
     {
       "id": "c24",
@@ -34,7 +37,10 @@
         "bg": "#FFFEFA",
         "ink": "#2B5BD7",
         "accent": "#D63B3B"
-      }
+      },
+      "content": "any",
+      "nameZh": "算 24 点",
+      "pitchZh": "用加、减、乘、除把四个数凑成 24。"
     },
     {
       "id": "manor",
@@ -71,7 +77,10 @@
         "ink": "#F4EBD9",
         "accent": "#D9A441"
       },
-      "cover": "assets/games/manor/generated/cover.webp"
+      "cover": "assets/games/manor/generated/cover.webp",
+      "content": "both",
+      "nameZh": "午夜庄园",
+      "pitchZh": "灯笼点亮的花园庄园里发生了一桩午夜命案。每局的房间布局都不同：搜查大厅，用巧妙的提问套朋友的话，推理出真相。"
     },
     {
       "id": "odd",
@@ -86,12 +95,31 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "lang",
+          "label": "Words",
+          "choices": [
+            {
+              "v": "en",
+              "label": "English"
+            },
+            {
+              "v": "zh",
+              "label": "Chinese"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Stakeout",
         "bg": "#0F2A33",
         "ink": "#FFE9B8",
         "accent": "#FFB347"
-      }
+      },
+      "content": "both",
+      "nameZh": "谁是异类",
+      "pitchZh": "每个人拿到同一个秘密词语，只有一个人拿到相近的另一个词。轮流说一个词当线索，再投票找出异类。"
     },
     {
       "id": "wolf",
@@ -112,7 +140,10 @@
         "ink": "#E9E4FF",
         "accent": "#F4EFD0"
       },
-      "cover": "assets/games/wolf/generated/cover.webp"
+      "cover": "assets/games/wolf/generated/cover.webp",
+      "content": "any",
+      "nameZh": "狼人之夜",
+      "pitchZh": "隐藏身份，黑夜与白天交替。村民投票淘汰一个人，手机来当旁白。"
     },
     {
       "id": "m24",
@@ -132,7 +163,10 @@
         "bg": "#F4FBFF",
         "ink": "#1B2333",
         "accent": "#2B5BD7"
-      }
+      },
+      "content": "any",
+      "nameZh": "24 点竞速",
+      "pitchZh": "大家看到同样的四张牌，最先算出 24 的人赢下这一轮。"
     },
     {
       "id": "dice",
@@ -152,7 +186,10 @@
         "bg": "#1F5B3F",
         "ink": "#F4D58D",
         "accent": "#F4D58D"
-      }
+      },
+      "content": "any",
+      "nameZh": "吹牛骰子",
+      "pitchZh": "每人秘密摇骰子，轮流叫出全桌某个点数的个数，或者喊“你在吹牛”。"
     },
     {
       "id": "spies",
@@ -173,7 +210,10 @@
         "ink": "#3A2A14",
         "accent": "#C23B3B"
       },
-      "cover": "assets/games/spies/generated/cover.webp"
+      "cover": "assets/games/spies/generated/cover.webp",
+      "content": "en",
+      "nameZh": "词语特工",
+      "pitchZh": "两队对着一张词语格子。队长知道哪些词是自己队的，只能给一个词的线索。"
     },
     {
       "id": "char",
@@ -193,7 +233,10 @@
         "bg": "#8E1F2F",
         "ink": "#F7DD9A",
         "accent": "#F7DD9A"
-      }
+      },
+      "content": "en",
+      "nameZh": "轮流比划",
+      "pitchZh": "一叠题卡、一个计时器、两队得分。比划出来，队友来猜，然后传手机。"
     },
     {
       "id": "doodle",
@@ -213,7 +256,10 @@
         "bg": "#C8A27A",
         "ink": "#3C2A1E",
         "accent": "#E55D4F"
-      }
+      },
+      "content": "any",
+      "nameZh": "传话画画",
+      "pitchZh": "写一句话，下一个人画出来，再下一个人描述这幅画，如此传下去，最后揭晓整条传话链。"
     },
     {
       "id": "caption",
@@ -233,7 +279,10 @@
         "bg": "#FFD93D",
         "ink": "#1A1A1A",
         "accent": "#E5383B"
-      }
+      },
+      "content": "en",
+      "nameZh": "妙语对决",
+      "pitchZh": "出现一个题目，大家秘密写下最搞笑的回答，由评委选出赢家。"
     },
     {
       "id": "dial",
@@ -253,7 +302,10 @@
         "bg": "#0E6E6E",
         "ink": "#FFF3D6",
         "accent": "#FF7A45"
-      }
+      },
+      "content": "en",
+      "nameZh": "心意刻度盘",
+      "pitchZh": "一个玩家看到刻度上的秘密位置（比如从“冷”到“热”），给出线索，全队来转动刻度盘。"
     },
     {
       "id": "clue",
@@ -273,7 +325,10 @@
         "bg": "#FFF8E7",
         "ink": "#3C2A1E",
         "accent": "#FF7A9A"
-      }
+      },
+      "content": "en",
+      "nameZh": "一词提示",
+      "pitchZh": "大家各自秘密写下一个线索词来提示谜底，重复的线索会被抵消，再由一个人来猜。"
     },
     {
       "id": "bluff",
@@ -294,6 +349,9 @@
         "ink": "#F7E7C6",
         "accent": "#E8C77A"
       },
+      "content": "any",
+      "nameZh": "吹牛纸牌",
+      "pitchZh": "把牌面朝下打出并宣称点数，任何人都可以揭穿你。最先出完手牌的人获胜。",
       "hidden": true
     },
     {
@@ -315,6 +373,9 @@
         "ink": "#1B2333",
         "accent": "#E5383B"
       },
+      "content": "any",
+      "nameZh": "疯狂八点 Plus",
+      "pitchZh": "用一副标准牌玩的出牌游戏，还可以加入自选的特殊规则牌。空位可以由电脑补上。",
       "hidden": true
     },
     {
@@ -370,6 +431,9 @@
         "ink": "#F4F1FF",
         "accent": "#FF5E7E"
       },
+      "content": "any",
+      "nameZh": "盲牌合作",
+      "pitchZh": "合作型牌类游戏：你看得到所有人的牌，唯独看不到自己的，靠互相提示一起搭出牌组。",
       "hidden": true
     },
     {
@@ -391,6 +455,9 @@
         "ink": "#E9EDF2",
         "accent": "#C23B3B"
       },
+      "content": "any",
+      "nameZh": "涂黑行动",
+      "pitchZh": "隐藏阵营。每轮队长挑选队员，大家投票，队员秘密选择完成任务或搞破坏。",
       "hidden": true
     },
     {
@@ -411,7 +478,10 @@
         "bg": "#123A7A",
         "ink": "#D8E8FF",
         "accent": "#E5484D"
-      }
+      },
+      "content": "any",
+      "nameZh": "隐藏舰队",
+      "pitchZh": "两人各自在格子上藏好战舰，轮流报坐标猜对方的位置。"
     },
     {
       "id": "potato",
@@ -431,7 +501,10 @@
         "bg": "#C45222",
         "ink": "#FFFFFF",
         "accent": "#FFD93D"
-      }
+      },
+      "content": "en",
+      "nameZh": "烫手山芋",
+      "pitchZh": "一根看不见的引线正在燃烧。回答题目，把手机传下去，爆炸时拿着手机的人接受惩罚。"
     },
     {
       "id": "blackjack",
@@ -453,6 +526,9 @@
         "accent": "#E3B341"
       },
       "cover": "assets/games/blackjack/generated/cover.webp",
+      "content": "any",
+      "nameZh": "二十一点",
+      "pitchZh": "不爆牌的前提下，点数比庄家更接近 21。可以要牌、停牌、加倍、分牌。只用游戏筹码，不涉及金钱。",
       "hidden": true
     },
     {
@@ -475,6 +551,9 @@
         "accent": "#E4572E"
       },
       "cover": "assets/games/holdem/generated/cover.webp",
+      "content": "any",
+      "nameZh": "德扑之夜",
+      "pitchZh": "用游戏筹码玩的德州扑克。两张底牌、五张公共牌，最大的五张牌组合赢走底池。空位可以由电脑补上。",
       "hidden": true
     },
     {
@@ -496,6 +575,9 @@
         "ink": "#1F3D2B",
         "accent": "#FF7A3D"
       },
+      "content": "any",
+      "nameZh": "推杆花园",
+      "pitchZh": "九个迷你球洞，有围墙、沙坑、水池和弹跳器。轮流瞄准推杆，杆数最少者获胜。",
       "hidden": true
     },
     {
@@ -556,6 +638,9 @@
         "accent": "#D7263D"
       },
       "cover": "assets/games/draw/generated/cover.webp",
+      "content": "zh",
+      "nameZh": "涂鸦猜词",
+      "pitchZh": "一个人画，大家猜。在手机上画出秘密词语，朋友们抢着猜。词语涵盖美食、动物到成语。",
       "hidden": true
     },
     {
@@ -619,6 +704,9 @@
         }
       ],
       "cover": "assets/games/auction/generated/cover.png",
+      "content": "en",
+      "nameZh": "暗标拍卖",
+      "pitchZh": "秘密出价竞拍稀奇古怪的奢侈品、受诅咒的遗物和神秘箱子。出价最高者得到拍品，但最后剩余筹码最少的人要受罚。",
       "hidden": true
     },
     {
@@ -658,7 +746,10 @@
             }
           ]
         }
-      ]
+      ],
+      "content": "any",
+      "nameZh": "见好就收",
+      "pitchZh": "掷骰子、留下得分骰，再决定要不要存分。爆掉就会失去本回合的分数。"
     },
     {
       "id": "beat",
@@ -717,6 +808,9 @@
         }
       ],
       "cover": "assets/games/beat/generated/cover.png",
+      "content": "any",
+      "nameZh": "节拍回声",
+      "pitchZh": "八十年代口袋鼓机与合成器：六个发光的按键播放一段节拍，轮到的人凭记忆重复出来。",
       "hidden": true
     },
     {
@@ -753,6 +847,9 @@
           ]
         }
       ],
+      "content": "any",
+      "nameZh": "轰轰山丘",
+      "pitchZh": "山丘上的小坦克。选好角度和力度开炮，看着地形被炸变样。最后一辆坦克获胜。",
       "hidden": true
     },
     {
@@ -793,6 +890,9 @@
           ]
         }
       ],
+      "content": "any",
+      "nameZh": "靶心微风",
+      "pitchZh": "有风的射箭场。大家秘密选瞄准点，风向对所有人公开，所有箭同时落下。读懂风，修正瞄准。",
       "hidden": true
     },
     {
@@ -813,6 +913,9 @@
         "ink": "#12385B",
         "accent": "#FF7A59"
       },
+      "content": "any",
+      "nameZh": "碰碰冰岛",
+      "pitchZh": "小企鹅在一块圆形浮冰上滑来滑去，浮冰一圈一圈融化。大家秘密选择推的方向，同时出手，谁留到最后谁赢。",
       "hidden": true
     },
     {
@@ -833,6 +936,9 @@
         "accent": "#52FF9A"
       },
       "cover": "assets/games/circuit/generated/cover.png",
+      "content": "any",
+      "nameZh": "电路熄灯",
+      "pitchZh": "5×5 的发光电路板，点一个节点会让它和上下左右的节点一起切换。用尽量少的步数让所有节点熄灭。",
       "hidden": true
     },
     {
@@ -892,6 +998,9 @@
         }
       ],
       "cover": "assets/games/clock/generated/cover.png",
+      "content": "any",
+      "nameZh": "停住时钟",
+      "pitchZh": "出现一个目标时长（比如 7.00 秒）。点开始，两秒后计时消失，再点停止，越接近目标越好。",
       "hidden": true
     },
     {
@@ -913,6 +1022,9 @@
         "accent": "#F4B942"
       },
       "cover": "assets/games/deepsea/generated/cover.png",
+      "content": "any",
+      "nameZh": "深海贪心",
+      "pitchZh": "全员共用一罐潜艇氧气。沿着宝藏路径向下潜，拿宝藏，或者折返回潜艇。带着的宝藏越多，氧气耗得越快。",
       "hidden": true
     },
     {
@@ -948,7 +1060,10 @@
             }
           ]
         }
-      ]
+      ],
+      "content": "any",
+      "nameZh": "落子连线",
+      "pitchZh": "四子连线，但带一点新花样：每位玩家有一个铁砧和一个推手。"
     },
     {
       "id": "fakenews",
@@ -969,6 +1084,9 @@
         "accent": "#B91C1C"
       },
       "cover": "assets/games/fakenews/generated/cover.png",
+      "content": "en",
+      "nameZh": "假新闻编辑部",
+      "pitchZh": "电报上出现一个冷门的真实事实或生僻词，大家秘密写下最像真的假答案，和真相混在一起，再投票猜哪个是真的。",
       "hidden": true
     },
     {
@@ -1008,7 +1126,10 @@
             }
           ]
         }
-      ]
+      ],
+      "content": "any",
+      "nameZh": "围栏连线",
+      "pitchZh": "在点阵上画围栏。围成一格就归你，并且再走一步。"
     },
     {
       "id": "fib",
@@ -1029,6 +1150,9 @@
         "accent": "#F4C430"
       },
       "cover": "assets/games/fib/generated/cover.png",
+      "content": "en",
+      "nameZh": "两真一假",
+      "pitchZh": "轮到的讲述者私下写下两件真事和一件谎话（可参考提示），三句话随机排好，其他人来猜哪句是假的。",
       "hidden": true
     },
     {
@@ -1069,6 +1193,9 @@
           ]
         }
       ],
+      "content": "any",
+      "nameZh": "萤光小径",
+      "pitchZh": "提灯人在夜里穿过三条车道宽的山洞一分钟。躲开石头和石柱，跳过裂缝，收集火星。大家同时跑同一个山洞，谁的光最亮谁赢。",
       "hidden": true
     },
     {
@@ -1090,6 +1217,9 @@
         "accent": "#E07A5F"
       },
       "cover": "assets/games/hex/generated/cover.png",
+      "content": "any",
+      "nameZh": "六边连线",
+      "pitchZh": "在 9×9 菱形棋盘上放釉面陶瓷六边形，连出一座连接己方两条对边的桥。不可能出现平局。",
       "hidden": true
     },
     {
@@ -1111,6 +1241,9 @@
         "accent": "#FF9F1C"
       },
       "cover": "assets/games/hottake/generated/cover.png",
+      "content": "en",
+      "nameZh": "观点温度计",
+      "pitchZh": "演播室屏幕上出现一个有争议的说法。大家秘密选择同意、不同意或看情况，并预测多数人会怎么选。",
       "hidden": true
     },
     {
@@ -1131,6 +1264,10 @@
         "accent": "#B5542D"
       },
       "cover": "assets/games/ladder/generated/cover.png",
+      "content": "en",
+      "nameZh": "单词天梯",
+      "pitchZh": "每次只改一个字母，把四个字母的起始单词变成目标单词，步数越少越好。",
+      "hideInZh": true,
       "hidden": true
     },
     {
@@ -1152,6 +1289,9 @@
         "accent": "#E76F51"
       },
       "cover": "assets/games/likely/generated/cover.png",
+      "content": "en",
+      "nameZh": "谁最可能",
+      "pitchZh": "出现一个轻松的“最……”题目，大家秘密投票给房间里的某个人，宝丽来风格的柱状图揭晓谁得票最多。",
       "hidden": true
     },
     {
@@ -1173,6 +1313,9 @@
         "accent": "#52B788"
       },
       "cover": "assets/games/mancala/generated/cover.png",
+      "content": "any",
+      "nameZh": "卵石坑",
+      "pitchZh": "经典的六坑播棋，核桃木棋盘配光滑的河石。逆时针播种，在自己的仓里连环再走，还能隔着棋盘吃子。",
       "hidden": true
     },
     {
@@ -1193,6 +1336,9 @@
         "accent": "#FF2E63"
       },
       "cover": "assets/games/quickdraw/generated/cover.png",
+      "content": "any",
+      "nameZh": "快枪对决",
+      "pitchZh": "把手机平放在桌子中间，每人守一个角落。只在真正的绿色信号亮起时才点，别被假闪光骗了！",
       "hidden": true
     },
     {
@@ -1235,6 +1381,7 @@
         {
           "key": "lang",
           "label": "Language",
+          "def": "both",
           "choices": [
             {
               "v": "both",
@@ -1250,7 +1397,10 @@
             }
           ]
         }
-      ]
+      ],
+      "content": "both",
+      "nameZh": "知识大比拼",
+      "pitchZh": "在自己的手机上抢答，中英双语。答得越快，得分越高。"
     },
     {
       "id": "skull",
@@ -1271,6 +1421,9 @@
         "accent": "#E05263"
       },
       "cover": "assets/games/skull/generated/cover.png",
+      "content": "any",
+      "nameZh": "荆棘与玫瑰",
+      "pitchZh": "每人有三个玫瑰杯垫和一个荆棘杯垫。把杯垫面朝下放好，再叫出你能翻开几个而不碰到荆棘。",
       "hidden": true
     },
     {
@@ -1330,6 +1483,9 @@
         }
       ],
       "cover": "assets/games/timeline/generated/cover.png",
+      "content": "en",
+      "nameZh": "编年线",
+      "pitchZh": "轮流把一项发明、一部电影或一个历史事件放到共享时间线上正确的位置，放错就失去一条命。",
       "hidden": true
     },
     {
@@ -1351,6 +1507,9 @@
         "accent": "#D94E3B"
       },
       "cover": "assets/games/ultgrid/generated/cover.png",
+      "content": "any",
+      "nameZh": "终极九宫格",
+      "pitchZh": "九个嵌套的井字棋盘排成 3×3。你下的位置决定对手下一步要去哪个小棋盘。连赢三个小棋盘者夺得大棋盘。",
       "hidden": true
     },
     {
@@ -1372,6 +1531,9 @@
         "accent": "#E5A93C"
       },
       "cover": "assets/games/wager/generated/cover.png",
+      "content": "en",
+      "nameZh": "估数下注",
+      "pitchZh": "大家猜一个令人意外的数字事实，猜测值在“下注垫”上排好序，再用筹码押哪个最接近且不超过。",
       "hidden": true
     }
   ]

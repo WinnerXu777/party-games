@@ -795,7 +795,8 @@ function main() {
     bank: [{key: "target", label: "Target score", choices: [{v: 3000, label: "3,000"}, {v: 2000, label: "2,000 (quick)"}, {v: 5000, label: "5,000 (long)"}]}],
     fence: [{key: "size", label: "Meadow size", choices: [{v: 5, label: "5 by 5"}, {v: 4, label: "4 by 4 (quick)"}, {v: 6, label: "6 by 6 (long)"}]}],
     drop: [{key: "specials", label: "Special discs (Anvil and Shifter)", choices: [{v: true, label: "On"}, {v: false, label: "Off"}]}],
-    quiz: [{key: "rounds", label: "Rounds", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}, {v: 15, label: "15 (long)"}]}, {key: "lang", label: "Language", choices: [{v: "both", label: "English and Chinese"}, {v: "en", label: "English"}, {v: "zh", label: "Chinese"}]}],
+    odd: [{key: "lang", label: "Words", choices: [{v: "en", label: "English"}, {v: "zh", label: "Chinese"}]}],
+    quiz: [{key: "rounds", label: "Rounds", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}, {v: 15, label: "15 (long)"}]}, {key: "lang", label: "Language", def: "both", choices: [{v: "both", label: "English and Chinese"}, {v: "en", label: "English"}, {v: "zh", label: "Chinese"}]}],
     clock: [{key: "targetScore", label: "Points to win", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 8, label: "8 (long)"}]}, {key: "fadeAfterMs", label: "Dial fades after", choices: [{v: 2000, label: "2 seconds"}, {v: 1000, label: "1 second (hard)"}, {v: 3000, label: "3 seconds (easy)"}]}],
     beat: [{key: "lives", label: "Lives each", choices: [{v: 1, label: "1 (sudden death)"}, {v: 2, label: "2"}, {v: 3, label: "3 (relaxed)"}]}, {key: "bpm", label: "Tempo", choices: [{v: 120, label: "Medium"}, {v: 90, label: "Slow"}, {v: 150, label: "Fast"}]}],
     auction: [{key: "rounds", label: "Lots", choices: [{v: 8, label: "8 lots"}, {v: 6, label: "6 lots (quick)"}, {v: 10, label: "10 lots"}, {v: 12, label: "12 lots (long)"}]}, {key: "startingCoins", label: "Starting coins", choices: [{v: 100, label: "100"}, {v: 60, label: "60 (tight)"}, {v: 150, label: "150 (loose)"}]}],
@@ -820,6 +821,8 @@ function main() {
   });
   const META = {bank: {pitch: "Roll, set aside, and decide whether to bank. Bust and you lose the turn."}, fence: {pitch: "Draw fences on a grid of posts. Close a field to claim it and go again."}, drop: {pitch: "Four in a row with a twist: each player has an Anvil and a Shifter."}, quiz: {pitch: "Fast questions on your own phone, in English and Chinese. Quicker right answers score more.", accent: "#FFD23F"}};
   registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; if (r.id === "potato") r.theme.bg = "#C45222"; });   // the home page draws white text on this; the art palette keeps the brighter orange
+  const ZH = require("./zh-games.js");
+  registry.forEach(r => { const z = ZH[r.id]; r.content = (z && z.content) || "any"; if (z) { r.nameZh = z.name; r.pitchZh = z.pitch; if (z.hideInZh) r.hideInZh = true; } });
   const f = path.join(ROOT, "games.json");
   let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
   registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover && !/\.webp$/.test(r.cover || "")) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });

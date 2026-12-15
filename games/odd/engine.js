@@ -9,9 +9,12 @@
 (function (root) {
 "use strict";
 
-const WORD_DATA = typeof require === "function"
-  ? require("./content/words.json")
-  : (root.GameContent || {})["odd/words"] || { packs: {} };
+const WORD_DATA = {                                    // the word pairs per language; a game picks one with options.lang
+  en: typeof require === "function" ? require("./content/words.json") : (root.GameContent || {})["odd/words"] || { packs: {} },
+  zh: typeof require === "function" ? require("./content/words-zh.json") : (root.GameContent || {})["odd/words-zh"] || { packs: {} }
+};
+const LANGS = ["en", "zh"], dataFor = lang => WORD_DATA[lang] || WORD_DATA.en;
+const FALLBACK = { en: [["Coffee", "Tea"], ["Pancake", "Waffle"]], zh: [["咖啡", "茶"], ["包子", "饺子"]] };
 
 function shuffle(arr, rng) {
   const a = arr.slice();
@@ -22,8 +25,8 @@ function shuffle(arr, rng) {
   return a;
 }
 
-function buildDeck(wordPack, rng) {
-  const packs = WORD_DATA.packs || {};
+function buildDeck(wordPack, rng, lang) {
+  const packs = dataFor(lang).packs || {};
   const list = [];
   if (wordPack && wordPack !== "general" && Array.isArray(packs[wordPack])) {
     for (const pair of packs[wordPack]) list.push([String(pair[0]), String(pair[1])]);
@@ -34,17 +37,17 @@ function buildDeck(wordPack, rng) {
       }
     }
   }
-  if (!list.length) list.push(["Coffee", "Tea"], ["Pancake", "Waffle"]);
+  if (!list.length) list.push(...(FALLBACK[lang] || FALLBACK.en));
   return shuffle(list, rng);
 }
 
 function normWord(w) {
-  return String(w == null ? "" : w).toLowerCase().replace(/[^a-z0-9]/g, "");
+  return String(w == null ? "" : w).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");     // letters and digits of any language (Chinese words included)
 }
 
-function dealRound(n, deck, wordPack, rng) {
+function dealRound(n, deck, wordPack, rng, lang) {
   let d = deck.slice();
-  if (!d.length) d = buildDeck(wordPack, rng);
+  if (!d.length) d = buildDeck(wordPack, rng, lang);
   const pair = d.pop();
   const flip = rng() < 0.5;
   const tableWord = flip ? pair[1] : pair[0];
@@ -58,17 +61,18 @@ function newGame(config, rng) {
   const n = Math.max(3, Math.min(10, (config && config.players) | 0 || 3));
   const rawNames = (config && config.names) || [];
   const names = Array.from({ length: n }, (_, i) => (rawNames[i] && String(rawNames[i]).trim()) || ("Player " + (i + 1)));
-  const o = Object.assign({ wordPack: "general", targetScore: 10, clueRounds: 2 }, config && config.options);
-  const packs = WORD_DATA.packs || {};
+  const o = Object.assign({ wordPack: "general", targetScore: 10, clueRounds: 2, lang: "en" }, config && config.options);
+  const lang = LANGS.includes(o.lang) ? o.lang : "en";
+  const packs = dataFor(lang).packs || {};
   const wordPack = (o.wordPack === "general" || Array.isArray(packs[o.wordPack])) ? o.wordPack : "general";
   const targetScore = Math.max(3, Math.min(25, Number(o.targetScore) || 10));
   const clueRounds = Math.max(1, Math.min(3, Number(o.clueRounds) || 2));
 
-  const dealt = dealRound(n, buildDeck(wordPack, rng), wordPack, rng);
+  const dealt = dealRound(n, buildDeck(wordPack, rng, lang), wordPack, rng, lang);
   return {
     n,
     names,
-    options: { wordPack, targetScore, clueRounds },
+    options: { wordPack, targetScore, clueRounds, lang },
     phase: "deal",
     round: 1,
     deck: dealt.deck,
@@ -105,6 +109,7 @@ function view(s, p) {
         ? firstUnvoted(s.votes)
         : s.turn,
     clueRound: s.clueRound,
+    lang: s.options.lang,
     seen: s.seen.slice(),
     voted: s.votes.map(x => x !== null),
     scores: s.scores.slice()
@@ -154,7 +159,7 @@ function actions(s, p) {
   }
   if (s.phase === "guess") {
     if (p !== s.odd) return [];
-    return [{ type: "guess", word: "Coffee" }, { type: "guess", word: "Tea" }];
+    return s.options.lang === "zh" ? [{ type: "guess", word: "咖啡" }, { type: "guess", word: "茶" }] : [{ type: "guess", word: "Coffee" }, { type: "guess", word: "Tea" }];
   }
   if (s.phase === "result") return p === 0 ? [{ type: "next" }] : [];
   return [];
@@ -275,7 +280,7 @@ function act(s, p, a, rng) {
     if (s.scores.some(sc => sc >= s.options.targetScore)) {
       return { state: Object.assign({}, s, { phase: "over", deadline: null }), events: [] };
     }
-    const dealt = dealRound(s.n, s.deck, s.options.wordPack, rng);
+    const dealt = dealRound(s.n, s.deck, s.options.wordPack, rng, s.options.lang);
     const ns = Object.assign({}, s, {
       phase: "deal",
       round: s.round + 1,
@@ -301,7 +306,7 @@ function autoplay(s, p) {
   if (s.phase === "clues" && p === s.turn) return { type: "clueDone" };
   if (s.phase === "discuss") return { type: "startVote" };
   if (s.phase === "vote" && s.votes[p] === null) return { type: "vote", target: (p + 1) % s.n };
-  if (s.phase === "guess" && p === s.odd) return { type: "guess", word: "Coffee" };
+  if (s.phase === "guess" && p === s.odd) return { type: "guess", word: s.options.lang === "zh" ? "咖啡" : "Coffee" };
   if (s.phase === "result") return { type: "next" };
   return null;
 }
@@ -311,8 +316,8 @@ function autoplay(s, p) {
    In `vote`, easy/medium pick a random suspect; hard tracks prior-round odd frequencies
    in `mem` to weight suspicion. If caught as odd, bots remember `myWord` from `deal`
    and guess its paired word from the word pack (hard 70%, medium 40%, easy 15%). */
-function findPartnerWord(word) {
-  const packs = WORD_DATA.packs || {};
+function findPartnerWord(word, lang) {
+  const packs = dataFor(lang).packs || {};
   const target = normWord(word);
   for (const k of Object.keys(packs)) {
     for (const pair of packs[k] || []) {
@@ -355,10 +360,10 @@ function botDecide(v, level, mem, rng) {
     return { type: "vote", target: legal[Math.floor(rng() * legal.length)] };
   }
   if (v.phase === "guess") {
-    const partner = mem && mem.myWord ? findPartnerWord(mem.myWord) : null;
+    const partner = mem && mem.myWord ? findPartnerWord(mem.myWord, v.lang) : null;
     const prob = level === "hard" ? 0.7 : level === "medium" ? 0.4 : 0.15;
     if (partner && rng() < prob) return { type: "guess", word: partner };
-    return { type: "guess", word: "Mystery" };
+    return { type: "guess", word: v.lang === "zh" ? "未知" : "Mystery" };
   }
   return null;
 }
@@ -380,7 +385,7 @@ const GameEngine = {
   },
   waitingOn,
   autoplay,
-  onlineOptions: ["wordPack", "targetScore", "clueRounds"],
+  onlineOptions: ["wordPack", "targetScore", "clueRounds", "lang"],
   botLevels: ["easy", "medium", "hard"],
   botDecide,
   botObserve
