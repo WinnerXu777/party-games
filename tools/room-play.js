@@ -34,6 +34,9 @@ const MOVES = {
     if (r < 0.45) { const h = p.locator('.tm-hint-btn:not([disabled])'); if (await h.count()) { await h.first().click(); await p.waitForTimeout(150); const o = p.locator('[data-hk]:visible'); const n = await o.count(); if (n) { await o.nth(Math.floor(Math.random() * n)).click(); const sh = p.locator('#btnSendHint'); if (await sh.count()) { await sh.click({ timeout: 2000 }); return true; } } } }
     const c = p.locator('[data-slot]'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click();
     const d = p.locator('#btnDiscardCard'); if (r < 0.8 && await d.count()) { await d.click({ timeout: 2000 }); return true; } const pl = p.locator('#btnPlayCard'); if (await pl.count()) { await pl.click({ timeout: 2000 }); return true; } return false; },
+  auction: async p => { const op = p.locator('#btnOpenBid'); if (await op.count()) { await op.click({ timeout: 2000 }); return true; }
+    const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click({ timeout: 2000 }); return true; }
+    const lk = p.locator('#btnLockBid'); if (await lk.count()) { const d = p.locator('[data-delta]'); if (await d.count() && Math.random() < 0.6) await d.nth(Math.floor(Math.random() * await d.count())).click(); await lk.click({ timeout: 2000 }); return true; } return false; },
   hex: async p => { const n = await p.locator('.hex-cell.empty').count(); if (!n) return false; await p.locator('.hex-cell.empty').nth(Math.floor(Math.random() * n)).click({ force: true }); return true; },
   mancala: async p => { const l = p.locator('.pit-btn.playable'); if (!(await l.count())) return false; await l.nth(Math.floor(Math.random() * await l.count())).click(); return true; },
   ultgrid: async p => { const l = p.locator('.cell-btn:not(:disabled)'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
@@ -51,7 +54,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
   for (let i = 0; i < maxSteps && !over; i++) {
     const bar = await a.textContent('#rs-bar', {timeout: 3000}).then(x => x.replace(/\s+/g, ' ')).catch(async e => { if (/lobby/.test(a.url()) && moves > 3) return 'Game over (host tapped Play Again)'; console.log('BAR GONE at step', i, 'moves', moves, a.url(), errs); process.exit(1); });
     if (/Game over/.test(bar)) { over = true; break; }
-    if (/Your turn/.test(bar) || game === 'skull' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
+    if (/Your turn/.test(bar) || game === 'skull' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
   }
   ok(over, game + ': game finished after ' + moves + ' human moves');
   if (over && /lobby/.test(a.url())) { ok(true, 'game ended and the room is back in the lobby'); } else if (over) { await a.screenshot({ path: SP + '/play_' + game + '.png' }); const b = await a.$('[data-rs=lobby]'); ok(!!b, 'host sees "Back to the lobby"'); await b.click(); await a.waitForURL(/lobby/); await a.waitForSelector('div.code'); ok(true, 'back in the lobby with the room'); }

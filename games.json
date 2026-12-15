@@ -556,7 +556,7 @@
       "name": "Blind Auction",
       "min": 3,
       "max": 8,
-      "status": "soon",
+      "status": "playable",
       "path": "games/auction/",
       "brief": "games/auction/BRIEF.md",
       "pitch": "Bid secretly on quirky luxury lots, cursed relics, and mystery crates — highest bidder wins the lot, but the player with the fewest coins left at the end is eliminated.",
@@ -569,6 +569,48 @@
         "ink": "#F5E9D3",
         "accent": "#D4AF37"
       },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Lots",
+          "choices": [
+            {
+              "v": 8,
+              "label": "8 lots"
+            },
+            {
+              "v": 6,
+              "label": "6 lots (quick)"
+            },
+            {
+              "v": 10,
+              "label": "10 lots"
+            },
+            {
+              "v": 12,
+              "label": "12 lots (long)"
+            }
+          ]
+        },
+        {
+          "key": "startingCoins",
+          "label": "Starting coins",
+          "choices": [
+            {
+              "v": 100,
+              "label": "100"
+            },
+            {
+              "v": 60,
+              "label": "60 (tight)"
+            },
+            {
+              "v": 150,
+              "label": "150 (loose)"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/auction/generated/cover.png",
       "hidden": true
     },

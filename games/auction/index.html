@@ -483,6 +483,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/lots.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script>
 (function () {
@@ -502,6 +504,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let fixturePhase = null;
   let fixtureData = null;
   let gateFor = null;
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
+  let bidRound = 0;
   let currentBid = 10;
   let prefs = { sound: true, reducedMotion: false };
 
@@ -590,6 +595,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function getActiveView() {
     if (fixtureMode && fixtureData) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "bid") {
       const nextP = (pub.hasBid || []).findIndex(b => !b);
@@ -599,8 +605,18 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     return pub;
   }
 
+  function playSounds(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "lotRevealed") sfx.curtain();
+      if (ev.type === "bidLocked") sfx.coin();
+      if (ev.type === "gavelFall") { if (ev.status === "cursed") sfx.curse(); else sfx.gavel(); }
+      if (ev.type === "auctionOver") sfx.fanfare();
+    });
+  }
+
   function doAct(p, action) {
     showErr("");
+    if (inGameRoom()) { game.act(game.me, action); return; }
     if (fixtureMode) {
       if (action.type === "openBidding") { sfx.curtain(); loadFixture("bid"); }
       else if (action.type === "bid") { sfx.coin(); loadFixture("gavel"); }
@@ -612,12 +628,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const prevPhase = game.view(null).phase;
       const events = game.act(p, action);
       saveLocal();
-      (events || []).forEach(ev => {
-        if (ev.type === "lotRevealed") sfx.curtain();
-        if (ev.type === "bidLocked") sfx.coin();
-        if (ev.type === "gavelFall") { if (ev.status === "cursed") sfx.curse(); else sfx.gavel(); }
-        if (ev.type === "auctionOver") sfx.fanfare();
-      });
+      playSounds(events);
       const vNow = game.view(null);
       if (vNow.phase === "bid") {
         const nextP = (vNow.hasBid || []).findIndex(b => !b);
@@ -777,7 +788,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const pCount = (v.coins || names).length;
     const pname = i => (game ? game.names[i] : names[i]) || ("Bidder " + (i + 1));
 
-    if (v.phase === "bid" && gateFor != null) {
+    const room = inGameRoom();
+    if (!room && v.phase === "bid" && gateFor != null) {
       renderGate(gateFor);
       return;
     }
@@ -807,6 +819,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (v.phase === "bid") {
       const me = typeof v.me === "number" ? v.me : 0;
+      if (room && v.myBid != null) {
+        const waiting = v.hasBid.map((b, i) => (b ? -1 : i)).filter(i => i >= 0);
+        $app.innerHTML = `
+          <div class="card">
+            ${renderLotCard(v.lot, v.round, v.totalRounds)}
+            <div class="purse-box"><span>Your sealed bid</span><span class="coin-pill" style="font-size:18px">◉ ${v.myBid}</span></div>
+            <p class="small muted center" style="margin:12px 0 0">Waiting for ${waiting.map(pname).map(esc).join(", ")}…</p>
+          </div>`;
+        return;
+      }
+      if (room && bidRound !== v.round) { bidRound = v.round; currentBid = Math.min(10, v.coins[me] || 0); }
       const purse = v.coins[me] || 0;
       if (currentBid > purse) currentBid = purse;
       if (currentBid < 0) currentBid = 0;
@@ -936,8 +959,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>`).join("")}
         </div>
 
-        <button class="full" id="btnPlayAgain">Host Another Auction</button>`;
-      document.getElementById("btnPlayAgain").onclick = () => {
+        ${room ? "" : `<button class="full" id="btnPlayAgain">Host Another Auction</button>`}`;
+      const again = document.getElementById("btnPlayAgain");
+      if (again) again.onclick = () => {
         if (game) { game.restart(); saveLocal(); render(); }
         else { fixtureMode = false; fixtureData = null; render(); }
       };
@@ -969,12 +993,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
   document.getElementById("btnRestart").onclick = () => {
+    if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
     clearLocal(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
     closeSheet("settingsSheet"); render();
   };
 
   // Restore saved game if engine exists
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "auction") {
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "auction") {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
@@ -984,7 +1009,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "auction" && window.RoomShell &&
+    RoomShell.boot("auction", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { playSounds(ev); render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>
