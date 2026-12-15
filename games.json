@@ -422,7 +422,7 @@
       "name": "Hold'em Night",
       "min": 2,
       "max": 8,
-      "status": "soon",
+      "status": "playable",
       "path": "games/holdem/",
       "brief": "games/holdem/BRIEF.md",
       "pitch": "Texas hold'em with play chips. Two hole cards, five on the table, best five-card hand wins the pot. Fill empty seats with computer players.",
