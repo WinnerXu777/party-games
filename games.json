@@ -818,6 +818,46 @@
       "hidden": true
     },
     {
+      "id": "glowpath",
+      "name": "Glowpath",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/glowpath/",
+      "brief": "games/glowpath/BRIEF.md",
+      "pitch": "A lamplighter runs through a cave at night for one minute, three lanes wide. Dodge stones and pillars, leap the chasms, gather embers. Every light that goes out makes the cave darker. Everyone runs the same cave at the same time; the most light wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#0E1B2C",
+        "ink": "#FFF3D6",
+        "accent": "#FFB84D"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Run length",
+          "choices": [
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
       "id": "hex",
       "name": "Hex Chain",
       "min": 2,

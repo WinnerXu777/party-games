@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "game": "Glowpath",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/glowpath/generated",
+  "raw_dir": "assets/games/glowpath/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Hand-painted mobile-game art for a cosy night-cave runner: deep blue-black cave (#0E1B2C), warm amber lantern light (#FFB84D), teal glow-crystals (#3FD0C9), soft rounded shapes, clean silhouettes readable at 64 px, one light source from the lantern at the lower middle, consistent outline weight across the set. Original characters and shapes.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "glow_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Glowpath\" spelled exactly in chunky rounded amber lettering with a soft glow, over a night cave seen down three glowing lanes, a tiny lamplighter running with a lantern, teal crystals on the walls, a few floating embers. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "glow_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Glowpath\" in chunky rounded amber lettering with a soft warm glow and a tiny lantern replacing the dot of the letter after the g. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "glow_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Portrait phone background: the far end of a long cave tunnel, a warm amber glow in the distance at about one third of the height, dark stalactite silhouettes along the top edge, calm and low contrast in the middle, teal crystals faintly lit on both sides. No text, no characters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Behind the setup and result screens; the run itself draws its own cave."
+    },
+    {
+      "id": "glow_runner",
+      "path": "runner.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The lamplighter seen from behind and slightly above, mid-stride: small round body in a teal coat, brown pointed hat, holding a short staff with a glowing amber lantern out to the right. Chunky friendly shapes. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "The runner on the track. One frame; see runner_run for the run cycle."
+    },
+    {
+      "id": "glow_runner_run",
+      "path": "runner_run.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        1536,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal sprite sheet of exactly 6 separate frames in one row, evenly spaced, of the same lamplighter as the reference running (a full stride cycle), seen from behind and slightly above, same size and colours in every frame. Aspect 6:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Run cycle, 6 frames.",
+      "frames": 6,
+      "reference": "runner.png"
+    },
+    {
+      "id": "glow_runner_jump",
+      "path": "runner_jump.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The same lamplighter as the reference, mid-jump with knees tucked and the lantern swinging out, seen from behind and slightly above. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Jump pose.",
+      "reference": "runner.png"
+    },
+    {
+      "id": "glow_rock",
+      "path": "rock.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A low rounded grey-blue cave stone with a lighter top edge and a few mossy patches, seen from the front and slightly above. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Obstacle you jump over."
+    },
+    {
+      "id": "glow_pillar",
+      "path": "pillar.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        512
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A tall narrow stone pillar with glowing teal crystals growing from its sides, seen from the front, flat base. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Obstacle you cannot jump. Tall (1:2)."
+    },
+    {
+      "id": "glow_gap",
+      "path": "gap.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A dark chasm opening in a stone path seen from slightly above: black inside, a thin teal glow along the broken rim. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Drawn stretched across the lane."
+    },
+    {
+      "id": "glow_ember",
+      "path": "ember.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small glowing ember: a warm yellow-white core with an orange halo, round and soft. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Collectible, worth 4 points."
+    },
+    {
+      "id": "glow_oil",
+      "path": "oil.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small teal glass flask of lantern oil with a cork, a bright highlight, glowing softly. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Collectible: one more light."
+    },
+    {
+      "id": "glow_lamp_on",
+      "path": "lamp_on.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        96,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small lit lantern icon, amber glass, warm glow. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "HUD: a light that is still burning."
+    },
+    {
+      "id": "glow_lamp_off",
+      "path": "lamp_off.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        96,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The same small lantern icon but dark and grey-blue, no glow. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "HUD: a light that went out."
+    },
+    {
+      "id": "glow_wall",
+      "path": "wall_strip.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1024,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "A seamless horizontal strip of dark cave wall with stalagmites and a few glowing teal crystals, flat shapes, low contrast, nothing in the centre. Aspect 2:1.",
+      "notes": "Side walls of the run; repeats sideways.",
+      "seamless": "mirror"
+    }
+  ],
+  "sfx": [
+    "jump_whoosh",
+    "ember_pickup (bright short chime)",
+    "hit_thud",
+    "oil_pickup (warm rising tone)",
+    "countdown_tick",
+    "go_chime",
+    "finish_fanfare",
+    "ambient_cave (quiet loop)"
+  ]
+}
