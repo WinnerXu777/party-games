@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "game": "Echo Chamber",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/echo/generated",
+  "raw_dir": "assets/games/echo/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative.",
+  "style": "Acoustic neon synth chamber: deep midnight indigo, four luminous geometric sound pads in rose, cyan, amber gold and violet, concentric soundwave rings. Polished mobile-game art, readable at 64 px. Palette anchored on #0D0F1A, #F43F5E, #06B6D4 and #F59E0B.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, cropped subject, border or frame",
+  "tiers": {
+    "1": "Cover, logo and background."
+  },
+  "assets": [
+    {
+      "id": "echo_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for a party-game site: the title \"Echo Chamber\" spelled exactly in bold geometric sans lettering at the top, over four glowing square synth pads in rose, cyan, gold and violet emitting soft soundwave rings on midnight indigo. Strong silhouette at 170 px."
+    },
+    {
+      "id": "echo_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Echo Chamber\" in bold Space Grotesk style in #F8FAFC and #06B6D4 with slight depth. Wide image 3:1, centered on flat solid #FF00FF chroma-key background."
+    },
+    {
+      "id": "echo_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background: deep midnight indigo #0D0F1A with faint concentric acoustic soundwave arcs near the edges, calm and low contrast in the middle where game UI sits. No text, no characters."
+    }
+  ]
+}
