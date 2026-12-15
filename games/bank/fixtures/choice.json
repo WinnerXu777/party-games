@@ -1,0 +1,18 @@
+{
+  "id": "bank",
+  "phase": "choice",
+  "me": 0,
+  "turn": 0,
+  "names": ["Nadia", "Kieran", "Tessa"],
+  "target": 3000,
+  "scores": [1250, 900, 1400],
+  "turnPoints": 850,
+  "diceLeft": 2,
+  "tray": [],
+  "keptThisTurn": [[4, 4, 4, 1], [5]],
+  "finalRound": false,
+  "finalTriggeredBy": null,
+  "lastEvent": "Nadia locked +450 (850 in haul).",
+  "winner": null,
+  "winners": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "bank",
+  "phase": "over",
+  "me": 0,
+  "turn": 2,
+  "names": ["Nadia", "Kieran", "Tessa"],
+  "target": 3000,
+  "scores": [3350, 2700, 3100],
+  "turnPoints": 0,
+  "diceLeft": 6,
+  "tray": [],
+  "keptThisTurn": [],
+  "finalRound": true,
+  "finalTriggeredBy": 0,
+  "lastEvent": "Nadia wins the vault with 3350!",
+  "winner": 0,
+  "winners": [0]
+}

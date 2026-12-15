@@ -1,0 +1,18 @@
+{
+  "id": "bank",
+  "phase": "picking",
+  "me": 0,
+  "turn": 0,
+  "names": ["Nadia", "Kieran", "Tessa"],
+  "target": 3000,
+  "scores": [1250, 900, 1400],
+  "turnPoints": 300,
+  "diceLeft": 6,
+  "tray": [1, 4, 4, 4, 5, 2],
+  "keptThisTurn": [[1, 1, 1]],
+  "finalRound": false,
+  "finalTriggeredBy": null,
+  "lastEvent": "Nadia rolled 6 dice. Pick scoring dice to keep.",
+  "winner": null,
+  "winners": []
+}
