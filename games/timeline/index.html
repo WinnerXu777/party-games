@@ -294,6 +294,9 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/events.js"></script>
+<script src="./engine.js"></script>
 <script>
 (function () {
   "use strict";
@@ -567,7 +570,8 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     clearSave(); game = null; fixtureMode = false; fixtureData = null; render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "timeline") {
+  const roomMode = new URLSearchParams(location.search).has("room");
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "timeline") {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
@@ -576,7 +580,9 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       }
     } catch (e) {}
   }
-  render();
+  // room play (friends and computers on their own phones): the room supplies the game and the shell adds the room bar
+  const inRoom = roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "timeline" && window.RoomShell && RoomShell.boot("timeline", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>

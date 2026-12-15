@@ -39,6 +39,10 @@ Per game:
 
 - **Dune Derby**: hard bots estimate odds by playing the rest of the leg (and the race) out many times with the real rules from the public state, then pick the action with the best expected coins (leg bet, race bet, tile, or roll). Medium uses far fewer, leg-only look-aheads and skips risky race bets. Easy rolls about half the time and otherwise bets or places tiles by gut feel.
 - **Midnight Manor**: easy keeps a basic notebook and accuses only when sure; medium adds simple elimination from what others show and heads for rooms it has not covered; hard tracks every pass and every "someone showed a card" clue, works out which cards can still be in the case file, plans suggestions to learn the most, and accuses the moment it is sure (or very likely).
+- **Pebble Pit (mancala)**: a real look-ahead over the rules: easy 1 move deep (and often random), medium 4, hard 9 with alpha-beta, preferring extra turns and captures.
+- **Hex Chain**: scores a position by how many more tiles each side needs for its chain (cheapest route, enemy tiles block). Easy plays near the action with noise, medium plays the best one-move gain, hard looks three moves ahead over the best candidates. Bots use the pie rule: they swap a strong opening tile and open modestly themselves.
+- **Ultimate Grid**: easy takes a small board when it can and blocks the obvious; medium and hard run Monte Carlo tree search (350 and 4000 playouts).
+- **Timeline Jam**: the computer "remembers" each year with an error (easy about 45 years off, medium 12, hard 3) and places the card by what it remembers. It only knows the title shown on the card.
 
 ## 4. How bots are tested
 

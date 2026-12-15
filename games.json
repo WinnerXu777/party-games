@@ -393,6 +393,396 @@
         "ink": "#FFFFFF",
         "accent": "#FFD93D"
       }
+    },
+    {
+      "id": "auction",
+      "name": "Blind Auction",
+      "min": 3,
+      "max": 8,
+      "status": "soon",
+      "path": "games/auction/",
+      "brief": "games/auction/BRIEF.md",
+      "pitch": "Bid secretly on quirky luxury lots, cursed relics, and mystery crates — highest bidder wins the lot, but the player with the fewest coins left at the end is eliminated.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#141824",
+        "ink": "#F5E9D3",
+        "accent": "#D4AF37"
+      },
+      "cover": "assets/games/auction/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "beat",
+      "name": "Beat Echo",
+      "min": 2,
+      "max": 8,
+      "status": "soon",
+      "path": "games/beat/",
+      "brief": "games/beat/BRIEF.md",
+      "pitch": "A Simon-says 1980s pocket drum & synth machine: 6 glowing neon pads play a beat sequence; the active player repeats the sequence from memory and taps one new pad to extend the groove for the next player.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#1A1025",
+        "ink": "#F4F1FF",
+        "accent": "#00F5D4"
+      },
+      "cover": "assets/games/beat/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "circuit",
+      "name": "Circuit Out",
+      "min": 1,
+      "max": 1,
+      "status": "soon",
+      "path": "games/circuit/",
+      "brief": "games/circuit/BRIEF.md",
+      "pitch": "A 5x5 glowing printed-circuit board where every node you tap toggles itself and its four orthogonal neighbors. Power down every active node in the fewest moves.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#0B1F17",
+        "ink": "#D8F3DC",
+        "accent": "#52FF9A"
+      },
+      "cover": "assets/games/circuit/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "clock",
+      "name": "Stop the Clock",
+      "min": 2,
+      "max": 12,
+      "status": "soon",
+      "path": "games/clock/",
+      "brief": "games/clock/BRIEF.md",
+      "pitch": "A target duration appears (e.g. 7.00s). Tap Start, watch the Swiss chronograph fade invisible after 2 seconds, and tap Stop as close to the target as possible. Closest wins the round.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#161A1E",
+        "ink": "#F2F4F7",
+        "accent": "#E63946"
+      },
+      "cover": "assets/games/clock/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "deepsea",
+      "name": "Deep Sea Greed",
+      "min": 2,
+      "max": 6,
+      "status": "soon",
+      "path": "games/deepsea/",
+      "brief": "games/deepsea/BRIEF.md",
+      "pitch": "Shared submarine oxygen tank (`25 O2`). Dive deeper down a path of treasure tiles, pick up treasure or turn back to the sub; carrying treasure drains shared oxygen faster each turn.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#091E2C",
+        "ink": "#DDF3F5",
+        "accent": "#F4B942"
+      },
+      "cover": "assets/games/deepsea/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "fakenews",
+      "name": "Fake News Bureau",
+      "min": 3,
+      "max": 10,
+      "status": "soon",
+      "path": "games/fakenews/",
+      "brief": "games/fakenews/BRIEF.md",
+      "pitch": "An obscure real fact or rare word appears on the wire; everyone secretly writes a convincing fake answer; mixed with the real truth, players vote on which one is real.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#F2E8D5",
+        "ink": "#1C1917",
+        "accent": "#B91C1C"
+      },
+      "cover": "assets/games/fakenews/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "fib",
+      "name": "Two Truths & a Fib",
+      "min": 3,
+      "max": 10,
+      "status": "soon",
+      "path": "games/fib/",
+      "brief": "games/fib/BRIEF.md",
+      "pitch": "The active Storyteller privately enters 2 true statements and 1 fib (with optional starter ideas). The 3 statements shuffle onto gold-foil scratch tickets, everyone votes on which ticket is the fib, and a tap-to-scratch foil reveal exposes the fib!",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#1D352D",
+        "ink": "#FDF8EC",
+        "accent": "#F4C430"
+      },
+      "cover": "assets/games/fib/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "hex",
+      "name": "Hex Chain",
+      "min": 2,
+      "max": 2,
+      "status": "playable",
+      "path": "games/hex/",
+      "brief": "games/hex/BRIEF.md",
+      "pitch": "Place glazed ceramic hex tiles on a 9x9 diamond board to forge an unbroken bridge between your two opposite edges. Draws are mathematically impossible.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#132A3E",
+        "ink": "#FDF6E3",
+        "accent": "#E07A5F"
+      },
+      "cover": "assets/games/hex/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "hottake",
+      "name": "Hot Take Meter",
+      "min": 3,
+      "max": 12,
+      "status": "soon",
+      "path": "games/hottake/",
+      "brief": "games/hottake/BRIEF.md",
+      "pitch": "A quirky debate statement hits the studio screen. Everyone secretly locks in Agree / Disagree / Depends AND predicts what the room majority will pick, then an animated split meter awards points for sharp room-reading.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#1B1035",
+        "ink": "#FFF6E5",
+        "accent": "#FF9F1C"
+      },
+      "cover": "assets/games/hottake/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "ladder",
+      "name": "Word Ladder",
+      "min": 1,
+      "max": 1,
+      "status": "soon",
+      "path": "games/ladder/",
+      "brief": "games/ladder/BRIEF.md",
+      "pitch": "Morph a 4-letter start word into the target word by changing exactly one letter per rung, using only valid English words, in as few steps as possible.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#F5EFE2",
+        "ink": "#2B1D12",
+        "accent": "#B5542D"
+      },
+      "cover": "assets/games/ladder/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "likely",
+      "name": "Most Likely To...",
+      "min": 3,
+      "max": 12,
+      "status": "soon",
+      "path": "games/likely/",
+      "brief": "games/likely/BRIEF.md",
+      "pitch": "A lighthearted superlative prompt appears, everyone secretly votes for a player in the room, and an animated Polaroid bar chart reveals who takes home the crown.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#FAF3E8",
+        "ink": "#2B2118",
+        "accent": "#E76F51"
+      },
+      "cover": "assets/games/likely/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "mancala",
+      "name": "Pebble Pit",
+      "min": 2,
+      "max": 2,
+      "status": "playable",
+      "path": "games/mancala/",
+      "brief": "games/mancala/BRIEF.md",
+      "pitch": "Classic 6-pit Mancala carved in walnut wood with smooth river stones. Sow counter-clockwise, chain extra turns in your store, and capture across the board.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#2D1E17",
+        "ink": "#F6EBD8",
+        "accent": "#52B788"
+      },
+      "cover": "assets/games/mancala/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "quickdraw",
+      "name": "Quick Draw Duel",
+      "min": 2,
+      "max": 4,
+      "status": "soon",
+      "path": "games/quickdraw/",
+      "brief": "games/quickdraw/BRIEF.md",
+      "pitch": "Place the phone flat in the middle of the table with 2–4 corner tap zones. Wait for the TRUE green laser signal — ignoring decoy fake-out flashes! First tap scores +1; a false start loses a point.",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#0A0F1C",
+        "ink": "#E6F1FF",
+        "accent": "#FF2E63"
+      },
+      "cover": "assets/games/quickdraw/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "skull",
+      "name": "Skull & Rose",
+      "min": 3,
+      "max": 6,
+      "status": "soon",
+      "path": "games/skull/",
+      "brief": "games/skull/BRIEF.md",
+      "pitch": "Each player has 3 rose coasters and 1 skull coaster; place coasters face down, then bid how many coasters you can flip without hitting a skull.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#1C1427",
+        "ink": "#F9EFE6",
+        "accent": "#E05263"
+      },
+      "cover": "assets/games/skull/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "timeline",
+      "name": "Timeline Jam",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/timeline/",
+      "brief": "games/timeline/BRIEF.md",
+      "pitch": "Players take turns placing an invention, movie, or historical event into the right slot on a shared chronological timeline; wrong placement loses a life.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#231F20",
+        "ink": "#F6EFE2",
+        "accent": "#D4A359"
+      },
+      "roomOptions": [
+        {
+          "key": "lives",
+          "label": "Lives each",
+          "choices": [
+            {
+              "v": 2,
+              "label": "2 (hard)"
+            },
+            {
+              "v": 3,
+              "label": "3"
+            },
+            {
+              "v": 4,
+              "label": "4 (relaxed)"
+            }
+          ]
+        },
+        {
+          "key": "targetScore",
+          "label": "Points to win",
+          "choices": [
+            {
+              "v": 6,
+              "label": "6"
+            },
+            {
+              "v": 8,
+              "label": "8"
+            },
+            {
+              "v": 12,
+              "label": "12"
+            }
+          ]
+        }
+      ],
+      "cover": "assets/games/timeline/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "ultgrid",
+      "name": "Ultimate Grid",
+      "min": 2,
+      "max": 2,
+      "status": "playable",
+      "path": "games/ultgrid/",
+      "brief": "games/ultgrid/BRIEF.md",
+      "pitch": "Nine nested Tic-Tac-Toe boards in a 3x3 grid. Where you play sends your opponent to the matching mini-board. Win three mini-boards in a row to claim the blueprint.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#F4F1EA",
+        "ink": "#1B263B",
+        "accent": "#D94E3B"
+      },
+      "cover": "assets/games/ultgrid/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "wager",
+      "name": "Ballpark Wager",
+      "min": 3,
+      "max": 12,
+      "status": "soon",
+      "path": "games/wager/",
+      "brief": "games/wager/BRIEF.md",
+      "pitch": "Everyone guesses a surprising numerical fact; guesses sort on a betting mat; players wager chips on which guess is closest without going over.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#1E2D24",
+        "ink": "#F5F0E1",
+        "accent": "#E5A93C"
+      },
+      "cover": "assets/games/wager/generated/cover.png",
+      "hidden": true
     }
   ]
 }

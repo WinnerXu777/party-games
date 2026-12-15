@@ -666,6 +666,32 @@ function main() {
     for (const d of ["raw", "generated"]) { const f = path.join(ROOT, "assets", "games", g.id, d, ".gitkeep"); if (!fs.existsSync(f)) w(f, ""); }
     registry.push({id: g.id, name: g.name, min: g.min, max: g.max, status: "soon", path: `games/${g.id}/`, brief: `games/${g.id}/BRIEF.md`, pitch: g.pitch, modes: g.modes, roomOptions: g.roomOptions, theme: {name: g.theme.name, bg: g.theme.bg, ink: g.theme.ink, accent: g.theme.accent}});
   });
+  /* games Antigravity added with their own BRIEF.md (not in the data above): read the registry entry from the brief */
+  const known = new Set(G.map(g => g.id)), builtPaths = new Set(PLAYABLE.map(p => p.path));
+  for (const id of fs.readdirSync(path.join(ROOT, "games")).sort()) {
+    const bf = path.join(ROOT, "games", id, "BRIEF.md");
+    if (known.has(id) || builtPaths.has(`games/${id}/`) || !fs.existsSync(bf) || !fs.existsSync(path.join(ROOT, "games", id, "index.html"))) continue;
+    const b = fs.readFileSync(bf, "utf8"), pl = /\*\*Players:\*\*\s*(\d+)(?:\s*to\s*(\d+))?/.exec(b), col = k => { const m = new RegExp("\\|\\s*" + k + "\\s*\\|\\s*`(#[0-9A-Fa-f]{3,8})`").exec(b); return m && m[1]; };
+    const lines = b.split("\n"), at = lines.findIndex(l => l.startsWith("**Owner split:**")), pitch = at >= 0 ? (lines.slice(at + 1).find(l => l.trim()) || "").trim() : "";
+    registry.push({id, name: (/^#\s+(.+)$/m.exec(b) || [0, id])[1].trim(), min: pl ? +pl[1] : 2, max: pl ? +(pl[2] || pl[1]) : 8, status: "soon", path: `games/${id}/`, brief: `games/${id}/BRIEF.md`, pitch,
+      modes: /own phones/.test(b) ? ["pass", "room"] : ["pass"], theme: {bg: col("Background") || "#222", ink: col("Text") || "#fff", accent: col("Accent") || "#ccc"}});
+  }
+  /* a game is playable when its page and its rules engine both exist, and it is a room game when its page follows the room (platform/room-shell.js) */
+  const ROOM_OPTIONS = {
+    timeline: [{key: "lives", label: "Lives each", choices: [{v: 2, label: "2 (hard)"}, {v: 3, label: "3"}, {v: 4, label: "4 (relaxed)"}]}, {key: "targetScore", label: "Points to win", choices: [{v: 6, label: "6"}, {v: 8, label: "8"}, {v: 12, label: "12"}]}]
+  };
+  registry.forEach(r => {
+    if (PLAYABLE.some(p => p.id === r.id)) return;                       // hand-built entries keep their own settings
+    const dir = path.join(ROOT, "games", r.id), page = path.join(dir, "index.html");
+    if (fs.existsSync(path.join(dir, "engine.js")) && fs.existsSync(page)) {
+      r.status = "playable";
+      const html = fs.readFileSync(page, "utf8");
+      r.modes = ["pass"].concat(/room-shell\.js|resumeRoom/.test(html) ? ["room"] : []);
+      if (ROOM_OPTIONS[r.id]) r.roomOptions = ROOM_OPTIONS[r.id]; else if (G.find(g => g.id === r.id) && G.find(g => g.id === r.id).roomOptions) r.roomOptions = G.find(g => g.id === r.id).roomOptions;
+    }
+    const cov = `assets/games/${r.id}/generated/cover.png`;
+    if (fs.existsSync(path.join(ROOT, cov)) && !r.cover) r.cover = cov;
+  });
   const f = path.join(ROOT, "games.json");
   let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
   registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });

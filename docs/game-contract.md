@@ -51,6 +51,10 @@ game.view(p)  game.actions(p)  game.act(p, action)  game.subscribe(fn)  game.isO
 
 A game is available online when `games/<id>/engine.js` exists and its page follows the room (below). Midnight Manor is the reference (`games/manor/index.html`, "online rooms" section).
 
+### Room play with a few lines: `platform/room-shell.js`
+
+A pass-the-phone page can join rooms by calling `RoomShell.boot("<id>", game => {...})` (see the header of `platform/room-shell.js`). It returns true when the URL has `?room=CODE` and hands the page a `createLocal`-shaped `game` backed by the room, so the page's own rendering keeps working. The shell also adds the room bar (code, whose turn, connection, Leave, host's "Back to the lobby") and does the lobby redirects of the contract below. `games/hex/index.html` is the smallest example. Games with secrets still need their own pass-the-phone gates skipped in room mode (the phone is one fixed seat).
+
 ### The shared lobby (`lobby/index.html`)
 
 A room is a group of friends first; the game is picked inside it. The lobby owns make/join, the code and invite link, the people list, the game picker (from `games.json`: a game is pickable online when the server has its `engine.js`) and Start. Per-game host options come from `roomOptions` in `games.json` (`[{key, label, choices:[{v,label}]}]`, and the engine lists the same keys in `onlineOptions`).

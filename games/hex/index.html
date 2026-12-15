@@ -392,6 +392,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script>
 (() => {
@@ -867,7 +868,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     render();
   };
 
-  if (hasEngine()) {
+  const roomMode = new URLSearchParams(location.search).has("room");
+  if (hasEngine() && !roomMode) {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -877,7 +879,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  // room play (friends and computers on their own phones): the room supplies the game and the shell adds the room bar
+  const inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { if (typeof handleEvents === "function") handleEvents(ev); render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>
