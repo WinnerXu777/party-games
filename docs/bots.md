@@ -51,6 +51,27 @@ Per game:
 - Strength order is checked on real runs: hard beats medium beats easy by a clear margin over a few hundred games.
 - A room with bots is run end to end through the server.
 
+## 5. The bots we have, and what each level does
+
+Every engine's own file has the full note above its `botDecide`. In short (strength numbers are from `tools/test-engines.js` and each game's `test-engine.js`):
+
+| Game | easy | medium | hard |
+|---|---|---|---|
+| Liar's Dice (`dice`) | bids what it holds | plays the odds, calls on evidence | reads the table's bids, bluffs a little |
+| Hidden Fleet (`fleet`) | random shots, finishes a ship it finds | checkerboard hunt, follows a line | counts every placement that still fits, fires at the likeliest square |
+| Skull & Rose (`skull`) | cautious, never bluffs | bids on odds | adds occasional bluffs (wins of 450: 70 / 121 / 259) |
+| Crazy Eights Plus (`eights`) | any legal card | keeps the commonest suit | plans suit calls and penalty stacks (wins of 600: 138 / 223 / 239) |
+| Bluff Cards (`bluff`) | calls rarely, slips | hypergeometric odds from the claims so far | adds a pile-size term and bluffs; share against three mediums 0.00 / 0.27 / 0.73 |
+| Twenty-One (`blackjack`) | random stand | rule of thumb | full basic strategy plus card counting (return per chip: -0.048 / -0.007 / +0.012) |
+| Hold'em Night (`holdem`) | 40-sample equity, loose | 90 samples | 260 samples, sizing and bluffs (tournament wins of 150: 12 / 64 / 74) |
+| Blind Hand (`blind`) | acts on certainties only | plays on a good chance, hints playable cards | simulates how the hinted player will read a hint (average score at 2-5 players: 7-11 / 13-17 / 17-19) |
+| Blind Auction (`auction`) | random bids | fixed share of the lot's value | learns winning-bid ratios and stays out of last place near the end (per-seat wins at a 4-player table: 0.11 / 0.22 / 0.45) |
+| Putt Garden (`minigolf`) | aims at the cup, large error | tries about 240 putts, small wobble | tries about 1,200 putts, routes round walls with a distance map (strokes over 54 holes: 425 / 151 / 120) |
+| Blind Chronograph (`clock`) | stops 14% off the target | 7% | 3.5% (error grows with the target time) |
+| Beat Echo (`beat`) | remembers about 3 pads | about 6 | about 10 |
+
+A game that plays only in the same room on one screen (`quickdraw`) or alone (`circuit`, `ladder`) has no bot seat.
+
 ## 6. Games without computer players
 
 Some games cannot have a bot seat by nature: drawing and guessing (`draw`) needs eyes on a canvas, and the other write-and-vote games work on what people write. Such an engine simply has no `botDecide`; the server refuses "Add computer" for it ("has no computer players yet") and the lobby greys the control out. `games/draw/engine.js` is the example. If a game can use a stand-in (canned answers, random votes) it gets one instead, and says so in a comment.
