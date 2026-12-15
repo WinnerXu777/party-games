@@ -47,6 +47,7 @@ game.view(p)  game.actions(p)  game.act(p, action)  game.subscribe(fn)  game.isO
 - `onlineOptions: ["dice"]`: the only `config.options` keys a room host may set (the server picks the seed itself).
 - `waitingOn(state) -> [seat]`: who the game is waiting for right now.
 - `autoplay(state, seat) -> action | null`: the default move for a player who is offline or has left, so nobody is stuck. The server plays it after about 25 seconds, or when the host taps Skip.
+- `botLevels: ["easy","medium","hard"]`, `botDecide(view, level, mem, rng) -> action`, `botObserve(view, events, level, mem)` (optional): computer players. A bot only gets `view(state, seat)` plus its own JSON notebook `mem`, never the hidden state. See `docs/bots.md`. A game without `botDecide` cannot be started with computer players in the room.
 
 A game is available online when `games/<id>/engine.js` exists and its page follows the room (below). Midnight Manor is the reference (`games/manor/index.html`, "online rooms" section).
 

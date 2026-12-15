@@ -16,6 +16,7 @@
      POST /api/rooms/:code/select { token, gameId }     host only, lobby only: pick (or change) the game
      POST /api/rooms/:code/join   { name }              -> { code, token, seat }
      GET  /api/rooms/:code/stream?token=...             Server-Sent Events: a `state` event with your snapshot on connect and after every change
+     POST /api/rooms/:code/bot    { token, level }      host only, lobby only: add a computer player (easy | medium | hard); remove one with /kick
      POST /api/rooms/:code/start  { token, options }    host only, lobby -> playing
      POST /api/rooms/:code/act    { token, action }     your move (the engine's action)
      POST /api/rooms/:code/leave  { token }
@@ -57,9 +58,17 @@ const cleanName = (n, fallback) => String(n == null ? "" : n).replace(/[\u0000-\
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const bad = (msg, status = 400) => { throw new HttpError(status, msg); };
 
-function makePlayer(name) { return { token: token(), name, streams: new Set(), lastSeen: now(), left: false }; }
-const connected = p => p.streams.size > 0;
-function seatOf(room, tok) { const i = room.players.findIndex(p => p.token === tok); if (i < 0) bad("You are not in this room. Join again with the code.", 403); return i; }
+function makePlayer(name) { return { token: token(), name, streams: new Set(), lastSeen: now(), left: false, bot: null }; }
+const BOT_NAMES = ["Pixel", "Biscuit", "Comet", "Nimbus", "Pebble", "Juniper", "Maple", "Echo"], BOT_LEVELS = ["easy", "medium", "hard"];
+const BOT_DELAY_MS = process.env.BOT_DELAY_MS != null ? +process.env.BOT_DELAY_MS : null;      // tests set 0; normally bots pause like a person would
+function makeBot(room, level) {
+  const taken = new Set(room.players.map(p => p.name.toLowerCase()));
+  const name = BOT_NAMES.find(n => !taken.has(n.toLowerCase())) || "Bot " + (room.players.length + 1);
+  return { token: null, name, streams: new Set(), lastSeen: now(), left: false, bot: level };
+}
+const connected = p => !!p.bot || p.streams.size > 0;                            // a computer player is always at the table
+const humans = room => room.players.filter(p => !p.bot);
+function seatOf(room, tok) { if (!tok || typeof tok !== "string") bad("You are not in this room. Join again with the code.", 403); const i = room.players.findIndex(p => p.token === tok); if (i < 0) bad("You are not in this room. Join again with the code.", 403); return i; }
 function getRoom(code) { const r = rooms.get(String(code || "").toUpperCase()); if (!r) bad("That room code does not exist. Check it with your friend.", 404); return r; }
 
 function snapshot(room, seat) {
@@ -69,7 +78,8 @@ function snapshot(room, seat) {
     you: seat, host: room.host, minPlayers: E ? E.minPlayers : null, maxPlayers: E ? E.maxPlayers : null,
     roomMax: ROOM_MAX, available: listGames(),
     options: room.options || {},
-    players: room.players.map((p, i) => ({ seat: i, name: p.name, connected: connected(p) && !p.left, left: p.left })),
+    canBots: E ? !!E.botDecide : null, botLevels: BOT_LEVELS,
+    players: room.players.map((p, i) => ({ seat: i, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
     view: room.status === "lobby" ? null : E.view(room.state, seat)
   };
 }
@@ -114,12 +124,14 @@ function startRoom(code, b) {
   if (!E) bad("Pick a game first.");
   if (n < E.minPlayers) bad("This game needs at least " + E.minPlayers + " players.");
   if (n > E.maxPlayers) bad("This game takes at most " + E.maxPlayers + " players. Remove " + (n - E.maxPlayers) + " or pick another game.");
+  if (room.players.some(p => p.bot) && !E.botDecide) bad("This game has no computer players yet. Remove them or pick another game.");
   const options = {};                                   // only the options a game lists as safe for hosts; never the seed
   (E.onlineOptions || []).forEach(k => { if (b.options && typeof b.options === "object" && b.options[k] != null) options[k] = b.options[k]; });
   room.options = options;
   try { room.state = E.newGame({ players: n, names: room.players.map(p => p.name), options }, rng); } catch (e) { bad(e.message); }
-  room.status = "playing"; room.players.forEach(p => { p.left = false; }); bump(room);
+  room.status = "playing"; room.players.forEach(p => { p.left = false; }); room.botMem = {}; bump(room);
   broadcast(room, [{ type: "started" }], seat);
+  pumpBots(room);
   return { ok: true };
 }
 function selectGame(code, b) {
@@ -132,6 +144,39 @@ function selectGame(code, b) {
   broadcast(room);
   return { ok: true };
 }
+function addBot(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (seat !== room.host) bad("Only the host can add computer players.", 403);
+  if (room.status !== "lobby") bad("Add computer players before the game starts.");
+  if (!BOT_LEVELS.includes(b.level)) bad("Pick easy, medium or hard.");
+  if (room.engine && !room.engine.botDecide) bad(room.engine.id + " has no computer players yet.");
+  if (room.players.length >= ROOM_MAX) bad("That room is full.");
+  room.players.push(makeBot(room, b.level)); bump(room);
+  broadcast(room);
+  return { ok: true };
+}
+/* The server plays for computer seats. A bot sees only engine.view(state, seat), pauses like a person, and if it ever fails
+   the engine's autoplay default is used, so a game can never stall because of a bot. */
+function botDelay(level) { if (BOT_DELAY_MS != null) return BOT_DELAY_MS; return (level === "hard" ? 1200 : 800) + Math.floor(Math.random() * 800); }
+function pumpBots(room) {
+  const E = room.engine;
+  if (room.botTimer || room.status !== "playing" || !E || !E.botDecide || !E.waitingOn) return;
+  const seat = waitingSeats(room).find(s => room.players[s] && room.players[s].bot);
+  if (seat == null) return;
+  const seq = room.seq, level = room.players[seat].bot;
+  room.botTimer = setTimeout(() => {
+    room.botTimer = null;
+    if (rooms.get(room.code) !== room || room.status !== "playing" || room.seq !== seq || !waitingSeats(room).includes(seat)) return pumpBots(room);
+    let action = null;
+    try { action = E.botDecide(E.view(room.state, seat), level, (room.botMem[seat] = room.botMem[seat] || {}), rng); } catch (e) { console.error("bot failed:", E.id, level, e.message); }
+    try { applyAct(room, seat, action); }
+    catch (e) {
+      try { const fb = E.autoplay && E.autoplay(room.state, seat, rng); if (fb) applyAct(room, seat, fb); } catch (e2) { console.error("bot fallback failed:", e2.message); }
+    }
+    pumpBots(room);
+  }, botDelay(level));
+  if (room.botTimer.unref) room.botTimer.unref();
+}
 function actRoom(code, b) {
   const room = getRoom(code), seat = seatOf(room, b.token);
   if (room.status !== "playing") bad("The game is not running.");
@@ -143,7 +188,9 @@ function applyAct(room, seat, action) {
   try { r = room.engine.act(room.state, seat, action, rng); } catch (e) { bad(e.message || "That move is not allowed."); }
   room.state = r.state; bump(room);
   if (room.engine.isOver && room.engine.isOver(room.state)) room.status = "over";
+  if (room.engine.botObserve) room.players.forEach((p, i) => { if (p.bot) { try { room.engine.botObserve(room.engine.view(room.state, i), r.events, p.bot, (room.botMem[i] = room.botMem[i] || {})); } catch (e) { console.error("botObserve failed:", e.message); } } });
   broadcast(room, r.events, seat);
+  if (room.status === "playing") pumpBots(room);
   return { ok: true };
 }
 function leaveRoom(code, b) {
@@ -151,13 +198,13 @@ function leaveRoom(code, b) {
   if (room.status === "lobby") {
     const [gone] = room.players.splice(seat, 1);
     gone.streams.forEach(res => { try { res.end(); } catch (e) {} });
-    if (!room.players.length) { rooms.delete(room.code); return { ok: true }; }
-    if (room.host === seat) room.host = 0; else if (room.host > seat) room.host--;
+    if (!humans(room).length) { rooms.delete(room.code); return { ok: true }; }
+    if (room.host === seat) room.host = room.players.findIndex(p => !p.bot); else if (room.host > seat) room.host--;
     bump(room); broadcast(room);
   } else {
     room.players[seat].left = true; room.players[seat].lastSeen = 0;
     bump(room); broadcast(room, [{ type: "left", seat }], seat);
-    if (room.players.every(p => p.left)) rooms.delete(room.code);
+    if (humans(room).every(p => p.left)) { clearTimeout(room.botTimer); rooms.delete(room.code); }
   }
   return { ok: true };
 }
@@ -186,7 +233,7 @@ function skipRoom(code, b) {
   if (seat !== room.host) bad("Only the host can skip a player.", 403);
   if (room.status !== "playing") bad("The game is not running.");
   if (!room.engine.autoplay) bad("This game cannot skip players.");
-  const w = waitingSeats(room).filter(s => s !== seat);
+  const w = waitingSeats(room).filter(s => s !== seat && !room.players[s].bot);
   if (!w.length) bad("Nobody else is being waited for.");
   autoplaySeats(room, w);
   return { ok: true };
@@ -242,7 +289,7 @@ async function handleApi(req, res, u) {
     const b = await readBody(req);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
-    const h = { join: joinRoom, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
+    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
     if (!h) bad("Not found.", 404);
     return json(res, 200, h(code, b));
   } catch (e) {
@@ -275,8 +322,8 @@ const server = http.createServer((req, res) => {
 const sweep = setInterval(() => {
   const t = now();
   for (const room of rooms.values()) {
-    const idle = t - room.updated, anyone = room.players.some(connected);
-    if ((room.status === "lobby" && idle > LOBBY_TTL && !anyone) || (idle > GAME_TTL && !anyone)) { rooms.delete(room.code); continue; }
+    const idle = t - room.updated, anyone = room.players.some(p => !p.bot && connected(p));
+    if ((room.status === "lobby" && idle > LOBBY_TTL && !anyone) || (idle > GAME_TTL && !anyone)) { clearTimeout(room.botTimer); rooms.delete(room.code); continue; }
     /* nobody is connected for the seat the game is waiting on: play the default move so the others are not stuck */
     if (room.status === "playing" && room.engine.autoplay && room.engine.waitingOn) {
       const w = waitingSeats(room).filter(s => { const p = room.players[s]; return p && (p.left || (!connected(p) && t - p.lastSeen > AFK_MS)); });

@@ -424,10 +424,203 @@
     return null;
   }
 
+  /* ----------------------------------------------------------------- computer players (docs/bots.md)
+     A bot sees only view(state, seat). Its notebook (mem) holds what it has learned: who holds which card for sure
+     (own hand, cards shown to it), who passed on a suggestion (so holds none of those three), and "this player showed
+     one of these three" clues. Every level notes the passes; easy wanders and slips more, medium plans its route to the rooms still in play, hard adds counting and the clues and
+     samples consistent deals to weigh the case-file guesses. */
+  const BOT_MISTAKE = { easy: 0.3, medium: 0.15, hard: 0 };
+  const CATS = { suspect: SUSPECTS.map(x => x.id), weapon: WEAPONS.map(x => x.id), room: ROOMS.map(x => x.id) };
+  const ALLC = [].concat(CATS.suspect, CATS.weapon, CATS.room);
+  const bRand = rng => (rng || Math.random)();
+  const bPick = (arr, rng) => arr[Math.floor(bRand(rng) * arr.length)];
+
+  function bmem(mem, v) {
+    if (!mem.init) { mem.init = true; mem.owner = {}; mem.not = {}; mem.clauses = []; mem.shown = {}; mem.turns = 0; mem.lastSug = null; mem.lastRoom = null; }
+    v.hand.forEach(c => { mem.owner[c.id] = v.me; });
+    if (v.reveal) mem.owner[v.reveal.card.id] = v.reveal.by;
+    return mem;
+  }
+  function addNot(mem, q, cards) { const a = mem.not[q] || (mem.not[q] = []); cards.forEach(c => { if (!a.includes(c)) a.push(c); }); }
+
+  function botObserve(v, events, level, mem) {
+    bmem(mem, v);
+    const n = v.players.length;
+    for (const e of events) {
+      if (e.type === "suggested") mem.lastSug = { p: e.player, cards: [e.suspect, e.weapon, e.room] };
+      else if (e.type === "disproverAsked" && mem.lastSug) {
+        const s = mem.lastSug;
+        for (let q = (s.p + 1) % n; q !== e.disprover; q = (q + 1) % n) addNot(mem, q, s.cards);          // passed: holds none of the three
+        if (s.p !== v.me && e.disprover !== v.me) mem.clauses.push({ seat: e.disprover, cards: s.cards });  // showed one of the three
+      } else if (e.type === "undisproved" && mem.lastSug) {
+        const s = mem.lastSug;
+        for (let q = 0; q < n; q++) if (q !== s.p) addNot(mem, q, s.cards);
+      }
+    }
+  }
+
+  /* what can still be in the case file? returns {poss, cand} */
+  function infer(v, mem, level) {
+    const n = v.players.length, me = v.me, hs = v.players.map(p => p.handSize), poss = {};
+    ALLC.forEach(c => {
+      const s = poss[c] = new Set();
+      if (mem.owner[c] != null) { s.add(mem.owner[c]); return; }
+      for (let q = 0; q < n; q++) if (q !== me && !(mem.not[q] || []).includes(c)) s.add(q);
+      s.add("S");
+    });
+    let changed = true, guard = 0;
+    const only = (c, h) => poss[c].size === 1 && poss[c].has(h);
+    const setTo = (c, h) => { if (!only(c, h)) { poss[c] = new Set([h]); changed = true; } };
+    const drop = (c, h) => { if (poss[c].delete(h)) changed = true; };
+    while (changed && guard++ < 40) {
+      changed = false;
+      for (const cs of Object.values(CATS)) {
+        const withS = cs.filter(c => poss[c].has("S"));
+        if (withS.length === 1) setTo(withS[0], "S");
+        const sure = cs.find(c => only(c, "S"));
+        if (sure) cs.forEach(c => { if (c !== sure) drop(c, "S"); });
+      }
+      if (level === "hard") for (let q = 0; q < n; q++) {                                        // counting: a hand has exactly handSize cards
+        const must = ALLC.filter(c => only(c, q)).length, may = ALLC.filter(c => poss[c].has(q));
+        if (must >= hs[q]) ALLC.forEach(c => { if (!only(c, q)) drop(c, q); });
+        else if (may.length === hs[q]) may.forEach(c => setTo(c, q));
+      }
+      if (level === "hard") for (const cl of mem.clauses) {
+        const live = cl.cards.filter(c => poss[c].has(cl.seat));
+        if (live.length === 1 && !cl.cards.some(c => only(c, cl.seat))) setTo(live[0], cl.seat);
+      }
+    }
+    const cand = {}; for (const k of Object.keys(CATS)) cand[k] = CATS[k].filter(c => poss[c].has("S"));
+    return { poss, cand };
+  }
+
+  /* hard: how likely is each case-file triple? sample whole deals that fit every clue */
+  function sampleCase(v, mem, inf, tries, rng) {
+    const n = v.players.length, me = v.me, hs = v.players.map(p => p.handSize), poss = inf.poss;
+    const fixed = {}, rem = hs.slice();
+    ALLC.forEach(c => { if (poss[c].size === 1 && !poss[c].has("S")) { const q = [...poss[c]][0]; fixed[c] = q; rem[q]--; } });
+    const freq = {}, marg = {}; let ok = 0;
+    for (let t = 0; t < tries; t++) {
+      const tri = [bPick(inf.cand.suspect, rng), bPick(inf.cand.weapon, rng), bPick(inf.cand.room, rng)];
+      const free = ALLC.filter(c => !(c in fixed) && !tri.includes(c));
+      for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(bRand(rng) * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
+      const left = rem.slice(), own = Object.assign({}, fixed); let good = true;
+      for (const c of free) {
+        const opts = [...poss[c]].filter(q => q !== "S" && left[q] > 0);
+        if (!opts.length) { good = false; break; }
+        const q = bPick(opts, rng); own[c] = q; left[q]--;
+      }
+      if (!good) continue;
+      if (!mem.clauses.every(cl => cl.cards.some(c => own[c] === cl.seat))) continue;
+      ok++; const key = tri.join("|"); freq[key] = (freq[key] || 0) + 1;
+      tri.forEach(c => { marg[c] = (marg[c] || 0) + 1; });
+    }
+    if (ok < 25) return null;
+    let best = null; for (const k of Object.keys(freq)) if (!best || freq[k] > freq[best]) best = k;
+    return { ok, best: best.split("|"), pBest: freq[best] / ok, marg: c => (marg[c] || 0) / ok };
+  }
+
+  function distMap(v, roomId) {                                    // steps from each tile to the nearest door of a room
+    const b = v.board, dist = new Map(), q = [];
+    for (const d of b.rooms[roomId].doors) { dist.set(tileKey(d.x, d.y), 0); q.push({ x: d.x, y: d.y }); }
+    while (q.length) {
+      const c = q.shift(), d0 = dist.get(tileKey(c.x, c.y));
+      for (const n of nbrs(c.x, c.y)) {
+        if (!inBounds(n.x, n.y) || !walkable(b.tiles[n.y][n.x].type) || dist.has(tileKey(n.x, n.y))) continue;
+        dist.set(tileKey(n.x, n.y), d0 + 1); q.push(n);
+      }
+    }
+    return dist;
+  }
+
+  function botDecide(v, level, mem, rng) {
+    level = BOT_MISTAKE[level] === undefined ? "medium" : level;
+    bmem(mem, v);
+    const T = new Set(v.canAct.map(a => a.type));
+    if (!T.size) throw new Error("No legal move.");
+
+    if (T.has("disprove")) {                                      // show a card to the suggester
+      const opts = v.pending.options, sug = v.pending.suggester, seen = mem.shown[sug] || (mem.shown[sug] = []);
+      let c = level === "easy" ? bPick(opts, rng) : (opts.find(o => seen.includes(o.id)) || bPick(opts, rng));   // re-showing a card tells them nothing new
+      if (!seen.includes(c.id)) seen.push(c.id);
+      return { type: "disprove", card: c.id };
+    }
+
+    if (v.phase === "start" && mem.turnSeen !== (v.log.length + ":" + v.turn)) { mem.turnSeen = v.log.length + ":" + v.turn; mem.turns++; }
+
+    const me = v.me, inf = infer(v, mem, level), cand = inf.cand;
+    const certain = cand.suspect.length === 1 && cand.weapon.length === 1 && cand.room.length === 1;
+    const myPos = v.players[me].position, inRoom = myPos.type === "room" ? myPos.roomId : null;
+    const rooms = v.cards.rooms.map(r => r.id);
+    const hardInfo = level === "hard" && !certain ? sampleCase(v, mem, inf, 500, rng) : null;
+    const prob = (c) => hardInfo ? hardInfo.marg(c) : (inf.poss[c].has("S") ? 1 / (cand[CATS.suspect.includes(c) ? "suspect" : CATS.weapon.includes(c) ? "weapon" : "room"].length || 1) : 0);
+
+    // a slip: a random legal move (never a random accusation)
+    if (bRand(rng) < BOT_MISTAKE[level]) {
+      const pool = v.canAct.filter(a => a.type !== "accuse");
+      const a = bPick(pool, rng);
+      if (a.type === "suggest") return { type: "suggest", suspect: bPick(CATS.suspect, rng), weapon: bPick(CATS.weapon, rng) };
+      return a;
+    }
+
+    // accuse when sure; hard also when the odds are very good; any level gives up waiting after a very long game
+    if (T.has("accuse")) {
+      if (certain) return { type: "accuse", suspect: cand.suspect[0], weapon: cand.weapon[0], room: cand.room[0] };
+      if (hardInfo && hardInfo.pBest >= 0.9) return { type: "accuse", suspect: hardInfo.best[0], weapon: hardInfo.best[1], room: hardInfo.best[2] };
+      if (mem.turns >= 40) return { type: "accuse", suspect: bPick(cand.suspect, rng), weapon: bPick(cand.weapon, rng), room: bPick(cand.room, rng) };
+    }
+
+    const bestOf = (list, pk) => { let m = -1, out = []; list.forEach(c => { const p = pk(c); if (p > m + 1e-9) { m = p; out = [c]; } else if (Math.abs(p - m) <= 1e-9) out.push(c); }); return bPick(out, rng); };
+    const suggestion = () => {
+      if (level === "easy") {
+        const free = (list, c) => bRand(rng) < 0.75 && c.length ? bPick(c, rng) : bPick(list, rng);      // mostly cards it has not ruled out, sometimes anything
+        return { type: "suggest", suspect: free(CATS.suspect, cand.suspect), weapon: free(CATS.weapon, cand.weapon) };
+      }
+      if (level === "medium") return { type: "suggest", suspect: bPick(cand.suspect, rng), weapon: bPick(cand.weapon, rng) };
+      return { type: "suggest", suspect: bestOf(cand.suspect, prob), weapon: bestOf(cand.weapon, prob) };
+    };
+
+    if (T.has("suggest")) {
+      const worthIt = v.moved ? true                                                                  // just walked in: suggest
+        : !v.rolled ? (level !== "easy" && inRoom && cand.room.includes(inRoom))                      // start of turn: only stay put in a case-file room
+        : !v.reachable.length;                                                                        // rolled but boxed in: suggest from here
+      if (worthIt) { mem.lastRoom = inRoom; return suggestion(); }
+    }
+    if (T.has("tunnel") && level !== "easy") {
+      const dest = v.board.rooms[inRoom].tunnelTo;
+      if (dest && cand.room.includes(dest) && !cand.room.includes(inRoom)) return { type: "tunnel" };
+    }
+    if (T.has("roll")) return { type: "roll" };
+
+    if (T.has("move")) {
+      const reach = v.reachable, goodRooms = cand.room.filter(r => r !== inRoom);
+      const roomMoves = reach.filter(d => d.kind === "room");
+      const inCand = roomMoves.filter(d => goodRooms.includes(d.roomId));
+      if (level === "easy") {
+        if (roomMoves.length && bRand(rng) < 0.8) return { type: "move", to: bPick(roomMoves, rng).key };
+        if (bRand(rng) < 0.3) return { type: "move", to: bPick(reach, rng).key };                       // wanders now and then
+        const maps = rooms.filter(r => r !== inRoom).map(r => distMap(v, r));                              // otherwise heads for the nearest room
+        const near = d => Math.min(...maps.map(m => m.has(tileKey(d.x, d.y)) ? m.get(tileKey(d.x, d.y)) : 99));
+        let best = null; for (const d of reach) { const s = d.kind === "room" ? -1 : near(d); if (!best || s < best.s) best = { s, d }; }
+        return { type: "move", to: best.d.key };
+      }
+      if (inCand.length) return { type: "move", to: (level === "hard" ? bestOf(inCand, d => prob(d.roomId)) : bPick(inCand, rng)).key };
+      const fresh = roomMoves.filter(d => d.roomId !== mem.lastRoom);
+      if (fresh.length) return { type: "move", to: bPick(fresh, rng).key };
+      const targets = goodRooms.length ? goodRooms : rooms.filter(r => r !== inRoom);
+      const maps = targets.map(r => distMap(v, r));
+      const score = d => d.kind === "room" ? 99 : Math.min(...maps.map(m => m.has(tileKey(d.x, d.y)) ? m.get(tileKey(d.x, d.y)) : 99));
+      let best = null; for (const d of reach) { const s = score(d); if (!best || s < best.s) best = { s, d }; }
+      return { type: "move", to: best.d.key };
+    }
+    return { type: "endTurn" };
+  }
+
   const GameEngine = {
     id: "manor", minPlayers: 2, maxPlayers: 6,
     newGame, view, actions, act,
     waitingOn, autoplay, onlineOptions: ["dice"],
+    botLevels: ["easy", "medium", "hard"], botDecide, botObserve,
     isOver: s => !!s.over,
     /* exposed for tests and for the frontend's static data (names, colours) */
     data: { SUSPECTS, WEAPONS, ROOMS, STARTS, BOARD_SIZE }, createBoard, reachable

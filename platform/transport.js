@@ -69,6 +69,7 @@
         act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
         select: gameId => roomCall(server, "/api/rooms/" + info.code + "/select", { token: info.token, gameId }),   // host only, lobby only
         start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
+        addBot: level => roomCall(server, "/api/rooms/" + info.code + "/bot", { token: info.token, level }),    // host only, lobby only: add a computer player ("easy"|"medium"|"hard")
         kick: seat => roomCall(server, "/api/rooms/" + info.code + "/kick", { token: info.token, seat }),
         skip: () => roomCall(server, "/api/rooms/" + info.code + "/skip", { token: info.token }),
         lobby: () => roomCall(server, "/api/rooms/" + info.code + "/lobby", { token: info.token }),          // host only: back to the lobby after a game
@@ -118,7 +119,7 @@
        const room = await PartyGames.createRoom({server: base, gameId: "manor", name: "Ann"});   // or joinRoom({server, code, name}) / resumeRoom({server, code, token})
        room.subscribe((snap, events) => render(snap));          // snap = {code, status:"lobby"|"playing"|"over", you, host, players[], view, ...}
        await room.act({type: "roll"});                          // rejects with Error(message) when illegal
-       room.select("manor"); room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.lobby(); room.close();
+       room.select("manor"); room.addBot("medium"); room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.lobby(); room.close();
        A room is a group of friends first: createRoom needs no gameId, the host picks the game with room.select(id), and room.lobby() brings everyone back after a game.
        room.view() is the engine's view for THIS seat only; the server never sends anyone else's hidden information. */
     async detectServer() {

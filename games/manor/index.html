@@ -283,7 +283,7 @@ function renderPlay() {
       ${rooms.length ? `<div class="chips">${rooms.map(r => `<button data-move="${r.key}">Enter ${zhLine(ROM(r.roomId))} (${r.steps === 0 ? "here" : r.steps + (r.steps === 1 ? " step" : " steps")})</button>`).join("")}</div>` : ""}
       <h3 style="font-size:13px;letter-spacing:.1em;color:var(--mut);margin:14px 0 6px">YOUR CARDS (${hand.length})</h3>
       <div class="hand">${hand.map(c => cardEl(c)).join("")}</div>
-      <p class="hint">${inRoom ? "You are in the " + zhLine(ROM(inRoom)) + "." : "You are in the hallways."} Other detectives: ${V.players.filter(p => p.index !== V.me).map(p => esc(p.name) + (p.eliminated ? " (out)" : "") + (online && !online.snap.players[p.index].connected ? " (offline)" : "") + ", " + p.handSize + " cards").join("; ")}.</p>
+      <p class="hint">${inRoom ? "You are in the " + zhLine(ROM(inRoom)) + "." : "You are in the hallways."} Other detectives: ${V.players.filter(p => p.index !== V.me).map(p => esc(p.name) + (p.eliminated ? " (out)" : "") + (online && online.snap.players[p.index].bot ? " (computer)" : online && !online.snap.players[p.index].connected ? " (offline)" : "") + ", " + p.handSize + " cards").join("; ")}.</p>
     </section></main>`;
 }
 function setupDiceLabel() { return game.config.options && Number(game.config.options.dice) === 2 ? "dice" : "die"; }

@@ -1,8 +1,6 @@
 // Tests for the Dune Derby rules engine. Run: node games/dune-derby/test-engine.js
-const fs = require("fs"), path = require("path"), assert = require("assert");
-const html = fs.readFileSync(path.join(__dirname, process.env.HTML || "index.html"), "utf8");
-const src = html.split("/*ENGINE_START*/")[1].split("/*ENGINE_END*/")[0];
-const Engine = new Function(src + "; return Engine;")();
+const assert = require("assert");
+const Engine = require("./engine.js");
 const {FINISH, TRACK, GREY} = Engine;
 const DUSK = 5, DAWN = 6;
 const ALL = [0, 1, 2, 3, 4, 5, 6];

@@ -51,6 +51,7 @@
   .gc small{font-size:13px;opacity:.85}
   .gc::before{content:"";position:absolute;left:14px;top:14px;width:26px;height:4px;border-radius:2px;background:var(--ac)}
   .gc[aria-checked=true]{border-color:var(--ink);outline:3px solid #fff;box-shadow:0 0 0 5px var(--ink)}
+  .botbar{display:flex;gap:10px;align-items:flex-end;margin-top:14px}
   .gc[aria-disabled=true]{opacity:.42;cursor:default;filter:grayscale(.4)}
   .gc .tick{position:absolute;right:12px;top:10px;font-weight:800;display:none}
   .gc[aria-checked=true] .tick{display:block}
@@ -79,6 +80,7 @@ const SEAT = ["#D63B3B", "#C98A12", "#2F8F6B", "#2B5BD7", "#8A4FBF", "#D9708C", 
 const NKEY = "party-games.name";
 let REG = [], server, room = null, S = null, live = true, busy = "", demo = false;
 const form = { name: "", code: (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4) };
+let botLevel = "medium";
 const opts = {};                                   // chosen room options per game id, host only
 try { form.name = localStorage.getItem(NKEY) || ""; } catch (e) {}
 const meta = id => REG.find(g => g.id === id);
@@ -99,14 +101,21 @@ function screen() {
     <p class="or">or join a friend's room</p>
     <div class="join"><input class="fld code" data-code maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" placeholder="CODE" value="${esc(form.code)}"><button class="btn" data-a="join">Join</button></div></div>`;
 }
+function botBar(host, n, g) {
+  if (!host) return "";
+  const noBots = g && S.canBots === false, full = n >= S.roomMax;
+  return `<div class="botbar"><label class="f" style="margin:0;flex:1">Computer player<select class="fld" data-bot-level aria-label="Computer difficulty">${["easy", "medium", "hard"].map(l => `<option value="${l}" ${botLevel === l ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select></label>
+    <button class="btn ghost" data-a="addbot" ${noBots || full ? "disabled" : ""}>Add computer</button></div>
+    ${noBots ? `<p class="hint">${esc(g.name)} has no computer players yet.</p>` : ""}`;
+}
 function roomScreen() {
   const host = S.you === S.host, n = S.players.length, g = S.gameId ? meta(S.gameId) : null;
   const people = S.players.map((p, i) => `<div class="who"><span class="av" style="background:${SEAT[i % SEAT.length]}" aria-hidden="true">${esc([...p.name][0] || "?").toUpperCase()}</span>
-    <span class="nm">${esc(p.name)}${i === S.you ? "<small>you</small>" : ""}${i === S.host ? "<small>host</small>" : ""}</span>
-    <span class="dot ${p.connected ? "on" : ""}" role="img" aria-label="${p.connected ? "online" : "offline"}"></span>
+    <span class="nm">${esc(p.name)}${i === S.you ? "<small>you</small>" : ""}${i === S.host ? "<small>host</small>" : ""}${p.bot ? "<small>computer, " + esc(p.bot) + "</small>" : ""}</span>
+    ${p.bot ? "" : `<span class="dot ${p.connected ? "on" : ""}" role="img" aria-label="${p.connected ? "online" : "offline"}"></span>`}
     ${host && i !== S.you ? `<button class="btn ghost small" data-a="kick" data-seat="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ""}</div>`).join("");
   const cards = REG.filter(x => x.status === "playable").map(x => {
-    const can = S.available.includes(x.id), sel = S.gameId === x.id, t = x.theme || {};
+    const can = S.available.includes(x.id) && (x.modes || []).includes("room"), sel = S.gameId === x.id, t = x.theme || {};
     const cap = x.min === x.max ? x.min + " players" : x.min + " to " + x.max + " players";
     const note = !can ? "Pass the phone only" : cap;
     return `<button class="gc" role="radio" aria-checked="${sel}" ${can ? "" : 'aria-disabled="true"'} ${host ? "" : 'tabindex="-1"'} ${!host && !sel ? "hidden" : ""} data-a="pick" data-id="${esc(x.id)}" style="background:${t.bg || "#eee"};color:${t.ink || "#111"};--ac:${t.accent || "#999"}">
@@ -122,7 +131,7 @@ function roomScreen() {
   <div class="panel codebox"><p class="hint" style="margin:0">Room code</p><div class="code" aria-label="Room code ${S.code.split("").join(" ")}">${esc(S.code)}</div>
     <p class="hint">Friends open this page, type the code and tap Join.</p>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="share">Share invite</button></div></div>
-  <div class="panel"><h2>People (${n} of ${S.roomMax})</h2>${people}</div>
+  <div class="panel"><h2>People (${n} of ${S.roomMax})</h2>${people}${botBar(host, n, g)}</div>
   <div class="panel"><h2>${host ? "Pick a game" : "The game"}</h2><div class="games" role="radiogroup" aria-label="Game">${cards}</div>
     <p class="hint" style="margin-top:12px" role="status">${status}</p></div>
   ${ro}
@@ -164,6 +173,7 @@ function startDemo() {
     select(id) { const g = meta(id); st.gameId = id; st.minPlayers = g.min; st.maxPlayers = g.max; paint(); return Promise.resolve(); },
     start() { toast("This is a sample lobby, so nothing starts."); return Promise.resolve(); },
     kick(seat) { st.players.splice(seat, 1); paint(); return Promise.resolve(); },
+    addBot(level) { st.players.push({ seat: st.players.length, name: ["Pixel", "Biscuit", "Comet"][st.players.length % 3], connected: true, left: false, bot: level }); paint(); return Promise.resolve(); },
     leave() { drop(); return Promise.resolve(); } };
   room = fake; S = st; paint();
 }
@@ -178,6 +188,7 @@ document.addEventListener("click", e => {
     case "demo": startDemo(); break;
     case "pick": if (S.you !== S.host) break; if (a.getAttribute("aria-disabled") === "true") { if (!S.available.includes(a.dataset.id)) toast("That game is pass-the-phone only for now."); break; } guard(room.select(a.dataset.id)); break;
     case "start": { const o = {}; const g = meta(S.gameId); ((g && g.roomOptions) || []).forEach(x => { o[x.key] = (opts[g.id] || {})[x.key] ?? x.choices[0].v; }); guard(room.start(o)); break; }
+    case "addbot": guard(room.addBot(botLevel)); break;
     case "kick": guard(room.kick(+a.dataset.seat)); break;
     case "leave": { const r = room; if (!demo) r.leave(); drop(); break; }
     case "share": { const link = location.origin + location.pathname + "?room=" + S.code;
@@ -191,6 +202,7 @@ document.addEventListener("input", e => {
   if (e.target.matches("[data-code]")) { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); e.target.value = v; form.code = v; }
 });
 document.addEventListener("change", e => {
+  if (e.target.matches("[data-bot-level]")) { botLevel = e.target.value; return; }
   if (!e.target.matches("[data-opt]") || !S || !S.gameId) return;
   const g = meta(S.gameId), o = ((g && g.roomOptions) || []).find(x => x.key === e.target.dataset.opt), c = o && o.choices.find(x => String(x.v) === e.target.value);
   (opts[S.gameId] = opts[S.gameId] || {})[e.target.dataset.opt] = c ? c.v : e.target.value;           // keep the choice's own type (a number stays a number)

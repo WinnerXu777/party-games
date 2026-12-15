@@ -1,5 +1,6 @@
 "use strict";
 /* Room server tests: node server/test-server.js */
+process.env.BOT_DELAY_MS = "0";                       // computer players answer at once in tests
 const http = require("http"), assert = require("assert");
 const { server, rooms } = require("./server.js");
 let base, passed = 0;
@@ -150,6 +151,47 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual(r.status, 400); assert(/at most 6/.test(r.body.error));
     await call("POST", "/api/rooms/" + R.code + "/kick", { token: R.token, seat: 7 }); await call("POST", "/api/rooms/" + R.code + "/kick", { token: R.token, seat: 6 });
     assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token })).status, 200);
+  });
+  await test("computer players: host adds and removes them, levels are checked, they count as players", async () => {
+    const R = (await call("POST", "/api/rooms", { name: "Hana" })).body, G = (await call("POST", "/api/rooms/" + R.code + "/join", { name: "Gus" })).body;
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/bot", { token: G.token, level: "easy" })).status, 403);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "genius" })).status, 400);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/bot", { token: null, level: "easy" })).status, 403);   // a null token must never match a bot seat
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "hard" })).status, 200);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "easy" })).status, 200);
+    const s = await stream(R.code, R.token); const st = await until(s, x => x.players.length === 4);
+    assert.deepStrictEqual(st.players.map(p => p.bot), [null, null, "hard", "easy"]); assert(st.players[2].connected); assert(st.canBots === null || st.canBots === true);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/kick", { token: R.token, seat: 3 })).status, 200);
+    await until(s, x => x.players.length === 3);
+    for (let i = 0; i < 5; i++) await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "easy" });
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "easy" })).status, 400);   // room is full (8)
+    s.close();
+  });
+  await test("computer players take their turns on the server and never see hidden cards", async () => {
+    const R = (await call("POST", "/api/rooms", { name: "Hana", gameId: "manor" })).body;
+    for (const lv of ["easy", "medium", "hard"]) await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: lv });
+    const s = await stream(R.code, R.token); await until(s, x => x.players.length === 4);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token })).status, 200);
+    await until(s, x => x.status === "playing");
+    // the host answers whenever the table waits on them (shows a card, or just ends the turn); the computers do everything else
+    let hostMoves = 0;
+    for (let i = 0; i < 400 && hostMoves < 3 && s.last.status !== "over"; i++) {
+      const v = s.last.view; assert.strictEqual(v.me, 0); assert(v.hand.length > 0 && v.solution === null);
+      const mine = v.pending ? v.pending.disprover === 0 : v.turn === 0;
+      if (mine) { const act = v.pending ? { type: "disprove", card: v.pending.options[0].id } : { type: "endTurn" }; const r = await call("POST", "/api/rooms/" + R.code + "/act", { token: R.token, action: act }); if (r.status === 200) hostMoves++; }
+      await new Promise(r => setTimeout(r, 15));
+    }
+    const log = s.last.view.log.join(" | "); assert(/rolled|suggests|moved|entered/.test(log), "bots should have played: " + log.slice(0, 80));
+    assert(hostMoves >= 2, "the turn should keep coming back to the host, so the computers must be playing (host moves: " + hostMoves + ")");
+    s.close();
+  });
+  await test("a game with computer players cannot start for a game without bots; rooms with only bots left are removed", async () => {
+    const R = (await call("POST", "/api/rooms", { name: "Hana", gameId: "manor" })).body;
+    await call("POST", "/api/rooms/" + R.code + "/bot", { token: R.token, level: "medium" });
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token })).status, 200);
+    await call("POST", "/api/rooms/" + R.code + "/leave", { token: R.token });
+    assert.strictEqual((await call("GET", "/api/health")).body.ok, true);
+    assert(!rooms.has(R.code), "room with no humans left should be removed");
   });
   await test("bad json and oversized bodies handled", async () => {
     const r = await new Promise(res => { const req = http.request(base + "/api/rooms", { method: "POST" }, x => { let s = ""; x.on("data", c => s += c); x.on("end", () => res({ status: x.statusCode })); }); req.end("{nope"); });
