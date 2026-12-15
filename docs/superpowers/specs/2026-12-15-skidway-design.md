@@ -1,6 +1,19 @@
 # Skidway: design for a live multi-phone race (slippery car, reversed steering, drag wheel)
 
-Status: design only, nothing built. Written after reading what Antigravity put on `ag/round-six` and `ag/round-seven` (they are not on `main`).
+Status: **built** (see the outcome below; the rest of this note is the design as it was written). Written after reading what Antigravity put on `ag/round-six` and `ag/round-seven` (they are not on `main`).
+
+## Outcome: what was built, and where it differs from the design
+
+Decisions (all three answered yes by the owner): build model A first; `twist` is **on by default**; the name is Skidway. Implementation notes are in `docs/arcade-contract.md` section 13. Differences from the plan below:
+
+- **Grip is 0.06**, not 0.1 (a normal car is about 0.5). The spike's pure-pursuit driver left the road at that grip, but a driver that steers against its *sliding* direction (heading error plus velocity error) and uses the handbrake in tight corners finishes three laps on every tested seed at every level: hard about 41 s, medium about 45 s, easy about 58 s.
+- **Score** is distance driven + (for a finisher) 2000 + frames left on the clock, not gates: there are no gates, because the car is put back on the road, facing the way round, when it is more than 28 units from it, and the road itself is the checkpoint (progress is arc length along the loop).
+- **Twist is the default.** First flip 7 to 12 s in, two or three flips of 5 to 8 s, 7 s apart at least, a 2 s warning. A computer notices a flip `lag` frames late (easy 32, medium 14, hard 3), which is the only way the levels differ in twist mode besides noise and look-ahead.
+- **Drag-to-direction** measures the angle of the drag from straight up on the screen (not from the car's heading). Since the camera turns with the car, up is the nose, so the two are the same.
+- **tickMs is 500** and the per-token budget is 3 a second (changed in `server/arcade.js`). Eight simulated phones sending real ticks for 30 seconds: nothing refused, 2 ms median. Not measured: a real phone on a mobile network.
+- Race limit default is 90 s (the engine accepts 10 to 150), because a person on a slippery car takes longer than the bot.
+
+Still not verified: real phones (drift feel, thumb comfort), the live Render instance, and the half-second feed under real mobile latency.
 
 ## 1. What Antigravity researched, and what it means for a race game
 
@@ -69,7 +82,7 @@ A top-down race for 1 to 8 phones, 3 laps of a short looping track, about 60 to 
 ## 6. Not verified
 Real phones (drift feel, thumb comfort), the live Render instance, the half-second feed under real mobile latency, and the spike above is a crude one-track test, not the final physics.
 
-## 7. Decisions for the owner
+## 7. Decisions for the owner (all three answered: yes to A first, `twist` on by default, the name Skidway)
 1. Build A first (recommended), or go straight to B (live bumping, needs a WebSocket server first).
 2. Default for `twist`: off, or `twist` on by default for the party feel.
 3. The name (Skidway is a working title).

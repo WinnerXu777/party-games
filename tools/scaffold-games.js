@@ -805,6 +805,7 @@ function main() {
     glowpath: [{key: "length", label: "Run length", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
     ridgeleap: [{key: "length", label: "Race length", choices: [{v: 45, label: "45 seconds"}, {v: 60, label: "60 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
     brolly: [{key: "length", label: "Race length", choices: [{v: 45, label: "45 seconds"}, {v: 60, label: "60 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
+    skidway: [{key: "twist", label: "Steering twist", choices: [{v: "twist", label: "Surprise flips (left and right swap now and then)"}, {v: "off", label: "Off (normal steering)"}, {v: "backwards", label: "Always reversed"}]}, {key: "length", label: "Race limit", choices: [{v: 90, label: "90 seconds"}, {v: 60, label: "60 seconds (quick)"}, {v: 120, label: "120 seconds (long)"}]}],
     blind: [{key: "hintTokens", label: "Hint tokens", choices: [{v: 8, label: "8 (classic)"}, {v: 6, label: "6 (harder)"}, {v: 4, label: "4 (hard)"}]}, {key: "fuses", label: "Fuses", choices: [{v: 3, label: "3 (classic)"}, {v: 2, label: "2 (risky)"}]}],
     timeline: [{key: "lives", label: "Lives each", choices: [{v: 2, label: "2 (hard)"}, {v: 3, label: "3"}, {v: 4, label: "4 (relaxed)"}]}, {key: "targetScore", label: "Points to win", choices: [{v: 6, label: "6"}, {v: 8, label: "8"}, {v: 12, label: "12"}]}]
   };

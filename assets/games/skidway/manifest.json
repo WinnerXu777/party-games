@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "game": "Skidway",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/skidway/generated",
+  "raw_dir": "assets/games/skidway/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Glossy neon-night mobile racing art for a top-down ice circuit: midnight navy (#0E1233), ice-white road, magenta (#FF4FA3) and white kerbs, cyan (#37E6FF) and lemon (#FFE45E) neon glow, chunky rounded toy cars seen from above, soft light bloom, clean silhouettes readable at 64 px, consistent outline weight across the set. Original cars and shapes.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "skidway_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling.",
+      "prompt": "Square box-art cover for the home page: a small round toy car seen from above sliding sideways in a long glowing drift round an icy neon corner at night, tyre marks fanning out, magenta and white kerbs, cyan and lemon light streaks, the title SKIDWAY in chunky neon sign lettering across the top. Dark navy sky."
+    },
+    {
+      "id": "skidway_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "The word only.",
+      "prompt": "The word SKIDWAY in chunky rounded neon sign lettering, cyan glow with a magenta edge, slightly italic, a tiny skid mark underline."
+    },
+    {
+      "id": "skidway_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Tall background for menus.",
+      "prompt": "Tall night scene, deep navy, a frozen lake circuit with magenta and white kerbs fading into the dark, scattered snow sparkles, calm and empty in the middle so text can sit on it."
+    },
+    {
+      "id": "skidway_car",
+      "path": "car.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "Top view, pointing up. Tinted per player in the page.",
+      "prompt": "Top-down view of a small chunky toy racing car pointing straight up, light grey body so it can be tinted, dark windscreen, two small yellow headlights, soft shadow, rounded corners."
+    },
+    {
+      "id": "skidway_kerb",
+      "path": "kerb.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        64
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Tiles along the road edge.",
+      "prompt": "Seamless horizontal strip of road kerb stones alternating magenta and white, seen from above, slight bevel."
+    },
+    {
+      "id": "skidway_ice",
+      "path": "ice.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Seamless road texture.",
+      "prompt": "Seamless top-down ice road texture, pale blue-white, faint scratches and a few tiny air bubbles, very low contrast."
+    },
+    {
+      "id": "skidway_snow",
+      "path": "snow.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Seamless off-road texture.",
+      "prompt": "Seamless top-down night snow field, dark navy blue, scattered tiny pale sparkles, very low contrast."
+    },
+    {
+      "id": "skidway_wheel",
+      "path": "wheel.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "The steering wheel picture; rotates in the page.",
+      "prompt": "A cartoon steering wheel seen straight on, cyan rim, magenta hub, three spokes, a lemon mark at the top, soft glow."
+    },
+    {
+      "id": "skidway_handbrake",
+      "path": "handbrake.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "Handbrake button icon.",
+      "prompt": "A chunky handbrake lever icon, magenta, with a small P in a circle, neon glow."
+    },
+    {
+      "id": "skidway_flag",
+      "path": "flag.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "Finish flag.",
+      "prompt": "A chequered finish flag on a short pole, flicking in the wind, cartoon, navy and white squares with a cyan pole."
+    }
+  ]
+}

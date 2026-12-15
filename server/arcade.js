@@ -17,7 +17,7 @@
    publicView() in the snapshot; known() and handle() for the endpoint. Nothing else in server.js knows about races. */
 
 let ctx = null;
-const BUCKET_MAX = 30, BUCKET_PER_MS = 1.5 / 1000;       // a phone may send a burst of 30, then 1.5 requests a second (90 a minute)
+const BUCKET_MAX = 30, BUCKET_PER_MS = 3 / 1000;         // a phone may send a burst of 30, then 3 requests a second (180 a minute); a half-second race feed needs 2
 
 function init(c) { ctx = c; }
 
