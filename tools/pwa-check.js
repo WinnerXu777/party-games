@@ -1,6 +1,6 @@
 /* Install and offline check:  PORT=8791 node server/server.js &   NODE_PATH=$(npm root -g) node tools/pwa-check.js
    A page you have opened once keeps working with no connection; room traffic is never cached; the site can be installed. */
-const { chromium } = require('playwright'), assert = require('assert');
+const { chromium } = require('playwright'), assert = require('assert'), fs = require('fs'), path = require('path');
 const B = process.env.BASE || 'http://localhost:8791';
 (async () => {
   const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow' }), p = await ctx.newPage();
@@ -20,6 +20,16 @@ const B = process.env.BASE || 'http://localhost:8791';
   assert.strictEqual(code, 'network-error', 'room traffic is never answered from the cache, got ' + code);
   await ctx.setOffline(false);
   await p.goto(B + '/lobby/'); await p.fill('[data-name]', 'Zed'); await p.click('[data-a="create"]'); await p.waitForSelector('.codebox .code', { timeout: 8000 });
+  // An image replaced at the same address must reach an installed copy (local runs only: the test swaps a temporary file on disk).
+  if (/localhost|127\.0\.0\.1/.test(B)) {
+    const tmp = path.join(__dirname, '..', 'assets', 'icons', '_swr-test.png');
+    const viaSW = () => p.evaluate(async () => (await (await fetch('/assets/icons/_swr-test.png')).text()));
+    try {
+      fs.writeFileSync(tmp, 'OLD-IMAGE'); assert.strictEqual(await viaSW(), 'OLD-IMAGE', 'first load of an image');
+      fs.writeFileSync(tmp, 'NEW-IMAGE'); await viaSW(); await p.waitForTimeout(700);
+      assert.strictEqual(await viaSW(), 'NEW-IMAGE', 'an image replaced on the server shows up on the next visit, not never');
+    } finally { try { fs.unlinkSync(tmp); } catch (e) {} }
+  }
   assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
   console.log('pwa ok'); await br.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
