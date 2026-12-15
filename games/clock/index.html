@@ -18,7 +18,7 @@
   --card-hi: #252C35;
   --ink: #F2F4F7;
   --mut: #95A0AE;
-  --acc: #E63946;
+  --acc: #da3642;
   --acc-hi: #FF5563;
   --line: #38414E;
   --ok: #3DDC97;
@@ -510,7 +510,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const major = i % 5 === 0;
       const r1 = major ? 92 : 98;
       const r2 = 106;
-      const stroke = i === 0 ? "#E63946" : major ? "#F2F4F7" : "#5D6978";
+      const stroke = i === 0 ? "#da3642" : major ? "#F2F4F7" : "#5D6978";
       const w = major ? 2.5 : 1.2;
       ticks += `<line x1="120" y1="${120 - r1}" x2="120" y2="${120 - r2}" stroke="${stroke}" stroke-width="${w}" transform="rotate(${ang} 120 120)"/>`;
     }
@@ -526,15 +526,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <circle cx="120" cy="120" r="115" fill="#2B323B" stroke="#4A5565" stroke-width="3"/>
         <circle cx="120" cy="120" r="109" fill="url(#dialGrad)" stroke="#161A1E" stroke-width="2"/>
         ${ticks}
-        <polygon points="120,16 115,25 125,25" fill="#E63946"/>
+        <polygon points="120,16 115,25 125,25" fill="#da3642"/>
         <g transform="rotate(${targetDeg} 120 120)" opacity=".75">
           <polygon points="120,25 116,32 124,32" fill="#3DDC97"/>
         </g>
         <circle cx="120" cy="76" r="16" fill="none" stroke="#38414E" stroke-width="1.2"/>
         <text x="120" y="79" text-anchor="middle" fill="#95A0AE" font-family="Oswald,sans-serif" font-size="9" letter-spacing="1.5">GENÈVE</text>
         <g id="swHandGroup" transform="rotate(0 120 120)" style="transition: opacity .35s ease">
-          <line x1="120" y1="142" x2="120" y2="26" stroke="#E63946" stroke-width="3.2" stroke-linecap="round"/>
-          <circle cx="120" cy="120" r="7" fill="#E63946" stroke="#F2F4F7" stroke-width="2"/>
+          <line x1="120" y1="142" x2="120" y2="26" stroke="#da3642" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="120" cy="120" r="7" fill="#da3642" stroke="#F2F4F7" stroke-width="2"/>
         </g>
       </svg>`;
   }

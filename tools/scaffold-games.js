@@ -439,7 +439,7 @@ const G = [
 {
   id: "potato", name: "Hot Potato Prompts", min: 3, max: 12, modes: ["pass"],
   pitch: "A hidden fuse is ticking. Answer a prompt, pass the phone, and whoever holds it at the boom takes the penalty.",
-  theme: {name: "Fuse orange", bg: "#FF6B2C", ink: "#FFFFFF", accent: "#FFD93D", extra: "#1A1A1A", display: "Bowlby One", body: "Nunito", vibe: "A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble."},
+  theme: {name: "Fuse orange", bg: "#C45222", ink: "#FFFFFF", accent: "#FFD93D", extra: "#1A1A1A", display: "Bowlby One", body: "Nunito", vibe: "A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lettering, comic shake and wobble."},
   rules: [
     "A category prompt appears ('Name a fruit', 'Things in a kitchen'). A hidden fuse with a random length (15 to 45 seconds) starts.",
     "The holder says an answer out loud (no repeats within the round), then passes the phone and taps Next. The prompt changes each pass.",

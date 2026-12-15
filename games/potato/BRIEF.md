@@ -20,7 +20,7 @@ A cartoon bomb party: hazard orange, black bomb, yellow sparks, bold chunky lett
 
 | | |
 |---|---|
-| Background | `#FF6B2C` |
+| Background | `#C45222` |
 | Text | `#FFFFFF` |
 | Accent | `#FFD93D` |
 | Secondary | `#1A1A1A` |
