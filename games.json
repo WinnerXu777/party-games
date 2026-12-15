@@ -216,7 +216,7 @@
       "name": "Caption Clash",
       "min": 3,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/caption/",
       "brief": "games/caption/BRIEF.md",
       "pitch": "A prompt appears, everyone secretly writes a funny answer, the judge picks the winner.",

@@ -490,6 +490,8 @@ textarea { min-height: 104px; resize: vertical; }
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__captionNoEngine=true"></script>
 <script>
 (function () {
@@ -506,9 +508,11 @@ textarea { min-height: 104px; resize: vertical; }
   } catch (e) {}
   if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
 
+  const roomMode = new URLSearchParams(location.search).has("room");
   let names = ["Maya", "Devon", "Sora", "Liam"];
   let options = { targetScore: 5, answerChars: 80, packs: ["everyday", "work", "school"] };
   let game = null;
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let fixtureMode = false;
   let fixturePhase = "prompt";
   let fixtureData = null;
@@ -595,6 +599,7 @@ textarea { min-height: 104px; resize: vertical; }
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "writing" && gateFor == null) return game.view(activeWriter);
     if (pub.phase === "judging" && gateFor == null) return game.view(pub.judge);
@@ -619,6 +624,12 @@ textarea { min-height: 104px; resize: vertical; }
       const idx = PHASES.indexOf(fixturePhase);
       const next = PHASES[(idx + 1) % PHASES.length];
       loadFixture(next);
+      return;
+    }
+    if (inGameRoom()) {
+      selectedAnswerId = null;
+      game.act(game.me, action);
+      render();
       return;
     }
     try {
@@ -777,8 +788,10 @@ textarea { min-height: 104px; resize: vertical; }
     const judgeIdx = typeof v.judge === "number" ? v.judge : 0;
     const scores = v.scores || names.map(() => 0);
     const submitted = v.submitted || names.map(() => false);
+    const room = inGameRoom();
+    const isJudge = !room || game.me === judgeIdx;
 
-    if (gateFor != null && (v.phase === "writing" || v.phase === "judging")) {
+    if (!room && gateFor != null && (v.phase === "writing" || v.phase === "judging")) {
       if (v.phase === "writing") {
         renderGate(gateFor, "Secret Caption Turn", "Pass the phone so nobody peeks at your punchline!");
       } else {
@@ -799,9 +812,12 @@ textarea { min-height: 104px; resize: vertical; }
           <span class="prompt-label">CAPTION THIS!</span>
           <div class="prompt-copy">${esc(v.prompt || "")}</div>
         </div>
-        <button class="full" id="btnBeginWriting">Pass Phone to Writers</button>
+        ${isJudge
+          ? `<button class="full" id="btnBeginWriting">${room ? "Start Writing Round" : "Pass Phone to Writers"}</button>`
+          : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong>${esc(pname(judgeIdx))}</strong> to start the round…</p></div>`}
       `;
-      document.getElementById("btnBeginWriting").onclick = () => {
+      const btn = document.getElementById("btnBeginWriting");
+      if (btn) btn.onclick = () => {
         if (fixtureMode) { loadFixture("writing"); return; }
         doAct(judgeIdx, { type: "next" });
       };
@@ -809,9 +825,10 @@ textarea { min-height: 104px; resize: vertical; }
     }
 
     if (v.phase === "writing") {
-      const me = activeWriter;
+      const me = room ? game.me : activeWriter;
       const maxLen = options.answerChars || 80;
       const allIn = submitted.every((ok, i) => i === judgeIdx || ok);
+      const myDone = room && (me === judgeIdx || submitted[me]);
       $pill.textContent = "Writing";
 
       $app.innerHTML = `
@@ -820,7 +837,11 @@ textarea { min-height: 104px; resize: vertical; }
           <div class="prompt-copy">${esc(v.prompt || "")}</div>
         </div>
 
-        ${!allIn ? `
+        ${myDone ? `
+          <div class="panel center">
+            <h2>${me === judgeIdx ? "You're the Judge!" : "Caption Locked In!"}</h2>
+            <p class="muted">${me === judgeIdx ? "Wait while everyone writes their funniest punchline…" : "Waiting for the other writers to finish…"}</p>
+          </div>` : !allIn ? `
           <div class="panel">
             <h2>${esc(pname(me))}'s Punchline</h2>
             <textarea id="ansInput" maxlength="${maxLen}" placeholder="Write your funniest caption here..."></textarea>
@@ -875,21 +896,23 @@ textarea { min-height: 104px; resize: vertical; }
           <div class="prompt-copy">${esc(v.prompt || "")}</div>
         </div>
         <div class="panel">
-          <h2>Tap the Funniest Speech Bubble</h2>
-          <p class="small muted" style="margin:0 0 12px">Read every caption aloud dramatically — authors stay secret until you pick!</p>
+          <h2>${isJudge ? "Tap the Funniest Speech Bubble" : "Judge Is Picking…"}</h2>
+          <p class="small muted" style="margin:0 0 12px">${isJudge ? "Read every caption aloud dramatically — authors stay secret until you pick!" : `Waiting for ${esc(pname(judgeIdx))} to crown the winning punchline!`}</p>
           <div class="bubble-list">
             ${answers.map(a => `
-              <button type="button" class="speech-btn ${selectedAnswerId === a.id ? "selected" : ""}" data-aid="${esc(a.id)}">
+              <button type="button" class="speech-btn ${selectedAnswerId === a.id ? "selected" : ""}" data-aid="${esc(a.id)}" ${isJudge ? "" : "disabled"}>
                 “${esc(a.text)}”
               </button>`).join("")}
           </div>
-          <button class="full" id="btnPickWinner" ${selectedAnswerId == null ? "disabled" : ""}>Crown This Winner!</button>
+          ${isJudge ? `<button class="full" id="btnPickWinner" ${selectedAnswerId == null ? "disabled" : ""}>Crown This Winner!</button>` : ""}
         </div>`;
 
-      $app.querySelectorAll("[data-aid]").forEach(b => {
-        b.onclick = () => { sfx.pop(); selectedAnswerId = b.dataset.aid; render(); };
-      });
-      document.getElementById("btnPickWinner").onclick = () => doAct(judgeIdx, { type: "pick", answerId: selectedAnswerId });
+      if (isJudge) {
+        $app.querySelectorAll("[data-aid]").forEach(b => {
+          b.onclick = () => { sfx.pop(); selectedAnswerId = b.dataset.aid; render(); };
+        });
+        document.getElementById("btnPickWinner").onclick = () => doAct(judgeIdx, { type: "pick", answerId: selectedAnswerId });
+      }
       return;
     }
 
@@ -920,10 +943,15 @@ textarea { min-height: 104px; resize: vertical; }
             </div>`).join("")}
         </div>
 
-        <button class="full sec" id="btnNext">${isOver ? "Play Again!" : "Next Round →"}</button>
+        ${isOver
+          ? (room ? "" : `<button class="full sec" id="btnNext">Play Again!</button>`)
+          : (isJudge
+              ? `<button class="full sec" id="btnNext">Next Round →</button>`
+              : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong>${esc(pname(judgeIdx))}</strong> to start the next round…</p></div>`)}
       `;
 
-      document.getElementById("btnNext").onclick = () => {
+      const btnNext = document.getElementById("btnNext");
+      if (btnNext) btnNext.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
         else doAct(judgeIdx, { type: "next" });
       };
@@ -932,6 +960,8 @@ textarea { min-height: 104px; resize: vertical; }
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
@@ -946,7 +976,7 @@ textarea { min-height: 104px; resize: vertical; }
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
-  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => closeSheet(b.dataset.close); });
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
@@ -971,8 +1001,8 @@ textarea { min-height: 104px; resize: vertical; }
     render();
   };
 
-  // Restore saved local game if engine.js is loaded
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "caption") {
+  // Restore saved local game if engine.js is loaded (not in room mode)
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "caption") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -982,7 +1012,15 @@ textarea { min-height: 104px; resize: vertical; }
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "caption" && window.RoomShell &&
+    RoomShell.boot("caption", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>
