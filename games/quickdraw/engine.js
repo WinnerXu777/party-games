@@ -55,7 +55,14 @@ function act(state, p, a, rng) {
 const waitingOn = s => (s.phase === "over" ? [] : s.phase === "armed" || s.phase === "signal" ? s.scores.map((x, i) => i) : [0]);
 const autoplay = (s, p) => (s.phase === "ready" ? { type: "arm" } : s.phase === "armed" ? { type: "signalLive" } : s.phase === "signal" ? { type: "tap", reactionMs: 300 } : { type: "next" });
 
-const GameEngine = { id: "quickdraw", minPlayers: 2, maxPlayers: 4, newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, onlineOptions: [] };
+const GameEngine = { id: "quickdraw", minPlayers: 2, maxPlayers: 4, newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, onlineOptions: [],
+  ranking: s => {
+    const val = s.scores, out = [];                                         // higher is better
+    val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    const w = s.winner;
+    if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
+    return out.filter(g => g.length);
+  } };
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;
 })(typeof window !== "undefined" ? window : globalThis);

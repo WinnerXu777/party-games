@@ -91,11 +91,17 @@ function view(s, p) {
   return v;
 }
 
+/* A harmless one-word clue for the move list: the first of a few that does not match or sit inside an unrevealed grid word. */
+function fillerClue(s) {
+  const clashes = w => { const nw = normWord(w); return s.grid.some(c => { if (c.revealed) return false; const cw = normWord(c.word); return !!cw && (nw === cw || nw.includes(cw) || cw.includes(nw)); }); };
+  return ["SIGNAL", "ZZZPASS", "QXQXQ"].find(w => !clashes(w)) || "ZZZPASS";
+}
+
 function actions(s, p) {
   if (s.phase === "over") return [];
   if (s.phase === "teamSetup") return p === 0 ? [{ type: "assign" }] : [];
   if (s.phase === "spymasterClue") {
-    return p === s.spymasters[s.turnTeam] ? [{ type: "clue", word: "SIGNAL", count: 1 }] : [];
+    return p === s.spymasters[s.turnTeam] ? [{ type: "clue", word: fillerClue(s), count: 1 }] : [];
   }
   if (s.phase === "guessing") {
     if (s.teams[p] !== s.turnTeam || s.spymasters[s.turnTeam] === p) return [];
@@ -220,6 +226,10 @@ function autoplay(s) {
 const GameEngine = {
   id: "spies", minPlayers: 4, maxPlayers: 10,
   newGame, view, actions, act, isOver: s => s.phase === "over",
+  ranking: s => {
+    const win = s.teams.map((t, i) => (t === s.winner ? i : -1)).filter(i => i >= 0), lose = s.teams.map((_, i) => i).filter(i => !win.includes(i));
+    return lose.length && win.length ? [win, lose] : [s.teams.map((_, i) => i)];
+  },
   waitingOn, autoplay, onlineOptions: ["wordPack"]
 };
 root.GameEngine = GameEngine;

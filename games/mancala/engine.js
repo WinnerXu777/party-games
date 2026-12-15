@@ -95,6 +95,7 @@ function botDecide(v, level, mem, rng) {
 const GameEngine = {
   id: "mancala", minPlayers: 2, maxPlayers: 2,
   newGame, view, actions, act, isOver: s => s.over,
+  ranking: s => (s.winner === 0 || s.winner === 1 ? [[s.winner], [1 - s.winner]] : [[0, 1]]),
   waitingOn: s => (s.over ? [] : [s.turn]),
   autoplay: (s, p) => (s.over || p !== s.turn ? null : { type: "sow", pit: legal(s.pits, p)[0] }),
   onlineOptions: ["stonesPerPit"],

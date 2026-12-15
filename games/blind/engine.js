@@ -209,6 +209,7 @@ function botDecide(v, level, mem, rng) {
 const GameEngine = {
   id: "blind", minPlayers: 2, maxPlayers: 5,
   newGame, view, actions, act, isOver: s => s.phase === "over",
+  series: false,
   waitingOn, autoplay, onlineOptions: ["hintTokens", "fuses"],
   botLevels: ["easy", "medium", "hard"], botDecide
 };

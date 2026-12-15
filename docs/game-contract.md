@@ -51,6 +51,12 @@ game.view(p)  game.actions(p)  game.act(p, action)  game.subscribe(fn)  game.isO
 
 A game is available online when `games/<id>/engine.js` exists and its page follows the room (below). Midnight Manor is the reference (`games/manor/index.html`, "online rooms" section).
 
+- `ranking(state) -> number[][]` (required for games that take 2 or more players): who finished where, once the game is over. Best place first; seats that tied share one inner array; every seat appears exactly once, for example `[[2], [0, 3], [1]]`. The server calls it when the game ends and turns places into **series points** (see below). If a declared winner exists (`state.winner` is a seat number) that seat must be in the first group. It must not change the state. Co-op and solo games set `series: false` instead.
+- `series: false` (optional): keeps a co-op or solo game out of series mode.
+
+### Series mode (points across several games)
+The host can start a series from the room lobby: 3, 5 or 10 games, a list of games that may come up, and random or host-picked order. After each game the room shows places, points and a running total; after the last game it shows a podium. With *n* players first place gets *n* points down to 1 for last. Tied seats share the average of the places they cover (two tied for first of four: 3.5 each). A player who left mid-game finishes below everyone who stayed. Totals are kept on the server per player, not per seat, so seats shifting between games is safe. A game page needs no changes: the lobby and `platform/room-shell.js` draw it. The logic is `server/series.js` (design: `docs/superpowers/specs/2026-12-15-series-mode-design.md`). `tools/test-engines.js` checks that every game with `ranking` returns a valid one and that every 2+ player game has `ranking` or `series: false`.
+
 ### Room play with a few lines: `platform/room-shell.js`
 
 A pass-the-phone page can join rooms by calling `RoomShell.boot("<id>", game => {...})` (see the header of `platform/room-shell.js`). It returns true when the URL has `?room=CODE` and hands the page a `createLocal`-shaped `game` backed by the room, so the page's own rendering keeps working. The shell also adds the room bar (code, whose turn, connection, Leave, host's "Back to the lobby") and does the lobby redirects of the contract below. `games/hex/index.html` is the smallest example. Games with secrets still need their own pass-the-phone gates skipped in room mode (the phone is one fixed seat).

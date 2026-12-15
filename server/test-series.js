@@ -5,7 +5,7 @@ const S = require("./series.js");
 let passed = 0;
 const test = (name, fn) => { try { fn(); passed++; console.log("ok  " + name); } catch (e) { console.error("FAIL " + name + "\n" + (e.stack || e)); process.exitCode = 1; } };
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const eng = (id, min, max, bots) => Object.assign({ id, minPlayers: min, maxPlayers: max }, bots ? { botDecide() {} } : {});
+const eng = (id, min, max, bots) => Object.assign({ id, minPlayers: min, maxPlayers: max, ranking() {} }, bots ? { botDecide() {} } : {});
 
 test("pointsFor: four players, no ties", () => assert.deepStrictEqual(S.pointsFor([[2], [0], [1], [3]], 4), [3, 2, 4, 1]));
 test("pointsFor: a tie for first shares the average", () => assert.deepStrictEqual(S.pointsFor([[0, 1], [2], [3]], 4), [3.5, 3.5, 2, 1]));
@@ -22,10 +22,13 @@ test("validRanking accepts a partition and rejects everything else", () => {
   assert.strictEqual(S.validRanking([[0], [1], [5]], 3), false, "seat out of range");
 });
 
-test("eligible: needs 2+ players and not opted out", () => {
+test("eligible: needs a ranking, room for 2+ players, and not opted out", () => {
   assert.strictEqual(S.eligible(eng("a", 2, 4)), true);
-  assert.strictEqual(S.eligible(eng("b", 1, 4)), false);
+  assert.strictEqual(S.eligible(eng("b", 1, 4)), true, "a game that also plays solo still counts");
+  assert.strictEqual(S.eligible(eng("s", 1, 1)), false, "solo only");
   assert.strictEqual(S.eligible(Object.assign(eng("c", 2, 5), { series: false })), false);
+  assert.strictEqual(S.eligible({ id: "d", minPlayers: 2, maxPlayers: 4 }), false, "no ranking");
+  assert.strictEqual(S.eligible(undefined), false);
 });
 
 test("newSeries rejects bad settings with plain sentences", () => {

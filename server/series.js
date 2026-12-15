@@ -21,7 +21,8 @@ function pointsFor(groups, n) {
   return pts;
 }
 
-const eligible = E => !!E && E.minPlayers >= 2 && E.series !== false;
+/* A game can be part of a series when it can rank its players (E.ranking) and can seat two or more. Co-op and solo games set series:false or have no ranking. */
+const eligible = E => !!E && typeof E.ranking === "function" && E.maxPlayers >= 2 && E.series !== false;
 
 function newSeries(o) {
   o = o || {};

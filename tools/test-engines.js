@@ -5,6 +5,7 @@
    act() never mutates the state it is given, same seed => same game, and every fixture's top-level keys appear in real views. */
 "use strict";
 const fs = require("fs"), path = require("path"), assert = require("assert");
+const Series = require("../server/series.js");
 const ROOT = path.join(__dirname, "..", "games");
 const args = process.argv.slice(2), N = +(args.find(a => a.startsWith("--games=")) || "--games=6").split("=")[1];
 const only = args.filter(a => !a.startsWith("--"));
@@ -21,7 +22,15 @@ function play(E, n, seed, options, useBots) {
   const log = [];
   for (let step = 0; step < 20000; step++) {
     for (let p = -1; p < n; p++) { const v = E.view(st, p < 0 ? null : p); const s = J(v); assert(s !== undefined, "view must be JSON"); Object.keys(v || {}).forEach(k => keys.add(k)); }
-    if (E.isOver(st)) return { st, keys, steps: step, log };
+    if (E.isOver(st)) {
+      if (typeof E.ranking === "function") {                       // series mode: a finished game must rank every seat exactly once, without touching the state
+        const before = J(st), groups = E.ranking(st);
+        assert(Series.validRanking(groups, n), "ranking() must return seats best-first as number[][] covering every seat once, got " + J(groups));
+        assert.strictEqual(J(st), before, "ranking() mutated the state");
+        if (Number.isInteger(st.winner)) assert(groups[0].includes(st.winner), "the declared winner (seat " + st.winner + ") must be in first place, got " + J(groups));
+      }
+      return { st, keys, steps: step, log };
+    }
     const waiting = E.waitingOn ? E.waitingOn(st) : [];
     assert(waiting.length, "waitingOn is empty while the game is not over (step " + step + ")");
     const p = pick(waiting);
@@ -47,6 +56,7 @@ function check(dir) {
   try {
     ["newGame", "view", "actions", "act", "isOver", "waitingOn", "autoplay"].forEach(k => assert.strictEqual(typeof E[k], "function", "missing " + k));
     assert(E.id && E.minPlayers >= 1 && E.maxPlayers >= E.minPlayers, "id / minPlayers / maxPlayers");
+    assert(E.maxPlayers < 2 || E.series === false || typeof E.ranking === "function", "a game that takes 2+ players needs ranking(state) for series mode, or series:false for co-op/solo games (docs/game-contract.md)");
     if (E.botDecide) assert(Array.isArray(E.botLevels) && E.botLevels.length === 3, "botLevels must be easy/medium/hard");
     const sizes = [...new Set([E.minPlayers, Math.ceil((E.minPlayers + E.maxPlayers) / 2), E.maxPlayers])];
     const allKeys = new Set(); let steps = 0, games = 0;
