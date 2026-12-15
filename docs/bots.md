@@ -50,3 +50,7 @@ Per game:
 - A bot never gets more than its seat's view (the tests call `botDecide` with `engine.view` output only).
 - Strength order is checked on real runs: hard beats medium beats easy by a clear margin over a few hundred games.
 - A room with bots is run end to end through the server.
+
+## 6. Games without computer players
+
+Some games cannot have a bot seat by nature: drawing and guessing (`draw`) needs eyes on a canvas, and the other write-and-vote games work on what people write. Such an engine simply has no `botDecide`; the server refuses "Add computer" for it ("has no computer players yet") and the lobby greys the control out. `games/draw/engine.js` is the example. If a game can use a stand-in (canned answers, random votes) it gets one instead, and says so in a comment.

@@ -458,6 +458,65 @@
       "hidden": true
     },
     {
+      "id": "draw",
+      "name": "涂鸦猜词 Doodle Guess",
+      "min": 3,
+      "max": 10,
+      "status": "soon",
+      "path": "games/draw/",
+      "brief": "games/draw/BRIEF.md",
+      "pitch": "一个人画，大家猜。Draw the secret Chinese word on your phone while your friends race to guess it. Words from food and animals to idioms.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Turns each",
+          "choices": [
+            {
+              "v": 1,
+              "label": "1 turn each (quick)"
+            },
+            {
+              "v": 2,
+              "label": "2 turns each"
+            },
+            {
+              "v": 3,
+              "label": "3 turns each (long)"
+            }
+          ]
+        },
+        {
+          "key": "seconds",
+          "label": "Drawing time",
+          "choices": [
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 90,
+              "label": "90 seconds"
+            },
+            {
+              "v": 120,
+              "label": "120 seconds (relaxed)"
+            }
+          ]
+        }
+      ],
+      "theme": {
+        "name": "Night market lanterns",
+        "bg": "#FFE9B0",
+        "ink": "#3B1F1A",
+        "accent": "#D7263D"
+      },
+      "hidden": true
+    },
+    {
       "id": "auction",
       "name": "Blind Auction",
       "min": 3,

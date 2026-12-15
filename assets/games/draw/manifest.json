@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "game": "涂鸦猜词 Doodle Guess",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/draw/generated",
+  "raw_dir": "assets/games/draw/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A cheerful night-market stall: warm lantern-yellow paper, red paper lanterns on strings, jade-green accents, a chalky drawing board in a bamboo frame, rounded playful Chinese lettering. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #FFE9B0, #3B1F1A, #D7263D and #1B7F79.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "draw_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the Chinese title 涂鸦猜词 in large cheerful hand-drawn characters with the small English subtitle \"Doodle Guess\" beneath it, both spelled exactly, in ZCOOL KuaiLe-style lettering, over a bold illustration that says what the game is (一个人画，大家猜。Draw the secret Chinese word on your phone while your friends race to guess it. Words from food and animals to idioms.). A cheerful night-market stall: warm lantern-yellow paper, red paper lanterns on strings, jade-green accents, a chalky drawing board in a bamboo frame, rounded playful Chinese lettering. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "draw_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly the Chinese title 涂鸦猜词 in large cheerful hand-drawn characters with the small English subtitle \"Doodle Guess\" beneath it, both spelled exactly in the style of ZCOOL KuaiLe, in #3B1F1A and #D7263D, with a slight outline and depth. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "draw_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: A cheerful night-market stall: warm lantern-yellow paper, red paper lanterns on strings, jade-green accents, a chalky drawing board in a bamboo frame, rounded playful Chinese lettering. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "draw_lanterns",
+      "path": "lanterns.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        1280,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A string of 5 red paper lanterns hanging from a thin cord across the top, gold tassels, cartoon style, plain background elements only, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "draw_board_frame",
+      "path": "board_frame.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        1024,
+        768
+      ],
+      "background": "chroma",
+      "chroma": "#00FF00",
+      "wired": false,
+      "prompt": "A drawing-board frame: four bamboo poles forming a rectangle border with rope lashings at the corners, empty centre, cartoon style, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #00FF00: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "draw_brush",
+      "path": "brush.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A chunky cartoon calligraphy brush with a black tip and a bamboo handle, diagonal, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "draw_seal_correct",
+      "path": "seal_correct.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round red chop-seal stamp with a single bold tick mark inside, slightly rotated, no letters. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": ""
+    },
+    {
+      "id": "draw_avatars",
+      "path": "avatars.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [
+        1280,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal sprite sheet of exactly 5 separate cheerful cartoon faces in one row, evenly spaced, same size, each with a distinct hairstyle and skin tone, simple flat shapes in warm tones. Aspect 5:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "",
+      "frames": 5,
+      "align": "center"
+    }
+  ]
+}

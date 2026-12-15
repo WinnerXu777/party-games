@@ -85,3 +85,14 @@ If you get stuck on a rule the brief leaves open, choose the simplest reading, w
 `blackjack` (Twenty-One), `holdem` (Hold'em Night) and `minigolf` (Putt Garden) were added at the user's request. Their `BRIEF.md` files, art manifests and empty `fixtures/` exist. Claude writes the three engines. You build `games/<id>/index.html`, the fixtures (one per phase) and art as for every other game, following the BRIEF. For `minigolf` you also author `games/minigolf/content/courses.json` (9 original holes, format in the BRIEF); Claude's tests simulate a computer player on each hole and send back any hole it cannot finish.
 
 These are chip games with play chips only: no money, no real-money wording anywhere on the page.
+
+## One more: `draw` (涂鸦猜词 Doodle Guess), pages for you, engine done
+
+The engine and the Chinese word list (`games/draw/content/words.json`, 390 words, built by `tools/build-content.js`) are written and pass their tests. Build `games/draw/index.html` and the fixtures from `games/draw/BRIEF.md`. Notes that are not obvious from the brief:
+
+- The view has **no `turn` key** on purpose (`turnNo` is the turn counter). In a room several people act at once, so the room bar must not say "Your turn".
+- Drawing is sent stroke by stroke: send `{type:"stroke", color, width, points}` when the finger lifts (about 4 to 5 points per 100 pixels is enough; the engine caps a stroke at 400 points, the board at 150 strokes, and clamps to 0 to 1000 by 0 to 750). Everyone redraws from `view.strokes`; the drawer's own page may draw ahead of the snapshot for smoothness and then reconcile with the snapshot.
+- The countdown is a page clock. At about 40% and 70% of `view.seconds` the drawer's page sends `{type:"hint"}`; at 100% it sends `{type:"timeUp"}`. If the drawer's phone is gone the host's Skip button plays `timeUp`.
+- There are no computer players. Hide "add computer" in the setup, and do not offer it in the page.
+- Words and the whole UI are Chinese-first with a small English line. Use `Noto Sans SC` and `ZCOOL KuaiLe` from Google Fonts (fall back to the system CJK font).
+- The Chinese word list has not been checked by a native speaker yet. If you spot a wrong or odd word, write it in `games/draw/NEEDS.md`.

@@ -607,6 +607,37 @@ const G = [
   ],
   sfx: ["putt_tap", "wall_bounce", "bumper_boing", "splash", "cup_drop", "hole_cheer"]
 },
+{
+  id: "draw", name: "涂鸦猜词 Doodle Guess", min: 3, max: 10, modes: ["pass", "room"],
+  roomOptions: [{key: "rounds", label: "Turns each", choices: [{v: 1, label: "1 turn each (quick)"}, {v: 2, label: "2 turns each"}, {v: 3, label: "3 turns each (long)"}]}, {key: "seconds", label: "Drawing time", choices: [{v: 60, label: "60 seconds"}, {v: 90, label: "90 seconds"}, {v: 120, label: "120 seconds (relaxed)"}]}],
+  coverTitle: "the Chinese title 涂鸦猜词 in large cheerful hand-drawn characters with the small English subtitle \"Doodle Guess\" beneath it, both spelled exactly",
+  pitch: "一个人画，大家猜。Draw the secret Chinese word on your phone while your friends race to guess it. Words from food and animals to idioms.",
+  theme: {name: "Night market lanterns", bg: "#FFE9B0", ink: "#3B1F1A", accent: "#D7263D", extra: "#1B7F79", display: "ZCOOL KuaiLe", body: "Noto Sans SC", vibe: "A cheerful night-market stall: warm lantern-yellow paper, red paper lanterns on strings, jade-green accents, a chalky drawing board in a bamboo frame, rounded playful Chinese lettering."},
+  rules: [
+    "The whole game is in Chinese. Every word to draw is Chinese; guesses are typed in Chinese (simplified characters). Interface labels are Chinese first with a small English line under each, so a mixed table can still play.",
+    "Each turn one player is the drawer. The drawer privately picks one of three Chinese words (each shows its category and difficulty: easy, medium, hard) and draws it on a shared canvas. The drawer may not write letters, numbers or any characters on the drawing.",
+    "Everyone else guesses by typing. They see the number of characters in the word and, as time passes, some characters are revealed. Wrong guesses are visible to everyone; a guess that is close (same length and several of the same characters) is marked as close. A correct guess is announced without showing the word, and that player stops guessing for the turn.",
+    "Scoring per turn: the 1st correct guesser gets 5, the 2nd 3, the 3rd 2, any later one 1. The drawer gets 2 for every correct guesser. Each player may make at most 8 guesses per turn.",
+    "A turn ends when everyone has guessed it (or passed), or when the drawer's time is up. Then the word is shown to everyone. After every player has drawn the chosen number of times, the highest score wins.",
+    "Computer players do not take part in this game (they cannot see drawings), so it is for people only."
+  ],
+  config: "{ players, names, options: { rounds: 2, seconds: 90, difficulty: 'mixed' } }  (rounds = turns each as drawer; difficulty: 'easy' | 'mixed' | 'hard')",
+  phases: ["pick (drawer chooses 1 of 3 words)", "draw (drawing and guessing)", "reveal (word shown, scores)", "over"],
+  view: "{ phase, turnNo (1-based turn counter; there is deliberately no `turn` key, because several people act at once), totalTurns, me, drawer, names, scores: [], seconds, choices?: [{ word, category, difficulty }] (drawer, pick only), word? (drawer during draw; everyone in reveal/over), category, difficulty, wordLength, hint: [char or null per position], hintLevel (0 to 2), strokes: [{ color, width, points: [[x,y]] }] (x and y are integers 0 to 1000 on a 4:3 board, so 1000 wide and 750 high), guesses: [{ player, text?, close?, correct? }] (text is absent when correct), solved: [bool], passed: [bool], guessesLeft (for me), results? (reveal: [{ player, points }]), winner? (over) }",
+  actions: ["{ type:'pick', index } (drawer, pick)", "{ type:'stroke', color, width, points: [[x,y]] } (drawer; at most 400 points a stroke, 150 strokes a turn)", "{ type:'undo' } and { type:'clear' } (drawer)", "{ type:'hint' } (drawer's page sends it at about 40% and 70% of the time; reveals one more character each)", "{ type:'guess', text } (anyone but the drawer)", "{ type:'pass' } (a guesser gives up for this turn)", "{ type:'timeUp' } (drawer's page when the clock ends; the server also sends it for an absent drawer)", "{ type:'next' } (reveal to the next turn)"],
+  events: ["wordPicked", "stroke {n}", "strokesChanged", "guessed {player, correct, close}", "hint {level}", "turnOver {word}", "gameOver {winner}"],
+  hidden: "The word until it is guessed or the turn is over: only the drawer sees it. Guessers see length and revealed characters only.",
+  screens: ["Setup (players, turns each, drawing time, difficulty)", "Word pick for the drawer (three cards, hide them from others in pass-the-phone mode)", "Drawing board for the drawer: big canvas, colour palette (8 colours), 3 brush sizes, undo, clear, a countdown ring", "Guessing screen: the live drawing (re-render from view.strokes), character slots showing the hint, a Chinese-friendly text field with a send button, the guess feed", "Reveal: the word big in brush lettering, who guessed in what order, points", "Final scoreboard", "How to play (Chinese with English)"],
+  content: ["content/words.json is written by Claude (about 300 Chinese words with category, difficulty and accepted alternatives). Do not edit it; ask for changes in NEEDS.md."],
+  art: [
+    ["lanterns", "A string of 5 red paper lanterns hanging from a thin cord across the top, gold tassels, cartoon style, plain background elements only, no letters.", [1280, 256], "#00FF00"],
+    ["board_frame", "A drawing-board frame: four bamboo poles forming a rectangle border with rope lashings at the corners, empty centre, cartoon style, no letters.", [1024, 768], "#00FF00"],
+    ["brush", "A chunky cartoon calligraphy brush with a black tip and a bamboo handle, diagonal, no letters.", [256, 256], "#FF00FF"],
+    ["seal_correct", "A round red chop-seal stamp with a single bold tick mark inside, slightly rotated, no letters.", [256, 256], "#FF00FF"],
+    ["avatars", "A horizontal sprite sheet of exactly 5 separate cheerful cartoon faces in one row, evenly spaced, same size, each with a distinct hairstyle and skin tone, simple flat shapes in warm tones. Aspect 5:1.", [1280, 256], "#FF00FF", {frames: 5}]
+  ],
+  sfx: ["pen_scratch", "guess_ding", "wrong_buzz", "hint_pop", "turn_gong", "win_drum"]
+},
 ];
 
 /* ---------------- playable entries (hand built) ---------------- */
