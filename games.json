@@ -117,13 +117,13 @@
       "name": "Make 24 Race",
       "min": 2,
       "max": 12,
-      "status": "soon",
+      "status": "playable",
       "path": "games/m24/",
       "brief": "games/m24/BRIEF.md",
       "pitch": "Everyone sees the same four cards. First valid solution wins the round.",
       "modes": [
-        "room",
-        "pass"
+        "pass",
+        "room"
       ],
       "theme": {
         "name": "Graph paper",

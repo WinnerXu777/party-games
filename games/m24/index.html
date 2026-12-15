@@ -509,6 +509,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script>
 (() => {
@@ -585,9 +586,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
 
   // State
+  const roomMode = new URLSearchParams(location.search).has("room");
   let names = ["Alex", "Jordan", "Casey"];
   let options = { targetWins: 7, lockoutSeconds: 3 };
   let game = null;
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let gateFor = null; // optional pass-the-phone handoff gate when someone buzzes in
   let tokens = []; // array of { kind: 'num'|'op', text, cardIdx? }
 
@@ -623,7 +626,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
   function clearErr() { $err.classList.remove("show"); }
   function saveLocal() {
-    if (!game) return;
+    if (!game || inGameRoom()) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
@@ -634,7 +637,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
   function getActiveView() {
     if (fixtureMode && fixtureData) return fixtureData;
-    if (game) return game.view(null);
+    if (game) return inGameRoom() ? game.view() : game.view(null);
     return null;
   }
   function stopTimer() {
@@ -704,6 +707,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
     if (!game) return;
+    if (inGameRoom()) {
+      if (action.type === "submit" || action.type === "next") tokens = [];
+      game.act(game.me, action);
+      render();
+      return;
+    }
     try {
       const events = game.act(p, action);
       saveLocal();
@@ -725,9 +734,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function handleEvents(events) {
     if (!Array.isArray(events)) return;
     for (const ev of events) {
-      if (ev.type === "roundStarted") sfx.buzz();
-      if (ev.type === "wrongAnswer" || ev.type === "lockout") sfx.wrong();
-      if (ev.type === "roundWon" || ev.type === "gameOver") sfx.win();
+      if (ev.type === "roundStarted") { tokens = []; sfx.buzz(); }
+      if (ev.type === "wrongAnswer") { sfx.wrong(); if (ev.reason && (!inGameRoom() || ev.player === game.me)) showErr(ev.reason); }
+      if (ev.type === "lockout") sfx.wrong();
+      if (ev.type === "roundWon" || ev.type === "gameOver") { tokens = []; sfx.win(); }
     }
   }
 
@@ -840,15 +850,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderCountdown(v) {
     $pill.textContent = "Get Ready";
     const startSec = v.deadline != null ? Math.ceil(v.deadline) : 3;
+    const canStart = !inGameRoom() || game.me === 0;
     $app.innerHTML = `
       <div class="sheet-card countdown-box center">
         <div class="small soft">ROUND ${v.round || 1} — PENCILS READY!</div>
         <div class="big-num" id="cdNum">${startSec}</div>
         <p class="soft" style="margin:0 0 14px">Four cards drop when the stopwatch hits zero.</p>
-        <button class="paper" id="btnSkipCd">Start Now →</button>
+        ${canStart
+          ? `<button class="paper" id="btnSkipCd">Start Now →</button>`
+          : `<p class="small soft" style="margin:0">Waiting for <strong>${esc(pname(0))}</strong>…</p>`}
       </div>`;
-    document.getElementById("btnSkipCd").onclick = () => { stopTimer(); doAct(0, { type: "timeUp" }); };
-    startTimer(startSec, () => doAct(0, { type: "timeUp" }), true);
+    const btn = document.getElementById("btnSkipCd");
+    if (btn) btn.onclick = () => { stopTimer(); doAct(0, { type: "timeUp" }); };
+    if (canStart) startTimer(startSec, () => doAct(0, { type: "timeUp" }), true);
   }
 
   function renderPlaying(v) {
@@ -858,7 +872,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const locked = v.lockedOut || names.map(() => false);
     const buzzed = v.buzzed;
     const usedCardIndices = new Set(tokens.filter(t => t.kind === "num").map(t => t.cardIdx));
-    const canEdit = buzzed != null;
+    const room = inGameRoom();
+    const mySeat = room ? game.me : buzzed;
+    const myLocked = room && !!locked[game.me];
+    const canEdit = room ? !myLocked : buzzed != null;
 
     $app.innerHTML = `
       <div class="sheet-card">
@@ -875,7 +892,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
 
         ${canEdit ? `
-          <div class="small soft" style="margin-bottom:4px">Answering: <strong style="color:var(--red-deep)">${esc(pname(buzzed))}</strong></div>
+          <div class="small soft" style="margin-bottom:4px">Answering: <strong style="color:var(--red-deep)">${esc(pname(mySeat))}</strong></div>
           <div class="expr-line" aria-live="polite">
             <span>${tokens.length ? esc(exprDisplay()) : `<span class="expr-placeholder">Tap cards &amp; operators to make 24...</span>`}</span>
             <span style="color:var(--red)">= 24</span>
@@ -892,6 +909,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <button type="button" class="paper" id="btnBack">⌫ Undo</button>
             <button type="button" class="paper" id="btnClear">Clear</button>
             <button type="button" class="red-btn" id="btnSubmit" ${usedCardIndices.size === 4 ? "" : "disabled"}>Submit 24!</button>
+          </div>` : room ? `
+          <div class="center" style="padding:10px 0 6px">
+            <p class="hand" style="font-size:26px;color:var(--red);margin:0">Locked out briefly — hold tight!</p>
           </div>` : `
           <div class="center" style="padding:10px 0 6px">
             <p class="hand" style="font-size:26px;color:var(--red);margin:0">Spot a 24? Hit your buzzer below!</p>
@@ -899,7 +919,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="sheet-card">
-        <h2>Player Buzzers</h2>
+        <h2>${room ? "Live Standings" : "Player Buzzers"}</h2>
+        ${room ? renderScoresList(scores) : `
         <div class="buzzers">
           ${scores.map((sc, i) => {
             const isLocked = !!locked[i];
@@ -910,7 +931,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               ${isLocked ? `<span class="buzz-tag">LOCKED OUT</span>` : isBuzzed ? `<span class="buzz-tag">ANSWERING!</span>` : `<span class="small soft">Tap to Buzz</span>`}
             </button>`;
           }).join("")}
-        </div>
+        </div>`}
       </div>
     `;
 
@@ -936,14 +957,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const subBtn = document.getElementById("btnSubmit");
     if (subBtn) subBtn.onclick = () => {
       stopTimer();
-      doAct(buzzed, { type: "submit", expr: exprString() });
+      doAct(mySeat, { type: "submit", expr: exprString() });
     };
     $app.querySelectorAll(".buzzer-btn[data-buzz]").forEach(btn => {
       btn.onclick = () => doAct(+btn.dataset.buzz, { type: "buzz" });
     });
 
-    if (v.deadline != null) {
-      startTimer(v.deadline, () => doAct(buzzed != null ? buzzed : 0, { type: "timeUp" }), false);
+    if (v.deadline != null && (!room || game.me === 0)) {
+      startTimer(v.deadline, () => doAct(room ? game.me : (buzzed != null ? buzzed : 0), { type: "timeUp" }), false);
     }
   }
 
@@ -962,6 +983,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     stopTimer();
     $pill.textContent = isOver ? "Champion!" : "Round Over";
     const scores = v.scores || names.map(() => 0);
+    const canAdvance = !inGameRoom() || game.me === 0;
 
     $app.innerHTML = `
       <div class="sheet-card center">
@@ -975,10 +997,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="sol-eq">${esc(v.solution)}</div>
           </div>` : ""}
         ${renderScoresList(scores)}
-        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round →"}</button>
+        ${isOver
+          ? (inGameRoom() ? "" : `<button class="full" id="btnNext">Play Again</button>`)
+          : (canAdvance
+              ? `<button class="full" id="btnNext">Next Round →</button>`
+              : `<p class="small soft" style="margin-top:12px">Waiting for <strong>${esc(pname(0))}</strong> to start the next round…</p>`)}
       </div>`;
 
-    document.getElementById("btnNext").onclick = () => {
+    const btnNext = document.getElementById("btnNext");
+    if (btnNext) btnNext.onclick = () => {
       if (isOver && game) {
         game.restart();
         saveLocal();
@@ -996,7 +1023,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderView(v) {
-    if (v.phase === "playing" && gateFor != null) {
+    if (!inGameRoom() && v.phase === "playing" && gateFor != null) {
       renderGate(gateFor);
       return;
     }
@@ -1009,6 +1036,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
@@ -1050,8 +1079,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     render();
   };
 
-  // Restore saved local game if engine is loaded
-  if (hasEngine()) {
+  // Restore saved local game if engine is loaded (not in room mode)
+  if (!roomMode && hasEngine()) {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -1061,7 +1090,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && hasEngine() && window.RoomShell &&
+    RoomShell.boot(GAME_ID, g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>
