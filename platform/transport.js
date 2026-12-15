@@ -68,6 +68,7 @@
         onConnection(fn) { conns.add(fn); },      // fn(true|false): stream connected / lost and retrying
         act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
         select: gameId => roomCall(server, "/api/rooms/" + info.code + "/select", { token: info.token, gameId }),   // host only, lobby only
+        series: cfg => roomCall(server, "/api/rooms/" + info.code + "/series", Object.assign({ token: info.token }, cfg)),   // host only, lobby only: {total, pool, order:"random"|"host"} starts a series of games with a points table, {off:true} ends it. snapshot.series carries the table.
         start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
         addBot: level => roomCall(server, "/api/rooms/" + info.code + "/bot", { token: info.token, level }),    // host only, lobby only: add a computer player ("easy"|"medium"|"hard")
         kick: seat => roomCall(server, "/api/rooms/" + info.code + "/kick", { token: info.token, seat }),
@@ -119,7 +120,7 @@
        const room = await PartyGames.createRoom({server: base, gameId: "manor", name: "Ann"});   // or joinRoom({server, code, name}) / resumeRoom({server, code, token})
        room.subscribe((snap, events) => render(snap));          // snap = {code, status:"lobby"|"playing"|"over", you, host, players[], view, ...}
        await room.act({type: "roll"});                          // rejects with Error(message) when illegal
-       room.select("manor"); room.addBot("medium"); room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.lobby(); room.close();
+       room.select("manor"); room.series({total: 5, pool: ["manor"], order: "random"}); room.addBot("medium"); room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.lobby(); room.close();
        A room is a group of friends first: createRoom needs no gameId, the host picks the game with room.select(id), and room.lobby() brings everyone back after a game.
        room.view() is the engine's view for THIS seat only; the server never sends anyone else's hidden information. */
     async detectServer() {
