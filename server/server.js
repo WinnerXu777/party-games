@@ -57,6 +57,7 @@ function engineFor(id) {
   return loadEngines()[id] || null;
 }
 function listGames() { return Object.keys(loadEngines()); }
+const OFFER_MS = +process.env.OFFER_MS || 20000;                                       // how long the table has to vote on the next game
 const rng = () => crypto.randomInt(0, 4294967296) / 4294967296;
 
 /* ---------- rooms ---------- */
@@ -82,6 +83,20 @@ function seatOf(room, tok) { if (!tok || typeof tok !== "string") bad("You are n
 function getRoom(code) { const r = rooms.get(String(code || "").toUpperCase()); if (!r) bad("That room code does not exist. Check it with your friend.", 404); return r; }
 
 function seriesView(room) { const v = Series.publicView(room.series, room.players); if (v) v.counted = room.status === "over" ? !!room.gameCounted : null; return v; }   // counted: did the game that just ended give points?
+const activeHumans = room => room.players.filter(p => !p.bot && !p.left);
+function skipView(room, seat) {                                          // the vote to skip the game being played: more than half of the people must agree
+  if (room.status !== "playing") return null;
+  const hs = activeHumans(room), ids = room.skipVotes || new Set();
+  return { votes: hs.filter(p => ids.has(p.id)).length, need: Math.floor(hs.length / 2) + 1, mine: !!(room.players[seat] && ids.has(room.players[seat].id)) };
+}
+function offerView(room, seat) {                                         // the three cards for the next game of a series
+  const o = room.offer; if (!o || room.status !== "lobby") return null;
+  const hs = activeHumans(room), votes = {}; let voted = 0;
+  o.ids.forEach(id => { votes[id] = 0; });
+  hs.forEach(p => { const v = o.votes[p.id]; if (v) { votes[v]++; voted++; } });
+  const me = room.players[seat];
+  return { ids: o.ids.slice(), votes, voted, of: hs.length, mine: (me && o.votes[me.id]) || null, ms: o.ms, msLeft: Math.max(0, o.at - now()) };
+}
 function snapshot(room, seat) {
   const E = room.engine;                                // null until the host picks a game
   return {
@@ -92,6 +107,7 @@ function snapshot(room, seat) {
     canBots: E ? !!E.botDecide : null, botLevels: BOT_LEVELS,
     players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
     series: seriesView(room),
+    offer: offerView(room, seat), skip: skipView(room, seat), skipped: room.status === "lobby" && !!room.skipped,
     clock: room.clock ? { key: room.clock.key, ms: room.clock.ms, msLeft: Math.max(0, room.clock.at - now()) } : null,
     arcade: room.status !== "lobby" ? Arcade.publicView(room) : undefined,       // race games: startAt and the server clock
     seriesGames: listGames().filter(id => Series.eligible(engineFor(id))),
@@ -145,7 +161,7 @@ function startRoom(code, b) {
   room.options = options;
   try { room.state = E.newGame({ players: n, names: room.players.map(p => p.name), options }, rng); } catch (e) { bad(e.message); }
   if (room.series && room.series.done) room.series = null;                          // a finished series does not follow the next game
-  room.status = "playing"; room.gameCounted = null; room.players.forEach(p => { p.left = false; }); room.botMem = {}; room.arcade = Arcade.attach(room); bump(room); armClock(room);
+  room.status = "playing"; room.gameCounted = null; room.skipVotes = new Set(); room.skipped = false; clearOffer(room); room.players.forEach(p => { p.left = false; }); room.botMem = {}; room.arcade = Arcade.attach(room); bump(room); armClock(room);
   broadcast(room, [{ type: "started" }], seat);
   pumpBots(room);
   return { ok: true };
@@ -156,7 +172,7 @@ function selectGame(code, b) {
   if (room.status !== "lobby") bad("Finish or leave the current game first.");
   const engine = engineFor(b.gameId);
   if (!engine) bad("That game is not available online yet.");
-  room.gameId = b.gameId; room.engine = engine; room.options = {}; bump(room);
+  clearOffer(room); room.gameId = b.gameId; room.engine = engine; room.options = {}; bump(room);
   broadcast(room);
   return { ok: true };
 }
@@ -249,24 +265,88 @@ function recordSeries(room) {
   room.series = Series.recordGame(room.series, { gameId: room.gameId, ids: room.players.map(p => p.id), groups });
   room.gameCounted = room.series.played > before;
 }
+function clearOffer(room) { if (room.offer) { clearTimeout(room.offer.timer); room.offer = null; } }
+function setGame(room, id) { room.gameId = id; room.engine = id ? engineFor(id) : null; room.options = {}; }
+/* The cards for the next game: three games that fit this table (series order "vote"). One card is no vote: it is simply the next game. */
+function startOffer(room) {
+  clearOffer(room);
+  const ids = Series.pickOffer(room.series, loadEngines(), room.players.length, room.players.some(p => p.bot), rng, 3);
+  if (ids.length <= 1) { setGame(room, ids[0] || null); return; }
+  setGame(room, null);
+  const o = room.offer = { ids, votes: {}, at: now() + OFFER_MS, ms: OFFER_MS, timer: null };
+  o.timer = setTimeout(() => resolveOffer(room, o), OFFER_MS + 15); if (o.timer.unref) o.timer.unref();
+}
+function resolveOffer(room, o) {                                          // most votes wins, a tie is settled by chance, and a person who did not vote is left out
+  if (room.offer !== o || rooms.get(room.code) !== room) return;
+  const hs = activeHumans(room), count = {}; o.ids.forEach(id => { count[id] = 0; });
+  hs.forEach(p => { const v = o.votes[p.id]; if (v in count) count[v]++; });
+  const top = Math.max(...o.ids.map(id => count[id])), best = o.ids.filter(id => count[id] === top);
+  clearOffer(room); setGame(room, best[Math.min(best.length - 1, Math.floor(rng() * best.length))]);
+  bump(room); broadcast(room);
+}
 function chooseNextGame(room) {
-  if (!room.series || room.series.done || room.series.order !== "random") return;
+  if (!room.series || room.series.done) { clearOffer(room); return; }
+  if (room.series.order === "vote") { startOffer(room); return; }
+  if (room.series.order !== "random") return;
   const next = Series.pickNext(room.series, loadEngines(), room.players.length, room.players.some(p => p.bot), rng);
   if (next) { room.gameId = next; room.engine = engineFor(next); room.options = {}; }
   else { room.gameId = null; room.engine = null; room.options = {}; }          // nothing in the list fits this group: the lobby says so
 }
 /* After anyone joins, leaves, is removed or a computer is added: keep the selected game if it still fits, otherwise pick another from the list. */
 function refit(room) {
-  const s = room.series, E = room.engine, n = room.players.length;
-  if (!s || s.done || s.order !== "random") return;
-  const fits = E && Series.eligible(E) && E.minPlayers <= n && n <= E.maxPlayers && (!room.players.some(p => p.bot) || typeof E.botDecide === "function");
-  if (!fits) chooseNextGame(room);
+  const s = room.series, n = room.players.length, bots = room.players.some(p => p.bot);
+  if (!s || s.done || s.order === "host") return;
+  const fitsE = E => !!E && Series.eligible(E) && E.minPlayers <= n && n <= E.maxPlayers && (!bots || typeof E.botDecide === "function");
+  if (s.order === "vote") {
+    if (room.offer) {
+      const engines = loadEngines();
+      if (!room.offer.ids.every(id => fitsE(engines[id]))) return startOffer(room);       // a card no longer fits: new cards, and the votes start again
+      const hs = activeHumans(room); if (hs.length && hs.every(p => room.offer.votes[p.id])) resolveOffer(room, room.offer);
+    } else if (!fitsE(room.engine)) startOffer(room);
+    return;
+  }
+  if (!fitsE(room.engine)) chooseNextGame(room);
+}
+/* The vote to skip the game being played. */
+function checkSkip(room) {
+  const v = skipView(room, -1); if (!v || v.votes < v.need) return false;
+  abortGame(room); return true;
+}
+function abortGame(room) {                                                // the table voted to skip: no points, no step toward the series total, back to the lobby with the next game to choose
+  const hostP = room.players[room.host];
+  clearTimeout(room.botTimer); room.botTimer = null; clearClock(room);
+  if (room.arcade) { clearTimeout(room.arcade.endTimer); clearInterval(room.arcade.feedTimer); room.arcade = null; }
+  if (room.series && !room.series.done) room.series = Series.skipGame(room.series, room.gameId);
+  room.players = room.players.filter(p => !p.left);
+  room.host = room.players.indexOf(hostP); if (room.host < 0) room.host = Math.max(0, room.players.findIndex(p => !p.bot));
+  room.status = "lobby"; room.state = null; room.gameCounted = null; room.skipVotes = new Set(); room.skipped = true;
+  chooseNextGame(room);
+  bump(room); broadcast(room, [{ type: "skipped" }]);
+}
+function skipVoteRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (room.status !== "playing") bad("The game is not running.");
+  if (room.players[seat].left) bad("You left this game.", 403);
+  const id = room.players[seat].id, set = room.skipVotes || (room.skipVotes = new Set());
+  if (set.has(id)) set.delete(id); else set.add(id);                       // voting again takes the vote back
+  bump(room);
+  if (!checkSkip(room)) broadcast(room);
+  return { ok: true };
+}
+function voteRoom(code, b) {                                              // a vote for one of the three cards (it can be changed until the vote closes)
+  const room = getRoom(code), seat = seatOf(room, b.token), o = room.offer;
+  if (!o || room.status !== "lobby") bad("There is no vote on the next game right now.");
+  if (!o.ids.includes(b.gameId)) bad("Pick one of the cards.");
+  o.votes[room.players[seat].id] = b.gameId; bump(room);
+  const hs = activeHumans(room);
+  if (hs.every(p => o.votes[p.id])) resolveOffer(room, o); else broadcast(room);
+  return { ok: true };
 }
 function seriesRoom(code, b) {
   const room = getRoom(code), seat = seatOf(room, b.token);
   if (seat !== room.host) bad("Only the host can set up a series.", 403);
   if (room.status !== "lobby") bad("Set up the series in the lobby, between games.");
-  if (b.off) { room.series = null; bump(room); broadcast(room); return { ok: true }; }
+  if (b.off) { room.series = null; clearOffer(room); bump(room); broadcast(room); return { ok: true }; }
   if (room.series && room.series.played > 0 && !room.series.done) bad("A series is already running. Finish it, or end it first.");
   const engines = loadEngines(), pool = (Array.isArray(b.pool) ? b.pool : []).filter(id => typeof id === "string" && Series.eligible(engines[id]));
   try { room.series = Series.newSeries({ total: b.total, pool, order: b.order || "random" }); } catch (e) { bad(e.message); }
@@ -285,7 +365,8 @@ function leaveRoom(code, b) {
     room.players[seat].left = true; room.players[seat].lastSeen = 0;
     if (room.host === seat) { const next = room.players.findIndex((p, i) => i !== seat && !p.bot && !p.left); if (next >= 0) room.host = next; }   // somebody must be able to take the room back to the lobby
     bump(room); broadcast(room, [{ type: "left", seat }], seat);
-    if (humans(room).every(p => p.left)) { clearTimeout(room.botTimer); clearClock(room); rooms.delete(room.code); }
+    if (humans(room).every(p => p.left)) { clearTimeout(room.botTimer); clearClock(room); clearOffer(room); rooms.delete(room.code); }
+    else if (room.status === "playing") checkSkip(room);                                    // the table is smaller now: the vote to skip may be complete
   }
   return { ok: true };
 }
@@ -372,7 +453,7 @@ async function handleApi(req, res, u) {
     const b = await readBody(req);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
-    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, series: seriesRoom, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
+    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, skipvote: skipVoteRoom, vote: voteRoom, series: seriesRoom, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
     if (!h) bad("Not found.", 404);
     return json(res, 200, h(code, b));
   } catch (e) {

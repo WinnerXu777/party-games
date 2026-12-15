@@ -92,4 +92,38 @@ test("publicView: scores by seat, drops people who left", () => {
   assert.strictEqual(S.publicView(null, []), null);
 });
 
+test("order \"vote\" is a valid way to choose games", () => {
+  assert.strictEqual(S.newSeries({ total: 3, pool: ["a"], order: "vote" }).order, "vote");
+  assert.throws(() => S.newSeries({ total: 3, pool: ["a"], order: "dice" }));
+});
+
+test("pickOffer: up to three different games that fit, never one that does not", () => {
+  const engines = { a: eng("a", 2, 4, true), b: eng("b", 3, 6, false), c: eng("c", 2, 2, true), d: eng("d", 2, 8, true), e: eng("e", 2, 8, true) };
+  const s = S.newSeries({ total: 5, pool: ["a", "b", "c", "d", "e"], order: "vote" }), rng = mulberry(11);
+  for (let i = 0; i < 40; i++) {
+    const o = S.pickOffer(s, engines, 3, true, rng);
+    assert.strictEqual(o.length, 3); assert.strictEqual(new Set(o).size, 3, "no duplicates");
+    o.forEach(id => assert(["a", "d", "e"].includes(id), id + " does not fit 3 players with computers"));
+  }
+  assert.strictEqual(S.pickOffer(s, engines, 2, false, rng).length, 3, "three of the four that fit two players");
+  assert.deepStrictEqual(S.pickOffer(s, engines, 9, false, rng), [], "nothing fits nine players");
+  assert.deepStrictEqual(S.pickOffer(S.newSeries({ total: 2, pool: ["a"], order: "vote" }), engines, 3, false, rng), ["a"], "one fitting game is offered alone");
+});
+
+test("pickOffer: games not played yet come first, and a skipped game is not offered straight away", () => {
+  const engines = { a: eng("a", 2, 4), b: eng("b", 2, 4), c: eng("c", 2, 4), d: eng("d", 2, 4), e: eng("e", 2, 4) };
+  let s = S.newSeries({ total: 6, pool: ["a", "b", "c", "d", "e"], order: "vote" }); const rng = mulberry(5);
+  s = S.recordGame(s, { gameId: "a", ids: ["p", "q"], groups: [[0], [1]] }); s = S.skipGame(s, "b");
+  for (let i = 0; i < 30; i++) assert.deepStrictEqual(S.pickOffer(s, engines, 2, false, rng).sort(), ["c", "d", "e"], "a and b are used, so c d e");
+  s = S.skipGame(S.skipGame(s, "c"), "d");                                    // only e is fresh: it is offered with two games that were already used
+  const o = S.pickOffer(s, engines, 2, false, rng); assert.strictEqual(o.length, 3); assert(o.includes("e"));
+});
+
+test("skipGame: remembers the game, scores nothing, does not count toward the total", () => {
+  let s = S.newSeries({ total: 3, pool: ["a", "b"], order: "vote" });
+  const t = S.skipGame(s, "a");
+  assert.strictEqual(t.played, 0); assert.deepStrictEqual(t.scores, {}); assert.deepStrictEqual(t.used, ["a"]); assert.strictEqual(t.done, false); assert.deepStrictEqual(s.used, [], "the old series is not changed");
+  assert.strictEqual(S.skipGame(null, "a"), null);
+});
+
 console.log(passed + " passed");

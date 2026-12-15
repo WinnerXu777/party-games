@@ -58,7 +58,7 @@
     "Play a series": "来一场系列赛", "Several games in a row. Each game gives points by finishing place, and the most points at the end wins.": "连续玩好几局。每局按名次得分，最后总分最高者获胜。",
     "How many games": "玩几局", "Number of games": "局数", "Order of games": "游戏顺序", "Random from my list": "从我的列表里随机", "I pick each game": "我来选每一局",
     "Games that can come up": "可能出现的游戏", "All": "全选", "None": "全不选", "Start series": "开始系列赛",
-    "Final standings": "最终排名", "Series": "系列赛", "Series finished after {t} games": "系列赛已在 {t} 局后结束", "Game {i} of {t}": "第 {i} / {t} 局",
+    "Final standings": "最终排名", "Series": "系列赛", "Series finished after {t} games": "系列赛已在 {t} 局后结束", "Game {i} of {t}": "第 {i} / {t} 局", "Game {i}/{t}": "第 {i}/{t} 局",
     "{names} wins the series with {pts} points.": "{names} 以 {pts} 分赢得系列赛。", "{names} tie for the win with {pts} points.": "{names} 以 {pts} 分并列获胜。",
     " and ": "和", "(you)": "（你）", "Series standings": "系列赛排名", "New series": "新系列赛", "Done": "完成", "End series": "结束系列赛",
     "Connecting…": "连接中……", "Reconnecting to your room…": "正在重连你的房间……", "Your last room has ended.": "你上一个房间已结束。",
@@ -79,6 +79,13 @@
     "Series scores": "系列赛积分", "{p} of {t} games played.": "已玩 {p} / {t} 局。", "This game did not count": "本局不计分",
     "It gave no points. The totals are unchanged.": "这局没有积分，总分不变。", "Points": "得分", "Total": "总分", "Last game": "上一局",
     "{x} seconds": "{x} 秒", "Time": "时间",
+
+    /* voting: the next game of a series, and skipping a game */
+    "Vote on three games": "三选一投票", "Vote for the next game": "投票选下一个游戏", "Vote for the next game. {voted} of {of} have voted.": "投票选下一个游戏，已有 {voted} / {of} 人投票。",
+    "Three games to vote on": "三个候选游戏", "{n} votes": "{n} 票", "Back to the three cards": "回到三选一", "Choose any game instead": "改为自己任选一个游戏",
+    "The most votes wins. A tie is settled by chance, and a player who does not vote is left out.": "得票最多的游戏获胜，平票时随机决定，没投票的玩家不计入。",
+    "The last game was skipped. It gave no points.": "上一局被跳过了，没有积分。",
+    "Skip": "跳过", "Vote to skip this game": "投票跳过本局", "Skip this game? Your vote is the last one needed, so it ends now.": "跳过本局？你的这一票是最后需要的一票，本局会立刻结束。",
 
     /* room option labels (from the registry) */
     "Dice per turn": "每回合骰子数", "One die (slower, more tunnels)": "一颗骰子（更慢，隧道更多）", "Two dice (faster)": "两颗骰子（更快）",

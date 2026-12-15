@@ -483,8 +483,11 @@ function dropRoom() {
   PG.clearSession(); try { localStorage.removeItem(RKEY); history.replaceState(null, "", location.pathname); } catch (e) {}
   closeModal(); render(); window.scrollTo(0, 0);
 }
+function skipLabel() { const k = online && online.snap.skip; return k ? (k.mine ? "Take back my skip vote" : "Vote to skip this game") + (k.votes ? " (" + k.votes + " of " + k.need + ")" : "") : ""; }
 function confirmLeave() {
-  openModal(`<h2>Leave this game?</h2><p>The others will carry on without you. Your cards still answer suggestions, and you cannot rejoin once you have left.</p><div class="row"><button class="ghost" data-a="stay">Stay</button><button class="danger" data-a="go">Leave room</button></div>`, s => {
+  const sk = skipLabel();
+  openModal(`<h2>Leave this game?</h2><p>The others will carry on without you. Your cards still answer suggestions, and you cannot rejoin once you have left.</p>${sk ? `<p class="hint">Or ask the table to skip this game: more than half must agree. Nobody gets points.</p><div class="row"><button data-a="skipv">${sk}</button></div>` : ""}<div class="row"><button class="ghost" data-a="stay">Stay</button><button class="danger" data-a="go">Leave room</button></div>`, s => {
+    const sv = $("[data-a=skipv]", s); if (sv) sv.onclick = () => { closeModal(); online.room.skipVote().catch(e => toast(e.message)); };
     $("[data-a=stay]", s).onclick = closeModal;
     $("[data-a=go]", s).onclick = () => { const r = online && online.room; closeModal(); if (r) r.leave(); dropRoom(); };
   });

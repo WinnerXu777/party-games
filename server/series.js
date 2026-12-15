@@ -3,7 +3,7 @@
    A ranking is number[][]: best place first, seats that tied share an inner array, and every seat appears exactly once.
    With n players first place is worth n points and last place 1; tied seats share the average of the places they cover. */
 
-const ORDERS = ["random", "host"];
+const ORDERS = ["random", "host", "vote"];       // random: the server picks · host: the host picks · vote: three cards, everybody votes
 
 function validRanking(groups, n) {
   if (!Array.isArray(groups) || !groups.length) return false;
@@ -51,6 +51,28 @@ function pickNext(series, engines, n, hasBots, rng) {
   return list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
 }
 
+/* The games that fit this table, and the ones not yet played in this lap of the list. */
+function fitting(series, engines, n, hasBots) {
+  const fit = series.pool.filter(id => { const E = engines[id]; return eligible(E) && E.minPlayers <= n && n <= E.maxPlayers && (!hasBots || typeof E.botDecide === "function"); });
+  let seen = new Set();
+  for (const id of series.used) { seen.add(id); if (fit.length && fit.every(x => seen.has(x))) seen = new Set(); }
+  return { fit, fresh: fit.filter(id => !seen.has(id)) };
+}
+const shuffled = (list, rng) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.min(i, Math.floor(rng() * (i + 1))); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* The cards for a vote: up to k different games that fit, games not yet played first. */
+function pickOffer(series, engines, n, hasBots, rng, k) {
+  const { fit, fresh } = fitting(series, engines, n, hasBots), want = k || 3;
+  const first = shuffled(fresh, rng).slice(0, want);
+  return first.concat(shuffled(fit.filter(id => !first.includes(id)), rng)).slice(0, want);
+}
+
+/* A game that was cut short (the table voted to skip it): no points, no step toward the total, and not offered again straight away. */
+function skipGame(series, gameId) {
+  if (!series) return series;
+  return Object.assign({}, series, { used: series.used.concat(gameId) });
+}
+
 function publicView(series, players) {
   if (!series) return null;
   const seatOf = id => players.findIndex(p => p.id === id);
@@ -58,4 +80,4 @@ function publicView(series, players) {
   return { total: series.total, played: series.played, order: series.order, pool: series.pool.slice(), done: series.done, scores: players.map(p => series.scores[p.id] || 0), last };
 }
 
-module.exports = { validRanking, pointsFor, eligible, newSeries, recordGame, pickNext, publicView };
+module.exports = { validRanking, pointsFor, eligible, newSeries, recordGame, pickNext, pickOffer, skipGame, publicView };

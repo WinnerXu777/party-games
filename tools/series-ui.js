@@ -23,7 +23,7 @@ const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir
   assert(/Start game 1 of 3/.test(await p.locator('[data-a="start"]').innerText()), 'start button names the game number');
   await p.waitForTimeout(500); await p.screenshot({ path: SP + '/series_lobby.png', fullPage: true }); await noSideScroll('lobby with series');
   await p.click('[data-a="start"]'); await p.waitForSelector('#rs-bar');
-  assert(/Game 1 of 3/.test(await p.locator('#rs-bar').innerText()), 'bar shows the game number');
+  assert(/Game 1\/3/.test(await p.locator('#rs-bar').innerText()), 'bar shows the game number');
   for (let i = 0; i < 120 && !(await p.locator('#rs-sheet.open').count()); i++) {
     const c = p.locator('.hex-cell.empty'), n = await c.count();
     if (n && /Your turn/.test(await p.locator('#rs-bar').innerText())) await c.nth(Math.floor(Math.random() * n)).click({ force: true }).catch(() => {});

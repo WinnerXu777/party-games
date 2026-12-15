@@ -68,11 +68,13 @@
         onConnection(fn) { conns.add(fn); },      // fn(true|false): stream connected / lost and retrying
         act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
         select: gameId => roomCall(server, "/api/rooms/" + info.code + "/select", { token: info.token, gameId }),   // host only, lobby only
-        series: cfg => roomCall(server, "/api/rooms/" + info.code + "/series", Object.assign({ token: info.token }, cfg)),   // host only, lobby only: {total, pool, order:"random"|"host"} starts a series of games with a points table, {off:true} ends it. snapshot.series carries the table.
+        series: cfg => roomCall(server, "/api/rooms/" + info.code + "/series", Object.assign({ token: info.token }, cfg)),   // host only, lobby only: {total, pool, order:"random"|"host"|"vote"} starts a series of games with a points table, {off:true} ends it. snapshot.series carries the table.
         start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
         addBot: level => roomCall(server, "/api/rooms/" + info.code + "/bot", { token: info.token, level }),    // host only, lobby only: add a computer player ("easy"|"medium"|"hard")
         kick: seat => roomCall(server, "/api/rooms/" + info.code + "/kick", { token: info.token, seat }),
         skip: () => roomCall(server, "/api/rooms/" + info.code + "/skip", { token: info.token }),
+        skipVote: () => roomCall(server, "/api/rooms/" + info.code + "/skipvote", { token: info.token }),      // anyone, during a game: vote to skip it (tap again to take the vote back); more than half of the people end it
+        vote: gameId => roomCall(server, "/api/rooms/" + info.code + "/vote", { token: info.token, gameId }),   // anyone, in the lobby of a series with order "vote": choose one of snapshot.offer.ids
         lobby: () => roomCall(server, "/api/rooms/" + info.code + "/lobby", { token: info.token }),          // host only: back to the lobby after a game
         rematch: () => roomCall(server, "/api/rooms/" + info.code + "/lobby", { token: info.token }),
         leave() { const p = roomCall(server, "/api/rooms/" + info.code + "/leave", { token: info.token }).catch(() => {}); room.close(); return p; },

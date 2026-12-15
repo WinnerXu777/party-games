@@ -1,6 +1,7 @@
 "use strict";
 /* Room server tests: node server/test-server.js */
-process.env.BOT_DELAY_MS = "0";                       // computer players answer at once in tests
+process.env.BOT_DELAY_MS = "0";
+process.env.OFFER_MS = "400";                          // a vote on the next game closes after 0.4 s in tests (20 s for real)                       // computer players answer at once in tests
 const http = require("http"), assert = require("assert");
 const { server, rooms, hits } = require("./server.js");
 let base, passed = 0;
@@ -351,6 +352,72 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
   await test("deadline: an engine whose timeUp throws does not stall or spin the room", async () => {
     const E = Object.assign(timed(100, 1), { act() { throw new Error("boom"); } }), R = await timedRoom(E); await wait(350);
     const v = await view(R, 0); assert.strictEqual(v.status, "playing"); assert.strictEqual((await call("GET", "/api/health")).status, 200);
+  });
+
+  /* ---------- three cards for the next game, and the vote to skip a game ---------- */
+  const VOTE = { total: 4, pool: ["manor", "hex", "mancala", "ultgrid"], order: "vote" };
+  const VOTE3 = { total: 4, pool: ["manor", "bank", "timeline", "dice", "deepsea"], order: "vote" };      // games that seat three
+  const post = (R, who, what, body) => call("POST", "/api/rooms/" + R.code + "/" + what, Object.assign({ token: R.T[who].token }, body));
+  await test("vote: a series by vote shows three cards, no game is chosen yet, and everyone voting picks the winner", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); assert.strictEqual((await setSeries(R, 0, VOTE)).status, 200);
+    let v = await view(R, 1); assert.strictEqual(v.gameId, null); assert.strictEqual(v.offer.ids.length, 3); assert.strictEqual(new Set(v.offer.ids).size, 3);
+    assert.strictEqual(v.offer.voted, 0); assert.strictEqual(v.offer.of, 2); assert(v.offer.msLeft > 0 && v.offer.msLeft <= 400);
+    const [x, y] = v.offer.ids;
+    assert.strictEqual((await post(R, 0, "vote", { gameId: "nope" })).status, 400, "a game that is not on a card");
+    assert.strictEqual((await post(R, 0, "vote", { gameId: x })).status, 200);
+    v = await view(R, 0); assert.strictEqual(v.offer.mine, x); assert.strictEqual(v.offer.voted, 1); assert.strictEqual(v.offer.votes[x], 1); assert.strictEqual(v.gameId, null);
+    await post(R, 1, "vote", { gameId: y }); await post(R, 1, "vote", { gameId: x });          // a vote can be changed
+    v = await view(R, 1); assert.strictEqual(v.gameId, x, "both voted x"); assert.strictEqual(v.offer, null);
+  });
+  await test("vote: a tie goes to one of the tied games, and a vote that never comes is left out when time runs out", async () => {
+    let R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, VOTE);
+    let v = await view(R, 0); const [x, y] = v.offer.ids; await post(R, 0, "vote", { gameId: x }); await post(R, 1, "vote", { gameId: y });
+    v = await view(R, 0); assert([x, y].includes(v.gameId), "tie: " + v.gameId);
+    R = await mkRoom(["Hal", "Gus", "Cy"]); await setSeries(R, 0, VOTE3); v = await view(R, 0); const z = v.offer.ids[2];
+    await post(R, 2, "vote", { gameId: z }); assert.strictEqual((await view(R, 0)).gameId, null, "two people have not voted yet"); await wait(550);
+    v = await view(R, 0); assert.strictEqual(v.gameId, z, "the only vote wins when the time is up"); assert.strictEqual(v.offer, null);
+    R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, VOTE); await wait(550); v = await view(R, 0);
+    assert(v.gameId && VOTE.pool.includes(v.gameId), "nobody voted: a card is picked at random"); assert.strictEqual(v.offer, null);
+  });
+  await test("vote: the host can still choose any game, which closes the vote; a vote is refused outside a vote", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); assert.strictEqual((await post(R, 0, "vote", { gameId: "hex" })).status, 400, "no series, no vote");
+    await setSeries(R, 0, VOTE); assert.strictEqual((await post(R, 0, "select", { gameId: "hex" })).status, 200);
+    const v = await view(R, 1); assert.strictEqual(v.gameId, "hex"); assert.strictEqual(v.offer, null);
+  });
+  await test("vote: after a game ends the next three cards leave out games already played; a person who leaves does not hold the vote up", async () => {
+    const R = await mkRoom(["Hal", "Gus", "Cy"]); await setSeries(R, 0, VOTE3);
+    let v = await view(R, 0); await post(R, 0, "select", { gameId: "manor" }); await post(R, 0, "start"); await finish(R); await post(R, 0, "lobby");
+    v = await view(R, 0); assert.strictEqual(v.series.played, 1); assert.strictEqual(v.offer.ids.length, 3); assert(!v.offer.ids.includes("manor"), "manor was just played: " + v.offer.ids);
+    await post(R, 0, "vote", { gameId: v.offer.ids[0] }); await post(R, 1, "vote", { gameId: v.offer.ids[1] }); assert.strictEqual((await view(R, 0)).gameId, null, "Cy has not voted yet");
+    await post(R, 2, "leave"); v = await view(R, 0); assert(v.gameId, "Cy left, so the two who are left have both voted: decided"); assert.strictEqual(v.offer, null);
+  });
+  await test("skip vote: more than half of the people must agree; the game ends with no points and the room goes back to the lobby", async () => {
+    const R = await mkRoom(["Hal", "Gus", "Cy"]); await setSeries(R, 0, { total: 3, pool: ["manor"], order: "random" });
+    assert.strictEqual((await post(R, 0, "skipvote")).status, 400, "not while in the lobby");
+    await post(R, 0, "start"); let v = await view(R, 1); assert.deepStrictEqual(v.skip, { votes: 0, need: 2, mine: false });
+    assert.strictEqual((await post(R, 0, "skipvote")).status, 200); v = await view(R, 0); assert.deepStrictEqual(v.skip, { votes: 1, need: 2, mine: true }); assert.strictEqual(v.status, "playing");
+    await post(R, 0, "skipvote"); v = await view(R, 0); assert.strictEqual(v.skip.votes, 0, "voting again takes the vote back");
+    await post(R, 0, "skipvote"); await post(R, 1, "skipvote"); v = await view(R, 0);
+    assert.strictEqual(v.status, "lobby"); assert.strictEqual(v.series.played, 0, "nothing counted"); assert.deepStrictEqual(v.series.scores, [0, 0, 0]); assert.strictEqual(v.skip, null); assert.strictEqual(v.skipped, true);
+    assert.deepStrictEqual(rooms.get(R.code).series.used, ["manor"]);
+    await post(R, 0, "start"); v = await view(R, 0); assert.strictEqual(v.skipped, false, "the notice goes away when the next game starts"); assert.deepStrictEqual(v.skip, { votes: 0, need: 2, mine: false }, "votes start again");
+  });
+  await test("skip vote: two people need both; computers do not vote; one person alone can skip; outside a series it ends the game too", async () => {
+    let R = await mkRoom(["Hal", "Gus"]); await post(R, 0, "bot", { level: "easy" }); await post(R, 0, "select", { gameId: "manor" }); await post(R, 0, "start");
+    let v = await view(R, 0); assert.strictEqual(v.skip.need, 2, "two people and a computer: two of the two people");
+    await post(R, 0, "skipvote"); assert.strictEqual((await view(R, 0)).status, "playing"); await post(R, 1, "skipvote"); v = await view(R, 0); assert.strictEqual(v.status, "lobby"); assert.strictEqual(v.series, null); assert.strictEqual(v.gameId, "manor", "same game stays selected without a series");
+    R = await mkRoom(["Hal"]); await post(R, 0, "bot", { level: "easy" }); await post(R, 0, "select", { gameId: "manor" }); await post(R, 0, "start");
+    assert.strictEqual((await view(R, 0)).skip.need, 1); await post(R, 0, "skipvote"); assert.strictEqual((await view(R, 0)).status, "lobby");
+  });
+  await test("skip vote: someone leaving mid-game can complete the vote; the one who left is dropped from the table", async () => {
+    const R = await mkRoom(["Hal", "Gus", "Cy"]); await post(R, 0, "select", { gameId: "manor" }); await post(R, 0, "start");
+    await post(R, 0, "skipvote"); await post(R, 2, "leave"); const v = await view(R, 0);       // three people, one voted; Cy left: two people, need 2... Gus has not voted
+    assert.strictEqual(v.status, "playing"); assert.strictEqual(v.skip.need, 2); await post(R, 1, "skipvote");
+    const w = await view(R, 0); assert.strictEqual(w.status, "lobby"); assert.strictEqual(w.players.length, 2, "Cy is not at the table");
+  });
+  await test("skip vote: not once the game is over", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); await post(R, 0, "select", { gameId: "manor" }); await post(R, 0, "start"); await finish(R);
+    assert.strictEqual((await post(R, 0, "skipvote")).status, 400);
   });
 
   sa.close(); sb.close();

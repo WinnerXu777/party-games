@@ -27,11 +27,11 @@
   function css() {
     if (document.getElementById("rs-css")) return;
     const st = document.createElement("style"); st.id = "rs-css";
-    st.textContent = "#rs-bar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9000;max-width:calc(100vw - 16px);display:flex;gap:8px;align-items:center;" +
-      "background:rgba(20,20,24,.9);color:#fff;font:600 13px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:6px 6px 6px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35)}" +
-      "#rs-bar b{letter-spacing:.12em}#rs-bar .rs-st{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}#rs-bar .rs-off{color:#ffb4a8}#rs-bar .rs-clock{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px}" +
-      "#rs-bar button{font:inherit;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}#rs-bar button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}" +
-      "#rs-bar .rs-go{background:#ffd34d}body.rs-room{padding-bottom:64px}" +
+    st.textContent = "#rs-bar{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9000;max-width:calc(100vw - 16px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;align-items:center;" +
+      "background:rgba(20,20,24,.9);color:#fff;font:600 13px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:6px 6px 6px 12px;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,.35)}" +
+      "#rs-bar b{letter-spacing:.12em}#rs-bar .rs-st{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 48px)}#rs-bar .rs-off{color:#ffb4a8}#rs-bar .rs-clock{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px}" +
+      "#rs-bar button{font:inherit;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}#rs-bar button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}" +
+      "#rs-bar .rs-go,#rs-bar .rs-on{background:#ffd34d}body.rs-room{padding-bottom:104px}" +
       "body:has([aria-modal=\"true\"].open,[aria-modal=\"true\"].show,dialog[open]) #rs-bar{display:none}" +
       "#rs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9100;display:none;justify-content:center;font:500 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#rs-sheet.open{display:flex}" +
       "#rs-sheet .rs-card{width:min(100%,460px);max-height:82vh;overflow:auto;background:#17171c;color:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.45)}" +
@@ -47,11 +47,12 @@
     if (!bar) { css(); bar = document.createElement("div"); bar.id = "rs-bar"; bar.setAttribute("role", "status"); document.body.appendChild(bar); document.body.classList.add("rs-room"); }
     const v = snap.view || {}, host = snap.host === snap.you, over = snap.status === "over" || v.phase === "over" || v.over;
     let st = "";
-    const sr = snap.series, srLine = sr ? (over ? (sr.counted === false ? T("Game not counted") : T("Game {i} of {t}", { i: Math.max(sr.played, 1), t: sr.total }) + (sr.done ? T(", done") : "")) : T("Game {i} of {t}", { i: Math.min(sr.played + 1, sr.total), t: sr.total })) : "";
+    const sr = snap.series, srLine = sr ? (over ? (sr.counted === false ? T("Game not counted") : T("Game {i}/{t}", { i: Math.max(sr.played, 1), t: sr.total }) + (sr.done ? T(", done") : "")) : T("Game {i}/{t}", { i: Math.min(sr.played + 1, sr.total), t: sr.total })) : "";
     if (over) st = T(host ? "Game over" : "Game over. Waiting for the host");
     else if (typeof v.turn === "number" && snap.players[v.turn]) st = v.turn === snap.you ? T("Your turn") : T("Waiting for {name}", { name: esc(snap.players[v.turn].name) });
+    const sk = !over && snap.status === "playing" && snap.skip, skipBtn = sk ? `<button data-rs="skip" aria-pressed="${sk.mine}" aria-label="${esc(T("Vote to skip this game"))}"${sk.mine ? ' class="rs-on"' : ""}>${T("Skip")}${sk.votes ? " " + sk.votes + "/" + sk.need : ""}</button>` : "";
     bar.innerHTML = `<b>${esc(snap.code)}</b>` + (conn ? "" : `<span class="rs-off">${T("Reconnecting…")}</span>`) + (srLine ? `<span class="rs-st">${esc(srLine)}</span>` : "") + (snap.clock && !over ? `<span class="rs-clock" aria-hidden="true" data-left="${Math.round(snap.clock.msLeft)}" data-at="${Date.now()}">${clockText(snap.clock.msLeft)}</span>` : "") + (st ? `<span class="rs-st">${st}</span>` : "") +
-      (sr && sr.played > 0 ? `<button data-rs="scores">${T("Scores")}</button>` : "") +
+      (sr && sr.played > 0 ? `<button data-rs="scores">${T("Scores")}</button>` : "") + skipBtn +
       (over && host ? `<button class="rs-go" data-rs="lobby">${T(sr ? (sr.done ? "Final scores" : "Next game") : "Back to the lobby")}</button>` : "") + `<button data-rs="leave">${T("Leave")}</button>`;
   }
   const fmt = n => (Math.round(n * 10) / 10).toString();
@@ -119,6 +120,7 @@
     const b = e.target.closest && e.target.closest("[data-rs]"); if (!b || !room) return;
     if (b.dataset.rs === "close") { sheetOpen = false; if (lastSnap) paintSheet(lastSnap); }
     else if (b.dataset.rs === "scores") { sheetOpen = true; if (lastSnap) paintSheet(lastSnap); }
+    else if (b.dataset.rs === "skip") { const sk = lastSnap && lastSnap.skip; if (sk && !sk.mine && sk.votes + 1 >= sk.need && !root.confirm(T("Skip this game? Your vote is the last one needed, so it ends now."))) return; room.skipVote().catch(x => toast(x.message)); }
     else if (b.dataset.rs === "lobby") room.lobby().catch(x => toast(x.message));
     else if (b.dataset.rs === "leave") { if (!root.confirm(T("Leave this room? A computer will take your turns."))) return; const r = room; r.leave(); PG.clearSession(); room = null; root.location.replace(LOBBY); }
   });

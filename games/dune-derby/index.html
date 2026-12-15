@@ -662,7 +662,9 @@ const ASSET_BASE = "../../assets/generated/";
   function goLobby(code) { if (online) online.room.close(); location.replace(LOBBY + (code ? "?room=" + encodeURIComponent(code) : "")); }
   function leaveRoom() { const r = online.room; r.leave(); PG.clearSession(); online = null; location.replace(LOBBY); }
   function confirmLeave() {
-    const s = scrim(`<h2>Leave this room?</h2><p class="note">The race goes on without you: a computer takes your turns.</p><button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Stay</button>`);
+    const k = online.room.snapshot.skip, sk = k ? (k.mine ? "Take back my skip vote" : "Vote to skip this race") + (k.votes ? ` (${k.votes} of ${k.need})` : "") : "";
+    const s = scrim(`<h2>Leave this room?</h2><p class="note">The race goes on without you: a computer takes your turns.</p>${sk ? `<p class="note">Or ask the table to skip this race: more than half must agree. Nobody gets points.</p><button class="btn wide" style="max-width:none;margin-bottom:8px" id="skipv">${sk}</button>` : ""}<button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Stay</button>`);
+    const sv = s.querySelector("#skipv"); if (sv) sv.onclick = () => { s.remove(); online.room.skipVote().catch(() => {}); };
     s.querySelector("#yes").onclick = leaveRoom; s.querySelector("#no").onclick = () => s.remove();
   }
   function onSnap(snap, events, first) {
