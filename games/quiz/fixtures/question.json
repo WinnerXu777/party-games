@@ -1,0 +1,23 @@
+{
+  "id": "quiz",
+  "phase": "question",
+  "me": 0,
+  "names": ["Maya", "Liam", "Zoe"],
+  "round": 3,
+  "totalRounds": 10,
+  "lang": "both",
+  "scores": [1680, 1420, 890],
+  "question": {
+    "id": "q002",
+    "category": "science",
+    "difficulty": 1,
+    "en": "Which planet is known as the Red Planet?",
+    "zh": "哪颗行星被称为“红色星球”？",
+    "choicesEn": ["Venus", "Mars", "Jupiter", "Mercury"],
+    "choicesZh": ["金星", "火星", "木星", "水星"]
+  },
+  "answered": [false, true, false],
+  "myChoice": null,
+  "winner": null,
+  "winners": []
+}
