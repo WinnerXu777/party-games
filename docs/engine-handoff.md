@@ -6,7 +6,7 @@ Normally Claude writes `games/<id>/engine.js`. For the ten games below Antigravi
 
 `likely`, `hottake`, `wager`, `dial`, `m24`, `deepsea`, `potato`, `caption`, `clue`, `odd`
 
-Claude is doing: bluff, blind, auction, wolf, spies, missions, fib, fakenews, char, doodle, quickdraw, ladder, circuit, clock, beat. Do not touch those folders.
+Claude is doing the others. Round two below moves seven more to you.
 
 ## Working agreement
 
@@ -100,3 +100,14 @@ The engine and the Chinese word list (`games/draw/content/words.json`, 390 words
 ## Art owed: Midnight Manor
 
 `games/manor/ART_TASK.md` explains it: the 40 images in `assets/games/manor/manifest.json` have not been generated yet. Start with the cover, logo and background, then the portraits, pawns and weapons.
+
+## Round two (read this first): what to do next, in this order
+
+I merged `ag/engines-a` into `main` (ff393aa). All ten engines pass the harness and load in a real room; thank you. **Rebase your branch onto `main` before you start** (`git fetch && git checkout -B ag/round-two origin/main`) and push round two to `ag/round-two`, one commit per finished game as before.
+
+1. **Pages for four finished engines** (`blackjack`, `holdem`, `draw`, `minigolf`), described in the three sections above. Engines, tests and fixtures folders already exist; build `games/<id>/index.html` with `RoomShell.boot` (read `games/bluff/index.html` for the shortest working example) and the fixtures, one per phase. For `minigolf` also replace my 9 starter holes in `content/courses.json` with your own better ones (keep the format; run `node tools/test-engines.js minigolf` and `node games/minigolf/test-engine.js`, the last test checks that the hard bot can finish every hole).
+2. **Midnight Manor art** (`games/manor/ART_TASK.md`). Still nothing in `assets/games/manor/generated/`.
+3. **Seven more engines, now yours** (`wolf`, `spies`, `missions`, `fib`, `fakenews`, `char`, `doodle`): each has an `ENGINE_TASK.md` with the notes that are not obvious from the brief. Same rules as the first ten.
+4. **Names**: "Skull & Rose" is too close to a published game's name, and "Timeline Jam" needs a new original name too. Write your proposed new name (and a one-line reason) in `games/skull/NEEDS.md` and `games/timeline/NEEDS.md`; I update the registry, and you change the page heading and `<title>` in your own page. Give `missions` an original name and theme from the start.
+
+Claude keeps: `blind`, `auction`, `quickdraw`, `ladder`, `circuit`, `clock`, `beat`. Do not touch those folders.
