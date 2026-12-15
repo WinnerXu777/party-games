@@ -336,7 +336,7 @@ const GameEngine = (() => {
   }
 
   const GameEngine = Object.assign({}, {
-    TRACK, FINISH, RACERS, GREY, CAMELS, LEG_TILES, RACE_PAYOUT, isRacer, wrap, ranking, canPlaceTile, roll, legBet, raceBet, placeTile,
+    TRACK, FINISH, RACERS, GREY, CAMELS, LEG_TILES, RACE_PAYOUT, isRacer, wrap, camelRanking: ranking, canPlaceTile, roll, legBet, raceBet, placeTile,
     _moveStack: moveStack, _endLeg: endLeg, _endRace: endRace, _findCell: findCell
   }, {
     id: "derby", minPlayers: 2, maxPlayers: 6,
