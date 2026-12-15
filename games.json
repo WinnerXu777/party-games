@@ -158,7 +158,7 @@
       "name": "Word Grid Spies",
       "min": 4,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/spies/",
       "brief": "games/spies/BRIEF.md",
       "pitch": "Two teams, a grid of words. Spymasters know which words are theirs and give one-word clues.",
