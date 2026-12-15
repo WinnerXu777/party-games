@@ -77,6 +77,10 @@
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;z-index:80;max-width:min(92vw,460px);display:none}
   @media (prefers-reduced-motion:no-preference){.panel{animation:rise .25s ease both}@keyframes rise{from{opacity:0;transform:translateY(4px)}}}
 </style>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1B2333">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<script>if("serviceWorker"in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </head>
 <body>
 <main class="wrap">
