@@ -121,7 +121,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: rgba(212, 175, 55, .1);
   color: var(--acc-hi);
   font-family: "Cinzel", Georgia, serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -214,14 +214,14 @@ main {
 }
 .fixbar-title {
   font-family: "Cinzel", Georgia, serif;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--acc-hi);
   letter-spacing: .08em;
   text-transform: uppercase;
   margin-bottom: 8px;
 }
 .fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.fix-pills button { min-height: 36px; padding: 6px 11px; font-size: 11px; }
+.fix-pills button { min-height: 36px; padding: 6px 11px; font-size: 12px; }
 .fix-pills button.active { background: var(--acc); color: var(--bg-deep); }
 
 /* Error banner */
@@ -277,7 +277,7 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
   padding: 4px 12px;
   border-radius: 2px;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -425,6 +425,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation-duration: .001ms !important; transition-duration: .001ms !important;
 }
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 
@@ -483,6 +484,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/lots.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>

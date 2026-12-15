@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fence Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F3ECD8;
+    --surface: #FBF7EC;
+    --surface-2: #EAE0C7;
+    --border: #CFC09E;
+    --ink: #1F3326;
+    --muted: #56685B;
+    --p0: #C8553D;
+    --p1: #3A6EA5;
+    --p2: #D99B26;
+    --p3: #7B4B94;
+    --meadow: #5C9154;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, sans-serif; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(circle at 10% 10%, rgba(92,145,84,.14), transparent 40%),
+      radial-gradient(circle at 92% 88%, rgba(200,85,61,.11), transparent 44%),
+      var(--bg);
+  }
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 16px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--p0); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 86px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .games-link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+    border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14px;
+    background: var(--surface); border: 1.5px solid var(--border);
+  }
+  .games-link:hover { border-color: var(--p0); color: var(--p0); }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .pill {
+    font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
+    background: var(--surface); border: 1.5px solid var(--border); color: var(--muted);
+  }
+  .icon-btn { min-width: 44px; padding: 0 10px; background: var(--surface); border: 1.5px solid var(--border); color: var(--ink); }
+
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; margin: 0; }
+  .hero { text-align: center; padding: 8px 0 14px; }
+  .hero h1 { font-size: clamp(28px, 8vw, 40px); color: var(--ink); }
+  .hero p { margin: 6px auto 0; color: var(--muted); max-width: 34ch; font-size: 14px; }
+
+  .panel {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(31,51,38,.08);
+  }
+  .small { font-size: 13px; }
+  .muted { color: var(--muted); }
+  .full { width: 100%; }
+  .btn-primary { background: var(--ink); color: #FBF7EC; }
+  .btn-ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+  .btn-danger { background: var(--p0); color: #fff; }
+
+  .err { display: none; background: rgba(200,85,61,.14); border: 1.5px solid var(--p0); color: #7C2412; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; }
+  .err.show { display: block; }
+
+  .scores-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
+  .sc-card {
+    background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 8px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .sc-card.active { border-color: var(--ink); background: #FFFDF6; box-shadow: 0 4px 12px rgba(31,51,38,.12); }
+  .sc-dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+  .sc-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  .sc-num { font-family: "Fraunces", serif; font-size: 20px; font-weight: 800; }
+
+  .turn-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px; font-size: 14px; font-weight: 700;
+  }
+  .board-wrap {
+    width: 100%; display: flex; justify-content: center; touch-action: manipulation;
+  }
+  .board-svg { width: 100%; max-width: 440px; height: auto; display: block; user-select: none; }
+  .edge-hit { cursor: pointer; }
+  .edge-hit:hover .edge-ghost { opacity: .65; }
+  .edge-hit:focus-visible .edge-ghost { opacity: .85; stroke: var(--ink); }
+
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 10px 0 14px; }
+  .stepper b { font-family: "Fraunces", serif; font-size: 26px; min-width: 34px; text-align: center; }
+  .name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  input[type="text"], select {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    background: var(--bg); border: 1.5px solid var(--border); color: var(--ink);
+  }
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80; background: rgba(20,30,22,.68);
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 500px; max-height: 86dvh; overflow-y: auto;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px;
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="games-link" href="../../">← Games</a>
+    <div class="top-right">
+      <span class="pill" id="phasePill">Meadow</span>
+      <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="err" id="errBox" role="alert"></div>
+  <main id="app"></main>
+</div>
+
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play Fence Line</h2>
+      <button class="btn-ghost" data-close="helpSheet">Close</button>
+    </div>
+    <ul class="small" style="padding-left:18px;line-height:1.6;margin:0">
+      <li>Tap the dashed gap between any two neighbouring wooden posts to build a fence.</li>
+      <li>Closing the <strong>fourth side</strong> of a field claims that pasture in your colour and earns you an <strong>extra turn</strong>!</li>
+      <li>Watch out for three-sided traps — avoid giving your opponent a long chain of pastures unless you have no safe fences left.</li>
+      <li>When all fields are enclosed, the player with the most fields wins.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Survey Settings</h2>
+      <button class="btn-ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Sound Effects</strong><div class="small muted">Wood tap &amp; pasture chime</div></div>
+      <button class="btn-ghost" id="toggleSound">On</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Disable subtle transitions</div></div>
+      <button class="btn-ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+      <button class="btn-danger full" id="btnRestart">New Local Game</button>
+      <button class="btn-ghost full" data-close="settingsSheet">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./engine.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "pg_fence_save_v1";
+  const PREF_KEY = "pg_fence_prefs_v1";
+  const COLORS = ["#C8553D", "#3A6EA5", "#D99B26", "#7B4B94"];
+  const FILLS  = ["rgba(200,85,61,.26)", "rgba(58,110,165,.24)", "rgba(217,155,38,.28)", "rgba(123,75,148,.24)"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (p && typeof p === "object") prefs = { ...prefs, ...p };
+  } catch (e) {}
+  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  applyMotion();
+
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol || 0.06, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    place: () => tone(310, 0.08, "triangle", 0.06),
+    claim: () => { tone(523, 0.14, "sine", 0.07); setTimeout(() => tone(659, 0.18, "sine", 0.06), 80); },
+    win: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.2, "triangle", 0.07), i * 95)); }
+  };
+
+  let game = null;
+  let roomMode = false;
+  let names = ["Rowan", "Hazel"];
+  let options = { size: 5 };
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+
+  function inRoom() { return roomMode && game && game.isRoom; }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg; $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function saveLocal() { if (!game || inRoom()) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "fenced") { ev.claimed && ev.claimed.length ? sfx.claim() : sfx.place(); }
+      if (ev.type === "gameOver") sfx.win();
+    });
+  }
+
+  function doDraw(o, r, c) {
+    showErr("");
+    if (!game) return;
+    const action = { type: "draw", o, r, c };
+    if (inRoom()) { game.act(game.me, action); return; }
+    try {
+      const v = game.view(null);
+      const events = game.act(v.turn, action);
+      saveLocal();
+      handleEvents(events);
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That fence cannot be placed.");
+    }
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Setup";
+    $app.innerHTML = `
+      <div class="hero">
+        <h1>Fence Line</h1>
+        <p>Connect wooden posts across the meadow. Close the fourth side of a field to claim it and go again.</p>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:17px;margin-bottom:6px">Surveyors (${names.length})</h2>
+        <div class="stepper">
+          <button class="btn-ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="btn-ghost" id="incP" aria-label="Add player">+</button>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="sc-dot" style="background:${COLORS[i]}"></span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+      <div class="panel">
+        <h2 style="font-size:17px;margin-bottom:8px">Meadow Size</h2>
+        <select id="optSize" aria-label="Meadow size">
+          <option value="4" ${options.size === 4 ? "selected" : ""}>4 × 4 fields (Quick)</option>
+          <option value="5" ${options.size === 5 ? "selected" : ""}>5 × 5 fields (Classic)</option>
+          <option value="6" ${options.size === 6 ? "selected" : ""}>6 × 6 fields (Grand)</option>
+        </select>
+      </div>
+      <button class="btn-primary full" id="btnStart">Start Surveying</button>
+    `;
+    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 4) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optSize").onchange = e => { options.size = +e.target.value; };
+    document.getElementById("btnStart").onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+  }
+
+  function renderBoardSvg(v, interactive) {
+    const size = v.size;
+    const pad = 28;
+    const cell = 64;
+    const dim = pad * 2 + size * cell;
+    const lm = v.lastMove;
+    const pNames = v.names || names;
+
+    let parts = [];
+
+    // Claimed fields
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const owner = v.boxes[r][c];
+        const x = pad + c * cell;
+        const y = pad + r * cell;
+        if (owner !== null) {
+          const initial = (pNames[owner] || "P").slice(0, 1).toUpperCase();
+          parts.push(`<rect x="${x + 4}" y="${y + 4}" width="${cell - 8}" height="${cell - 8}" rx="8" fill="${FILLS[owner % 4]}"/>`);
+          parts.push(`<text x="${x + cell / 2}" y="${y + cell / 2 + 7}" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="22" fill="${COLORS[owner % 4]}">${esc(initial)}</text>`);
+        }
+      }
+    }
+
+    // Horizontal fences
+    for (let r = 0; r <= size; r++) {
+      for (let c = 0; c < size; c++) {
+        const owner = v.h[r][c];
+        const x1 = pad + c * cell;
+        const y1 = pad + r * cell;
+        const x2 = x1 + cell;
+        const isLast = lm && lm.o === "h" && lm.r === r && lm.c === c;
+        if (owner !== null) {
+          if (isLast) {
+            parts.push(`<line x1="${x1 + 6}" y1="${y1}" x2="${x2 - 6}" y2="${y1}" stroke="#1F3326" stroke-width="11" stroke-linecap="round" opacity="0.22"/>`);
+          }
+          parts.push(`<line x1="${x1 + 6}" y1="${y1}" x2="${x2 - 6}" y2="${y1}" stroke="${COLORS[owner % 4]}" stroke-width="7" stroke-linecap="round"/>`);
+        } else if (interactive) {
+          parts.push(`<g class="edge-hit" role="button" tabindex="0" aria-label="Horizontal fence row ${r + 1} col ${c + 1}" data-o="h" data-r="${r}" data-c="${c}">
+            <rect x="${x1 + 8}" y="${y1 - 16}" width="${cell - 16}" height="32" fill="transparent"/>
+            <line class="edge-ghost" x1="${x1 + 10}" y1="${y1}" x2="${x2 - 10}" y2="${y1}" stroke="#8C7E62" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.45"/>
+          </g>`);
+        } else {
+          parts.push(`<line x1="${x1 + 10}" y1="${y1}" x2="${x2 - 10}" y2="${y1}" stroke="#CFC09E" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round" opacity="0.5"/>`);
+        }
+      }
+    }
+
+    // Vertical fences
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c <= size; c++) {
+        const owner = v.v[r][c];
+        const x1 = pad + c * cell;
+        const y1 = pad + r * cell;
+        const y2 = y1 + cell;
+        const isLast = lm && lm.o === "v" && lm.r === r && lm.c === c;
+        if (owner !== null) {
+          if (isLast) {
+            parts.push(`<line x1="${x1}" y1="${y1 + 6}" x2="${x1}" y2="${y2 - 6}" stroke="#1F3326" stroke-width="11" stroke-linecap="round" opacity="0.22"/>`);
+          }
+          parts.push(`<line x1="${x1}" y1="${y1 + 6}" x2="${x1}" y2="${y2 - 6}" stroke="${COLORS[owner % 4]}" stroke-width="7" stroke-linecap="round"/>`);
+        } else if (interactive) {
+          parts.push(`<g class="edge-hit" role="button" tabindex="0" aria-label="Vertical fence row ${r + 1} col ${c + 1}" data-o="v" data-r="${r}" data-c="${c}">
+            <rect x="${x1 - 16}" y="${y1 + 8}" width="32" height="${cell - 16}" fill="transparent"/>
+            <line class="edge-ghost" x1="${x1}" y1="${y1 + 10}" x2="${x1}" y2="${y2 - 10}" stroke="#8C7E62" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.45"/>
+          </g>`);
+        } else {
+          parts.push(`<line x1="${x1}" y1="${y1 + 10}" x2="${x1}" y2="${y2 - 10}" stroke="#CFC09E" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round" opacity="0.5"/>`);
+        }
+      }
+    }
+
+    // Wooden posts
+    for (let r = 0; r <= size; r++) {
+      for (let c = 0; c <= size; c++) {
+        const cx = pad + c * cell;
+        const cy = pad + r * cell;
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="6.5" fill="#4A3826" stroke="#FBF7EC" stroke-width="2"/>`);
+      }
+    }
+
+    return `<svg class="board-svg" viewBox="0 0 ${dim} ${dim}" aria-label="Fence Line ${size} by ${size} meadow">${parts.join("")}</svg>`;
+  }
+
+  function renderView(v) {
+    const pNames = v.names || names;
+    const isMyTurn = v.phase === "playing" && (!inRoom() || v.turn === v.me);
+    const activeName = pNames[v.turn] || ("Player " + (v.turn + 1));
+    $pill.textContent = v.phase === "over" ? "Complete" : (v.remainingBoxes + " left");
+
+    const winText = v.phase === "over"
+      ? (v.winners.length === 1
+          ? pNames[v.winners[0]] + " wins with " + v.scores[v.winners[0]] + " fields!"
+          : v.winners.map(i => pNames[i]).join(" & ") + " tie at " + v.scores[v.winners[0]] + " fields!")
+      : "";
+
+    $app.innerHTML = `
+      <div class="panel">
+        <div class="scores-row">
+          ${pNames.map((nm, i) => `
+            <div class="sc-card ${v.phase === "playing" && i === v.turn ? "active" : ""}">
+              <span class="sc-dot" style="background:${COLORS[i % 4]}"></span>
+              <span class="sc-name">${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
+              <span class="sc-num" style="color:${COLORS[i % 4]}">${v.scores[i] || 0}</span>
+            </div>`).join("")}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="turn-bar">
+          ${v.phase === "over"
+            ? `<span style="color:var(--p0)">★ ${esc(winText)}</span>`
+            : `<span><span class="sc-dot" style="display:inline-block;vertical-align:middle;margin-right:6px;background:${COLORS[v.turn % 4]}"></span>${isMyTurn ? esc(activeName) + "'s turn — place a fence" : "Waiting for " + esc(activeName) + "…"}</span>`}
+          <span class="small muted">${v.size}×${v.size}</span>
+        </div>
+
+        <div class="board-wrap">
+          ${renderBoardSvg(v, isMyTurn)}
+        </div>
+
+        ${v.phase === "over" && !inRoom() ? `
+          <button class="btn-primary full" id="btnAgain" style="margin-top:12px">Play Again</button>` : ""}
+      </div>
+    `;
+
+    $app.querySelectorAll(".edge-hit").forEach(el => {
+      const fire = () => doDraw(el.dataset.o, +el.dataset.r, +el.dataset.c);
+      el.addEventListener("click", fire);
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
+    });
+
+    const again = document.getElementById("btnAgain");
+    if (again) again.onclick = () => { game.restart(); saveLocal(); render(); };
+  }
+
+  function render() {
+    if (!game) { renderSetup(); return; }
+    const v = inRoom() ? game.view() : game.view(null);
+    renderView(v);
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("btnRestart").style.display = inRoom() ? "none" : "";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    applyMotion();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave(); game = null; closeSheet("settingsSheet"); render();
+  };
+
+  const joined = typeof RoomShell !== "undefined" && RoomShell.boot("fence", g => {
+    roomMode = true;
+    game = g;
+    names = g.names.slice();
+    g.onError = showErr;
+    g.subscribe(events => {
+      names = g.names.slice();
+      if (events) handleEvents(events);
+      render();
+    });
+    render();
+  });
+
+  if (!joined) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw && window.GameEngine) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+    render();
+  }
+})();
+</script>
+</body>
+</html>

@@ -65,6 +65,7 @@ button {
 button:hover:not(:disabled) { background: #EE7E61; transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
 button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+#btnStart { color: var(--ink); }   /* white on this coral was 3:1; the dark ink is well above 4.5:1 */
 button.ghost {
   background: var(--paper);
   color: var(--ink);
@@ -549,6 +550,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 }
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 
@@ -608,6 +610,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>

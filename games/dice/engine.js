@@ -22,7 +22,7 @@ function newGame(config, rng) {
   const n = Math.max(2, Math.min(8, config.players | 0 || 2)), o = Object.assign({ startDice: 5, onesWild: true }, config.options);
   const sd = Math.max(1, Math.min(8, o.startDice | 0 || 5));
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
-  const s = { n, names, options: { startDice: sd, onesWild: o.onesWild !== false && o.onesWild !== "false" }, counts: Array(n).fill(sd), round: 0, winner: null };
+  const s = { n, names, outOrder: [], options: { startDice: sd, onesWild: o.onesWild !== false && o.onesWild !== "false" }, counts: Array(n).fill(sd), round: 0, winner: null };
   return startRound(s, 0, rng, []);
 }
 
@@ -85,7 +85,8 @@ function act(s, p, a, rng) {
     const reveal = { dice: s.dice.map(d => d.slice()), counted, bidTrue, loser };
     events.push({ type: "revealed", dice: reveal.dice, counted, bidTrue, loser }, { type: "lostDie", player: loser });
     if (counts[loser] === 0) events.push({ type: "eliminated", player: loser });
-    return { state: Object.assign({}, s, { counts, phase: "reveal", reveal, turn: loser }), events };
+    const outOrder = counts[loser] === 0 ? (s.outOrder || []).concat([[loser]]) : (s.outOrder || []);
+    return { state: Object.assign({}, s, { counts, outOrder, phase: "reveal", reveal, turn: loser }), events };
   }
   if (a.type === "next") {
     if (s.phase !== "reveal") throw new Error("Nothing to move on from yet.");
@@ -152,10 +153,11 @@ const GameEngine = {
   newGame, view, actions, act, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.counts;                                         // higher is better
-    const out = [];
-    val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    const gone = new Set([].concat(...(s.outOrder || []))), out = [];
+    val.map((_, i) => i).filter(i => !gone.has(i) || i === s.winner).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
     const w = s.winner;
     if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
+    (s.outOrder || []).slice().reverse().forEach(grp => { const g = grp.filter(i => i !== s.winner); if (g.length) out.push(g.slice().sort((a, b) => a - b)); });   // last one out ranks highest
     return out.filter(g => g.length);
   },
   waitingOn, autoplay, onlineOptions: ["startDice", "onesWild"],

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
-/* Telephone Doodle — Theme: Kraft paper and crayon (#C8A27A bg, #3C2A1E ink, #E55D4F crayon red, #2F6FED crayon blue) */
+/* Telephone Doodle — Theme: Kraft paper and crayon (#C8A27A bg, #3C2A1E ink, #c34f43 crayon red, #2F6FED crayon blue) */
 :root {
   --kraft: #C8A27A;
   --kraft-dark: #AE865D;
@@ -18,7 +18,7 @@
   --paper-edge: #E5D1B4;
   --ink: #3C2A1E;
   --ink-soft: #6B5240;
-  --red: #E55D4F;
+  --red: #c34f43;
   --red-deep: #B83D31;
   --blue: #2F6FED;
   --blue-deep: #1E4DB3;
@@ -491,6 +491,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   transition: none !important;
 }
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 <header class="topbar">
@@ -554,6 +555,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/phrases.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
@@ -567,7 +569,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   const CRAYONS = [
     { name: "Charcoal", hex: "#26211D" },
-    { name: "Crimson", hex: "#E55D4F" },
+    { name: "Crimson", hex: "#c34f43" },
     { name: "Cobalt", hex: "#2F6FED" },
     { name: "Leaf", hex: "#3A9D5D" },
     { name: "Tangerine", hex: "#F29D38" },

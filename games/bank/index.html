@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bank or Bust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@500;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #18161B;
+    --bg-deep: #110F14;
+    --surface: #242129;
+    --surface-2: #2E2A35;
+    --border: #463D4E;
+    --copper: #E07A47;
+    --copper-hi: #F09362;
+    --brass: #F3C969;
+    --teal: #2A7B76;
+    --teal-hi: #39A39C;
+    --danger: #D94F4F;
+    --ink: #F6F0E4;
+    --muted: #B6AEA0;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(224,122,71,.16), transparent 44%),
+      radial-gradient(circle at 88% 92%, rgba(42,123,118,.18), transparent 46%),
+      var(--bg);
+  }
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+    animation: none !important; transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 16px; font-weight: 700; transition: transform .12s ease, background .15s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 86px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .games-link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+    border-radius: 999px; text-decoration: none; color: var(--brass); font-weight: 700; font-size: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .games-link:hover { border-color: var(--copper); color: var(--ink); }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .pill {
+    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    padding: 6px 10px; border-radius: 999px; background: rgba(243,201,105,.12); color: var(--brass); border: 1px solid rgba(243,201,105,.32);
+  }
+  .icon-btn { min-width: 44px; padding: 0 10px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+  .icon-btn:hover { border-color: var(--brass); }
+
+  h1, h2, h3 { font-family: "Archivo Black", system-ui, sans-serif; margin: 0; letter-spacing: .01em; }
+  .hero { text-align: center; padding: 10px 0 16px; }
+  .hero h1 { font-size: clamp(28px, 8vw, 40px); color: var(--brass); text-shadow: 0 3px 0 rgba(0,0,0,.45); }
+  .hero p { margin: 6px auto 0; color: var(--muted); max-width: 34ch; font-size: 14px; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,.35);
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .panel-head h2 { font-size: 15px; color: var(--copper-hi); text-transform: uppercase; letter-spacing: .06em; }
+  .small { font-size: 13px; }
+  .muted { color: var(--muted); }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  .btn-primary { background: linear-gradient(180deg, var(--copper-hi), var(--copper)); color: #160D09; box-shadow: 0 4px 0 #8F421E; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-bank { background: linear-gradient(180deg, #F8D986, var(--brass)); color: #1B1508; box-shadow: 0 4px 0 #9F7C24; }
+  .btn-teal { background: linear-gradient(180deg, var(--teal-hi), var(--teal)); color: #F6F0E4; box-shadow: 0 4px 0 #184A47; }
+  .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .full { width: 100%; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; }
+
+  .err { display: none; background: rgba(217,79,79,.18); border: 1px solid var(--danger); color: #FFD7D7; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 14px; }
+  .err.show { display: block; }
+
+  .banner-final {
+    background: linear-gradient(90deg, rgba(224,122,71,.24), rgba(243,201,105,.24));
+    border: 1px solid var(--brass); color: var(--brass); border-radius: 12px;
+    padding: 8px 12px; text-align: center; font-weight: 700; font-size: 13px; margin-bottom: 10px;
+  }
+
+  /* Scoreboard strip */
+  .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+  .score-card {
+    background: var(--bg-deep); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .score-card.active { border-color: var(--brass); box-shadow: 0 0 0 2px rgba(243,201,105,.22); }
+  .sc-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-val { font-family: "JetBrains Mono", monospace; font-size: 18px; color: var(--brass); }
+  .sc-bar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .sc-fill { height: 100%; background: linear-gradient(90deg, var(--copper), var(--brass)); }
+
+  /* Haul meter */
+  .haul-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: linear-gradient(135deg, rgba(42,123,118,.28), rgba(24,22,27,.8));
+    border: 1px solid rgba(57,163,156,.45); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .haul-num { font-family: "JetBrains Mono", monospace; font-size: 28px; color: var(--brass); line-height: 1; }
+  .haul-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+  /* Dice tray */
+  .tray {
+    background: radial-gradient(circle at 50% 40%, #1F4E4B, #152E2D);
+    border: 2px solid #3C6E6A; border-radius: 16px; padding: 16px 12px; min-height: 128px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: inset 0 6px 18px rgba(0,0,0,.45);
+  }
+  .die-btn {
+    width: 64px; height: 64px; padding: 4px; border-radius: 14px; background: transparent;
+    border: 2px solid transparent; display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+  }
+  .die-btn.selected { transform: translateY(-6px); border-color: var(--brass); box-shadow: 0 8px 18px rgba(243,201,105,.35); }
+  .die-btn.busted { opacity: .65; filter: saturate(0.5); }
+  .kept-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .kept-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px;
+    background: var(--bg-deep); border: 1px solid var(--border); font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--brass);
+  }
+
+  .event-log { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; min-height: 20px; }
+
+  /* Setup */
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 10px 0 14px; }
+  .stepper b { font-family: "Archivo Black", sans-serif; font-size: 26px; color: var(--brass); min-width: 34px; text-align: center; }
+  .name-row { margin-bottom: 8px; }
+  input[type="text"], select {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    background: var(--bg-deep); border: 1px solid var(--border); color: var(--ink);
+  }
+
+  /* Sheets */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80; background: rgba(10,9,13,.82);
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 500px; max-height: 86dvh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .score-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; }
+  .score-table th, .score-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .score-table td:last-child { text-align: right; font-family: "JetBrains Mono", monospace; color: var(--brass); font-weight: 700; }
+  .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .podium-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg-deep); margin-bottom: 8px; border: 1px solid var(--border); }
+  .podium-row.win { border-color: var(--brass); background: rgba(243,201,105,.1); }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="games-link" href="../../">← Games</a>
+    <div class="top-right">
+      <span class="pill" id="phasePill">Vault</span>
+      <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="err" id="errBox" role="alert"></div>
+  <main id="app"></main>
+</div>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle" style="color:var(--brass)">How to Play Bank or Bust</h2>
+      <button class="btn-ghost" data-close="helpSheet">Close</button>
+    </div>
+    <p class="small muted" style="margin-top:0">Roll 6 brass dice, lock scoring dice into your turn haul, and decide whether to keep rolling or bank into your vault.</p>
+    <table class="score-table">
+      <tr><th>Combination</th><th style="text-align:right">Points</th></tr>
+      <tr><td>Single 1</td><td>100</td></tr>
+      <tr><td>Single 5</td><td>50</td></tr>
+      <tr><td>Three 1s</td><td>1,000</td></tr>
+      <tr><td>Three of 2–6</td><td>Face × 100</td></tr>
+      <tr><td>Four of a kind</td><td>2 × Three-of-a-kind</td></tr>
+      <tr><td>Five of a kind</td><td>3 × Three-of-a-kind</td></tr>
+      <tr><td>Six of a kind</td><td>4 × Three-of-a-kind</td></tr>
+      <tr><td>Full Run (1-2-3-4-5-6)</td><td>1,500</td></tr>
+      <tr><td>Three Pairs</td><td>750</td></tr>
+    </table>
+    <ul class="small" style="padding-left:18px;margin:0;line-height:1.55">
+      <li><strong>Bust:</strong> If a roll has zero scoring combinations, your unbanked haul is lost and your turn ends.</li>
+      <li><strong>Hot Tray:</strong> Score all 6 dice in a turn to refresh all 6 dice and keep building your haul!</li>
+      <li><strong>Final Round:</strong> Crossing the target score gives every other player one final turn to beat the leader.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle" style="color:var(--brass)">Vault Settings</h2>
+      <button class="btn-ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Sound Effects</strong><div class="small muted">Brass dice clatter &amp; vault chime</div></div>
+      <button class="btn-ghost" id="toggleSound">On</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Disable dice lift animations</div></div>
+      <button class="btn-ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+      <button class="btn-danger full" id="btnRestart">New Local Game</button>
+      <button class="btn-ghost full" data-close="settingsSheet">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./engine.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "pg_bank_save_v1";
+  const PREF_KEY = "pg_bank_prefs_v1";
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (p && typeof p === "object") prefs = { ...prefs, ...p };
+  } catch (e) {}
+  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  applyMotion();
+
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol || 0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    roll: () => { [220, 290, 340, 260].forEach((f, i) => setTimeout(() => tone(f, 0.06, "triangle", 0.06), i * 35)); },
+    keep: () => tone(523.25, 0.14, "sine", 0.06),
+    bank: () => { [440, 554.37, 659.25].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.07), i * 80)); },
+    bust: () => { tone(180, 0.28, "sawtooth", 0.07); setTimeout(() => tone(125, 0.35, "sawtooth", 0.07), 120); },
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.08), i * 95)); }
+  };
+
+  let game = null;
+  let roomMode = false;
+  let names = ["Nadia", "Kieran", "Tessa"];
+  let options = { target: 3000 };
+  let selectedIdx = new Set();
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+
+  function inRoom() { return roomMode && game && game.isRoom; }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function saveLocal() {
+    if (!game || inRoom()) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "rolled") { ev.busted ? sfx.bust() : sfx.roll(); }
+      if (ev.type === "kept") sfx.keep();
+      if (ev.type === "banked") sfx.bank();
+      if (ev.type === "gameOver") sfx.win();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (!game) return;
+    if (inRoom()) {
+      selectedIdx.clear();
+      game.act(game.me, action);
+      return;
+    }
+    try {
+      const events = game.act(p, action);
+      selectedIdx.clear();
+      saveLocal();
+      handleEvents(events);
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move is not allowed right now.");
+    }
+  }
+
+  /* Crisp brass inline SVG die */
+  const PIPS = {
+    1: [[28, 28]],
+    2: [[16, 16], [40, 40]],
+    3: [[16, 16], [28, 28], [40, 40]],
+    4: [[16, 16], [40, 16], [16, 40], [40, 40]],
+    5: [[16, 16], [40, 16], [28, 28], [16, 40], [40, 40]],
+    6: [[16, 14], [40, 14], [16, 28], [40, 28], [16, 42], [40, 42]]
+  };
+  function dieSvg(face, selected) {
+    const fill = selected ? "#F8D986" : "#F3C969";
+    const stroke = selected ? "#FFFFFF" : "#A66A2C";
+    const dots = (PIPS[face] || []).map(([cx, cy]) =>
+      `<circle cx="${cx}" cy="${cy}" r="4.8" fill="#1E1712"/>`
+    ).join("");
+    return `<svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true">
+      <rect x="3" y="3" width="50" height="50" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="2.6"/>
+      ${dots}
+    </svg>`;
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Setup";
+    $app.innerHTML = `
+      <div class="hero">
+        <h1>Bank or Bust</h1>
+        <p>Roll six brass dice, lock scoring combinations, and bank your haul before a bust wipes the tray.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Players (${names.length})</h2></div>
+        <div class="stepper">
+          <button class="btn-ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="btn-ghost" id="incP" aria-label="Add player">+</button>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Target Vault</h2></div>
+        <select id="optTarget" aria-label="Target score">
+          <option value="2000" ${options.target === 2000 ? "selected" : ""}>2,000 pts (Quick)</option>
+          <option value="3000" ${options.target === 3000 ? "selected" : ""}>3,000 pts (Standard)</option>
+          <option value="5000" ${options.target === 5000 ? "selected" : ""}>5,000 pts (Long)</option>
+        </select>
+      </div>
+      <button class="btn-primary full" id="btnStart">Open the Vault</button>
+    `;
+    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 6) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optTarget").onchange = e => { options.target = +e.target.value; };
+    document.getElementById("btnStart").onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        selectedIdx.clear();
+        saveLocal();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+  }
+
+  function renderView(v) {
+    const pNames = v.names || names;
+    const isMyTurn = !inRoom() || v.turn === v.me;
+    const activeName = pNames[v.turn] || ("Player " + (v.turn + 1));
+    $pill.textContent = v.phase === "over" ? "Vault Closed" : (v.finalRound ? "Final Round" : "Target " + v.target);
+
+    if (v.phase === "over") {
+      const order = pNames.map((nm, i) => ({ i, nm, score: v.scores[i] || 0, win: (v.winners || []).includes(i) }))
+        .sort((a, b) => b.score - a.score);
+      $app.innerHTML = `
+        <div class="hero">
+          <h1>Vault Closed</h1>
+          <p>${esc(v.lastEvent)}</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Final Ledger</h2></div>
+          ${order.map(r => `
+            <div class="podium-row ${r.win ? "win" : ""}">
+              <strong>${r.win ? "★ " : ""}${esc(r.nm)}</strong>
+              <span class="mono" style="color:var(--brass);font-size:18px">${r.score}</span>
+            </div>`).join("")}
+        </div>
+        ${inRoom() ? "" : `<button class="btn-primary full" id="btnAgain">Play Again</button>`}
+      `;
+      const again = document.getElementById("btnAgain");
+      if (again) again.onclick = () => { game.restart(); saveLocal(); render(); };
+      return;
+    }
+
+    // Validate current selection preview using engine helper
+    const selList = [...selectedIdx].filter(i => i >= 0 && i < v.tray.length).sort((a, b) => a - b);
+    const selFaces = selList.map(i => v.tray[i]);
+    const selRes = selFaces.length && window.GameEngine && window.GameEngine.scoreSelection
+      ? window.GameEngine.scoreSelection(selFaces)
+      : { score: 0, valid: false };
+
+    $app.innerHTML = `
+      ${v.finalRound ? `<div class="banner-final">Final Round — Beat ${Math.max(...v.scores)} to take the vault!</div>` : ""}
+
+      <div class="panel">
+        <div class="scores-grid">
+          ${pNames.map((nm, i) => {
+            const pct = Math.min(100, Math.round(((v.scores[i] || 0) / v.target) * 100));
+            return `<div class="score-card ${i === v.turn ? "active" : ""}">
+              <span class="sc-name">${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
+              <span class="sc-val">${v.scores[i] || 0}</span>
+              <div class="sc-bar"><div class="sc-fill" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>${esc(activeName)}'s Turn</h2>
+          <span class="small mono" style="color:var(--brass)">${v.diceLeft} ${v.diceLeft === 1 ? "die" : "dice"} ready</span>
+        </div>
+
+        <div class="haul-box">
+          <div>
+            <div class="haul-lbl">Unbanked Haul</div>
+            <div class="haul-num">${v.turnPoints}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="haul-lbl">Projected Vault</div>
+            <div class="mono" style="font-size:18px;color:var(--ink)">${(v.scores[v.turn] || 0) + v.turnPoints}</div>
+          </div>
+        </div>
+
+        <div class="tray" aria-label="Dice tray">
+          ${v.tray.length ? v.tray.map((face, i) => {
+            const sel = selectedIdx.has(i);
+            const dis = !isMyTurn || v.phase !== "picking";
+            return `<button class="die-btn ${sel ? "selected" : ""} ${v.phase === "busted" ? "busted" : ""}" data-die="${i}" aria-pressed="${sel}" aria-label="Die ${i + 1}: ${face}" ${dis ? "disabled" : ""}>
+              ${dieSvg(face, sel)}
+            </button>`;
+          }).join("") : `
+            <div class="small muted" style="text-align:center">
+              ${v.phase === "ready" ? "Tap Roll to toss 6 brass dice." : "Lock in your haul or roll " + v.diceLeft + " remaining " + (v.diceLeft === 1 ? "die" : "dice") + "."}
+            </div>`}
+        </div>
+
+        ${v.keptThisTurn && v.keptThisTurn.length ? `
+          <div class="kept-strip" aria-label="Locked dice this turn">
+            ${v.keptThisTurn.map(g => `<span class="kept-chip">Locked: ${g.join("·")}</span>`).join("")}
+          </div>` : ""}
+
+        <p class="event-log">${esc(v.lastEvent)}</p>
+
+        <div style="margin-top:14px">
+          ${!isMyTurn ? `<p class="small muted" style="text-align:center;margin:0">Waiting for ${esc(activeName)}…</p>` : ""}
+
+          ${isMyTurn && v.phase === "ready" ? `
+            <button class="btn-primary full" id="btnRoll">Roll ${v.diceLeft} Dice</button>` : ""}
+
+          ${isMyTurn && v.phase === "picking" ? `
+            <div class="row">
+              <button class="btn-teal" id="btnKeep" ${selRes.valid ? "" : "disabled"}>
+                ${selRes.valid ? "Lock +" + selRes.score : "Select Scoring Dice"}
+              </button>
+              <button class="btn-ghost" id="btnBest" style="flex:0 0 auto">Best Set</button>
+            </div>` : ""}
+
+          ${isMyTurn && v.phase === "choice" ? `
+            <div class="row">
+              <button class="btn-primary" id="btnRollMore">Roll ${v.diceLeft} ${v.diceLeft === 1 ? "Die" : "Dice"}</button>
+              <button class="btn-bank" id="btnBank">Bank +${v.turnPoints}</button>
+            </div>` : ""}
+
+          ${isMyTurn && v.phase === "busted" ? `
+            <button class="btn-danger full" id="btnNext">Busted — Pass the Tray</button>` : ""}
+        </div>
+      </div>
+    `;
+
+    $app.querySelectorAll("[data-die]:not(:disabled)").forEach(b => {
+      b.onclick = () => {
+        const idx = +b.dataset.die;
+        if (selectedIdx.has(idx)) selectedIdx.delete(idx);
+        else selectedIdx.add(idx);
+        render();
+      };
+    });
+    const bRoll = document.getElementById("btnRoll");
+    if (bRoll) bRoll.onclick = () => doAct(v.turn, { type: "roll" });
+    const bRollMore = document.getElementById("btnRollMore");
+    if (bRollMore) bRollMore.onclick = () => doAct(v.turn, { type: "roll" });
+    const bBank = document.getElementById("btnBank");
+    if (bBank) bBank.onclick = () => doAct(v.turn, { type: "bank" });
+    const bNext = document.getElementById("btnNext");
+    if (bNext) bNext.onclick = () => doAct(v.turn, { type: "next" });
+    const bKeep = document.getElementById("btnKeep");
+    if (bKeep) bKeep.onclick = () => doAct(v.turn, { type: "keep", indices: selList });
+    const bBest = document.getElementById("btnBest");
+    if (bBest && window.GameEngine && window.GameEngine.validKeepOptions) {
+      bBest.onclick = () => {
+        const opts = window.GameEngine.validKeepOptions(v.tray);
+        if (opts.length) {
+          selectedIdx = new Set(opts[0].indices);
+          render();
+        }
+      };
+    }
+  }
+
+  function render() {
+    if (!game) { renderSetup(); return; }
+    const v = inRoom() ? game.view() : game.view(null);
+    renderView(v);
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("btnRestart").style.display = inRoom() ? "none" : "";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    applyMotion();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave(); game = null; selectedIdx.clear(); closeSheet("settingsSheet"); render();
+  };
+
+  // Boot: online room or local pass-and-play
+  const joined = typeof RoomShell !== "undefined" && RoomShell.boot("bank", g => {
+    roomMode = true;
+    game = g;
+    names = g.names.slice();
+    selectedIdx.clear();
+    g.onError = showErr;
+    g.subscribe(events => {
+      names = g.names.slice();
+      selectedIdx.clear();
+      if (events) handleEvents(events);
+      render();
+    });
+    render();
+  });
+
+  if (!joined) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw && window.GameEngine) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+    render();
+  }
+})();
+</script>
+</body>
+</html>

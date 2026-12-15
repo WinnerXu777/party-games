@@ -1,0 +1,18 @@
+/* Shared phone fixes for every game page. Link it last in <head>:  <link rel="stylesheet" href="../../platform/ui.css">
+   The Start button stays at the bottom of the screen while players fill in names and options, so nobody has to scroll to find it.
+   (position: fixed rather than sticky: sticky stops working when the button sits in a small wrapper or the page's body clips overflow.) */
+#btnStart {
+  position: fixed;
+  left: max(16px, calc(50% - 280px));
+  right: max(16px, calc(50% - 280px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  width: auto;
+  margin: 0;
+  z-index: 40;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .4);
+}
+/* leave room under the last option so the fixed button never covers it */
+body:has(#btnStart) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+/* the − and + player-count buttons: at least a thumb wide */
+#decP, #incP { min-width: 44px; min-height: 44px; }

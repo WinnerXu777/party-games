@@ -28,4 +28,31 @@ test("timeline: score first, then lives, and only a full tie shares a place", ()
   st.scores = [4, 4, 2]; st.lives = [1, 2, 3]; assert.deepStrictEqual(E.ranking(st), [[1], [0], [2]], "same score: more lives ahead");
   st.lives = [2, 2, 3]; assert.deepStrictEqual(E.ranking(st), [[0, 1], [2]], "same score and lives: tied");
 });
+
+/* Elimination games: the last one standing is first, then the player knocked out last, and so on back to the first one out.
+   Players knocked out by the same action (two stacks lost in one hand) share a place. */
+const outOf = (id, e) => id === "beat" ? (e.type === "padMissed" && e.eliminatedNow ? [e.player] : []) : (e.type === "eliminated" ? [e.player] : []);
+function playRecording(id, n, seed) {
+  const E = load(id), rng = mulberry(seed), pick = a => a[Math.floor(rng() * a.length)], groups = [];
+  let st = E.newGame({ players: n, names: Array.from({ length: n }, (_, i) => "P" + i), options: id === "holdem" ? { maxHands: 0 } : {} }, rng);
+  for (let i = 0; i < 40000 && !E.isOver(st); i++) {
+    const p = pick(E.waitingOn(st)), r = E.act(st, p, pick(E.actions(st, p)), rng); st = r.state;
+    const g = [].concat(...r.events.map(e => outOf(id, e))); if (g.length) groups.push(g.sort((a, b) => a - b));
+  }
+  assert(E.isOver(st), id + " did not finish");
+  return { E, st: JSON.parse(JSON.stringify(st)), groups };
+}
+for (const id of ["dice", "beat", "holdem"]) test(id + ": ranking follows the order players were knocked out", () => {
+  let checked = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const { E, st, groups } = playRecording(id, 4, seed), rk = E.ranking(st), flat = [].concat(...rk);
+    assert.strictEqual(flat.length, 4, "every seat once"); assert.strictEqual(new Set(flat).size, 4);
+    const top = rk[0]; assert(top.includes(st.winner), "winner is in the first group");
+    const gone = new Set([].concat(...groups));
+    const expected = groups.slice().reverse().map(g => g.filter(i => !top.includes(i))).filter(g => g.length);
+    assert.deepStrictEqual(rk.slice(1), expected, "seed " + seed + ": places after the winner are the knock-out order, last out first");
+    checked++;
+  }
+  assert.strictEqual(checked, 6);
+});
 console.log(passed + " passed");

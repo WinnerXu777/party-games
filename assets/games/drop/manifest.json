@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "game": "Drop Line",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/drop/generated",
+  "raw_dir": "assets/games/drop/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "A crisp cobalt-steel arcade workshop: deep marine navy #0C1A2B, machined cobalt frame #193A63, glossy coral-red #FF5A5F and solar-yellow #FFC83D discs, electric cyan #38BDF8 special anvil and shifter emblems. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "drop_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Drop Line\" spelled exactly, in bold Space Grotesk steel-and-cyan lettering, over a dynamic angled illustration of a cobalt vertical 7-by-6 disc frame with coral-red and solar-yellow discs dropping in and a glowing metallic anvil disc smashing downward. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. Check spelling."
+    },
+    {
+      "id": "drop_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Drop Line\" in bold Space Grotesk geometric style, bright coral #FF5A5F and solar yellow #FFC83D with a brushed cobalt-steel outline. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "drop_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a cobalt arcade disc game: deep marine navy #0C1A2B with subtle diagonal machined-steel sheen and soft cyan rim glow near the corners. Very calm and low contrast in the middle where game UI sits. No text, no characters.",
+      "notes": "Behind every screen."
+    }
+  ]
+}

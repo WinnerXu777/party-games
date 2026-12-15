@@ -69,6 +69,7 @@ button {
 button:hover:not(:disabled) { transform: translateY(-1px); }
 button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
+#btnStart { color: var(--ink); }   /* white on this pink was 2.5:1; the dark ink is 8:1 */
 button.yellow { background: var(--sec); color: var(--ink); }
 button.mint { background: var(--mint); color: var(--ink); }
 button.ghost { background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
@@ -385,6 +386,7 @@ input[type="text"], select {
   }
 }
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 <header class="topbar">
@@ -443,6 +445,7 @@ input[type="text"], select {
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js"></script>
 <script src="./engine.js" onerror="window.__clueNoEngine=true"></script>

@@ -482,6 +482,12 @@ select {
   border-color: var(--gold);
   background: rgba(255, 209, 102, 0.2);
 }
+.hint-opt-btn:disabled {
+  opacity: 0.32;
+  filter: grayscale(0.75);
+  border-style: dashed;
+  cursor: not-allowed;
+}
 
 /* Sheets */
 .sheet-backdrop {
@@ -531,6 +537,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   transition-duration: 0.01ms !important;
 }
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 
@@ -599,6 +606,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
@@ -832,13 +840,18 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function openHintPicker(teammateObj, me) {
     const body = document.getElementById("hintSheetBody");
     const hand = teammateObj.hand || [];
-    const availCols = [...new Set(hand.map(c => String(c.colour).toLowerCase()))];
-    const availNums = [...new Set(hand.map(c => c.number))].sort((a, b) => a - b);
+    const heldCols = new Set(hand.map(c => String(c.colour).toLowerCase()));
+    const heldNums = new Set(hand.map(c => Number(c.number)));
+    const firstCol = COLOURS.find(c => heldCols.has(c.id));
+    const firstNum = [1, 2, 3, 4, 5].find(n => heldNums.has(n));
 
-    let pickKind = availCols.length ? "colour" : "number";
-    let pickVal = availCols.length ? availCols[0] : (availNums[0] || 1);
+    let pickKind = firstCol ? "colour" : (firstNum != null ? "number" : null);
+    let pickVal = firstCol ? firstCol.id : (firstNum != null ? firstNum : null);
 
     function drawPicker() {
+      const canSend = pickKind != null && pickVal != null && (
+        pickKind === "colour" ? heldCols.has(String(pickVal).toLowerCase()) : heldNums.has(Number(pickVal))
+      );
       body.innerHTML = `
         <div class="sheet-head">
           <h2 id="hintSheetTitle" style="color:var(--gold)">Hint ${esc(pname(teammateObj.player))}</h2>
@@ -846,9 +859,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
         <div class="cards-row" style="justify-content:center;margin-bottom:14px">
           ${hand.map(c => {
-            const match = pickKind === "colour"
+            const match = canSend && (pickKind === "colour"
               ? String(c.colour).toLowerCase() === String(pickVal).toLowerCase()
-              : Number(c.number) === Number(pickVal);
+              : Number(c.number) === Number(pickVal));
             const hex = colHex(c.colour);
             return `<div class="fw-card" style="color:${hex};${match ? "box-shadow:0 0 0 3px #FFD166, 0 0 18px " + hex : "opacity:0.45"}">
               <span class="fcol">${esc(c.colour)}</span>
@@ -859,22 +872,28 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
         <div class="small muted">Hint by Colour:</div>
         <div class="hint-choice-grid">
-          ${availCols.map(col => `
-            <button class="hint-opt-btn ${pickKind === "colour" && pickVal === col ? "selected" : ""}" data-hk="colour" data-hv="${esc(col)}" style="color:${colHex(col)}">
-              ● ${esc(col.toUpperCase())}
-            </button>`).join("")}
+          ${COLOURS.map(c => {
+            const has = heldCols.has(c.id);
+            const sel = has && pickKind === "colour" && pickVal === c.id;
+            return `<button class="hint-opt-btn ${sel ? "selected" : ""}" data-hk="colour" data-hv="${esc(c.id)}" style="color:${c.hex}" ${has ? "" : "disabled aria-disabled=\"true\" title=\"Not in their hand\""}>
+              ● ${esc(c.label.toUpperCase())}
+            </button>`;
+          }).join("")}
         </div>
         <div class="small muted">Or Hint by Number:</div>
         <div class="hint-choice-grid">
-          ${availNums.map(num => `
-            <button class="hint-opt-btn ${pickKind === "number" && Number(pickVal) === num ? "selected" : ""}" data-hk="number" data-hv="${num}">
+          ${[1, 2, 3, 4, 5].map(num => {
+            const has = heldNums.has(num);
+            const sel = has && pickKind === "number" && Number(pickVal) === num;
+            return `<button class="hint-opt-btn ${sel ? "selected" : ""}" data-hk="number" data-hv="${num}" ${has ? "" : "disabled aria-disabled=\"true\" title=\"Not in their hand\""}>
               # ${num}
-            </button>`).join("")}
+            </button>`;
+          }).join("")}
         </div>
-        <button class="gold full" id="btnSendHint">Send Hint (Costs 1 Token)</button>
+        <button class="gold full" id="btnSendHint" ${canSend ? "" : "disabled"}>Send Hint (Costs 1 Token)</button>
       `;
       document.getElementById("btnCloseHint").onclick = () => closeSheet("hintSheet");
-      body.querySelectorAll("[data-hk]").forEach(b => {
+      body.querySelectorAll("[data-hk]:not(:disabled)").forEach(b => {
         b.onclick = () => {
           pickKind = b.dataset.hk;
           pickVal = pickKind === "number" ? +b.dataset.hv : b.dataset.hv;
@@ -882,6 +901,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         };
       });
       document.getElementById("btnSendHint").onclick = () => {
+        if (!canSend) return;
         closeSheet("hintSheet");
         doAct(me, { type: "hint", to: teammateObj.player, kind: pickKind, value: pickVal });
       };

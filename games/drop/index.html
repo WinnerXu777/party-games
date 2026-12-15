@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drop Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0C1A2B;
+    --surface: #13263E;
+    --frame: #193A63;
+    --frame-hi: #255084;
+    --border: #2D5380;
+    --ink: #EDF4FC;
+    --muted: #93AECB;
+    --p0: #FF5A5F;
+    --p0-hi: #FF888C;
+    --p1: #FFC83D;
+    --p1-hi: #FFE082;
+    --cyan: #38BDF8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Outfit", system-ui, sans-serif; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(56,189,248,.14), transparent 42%),
+      radial-gradient(circle at 85% 90%, rgba(255,90,95,.12), transparent 42%),
+      var(--bg);
+  }
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease, border-color .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .38; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 12px 86px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .games-link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+    border-radius: 999px; text-decoration: none; color: var(--cyan); font-weight: 700; font-size: 14px;
+    background: var(--surface); border: 1.5px solid var(--border);
+  }
+  .games-link:hover { border-color: var(--cyan); color: var(--ink); }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .pill { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--border); color: var(--cyan); }
+  .icon-btn { min-width: 44px; padding: 0 10px; background: var(--surface); border: 1.5px solid var(--border); color: var(--ink); }
+
+  h1, h2, h3 { font-family: "Space Grotesk", system-ui, sans-serif; margin: 0; }
+  .hero { text-align: center; padding: 8px 0 14px; }
+  .hero h1 { font-size: clamp(28px, 8vw, 40px); color: var(--ink); }
+  .hero p { margin: 6px auto 0; color: var(--muted); max-width: 34ch; font-size: 14px; }
+
+  .panel {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 12px; margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,.35);
+  }
+  .small { font-size: 13px; }
+  .muted { color: var(--muted); }
+  .full { width: 100%; }
+  .btn-primary { background: linear-gradient(180deg, #56CBF9, var(--cyan)); color: #071524; }
+  .btn-ghost { background: #1B3352; border: 1px solid var(--border); color: var(--ink); }
+  .btn-danger { background: var(--p0); color: #fff; }
+
+  .err { display: none; background: rgba(255,90,95,.18); border: 1.5px solid var(--p0); color: #FFD8DA; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; }
+  .err.show { display: block; }
+
+  /* Players header */
+  .players-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .p-card {
+    background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .p-card.active0 { border-color: var(--p0); box-shadow: 0 0 0 2px rgba(255,90,95,.25); }
+  .p-card.active1 { border-color: var(--p1); box-shadow: 0 0 0 2px rgba(255,200,61,.25); }
+  .p-head { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
+  .disc-dot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; }
+  .sp-tags { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+  .sp-tag { padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+  .sp-tag.ready { color: var(--cyan); border-color: rgba(56,189,248,.5); }
+
+  /* Special disc selector */
+  .kind-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .kind-btn {
+    padding: 8px 4px; font-size: 12px; line-height: 1.15; background: var(--bg);
+    border: 1.5px solid var(--border); color: var(--ink); border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .kind-btn.sel { border-color: var(--cyan); background: rgba(56,189,248,.16); color: #fff; }
+
+  /* Column drop buttons + 7x6 frame */
+  .col-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 6px; }
+  .col-btn {
+    min-height: 44px; padding: 0; border-radius: 10px; background: #1A3659;
+    border: 1.5px solid var(--border); color: var(--cyan); font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .col-btn:hover:not(:disabled) { background: #234977; border-color: var(--cyan); }
+
+  .frame {
+    background: linear-gradient(180deg, var(--frame-hi), var(--frame));
+    border: 2px solid #3567A3; border-radius: 16px; padding: 8px;
+    box-shadow: inset 0 4px 14px rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.4);
+  }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .slot {
+    aspect-ratio: 1 / 1; border-radius: 50%; background: var(--bg);
+    box-shadow: inset 0 4px 8px rgba(0,0,0,.55); position: relative;
+    cursor: pointer; border: 0; padding: 0; min-height: 0;
+  }
+  .slot.p0 {
+    background: radial-gradient(circle at 32% 28%, var(--p0-hi), var(--p0) 65%, #B82E33);
+    box-shadow: inset 0 -3px 6px rgba(0,0,0,.3), 0 2px 6px rgba(0,0,0,.4);
+  }
+  .slot.p1 {
+    background: radial-gradient(circle at 32% 28%, var(--p1-hi), var(--p1) 65%, #C78C10);
+    box-shadow: inset 0 -3px 6px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.4);
+  }
+  .slot.win { box-shadow: 0 0 0 3px #FFFFFF, 0 0 16px var(--cyan); }
+  .slot.last::after {
+    content: ""; position: absolute; inset: 28%; border-radius: 50%;
+    border: 2.5px solid rgba(255,255,255,.85);
+  }
+
+  .status-line { text-align: center; font-size: 14px; font-weight: 700; margin: 0 0 10px; }
+  input[type="text"], select {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    background: var(--bg); border: 1.5px solid var(--border); color: var(--ink);
+  }
+  .name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80; background: rgba(6,13,22,.82);
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 500px; max-height: 86dvh; overflow-y: auto;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 16px;
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="games-link" href="../../">← Games</a>
+    <div class="top-right">
+      <span class="pill" id="phasePill">Drop Line</span>
+      <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="err" id="errBox" role="alert"></div>
+  <main id="app"></main>
+</div>
+
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle" style="color:var(--cyan)">How to Play Drop Line</h2>
+      <button class="btn-ghost" data-close="helpSheet">Close</button>
+    </div>
+    <ul class="small" style="padding-left:18px;line-height:1.6;margin:0">
+      <li>Drop discs into any of the 7 columns. First to connect <strong>4 in a row</strong> (horizontal, vertical, or diagonal) wins.</li>
+      <li><strong>Anvil Disc (1 per match):</strong> Crushes and removes the single disc directly beneath where it lands, sinking one slot lower.</li>
+      <li><strong>Row Shifter (1 per match):</strong> Drops into a column, then rotates that entire landing row 1 space left (←) or right (→) with gravity settling above.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle" style="color:var(--cyan)">Settings</h2>
+      <button class="btn-ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Sound Effects</strong><div class="small muted">Disc clack &amp; special chimes</div></div>
+      <button class="btn-ghost" id="toggleSound">On</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Disable button transitions</div></div>
+      <button class="btn-ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+      <button class="btn-danger full" id="btnRestart">New Local Match</button>
+      <button class="btn-ghost full" data-close="settingsSheet">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./engine.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "pg_drop_save_v1";
+  const PREF_KEY = "pg_drop_prefs_v1";
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (p && typeof p === "object") prefs = { ...prefs, ...p };
+  } catch (e) {}
+  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  applyMotion();
+
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol || 0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    drop: () => tone(260, 0.1, "triangle", 0.07),
+    anvil: () => { tone(130, 0.22, "sawtooth", 0.08); setTimeout(() => tone(95, 0.2, "triangle", 0.08), 80); },
+    shift: () => { tone(360, 0.1, "sine", 0.06); setTimeout(() => tone(480, 0.12, "sine", 0.06), 70); },
+    win: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.08), i * 95)); }
+  };
+
+  let game = null;
+  let roomMode = false;
+  let names = ["Kai", "Sora"];
+  let options = { specials: true };
+  let selectedKind = "normal";
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+
+  function inRoom() { return roomMode && game && game.isRoom; }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg; $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function saveLocal() { if (!game || inRoom()) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "dropped") {
+        if (ev.kind === "anvil") sfx.anvil();
+        else if (ev.kind === "shiftL" || ev.kind === "shiftR") sfx.shift();
+        else sfx.drop();
+      }
+      if (ev.type === "gameOver") sfx.win();
+    });
+  }
+
+  function doDrop(col) {
+    showErr("");
+    if (!game) return;
+    const action = { type: "drop", col, kind: selectedKind };
+    if (inRoom()) {
+      selectedKind = "normal";
+      game.act(game.me, action);
+      return;
+    }
+    try {
+      const v = game.view(null);
+      const events = game.act(v.turn, action);
+      selectedKind = "normal";
+      saveLocal();
+      handleEvents(events);
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That drop is not allowed.");
+    }
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Setup";
+    $app.innerHTML = `
+      <div class="hero">
+        <h1>Drop Line</h1>
+        <p>Connect four in a 7×6 steel frame — with an Anvil disc to crush below and a Row Shifter to slide an entire row.</p>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:16px;margin-bottom:10px;color:var(--cyan)">Players</h2>
+        <div class="name-row">
+          <span class="disc-dot" style="background:var(--p0)"></span>
+          <input type="text" maxlength="18" value="${esc(names[0])}" data-idx="0" aria-label="Player 1 name">
+        </div>
+        <div class="name-row">
+          <span class="disc-dot" style="background:var(--p1)"></span>
+          <input type="text" maxlength="18" value="${esc(names[1])}" data-idx="1" aria-label="Player 2 name">
+        </div>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:16px;margin-bottom:8px;color:var(--cyan)">Match Mode</h2>
+        <select id="optSp" aria-label="Special discs mode">
+          <option value="on" ${options.specials ? "selected" : ""}>Special Discs On (1 Anvil + 1 Shifter each)</option>
+          <option value="off" ${!options.specials ? "selected" : ""}>Classic (Standard Discs Only)</option>
+        </select>
+      </div>
+      <button class="btn-primary full" id="btnStart">Start Match</button>
+    `;
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optSp").onchange = e => { options.specials = e.target.value === "on"; };
+    document.getElementById("btnStart").onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: 2, names: names.slice(), options: { ...options } });
+        selectedKind = "normal";
+        saveLocal();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+  }
+
+  function renderView(v) {
+    const pNames = v.names || names;
+    const isMyTurn = v.phase === "playing" && (!inRoom() || v.turn === v.me);
+    const activeSeat = v.turn;
+    const mySp = v.specials[activeSeat] || { anvil: 0, shift: 0 };
+    if (selectedKind === "anvil" && mySp.anvil <= 0) selectedKind = "normal";
+    if ((selectedKind === "shiftL" || selectedKind === "shiftR") && mySp.shift <= 0) selectedKind = "normal";
+
+    $pill.textContent = v.phase === "over" ? (v.draw ? "Draw" : "Winner") : "7×6 Frame";
+
+    const winSet = new Set((v.winLine || []).map(([r, c]) => r + "," + c));
+    const statusText = v.phase === "over"
+      ? (v.draw ? "Frame full — it's a draw!" : pNames[v.winner] + " connects four and wins!")
+      : (isMyTurn ? pNames[activeSeat] + "'s turn — pick a column" : "Waiting for " + pNames[activeSeat] + "…");
+
+    $app.innerHTML = `
+      <div class="panel">
+        <div class="players-row">
+          ${[0, 1].map(i => `
+            <div class="p-card ${v.phase === "playing" && v.turn === i ? ("active" + i) : ""}">
+              <div class="p-head">
+                <span class="disc-dot" style="background:var(--p${i})"></span>
+                <span>${esc(pNames[i])}${inRoom() && i === v.me ? " (You)" : ""}</span>
+              </div>
+              <div class="sp-tags">
+                <span class="sp-tag ${v.specials[i].anvil > 0 ? "ready" : ""}">Anvil: ${v.specials[i].anvil}</span>
+                <span class="sp-tag ${v.specials[i].shift > 0 ? "ready" : ""}">Shift: ${v.specials[i].shift}</span>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="status-line" style="color:${v.phase === "over" ? "var(--cyan)" : (activeSeat === 0 ? "var(--p0-hi)" : "var(--p1)")}">${esc(statusText)}</p>
+
+        ${isMyTurn && (mySp.anvil > 0 || mySp.shift > 0) ? `
+          <div class="kind-bar" role="radiogroup" aria-label="Disc type">
+            <button class="kind-btn ${selectedKind === "normal" ? "sel" : ""}" data-kind="normal"><span>●</span><span>Normal</span></button>
+            <button class="kind-btn ${selectedKind === "anvil" ? "sel" : ""}" data-kind="anvil" ${mySp.anvil > 0 ? "" : "disabled"}><span>⬇</span><span>Anvil (${mySp.anvil})</span></button>
+            <button class="kind-btn ${selectedKind === "shiftL" ? "sel" : ""}" data-kind="shiftL" ${mySp.shift > 0 ? "" : "disabled"}><span>←</span><span>Shift L</span></button>
+            <button class="kind-btn ${selectedKind === "shiftR" ? "sel" : ""}" data-kind="shiftR" ${mySp.shift > 0 ? "" : "disabled"}><span>→</span><span>Shift R</span></button>
+          </div>` : ""}
+
+        <div class="col-bar">
+          ${[0, 1, 2, 3, 4, 5, 6].map(c => {
+            const full = v.board[0][c] !== null;
+            return `<button class="col-btn" data-col="${c}" aria-label="Drop in column ${c + 1}" ${(!isMyTurn || full) ? "disabled" : ""}>▼</button>`;
+          }).join("")}
+        </div>
+
+        <div class="frame">
+          <div class="grid">
+            ${v.board.map((row, r) => row.map((cell, c) => {
+              const cls = cell === 0 ? "p0" : (cell === 1 ? "p1" : "");
+              const isWin = winSet.has(r + "," + c);
+              const isLast = v.lastMove && v.lastMove.row === r && v.lastMove.col === c && v.lastMove.kind !== "shiftL" && v.lastMove.kind !== "shiftR";
+              const full = v.board[0][c] !== null;
+              return `<button class="slot ${cls} ${isWin ? "win" : ""} ${isLast ? "last" : ""}" data-col="${c}" aria-label="Row ${r + 1} Col ${c + 1}" ${(!isMyTurn || full) ? "disabled" : ""}></button>`;
+            }).join("")).join("")}
+          </div>
+        </div>
+
+        ${v.phase === "over" && !inRoom() ? `
+          <button class="btn-primary full" id="btnAgain" style="margin-top:12px">Rematch</button>` : ""}
+      </div>
+    `;
+
+    $app.querySelectorAll("[data-kind]:not(:disabled)").forEach(b => {
+      b.onclick = () => { selectedKind = b.dataset.kind; render(); };
+    });
+    $app.querySelectorAll("[data-col]:not(:disabled)").forEach(b => {
+      b.onclick = () => doDrop(+b.dataset.col);
+    });
+    const again = document.getElementById("btnAgain");
+    if (again) again.onclick = () => { game.restart(); selectedKind = "normal"; saveLocal(); render(); };
+  }
+
+  function render() {
+    if (!game) { renderSetup(); return; }
+    const v = inRoom() ? game.view() : game.view(null);
+    renderView(v);
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("btnRestart").style.display = inRoom() ? "none" : "";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    applyMotion();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave(); game = null; selectedKind = "normal"; closeSheet("settingsSheet"); render();
+  };
+
+  const joined = typeof RoomShell !== "undefined" && RoomShell.boot("drop", g => {
+    roomMode = true;
+    game = g;
+    names = g.names.slice();
+    selectedKind = "normal";
+    g.onError = showErr;
+    g.subscribe(events => {
+      names = g.names.slice();
+      selectedKind = "normal";
+      if (events) handleEvents(events);
+      render();
+    });
+    render();
+  });
+
+  if (!joined) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw && window.GameEngine) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+    render();
+  }
+})();
+</script>
+</body>
+</html>

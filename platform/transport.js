@@ -123,12 +123,12 @@
        room.select("manor"); room.series({total: 5, pool: ["manor"], order: "random"}); room.addBot("medium"); room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.lobby(); room.close();
        A room is a group of friends first: createRoom needs no gameId, the host picks the game with room.select(id), and room.lobby() brings everyone back after a game.
        room.view() is the engine's view for THIS seat only; the server never sends anyone else's hidden information. */
-    async detectServer() {
+    async detectServer(timeoutMs) {                      // a sleeping free host can take most of a minute to answer: give each try room, then let the caller retry
       const tries = [];                                  // the server that served this page first (local dev, or a single-host deploy), then the configured one
       if (root.location && /^https?:/.test(root.location.protocol)) tries.push("");
       if (root.PARTY_SERVER) tries.push(String(root.PARTY_SERVER).replace(/\/+$/, ""));
       for (const base of tries) {
-        try { const r = await fetch(base + "/api/health", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.ok) return base || root.location.origin; } } catch (e) {}
+        try { const ac = typeof AbortController === "function" ? new AbortController() : null, to = ac ? setTimeout(() => ac.abort(), timeoutMs || 25000) : 0; const r = await fetch(base + "/api/health", { cache: "no-store", signal: ac ? ac.signal : undefined }); clearTimeout(to); if (r.ok) { const j = await r.json(); if (j && j.ok) return base || root.location.origin; } } catch (e) {}
       }
       return null;
     },

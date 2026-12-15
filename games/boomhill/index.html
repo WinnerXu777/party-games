@@ -30,7 +30,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px}
 input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.28);padding:0 12px;width:100%}
 .names{display:grid;gap:8px}
-.seg{display:flex;gap:6px;width:100%}.seg button{flex:1;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,233,214,.06);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}.seg button{flex:1 1 44px;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,233,214,.06);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--mint);color:#1b3a2e;border-color:var(--mint)}
 .seg button[disabled]{opacity:.4}
 .hero{text-align:center;padding:10px 0}.hero .big{font-size:30px;color:var(--pink)}
@@ -49,6 +49,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink);backg
 .help li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 <header class="top">
@@ -107,6 +108,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink);backg
 <div id="toast" role="status" hidden></div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>

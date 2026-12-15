@@ -27,18 +27,23 @@
   .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
 
   /* ---------- the proposed page ---------- */
-  .site{padding:28px 0 72px; display:grid; gap:56px}
+  .site{padding:28px 20px 72px; display:grid; gap:56px}
   .brand{font:italic 500 28px/1 var(--display); letter-spacing:-.01em}
+  .top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .top{--lang-on:var(--ink); --lang-on-ink:var(--paper); --lang-line:var(--rail)}
+  .enonly{color:var(--ink-soft); font-style:italic}
   .hero{display:grid; gap:18px}
   .hero h1{margin:0; max-width:14ch; font:500 clamp(40px,8vw,84px)/.98 var(--display); letter-spacing:-.02em; text-wrap:balance}
   .hero p{margin:0; font-size:18px; color:var(--ink-soft); max-width:48ch}
-  .together{display:inline-flex; align-items:center; width:fit-content; min-height:46px; padding:0 22px; border:1px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-weight:600; font-size:16px}
-  .together:hover{background:var(--ink); color:#fff}
+  .together{display:flex; flex-direction:column; justify-content:center; gap:2px; width:fit-content; min-height:56px; padding:8px 26px; border:1px solid var(--ink); border-radius:18px; background:var(--ink); color:#fff; text-decoration:none}
+  .together b{font-weight:600; font-size:17px; line-height:1.2}
+  .together span{font-size:13.5px; line-height:1.3; opacity:.8}
+  .together:hover{background:#2D3A52}
   .together:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
   .filter{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding-top:6px}
   .filter span{font-weight:600; font-size:14px}
   .seg{display:flex; border:1px solid var(--rail); border-radius:999px; padding:3px}
-  .seg button{border:0; background:none; border-radius:999px; padding:7px 15px; font-weight:600; font-size:14px; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+  .seg button{border:0; background:none; border-radius:999px; padding:0 15px; min-height:44px; white-space:nowrap; font-weight:600; font-size:14px; color:var(--ink-soft); font-variant-numeric:tabular-nums}
   .seg button[aria-pressed="true"]{background:var(--ink); color:#fff}
   .count{font-size:14px; color:var(--ink-soft)}
   h2.sec{margin:0 0 6px; font:500 30px/1.1 var(--display)}
@@ -108,55 +113,68 @@
   footer{border-top:1px solid var(--rail); padding-top:22px; color:var(--ink-soft); font-size:14px; max-width:70ch}
   /* phone: two games side by side, so more of the shelf is visible while browsing */
   @media (max-width:640px){
-    .site{gap:36px}
+    .site{gap:36px; padding-top:18px}
+    .brand{font-size:24px}
+    .hero{gap:12px}
+    .hero h1{font-size:clamp(32px,9.5vw,42px); max-width:none}
+    .hero p{font-size:15.5px; line-height:1.45}
+    .together{width:100%; align-items:flex-start}
+    .filter{display:grid; gap:4px; padding-top:2px}
+    .seg{overflow-x:auto; max-width:100%; scrollbar-width:none}
+    .seg::-webkit-scrollbar{display:none}
     .big,.small{grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 12px}
     .big .art{border-radius:16px}
     .big .meta{flex-direction:column; align-items:flex-start; gap:8px; padding-top:9px}
     .big .meta b{font-size:15px}
     .big .meta small{font-size:12.5px; line-height:1.35}
     .big .meta small:nth-of-type(2){display:none}
-    .play,a.play{padding:8px 18px!important; font-size:15px!important; line-height:1!important}
+    .play,a.play{padding:0 18px!important; min-height:44px; display:inline-flex!important; align-items:center; font-size:15px!important; line-height:1!important}
     .small .art{border-radius:14px}
     .small .meta{gap:6px}
     h2.sec{font-size:26px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B2333">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<script src="platform/lang.js"></script>
+<script>if("serviceWorker"in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
 <main class="wrap site">
-  <header><div class="brand">Party games</div></header>
+  <header class="top"><div class="brand" data-t>Party games</div><div id="langSw"></div></header>
 
   <section class="hero">
-    <h1>Pick a game. Pass the phone.</h1>
-    <p>Short games for a table of friends. One phone is enough, and there is nothing to sign up for.</p>
-    <a class="together" href="lobby/">Own phones, or against the computer? Make a room</a>
-    <div class="filter" role="group" aria-label="How many people are playing">
-      <span>People at the table</span>
+    <h1 data-t>Pick a game. Pass the phone.</h1>
+    <p data-t>Short games for a table of friends. One phone is enough, and there is nothing to sign up for.</p>
+    <a class="together" href="lobby/"><b data-t>Make a room</b><span data-t>Own phones, or play the computer</span></a>
+    <div class="filter" role="group" data-t-label="How many people are playing" aria-label="How many people are playing">
+      <span data-t>People at the table</span>
       <div class="seg" id="seg">
-        <button type="button" data-r="0,99" aria-pressed="true">Any</button>
-        <button type="button" data-r="2,2" aria-pressed="false">2</button>
-        <button type="button" data-r="3,4" aria-pressed="false">3 to 4</button>
-        <button type="button" data-r="5,8" aria-pressed="false">5 to 8</button>
-        <button type="button" data-r="9,99" aria-pressed="false">9 or more</button>
+        <button type="button" data-r="0,99" aria-pressed="true" data-t>Any</button>
+        <button type="button" data-r="2,2" aria-pressed="false" data-t>Two</button>
+        <button type="button" data-r="3,4" aria-pressed="false" data-t>3 to 4</button>
+        <button type="button" data-r="5,8" aria-pressed="false" data-t>5 to 8</button>
+        <button type="button" data-r="9,99" aria-pressed="false" data-t>9 or more</button>
       </div>
       <span class="count" id="count" aria-live="polite"></span>
     </div>
   </section>
 
   <section id="playSec">
-    <h2 class="sec">Play now</h2>
-    <p class="sub">These run in your browser, on a phone or a laptop.</p>
+    <h2 class="sec" data-t>Play now</h2>
+    <p class="sub" data-t>These run in your browser, on a phone or a laptop.</p>
     <div class="big" id="big"></div>
   </section>
 
   <section id="soonSec">
-    <h2 class="sec">On the way</h2>
-    <p class="sub">Each of these gets its own look before it ships.</p>
+    <h2 class="sec" data-t>On the way</h2>
+    <p class="sub" data-t>Each of these gets its own look before it ships.</p>
     <div class="small" id="small"></div>
   </section>
 
-  <footer>Every game here uses original names, art and rules text. They are inspired by classic party and board games and are not affiliated with any published game.</footer>
+  <footer data-t>Every game here uses original names, art and rules text. They are inspired by classic party and board games and are not affiliated with any published game.</footer>
 </main>
 <noscript><p style="padding:20px">This page needs JavaScript to show the games.</p></noscript>
 <script>
@@ -224,7 +242,10 @@
 
   
   /* ---------- the shelf, driven by games.json ---------- */
-  const people=g=>g.min===g.max?`${g.min} people`:g.min===1?`1 to ${g.max} people`:`${g.min} to ${g.max} people`;
+  const TT=(s,v)=>window.PGLang?PGLang.t(s,v):String(s).replace(/\{(\w+)\}/g,(m,k)=>v&&k in v?v[k]:m);
+  const people=g=>g.min===g.max?TT("{n} people",{n:g.min}):g.min===1?TT("1 to {max} people",{max:g.max}):TT("{min} to {max} people",{min:g.min,max:g.max});
+  const nm=g=>window.PGLang?PGLang.gameName(g):g.name, pt=g=>window.PGLang?PGLang.gamePitch(g):(g.pitch||"");
+  const note=g=>window.PGLang&&PGLang.englishOnly(g)?`<small class="enonly">${esc(TT("English words only"))}</small>`:"";
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const big=document.getElementById("big"), small=document.getElementById("small"), count=document.getElementById("count");
   const BIGART={derby:()=>`<div class="art dd">${derbyArt()}</div>`, c24:()=>`<div class="art c24">${c24Art()}</div>`, manor:()=>`<div class="art" style="background:${SM.manor.bg}">${SM.manor.art()}</div>`};
@@ -233,20 +254,20 @@
     c24:`background:#2B5BD7;color:#fff;font:700 24px Caveat,cursive;padding:8px 28px`,
     manor:`background:#D9A441;color:#1B1215;font:700 16px 'Noto Serif SC',serif;padding:10px 26px`
   };
-  const genericArt=g=>{const t=g.theme||{};return `<div class="art gen" style="background:${esc(t.bg||"#ddd")}"><h3 class="ttl" style="color:${esc(t.ink||"#222")};font-family:var(--display)">${esc(g.name)}</h3></div>`};
-  const coverArt=g=>`<div class="art"><img class="cv" alt="" src="${esc(g.cover)}"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">${esc(g.name)}</span></div>`;
+  const genericArt=g=>{const t=g.theme||{};return `<div class="art gen" style="background:${esc(t.bg||"#ddd")}"><h3 class="ttl" style="color:${esc(t.ink||"#222")};font-family:var(--display)">${esc(nm(g))}</h3></div>`};
+  const coverArt=g=>`<div class="art"><img class="cv" alt="" loading="lazy" decoding="async" src="${esc(g.cover)}"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">${esc(nm(g))}</span></div>`;
 
   function card(g){
     const el=document.createElement("article"); el.className="g"; el.dataset.min=g.min; el.dataset.max=g.max;
     if(g.status==="playable"){
       const art=g.cover?coverArt(g):(BIGART[g.id]?BIGART[g.id]():genericArt(g));
       const t=g.theme||{}, ps=PLAYSTYLE[g.id]||`background:${esc(t.ink||"#222")};color:${esc(t.bg||"#fff")}`;
-      el.innerHTML=`<a class="cov" href="${esc(g.path)}" aria-label="Play ${esc(g.name)}">${art}</a><div class="meta"><div><b>${esc(g.name)}</b><small>${people(g)}</small><small>${esc(g.pitch||"")}</small></div><a class="play" href="${esc(g.path)}" style="${ps}">Play</a></div>`;
+      el.innerHTML=`<a class="cov" href="${esc(g.path)}" aria-label="${esc(TT("Play {name}",{name:nm(g)}))}">${art}</a><div class="meta"><div><b>${esc(nm(g))}</b><small>${people(g)}</small><small>${esc(pt(g))}</small>${note(g)}</div><a class="play" href="${esc(g.path)}" style="${ps}">${esc(TT("Play"))}</a></div>`;
       big.appendChild(el);
     } else {
       el.classList.add("sm");
       const art=g.cover?coverArt(g):(SM[g.id]?`<div class="art" style="background:${SM[g.id].bg}">${SM[g.id].art()}</div>`:genericArt(g));
-      el.innerHTML=`${art}<div class="meta"><div><b>${esc(g.name)}</b><small>${people(g)}</small></div><span class="soon">Soon</span></div>`;
+      el.innerHTML=`${art}<div class="meta"><div><b>${esc(nm(g))}</b><small>${people(g)}</small></div><span class="soon">${esc(TT("Soon"))}</span></div>`;
       small.appendChild(el);
     }
   }
@@ -258,21 +279,26 @@
     });
     document.getElementById("playSec").hidden=!p;
     document.getElementById("soonSec").hidden=!(n-p);
-    count.textContent=p?`${p} to play now, ${n-p} on the way`:`Nothing to play yet for that group. ${n-p} on the way`;
+    count.textContent=p?TT("{p} to play now, {n} on the way",{p,n:n-p}):TT("Nothing to play yet for that group. {n} on the way",{n:n-p});
   }
   document.querySelectorAll("#seg button").forEach(b=>b.addEventListener("click",()=>{
     document.querySelectorAll("#seg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
-    const [lo,hi]=b.dataset.r.split(",").map(Number); apply(lo,hi);
+    const [lo,hi]=b.dataset.r.split(",").map(Number); if(window.__range)window.__range([lo,hi]); else apply(lo,hi);
   }));
+  if(window.PGLang)PGLang.mount(document.getElementById("langSw"));
   (async()=>{
     let reg=window.__GAMES__;
     if(!reg){ try{ reg=await (await fetch("games.json",{cache:"no-cache"})).json(); }catch(e){} }
     if(!reg||!reg.games){
-      big.innerHTML=`<div class="msg">The game list could not load. If you opened this file directly, serve the folder instead (python3 -m http.server) and open it in the browser.</div>`;
+      big.innerHTML=`<div class="msg">${esc(TT("The game list could not load. If you opened this file directly, serve the folder instead (python3 -m http.server) and open it in the browser."))}</div>`;
       document.getElementById("soonSec").hidden=true; return;
     }
-    reg.games.filter(g=>!g.hidden||g.cover).forEach(card);
-    apply(0,99);
+    const shelf=reg.games.filter(g=>!g.hidden||g.cover);
+    let range=[0,99];
+    const draw=()=>{big.innerHTML="";small.innerHTML="";shelf.filter(g=>!window.PGLang||PGLang.visible(g)).forEach(card);apply(range[0],range[1])};
+    window.__range=r=>{range=r;apply(r[0],r[1])};
+    draw();
+    if(window.PGLang)PGLang.onChange(draw);
   })();
 
 })();

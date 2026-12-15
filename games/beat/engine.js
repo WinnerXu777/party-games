@@ -11,7 +11,7 @@ function newGame(config, rng) {
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
   const opts = { lives: [1, 2, 3].includes(+o.lives) ? +o.lives : 1, startLength: [1, 2].includes(+o.startLength) ? +o.startLength : 1, bpm: Math.max(60, Math.min(200, +o.bpm | 0 || 120)), resetOnMiss: o.resetOnMiss === true || o.resetOnMiss === "true" };
   const sequence = []; for (let i = 0; i < opts.startLength; i++) sequence.push(pad(rng));
-  return { n, names, options: opts, phase: "listen", round: 1, turn: 0, sequence, progress: 0, lives: Array(n).fill(opts.lives), eliminated: Array(n).fill(false), longestChain: sequence.length, lastMiss: null, winner: null };
+  return { n, names, outOrder: [], options: opts, phase: "listen", round: 1, turn: 0, sequence, progress: 0, lives: Array(n).fill(opts.lives), eliminated: Array(n).fill(false), longestChain: sequence.length, lastMiss: null, winner: null };
 }
 function view(s, p) {
   const v = { id: "beat", phase: s.phase, round: s.round, me: p != null && p >= 0 && p < s.n ? p : null, turn: s.phase === "over" ? null : s.turn, names: s.names.slice(), options: clone(s.options), sequence: s.sequence.slice(), progress: s.progress, lives: s.lives.slice(), eliminated: s.eliminated.slice(), bpm: s.options.bpm, longestChain: s.longestChain };
@@ -48,7 +48,7 @@ function act(state, p, a, rng) {
   }
   const expected = s.sequence[s.progress];
   if (pd === expected) { s.progress++; events.push({ type: "padHit", player: p, pad: pd, progress: s.progress }); return { state: s, events }; }
-  s.lives[p]--; const out = s.lives[p] <= 0; if (out) s.eliminated[p] = true;
+  s.lives[p]--; const out = s.lives[p] <= 0; if (out) { s.eliminated[p] = true; s.outOrder = (s.outOrder || []).concat([[p]]); }
   s.lastMiss = { player: p, expected, actual: pd, eliminatedNow: out }; events.push({ type: "padMissed", player: p, expected, actual: pd, eliminatedNow: out });
   if (s.options.resetOnMiss) s.sequence = [pad(rng)]; else if (s.sequence.length > 2) s.sequence = s.sequence.slice(0, s.sequence.length - 1);
   s.phase = "miss"; s.progress = 0; return { state: s, events };
@@ -71,10 +71,11 @@ const GameEngine = {
   id: "beat", minPlayers: 2, maxPlayers: 10, newGame, view, actions, act, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.lives;                                         // higher is better
-    const out = [];
-    val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    const gone = new Set([].concat(...(s.outOrder || []))), out = [];
+    val.map((_, i) => i).filter(i => !gone.has(i) || i === s.winner).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
     const w = s.winner;
     if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
+    (s.outOrder || []).slice().reverse().forEach(grp => { const g = grp.filter(i => i !== s.winner); if (g.length) out.push(g.slice().sort((a, b) => a - b)); });   // last one out ranks highest
     return out.filter(g => g.length);
   },
   waitingOn, autoplay, onlineOptions: ["lives", "bpm"], botLevels: ["easy", "medium", "hard"], botDecide

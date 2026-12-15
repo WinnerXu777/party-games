@@ -1,0 +1,29 @@
+{
+  "id": "quiz",
+  "phase": "over",
+  "me": 0,
+  "names": ["Maya", "Liam", "Zoe"],
+  "round": 10,
+  "totalRounds": 10,
+  "lang": "both",
+  "scores": [7840, 6910, 5420],
+  "question": {
+    "id": "q200",
+    "category": "tech",
+    "difficulty": 3,
+    "en": "What does 'API' stand for in software engineering?",
+    "zh": "软件工程中“API”代表什么？",
+    "choicesEn": ["Application Programming Interface", "Automated Process Index", "Applied Protocol Internet", "Active Program Input"],
+    "choicesZh": ["应用程序编程接口", "自动化流程索引", "应用协议互联网", "活动程序输入"]
+  },
+  "answered": [true, true, true],
+  "myChoice": 0,
+  "reveal": {
+    "answer": 0,
+    "picks": [0, 0, 1],
+    "times": [3100, 5400, 8800],
+    "gained": [897, 820, 0]
+  },
+  "winner": 0,
+  "winners": [0]
+}

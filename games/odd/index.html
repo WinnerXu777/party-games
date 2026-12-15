@@ -561,6 +561,7 @@ label.fld {
   justify-content: space-between;
   margin-bottom: 12px;
 }
+#settingsSheet { --lang-on: var(--acc); --lang-on-ink: var(--bg-deep); --lang-line: var(--line); }
 .toggle-row {
   display: flex;
   align-items: center;
@@ -576,17 +577,18 @@ label.fld {
   }
 }
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 
 <header class="topbar">
-  <a class="back" href="../../" aria-label="Back to Party Games">← Games</a>
+  <a class="back" href="../../" id="lnkBack">← Games</a>
   <div class="top-meta">
     <span class="pill" id="phasePill">Stakeout</span>
   </div>
   <div class="icon-row">
-    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
-    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+    <button class="icon-btn" id="btnHelp">?</button>
+    <button class="icon-btn" id="btnSettings">⚙</button>
   </div>
 </header>
 
@@ -596,56 +598,62 @@ label.fld {
   <div id="app"></div>
 </main>
 
-<!-- How to Play Sheet -->
-<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-  <div class="sheet">
-    <div class="sheet-head">
-      <h2 id="helpTitle">How to Play</h2>
-      <button class="ghost" data-close="helpSheet">Close</button>
-    </div>
-    <p>Everyone gets the same secret word — except <strong>one Odd One Out</strong>, who gets a closely related word and doesn't know they're odd.</p>
-    <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
-      <li><strong style="color:var(--ink)">Secret Deal:</strong> Pass the phone. Hold or tap to peek at your word, then hide it.</li>
-      <li><strong style="color:var(--ink)">Clue Rounds:</strong> In turn order, say <em>one word out loud</em> that hints at your secret word without giving it away.</li>
-      <li><strong style="color:var(--ink)">Discuss &amp; Vote:</strong> Debate who sounded suspicious, then secretly vote on the phone (no voting for yourself).</li>
-      <li><strong style="color:var(--ink)">Last Chance:</strong> If caught (strictly most votes), the Odd One gets one guess at the table's word to still steal the round!</li>
-    </ol>
-    <p class="small muted">Scoring: Odd survives or guesses right → <strong>+3</strong>. Odd caught &amp; wrong → each correct voter <strong>+1</strong>. First to 10 wins.</p>
-  </div>
-</div>
-
-<!-- Settings Sheet -->
-<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-  <div class="sheet">
-    <div class="sheet-head">
-      <h2 id="settingsTitle">Stakeout Settings</h2>
-      <button class="ghost" data-close="settingsSheet">Close</button>
-    </div>
-    <div class="toggle-row">
-      <span>Sound Effects</span>
-      <button class="ghost" id="toggleSound">On</button>
-    </div>
-    <div class="toggle-row">
-      <span>Reduce Motion</span>
-      <button class="ghost" id="toggleMotion">Auto</button>
-    </div>
-    <div style="margin-top:16px;display:grid;gap:10px">
-      <button class="danger full" id="btnRestart">Restart / New Game</button>
-    </div>
-  </div>
-</div>
+<!-- How to Play and Settings sheets: filled in by paintStatic() so they follow the site language -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="sheet" id="helpBody"></div></div>
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sheet" id="settingsBody"></div></div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js"></script>
+<script src="./content/words-zh.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
   "use strict";
 
+
+  /* This page's own Chinese lines (the shared ones live in platform/lang.js). */
+  PGLang.add({
+    "← Games": "← 游戏", "Back to Party Games": "返回派对游戏", "How to play": "玩法", "Settings": "设置", "Odd One Out": "谁是异类",
+    "Stakeout": "蹲点", "How to Play": "玩法", "Game Settings": "游戏设置", "Sound Effects": "音效", "Reduce Motion": "减少动画",
+    "On": "开", "Off": "关", "Auto": "自动", "Reduced": "已减少", "Restart / New Game": "重新开始 / 新游戏", "Language": "语言",
+    "Everyone gets the same secret word — except <strong>one Odd One Out</strong>, who gets a closely related word and doesn't know they're odd.": "每个人拿到同一个秘密词语，只有<strong>一位“异类”</strong>拿到一个相近的词，而且他自己并不知道自己是异类。",
+    "<strong style=\"color:var(--ink)\">Secret Deal:</strong> Pass the phone. Hold or tap to peek at your word, then hide it.": "<strong style=\"color:var(--ink)\">秘密发词：</strong>传手机。按住或点一下偷看自己的词，然后盖住。",
+    "<strong style=\"color:var(--ink)\">Clue Rounds:</strong> In turn order, say <em>one word out loud</em> that hints at your secret word without giving it away.": "<strong style=\"color:var(--ink)\">线索轮：</strong>按顺序<em>大声说出一个词</em>，暗示你的词语，但不能直接说出来。",
+    "<strong style=\"color:var(--ink)\">Discuss &amp; Vote:</strong> Debate who sounded suspicious, then secretly vote on the phone (no voting for yourself).": "<strong style=\"color:var(--ink)\">讨论与投票：</strong>讨论谁听起来可疑，然后在手机上秘密投票（不能投自己）。",
+    "<strong style=\"color:var(--ink)\">Last Chance:</strong> If caught (strictly most votes), the Odd One gets one guess at the table's word to still steal the round!": "<strong style=\"color:var(--ink)\">最后一搏：</strong>如果被抓出来（得票严格最多），异类可以猜一次大家的词，猜中就能翻盘！",
+    "Scoring: Odd survives or guesses right → <strong>+3</strong>. Odd caught &amp; wrong → each correct voter <strong>+1</strong>. First to the target score wins.": "计分：异类没被抓到或猜对 → <strong>+3</strong>。异类被抓且猜错 → 每位投对的人 <strong>+1</strong>。先达到目标分数者获胜。",
+    "Everyone gets the same secret word — except one suspect. Spot the odd one before they slip away.": "每个人拿到同一个秘密词语——只有一位嫌疑人不同。趁他溜走之前把他揪出来。",
+    "Suspects ({n})": "嫌疑人（{n}）", "Remove player": "移除玩家", "Add player": "添加玩家", "3 to 10 players": "3 至 10 位玩家", "Player {n}": "玩家 {n}", "Player {n} name": "玩家 {n} 的名字",
+    "Case Options": "案件设置", "Word Pack": "词库", "All Packs (120)": "全部词库（120）", "Food": "美食", "Places": "地点", "Animals": "动物", "Jobs": "职业", "Objects": "物品", "Activities": "活动",
+    "Target Score": "目标分数", "{n} pts (Quick)": "{n} 分（快）", "{n} pts (Standard)": "{n} 分（标准）", "{n} pts (Long)": "{n} 分（长）", "Words": "词语", "English": "English", "Chinese": "中文", "Start Stakeout": "开始行动",
+    "Pass the phone to": "把手机递给", "I'm {name} — Ready": "我是 {name}，准备好了",
+    "Make sure nobody else is peeking at the screen.": "确认没有别人偷看屏幕。", "Cast your secret vote for who you think is the Odd One.": "秘密投票，选出你认为的异类。", "You were caught! Take your one shot to guess the table's word.": "你被抓到了！用你唯一的一次机会猜大家的词。",
+    "Round {n}": "第 {n} 轮", "Deal": "发词", "Clues": "线索", "Discuss": "讨论", "Vote": "投票", "Guess": "猜词", "Reveal": "揭晓", "End": "结束",
+    "Word Memorized!": "词语已记住！", "Waiting for {names} to inspect their dossier…": "等待 {names} 查看他们的档案……", "everyone else": "其他所有人",
+    "Agent dossier for {name}": "{name} 的特工档案", "Top Secret Word": "绝密词语", "CLASSIFIED": "保密", "Hide Word": "盖住词语", "Hold or Tap to Reveal": "按住或点击查看",
+    "Memorize your word. You don't know if you match the group or if you're the Odd One!": "记住你的词。你不知道自己和大家是同一个词，还是那个异类！", "Got It — I'm Ready": "记住了，我准备好了", "Got It — Hide & Pass": "记住了，盖住并传递",
+    "Clue Round {n}": "第 {n} 轮线索", "Now speaking (say ONE word out loud)": "现在发言（大声说出一个词）", "{n}s": "{n} 秒", "Clue Spoken — Next": "说完了，下一位", "Listening to <strong>{name}</strong>…": "正在听 <strong>{name}</strong> 发言……",
+    "Stakeout Debrief": "复盘讨论", "Compare everyone's clues out loud. Who sounded just a little bit off?": "大声对比每个人的线索。谁听起来有点不对劲？", "Ready — Start Voting": "准备好了，开始投票", "Waiting for <strong>{name}</strong> to open voting…": "等待 <strong>{name}</strong> 开启投票……",
+    "Vote Locked!": "投票已锁定！", "Waiting for {names} to cast their vote…": "等待 {names} 投票……", "Cast Your Vote": "投出你的一票",
+    "Voting as <strong style=\"color:var(--ink)\">{name}</strong>. Pick who you suspect is the Odd One Out (you cannot vote for yourself).": "你是 <strong style=\"color:var(--ink)\">{name}</strong>。选出你怀疑的异类（不能投给自己）。",
+    "You": "你", "Suspect": "怀疑", "Tap to pick": "点击选择", "Lock In Vote": "确认投票",
+    "Suspect Caught!": "嫌疑人落网！", "<strong style=\"color:var(--acc)\">{name}</strong> was voted out and has one last shot to guess the table's word…": "<strong style=\"color:var(--acc)\">{name}</strong> 被投了出来，还有最后一次机会猜大家的词……",
+    "Caught in the Spotlight!": "被聚光灯抓到了！", "<strong style=\"color:var(--acc)\">{name}</strong>, the table voted you out — but if you guess the table's secret word, you still win the round (+3)!": "<strong style=\"color:var(--acc)\">{name}</strong>，大家把你投了出来——但只要猜中大家的秘密词语，你依然赢下这一轮（+3）！",
+    "Your guess for the table's word": "你猜大家的词是", "Type the table's word...": "输入大家的词……", "Or tap a quick idea:": "或者点一个提示：", "Submit Final Guess": "提交最终猜测",
+    "Case Closed": "结案", "Spotlight Reveal": "聚光灯揭晓", "The Odd One Out was": "异类是", "Table word:": "大家的词：", "Vote Breakdown": "投票明细", "Scoreboard": "计分板",
+    "Play Again": "再玩一次", "Next Round": "下一轮", "Waiting for <strong>{name}</strong> to deal the next round…": "等待 <strong>{name}</strong> 发下一轮词语……"
+  });
+  const T = (k, v) => PGLang.t(k, v);
+  const bold = n => "<strong>" + esc(n) + "</strong>";
+  const pnum = n => T("Player {n}", { n });
+  const WORDS_ZH = ["咖啡", "茶", "煎饼", "华夫饼", "披萨", "苹果"], WORDS_EN = ["Coffee", "Tea", "Pancake", "Waffle", "Pizza", "Apple"];
+
   const SAVE_KEY = "partygames.odd.save.v1";
   const PREF_KEY = "partygames.odd.prefs.v1";
   const PHASES = ["deal", "clues", "discuss", "vote", "guess", "result", "over"];
+  const PHASE_LABEL = { deal: "Deal", clues: "Clues", discuss: "Discuss", vote: "Vote", guess: "Guess", result: "Reveal", over: "End" };
 
   let prefs = { sound: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
@@ -676,8 +684,9 @@ label.fld {
   const roomMode = new URLSearchParams(location.search).has("room");
   let game = null;              // PartyGames transport instance when engine.js exists
   const inGameRoom = () => roomMode && game && game.isRoom;
-  let names = ["Maya", "Leo", "Sam", "Nora", "Kai"];
-  let options = { wordPack: "food", targetScore: 10, clueRounds: 2 };
+  const NAMES = { en: ["Maya", "Leo", "Sam", "Nora", "Kai"], zh: ["小雅", "阿杰", "小宇", "诗雨", "阿凯"] };
+  let names = NAMES[PGLang.get()].slice();
+  let options = { wordPack: "food", targetScore: 10, clueRounds: 2, lang: PGLang.get() };
   let wordPacks = null;
   let fixtureMode = false;
   let fixturePhase = "deal";
@@ -741,7 +750,7 @@ label.fld {
       secondsLeft = Math.max(0, secondsLeft - 1);
       const el = document.getElementById("timerNum");
       const ring = document.getElementById("timerProg");
-      if (el) el.textContent = secondsLeft + "s";
+      if (el) el.textContent = T("{n}s", { n: secondsLeft });
       if (ring) {
         const C = 2 * Math.PI * 56;
         ring.style.strokeDashoffset = String(C * (1 - secondsLeft / sec));
@@ -856,69 +865,77 @@ label.fld {
 
   function renderSetup() {
     stopTimer();
-    $pill.textContent = "Stakeout";
+    $pill.textContent = T("Stakeout");
     const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "odd";
     $app.innerHTML = `
       <div class="hero">
-        <h1>Odd One Out</h1>
-        <p>Everyone gets the same secret word — except one suspect. Spot the odd one before they slip away.</p>
+        <h1>${esc(T("Odd One Out"))}</h1>
+        <p>${T("Everyone gets the same secret word — except one suspect. Spot the odd one before they slip away.")}</p>
         ${lineupSvg(3)}
       </div>
 
       <div class="card">
-        <h2>Suspects (${names.length})</h2>
+        <h2>${T("Suspects ({n})", { n: names.length })}</h2>
         <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <button class="ghost" id="decP" aria-label="${esc(T("Remove player"))}">−</button>
           <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">3 to 10 players</span>
+          <button class="ghost" id="incP" aria-label="${esc(T("Add player"))}">+</button>
+          <span class="small muted">${T("3 to 10 players")}</span>
         </div>
         ${names.map((n, i) => `
           <div class="name-row">
             <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="${esc(T("Player {n} name", { n: i + 1 }))}">
           </div>`).join("")}
       </div>
 
       <div class="card">
-        <h2>Case Options</h2>
+        <h2>${T("Case Options")}</h2>
         <div class="opt-grid">
           <div>
-            <label class="fld" for="optPack">Word Pack</label>
+            <label class="fld" for="optPack">${T("Word Pack")}</label>
             <select id="optPack">
-              <option value="general" ${options.wordPack === "general" ? "selected" : ""}>All Packs (120)</option>
-              <option value="food" ${options.wordPack === "food" ? "selected" : ""}>Food</option>
-              <option value="places" ${options.wordPack === "places" ? "selected" : ""}>Places</option>
-              <option value="animals" ${options.wordPack === "animals" ? "selected" : ""}>Animals</option>
-              <option value="jobs" ${options.wordPack === "jobs" ? "selected" : ""}>Jobs</option>
-              <option value="objects" ${options.wordPack === "objects" ? "selected" : ""}>Objects</option>
-              <option value="activities" ${options.wordPack === "activities" ? "selected" : ""}>Activities</option>
+              <option value="general" ${options.wordPack === "general" ? "selected" : ""}>${T("All Packs (120)")}</option>
+              <option value="food" ${options.wordPack === "food" ? "selected" : ""}>${T("Food")}</option>
+              <option value="places" ${options.wordPack === "places" ? "selected" : ""}>${T("Places")}</option>
+              <option value="animals" ${options.wordPack === "animals" ? "selected" : ""}>${T("Animals")}</option>
+              <option value="jobs" ${options.wordPack === "jobs" ? "selected" : ""}>${T("Jobs")}</option>
+              <option value="objects" ${options.wordPack === "objects" ? "selected" : ""}>${T("Objects")}</option>
+              <option value="activities" ${options.wordPack === "activities" ? "selected" : ""}>${T("Activities")}</option>
             </select>
           </div>
           <div>
-            <label class="fld" for="optTarget">Target Score</label>
+            <label class="fld" for="optTarget">${T("Target Score")}</label>
             <select id="optTarget">
-              <option value="6" ${options.targetScore === 6 ? "selected" : ""}>6 pts (Quick)</option>
-              <option value="10" ${options.targetScore === 10 ? "selected" : ""}>10 pts (Standard)</option>
-              <option value="15" ${options.targetScore === 15 ? "selected" : ""}>15 pts (Long)</option>
+              <option value="6" ${options.targetScore === 6 ? "selected" : ""}>${T("{n} pts (Quick)", { n: 6 })}</option>
+              <option value="10" ${options.targetScore === 10 ? "selected" : ""}>${T("{n} pts (Standard)", { n: 10 })}</option>
+              <option value="15" ${options.targetScore === 15 ? "selected" : ""}>${T("{n} pts (Long)", { n: 15 })}</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optLang">${T("Words")}</label>
+            <select id="optLang">
+              <option value="en" ${options.lang === "en" ? "selected" : ""}>English</option>
+              <option value="zh" ${options.lang === "zh" ? "selected" : ""}>中文</option>
             </select>
           </div>
         </div>
       </div>
 
       ${hasEngine
-        ? `<button class="full" id="btnStart">Start Stakeout</button>`
+        ? `<button class="full" id="btnStart">${T("Start Stakeout")}</button>`
         : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
            <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase using the contract fixtures.</p>`}
     `;
 
     document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Player " + (names.length + 1)); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push(pnum(names.length + 1)); render(); } };
     $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.addEventListener("input", () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); });
+      inp.addEventListener("input", () => { names[+inp.dataset.idx] = inp.value.trim() || pnum(+inp.dataset.idx + 1); });
     });
     document.getElementById("optPack").onchange = e => { options.wordPack = e.target.value; };
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+    document.getElementById("optLang").onchange = e => { options.lang = e.target.value; };
 
     const startBtn = document.getElementById("btnStart");
     if (startBtn) startBtn.onclick = () => {
@@ -935,8 +952,8 @@ label.fld {
 
   function renderGate(playerIdx, subtitle) {
     stopTimer();
-    const who = names[playerIdx] || ("Player " + (playerIdx + 1));
-    $pill.textContent = "Pass Phone";
+    const who = names[playerIdx] || pnum(playerIdx + 1);
+    $pill.textContent = T("Pass the phone to");
     $app.innerHTML = `
       <div class="card gate">
         <div class="gate-cone" aria-hidden="true">
@@ -945,10 +962,10 @@ label.fld {
             <path d="M12,54 C12,36 52,36 52,54 Z" fill="#FFB347"/>
           </svg>
         </div>
-        <p class="small" style="text-transform:uppercase;letter-spacing:.1em;color:var(--acc)">Pass the phone to</p>
+        <p class="small" style="text-transform:uppercase;letter-spacing:.1em;color:var(--acc)">${T("Pass the phone to")}</p>
         <h2>${esc(who)}</h2>
         <p>${esc(subtitle)}</p>
-        <button class="full" id="btnUnlock">I'm ${esc(who)} — Ready</button>
+        <button class="full" id="btnUnlock">${esc(T("I'm {name} — Ready", { name: who }))}</button>
       </div>`;
     document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
   }
@@ -956,20 +973,20 @@ label.fld {
   function renderView(v) {
     stopTimer();
     const pNames = names;
-    const pname = i => pNames[i] || ("Player " + (i + 1));
+    const pname = i => pNames[i] || pnum(i + 1);
     const room = inGameRoom();
 
     if (!room && gateFor != null && (v.phase === "deal" || v.phase === "vote" || v.phase === "guess")) {
       const msg = v.phase === "deal"
-        ? "Make sure nobody else is peeking at the screen."
+        ? T("Make sure nobody else is peeking at the screen.")
         : v.phase === "vote"
-          ? "Cast your secret vote for who you think is the Odd One."
-          : "You were caught! Take your one shot to guess the table's word.";
+          ? T("Cast your secret vote for who you think is the Odd One.")
+          : T("You were caught! Take your one shot to guess the table's word.");
       renderGate(gateFor, msg);
       return;
     }
 
-    $pill.textContent = "Round " + (v.round || 1) + " · " + v.phase;
+    $pill.textContent = T("Round {n}", { n: v.round || 1 }) + " · " + T(PHASE_LABEL[v.phase] || v.phase);
 
     if (v.phase === "deal") {
       const me = currentPlayerIndex(v);
@@ -977,22 +994,22 @@ label.fld {
         const waitingNames = pNames.filter((_, i) => !v.seen[i]);
         $app.innerHTML = `
           <div class="card center">
-            <h2>Word Memorized!</h2>
-            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to inspect their dossier…</p>
+            <h2>${T("Word Memorized!")}</h2>
+            <p class="muted">${T("Waiting for {names} to inspect their dossier…", { names: esc(waitingNames.join(", ") || T("everyone else")) })}</p>
           </div>`;
         return;
       }
       const showWord = room ? true : wordVisible;
       $app.innerHTML = `
         <div class="card">
-          <p class="small muted center" style="margin:0 0 8px">Agent dossier for <strong style="color:var(--ink)">${esc(pname(me))}</strong></p>
+          <p class="small muted center" style="margin:0 0 8px">${T("Agent dossier for {name}", { name: `<strong style="color:var(--ink)">${esc(pname(me))}</strong>` })}</p>
           <div class="dossier">
-            <div class="stamp">Top Secret Word</div>
-            <div class="secret-word ${showWord ? "" : "hidden"}" id="secWord">${showWord ? esc(v.myWord || "???") : "CLASSIFIED"}</div>
-            ${room ? "" : `<button class="peek-btn" id="btnPeek">${wordVisible ? "Hide Word" : "Hold or Tap to Reveal"}</button>`}
+            <div class="stamp">${T("Top Secret Word")}</div>
+            <div class="secret-word ${showWord ? "" : "hidden"}" id="secWord">${showWord ? esc(v.myWord || "???") : T("CLASSIFIED")}</div>
+            ${room ? "" : `<button class="peek-btn" id="btnPeek">${T(wordVisible ? "Hide Word" : "Hold or Tap to Reveal")}</button>`}
           </div>
-          <p class="small muted center" style="margin:0 0 14px">Memorize your word. You don't know if you match the group or if you're the Odd One!</p>
-          <button class="full" id="btnSeen">${room ? "Got It — I'm Ready" : "Got It — Hide & Pass"}</button>
+          <p class="small muted center" style="margin:0 0 14px">${T("Memorize your word. You don't know if you match the group or if you're the Odd One!")}</p>
+          <button class="full" id="btnSeen">${T(room ? "Got It — I'm Ready" : "Got It — Hide & Pass")}</button>
         </div>`;
       const btnPeek = document.getElementById("btnPeek");
       if (btnPeek) btnPeek.onclick = () => { wordVisible = !wordVisible; render(); };
@@ -1007,8 +1024,8 @@ label.fld {
       const myTurn = !room || game.me === turn;
       $app.innerHTML = `
         <div class="card center">
-          <span class="pill">Clue Round ${v.clueRound || 1}</span>
-          <p class="muted small" style="margin:10px 0 2px">Now speaking (say ONE word out loud)</p>
+          <span class="pill">${T("Clue Round {n}", { n: v.clueRound || 1 })}</span>
+          <p class="muted small" style="margin:10px 0 2px">${T("Now speaking (say ONE word out loud)")}</p>
           <div class="speaker-name">${esc(pname(turn))}</div>
           <div class="timer-ring">
             <svg width="136" height="136" viewBox="0 0 136 136">
@@ -1016,7 +1033,7 @@ label.fld {
               <circle id="timerProg" cx="68" cy="68" r="56" fill="none" stroke="#FFB347" stroke-width="10"
                 stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>
             </svg>
-            <div class="timer-num" id="timerNum">${dur}s</div>
+            <div class="timer-num" id="timerNum">${T("{n}s", { n: dur })}</div>
           </div>
           <div class="roster">
             ${(v.scores || names).map((_, i) => `
@@ -1025,8 +1042,8 @@ label.fld {
               </span>`).join("")}
           </div>
           ${myTurn
-            ? `<button class="full" id="btnClueDone">Clue Spoken — Next</button>`
-            : `<p class="small muted" style="margin:8px 0 0">Listening to <strong>${esc(pname(turn))}</strong>…</p>`}
+            ? `<button class="full" id="btnClueDone">${T("Clue Spoken — Next")}</button>`
+            : `<p class="small muted" style="margin:8px 0 0">${T("Listening to <strong>{name}</strong>…", { name: esc(pname(turn)) })}</p>`}
         </div>`;
       startTimer(dur);
       const b = document.getElementById("btnClueDone");
@@ -1040,20 +1057,20 @@ label.fld {
       const canAdvance = !room || game.me === 0;
       $app.innerHTML = `
         <div class="card center">
-          <h2>Stakeout Debrief</h2>
-          <p class="muted">Compare everyone's clues out loud. Who sounded just a little bit off?</p>
+          <h2>${T("Stakeout Debrief")}</h2>
+          <p class="muted">${T("Compare everyone's clues out loud. Who sounded just a little bit off?")}</p>
           <div class="timer-ring">
             <svg width="136" height="136" viewBox="0 0 136 136">
               <circle cx="68" cy="68" r="56" fill="none" stroke="#1E5560" stroke-width="10"/>
               <circle id="timerProg" cx="68" cy="68" r="56" fill="none" stroke="#FFB347" stroke-width="10"
                 stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>
             </svg>
-            <div class="timer-num" id="timerNum">${dur}s</div>
+            <div class="timer-num" id="timerNum">${T("{n}s", { n: dur })}</div>
           </div>
           ${lineupSvg(-1)}
           ${canAdvance
-            ? `<button class="full" id="btnStartVote" style="margin-top:10px">Ready — Start Voting</button>`
-            : `<p class="small muted" style="margin-top:10px">Waiting for <strong>${esc(pname(0))}</strong> to open voting…</p>`}
+            ? `<button class="full" id="btnStartVote" style="margin-top:10px">${T("Ready — Start Voting")}</button>`
+            : `<p class="small muted" style="margin-top:10px">${T("Waiting for <strong>{name}</strong> to open voting…", { name: esc(pname(0)) })}</p>`}
         </div>`;
       startTimer(dur);
       const b = document.getElementById("btnStartVote");
@@ -1068,26 +1085,26 @@ label.fld {
         const waitingNames = pNames.filter((_, i) => !v.voted[i]);
         $app.innerHTML = `
           <div class="card center">
-            <h2>Vote Locked!</h2>
-            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to cast their vote…</p>
+            <h2>${T("Vote Locked!")}</h2>
+            <p class="muted">${T("Waiting for {names} to cast their vote…", { names: esc(waitingNames.join(", ") || T("everyone else")) })}</p>
           </div>`;
         return;
       }
       $app.innerHTML = `
         <div class="card">
-          <h2>Cast Your Vote</h2>
-          <p class="small muted">Voting as <strong style="color:var(--ink)">${esc(pname(me))}</strong>. Pick who you suspect is the Odd One Out (you cannot vote for yourself).</p>
+          <h2>${T("Cast Your Vote")}</h2>
+          <p class="small muted">${T("Voting as <strong style=\"color:var(--ink)\">{name}</strong>. Pick who you suspect is the Odd One Out (you cannot vote for yourself).", { name: esc(pname(me)) })}</p>
           <div class="vote-grid">
             ${Array.from({ length: count }, (_, i) => {
               const isSelf = i === me;
               return `<button class="vote-card ${selectedVote === i ? "selected" : ""}" data-target="${i}" ${isSelf ? "disabled" : ""}>
                 <span class="av">${esc(pname(i).slice(0, 2).toUpperCase())}</span>
                 <strong>${esc(pname(i))}</strong>
-                <span class="small muted">${isSelf ? "You" : (selectedVote === i ? "Suspect" : "Tap to pick")}</span>
+                <span class="small muted">${T(isSelf ? "You" : (selectedVote === i ? "Suspect" : "Tap to pick"))}</span>
               </button>`;
             }).join("")}
           </div>
-          <button class="full" id="btnConfirmVote" ${selectedVote == null ? "disabled" : ""}>Lock In Vote</button>
+          <button class="full" id="btnConfirmVote" ${selectedVote == null ? "disabled" : ""}>${T("Lock In Vote")}</button>
         </div>`;
       $app.querySelectorAll(".vote-card[data-target]").forEach(b => {
         b.onclick = () => { selectedVote = +b.dataset.target; render(); };
@@ -1102,25 +1119,26 @@ label.fld {
       if (!isCaught) {
         $app.innerHTML = `
           <div class="card center">
-            <h2>Suspect Caught!</h2>
-            <p class="muted"><strong style="color:var(--acc)">${esc(pname(caughtIdx))}</strong> was voted out and has one last shot to guess the table's word…</p>
+            <h2>${T("Suspect Caught!")}</h2>
+            <p class="muted">${T("<strong style=\"color:var(--acc)\">{name}</strong> was voted out and has one last shot to guess the table's word…", { name: esc(pname(caughtIdx)) })}</p>
           </div>`;
         return;
       }
-      const suggestions = (wordPacks && wordPacks.packs && wordPacks.packs[options.wordPack])
-        ? wordPacks.packs[options.wordPack].slice(0, 6).map(p => p[0])
-        : ["Coffee", "Tea", "Pancake", "Waffle", "Pizza", "Apple"];
+      const gl = v.lang || options.lang || "en", gp = (window.GameContent && window.GameContent[gl === "zh" ? "odd/words-zh" : "odd/words"]) || (gl === "en" ? wordPacks : null);
+      const suggestions = (gp && gp.packs && gp.packs[options.wordPack])
+        ? gp.packs[options.wordPack].slice(0, 6).map(p => p[0])
+        : gl === "zh" ? WORDS_ZH : WORDS_EN;
       $app.innerHTML = `
         <div class="card">
-          <h2>Caught in the Spotlight!</h2>
-          <p class="muted"><strong style="color:var(--acc)">${esc(pname(caughtIdx))}</strong>, the table voted you out — but if you guess the table's secret word, you still win the round (+3)!</p>
-          <label class="fld" for="guessInp">Your guess for the table's word</label>
-          <input type="text" id="guessInp" placeholder="Type the table's word..." autocomplete="off">
-          <p class="small muted" style="margin:12px 0 4px">Or tap a quick idea:</p>
+          <h2>${T("Caught in the Spotlight!")}</h2>
+          <p class="muted">${T("<strong style=\"color:var(--acc)\">{name}</strong>, the table voted you out — but if you guess the table's secret word, you still win the round (+3)!", { name: esc(pname(caughtIdx)) })}</p>
+          <label class="fld" for="guessInp">${T("Your guess for the table's word")}</label>
+          <input type="text" id="guessInp" placeholder="${esc(T("Type the table's word..."))}" autocomplete="off">
+          <p class="small muted" style="margin:12px 0 4px">${T("Or tap a quick idea:")}</p>
           <div class="sug-row">
             ${suggestions.map(w => `<button class="sug-btn" data-w="${esc(w)}">${esc(w)}</button>`).join("")}
           </div>
-          <button class="full" id="btnSubmitGuess">Submit Final Guess</button>
+          <button class="full" id="btnSubmitGuess">${T("Submit Final Guess")}</button>
         </div>`;
       const inp = document.getElementById("guessInp");
       $app.querySelectorAll(".sug-btn").forEach(b => { b.onclick = () => { inp.value = b.dataset.w; inp.focus(); }; });
@@ -1141,19 +1159,19 @@ label.fld {
 
       $app.innerHTML = `
         <div class="spotlight-stage">
-          <span class="pill">${isOver ? "Case Closed" : "Spotlight Reveal"}</span>
+          <span class="pill">${T(isOver ? "Case Closed" : "Spotlight Reveal")}</span>
           ${lineupSvg(typeof v.odd === "number" ? v.odd % 5 : 2)}
-          <div class="small muted">The Odd One Out was</div>
+          <div class="small muted">${T("The Odd One Out was")}</div>
           <div class="odd-name">${esc(pname(v.odd))}</div>
           <div class="word-reveal-box">
-            <span class="small muted">Table word:</span>
+            <span class="small muted">${T("Table word:")}</span>
             <strong style="color:var(--ink);margin-left:6px">${esc(v.tableWord || "—")}</strong>
           </div>
         </div>
 
         ${votes.length ? `
           <div class="card">
-            <h2>Vote Breakdown</h2>
+            <h2>${T("Vote Breakdown")}</h2>
             ${scores.map((_, i) => `
               <div class="tally-row">
                 <span class="tally-name">${esc(pname(i))}</span>
@@ -1165,7 +1183,7 @@ label.fld {
           </div>` : ""}
 
         <div class="card">
-          <h2>${isOver ? "Final Standings" : "Scoreboard"}</h2>
+          <h2>${T(isOver ? "Final standings" : "Scoreboard")}</h2>
           ${sorted.map((row, rank) => `
             <div class="score-row ${row.s === topScore && row.s > 0 ? "leader" : ""}">
               <span><strong>#${rank + 1}</strong> ${esc(pname(row.i))}</span>
@@ -1174,10 +1192,10 @@ label.fld {
         </div>
 
         ${isOver
-          ? (room ? "" : `<button class="full" id="btnNext">Play Again</button>`)
+          ? (room ? "" : `<button class="full" id="btnNext">${T("Play Again")}</button>`)
           : (canAdvance
-              ? `<button class="full" id="btnNext">Next Round</button>`
-              : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(0))}</strong> to deal the next round…</p></div>`)}
+              ? `<button class="full" id="btnNext">${T("Next Round")}</button>`
+              : `<div class="card center"><p class="small muted" style="margin:0">${T("Waiting for <strong>{name}</strong> to deal the next round…", { name: esc(pname(0)) })}</p></div>`)}
       `;
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => {
@@ -1200,34 +1218,51 @@ label.fld {
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
-  document.getElementById("btnSettings").onclick = () => {
-    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    openSheet("settingsSheet");
-  };
-  document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => closeSheet(b.dataset.close); });
+  document.getElementById("btnSettings").onclick = () => { paintStatic(); openSheet("settingsSheet"); };
+  document.getElementById("helpSheet").addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) closeSheet(c.dataset.close); });
+  document.getElementById("settingsSheet").addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) closeSheet(c.dataset.close); });
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
-  document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound;
-    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
-  };
-  document.getElementById("toggleMotion").onclick = () => {
-    prefs.reducedMotion = !prefs.reducedMotion;
-    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
-  };
-  document.getElementById("btnRestart").onclick = () => {
-    clearSave();
-    game = null;
-    fixtureMode = false;
-    fixtureData = null;
-    gateFor = null;
-    closeSheet("settingsSheet");
-    render();
-  };
+  document.getElementById("settingsSheet").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "toggleSound") { prefs.sound = !prefs.sound; b.textContent = T(prefs.sound ? "On" : "Off"); try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (x) {} }
+    else if (b.id === "toggleMotion") { prefs.reducedMotion = !prefs.reducedMotion; b.textContent = T(prefs.reducedMotion ? "Reduced" : "Auto"); try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (x) {} }
+    else if (b.id === "btnRestart") { clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; closeSheet("settingsSheet"); render(); }
+  });
+  /* text that does not change with the game: the top bar, the How to Play sheet and the Settings sheet */
+  function paintStatic() {
+    document.title = T("Odd One Out") + " — " + T("Stakeout");
+    const back = document.getElementById("lnkBack"); back.textContent = T("← Games"); back.setAttribute("aria-label", T("Back to Party Games"));
+    [["btnHelp", "How to play"], ["btnSettings", "Settings"]].forEach(([id, k]) => { const b = document.getElementById(id); b.setAttribute("aria-label", T(k)); b.title = T(k); });
+    document.getElementById("helpBody").innerHTML = `
+      <div class="sheet-head"><h2 id="helpTitle">${T("How to Play")}</h2><button class="ghost" data-close="helpSheet">${T("Close")}</button></div>
+      <p>${T("Everyone gets the same secret word — except <strong>one Odd One Out</strong>, who gets a closely related word and doesn't know they're odd.")}</p>
+      <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
+        <li>${T("<strong style=\"color:var(--ink)\">Secret Deal:</strong> Pass the phone. Hold or tap to peek at your word, then hide it.")}</li>
+        <li>${T("<strong style=\"color:var(--ink)\">Clue Rounds:</strong> In turn order, say <em>one word out loud</em> that hints at your secret word without giving it away.")}</li>
+        <li>${T("<strong style=\"color:var(--ink)\">Discuss &amp; Vote:</strong> Debate who sounded suspicious, then secretly vote on the phone (no voting for yourself).")}</li>
+        <li>${T("<strong style=\"color:var(--ink)\">Last Chance:</strong> If caught (strictly most votes), the Odd One gets one guess at the table's word to still steal the round!")}</li>
+      </ol>
+      <p class="small muted">${T("Scoring: Odd survives or guesses right → <strong>+3</strong>. Odd caught &amp; wrong → each correct voter <strong>+1</strong>. First to the target score wins.")}</p>`;
+    document.getElementById("settingsBody").innerHTML = `
+      <div class="sheet-head"><h2 id="settingsTitle">${T("Game Settings")}</h2><button class="ghost" data-close="settingsSheet">${T("Close")}</button></div>
+      <div class="toggle-row"><span>${T("Language")}</span><span id="langSw"></span></div>
+      <div class="toggle-row"><span>${T("Sound Effects")}</span><button class="ghost" id="toggleSound">${T(prefs.sound ? "On" : "Off")}</button></div>
+      <div class="toggle-row"><span>${T("Reduce Motion")}</span><button class="ghost" id="toggleMotion">${T(prefs.reducedMotion ? "Reduced" : "Auto")}</button></div>
+      <div style="margin-top:16px;display:grid;gap:10px"><button class="danger full" id="btnRestart">${T("Restart / New Game")}</button></div>`;
+    PGLang.mount(document.getElementById("langSw"));
+    const rb = document.getElementById("btnRestart"); if (rb) rb.style.display = inGameRoom() ? "none" : "";
+  }
+  paintStatic();
+  PGLang.onChange((l, was) => {
+    if (!game && !fixtureMode) {
+      options.lang = l;
+      const other = NAMES[l === "zh" ? "en" : "zh"];
+      names = names.map((n, i) => n === other[i] ? NAMES[l][i] : /^(Player|玩家) \d+$/.test(n) ? pnum(+n.match(/\d+/)[0]) : n);   // names left as the defaults follow the language
+    }
+    paintStatic(); render();
+  });
 
   // Load word packs for guess suggestions
   wordPacks = (window.GameContent && window.GameContent["odd/words"]) || null;

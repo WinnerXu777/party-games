@@ -33,7 +33,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.92}
 input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.22);padding:0 12px;width:100%}
 select option{color:#222}
 .names{display:grid;gap:8px}
-.seg{display:flex;gap:6px;width:100%}.seg button{flex:1;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,239,214,.06);font-weight:800}
+.seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}.seg button{flex:1 1 44px;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,239,214,.06);font-weight:800}
 .seg button[aria-pressed=true]{background:var(--coral);color:#3a1608;border-color:var(--coral)}
 .hero{text-align:center;padding:10px 0}
 .hero .big{font-size:34px;color:var(--coral)}
@@ -64,6 +64,7 @@ select option{color:#222}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 <header class="top">

@@ -604,6 +604,7 @@
     }
   }
 </style>
+<link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
   <header class="topbar">
@@ -670,6 +671,7 @@
   </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script>
@@ -1468,6 +1470,7 @@
   };
 
   // Boot: online room mode via RoomShell, or local pass-and-play
+  let lastRoomPhaseKey = "";
   const inRoom = typeof RoomShell !== "undefined" && RoomShell.boot("wolf", g => {
     roomMode = true;
     game = g;
@@ -1480,9 +1483,16 @@
     g.subscribe(events => {
       names = g.names.slice();
       if (events) handleEvents(events);
-      selectedTarget = null;
+      const vv = g.view();
+      const key = (vv.phase || "") + ":" + (vv.night ? vv.night.step : "");
+      if (key !== lastRoomPhaseKey) {
+        lastRoomPhaseKey = key;
+        selectedTarget = null;
+      }
       render();
     });
+    const v0 = g.view();
+    lastRoomPhaseKey = (v0.phase || "") + ":" + (v0.night ? v0.night.step : "");
     render();
   });
 

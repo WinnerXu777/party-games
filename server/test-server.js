@@ -322,6 +322,37 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual((await view(R, 0)).series, null);
   });
 
+
+  /* ---------- round deadlines: the engine says how long a phase may last, the server keeps the clock ---------- */
+  const timed = (ms, over) => ({ id: "clocktest", minPlayers: 1, maxPlayers: 4,
+    newGame: () => ({ round: 0, over: false, log: [] }), view: s => ({ round: s.round, over: s.over, log: s.log.slice() }), actions: () => [],
+    act(s, seat, a) { const n = JSON.parse(JSON.stringify(s));
+      if (a.type === "timeUp") { if (seat !== null) throw new Error("Only the clock ends a round."); n.log.push("timeUp"); n.round++; if (n.round >= over) n.over = true; return { state: n, events: [] }; }
+      if (a.type === "poke") { n.log.push("poke"); return { state: n, events: [] }; } throw new Error("Not a move."); },
+    isOver: s => s.over, waitingOn: () => [0], deadline: s => (s.over ? null : { key: "r" + s.round, ms, action: { type: "timeUp" } }) });
+  const timedRoom = async (E) => { const R = await mkRoom(["Hal", "Gus"]); rooms.get(R.code).engine = E; await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); return R; };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await test("deadline: the snapshot carries the clock, and a game without a deadline has none", async () => {
+    const R = await timedRoom(timed(300, 2)), v = await view(R, 0);
+    assert(v.clock && v.clock.key === "r0" && v.clock.ms === 300 && v.clock.msLeft > 0 && v.clock.msLeft <= 300, JSON.stringify(v.clock));
+    const Q = await mkRoom(["Hal", "Gus"]); await call("POST", "/api/rooms/" + Q.code + "/start", { token: Q.T[0].token });
+    assert.strictEqual((await view(Q, 0)).clock, null);
+  });
+  await test("deadline: when time runs out the server plays the engine's timeUp as the clock, and each new phase gets its own clock", async () => {
+    const R = await timedRoom(timed(150, 2)); await wait(260);
+    let v = await view(R, 0); assert.deepStrictEqual(v.view.log, ["timeUp"]); assert.strictEqual(v.clock && v.clock.key, "r1", "second phase has a fresh clock");
+    await wait(260); v = await view(R, 0); assert.deepStrictEqual(v.view.log, ["timeUp", "timeUp"]); assert.strictEqual(v.status, "over"); assert.strictEqual(v.clock, null, "no clock once the game is over");
+  });
+  await test("deadline: a move that does not change the phase does not restart the clock", async () => {
+    const R = await timedRoom(timed(400, 1)); await wait(150);
+    await call("POST", "/api/rooms/" + R.code + "/act", { token: R.T[0].token, action: { type: "poke" } });
+    const v = await view(R, 0); assert.strictEqual(v.clock.key, "r0"); assert(v.clock.msLeft < 300, "still counting down from the start, got " + v.clock.msLeft);
+  });
+  await test("deadline: an engine whose timeUp throws does not stall or spin the room", async () => {
+    const E = Object.assign(timed(100, 1), { act() { throw new Error("boom"); } }), R = await timedRoom(E); await wait(350);
+    const v = await view(R, 0); assert.strictEqual(v.status, "playing"); assert.strictEqual((await call("GET", "/api/health")).status, 200);
+  });
+
   sa.close(); sb.close();
   console.log("\n" + passed + " server tests passed");
   server.close(); setTimeout(() => process.exit(process.exitCode || 0), 100);

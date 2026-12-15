@@ -44,7 +44,7 @@ function newGame(config, rng) {
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
   const sb = [5, 10, 25, 50].includes(+o.smallBlind) ? +o.smallBlind : 10;
   const options = { startingChips: [500, 1000, 2000, 5000].includes(+o.startingChips) ? +o.startingChips : 1000, smallBlind: sb, blindsDoubleEvery: [0, 4, 8, 12].includes(+o.blindsDoubleEvery) ? +o.blindsDoubleEvery : 8, maxHands: [0, 10, 20, 30].includes(+o.maxHands) ? +o.maxHands : 0 };
-  const s = { n, names, options, chips: Array(n).fill(options.startingChips), hand: 0, button: -1, winner: null, phase: "handOver", handResult: null };
+  const s = { n, names, outOrder: [], options, chips: Array(n).fill(options.startingChips), hand: 0, button: -1, winner: null, phase: "handOver", handResult: null };
   return startHand(s, rng, []);
 }
 
@@ -124,7 +124,8 @@ function showdown(s, events) {
 
 function finishHand(s, events, phase) {
   s.phase = phase; s.toAct = -1; s.potShown = potTotal(s);
-  s.inHand.forEach((x, i) => { if (x && s.chips[i] === 0) events.push({ type: "eliminated", player: i }); });
+  const out = []; s.inHand.forEach((x, i) => { if (x && s.chips[i] === 0) { events.push({ type: "eliminated", player: i }); out.push(i); } });
+  if (out.length) s.outOrder = (s.outOrder || []).concat([out]);
 }
 
 function view(s, p) {
@@ -256,8 +257,9 @@ const GameEngine = {
   newGame, view, actions, act, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.chips;                                         // higher is better
-    const out = [];
-    val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    const gone = new Set([].concat(...(s.outOrder || []))), out = [];
+    val.map((_, i) => i).filter(i => !gone.has(i) || i === s.winner).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    (s.outOrder || []).slice().reverse().forEach(grp => { const g = grp.filter(i => i !== s.winner); if (g.length) out.push(g.slice().sort((a, b) => a - b)); });   // last one out ranks highest
     return out.filter(g => g.length);
   },
   waitingOn, autoplay, onlineOptions: ["startingChips", "smallBlind", "blindsDoubleEvery", "maxHands"],

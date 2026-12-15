@@ -92,6 +92,7 @@ function snapshot(room, seat) {
     canBots: E ? !!E.botDecide : null, botLevels: BOT_LEVELS,
     players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
     series: seriesView(room),
+    clock: room.clock ? { key: room.clock.key, ms: room.clock.ms, msLeft: Math.max(0, room.clock.at - now()) } : null,
     arcade: room.status !== "lobby" ? Arcade.publicView(room) : undefined,       // race games: startAt and the server clock
     seriesGames: listGames().filter(id => Series.eligible(engineFor(id))),
     view: room.status === "lobby" ? null : E.view(room.state, seat)
@@ -144,7 +145,7 @@ function startRoom(code, b) {
   room.options = options;
   try { room.state = E.newGame({ players: n, names: room.players.map(p => p.name), options }, rng); } catch (e) { bad(e.message); }
   if (room.series && room.series.done) room.series = null;                          // a finished series does not follow the next game
-  room.status = "playing"; room.gameCounted = null; room.players.forEach(p => { p.left = false; }); room.botMem = {}; room.arcade = Arcade.attach(room); bump(room);
+  room.status = "playing"; room.gameCounted = null; room.players.forEach(p => { p.left = false; }); room.botMem = {}; room.arcade = Arcade.attach(room); bump(room); armClock(room);
   broadcast(room, [{ type: "started" }], seat);
   pumpBots(room);
   return { ok: true };
@@ -193,6 +194,26 @@ function pumpBots(room) {
   }, botDelay(level));
   if (room.botTimer.unref) room.botTimer.unref();
 }
+/* ---------- round clocks ----------
+   An engine cannot read the time, so a game that wants a time limit exports deadline(state) -> null | { key, ms, action }:
+   how long the current phase may last, a key that changes whenever a NEW timed phase starts, and the action to play when time is up.
+   The server starts the clock when the key changes, shows the time left in every snapshot (clock: { key, ms, msLeft }), and when it runs
+   out plays `action` as seat null (the clock itself). A move that does not change the key does not restart the clock. */
+function clearClock(room) { clearTimeout(room.clockTimer); room.clockTimer = null; room.clock = null; }
+function armClock(room) {
+  const E = room.engine; let d = null;
+  if (room.status === "playing" && E && typeof E.deadline === "function") { try { d = E.deadline(room.state); } catch (e) { console.error("deadline failed:", e.message); } }
+  if (!d || !(d.ms > 0) || !d.action) { clearClock(room); return; }
+  if (room.clock && room.clock.key === String(d.key)) return;
+  clearTimeout(room.clockTimer);
+  const c = room.clock = { key: String(d.key), ms: d.ms, at: now() + d.ms, action: d.action, fired: false };
+  room.clockTimer = setTimeout(() => fireClock(room, c), d.ms + 15); if (room.clockTimer.unref) room.clockTimer.unref();
+}
+function fireClock(room, c) {
+  if (room.clock !== c || c.fired || room.status !== "playing") return;
+  c.fired = true;                                                       // whatever happens, this phase's clock rings once
+  try { applyAct(room, null, c.action); } catch (e) { console.error("round clock action failed:", e.message); }
+}
 function actRoom(code, b) {
   const room = getRoom(code), seat = seatOf(room, b.token);
   if (room.status !== "playing") bad("The game is not running.");
@@ -206,6 +227,7 @@ function applyAct(room, seat, action, opts) {
   try { r = room.engine.act(room.state, seat, action, rng); } catch (e) { bad(e.message || "That move is not allowed."); }
   room.state = r.state; bump(room);
   if (room.engine.isOver && room.engine.isOver(room.state)) { room.status = "over"; recordSeries(room); }
+  armClock(room);
   const loud = room.arcade ? Arcade.after(room, r.events) || !(opts && opts.quiet) : true;
   if (room.engine.botObserve) room.players.forEach((p, i) => { if (p.bot) { try { room.engine.botObserve(room.engine.view(room.state, i), r.events, p.bot, (room.botMem[i] = room.botMem[i] || {})); } catch (e) { console.error("botObserve failed:", e.message); } } });
   if (loud) broadcast(room, r.events, seat);
@@ -263,7 +285,7 @@ function leaveRoom(code, b) {
     room.players[seat].left = true; room.players[seat].lastSeen = 0;
     if (room.host === seat) { const next = room.players.findIndex((p, i) => i !== seat && !p.bot && !p.left); if (next >= 0) room.host = next; }   // somebody must be able to take the room back to the lobby
     bump(room); broadcast(room, [{ type: "left", seat }], seat);
-    if (humans(room).every(p => p.left)) { clearTimeout(room.botTimer); rooms.delete(room.code); }
+    if (humans(room).every(p => p.left)) { clearTimeout(room.botTimer); clearClock(room); rooms.delete(room.code); }
   }
   return { ok: true };
 }
@@ -304,7 +326,7 @@ function rematchRoom(code, b) {
   room.players = room.players.filter(p => !p.left);
   chooseNextGame(room);
   room.host = Math.max(0, room.players.findIndex(p => p.token === b.token));
-  room.status = "lobby"; room.state = null; bump(room); broadcast(room);
+  room.status = "lobby"; room.state = null; clearClock(room); bump(room); broadcast(room);
   return { ok: true };
 }
 function openStream(req, res, code, q) {
@@ -322,7 +344,7 @@ function openStream(req, res, code, q) {
 }
 
 /* ---------- http plumbing ---------- */
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".md": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".woff2": "font/woff2" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".webmanifest": "application/manifest+json", ".md": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".woff2": "font/woff2" };
 const BLOCKED = /^\/(server|\.git|\.github|node_modules|tools)(\/|$)|\/\./;
 function json(res, status, obj) { res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": ALLOWED_ORIGIN }); res.end(JSON.stringify(obj)); }
 function readBody(req) {
@@ -385,7 +407,8 @@ const sweep = setInterval(() => {
   const t = now();
   for (const room of rooms.values()) {
     const idle = t - room.updated, anyone = room.players.some(p => !p.bot && connected(p));
-    if ((room.status === "lobby" && idle > LOBBY_TTL && !anyone) || (idle > GAME_TTL && !anyone)) { clearTimeout(room.botTimer); rooms.delete(room.code); continue; }
+    if ((room.status === "lobby" && idle > LOBBY_TTL && !anyone) || (idle > GAME_TTL && !anyone)) { clearTimeout(room.botTimer); clearClock(room); rooms.delete(room.code); continue; }
+    if (room.clock && !room.clock.fired && t > room.clock.at + 1000) fireClock(room, room.clock);          // the timer was lost (a long pause of the machine)
     /* nobody is connected for the seat the game is waiting on: play the default move so the others are not stuck */
     if (room.status === "playing" && room.engine.autoplay && room.engine.waitingOn) {
       const w = waitingSeats(room).filter(s => { const p = room.players[s]; return p && (p.left || (!connected(p) && t - p.lastSeen > AFK_MS)); });

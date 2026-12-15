@@ -1,0 +1,32 @@
+{
+  "id": "fence",
+  "phase": "playing",
+  "me": 0,
+  "turn": 0,
+  "names": ["Rowan", "Hazel"],
+  "size": 4,
+  "h": [
+    [0, 1, null, null],
+    [1, 0, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+    [null, null, null, null]
+  ],
+  "v": [
+    [0, 1, null, null, null],
+    [null, null, null, null, null],
+    [null, null, null, null, null],
+    [null, null, null, null, null]
+  ],
+  "boxes": [
+    [1, null, null, null],
+    [null, null, null, null],
+    [null, null, null, null],
+    [null, null, null, null]
+  ],
+  "scores": [0, 1],
+  "remainingBoxes": 15,
+  "lastMove": { "player": 1, "o": "v", "r": 0, "c": 1, "claimed": [[0, 0]] },
+  "winner": null,
+  "winners": []
+}
