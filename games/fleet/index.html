@@ -502,6 +502,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script>
 (() => {
@@ -750,6 +751,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!game) return;
     try {
       const events = game.act(p, action);
+      if (game.isRoom) { render(); return; }
       saveLocal();
       handleEvents(events);
       const next = game.view(null);
@@ -1052,6 +1054,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderView(v) {
+    if (game && game.isRoom) {                          // own phone: no pass-the-phone gates, the seat is fixed
+      gateFor = null; activePlayer = game.me;
+      if (v.phase === "placing" && v.placementLegal) {
+        $pill.textContent = "DEPLOYED";
+        $app.innerHTML = `<div class="bp-card center" style="padding:28px 16px">${compassSvg()}<h2 style="margin:10px 0 6px">Fleet deployed</h2><p class="dim" style="margin:0">Waiting for ${esc(pname(1 - game.me))} to place their fleet.</p></div>`;
+        return;
+      }
+    }
     if ((v.phase === "placing" || v.phase === "battle") && gateFor != null) {
       renderGate(gateFor, v.phase);
       return;
@@ -1104,8 +1114,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     render();
   };
 
+  const roomMode = new URLSearchParams(location.search).has("room");
   // Restore saved local game if engine is loaded
-  if (hasEngine()) {
+  if (hasEngine() && !roomMode) {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -1123,7 +1134,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  // room play (friends and computers on their own phones)
+  const inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); draftShips = []; g.onError = showErr; g.subscribe(ev => { if (typeof handleEvents === "function") handleEvents(ev); render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>

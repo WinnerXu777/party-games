@@ -290,6 +290,8 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./engine.js"></script>
 <script>
 (function () {
   "use strict";
@@ -308,6 +310,8 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
   let fixtureData = null;
   let gateFor = null;
   let draftBid = 1;
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let sfxOn = true;
 
   let actx = null;
@@ -357,6 +361,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "seed" || pub.phase === "place") {
       const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
@@ -365,8 +370,16 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
     return pub;
   }
 
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "coasterPlaced" || ev.type === "bidMade") sfx.thump();
+      if (ev.type === "coasterFlipped") ev.card === "skull" ? sfx.skull() : sfx.rose();
+    });
+  }
+
   function doAct(p, action) {
     showErr("");
+    if (inGameRoom()) { game.act(game.me, action); return; }
     if (fixtureMode) {
       sfx.thump();
       const idx = PHASES.indexOf(fixturePhase);
@@ -377,10 +390,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       const prevPhase = game.view(null).phase;
       const events = game.act(p, action);
       saveLocal();
-      (events || []).forEach(ev => {
-        if (ev.type === "coasterPlaced" || ev.type === "bidMade") sfx.thump();
-        if (ev.type === "coasterFlipped") ev.card === "skull" ? sfx.skull() : sfx.rose();
-      });
+      handleEvents(events);
       const nextPub = game.view(null);
       if ((nextPub.phase === "seed" || nextPub.phase === "place") &&
           (nextPub.phase !== prevPhase || nextPub.turn !== p)) {
@@ -514,9 +524,16 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       </div>`;
   }
 
+  function waitCard(title, text) {
+    return `<div class="card center"><h2>${esc(title)}</h2><p class="small muted">${esc(text)}</p></div>`;
+  }
+
   function renderView(v) {
     const pname = i => names[i] || ("Player " + (i + 1));
-    if (gateFor != null && (v.phase === "seed" || v.phase === "place")) {
+    const room = inGameRoom();
+    const mine = room && typeof v.me === "number" ? v.me : null;
+    if (room && v.phase === "seed" && v.myHand == null && !(v.eliminated && v.eliminated[mine])) { /* fallthrough: placed already */ }
+    if (!room && gateFor != null && (v.phase === "seed" || v.phase === "place")) {
       renderGate(gateFor, v.phase === "seed"
         ? "Secretly place your starting Rose or Skull coaster face down."
         : "Place another coaster face down, or open the bidding!");
@@ -526,6 +543,18 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
     $pill.textContent = `Round ${v.round || 1} · ${v.phase}`;
     const me = typeof v.me === "number" ? v.me : (v.turn || 0);
 
+    if (room && (v.phase === "seed" || v.phase === "place")) {
+      const out = v.eliminated && v.eliminated[mine];
+      const placed = v.phase === "seed" && v.stacks[mine] && v.stacks[mine].count > 0;
+      if (out || placed || (v.phase === "place" && v.turn !== mine)) {
+        const msg = out ? "You are out of coasters. Watch the table."
+          : placed ? "Your coaster is down. Waiting for the others to place theirs."
+          : `Waiting for ${pname(v.turn)} to place a coaster or open the bid.`;
+        $app.innerHTML = waitCard(out ? "Eliminated" : placed ? "Coaster placed" : "Waiting for " + pname(v.turn), msg) +
+          `<div class="card"><h3 style="font-size:16px;color:var(--gold);margin-bottom:6px">Table Mats</h3>${renderMats(v, false)}</div>`;
+        return;
+      }
+    }
     if (v.phase === "seed" || v.phase === "place") {
       const hand = v.myHand || [];
       const roses = hand.filter(c => c === "rose").length;
@@ -536,7 +565,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
 
       $app.innerHTML = `
         <div class="card center">
-          <h2>${esc(pname(me))}: ${v.phase === "seed" ? "Place Starting Coaster" : "Place or Open Bid"}</h2>
+          <h2>${esc(room ? "Your move" : pname(me))}: ${v.phase === "seed" ? "Place Starting Coaster" : "Place or Open Bid"}</h2>
           <p class="small muted">${v.phase === "seed" ? "Everyone seeds 1 coaster face down before bidding can begin." : `Choose a coaster to stack face down (${v.totalCoasters || 0} on table), or declare a bid.`}</p>
           <div class="coaster-row">
             ${roses > 0 ? `<button class="coaster-btn rose" id="btnPlaceRose">${coasterSvg("rose")}<span>Rose (${roses})</span></button>` : ""}
@@ -570,6 +599,16 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       return;
     }
 
+    if (v.phase === "bid" && room && v.turn !== mine) {
+      $app.innerHTML = `
+        <div class="card center">
+          <span class="pill">Current Bid: ${v.highestBid} by ${esc(pname(v.highestBidder))}</span>
+          <h2 style="margin-top:10px">Waiting for ${esc(pname(v.turn))}</h2>
+          <p class="small muted">${v.passed && v.passed[mine] ? "You passed this round." : "They will raise the bid or pass."}</p>
+        </div>
+        <div class="card"><h3 style="font-size:16px;color:var(--gold);margin-bottom:6px">Table Mats (${v.totalCoasters} Coasters)</h3>${renderMats(v, false)}</div>`;
+      return;
+    }
     if (v.phase === "bid") {
       const minBid = (v.highestBid || 0) + 1;
       const maxBid = v.totalCoasters || minBid;
@@ -609,9 +648,9 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       $app.innerHTML = `
         <div class="card center">
           <span class="pill">Flipped ${v.flipsDone || 0} / ${v.flipsNeeded || 1} Roses</span>
-          <h2 style="margin-top:10px">${esc(pname(chal))} Must Flip!</h2>
-          <p class="small muted">Flip your entire own stack first, then tap any rival mat to reveal their top coaster.</p>
-          ${renderMats(v, true)}
+          <h2 style="margin-top:10px">${room ? (chal === mine ? "Your flip" : esc(pname(chal)) + " is flipping") : esc(pname(chal)) + " Must Flip!"}</h2>
+          <p class="small muted">${room && chal !== mine ? "Watch the mats." : "Flip your entire own stack first, then tap any rival mat to reveal their top coaster."}</p>
+          ${renderMats(v, !room || chal === mine)}
         </div>`;
       $app.querySelectorAll("[data-flip]").forEach(btn => {
         btn.onclick = () => doAct(chal, { type: "flip", targetPlayer: +btn.dataset.flip });
@@ -633,11 +672,12 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
           </p>
           ${renderMats(v, false)}
           ${isOver
-            ? `<button class="full" id="btnAgain" style="margin-top:12px">Play Again</button>`
-            : `<button class="full" id="btnNext" style="margin-top:12px">Next Round</button>`}
+            ? (room ? "" : `<button class="full" id="btnAgain" style="margin-top:12px">Play Again</button>`)
+            : (room && out.challenger !== mine ? `<p class="small muted" style="margin-top:12px">Waiting for ${esc(pname(out.challenger))} to start the next round.</p>`
+              : `<button class="full" id="btnNext" style="margin-top:12px">Next Round</button>`)}
         </div>`;
       const nxt = document.getElementById("btnNext");
-      if (nxt) nxt.onclick = () => doAct(0, { type: "next" });
+      if (nxt) nxt.onclick = () => doAct(out.challenger, { type: "next" });
       const again = document.getElementById("btnAgain");
       if (again) again.onclick = () => {
         if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
@@ -660,19 +700,22 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
   document.getElementById("btnToggleSfx").onclick = e => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? "On" : "Off"; if (sfxOn) sfx.thump(); };
   document.getElementById("btnRestart").onclick = () => {
     document.getElementById("settingsSheet").classList.remove("open");
+    if (inGameRoom()) { game.restart(); return; }
     clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; render();
   };
 
   if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "skull") {
     try {
-      const saved = localStorage.getItem(SAVE_KEY);
+      const saved = roomMode ? null : localStorage.getItem(SAVE_KEY);
       if (saved) {
         const restored = PartyGames.restoreLocal(window.GameEngine, saved);
         if (restored) { game = restored; names = restored.names.slice(); }
       }
     } catch (e) {}
   }
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "skull" && window.RoomShell &&
+    RoomShell.boot("skull", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { handleEvents(ev); render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>

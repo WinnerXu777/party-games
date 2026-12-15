@@ -452,6 +452,7 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
@@ -728,6 +729,8 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 
   function renderView(v) {
     const pname = i => names[i] || ("Player " + (i + 1));
+    const room = !!(game && game.isRoom);                 // own phone: no pass-the-phone gates, and only act on your own turn
+    if (room) gateFor = null;
 
     if (gateFor != null && (v.phase === "rolling" || v.phase === "bidding")) {
       renderGate(gateFor);
@@ -736,6 +739,11 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 
     $pill.textContent = v.phase;
 
+    if (room && v.phase === "rolling" && v.seen && v.seen[v.me]) {
+      const waitFor = v.seen.map((x, i) => x ? -1 : i).filter(i => i >= 0).map(pname).join(", ");
+      $app.innerHTML = `${renderPlayersStrip(v)}<div class="felt-card center"><h2>Cups down</h2><p class="small muted">Waiting for ${esc(waitFor)} to look at their dice.</p></div>`;
+      return;
+    }
     if (v.phase === "rolling") {
       const me = typeof v.me === "number" ? v.me : 0;
       $app.innerHTML = `
@@ -812,6 +820,10 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
       $app.querySelectorAll(".face-btn").forEach(b => { b.onclick = () => { bidFace = +b.dataset.face; render(); }; });
       document.getElementById("btnBid").onclick = () => doAct(me, { type: "bid", qty: bidQty, face: bidFace });
       document.getElementById("btnLiar").onclick = () => doAct(me, { type: "call" });
+      if (room && v.turn !== v.me) {
+        document.getElementById("btnBid").disabled = true; document.getElementById("btnLiar").disabled = true;
+        $app.querySelector("h2.center").textContent = "Waiting for " + pname(v.turn);
+      } else if (room) $app.querySelector("h2.center").textContent = "Your turn";
       return;
     }
 
@@ -845,7 +857,7 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
         <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>
       `;
       document.getElementById("btnNext").onclick = () => {
-        if (isOver && game) { game.restart(); saveLocal(); gateFor = 0; render(); }
+        if (isOver && game) { game.restart(); if (!game.isRoom) { saveLocal(); gateFor = 0; render(); } }
         else doAct(0, { type: "next" });
       };
     }
@@ -883,7 +895,8 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
     closeSheet("settingsSheet"); render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dice") {
+  const roomMode = new URLSearchParams(location.search).has("room");
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dice") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -893,7 +906,9 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
     } catch (e) {}
   }
 
-  render();
+  // room play (friends and computers on their own phones)
+  const inRoom = roomMode && typeof window.GameEngine === "object" && window.RoomShell && RoomShell.boot("dice", g => { game = g; names = g.names.slice(); Object.assign(options, (g.view() || {}).options || {}); g.onError = showErr; g.subscribe(ev => { if (ev.length) cupLifted = false; render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>
