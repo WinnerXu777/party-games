@@ -56,6 +56,14 @@ const MOVES = {
     if (await c.count()) { await c.click({ timeout: 2000 }); return true; } if (await k.count()) { await k.click({ timeout: 2000 }); return true; } if (await f.count()) { await f.click({ timeout: 2000 }); return true; } return false; },
   minigolf: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click({ timeout: 2000 }); return true; }
     const sl = p.locator('#pwrSlider'); if (await sl.count()) { await sl.fill(String(25 + Math.floor(Math.random() * 60))); await p.locator('#angSlider').fill(String(Math.floor(Math.random() * 360))); const b = p.locator('#btnPutt'); if (await b.count()) { await b.click({ timeout: 2000 }); await p.waitForTimeout(2500); return true; } } return false; },
+  bank: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; }
+    const bank = p.locator('#btnBank'); if (await bank.count()) { if (Math.random() < 0.5) { await bank.click(); } else await p.locator('#btnRollMore').click(); return true; }
+    const keep = p.locator('#btnKeep:not([disabled])'); if (await keep.count()) { await keep.click(); return true; }
+    const best = p.locator('#btnBest'); if (await best.count()) { await best.click(); return true; }
+    const roll = p.locator('#btnRoll'); if (await roll.count()) { await roll.click(); return true; } return false; },
+  fence: async p => { const e = p.locator('g.edge-hit'); const n = await e.count(); if (!n) return false; await e.nth(Math.floor(Math.random() * n)).dispatchEvent('click'); return true; },
+  drop: async p => { const c = p.locator('.col-btn:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
+  quiz: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; } const c = p.locator('.choice-btn:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
   hex: async p => { const n = await p.locator('.hex-cell.empty').count(); if (!n) return false; await p.locator('.hex-cell.empty').nth(Math.floor(Math.random() * n)).click({ force: true }); return true; },
   mancala: async p => { const l = p.locator('.pit-btn.playable'); if (!(await l.count())) return false; await l.nth(Math.floor(Math.random() * await l.count())).click(); return true; },
   ultgrid: async p => { const l = p.locator('.cell-btn:not(:disabled)'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
@@ -73,7 +81,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
   for (let i = 0; i < maxSteps && !over; i++) {
     const bar = await a.textContent('#rs-bar', {timeout: 3000}).then(x => x.replace(/\s+/g, ' ')).catch(async e => { if (/lobby/.test(a.url()) && moves > 3) return 'Game over (host tapped Play Again)'; console.log('BAR GONE at step', i, 'moves', moves, a.url(), errs); process.exit(1); });
     if (/Game over/.test(bar)) { over = true; break; }
-    if (/Your turn/.test(bar) || game === 'skull' || game === 'minigolf' || game === 'blackjack' || game === 'holdem' || game === 'clock' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
+    if (/Your turn/.test(bar) || game === 'skull' || game === 'minigolf' || game === 'blackjack' || game === 'holdem' || game === 'clock' || game === 'quiz' || game === 'bank' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
   }
   ok(over, game + ': game finished after ' + moves + ' human moves');
   if (over && /lobby/.test(a.url())) { ok(true, 'game ended and the room is back in the lobby'); } else if (over) { await a.screenshot({ path: SP + '/play_' + game + '.png' }); const b = await a.$('[data-rs=lobby]'); ok(!!b, 'host sees "Back to the lobby"'); await b.click(); await a.waitForURL(/lobby/); await a.waitForSelector('div.code'); ok(true, 'back in the lobby with the room'); }

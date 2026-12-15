@@ -73,6 +73,25 @@ assert.deepStrictEqual(rkRev, [[0], [1], [2]]);
 const tiedQ = { ...rev.state, n: 4, scores: [1200, 1800, 1200, 500], phase: "over", winner: 1, winners: [1] };
 assert.deepStrictEqual(E.ranking(tiedQ), [[1], [0, 2], [3]], "equal quiz points must stay tied");
 
+
+// 7. The right answer must not sit in the same place every time: shuffled per game, and still the right text in both languages
+{
+  const byId = {}; Q.forEach(q => { byId[q.id] = q; });
+  const seen = [0, 0, 0, 0];
+  for (let seed = 1; seed <= 60; seed++) {
+    const g = E.newGame({ players: 2, names: ["A", "B"], options: { rounds: 15 } }, mulberry32(seed));
+    g.deck.forEach(q => {
+      const o = byId[q.id];
+      assert.strictEqual(q.choicesEn[q.answer], o.choicesEn[o.answer], q.id + ": English answer text must follow the shuffle");
+      assert.strictEqual(q.choicesZh[q.answer], o.choicesZh[o.answer], q.id + ": Chinese answer text must follow the shuffle");
+      assert.deepStrictEqual(q.choicesEn.slice().sort(), o.choicesEn.slice().sort(), q.id + ": same four English choices");
+      seen[q.answer]++;
+    });
+  }
+  const total = seen.reduce((a, b) => a + b, 0);
+  seen.forEach((c, i) => assert.ok(c > total * 0.18 && c < total * 0.32, "answer position " + "ABCD"[i] + " came up " + c + " of " + total + " times (should be about a quarter)"));
+  console.log("ok  answer positions shuffled per game: " + seen.join("/"));
+}
 console.log("ok  200 bilingual questions, answer privacy, duplicate rejection, speed scoring, timeUp, ranking");
 console.log(`    bot accuracy (200q): easy=${pct("easy")}%  medium=${pct("medium")}%  hard=${pct("hard")}%`);
 assert.ok(pct("easy") >= 35 && pct("easy") <= 58, "easy accuracy out of range");

@@ -47,7 +47,10 @@
     const lang = VALID_LANGS.includes(reqLang) ? reqLang : "both";
 
     const bank = BANK.length ? BANK : loadBank();
-    const deck = shuffle(bank, rng).slice(0, Math.min(totalRounds, bank.length));
+    const deck = shuffle(bank, rng).slice(0, Math.min(totalRounds, bank.length)).map(q => {   // shuffle each question's four choices too, so the right answer is not always in the same place
+      const order = shuffle([0, 1, 2, 3], rng);
+      return Object.assign({}, q, { choicesEn: order.map(i => q.choicesEn[i]), choicesZh: order.map(i => q.choicesZh[i]), answer: order.indexOf(q.answer) });
+    });
 
     return {
       n,
@@ -240,7 +243,7 @@
     if (v.phase !== "question" || !v.question) return null;
 
     const qFull = BY_ID[v.question.id];
-    const trueAns = qFull ? qFull.answer : 0;
+    const trueAns = qFull ? Math.max(0, v.question.choicesEn.indexOf(qFull.choicesEn[qFull.answer])) : 0;   // the choices are shuffled per game: find the right one by its text
     const diff = v.question.difficulty || 2;
     const pCorrect = (ACC[lv] && ACC[lv][diff]) || 0.7;
 
@@ -292,6 +295,7 @@
     isOver,
     waitingOn,
     ranking,
+    onlineOptions: ["rounds", "lang"],
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide

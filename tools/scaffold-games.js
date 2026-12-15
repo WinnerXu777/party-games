@@ -792,6 +792,10 @@ function main() {
   }
   /* a game is playable when its page and its rules engine both exist, and it is a room game when its page follows the room (platform/room-shell.js) */
   const ROOM_OPTIONS = {
+    bank: [{key: "target", label: "Target score", choices: [{v: 3000, label: "3,000"}, {v: 2000, label: "2,000 (quick)"}, {v: 5000, label: "5,000 (long)"}]}],
+    fence: [{key: "size", label: "Meadow size", choices: [{v: 5, label: "5 by 5"}, {v: 4, label: "4 by 4 (quick)"}, {v: 6, label: "6 by 6 (long)"}]}],
+    drop: [{key: "specials", label: "Special discs (Anvil and Shifter)", choices: [{v: true, label: "On"}, {v: false, label: "Off"}]}],
+    quiz: [{key: "rounds", label: "Rounds", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}, {v: 15, label: "15 (long)"}]}, {key: "lang", label: "Language", choices: [{v: "both", label: "English and Chinese"}, {v: "en", label: "English"}, {v: "zh", label: "Chinese"}]}],
     clock: [{key: "targetScore", label: "Points to win", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 8, label: "8 (long)"}]}, {key: "fadeAfterMs", label: "Dial fades after", choices: [{v: 2000, label: "2 seconds"}, {v: 1000, label: "1 second (hard)"}, {v: 3000, label: "3 seconds (easy)"}]}],
     beat: [{key: "lives", label: "Lives each", choices: [{v: 1, label: "1 (sudden death)"}, {v: 2, label: "2"}, {v: 3, label: "3 (relaxed)"}]}, {key: "bpm", label: "Tempo", choices: [{v: 120, label: "Medium"}, {v: 90, label: "Slow"}, {v: 150, label: "Fast"}]}],
     auction: [{key: "rounds", label: "Lots", choices: [{v: 8, label: "8 lots"}, {v: 6, label: "6 lots (quick)"}, {v: 10, label: "10 lots"}, {v: 12, label: "12 lots (long)"}]}, {key: "startingCoins", label: "Starting coins", choices: [{v: 100, label: "100"}, {v: 60, label: "60 (tight)"}, {v: 150, label: "150 (loose)"}]}],
@@ -811,11 +815,13 @@ function main() {
     if (fs.existsSync(path.join(ROOT, covWebp))) r.cover = covWebp;
     else if (fs.existsSync(path.join(ROOT, cov)) && !r.cover) r.cover = cov;
   });
+  const META = {bank: {pitch: "Roll, set aside, and decide whether to bank. Bust and you lose the turn."}, fence: {pitch: "Draw fences on a grid of posts. Close a field to claim it and go again."}, drop: {pitch: "Four in a row with a twist: each player has an Anvil and a Shifter."}, quiz: {pitch: "Fast questions on your own phone, in English and Chinese. Quicker right answers score more.", accent: "#FFD23F"}};
+  registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; });
   const f = path.join(ROOT, "games.json");
   let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
   registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover && !/\.webp$/.test(r.cover || "")) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });
   /* games without built-in cover art on the home page stay hidden until a cover exists */
-  const HAS_BUILTIN = new Set(["manor", "derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
+  const HAS_BUILTIN = new Set(["bank", "fence", "drop", "quiz" /* generic cover until their art exists */, "manor", "derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
   registry.forEach(r => { if (r.hidden == null && !HAS_BUILTIN.has(r.id)) r.hidden = true; });
   w(f, JSON.stringify({note: "Registry for the home page. Set status to 'playable' when a game ships; set 'cover' to a generated cover image path; remove 'hidden' to show a game on the shelf.", games: registry}, null, 2) + "\n");
   console.log(G.length + " game workspaces, " + registry.length + " registry entries");

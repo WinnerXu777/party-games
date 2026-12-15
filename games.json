@@ -617,6 +617,45 @@
       "hidden": true
     },
     {
+      "id": "bank",
+      "name": "Bank or Bust",
+      "min": 2,
+      "max": 6,
+      "status": "playable",
+      "path": "games/bank/",
+      "brief": "games/bank/BRIEF.md",
+      "pitch": "Roll, set aside, and decide whether to bank. Bust and you lose the turn.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#18161B",
+        "ink": "#F6F0E4",
+        "accent": "#E07A47"
+      },
+      "roomOptions": [
+        {
+          "key": "target",
+          "label": "Target score",
+          "choices": [
+            {
+              "v": 3000,
+              "label": "3,000"
+            },
+            {
+              "v": 2000,
+              "label": "2,000 (quick)"
+            },
+            {
+              "v": 5000,
+              "label": "5,000 (long)"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "beat",
       "name": "Beat Echo",
       "min": 2,
@@ -776,6 +815,41 @@
       "hidden": true
     },
     {
+      "id": "drop",
+      "name": "Drop Line",
+      "min": 2,
+      "max": 2,
+      "status": "playable",
+      "path": "games/drop/",
+      "brief": "games/drop/BRIEF.md",
+      "pitch": "Four in a row with a twist: each player has an Anvil and a Shifter.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#0C1A2B",
+        "ink": "#EDF4FC",
+        "accent": "#FF5A5F"
+      },
+      "roomOptions": [
+        {
+          "key": "specials",
+          "label": "Special discs (Anvil and Shifter)",
+          "choices": [
+            {
+              "v": true,
+              "label": "On"
+            },
+            {
+              "v": false,
+              "label": "Off"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "fakenews",
       "name": "Fake News Bureau",
       "min": 3,
@@ -795,6 +869,45 @@
       },
       "cover": "assets/games/fakenews/generated/cover.png",
       "hidden": true
+    },
+    {
+      "id": "fence",
+      "name": "Fence Line",
+      "min": 2,
+      "max": 4,
+      "status": "playable",
+      "path": "games/fence/",
+      "brief": "games/fence/BRIEF.md",
+      "pitch": "Draw fences on a grid of posts. Close a field to claim it and go again.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#F3ECD8",
+        "ink": "#1F3326",
+        "accent": "#C8553D"
+      },
+      "roomOptions": [
+        {
+          "key": "size",
+          "label": "Meadow size",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5 by 5"
+            },
+            {
+              "v": 4,
+              "label": "4 by 4 (quick)"
+            },
+            {
+              "v": 6,
+              "label": "6 by 6 (long)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "fib",
@@ -940,6 +1053,63 @@
       },
       "cover": "assets/games/quickdraw/generated/cover.png",
       "hidden": true
+    },
+    {
+      "id": "quiz",
+      "name": "Know It All",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/quiz/",
+      "brief": "games/quiz/BRIEF.md",
+      "pitch": "Fast questions on your own phone, in English and Chinese. Quicker right answers score more.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#1B102E",
+        "ink": "#FAF6FF",
+        "accent": "#FFD23F"
+      },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 10,
+              "label": "10"
+            },
+            {
+              "v": 5,
+              "label": "5 (quick)"
+            },
+            {
+              "v": 15,
+              "label": "15 (long)"
+            }
+          ]
+        },
+        {
+          "key": "lang",
+          "label": "Language",
+          "choices": [
+            {
+              "v": "both",
+              "label": "English and Chinese"
+            },
+            {
+              "v": "en",
+              "label": "English"
+            },
+            {
+              "v": "zh",
+              "label": "Chinese"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "skull",

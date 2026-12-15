@@ -458,6 +458,7 @@
     isOver,
     waitingOn,
     ranking,
+    onlineOptions: ["specials"],
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide

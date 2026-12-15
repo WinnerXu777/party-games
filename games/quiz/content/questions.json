@@ -1083,21 +1083,21 @@
     "id": "q055",
     "category": "history",
     "difficulty": 1,
-    "en": "Which empire was ruled by Julius Caesar as dictator before the Roman Empire formally began?",
-    "zh": "凯撒大帝在罗马帝国正式建立前统治的是哪个政权？",
+    "en": "Which Roman leader was named dictator for life in 44 BCE, shortly before his assassination?",
+    "zh": "哪位罗马领袖在公元前44年被任命为终身独裁官，不久后遇刺身亡？",
     "choicesEn": [
-      "Byzantine Empire",
-      "Roman Republic",
-      "Ottoman Empire",
-      "Persian Empire"
+      "Julius Caesar",
+      "Augustus",
+      "Nero",
+      "Pompey"
     ],
     "choicesZh": [
-      "拜占庭帝国",
-      "罗马共和国",
-      "奥斯曼帝国",
-      "波斯帝国"
+      "尤利乌斯·凯撒",
+      "奥古斯都",
+      "尼禄",
+      "庞培"
     ],
-    "answer": 1
+    "answer": 0
   },
   {
     "id": "q056",
@@ -3243,19 +3243,19 @@
     "id": "q163",
     "category": "food",
     "difficulty": 2,
-    "en": "Which country is famous for inventing the croissant's Austrian predecessor, the kipferl, before France popularized it?",
-    "zh": "可颂面包（Croissant）在法国风靡前，其前身新月面包（Kipferl）起源于哪个国家？",
+    "en": "What is the main ingredient of natto, a traditional Japanese breakfast food?",
+    "zh": "日本传统早餐食品纳豆的主要原料是什么？",
     "choicesEn": [
-      "Austria",
-      "Belgium",
-      "Portugal",
-      "Sweden"
+      "Fermented soybeans",
+      "Fermented rice",
+      "Seaweed",
+      "Smoked fish"
     ],
     "choicesZh": [
-      "奥地利",
-      "比利时",
-      "葡萄牙",
-      "瑞典"
+      "发酵大豆",
+      "发酵大米",
+      "海苔",
+      "烟熏鱼"
     ],
     "answer": 0
   },

@@ -420,6 +420,7 @@
     isOver,
     waitingOn,
     ranking,
+    onlineOptions: ["target"],
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide,

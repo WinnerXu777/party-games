@@ -336,6 +336,7 @@
     isOver,
     waitingOn,
     ranking,
+    onlineOptions: ["size"],
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide
