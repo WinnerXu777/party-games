@@ -198,7 +198,7 @@
       "name": "Telephone Doodle",
       "min": 4,
       "max": 10,
-      "status": "soon",
+      "status": "playable",
       "path": "games/doodle/",
       "brief": "games/doodle/BRIEF.md",
       "pitch": "Write a phrase, the next person draws it, the next describes the drawing, and so on. Reveal the chain at the end.",
