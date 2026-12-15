@@ -73,7 +73,17 @@ for (let i = 1; i <= N; i++) {
   if (end.winners.includes(hardSeat)) hardWins++;
 }
 const hardPct = Math.round((hardWins / N) * 100);
-console.log("ok  scoring, rng determinism, hot tray, illegal keep, and termination");
+// 6. ranking(state): valid ordering, tie grouping, immutability
+const fin = runGame(9999, ["hard", "medium", "easy"]);
+const snapBefore = JSON.stringify(fin);
+const rk = E.ranking(fin);
+assert.strictEqual(JSON.stringify(fin), snapBefore, "ranking must not mutate state");
+assert.strictEqual(rk.flat().sort((a, b) => a - b).join(","), "0,1,2");
+assert.ok(rk[0].includes(fin.winner), "winner must be in first group");
+const tiedState = { ...fin, n: 3, scores: [2500, 3100, 2500], phase: "over", winner: 1, winners: [1] };
+assert.deepStrictEqual(E.ranking(tiedState), [[1], [0, 2]], "equal scores must stay tied");
+
+console.log("ok  scoring, rng determinism, hot tray, illegal keep, ranking, and termination");
 console.log(`    hard-vs-easy win% (2p, ${N}g): ${hardPct}%`);
 assert.ok(hardPct >= 60, "hard bot should beat easy bot clearly (got " + hardPct + "%)");
 console.log("ALL OK");
