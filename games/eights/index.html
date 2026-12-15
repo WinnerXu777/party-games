@@ -584,6 +584,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
@@ -641,6 +642,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let gateFor = null;
   let pendingEightIndex = null;
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
 
   const $app = document.getElementById("app");
   const $err = document.getElementById("errBox");
@@ -725,6 +728,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "playing" || pub.phase === "suitPick") {
       const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
@@ -750,8 +754,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
   }
 
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "played") sfx.card_play();
+      if (ev.type === "drew") sfx.draw_flip();
+      if (ev.type === "skipped") sfx.skip_sting();
+      if (ev.type === "reversed") sfx.reverse_whoosh();
+      if (ev.type === "roundOver" || ev.type === "gameOver") sfx.win_jingle();
+    });
+  }
+
   function doAct(p, action) {
     showErr("");
+    if (inGameRoom()) { game.act(game.me, action); return; }
     if (fixtureMode) {
       if (action.type === "play") sfx.card_play();
       else if (action.type === "draw") sfx.draw_flip();
@@ -764,13 +779,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const prev = game.view(null);
       const events = game.act(p, action);
       saveLocal();
-      (events || []).forEach(ev => {
-        if (ev.type === "played") sfx.card_play();
-        if (ev.type === "drew") sfx.draw_flip();
-        if (ev.type === "skipped") sfx.skip_sting();
-        if (ev.type === "reversed") sfx.reverse_whoosh();
-        if (ev.type === "roundOver" || ev.type === "gameOver") sfx.win_jingle();
-      });
+      handleEvents(events);
       maybeStepBots();
       const next = game.view(null);
       const humanCount = bots.filter(b => !b).length;
@@ -969,7 +978,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderView(v) {
-    if (gateFor != null && (v.phase === "playing" || v.phase === "suitPick")) {
+    const room = inGameRoom();
+    if (room && v.options) Object.assign(options, v.options);
+    if (!room && gateFor != null && (v.phase === "playing" || v.phase === "suitPick")) {
       renderGate(gateFor);
       return;
     }
@@ -977,7 +988,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = v.phase === "suitPick" ? "Wild Suit" : (v.phase === "roundOver" ? "Round End" : v.phase);
 
     if (v.phase === "playing") {
-      const me = typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0);
+      const me = room ? v.me : (typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0));
+      const myTurn = !room || v.turn === v.me;
       const hand = v.hand || [];
       const legalSet = new Set(v.legal || []);
       const top = normCard(v.top);
@@ -1007,25 +1019,25 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h2 style="margin:0;color:var(--ink)">${esc(pname(me))}'s Hand</h2>
-            <span class="small muted">${legalSet.size} playable</span>
+            <h2 style="margin:0;color:var(--ink)">${room ? "Your hand" : esc(pname(me)) + "'s Hand"}</h2>
+            <span class="small muted">${myTurn ? legalSet.size + " playable" : "Waiting for " + esc(pname(v.turn))}</span>
           </div>
 
           <div class="hand-fan" role="group" aria-label="Your cards">
             ${hand.map((c, idx) => {
               const nc = normCard(c);
               const si = suitInfo(nc.suit);
-              const isLegal = legalSet.size === 0 || legalSet.has(idx);
-              return `<button class="card-btn ${si.red ? "red" : ""} ${legalSet.has(idx) ? "legal" : (legalSet.size ? "dim" : "")}" data-card="${idx}" aria-label="${esc(nc.rank)} of ${si.label}${isLegal ? ", playable" : ""}">
+              const isLegal = myTurn && (legalSet.size === 0 || legalSet.has(idx));
+              return `<button class="card-btn ${si.red ? "red" : ""} ${legalSet.has(idx) ? "legal" : (legalSet.size || !myTurn ? "dim" : "")}" ${myTurn ? "" : "disabled"} data-card="${idx}" aria-label="${esc(nc.rank)} of ${si.label}${isLegal ? ", playable" : ""}">
                 ${cardFaceHtml(nc, true)}
               </button>`;
             }).join("")}
           </div>
 
-          <div class="action-pair">
-            <button class="chrome" id="btnDraw">Draw Card</button>
+          ${myTurn ? `<div class="action-pair">
+            <button class="chrome" id="btnDraw">${v.penaltyPending > 0 ? "Draw " + v.penaltyPending : "Draw Card"}</button>
             <button class="ghost" id="btnPass">Pass Turn</button>
-          </div>
+          </div>` : ""}
         </div>`;
 
       $app.querySelectorAll("[data-card]").forEach(btn => {
@@ -1036,14 +1048,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           else doAct(me, { type: "play", cardIndex: i });
         };
       });
-      document.getElementById("btnDrawPile").onclick = () => doAct(me, { type: "draw" });
-      document.getElementById("btnDraw").onclick = () => doAct(me, { type: "draw" });
-      document.getElementById("btnPass").onclick = () => doAct(me, { type: "pass" });
+      document.getElementById("btnDrawPile").onclick = () => { if (myTurn) doAct(me, { type: "draw" }); };
+      const bd = document.getElementById("btnDraw"), bp = document.getElementById("btnPass");
+      if (bd) bd.onclick = () => doAct(me, { type: "draw" });
+      if (bp) bp.onclick = () => doAct(me, { type: "pass" });
       return;
     }
 
     if (v.phase === "suitPick") {
-      const me = typeof v.turn === "number" ? v.turn : 0;
+      const me = room ? v.me : (typeof v.turn === "number" ? v.turn : 0);
+      if (room && v.turn !== v.me) {
+        $app.innerHTML = `${renderPlayersStrip(v)}<div class="diner-card center"><span class="pill">Crazy Eight!</span><h2 style="font-size:24px;color:var(--ink);margin:10px 0 4px">${esc(pname(v.turn))} is picking a suit</h2></div>`;
+        return;
+      }
       $app.innerHTML = `
         ${renderPlayersStrip(v)}
         <div class="diner-card center">
@@ -1093,10 +1110,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             }).join("")}
           </div>
 
-          <button class="full" id="btnNext">${isOver ? "Play a New Match" : "Deal Next Round"}</button>
+          ${room ? (isOver ? "" : (v.roundWinner === v.me ? `<button class="full" id="btnNext">Deal Next Round</button>` : `<p class="muted small">Waiting for ${esc(pname(v.roundWinner))} to deal the next round.</p>`))
+                 : `<button class="full" id="btnNext">${isOver ? "Play a New Match" : "Deal Next Round"}</button>`}
         </div>`;
 
-      document.getElementById("btnNext").onclick = () => {
+      const nb = document.getElementById("btnNext");
+      if (nb) nb.onclick = () => {
         if (isOver) {
           if (game) { game.restart(); saveLocal(); sfx.card_deal(); gateFor = 0; render(); }
           else { fixtureMode = false; fixtureData = null; render(); }
@@ -1137,13 +1156,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("btnRestart").onclick = () => {
+    if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
     clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
     closeSheet("settingsSheet"); render();
   };
 
   if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "eights") {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = roomMode ? null : localStorage.getItem(SAVE_KEY);
       if (raw) {
         const restored = PartyGames.restoreLocal(window.GameEngine, raw);
         if (restored) {
@@ -1156,7 +1176,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "eights" && window.RoomShell &&
+    RoomShell.boot("eights", g => { game = g; names = g.names.slice(); bots = names.map(() => false); g.onError = showErr; g.subscribe(ev => { handleEvents(ev); render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>

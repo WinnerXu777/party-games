@@ -297,7 +297,7 @@
       "name": "Crazy Eights Plus",
       "min": 2,
       "max": 6,
-      "status": "soon",
+      "status": "playable",
       "path": "games/eights/",
       "brief": "games/eights/BRIEF.md",
       "pitch": "A shedding card game with a standard deck and optional house-rule cards. Bots can fill empty seats.",
