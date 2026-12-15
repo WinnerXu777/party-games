@@ -178,12 +178,13 @@
       "name": "Pass the Charades",
       "min": 4,
       "max": 20,
-      "status": "soon",
+      "status": "playable",
       "path": "games/char/",
       "brief": "games/char/BRIEF.md",
       "pitch": "A deck of prompts, a timer and team scores. Act it out, your team guesses, pass the phone.",
       "modes": [
-        "pass"
+        "pass",
+        "room"
       ],
       "theme": {
         "name": "Theatre",
