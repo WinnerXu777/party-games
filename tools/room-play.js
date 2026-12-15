@@ -7,6 +7,10 @@
 const { chromium } = require('playwright');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), game = process.argv[2], bots = +(process.argv[3] || 1), maxSteps = +(process.argv[4] || 400);
 const MOVES = {
+  bluff: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; }
+    const bl = p.locator('#btnBluff:not([disabled])'); if (await bl.count() && Math.random() < 0.5) { await bl.click(); return true; }
+    const c = p.locator('.card-btn:not([disabled])'); const n = await c.count(); if (!n) return false;
+    await c.nth(Math.floor(Math.random() * n)).click(); const pl = p.locator('#btnPlay:not([disabled])'); if (await pl.count()) { await pl.click(); return true; } return false; },
   eights: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; }
     const sp = p.locator('[data-suit]:visible'); if (await sp.count()) { await sp.first().click(); return true; }
     const c = p.locator('.card-btn.legal:not([disabled])'); const n = await c.count();
@@ -43,7 +47,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
   for (let i = 0; i < maxSteps && !over; i++) {
     const bar = await a.textContent('#rs-bar', {timeout: 3000}).then(x => x.replace(/\s+/g, ' ')).catch(async e => { if (/lobby/.test(a.url()) && moves > 3) return 'Game over (host tapped Play Again)'; console.log('BAR GONE at step', i, 'moves', moves, a.url(), errs); process.exit(1); });
     if (/Game over/.test(bar)) { over = true; break; }
-    if (/Your turn/.test(bar) || game === 'skull' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
+    if (/Your turn/.test(bar) || game === 'skull' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
   }
   ok(over, game + ': game finished after ' + moves + ' human moves');
   if (over && /lobby/.test(a.url())) { ok(true, 'game ended and the room is back in the lobby'); } else if (over) { await a.screenshot({ path: SP + '/play_' + game + '.png' }); const b = await a.$('[data-rs=lobby]'); ok(!!b, 'host sees "Back to the lobby"'); await b.click(); await a.waitForURL(/lobby/); await a.waitForSelector('div.code'); ok(true, 'back in the lobby with the room'); }

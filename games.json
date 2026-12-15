@@ -276,7 +276,7 @@
       "name": "Bluff Cards",
       "min": 3,
       "max": 8,
-      "status": "soon",
+      "status": "playable",
       "path": "games/bluff/",
       "brief": "games/bluff/BRIEF.md",
       "pitch": "Play cards face down and claim their rank. Anyone can call your bluff. First to empty their hand wins.",
