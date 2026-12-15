@@ -318,13 +318,47 @@
       "name": "Blind Hand",
       "min": 2,
       "max": 5,
-      "status": "soon",
+      "status": "playable",
       "path": "games/blind/",
       "brief": "games/blind/BRIEF.md",
       "pitch": "A co-op card game where you see everyone's cards except your own and give hints to build something together.",
       "modes": [
         "pass",
         "room"
+      ],
+      "roomOptions": [
+        {
+          "key": "hintTokens",
+          "label": "Hint tokens",
+          "choices": [
+            {
+              "v": 8,
+              "label": "8 (classic)"
+            },
+            {
+              "v": 6,
+              "label": "6 (harder)"
+            },
+            {
+              "v": 4,
+              "label": "4 (hard)"
+            }
+          ]
+        },
+        {
+          "key": "fuses",
+          "label": "Fuses",
+          "choices": [
+            {
+              "v": 3,
+              "label": "3 (classic)"
+            },
+            {
+              "v": 2,
+              "label": "2 (risky)"
+            }
+          ]
+        }
       ],
       "theme": {
         "name": "Night fireworks",

@@ -599,6 +599,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
@@ -663,6 +664,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let gateFor = null;
   let selectedSlot = null;
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
 
   const $app = document.getElementById("app");
   const $err = document.getElementById("errBox");
@@ -742,12 +745,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "playing" || pub.phase === "lastRound") {
       const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
       return game.view(p);
     }
     return pub;
+  }
+
+  function playSounds(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "hinted") sfx.hint_ping();
+      if (ev.type === "played") { if (ev.ok) sfx.firework_launch(); else sfx.fuse_hiss(); }
+      if (ev.type === "discarded") sfx.discard_whoosh();
+      if (ev.type === "fuseLost") sfx.fuse_hiss();
+      if (ev.type === "fireworkComplete") sfx.firework_burst();
+      if (ev.type === "gameOver") sfx.finale();
+    });
   }
 
   function doAct(p, action) {
@@ -760,18 +775,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
       return;
     }
+    if (inGameRoom()) { game.act(game.me, action); selectedSlot = null; return; }
     try {
       const prev = game.view(null);
       const events = game.act(p, action);
       saveLocal();
-      (events || []).forEach(ev => {
-        if (ev.type === "hinted") sfx.hint_ping();
-        if (ev.type === "played") { if (ev.ok) sfx.firework_launch(); else sfx.fuse_hiss(); }
-        if (ev.type === "discarded") sfx.discard_whoosh();
-        if (ev.type === "fuseLost") sfx.fuse_hiss();
-        if (ev.type === "fireworkComplete") sfx.firework_burst();
-        if (ev.type === "gameOver") sfx.finale();
-      });
+      playSounds(events);
       const next = game.view(null);
       selectedSlot = null;
       if ((next.phase === "playing" || next.phase === "lastRound") && (next.phase !== prev.phase || next.turn !== p)) {
@@ -988,7 +997,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderView(v) {
-    if (gateFor != null && (v.phase === "playing" || v.phase === "lastRound")) {
+    const room = inGameRoom();
+    if (!room && gateFor != null && (v.phase === "playing" || v.phase === "lastRound")) {
       renderGate(gateFor);
       return;
     }
@@ -996,7 +1006,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = v.phase === "lastRound" ? "Last Round" : v.phase;
 
     if (v.phase === "playing" || v.phase === "lastRound") {
-      const me = typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0);
+      const me = room ? v.me : (typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0));
+      const myTurn = !room || v.turn === v.me;
       const hints = v.hintTokens != null ? v.hintTokens : 0;
       const fuses = v.fuses != null ? v.fuses : 0;
       const deckSize = v.deckSize != null ? v.deckSize : 0;
@@ -1027,7 +1038,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="teammate-row">
               <div class="tm-head">
                 <span class="tm-name">${esc(pname(o.player))}</span>
-                <button class="gold tm-hint-btn" data-hint-idx="${idx}" ${hints <= 0 ? "disabled" : ""}>Give Hint</button>
+                <button class="gold tm-hint-btn" data-hint-idx="${idx}" ${hints <= 0 || !myTurn ? "disabled" : ""}>Give Hint</button>
               </div>
               <div class="cards-row">
                 ${(o.hand || []).map(c => {
@@ -1048,7 +1059,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="sky-panel">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <h2 style="margin:0">${esc(pname(me))}'s Blind Hand</h2>
-            <span class="small muted">Tap a card to Play or Discard</span>
+            <span class="small muted">${myTurn ? "Tap a card to Play or Discard" : "Waiting for " + esc(pname(v.turn)) + "…"}</span>
           </div>
           <div class="my-hand-row" role="group" aria-label="Your hidden cards with hint markers only">
             ${myHint.map((h, idx) => {
@@ -1066,7 +1077,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             }).join("")}
           </div>
 
-          ${selectedSlot != null ? `
+          ${selectedSlot != null && myTurn ? `
             <div class="confirm-bar">
               <div class="small center">Selected <strong>Card #${selectedSlot + 1}</strong> — choose your move:</div>
               <div class="action-pair">
@@ -1093,6 +1104,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       });
       $app.querySelectorAll("[data-slot]").forEach(btn => {
         btn.onclick = () => {
+          if (!myTurn) return;
           const i = +btn.dataset.slot;
           selectedSlot = selectedSlot === i ? null : i;
           render();
@@ -1115,11 +1127,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2 style="font-size:clamp(26px,8vw,38px);color:var(--gold);margin:10px 0 6px">${esc(tier.title)}</h2>
           <p class="muted" style="margin:0 0 18px">${esc(tier.desc)}</p>
           ${renderFireworksBoard(v.fireworks)}
-          <div style="margin-top:18px">
+          ${room ? "" : `<div style="margin-top:18px">
             <button class="gold full" id="btnAgain">Launch a New Show</button>
-          </div>
+          </div>`}
         </div>`;
-      document.getElementById("btnAgain").onclick = () => {
+      const again = document.getElementById("btnAgain");
+      if (again) again.onclick = () => {
         if (game) { game.restart(); saveLocal(); sfx.finale(); gateFor = 0; render(); }
         else { fixtureMode = false; fixtureData = null; render(); }
       };
@@ -1156,11 +1169,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("btnRestart").onclick = () => {
+    if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
     clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; selectedSlot = null;
     closeSheet("settingsSheet"); render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "blind") {
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "blind") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -1174,7 +1188,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "blind" && window.RoomShell &&
+    RoomShell.boot("blind", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { playSounds(ev); selectedSlot = null; render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>

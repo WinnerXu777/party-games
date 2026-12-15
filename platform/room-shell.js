@@ -31,7 +31,8 @@
       "background:rgba(20,20,24,.9);color:#fff;font:600 13px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:6px 6px 6px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35)}" +
       "#rs-bar b{letter-spacing:.12em}#rs-bar .rs-st{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}#rs-bar .rs-off{color:#ffb4a8}" +
       "#rs-bar button{font:inherit;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}#rs-bar button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}" +
-      "#rs-bar .rs-go{background:#ffd34d}body.rs-room{padding-bottom:64px}";
+      "#rs-bar .rs-go{background:#ffd34d}body.rs-room{padding-bottom:64px}" +
+      "body:has([aria-modal=\"true\"].open,[aria-modal=\"true\"].show,dialog[open]) #rs-bar{display:none}";
     document.head.appendChild(st);
   }
   function paintBar(snap) {

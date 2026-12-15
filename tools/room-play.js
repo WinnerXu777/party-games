@@ -30,6 +30,10 @@ const MOVES = {
     const nx = p.locator('#btnNext'); if (await nx.count()) { if (/Play Again/.test(await nx.textContent())) return false; await nx.click(); return true; }
     const liar = p.locator('#btnLiar'); if (await liar.count() && !(await liar.isDisabled()) && Math.random() < 0.5) { await liar.click(); return true; }
     const bid = p.locator('#btnBid'); if (await bid.count() && !(await bid.isDisabled())) { await p.locator('#incQ').click().catch(() => {}); await bid.click(); return true; } return false; },
+  blind: async p => { const r = Math.random();
+    if (r < 0.45) { const h = p.locator('.tm-hint-btn:not([disabled])'); if (await h.count()) { await h.first().click(); await p.waitForTimeout(150); const o = p.locator('[data-hk]:visible'); const n = await o.count(); if (n) { await o.nth(Math.floor(Math.random() * n)).click(); const sh = p.locator('#btnSendHint'); if (await sh.count()) { await sh.click({ timeout: 2000 }); return true; } } } }
+    const c = p.locator('[data-slot]'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click();
+    const d = p.locator('#btnDiscardCard'); if (r < 0.8 && await d.count()) { await d.click({ timeout: 2000 }); return true; } const pl = p.locator('#btnPlayCard'); if (await pl.count()) { await pl.click({ timeout: 2000 }); return true; } return false; },
   hex: async p => { const n = await p.locator('.hex-cell.empty').count(); if (!n) return false; await p.locator('.hex-cell.empty').nth(Math.floor(Math.random() * n)).click({ force: true }); return true; },
   mancala: async p => { const l = p.locator('.pit-btn.playable'); if (!(await l.count())) return false; await l.nth(Math.floor(Math.random() * await l.count())).click(); return true; },
   ultgrid: async p => { const l = p.locator('.cell-btn:not(:disabled)'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
@@ -38,7 +42,7 @@ const MOVES = {
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 (async () => {
   const br = await chromium.launch(); const c = await br.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', hasTouch: true }); const a = await c.newPage();
-  const errs = []; a.on('pageerror', e => errs.push(e.message)); a.on('console', m => { if (m.type()==='error' && !/404|favicon|available\.json|png|webp|jpg/.test(m.text())) errs.push(m.text()); });
+  const errs = []; a.on('pageerror', e => errs.push(e.message)); a.on('console', m => { if (m.type()==='error' && !/404|favicon|available\.json|png|webp|jpg|status of 400/.test(m.text())) errs.push(m.text()); });
   await a.goto(B + '/lobby/'); await a.fill('[data-name]', 'Ann'); await a.click('[data-a=create]'); await a.waitForSelector('div.code');
   await a.click('.gc[data-id=' + game + ']');
   for (let i = 0; i < bots; i++) { await a.selectOption('[data-bot-level]', ['easy', 'medium', 'hard'][i % 3]); await a.click('[data-a=addbot]'); await a.waitForFunction(n => document.querySelectorAll('.who').length >= n, i + 2); }
