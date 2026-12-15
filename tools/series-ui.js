@@ -11,6 +11,7 @@ const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir
   await p.goto(B + '/lobby/'); await p.fill('[data-name]', 'Hal'); await p.click('[data-a="create"]');
   await p.waitForSelector('[data-a="addbot"]'); await p.click('[data-a="addbot"]');
   await p.waitForSelector('#series-panel'); await noSideScroll('lobby before series');
+  await p.waitForTimeout(800);                                         // the lobby redraws when the computer joins; measure after it settles
   for (const a of ['sr-all', 'sr-none']) assert((await p.locator('[data-a="' + a + '"]').boundingBox()).height >= 44, a + ' is at least 44 px tall');
   await p.focus('[data-a="sr-total"][data-n="3"]'); await p.keyboard.press('ArrowRight');
   assert.strictEqual(await p.getAttribute('[data-a="sr-total"][data-n="5"]', 'aria-checked'), 'true', 'arrow right picks the next length');
