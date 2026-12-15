@@ -180,5 +180,26 @@ t("view is plain JSON and reveals nothing about the future", () => {
 t("same seed and same moves give the same game", () => {
   const a = playRandom(fresh(5, 9), mulberry(3)), b = playRandom(fresh(5, 9), mulberry(3)); assert.strictEqual(J(a), J(b));
 });
+t("every bot level returns a legal move in every phase", () => {
+  assert.deepStrictEqual(E.botLevels, ["easy", "medium", "hard"]);
+  for (const lv of E.botLevels) for (let n = 2; n <= 8; n += 3) {
+    let s = fresh(n, n), rng = mulberry(n);
+    for (let i = 0; i < 80 && !E.isOver(s); i++) {
+      const p = E.waitingOn(s)[0], a = E.botDecide(E.view(s, p), lv, {}, rng);
+      assert(E.actions(s, p).some(x => J(x) === J(a)), lv + " gave an illegal move " + J(a)); s = E.act(s, p, a).state;
+    }
+    assert(E.isOver(s), lv + " games must finish");
+  }
+});
+t("harder computers place better: hard < medium < easy (average place, lower is better)", () => {
+  const sum = { easy: 0, medium: 0, hard: 0 }, cnt = { easy: 0, medium: 0, hard: 0 }, setup = ["hard", "medium", "easy", "easy"];
+  for (let g = 0; g < 120; g++) {
+    const levels = setup.map((_, i) => setup[(i + g) % 4]), rng = mulberry(g + 1); let s = fresh(4, g + 1);
+    s = playOut(s, (st, p) => E.botDecide(E.view(st, p), levels[p], {}, rng));
+    let pos = 0; E.ranking(s).forEach(grp => { const avg = pos + (grp.length - 1) / 2; grp.forEach(i => { sum[levels[i]] += avg; cnt[levels[i]]++; }); pos += grp.length; });
+  }
+  const a = l => sum[l] / cnt[l]; console.log("       average place (0 = best): hard " + a("hard").toFixed(2) + ", medium " + a("medium").toFixed(2) + ", easy " + a("easy").toFixed(2));
+  assert(a("hard") < a("medium") - 0.3 && a("medium") < a("easy") - 0.2);
+});
 }
 console.log("\n" + passed + " passed, " + failed + " failed"); process.exit(failed ? 1 : 0);

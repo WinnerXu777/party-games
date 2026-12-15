@@ -92,7 +92,54 @@ function ranking(s) {                       // survivors first, then whoever wen
   return groups;
 }
 
-const E = { id: "bumpisland", minPlayers: 2, maxPlayers: MAX_SEATS, onlineOptions: [], newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, ranking };
+/* ---------------- computer players ----------------
+   A bot only sees view(state, seat). Easy: mostly random. Medium: aims at the nearest rival and checks it would not slide off itself.
+   Hard: tries all 48 pushes through the shared sim against what rivals are expected to do (aim at their nearest blob, strength 2). */
+const BOT_LEVELS = ["easy", "medium", "hard"];
+function headingToward(dx, dy) {
+  let best = 0, bd = -Infinity;
+  for (let k = 0; k < 16; k++) { const d = dx * Sim.HEADINGS[k][0] + dy * Sim.HEADINGS[k][1]; if (d > bd + 1e-9) { bd = d; best = k; } }
+  return best;
+}
+function nearestRival(blobs, i) {
+  let best = -1, bd = Infinity;
+  blobs.forEach((b, j) => { if (j === i || !b.alive) return; const d = (b.x - blobs[i].x) * (b.x - blobs[i].x) + (b.y - blobs[i].y) * (b.y - blobs[i].y); if (d < bd) { bd = d; best = j; } });
+  return best;
+}
+function aimPlan(blobs, i, strength) {
+  const j = nearestRival(blobs, i);
+  return j < 0 ? { dir: Sim.towardCentre(blobs[i]), strength: 1 } : { dir: headingToward(blobs[j].x - blobs[i].x, blobs[j].y - blobs[i].y), strength };
+}
+const inside = (b, r) => b.alive && b.x * b.x + b.y * b.y <= r * r;
+function botDecide(v, level, mem, rng) {
+  if (v.phase !== "plan") return { type: "next" };
+  const me = v.me, blobs = v.blobs.map(b => ({ x: b.x, y: b.y, alive: b.alive })), R = Math.max(0, v.radius - (v.round >= Sim.MAX_ROUNDS ? 0 : Sim.SHRINK));
+  const rnd = typeof rng === "function" ? rng : () => 0.5;
+  const pl = (dir, strength) => ({ type: "plan", dir, strength });
+  if (level === "easy") {
+    if (rnd() < 0.35) return pl(Sim.towardCentre(blobs[me]), 1);
+    return pl(Math.floor(rnd() * 16), 1 + Math.floor(rnd() * 2));
+  }
+  const solo = p => { const plans = blobs.map(() => null); plans[me] = p; return Sim.resolve(blobs, plans, v.radius).blobs[me]; };
+  if (level === "medium") {
+    for (const st of [rnd() < 0.5 ? 3 : 2, 2, 1]) { const p = aimPlan(blobs, me, st); if (inside(solo(p), R)) return pl(p.dir, p.strength); }
+    return pl(Sim.towardCentre(blobs[me]), 1);
+  }
+  let best = null, bs = -Infinity;
+  const guess = blobs.map((b, i) => i !== me && b.alive ? aimPlan(blobs, i, 2) : null);
+  for (let dir = 0; dir < 16; dir++) for (let st = 1; st <= 3; st++) {
+    const plans = guess.slice(); plans[me] = { dir, strength: st };
+    const res = Sim.resolve(blobs, plans, v.radius).blobs;
+    let sc = inside(res[me], R) ? 1000 : 0;
+    res.forEach((b, i) => { if (i !== me && blobs[i].alive && !inside(b, R)) sc += 120; });
+    sc -= Math.sqrt(res[me].x * res[me].x + res[me].y * res[me].y) * 0.5;
+    sc += rnd() * 0.01;
+    if (sc > bs) { bs = sc; best = pl(dir, st); }
+  }
+  return best;
+}
+
+const E = { id: "bumpisland", minPlayers: 2, maxPlayers: MAX_SEATS, onlineOptions: [], botLevels: BOT_LEVELS, botDecide, newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, ranking };
 if (typeof module !== "undefined" && module.exports) module.exports = E;
 root.GameEngine = E;
 })(typeof window !== "undefined" ? window : this);
