@@ -1,0 +1,31 @@
+{
+  "id": "minigolf",
+  "phase": "holeOver",
+  "hole": 1,
+  "holes": 9,
+  "me": 0,
+  "turn": null,
+  "names": ["Pip", "Sunny", "Bram"],
+  "options": { "holes": 9, "course": "garden" },
+  "course": {
+    "name": "Garden Gate",
+    "w": 100,
+    "h": 160,
+    "par": 2,
+    "tee": [50, 144],
+    "cup": [50, 22],
+    "cupRadius": 3.2,
+    "ballRadius": 1.6,
+    "walls": [[0, 82, 26, 82], [74, 82, 100, 82]],
+    "sand": [],
+    "water": [],
+    "bumpers": []
+  },
+  "balls": [[50, 22], [50, 22], [50, 22]],
+  "strokes": [2, 3, 2],
+  "done": [true, true, true],
+  "scorecard": [[2], [3], [2]],
+  "pars": [2, 2, 3, 3, 3, 3, 4, 4, 4],
+  "totals": [2, 3, 2],
+  "lastShot": { "player": 2, "path": [[50, 40], [50, 22]], "result": "holed", "strokes": 2 }
+}

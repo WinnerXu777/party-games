@@ -443,7 +443,7 @@
       "name": "Putt Garden",
       "min": 1,
       "max": 6,
-      "status": "soon",
+      "status": "playable",
       "path": "games/minigolf/",
       "brief": "games/minigolf/BRIEF.md",
       "pitch": "Nine tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
