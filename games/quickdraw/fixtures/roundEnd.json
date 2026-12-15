@@ -1,0 +1,12 @@
+{
+  "phase": "roundEnd",
+  "round": 3,
+  "players": 4,
+  "scores": [2, 1, 3, 0],
+  "targetScore": 5,
+  "roundResult": {
+    "type": "win",
+    "player": 2,
+    "reactionMs": 218
+  }
+}

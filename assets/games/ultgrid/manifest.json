@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Ultimate Grid",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/ultgrid/generated",
+  "raw_dir": "assets/games/ultgrid/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Architectural drafting table illustration: warm cream vellum paper, crisp navy technical ink linework, drafting-red vermilion stamps and callouts, subtle brass compass accents. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #F4F1EA, #1B263B, #D94E3B and #E2DCD0.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "ultgrid_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Ultimate Grid\" spelled exactly, in bold Oswald architectural block lettering, over a crisp drafting-table illustration of a 3x3 nested Tic-Tac-Toe grid with bold red X and navy O technical marks and a brass drafting compass resting beside it. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "ultgrid_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Ultimate Grid\" in bold Oswald architectural condensed lettering, in #1B263B navy ink with #D94E3B drafting-red accent rule underneath and crisp technical crosshairs. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "ultgrid_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: warm off-white architectural drafting vellum paper (#F4F1EA) with faint technical millimeter grid lines, subtle beige title-block corner crop marks (#E2DCD0), very calm and low contrast in the middle where game UI sits, slightly richer drafting borders near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "ultgrid_mark_x",
+      "path": "mark_x.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A bold architectural drafting-red (#D94E3B) hand-inked X mark with crisp ruled diagonal strokes and tiny technical tick marks at the ends. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Player X mark."
+    },
+    {
+      "id": "ultgrid_mark_o",
+      "path": "mark_o.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A crisp navy ink (#1B263B) compass-drawn circle O mark with subtle double-line technical drafting precision. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Player O mark."
+    },
+    {
+      "id": "ultgrid_compass",
+      "path": "compass.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A sleek brass and navy architectural drafting compass, clean flat vector-style illustration with crisp ink outlines. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Lobby and victory emblem."
+    },
+    {
+      "id": "ultgrid_stamp_win",
+      "path": "stamp_win.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A circular drafting-red (#D94E3B) architect's approval seal icon with geometric star and double ring, no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Shown on game-over victory card."
+    }
+  ]
+}

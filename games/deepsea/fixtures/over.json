@@ -1,0 +1,21 @@
+{
+  "phase": "over",
+  "dive": 3,
+  "totalDives": 3,
+  "oxygen": 4,
+  "maxOxygen": 25,
+  "turn": 0,
+  "path": [],
+  "divers": [
+    { "pos": 0, "returning": true, "safe": true, "carryingCount": 0, "carryingTiers": [], "banked": 39 },
+    { "pos": 0, "returning": true, "safe": true, "carryingCount": 0, "carryingTiers": [], "banked": 28 },
+    { "pos": 0, "returning": true, "safe": true, "carryingCount": 0, "carryingTiers": [], "banked": 31 }
+  ],
+  "lastSummary": {
+    "reason": "All divers safely returned to the submarine!",
+    "safeDivers": [0, 1, 2],
+    "drownedDivers": [],
+    "gained": [15, 18, 11]
+  },
+  "winner": 0
+}

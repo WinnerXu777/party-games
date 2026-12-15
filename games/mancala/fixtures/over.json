@@ -1,0 +1,10 @@
+{
+  "phase": "over",
+  "turn": 0,
+  "me": 0,
+  "pits": [0, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 19],
+  "extraTurn": false,
+  "lastMove": { "player": 0, "pit": 5, "landed": 6, "captured": 0 },
+  "scores": [29, 19],
+  "winner": 0
+}

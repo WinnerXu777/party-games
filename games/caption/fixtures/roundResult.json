@@ -1,0 +1,14 @@
+{
+  "phase": "roundResult",
+  "judge": 0,
+  "prompt": "The worst thing to hear right after the airplane doors close: \"____\"",
+  "submitted": [false, true, true, true],
+  "answers": [
+    { "id": "a1", "text": "Does anyone here know how to parallel park a jumbo jet?" },
+    { "id": "a2", "text": "Good news, the pilot just finished watching the tutorial!" },
+    { "id": "a3", "text": "Wait, who packed the parachute with snack pretzels?" }
+  ],
+  "pick": "a2",
+  "winnerAuthor": 2,
+  "scores": [1, 2, 1, 1]
+}

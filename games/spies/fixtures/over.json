@@ -1,0 +1,43 @@
+{
+  "phase": "over",
+  "team": "red",
+  "role": "operative",
+  "turnTeam": "red",
+  "clue": {
+    "word": "TREASURE",
+    "count": 2
+  },
+  "guessesLeft": 0,
+  "grid": [
+    { "word": "ANCHOR", "revealedAs": "red", "key": "red" },
+    { "word": "LANTERN", "revealedAs": "blue", "key": "blue" },
+    { "word": "COMPASS", "revealedAs": "red", "key": "red" },
+    { "word": "VELVET", "key": "bystander" },
+    { "word": "FALCON", "revealedAs": "blue", "key": "blue" },
+    { "word": "HARBOR", "revealedAs": "red", "key": "red" },
+    { "word": "GLACIER", "key": "bystander" },
+    { "word": "SPHINX", "key": "assassin" },
+    { "word": "COPPER", "revealedAs": "blue", "key": "blue" },
+    { "word": "ORCHARD", "revealedAs": "red", "key": "red" },
+    { "word": "CLOCK", "revealedAs": "bystander", "key": "bystander" },
+    { "word": "CANYON", "revealedAs": "red", "key": "red" },
+    { "word": "VIOLIN", "revealedAs": "blue", "key": "blue" },
+    { "word": "BEACON", "revealedAs": "red", "key": "red" },
+    { "word": "MUSHROOM", "key": "bystander" },
+    { "word": "CASTLE", "revealedAs": "blue", "key": "blue" },
+    { "word": "SUBMARINE", "revealedAs": "red", "key": "red" },
+    { "word": "PEBBLE", "key": "bystander" },
+    { "word": "DRAGON", "key": "blue" },
+    { "word": "TELESCOPE", "revealedAs": "red", "key": "red" },
+    { "word": "BASKET", "key": "bystander" },
+    { "word": "KETTLE", "key": "blue" },
+    { "word": "EMERALD", "revealedAs": "red", "key": "red" },
+    { "word": "MAPLE", "key": "bystander" },
+    { "word": "BRIDGE", "revealedAs": "blue", "key": "blue" }
+  ],
+  "remaining": {
+    "red": 0,
+    "blue": 2
+  },
+  "winner": "red"
+}

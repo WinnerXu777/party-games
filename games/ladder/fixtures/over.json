@@ -1,0 +1,16 @@
+{
+  "phase": "over",
+  "mode": "daily",
+  "puzzleIndex": 13,
+  "start": "COLD",
+  "target": "WARM",
+  "par": 4,
+  "hint": "Turn COLD into a CORD, then a WORD.",
+  "hintUsed": false,
+  "chain": ["COLD", "CORD", "WORD", "WORM", "WARM"],
+  "steps": 4,
+  "maxSteps": 12,
+  "solved": true,
+  "stars": 3,
+  "optimalPath": ["COLD", "CORD", "WORD", "WORM", "WARM"]
+}

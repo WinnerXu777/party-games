@@ -1,0 +1,19 @@
+{
+  "phase": "result",
+  "round": 2,
+  "me": 0,
+  "turn": 0,
+  "targetMs": 7000,
+  "fadeAfterMs": 2000,
+  "done": [true, true, true, true],
+  "attempts": [
+    { "player": 0, "elapsedMs": 6640, "deltaMs": 360 },
+    { "player": 1, "elapsedMs": 7070, "deltaMs": 70 },
+    { "player": 2, "elapsedMs": 7410, "deltaMs": 410 },
+    { "player": 3, "elapsedMs": 6290, "deltaMs": 710 }
+  ],
+  "roundWinners": [1],
+  "bullseye": true,
+  "scores": [1, 2, 2, 0],
+  "targetScore": 5
+}

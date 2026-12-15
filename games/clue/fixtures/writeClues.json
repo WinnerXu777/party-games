@@ -1,0 +1,10 @@
+{
+  "phase": "writeClues",
+  "round": 4,
+  "guesser": 0,
+  "word": "Lighthouse",
+  "submitted": [false, true, false, false],
+  "clues": [],
+  "guess": null,
+  "score": 3
+}

@@ -1,0 +1,21 @@
+{
+  "phase": "playing",
+  "me": 0,
+  "turn": 0,
+  "hand": [
+    { "rank": "7", "suit": "hearts" },
+    { "rank": "Q", "suit": "hearts" },
+    { "rank": "8", "suit": "spades" },
+    { "rank": "2", "suit": "clubs" },
+    { "rank": "A", "suit": "diamonds" },
+    { "rank": "10", "suit": "clubs" }
+  ],
+  "handCounts": [6, 5, 4, 7],
+  "top": { "rank": "2", "suit": "hearts" },
+  "chosenSuit": null,
+  "drawPile": 28,
+  "direction": 1,
+  "penaltyPending": 0,
+  "legal": [0, 1, 2, 3],
+  "scores": [34, 62, 18, 45]
+}

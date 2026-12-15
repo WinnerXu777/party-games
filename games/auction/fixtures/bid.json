@@ -1,0 +1,22 @@
+{
+  "phase": "bid",
+  "round": 3,
+  "totalRounds": 8,
+  "me": 1,
+  "lot": {
+    "name": "Clockwork Flamingo Butler",
+    "kind": "luxury",
+    "blurb": "Balances hors d'oeuvres on one brass leg without spilling a single olive.",
+    "value": 22
+  },
+  "coins": [78, 65, 84, 52],
+  "estate": [24, 30, 12, 36],
+  "collections": [
+    [{ "name": "Crystal Phonograph of Vienna", "kind": "luxury", "value": 24 }],
+    [{ "name": "Ivory Mahjong Yacht", "kind": "luxury", "value": 30 }],
+    [{ "name": "Velvet Peacock Monocle", "kind": "luxury", "value": 12 }],
+    [{ "name": "Sapphire Caviar Carousel", "kind": "luxury", "value": 28 }]
+  ],
+  "hasBid": [true, false, false, false],
+  "myBid": null
+}

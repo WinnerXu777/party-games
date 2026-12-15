@@ -1,0 +1,18 @@
+{
+  "phase": "over",
+  "me": 0,
+  "turn": 1,
+  "hand": [
+    { "rank": "4", "suit": "hearts" }
+  ],
+  "handCounts": [1, 0, 2, 3],
+  "top": { "rank": "Q", "suit": "diamonds" },
+  "chosenSuit": null,
+  "drawPile": 14,
+  "direction": -1,
+  "penaltyPending": 0,
+  "legal": [],
+  "scores": [52, 114, 89, 61],
+  "roundWinner": 1,
+  "winner": 1
+}

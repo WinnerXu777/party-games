@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spectrum Dial — Retro Radio</title>
+<meta name="description" content="One player sees a secret spot on a scale. They give a clue and the team tunes the retro radio dial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Spectrum Dial — Theme: Retro radio (1960s teal metal, cream lettering, brass bezels, orange needle, glowing scale) */
+:root {
+  --bg: #0E6E6E;
+  --bg-deep: #084848;
+  --sec: #12807F;
+  --panel: #0B5858;
+  --cream: #FFF3D6;
+  --mut: #BFE3DE;
+  --brass: #E0B96B;
+  --brass-dark: #8C6A29;
+  --acc: #FF7A45;
+  --acc-hot: #FF5722;
+  --shadow: 0 12px 28px rgba(0, 0, 0, .4);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(100% 55% at 50% 0%, rgba(255, 243, 214, .15), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .02) 0 2px, transparent 2px 6px),
+    var(--bg);
+  color: var(--cream);
+  font: 600 16px/1.45 "Nunito", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+h1, h2, h3, .bungee {
+  font-family: "Bungee", Impact, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: .03em;
+}
+button, input, select { font-family: inherit; }
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--brass);
+  background: linear-gradient(180deg, #FF9466, var(--acc));
+  color: #1D0B05;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 var(--bg-deep);
+  transition: transform .12s ease, filter .15s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.06); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--bg-deep); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.ghost {
+  background: rgba(8, 72, 72, .7);
+  color: var(--cream);
+  border-color: rgba(224, 185, 107, .6);
+  box-shadow: none;
+}
+button.ghost:hover:not(:disabled) { background: var(--sec); }
+button.full { width: 100%; font-size: 17px; padding: 13px 20px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(8, 72, 72, .92);
+  border-bottom: 2px solid var(--brass-dark);
+  backdrop-filter: blur(6px);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--brass);
+  background: rgba(18, 128, 127, .45);
+  color: var(--cream);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+}
+.pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--brass);
+  background: rgba(255, 122, 69, .18);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: rgba(18, 128, 127, .45);
+  color: var(--cream);
+  border: 1.5px solid var(--brass);
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 16px 14px 48px;
+}
+.radio-card {
+  background: linear-gradient(180deg, var(--sec), var(--panel));
+  border: 3px solid var(--brass);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 243, 214, .25), var(--shadow);
+}
+.radio-card h2 {
+  font-size: 17px;
+  color: var(--cream);
+  margin-bottom: 10px;
+}
+.muted { color: var(--mut); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+.err {
+  background: rgba(255, 87, 34, .24);
+  border: 1.5px solid #FFAB91;
+  color: #FFF3D6;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  display: none;
+}
+.err.show { display: block; }
+
+.fixbar {
+  background: rgba(8, 72, 72, .85);
+  border: 1.5px dashed var(--brass);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; color: var(--brass); }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 4px 10px; font-size: 12px; box-shadow: none; }
+
+/* Poles banner */
+.poles {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.pole-box {
+  background: var(--bg-deep);
+  border: 2px solid var(--brass);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--cream);
+  min-height: 54px;
+  display: grid;
+  place-items: center;
+}
+.pole-arrow { color: var(--acc); font-weight: 800; font-size: 18px; }
+
+/* SVG Dial */
+.dial-wrap {
+  position: relative;
+  max-width: 420px;
+  margin: 0 auto 10px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dial-svg { width: 100%; height: auto; display: block; }
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--acc);
+  height: 32px;
+  cursor: pointer;
+}
+.freq-readout {
+  font-family: "Bungee", sans-serif;
+  font-size: 18px;
+  color: var(--acc);
+  min-width: 56px;
+  text-align: right;
+}
+
+/* Clue banner */
+.clue-box {
+  background: var(--cream);
+  color: var(--bg-deep);
+  border: 3px solid var(--brass);
+  border-radius: 14px;
+  padding: 12px 14px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.clue-box .lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--bg);
+}
+.clue-box .txt {
+  font-family: "Bungee", sans-serif;
+  font-size: clamp(18px, 5vw, 24px);
+  margin-top: 2px;
+}
+
+/* Scoreboard */
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.score-tile {
+  background: var(--bg-deep);
+  border: 2px solid var(--brass-dark);
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+}
+.score-tile.lead { border-color: var(--acc); }
+.score-val {
+  font-family: "Bungee", sans-serif;
+  font-size: 28px;
+  color: var(--acc);
+}
+
+/* Setup inputs */
+.stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.stepper b { font-family: "Bungee", sans-serif; font-size: 26px; min-width: 1.6em; text-align: center; color: var(--acc); }
+.stepper button { width: 44px; padding: 0; font-size: 20px; }
+.name-row { margin-bottom: 8px; }
+input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--brass-dark);
+  background: var(--bg-deep);
+  color: var(--cream);
+  font-size: 16px;
+  font-weight: 700;
+}
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4px; }
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 24, 24, .82);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--bg-deep);
+  border: 2px solid var(--brass);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(224, 185, 107, .3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to Party Games">← Games</a>
+  <span class="pill" id="phasePill">Retro Radio</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixBarMount"></div>
+  <div id="app"></div>
+</main>
+
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
+      <li><strong style="color:var(--cream)">Psychic Peek:</strong> One player secretly sees where the target band sits between two poles (like <em>Hot</em> to <em>Cold</em>).</li>
+      <li><strong style="color:var(--cream)">Give a Clue:</strong> Say or type a short phrase that points straight at that spot on the spectrum.</li>
+      <li><strong style="color:var(--cream)">Tune the Dial:</strong> The team debates and drags the orange radio needle to where they think the target is, then locks it in.</li>
+      <li><strong style="color:var(--cream)">Open the Shutter:</strong> Bullseye scores <strong>4</strong>, inner ring <strong>3</strong>, outer ring <strong>2</strong>. First team to 10 wins!</li>
+    </ol>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Radio Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="toggle-row">
+      <span>Sound Effects</span>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="toggle-row">
+      <span>Reduce Motion</span>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="full" id="btnRestart">Restart / New Broadcast</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.dial.save.v1";
+  const PREF_KEY = "partygames.dial.prefs.v1";
+  const PHASES = ["psychicPeek", "clue", "guessing", "reveal", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+
+  let actx = null;
+  function tone(f, d, t, v) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = t || "sine";
+      o.frequency.setValueAtTime(f, actx.currentTime);
+      g.gain.setValueAtTime(v || 0.06, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    click: () => tone(920, 0.025, "square", 0.025),
+    lock: () => { tone(180, 0.12, "triangle", 0.1); setTimeout(() => tone(130, 0.1, "sine", 0.09), 50); },
+    reveal: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.08), i * 95))
+  };
+
+  let game = null;
+  let names = ["Alex", "Jules", "Priya", "Owen"];
+  let options = { targetScore: 10, mode: "team", typedClue: true };
+  let fixtureMode = false;
+  let fixturePhase = "psychicPeek";
+  let fixtureData = null;
+
+  let gateFor = null;
+  let targetVisible = false;
+  let localDial = 50;
+  let lastClickStep = 50;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // Convert value 0..100 to angle in radians: 0 -> PI (left), 100 -> 0 (right)
+  function valToAngle(val) {
+    const clamped = Math.max(0, Math.min(100, val));
+    return Math.PI * (1 - clamped / 100);
+  }
+  function arcSector(cx, cy, r, v1, v2, fill) {
+    const a1 = valToAngle(Math.max(0, v1));
+    const a2 = valToAngle(Math.min(100, v2));
+    const x1 = cx + r * Math.cos(a1), y1 = cy - r * Math.sin(a1);
+    const x2 = cx + r * Math.cos(a2), y2 = cy - r * Math.sin(a2);
+    return `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}"/>`;
+  }
+
+  function renderDialSvg({ showTarget, target, dial, interactive }) {
+    const cx = 200, cy = 195, r = 160;
+    const t = typeof target === "number" ? target : 50;
+    const bands = showTarget ? `
+      ${arcSector(cx, cy, r, t - 16, t + 16, "#E0B96B")}
+      ${arcSector(cx, cy, r, t - 9, t + 9, "#FF9F5A")}
+      ${arcSector(cx, cy, r, t - 3, t + 3, "#FF5722")}
+    ` : `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy} Z" fill="#0B4F4F"/>`;
+
+    // Tick marks every 5 units
+    let ticks = "";
+    for (let v = 0; v <= 100; v += 5) {
+      const a = valToAngle(v);
+      const inner = v % 10 === 0 ? r - 18 : r - 10;
+      const x1 = cx + inner * Math.cos(a), y1 = cy - inner * Math.sin(a);
+      const x2 = cx + (r - 2) * Math.cos(a), y2 = cy - (r - 2) * Math.sin(a);
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${showTarget ? "#084848" : "#BFE3DE"}" stroke-width="${v % 10 === 0 ? 2.5 : 1.2}" opacity="0.7"/>`;
+    }
+
+    const na = valToAngle(dial);
+    const nx = cx + (r - 12) * Math.cos(na), ny = cy - (r - 12) * Math.sin(na);
+
+    return `<div class="dial-wrap" id="dialWrap" data-interactive="${interactive ? "1" : "0"}">
+      <svg class="dial-svg" viewBox="0 0 400 215" role="img" aria-label="Radio dial set to ${Math.round(dial)} out of 100">
+        <!-- Brass outer bezel -->
+        <path d="M 24 195 A 176 176 0 0 1 376 195 Z" fill="#E0B96B" stroke="#8C6A29" stroke-width="4"/>
+        <!-- Glowing cream scale face -->
+        <path d="M 40 195 A 160 160 0 0 1 360 195 Z" fill="#FFF3D6"/>
+        ${bands}
+        ${ticks}
+        <!-- Inner dial arc border -->
+        <path d="M 40 195 A 160 160 0 0 1 360 195" fill="none" stroke="#8C6A29" stroke-width="3"/>
+        <!-- Orange radio needle -->
+        <line id="needleLine" x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#FF5722" stroke-width="6" stroke-linecap="round"/>
+        <line id="needleHi" x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#FFF3D6" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+        <!-- Center brass hub -->
+        <circle cx="${cx}" cy="${cy}" r="18" fill="#E0B96B" stroke="#084848" stroke-width="4"/>
+        <circle cx="${cx}" cy="${cy}" r="6" fill="#084848"/>
+        <!-- Base bar -->
+        <rect x="20" y="193" width="360" height="14" rx="7" fill="#084848" stroke="#E0B96B" stroke-width="2"/>
+      </svg>
+    </div>`;
+  }
+
+  function saveLocal() { if (game) try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "psychicPeek" || pub.phase === "clue") {
+      return game.view(pub.psychic);
+    }
+    return pub;
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      if (action.type === "setDial") {
+        fixtureData.dial = action.value;
+        return;
+      }
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const prev = game.view(null);
+      const events = game.act(p, action);
+      saveLocal();
+      (events || []).forEach(ev => {
+        if (ev.type === "locked") sfx.lock();
+        if (ev.type === "revealed") sfx.reveal();
+      });
+      const next = game.view(null);
+      if (next.phase === "psychicPeek" && prev.phase !== "psychicPeek") {
+        gateFor = next.psychic;
+        targetVisible = false;
+      } else if (action.type !== "setDial") {
+        gateFor = null;
+      }
+      if (typeof next.dial === "number") localDial = next.dial;
+      if (action.type !== "setDial") render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move isn't allowed.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    targetVisible = false;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      localDial = typeof fixtureData.dial === "number" ? fixtureData.dial : 50;
+      gateFor = (phase === "psychicPeek") ? fixtureData.psychic : null;
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function bindDialDragging(pIndex) {
+    const wrap = document.getElementById("dialWrap");
+    const slider = document.getElementById("dialSlider");
+    const readout = document.getElementById("freqReadout");
+    if (!wrap || wrap.dataset.interactive !== "1") return;
+
+    function updateVisual(val) {
+      localDial = Math.max(0, Math.min(100, Math.round(val)));
+      const a = valToAngle(localDial);
+      const nx = 200 + 148 * Math.cos(a), ny = 195 - 148 * Math.sin(a);
+      const l1 = document.getElementById("needleLine");
+      const l2 = document.getElementById("needleHi");
+      if (l1) { l1.setAttribute("x2", nx.toFixed(1)); l1.setAttribute("y2", ny.toFixed(1)); }
+      if (l2) { l2.setAttribute("x2", nx.toFixed(1)); l2.setAttribute("y2", ny.toFixed(1)); }
+      if (slider) slider.value = String(localDial);
+      if (readout) readout.textContent = localDial + "%";
+      if (Math.abs(localDial - lastClickStep) >= 4) { sfx.click(); lastClickStep = localDial; }
+      doAct(pIndex, { type: "setDial", value: localDial });
+    }
+
+    function fromPointer(e) {
+      const rect = wrap.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 400;
+      const y = ((e.clientY - rect.top) / rect.height) * 215;
+      const dx = x - 200, dy = Math.max(1, 195 - y);
+      const ang = Math.atan2(dy, dx); // 0 right .. PI left
+      const val = (1 - ang / Math.PI) * 100;
+      updateVisual(val);
+    }
+
+    let dragging = false;
+    wrap.addEventListener("pointerdown", e => { dragging = true; wrap.setPointerCapture(e.pointerId); fromPointer(e); });
+    wrap.addEventListener("pointermove", e => { if (dragging) fromPointer(e); });
+    wrap.addEventListener("pointerup", () => { dragging = false; });
+    if (slider) slider.addEventListener("input", () => updateVisual(+slider.value));
+  }
+
+  function renderScores(scores) {
+    if (!scores || !scores.length) return "";
+    const maxS = Math.max(...scores);
+    return `<div class="score-grid">
+      ${scores.map((s, i) => `
+        <div class="score-tile ${s === maxS && s > 0 ? "lead" : ""}">
+          <div class="small muted">${options.mode === "coop" ? "Co-op Score" : "Team " + (i + 1)}</div>
+          <div class="score-val">${s}</div>
+        </div>`).join("")}
+    </div>`;
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Retro Radio";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dial";
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:10px">
+        <h1 style="font-size:clamp(30px,9vw,46px);color:var(--cream);text-shadow:0 4px 16px rgba(0,0,0,.45)">Spectrum Dial</h1>
+        <p class="muted" style="margin:6px auto 12px;max-width:38ch">One psychic sees the hidden frequency. One clue gets the team on the same wavelength.</p>
+      </div>
+      ${renderDialSvg({ showTarget: true, target: 68, dial: 64, interactive: false })}
+
+      <div class="radio-card">
+        <h2>Broadcast Crew (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+          <span class="small muted">4 to 12 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="radio-card">
+        <h2>Station Settings</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optMode">Mode</label>
+            <select id="optMode">
+              <option value="team" ${options.mode === "team" ? "selected" : ""}>2 Teams</option>
+              <option value="coop" ${options.mode === "coop" ? "selected" : ""}>Co-op High Score</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optTarget">Target Score</label>
+            <select id="optTarget">
+              <option value="8" ${options.targetScore === 8 ? "selected" : ""}>8 pts</option>
+              <option value="10" ${options.targetScore === 10 ? "selected" : ""}>10 pts</option>
+              <option value="15" ${options.targetScore === 15 ? "selected" : ""}>15 pts</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Tune In &amp; Start</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase from fixtures.</p>`}
+    `;
+    document.getElementById("decP").onclick = () => { if (names.length > 4) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 12) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optMode").onchange = e => { options.mode = e.target.value; };
+    document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        gateFor = game.view(null).psychic || 0;
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("psychicPeek");
+  }
+
+  function renderGate(psychicIdx) {
+    const who = names[psychicIdx] || ("Player " + (psychicIdx + 1));
+    $pill.textContent = "Pass to Psychic";
+    $app.innerHTML = `
+      <div class="radio-card center" style="padding:28px 18px">
+        <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px">Pass the radio to the Psychic</p>
+        <h2 style="font-size:clamp(28px,8vw,40px);color:var(--acc);margin-bottom:10px">${esc(who)}</h2>
+        <p class="muted" style="margin:0 0 22px">Make sure teammates aren't looking at the screen before opening the shutter.</p>
+        <button class="full" id="btnUnlock">I'm ${esc(who)} — Peek at Target</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
+  }
+
+  function renderView(v) {
+    const pname = i => names[i] || ("Player " + (i + 1));
+    const poles = v.poles || ["Left", "Right"];
+
+    if (gateFor != null && v.phase === "psychicPeek") {
+      renderGate(gateFor);
+      return;
+    }
+
+    $pill.textContent = v.phase;
+
+    const polesHtml = `
+      <div class="poles">
+        <div class="pole-box">${esc(poles[0])}</div>
+        <div class="pole-arrow">◀ ▶</div>
+        <div class="pole-box">${esc(poles[1])}</div>
+      </div>`;
+
+    if (v.phase === "psychicPeek") {
+      $app.innerHTML = `
+        <div class="radio-card">
+          <p class="small muted center" style="margin:0 0 10px">Psychic: <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong></p>
+          ${polesHtml}
+          ${renderDialSvg({ showTarget: targetVisible, target: v.target, dial: v.target || 50, interactive: false })}
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <button class="ghost full" id="btnPeek">${targetVisible ? "Close Shutter (Hide Target)" : "Open Shutter (Peek at Target)"}</button>
+            <button class="full" id="btnSeen">Got It — Lock Shutter &amp; Give Clue</button>
+          </div>
+        </div>`;
+      document.getElementById("btnPeek").onclick = () => { targetVisible = !targetVisible; render(); };
+      document.getElementById("btnSeen").onclick = () => doAct(v.psychic, { type: "seen" });
+      return;
+    }
+
+    if (v.phase === "clue") {
+      $app.innerHTML = `
+        <div class="radio-card">
+          <h2>Give Your Clue</h2>
+          <p class="small muted">Psychic <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong> — type a short clue or say it out loud to the team.</p>
+          ${polesHtml}
+          <label class="fld" for="clueInp">Clue phrase (optional if spoken)</label>
+          <input type="text" id="clueInp" maxlength="60" placeholder="e.g. Roasted garlic & basil">
+          <div style="display:grid;gap:10px;margin-top:14px">
+            <button class="full" id="btnSendClue">Send Clue &amp; Hand Over Dial</button>
+            <button class="ghost full" id="btnSpoken">I Said It Out Loud — Hand Over Dial</button>
+          </div>
+        </div>`;
+      const inp = document.getElementById("clueInp");
+      document.getElementById("btnSendClue").onclick = () => doAct(v.psychic, { type: "clue", text: inp.value.trim() });
+      document.getElementById("btnSpoken").onclick = () => doAct(v.psychic, { type: "clue", text: "" });
+      return;
+    }
+
+    if (v.phase === "guessing") {
+      $app.innerHTML = `
+        ${renderScores(v.scores)}
+        <div class="radio-card">
+          ${v.clue ? `<div class="clue-box"><div class="lbl">${esc(pname(v.psychic))}'s Clue</div><div class="txt">"${esc(v.clue)}"</div></div>` : ""}
+          ${polesHtml}
+          ${renderDialSvg({ showTarget: false, target: 50, dial: localDial, interactive: true })}
+          <div class="slider-row">
+            <input type="range" id="dialSlider" min="0" max="100" value="${localDial}" aria-label="Dial position">
+            <span class="freq-readout" id="freqReadout">${localDial}%</span>
+          </div>
+          <p class="small muted center" style="margin:0 0 12px">Drag the needle or slide the tuner, then lock it in!</p>
+          <button class="full" id="btnLock">Lock In Dial</button>
+        </div>`;
+      bindDialDragging(0);
+      document.getElementById("btnLock").onclick = () => { sfx.lock(); doAct(0, { type: "lock" }); };
+      return;
+    }
+
+    if (v.phase === "reveal" || v.phase === "over") {
+      const isOver = v.phase === "over";
+      const rev = v.reveal || { target: v.target || 50, points: 0 };
+      $app.innerHTML = `
+        <div class="radio-card center">
+          <span class="pill">${isOver ? "Final Broadcast" : "Shutter Open!"}</span>
+          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--acc);margin:8px 0 4px">
+            ${rev.points === 4 ? "BULLSEYE! +4 PTS" : rev.points > 0 ? `+${rev.points} POINTS!` : "Missed the Band (0 pts)"}
+          </h2>
+          ${v.clue ? `<p class="small muted" style="margin:0 0 12px">Clue: <strong style="color:var(--cream)">"${esc(v.clue)}"</strong></p>` : ""}
+          ${polesHtml}
+          ${renderDialSvg({ showTarget: true, target: rev.target, dial: v.dial, interactive: false })}
+          <p class="small muted">Target was <strong>${rev.target}%</strong> · Your dial landed at <strong>${v.dial}%</strong></p>
+        </div>
+        ${renderScores(v.scores)}
+        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>
+      `;
+      document.getElementById("btnNext").onclick = () => {
+        if (isOver && game) { game.restart(); saveLocal(); gateFor = game.view(null).psychic || 0; render(); }
+        else doAct(0, { type: "next" });
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
+    closeSheet("settingsSheet"); render();
+  };
+
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dial") {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

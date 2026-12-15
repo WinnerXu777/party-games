@@ -1,0 +1,28 @@
+{
+  "phase": "over",
+  "round": 7,
+  "totalRounds": 7,
+  "me": 0,
+  "turn": 0,
+  "question": {
+    "q": "How many keys are on a standard grand piano?",
+    "unit": "keys"
+  },
+  "submitted": [true, true, true, true],
+  "slots": [
+    { "id": "low", "label": "All Too High", "value": null, "authors": [], "odds": 6 },
+    { "id": "s0", "label": "76", "value": 76, "authors": [3], "odds": 3 },
+    { "id": "s1", "label": "88", "value": 88, "authors": [0], "odds": 2 },
+    { "id": "s2", "label": "96", "value": 96, "authors": [1, 2], "odds": 3 }
+  ],
+  "bets": [
+    { "player": 0, "slotId": "s1", "amount": 2 },
+    { "player": 1, "slotId": "s1", "amount": 2 },
+    { "player": 2, "slotId": "s2", "amount": 2 },
+    { "player": 3, "slotId": "s0", "amount": 2 }
+  ],
+  "answer": 88,
+  "winningSlot": "s1",
+  "deltas": [7, 4, 0, 0],
+  "chips": [34, 27, 19, 14]
+}

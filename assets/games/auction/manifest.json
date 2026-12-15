@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "game": "Blind Auction",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/auction/generated",
+  "raw_dir": "assets/games/auction/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A gilded 1920s Art-Deco midnight auction house: deep navy velvet, brushed gold geometric sunburst lines, champagne cream highlights, and warm chandelier glow. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #141824, #F5E9D3, #D4AF37 and #242B3D.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "auction_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Blind Auction\" spelled exactly, in gilded Cinzel Art-Deco lettering, over a bold illustration of a golden auction gavel striking a velvet pedestal with a glowing mystery crate and gold coins. Deep navy #141824 background with gold sunburst rays. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "auction_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Blind Auction\" in ornate Art-Deco Cinzel serif style, brushed gold #D4AF37 and champagne cream #F5E9D3 with crisp geometric bevels. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "auction_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: a 1920s Art-Deco auction hall interior in deep navy #141824 and slate #242B3D, subtle gold geometric corner filigree and faint overhead spotlight beam. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "auction_gavel",
+      "path": "gavel.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A polished mahogany and gold-banded Art-Deco auctioneer gavel with matching sound block, angled dynamically. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Gavel strike reveal icon."
+    },
+    {
+      "id": "auction_paddle",
+      "path": "paddle.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "An ornate Art-Deco bidder paddle made of cream ivory and brushed gold rim with geometric fan motif, blank center without numbers. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Bidding phase icon."
+    },
+    {
+      "id": "auction_crate",
+      "path": "crate.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A mysterious locked Art-Deco steamer trunk crate bound in brass straps with a single golden question mark emblem on the lid, stylized game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Mystery crate lot icon."
+    },
+    {
+      "id": "auction_relic",
+      "path": "relic.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A spooky cursed Art-Deco obsidian goblet wrapped in tarnished gold filigree with an eerie crimson gem in the center, stylized game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Cursed relic lot icon."
+    },
+    {
+      "id": "auction_coins",
+      "path": "coins.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A neat stack of gleaming Art-Deco embossed gold coins with starburst facets, stylized game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Coin purse icon."
+    }
+  ]
+}

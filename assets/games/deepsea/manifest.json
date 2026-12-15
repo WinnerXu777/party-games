@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "game": "Deep Sea Greed",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/deepsea/generated",
+  "raw_dir": "assets/games/deepsea/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A Jules Verne brass diving-bell expedition: deep abyssal ocean navy, bioluminescent aqua bubbles, riveted polished brass helmets and pressure gauges, glowing golden seafloor ruins. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #091E2C, #DDF3F5, #F4B942 and #12384F.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "deepsea_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Deep Sea Greed\" spelled exactly, in chunky riveted Bungee-style brass gold (#F4B942) lettering, over a bold underwater illustration of a vintage riveted brass submarine tethered by air hoses to two deep-sea divers reaching for glowing golden treasure relics on a dark ocean trench (#091E2C) with rising aqua bubbles (#DDF3F5). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "deepsea_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Deep Sea Greed\" in chunky stenciled Bungee-style lettering, riveted brass gold (#F4B942) with glowing aqua (#DDF3F5) bubble highlights and dark navy (#091E2C) outline. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "deepsea_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: deep ocean trench abyss (#091E2C) with faint sunbeams fading from the top, tiny drifting bioluminescent bubbles along the edges, and subtle riveted brass porthole trim at the corners. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "deepsea_sub",
+      "path": "submarine.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [384, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A chunky retro riveted brass and steel deep-sea exploration submarine with glowing aqua glass portholes and a small periscope, stylized 2D game sprite. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Home base at top of dive path."
+    },
+    {
+      "id": "deepsea_helmet",
+      "path": "diver_helmet.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A classic brass vintage deep-sea diving helmet with a round glowing aqua glass faceplate and bolted collar, stylized 2D game token icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Diver pawn icon."
+    },
+    {
+      "id": "deepsea_tiles",
+      "path": "treasure_tiles.png",
+      "tier": 2,
+      "kind": "strip",
+      "size": [1024, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A horizontal sprite sheet of exactly 4 underwater ancient stone treasure relics in one row, evenly spaced: triangle (shallow), square (mid), pentagon (deep), hexagon (abyss), progressing from pale aqua stone to glowing gold-inlaid obsidian. Aspect 4:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Four depth-tier treasure tiles.",
+      "frames": 4,
+      "align": "center"
+    },
+    {
+      "id": "deepsea_gauge",
+      "path": "oxygen_gauge.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round brass submarine oxygen pressure dial with an aqua face, warning red zone, and brass pointer needle, no letters or numbers, stylized 2D game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Oxygen tank badge."
+    }
+  ]
+}

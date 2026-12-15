@@ -1,0 +1,33 @@
+{
+  "phase": "over",
+  "me": 0,
+  "turn": 0,
+  "others": [
+    { "player": 1, "hand": [] },
+    { "player": 2, "hand": [] },
+    { "player": 3, "hand": [] }
+  ],
+  "myHint": [],
+  "fireworks": {
+    "pink": 5,
+    "gold": 5,
+    "cyan": 4,
+    "green": 4,
+    "violet": 5
+  },
+  "hintTokens": 3,
+  "fuses": 2,
+  "deckSize": 0,
+  "discard": [
+    { "colour": "pink", "number": 1 },
+    { "colour": "gold", "number": 2 },
+    { "colour": "cyan", "number": 5 },
+    { "colour": "green", "number": 5 }
+  ],
+  "log": [
+    "Sora played Violet 5 — Violet firework complete! (+1 hint)",
+    "Haruto played Pink 5 — Pink firework complete! (+1 hint)",
+    "Final sky lit! Total score: 23 / 25."
+  ],
+  "score": 23
+}

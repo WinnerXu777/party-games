@@ -1,0 +1,16 @@
+{
+  "phase": "guessing",
+  "psychic": 0,
+  "poles": [
+    "Bad pizza topping",
+    "Great pizza topping"
+  ],
+  "clue": "Roasted garlic & basil",
+  "dial": 68,
+  "locked": false,
+  "reveal": null,
+  "scores": [
+    4,
+    3
+  ]
+}

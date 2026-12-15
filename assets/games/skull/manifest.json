@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "game": "Skull & Rose",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/skull/generated",
+  "raw_dir": "assets/games/skull/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "An opulent gilded botanical midnight parlor: deep plum velvet (#1C1427), warm ivory cream (#F9EFE6), velvety crimson rose petals (#E05263), royal amethyst (#35234A), and antique gold filigree linework. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "skull_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Skull & Rose\" spelled exactly, in dramatic Abril Fatface-style ivory (#F9EFE6) and crimson-rose (#E05263) lettering, over a bold gilded botanical illustration of two ornate round coasters overlapping — one blooming crimson rose, one stylized golden-ivory skull ringed with thorns — set on deep plum velvet (#1C1427). Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "skull_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Skull & Rose\" in high-contrast Abril Fatface display serif style, warm ivory (#F9EFE6) with crimson rose (#E05263) ampersand and delicate gold botanical vine flourishes. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "skull_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: deep plum midnight velvet (#1C1427) with subtle baroque botanical damask vine motifs in royal amethyst (#35234A) and delicate gold filigree framing the outer corners. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "skull_coaster_rose",
+      "path": "coaster_rose.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round ornate botanical tabletop coaster featuring a blooming crimson rose (#E05263) in full detail framed by gold filigree petals on warm ivory (#F9EFE6), top-down view, stylized 2D game token. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Rose coaster face."
+    },
+    {
+      "id": "skull_coaster_skull",
+      "path": "coaster_skull.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A round ornate botanical tabletop coaster featuring a stylized friendly Day-of-the-Dead inspired gilded ivory skull ringed with dark plum leaves and gold filigree on deep amethyst (#35234A), top-down view, stylized 2D game token. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Skull coaster face."
+    },
+    {
+      "id": "skull_coaster_back",
+      "path": "coaster_back.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The reverse face-down side of a round royal amethyst (#35234A) tabletop coaster with symmetrical gold botanical mandala scrollwork, no text, top-down view, stylized 2D game token. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Face-down coaster."
+    },
+    {
+      "id": "skull_mat",
+      "path": "gilded_mat.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [320, 320],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A square decorative plum velvet player mat with ornate antique gold botanical corner flourishes and a centered circular coaster outline, top-down view, no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Player coaster mat."
+    }
+  ]
+}

@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blind Hand — Night Fireworks</title>
+<meta name="description" content="A co-op card game where you see everyone's cards except your own and give hints to build fireworks together.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Blind Hand — Theme: Night Fireworks (deep navy sky, paper lanterns, pink/gold/cyan/green/violet bursts, soft bokeh) */
+:root {
+  --sky: #0B1030;
+  --sky-deep: #06091E;
+  --sky-card: #141B47;
+  --sky-border: #2B3674;
+  --text: #F4F1FF;
+  --text-dim: #A6B0DC;
+  --pink: #FF5E7E;
+  --gold: #FFD166;
+  --cyan: #38E8FF;
+  --green: #4ADE80;
+  --violet: #B388FF;
+  --shadow: 0 12px 28px rgba(3, 5, 18, 0.65);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(240px 240px at 14% 12%, rgba(255, 94, 126, 0.16), transparent 70%),
+    radial-gradient(280px 280px at 88% 18%, rgba(255, 209, 102, 0.14), transparent 72%),
+    radial-gradient(300px 300px at 50% 85%, rgba(56, 232, 255, 0.10), transparent 70%),
+    linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%);
+  color: var(--text);
+  font: 600 16px/1.45 "Nunito", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .fest {
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+button, input, select { font-family: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 209, 102, 0.7);
+  background: linear-gradient(180deg, #FF7592, var(--pink));
+  color: #16091A;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 16px rgba(255, 94, 126, 0.35);
+  transition: transform 0.14s ease, filter 0.15s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.08); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button.gold {
+  background: linear-gradient(180deg, #FFE08E, #EAB43B);
+  color: #1A1205;
+  border-color: #FFF0BE;
+  box-shadow: 0 4px 16px rgba(255, 209, 102, 0.32);
+}
+button.ghost {
+  background: rgba(20, 27, 71, 0.82);
+  color: var(--text);
+  border-color: var(--sky-border);
+  box-shadow: none;
+}
+button.ghost:hover:not(:disabled) { border-color: var(--gold); }
+button.full { width: 100%; font-size: 16px; padding: 13px 20px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(11, 16, 48, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1.5px solid var(--sky-border);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 209, 102, 0.45);
+  background: rgba(255, 209, 102, 0.1);
+  color: var(--gold);
+  text-decoration: none;
+  font-family: "Fredoka", sans-serif;
+  font-size: 14px;
+}
+.pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 94, 126, 0.65);
+  background: rgba(255, 94, 126, 0.16);
+  color: #FFD2DC;
+  font-family: "Fredoka", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: rgba(20, 27, 71, 0.85);
+  color: var(--gold);
+  border: 1.5px solid var(--sky-border);
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 16px 14px 56px;
+}
+
+.sky-panel {
+  background: linear-gradient(180deg, rgba(20, 27, 71, 0.92), rgba(11, 16, 48, 0.96));
+  border: 1.5px solid var(--sky-border);
+  border-radius: 18px;
+  padding: 15px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.sky-panel h2 {
+  font-size: 18px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.muted { color: var(--text-dim); }
+.small { font-size: 13px; }
+.center { text-align: center; }
+
+.err {
+  background: rgba(255, 94, 126, 0.22);
+  border: 1.5px solid var(--pink);
+  color: #FFE4EA;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  display: none;
+}
+.err.show { display: block; }
+
+.last-banner {
+  background: linear-gradient(90deg, rgba(255, 94, 126, 0.28), rgba(255, 209, 102, 0.24));
+  border: 1.5px solid var(--gold);
+  color: #FFF4D4;
+  padding: 10px 14px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: 15px;
+}
+
+.fixbar {
+  background: rgba(11, 16, 48, 0.92);
+  border: 1.5px dashed var(--gold);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 8px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 4px 10px; font-size: 12px; box-shadow: none; }
+
+/* Status HUD */
+.hud-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.hud-box {
+  background: rgba(20, 27, 71, 0.85);
+  border: 1.5px solid var(--sky-border);
+  border-radius: 14px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.hud-val { font-family: "Fredoka", sans-serif; font-size: 20px; color: var(--text); line-height: 1.1; }
+.hud-lbl { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+/* Fireworks Rising Columns */
+.fw-columns {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.fw-col {
+  background: rgba(6, 9, 30, 0.65);
+  border: 1.5px solid var(--sky-border);
+  border-radius: 14px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.fw-pips {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  width: 100%;
+  padding: 0 6px;
+}
+.fw-step {
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.fw-step.lit {
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 10px currentColor;
+}
+.fw-num {
+  font-family: "Fredoka", sans-serif;
+  font-size: 17px;
+  line-height: 1;
+}
+.fw-name { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); }
+
+/* Other Players' Hands (face-up outward cards) */
+.teammate-row {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(43, 54, 116, 0.7);
+}
+.teammate-row:last-child { border-bottom: none; padding-bottom: 0; }
+.tm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tm-name { font-family: "Fredoka", sans-serif; font-size: 16px; }
+.tm-hint-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.cards-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fw-card {
+  width: 64px;
+  height: 92px;
+  border-radius: 11px;
+  border: 2px solid currentColor;
+  background: rgba(11, 16, 48, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  position: relative;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.fw-card .fnum {
+  font-family: "Fredoka", sans-serif;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text);
+}
+.fw-card .fcol {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.know-pips {
+  display: flex;
+  gap: 3px;
+}
+.know-dot {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  font-weight: 800;
+}
+.know-dot.on {
+  background: var(--gold);
+  color: #160F04;
+}
+
+/* My Blind Hand (NEVER shows true card identity — ONLY hint pips!) */
+.my-hand-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.blind-card-btn {
+  width: 72px;
+  height: 106px;
+  min-height: 106px;
+  padding: 6px;
+  border-radius: 13px;
+  border: 2px solid var(--sky-border);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 209, 102, 0.14), transparent 60%),
+    linear-gradient(160deg, #1E2761, #0E143B);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.blind-card-btn.selected {
+  transform: translateY(-8px);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.45), 0 10px 22px rgba(0, 0, 0, 0.6);
+}
+.slot-lbl { font-size: 11px; color: var(--text-dim); font-weight: 800; }
+.hint-num-big {
+  font-family: "Fredoka", sans-serif;
+  font-size: 28px;
+  line-height: 1;
+}
+.hint-col-pill {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.confirm-bar {
+  background: rgba(6, 9, 30, 0.85);
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 8px;
+}
+.action-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Move Log & Discards */
+.log-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+}
+.log-list li {
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(43, 54, 116, 0.7);
+  color: var(--text-dim);
+}
+.log-list li:last-child { border-bottom: none; }
+.discard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.d-chip {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  background: rgba(6, 9, 30, 0.75);
+}
+
+/* Finale Fireworks */
+.finale-stage {
+  position: relative;
+  height: 120px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.burst {
+  animation: burstPulse 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes burstPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.82; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* Setup inputs */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0 12px;
+}
+.stepper b { font-size: 26px; min-width: 36px; text-align: center; font-family: "Fredoka", sans-serif; color: var(--gold); }
+.name-row { margin-bottom: 8px; }
+.name-row input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--sky-border);
+  background: rgba(6, 9, 30, 0.8);
+  color: var(--text);
+  font-size: 15px;
+}
+.opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+label.fld { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--sky-border);
+  background: rgba(6, 9, 30, 0.88);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Hint Picker Sheet */
+.hint-choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.hint-opt-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(6, 9, 30, 0.85);
+  color: var(--text);
+  border: 2px solid var(--sky-border);
+  box-shadow: none;
+}
+.hint-opt-btn.selected {
+  border-color: var(--gold);
+  background: rgba(255, 209, 102, 0.2);
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 6, 20, 0.8);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #172052, #0B1030);
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sheet ul { padding-left: 20px; margin: 8px 0 0; }
+.sheet li { margin-bottom: 8px; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sky-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to all games">← Games</a>
+  <span class="pill" id="phasePill">Night Sky</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixBarMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle" style="color:var(--gold)">How to Play Blind Hand</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <p class="muted small" style="margin-top:0">Work together to build 5 coloured fireworks from 1 to 5 — without ever seeing your own cards!</p>
+    <ul>
+      <li><strong>Outward Hands:</strong> You see every teammate's cards, but your own hand stays hidden. You only see the hints teammates have given you.</li>
+      <li><strong>On Your Turn, Choose One Action:</strong>
+        <ul>
+          <li><strong>Give a Hint:</strong> Spend 1 Hint Token to point to all cards of one <em>colour</em> or one <em>number</em> in a teammate's hand.</li>
+          <li><strong>Discard a Card:</strong> Discard one of your own cards to regain 1 Hint Token and draw a replacement.</li>
+          <li><strong>Play a Card:</strong> Launch one of your cards onto its firework column (must be the next number in sequence, 1 → 5).</li>
+        </ul>
+      </li>
+      <li><strong>Fuses:</strong> A misplayed card costs 1 Fuse. Lose all 3 fuses and the show ends! Completing a 5 restores 1 Hint Token.</li>
+      <li><strong>Finale:</strong> When the deck runs dry, everyone gets one final turn. Your team score is the sum of all five firework heights (max 25).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle" style="color:var(--gold)">Festival Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="setting-row">
+      <span>Firework Sound Effects</span>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="setting-row">
+      <span>Reduced Motion</span>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="full" id="btnRestart">New Show / Restart</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hint Picker Sheet -->
+<div class="sheet-backdrop" id="hintSheet" role="dialog" aria-modal="true" aria-labelledby="hintSheetTitle">
+  <div class="sheet" id="hintSheetBody"></div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.blind.save.v1";
+  const PREF_KEY = "partygames.blind.prefs.v1";
+  const PHASES = ["playing", "lastRound", "over"];
+  const COLOURS = [
+    { id: "pink", label: "Pink", hex: "#FF5E7E" },
+    { id: "gold", label: "Gold", hex: "#FFD166" },
+    { id: "cyan", label: "Cyan", hex: "#38E8FF" },
+    { id: "green", label: "Green", hex: "#4ADE80" },
+    { id: "violet", label: "Violet", hex: "#B388FF" }
+  ];
+  const COLOUR_HEX = {
+    pink: "#FF5E7E", red: "#FF5E7E",
+    gold: "#FFD166", yellow: "#FFD166",
+    cyan: "#38E8FF", blue: "#38E8FF",
+    green: "#4ADE80",
+    violet: "#B388FF", purple: "#B388FF", white: "#F4F1FF"
+  };
+
+  let prefs = { sound: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  // Web Audio SFX (firework_launch, firework_burst, fuse_hiss, hint_ping, discard_whoosh, finale)
+  let actx = null;
+  function tone(f, d, type, vol, delay) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(vol || 0.08, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      o.connect(g);
+      g.connect(actx.destination);
+      o.start(t0);
+      o.stop(t0 + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    firework_launch: () => { [280, 420, 660].forEach((f, i) => tone(f, 0.1, "sine", 0.07, i * 0.05)); },
+    firework_burst: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.06)); },
+    fuse_hiss: () => { tone(180, 0.22, "sawtooth", 0.07, 0); tone(125, 0.28, "sawtooth", 0.07, 0.14); },
+    hint_ping: () => { tone(660, 0.12, "sine", 0.08, 0); tone(880, 0.16, "triangle", 0.07, 0.08); },
+    discard_whoosh: () => { tone(310, 0.09, "sine", 0.06, 0); tone(210, 0.12, "sine", 0.05, 0.05); },
+    finale: () => { [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.28, "triangle", 0.08, i * 0.11)); }
+  };
+
+  let game = null;
+  let names = ["Haruto", "Ren", "Sora", "Mei"];
+  let options = { colours: 5, hintTokens: 8, fuses: 3 };
+  let fixtureMode = false;
+  let fixturePhase = "playing";
+  let fixtureData = null;
+
+  let gateFor = null;
+  let selectedSlot = null;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(i) {
+    return names[i] || ("Player " + (i + 1));
+  }
+  function colHex(c) {
+    return COLOUR_HEX[String(c || "").toLowerCase()] || "#F4F1FF";
+  }
+
+  function scoreTier(score) {
+    if (score >= 25) return { title: "Legendary Sky Symphony!", desc: "Every single firework reached 5 — a flawless festival night!" };
+    if (score >= 21) return { title: "Master Pyrotechnicians", desc: "The crowd is on its feet cheering beneath a dazzling sky." };
+    if (score >= 16) return { title: "Festival Crowd Pleaser", desc: "A bright, memorable show that lit up the whole harbor." };
+    if (score >= 11) return { title: "Village Lanterns", desc: "A warm, cheerful display with plenty of sparks." };
+    if (score >= 6) return { title: "Sparkler Show", desc: "A modest twinkle — time to sharpen those hints!" };
+    return { title: "Damp Squib", desc: "The fuses fizzled early, but next show will soar!" };
+  }
+
+  function lanternSvg(size) {
+    const s = size || 72;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 80 80" aria-hidden="true">
+      <line x1="40" y1="4" x2="40" y2="16" stroke="#FFD166" stroke-width="2.5"/>
+      <rect x="28" y="14" width="24" height="6" rx="3" fill="#FFD166"/>
+      <ellipse cx="40" cy="42" rx="22" ry="24" fill="#FF5E7E" stroke="#FFD166" stroke-width="2.5"/>
+      <ellipse cx="40" cy="42" rx="11" ry="23" fill="none" stroke="#FFD166" stroke-width="1.5" opacity="0.7"/>
+      <rect x="30" y="64" width="20" height="5" rx="2.5" fill="#FFD166"/>
+      <line x1="40" y1="69" x2="40" y2="77" stroke="#FFD166" stroke-width="2"/>
+    </svg>`;
+  }
+
+  function fireworkFinaleSvg() {
+    return `<svg class="burst" width="240" height="110" viewBox="0 0 240 110" aria-hidden="true">
+      <g stroke-width="2.5" stroke-linecap="round">
+        <g transform="translate(55,55)" stroke="#FF5E7E">
+          <line x1="0" y1="-26" x2="0" y2="-10"/><line x1="0" y1="10" x2="0" y2="26"/>
+          <line x1="-26" y1="0" x2="-10" y2="0"/><line x1="10" y1="0" x2="26" y2="0"/>
+          <line x1="-18" y1="-18" x2="-7" y2="-7"/><line x1="7" y1="7" x2="18" y2="18"/>
+          <line x1="18" y1="-18" x2="7" y2="-7"/><line x1="-7" y1="7" x2="-18" y2="18"/>
+          <circle cx="0" cy="0" r="4" fill="#FFD166" stroke="none"/>
+        </g>
+        <g transform="translate(122,42)" stroke="#FFD166">
+          <line x1="0" y1="-32" x2="0" y2="-12"/><line x1="0" y1="12" x2="0" y2="32"/>
+          <line x1="-32" y1="0" x2="-12" y2="0"/><line x1="12" y1="0" x2="32" y2="0"/>
+          <line x1="-22" y1="-22" x2="-9" y2="-9"/><line x1="9" y1="9" x2="22" y2="22"/>
+          <line x1="22" y1="-22" x2="9" y2="-9"/><line x1="-9" y1="9" x2="-22" y2="22"/>
+          <circle cx="0" cy="0" r="5" fill="#FF5E7E" stroke="none"/>
+        </g>
+        <g transform="translate(186,58)" stroke="#38E8FF">
+          <line x1="0" y1="-24" x2="0" y2="-9"/><line x1="0" y1="9" x2="0" y2="24"/>
+          <line x1="-24" y1="0" x2="-9" y2="0"/><line x1="9" y1="0" x2="24" y2="0"/>
+          <line x1="-17" y1="-17" x2="-6" y2="-6"/><line x1="6" y1="6" x2="17" y2="17"/>
+          <line x1="17" y1="-17" x2="6" y2="-6"/><line x1="-6" y1="6" x2="-17" y2="17"/>
+          <circle cx="0" cy="0" r="4" fill="#B388FF" stroke="none"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "playing" || pub.phase === "lastRound") {
+      const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
+      return game.view(p);
+    }
+    return pub;
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      if (action.type === "hint") sfx.hint_ping();
+      else if (action.type === "play") sfx.firework_launch();
+      else sfx.discard_whoosh();
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const prev = game.view(null);
+      const events = game.act(p, action);
+      saveLocal();
+      (events || []).forEach(ev => {
+        if (ev.type === "hinted") sfx.hint_ping();
+        if (ev.type === "played") { if (ev.ok) sfx.firework_launch(); else sfx.fuse_hiss(); }
+        if (ev.type === "discarded") sfx.discard_whoosh();
+        if (ev.type === "fuseLost") sfx.fuse_hiss();
+        if (ev.type === "fireworkComplete") sfx.firework_burst();
+        if (ev.type === "gameOver") sfx.finale();
+      });
+      const next = game.view(null);
+      selectedSlot = null;
+      if ((next.phase === "playing" || next.phase === "lastRound") && (next.phase !== prev.phase || next.turn !== p)) {
+        gateFor = typeof next.turn === "number" ? next.turn : 0;
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move is not allowed.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    selectedSlot = null;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      gateFor = null;
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (engine.js not loaded yet)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnPreviewGate">Pass Gate</button>
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    document.getElementById("btnPreviewGate").onclick = () => {
+      gateFor = fixtureData && typeof fixtureData.turn === "number" ? fixtureData.turn : 0;
+      render();
+    };
+    document.getElementById("btnExitFix").onclick = () => {
+      fixtureMode = false; fixtureData = null; gateFor = null; render();
+    };
+  }
+
+  function openHintPicker(teammateObj, me) {
+    const body = document.getElementById("hintSheetBody");
+    const hand = teammateObj.hand || [];
+    const availCols = [...new Set(hand.map(c => String(c.colour).toLowerCase()))];
+    const availNums = [...new Set(hand.map(c => c.number))].sort((a, b) => a - b);
+
+    let pickKind = availCols.length ? "colour" : "number";
+    let pickVal = availCols.length ? availCols[0] : (availNums[0] || 1);
+
+    function drawPicker() {
+      body.innerHTML = `
+        <div class="sheet-head">
+          <h2 id="hintSheetTitle" style="color:var(--gold)">Hint ${esc(pname(teammateObj.player))}</h2>
+          <button class="ghost" id="btnCloseHint">Cancel</button>
+        </div>
+        <div class="cards-row" style="justify-content:center;margin-bottom:14px">
+          ${hand.map(c => {
+            const match = pickKind === "colour"
+              ? String(c.colour).toLowerCase() === String(pickVal).toLowerCase()
+              : Number(c.number) === Number(pickVal);
+            const hex = colHex(c.colour);
+            return `<div class="fw-card" style="color:${hex};${match ? "box-shadow:0 0 0 3px #FFD166, 0 0 18px " + hex : "opacity:0.45"}">
+              <span class="fcol">${esc(c.colour)}</span>
+              <span class="fnum">${c.number}</span>
+              <span class="small" style="font-size:10px;color:${match ? "#FFD166" : "var(--text-dim)"}">${match ? "★ Hit" : "—"}</span>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="small muted">Hint by Colour:</div>
+        <div class="hint-choice-grid">
+          ${availCols.map(col => `
+            <button class="hint-opt-btn ${pickKind === "colour" && pickVal === col ? "selected" : ""}" data-hk="colour" data-hv="${esc(col)}" style="color:${colHex(col)}">
+              ● ${esc(col.toUpperCase())}
+            </button>`).join("")}
+        </div>
+        <div class="small muted">Or Hint by Number:</div>
+        <div class="hint-choice-grid">
+          ${availNums.map(num => `
+            <button class="hint-opt-btn ${pickKind === "number" && Number(pickVal) === num ? "selected" : ""}" data-hk="number" data-hv="${num}">
+              # ${num}
+            </button>`).join("")}
+        </div>
+        <button class="gold full" id="btnSendHint">Send Hint (Costs 1 Token)</button>
+      `;
+      document.getElementById("btnCloseHint").onclick = () => closeSheet("hintSheet");
+      body.querySelectorAll("[data-hk]").forEach(b => {
+        b.onclick = () => {
+          pickKind = b.dataset.hk;
+          pickVal = pickKind === "number" ? +b.dataset.hv : b.dataset.hv;
+          drawPicker();
+        };
+      });
+      document.getElementById("btnSendHint").onclick = () => {
+        closeSheet("hintSheet");
+        doAct(me, { type: "hint", to: teammateObj.player, kind: pickKind, value: pickVal });
+      };
+    }
+
+    drawPicker();
+    openSheet("hintSheet");
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Night Sky";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "blind";
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:14px">
+        ${lanternSvg(68)}
+        <h1 style="font-size:clamp(30px,9vw,46px);color:var(--text);margin-top:4px">Blind Hand</h1>
+        <p class="muted" style="margin:6px auto 0;max-width:36ch">See everyone's cards except your own. Share hints and light up the night sky together.</p>
+      </div>
+
+      <div class="sky-panel">
+        <h2>Pyrotechnics Crew (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="sky-panel">
+        <h2>Show Rules</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optHints">Hint Tokens</label>
+            <select id="optHints">
+              <option value="8" ${options.hintTokens === 8 ? "selected" : ""}>8 Tokens (Classic)</option>
+              <option value="6" ${options.hintTokens === 6 ? "selected" : ""}>6 Tokens (Hard)</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optFuses">Fuses (Lives)</label>
+            <select id="optFuses">
+              <option value="3" ${options.fuses === 3 ? "selected" : ""}>3 Fuses (Classic)</option>
+              <option value="2" ${options.fuses === 2 ? "selected" : ""}>2 Fuses (Risky)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      ${hasEngine
+        ? `<button class="gold full" id="btnStart">Light the Lanterns</button>`
+        : `<button class="gold full" id="btnPreview">Preview Festival (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px"><code>engine.js</code> is not wired yet — preview every phase from fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 5) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optHints").onchange = e => { options.hintTokens = +e.target.value; };
+    document.getElementById("optFuses").onchange = e => { options.fuses = +e.target.value; };
+
+    const btnStart = document.getElementById("btnStart");
+    if (btnStart) btnStart.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, {
+          players: names.length,
+          names: names.slice(),
+          options: { ...options }
+        });
+        saveLocal();
+        sfx.hint_ping();
+        gateFor = 0;
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const btnPreview = document.getElementById("btnPreview");
+    if (btnPreview) btnPreview.onclick = () => loadFixture("playing");
+  }
+
+  function renderGate(playerIdx) {
+    const who = pname(playerIdx);
+    $pill.textContent = "Pass Phone";
+    $app.innerHTML = `
+      <div class="sky-panel center" style="padding:30px 18px">
+        ${lanternSvg(76)}
+        <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:10px 0 4px">Pass the phone to</p>
+        <h2 style="font-size:clamp(28px,8vw,40px);color:var(--text);margin-bottom:8px">${esc(who)}</h2>
+        <p class="muted" style="margin:0 0 22px">Make sure nobody else is peeking — you will see everyone's cards except your own.</p>
+        <button class="gold full" id="btnUnlock">I'm ${esc(who)} — Look at the Sky</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => { sfx.hint_ping(); gateFor = null; render(); };
+  }
+
+  function renderFireworksBoard(fireworks) {
+    const fw = fireworks || {};
+    return `<div class="fw-columns">
+      ${COLOURS.map(c => {
+        const h = Number(fw[c.id] || 0);
+        return `<div class="fw-col" style="color:${c.hex}">
+          <span class="fw-num">${h}</span>
+          <div class="fw-pips" aria-label="${c.label} firework at ${h} of 5">
+            ${[1, 2, 3, 4, 5].map(step => `<div class="fw-step ${step <= h ? "lit" : ""}" style="${step <= h ? "background:" + c.hex : ""}"></div>`).join("")}
+          </div>
+          <span class="fw-name">${c.label}</span>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }
+
+  function renderView(v) {
+    if (gateFor != null && (v.phase === "playing" || v.phase === "lastRound")) {
+      renderGate(gateFor);
+      return;
+    }
+
+    $pill.textContent = v.phase === "lastRound" ? "Last Round" : v.phase;
+
+    if (v.phase === "playing" || v.phase === "lastRound") {
+      const me = typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0);
+      const hints = v.hintTokens != null ? v.hintTokens : 0;
+      const fuses = v.fuses != null ? v.fuses : 0;
+      const deckSize = v.deckSize != null ? v.deckSize : 0;
+      const score = v.score != null ? v.score : 0;
+      const others = v.others || [];
+      const myHint = v.myHint || [];
+      const discard = v.discard || [];
+      const log = v.log || [];
+
+      $app.innerHTML = `
+        ${v.phase === "lastRound" ? `<div class="last-banner">✨ Deck Empty — Final Turn for Every Player!</div>` : ""}
+
+        <div class="hud-grid">
+          <div class="hud-box"><div class="hud-val" style="color:var(--gold)">🏮 ${hints}</div><div class="hud-lbl">Hints</div></div>
+          <div class="hud-box"><div class="hud-val" style="color:var(--pink)">💥 ${fuses}</div><div class="hud-lbl">Fuses</div></div>
+          <div class="hud-box"><div class="hud-val" style="color:var(--cyan)">🃏 ${deckSize}</div><div class="hud-lbl">Deck</div></div>
+          <div class="hud-box"><div class="hud-val" style="color:var(--green)">★ ${score}</div><div class="hud-lbl">Score</div></div>
+        </div>
+
+        <div class="sky-panel">
+          <h2>Fireworks Sky</h2>
+          ${renderFireworksBoard(v.fireworks)}
+        </div>
+
+        <div class="sky-panel">
+          <h2>Teammates' Hands (Facing You)</h2>
+          ${others.map((o, idx) => `
+            <div class="teammate-row">
+              <div class="tm-head">
+                <span class="tm-name">${esc(pname(o.player))}</span>
+                <button class="gold tm-hint-btn" data-hint-idx="${idx}" ${hints <= 0 ? "disabled" : ""}>Give Hint</button>
+              </div>
+              <div class="cards-row">
+                ${(o.hand || []).map(c => {
+                  const hex = colHex(c.colour);
+                  return `<div class="fw-card" style="color:${hex}" aria-label="${esc(c.colour)} ${c.number}">
+                    <span class="fcol">${esc(c.colour)}</span>
+                    <span class="fnum">${c.number}</span>
+                    <div class="know-pips" title="What they know: C=colour, #=number">
+                      <span class="know-dot ${c.knowsColour ? "on" : ""}">C</span>
+                      <span class="know-dot ${c.knowsNumber ? "on" : ""}">#</span>
+                    </div>
+                  </div>`;
+                }).join("")}
+              </div>
+            </div>`).join("")}
+        </div>
+
+        <div class="sky-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <h2 style="margin:0">${esc(pname(me))}'s Blind Hand</h2>
+            <span class="small muted">Tap a card to Play or Discard</span>
+          </div>
+          <div class="my-hand-row" role="group" aria-label="Your hidden cards with hint markers only">
+            ${myHint.map((h, idx) => {
+              const hasCol = !!(h && h.colourHint);
+              const hasNum = !!(h && h.numberHint != null);
+              const hex = hasCol ? colHex(h.colourHint) : "#A6B0DC";
+              const sel = selectedSlot === idx;
+              return `<button class="blind-card-btn ${sel ? "selected" : ""}" data-slot="${idx}" aria-pressed="${sel}"
+                style="${hasCol ? "border-color:" + hex + ";box-shadow:0 0 14px " + hex + "55" : ""}"
+                aria-label="My card slot ${idx + 1}: ${hasCol ? "colour " + esc(h.colourHint) : "colour unknown"}, ${hasNum ? "number " + h.numberHint : "number unknown"}">
+                <span class="slot-lbl">Card #${idx + 1}</span>
+                <span class="hint-num-big" style="color:${hasNum ? "#FFD166" : "var(--text-dim)"}">${hasNum ? h.numberHint : "?"}</span>
+                <span class="hint-col-pill" style="color:${hex};${hasCol ? "border:1px solid " + hex : ""}">${hasCol ? esc(h.colourHint) : "???"}</span>
+              </button>`;
+            }).join("")}
+          </div>
+
+          ${selectedSlot != null ? `
+            <div class="confirm-bar">
+              <div class="small center">Selected <strong>Card #${selectedSlot + 1}</strong> — choose your move:</div>
+              <div class="action-pair">
+                <button id="btnPlayCard">🚀 Play Card #${selectedSlot + 1}</button>
+                <button class="ghost" id="btnDiscardCard">Discard (+1 Hint)</button>
+              </div>
+            </div>` : ""}
+        </div>
+
+        <div class="sky-panel">
+          <h2>Move Log &amp; Discards (${discard.length})</h2>
+          ${log.length ? `<ul class="log-list">${log.slice(-5).reverse().map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No moves yet.</p>`}
+          ${discard.length ? `
+            <div style="margin-top:12px">
+              <div class="small muted" style="margin-bottom:6px">Discarded cards:</div>
+              <div class="discard-chips">
+                ${discard.map(c => `<span class="d-chip" style="color:${colHex(c.colour)}">${esc(c.colour)} ${c.number}</span>`).join("")}
+              </div>
+            </div>` : ""}
+        </div>`;
+
+      $app.querySelectorAll("[data-hint-idx]").forEach(btn => {
+        btn.onclick = () => openHintPicker(others[+btn.dataset.hintIdx], me);
+      });
+      $app.querySelectorAll("[data-slot]").forEach(btn => {
+        btn.onclick = () => {
+          const i = +btn.dataset.slot;
+          selectedSlot = selectedSlot === i ? null : i;
+          render();
+        };
+      });
+      const playBtn = document.getElementById("btnPlayCard");
+      if (playBtn) playBtn.onclick = () => doAct(me, { type: "play", cardIndex: selectedSlot });
+      const discBtn = document.getElementById("btnDiscardCard");
+      if (discBtn) discBtn.onclick = () => doAct(me, { type: "discard", cardIndex: selectedSlot });
+      return;
+    }
+
+    if (v.phase === "over") {
+      const score = v.score != null ? v.score : 0;
+      const tier = scoreTier(score);
+      $app.innerHTML = `
+        <div class="sky-panel center" style="padding:24px 16px">
+          <div class="finale-stage">${fireworkFinaleSvg()}</div>
+          <span class="pill">Finale Score: ${score} / 25</span>
+          <h2 style="font-size:clamp(26px,8vw,38px);color:var(--gold);margin:10px 0 6px">${esc(tier.title)}</h2>
+          <p class="muted" style="margin:0 0 18px">${esc(tier.desc)}</p>
+          ${renderFireworksBoard(v.fireworks)}
+          <div style="margin-top:18px">
+            <button class="gold full" id="btnAgain">Launch a New Show</button>
+          </div>
+        </div>`;
+      document.getElementById("btnAgain").onclick = () => {
+        if (game) { game.restart(); saveLocal(); sfx.finale(); gateFor = 0; render(); }
+        else { fixtureMode = false; fixtureData = null; render(); }
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
+
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; selectedSlot = null;
+    closeSheet("settingsSheet"); render();
+  };
+
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "blind") {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) {
+          game = restored;
+          names = restored.names.slice();
+          if (restored.config && restored.config.options) Object.assign(options, restored.config.options);
+        }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

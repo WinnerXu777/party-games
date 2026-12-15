@@ -1,0 +1,16 @@
+{
+  "phase": "placing",
+  "me": 0,
+  "turn": 0,
+  "myBoard": {
+    "ships": [],
+    "shotsAgainstMe": []
+  },
+  "enemyBoard": {
+    "shots": [],
+    "sunkShips": []
+  },
+  "placementLegal": false,
+  "winner": null,
+  "lastShot": null
+}

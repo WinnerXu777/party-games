@@ -1,0 +1,11 @@
+{
+  "phase": "boom",
+  "holder": 2,
+  "prompt": "Name a fruit with seeds on the inside",
+  "passes": 9,
+  "spark": 1,
+  "boomOn": 2,
+  "penalty": [0, 1, 1, 1],
+  "round": 3,
+  "dare": "Speak like a dramatic sports announcer for the next 30 seconds"
+}

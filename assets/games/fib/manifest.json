@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "game": "Two Truths & a Fib",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/fib/generated",
+  "raw_dir": "assets/games/fib/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A vintage gold-foil scratch-off ticket parlor aesthetic: deep emerald green velvet #1D352D, gleaming metallic foil-gold #F4C430, warm ivory cream #FDF8EC, sage emerald #2D4F43, perforated ticket edges and crisp art-deco geometric sparkles. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #1D352D, #FDF8EC, #F4C430 and #2D4F43.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "fib_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Two Truths & a Fib\" spelled exactly, in Righteous-style bold geometric gold-foil lettering #F4C430 and ivory #FDF8EC, over a bold illustration of three fanned vintage scratch-off tickets with shiny gold foil circles and a brass coin scratching away the middle ticket to reveal a playful glowing question mark, set on deep emerald green #1D352D with #2D4F43 art-deco sunburst lines. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "fib_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Two Truths & a Fib\" in the style of Righteous, in gleaming foil-gold #F4C430 and warm cream #FDF8EC with a deep emerald #1D352D outline and two tiny art-deco star sparkles. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "fib_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a gold-foil scratch ticket party game: deep emerald green velvet #1D352D with subtle #2D4F43 art-deco geometric corner filigree and soft faint gold-foil #F4C430 diamond flecks near the edges. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "fib_ticket",
+      "path": "foil_ticket.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A vintage rectangular scratch-off ticket stub with semicircular notched sides, warm ivory #FDF8EC inner card, metallic foil-gold #F4C430 double-line art-deco border, and emerald #2D4F43 corner diamonds, clean illustrated mobile-game asset. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Statement ticket frame."
+    },
+    {
+      "id": "fib_coin",
+      "path": "coin_scratcher.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A chunky gleaming brass-gold #F4C430 lucky scratch-off coin tilted at a playful angle with a simple embossed four-point star in the center and crisp specular highlight, cartoon mobile-game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Scratch-off coin cursor / icon."
+    },
+    {
+      "id": "fib_stamp_truth",
+      "path": "stamp_truth.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A circular emerald-and-gold #2D4F43 and #F4C430 wax seal badge featuring a bold ivory #FDF8EC checkmark icon inside a scalloped edge, no letters, clean illustrated vector style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Revealed truth badge."
+    },
+    {
+      "id": "fib_stamp_fib",
+      "path": "stamp_fib.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A starburst gold-foil #F4C430 and warm crimson-coral seal badge featuring a playful bold exclamation mark icon in ivory #FDF8EC, no letters, clean illustrated vector style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Revealed fib badge."
+    }
+  ]
+}

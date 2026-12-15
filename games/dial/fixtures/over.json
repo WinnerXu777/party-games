@@ -1,0 +1,37 @@
+{
+  "phase": "over",
+  "psychic": 1,
+  "poles": [
+    "Cozy",
+    "Spooky"
+  ],
+  "target": 22,
+  "clue": "Blanket fort in a thunderstorm",
+  "dial": 24,
+  "locked": true,
+  "reveal": {
+    "target": 22,
+    "bands": [
+      {
+        "points": 2,
+        "min": 6,
+        "max": 38
+      },
+      {
+        "points": 3,
+        "min": 13,
+        "max": 31
+      },
+      {
+        "points": 4,
+        "min": 19,
+        "max": 25
+      }
+    ],
+    "points": 4
+  },
+  "scores": [
+    10,
+    7
+  ]
+}

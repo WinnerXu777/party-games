@@ -1,0 +1,1504 @@
+{
+  "prompts": [
+    {
+      "prompt": "Treasure Island Adventure",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Haunted Mansion",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Space Station Rescue",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Pirate Ship Mutiny",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Secret Treehouse",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Dinosaur Valley",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Submarine Expedition",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Time Machine",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Castle in the Clouds",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Runaway Train",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Jungle River Quest",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Snowstorm Survival",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Invisible Thief",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Robot Butler",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Alien First Contact",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Magic Carpet",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Island of Giant Bugs",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Circus Escape",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Lost Lighthouse",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Volcano Countdown",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Knight of the Silver Shield",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Great Bake-Off",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Spy in Disguise",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Monster Under the Bed",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Flying Bicycle",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Desert Caravan",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Talking Dog",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Pirate Treasure Map",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Mountain Rescue Team",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Haunted Train",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Deep Sea Diver",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Secret Garden",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Cowboy Showdown",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Shrinking Ray",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Wizard's Apprentice",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Ice Skating Champion",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Ghost Ship",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Great Heist",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Jungle Explorer",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Balloon Race",
+      "category": "movies",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "The Clockmaker's Paradox",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Symphony of Shadows",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Midnight on the Orient Express",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Cartographer's Compass",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Echoes in the Canyon",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Lighthouse Keeper's Diary",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Voyage to the Center of the Moon",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Glassblower's Secret",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Storm Over the Harbor",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Forgotten Observatory",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Chronicles of the Brass Compass",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Silent Pianist",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Escape from the Labyrinth",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Paper Airplane Championship",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Starlight Express",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Secrets of the Sunken Library",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Umbrella Detective",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Last Steam Locomotive",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Riddle of the Sand Dunes",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Mechanical Nightingale",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Rooftop Astronomer",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Mystery of the Velvet Curtain",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Origami Kingdom",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Letters from Antarctica",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Floating Market",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Whispering Forest",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Toymaker's Workshop",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Journey Across the Salt Flats",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Midnight Baker",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Stolen Violin",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Cloud Painter",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Tales of the Iron Bridge",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Sunlit Greenhouse",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Clockwork Dragon",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "The Grand Hotel Mystery",
+      "category": "movies",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Penguin",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Kangaroo",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Elephant",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Giraffe",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Flamingo",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Gorilla",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Octopus",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Dolphin",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Crocodile",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Peacock",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Chimpanzee",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Polar Bear",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Cheetah",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Rattlesnake",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Frog",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Butterfly",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Lobster",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Hedgehog",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Squirrel",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Owl",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Rooster",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Horse",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Camel",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Seal",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Crab",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Eagle",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Ostrich",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Koala",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Panda",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Zebra",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Hippopotamus",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Shark",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Turtle",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Bat",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Woodpecker",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Dog chasing its tail",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Cat napping in sun",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Rabbit",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Duck",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Monkey",
+      "category": "animals",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Chameleon",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Praying Mantis",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Platypus",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Armadillo",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Narwhal",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Porcupine",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Sloth",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Meerkat",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Albatross",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Seahorse",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Pufferfish",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Anteater",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Axolotl",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Manta Ray",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Wolverine",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Tapir",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Pelican",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Hammerhead Shark",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Firefly",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Hermit Crab",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Vulture",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Komodo Dragon",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Walrus",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Jellyfish",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Snow Leopard",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Pangolin",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Hummingbird",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Bison",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Tarantula",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Capybara",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Scorpion",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Swordfish",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Llama",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Opossum",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Stork",
+      "category": "animals",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Brushing your teeth",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Flipping a pancake",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Walking a giant dog",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Riding a roller coaster",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Catching a huge fish",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Playing the drums",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Jumping rope",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Eating a giant ice cream cone",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Painting a fence",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Mowing the lawn",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Blowing up a balloon",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Bowling a strike",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Taking a selfie",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Opening a stuck jar",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Climbing a ladder",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Rowing a boat",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Skateboarding",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Making a snowball",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Playing tennis",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Sneezing loudly",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Driving a race car",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Baking a cake",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Shooting a basketball",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Walking on a tightrope",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Digging for treasure",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Surfing a big wave",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Hula hooping",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Vacuuming the living room",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Rocking a crying baby",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Washing a car",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Playing the violin",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Tying your shoelaces",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Ordering at a drive-through",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Swimming freestyle",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Lifting heavy weights",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Milking a cow",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Swinging on a trapeze",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Pitching a tent",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Chopping onions",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Juggling three balls",
+      "category": "actions",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Threading a tiny needle",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Parallel parking a bus",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Defusing a ticking alarm clock",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Walking against a hurricane",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Assembling flat-pack furniture",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Conducting a symphony orchestra",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Herding runaway sheep",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Trying to catch a buzzing fly",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Walking barefoot on hot sand",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Sculpting a marble statue",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Untangling holiday lights",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Balancing a tray of full glasses",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Sneaking past a sleeping guard",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Setting up a folding beach chair",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Peeling a stubborn sticker",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Landing a paper airplane on a target",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Trying to read a tiny map in the wind",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Escaping from quicksand",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Directing airport runway traffic",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Milking a very grumpy goat",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Changing a flat tire in the rain",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Carving an ice sculpture",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Operating a vintage typewriter",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Tuning a grand piano",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Playing chess against yourself",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Walking a cat on a leash",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Pumping up a flat bike tire",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Searching for a dropped contact lens",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Hailing a cab in a storm",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Origami crane folding",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Performing a magic card trick",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Skipping stones across a lake",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Trying to fold a fitted sheet",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Catching popcorn in your mouth",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Ice fishing in a blizzard",
+      "category": "actions",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Firefighter",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Chef",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Astronaut",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Pirate",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Ballet Dancer",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Dentist",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Lifeguard",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Magician",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Soccer Referee",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Teacher",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Doctor",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Farmer",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Clown",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Rock Star",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Detective",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Builder",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Photographer",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Baker",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Hairdresser",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Waiter",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Police Officer",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Mail Carrier",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Pilot",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Bus Driver",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Librarian",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Painter",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Cowboy",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Ninja",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "King",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Queen",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Gardener",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Swimmer",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Skier",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Boxer",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Zookeeper",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Veterinarian",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Taxi Driver",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "News Anchor",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Mechanic",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Tour Guide",
+      "category": "people",
+      "difficulty": "easy"
+    },
+    {
+      "prompt": "Orchestra Conductor",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Archeologist",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Auctioneer",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Beekeeper",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Glassblower",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Stunt Double",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Ventriloquist",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Watchmaker",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Meteorologist",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Tightrope Walker",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Opera Singer",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Blacksmith",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Paleontologist",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Air Traffic Controller",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Mime Artist",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Cartographer",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Fashion Designer",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Fencing Champion",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Lighthouse Keeper",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Sumo Wrestler",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Film Director",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Jockey",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Sculptor",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Sommelier",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Submarine Captain",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Park Ranger",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Mathematician",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Acrobat",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Train Conductor",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Bobsled Driver",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Puppeteer",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Botanist",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Calligrapher",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Courtroom Judge",
+      "category": "people",
+      "difficulty": "hard"
+    },
+    {
+      "prompt": "Dog Groomer",
+      "category": "people",
+      "difficulty": "hard"
+    }
+  ]
+}

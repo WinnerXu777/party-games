@@ -1,0 +1,13 @@
+{
+  "phase": "acting",
+  "team": 0,
+  "actor": 0,
+  "prompt": "Walking a giant invisible dog",
+  "category": "actions",
+  "secondsLeft": 42,
+  "deadline": 42,
+  "skipsLeft": 2,
+  "turnScore": 3,
+  "scores": [7, 3],
+  "turnsLeft": 5
+}

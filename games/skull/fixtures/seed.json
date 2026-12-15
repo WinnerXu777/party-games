@@ -1,0 +1,22 @@
+{
+  "phase": "seed",
+  "round": 1,
+  "me": 0,
+  "turn": 0,
+  "myHand": ["rose", "rose", "rose", "skull"],
+  "stacks": [
+    { "count": 0, "revealed": [], "unflipped": 0 },
+    { "count": 0, "revealed": [], "unflipped": 0 },
+    { "count": 0, "revealed": [], "unflipped": 0 },
+    { "count": 0, "revealed": [], "unflipped": 0 }
+  ],
+  "totalCoasters": 0,
+  "highestBid": 0,
+  "highestBidder": null,
+  "passed": [false, false, false, false],
+  "flipsNeeded": 0,
+  "flipsDone": 0,
+  "points": [0, 0, 0, 0],
+  "coastersLeft": [4, 4, 4, 4],
+  "eliminated": [false, false, false, false]
+}

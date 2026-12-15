@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telephone Doodle — Kraft Paper &amp; Crayon</title>
+<meta name="description" content="Write a funny phrase, the next person draws it, the next describes the drawing. Flip through the storybook at the end.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* Telephone Doodle — Theme: Kraft paper and crayon (#C8A27A bg, #3C2A1E ink, #E55D4F crayon red, #2F6FED crayon blue) */
+:root {
+  --kraft: #C8A27A;
+  --kraft-dark: #AE865D;
+  --kraft-light: #DFC3A0;
+  --paper: #F7ECDA;
+  --paper-edge: #E5D1B4;
+  --ink: #3C2A1E;
+  --ink-soft: #6B5240;
+  --red: #E55D4F;
+  --red-deep: #B83D31;
+  --blue: #2F6FED;
+  --blue-deep: #1E4DB3;
+  --tape: rgba(247, 236, 200, 0.78);
+  --tape-edge: rgba(168, 137, 94, 0.45);
+  --green: #2F8F5B;
+  --gold: #E8A628;
+  --shadow: 0 8px 20px rgba(60, 42, 30, 0.22);
+  --wobble: 24px 6px 20px 8px / 8px 22px 6px 20px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 400 18px/1.4 "Patrick Hand", "Comic Sans MS", cursive, sans-serif;
+  background-color: var(--kraft);
+  background-image:
+    radial-gradient(rgba(60, 42, 30, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(255, 245, 225, 0.14) 1px, transparent 1px),
+    repeating-linear-gradient(-45deg, rgba(60, 42, 30, 0.025) 0 3px, transparent 3px 10px);
+  background-size: 22px 22px, 17px 17px, auto;
+  background-position: 0 0, 8px 11px, 0 0;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .marker {
+  font-family: "Permanent Marker", "Marker Felt", cursive, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+button, input, select, textarea { font-family: inherit; color: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 14px 10px 16px 12px / 12px 16px 10px 14px;
+  border: 2.5px solid var(--ink);
+  background: var(--red);
+  color: #FFFDF8;
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.06); }
+button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 2px 0 var(--ink); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.secondary { background: var(--blue); color: #FFFDF8; }
+button.paper-btn {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Patrick Hand", cursive, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 2px 3px 0 rgba(60, 42, 30, 0.55);
+}
+button.paper-btn:hover:not(:disabled) { background: #FFF8EC; }
+button.full { width: 100%; font-size: 18px; padding: 13px 20px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(174, 134, 93, 0.94);
+  border-bottom: 3px dashed var(--ink);
+  backdrop-filter: blur(4px);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px 14px 8px 12px;
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: 15px;
+  box-shadow: 2px 3px 0 var(--ink);
+  transform: rotate(-1.5deg);
+}
+.games-link:hover { background: #FFF8EC; }
+
+.phase-tag {
+  padding: 4px 12px;
+  background: var(--tape);
+  border: 1.5px solid var(--tape-edge);
+  border-radius: 4px;
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  transform: rotate(1deg);
+  text-transform: uppercase;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-size: 18px;
+}
+
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 14px 56px;
+}
+
+/* Kraft & Paper Cards with Masking Tape */
+.sketch-card {
+  position: relative;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px 12px 18px 14px / 12px 18px 14px 16px;
+  padding: 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: 4px 6px 0 rgba(60, 42, 30, 0.35);
+}
+.sketch-card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 78px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: var(--tape);
+  border-left: 1px dashed var(--tape-edge);
+  border-right: 1px dashed var(--tape-edge);
+  box-shadow: 0 1px 2px rgba(60, 42, 30, 0.16);
+  pointer-events: none;
+}
+.sketch-card h2 { font-size: 21px; margin-bottom: 10px; color: var(--ink); }
+.soft { color: var(--ink-soft); }
+.small { font-size: 15px; }
+.center { text-align: center; }
+
+/* Error Banner */
+.err {
+  display: none;
+  background: #FFE5DF;
+  border: 2.5px solid var(--red-deep);
+  color: var(--red-deep);
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.err.show { display: block; }
+
+/* Fixture Preview Bar */
+.fixbar {
+  background: rgba(60, 42, 30, 0.14);
+  border: 2px dashed var(--ink);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title {
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: 12px;
+  color: var(--ink);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 14px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Form Elements */
+input[type="text"], textarea, select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: #FFFDF8;
+  color: var(--ink);
+  font-size: 19px;
+}
+textarea { min-height: 86px; resize: vertical; }
+label.fld {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin: 8px 0 4px;
+}
+
+.stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.stepper b { font-family: "Permanent Marker", cursive; font-size: 24px; min-width: 34px; text-align: center; }
+.name-row { margin-bottom: 8px; }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+
+/* Timer Badge */
+.timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: #FFFDF8;
+  font-family: "Permanent Marker", cursive;
+  font-size: 18px;
+}
+.timer-badge.urgent {
+  background: var(--red);
+  color: #FFFDF8;
+  animation: wiggle 0.4s infinite;
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+/* Prompt Banner */
+.prompt-strip {
+  background: #FFF5D6;
+  border: 2.5px dashed var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.prompt-strip .lbl {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.prompt-strip .txt {
+  font-family: "Permanent Marker", cursive;
+  font-size: clamp(19px, 5vw, 25px);
+  color: var(--red-deep);
+  margin-top: 2px;
+}
+
+/* Suggestion Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #FFF5D6;
+  color: var(--ink);
+  font-family: "Patrick Hand", cursive, sans-serif;
+  font-size: 16px;
+  box-shadow: 2px 2px 0 rgba(60, 42, 30, 0.35);
+}
+.chip:hover { background: #FFE9A8; }
+
+/* Drawing Canvas */
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #FFFDF8;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  touch-action: none;
+  box-shadow: inset 0 0 18px rgba(174, 134, 93, 0.25);
+  margin-bottom: 12px;
+}
+.canvas-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+.canvas-frame.readonly canvas { cursor: default; }
+
+/* Crayon Palette & Brush Controls */
+.crayon-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.crayons { display: flex; gap: 8px; flex-wrap: wrap; }
+.crayon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  position: relative;
+}
+.crayon-btn.active {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--blue);
+}
+.sizes { display: flex; gap: 6px; align-items: center; }
+.size-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.size-btn.active { background: var(--blue); color: #FFFDF8; }
+.size-dot { display: block; border-radius: 50%; background: currentColor; }
+
+.tool-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Waiting Status List */
+.status-list { display: grid; gap: 8px; margin: 12px 0 16px; }
+.status-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: #FFFDF8;
+  font-size: 18px;
+}
+.status-item.done { background: #E3F6E8; border-color: var(--green); }
+.badge-done { font-family: "Permanent Marker", cursive; font-size: 14px; color: var(--green); }
+.badge-wait { font-size: 15px; color: var(--ink-soft); }
+
+/* Storybook Reveal */
+.book-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.chain-page {
+  background: #FFFDF8;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 3px 4px 0 rgba(60, 42, 30, 0.25);
+  animation: pagePop 0.25s ease;
+}
+@keyframes pagePop {
+  from { opacity: 0; transform: translateY(8px) rotate(-1deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+.author-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--kraft-light);
+  border: 1.5px solid var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.chain-quote {
+  font-family: "Permanent Marker", cursive;
+  font-size: clamp(20px, 5.5vw, 26px);
+  color: var(--ink);
+  line-height: 1.25;
+}
+.crown-btn {
+  background: var(--gold);
+  color: var(--ink);
+}
+.crown-btn.crowned {
+  background: var(--green);
+  color: #FFFDF8;
+}
+
+/* Modal Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(60, 42, 30, 0.65);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  padding: 20px 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1.5px dashed var(--kraft-dark);
+}
+.setting-row:last-of-type { border-bottom: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="games-link" href="../../">← Games</a>
+  <span class="phase-tag" id="phasePill">Sketchbook</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixtureBar"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="paper-btn" data-close="helpSheet">Close</button>
+    </div>
+    <p><strong>Telephone Doodle</strong> is a hilarious drawing-and-guessing chain reaction for 4 to 10 players.</p>
+    <ol style="padding-left:20px;margin:10px 0">
+      <li><strong>Write:</strong> Everyone secretly writes a funny starter phrase (or picks a suggestion).</li>
+      <li><strong>Draw:</strong> Pass the phone! Each player draws the phrase they were handed using wax crayons.</li>
+      <li><strong>Describe:</strong> The next player sees ONLY that drawing and guesses what it shows.</li>
+      <li><strong>Storybook Reveal:</strong> Once every chain has gone around, flip through each sketchbook page by page and crown your favorite!</li>
+    </ol>
+    <p class="small soft">No secrets are ever shown while passing the phone — always wait for the pass-the-phone gate!</p>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="paper-btn" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <strong>Sound Effects</strong>
+        <div class="small soft">Crayon scribbles, page flips &amp; chimes</div>
+      </div>
+      <button class="paper-btn" id="toggleSound">On</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <strong>Reduced Motion</strong>
+        <div class="small soft">Disable wiggles and page pops</div>
+      </div>
+      <button class="paper-btn" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="full" id="btnRestart">Restart Game</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script>
+(() => {
+  "use strict";
+
+  const GAME_ID = "doodle";
+  const SAVE_KEY = "pg_save_doodle_v1";
+  const PREF_KEY = "pg_prefs_doodle_v1";
+
+  const CRAYONS = [
+    { name: "Charcoal", hex: "#26211D" },
+    { name: "Crimson", hex: "#E55D4F" },
+    { name: "Cobalt", hex: "#2F6FED" },
+    { name: "Leaf", hex: "#3A9D5D" },
+    { name: "Tangerine", hex: "#F29D38" },
+    { name: "Plum", hex: "#8B4AA8" }
+  ];
+  const BRUSH_SIZES = [
+    { label: "S", norm: 0.011, px: 7 },
+    { label: "M", norm: 0.022, px: 13 },
+    { label: "L", norm: 0.038, px: 20 }
+  ];
+
+  const FALLBACK_PHRASES = [
+    "A cat teaching morning yoga",
+    "A penguin riding a skateboard downhill",
+    "An octopus juggling four umbrellas",
+    "A dinosaur baking cupcakes in a tiny kitchen",
+    "A raccoon wearing a tuxedo to a picnic",
+    "A giraffe trying to use a tiny phone",
+    "A shark brushing its teeth before bed",
+    "A wizard turning a couch into a pizza"
+  ];
+
+  let phrases = FALLBACK_PHRASES.slice();
+  fetch("./content/phrases.json")
+    .then(r => r.ok ? r.json() : null)
+    .then(arr => { if (Array.isArray(arr) && arr.length) phrases = arr; })
+    .catch(() => {});
+
+  // Preferences
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (saved) prefs = { ...prefs, ...saved };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  // Procedural Web Audio SFX
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  const sfx = {
+    crayon() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(180 + Math.random() * 80, ctx.currentTime);
+      gain.gain.setValueAtTime(0.03, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.05);
+    },
+    flip() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(320, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.14);
+    },
+    timerEnd() {
+      const ctx = getCtx(); if (!ctx) return;
+      [440, 349].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.16);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime + i * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.15);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.16);
+        osc.stop(ctx.currentTime + i * 0.16 + 0.15);
+      });
+    },
+    chime() {
+      const ctx = getCtx(); if (!ctx) return;
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.08);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.2);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.08);
+        osc.stop(ctx.currentTime + i * 0.08 + 0.2);
+      });
+    }
+  };
+
+  // State
+  let names = ["Maya", "Leo", "Sam", "Zoe"];
+  let options = { drawSeconds: 60, writeSeconds: 40, promptSeed: "suggested" };
+  let game = null;
+  let activePlayer = 0;
+  let gateFor = null; // player index waiting behind pass-the-phone gate
+
+  // Fixture Preview Mode
+  const FIXTURES = [
+    { key: "write", label: "Write" },
+    { key: "round", label: "Draw" },
+    { key: "round-describe", label: "Describe" },
+    { key: "waiting", label: "Waiting" },
+    { key: "reveal", label: "Reveal" },
+    { key: "over", label: "Game Over" }
+  ];
+  let fixtureMode = false;
+  let fixtureKey = null;
+  let fixtureData = null;
+  let crownedChain = null;
+
+  // Drawing pad state
+  let strokes = [];
+  let activeColor = CRAYONS[0].hex;
+  let activeSizeIdx = 1;
+
+  // Countdown timer
+  let timerHandle = null;
+  let timeLeft = null;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("phasePill");
+  const $err = document.getElementById("errBox");
+  const $fix = document.getElementById("fixtureBar");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(i) { return names[i] || ("Player " + (i + 1)); }
+  function showErr(msg) {
+    $err.textContent = msg;
+    $err.classList.add("show");
+    clearTimeout(showErr._t);
+    showErr._t = setTimeout(() => $err.classList.remove("show"), 4500);
+  }
+  function clearErr() { $err.classList.remove("show"); }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+  function stopTimer() {
+    if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  }
+  function startTimer(seconds, onExpire) {
+    stopTimer();
+    if (seconds == null || seconds <= 0) { timeLeft = null; return; }
+    timeLeft = Math.ceil(seconds);
+    timerHandle = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 1);
+      const el = document.getElementById("timerVal");
+      if (el) {
+        el.textContent = timeLeft + "s";
+        const badge = el.closest(".timer-badge");
+        if (badge) badge.classList.toggle("urgent", timeLeft <= 10);
+      }
+      if (timeLeft <= 0) {
+        stopTimer();
+        sfx.timerEnd();
+        if (onExpire) onExpire();
+      }
+    }, 1000);
+  }
+
+  function hasEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
+  }
+
+  function getActiveView() {
+    if (fixtureMode && fixtureData) return fixtureData;
+    if (game) return game.view(activePlayer);
+    return null;
+  }
+
+  async function loadFixture(key) {
+    clearErr();
+    stopTimer();
+    fixtureMode = true;
+    fixtureKey = key;
+    if (key === "waiting") {
+      fixtureData = {
+        phase: "round",
+        round: 1,
+        task: "draw",
+        input: null,
+        submitted: [true, true, false, false],
+        reveal: null,
+        deadline: 28,
+        _previewWaiting: true
+      };
+      gateFor = null;
+      render();
+      return;
+    }
+    try {
+      const res = await fetch("./fixtures/" + key + ".json");
+      if (!res.ok) throw new Error("Could not load fixture " + key + ".json");
+      fixtureData = await res.json();
+      strokes = [];
+      gateFor = (key === "write" || key === "round" || key === "round-describe") ? 0 : null;
+      render();
+    } catch (e) {
+      showErr(e.message);
+    }
+  }
+
+  function doAct(p, action) {
+    clearErr();
+    if (fixtureMode) {
+      if (action.type === "submitText") {
+        sfx.flip();
+        loadFixture(fixtureKey === "write" ? "round" : "reveal");
+      } else if (action.type === "submitDrawing") {
+        sfx.flip();
+        loadFixture("round-describe");
+      } else if (action.type === "revealNext") {
+        sfx.flip();
+        if (fixtureData && fixtureData.reveal) {
+          const rev = fixtureData.reveal;
+          if (rev.index < rev.items.length - 1) {
+            rev.index++;
+            render();
+          } else {
+            loadFixture("over");
+          }
+        }
+      } else if (action.type === "crown") {
+        sfx.chime();
+        crownedChain = action.chain;
+        render();
+      }
+      return;
+    }
+    if (!game) return;
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      const nextView = game.view(null);
+      if (nextView && (nextView.phase === "write" || nextView.phase === "round")) {
+        const sub = nextView.submitted || [];
+        const nextPending = sub.findIndex(done => !done);
+        if (nextPending >= 0) {
+          activePlayer = nextPending;
+          gateFor = nextPending;
+          strokes = [];
+        } else {
+          gateFor = null;
+        }
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e.message || "That move is not allowed right now.");
+    }
+  }
+
+  function handleEvents(events) {
+    if (!Array.isArray(events)) return;
+    for (const ev of events) {
+      if (ev.type === "submitted" || ev.type === "roundAdvanced" || ev.type === "revealStep") sfx.flip();
+      if (ev.type === "crowned") { sfx.chime(); crownedChain = ev.chain; }
+    }
+  }
+
+  // Render normalized strokes onto a canvas
+  function drawStrokesToCanvas(canvas, strokeList) {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, Math.round(rect.width || 400));
+    const h = Math.max(180, Math.round(rect.height || 300));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle paper grain lines
+    ctx.fillStyle = "#FFFDF8";
+    ctx.fillRect(0, 0, w, h);
+
+    for (const s of (strokeList || [])) {
+      if (!s.points || !s.points.length) continue;
+      ctx.strokeStyle = s.color || "#26211D";
+      ctx.fillStyle = s.color || "#26211D";
+      ctx.lineWidth = Math.max(2, (s.width || 0.018) * w);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (s.points.length === 1) {
+        const [nx, ny] = s.points[0];
+        ctx.beginPath();
+        ctx.arc(nx * w, ny * h, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(s.points[0][0] * w, s.points[0][1] * h);
+        for (let i = 1; i < s.points.length; i++) {
+          ctx.lineTo(s.points[i][0] * w, s.points[i][1] * h);
+        }
+        ctx.stroke();
+      }
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode && hasEngine()) { $fix.innerHTML = ""; return; }
+    if (!fixtureMode) { $fix.innerHTML = ""; return; }
+    $fix.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode</div>
+        <div class="fix-pills">
+          ${FIXTURES.map(f => `<button class="${fixtureKey === f.key ? "secondary" : "paper-btn"}" data-fix="${f.key}">${f.label}</button>`).join("")}
+          <button class="paper-btn" id="exitFix">Setup</button>
+        </div>
+      </div>`;
+    $fix.querySelectorAll("[data-fix]").forEach(b => {
+      b.onclick = () => loadFixture(b.dataset.fix);
+    });
+    const ex = document.getElementById("exitFix");
+    if (ex) ex.onclick = () => { stopTimer(); fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function renderSetup() {
+    stopTimer();
+    $pill.textContent = "Sketchbook";
+    const engineReady = hasEngine();
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:14px">
+        <h1 style="font-size:clamp(32px,9vw,48px);color:var(--ink);text-shadow:2px 3px 0 var(--paper)">Telephone Doodle</h1>
+        <p class="soft" style="margin:6px auto 0;max-width:38ch">Write a phrase, pass the sketchbook, draw what you read, and laugh at the storybook reveal!</p>
+      </div>
+
+      <div class="sketch-card">
+        <h2>Artists (${names.length})</h2>
+        <div class="stepper">
+          <button class="paper-btn" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="paper-btn" id="incP" aria-label="Add player">+</button>
+          <span class="small soft">4 to 10 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="sketch-card">
+        <h2>Sketchbook Rules</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optDraw">Draw Time</label>
+            <select id="optDraw">
+              <option value="45" ${options.drawSeconds === 45 ? "selected" : ""}>45 sec</option>
+              <option value="60" ${options.drawSeconds === 60 ? "selected" : ""}>60 sec</option>
+              <option value="90" ${options.drawSeconds === 90 ? "selected" : ""}>90 sec</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optWrite">Write Time</label>
+            <select id="optWrite">
+              <option value="30" ${options.writeSeconds === 30 ? "selected" : ""}>30 sec</option>
+              <option value="40" ${options.writeSeconds === 40 ? "selected" : ""}>40 sec</option>
+              <option value="60" ${options.writeSeconds === 60 ? "selected" : ""}>60 sec</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optSeed">Starter Prompts</label>
+            <select id="optSeed">
+              <option value="suggested" ${options.promptSeed === "suggested" ? "selected" : ""}>Suggestions</option>
+              <option value="free" ${options.promptSeed === "free" ? "selected" : ""}>Write Anything</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      ${engineReady
+        ? `<button class="full" id="btnStart">Open Sketchbooks!</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not loaded yet — click through every phase fixture.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 4) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optDraw").onchange = e => { options.drawSeconds = +e.target.value; };
+    document.getElementById("optWrite").onchange = e => { options.writeSeconds = +e.target.value; };
+    document.getElementById("optSeed").onchange = e => { options.promptSeed = e.target.value; };
+
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        activePlayer = 0;
+        gateFor = 0;
+        strokes = [];
+        sfx.flip();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("write");
+  }
+
+  function renderGate(playerIdx, taskLabel) {
+    stopTimer();
+    $pill.textContent = "Pass Phone";
+    $app.innerHTML = `
+      <div class="sketch-card center" style="padding:30px 18px">
+        <p class="small soft" style="text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px">Pass the sketchbook to</p>
+        <h2 style="font-size:clamp(30px,8vw,44px);color:var(--red);margin-bottom:10px">${esc(pname(playerIdx))}</h2>
+        <p class="soft" style="margin:0 0 22px">Next step: <strong>${esc(taskLabel)}</strong>. Keep the screen hidden until ${esc(pname(playerIdx))} is holding the phone!</p>
+        <button class="full" id="btnUnlock">I'm ${esc(pname(playerIdx))} — Ready!</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => {
+      sfx.flip();
+      gateFor = null;
+      render();
+    };
+  }
+
+  function pickSuggestions(count) {
+    const out = [];
+    const used = new Set();
+    while (out.length < count && used.size < phrases.length) {
+      const idx = Math.floor(Math.random() * phrases.length);
+      if (!used.has(idx)) { used.add(idx); out.push(phrases[idx]); }
+    }
+    return out;
+  }
+
+  function renderWrite(v) {
+    $pill.textContent = "Write";
+    const sug = pickSuggestions(3);
+    $app.innerHTML = `
+      <div class="sketch-card">
+        <div class="timer-row">
+          <h2>Write a Starter Phrase</h2>
+          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+        </div>
+        <p class="small soft" style="margin-top:0">Artist: <strong>${esc(pname(activePlayer))}</strong> — invent something silly for the next player to draw!</p>
+        <label class="fld" for="phraseInp">Your secret phrase</label>
+        <textarea id="phraseInp" maxlength="90" placeholder="e.g. A cat teaching morning yoga"></textarea>
+        ${options.promptSeed !== "free" ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+            <span class="small soft">Need an idea? Tap one:</span>
+            <button class="paper-btn" id="btnShuffle" style="min-height:36px;padding:4px 10px;font-size:15px">Shuffle</button>
+          </div>
+          <div class="chips" id="chipBox">
+            ${sug.map(s => `<button type="button" class="chip">${esc(s)}</button>`).join("")}
+          </div>` : ""}
+        <button class="full" id="btnSubmitPhrase" style="margin-top:8px">Seal &amp; Pass Sketchbook</button>
+      </div>`;
+
+    const inp = document.getElementById("phraseInp");
+    const bindChips = () => {
+      $app.querySelectorAll(".chip").forEach(c => {
+        c.onclick = () => { inp.value = c.textContent; sfx.crayon(); };
+      });
+    };
+    bindChips();
+    const shuf = document.getElementById("btnShuffle");
+    if (shuf) shuf.onclick = () => {
+      const box = document.getElementById("chipBox");
+      if (box) {
+        box.innerHTML = pickSuggestions(3).map(s => `<button type="button" class="chip">${esc(s)}</button>`).join("");
+        bindChips();
+      }
+    };
+    const submit = () => {
+      const txt = inp.value.trim() || sug[0] || "A happy doodle";
+      stopTimer();
+      doAct(activePlayer, { type: "submitText", text: txt });
+    };
+    document.getElementById("btnSubmitPhrase").onclick = submit;
+    if (v.deadline != null) startTimer(v.deadline, submit);
+  }
+
+  function renderDraw(v) {
+    $pill.textContent = "Draw · R" + (v.round || 1);
+    $app.innerHTML = `
+      <div class="sketch-card">
+        <div class="timer-row">
+          <h2>Draw This!</h2>
+          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+        </div>
+        <div class="prompt-strip">
+          <div class="lbl">Sketch this phrase</div>
+          <div class="txt">"${esc(v.input || "A surprise doodle")}"</div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="drawCanvas" aria-label="Drawing pad"></canvas>
+        </div>
+        <div class="crayon-bar">
+          <div class="crayons" role="radiogroup" aria-label="Crayon colors">
+            ${CRAYONS.map(c => `<button type="button" class="crayon-btn ${activeColor === c.hex ? "active" : ""}" data-color="${c.hex}" style="background:${c.hex}" aria-label="${c.name} crayon" aria-checked="${activeColor === c.hex}"></button>`).join("")}
+          </div>
+          <div class="sizes" role="radiogroup" aria-label="Brush sizes">
+            ${BRUSH_SIZES.map((s, idx) => `<button type="button" class="size-btn ${activeSizeIdx === idx ? "active" : ""}" data-size="${idx}" aria-label="Brush size ${s.label}"><span class="size-dot" style="width:${s.px}px;height:${s.px}px"></span></button>`).join("")}
+          </div>
+        </div>
+        <div class="tool-row">
+          <button type="button" class="paper-btn" id="btnUndo">↶ Undo</button>
+          <button type="button" class="paper-btn" id="btnClear">✕ Clear</button>
+        </div>
+        <button class="full" id="btnSubmitDraw">Done Drawing!</button>
+      </div>`;
+
+    const canvas = document.getElementById("drawCanvas");
+    drawStrokesToCanvas(canvas, strokes);
+
+    let drawing = false;
+    let currentStroke = null;
+    function getNorm(e) {
+      const r = canvas.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      currentStroke = { color: activeColor, width: BRUSH_SIZES[activeSizeIdx].norm, points: [getNorm(e)] };
+      strokes.push(currentStroke);
+      sfx.crayon();
+      drawStrokesToCanvas(canvas, strokes);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!drawing || !currentStroke) return;
+      e.preventDefault();
+      const pt = getNorm(e);
+      const last = currentStroke.points[currentStroke.points.length - 1];
+      if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.006) {
+        currentStroke.points.push(pt);
+        drawStrokesToCanvas(canvas, strokes);
+      }
+    });
+    const endDraw = () => { drawing = false; currentStroke = null; };
+    canvas.addEventListener("pointerup", endDraw);
+    canvas.addEventListener("pointercancel", endDraw);
+
+    $app.querySelectorAll(".crayon-btn").forEach(b => {
+      b.onclick = () => {
+        activeColor = b.dataset.color;
+        $app.querySelectorAll(".crayon-btn").forEach(x => {
+          const on = x.dataset.color === activeColor;
+          x.classList.toggle("active", on);
+          x.setAttribute("aria-checked", String(on));
+        });
+      };
+    });
+    $app.querySelectorAll(".size-btn").forEach(b => {
+      b.onclick = () => {
+        activeSizeIdx = +b.dataset.size;
+        $app.querySelectorAll(".size-btn").forEach(x => x.classList.toggle("active", +x.dataset.size === activeSizeIdx));
+      };
+    });
+    document.getElementById("btnUndo").onclick = () => { strokes.pop(); drawStrokesToCanvas(canvas, strokes); };
+    document.getElementById("btnClear").onclick = () => { strokes = []; drawStrokesToCanvas(canvas, strokes); };
+
+    const submit = () => {
+      stopTimer();
+      doAct(activePlayer, { type: "submitDrawing", strokes: strokes.slice() });
+    };
+    document.getElementById("btnSubmitDraw").onclick = submit;
+    if (v.deadline != null) startTimer(v.deadline, submit);
+  }
+
+  function renderDescribe(v) {
+    $pill.textContent = "Describe · R" + (v.round || 2);
+    $app.innerHTML = `
+      <div class="sketch-card">
+        <div class="timer-row">
+          <h2>What Is This?</h2>
+          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+        </div>
+        <div class="canvas-frame readonly">
+          <canvas id="viewCanvas" aria-label="Previous player's drawing"></canvas>
+        </div>
+        <label class="fld" for="descInp">Describe the drawing in your own words</label>
+        <input type="text" id="descInp" maxlength="90" placeholder="Write your best guess...">
+        <button class="full" id="btnSubmitDesc" style="margin-top:12px">Lock In Description</button>
+      </div>`;
+
+    drawStrokesToCanvas(document.getElementById("viewCanvas"), Array.isArray(v.input) ? v.input : []);
+    const inp = document.getElementById("descInp");
+    const submit = () => {
+      stopTimer();
+      doAct(activePlayer, { type: "submitText", text: inp.value.trim() || "Something mysterious" });
+    };
+    document.getElementById("btnSubmitDesc").onclick = submit;
+    if (v.deadline != null) startTimer(v.deadline, submit);
+  }
+
+  function renderWaiting(v) {
+    stopTimer();
+    $pill.textContent = "Waiting";
+    const sub = v.submitted || [];
+    const doneCount = sub.filter(Boolean).length;
+    $app.innerHTML = `
+      <div class="sketch-card center">
+        <h2>Waiting for Sketchbooks...</h2>
+        <p class="soft">${doneCount} of ${sub.length || names.length} players finished this round.</p>
+        <div class="status-list">
+          ${(sub.length ? sub : names.map(() => false)).map((done, i) => `
+            <div class="status-item ${done ? "done" : ""}">
+              <span>${esc(pname(i))}</span>
+              <span class="${done ? "badge-done" : "badge-wait"}">${done ? "✓ Ready" : "Drawing..."}</span>
+            </div>`).join("")}
+        </div>
+        ${fixtureMode ? `<button class="full secondary" id="btnGoReveal">Jump to Storybook Reveal</button>` : ""}
+      </div>`;
+    const go = document.getElementById("btnGoReveal");
+    if (go) go.onclick = () => loadFixture("reveal");
+  }
+
+  function renderReveal(v, isOver) {
+    stopTimer();
+    $pill.textContent = isOver ? "Game Over" : "Storybook";
+    const rev = v.reveal || { chainOwner: 0, items: [], index: 0 };
+    const shownCount = isOver ? rev.items.length : Math.min(rev.items.length, (rev.index || 0) + 1);
+    const visibleItems = rev.items.slice(0, shownCount);
+    const isCrowned = crownedChain === rev.chainOwner;
+
+    $app.innerHTML = `
+      <div class="sketch-card">
+        <div class="book-header">
+          <div>
+            <div class="small soft">${isOver ? "Final Storybook" : "Chain Storybook"}</div>
+            <h2>${esc(pname(rev.chainOwner))}'s Chain</h2>
+          </div>
+          <button type="button" class="crown-btn ${isCrowned ? "crowned" : ""}" id="btnCrown">
+            ${isCrowned ? "👑 Crowned!" : "👑 Crown Favorite"}
+          </button>
+        </div>
+
+        ${visibleItems.map((item, idx) => `
+          <div class="chain-page">
+            <div class="author-tag">${item.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} ${esc(pname(item.by))}</div>
+            ${item.kind === "text"
+              ? `<div class="chain-quote">"${esc(item.data)}"</div>`
+              : `<div class="canvas-frame readonly" style="margin-bottom:0"><canvas data-rev-idx="${idx}" aria-label="Drawing by ${esc(pname(item.by))}"></canvas></div>`}
+          </div>`).join("")}
+
+        ${!isOver
+          ? `<button class="full" id="btnRevNext">Flip Next Page →</button>`
+          : `<div class="center" style="margin:12px 0">
+               <p class="marker" style="font-size:22px;color:var(--red)">That's a Wrap!</p>
+               <p class="small soft">${crownedChain != null ? `👑 ${esc(pname(crownedChain))}'s chain won the crowd crown!` : "Pick a favorite chain or start a fresh sketchbook!"}</p>
+             </div>
+             <button class="full" id="btnPlayAgain">Play Again</button>`}
+      </div>`;
+
+    visibleItems.forEach((item, idx) => {
+      if (item.kind === "drawing") {
+        const c = $app.querySelector(`canvas[data-rev-idx="${idx}"]`);
+        drawStrokesToCanvas(c, Array.isArray(item.data) ? item.data : []);
+      }
+    });
+
+    document.getElementById("btnCrown").onclick = () => doAct(activePlayer, { type: "crown", chain: rev.chainOwner });
+    const nextBtn = document.getElementById("btnRevNext");
+    if (nextBtn) nextBtn.onclick = () => doAct(activePlayer, { type: "revealNext" });
+    const againBtn = document.getElementById("btnPlayAgain");
+    if (againBtn) againBtn.onclick = () => {
+      crownedChain = null;
+      if (game) {
+        game.restart();
+        saveLocal();
+        activePlayer = 0;
+        gateFor = 0;
+        strokes = [];
+        render();
+      } else {
+        fixtureMode = false;
+        fixtureData = null;
+        render();
+      }
+    };
+  }
+
+  function renderView(v) {
+    if (v._previewWaiting) { renderWaiting(v); return; }
+
+    if ((v.phase === "write" || v.phase === "round") && gateFor != null) {
+      const label = v.task === "draw" ? "Draw a Phrase" : v.task === "describe" ? "Describe a Drawing" : "Write a Starter Phrase";
+      renderGate(gateFor, label);
+      return;
+    }
+
+    if (v.phase === "write") { renderWrite(v); return; }
+    if (v.phase === "round") {
+      if (v.submitted && v.submitted[activePlayer] && !fixtureMode) { renderWaiting(v); return; }
+      if (v.task === "draw") renderDraw(v);
+      else renderDescribe(v);
+      return;
+    }
+    if (v.phase === "reveal") { renderReveal(v, false); return; }
+    if (v.phase === "over") { renderReveal(v, true); return; }
+    renderSetup();
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Settings
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    stopTimer();
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    strokes = [];
+    crownedChain = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game if engine is available
+  if (hasEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) {
+          game = restored;
+          names = restored.names.slice();
+          const v = game.view(null);
+          if (v && (v.phase === "write" || v.phase === "round")) {
+            const nextP = (v.submitted || []).findIndex(done => !done);
+            activePlayer = nextP >= 0 ? nextP : 0;
+            gateFor = activePlayer;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

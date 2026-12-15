@@ -1,0 +1,14 @@
+{
+  "phase": "guess",
+  "round": 1,
+  "totalRounds": 7,
+  "me": 0,
+  "turn": 0,
+  "question": {
+    "q": "How many dimples are on a standard Titleist golf ball?",
+    "unit": "dimples"
+  },
+  "submitted": [false, false, false, false],
+  "myGuess": null,
+  "chips": [4, 4, 4, 4]
+}

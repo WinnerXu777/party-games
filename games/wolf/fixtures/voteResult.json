@@ -1,0 +1,19 @@
+{
+  "phase": "voteResult",
+  "me": null,
+  "alive": [true, false, true, false, true, true],
+  "night": null,
+  "dawn": null,
+  "vote": null,
+  "voteResult": {
+    "votes": {
+      "0": 4,
+      "2": 3,
+      "3": 4,
+      "4": 3,
+      "5": 3
+    },
+    "eliminated": 3,
+    "role": "wolf"
+  }
+}

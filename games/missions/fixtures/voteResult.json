@@ -1,0 +1,12 @@
+{
+  "phase": "voteResult",
+  "me": null,
+  "leader": 0,
+  "missionNo": 2,
+  "crewSize": 3,
+  "crew": [0, 2, 4],
+  "votes": [true, false, true, true, false, true],
+  "missionResults": ["success"],
+  "failVotes": null,
+  "rejections": 0
+}

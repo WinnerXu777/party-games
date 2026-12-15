@@ -1,0 +1,12 @@
+{
+  "phase": "discuss",
+  "me": null,
+  "alive": [true, false, true, true, true, true],
+  "night": null,
+  "dawn": {
+    "died": [1],
+    "saved": false
+  },
+  "vote": null,
+  "voteResult": null
+}

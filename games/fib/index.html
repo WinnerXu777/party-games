@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Truths &amp; a Fib — Gold-Foil Scratch Ticket</title>
+<meta name="description" content="Write two truths and a fib, shuffle the three gold-foil tickets onto the table, vote on the fib, and tap to scratch off the foil reveal!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Righteous&display=swap" rel="stylesheet">
+<style>
+/* Two Truths & a Fib — Theme: Gold-Foil Scratch Ticket */
+:root {
+  --bg: #1D352D;
+  --bg-deep: #13241E;
+  --sec: #2D4F43;
+  --card: #223E34;
+  --ink: #FDF8EC;
+  --mut: #B4CEC2;
+  --acc: #F4C430;
+  --acc-hi: #FFE07A;
+  --acc-deep: #B58914;
+  --line: #3E6A5A;
+  --truth: #4FD1A5;
+  --fib: #FF6B57;
+  --shadow: 0 14px 30px rgba(8, 19, 15, .48);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(85% 45% at 50% -6%, rgba(244, 196, 48, .18), transparent 68%),
+    radial-gradient(60% 45% at 10% 95%, rgba(45, 79, 67, .6), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+h1, h2, h3, .deco {
+  font-family: "Righteous", system-ui, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: .02em;
+  line-height: 1.15;
+}
+button, input, textarea, select { font-family: inherit; }
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 2px solid var(--acc-deep);
+  background: linear-gradient(135deg, #FFE07A 0%, #F4C430 50%, #D9A21B 100%);
+  color: #1A241E;
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 14px rgba(244, 196, 48, .25);
+  transition: transform .12s ease, filter .15s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+button:active:not(:disabled) { transform: scale(.97); }
+button:disabled { opacity: .42; cursor: not-allowed; box-shadow: none; }
+button.ghost {
+  background: rgba(45, 79, 67, .75);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
+}
+button.ghost:hover:not(:disabled) { background: var(--sec); border-color: var(--acc); }
+button.danger { background: var(--fib); border-color: #A63628; color: #1F0805; box-shadow: none; }
+button.full { width: 100%; font-size: 17px; padding: 13px 20px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(19, 36, 30, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1.5px solid rgba(244, 196, 48, .35);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: rgba(45, 79, 67, .65);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 14px;
+}
+.back:hover { background: var(--sec); border-color: var(--acc); }
+.top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(45, 79, 67, .9);
+  border: 1.5px solid var(--acc);
+  color: var(--acc-hi);
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(45, 79, 67, .75);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+  font-size: 18px;
+}
+.icon-btn:hover { background: var(--sec); border-color: var(--acc); }
+
+.wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 16px 14px 44px;
+}
+
+.err {
+  display: none;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 107, 87, .18);
+  border: 1.5px solid var(--fib);
+  color: #FFDCD6;
+  font-weight: 800;
+  font-size: 14px;
+}
+.err.show { display: block; }
+
+/* Fixture Preview Bar */
+.fixbar {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(45, 79, 67, .75);
+  border: 1.5px dashed var(--acc);
+}
+.fixbar-title {
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--acc);
+  margin-bottom: 8px;
+}
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button {
+  min-height: 36px;
+  padding: 4px 11px;
+  font-size: 13px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.fix-pills button.active { background: var(--acc); color: #1A241E; }
+
+/* Hero & Cards */
+.hero { text-align: center; margin-bottom: 18px; }
+.hero h1 {
+  font-size: clamp(32px, 8.5vw, 44px);
+  background: linear-gradient(180deg, #FFF2B8 0%, #F4C430 65%, #D29B18 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 6px;
+}
+.hero p { margin: 0 auto 12px; max-width: 420px; color: var(--mut); font-size: 15px; }
+.hero-svg { width: 100%; max-width: 310px; height: auto; display: block; margin: 0 auto; }
+
+.card {
+  background: linear-gradient(180deg, rgba(45, 79, 67, .72) 0%, rgba(34, 62, 52, .94) 100%);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card h2 { font-size: 22px; color: var(--acc); margin-bottom: 10px; }
+
+/* Perforated Scratch Ticket Card */
+.ticket {
+  position: relative;
+  background: var(--bg-deep);
+  border: 2px solid var(--acc);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 20px rgba(8, 19, 15, .42);
+  overflow: hidden;
+}
+.ticket::before, .ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--acc);
+  transform: translateY(-50%);
+}
+.ticket::before { left: -11px; }
+.ticket::after { right: -11px; }
+
+.ticket-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg-deep);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  box-shadow: none;
+  font-weight: 700;
+}
+.ticket-btn:hover:not(:disabled) { border-color: var(--acc); background: rgba(45, 79, 67, .55); }
+.ticket-btn.selected {
+  border-color: var(--acc);
+  background: rgba(244, 196, 48, .14);
+  box-shadow: 0 0 0 3px rgba(244, 196, 48, .25);
+}
+.ticket-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--acc);
+  color: #1A241E;
+  font-family: "Righteous", sans-serif;
+  font-size: 16px;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+.ticket-row { display: flex; align-items: flex-start; gap: 6px; }
+.ticket-text { font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+
+/* Interactive Gold-Foil Scratch Overlay */
+.foil-zone {
+  position: relative;
+  margin-top: 12px;
+  min-height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px dashed rgba(244, 196, 48, .55);
+}
+.foil-under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  min-height: 58px;
+  background: rgba(29, 53, 45, .95);
+}
+.foil-under.is-fib { background: rgba(255, 107, 87, .2); }
+.foil-under.is-truth { background: rgba(79, 209, 165, .14); }
+.stamp {
+  font-family: "Righteous", sans-serif;
+  font-size: 18px;
+  letter-spacing: .06em;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+.stamp.fib { background: var(--fib); color: #1F0805; }
+.stamp.truth { background: var(--truth); color: #0B261D; }
+.foil-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 58px;
+  border: none;
+  border-radius: 0;
+  padding: 8px 14px;
+  background:
+    repeating-linear-gradient(
+      -35deg,
+      #F4C430 0px,
+      #FFE68F 10px,
+      #D9A21B 20px,
+      #F4C430 30px
+    );
+  color: #2B2004;
+  font-family: "Righteous", sans-serif;
+  font-size: 15px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: inset 0 0 14px rgba(255, 255, 255, .4);
+  transition: opacity .35s ease, transform .35s ease;
+}
+.foil-cover.scratched {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+/* Form controls */
+.stepper { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.stepper b { min-width: 28px; text-align: center; font-size: 20px; color: var(--acc); }
+.name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.badge-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 1.5px solid var(--acc);
+  color: var(--acc);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+input[type="text"], textarea, select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+}
+textarea { min-height: 70px; resize: vertical; line-height: 1.4; }
+input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--acc); }
+.fld { display: block; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); margin-bottom: 5px; }
+.fld.truth-lbl { color: var(--truth); }
+.fld.fib-lbl { color: var(--fib); }
+
+/* Starter ideas drawer */
+.starter-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  border: 1.5px solid var(--line);
+}
+.starter-list { display: grid; gap: 8px; margin-top: 8px; }
+.starter-chip {
+  text-align: left;
+  background: rgba(45, 79, 67, .65);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+.starter-chip:hover { border-color: var(--acc); background: var(--sec); }
+
+/* Gate & Chips */
+.gate { text-align: center; padding: 28px 18px; }
+.gate-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(244, 196, 48, .15);
+  border: 1.5px solid var(--acc);
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 10px;
+}
+.gate h2 { font-size: 34px; color: var(--ink); margin-bottom: 8px; }
+.gate p { color: var(--mut); margin: 0 0 20px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--bg-deep);
+  color: var(--mut);
+  border: 1.5px solid var(--line);
+}
+.chip.done { background: rgba(79, 209, 165, .18); color: #9FF2D3; border-color: var(--truth); }
+.chip.cur { background: var(--acc); color: #1A241E; border-color: var(--acc); }
+
+.p-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(62, 106, 90, .6);
+}
+.p-row:last-child { border-bottom: none; }
+.pts-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: #1A241E;
+  font-weight: 900;
+  font-size: 12px;
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(9, 18, 15, .74);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 2px solid var(--acc);
+  border-radius: 20px;
+  padding: 18px 18px 22px;
+  box-shadow: var(--shadow);
+}
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 800;
+}
+.small { font-size: 13px; }
+.muted { color: var(--mut); }
+.center { text-align: center; }
+
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: .01ms !important;
+  transition-duration: .01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to Party Games">← Games</a>
+  <div class="top-meta">
+    <span class="pill" id="phasePill">Scratch Parlor</span>
+  </div>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixBarMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <p>Everyone takes turns as the <strong>Storyteller</strong> trying to sneak one convincing fib past the room.</p>
+    <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
+      <li><strong style="color:var(--ink)">Write 2 Truths &amp; 1 Fib:</strong> The Storyteller privately types 2 true statements and 1 fib (tap <em>Starter Ideas</em> if you want inspiration).</li>
+      <li><strong style="color:var(--ink)">Interrogate:</strong> The 3 statements shuffle onto tickets A, B, and C. Ask the Storyteller quick questions out loud!</li>
+      <li><strong style="color:var(--ink)">Secret Vote:</strong> Every other player secretly votes on which ticket is the fib.</li>
+      <li><strong style="color:var(--ink)">Scratch-Off Reveal:</strong> Tap the gold foil on each ticket to scratch it off and expose the fib!</li>
+    </ol>
+    <p class="small muted">Scoring: Spot the fib → <strong>+2 pts</strong>. Storyteller → <strong>+1 pt</strong> for every player they fooled.</p>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Ticket Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="toggle-row">
+      <span>Sound Effects</span>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="toggle-row">
+      <span>Reduce Motion</span>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px;display:grid;gap:10px">
+      <button class="danger full" id="btnRestart">Restart / New Game</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.fib.save.v1";
+  const PREF_KEY = "partygames.fib.prefs.v1";
+  const PHASES = ["write", "discuss", "vote", "reveal", "over"];
+  const LETTERS = ["A", "B", "C"];
+  const FALLBACK_STARTERS = [
+    "I once missed a flight or train by less than two minutes",
+    "I can juggle three objects at once without dropping them",
+    "I had an unusual pet growing up that most people have never owned",
+    "I invented a weird late-night snack combo that I still eat today",
+    "I have met a famous actor, athlete, or musician in real life",
+    "I once won a raffle or giveaway I completely forgot I had entered"
+  ];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol || 0.08, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    punch: () => tone(440, 0.08, "triangle", 0.08),
+    scratch: () => { [620, 740, 880].forEach((f, i) => setTimeout(() => tone(f, 0.05, "sawtooth", 0.04), i * 35)); },
+    fibPop: () => { [392, 523, 659].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.09), i * 85)); },
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); }
+  };
+
+  let game = null;
+  let names = ["Maya", "Leo", "Sam", "Nora"];
+  let options = { rotations: 1 };
+  let startersPool = FALLBACK_STARTERS.slice();
+  let fixtureMode = false;
+  let fixturePhase = "write";
+  let fixtureData = null;
+
+  // UI-only transient state
+  let gateFor = null;
+  let draftT1 = "";
+  let draftT2 = "";
+  let draftFib = "";
+  let showStarters = false;
+  let starterSample = [];
+  let selectedCard = null;
+  let scratched = [false, false, false];
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  // Load starters.json asynchronously if served over HTTP
+  fetch("./content/starters.json")
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.categories) {
+        const all = Object.values(data.categories).flat();
+        if (all.length) startersPool = all;
+      }
+    })
+    .catch(() => {});
+
+  function pickStarters() {
+    const copy = startersPool.slice();
+    const out = [];
+    while (copy.length && out.length < 4) {
+      const idx = Math.floor(Math.random() * copy.length);
+      out.push(copy.splice(idx, 1)[0]);
+    }
+    starterSample = out;
+  }
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function ticketHeroSvg() {
+    return `<svg class="hero-svg" viewBox="0 0 310 118" aria-hidden="true">
+      <g transform="translate(88,64) rotate(-9)">
+        <rect x="-48" y="-34" width="96" height="68" rx="8" fill="#13241E" stroke="#F4C430" stroke-width="2.5"/>
+        <circle cx="0" cy="0" r="18" fill="#F4C430"/>
+        <text x="0" y="6" text-anchor="middle" font-family="Righteous, sans-serif" font-size="18" fill="#1A241E">A</text>
+      </g>
+      <g transform="translate(222,64) rotate(9)">
+        <rect x="-48" y="-34" width="96" height="68" rx="8" fill="#13241E" stroke="#F4C430" stroke-width="2.5"/>
+        <circle cx="0" cy="0" r="18" fill="#4FD1A5"/>
+        <text x="0" y="6" text-anchor="middle" font-family="Righteous, sans-serif" font-size="18" fill="#13241E">C</text>
+      </g>
+      <g transform="translate(155,54)">
+        <rect x="-52" y="-36" width="104" height="72" rx="9" fill="#223E34" stroke="#FFE07A" stroke-width="3"/>
+        <circle cx="0" cy="0" r="21" fill="#F4C430" stroke="#13241E" stroke-width="2"/>
+        <text x="0" y="7" text-anchor="middle" font-family="Righteous, sans-serif" font-size="22" fill="#1A241E">?</text>
+      </g>
+    </svg>`;
+  }
+
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function playerNames(v) {
+    if (game && game.names) return game.names;
+    const n = v && v.scores ? v.scores.length : names.length;
+    return Array.from({ length: n }, (_, i) => names[i] || ("Player " + (i + 1)));
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "write") {
+      return game.view(typeof pub.teller === "number" ? pub.teller : 0);
+    }
+    if (pub.phase === "vote") {
+      const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
+      return game.view(p);
+    }
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "submitted" || ev.type === "voteCast") sfx.punch();
+      if (ev.type === "revealed") sfx.fibPop();
+      if (ev.type === "scored") sfx.win();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      sfx.punch();
+      const idx = PHASES.indexOf(fixturePhase);
+      const next = PHASES[(idx + 1) % PHASES.length];
+      loadFixture(next);
+      return;
+    }
+    try {
+      const prevPhase = game.view(null).phase;
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      const nextPub = game.view(null);
+      selectedCard = null;
+      if (nextPub.phase === "write") {
+        draftT1 = ""; draftT2 = ""; draftFib = ""; showStarters = false;
+        gateFor = typeof nextPub.teller === "number" ? nextPub.teller : 0;
+      } else if (nextPub.phase === "vote" && (nextPub.phase !== prevPhase || nextPub.turn !== p)) {
+        gateFor = typeof nextPub.turn === "number" ? nextPub.turn : 0;
+      } else {
+        gateFor = null;
+      }
+      if (nextPub.phase === "reveal" && prevPhase !== "reveal") {
+        scratched = [false, false, false];
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move isn't allowed right now.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    selectedCard = null;
+    scratched = [false, false, false];
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      if (phase === "write") gateFor = typeof fixtureData.teller === "number" ? fixtureData.teller : 0;
+      else if (phase === "vote") gateFor = typeof fixtureData.me === "number" ? fixtureData.me : 1;
+      else gateFor = null;
+      render();
+    } catch (e) {
+      showErr("Could not load fixture ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "active" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.addEventListener("click", () => loadFixture(b.dataset.fix)));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.addEventListener("click", () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); });
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Scratch Parlor";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "fib";
+    $app.innerHTML = `
+      <div class="hero">
+        <h1>Two Truths &amp; a Fib</h1>
+        <p>Slip one golden fib between two truths, shuffle the tickets, and scratch away the foil to reveal the truth!</p>
+        ${ticketHeroSvg()}
+      </div>
+
+      <div class="card">
+        <h2>Players (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+          <span class="small muted">3 to 10 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="badge-num">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        <h2>Ticket Options</h2>
+        <label class="fld" for="optRot">Turns per Player</label>
+        <select id="optRot">
+          <option value="1" ${options.rotations === 1 ? "selected" : ""}>1 Rotation (Everyone tells once)</option>
+          <option value="2" ${options.rotations === 2 ? "selected" : ""}>2 Rotations (Double feature)</option>
+        </select>
+      </div>
+
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Print the First Ticket</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase using the contract fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[Number(inp.dataset.idx)] = inp.value; };
+    });
+    document.getElementById("optRot").onchange = e => { options.rotations = Number(e.target.value); };
+
+    const btnStart = document.getElementById("btnStart");
+    if (btnStart) {
+      btnStart.onclick = () => {
+        const cleanNames = names.map((n, i) => (n || "").trim() || ("Player " + (i + 1)));
+        try {
+          game = PartyGames.createLocal(window.GameEngine, { players: cleanNames.length, names: cleanNames, options: { ...options } });
+          saveLocal();
+          sfx.punch();
+          const pub = game.view(null);
+          gateFor = typeof pub.teller === "number" ? pub.teller : 0;
+          draftT1 = ""; draftT2 = ""; draftFib = ""; showStarters = false;
+          render();
+        } catch (e) {
+          showErr(e && e.message ? e.message : "Could not start game.");
+        }
+      };
+    }
+    const btnPrev = document.getElementById("btnPreview");
+    if (btnPrev) btnPrev.onclick = () => { sfx.punch(); loadFixture("write"); };
+  }
+
+  function renderGate(v, pNames) {
+    const isWrite = v.phase === "write";
+    $pill.textContent = `Round ${v.round}/${v.totalRounds}`;
+    $app.innerHTML = `
+      <div class="card gate">
+        <span class="gate-tag">${isWrite ? "Storyteller's Secret Turn" : "Pass the Phone"}</span>
+        <h2>${esc(pNames[gateFor])}</h2>
+        <p>${isWrite
+          ? `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> so nobody peeks while they write 2 truths and 1 fib.`
+          : `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly vote on which ticket is the fib.`}</p>
+        <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Open My Screen</button>
+      </div>`;
+    document.getElementById("btnReady").onclick = () => {
+      gateFor = null;
+      sfx.punch();
+      render();
+    };
+  }
+
+  function renderWrite(v, pNames) {
+    const teller = typeof v.teller === "number" ? v.teller : 0;
+    $pill.textContent = `Write • ${pNames[teller]}`;
+    if (!starterSample.length) pickStarters();
+
+    $app.innerHTML = `
+      <div class="card">
+        <h2>${esc(pNames[teller])}'s Tickets</h2>
+        <p class="small muted" style="margin:0 0 12px">Type 2 true statements and 1 believable fib. We'll shuffle them onto tickets A, B, and C automatically.</p>
+
+        <div style="margin-bottom:12px">
+          <label class="fld truth-lbl" for="inT1">Truth #1</label>
+          <textarea id="inT1" maxlength="140" placeholder="Something 100% true about you...">${esc(draftT1)}</textarea>
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="fld truth-lbl" for="inT2">Truth #2</label>
+          <textarea id="inT2" maxlength="140" placeholder="Another true fact or fun story...">${esc(draftT2)}</textarea>
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="fld fib-lbl" for="inFib">The Fib (Make it convincing!)</label>
+          <textarea id="inFib" maxlength="140" placeholder="One totally made-up statement...">${esc(draftFib)}</textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="ghost" id="btnToggleStarters">${showStarters ? "Hide Starter Ideas" : "Need Inspiration? Starter Ideas"}</button>
+          ${showStarters ? `<button type="button" class="ghost" id="btnShuffleStarters">Shuffle Ideas</button>` : ""}
+        </div>
+
+        ${showStarters ? `
+          <div class="starter-box">
+            <div class="small muted">Tap an idea to drop it into your next empty field:</div>
+            <div class="starter-list">
+              ${starterSample.map((s, idx) => `<button type="button" class="starter-chip" data-sidx="${idx}">${esc(s)}</button>`).join("")}
+            </div>
+          </div>` : ""}
+      </div>
+
+      <button class="full" id="btnSubmit">Shuffle Tickets onto the Table</button>`;
+
+    const t1 = document.getElementById("inT1");
+    const t2 = document.getElementById("inT2");
+    const fib = document.getElementById("inFib");
+    t1.oninput = () => { draftT1 = t1.value; };
+    t2.oninput = () => { draftT2 = t2.value; };
+    fib.oninput = () => { draftFib = fib.value; };
+
+    document.getElementById("btnToggleStarters").onclick = () => {
+      showStarters = !showStarters;
+      if (showStarters) pickStarters();
+      render();
+    };
+    const shuf = document.getElementById("btnShuffleStarters");
+    if (shuf) shuf.onclick = () => { pickStarters(); render(); };
+
+    $app.querySelectorAll("[data-sidx]").forEach(btn => {
+      btn.onclick = () => {
+        const text = starterSample[Number(btn.dataset.sidx)];
+        if (!draftT1.trim()) draftT1 = text;
+        else if (!draftT2.trim()) draftT2 = text;
+        else draftFib = text;
+        sfx.punch();
+        render();
+      };
+    });
+
+    document.getElementById("btnSubmit").onclick = () => {
+      if (!fixtureMode && (!draftT1.trim() || !draftT2.trim() || !draftFib.trim())) {
+        showErr("Please fill in both truths and your fib before shuffling.");
+        return;
+      }
+      doAct(teller, { type: "submit", truths: [draftT1.trim(), draftT2.trim()], fib: draftFib.trim() });
+    };
+  }
+
+  function renderDiscuss(v, pNames) {
+    const teller = typeof v.teller === "number" ? v.teller : 0;
+    $pill.textContent = `Discuss • R${v.round}`;
+    const stmts = v.statements || [];
+
+    $app.innerHTML = `
+      <div class="card center" style="padding:14px 16px">
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:900">Storyteller</div>
+        <h2 style="font-size:28px;margin:2px 0 4px">${esc(pNames[teller])}</h2>
+        <p class="small muted" style="margin:0">Read all 3 tickets aloud and ask ${esc(pNames[teller])} quick follow-up questions!</p>
+      </div>
+
+      ${stmts.map((st, i) => `
+        <div class="ticket">
+          <div class="ticket-row">
+            <span class="ticket-letter">${LETTERS[i]}</span>
+            <div class="ticket-text">${esc(st)}</div>
+          </div>
+        </div>`).join("")}
+
+      <button class="full" id="btnStartVote">Everyone Ready — Start Voting</button>`;
+
+    document.getElementById("btnStartVote").onclick = () => doAct(teller, { type: "startVote" });
+  }
+
+  function renderVote(v, pNames) {
+    const me = typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 1);
+    const teller = typeof v.teller === "number" ? v.teller : 0;
+    $pill.textContent = `Vote • ${pNames[me]}`;
+    const stmts = v.statements || [];
+
+    const chips = pNames.map((n, i) => {
+      if (i === teller) return `<span class="chip">★ ${esc(n)}</span>`;
+      const cls = v.voted && v.voted[i] ? "done" : (i === me ? "cur" : "");
+      return `<span class="chip ${cls}">${esc(n)}${v.voted && v.voted[i] ? " ✓" : ""}</span>`;
+    }).join("");
+
+    $app.innerHTML = `
+      <div class="chips">${chips}</div>
+      <div class="card" style="padding:14px 16px">
+        <h2 style="margin-bottom:4px">Which Ticket is the Fib, ${esc(pNames[me])}?</h2>
+        <p class="small muted" style="margin:0">Tap the statement you think ${esc(pNames[teller])} made up.</p>
+      </div>
+
+      ${stmts.map((st, i) => `
+        <button type="button" class="ticket-btn ${selectedCard === i ? "selected" : ""}" data-card="${i}">
+          <div class="ticket-row">
+            <span class="ticket-letter">${LETTERS[i]}</span>
+            <div class="ticket-text">${esc(st)}</div>
+          </div>
+        </button>`).join("")}
+
+      <button class="full" id="btnCast" ${selectedCard == null ? "disabled" : ""}>
+        ${selectedCard == null ? "Select Ticket A, B, or C" : "Lock Vote on Ticket " + LETTERS[selectedCard]}
+      </button>`;
+
+    $app.querySelectorAll("[data-card]").forEach(btn => {
+      btn.onclick = () => {
+        selectedCard = Number(btn.dataset.card);
+        sfx.punch();
+        render();
+      };
+    });
+    document.getElementById("btnCast").onclick = () => {
+      if (selectedCard == null) return;
+      doAct(me, { type: "vote", card: selectedCard });
+    };
+  }
+
+  function renderReveal(v, pNames) {
+    const teller = typeof v.teller === "number" ? v.teller : 0;
+    const stmts = v.statements || [];
+    const votes = v.votes || [];
+    const fibIdx = typeof v.fibIndex === "number" ? v.fibIndex : 0;
+    const deltas = v.deltas || [];
+    const allScratched = scratched.every(Boolean);
+    const fibRevealed = scratched[fibIdx];
+    $pill.textContent = `Scratch • R${v.round}`;
+
+    $app.innerHTML = `
+      <div class="card center" style="padding:14px 16px">
+        <h2 style="margin-bottom:4px">Scratch the Gold Foil!</h2>
+        <p class="small muted" style="margin:0 0 10px">Tap each golden foil strip below to expose which of ${esc(pNames[teller])}'s tickets was the fib.</p>
+        ${!allScratched ? `<button type="button" class="ghost" id="btnScratchAll">Scratch All Tickets</button>` : ""}
+      </div>
+
+      ${stmts.map((st, i) => {
+        const isFib = i === fibIdx;
+        const voters = votes.map((c, idx) => (idx !== teller && c === i) ? pNames[idx] : null).filter(Boolean);
+        return `
+          <div class="ticket">
+            <div class="ticket-row">
+              <span class="ticket-letter">${LETTERS[i]}</span>
+              <div class="ticket-text">${esc(st)}</div>
+            </div>
+            <div class="small muted" style="margin-top:8px">
+              ${voters.length ? `Suspected by: <strong>${esc(voters.join(", "))}</strong>` : "No votes on this ticket"}
+            </div>
+            <div class="foil-zone">
+              <div class="foil-under ${isFib ? "is-fib" : "is-truth"}">
+                <span class="stamp ${isFib ? "fib" : "truth"}">${isFib ? "★ THE FIB!" : "✓ TRUTH"}</span>
+                <span class="small">${isFib ? "Caught!" : "100% Real"}</span>
+              </div>
+              <button type="button" class="foil-cover ${scratched[i] ? "scratched" : ""}" data-scratch="${i}" aria-label="Scratch gold foil on ticket ${LETTERS[i]}">
+                🪙 Tap to Scratch Foil
+              </button>
+            </div>
+          </div>`;
+      }).join("")}
+
+      ${fibRevealed ? `
+        <div class="card">
+          <h2>Round Points</h2>
+          <p class="small muted" style="margin:0 0 10px">${esc(pNames[teller])} fooled <strong>${v.fooledCount || 0}</strong> player${v.fooledCount === 1 ? "" : "s"}!</p>
+          ${pNames.map((n, i) => `
+            <div class="p-row">
+              <strong>${i === teller ? "★ " : ""}${esc(n)}</strong>
+              <span class="pts-badge">+${deltas[i] || 0} pts (Total ${v.scores ? v.scores[i] : 0})</span>
+            </div>`).join("")}
+        </div>
+        <button class="full" id="btnNext">${v.round >= v.totalRounds ? "See Grand Prize Scoreboard" : "Next Storyteller"}</button>
+      ` : `<p class="small muted center">Scratch the foil tickets to unlock the round scoreboard!</p>`}`;
+
+    const btnAll = document.getElementById("btnScratchAll");
+    if (btnAll) {
+      btnAll.onclick = () => {
+        scratched = [true, true, true];
+        sfx.fibPop();
+        render();
+      };
+    }
+    $app.querySelectorAll("[data-scratch]").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.scratch);
+        scratched[idx] = true;
+        if (idx === fibIdx) sfx.fibPop();
+        else sfx.scratch();
+        render();
+      };
+    });
+    const btnNext = document.getElementById("btnNext");
+    if (btnNext) btnNext.onclick = () => doAct(0, { type: "next" });
+  }
+
+  function renderOver(v, pNames) {
+    $pill.textContent = "Grand Prize";
+    const scores = v.scores || pNames.map(() => 0);
+    const ranked = pNames.map((n, i) => ({ name: n, score: scores[i] || 0 }))
+      .sort((a, b) => b.score - a.score);
+    const top = ranked[0] ? ranked[0].score : 0;
+    const champs = ranked.filter(r => r.score === top).map(r => r.name).join(" & ");
+
+    $app.innerHTML = `
+      <div class="ticket center" style="padding:24px 18px">
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:900">Golden Ticket Winner</div>
+        <h2 style="font-size:36px;color:var(--acc);margin:6px 0">${esc(champs)}</h2>
+        <div class="small muted">${top} point${top === 1 ? "" : "s"}</div>
+      </div>
+
+      <div class="card">
+        <h2>Final Standings</h2>
+        ${ranked.map((r, idx) => `
+          <div class="p-row">
+            <strong>#${idx + 1} ${esc(r.name)}</strong>
+            <span class="pts-badge">${r.score} pts</span>
+          </div>`).join("")}
+      </div>
+
+      <button class="full" id="btnPlayAgain">Play Another Round</button>`;
+
+    document.getElementById("btnPlayAgain").onclick = () => {
+      if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
+      clearSave();
+      game = null;
+      gateFor = null;
+      render();
+    };
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) { renderSetup(); return; }
+    const pNames = playerNames(v);
+    if (gateFor != null && (v.phase === "write" || v.phase === "vote")) {
+      renderGate(v, pNames);
+      return;
+    }
+    if (v.phase === "write") renderWrite(v, pNames);
+    else if (v.phase === "discuss") renderDiscuss(v, pNames);
+    else if (v.phase === "vote") renderVote(v, pNames);
+    else if (v.phase === "reveal") renderReveal(v, pNames);
+    else renderOver(v, pNames);
+  }
+
+  function applyPrefs() {
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "On" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => openSheet("settingsSheet");
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(bg => {
+    bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(); };
+  document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
+  document.getElementById("btnRestart").onclick = () => {
+    closeSheet("settingsSheet");
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    showErr("");
+    render();
+  };
+
+  applyPrefs();
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "fib") {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) game = PartyGames.restoreLocal(window.GameEngine, raw);
+    } catch (e) {}
+  }
+  render();
+})();
+</script>
+</body>
+</html>

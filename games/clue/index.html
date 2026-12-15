@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Word Clue — Sticky Notes</title>
+<meta name="description" content="Everyone secretly writes one clue word for a mystery word. Duplicate clues cancel out. One player guesses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* One Word Clue — Theme: Sticky notes (pastel corkboard, pink/yellow/mint notes, marker ink, pushpins & tape) */
+:root {
+  --bg: #FFF8E7;
+  --cork: #EED9B7;
+  --ink: #3C2A1E;
+  --mut: #765B47;
+  --acc: #FF7A9A;
+  --sec: #FFE680;
+  --mint: #BCEFD6;
+  --sky: #CBE6FF;
+  --paper: #FFFDF7;
+  --line: rgba(60, 42, 30, 0.22);
+  --shadow: 0 8px 20px rgba(60, 42, 30, 0.16);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(rgba(168, 122, 74, 0.14) 1px, transparent 1px),
+    radial-gradient(rgba(255, 122, 154, 0.08) 1.5px, transparent 1.5px),
+    linear-gradient(180deg, #F8E8CC 0%, var(--bg) 42%, #F5E4C3 100%);
+  background-size: 18px 18px, 28px 28px, 100% 100%;
+  background-position: 0 0, 9px 9px, 0 0;
+  color: var(--ink);
+  font: 400 18px/1.4 "Patrick Hand", cursive, sans-serif;
+  overflow-x: hidden;
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+h1, h2, h3, .marker {
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+button, input, select { font-family: inherit; }
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: var(--acc);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+button:hover:not(:disabled) { transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.yellow { background: var(--sec); color: var(--ink); }
+button.mint { background: var(--mint); color: var(--ink); }
+button.ghost { background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+button.full { width: 100%; font-family: "Permanent Marker", cursive, sans-serif; font-size: 20px; padding: 12px 18px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 248, 231, 0.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 2.5px dashed rgba(60, 42, 30, 0.3);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+  background: var(--sec);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: 15px;
+  transform: rotate(-1.5deg);
+  box-shadow: 2px 3px 0 rgba(60, 42, 30, 0.25);
+}
+.top-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--mint);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.wrap {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 14px 14px 52px;
+}
+
+/* Sticky Note Card */
+.note {
+  position: relative;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px 14px 4px 12px;
+  padding: 20px 16px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.note::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 78px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(60, 42, 30, 0.18);
+  pointer-events: none;
+}
+.note.yellow { background: var(--sec); }
+.note.pink { background: #FFD4DF; }
+.note.mint { background: var(--mint); }
+.note h2 { font-size: 22px; margin-bottom: 8px; }
+.muted { color: var(--mut); }
+.small { font-size: 15px; }
+.center { text-align: center; }
+
+/* Hero */
+.hero { text-align: center; padding: 6px 4px 12px; }
+.hero h1 {
+  font-size: clamp(36px, 10vw, 52px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+.hero p { margin: 6px auto 0; max-width: 36ch; color: var(--mut); font-size: 19px; }
+
+/* Error Banner */
+.err-banner {
+  display: none;
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: #FF6B8A;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+.err-banner.show { display: block; }
+
+/* Fixture Preview Bar */
+.fixbar {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sec); margin-bottom: 6px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 4px 10px; font-size: 14px; box-shadow: none; }
+.fix-pills button.active { background: var(--sec); color: var(--ink); }
+
+/* Setup */
+.stepper { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.stepper b { font-family: "Permanent Marker", cursive, sans-serif; font-size: 26px; min-width: 34px; text-align: center; }
+.name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pin-num {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--acc);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 19px;
+}
+
+/* Mystery Word Card */
+.mystery-word {
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: clamp(32px, 9.5vw, 46px);
+  color: var(--ink);
+  text-align: center;
+  padding: 10px 6px;
+  letter-spacing: 0.04em;
+}
+.word-flip {
+  animation: flipCard 0.5s ease;
+}
+@keyframes flipCard {
+  0% { transform: rotateX(80deg) scale(0.92); opacity: 0.2; }
+  100% { transform: rotateX(0deg) scale(1); opacity: 1; }
+}
+
+/* Sticky Note Clue Grid */
+.sticky-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+@media (max-width: 370px) {
+  .sticky-grid { grid-template-columns: 1fr; }
+}
+.clue-sticky {
+  position: relative;
+  min-height: 104px;
+  padding: 18px 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 3px 12px 4px 10px;
+  background: var(--sec);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 3px 5px 10px rgba(60, 42, 30, 0.18);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.clue-sticky:nth-child(3n+2) { background: #FFD4DF; transform: rotate(1.2deg); }
+.clue-sticky:nth-child(3n+3) { background: var(--mint); transform: rotate(-1.3deg); }
+.clue-sticky:nth-child(3n+1) { background: var(--sec); transform: rotate(-0.8deg); }
+.clue-sticky.crossed {
+  opacity: 0.62;
+  background: #E7DFD1 !important;
+}
+.clue-word {
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: 24px;
+  line-height: 1.15;
+  word-break: break-word;
+}
+.clue-sticky.crossed .clue-word {
+  text-decoration: line-through;
+  text-decoration-color: #D93855;
+  text-decoration-thickness: 4px;
+}
+.clue-author {
+  font-size: 14px;
+  color: var(--mut);
+  margin-top: 4px;
+}
+.cross-tag {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #C02644;
+  text-transform: uppercase;
+}
+.pin-dot {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--acc);
+  border: 1.5px solid var(--ink);
+}
+
+/* Status chips */
+.chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.chip {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-size: 15px;
+}
+.chip.done { background: var(--mint); }
+.chip.guesser { background: var(--sec); }
+
+/* Gate */
+.gate { text-align: center; padding: 26px 16px; }
+.gate-who {
+  font-family: "Permanent Marker", cursive, sans-serif;
+  font-size: clamp(32px, 9.5vw, 44px);
+  color: var(--ink);
+  margin: 6px 0 8px;
+}
+
+.val-hint { font-size: 15px; margin: 6px 0 12px; }
+.val-hint.bad { color: #C02644; font-weight: 700; }
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(60, 42, 30, 0.6);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 18px 16px 22px;
+  box-shadow: var(--shadow);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 2px dashed var(--line);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="games-link" href="../../" aria-label="Back to Games Hub">← Games</a>
+  <span class="top-pill" id="topPill">Corkboard</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="errBanner" class="err-banner" role="alert"></div>
+  <div id="fixMount"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <p><strong>One Word Clue</strong> is a cooperative word-guessing game for 3 to 8 players.</p>
+    <ul>
+      <li>Each round, one player is the <strong>Guesser</strong> and looks away while everyone else sees the mystery word.</li>
+      <li>Each clue writer secretly writes <strong>ONE single-word clue</strong> on a sticky note.</li>
+      <li>Before the Guesser looks, clue writers review all notes together: <strong>matching clues (or same-root words like run/running) cancel out</strong> and are scribbled off!</li>
+      <li>The Guesser sees only the remaining sticky notes and gets one guess (or may Pass).</li>
+      <li>Correct = +1 card. Wrong = lose this card plus one extra. Play 13 rounds and chase a top cooperative score!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Board Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Marker &amp; Note SFX</strong><div class="small muted">Scribbles, chimes, thuds</div></div>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Disable card flips &amp; transitions</div></div>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div class="set-row" style="border-bottom:none">
+      <div><strong>Restart Game</strong><div class="small muted">Clear board and start fresh</div></div>
+      <button class="ghost" id="btnRestart">Restart</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__clueNoEngine=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.clue.v1";
+  const PREF_KEY = "partygames.clue.prefs.v1";
+  const PHASES = ["pickGuesser", "writeClues", "review", "guess", "result", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (p) prefs = { ...prefs, ...p };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  let names = ["Avery", "Ben", "Cleo", "Dante", "Emi"];
+  let options = { rounds: 13, wordPack: "general" };
+  let game = null;
+  let fixtureMode = false;
+  let fixturePhase = "pickGuesser";
+  let fixtureData = null;
+  let gateFor = null;
+  let activeWriter = 1;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("topPill");
+  const $err = document.getElementById("errBanner");
+  const $fixMount = document.getElementById("fixMount");
+
+  // Web Audio Sticky Note SFX
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function noteTone(freq, dur, type, gainVal, delay) {
+    const ctx = getCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(gainVal || 0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  }
+  const sfx = {
+    noteStick() { noteTone(490, 0.08, "triangle", 0.14, 0); noteTone(660, 0.1, "sine", 0.12, 0.05); },
+    crossOut() { noteTone(280, 0.09, "sawtooth", 0.1, 0); noteTone(210, 0.12, "sawtooth", 0.09, 0.06); },
+    correctDing() { noteTone(523.25, 0.12, "triangle", 0.15, 0); noteTone(659.25, 0.12, "triangle", 0.15, 0.09); noteTone(784, 0.22, "sine", 0.16, 0.18); },
+    wrongThud() { noteTone(185, 0.22, "sawtooth", 0.13, 0); noteTone(130, 0.28, "triangle", 0.13, 0.12); }
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function stickyClusterSvg() {
+    return `<svg width="168" height="92" viewBox="0 0 180 100" aria-hidden="true" style="display:block;margin:2px auto 6px">
+      <g transform="translate(14,14) rotate(-8)">
+        <rect width="58" height="58" rx="4" fill="#FFE680" stroke="#3C2A1E" stroke-width="2.5"/>
+        <circle cx="29" cy="9" r="4" fill="#FF7A9A" stroke="#3C2A1E" stroke-width="1.5"/>
+        <line x1="12" y1="28" x2="46" y2="28" stroke="#3C2A1E" stroke-width="3" stroke-linecap="round"/>
+        <line x1="16" y1="40" x2="40" y2="40" stroke="#3C2A1E" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(62,8) rotate(4)">
+        <rect width="60" height="60" rx="4" fill="#FF7A9A" stroke="#3C2A1E" stroke-width="2.5"/>
+        <circle cx="30" cy="9" r="4" fill="#FFE680" stroke="#3C2A1E" stroke-width="1.5"/>
+        <text x="30" y="42" text-anchor="middle" font-family="Permanent Marker, cursive" font-size="22" fill="#FFFDF7">ONE</text>
+      </g>
+      <g transform="translate(110,18) rotate(9)">
+        <rect width="56" height="56" rx="4" fill="#BCEFD6" stroke="#3C2A1E" stroke-width="2.5"/>
+        <circle cx="28" cy="9" r="4" fill="#FF7A9A" stroke="#3C2A1E" stroke-width="1.5"/>
+        <line x1="12" y1="30" x2="44" y2="30" stroke="#3C2A1E" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </svg>`;
+  }
+
+  function findNextWriter(v) {
+    const sub = v.submitted || [];
+    for (let i = 0; i < sub.length; i++) {
+      if (i !== v.guesser && !sub[i]) return i;
+    }
+    return null;
+  }
+
+  function firstNonGuesser(v) {
+    for (let i = 0; i < names.length; i++) {
+      if (i !== v.guesser) return i;
+    }
+    return 0;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "writeClues" && gateFor == null) return game.view(activeWriter);
+    if (pub.phase === "review" && gateFor == null) return game.view(firstNonGuesser(pub));
+    if (pub.phase === "guess" && gateFor == null) return game.view(pub.guesser);
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "clueIn") sfx.noteStick();
+      if (ev.type === "crossedOut") sfx.crossOut();
+      if (ev.type === "result") { if (ev.correct) sfx.correctDing(); else sfx.wrongThud(); }
+      if (ev.type === "gameOver") sfx.correctDing();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      if (action.type === "flag") {
+        sfx.crossOut();
+        const c = fixtureData && fixtureData.clues && fixtureData.clues[action.index];
+        if (c) c.crossedOut = !c.crossedOut;
+        render();
+        return;
+      }
+      if (action.type === "clue") sfx.noteStick();
+      else if (action.type === "guess") sfx.correctDing();
+      const idx = PHASES.indexOf(fixturePhase);
+      const next = PHASES[(idx + 1) % PHASES.length];
+      loadFixture(next);
+      return;
+    }
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      const nextPub = game.view(null);
+      if (nextPub.phase === "writeClues") {
+        const nw = findNextWriter(nextPub);
+        activeWriter = nw != null ? nw : firstNonGuesser(nextPub);
+        gateFor = nw;
+      } else if (nextPub.phase === "review") {
+        gateFor = firstNonGuesser(nextPub);
+      } else if (nextPub.phase === "guess") {
+        gateFor = nextPub.guesser;
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move isn't allowed right now.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      if (phase === "writeClues") {
+        const nw = findNextWriter(fixtureData);
+        activeWriter = nw != null ? nw : 1;
+        gateFor = activeWriter;
+      } else if (phase === "guess") {
+        gateFor = fixtureData.guesser;
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "active" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function ratingLine(score, rounds) {
+    const pct = rounds ? score / rounds : 0;
+    if (score >= rounds) return "Perfect Score! Are you all reading each other's minds?!";
+    if (pct >= 0.85) return "Telepathic Masterminds — an unforgettable corkboard run!";
+    if (pct >= 0.65) return "Sharp Clues Crew — great teamwork!";
+    if (pct >= 0.45) return "Solid Start — watch out for those sneaky duplicate clues!";
+    return "Tricky Deck! Grab fresh sticky notes and give it another go.";
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Co-op Setup";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "clue";
+
+    $app.innerHTML = `
+      <div class="hero">
+        ${stickyClusterSvg()}
+        <h1>One Word Clue</h1>
+        <p>Write one clue word on a sticky note. Duplicate clues cancel out. Help the guesser nail it!</p>
+      </div>
+
+      <div class="note yellow">
+        <h2>Players (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add player">+</button>
+          <span class="small muted">3 to 8 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="pin-num">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="note mint">
+        <h2>Deck Options</h2>
+        <label class="small" for="optRounds" style="display:block;margin-bottom:4px">Number of Cards</label>
+        <select id="optRounds">
+          <option value="7" ${options.rounds === 7 ? "selected" : ""}>7 Cards (Quick)</option>
+          <option value="13" ${options.rounds === 13 ? "selected" : ""}>13 Cards (Classic)</option>
+        </select>
+      </div>
+
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Pin First Mystery Word</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview all 6 contract fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
+
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        gateFor = null;
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("pickGuesser");
+  }
+
+  function renderGate(playerIdx, title, subtitle) {
+    const who = names[playerIdx] || ("Player " + (playerIdx + 1));
+    $pill.textContent = "Pass Phone";
+    $app.innerHTML = `
+      <div class="note pink gate">
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em">${esc(title)}</div>
+        <div class="gate-who">${esc(who)}</div>
+        <p style="margin:0 0 18px">${esc(subtitle)}</p>
+        <button class="full" id="btnUnlock">I'm ${esc(who)} — Show My Note</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => {
+      sfx.noteStick();
+      gateFor = null;
+      render();
+    };
+  }
+
+  function renderView(v) {
+    const pname = i => names[i] || ("Player " + (i + 1));
+    const guesserIdx = typeof v.guesser === "number" ? v.guesser : 0;
+    const round = v.round || 1;
+    const score = v.score || 0;
+    const phase = v.phase === "pick guesser" ? "pickGuesser" : v.phase;
+
+    if (gateFor != null && (phase === "writeClues" || phase === "review" || phase === "guess")) {
+      if (phase === "writeClues") {
+        renderGate(gateFor, "Clue Writer Turn", `Make sure ${pname(guesserIdx)} (the Guesser) isn't peeking!`);
+      } else if (phase === "review") {
+        renderGate(gateFor, "Duplicate Review", `Keep the phone away from ${pname(guesserIdx)} while clue writers check for duplicates.`);
+      } else {
+        renderGate(gateFor, "Time to Guess!", "Hand the phone to the Guesser to inspect the surviving sticky notes.");
+      }
+      return;
+    }
+
+    $pill.textContent = `Card ${round}/${options.rounds} · Score ${score}`;
+
+    if (phase === "pickGuesser") {
+      $app.innerHTML = `
+        <div class="note yellow center">
+          ${stickyClusterSvg()}
+          <div class="small muted">Round ${round} Guesser</div>
+          <h2 style="font-size:34px;margin:4px 0">${esc(pname(guesserIdx))}</h2>
+          <p style="font-size:21px;margin:10px 0 16px"><strong>${esc(pname(guesserIdx))}, look away now!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
+          <button class="full" id="btnGuesserReady">${esc(pname(guesserIdx))} Is Looking Away</button>
+        </div>`;
+      document.getElementById("btnGuesserReady").onclick = () => doAct(guesserIdx, { type: "seen" });
+      return;
+    }
+
+    if (phase === "writeClues") {
+      const me = activeWriter;
+      const submitted = v.submitted || [];
+      $app.innerHTML = `
+        <div class="note pink center">
+          <div class="small muted">Mystery Word (Keep secret from ${esc(pname(guesserIdx))}!)</div>
+          <div class="mystery-word">${esc(v.word || "—")}</div>
+        </div>
+
+        <div class="note yellow">
+          <h2>${esc(pname(me))}'s Sticky Note</h2>
+          <label class="small muted" for="clueInp" style="display:block;margin-bottom:6px">Write ONE single word (no spaces or duplicates!)</label>
+          <input type="text" id="clueInp" maxlength="28" placeholder="One word..." autocomplete="off">
+          <div class="val-hint muted" id="valHint">Single word only — letters &amp; numbers, no spaces.</div>
+          <button class="full" id="btnSubmitClue" disabled>Stick Clue to Board</button>
+        </div>
+
+        <div class="note">
+          <h2 style="font-size:18px">Board Progress</h2>
+          <div class="chip-row">
+            ${names.map((_, i) => {
+              if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
+              return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+            }).join("")}
+          </div>
+        </div>`;
+
+      const inp = document.getElementById("clueInp");
+      const hint = document.getElementById("valHint");
+      const btn = document.getElementById("btnSubmitClue");
+      inp.oninput = () => {
+        const raw = inp.value.trim();
+        const valid = /^[A-Za-z0-9']+$/i.test(raw) && raw.length > 0;
+        btn.disabled = !valid;
+        if (!raw) { hint.textContent = "Single word only — no spaces."; hint.classList.remove("bad"); }
+        else if (!valid) { hint.textContent = "Must be ONE single word (remove spaces or punctuation)."; hint.classList.add("bad"); }
+        else { hint.textContent = "Looks good — ready to stick!"; hint.classList.remove("bad"); }
+      };
+      btn.onclick = () => doAct(me, { type: "clue", word: inp.value.trim() });
+      return;
+    }
+
+    if (phase === "review") {
+      const clues = v.clues || [];
+      $app.innerHTML = `
+        <div class="note pink center" style="padding:14px">
+          <div class="small muted">Mystery Word (Guesser still looking away!)</div>
+          <div class="mystery-word" style="font-size:28px;padding:2px">${esc(v.word || "—")}</div>
+        </div>
+
+        <div class="note">
+          <h2>Cross Out Duplicates</h2>
+          <p class="small muted" style="margin:0 0 8px">Tap any sticky note that matches another clue (or shares the same root word) to scribble it out.</p>
+          <div class="sticky-grid">
+            ${clues.map((c, idx) => `
+              <button type="button" class="clue-sticky ${c.crossedOut ? "crossed" : ""}" data-flag="${idx}">
+                <span class="pin-dot" aria-hidden="true"></span>
+                ${c.crossedOut ? `<span class="cross-tag">CROSSED</span>` : ""}
+                <span class="clue-word">${esc(c.text)}</span>
+                <span class="clue-author">${c.crossedOut ? "Tap to restore" : "Tap to cross out"}</span>
+              </button>`).join("")}
+          </div>
+          <button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button>
+        </div>`;
+
+      $app.querySelectorAll("[data-flag]").forEach(b => {
+        b.onclick = () => doAct(firstNonGuesser(v), { type: "flag", index: +b.dataset.flag });
+      });
+      document.getElementById("btnConfirmReview").onclick = () => doAct(firstNonGuesser(v), { type: "confirmReview" });
+      return;
+    }
+
+    if (phase === "guess") {
+      const clues = (v.clues || []).filter(c => !c.crossedOut);
+      const crossedCount = (v.clues || []).length - clues.length;
+      $app.innerHTML = `
+        <div class="note yellow">
+          <h2>${esc(pname(guesserIdx))}'s Guess</h2>
+          <p class="small muted" style="margin:0">Here are the surviving clues (${crossedCount} duplicate${crossedCount === 1 ? "" : "s"} cancelled out):</p>
+          <div class="sticky-grid">
+            ${clues.length
+              ? clues.map(c => `
+                <div class="clue-sticky">
+                  <span class="pin-dot" aria-hidden="true"></span>
+                  <span class="clue-word">${esc(c.text)}</span>
+                </div>`).join("")
+              : `<div class="note pink center" style="grid-column:1/-1;margin:0">All clues cancelled out! You may Pass safely.</div>`}
+          </div>
+          <label class="small" for="guessInp" style="display:block;margin-bottom:6px">Your one guess:</label>
+          <input type="text" id="guessInp" placeholder="Type the mystery word..." autocomplete="off" style="margin-bottom:12px">
+          <div class="btn-row">
+            <button id="btnGuess">Guess Word</button>
+            <button class="ghost" id="btnPass">Pass (Safe)</button>
+          </div>
+        </div>`;
+
+      const inp = document.getElementById("guessInp");
+      document.getElementById("btnGuess").onclick = () => {
+        const w = inp.value.trim();
+        if (!w) { showErr("Type a guess or tap Pass!"); return; }
+        doAct(guesserIdx, { type: "guess", word: w });
+      };
+      document.getElementById("btnPass").onclick = () => doAct(guesserIdx, { type: "pass" });
+      return;
+    }
+
+    if (phase === "result" || phase === "over") {
+      const isOver = phase === "over";
+      const clues = v.clues || [];
+      const badge = v.correct === true ? "✓ Nailed It! (+1 Card)" : (v.guess ? "✗ Missed! (-1 Extra Card)" : "— Passed (0 Change)");
+
+      $app.innerHTML = `
+        <div class="note ${v.correct ? "mint" : "pink"} center word-flip">
+          <div class="small muted">Mystery Word Revealed</div>
+          <div class="mystery-word">${esc(v.word || "—")}</div>
+          <p style="margin:4px 0 0;font-size:20px"><strong>${esc(badge)}</strong></p>
+          ${v.guess ? `<p class="small muted" style="margin:4px 0 0">${esc(pname(guesserIdx))} guessed: <strong>${esc(v.guess)}</strong></p>` : ""}
+        </div>
+
+        ${isOver ? `
+          <div class="note yellow center">
+            <h2>Final Co-op Score</h2>
+            <div class="mystery-word" style="font-size:48px">${score} / ${options.rounds}</div>
+            <p style="font-size:20px;margin:4px 0 0">${esc(ratingLine(score, options.rounds))}</p>
+          </div>` : `
+          <div class="note yellow center">
+            <div class="small muted">Cooperative Score</div>
+            <div class="mystery-word" style="font-size:34px;padding:2px">${score} / ${options.rounds}</div>
+          </div>`}
+
+        <div class="note">
+          <h2>Clue Authors</h2>
+          <div class="sticky-grid">
+            ${clues.map(c => `
+              <div class="clue-sticky ${c.crossedOut ? "crossed" : ""}">
+                <span class="pin-dot" aria-hidden="true"></span>
+                <span class="clue-word">${esc(c.text)}</span>
+                <span class="clue-author">${typeof c.by === "number" ? "by " + esc(pname(c.by)) : ""}</span>
+              </div>`).join("")}
+          </div>
+        </div>
+
+        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Mystery Card →"}</button>
+      `;
+
+      document.getElementById("btnNext").onclick = () => {
+        if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
+        else doAct(guesserIdx, { type: "next" });
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Prefs
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game if engine.js is loaded
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "clue") {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

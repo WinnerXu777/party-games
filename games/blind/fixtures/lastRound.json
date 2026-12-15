@@ -1,0 +1,65 @@
+{
+  "phase": "lastRound",
+  "me": 2,
+  "turn": 2,
+  "others": [
+    {
+      "player": 0,
+      "hand": [
+        { "colour": "pink", "number": 5, "knowsColour": true, "knowsNumber": true },
+        { "colour": "gold", "number": 4, "knowsColour": true, "knowsNumber": false },
+        { "colour": "cyan", "number": 5, "knowsColour": false, "knowsNumber": true },
+        { "colour": "green", "number": 4, "knowsColour": false, "knowsNumber": false }
+      ]
+    },
+    {
+      "player": 1,
+      "hand": [
+        { "colour": "violet", "number": 5, "knowsColour": true, "knowsNumber": true },
+        { "colour": "gold", "number": 5, "knowsColour": false, "knowsNumber": true },
+        { "colour": "cyan", "number": 4, "knowsColour": true, "knowsNumber": false },
+        { "colour": "green", "number": 5, "knowsColour": false, "knowsNumber": false }
+      ]
+    },
+    {
+      "player": 3,
+      "hand": [
+        { "colour": "pink", "number": 4, "knowsColour": false, "knowsNumber": false },
+        { "colour": "violet", "number": 4, "knowsColour": true, "knowsNumber": true },
+        { "colour": "green", "number": 3, "knowsColour": false, "knowsNumber": false },
+        { "colour": "cyan", "number": 3, "knowsColour": false, "knowsNumber": false }
+      ]
+    }
+  ],
+  "myHint": [
+    { "colourHint": "gold", "numberHint": 5 },
+    { "numberHint": 4 },
+    { "colourHint": "green" },
+    {}
+  ],
+  "fireworks": {
+    "pink": 4,
+    "gold": 4,
+    "cyan": 3,
+    "green": 3,
+    "violet": 3
+  },
+  "hintTokens": 2,
+  "fuses": 1,
+  "deckSize": 0,
+  "discard": [
+    { "colour": "pink", "number": 1 },
+    { "colour": "pink", "number": 2 },
+    { "colour": "gold", "number": 1 },
+    { "colour": "cyan", "number": 1 },
+    { "colour": "cyan", "number": 2 },
+    { "colour": "green", "number": 1 },
+    { "colour": "violet", "number": 2 }
+  ],
+  "log": [
+    "Deck is empty — final turn for every player!",
+    "Ren played Pink 4 — sky ablaze!",
+    "Haruto hinted Mei: Card #1 is Gold 5"
+  ],
+  "score": 17
+}

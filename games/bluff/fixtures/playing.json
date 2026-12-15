@@ -1,0 +1,22 @@
+{
+  "phase": "playing",
+  "me": 1,
+  "turn": 1,
+  "hand": [
+    { "rank": "K", "suit": "spades" },
+    { "rank": "K", "suit": "hearts" },
+    { "rank": "7", "suit": "diamonds" },
+    { "rank": "A", "suit": "clubs" },
+    { "rank": "Q", "suit": "hearts" },
+    { "rank": "4", "suit": "spades" },
+    { "rank": "9", "suit": "diamonds" },
+    { "rank": "J", "suit": "clubs" }
+  ],
+  "handCounts": [11, 8, 12, 13],
+  "pileSize": 8,
+  "claim": {
+    "by": 0,
+    "rank": "K",
+    "count": 2
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "phase": "choose",
+  "dive": 1,
+  "totalDives": 3,
+  "oxygen": 19,
+  "maxOxygen": 25,
+  "turn": 0,
+  "path": [
+    { "index": 1, "tier": 1, "hasTreasure": false, "stackCount": 0, "diver": null },
+    { "index": 2, "tier": 1, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 3, "tier": 1, "hasTreasure": false, "stackCount": 0, "diver": 2 },
+    { "index": 4, "tier": 1, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 5, "tier": 2, "hasTreasure": true, "stackCount": 1, "diver": 0 },
+    { "index": 6, "tier": 2, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 7, "tier": 2, "hasTreasure": false, "stackCount": 0, "diver": 1 },
+    { "index": 8, "tier": 2, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 9, "tier": 3, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 10, "tier": 3, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 11, "tier": 4, "hasTreasure": true, "stackCount": 1, "diver": null },
+    { "index": 12, "tier": 4, "hasTreasure": true, "stackCount": 1, "diver": null }
+  ],
+  "divers": [
+    { "pos": 5, "returning": false, "safe": false, "carryingCount": 2, "carryingTiers": [1, 2], "banked": 0 },
+    { "pos": 7, "returning": false, "safe": false, "carryingCount": 1, "carryingTiers": [2], "banked": 0 },
+    { "pos": 3, "returning": true, "safe": false, "carryingCount": 2, "carryingTiers": [1, 1], "banked": 0 }
+  ],
+  "lastRoll": { "dice": [3, 2], "penalty": 1, "steps": 4 }
+}

@@ -1,0 +1,11 @@
+{
+  "phase": "playing",
+  "round": 3,
+  "numbers": [8, 3, 8, 3],
+  "scores": [2, 1, 0],
+  "lockedOut": [false, true, false],
+  "buzzed": 0,
+  "winner": null,
+  "solution": null,
+  "deadline": 15
+}

@@ -1,0 +1,21 @@
+{
+  "phase": "opening",
+  "size": 9,
+  "turn": 1,
+  "me": 1,
+  "board": [
+    [null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, 0, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null]
+  ],
+  "canSwap": true,
+  "swapped": false,
+  "lastMove": { "r": 4, "c": 4 },
+  "moveCount": 1
+}

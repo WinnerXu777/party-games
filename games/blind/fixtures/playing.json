@@ -1,0 +1,62 @@
+{
+  "phase": "playing",
+  "me": 0,
+  "turn": 0,
+  "others": [
+    {
+      "player": 1,
+      "hand": [
+        { "colour": "pink", "number": 3, "knowsColour": true, "knowsNumber": false },
+        { "colour": "gold", "number": 1, "knowsColour": false, "knowsNumber": true },
+        { "colour": "cyan", "number": 4, "knowsColour": false, "knowsNumber": false },
+        { "colour": "green", "number": 2, "knowsColour": true, "knowsNumber": true }
+      ]
+    },
+    {
+      "player": 2,
+      "hand": [
+        { "colour": "violet", "number": 5, "knowsColour": false, "knowsNumber": true },
+        { "colour": "pink", "number": 1, "knowsColour": false, "knowsNumber": false },
+        { "colour": "gold", "number": 4, "knowsColour": true, "knowsNumber": false },
+        { "colour": "cyan", "number": 2, "knowsColour": false, "knowsNumber": false }
+      ]
+    },
+    {
+      "player": 3,
+      "hand": [
+        { "colour": "green", "number": 3, "knowsColour": false, "knowsNumber": false },
+        { "colour": "violet", "number": 2, "knowsColour": true, "knowsNumber": false },
+        { "colour": "gold", "number": 3, "knowsColour": false, "knowsNumber": false },
+        { "colour": "pink", "number": 5, "knowsColour": false, "knowsNumber": false }
+      ]
+    }
+  ],
+  "myHint": [
+    { "colourHint": "pink", "numberHint": 2 },
+    { "colourHint": "cyan" },
+    { "numberHint": 1 },
+    {}
+  ],
+  "fireworks": {
+    "pink": 1,
+    "gold": 2,
+    "cyan": 1,
+    "green": 1,
+    "violet": 1
+  },
+  "hintTokens": 5,
+  "fuses": 2,
+  "deckSize": 26,
+  "discard": [
+    { "colour": "pink", "number": 1 },
+    { "colour": "gold", "number": 1 },
+    { "colour": "violet", "number": 3 }
+  ],
+  "log": [
+    "Haruto hinted Ren: 2× Pink",
+    "Sora played Gold 2 — launched!",
+    "Mei discarded Violet 3 (+1 hint)",
+    "Ren hinted you: Card #1 is Pink 2"
+  ],
+  "score": 6
+}

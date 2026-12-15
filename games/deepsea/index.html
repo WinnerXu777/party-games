@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Sea Greed — Brass Diving Bell</title>
+<meta name="description" content="Shared 25 O2 submarine tank. Dive deeper for treasure or turn back before the air runs out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Deep Sea Greed — Theme: Brass Diving Bell (#091E2C bg, #DDF3F5 text, #F4B942 brass, #12384F secondary) */
+:root {
+  --bg: #091E2C;
+  --bg-deep: #05131C;
+  --sec: #12384F;
+  --card: #0E2B3D;
+  --ink: #DDF3F5;
+  --mut: #8CB8C4;
+  --acc: #F4B942;
+  --acc-hi: #FFD06B;
+  --line: #215472;
+  --aqua: #3AD6E3;
+  --danger: #F25F5C;
+  --ok: #5EE0A8;
+  --shadow: 0 12px 30px rgba(0, 0, 0, .5);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(90% 42% at 50% -8%, rgba(58, 214, 227, .18), transparent 65%),
+    radial-gradient(65% 45% at 85% 95%, rgba(18, 56, 79, .6), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+  font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+h1, h2, h3, .stencil {
+  font-family: "Bungee", Impact, sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: .03em;
+}
+button, input, select { font-family: inherit; }
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: var(--acc);
+  color: #071722;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .12s ease, background .15s ease;
+}
+button:hover:not(:disabled) { background: var(--acc-hi); }
+button:active:not(:disabled) { transform: scale(.97); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.ghost {
+  background: rgba(18, 56, 79, .65);
+  color: var(--ink);
+  border-color: var(--line);
+}
+button.ghost:hover:not(:disabled) { background: var(--sec); }
+button.danger { background: var(--danger); color: #190708; }
+button.full { width: 100%; font-size: 16px; padding: 13px 20px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px;
+  background: rgba(5, 19, 28, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 2px solid var(--line);
+}
+.back {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px;
+  border-radius: 10px; border: 1.5px solid var(--line);
+  background: rgba(18, 56, 79, .55); color: var(--ink);
+  text-decoration: none; font-weight: 800; font-size: 14px;
+}
+.pill {
+  display: inline-flex; align-items: center;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--sec); border: 1.5px solid var(--acc);
+  color: var(--acc); font-size: 12px; font-weight: 800; letter-spacing: .04em;
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px; min-height: 44px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; background: rgba(18, 56, 79, .55); border: 1.5px solid var(--line);
+  color: var(--ink); font-size: 18px;
+}
+
+main { max-width: 560px; margin: 0 auto; padding: 16px 14px 48px; }
+.hero { text-align: center; padding: 10px 6px 8px; }
+.hero h1 { font-size: clamp(26px, 7.5vw, 36px); color: var(--acc); text-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
+.hero p { color: var(--mut); margin: 8px auto 12px; max-width: 420px; }
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+/* Oxygen Tank */
+.o2-box {
+  background: var(--bg-deep);
+  border: 2px solid var(--acc);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.o2-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.o2-track {
+  height: 16px; border-radius: 999px;
+  background: #102838; border: 1px solid var(--line); overflow: hidden;
+}
+.o2-fill {
+  height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--danger), var(--acc) 40%, var(--aqua));
+  transition: width .3s ease;
+}
+
+/* Dive Path Grid */
+.sub-dock {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; border-radius: 12px;
+  background: linear-gradient(90deg, #164460, #0E2B3D);
+  border: 2px solid var(--acc);
+  margin-bottom: 10px;
+}
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.ruin {
+  position: relative;
+  min-height: 62px;
+  border-radius: 12px;
+  padding: 6px;
+  background: var(--bg-deep);
+  border: 2px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  font-size: 12px;
+}
+.ruin.t1 { border-color: #3E8E9E; }
+.ruin.t2 { border-color: #2E77A8; }
+.ruin.t3 { border-color: #7E6BC4; }
+.ruin.t4 { border-color: var(--acc); }
+.ruin.empty { border-style: dashed; opacity: .55; }
+.ruin.active-diver { box-shadow: 0 0 0 3px var(--acc); background: rgba(244, 185, 66, .16); }
+.diver-pin {
+  display: inline-block; padding: 2px 7px; border-radius: 999px;
+  background: var(--acc); color: #071722; font-weight: 800; font-size: 11px;
+  margin-top: 3px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Divers strip */
+.diver-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 10px;
+  background: var(--bg-deep); border: 1.5px solid var(--line);
+  margin-bottom: 6px; font-size: 14px;
+}
+.diver-row.active { border-color: var(--acc); }
+
+.dir-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+.dir-btn.selected { background: var(--acc); color: #071722; border-color: var(--acc); }
+.dice-row { display: flex; justify-content: center; gap: 10px; margin: 8px 0 12px; }
+.die {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: var(--acc); color: #071722;
+  font-family: "Bungee", sans-serif; font-size: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25);
+}
+
+.small { font-size: 13px; }
+.muted { color: var(--mut); }
+.center { text-align: center; }
+.stepper { display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; flex-wrap: wrap; }
+.stepper b { font-family: "Bungee", sans-serif; font-size: 20px; min-width: 28px; text-align: center; color: var(--acc); }
+.name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.badge-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--sec); border: 1.5px solid var(--acc); color: var(--acc);
+  font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+input[type="text"], select {
+  width: 100%; min-height: 44px; padding: 9px 12px;
+  border-radius: 10px; border: 1.5px solid var(--line);
+  background: var(--bg-deep); color: var(--ink); font-size: 16px; font-weight: 700;
+}
+label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .06em; }
+
+.err {
+  display: none; padding: 10px 14px; border-radius: 10px;
+  background: rgba(242, 95, 92, .2); border: 1.5px solid var(--danger); color: #FFD4D3;
+  font-size: 14px; font-weight: 700; margin-bottom: 12px;
+}
+.err.show { display: block; }
+.fixbar {
+  background: var(--bg-deep); border: 1.5px dashed var(--acc); border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 14px;
+}
+.fixbar-title { font-size: 11px; font-weight: 800; color: var(--acc); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 5px 12px; font-size: 13px; }
+.fix-pills button.active { background: var(--acc); color: #071722; }
+
+.sheet-bg {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(3, 12, 18, .8);
+  display: none; align-items: flex-end; justify-content: center; padding: 12px;
+}
+.sheet-bg.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 520px; max-height: 85dvh; overflow-y: auto;
+  background: var(--card); border: 2px solid var(--acc); border-radius: 18px;
+  padding: 20px; box-shadow: var(--shadow);
+}
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="back" href="../../">← Games</a>
+  <span class="pill" id="phasePill">Brass Diving Bell</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main>
+  <div id="fixMount"></div>
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="app"></div>
+</main>
+
+<div class="sheet-bg" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">Dive Briefing</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <ol style="padding-left:20px;margin:0;color:var(--mut)">
+      <li style="margin-bottom:8px"><strong style="color:var(--ink)">Shared 25 O₂ Tank:</strong> Every diver breathes from the same submarine tank. At the start of your turn, oxygen drops by the number of treasure chips you carry!</li>
+      <li style="margin-bottom:8px"><strong style="color:var(--ink)">Dive or Turn Back:</strong> Roll two 1–3 dice minus your carried treasure count. Once you turn back toward the submarine, you cannot dive deeper this round.</li>
+      <li style="margin-bottom:8px"><strong style="color:var(--ink)">Loot or Lighten:</strong> Deeper tiers hold richer relics (up to 15 pts), but heavy loads slow you down and drain everyone's air.</li>
+      <li><strong style="color:var(--ink)">Make It Back Alive:</strong> Only divers who reach the submarine before O₂ hits 0 bank their loot! Highest score after 3 dives wins.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="sheet-bg" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="setting-row">
+      <span>Sonar &amp; Bubble SFX</span>
+      <button class="ghost" id="btnToggleSfx">On</button>
+    </div>
+    <div class="setting-row" style="border-bottom:none">
+      <span>Abort &amp; Restart Expedition</span>
+      <button class="ghost" id="btnRestart">New Game</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script>
+(function () {
+  "use strict";
+  const SAVE_KEY = "pg_deepsea_v1";
+  const PHASES = ["choose", "action", "diveEnd", "over"];
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("phasePill");
+  const $err = document.getElementById("errBox");
+  const $fixMount = document.getElementById("fixMount");
+
+  let names = ["Nemo", "Cora", "Finn"];
+  let options = { dives: 3, maxOxygen: 25 };
+  let game = null;
+  let fixtureMode = false;
+  let fixturePhase = "choose";
+  let fixtureData = null;
+  let wantTurnBack = false;
+  let sfxOn = true;
+
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    if (!sfxOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.1, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    bubble: () => { tone(360, 0.08, "sine", 0.09); setTimeout(() => tone(540, 0.09, "sine", 0.08), 65); },
+    loot: () => { tone(740, 0.1, "triangle", 0.12); setTimeout(() => tone(1040, 0.16, "triangle", 0.1), 85); },
+    alarm: () => tone(210, 0.28, "sawtooth", 0.09)
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function showErr(msg) { $err.textContent = msg || ""; $err.classList.toggle("show", !!msg); }
+  function saveLocal() { if (!game) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+  function subSvg() {
+    return `<svg width="132" height="64" viewBox="0 0 132 64" aria-hidden="true" style="margin:4px auto;display:block">
+      <rect x="52" y="8" width="26" height="14" rx="4" fill="#F4B942" stroke="#05131C" stroke-width="2"/>
+      <ellipse cx="66" cy="38" rx="48" ry="18" fill="#12384F" stroke="#F4B942" stroke-width="3"/>
+      <circle cx="44" cy="38" r="7" fill="#3AD6E3" stroke="#F4B942" stroke-width="2"/>
+      <circle cx="66" cy="38" r="7" fill="#3AD6E3" stroke="#F4B942" stroke-width="2"/>
+      <circle cx="88" cy="38" r="7" fill="#3AD6E3" stroke="#F4B942" stroke-width="2"/>
+      <path d="M16,30 L6,22 L6,54 L16,46 Z" fill="#F4B942"/>
+    </svg>`;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    return game.view(null);
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      sfx.bubble();
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      wantTurnBack = false;
+      (events || []).forEach(ev => {
+        if (ev.type === "diverRolled") sfx.bubble();
+        if (ev.type === "treasureTaken") sfx.loot();
+        if (ev.type === "diveEnded") sfx.alarm();
+      });
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move isn't allowed right now.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    wantTurnBack = false;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      render();
+    } catch (e) {
+      showErr("Could not load fixture ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "active" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Brass Diving Bell";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "deepsea";
+    $app.innerHTML = `
+      <div class="hero">
+        ${subSvg()}
+        <h1>Deep Sea Greed</h1>
+        <p>One submarine, 25 shared O₂, and a trench full of sunken relics. How deep dare you push your luck?</p>
+      </div>
+      <div class="card">
+        <h2>Dive Crew (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove diver">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add diver">+</button>
+          <span class="small muted">2 to 6 divers</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="badge-num">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Diver ${i + 1} name">
+          </div>`).join("")}
+      </div>
+      <div class="card">
+        <h2>Expedition Options</h2>
+        <label class="fld" for="optDives">Number of Dives</label>
+        <select id="optDives">
+          <option value="2" ${options.dives === 2 ? "selected" : ""}>2 Dives (Quick)</option>
+          <option value="3" ${options.dives === 3 ? "selected" : ""}>3 Dives (Classic)</option>
+          <option value="4" ${options.dives === 4 ? "selected" : ""}>4 Dives (Abyssal)</option>
+        </select>
+      </div>
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Submerge Submarine</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from contract fixtures.</p>`}
+    `;
+    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); sfx.bubble(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 6) { names.push("Diver " + (names.length + 1)); sfx.bubble(); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Diver " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optDives").onchange = e => { options.dives = +e.target.value; };
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal(); sfx.bubble(); render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("choose");
+  }
+
+  function tierShape(t) {
+    return t === 1 ? "▲" : t === 2 ? "■" : t === 3 ? "⬟" : "⬢";
+  }
+
+  function renderView(v) {
+    const pname = i => names[i] || ("Diver " + (i + 1));
+    $pill.textContent = `Dive ${v.dive || 1}/${v.totalDives || 3} · ${v.phase}`;
+    const pct = Math.max(0, Math.min(100, Math.round(((v.oxygen || 0) / (v.maxOxygen || 25)) * 100)));
+    const o2Html = `
+      <div class="o2-box">
+        <div class="o2-head">
+          <span class="stencil" style="font-size:14px;color:var(--aqua)">Shared O₂ Tank</span>
+          <span class="stencil" style="font-size:18px;color:${v.oxygen <= 6 ? "var(--danger)" : "var(--acc)"}">${v.oxygen} / ${v.maxOxygen || 25}</span>
+        </div>
+        <div class="o2-track"><div class="o2-fill" style="width:${pct}%"></div></div>
+      </div>`;
+
+    if (v.phase === "diveEnd" || v.phase === "over") {
+      const isOver = v.phase === "over";
+      const sum = v.lastSummary || { reason: "", safeDivers: [], drownedDivers: [], gained: [] };
+      const ranked = (v.divers || []).map((d, i) => ({ i, banked: d.banked || 0, gained: (sum.gained && sum.gained[i]) || 0, safe: d.safe })).sort((a, b) => b.banked - a.banked);
+      $app.innerHTML = `
+        ${o2Html}
+        <div class="card center">
+          <h2>${isOver ? "🏆 Expedition Complete" : `Dive ${v.dive} Finished`}</h2>
+          <p class="muted" style="margin:6px 0 12px">${esc(sum.reason)}</p>
+          ${ranked.map((r, idx) => `
+            <div class="diver-row ${idx === 0 ? "active" : ""}">
+              <span><strong>${idx + 1}. ${esc(pname(r.i))}</strong> ${r.safe ? '<span style="color:var(--ok)">✓ Safe</span>' : '<span style="color:var(--danger)">✕ Sank</span>'}</span>
+              <span><strong>${r.banked} pts</strong> ${r.gained > 0 ? `<span style="color:var(--ok)">(+${r.gained})</span>` : ""}</span>
+            </div>`).join("")}
+          ${isOver
+            ? `<button class="full" id="btnAgain" style="margin-top:12px">Launch New Expedition</button>`
+            : `<button class="full" id="btnNextDive" style="margin-top:12px">Begin Dive ${(v.dive || 1) + 1}</button>`}
+        </div>`;
+      const nxt = document.getElementById("btnNextDive");
+      if (nxt) nxt.onclick = () => doAct(0, { type: "nextDive" });
+      const again = document.getElementById("btnAgain");
+      if (again) again.onclick = () => {
+        if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
+        clearSave(); game = null; render();
+      };
+      return;
+    }
+
+    const active = (v.divers && v.divers[v.turn]) || { pos: 0, returning: false, carryingCount: 0, banked: 0 };
+    const safeNames = (v.divers || []).map((d, i) => d.safe || d.pos === 0 ? pname(i) : null).filter(Boolean);
+    const currentTile = (v.path || []).find(t => t.index === active.pos);
+
+    $app.innerHTML = `
+      ${o2Html}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <h2>${esc(pname(v.turn))}'s Turn</h2>
+          <span class="pill">Carrying ${active.carryingCount} (−${active.carryingCount} O₂)</span>
+        </div>
+
+        ${v.phase === "choose" ? `
+          ${active.returning
+            ? `<p class="small" style="color:var(--aqua);margin:0 0 10px">Heading back up to the submarine!</p>`
+            : `<div class="dir-toggle">
+                <button class="ghost dir-btn ${!wantTurnBack ? "selected" : ""}" id="btnDown">↓ Keep Diving</button>
+                <button class="ghost dir-btn ${wantTurnBack ? "selected" : ""}" id="btnUp">↑ Turn Back</button>
+              </div>`}
+          <button class="full" id="btnRoll">Roll Brass Depth Dice (2–6)</button>
+        ` : `
+          <div class="dice-row">
+            <span class="die">${v.lastRoll ? v.lastRoll.dice[0] : 3}</span>
+            <span class="die">${v.lastRoll ? v.lastRoll.dice[1] : 2}</span>
+          </div>
+          <p class="small center muted" style="margin:0 0 12px">Moved ${v.lastRoll ? v.lastRoll.steps : 0} steps (weight penalty −${v.lastRoll ? v.lastRoll.penalty : 0}) to depth #${active.pos}.</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${currentTile && currentTile.hasTreasure
+              ? `<button class="full" id="btnTake">Pick Up Tier ${currentTile.tier} Relic ${tierShape(currentTile.tier)}</button>`
+              : (active.carryingCount > 0 ? `<button class="ghost full" id="btnDrop">Drop 1 Carried Relic Here</button>` : "")}
+            <button class="ghost full" id="btnLeave">Leave Tile &amp; End Turn</button>
+          </div>
+        `}
+      </div>
+
+      <div class="card">
+        <div class="sub-dock">
+          <span class="stencil" style="font-size:13px;color:var(--acc)">Submarine Hatch</span>
+          <span class="small">${safeNames.length ? esc(safeNames.join(", ")) : "All divers below"}</span>
+        </div>
+        <div class="path-grid">
+          ${(v.path || []).map(tile => `
+            <div class="ruin t${tile.tier} ${tile.hasTreasure ? "" : "empty"} ${tile.diver === v.turn ? "active-diver" : ""}">
+              <span style="font-size:16px;color:${tile.hasTreasure ? "var(--acc)" : "var(--mut)"}">${tile.hasTreasure ? tierShape(tile.tier) : "·"}</span>
+              <span class="small muted">#${tile.index}</span>
+              ${tile.diver != null ? `<span class="diver-pin">${esc(pname(tile.diver).slice(0, 7))}</span>` : ""}
+            </div>`).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:8px;color:var(--mut)">Crew Manifest</h3>
+        ${(v.divers || []).map((d, i) => `
+          <div class="diver-row ${i === v.turn ? "active" : ""}">
+            <span><strong>${esc(pname(i))}</strong> ${d.safe ? "✓ Sub" : d.returning ? "↑ Up" : "↓ Down"}</span>
+            <span class="small">Load: <strong>${d.carryingCount}</strong> · Banked: <strong style="color:var(--acc)">${d.banked}</strong></span>
+          </div>`).join("")}
+      </div>`;
+
+    const bDown = document.getElementById("btnDown");
+    const bUp = document.getElementById("btnUp");
+    if (bDown) bDown.onclick = () => { wantTurnBack = false; render(); };
+    if (bUp) bUp.onclick = () => { wantTurnBack = true; render(); };
+    const bRoll = document.getElementById("btnRoll");
+    if (bRoll) bRoll.onclick = () => doAct(v.turn, { type: "roll", turnBack: active.returning || wantTurnBack });
+    const bTake = document.getElementById("btnTake");
+    if (bTake) bTake.onclick = () => doAct(v.turn, { type: "tileAction", action: "take" });
+    const bDrop = document.getElementById("btnDrop");
+    if (bDrop) bDrop.onclick = () => doAct(v.turn, { type: "tileAction", action: "drop" });
+    const bLeave = document.getElementById("btnLeave");
+    if (bLeave) bLeave.onclick = () => doAct(v.turn, { type: "tileAction", action: "leave" });
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  document.getElementById("btnHelp").onclick = () => document.getElementById("helpSheet").classList.add("open");
+  document.getElementById("btnSettings").onclick = () => document.getElementById("settingsSheet").classList.add("open");
+  document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"); });
+  document.querySelectorAll(".sheet-bg").forEach(bg => { bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); }; });
+  document.getElementById("btnToggleSfx").onclick = e => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? "On" : "Off"; if (sfxOn) sfx.bubble(); };
+  document.getElementById("btnRestart").onclick = () => {
+    document.getElementById("settingsSheet").classList.remove("open");
+    clearSave(); game = null; fixtureMode = false; fixtureData = null; render();
+  };
+
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "deepsea") {
+    try {
+      const saved = localStorage.getItem(SAVE_KEY);
+      if (saved) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, saved);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+  render();
+})();
+</script>
+</body>
+</html>

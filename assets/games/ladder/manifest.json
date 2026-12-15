@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "game": "Word Ladder",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/ladder/generated",
+  "raw_dir": "assets/games/ladder/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Vintage wooden letterpress printshop illustration: warm rag-paper cream, carved wooden movable-type letter blocks, espresso-black printer's ink, hand-stamped rust-terracotta red accents, tactile craft woodgrain. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #F5EFE2, #2B1D12, #B5542D and #E5D8BF.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "ladder_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Word Ladder\" spelled exactly, in vintage Special Elite typewriter letterpress lettering, over a warm illustration of stacked wooden letterpress blocks forming a glowing ladder of 4-letter words with one rust-red stamped letter highlighted on each rung. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "ladder_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Word Ladder\" in vintage distressed Special Elite letterpress stamp style, deep espresso ink #2B1D12 with rust-red #B5542D stamped border brackets. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "ladder_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: warm cotton rag letterpress paper (#F5EFE2) with subtle debossed parchment frame lines (#E5D8BF) and tiny printer's registration marks at the corners, very calm and low contrast in the middle where game UI sits. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "ladder_letter_block",
+      "path": "letter_block.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single blank carved wooden letterpress type block tile in warm tan wood (#E5D8BF) with crisp beveled espresso-brown edges (#2B1D12), no letter on it, stylized flat illustration. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Blank wooden letter tile."
+    },
+    {
+      "id": "ladder_ink_stamp",
+      "path": "ink_stamp.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A classic turned-wood rubber hand stamp with rust-red ink pad underneath (#B5542D), warm vintage printshop illustration. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Lobby and hint icon."
+    },
+    {
+      "id": "ladder_par_ribbon",
+      "path": "par_ribbon.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A vintage rust-red (#B5542D) and cream (#F5EFE2) letterpress seal ribbon with three embossed stars, no text. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Solved victory badge."
+    }
+  ]
+}

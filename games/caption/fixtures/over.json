@@ -1,0 +1,14 @@
+{
+  "phase": "over",
+  "judge": 3,
+  "prompt": "A museum plaque describing my desk would call it ____.",
+  "submitted": [true, true, true, false],
+  "answers": [
+    { "id": "a1", "text": "An ancient monument to sticky notes and lukewarm tea" },
+    { "id": "a2", "text": "Proof that gravity works harder on Mondays" },
+    { "id": "a3", "text": "The Bermuda Triangle of missing chargers" }
+  ],
+  "pick": "a3",
+  "winnerAuthor": 1,
+  "scores": [3, 5, 4, 2]
+}

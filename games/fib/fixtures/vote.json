@@ -1,0 +1,16 @@
+{
+  "phase": "vote",
+  "round": 1,
+  "totalRounds": 4,
+  "me": 1,
+  "teller": 0,
+  "statements": [
+    "I once missed a train in Rome by twenty seconds while holding gelato.",
+    "I can juggle three tangerines without dropping them.",
+    "I won a neighborhood baking ribbon for my cinnamon rolls in fifth grade."
+  ],
+  "turn": 1,
+  "voted": [true, false, false, false],
+  "myVote": null,
+  "scores": [0, 0, 0, 0]
+}

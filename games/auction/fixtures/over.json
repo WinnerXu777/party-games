@@ -1,0 +1,24 @@
+{
+  "phase": "over",
+  "round": 8,
+  "totalRounds": 8,
+  "me": 0,
+  "lot": {
+    "name": "Diplomatic Pouch of Monaco",
+    "kind": "mystery",
+    "blurb": "Sealed in crimson wax with a golden crown; feels suspiciously lucrative.",
+    "value": 35
+  },
+  "coins": [31, 24, 19, 8],
+  "estate": [62, 58, 74, 88],
+  "collections": [
+    [{ "name": "Crystal Phonograph of Vienna", "kind": "luxury", "value": 24 }, { "name": "Gilded Mechanical Nightingale", "kind": "luxury", "value": 21 }, { "name": "Ruby-Inlaid Billiards Cue", "kind": "luxury", "value": 17 }],
+    [{ "name": "Ivory Mahjong Yacht", "kind": "luxury", "value": 30 }, { "name": "Sapphire Caviar Carousel", "kind": "luxury", "value": 28 }],
+    [{ "name": "Sealed Crate from the Orient Express", "kind": "mystery", "value": 32 }, { "name": "Satin Opera Dirigible", "kind": "luxury", "value": 26 }, { "name": "Baroness's Diamond Tea Infuser", "kind": "luxury", "value": 16 }],
+    [{ "name": "Diplomatic Pouch of Monaco", "kind": "mystery", "value": 35 }, { "name": "Velvet-Lined Pocket Planetarium", "kind": "luxury", "value": 27 }, { "name": "Gilded Matryoshka Vault", "kind": "mystery", "value": 26 }]
+  ],
+  "hasBid": [true, true, true, true],
+  "bids": [14, 19, 25, 34],
+  "eliminated": [3],
+  "winner": 2
+}

@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make 24 Race — Graph Paper</title>
+<meta name="description" content="Everyone sees the same four number cards. First valid expression equal to 24 wins the round!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* Make 24 Race — Theme: Graph paper (#F4FBFF bg, #1B2333 ink, #2B5BD7 blue ballpoint, #FF6B6B red pen) */
+:root {
+  --bg: #F4FBFF;
+  --grid: rgba(43, 91, 215, 0.14);
+  --grid-bold: rgba(43, 91, 215, 0.24);
+  --margin: rgba(255, 107, 107, 0.55);
+  --ink: #1B2333;
+  --soft: #5A667A;
+  --blue: #2B5BD7;
+  --blue-soft: rgba(43, 91, 215, 0.18);
+  --red: #FF6B6B;
+  --red-deep: #C93636;
+  --hi: #FFE87A;
+  --ok: #1D8F5A;
+  --hand: "Caveat", "Bradley Hand", cursive;
+  --ui: "Patrick Hand", system-ui, sans-serif;
+  --wob: 22px 6px 20px 8px / 8px 20px 6px 22px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 400 18px/1.4 var(--ui);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-bold) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
+  overflow-x: hidden;
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 18px;
+  width: 2px;
+  background: var(--margin);
+  pointer-events: none;
+  z-index: 1;
+}
+
+h1, h2, h3, .hand {
+  font-family: var(--hand);
+  font-weight: 700;
+  margin: 0;
+}
+button, input, select { font-family: inherit; color: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: var(--wob);
+  border: 2.5px solid var(--blue);
+  background: var(--blue);
+  color: #FFF;
+  font-family: var(--ui);
+  font-size: 18px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 2px 3px 0 var(--blue-soft);
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+button:hover:not(:disabled) { background: #3A6AE6; }
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+button.paper {
+  background: #FFF;
+  color: var(--blue);
+}
+button.paper:hover:not(:disabled) { background: #EEF4FF; }
+button.red-btn {
+  background: var(--red);
+  border-color: var(--red-deep);
+  color: #FFF;
+  box-shadow: 2px 3px 0 rgba(201, 54, 54, 0.25);
+}
+button.red-btn:hover:not(:disabled) { background: #FF5757; }
+button.full { width: 100%; font-size: 20px; padding: 11px 18px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px 8px 28px;
+  background: rgba(244, 251, 255, 0.94);
+  border-bottom: 2px solid var(--grid-bold);
+  backdrop-filter: blur(5px);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2.5px solid var(--blue);
+  border-radius: var(--wob);
+  background: #FFF;
+  color: var(--blue);
+  text-decoration: none;
+  font: 700 22px var(--hand);
+}
+.games-link:hover { background: var(--hi); }
+
+.phase-tag {
+  padding: 3px 12px;
+  border: 2px solid var(--red);
+  border-radius: 999px;
+  background: #FFF;
+  color: var(--red-deep);
+  font: 700 18px var(--hand);
+  transform: rotate(-1.5deg);
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: #FFF;
+  color: var(--blue);
+  font-size: 18px;
+}
+
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 14px 56px 28px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Notebook Card */
+.sheet-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 2.5px solid var(--blue);
+  border-radius: 16px 10px 18px 12px / 10px 18px 12px 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 4px 5px 0 var(--blue-soft);
+}
+.sheet-card h2 { font-size: 28px; color: var(--blue); margin-bottom: 8px; line-height: 1.05; }
+.soft { color: var(--soft); }
+.small { font-size: 15px; }
+.center { text-align: center; }
+
+/* Error Banner */
+.err {
+  display: none;
+  background: #FFE9E9;
+  border: 2.5px solid var(--red-deep);
+  color: var(--red-deep);
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+.err.show { display: block; }
+
+/* Fixture Bar */
+.fixbar {
+  background: rgba(255, 232, 122, 0.35);
+  border: 2px dashed var(--blue);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 14px;
+}
+.fixbar-title { font: 700 18px var(--hand); color: var(--blue); margin-bottom: 6px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 44px; padding: 6px 12px; font-size: 16px; box-shadow: none; }
+
+/* Form Elements */
+input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--blue);
+  background: #FFF;
+  color: var(--ink);
+  font-size: 18px;
+}
+label.fld { display: block; font-size: 15px; color: var(--soft); margin: 8px 0 3px; }
+.stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.stepper b { font: 700 32px var(--hand); color: var(--blue); min-width: 30px; text-align: center; }
+.name-row { margin-bottom: 8px; }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+
+/* Stopwatch & Race Header */
+.race-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.stopwatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #FFF;
+  font: 700 24px/1 var(--hand);
+  font-variant-numeric: tabular-nums;
+}
+.stopwatch.urgent {
+  border-color: var(--red-deep);
+  background: #FFE5E5;
+  color: var(--red-deep);
+  animation: pulseFast 0.5s infinite;
+}
+@keyframes pulseFast {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+/* Countdown Screen */
+.countdown-box {
+  position: relative;
+  padding: 28px 16px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(-20deg, rgba(43, 91, 215, 0.06) 0 10px, transparent 10px 26px),
+    rgba(255, 255, 255, 0.94);
+}
+.big-num {
+  font: 700 clamp(76px, 24vw, 128px)/0.95 var(--hand);
+  color: var(--red);
+  text-shadow: 4px 4px 0 var(--hi);
+  margin: 10px 0;
+}
+
+/* Number Cards */
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.num-card {
+  position: relative;
+  aspect-ratio: 3 / 3.6;
+  min-height: 76px;
+  border: 2.5px solid var(--blue);
+  border-radius: var(--wob);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 19px, var(--grid) 19px 20px),
+    #FFF;
+  color: var(--blue);
+  font: 700 clamp(42px, 11vw, 62px)/1 var(--hand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 4px 0 var(--blue-soft);
+  padding: 0;
+}
+.num-card:nth-child(odd) { transform: rotate(-1.5deg); }
+.num-card:nth-child(even) { transform: rotate(1.5deg); }
+.num-card:hover:not(:disabled) { transform: translateY(-4px) rotate(0); background-color: #F4F8FF; }
+.num-card.used {
+  opacity: 0.35;
+  background: #E8EFFA;
+  transform: scale(0.94);
+  box-shadow: none;
+}
+
+/* Expression Line */
+.expr-line {
+  min-height: 54px;
+  padding: 8px 14px;
+  border: 2.5px dashed var(--blue);
+  border-radius: 12px;
+  background: #FFFDF2;
+  font: 700 clamp(26px, 7vw, 34px)/1.15 var(--hand);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.expr-placeholder { color: var(--soft); font-weight: 600; font-size: 22px; }
+
+/* Operator & Bracket Pad */
+.op-pad {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.op-key {
+  min-height: 48px;
+  padding: 0;
+  border: 2.5px solid var(--blue);
+  border-radius: 12px;
+  background: #FFF;
+  color: var(--blue);
+  font: 700 30px/1 var(--hand);
+}
+.op-key:hover:not(:disabled) { background: var(--hi); }
+
+.act-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Buzzer Zones & Lockout Indicators */
+.buzzers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+}
+.buzzer-btn {
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: #FFF;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 3px 4px 0 rgba(27, 35, 51, 0.2);
+}
+.buzzer-btn:hover:not(:disabled) { background: var(--hi); }
+.buzzer-btn.buzzed {
+  background: var(--hi);
+  border-color: var(--red-deep);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--red);
+}
+.buzzer-btn.locked {
+  background: #FDE8E8;
+  border-color: var(--red);
+  color: var(--red-deep);
+  opacity: 0.72;
+}
+.buzz-score { font: 700 16px var(--ui); color: var(--blue); }
+.buzz-tag { font-size: 13px; color: var(--red-deep); font-weight: 700; }
+
+/* Homework Solution Box */
+.homework {
+  background: #FFF;
+  border: 2.5px solid var(--red);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+  text-align: center;
+  position: relative;
+}
+.homework .sol-eq {
+  font: 700 clamp(30px, 8vw, 44px)/1.1 var(--hand);
+  color: var(--blue);
+  text-decoration: underline wavy var(--red) 2px;
+  text-underline-offset: 6px;
+}
+
+/* Scoreboard */
+.score-list { display: grid; gap: 8px; margin: 12px 0 16px; }
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 2px solid var(--blue);
+  border-radius: 12px;
+  background: #FFF;
+}
+.score-row.leader { background: var(--hi); border-color: var(--ink); }
+.score-pts { font: 700 28px/1 var(--hand); color: var(--blue); }
+
+/* Modal Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(27, 35, 51, 0.6);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 14px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 2.5px solid var(--blue);
+  border-radius: 18px;
+  padding: 18px 16px;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1.5px dashed var(--grid-bold);
+}
+.setting-row:last-of-type { border-bottom: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation: none !important; transition: none !important;
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="games-link" href="../../">← Games</a>
+  <span class="phase-tag" id="phasePill">Make 24!</span>
+  <div class="icon-row">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="fixtureBar"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play Make 24 Race</h2>
+      <button class="paper" data-close="helpSheet">Close</button>
+    </div>
+    <p>Everyone stares at the same <strong>four number cards</strong> (1 to 13). Every puzzle has at least one solution!</p>
+    <ol style="padding-left:20px;margin:10px 0">
+      <li><strong>Buzz In:</strong> First player to spot a way to make 24 taps their buzzer to claim the keypad for 15 seconds.</li>
+      <li><strong>Build 24:</strong> Use all four cards <strong>exactly once</strong> with <code>+</code>, <code>−</code>, <code>×</code>, <code>÷</code>, and brackets <code>( )</code>. Fractions are allowed!</li>
+      <li><strong>Score or Lockout:</strong> First valid answer wins the round (+1). A wrong answer locks you out briefly so others can steal.</li>
+      <li><strong>Win the Race:</strong> First player to reach the target wins (default 7) takes the trophy!</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">Notebook Settings</h2>
+      <button class="paper" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <strong>Sound Effects</strong>
+        <div class="small soft">Buzzer, chimes, wrong buzz &amp; countdown ticks</div>
+      </div>
+      <button class="paper" id="toggleSound">On</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <strong>Reduced Motion</strong>
+        <div class="small soft">Disable stopwatch pulse animations</div>
+      </div>
+      <button class="paper" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button class="red-btn full" id="btnRestart">Restart Race</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script>
+(() => {
+  "use strict";
+
+  const GAME_ID = "m24";
+  const SAVE_KEY = "pg_save_m24_v1";
+  const PREF_KEY = "pg_prefs_m24_v1";
+
+  // Preferences
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (saved) prefs = { ...prefs, ...saved };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  // Procedural Web Audio SFX
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  const sfx = {
+    buzz() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+      g.gain.setValueAtTime(0.11, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.14);
+    },
+    tick() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(920, ctx.currentTime);
+      g.gain.setValueAtTime(0.05, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.05);
+    },
+    wrong() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(120, ctx.currentTime + 0.25);
+      g.gain.setValueAtTime(0.1, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.26);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.26);
+    },
+    win() {
+      const ctx = getCtx(); if (!ctx) return;
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.08);
+        g.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.22);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.08);
+        osc.stop(ctx.currentTime + i * 0.08 + 0.22);
+      });
+    }
+  };
+
+  // State
+  let names = ["Alex", "Jordan", "Casey"];
+  let options = { targetWins: 7, lockoutSeconds: 3 };
+  let game = null;
+  let gateFor = null; // optional pass-the-phone handoff gate when someone buzzes in
+  let tokens = []; // array of { kind: 'num'|'op', text, cardIdx? }
+
+  // Countdown timer
+  let timerHandle = null;
+  let timeLeft = null;
+
+  // Fixture Preview Mode
+  const FIXTURES = [
+    { key: "countdown", label: "3-2-1" },
+    { key: "playing", label: "Race" },
+    { key: "roundOver", label: "Solution" },
+    { key: "over", label: "Game Over" }
+  ];
+  let fixtureMode = false;
+  let fixtureKey = null;
+  let fixtureData = null;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("phasePill");
+  const $err = document.getElementById("errBox");
+  const $fix = document.getElementById("fixtureBar");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(i) { return names[i] || ("Player " + (i + 1)); }
+  function showErr(msg) {
+    $err.textContent = msg;
+    $err.classList.add("show");
+    clearTimeout(showErr._t);
+    showErr._t = setTimeout(() => $err.classList.remove("show"), 4500);
+  }
+  function clearErr() { $err.classList.remove("show"); }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+  function hasEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
+  }
+  function getActiveView() {
+    if (fixtureMode && fixtureData) return fixtureData;
+    if (game) return game.view(null);
+    return null;
+  }
+  function stopTimer() {
+    if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  }
+  function startTimer(seconds, onExpire, isCountdown) {
+    stopTimer();
+    if (seconds == null || seconds <= 0) { timeLeft = null; return; }
+    timeLeft = Math.ceil(seconds);
+    timerHandle = setInterval(() => {
+      timeLeft = Math.max(0, timeLeft - 1);
+      const el = document.getElementById(isCountdown ? "cdNum" : "timerVal");
+      if (el) el.textContent = isCountdown ? String(Math.max(1, timeLeft)) : (timeLeft + "s");
+      const sw = document.getElementById("stopwatch");
+      if (sw) sw.classList.toggle("urgent", timeLeft <= 10);
+      if (timeLeft > 0 && timeLeft <= 10) sfx.tick();
+      if (timeLeft <= 0) {
+        stopTimer();
+        if (onExpire) onExpire();
+      }
+    }, 1000);
+  }
+
+  function exprString() {
+    return tokens.map(t => t.raw || t.text).join("");
+  }
+  function exprDisplay() {
+    return tokens.map(t => t.text).join(" ");
+  }
+
+  async function loadFixture(key) {
+    clearErr();
+    stopTimer();
+    fixtureMode = true;
+    fixtureKey = key;
+    tokens = [];
+    gateFor = null;
+    try {
+      const res = await fetch("./fixtures/" + key + ".json");
+      if (!res.ok) throw new Error("Could not load fixture " + key + ".json");
+      fixtureData = await res.json();
+      render();
+    } catch (e) {
+      showErr(e.message);
+    }
+  }
+
+  function doAct(p, action) {
+    clearErr();
+    if (fixtureMode) {
+      if (action.type === "buzz") {
+        sfx.buzz();
+        fixtureData.buzzed = p;
+        gateFor = p;
+        tokens = [];
+        render();
+      } else if (action.type === "submit") {
+        sfx.win();
+        loadFixture("roundOver");
+      } else if (action.type === "next") {
+        sfx.buzz();
+        loadFixture(fixtureKey === "roundOver" ? "over" : "playing");
+      } else if (action.type === "timeUp") {
+        if (fixtureKey === "countdown") loadFixture("playing");
+        else loadFixture("roundOver");
+      }
+      return;
+    }
+    if (!game) return;
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      if (action.type === "buzz") {
+        gateFor = p;
+        tokens = [];
+      } else if (action.type === "submit" || action.type === "next") {
+        tokens = [];
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      sfx.wrong();
+      showErr(e.message || "That expression is not valid.");
+    }
+  }
+
+  function handleEvents(events) {
+    if (!Array.isArray(events)) return;
+    for (const ev of events) {
+      if (ev.type === "roundStarted") sfx.buzz();
+      if (ev.type === "wrongAnswer" || ev.type === "lockout") sfx.wrong();
+      if (ev.type === "roundWon" || ev.type === "gameOver") sfx.win();
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fix.innerHTML = ""; return; }
+    $fix.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode</div>
+        <div class="fix-pills">
+          ${FIXTURES.map(f => `<button class="${fixtureKey === f.key ? "" : "paper"}" data-fix="${f.key}">${f.label}</button>`).join("")}
+          <button class="paper" id="exitFix">Lobby</button>
+        </div>
+      </div>`;
+    $fix.querySelectorAll("[data-fix]").forEach(b => { b.onclick = () => loadFixture(b.dataset.fix); });
+    const ex = document.getElementById("exitFix");
+    if (ex) ex.onclick = () => { stopTimer(); fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function renderSetup() {
+    stopTimer();
+    $pill.textContent = "Make 24!";
+    const engineReady = hasEngine();
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:12px">
+        <h1 style="font-size:clamp(40px,11vw,58px);color:var(--blue);line-height:0.95">Make <span style="color:var(--red)">24</span> Race</h1>
+        <p class="soft" style="margin:6px auto 0;max-width:36ch">Same four cards. Fastest equation wins the round!</p>
+      </div>
+
+      <div class="sheet-card">
+        <h2>Racers (${names.length})</h2>
+        <div class="stepper">
+          <button class="paper" id="decP" aria-label="Remove player">−</button>
+          <b>${names.length}</b>
+          <button class="paper" id="incP" aria-label="Add player">+</button>
+          <span class="small soft">2 to 12 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="sheet-card">
+        <h2>Race Rules</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optTarget">First to</label>
+            <select id="optTarget">
+              <option value="5" ${options.targetWins === 5 ? "selected" : ""}>5 wins</option>
+              <option value="7" ${options.targetWins === 7 ? "selected" : ""}>7 wins</option>
+              <option value="10" ${options.targetWins === 10 ? "selected" : ""}>10 wins</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optLock">Wrong-Answer Lockout</label>
+            <select id="optLock">
+              <option value="3" ${options.lockoutSeconds === 3 ? "selected" : ""}>3 seconds</option>
+              <option value="5" ${options.lockoutSeconds === 5 ? "selected" : ""}>5 seconds</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      ${engineReady
+        ? `<button class="full" id="btnStart">Start the Stopwatch!</button>`
+        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase from fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 12) { names.push("Player " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optTarget").onchange = e => { options.targetWins = +e.target.value; };
+    document.getElementById("optLock").onchange = e => { options.lockoutSeconds = +e.target.value; };
+
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        tokens = [];
+        gateFor = null;
+        sfx.buzz();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => loadFixture("countdown");
+  }
+
+  function renderGate(playerIdx) {
+    stopTimer();
+    $pill.textContent = "Buzzed In!";
+    $app.innerHTML = `
+      <div class="sheet-card center" style="padding:28px 16px">
+        <p class="small soft" style="text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px">Pass the keypad to</p>
+        <h2 style="font-size:clamp(34px,9vw,48px);color:var(--red);margin-bottom:8px">${esc(pname(playerIdx))}</h2>
+        <p class="soft" style="margin:0 0 20px">You buzzed first! Tap below to open the calculator pad and enter your 24 equation.</p>
+        <button class="full" id="btnUnlock">I'm ${esc(pname(playerIdx))} — Enter Equation</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => {
+      sfx.buzz();
+      gateFor = null;
+      render();
+    };
+  }
+
+  function renderCountdown(v) {
+    $pill.textContent = "Get Ready";
+    const startSec = v.deadline != null ? Math.ceil(v.deadline) : 3;
+    $app.innerHTML = `
+      <div class="sheet-card countdown-box center">
+        <div class="small soft">ROUND ${v.round || 1} — PENCILS READY!</div>
+        <div class="big-num" id="cdNum">${startSec}</div>
+        <p class="soft" style="margin:0 0 14px">Four cards drop when the stopwatch hits zero.</p>
+        <button class="paper" id="btnSkipCd">Start Now →</button>
+      </div>`;
+    document.getElementById("btnSkipCd").onclick = () => { stopTimer(); doAct(0, { type: "timeUp" }); };
+    startTimer(startSec, () => doAct(0, { type: "timeUp" }), true);
+  }
+
+  function renderPlaying(v) {
+    $pill.textContent = "Round " + (v.round || 1);
+    const nums = v.numbers || [8, 3, 8, 3];
+    const scores = v.scores || names.map(() => 0);
+    const locked = v.lockedOut || names.map(() => false);
+    const buzzed = v.buzzed;
+    const usedCardIndices = new Set(tokens.filter(t => t.kind === "num").map(t => t.cardIdx));
+    const canEdit = buzzed != null;
+
+    $app.innerHTML = `
+      <div class="sheet-card">
+        <div class="race-head">
+          <h2>Make 24!</h2>
+          ${v.deadline != null ? `<span class="stopwatch ${v.deadline <= 10 ? "urgent" : ""}" id="stopwatch" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+        </div>
+
+        <div class="cards-row" aria-label="Four number cards">
+          ${nums.map((n, idx) => `
+            <button type="button" class="num-card ${usedCardIndices.has(idx) ? "used" : ""}" data-cidx="${idx}" ${!canEdit || usedCardIndices.has(idx) ? "disabled" : ""} aria-label="Number card ${n}">
+              ${n}
+            </button>`).join("")}
+        </div>
+
+        ${canEdit ? `
+          <div class="small soft" style="margin-bottom:4px">Answering: <strong style="color:var(--red-deep)">${esc(pname(buzzed))}</strong></div>
+          <div class="expr-line" aria-live="polite">
+            <span>${tokens.length ? esc(exprDisplay()) : `<span class="expr-placeholder">Tap cards &amp; operators to make 24...</span>`}</span>
+            <span style="color:var(--red)">= 24</span>
+          </div>
+          <div class="op-pad" aria-label="Operators and brackets">
+            <button type="button" class="op-key" data-op="+" data-raw="+" aria-label="plus">+</button>
+            <button type="button" class="op-key" data-op="−" data-raw="-" aria-label="minus">−</button>
+            <button type="button" class="op-key" data-op="×" data-raw="*" aria-label="times">×</button>
+            <button type="button" class="op-key" data-op="÷" data-raw="/" aria-label="divide">÷</button>
+            <button type="button" class="op-key" data-op="(" data-raw="(" aria-label="open bracket">(</button>
+            <button type="button" class="op-key" data-op=")" data-raw=")" aria-label="close bracket">)</button>
+          </div>
+          <div class="act-row">
+            <button type="button" class="paper" id="btnBack">⌫ Undo</button>
+            <button type="button" class="paper" id="btnClear">Clear</button>
+            <button type="button" class="red-btn" id="btnSubmit" ${usedCardIndices.size === 4 ? "" : "disabled"}>Submit 24!</button>
+          </div>` : `
+          <div class="center" style="padding:10px 0 6px">
+            <p class="hand" style="font-size:26px;color:var(--red);margin:0">Spot a 24? Hit your buzzer below!</p>
+          </div>`}
+      </div>
+
+      <div class="sheet-card">
+        <h2>Player Buzzers</h2>
+        <div class="buzzers">
+          ${scores.map((sc, i) => {
+            const isLocked = !!locked[i];
+            const isBuzzed = buzzed === i;
+            return `<button type="button" class="buzzer-btn ${isBuzzed ? "buzzed" : ""} ${isLocked ? "locked" : ""}" data-buzz="${i}" ${isLocked || isBuzzed ? "disabled" : ""}>
+              <strong>${esc(pname(i))}</strong>
+              <span class="buzz-score">${sc} / ${options.targetWins} pts</span>
+              ${isLocked ? `<span class="buzz-tag">LOCKED OUT</span>` : isBuzzed ? `<span class="buzz-tag">ANSWERING!</span>` : `<span class="small soft">Tap to Buzz</span>`}
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    $app.querySelectorAll(".num-card[data-cidx]").forEach(btn => {
+      btn.onclick = () => {
+        const idx = +btn.dataset.cidx;
+        tokens.push({ kind: "num", text: String(nums[idx]), raw: String(nums[idx]), cardIdx: idx });
+        sfx.tick();
+        render();
+      };
+    });
+    $app.querySelectorAll(".op-key").forEach(btn => {
+      btn.onclick = () => {
+        tokens.push({ kind: "op", text: btn.dataset.op, raw: btn.dataset.raw });
+        sfx.tick();
+        render();
+      };
+    });
+    const backBtn = document.getElementById("btnBack");
+    if (backBtn) backBtn.onclick = () => { tokens.pop(); render(); };
+    const clrBtn = document.getElementById("btnClear");
+    if (clrBtn) clrBtn.onclick = () => { tokens = []; render(); };
+    const subBtn = document.getElementById("btnSubmit");
+    if (subBtn) subBtn.onclick = () => {
+      stopTimer();
+      doAct(buzzed, { type: "submit", expr: exprString() });
+    };
+    $app.querySelectorAll(".buzzer-btn[data-buzz]").forEach(btn => {
+      btn.onclick = () => doAct(+btn.dataset.buzz, { type: "buzz" });
+    });
+
+    if (v.deadline != null) {
+      startTimer(v.deadline, () => doAct(buzzed != null ? buzzed : 0, { type: "timeUp" }), false);
+    }
+  }
+
+  function renderScoresList(scores) {
+    const maxS = Math.max(0, ...scores);
+    return `<div class="score-list">
+      ${scores.map((sc, i) => `
+        <div class="score-row ${sc === maxS && sc > 0 ? "leader" : ""}">
+          <strong>${sc === maxS && sc > 0 ? "★ " : ""}${esc(pname(i))}</strong>
+          <span class="score-pts">${sc}</span>
+        </div>`).join("")}
+    </div>`;
+  }
+
+  function renderRoundOver(v, isOver) {
+    stopTimer();
+    $pill.textContent = isOver ? "Champion!" : "Round Over";
+    const scores = v.scores || names.map(() => 0);
+
+    $app.innerHTML = `
+      <div class="sheet-card center">
+        <div class="small soft">${isOver ? "FINAL SCOREBOARD" : "ROUND " + (v.round || 1) + " RESULT"}</div>
+        <h2 style="font-size:clamp(34px,9vw,48px);color:var(--red);margin-top:4px">
+          ${v.winner != null ? (isOver ? "🏆 " + esc(pname(v.winner)) + " Wins!" : esc(pname(v.winner)) + " Solved It!") : "Round Skipped"}
+        </h2>
+        ${v.solution ? `
+          <div class="homework">
+            <div class="small soft" style="margin-bottom:4px">Homework Solution</div>
+            <div class="sol-eq">${esc(v.solution)}</div>
+          </div>` : ""}
+        ${renderScoresList(scores)}
+        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round →"}</button>
+      </div>`;
+
+    document.getElementById("btnNext").onclick = () => {
+      if (isOver && game) {
+        game.restart();
+        saveLocal();
+        tokens = [];
+        gateFor = null;
+        render();
+      } else if (isOver) {
+        fixtureMode = false;
+        fixtureData = null;
+        render();
+      } else {
+        doAct(0, { type: "next" });
+      }
+    };
+  }
+
+  function renderView(v) {
+    if (v.phase === "playing" && gateFor != null) {
+      renderGate(gateFor);
+      return;
+    }
+    if (v.phase === "countdown") { renderCountdown(v); return; }
+    if (v.phase === "playing") { renderPlaying(v); return; }
+    if (v.phase === "roundOver") { renderRoundOver(v, false); return; }
+    if (v.phase === "over") { renderRoundOver(v, true); return; }
+    renderSetup();
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Settings
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    stopTimer();
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    tokens = [];
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game if engine is loaded
+  if (hasEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

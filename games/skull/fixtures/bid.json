@@ -1,0 +1,21 @@
+{
+  "phase": "bid",
+  "round": 1,
+  "me": 2,
+  "turn": 2,
+  "stacks": [
+    { "count": 2, "revealed": [], "unflipped": 2 },
+    { "count": 2, "revealed": [], "unflipped": 2 },
+    { "count": 1, "revealed": [], "unflipped": 1 },
+    { "count": 1, "revealed": [], "unflipped": 1 }
+  ],
+  "totalCoasters": 6,
+  "highestBid": 3,
+  "highestBidder": 1,
+  "passed": [false, false, false, true],
+  "flipsNeeded": 0,
+  "flipsDone": 0,
+  "points": [0, 0, 0, 0],
+  "coastersLeft": [4, 4, 4, 4],
+  "eliminated": [false, false, false, false]
+}

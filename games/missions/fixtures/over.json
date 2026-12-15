@@ -1,0 +1,21 @@
+{
+  "phase": "over",
+  "me": null,
+  "leader": 3,
+  "missionNo": 5,
+  "crewSize": 3,
+  "crew": [0, 2, 3],
+  "votes": null,
+  "missionResults": ["success", "fail", "success", "fail", "success"],
+  "failVotes": 0,
+  "rejections": 0,
+  "winner": "loyals",
+  "rolesRevealed": [
+    "loyal",
+    "saboteur",
+    "loyal",
+    "loyal",
+    "saboteur",
+    "loyal"
+  ]
+}

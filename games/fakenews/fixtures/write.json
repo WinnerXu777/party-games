@@ -1,0 +1,13 @@
+{
+  "phase": "write",
+  "round": 1,
+  "me": 0,
+  "turn": 0,
+  "prompt": {
+    "prompt": "What does the rare English word 'SNOLLYGOSTER' mean?",
+    "category": "words"
+  },
+  "written": [false, false, false, false],
+  "voted": [false, false, false, false],
+  "scores": [0, 0, 0, 0]
+}

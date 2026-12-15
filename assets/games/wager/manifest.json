@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "game": "Ballpark Wager",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/wager/generated",
+  "raw_dir": "assets/games/wager/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "A warm neighborhood trivia pub: deep chalkboard green slate, cream chalk doodles, burnished brass accents, green baize betting mat, chunky poker chips. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #1E2D24, #F5F0E1, #E5A93C and #2E4738.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "wager_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Ballpark Wager\" spelled exactly, in chunky rounded Fredoka-style cream and brass lettering, over a bold illustration of a pub chalkboard with chalk numbers, a green felt betting mat, and stacked brass poker chips. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "wager_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Ballpark Wager\" in the style of rounded bold Fredoka lettering, in #F5F0E1 cream chalk and #E5A93C burnished brass with subtle chalk dust texture and clean dark outline. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "wager_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: deep pub chalkboard green slate texture (#1E2D24) with faint dusty chalk smudges and a subtle wooden rail vignette around the outer edges. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "wager_chips",
+      "path": "poker_chips.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A neat stack of 4 vintage pub poker chips in burnished brass gold (#E5A93C) and cream (#F5F0E1) with classic notched rims, stylized 2D game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Used on betting mat and chip totals."
+    },
+    {
+      "id": "wager_chalkboard",
+      "path": "chalk_board.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [512, 320],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small framed pub trivia chalkboard with warm dark wood trim, a piece of white chalk and a felt eraser resting on the bottom ledge, stylized 2D game prop, blank slate center. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Question display prop."
+    },
+    {
+      "id": "wager_bell",
+      "path": "brass_bell.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A shiny polished brass pub service bell with a dark wood base and warm highlights, stylized cartoon game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Answer reveal icon."
+    },
+    {
+      "id": "wager_odds_badge",
+      "path": "odds_badge.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [256, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "An ornate brass pub coaster medal shaped like a scalloped seal in #E5A93C gold and #2E4738 dark green center, blank center with no text, stylized 2D game icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Winning slot badge."
+    }
+  ]
+}

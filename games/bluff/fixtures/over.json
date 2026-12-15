@@ -1,0 +1,17 @@
+{
+  "phase": "over",
+  "me": 1,
+  "turn": 1,
+  "hand": [],
+  "handCounts": [18, 0, 14, 20],
+  "pileSize": 0,
+  "claim": null,
+  "lastReveal": {
+    "cards": [
+      { "rank": "A", "suit": "spades" }
+    ],
+    "truthful": true,
+    "taker": 2
+  },
+  "winner": 1
+}

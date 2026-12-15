@@ -1,0 +1,22 @@
+{
+  "phase": "discuss",
+  "round": 1,
+  "me": 0,
+  "turn": 0,
+  "clueRound": 2,
+  "voted": [
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "scores": [
+    2,
+    1,
+    3,
+    0,
+    1
+  ],
+  "deadline": 60
+}

@@ -1,0 +1,21 @@
+{
+  "phase": "over",
+  "round": 5,
+  "me": 0,
+  "turn": 0,
+  "targetMs": 9500,
+  "fadeAfterMs": 2000,
+  "done": [true, true, true, true],
+  "attempts": [
+    { "player": 0, "elapsedMs": 9180, "deltaMs": 320 },
+    { "player": 1, "elapsedMs": 9540, "deltaMs": 40 },
+    { "player": 2, "elapsedMs": 9880, "deltaMs": 380 },
+    { "player": 3, "elapsedMs": 8910, "deltaMs": 590 }
+  ],
+  "roundWinners": [1],
+  "bullseye": true,
+  "scores": [2, 5, 3, 1],
+  "targetScore": 5,
+  "bestDeltaMs": { "player": 1, "deltaMs": 40 },
+  "winner": 1
+}

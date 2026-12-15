@@ -1,0 +1,22 @@
+{
+  "phase": "over",
+  "turn": 0,
+  "me": 0,
+  "boards": [
+    [0, 1, null, null, 0, null, null, null, 0],
+    [0, 0, 0, 1, 1, null, null, null, null],
+    [0, null, 1, 0, 1, null, 0, null, null],
+    [null, 1, 0, null, 1, null, null, 1, null],
+    [1, 0, null, null, 1, null, null, null, 1],
+    [null, null, 1, 0, null, null, null, null, null],
+    [null, null, null, null, 0, null, null, null, null],
+    [null, 0, null, null, null, 1, null, null, null],
+    [0, null, null, null, 1, null, null, null, null]
+  ],
+  "macroBoard": [0, 0, 0, 1, 1, null, null, null, null],
+  "activeBoard": null,
+  "lastMove": { "board": 2, "cell": 6 },
+  "moveCount": 27,
+  "winner": 0,
+  "winLine": [0, 1, 2]
+}

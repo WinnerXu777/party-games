@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hex Chain — Moroccan Ceramic Tile</title>
+<meta name="description" content="Connect opposite edges on a 9x9 Moroccan ceramic hex mosaic board. Includes the Turn-1 Swap (Pie Rule).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Hex Chain — Theme: Moroccan Ceramic Tile (#132A3E bg, #FDF6E3 cream, #E07A5F terracotta, #1F4361 secondary) */
+:root {
+  --bg: #132A3E;
+  --bg-deep: #0C1E2E;
+  --text: #FDF6E3;
+  --soft: #B6C7D6;
+  --accent: #E07A5F;
+  --accent-deep: #B8583F;
+  --sec: #1F4361;
+  --sec-hi: #2B597F;
+  --gold: #F2CC8F;
+  --display: "Cinzel", Georgia, serif;
+  --body: "Nunito", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--text);
+  font: 500 16px/1.45 var(--body);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(224, 122, 95, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(242, 204, 143, 0.08), transparent 50%),
+    repeating-linear-gradient(60deg, rgba(253, 246, 227, 0.025) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-60deg, rgba(253, 246, 227, 0.025) 0 1px, transparent 1px 28px);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .disp {
+  font-family: var(--display);
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+button, input, select { font-family: inherit; color: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: #132A3E;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+button:hover:not(:disabled) { background: #E98B72; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.sec-btn {
+  background: var(--sec);
+  border-color: rgba(253, 246, 227, 0.28);
+  color: var(--text);
+}
+button.sec-btn:hover:not(:disabled) { background: var(--sec-hi); }
+button.cream-btn {
+  background: var(--text);
+  border-color: var(--gold);
+  color: #132A3E;
+}
+button.cream-btn:hover:not(:disabled) { background: #FFFDF7; }
+button.full { width: 100%; font-size: 16px; padding: 12px 18px; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, .hex-cell:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(19, 42, 62, 0.94);
+  border-bottom: 1.5px solid rgba(242, 204, 143, 0.25);
+  backdrop-filter: blur(6px);
+}
+.games-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid rgba(253, 246, 227, 0.35);
+  border-radius: 10px;
+  background: var(--sec);
+  color: var(--text);
+  text-decoration: none;
+  font: 700 14px var(--display);
+}
+.games-link:hover { background: var(--sec-hi); }
+.phase-tag {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: rgba(224, 122, 95, 0.16);
+  color: var(--text);
+  font: 700 13px var(--display);
+}
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--sec);
+  border-color: rgba(253, 246, 227, 0.28);
+  color: var(--text);
+  font-size: 17px;
+  box-shadow: none;
+}
+
+.wrap {
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 14px 12px 48px;
+}
+
+/* Tile Card */
+.card {
+  background: linear-gradient(180deg, rgba(31, 67, 97, 0.88), rgba(19, 42, 62, 0.95));
+  border: 1.5px solid rgba(242, 204, 143, 0.32);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+.card h2 { font-size: 20px; color: var(--gold); margin-bottom: 8px; }
+.soft { color: var(--soft); }
+.small { font-size: 14px; }
+.center { text-align: center; }
+
+.err {
+  display: none;
+  background: rgba(224, 122, 95, 0.2);
+  border: 1.5px solid var(--accent);
+  color: #FFD9CE;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.err.show { display: block; }
+
+.fixbar {
+  background: rgba(31, 67, 97, 0.72);
+  border: 1.5px dashed var(--gold);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+.fixbar-title { font: 700 13px var(--display); color: var(--gold); margin-bottom: 6px; }
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 44px; padding: 6px 12px; font-size: 13px; box-shadow: none; }
+
+input[type="text"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid rgba(253, 246, 227, 0.3);
+  border-radius: 10px;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-size: 16px;
+}
+label.fld { display: block; font: 700 13px var(--display); color: var(--soft); margin: 10px 0 4px; }
+
+/* Players Strip */
+.players-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.p-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(31, 67, 97, 0.55);
+  border: 1.5px solid rgba(253, 246, 227, 0.16);
+  border-radius: 12px;
+}
+.p-card.active-0 {
+  border-color: var(--accent);
+  background: rgba(224, 122, 95, 0.18);
+  box-shadow: 0 0 0 2px rgba(224, 122, 95, 0.25);
+}
+.p-card.active-1 {
+  border-color: var(--text);
+  background: rgba(253, 246, 227, 0.14);
+  box-shadow: 0 0 0 2px rgba(253, 246, 227, 0.22);
+}
+.hex-swatch {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.p-info { min-width: 0; }
+.p-name { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-dir { font: 700 11px var(--display); color: var(--soft); letter-spacing: 0.06em; }
+
+/* Pie Rule Swap Banner */
+.swap-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: rgba(242, 204, 143, 0.14);
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+}
+.swap-banner p { margin: 0; font-size: 14px; flex: 1 1 200px; }
+
+/* SVG Hex Board Container */
+.board-shell {
+  background: var(--bg-deep);
+  border: 2px solid rgba(242, 204, 143, 0.35);
+  border-radius: 16px;
+  padding: 10px 6px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.hex-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: manipulation;
+  user-select: none;
+}
+.hex-cell {
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+.hex-cell.empty:hover polygon {
+  fill: #2E5F87;
+  stroke: var(--gold);
+  stroke-width: 1.8;
+}
+.hex-cell.filled { cursor: default; }
+.hex-win polygon {
+  stroke: #FFE58F !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 5px rgba(242, 204, 143, 0.75));
+}
+
+.legend-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--soft);
+  padding: 0 4px;
+}
+
+/* Sheets */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 16, 26, 0.72);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 60;
+  padding: 12px;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1.5px solid var(--gold);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.5);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(242, 204, 143, 0.25);
+  padding-bottom: 8px;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(253, 246, 227, 0.12);
+}
+.rules-list { padding-left: 18px; margin: 8px 0 0; }
+.rules-list li { margin-bottom: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="games-link" href="../../">← Games</a>
+  <span class="phase-tag" id="phasePill">Mosaic</span>
+  <div class="icon-row">
+    <button type="button" class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+    <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="fixtureBar"></div>
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play Hex Chain</h2>
+      <button type="button" class="icon-btn" data-close="helpSheet" aria-label="Close">✕</button>
+    </div>
+    <p style="margin:0 0 8px">Two ceramic artisans race to forge an unbroken chain of hex tiles across the 9×9 courtyard.</p>
+    <ol class="rules-list">
+      <li><strong>Opposite Edges:</strong> <strong>Terracotta</strong> connects the <em>Top</em> and <em>Bottom</em> borders. <strong>Cream Ivory</strong> connects the <em>Left</em> and <em>Right</em> borders.</li>
+      <li><strong>Turn-1 Swap (Pie Rule):</strong> After the first tile is placed, Player 2 may either place their own tile OR tap <strong>Swap Tile</strong> to claim that opening move as their own!</li>
+      <li><strong>No Draws Possible:</strong> Blocking your opponent's path inevitably completes your own. First unbroken bridge wins!</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Courtyard Settings</h2>
+      <button type="button" class="icon-btn" data-close="settingsSheet" aria-label="Close">✕</button>
+    </div>
+    <div class="set-row">
+      <div>
+        <strong>Sound Effects</strong>
+        <div class="small soft">Ceramic tile clinks &amp; chimes</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleSound">On</button>
+    </div>
+    <div class="set-row">
+      <div>
+        <strong>Reduced Motion</strong>
+        <div class="small soft">Disable tile hover transitions</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleMotion">Auto</button>
+    </div>
+    <div style="margin-top:16px">
+      <button type="button" class="full" id="btnRestart">New Mosaic (Restart)</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script>
+(() => {
+  "use strict";
+
+  const GAME_ID = "hex";
+  const SAVE_KEY = "pg_save_hex_v1";
+  const PREF_KEY = "pg_prefs_hex_v1";
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (saved) prefs = { ...prefs, ...saved };
+  } catch (e) {}
+  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+
+  let audioCtx = null;
+  function getCtx() {
+    if (!prefs.sound) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  const sfx = {
+    clink(p) {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sine";
+      const f = p === 0 ? 640 : 780;
+      osc.frequency.setValueAtTime(f, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.72, ctx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.1, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.09);
+    },
+    swap() {
+      const ctx = getCtx(); if (!ctx) return;
+      [520, 680].forEach((f, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.08);
+        g.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.14);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.08);
+        osc.stop(ctx.currentTime + i * 0.08 + 0.14);
+      });
+    },
+    err() {
+      const ctx = getCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(160, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(120, ctx.currentTime + 0.16);
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.17);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.17);
+    },
+    win() {
+      const ctx = getCtx(); if (!ctx) return;
+      [440, 554, 659, 880].forEach((f, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.09);
+        g.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.28);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.09);
+        osc.stop(ctx.currentTime + i * 0.09 + 0.28);
+      });
+    }
+  };
+
+  let names = ["Terracotta", "Ivory"];
+  let options = { size: 9, pieRule: true };
+  let game = null;
+
+  const FIXTURES = [
+    { key: "opening", label: "Turn-1 Swap" },
+    { key: "playing", label: "Mid-Game" },
+    { key: "over", label: "Chain Complete" }
+  ];
+  let fixtureMode = false;
+  let fixtureKey = null;
+  let fixtureData = null;
+
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("phasePill");
+  const $err = document.getElementById("errBox");
+  const $fix = document.getElementById("fixtureBar");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(i) { return names[i] || ("Player " + (i + 1)); }
+  function showErr(msg) {
+    $err.textContent = msg;
+    $err.classList.add("show");
+    clearTimeout(showErr._t);
+    showErr._t = setTimeout(() => $err.classList.remove("show"), 4000);
+  }
+  function clearErr() { $err.classList.remove("show"); }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+  function hasEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
+  }
+  function getActiveView() {
+    if (fixtureMode && fixtureData) return fixtureData;
+    if (game) return game.view(null);
+    return null;
+  }
+
+  // BFS win check for Fixture Preview Mode interactivity
+  const DIRS = [[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0]];
+  function findWinPath(board, player) {
+    const N = board.length;
+    const queue = [];
+    const parent = new Map();
+    for (let i = 0; i < N; i++) {
+      const r = player === 0 ? 0 : i;
+      const c = player === 0 ? i : 0;
+      if (board[r][c] === player) {
+        const k = r + "," + c;
+        queue.push([r, c]);
+        parent.set(k, null);
+      }
+    }
+    while (queue.length) {
+      const [r, c] = queue.shift();
+      if ((player === 0 && r === N - 1) || (player === 1 && c === N - 1)) {
+        const path = [];
+        let cur = r + "," + c;
+        while (cur) {
+          const [pr, pc] = cur.split(",").map(Number);
+          path.push([pr, pc]);
+          cur = parent.get(cur);
+        }
+        return path.reverse();
+      }
+      for (const [dr, dc] of DIRS) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === player) {
+          const nk = nr + "," + nc;
+          if (!parent.has(nk)) {
+            parent.set(nk, r + "," + c);
+            queue.push([nr, nc]);
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  async function loadFixture(key) {
+    clearErr();
+    fixtureMode = true;
+    fixtureKey = key;
+    try {
+      const res = await fetch("./fixtures/" + key + ".json");
+      if (!res.ok) throw new Error("Could not load fixture " + key + ".json");
+      fixtureData = await res.json();
+      render();
+    } catch (e) { showErr(e.message); }
+  }
+
+  function doAct(action) {
+    clearErr();
+    if (fixtureMode) {
+      if (!fixtureData || fixtureData.phase === "over") return;
+      const v = fixtureData;
+      if (action.type === "swap") {
+        if (!v.canSwap) { sfx.err(); showErr("Swap is only available on turn 1."); return; }
+        for (let r = 0; r < v.size; r++) {
+          for (let c = 0; c < v.size; c++) {
+            if (v.board[r][c] === 0) v.board[r][c] = 1;
+          }
+        }
+        v.canSwap = false;
+        v.swapped = true;
+        v.phase = "playing";
+        v.turn = 0;
+        sfx.swap();
+        render();
+        return;
+      }
+      if (action.type === "place") {
+        const { r, c } = action;
+        if (v.board[r][c] !== null) { sfx.err(); showErr("That hex already holds a tile."); return; }
+        const p = v.turn;
+        v.board[r][c] = p;
+        v.lastMove = { r, c };
+        v.moveCount = (v.moveCount || 0) + 1;
+        v.canSwap = false;
+        v.phase = "playing";
+        sfx.clink(p);
+        const wp = findWinPath(v.board, p);
+        if (wp) {
+          v.phase = "over";
+          v.winner = p;
+          v.winPath = wp;
+          sfx.win();
+        } else {
+          v.turn = 1 - p;
+        }
+        render();
+      }
+      return;
+    }
+    if (!game) return;
+    const v = game.view(null);
+    try {
+      const events = game.act(v.turn, action);
+      saveLocal();
+      handleEvents(events);
+      render();
+    } catch (e) {
+      sfx.err();
+      showErr(e.message || "Illegal move.");
+    }
+  }
+
+  function handleEvents(events) {
+    if (!Array.isArray(events)) return;
+    for (const ev of events) {
+      if (ev.type === "placed") sfx.clink(ev.player);
+      if (ev.type === "swapped") sfx.swap();
+      if (ev.type === "gameOver") sfx.win();
+    }
+  }
+
+  function buildHexBoardSVG(v) {
+    const N = v.size || 9;
+    const R = 19;
+    const W = Math.sqrt(3) * R;
+    const H = 1.5 * R;
+    const padX = 28;
+    const padY = 26;
+
+    function center(r, c) {
+      return {
+        x: padX + c * W + r * (W / 2),
+        y: padY + r * H
+      };
+    }
+    function hexPoints(cx, cy, rad) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 180) * (60 * i - 30);
+        pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+      }
+      return pts.join(" ");
+    }
+
+    const topL = center(0, 0);
+    const topR = center(0, N - 1);
+    const botL = center(N - 1, 0);
+    const botR = center(N - 1, N - 1);
+
+    const viewW = Math.ceil(botR.x + padX + 8);
+    const viewH = Math.ceil(botR.y + padY + 8);
+
+    const winSet = new Set((v.winPath || []).map(([r, c]) => r + "," + c));
+    const isOver = v.phase === "over";
+
+    let cells = "";
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const val = v.board[r][c];
+        const { x, y } = center(r, c);
+        const isLast = v.lastMove && v.lastMove.r === r && v.lastMove.c === c;
+        const isWin = winSet.has(r + "," + c);
+        const fill = val === 0 ? "#E07A5F" : val === 1 ? "#FDF6E3" : "#1F4361";
+        const stroke = isLast ? "#F2CC8F" : (val === 0 ? "#B8583F" : val === 1 ? "#C9BDA0" : "#2D5B80");
+        const sw = isLast ? 2.4 : 1.2;
+        const cls = "hex-cell " + (val === null && !isOver ? "empty" : "filled") + (isWin ? " hex-win" : "");
+        const starColor = val === 0 ? "rgba(253,246,227,0.45)" : "rgba(19,42,62,0.28)";
+        cells += `
+          <g class="${cls}" data-r="${r}" data-c="${c}" role="button" tabindex="${val === null && !isOver ? "0" : "-1"}" aria-label="Row ${r + 1} Col ${c + 1}${val === 0 ? " Terracotta" : val === 1 ? " Ivory" : " empty"}">
+            <polygon points="${hexPoints(x, y, R - 1.2)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+            ${val !== null ? `<polygon points="${hexPoints(x, y, R * 0.42)}" fill="none" stroke="${starColor}" stroke-width="1.2"/>` : ""}
+            ${isLast ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${val === 0 ? "#FDF6E3" : "#E07A5F"}"/>` : ""}
+          </g>`;
+      }
+    }
+
+    // Colored opposite edge bars
+    const edgeBars = `
+      <line x1="${(topL.x - 10).toFixed(1)}" y1="${(topL.y - R - 4).toFixed(1)}" x2="${(topR.x + 12).toFixed(1)}" y2="${(topR.y - R - 4).toFixed(1)}" stroke="#E07A5F" stroke-width="6" stroke-linecap="round"/>
+      <line x1="${(botL.x - 12).toFixed(1)}" y1="${(botL.y + R + 4).toFixed(1)}" x2="${(botR.x + 10).toFixed(1)}" y2="${(botR.y + R + 4).toFixed(1)}" stroke="#E07A5F" stroke-width="6" stroke-linecap="round"/>
+      <line x1="${(topL.x - R - 3).toFixed(1)}" y1="${(topL.y - 6).toFixed(1)}" x2="${(botL.x - R - 3).toFixed(1)}" y2="${(botL.y + 8).toFixed(1)}" stroke="#FDF6E3" stroke-width="6" stroke-linecap="round"/>
+      <line x1="${(topR.x + R + 3).toFixed(1)}" y1="${(topR.y - 8).toFixed(1)}" x2="${(botR.x + R + 3).toFixed(1)}" y2="${(botR.y + 6).toFixed(1)}" stroke="#FDF6E3" stroke-width="6" stroke-linecap="round"/>
+    `;
+
+    return `<svg class="hex-svg" viewBox="0 0 ${viewW} ${viewH}" aria-label="9 by 9 Hex Chain board">
+      ${edgeBars}
+      ${cells}
+    </svg>`;
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fix.innerHTML = ""; return; }
+    $fix.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode</div>
+        <div class="fix-pills">
+          ${FIXTURES.map(f => `<button type="button" class="${fixtureKey === f.key ? "" : "sec-btn"}" data-fix="${f.key}">${f.label}</button>`).join("")}
+          <button type="button" class="sec-btn" id="exitFix">Lobby</button>
+        </div>
+      </div>`;
+    $fix.querySelectorAll("[data-fix]").forEach(b => { b.onclick = () => loadFixture(b.dataset.fix); });
+    const ex = document.getElementById("exitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; render(); };
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Courtyard";
+    const engineReady = hasEngine();
+    $app.innerHTML = `
+      <div class="center" style="margin-bottom:14px">
+        <svg viewBox="0 0 80 48" width="80" height="48" aria-hidden="true" style="margin-bottom:4px">
+          <polygon points="24,6 38,14 38,30 24,38 10,30 10,14" fill="#E07A5F" stroke="#F2CC8F" stroke-width="2"/>
+          <polygon points="56,10 70,18 70,34 56,42 42,34 42,18" fill="#FDF6E3" stroke="#F2CC8F" stroke-width="2"/>
+        </svg>
+        <h1 style="font-size:clamp(32px,9vw,44px);line-height:1.05">Hex <span style="color:var(--accent)">Chain</span></h1>
+        <p class="soft small" style="margin:6px auto 0;max-width:36ch">Forge an unbroken ceramic bridge between your opposite borders.</p>
+      </div>
+
+      <div class="card">
+        <h2>Artisans</h2>
+        <label class="fld" for="p0Name">Player 1 — Terracotta (Top ↔ Bottom)</label>
+        <input type="text" id="p0Name" maxlength="18" value="${esc(names[0])}">
+        <label class="fld" for="p1Name">Player 2 — Cream Ivory (Left ↔ Right)</label>
+        <input type="text" id="p1Name" maxlength="18" value="${esc(names[1])}">
+      </div>
+
+      ${engineReady
+        ? `<button type="button" class="full" id="btnStart">Begin Mosaic</button>`
+        : `<button type="button" class="full" id="btnPreview">Preview Board (Fixture Mode)</button>
+           <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — interactive preview loads from fixtures.</p>`}
+    `;
+
+    document.getElementById("p0Name").oninput = e => { names[0] = e.target.value.trim() || "Terracotta"; };
+    document.getElementById("p1Name").oninput = e => { names[1] = e.target.value.trim() || "Ivory"; };
+
+    const sb = document.getElementById("btnStart");
+    if (sb) sb.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: 2, names: names.slice(), options: { ...options } });
+        saveLocal();
+        sfx.swap();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const pb = document.getElementById("btnPreview");
+    if (pb) pb.onclick = () => loadFixture("opening");
+  }
+
+  function renderGame(v) {
+    const isOver = v.phase === "over";
+    $pill.textContent = isOver ? "Complete" : (v.canSwap ? "Turn-1 Swap" : ("Move " + ((v.moveCount || 0) + 1)));
+
+    $app.innerHTML = `
+      <div class="players-strip">
+        <div class="p-card ${!isOver && v.turn === 0 ? "active-0" : ""}">
+          <svg class="hex-swatch" viewBox="0 0 32 32" aria-hidden="true">
+            <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#E07A5F" stroke="#F2CC8F" stroke-width="2"/>
+          </svg>
+          <div class="p-info">
+            <div class="p-name">${esc(pname(0))}</div>
+            <div class="p-dir">TOP ↔ BOTTOM</div>
+          </div>
+        </div>
+        <div class="p-card ${!isOver && v.turn === 1 ? "active-1" : ""}">
+          <svg class="hex-swatch" viewBox="0 0 32 32" aria-hidden="true">
+            <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#FDF6E3" stroke="#F2CC8F" stroke-width="2"/>
+          </svg>
+          <div class="p-info">
+            <div class="p-name">${esc(pname(1))}</div>
+            <div class="p-dir">LEFT ↔ RIGHT</div>
+          </div>
+        </div>
+      </div>
+
+      ${v.canSwap && !isOver ? `
+        <div class="swap-banner">
+          <p><strong>Pie Rule Active:</strong> ${esc(pname(1))} may place a new tile or swap and claim the opening tile.</p>
+          <button type="button" class="cream-btn" id="btnSwap">Swap Tile ⇄</button>
+        </div>
+      ` : ""}
+
+      ${isOver ? `
+        <div class="card center" style="border-color:var(--gold)">
+          <div class="small soft disp">Unbroken Chain</div>
+          <h2 style="font-size:28px;color:var(--text);margin:4px 0 8px">${esc(pname(v.winner))} Wins!</h2>
+          <p class="small soft" style="margin:0 0 12px">Bridge forged in ${v.moveCount || 0} moves.</p>
+          <button type="button" class="full" id="btnRematch">Play Again</button>
+        </div>
+      ` : ""}
+
+      <div class="board-shell">
+        ${buildHexBoardSVG(v)}
+      </div>
+
+      <div class="legend-row">
+        <span>9×9 Zellige Grid</span>
+        <span>${isOver ? "Chain Highlighted" : esc(pname(v.turn)) + "'s Turn"}</span>
+      </div>
+    `;
+
+    $app.querySelectorAll(".hex-cell.empty").forEach(el => {
+      const fire = () => doAct({ type: "place", r: +el.dataset.r, c: +el.dataset.c });
+      el.addEventListener("click", fire);
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
+    });
+
+    const sw = document.getElementById("btnSwap");
+    if (sw) sw.onclick = () => doAct({ type: "swap" });
+
+    const rm = document.getElementById("btnRematch");
+    if (rm) rm.onclick = () => {
+      if (game) { game.restart(); saveLocal(); render(); }
+      else loadFixture("opening");
+    };
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderGame(v);
+  }
+
+  // Sheets & Settings
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  if (hasEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

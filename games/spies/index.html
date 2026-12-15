@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Word Grid Spies — Party Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E6CC9A;
+    --bg-dark: #D6B77E;
+    --paper: #F4E7C8;
+    --paper-card: #FAF2DE;
+    --ink: #3A2A14;
+    --muted: #6E5838;
+    --red: #C23B3B;
+    --red-soft: rgba(194, 59, 59, 0.14);
+    --blue: #2E5E9E;
+    --blue-soft: rgba(46, 94, 158, 0.14);
+    --bystander: #BBA378;
+    --assassin: #26201B;
+    --border: rgba(58, 42, 20, 0.28);
+    --font: "Special Elite", "Courier New", Courier, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.48;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 86% 14%, transparent 38px, rgba(110, 74, 34, 0.09) 40px, rgba(110, 74, 34, 0.05) 45px, transparent 48px),
+      repeating-linear-gradient(0deg, rgba(58, 42, 20, 0.025) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg, #EAD3A5 0%, #E6CC9A 55%, #D9BC84 100%);
+    padding-bottom: 48px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  /* Top Manila Folder Tab Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(230, 204, 154, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid var(--border);
+  }
+  .games-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 8px 8px 2px 2px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 rgba(58, 42, 20, 0.25);
+    transition: transform 0.14s ease;
+  }
+  .games-link:hover { transform: translateY(-1px); }
+
+  .case-tag {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 6px 10px;
+    border: 1.5px dashed var(--ink);
+    border-radius: 4px;
+    background: rgba(244, 231, 200, 0.7);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+
+  .top-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(58, 42, 20, 0.2);
+  }
+  .icon-btn:hover { background: var(--paper-card); }
+
+  /* Shell */
+  .shell {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 14px 10px 32px;
+  }
+
+  /* Error Banner */
+  .err-banner {
+    display: none;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border: 2px solid var(--red);
+    background: #FBE6E4;
+    color: #7D1B1B;
+    border-radius: 6px;
+    font-size: 0.92rem;
+  }
+  .err-banner.show { display: block; }
+
+  /* Fixture Preview Bar */
+  .fixbar {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border: 2px dashed var(--ink);
+    border-radius: 8px;
+    background: rgba(244, 231, 200, 0.78);
+  }
+  .fixbar-title {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    color: var(--muted);
+  }
+  .fix-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fix-pills button {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+  }
+
+  /* Dossier Folder Card */
+  .dossier-card {
+    position: relative;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 18px 14px;
+    margin-bottom: 14px;
+    box-shadow: 4px 4px 0 rgba(58, 42, 20, 0.22);
+  }
+  .paperclip {
+    position: absolute;
+    top: -14px;
+    right: 18px;
+    pointer-events: none;
+  }
+  .dossier-card h1 {
+    font-size: clamp(1.55rem, 6vw, 2.05rem);
+    margin: 4px 0 6px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .dossier-card h2 {
+    font-size: 1.08rem;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 6px;
+  }
+
+  .stamp {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 2.5px solid var(--red);
+    color: var(--red);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .stamp.blue { border-color: var(--blue); color: var(--blue); transform: rotate(2deg); }
+  .stamp.dark { border-color: var(--assassin); color: var(--assassin); transform: rotate(-1deg); }
+
+  .small { font-size: 0.84rem; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+
+  /* Buttons */
+  button {
+    font-family: var(--font);
+    font-size: 0.94rem;
+    min-height: 46px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 2px 2px 0 rgba(58, 42, 20, 0.22);
+    transition: transform 0.12s ease, background 0.16s ease;
+  }
+  button:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(58, 42, 20, 0.2); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-red { background: var(--red); color: #FFF8EC; border-color: #7A1E1E; }
+  .btn-red:hover:not(:disabled) { background: #AE3030; }
+  .btn-blue { background: var(--blue); color: #FFF8EC; border-color: #1D3F6D; }
+  .btn-blue:hover:not(:disabled) { background: #244F87; }
+  .btn-ink { background: var(--ink); color: var(--paper-card); }
+  .btn-ink:hover:not(:disabled) { background: #4F3A1D; }
+  .btn-ghost { background: transparent; box-shadow: none; }
+  .full { width: 100%; display: block; }
+
+  /* Inputs */
+  .stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .stepper b { font-size: 1.3rem; min-width: 28px; text-align: center; }
+  .name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .num-tag {
+    width: 30px; height: 30px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--bg);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.82rem; flex-shrink: 0;
+  }
+  input[type="text"], select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 5px;
+    background: var(--paper-card);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 0.96rem;
+  }
+
+  /* Turn & Score Header */
+  .score-strip {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .team-box {
+    padding: 10px 10px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    text-align: center;
+    background: var(--paper);
+  }
+  .team-box.red { border-color: var(--red); background: var(--red-soft); color: #8A2020; }
+  .team-box.blue { border-color: var(--blue); background: var(--blue-soft); color: #1B4275; }
+  .team-box.active { box-shadow: 0 0 0 3px rgba(58, 42, 20, 0.25); }
+  .team-count { font-size: 1.55rem; line-height: 1.1; }
+  .vs-tag { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+
+  .clue-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper-card);
+    margin-bottom: 12px;
+  }
+  .clue-word {
+    font-size: 1.25rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .clue-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper-card);
+    font-size: 1.05rem;
+    margin-left: 8px;
+  }
+
+  /* 5x5 Word Grid */
+  .grid-5x5 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    margin: 10px 0 14px;
+  }
+  .word-tile {
+    position: relative;
+    min-height: 54px;
+    padding: 4px 2px;
+    border-radius: 5px;
+    border: 1.8px solid rgba(58, 42, 20, 0.55);
+    background: var(--paper-card);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: clamp(0.56rem, 2.35vw, 0.78rem);
+    line-height: 1.15;
+    text-transform: uppercase;
+    word-break: break-word;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 1px 2px 0 rgba(58, 42, 20, 0.18);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .word-tile:hover:not(:disabled) { transform: translateY(-1px); background: #FFFBF0; }
+  .word-tile.rev-red { background: var(--red); color: #FFF8EC; border-color: #7A1E1E; }
+  .word-tile.rev-blue { background: var(--blue); color: #FFF8EC; border-color: #1A3C6B; }
+  .word-tile.rev-bystander { background: var(--bystander); color: #3A2A14; border-color: #7A6746; opacity: 0.9; }
+  .word-tile.rev-assassin { background: var(--assassin); color: #F4E7C8; border-color: #000; }
+
+  /* Spymaster Peek Key Overlay */
+  .word-tile.key-red { box-shadow: inset 0 0 0 3px var(--red); background: #F9D9D5; color: #7A1E1E; }
+  .word-tile.key-blue { box-shadow: inset 0 0 0 3px var(--blue); background: #D8E6F8; color: #193E6E; }
+  .word-tile.key-bystander { background: #E9DEC5; color: #6E5838; }
+  .word-tile.key-assassin { background: #26201B; color: #F4E7C8; box-shadow: inset 0 0 0 2px var(--red); }
+  .tile-mark { font-size: 0.65rem; opacity: 0.9; margin-top: 2px; }
+
+  /* Hold to Peek button */
+  .peek-hold {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    border: 2.5px dashed var(--ink);
+    background: var(--bg);
+    padding: 14px;
+    font-size: 0.98rem;
+  }
+  .peek-hold.peeking {
+    background: var(--ink);
+    color: var(--paper-card);
+    border-style: solid;
+  }
+
+  /* Clue Entry Row */
+  .clue-form {
+    display: grid;
+    grid-template-columns: 1fr 84px;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .val-hint {
+    font-size: 0.8rem;
+    min-height: 1.2em;
+    margin-bottom: 8px;
+    color: var(--red);
+  }
+
+  /* Team Setup Lists */
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .team-col {
+    padding: 10px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    background: var(--paper-card);
+  }
+  .team-col.red { border-color: var(--red); }
+  .team-col.blue { border-color: var(--blue); }
+  .roster-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.86rem;
+  }
+  .roster-item:last-child { border-bottom: none; }
+
+  /* Modal Sheets */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(38, 32, 27, 0.72);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .sheet-head h2 { margin: 0; font-size: 1.1rem; }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .opt-row:last-child { border-bottom: none; }
+
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="games-link" href="../../" aria-label="Back to Games hub">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Games
+    </a>
+    <span class="case-tag" id="phasePill">Case File #05</span>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="errBox" class="err-banner" role="alert" aria-live="assertive"></div>
+    <div id="fixBarMount"></div>
+    <div id="app"></div>
+  </main>
+
+  <!-- How to Play Sheet -->
+  <div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="helpTitle">Field Manual: Word Grid Spies</h2>
+        <button class="btn-ghost" data-close="helpSheet">Close</button>
+      </div>
+      <p><strong>Teams:</strong> Split into Red and Blue teams. Each team chooses one <strong>Spymaster</strong>; everyone else is a field Operative.</p>
+      <p><strong>1. Spymaster Clue:</strong> Only the Spymasters know the secret color key. Hold-to-peek at the key (while teammates look away), then enter a <strong>single-word clue</strong> (not on the board) and a number of matching words.</p>
+      <p><strong>2. Field Guessing:</strong> Operatives tap cards one by one (up to number + 1 guesses). Finding your team's agent lets you keep guessing; a bystander or opposing agent ends your turn.</p>
+      <p><strong>3. The Assassin:</strong> One word on the grid is the Assassin. Tapping it loses the game immediately! First team to uncover all their agents wins.</p>
+      <button class="btn-ink full" data-close="helpSheet" style="margin-top:12px">Close Manual</button>
+    </div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="setTitle">Desk Settings</h2>
+        <button class="btn-ghost" data-close="settingsSheet">Close</button>
+      </div>
+      <div class="opt-row">
+        <div><strong>Sound Effects</strong><div class="small muted">Typewriter keys, stamps &amp; card flips</div></div>
+        <button id="toggleSound">On</button>
+      </div>
+      <div class="opt-row">
+        <div><strong>Reduced Motion</strong><div class="small muted">Disable card &amp; button transitions</div></div>
+        <button id="toggleMotion">Auto</button>
+      </div>
+      <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px">
+        <button class="btn-red full" id="btnRestart">Burn File &amp; Restart</button>
+        <button class="btn-ghost full" data-close="settingsSheet">Back to Case</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "pg_spies_save_v1";
+  const PREF_KEY = "pg_spies_prefs_v1";
+  const PHASES = ["teamSetup", "spymasterClue", "guessing", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const sp = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (sp && typeof sp === "object") prefs = { ...prefs, ...sp };
+  } catch (e) {}
+
+  function applyMotionPref() {
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+  }
+  applyMotionPref();
+
+  // Web Audio Desk SFX
+  let actx = null;
+  function tone(freq, dur, type, vol, endFreq) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "square";
+      o.frequency.setValueAtTime(freq, now);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      g.gain.setValueAtTime(vol || 0.05, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    type: () => tone(920, 0.035, "square", 0.03, 420),
+    stamp: () => tone(135, 0.14, "triangle", 0.12, 55),
+    flip: () => tone(480, 0.08, "triangle", 0.06, 680),
+    assassin: () => { tone(180, 0.45, "sawtooth", 0.09, 75); },
+    win: () => { [440, 554.37, 659.25].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.08), i * 110)); }
+  };
+
+  // State
+  let game = null;
+  let names = ["Alex", "Jordan", "Sam", "Casey", "Riley", "Morgan"];
+  let options = { teams: "auto", wordPack: "general" };
+  let fixtureMode = false;
+  let fixturePhase = "teamSetup";
+  let fixtureData = null;
+
+  // UI-only transient state
+  let gateForTeam = null; // 'red' | 'blue' | null for spymaster handoff
+  let peeking = false;
+  let peekTimer = null;
+  let clueWordInput = "";
+  let clueCountInput = 2;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function hasRealEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "spies";
+  }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function paperclipSvg() {
+    return `<svg class="paperclip" width="28" height="44" viewBox="0 0 28 44" fill="none" aria-hidden="true">
+      <path d="M18 10V31C18 35.4 14.4 39 10 39C5.6 39 2 35.4 2 31V11C2 5.5 6.5 1 12 1C17.5 1 22 5.5 22 11V29C22 31.8 19.8 34 17 34C14.2 34 12 31.8 12 29V13"
+        stroke="#6B5B45" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function findActingPlayerForPhase(pub) {
+    if (!game) return 0;
+    for (let i = 0; i < names.length; i++) {
+      const acts = game.actions(i);
+      if (acts && acts.length > 0) return i;
+    }
+    return 0;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "spymasterClue") {
+      const p = findActingPlayerForPhase(pub);
+      return game.view(p);
+    }
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "clueGiven") sfx.stamp();
+      if (ev.type === "revealed") sfx.flip();
+      if (ev.type === "assassin") sfx.assassin();
+      if (ev.type === "gameOver") sfx.win();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    stopPeek();
+    if (fixtureMode) {
+      const idx = PHASES.indexOf(fixturePhase);
+      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      return;
+    }
+    try {
+      const prevPhase = game.view(null).phase;
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      const nextPub = game.view(null);
+      if (nextPub.phase === "spymasterClue" && prevPhase !== "spymasterClue") {
+        gateForTeam = nextPub.turnTeam || "red";
+        clueWordInput = "";
+        clueCountInput = 2;
+      } else if (nextPub.phase !== "spymasterClue") {
+        gateForTeam = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That move is not allowed.");
+    }
+  }
+
+  function stopPeek() {
+    peeking = false;
+    if (peekTimer) { clearTimeout(peekTimer); peekTimer = null; }
+  }
+
+  async function loadFixture(phase) {
+    stopPeek();
+    fixtureMode = true;
+    fixturePhase = phase;
+    clueWordInput = "";
+    clueCountInput = 2;
+    showErr("");
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      gateForTeam = phase === "spymasterClue" ? (fixtureData.turnTeam || "red") : null;
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "btn-ink" : ""}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; gateForTeam = null; stopPeek(); render(); };
+  }
+
+  function validateClue(word, grid) {
+    const clean = (word || "").trim();
+    if (!clean) return "Enter a single-word clue.";
+    if (/\s/.test(clean) || !/^[A-Za-z'-]+$/.test(clean)) return "Clue must be one single word (letters only).";
+    const upper = clean.toUpperCase();
+    const onBoard = (grid || []).some(cell => !cell.revealedAs && String(cell.word || "").toUpperCase() === upper);
+    if (onBoard) return "Clue cannot be a word currently on the board.";
+    return "";
+  }
+
+  function tileBadge(type) {
+    if (type === "red") return "★ RED";
+    if (type === "blue") return "◆ BLUE";
+    if (type === "assassin") return "☠ ASSASSIN";
+    if (type === "bystander") return "— CIVILIAN";
+    return "";
+  }
+
+  function renderSetup() {
+    $pill.textContent = "New Case";
+    const ready = hasRealEngine();
+    $app.innerHTML = `
+      <section class="dossier-card">
+        ${paperclipSvg()}
+        <span class="stamp">Top Secret</span>
+        <h1>Word Grid Spies</h1>
+        <p class="small muted">Two rival agencies. Twenty-five codewords. One hidden assassin. Give sharp one-word clues to contact your agents first.</p>
+      </section>
+
+      <div class="dossier-card">
+        <h2>Field Roster (${names.length})</h2>
+        <div class="stepper">
+          <button id="decP" aria-label="Remove agent">−</button>
+          <b>${names.length}</b>
+          <button id="incP" aria-label="Add agent">+</button>
+          <span class="small muted">4 to 10 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="num-tag">${i + 1}</span>
+            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="dossier-card">
+        <h2>Case Options</h2>
+        <div class="opt-row">
+          <label for="optTeams"><strong>Team Assignment</strong></label>
+          <select id="optTeams" style="width:auto;min-width:140px">
+            <option value="auto" ${options.teams === "auto" ? "selected" : ""}>Auto-Assign</option>
+            <option value="choose" ${options.teams === "choose" ? "selected" : ""}>Choose Spymasters</option>
+          </select>
+        </div>
+        <div class="opt-row">
+          <label for="optPack"><strong>Word Pack</strong></label>
+          <select id="optPack" style="width:auto;min-width:140px">
+            <option value="general" selected>General (400 words)</option>
+          </select>
+        </div>
+      </div>
+
+      ${ready
+        ? `<button class="btn-red full" id="btnStart">Open Case File</button>`
+        : `<button class="btn-red full" id="btnPreview">Preview Case Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from the fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 4) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Agent " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Agent " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optTeams").onchange = e => { options.teams = e.target.value; };
+    const st = document.getElementById("btnStart");
+    if (st) st.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        sfx.stamp();
+        const pub = game.view(null);
+        gateForTeam = pub.phase === "spymasterClue" ? (pub.turnTeam || "red") : null;
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const pr = document.getElementById("btnPreview");
+    if (pr) pr.onclick = () => loadFixture("teamSetup");
+  }
+
+  function renderSpymasterGate(team) {
+    $pill.textContent = "Pass Phone";
+    const isRed = team === "red";
+    $app.innerHTML = `
+      <div class="dossier-card center" style="padding:26px 16px">
+        ${paperclipSvg()}
+        <span class="stamp ${isRed ? "" : "blue"}">Spymaster Only</span>
+        <h2 style="border:none;margin-top:10px">Pass the Phone to the ${isRed ? "RED" : "BLUE"} Spymaster</h2>
+        <p class="muted">All field operatives must look away. The secret key grid is hidden until the Spymaster holds to peek.</p>
+        <button class="${isRed ? "btn-red" : "btn-blue"} full" id="btnUnlockGate" style="margin-top:14px">
+          I'm the ${isRed ? "Red" : "Blue"} Spymaster — Open Dossier
+        </button>
+      </div>`;
+    document.getElementById("btnUnlockGate").onclick = () => { gateForTeam = null; sfx.stamp(); render(); };
+  }
+
+  function renderView(v) {
+    if (v.phase === "spymasterClue" && gateForTeam) {
+      renderSpymasterGate(gateForTeam);
+      return;
+    }
+
+    const rem = v.remaining || { red: 9, blue: 8 };
+    const isRedTurn = v.turnTeam === "red";
+
+    if (v.phase === "teamSetup") {
+      $pill.textContent = "Team Setup";
+      const redList = names.filter((_, i) => i % 2 === 0);
+      const blueList = names.filter((_, i) => i % 2 === 1);
+      $app.innerHTML = `
+        <div class="dossier-card">
+          ${paperclipSvg()}
+          <span class="stamp">Briefing</span>
+          <h2>Team &amp; Spymaster Setup</h2>
+          <p class="small muted">Red goes first (9 agents) and Blue has 8 agents. Assign teams automatically or tap a player to appoint them Spymaster.</p>
+          <div class="teams-grid">
+            <div class="team-col red">
+              <strong style="color:var(--red)">RED AGENCY</strong>
+              ${redList.map((n, idx) => `
+                <div class="roster-item">
+                  <span>${esc(n)}</span>
+                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="red" data-sm-idx="${idx * 2}">${idx === 0 ? "★ SM" : "Make SM"}</button>
+                </div>`).join("")}
+            </div>
+            <div class="team-col blue">
+              <strong style="color:var(--blue)">BLUE AGENCY</strong>
+              ${blueList.map((n, idx) => `
+                <div class="roster-item">
+                  <span>${esc(n)}</span>
+                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="blue" data-sm-idx="${idx * 2 + 1}">${idx === 0 ? "★ SM" : "Make SM"}</button>
+                </div>`).join("")}
+            </div>
+          </div>
+          <button class="btn-ink full" id="btnAssign">Assign Teams &amp; Deal Board</button>
+        </div>`;
+      $app.querySelectorAll("[data-sm-team]").forEach(b => {
+        b.onclick = () => doAct(0, { type: "chooseSpymaster", team: b.dataset.smTeam, player: +b.dataset.smIdx });
+      });
+      document.getElementById("btnAssign").onclick = () => doAct(0, { type: "assign" });
+      return;
+    }
+
+    if (v.phase === "spymasterClue") {
+      $pill.textContent = (isRedTurn ? "Red" : "Blue") + " Clue";
+      const grid = v.grid || [];
+      const errMsg = clueWordInput ? validateClue(clueWordInput, grid) : "";
+      const canSubmit = clueWordInput.trim().length > 0 && !errMsg;
+
+      $app.innerHTML = `
+        <div class="score-strip">
+          <div class="team-box red ${isRedTurn ? "active" : ""}"><div class="small">RED LEFT</div><div class="team-count">${rem.red}</div></div>
+          <div class="vs-tag">TURN</div>
+          <div class="team-box blue ${!isRedTurn ? "active" : ""}"><div class="small">BLUE LEFT</div><div class="team-count">${rem.blue}</div></div>
+        </div>
+
+        <div class="dossier-card">
+          ${paperclipSvg()}
+          <span class="stamp ${isRedTurn ? "" : "blue"}">${isRedTurn ? "Red" : "Blue"} Spymaster</span>
+          <p class="small muted" style="margin:4px 0 10px">Hold the button below to peek at the secret color key. Release to hide it immediately.</p>
+          <button class="peek-hold full ${peeking ? "peeking" : ""}" id="btnHoldPeek" aria-pressed="${peeking}">
+            ${peeking ? "KEY VISIBLE — RELEASE TO HIDE" : "HOLD TO PEEK AT SECRET KEY"}
+          </button>
+
+          <div class="grid-5x5" aria-label="Word grid">
+            ${grid.map(cell => {
+              let cls = "";
+              let mark = "";
+              if (cell.revealedAs) {
+                cls = "rev-" + cell.revealedAs;
+                mark = tileBadge(cell.revealedAs);
+              } else if (peeking && cell.key) {
+                cls = "key-" + cell.key;
+                mark = cell.key === "assassin" ? "☠" : cell.key.toUpperCase();
+              }
+              return `<div class="word-tile ${cls}">
+                <span>${esc(cell.word)}</span>
+                ${mark ? `<span class="tile-mark">${esc(mark)}</span>` : ""}
+              </div>`;
+            }).join("")}
+          </div>
+
+          <h2>Transmit Clue</h2>
+          <div class="clue-form">
+            <input type="text" id="clueWord" placeholder="One-word clue" maxlength="24" value="${esc(clueWordInput)}" autocomplete="off" aria-label="Clue word">
+            <select id="clueCount" aria-label="Clue count">
+              ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<option value="${n}" ${clueCountInput === n ? "selected" : ""}>${n}</option>`).join("")}
+            </select>
+          </div>
+          <div class="val-hint" id="clueErr">${esc(errMsg)}</div>
+          <button class="${isRedTurn ? "btn-red" : "btn-blue"} full" id="btnSendClue" ${canSubmit ? "" : "disabled"}>
+            Stamp Clue &amp; Hand to Operatives
+          </button>
+        </div>`;
+
+      const holdBtn = document.getElementById("btnHoldPeek");
+      const startPeek = () => {
+        if (peeking) return;
+        peeking = true;
+        sfx.flip();
+        render();
+        // Auto-hide safety after 8 seconds even if pointerup is missed
+        peekTimer = setTimeout(() => { stopPeek(); render(); }, 8000);
+      };
+      const endPeek = () => {
+        if (!peeking) return;
+        stopPeek();
+        render();
+      };
+      holdBtn.addEventListener("pointerdown", e => { e.preventDefault(); startPeek(); });
+      holdBtn.addEventListener("pointerup", endPeek);
+      holdBtn.addEventListener("pointerleave", endPeek);
+      holdBtn.addEventListener("pointercancel", endPeek);
+      holdBtn.addEventListener("blur", endPeek);
+      holdBtn.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); startPeek(); } });
+      holdBtn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") endPeek(); });
+
+      const inp = document.getElementById("clueWord");
+      inp.addEventListener("input", () => {
+        clueWordInput = inp.value;
+        sfx.type();
+        const err = validateClue(clueWordInput, grid);
+        const errEl = document.getElementById("clueErr");
+        const subBtn = document.getElementById("btnSendClue");
+        if (errEl) errEl.textContent = clueWordInput ? err : "";
+        if (subBtn) subBtn.disabled = !(clueWordInput.trim().length > 0 && !err);
+      });
+      document.getElementById("clueCount").onchange = e => { clueCountInput = +e.target.value; };
+      document.getElementById("btnSendClue").onclick = () => {
+        const err = validateClue(clueWordInput, grid);
+        if (err) { showErr(err); return; }
+        const p = game ? findActingPlayerForPhase(game.view(null)) : 0;
+        doAct(p, { type: "clue", word: clueWordInput.trim().toUpperCase(), count: clueCountInput });
+      };
+      return;
+    }
+
+    if (v.phase === "guessing") {
+      $pill.textContent = (isRedTurn ? "Red" : "Blue") + " Guessing";
+      const grid = v.grid || [];
+      const clue = v.clue || { word: "—", count: 0 };
+
+      $app.innerHTML = `
+        <div class="score-strip">
+          <div class="team-box red ${isRedTurn ? "active" : ""}"><div class="small">RED LEFT</div><div class="team-count">${rem.red}</div></div>
+          <div class="vs-tag">${isRedTurn ? "RED TURN" : "BLUE TURN"}</div>
+          <div class="team-box blue ${!isRedTurn ? "active" : ""}"><div class="small">BLUE LEFT</div><div class="team-count">${rem.blue}</div></div>
+        </div>
+
+        <div class="clue-banner">
+          <div>
+            <span class="small muted">CLUE:</span>
+            <span class="clue-word">${esc(clue.word)}</span>
+            <span class="clue-num">${esc(clue.count)}</span>
+          </div>
+          <span class="small muted">Guesses left: <strong>${esc(v.guessesLeft)}</strong></span>
+        </div>
+
+        <div class="dossier-card">
+          ${paperclipSvg()}
+          <div class="grid-5x5" role="group" aria-label="Word grid">
+            ${grid.map((cell, idx) => {
+              const rev = cell.revealedAs;
+              const cls = rev ? ("rev-" + rev) : "";
+              return `<button class="word-tile ${cls}" data-idx="${idx}" ${rev ? "disabled" : ""}>
+                <span>${esc(cell.word)}</span>
+                ${rev ? `<span class="tile-mark">${esc(tileBadge(rev))}</span>` : ""}
+              </button>`;
+            }).join("")}
+          </div>
+          <button class="btn-ghost full" id="btnEndTurn">End Turn Early</button>
+        </div>`;
+
+      $app.querySelectorAll(".word-tile[data-idx]").forEach(b => {
+        b.onclick = () => {
+          const p = game ? findActingPlayerForPhase(game.view(null)) : 0;
+          doAct(p, { type: "guess", index: +b.dataset.idx });
+        };
+      });
+      document.getElementById("btnEndTurn").onclick = () => {
+        const p = game ? findActingPlayerForPhase(game.view(null)) : 0;
+        doAct(p, { type: "endTurn" });
+      };
+      return;
+    }
+
+    if (v.phase === "over") {
+      $pill.textContent = "Case Closed";
+      const winRed = v.winner === "red";
+      const grid = v.grid || [];
+      $app.innerHTML = `
+        <div class="dossier-card center">
+          ${paperclipSvg()}
+          <span class="stamp ${winRed ? "" : "blue"}">Case Closed</span>
+          <h1 style="color:${winRed ? "var(--red)" : "var(--blue)"}">${winRed ? "Red Agency Wins!" : "Blue Agency Wins!"}</h1>
+          <p class="small muted">Full key grid declassified below.</p>
+          <div class="grid-5x5">
+            ${grid.map(cell => {
+              const k = cell.revealedAs || cell.key || "bystander";
+              return `<div class="word-tile rev-${esc(k)}" style="opacity:${cell.revealedAs ? 1 : 0.72}">
+                <span>${esc(cell.word)}</span>
+                <span class="tile-mark">${esc(tileBadge(k))}</span>
+              </div>`;
+            }).join("")}
+          </div>
+          <button class="${winRed ? "btn-red" : "btn-blue"} full" id="btnPlayAgain">Open New Case</button>
+        </div>`;
+      document.getElementById("btnPlayAgain").onclick = () => {
+        if (game) { game.restart(); saveLocal(); gateForTeam = null; render(); }
+        else { fixtureMode = false; fixtureData = null; render(); }
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Controls
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    applyMotionPref();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    stopPeek();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateForTeam = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game
+  if (hasRealEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) {
+          game = restored;
+          names = restored.names.slice();
+          const pub = game.view(null);
+          gateForTeam = pub.phase === "spymasterClue" ? (pub.turnTeam || "red") : null;
+        }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "game": "Circuit Out",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/circuit/generated",
+  "raw_dir": "assets/games/circuit/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Glowing emerald printed-circuit board (PCB) arcade illustration: deep pine solder-mask substrate, crisp etched neon-mint bus traces, glowing LED microchip nodes, clean geometric hardware vector style. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set. Palette anchored on #0B1F17, #D8F3DC, #52FF9A and #143628.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "circuit_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Circuit Out\" spelled exactly, in chunky Bungee neon-mint arcade lettering, over a glowing emerald PCB 5x5 circuit grid with bright neon-green active LED nodes and dark powered-down microchips connected by crisp glowing bus traces. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "circuit_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Circuit Out\" in chunky Bungee geometric block lettering, bright neon-green #52FF9A with mint-white #D8F3DC inner bevel and dark pine #0B1F17 circuit trace pins extending from the sides. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "circuit_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for the game: deep dark emerald printed-circuit board (#0B1F17) with subtle 45-degree etched circuit traces and tiny solder vias (#143628), very calm and low contrast in the middle where the 5x5 grid sits, brighter neon-green edge bus traces near the top and bottom borders. No text, no characters.",
+      "notes": "Behind every screen."
+    },
+    {
+      "id": "circuit_node_on",
+      "path": "node_on.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A square glowing neon-green (#52FF9A) PCB microchip LED button node in the powered-ON state, bright mint core (#D8F3DC), tiny metallic contact pins on all four edges, crisp hardware vector style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Powered-on circuit node."
+    },
+    {
+      "id": "circuit_node_off",
+      "path": "node_off.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A square dark forest-emerald (#143628) PCB microchip button node in the powered-OFF state, matte dark silicon surface with subtle etched inner square and metallic contact pins on all four edges, crisp hardware vector style. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Powered-off circuit node."
+    },
+    {
+      "id": "circuit_chip_badge",
+      "path": "chip_badge.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A stylized golden-mint CPU microchip emblem with a glowing neon-green power symbol in the center and gold pins around the perimeter, clean flat vector icon. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Lobby and level-clear badge."
+    }
+  ]
+}

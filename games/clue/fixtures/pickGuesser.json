@@ -1,0 +1,9 @@
+{
+  "phase": "pickGuesser",
+  "round": 4,
+  "guesser": 0,
+  "submitted": [false, false, false, false],
+  "clues": [],
+  "guess": null,
+  "score": 3
+}

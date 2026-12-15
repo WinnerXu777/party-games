@@ -1,0 +1,41 @@
+{
+  "phase": "over",
+  "me": 0,
+  "turn": 0,
+  "diceCounts": [
+    0,
+    3,
+    0,
+    0
+  ],
+  "bid": {
+    "by": 1,
+    "qty": 2,
+    "face": 5
+  },
+  "history": [
+    {
+      "by": 1,
+      "qty": 2,
+      "face": 5
+    }
+  ],
+  "reveal": {
+    "dice": [
+      [],
+      [
+        5,
+        1,
+        2
+      ],
+      [
+        3
+      ],
+      []
+    ],
+    "counted": 2,
+    "bidTrue": true,
+    "loser": 2
+  },
+  "winner": 1
+}

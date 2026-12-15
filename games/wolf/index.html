@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Werewolf Night — Party Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1B1B4B;
+    --bg-deep: #111134;
+    --surface: #25225E;
+    --surface-hi: #3A2F7A;
+    --ink: #E9E4FF;
+    --muted: #B6AEDB;
+    --moon: #F4EFD0;
+    --moon-glow: rgba(244, 239, 208, 0.25);
+    --amber: #F5B461;
+    --crimson: #D9536F;
+    --sage: #6BD4A2;
+    --border: rgba(244, 239, 208, 0.22);
+    --radius: 16px;
+    --font-disp: "Cinzel", Georgia, serif;
+    --font-body: "Lora", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 80% 8%, rgba(244, 239, 208, 0.14) 0%, transparent 38%),
+      radial-gradient(circle at 18% 22%, rgba(58, 47, 122, 0.65) 0%, transparent 52%),
+      linear-gradient(180deg, #13133A 0%, #1B1B4B 48%, #10102E 100%);
+    padding-bottom: 48px;
+  }
+
+  /* Focus styles */
+  :focus-visible {
+    outline: 3px solid var(--moon);
+    outline-offset: 2px;
+  }
+
+  /* Top Navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    background: rgba(17, 17, 52, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .games-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(58, 47, 122, 0.55);
+    color: var(--moon);
+    font-family: var(--font-disp);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .games-link:hover { background: var(--surface-hi); transform: translateY(-1px); }
+
+  .phase-badge {
+    font-family: var(--font-disp);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--moon);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(244, 239, 208, 0.08);
+    border: 1px solid rgba(244, 239, 208, 0.18);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(58, 47, 122, 0.45);
+    color: var(--moon);
+    font-family: var(--font-disp);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .icon-btn:hover { background: var(--surface-hi); }
+
+  /* Main Container */
+  .shell {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 16px 14px 32px;
+  }
+
+  /* Error Banner */
+  .err-banner {
+    display: none;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(217, 83, 111, 0.2);
+    border: 1px solid var(--crimson);
+    color: #FFD7DF;
+    font-size: 0.94rem;
+    font-weight: 600;
+  }
+  .err-banner.show { display: block; }
+
+  /* Fixture Preview Bar */
+  .fixbar {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(17, 17, 52, 0.85);
+    border: 1px dashed rgba(244, 239, 208, 0.4);
+  }
+  .fixbar-title {
+    font-family: var(--font-disp);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--moon);
+    margin-bottom: 8px;
+  }
+  .fix-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fix-pills button {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  /* Village Hero */
+  .village-hero {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: linear-gradient(180deg, #161642 0%, #27225E 68%, #0E0E24 100%);
+    border: 1px solid var(--border);
+    padding: 20px 18px 0;
+    margin-bottom: 16px;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(7, 7, 24, 0.45);
+  }
+  .village-hero h1 {
+    font-family: var(--font-disp);
+    font-size: clamp(1.65rem, 6vw, 2.2rem);
+    margin: 0 0 6px;
+    color: var(--moon);
+    letter-spacing: 0.06em;
+    text-shadow: 0 2px 14px var(--moon-glow);
+  }
+  .village-hero p {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .village-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 4px;
+  }
+
+  /* Cards */
+  .card {
+    background: linear-gradient(180deg, rgba(37, 34, 94, 0.92), rgba(24, 22, 66, 0.96));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 26px rgba(6, 6, 22, 0.35);
+  }
+  .card.dawn-card {
+    background: linear-gradient(180deg, rgba(84, 53, 94, 0.92), rgba(37, 34, 94, 0.96));
+    border-color: rgba(245, 180, 97, 0.45);
+  }
+  .card h2 {
+    font-family: var(--font-disp);
+    font-size: 1.15rem;
+    letter-spacing: 0.05em;
+    color: var(--moon);
+    margin: 0 0 10px;
+  }
+  .small { font-size: 0.86rem; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+
+  /* Buttons */
+  button {
+    font-family: var(--font-disp);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    min-height: 46px;
+    padding: 10px 18px;
+    font-size: 0.95rem;
+    transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #FAF6DF 0%, #E7DFB5 100%);
+    color: #1B1B4B;
+    box-shadow: 0 4px 16px rgba(244, 239, 208, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FFFDF0 0%, #EFE8C6 100%);
+  }
+  .btn-secondary {
+    background: var(--surface-hi);
+    color: var(--moon);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover:not(:disabled) { background: #4B3D96; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover:not(:disabled) { background: rgba(244, 239, 208, 0.08); }
+  .btn-danger {
+    background: rgba(217, 83, 111, 0.22);
+    color: #FFD7DF;
+    border-color: var(--crimson);
+  }
+  .btn-danger:hover:not(:disabled) { background: rgba(217, 83, 111, 0.35); }
+  .full { width: 100%; display: block; }
+
+  /* Form controls */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .stepper b {
+    font-family: var(--font-disp);
+    font-size: 1.35rem;
+    color: var(--moon);
+    min-width: 30px;
+    text-align: center;
+  }
+  .name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .badge-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--surface-hi);
+    border: 1px solid var(--border);
+    color: var(--moon);
+    font-family: var(--font-disp);
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  input[type="text"], select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(15, 15, 45, 0.72);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(244, 239, 208, 0.1);
+  }
+  .opt-row:last-child { border-bottom: none; }
+  .toggle-pill {
+    min-width: 78px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+  }
+  .toggle-pill.on {
+    background: var(--moon);
+    color: #1B1B4B;
+  }
+
+  /* Pass-the-phone Gate */
+  .gate-card {
+    text-align: center;
+    padding: 28px 20px;
+  }
+  .moon-seal {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 239, 208, 0.22), rgba(58, 47, 122, 0.4));
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gate-name {
+    font-family: var(--font-disp);
+    font-size: 1.75rem;
+    color: var(--moon);
+    margin: 6px 0 10px;
+  }
+
+  /* Tarot Role Card */
+  .tarot-card {
+    border: 2px solid var(--moon);
+    border-radius: 18px;
+    padding: 22px 16px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 20%, rgba(58, 47, 122, 0.85), rgba(17, 17, 52, 0.98));
+    margin: 12px 0 16px;
+    position: relative;
+  }
+  .tarot-card::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(244, 239, 208, 0.25);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+  .role-title {
+    font-family: var(--font-disp);
+    font-size: 1.65rem;
+    letter-spacing: 0.08em;
+    color: var(--moon);
+    margin: 8px 0 6px;
+  }
+  .role-title.wolf { color: #FF94A8; }
+  .role-title.seer { color: #9DE5FF; }
+  .role-title.doctor { color: #8EF0C0; }
+  .pack-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(217, 83, 111, 0.16);
+    border: 1px solid rgba(217, 83, 111, 0.45);
+    font-size: 0.9rem;
+  }
+
+  /* Night Narrator */
+  .night-stage {
+    text-align: center;
+    padding: 26px 16px;
+  }
+  .moon-pulse {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(244, 239, 208, 0.24) 0%, transparent 72%);
+    animation: breathe 4.2s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+
+  /* Player Grid */
+  .player-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .p-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 76px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(17, 17, 52, 0.72);
+    color: var(--ink);
+    font-family: var(--font-body);
+    text-align: center;
+  }
+  .p-tile strong { font-family: var(--font-disp); font-size: 0.95rem; color: var(--moon); }
+  .p-tile.selected {
+    border-color: var(--moon);
+    background: rgba(244, 239, 208, 0.16);
+    box-shadow: 0 0 0 2px rgba(244, 239, 208, 0.35);
+  }
+  .p-tile.dead {
+    opacity: 0.42;
+    text-decoration: line-through;
+  }
+  .p-av {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface-hi);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-disp);
+    font-size: 0.82rem;
+    color: var(--moon);
+  }
+
+  /* Seer Vision Box */
+  .vision-box {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(157, 229, 255, 0.45);
+    background: rgba(157, 229, 255, 0.1);
+    text-align: center;
+  }
+
+  /* Timer Ring */
+  .timer-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 14px auto;
+  }
+  .timer-wrap svg { transform: rotate(-90deg); }
+  .timer-val {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-disp);
+    font-size: 1.7rem;
+    color: var(--moon);
+  }
+
+  /* Vote Tally Bars */
+  .tally-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 28px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 0.9rem;
+  }
+  .tally-track {
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(17, 17, 52, 0.85);
+    overflow: hidden;
+    border: 1px solid rgba(244, 239, 208, 0.12);
+  }
+  .tally-fill {
+    height: 100%;
+    background: var(--moon);
+    border-radius: 999px;
+  }
+  .tally-fill.elim { background: var(--crimson); }
+
+  /* Roster chips */
+  .roster-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 12px 0;
+  }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(17, 17, 52, 0.65);
+    font-size: 0.84rem;
+  }
+  .chip.fallen { opacity: 0.45; text-decoration: line-through; }
+  .chip.voted { border-color: var(--sage); color: var(--sage); }
+
+  /* Revealed roles list on game over */
+  .reveal-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(17, 17, 52, 0.65);
+    border: 1px solid rgba(244, 239, 208, 0.14);
+    margin-bottom: 8px;
+  }
+  .role-tag {
+    font-family: var(--font-disp);
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .role-tag.wolf { background: rgba(217, 83, 111, 0.25); color: #FF9EB0; border: 1px solid var(--crimson); }
+  .role-tag.seer { background: rgba(157, 229, 255, 0.18); color: #9DE5FF; border: 1px solid #9DE5FF; }
+  .role-tag.doctor { background: rgba(107, 212, 162, 0.18); color: #8EF0C0; border: 1px solid var(--sage); }
+  .role-tag.villager { background: rgba(244, 239, 208, 0.12); color: var(--moon); border: 1px solid var(--border); }
+
+  /* Modal Sheets */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 8, 26, 0.78);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 12px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #201E54;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 -8px 36px rgba(0, 0, 0, 0.55);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .sheet-head h2 { margin: 0; font-family: var(--font-disp); color: var(--moon); }
+
+  /* Reduced motion */
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="games-link" href="../../" aria-label="Back to Games hub">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Games
+    </a>
+    <span class="phase-badge" id="phasePill">Moonlit Village</span>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="errBox" class="err-banner" role="alert" aria-live="assertive"></div>
+    <div id="fixBarMount"></div>
+    <div id="app"></div>
+  </main>
+
+  <!-- How to Play Sheet -->
+  <div class="sheet-backdrop" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="helpTitle">How to Play Werewolf Night</h2>
+        <button class="btn-ghost" data-close="helpSheet" aria-label="Close">Close</button>
+      </div>
+      <p><strong>Goal:</strong> Villagers try to find and vote out every Werewolf. Werewolves try to equal or outnumber the village.</p>
+      <p><strong>1. Secret Roles:</strong> Pass the phone so each player secretly sees their role — Werewolf, Seer, Doctor, or Villager. Werewolves learn who their packmates are.</p>
+      <p><strong>2. Night:</strong> Everyone closes their eyes. The phone calls each active role in turn: Werewolves choose a victim, the Seer peeks at one player's allegiance, and the Doctor protects one player.</p>
+      <p><strong>3. Dawn &amp; Day:</strong> At dawn the village learns who fell (unless the Doctor saved them). Fallen players stay silent. Survivors discuss and cast secret votes to eliminate one suspect; a tie spares everyone.</p>
+      <button class="btn-primary full" data-close="helpSheet" style="margin-top:12px">Understood</button>
+    </div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="setTitle">Village Settings</h2>
+        <button class="btn-ghost" data-close="settingsSheet" aria-label="Close">Close</button>
+      </div>
+      <div class="opt-row">
+        <div>
+          <strong>Sound Effects</strong>
+          <div class="small muted">Night chimes, wolf howl, and dawn cues</div>
+        </div>
+        <button class="btn-secondary toggle-pill" id="toggleSound">On</button>
+      </div>
+      <div class="opt-row">
+        <div>
+          <strong>Reduced Motion</strong>
+          <div class="small muted">Disable moonlight breathing animations</div>
+        </div>
+        <button class="btn-secondary toggle-pill" id="toggleMotion">Auto</button>
+      </div>
+      <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px">
+        <button class="btn-danger full" id="btnRestart">Restart Game</button>
+        <button class="btn-ghost full" data-close="settingsSheet">Back to Village</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "pg_wolf_save_v1";
+  const PREF_KEY = "pg_wolf_prefs_v1";
+  const PHASES = ["roleReveal", "night", "dawn", "discuss", "vote", "voteResult", "over"];
+
+  let prefs = { sound: true, reducedMotion: false };
+  try {
+    const savedPrefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+    if (savedPrefs && typeof savedPrefs === "object") prefs = { ...prefs, ...savedPrefs };
+  } catch (e) {}
+
+  function applyMotionPref() {
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+  }
+  applyMotionPref();
+
+  // Web Audio atmospheric SFX
+  let actx = null;
+  function tone(freq, dur, type, vol, endFreq) {
+    if (!prefs.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, now);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+      g.gain.setValueAtTime(vol || 0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    chime: () => { tone(523.25, 0.35, "sine", 0.06); setTimeout(() => tone(659.25, 0.45, "sine", 0.05), 140); },
+    howl: () => { tone(240, 0.55, "triangle", 0.08, 390); setTimeout(() => tone(390, 0.7, "sine", 0.06, 210), 480); },
+    dawn: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => setTimeout(() => tone(f, 0.28, "triangle", 0.06), i * 110)); },
+    drum: () => tone(110, 0.16, "triangle", 0.12, 62),
+    sting: () => { tone(196, 0.35, "sawtooth", 0.06, 146); },
+    win: () => { [440, 554.37, 659.25, 880].forEach((f, i) => setTimeout(() => tone(f, 0.25, "triangle", 0.07), i * 115)); }
+  };
+
+  // App State
+  let game = null;
+  let names = ["Clara", "Rowan", "Maren", "Silas", "Bram", "Freya"];
+  let options = { wolves: "auto", seer: true, doctor: true, revealRoleOnDeath: true };
+  let fixtureMode = false;
+  let fixturePhase = "roleReveal";
+  let fixtureNightSub = "wolves"; // wolves | seer | doctor | sleep
+  let fixtureData = null;
+
+  // UI-only transient state (no rules!)
+  let gateFor = null;
+  let roleCardOpen = false;
+  let selectedTarget = null;
+  let timerId = null;
+  let secondsLeft = 0;
+
+  const $app = document.getElementById("app");
+  const $err = document.getElementById("errBox");
+  const $pill = document.getElementById("phasePill");
+  const $fixMount = document.getElementById("fixBarMount");
+
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function pname(i) {
+    return (names[i] && names[i].trim()) ? names[i] : ("Villager " + (i + 1));
+  }
+
+  // Bespoke Moonlit Village SVG
+  function villageSceneSvg(isDawn) {
+    const skyTop = isDawn ? "#4B2E5E" : "#121238";
+    const skyBot = isDawn ? "#C97B5A" : "#282261";
+    const orbColor = isDawn ? "#FFD58A" : "#F4EFD0";
+    return `<svg class="village-svg" viewBox="0 0 420 132" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${skyTop}"/>
+          <stop offset="100%" stop-color="${skyBot}"/>
+        </linearGradient>
+      </defs>
+      <rect width="420" height="132" fill="url(#skyG)"/>
+      <circle cx="52" cy="24" r="1.4" fill="#F4EFD0" opacity="0.8"/>
+      <circle cx="118" cy="18" r="1.1" fill="#F4EFD0" opacity="0.65"/>
+      <circle cx="182" cy="30" r="1.6" fill="#F4EFD0" opacity="0.75"/>
+      <circle cx="256" cy="16" r="1.2" fill="#F4EFD0" opacity="0.7"/>
+      <circle cx="388" cy="26" r="1.4" fill="#F4EFD0" opacity="0.8"/>
+      <circle cx="332" cy="38" r="24" fill="${orbColor}" opacity="0.16"/>
+      <circle cx="332" cy="38" r="16" fill="${orbColor}"/>
+      <!-- Distant hills -->
+      <path d="M0,104 Q95,74 195,96 T420,92 L420,132 L0,132 Z" fill="#181642"/>
+      <!-- Pine silhouettes -->
+      <g fill="#0D0D26">
+        <polygon points="24,116 38,68 52,116"/>
+        <polygon points="48,120 64,60 80,120"/>
+        <polygon points="78,122 92,76 106,122"/>
+        <polygon points="312,120 328,64 344,120"/>
+        <polygon points="342,122 360,56 378,122"/>
+        <polygon points="374,122 392,74 410,122"/>
+      </g>
+      <!-- Village cottages -->
+      <g fill="#0E0D24">
+        <polygon points="122,118 122,88 144,72 166,88 166,118"/>
+        <polygon points="178,118 178,80 206,62 234,80 234,118"/>
+        <polygon points="246,118 246,90 268,76 290,90 290,118"/>
+        <rect x="0" y="114" width="420" height="18"/>
+      </g>
+      <!-- Warm lit windows -->
+      <g fill="#F5B461">
+        <rect x="136" y="96" width="10" height="12" rx="1"/>
+        <rect x="194" y="88" width="10" height="12" rx="1"/>
+        <rect x="210" y="88" width="10" height="12" rx="1"/>
+        <rect x="262" y="97" width="10" height="11" rx="1"/>
+      </g>
+    </svg>`;
+  }
+
+  function roleEmblemSvg(role) {
+    if (role === "wolf") {
+      return `<svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="rgba(217,83,111,0.16)" stroke="#FF94A8" stroke-width="2"/>
+        <path d="M24,56 L28,34 L22,22 L34,29 L46,29 L58,22 L52,34 L56,56 L40,64 Z" fill="#FF94A8"/>
+        <circle cx="33" cy="42" r="2.6" fill="#1B1B4B"/>
+        <circle cx="47" cy="42" r="2.6" fill="#1B1B4B"/>
+      </svg>`;
+    }
+    if (role === "seer") {
+      return `<svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="rgba(157,229,255,0.14)" stroke="#9DE5FF" stroke-width="2"/>
+        <path d="M14,40 Q40,18 66,40 Q40,62 14,40 Z" fill="none" stroke="#9DE5FF" stroke-width="3"/>
+        <circle cx="40" cy="40" r="10" fill="#9DE5FF"/>
+        <circle cx="40" cy="40" r="4.5" fill="#1B1B4B"/>
+      </svg>`;
+    }
+    if (role === "doctor") {
+      return `<svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="rgba(107,212,162,0.15)" stroke="#8EF0C0" stroke-width="2"/>
+        <rect x="34" y="20" width="12" height="40" rx="3" fill="#8EF0C0"/>
+        <rect x="20" y="34" width="40" height="12" rx="3" fill="#8EF0C0"/>
+      </svg>`;
+    }
+    return `<svg width="76" height="76" viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="36" fill="rgba(244,239,208,0.14)" stroke="#F4EFD0" stroke-width="2"/>
+      <path d="M28,54 L28,34 L40,22 L52,34 L52,54 Z" fill="none" stroke="#F4EFD0" stroke-width="3"/>
+      <rect x="35" y="38" width="10" height="14" rx="2" fill="#F5B461"/>
+    </svg>`;
+  }
+
+  function roleInfo(role) {
+    switch (role) {
+      case "wolf": return { label: "Werewolf", desc: "Blend in by day. At night, agree with your pack on a villager to eliminate." };
+      case "seer": return { label: "Seer", desc: "Each night, peer through the mist to learn if one villager is a Werewolf or innocent." };
+      case "doctor": return { label: "Doctor", desc: "Each night, choose one villager to protect from the Werewolves' attack." };
+      default: return { label: "Villager", desc: "Listen closely at daybreak and help the village vote out the hidden Werewolves." };
+    }
+  }
+
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+  function startTimer(sec) {
+    stopTimer();
+    secondsLeft = sec;
+    const C = 2 * Math.PI * 58;
+    timerId = setInterval(() => {
+      secondsLeft = Math.max(0, secondsLeft - 1);
+      const val = document.getElementById("timerVal");
+      const ring = document.getElementById("timerRing");
+      if (val) val.textContent = formatTime(secondsLeft);
+      if (ring) ring.style.strokeDashoffset = String(C * (1 - secondsLeft / sec));
+      if (secondsLeft <= 5 && secondsLeft > 0) sfx.drum();
+      if (secondsLeft === 0) stopTimer();
+    }, 1000);
+  }
+  function formatTime(s) {
+    const m = Math.floor(s / 60), r = s % 60;
+    return m + ":" + String(r).padStart(2, "0");
+  }
+
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function hasRealEngine() {
+    return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "wolf";
+  }
+
+  function findNextActingPlayer(pub) {
+    if (!game || !pub) return null;
+    const n = names.length;
+    for (let i = 0; i < n; i++) {
+      const acts = game.actions(i);
+      if (acts && acts.length > 0) return i;
+    }
+    return null;
+  }
+
+  function getActiveView() {
+    if (fixtureMode) {
+      if (fixturePhase === "night" && fixtureData) {
+        if (fixtureNightSub === "seer") {
+          return {
+            ...fixtureData,
+            me: 2,
+            myRole: "seer",
+            myTeammates: undefined,
+            night: { step: "seer", youActNow: true, options: [0, 1, 3, 4, 5], seerResult: { player: 3, isWolf: true } }
+          };
+        }
+        if (fixtureNightSub === "doctor") {
+          return {
+            ...fixtureData,
+            me: 4,
+            myRole: "doctor",
+            myTeammates: undefined,
+            night: { step: "doctor", youActNow: true, options: [0, 1, 2, 3, 4, 5] }
+          };
+        }
+        if (fixtureNightSub === "sleep") {
+          return {
+            ...fixtureData,
+            me: 1,
+            myRole: "villager",
+            myTeammates: undefined,
+            night: { step: "wolves", youActNow: false, options: [] }
+          };
+        }
+      }
+      return fixtureData;
+    }
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "roleReveal" || pub.phase === "night" || pub.phase === "vote") {
+      const p = gateFor != null ? gateFor : findNextActingPlayer(pub);
+      return p != null ? game.view(p) : pub;
+    }
+    return pub;
+  }
+
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "nightStep") sfx.chime();
+      if (ev.type === "died") sfx.howl();
+      if (ev.type === "saved") sfx.dawn();
+      if (ev.type === "voteCast") sfx.drum();
+      if (ev.type === "eliminated") sfx.sting();
+      if (ev.type === "gameOver") sfx.win();
+    });
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      const idx = PHASES.indexOf(fixturePhase);
+      const next = PHASES[(idx + 1) % PHASES.length];
+      loadFixture(next);
+      return;
+    }
+    try {
+      const events = game.act(p, action);
+      saveLocal();
+      handleEvents(events);
+      roleCardOpen = false;
+      selectedTarget = null;
+      const pub = game.view(null);
+      if (pub.phase === "roleReveal" || pub.phase === "night" || pub.phase === "vote") {
+        gateFor = findNextActingPlayer(pub);
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That action is not allowed right now.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    roleCardOpen = false;
+    selectedTarget = null;
+    showErr("");
+    try {
+      const res = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await res.json();
+      gateFor = (phase === "roleReveal" || phase === "vote" || (phase === "night" && fixtureNightSub !== "sleep"))
+        ? (typeof fixtureData.me === "number" ? fixtureData.me : 0)
+        : null;
+      render();
+    } catch (e) {
+      showErr("Could not load ./fixtures/" + phase + ".json (serve over HTTP).");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "btn-primary" : "btn-ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="btn-secondary" id="btnExitFix">Setup</button>
+        </div>
+        ${fixturePhase === "night" ? `
+          <div class="fix-pills" style="margin-top:8px">
+            ${["wolves", "seer", "doctor", "sleep"].map(s =>
+              `<button class="${s === fixtureNightSub ? "btn-secondary" : "btn-ghost"}" data-nsub="${s}">Night: ${s}</button>`
+            ).join("")}
+          </div>` : ""}
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    $fixMount.querySelectorAll("[data-nsub]").forEach(b => b.onclick = () => {
+      fixtureNightSub = b.dataset.nsub;
+      gateFor = fixtureNightSub === "sleep" ? null : (fixtureNightSub === "seer" ? 2 : fixtureNightSub === "doctor" ? 4 : 0);
+      selectedTarget = null;
+      render();
+    });
+    const ex = document.getElementById("btnExitFix");
+    if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function renderSetup() {
+    stopTimer();
+    $pill.textContent = "Village Setup";
+    const engineReady = hasRealEngine();
+    $app.innerHTML = `
+      <section class="village-hero">
+        <h1>Werewolf Night</h1>
+        <p>When the moon rises over the pines, the village sleeps — and the pack awakens.</p>
+        ${villageSceneSvg(false)}
+      </section>
+
+      <div class="card">
+        <h2>Villagers (${names.length})</h2>
+        <div class="stepper">
+          <button class="btn-ghost" id="decP" aria-label="Remove villager">−</button>
+          <b>${names.length}</b>
+          <button class="btn-ghost" id="incP" aria-label="Add villager">+</button>
+          <span class="small muted">6 to 15 players</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="badge-num">${i + 1}</span>
+            <input type="text" maxlength="20" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        <h2>Night Rules</h2>
+        <div class="opt-row">
+          <label for="optWolves"><strong>Werewolves</strong></label>
+          <select id="optWolves" style="width:auto;min-width:130px">
+            <option value="auto" ${options.wolves === "auto" ? "selected" : ""}>Auto (~1/4)</option>
+            <option value="1" ${options.wolves === 1 ? "selected" : ""}>1 Wolf</option>
+            <option value="2" ${options.wolves === 2 ? "selected" : ""}>2 Wolves</option>
+            <option value="3" ${options.wolves === 3 ? "selected" : ""}>3 Wolves</option>
+          </select>
+        </div>
+        <div class="opt-row">
+          <div><strong>Seer</strong><div class="small muted">Peeks at one player's team each night</div></div>
+          <button class="btn-secondary toggle-pill ${options.seer ? "on" : ""}" id="optSeer">${options.seer ? "On" : "Off"}</button>
+        </div>
+        <div class="opt-row">
+          <div><strong>Doctor</strong><div class="small muted">Protects one player each night</div></div>
+          <button class="btn-secondary toggle-pill ${options.doctor ? "on" : ""}" id="optDoctor">${options.doctor ? "On" : "Off"}</button>
+        </div>
+        <div class="opt-row">
+          <div><strong>Reveal Role on Death</strong><div class="small muted">Show role when voted out</div></div>
+          <button class="btn-secondary toggle-pill ${options.revealRoleOnDeath ? "on" : ""}" id="optReveal">${options.revealRoleOnDeath ? "On" : "Off"}</button>
+        </div>
+      </div>
+
+      ${engineReady
+        ? `<button class="btn-primary full" id="btnStart">Begin the Night</button>`
+        : `<button class="btn-primary full" id="btnPreview">Preview Screens (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not loaded yet — explore all phases with contract fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 6) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 15) { names.push("Villager " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Villager " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optWolves").onchange = e => { options.wolves = e.target.value === "auto" ? "auto" : +e.target.value; };
+    document.getElementById("optSeer").onclick = () => { options.seer = !options.seer; render(); };
+    document.getElementById("optDoctor").onclick = () => { options.doctor = !options.doctor; render(); };
+    document.getElementById("optReveal").onclick = () => { options.revealRoleOnDeath = !options.revealRoleOnDeath; render(); };
+
+    const st = document.getElementById("btnStart");
+    if (st) st.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        sfx.chime();
+        gateFor = findNextActingPlayer(game.view(null));
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const pr = document.getElementById("btnPreview");
+    if (pr) pr.onclick = () => loadFixture("roleReveal");
+  }
+
+  function renderGate(playerIdx, title, subtitle) {
+    stopTimer();
+    $pill.textContent = "Pass Phone";
+    $app.innerHTML = `
+      <div class="card gate-card">
+        <div class="moon-seal" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 48 48">
+            <path d="M30 8A16 16 0 1 0 40 32A12 12 0 1 1 30 8Z" fill="#F4EFD0"/>
+          </svg>
+        </div>
+        <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(title)}</div>
+        <div class="gate-name">${esc(pname(playerIdx))}</div>
+        <p class="muted" style="margin:0 0 20px">${esc(subtitle)}</p>
+        <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Continue</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
+  }
+
+  function renderView(v) {
+    stopTimer();
+    const alive = v.alive || names.map(() => true);
+
+    // Pass-the-phone gate before private screens
+    if (gateFor != null && (v.phase === "roleReveal" || v.phase === "vote" || (v.phase === "night" && v.night && v.night.youActNow))) {
+      const msg = v.phase === "roleReveal"
+        ? "Everyone else look away before revealing your secret role."
+        : v.phase === "night"
+          ? "Everyone keep your eyes closed. Only the active night role may look."
+          : "Cast your secret vote for who the village should eliminate.";
+      renderGate(gateFor, "Pass the Phone to", msg);
+      return;
+    }
+
+    if (v.phase === "roleReveal") {
+      const me = typeof v.me === "number" ? v.me : 0;
+      const info = roleInfo(v.myRole);
+      $pill.textContent = "Secret Roles";
+      $app.innerHTML = `
+        <div class="card center">
+          <p class="small muted" style="margin:0">Role Card for <strong style="color:var(--moon)">${esc(pname(me))}</strong></p>
+          <div class="tarot-card">
+            ${roleCardOpen ? `
+              ${roleEmblemSvg(v.myRole)}
+              <div class="role-title ${esc(v.myRole || "villager")}">${esc(info.label)}</div>
+              <p class="small" style="margin:0">${esc(info.desc)}</p>
+              ${v.myRole === "wolf" && Array.isArray(v.myTeammates) && v.myTeammates.length > 1 ? `
+                <div class="pack-box">
+                  <strong>Your Wolf Pack:</strong> ${v.myTeammates.map(i => esc(pname(i))).join(", ")}
+                </div>` : ""}
+            ` : `
+              <div style="padding:26px 0">
+                <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+                  <circle cx="28" cy="28" r="24" fill="none" stroke="#F4EFD0" stroke-width="1.8" stroke-dasharray="4 4"/>
+                  <path d="M31 15A13 13 0 1 0 40 35A10 10 0 1 1 31 15Z" fill="#F4EFD0"/>
+                </svg>
+                <p class="muted" style="margin:12px 0 0">Card face down</p>
+              </div>
+            `}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn-secondary full" id="btnToggleCard">${roleCardOpen ? "Hide Role Card" : "Tap to Reveal Role"}</button>
+            <button class="btn-primary full" id="btnSeen">Memorized — Hide &amp; Pass</button>
+          </div>
+        </div>`;
+      document.getElementById("btnToggleCard").onclick = () => { roleCardOpen = !roleCardOpen; sfx.chime(); render(); };
+      document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
+      return;
+    }
+
+    if (v.phase === "night") {
+      const n = v.night || { step: "wolves", youActNow: false, options: [] };
+      const stepLabels = { wolves: "Werewolves Awaken", seer: "Seer Awakens", doctor: "Doctor Awakens" };
+      $pill.textContent = "Night · " + (n.step || "sleep");
+
+      if (!n.youActNow) {
+        $app.innerHTML = `
+          <div class="card night-stage">
+            <div class="moon-pulse" aria-hidden="true">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <path d="M38 10A22 22 0 1 0 52 44A17 17 0 1 1 38 10Z" fill="#F4EFD0"/>
+              </svg>
+            </div>
+            <h2>Everyone Close Your Eyes</h2>
+            <p class="muted">The moon hangs high over the village. Wait quietly for the narrator to call your role.</p>
+            <div class="chip" style="display:inline-block;margin-top:8px">${esc(stepLabels[n.step] || "Night falls...")}</div>
+            ${fixtureMode ? `<button class="btn-secondary full" style="margin-top:18px" id="btnNextFix">Continue to Dawn</button>` : ""}
+          </div>`;
+        const b = document.getElementById("btnNextFix");
+        if (b) b.onclick = () => loadFixture("dawn");
+        return;
+      }
+
+      const me = typeof v.me === "number" ? v.me : 0;
+      const opts = new Set(n.options || []);
+      const promptText = n.step === "wolves"
+        ? "Choose one villager to target tonight."
+        : n.step === "seer"
+          ? "Choose one villager to inspect through the mist."
+          : "Choose one villager to protect tonight.";
+
+      $app.innerHTML = `
+        <div class="card">
+          <div class="center">
+            ${roleEmblemSvg(n.step === "wolves" ? "wolf" : n.step)}
+            <h2 style="margin-top:8px">${esc(stepLabels[n.step] || "Night Action")}</h2>
+            <p class="small muted">${esc(promptText)}</p>
+          </div>
+          ${n.seerResult ? `
+            <div class="vision-box">
+              <div class="small muted">Seer's Vision</div>
+              <strong style="font-size:1.08rem;color:var(--moon)">
+                ${esc(pname(n.seerResult.player))} is ${n.seerResult.isWolf ? "a WEREWOLF" : "INNOCENT"}
+              </strong>
+            </div>` : ""}
+          <div class="player-grid">
+            ${alive.map((isAlive, i) => {
+              const allowed = isAlive && opts.has(i);
+              const sel = selectedTarget === i;
+              return `<button class="p-tile ${sel ? "selected" : ""} ${!isAlive ? "dead" : ""}" data-t="${i}" ${allowed ? "" : "disabled"}>
+                <span class="p-av">${esc(pname(i).slice(0, 2).toUpperCase())}</span>
+                <strong>${esc(pname(i))}</strong>
+                <span class="small muted">${!isAlive ? "Fallen" : sel ? "Chosen" : allowed ? "Select" : "Unavailable"}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn-primary full" id="btnPick" ${selectedTarget == null ? "disabled" : ""}>Confirm Choice</button>
+            <button class="btn-ghost full" id="btnSkip">Skip Night Action</button>
+          </div>
+        </div>`;
+      $app.querySelectorAll(".p-tile[data-t]").forEach(b => {
+        b.onclick = () => { selectedTarget = +b.dataset.t; sfx.drum(); render(); };
+      });
+      document.getElementById("btnPick").onclick = () => doAct(me, { type: "nightPick", target: selectedTarget });
+      document.getElementById("btnSkip").onclick = () => doAct(me, { type: "nightSkip" });
+      return;
+    }
+
+    if (v.phase === "dawn") {
+      const d = v.dawn || { died: [], saved: false };
+      $pill.textContent = "Dawn";
+      $app.innerHTML = `
+        <section class="village-hero">
+          <h1>Daybreak</h1>
+          <p>Everyone open your eyes.</p>
+          ${villageSceneSvg(true)}
+        </section>
+        <div class="card dawn-card center">
+          ${d.died && d.died.length > 0 ? `
+            <h2>A Shadow Visited the Village</h2>
+            <p style="font-size:1.1rem;color:var(--moon)"><strong>${d.died.map(i => esc(pname(i))).join(", ")}</strong> did not wake at dawn.</p>
+            <p class="small muted">Fallen villagers remain silent for the rest of the game.</p>
+          ` : `
+            <h2>The Village Wakes Whole</h2>
+            <p style="font-size:1.05rem;color:var(--sage)">${d.saved ? "The Doctor's lantern held the wolves at bay — nobody died last night!" : "A quiet night passed — nobody died."}</p>
+          `}
+          <div class="roster-list">
+            ${alive.map((ok, i) => `<span class="chip ${ok ? "" : "fallen"}">${ok ? "●" : "✕"} ${esc(pname(i))}</span>`).join("")}
+          </div>
+          <button class="btn-primary full" id="btnAdvance" style="margin-top:12px">Begin Day Discussion</button>
+        </div>`;
+      document.getElementById("btnAdvance").onclick = () => doAct(0, { type: "advance" });
+      return;
+    }
+
+    if (v.phase === "discuss") {
+      const dur = 180;
+      const C = 2 * Math.PI * 58;
+      $pill.textContent = "Discussion";
+      $app.innerHTML = `
+        <div class="card center">
+          <h2>Town Square Debate</h2>
+          <p class="muted small">Share suspicions, defend yourself, and watch for nervous eyes.</p>
+          <div class="timer-wrap">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="#3A2F7A" stroke-width="9"/>
+              <circle id="timerRing" cx="70" cy="70" r="58" fill="none" stroke="#F4EFD0" stroke-width="9"
+                stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-val" id="timerVal">${formatTime(dur)}</div>
+          </div>
+          <div class="roster-list">
+            ${alive.map((ok, i) => `<span class="chip ${ok ? "" : "fallen"}">${ok ? "●" : "✕"} ${esc(pname(i))}</span>`).join("")}
+          </div>
+          <button class="btn-primary full" id="btnStartVote" style="margin-top:12px">Call the Vote</button>
+        </div>`;
+      startTimer(dur);
+      document.getElementById("btnStartVote").onclick = () => doAct(0, { type: "startVote" });
+      return;
+    }
+
+    if (v.phase === "vote") {
+      const me = typeof v.me === "number" ? v.me : 0;
+      const votedArr = (v.vote && v.vote.voted) ? v.vote.voted : [];
+      $pill.textContent = "Village Vote";
+      $app.innerHTML = `
+        <div class="card">
+          <h2>Cast Your Ballot</h2>
+          <p class="small muted">Voting as <strong style="color:var(--moon)">${esc(pname(me))}</strong>. Choose who should be exiled from the village.</p>
+          <div class="player-grid">
+            ${alive.map((ok, i) => {
+              const disabled = !ok || i === me;
+              const sel = selectedTarget === i;
+              return `<button class="p-tile ${sel ? "selected" : ""} ${!ok ? "dead" : ""}" data-t="${i}" ${disabled ? "disabled" : ""}>
+                <span class="p-av">${esc(pname(i).slice(0, 2).toUpperCase())}</span>
+                <strong>${esc(pname(i))}</strong>
+                <span class="small muted">${!ok ? "Fallen" : i === me ? "You" : sel ? "Accused" : "Vote"}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          ${votedArr.length ? `
+            <div class="roster-list">
+              ${votedArr.map((done, i) => alive[i] ? `<span class="chip ${done ? "voted" : ""}">${done ? "✓" : "○"} ${esc(pname(i))}</span>` : "").join("")}
+            </div>` : ""}
+          <button class="btn-primary full" id="btnCastVote" ${selectedTarget == null ? "disabled" : ""}>Seal Ballot</button>
+        </div>`;
+      $app.querySelectorAll(".p-tile[data-t]").forEach(b => {
+        b.onclick = () => { selectedTarget = +b.dataset.t; sfx.drum(); render(); };
+      });
+      document.getElementById("btnCastVote").onclick = () => doAct(me, { type: "vote", target: selectedTarget });
+      return;
+    }
+
+    if (v.phase === "voteResult") {
+      const vr = v.voteResult || { votes: {}, eliminated: null };
+      const counts = alive.map(() => 0);
+      if (vr.votes) {
+        Object.values(vr.votes).forEach(t => { if (typeof t === "number" && counts[t] != null) counts[t]++; });
+      }
+      const maxC = Math.max(1, ...counts);
+      $pill.textContent = "Vote Result";
+      $app.innerHTML = `
+        <div class="card center">
+          <h2>The Village Has Spoken</h2>
+          ${vr.eliminated != null ? `
+            <p style="font-size:1.15rem;color:var(--moon)"><strong>${esc(pname(vr.eliminated))}</strong> was exiled from the village.</p>
+            ${vr.role ? `<div style="margin:10px 0"><span class="role-tag ${esc(vr.role)}">Revealed: ${esc(roleInfo(vr.role).label)}</span></div>` : ""}
+          ` : `
+            <p style="font-size:1.05rem;color:var(--amber)">The vote ended in a tie — nobody was eliminated.</p>
+          `}
+        </div>
+        <div class="card">
+          <h2>Ballot Tally</h2>
+          ${alive.map((_, i) => `
+            <div class="tally-row">
+              <span>${esc(pname(i))}</span>
+              <div class="tally-track"><div class="tally-fill ${i === vr.eliminated ? "elim" : ""}" style="width:${Math.round((counts[i] / maxC) * 100)}%"></div></div>
+              <strong style="text-align:right">${counts[i]}</strong>
+            </div>`).join("")}
+        </div>
+        <button class="btn-primary full" id="btnNextNight">Night Falls Again</button>`;
+      document.getElementById("btnNextNight").onclick = () => doAct(0, { type: "advance" });
+      return;
+    }
+
+    if (v.phase === "over") {
+      const wolvesWin = v.winner === "wolves" || v.winner === "werewolves";
+      const roles = v.rolesRevealed || [];
+      $pill.textContent = "Tale Complete";
+      $app.innerHTML = `
+        <section class="village-hero">
+          <h1>${wolvesWin ? "The Pack Claims the Night" : "The Village Prevails"}</h1>
+          <p>${wolvesWin ? "The werewolves outnumber the surviving townsfolk." : "Every werewolf has been uncovered and exiled."}</p>
+          ${villageSceneSvg(!wolvesWin)}
+        </section>
+        <div class="card">
+          <h2>All Roles Revealed</h2>
+          ${roles.map((r, i) => `
+            <div class="reveal-row">
+              <span><strong>${esc(pname(i))}</strong> <span class="small muted">${alive[i] ? "" : "(Fallen)"}</span></span>
+              <span class="role-tag ${esc(r)}">${esc(roleInfo(r).label)}</span>
+            </div>`).join("")}
+        </div>
+        <button class="btn-primary full" id="btnPlayAgain">Play Another Night</button>`;
+      document.getElementById("btnPlayAgain").onclick = () => {
+        if (game) { game.restart(); saveLocal(); gateFor = findNextActingPlayer(game.view(null)); render(); }
+        else { fixtureMode = false; fixtureData = null; render(); }
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets & Settings
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    const ts = document.getElementById("toggleSound");
+    const tm = document.getElementById("toggleMotion");
+    ts.textContent = prefs.sound ? "On" : "Off";
+    ts.classList.toggle("on", prefs.sound);
+    tm.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    tm.classList.toggle("on", prefs.reducedMotion);
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-backdrop").forEach(el => {
+    el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
+  });
+  document.getElementById("toggleSound").onclick = () => {
+    prefs.sound = !prefs.sound;
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    const ts = document.getElementById("toggleSound");
+    ts.textContent = prefs.sound ? "On" : "Off";
+    ts.classList.toggle("on", prefs.sound);
+  };
+  document.getElementById("toggleMotion").onclick = () => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    applyMotionPref();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    const tm = document.getElementById("toggleMotion");
+    tm.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    tm.classList.toggle("on", prefs.reducedMotion);
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearSave();
+    game = null;
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    closeSheet("settingsSheet");
+    render();
+  };
+
+  // Restore saved local game if engine.js is loaded
+  if (hasRealEngine()) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+        if (restored) {
+          game = restored;
+          names = restored.names.slice();
+          const pub = game.view(null);
+          if (pub.phase === "roleReveal" || pub.phase === "night" || pub.phase === "vote") {
+            gateFor = findNextActingPlayer(pub);
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

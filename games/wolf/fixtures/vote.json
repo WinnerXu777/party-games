@@ -1,0 +1,12 @@
+{
+  "phase": "vote",
+  "me": 2,
+  "myRole": "seer",
+  "alive": [true, false, true, true, true, true],
+  "night": null,
+  "dawn": null,
+  "vote": {
+    "voted": [true, false, false, false, false, false]
+  },
+  "voteResult": null
+}

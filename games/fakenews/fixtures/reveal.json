@@ -1,0 +1,22 @@
+{
+  "phase": "reveal",
+  "round": 1,
+  "me": 0,
+  "turn": 0,
+  "prompt": {
+    "prompt": "What does the rare English word 'SNOLLYGOSTER' mean?",
+    "category": "words"
+  },
+  "written": [true, true, true, true],
+  "voted": [true, true, true, true],
+  "entries": [
+    { "id": "e0", "text": "A wooden scoop used to skim cream off warm milk.", "author": 0, "isTruth": false, "voters": [2] },
+    { "id": "e1", "text": "A shrewd, unprincipled politician or schemer.", "author": null, "isTruth": true, "voters": [0, 1] },
+    { "id": "e2", "text": "A persistent winter cold that lasts past March.", "author": 1, "isTruth": false, "voters": [3] },
+    { "id": "e3", "text": "A stray goose that wanders into a town square.", "author": 2, "isTruth": false, "voters": [] },
+    { "id": "e4", "text": "An overly ornate brass doorknob from the 1800s.", "author": 3, "isTruth": false, "voters": [] }
+  ],
+  "truth": "A shrewd, unprincipled politician or schemer.",
+  "deltas": [3, 3, 0, 0],
+  "scores": [3, 3, 0, 0]
+}

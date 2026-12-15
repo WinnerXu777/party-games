@@ -1,0 +1,17 @@
+{
+  "phase": "turnResult",
+  "team": 0,
+  "actor": 0,
+  "category": "actions",
+  "secondsLeft": 0,
+  "skipsLeft": 1,
+  "turnScore": 4,
+  "scores": [8, 3],
+  "turnsLeft": 4,
+  "guessedPrompts": [
+    "Baking a towering wedding cake",
+    "Penguin sliding on ice",
+    "Orchestra conductor",
+    "Walking a giant invisible dog"
+  ]
+}

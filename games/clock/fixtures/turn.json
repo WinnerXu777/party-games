@@ -1,0 +1,11 @@
+{
+  "phase": "turn",
+  "round": 2,
+  "me": 1,
+  "turn": 1,
+  "targetMs": 7000,
+  "fadeAfterMs": 2000,
+  "done": [true, false, false, false],
+  "scores": [1, 0, 2, 0],
+  "targetScore": 5
+}

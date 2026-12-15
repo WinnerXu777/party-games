@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blind Auction — Art-Deco Auction House</title>
+<meta name="description" content="Secretly bid on quirky luxury lots, cursed relics, and mystery crates — highest bidder wins the lot, but the poorest player at the end is eliminated.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Blind Auction — Theme: Art-Deco Auction House */
+:root {
+  --bg: #141824;
+  --bg-deep: #0C0F18;
+  --sec: #242B3D;
+  --card: #1A2030;
+  --card-hi: #22293D;
+  --ink: #F5E9D3;
+  --mut: #B6A98F;
+  --acc: #D4AF37;
+  --acc-hi: #F0CF65;
+  --acc-dim: rgba(212, 175, 55, .28);
+  --line: rgba(212, 175, 55, .36);
+  --cursed: #D94E5A;
+  --mystery: #7E6BF2;
+  --ok: #59C992;
+  --shadow: 0 14px 36px rgba(0, 0, 0, .55);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(90% 45% at 50% -10%, rgba(212, 175, 55, .18), transparent 65%),
+    repeating-linear-gradient(135deg, rgba(212, 175, 55, .025) 0 2px, transparent 2px 26px),
+    var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.5 "Lora", Georgia, serif;
+  overflow-x: hidden;
+}
+h1, h2, h3, .deco {
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+button, input, select { font-family: inherit; }
+button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--acc);
+  background: linear-gradient(180deg, #E2BE4C, #B99224);
+  color: #141824;
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .12s ease, filter .15s ease, background .15s ease;
+}
+button:hover:not(:disabled) { filter: brightness(1.08); }
+button:active:not(:disabled) { transform: scale(.98); }
+button:disabled { opacity: .42; cursor: not-allowed; }
+button.ghost {
+  background: rgba(36, 43, 61, .75);
+  color: var(--ink);
+  border-color: var(--line);
+}
+button.ghost:hover:not(:disabled) { background: var(--sec); border-color: var(--acc); }
+button.full { width: 100%; font-size: 15px; padding: 13px 20px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--acc-hi);
+  outline-offset: 2px;
+}
+
+/* Top bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(12, 15, 24, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(36, 43, 61, .6);
+  color: var(--acc-hi);
+  text-decoration: none;
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: .06em;
+}
+.back:hover { background: var(--sec); border-color: var(--acc); }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: rgba(212, 175, 55, .1);
+  color: var(--acc-hi);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.top-actions { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: rgba(36, 43, 61, .7);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 15px;
+}
+
+main {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 16px 14px 48px;
+}
+
+/* Art-Deco frame card */
+.card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(34, 41, 61, .94), rgba(20, 24, 36, .98));
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 20px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(212, 175, 55, .16);
+  border-radius: 5px;
+  pointer-events: none;
+}
+.card h2 {
+  font-size: 18px;
+  color: var(--acc-hi);
+  margin-bottom: 10px;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 12px 6px 16px;
+}
+.hero h1 {
+  font-size: clamp(28px, 7.5vw, 38px);
+  color: var(--acc-hi);
+  text-shadow: 0 2px 18px rgba(212, 175, 55, .35);
+}
+.hero .tagline {
+  color: var(--mut);
+  font-style: italic;
+  margin: 8px auto 14px;
+  max-width: 38ch;
+  font-size: 15px;
+}
+.deco-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.deco-rule::before, .deco-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--acc), transparent);
+}
+.deco-diamond {
+  width: 10px;
+  height: 10px;
+  background: var(--acc);
+  transform: rotate(45deg);
+}
+
+/* Fixture bar */
+.fixbar {
+  background: rgba(12, 15, 24, .92);
+  border: 1px dashed var(--acc);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.fixbar-title {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  color: var(--acc-hi);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fix-pills button { min-height: 36px; padding: 6px 11px; font-size: 11px; }
+.fix-pills button.active { background: var(--acc); color: var(--bg-deep); }
+
+/* Error banner */
+.err {
+  display: none;
+  background: rgba(217, 78, 90, .18);
+  border: 1.5px solid var(--cursed);
+  color: #FFD5D9;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.err.show { display: block; }
+
+/* Setup controls */
+.stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.stepper b { font-family: "Cinzel", Georgia, serif; font-size: 22px; min-width: 28px; text-align: center; color: var(--acc-hi); }
+.name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.badge-num {
+  width: 30px; height: 30px; border-radius: 4px;
+  border: 1px solid var(--line);
+  background: rgba(212, 175, 55, .12);
+  color: var(--acc-hi);
+  display: grid; place-items: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 13px; font-weight: 700; flex: 0 0 auto;
+}
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-size: 15px;
+}
+.opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5px; font-family: "Cinzel", Georgia, serif; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Lot pedestal */
+.pedestal {
+  text-align: center;
+  padding: 20px 14px 18px;
+  border-radius: 8px;
+  background: radial-gradient(75% 65% at 50% 25%, rgba(212, 175, 55, .16), rgba(12, 15, 24, .85));
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.kind-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 2px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.kind-luxury { background: rgba(212, 175, 55, .2); color: var(--acc-hi); border: 1px solid var(--acc); }
+.kind-cursed { background: rgba(217, 78, 90, .2); color: #FF9BA3; border: 1px solid var(--cursed); }
+.kind-mystery { background: rgba(126, 107, 242, .22); color: #CFC7FF; border: 1px solid var(--mystery); }
+.lot-name {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(20px, 5.5vw, 25px);
+  color: var(--ink);
+  margin: 6px 0 8px;
+}
+.lot-blurb {
+  font-style: italic;
+  color: var(--mut);
+  font-size: 14px;
+  margin: 0 auto 14px;
+  max-width: 38ch;
+}
+.lot-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 4px;
+  border: 1.5px solid var(--acc);
+  background: rgba(12, 15, 24, .85);
+  font-family: "Cinzel", Georgia, serif;
+}
+.lot-val strong { font-size: 24px; color: var(--acc-hi); }
+.lot-val.neg { border-color: var(--cursed); }
+.lot-val.neg strong { color: #FF9BA3; }
+.lot-val.mys { border-color: var(--mystery); }
+.lot-val.mys strong { color: #CFC7FF; }
+
+/* Standings strips */
+.ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(12, 15, 24, .58);
+  border: 1px solid rgba(212, 175, 55, .18);
+  margin-bottom: 8px;
+}
+.ledger-row.winner { border-color: var(--acc); background: rgba(212, 175, 55, .14); }
+.ledger-row.elim { border-color: var(--cursed); background: rgba(217, 78, 90, .14); opacity: .82; }
+.ledger-row.elim .p-name { text-decoration: line-through; color: #FF9BA3; }
+.p-name { font-weight: 700; color: var(--ink); }
+.p-meta { display: flex; gap: 12px; font-size: 13px; color: var(--mut); align-items: center; }
+.coin-pill { color: var(--acc-hi); font-family: "Cinzel", Georgia, serif; font-weight: 700; }
+.est-pill { color: var(--ink); font-family: "Cinzel", Georgia, serif; font-weight: 700; }
+
+/* Bid controls */
+.purse-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: rgba(12, 15, 24, .75);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.bid-readout {
+  text-align: center;
+  padding: 14px;
+  border-radius: 6px;
+  background: rgba(212, 175, 55, .08);
+  border: 1.5px solid var(--acc);
+  margin-bottom: 12px;
+}
+.bid-readout .amt {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--acc-hi);
+  line-height: 1.05;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--acc);
+  height: 36px;
+  cursor: pointer;
+}
+.chip-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.chip-row button {
+  padding: 8px 6px;
+  font-size: 12px;
+}
+
+/* Pass gate */
+.gate { text-align: center; padding: 30px 18px; }
+.gate h2 { font-size: 28px; color: var(--acc-hi); margin: 8px 0; }
+.gate p { color: var(--mut); margin: 0 0 20px; }
+
+/* Outcome banner */
+.outcome-banner {
+  text-align: center;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--acc);
+  background: radial-gradient(80% 90% at 50% 0%, rgba(212, 175, 55, .24), rgba(12, 15, 24, .88));
+  margin-bottom: 14px;
+}
+.outcome-banner.cursed { border-color: var(--cursed); background: radial-gradient(80% 90% at 50% 0%, rgba(217, 78, 90, .24), rgba(12, 15, 24, .88)); }
+.outcome-banner h2 { font-size: 22px; margin: 6px 0 4px; }
+
+/* Sheets */
+.sheet-bg {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(6, 8, 14, .78);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.sheet-bg.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 540px; max-height: 85vh; overflow-y: auto;
+  background: var(--card);
+  border-top: 2px solid var(--acc);
+  border-radius: 14px 14px 0 0;
+  padding: 20px 18px 28px;
+}
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.sheet ul { padding-left: 18px; margin: 8px 0; color: var(--mut); }
+.sheet li { margin-bottom: 8px; }
+.set-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(212, 175, 55, .18); }
+
+.small { font-size: 13px; }
+.muted { color: var(--mut); }
+.center { text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: .001ms !important; transition-duration: .001ms !important;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="../../" aria-label="Back to all games">← Games</a>
+  <span class="pill" id="phasePill">Grand Saleroom</span>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<main>
+  <div id="fixMount"></div>
+  <div class="err" id="errBox" role="alert"></div>
+  <div id="app"></div>
+</main>
+
+<!-- How to Play Sheet -->
+<div class="sheet-bg" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="helpTitle">How to Play</h2>
+      <button class="ghost" data-close="helpSheet">Close</button>
+    </div>
+    <ul>
+      <li><strong>Starting Purse:</strong> Everyone begins with the same stack of gold coins (default 100).</li>
+      <li><strong>Luxury Lots:</strong> True point value is shown. Highest secret bid pays their bid and adds the lot to their estate. Ties mean No Sale!</li>
+      <li><strong>Mystery Crates:</strong> Value is hidden until the gavel falls — could be a fortune or junk!</li>
+      <li><strong>Cursed Relics:</strong> Negative value! Bid to avoid it — the <em>lowest</em> bidder takes the curse (and pays 0), while everyone else pays their bid to stay safe.</li>
+      <li><strong>The Twist:</strong> After the final round, whoever has the <strong>fewest coins left is eliminated</strong>. Highest estate value among the survivors wins!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Settings Sheet -->
+<div class="sheet-bg" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="setTitle">Saleroom Settings</h2>
+      <button class="ghost" data-close="settingsSheet">Close</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Sound Effects</strong><div class="small muted">Gavel strike &amp; coin clinks</div></div>
+      <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="set-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Respects system setting by default</div></div>
+      <button class="ghost" id="toggleMotion">Auto</button>
+    </div>
+    <div class="set-row" style="border-bottom:none">
+      <div><strong>Restart Auction</strong><div class="small muted">Clear saved game and return to setup</div></div>
+      <button class="ghost" id="btnRestart">Restart</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../platform/transport.js"></script>
+<script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script>
+(function () {
+  "use strict";
+
+  const SAVE_KEY = "partygames.auction.v1";
+  const PHASES = ["reveal", "bid", "gavel", "over"];
+  const $app = document.getElementById("app");
+  const $pill = document.getElementById("phasePill");
+  const $err = document.getElementById("errBox");
+  const $fixMount = document.getElementById("fixMount");
+
+  let names = ["Lady Clara", "Baron Otto", "Duchess Mei", "Count Felix"];
+  let options = { startingCoins: 100, rounds: 8 };
+  let game = null;
+  let fixtureMode = false;
+  let fixturePhase = null;
+  let fixtureData = null;
+  let gateFor = null;
+  let currentBid = 10;
+  let prefs = { sound: true, reducedMotion: false };
+
+  // Web Audio Art-Deco SFX
+  let audioCtx = null;
+  function ctx() {
+    if (!prefs.sound) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, delay) {
+    const c = ctx(); if (!c) return;
+    const t = c.currentTime + (delay || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol || 0.14, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur);
+  }
+  const sfx = {
+    coin: () => { tone(1320, 0.08, "sine", 0.12, 0); tone(1760, 0.12, "sine", 0.1, 0.05); },
+    gavel: () => { tone(140, 0.12, "square", 0.2, 0); tone(95, 0.18, "triangle", 0.22, 0.12); },
+    curtain: () => { tone(330, 0.15, "triangle", 0.1, 0); tone(440, 0.18, "triangle", 0.11, 0.1); tone(554, 0.25, "triangle", 0.12, 0.2); },
+    curse: () => { tone(196, 0.28, "sawtooth", 0.12, 0); tone(138, 0.42, "sawtooth", 0.13, 0.18); },
+    fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.24, "triangle", 0.13, i * 0.09)); }
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function showErr(msg) {
+    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
+    $err.textContent = msg;
+    $err.classList.add("show");
+  }
+  function saveLocal() {
+    if (!game) return;
+    try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
+  }
+  function clearLocal() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  function lotSvg(kind) {
+    if (kind === "cursed") {
+      return `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+        <polygon points="36,4 66,36 36,68 6,36" fill="none" stroke="#D94E5A" stroke-width="2" opacity=".5"/>
+        <path d="M24 22h24l-4 18a8 8 0 0 1-16 0z" fill="#242B3D" stroke="#D4AF37" stroke-width="2.5"/>
+        <rect x="33" y="42" width="6" height="12" fill="#D4AF37"/>
+        <rect x="24" y="54" width="24" height="5" rx="2" fill="#D4AF37"/>
+        <circle cx="36" cy="31" r="4.5" fill="#D94E5A"/>
+      </svg>`;
+    }
+    if (kind === "mystery") {
+      return `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+        <rect x="14" y="20" width="44" height="34" rx="4" fill="#242B3D" stroke="#D4AF37" stroke-width="2.5"/>
+        <line x1="14" y1="30" x2="58" y2="30" stroke="#D4AF37" stroke-width="2"/>
+        <rect x="22" y="20" width="4" height="34" fill="#D4AF37" opacity=".45"/>
+        <rect x="46" y="20" width="4" height="34" fill="#D4AF37" opacity=".45"/>
+        <text x="36" y="48" text-anchor="middle" fill="#CFC7FF" font-family="Cinzel,serif" font-weight="900" font-size="20">?</text>
+      </svg>`;
+    }
+    return `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+      <polygon points="36,10 56,28 36,60 16,28" fill="#D4AF37" opacity=".2" stroke="#D4AF37" stroke-width="2.5"/>
+      <polygon points="36,10 46,28 36,60 26,28" fill="#F0CF65" opacity=".32"/>
+      <line x1="16" y1="28" x2="56" y2="28" stroke="#F5E9D3" stroke-width="1.5"/>
+    </svg>`;
+  }
+
+  function gavelSvg() {
+    return `<svg width="84" height="64" viewBox="0 0 84 64" aria-hidden="true">
+      <line x1="12" y1="54" x2="72" y2="54" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(-24 44 28)">
+        <rect x="30" y="14" width="26" height="14" rx="3" fill="#D4AF37" stroke="#F5E9D3" stroke-width="1.5"/>
+        <rect x="40" y="28" width="6" height="24" rx="2" fill="#B68F2C"/>
+      </g>
+    </svg>`;
+  }
+
+  function getActiveView() {
+    if (fixtureMode && fixtureData) return fixtureData;
+    if (!game) return null;
+    const pub = game.view(null);
+    if (pub.phase === "bid") {
+      const nextP = (pub.hasBid || []).findIndex(b => !b);
+      const who = nextP >= 0 ? nextP : 0;
+      return game.view(who);
+    }
+    return pub;
+  }
+
+  function doAct(p, action) {
+    showErr("");
+    if (fixtureMode) {
+      if (action.type === "openBidding") { sfx.curtain(); loadFixture("bid"); }
+      else if (action.type === "bid") { sfx.coin(); loadFixture("gavel"); }
+      else if (action.type === "next") { sfx.gavel(); loadFixture(fixturePhase === "gavel" ? "over" : "reveal"); }
+      return;
+    }
+    if (!game) return;
+    try {
+      const prevPhase = game.view(null).phase;
+      const events = game.act(p, action);
+      saveLocal();
+      (events || []).forEach(ev => {
+        if (ev.type === "lotRevealed") sfx.curtain();
+        if (ev.type === "bidLocked") sfx.coin();
+        if (ev.type === "gavelFall") { if (ev.status === "cursed") sfx.curse(); else sfx.gavel(); }
+        if (ev.type === "auctionOver") sfx.fanfare();
+      });
+      const vNow = game.view(null);
+      if (vNow.phase === "bid") {
+        const nextP = (vNow.hasBid || []).findIndex(b => !b);
+        gateFor = nextP >= 0 ? nextP : null;
+        if (nextP >= 0) currentBid = Math.min(10, vNow.coins[nextP] || 0);
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr(e && e.message ? e.message : "That bid is not allowed right now.");
+    }
+  }
+
+  async function loadFixture(phase) {
+    fixtureMode = true;
+    fixturePhase = phase;
+    try {
+      const r = await fetch("./fixtures/" + phase + ".json");
+      fixtureData = await r.json();
+      if (phase === "bid") {
+        gateFor = fixtureData.me;
+        currentBid = Math.min(15, (fixtureData.coins && fixtureData.coins[fixtureData.me]) || 10);
+      } else {
+        gateFor = null;
+      }
+      render();
+    } catch (e) {
+      showErr("Could not load fixture ./fixtures/" + phase + ".json.");
+    }
+  }
+
+  function renderFixtureBar() {
+    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
+    $fixMount.innerHTML = `
+      <div class="fixbar">
+        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
+        <div class="fix-pills">
+          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "active" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
+          <button class="ghost" id="btnExitFix">Setup</button>
+        </div>
+      </div>`;
+    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
+    document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  }
+
+  function renderSetup() {
+    $pill.textContent = "Grand Saleroom";
+    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "auction";
+    $app.innerHTML = `
+      <div class="hero">
+        ${gavelSvg()}
+        <h1>Blind Auction</h1>
+        <div class="deco-rule"><span class="deco-diamond"></span></div>
+        <p class="tagline">Bid in secret on gilded oddities, mystery crates, and cursed relics. Spend boldly — but the poorest collector at the end is eliminated.</p>
+      </div>
+
+      <div class="card">
+        <h2>Bidders (${names.length})</h2>
+        <div class="stepper">
+          <button class="ghost" id="decP" aria-label="Remove bidder">−</button>
+          <b>${names.length}</b>
+          <button class="ghost" id="incP" aria-label="Add bidder">+</button>
+          <span class="small muted">3 to 8 bidders</span>
+        </div>
+        ${names.map((n, i) => `
+          <div class="name-row">
+            <span class="badge-num">${i + 1}</span>
+            <input type="text" maxlength="20" value="${esc(n)}" data-idx="${i}" aria-label="Bidder ${i + 1} name">
+          </div>`).join("")}
+      </div>
+
+      <div class="card">
+        <h2>Catalogue Rules</h2>
+        <div class="opt-grid">
+          <div>
+            <label class="fld" for="optCoins">Starting Purse</label>
+            <select id="optCoins">
+              <option value="80" ${options.startingCoins === 80 ? "selected" : ""}>80 Coins (Tight)</option>
+              <option value="100" ${options.startingCoins === 100 ? "selected" : ""}>100 Coins (Classic)</option>
+              <option value="150" ${options.startingCoins === 150 ? "selected" : ""}>150 Coins (High Roller)</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="optRounds">Total Lots</label>
+            <select id="optRounds">
+              <option value="6" ${options.rounds === 6 ? "selected" : ""}>6 Lots (Quick)</option>
+              <option value="8" ${options.rounds === 8 ? "selected" : ""}>8 Lots (Standard)</option>
+              <option value="10" ${options.rounds === 10 ? "selected" : ""}>10 Lots (Grand Gala)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      ${hasEngine
+        ? `<button class="full" id="btnStart">Open the Auction House</button>`
+        : `<button class="full" id="btnPreview">Preview Saleroom (Fixture Mode)</button>
+           <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every auction phase using the contract fixtures.</p>`}
+    `;
+
+    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
+    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Bidder " + (names.length + 1)); render(); } };
+    $app.querySelectorAll("input[data-idx]").forEach(inp => {
+      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Bidder " + (+inp.dataset.idx + 1)); };
+    });
+    document.getElementById("optCoins").onchange = e => { options.startingCoins = +e.target.value; };
+    document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
+
+    const startBtn = document.getElementById("btnStart");
+    if (startBtn) startBtn.onclick = () => {
+      try {
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        saveLocal();
+        sfx.curtain();
+        render();
+      } catch (e) { showErr(e.message); }
+    };
+    const prevBtn = document.getElementById("btnPreview");
+    if (prevBtn) prevBtn.onclick = () => { sfx.curtain(); loadFixture("reveal"); };
+  }
+
+  function renderGate(playerIdx) {
+    const who = names[playerIdx] || ("Bidder " + (playerIdx + 1));
+    $pill.textContent = "Private Bid";
+    $app.innerHTML = `
+      <div class="card gate">
+        <p class="small deco" style="color:var(--acc-hi);letter-spacing:.12em">Pass the Paddle To</p>
+        <h2>${esc(who)}</h2>
+        <div class="deco-rule"><span class="deco-diamond"></span></div>
+        <p>Keep your bid hidden from rival collectors.</p>
+        <button class="full" id="btnUnlock">I'm ${esc(who)} — Enter My Bid</button>
+      </div>`;
+    document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
+  }
+
+  function renderLotCard(lot, round, totalRounds) {
+    const kindLabel = lot.kind === "cursed" ? "Cursed Relic · Lowest Bid Takes It"
+      : lot.kind === "mystery" ? "Mystery Crate · Value Hidden"
+      : "Luxury Lot · Highest Bid Wins";
+    const valClass = lot.kind === "cursed" ? "neg" : lot.value == null ? "mys" : "";
+    const valText = lot.value == null ? "?" : (lot.value > 0 ? "+" + lot.value : String(lot.value));
+    return `
+      <div class="pedestal">
+        <div class="small deco muted" style="margin-bottom:6px">Lot ${round} of ${totalRounds}</div>
+        <div class="kind-tag kind-${esc(lot.kind)}">${kindLabel}</div>
+        <div>${lotSvg(lot.kind)}</div>
+        <div class="lot-name">${esc(lot.name)}</div>
+        <p class="lot-blurb">“${esc(lot.blurb)}”</p>
+        <div class="lot-val ${valClass}">
+          <span class="small muted">ESTATE VALUE</span>
+          <strong>${valText}</strong>
+        </div>
+      </div>`;
+  }
+
+  function renderView(v) {
+    const pCount = (v.coins || names).length;
+    const pname = i => (game ? game.names[i] : names[i]) || ("Bidder " + (i + 1));
+
+    if (v.phase === "bid" && gateFor != null) {
+      renderGate(gateFor);
+      return;
+    }
+
+    $pill.textContent = `Lot ${v.round || 1}/${v.totalRounds || 8} · ${v.phase}`;
+
+    if (v.phase === "reveal") {
+      $app.innerHTML = `
+        <div class="card">
+          ${renderLotCard(v.lot, v.round, v.totalRounds)}
+          <button class="full" id="btnOpenBid">Open Secret Bidding</button>
+        </div>
+        <div class="card">
+          <h2>Saleroom Standings</h2>
+          ${Array.from({ length: pCount }, (_, i) => `
+            <div class="ledger-row">
+              <span class="p-name">${esc(pname(i))}</span>
+              <span class="p-meta">
+                <span class="est-pill">${v.estate[i]} pts</span>
+                <span class="coin-pill">◉ ${v.coins[i]}</span>
+              </span>
+            </div>`).join("")}
+        </div>`;
+      document.getElementById("btnOpenBid").onclick = () => doAct(0, { type: "openBidding" });
+      return;
+    }
+
+    if (v.phase === "bid") {
+      const me = typeof v.me === "number" ? v.me : 0;
+      const purse = v.coins[me] || 0;
+      if (currentBid > purse) currentBid = purse;
+      if (currentBid < 0) currentBid = 0;
+
+      $app.innerHTML = `
+        <div class="card">
+          ${renderLotCard(v.lot, v.round, v.totalRounds)}
+          <div class="purse-box">
+            <span><strong>${esc(pname(me))}</strong>'s Purse</span>
+            <span class="coin-pill" style="font-size:18px">◉ ${purse} Coins</span>
+          </div>
+          <div class="bid-readout">
+            <div class="small deco muted">${v.lot.kind === "cursed" ? "Bid to Avoid the Curse" : "Your Secret Bid"}</div>
+            <div class="amt" id="bidAmt">${currentBid}</div>
+            <div class="small muted">Remaining if paid: <strong style="color:var(--ink)" id="remCoins">${purse - currentBid}</strong> coins</div>
+          </div>
+          <input type="range" id="bidRange" min="0" max="${purse}" value="${currentBid}" aria-label="Secret bid amount">
+          <div class="chip-row">
+            <button class="ghost" data-set="0">Pass (0)</button>
+            <button class="ghost" data-delta="5">+5</button>
+            <button class="ghost" data-delta="10">+10</button>
+            <button class="ghost" data-set="${purse}">All-In</button>
+          </div>
+          <button class="full" id="btnLockBid">Seal Secret Bid (${currentBid} Coins)</button>
+        </div>`;
+
+      const $amt = document.getElementById("bidAmt");
+      const $rem = document.getElementById("remCoins");
+      const $rng = document.getElementById("bidRange");
+      const $btn = document.getElementById("btnLockBid");
+      function syncBid(val) {
+        currentBid = Math.max(0, Math.min(purse, Math.round(val)));
+        $amt.textContent = currentBid;
+        $rem.textContent = purse - currentBid;
+        $rng.value = currentBid;
+        $btn.textContent = `Seal Secret Bid (${currentBid} Coins)`;
+      }
+      $rng.oninput = () => syncBid(+$rng.value);
+      $app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { sfx.coin(); syncBid(+b.dataset.set); });
+      $app.querySelectorAll("[data-delta]").forEach(b => b.onclick = () => { sfx.coin(); syncBid(currentBid + +b.dataset.delta); });
+      $btn.onclick = () => doAct(me, { type: "bid", amount: currentBid });
+      return;
+    }
+
+    if (v.phase === "gavel") {
+      const out = v.outcome || {};
+      const isCurse = out.status === "cursed";
+      const headline = out.status === "sold"
+        ? `Sold to ${pname(out.winner)}!`
+        : out.status === "cursed"
+          ? `${pname(out.winner)} Takes the Curse!`
+          : out.status === "fizzled"
+            ? "Tie! The Curse Fizzled"
+            : "Tied High Bid — No Sale!";
+      const sub = v.lot.kind === "mystery"
+        ? `Mystery Crate revealed: ${out.revealedValue >= 0 ? "+" : ""}${out.revealedValue} Estate Points!`
+        : out.status === "sold"
+          ? `Paid ${out.paid[out.winner]} coins for +${out.revealedValue} estate points.`
+          : out.status === "cursed"
+            ? `Suffered ${out.revealedValue} estate points while rivals paid to stay safe.`
+            : "No lot changed hands this round.";
+
+      $app.innerHTML = `
+        <div class="outcome-banner ${isCurse ? "cursed" : ""}">
+          ${gavelSvg()}
+          <div class="pill">${esc(v.lot.name)}</div>
+          <h2>${esc(headline)}</h2>
+          <p class="small muted" style="margin:4px 0 0">${esc(sub)}</p>
+        </div>
+
+        <div class="card">
+          <h2>Bid Breakdown</h2>
+          ${Array.from({ length: pCount }, (_, i) => {
+            const isWin = out.winner === i && out.status === "sold";
+            const isCursed = out.winner === i && out.status === "cursed";
+            return `<div class="ledger-row ${isWin ? "winner" : isCursed ? "elim" : ""}">
+              <div>
+                <div class="p-name">${esc(pname(i))}</div>
+                <div class="small muted">Bid: <strong>${v.bids[i]}</strong> · Paid: ${out.paid ? out.paid[i] : 0}</div>
+              </div>
+              <div class="p-meta">
+                <span class="est-pill">${v.estate[i]} pts</span>
+                <span class="coin-pill">◉ ${v.coins[i]}</span>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <button class="full" id="btnNext">${v.round >= v.totalRounds ? "Final Reckoning" : "Unveil Next Lot"}</button>`;
+      document.getElementById("btnNext").onclick = () => doAct(0, { type: "next" });
+      return;
+    }
+
+    if (v.phase === "over") {
+      const elimSet = new Set(v.eliminated || []);
+      const ranked = Array.from({ length: pCount }, (_, i) => ({
+        i, coins: v.coins[i], estate: v.estate[i], elim: elimSet.has(i)
+      })).sort((a, b) => {
+        if (a.elim !== b.elim) return a.elim ? 1 : -1;
+        if (b.estate !== a.estate) return b.estate - a.estate;
+        return b.coins - a.coins;
+      });
+
+      $app.innerHTML = `
+        <div class="outcome-banner">
+          <div class="pill">Auction Concluded</div>
+          <h2>${esc(pname(v.winner))} Wins!</h2>
+          <p class="small muted" style="margin:6px 0 0">
+            ${(v.eliminated || []).length
+              ? `Eliminated for fewest coins: ${v.eliminated.map(pname).join(", ")}.`
+              : "All collectors survived the coin check!"}
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Final Estates &amp; Purses</h2>
+          ${ranked.map((r, idx) => `
+            <div class="ledger-row ${r.i === v.winner ? "winner" : r.elim ? "elim" : ""}">
+              <div>
+                <div class="p-name">${r.elim ? "✕ " : "#" + (idx + 1) + " "}${esc(pname(r.i))}</div>
+                <div class="small muted">${r.elim ? "Eliminated (fewest coins)" : (r.i === v.winner ? "Grand Collector" : "Survivor")}</div>
+              </div>
+              <div class="p-meta">
+                <span class="est-pill">${r.estate} pts</span>
+                <span class="coin-pill">◉ ${r.coins}</span>
+              </div>
+            </div>`).join("")}
+        </div>
+
+        <button class="full" id="btnPlayAgain">Host Another Auction</button>`;
+      document.getElementById("btnPlayAgain").onclick = () => {
+        if (game) { game.restart(); saveLocal(); render(); }
+        else { fixtureMode = false; fixtureData = null; render(); }
+      };
+    }
+  }
+
+  function render() {
+    renderFixtureBar();
+    const v = getActiveView();
+    if (!v) renderSetup();
+    else renderView(v);
+  }
+
+  // Sheets
+  function openSheet(id) { document.getElementById(id).classList.add("open"); }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    openSheet("settingsSheet");
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
+  document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; e.target.textContent = prefs.sound ? "On" : "Off"; };
+  document.getElementById("toggleMotion").onclick = e => {
+    prefs.reducedMotion = !prefs.reducedMotion;
+    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  document.getElementById("btnRestart").onclick = () => {
+    clearLocal(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
+    closeSheet("settingsSheet"); render();
+  };
+
+  // Restore saved game if engine exists
+  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "auction") {
+    try {
+      const saved = localStorage.getItem(SAVE_KEY);
+      if (saved) {
+        const restored = PartyGames.restoreLocal(window.GameEngine, saved);
+        if (restored) { game = restored; names = restored.names.slice(); }
+      }
+    } catch (e) {}
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

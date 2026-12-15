@@ -1,0 +1,10 @@
+{
+  "phase": "roundResult",
+  "holder": 2,
+  "prompt": "Name a fruit with seeds on the inside",
+  "passes": 9,
+  "spark": 0,
+  "boomOn": 2,
+  "penalty": [0, 1, 1, 1],
+  "round": 3
+}

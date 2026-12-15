@@ -1,0 +1,18 @@
+{
+  "phase": "over",
+  "round": 10,
+  "totalRounds": 10,
+  "me": 0,
+  "prompt": "Most likely to rally the whole room for a group photo at the exact right moment",
+  "pack": "party",
+  "allowSelfVote": true,
+  "voted": [true, true, true, true, true],
+  "crowns": [
+    ["Most likely to bring a Polaroid camera and make everyone pose twice", "Most likely to cheer the loudest when a friend shares good news"],
+    ["Most likely to invent a weird food combination that actually tastes amazing"],
+    ["Most likely to accidentally join a parade while on vacation", "Most likely to start the dance floor when nobody else is dancing yet", "Most likely to book a spontaneous flight at midnight"],
+    ["Most likely to create a spreadsheet for something that definitely didn't need one", "Most likely to show up ten minutes early to every single hangout"],
+    ["Most likely to befriend a stray cat in another country and try to adopt it", "Most likely to turn a casual game of charades into an Olympic sport"]
+  ],
+  "scores": [7, 5, 6, 8, 4]
+}
