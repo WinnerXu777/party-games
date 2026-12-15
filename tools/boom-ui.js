@@ -1,0 +1,73 @@
+/* End-to-end browser check of Boomhill at 390 px wide: pass-the-phone (Turns, then Volley), then real rooms (Volley with two phones and a computer,
+   Turns with one phone and two computers).
+     PORT=8791 BOT_DELAY_MS=100 node server/server.js &
+     NODE_PATH=$(npm root -g) node tools/boom-ui.js
+   Checks: no sideways scroll, every button, link and slider at least 44 px, an aim in Volley mode is secret from the other phone until the shells fly,
+   and every game reaches the results. Pages run animations at ?speed=8. Screenshots go to the OS temp folder.
+   The server allows 120 requests a minute per address, so leave a pause between runs. */
+const { chromium } = require('playwright'), assert = require('assert');
+const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), sleep = ms => new Promise(r => setTimeout(r, ms));
+const post = async (path, body) => { const r = await fetch(B + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(path + ' ' + r.status + ' ' + JSON.stringify(j)); return j; };
+(async () => {
+  const br = await chromium.launch(), errs = [];
+  const mk = async (name, extra) => {
+    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage();
+    p.on('pageerror', e => errs.push(name + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && !/status of|fonts|ERR_|favicon|png|404/.test(m.text())) errs.push(name + ': ' + m.text()); });
+    if (extra) await extra(ctx, p); return p;
+  };
+  const noSide = async (p, where) => assert(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'sideways scroll on ' + where);
+  const bigTargets = async (p, where) => { const small = await p.evaluate(() => [...document.querySelectorAll('button,a.chip,input')].filter(e => e.offsetParent && !e.closest('#rs-bar,#rs-sheet')).map(e => { const r = e.getBoundingClientRect(); return { t: (e.id || e.textContent || e.tagName).slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(r => r.h < 44 || (r.w < 44 && r.t !== 'angle'))); assert.deepStrictEqual(small, [], 'targets under 44 px on ' + where + ': ' + JSON.stringify(small)); };
+  const aimAndFire = async (p, i) => { await p.locator('#angle').fill(String(35 + (i * 17) % 100)); await p.locator('#power').fill(String(45 + (i * 11) % 50)); await p.click('#btnFire'); };
+
+  /* ---- pass the phone, both modes ---- */
+  for (const mode of ['turns', 'volley']) {
+    const p = await mk('pass-' + mode), n = mode === 'turns' ? 3 : 2;
+    await p.goto(B + '/games/boomhill/?speed=8'); await noSide(p, 'setup'); await bigTargets(p, 'setup');
+    await p.click('#segN button[data-n="' + n + '"]'); await p.click('#segM button[data-m="' + mode + '"]'); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
+    let shots = 0, shot = false;
+    for (let guard = 0; guard < 400; guard++) {
+      if (await p.locator('#results:not([hidden])').count()) break;
+      if (await p.locator('#gate:not([hidden])').count()) {
+        await p.click('#btnGo'); await p.waitForSelector('#ctlAim:not([hidden])');
+        if (!shot) { shot = true; await noSide(p, 'aim'); await bigTargets(p, 'aim'); await p.keyboard.press('ArrowRight'); await p.screenshot({ path: SP + '/boom_' + mode + '_aim.png' }); }
+        await aimAndFire(p, shots++);
+        if (shots === 2 && mode === 'turns') { await p.waitForFunction(() => __boom.animating, null, { timeout: 4000 }); await p.screenshot({ path: SP + '/boom_flight.png' }); }
+      } else await sleep(100);
+    }
+    await p.waitForSelector('#results:not([hidden])', { timeout: 30000 }); await noSide(p, 'results'); await bigTargets(p, 'results'); await p.screenshot({ path: SP + '/boom_' + mode + '_results.png' });
+    assert.strictEqual(await p.locator('#resList li').count(), n); console.log('pass-the-phone ' + mode + ' ok after ' + shots + ' aims: ' + (await p.innerText('#resSub')));
+  }
+  await sleep(1500);
+
+  /* ---- a Volley room: Ann and Bo on two phones, one computer ---- */
+  const room = async (gameMode, bots, phones) => {
+    const ann = await post('/api/rooms', { name: 'Ann' }), code = ann.code, bo = phones > 1 ? await post('/api/rooms/' + code + '/join', { name: 'Bo' }) : null;
+    await post('/api/rooms/' + code + '/select', { token: ann.token, gameId: 'boomhill' }); for (const l of bots) await post('/api/rooms/' + code + '/bot', { token: ann.token, level: l });
+    const phone = tok => mk('room-' + gameMode, async (ctx, p) => { await p.addInitScript(t => localStorage.setItem('party-games.room.v1', JSON.stringify(t)), { server: B, code, token: tok }); });
+    const ps = [await phone(ann.token)]; if (bo) ps.push(await phone(bo.token));
+    await post('/api/rooms/' + code + '/start', { token: ann.token, options: { mode: gameMode } });
+    await Promise.all(ps.map(p => p.goto(B + '/games/boomhill/?room=' + code + '&speed=8')));
+    return { ps, code, ann };
+  };
+  const play = async (ps, label) => {
+    let i = 0;
+    for (let guard = 0; guard < 600; guard++) {
+      let all = true;
+      for (const p of ps) { if (await p.locator('#results:not([hidden])').count()) continue; all = false; if (await p.locator('#ctlAim:not([hidden]) #btnFire:not([disabled])').count()) await aimAndFire(p, i++).catch(() => {}); }
+      if (all) break; await sleep(200);
+    }
+    for (const p of ps) await p.waitForSelector('#results:not([hidden])', { timeout: 40000 });
+    console.log(label + ' ok after ' + i + ' aims');
+  };
+  {
+    const { ps } = await room('volley', ['medium'], 2); const [A, Bp] = ps;
+    await Promise.all(ps.map(p => p.waitForSelector('#ctlAim:not([hidden])', { timeout: 15000 }))); await noSide(A, 'room aim'); await bigTargets(A, 'room aim'); await A.screenshot({ path: SP + '/boom_room_aim.png' });
+    await aimAndFire(A, 0); await A.waitForSelector('#ctlAim', { state: 'hidden' }); assert(/Fired/.test(await A.innerText('#status')), 'locked phone says so: ' + await A.innerText('#status'));
+    const v = await Bp.evaluate(() => window.__boom.room.snapshot.view); assert(!v.mine && v.planned.filter(Boolean).length >= 1 && !JSON.stringify(v).includes('"power"'), "Bo's phone must not see Ann's aim before the shells fly");
+    await play(ps, 'volley room'); await noSide(A, 'room results'); await A.screenshot({ path: SP + '/boom_room_results.png' }); assert(await A.locator('[data-rs=lobby]').count(), 'the host sees the button back to the lobby');
+  }
+  await sleep(1500);
+  { const { ps } = await room('turns', ['easy', 'hard'], 1); await play(ps, 'turns room'); }
+  assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
+  console.log('boomhill ui ok. screenshots in', SP); await br.close();
+})().catch(e => { console.error('FAIL', e.message || e); process.exit(1); });

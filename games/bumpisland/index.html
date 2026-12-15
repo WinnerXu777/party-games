@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DDF3FA">
+<title>Bump Island</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DDF3FA;--ink:#12385B;--coral:#FF7A59;--blue:#2E8BC0;--panel:#fff;--line:rgba(18,56,91,.2)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.35 Rubik,system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow:hidden}
+h1,h2,.big{font-family:Sniglet,Rubik,system-ui,sans-serif;font-weight:800;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;flex:0 0 auto}
+.top h1{font-size:24px;flex:1;text-align:center;color:var(--coral);text-shadow:0 2px 0 #fff}
+.chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-weight:700}
+.screen{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;max-width:520px;width:100%;margin:0 auto}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px}
+.lead{margin:0;opacity:.9}.note{font-size:13px;opacity:.75}
+.btn{min-height:54px;border-radius:16px;border:0;padding:0 16px;white-space:nowrap;font-family:Sniglet,Rubik,sans-serif;font-weight:800;font-size:20px;color:#fff;background:var(--coral);box-shadow:0 5px 0 #c4482b}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c4482b}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-size:17px}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px}
+input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0 12px;width:100%}
+.names{display:grid;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}.seg button{flex:1 1 44px;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hero{text-align:center;padding:10px 0}.hero .big{font-size:34px;color:var(--coral)}
+.who{font-family:Sniglet,sans-serif;font-weight:800;font-size:32px;color:var(--blue)}
+#play{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto}
+#status{padding:2px 14px 4px;font-weight:700;min-height:2.7em;text-align:center}
+#cv{flex:1 1 auto;min-height:150px;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#ctl{padding:6px 14px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#ctlPlan{display:grid;gap:8px}#ctlNext .btn{width:100%}
+.dirrow{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center}
+.dirrow button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:700}
+#dirName{text-align:center;font-weight:700}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid transparent}
+.list li.me{border-color:var(--coral)}.list .pl{font-family:Sniglet,sans-serif;font-weight:800;font-size:22px;color:var(--blue)}.sub{font-size:12px;opacity:.7}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#fff;border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
+.help li{margin:6px 0}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<header class="top">
+  <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
+  <h1>Bump Island</h1>
+  <span style="min-width:44px"></span>
+</header>
+
+<section class="screen" id="setup">
+  <div class="hero"><div class="big">Last blob on the ice</div><p class="lead">Everyone secretly picks a push. All pushes happen at once, and the floe melts a ring every round. Stay on the ice.</p></div>
+  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many players" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <p class="note" style="margin:0">One phone, passed around: each player plans in secret. Want everyone on their own phone? Open the room lobby from the home page.</p>
+  <button class="btn" id="btnStart">Start</button>
+  <button class="btn alt" id="btnHow">How to play</button>
+</section>
+
+<section class="screen" id="gate" hidden>
+  <div class="hero"><p class="lead">Pass the phone to</p><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
+  <button class="btn" id="btnGo">I'm ready</button>
+</section>
+
+<section id="play" hidden>
+  <div id="status" role="status" aria-live="polite"></div>
+  <canvas id="cv" tabindex="0" aria-label="The ice floe. Tap or drag to aim your push, or use the turn buttons."></canvas>
+  <div id="ctl">
+    <div id="ctlPlan" hidden>
+      <div class="dirrow"><button id="bRotL" aria-label="Turn anticlockwise">&#8634;</button><div id="dirName"></div><button id="bRotR" aria-label="Turn clockwise">&#8635;</button></div>
+      <div class="seg" id="segS" role="group" aria-label="Push strength"><button data-s="1">Gentle</button><button data-s="2">Firm</button><button data-s="3">Big</button></div>
+      <button class="btn" id="btnLock">Lock in</button>
+    </div>
+    <div id="ctlNext" hidden><button class="btn" id="btnNext">Next round</button></div>
+  </div>
+</section>
+
+<section class="screen" id="results" hidden>
+  <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
+  <ol class="list" id="resList"></ol>
+  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Play again</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
+</section>
+
+<section class="screen" id="waiting" hidden>
+  <div class="hero"><div class="big" id="waitTitle">Joining the room</div><p class="lead" id="waitInfo"></p></div>
+</section>
+
+<section class="screen" id="how" hidden>
+  <div class="card help"><h2>How to play</h2>
+    <ul><li>Everyone <b>secretly picks a direction and a strength</b> (Gentle, Firm or Big), then taps Lock in. Tap or drag on the ice, or use the turn buttons.</li>
+    <li>When the last player has locked in, <b>all pushes happen at once</b>. Blobs slide on the slippery ice and bump into each other.</li>
+    <li>If the middle of your blob slides off the ice, you are <b>out</b>. After every round the floe melts a ring, so stay near the middle.</li>
+    <li>The last blob on the ice wins. If everyone left falls in the same round, it is a tie. After round 8 the game ends.</li></ul></div>
+  <button class="btn" id="btnHowBack">Back</button>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./sim.js"></script>
+<script src="./engine.js"></script>
+<script>
+"use strict";
+const Sim = BumpSim, E = GameEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const roomMode = new URLSearchParams(location.search).has("room");
+const SPEED = Math.max(1, Math.min(8, +new URLSearchParams(location.search).get("speed") || 1));       // ?speed=4 : faster animations for testing
+const COLORS = ["#FF5A4F", "#FFB300", "#35B36B", "#8E5BE6", "#F25BA6", "#1F4E9C", "#12A59B", "#9A6A3A"];
+const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("bumpisland.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("bumpisland.v1." + k, JSON.stringify(v)); } catch (e) {} } };
+let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
+
+let screenId = "setup";
+function show(id) { ["setup", "gate", "play", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") resize(); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
+const setStatus = html => { $("#status").innerHTML = html; };
+const nameList = (names, seats) => seats.map(s => esc(names[s])).join(" and ") || "nobody";
+
+/* ---------------- the scene: everything the canvas shows ---------------- */
+const scene = { radius: Sim.R0, melt: null, blobs: [], arrows: [], preview: null, splashes: [], names: [] };
+const cv = $("#cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, S = 1, CX = 0, CY = 0;
+function resize() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  W = r.width; H = r.height; S = Math.min(W, H) / 2 / (Sim.R0 + 10); CX = W / 2; CY = H / 2;
+}
+addEventListener("resize", resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+const px = x => CX + x * S, py = y => CY + y * S;
+
+function drawBlob(b) {
+  const r = Sim.BLOB_R * S * (b.scale == null ? 1 : b.scale); if (r < 1) return;
+  const x = px(b.x), y = py(b.y), c = COLORS[b.seat % 8];
+  ctx.save(); ctx.globalAlpha = b.alpha == null ? 1 : b.alpha;
+  ctx.fillStyle = "rgba(18,56,91,.18)"; ctx.beginPath(); ctx.ellipse(x + r * .1, y + r * .25, r, r * .9, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(x, y + r * .22, r * .62, r * .66, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#12385B"; ctx.beginPath(); ctx.arc(x - r * .32, y - r * .28, r * .13, 0, 7); ctx.arc(x + r * .32, y - r * .28, r * .13, 0, 7); ctx.fill();
+  ctx.fillStyle = "#FFB300"; ctx.beginPath(); ctx.moveTo(x - r * .16, y - r * .04); ctx.lineTo(x + r * .16, y - r * .04); ctx.lineTo(x, y + r * .2); ctx.fill();
+  if (b.me) { ctx.strokeStyle = "#12385B"; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.fillStyle = "#12385B"; ctx.font = "700 " + Math.max(10, Math.round(r * .85)) + "px Rubik,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.fillText((scene.names[b.seat] || "").slice(0, 8), x, y - r - 5);
+  ctx.restore();
+}
+function arrow(x0, y0, x1, y1, color, dashed) {
+  const a = Math.atan2(y1 - y0, x1 - x0), h = 11;                               // drawing only: trig is fine outside sim.js and engine.js
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 4; ctx.lineCap = "round"; if (dashed) ctx.setLineDash([2, 8]);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - h * Math.cos(a - .5), y1 - h * Math.sin(a - .5)); ctx.lineTo(x1 - h * Math.cos(a + .5), y1 - h * Math.sin(a + .5)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function paint() {
+  requestAnimationFrame(paint);
+  if (screenId !== "play" || !W) return;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2E8BC0"); g.addColorStop(1, "#1F6F9F"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 2; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(CX, CY, (Sim.R0 + 14 + i * 9) * S, 0, 7); ctx.stroke(); }
+  const R = (scene.melt ? scene.melt.r : scene.radius) * S;
+  if (scene.melt) { ctx.fillStyle = "rgba(233,250,255,.35)"; ctx.beginPath(); ctx.arc(CX, CY, scene.melt.from * S, 0, 7); ctx.fill(); }
+  const ice = ctx.createRadialGradient(CX, CY - R * .2, R * .1, CX, CY, R); ice.addColorStop(0, "#F4FDFF"); ice.addColorStop(1, "#CDEFF8");
+  ctx.fillStyle = ice; ctx.beginPath(); ctx.arc(CX, CY, R, 0, 7); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = "rgba(46,139,192,.22)"; ctx.lineWidth = 1.5;
+  for (const c of [[-.5, -.2, -.1, .1], [.3, .4, .6, .2], [-.2, .5, .1, .7]]) { ctx.beginPath(); ctx.moveTo(CX + c[0] * R, CY + c[1] * R); ctx.lineTo(CX + c[2] * R, CY + c[3] * R); ctx.stroke(); }
+  for (const a of scene.arrows) arrow(px(a.x), py(a.y), px(a.x + a.dx), py(a.y + a.dy), COLORS[a.seat % 8], false);
+  const pv = scene.preview;
+  if (pv) {
+    for (let k = 0; k < 16; k++) { const h = Sim.HEADINGS[k]; ctx.fillStyle = k === pv.dir ? "#FF7A59" : "rgba(18,56,91,.3)"; ctx.beginPath(); ctx.arc(px(pv.x + h[0] * 15), py(pv.y + h[1] * 15), k === pv.dir ? 4.5 : 2.6, 0, 7); ctx.fill(); }
+    const h = Sim.HEADINGS[pv.dir], L = pv.strength * REACH; arrow(px(pv.x + h[0] * 15), py(pv.y + h[1] * 15), px(pv.x + h[0] * L), py(pv.y + h[1] * L), "#FF7A59", true);
+  }
+  for (const s of scene.splashes) { const k = s.k; if (k <= 0 || k >= 1) continue; ctx.strokeStyle = "rgba(255,255,255," + (1 - k).toFixed(2) + ")"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px(s.x), py(s.y), (6 + k * 22) * S, 0, 7); ctx.stroke(); }
+  for (const b of scene.blobs) drawBlob(b);
+}
+requestAnimationFrame(paint);
+let REACH = 0; { let v = Sim.PUSH, d = 0; for (let i = 0; i < Sim.STEPS; i++) { d += v; v *= Sim.FRICTION; } REACH = d; }      // how far a strength-1 push slides on open ice
+
+/* ---------------- the bump: reveal the plans, play the frames, melt a ring ---------------- */
+let animating = false, shownRound = 0, animToken = 0;
+function playBump(last, names, done) {
+  animating = true; const token = ++animToken, t0 = performance.now(), nF = last.frames.length;
+  scene.names = names; scene.preview = null; scene.splashes = []; scene.melt = null; scene.radius = last.radius;
+  const REVEAL = (reduced ? 350 : 1200) / SPEED, MOVE = (reduced ? 500 : (nF - 1) * 50) / SPEED, MELT = (reduced ? 300 : 800) / SPEED;
+  const fell = {}; last.outs.forEach(o => { if (!o.shrunk) fell[o.seat] = o.step; });
+  const shrunk = {}; last.outs.forEach(o => { if (o.shrunk) shrunk[o.seat] = true; });
+  const here = (i, f) => { const a = last.frames[Math.min(nF - 1, Math.floor(f))], b = last.frames[Math.min(nF - 1, Math.floor(f) + 1)], u = f - Math.floor(f); return [a[i][0] + (b[i][0] - a[i][0]) * u, a[i][1] + (b[i][1] - a[i][1]) * u]; };
+  function tick(now) {
+    if (token !== animToken) return;
+    const t = now - t0; let blobs = [], k;
+    if (t < REVEAL) {
+      scene.blobs = last.start.map((b, i) => ({ seat: i, x: b.x, y: b.y, alive: b.alive })).filter(b => b.alive);
+      scene.arrows = last.plans.map((p, i) => p ? { seat: i, x: last.start[i].x, y: last.start[i].y, dx: Sim.HEADINGS[p.dir][0] * p.strength * REACH, dy: Sim.HEADINGS[p.dir][1] * p.strength * REACH } : null).filter(Boolean);
+      setStatus("Everyone's push, revealed!");
+    } else if (t < REVEAL + MOVE) {
+      k = (t - REVEAL) / MOVE; const f = k * (nF - 1); scene.arrows = [];
+      last.start.forEach((b, i) => {
+        if (!b.alive) return; const out = fell[i];
+        if (out != null && f * Sim.SAMPLE >= out) { const q = (f * Sim.SAMPLE - out) / 24; if (q < 1) blobs.push({ seat: i, x: here(i, f)[0], y: here(i, f)[1], scale: 1 - q, alpha: 1 - q }); if (!reduced) scene.splashes = scene.splashes.filter(s => s.seat !== i).concat([{ seat: i, x: here(i, f)[0], y: here(i, f)[1], k: q }]); return; }
+        const p = here(i, f); blobs.push({ seat: i, x: p[0], y: p[1] });
+      });
+      scene.blobs = blobs; setStatus("Bump!");
+    } else if (t < REVEAL + MOVE + MELT) {
+      k = (t - REVEAL - MOVE) / MELT; scene.splashes = [];
+      scene.melt = { from: last.radius, r: last.radius + (last.nextRadius - last.radius) * k };
+      scene.blobs = [];
+      last.end.forEach((b, i) => { if (b.alive) scene.blobs.push({ seat: i, x: b.x, y: b.y }); else if (shrunk[i]) scene.blobs.push({ seat: i, x: b.x, y: b.y, scale: 1 - k, alpha: 1 - k }); });
+      setStatus(last.nextRadius < last.radius ? "The ice melts a ring..." : "");
+    } else {
+      scene.melt = null; scene.radius = last.nextRadius; scene.splashes = [];
+      scene.blobs = last.end.map((b, i) => ({ seat: i, x: b.x, y: b.y, alive: b.alive })).filter(b => b.alive);
+      animating = false; done(); return;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- aiming ---------------- */
+const sel = { dir: 0, strength: 2, seat: 0, active: false, round: 0 };
+function updateSel() {
+  $$("#segS button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.s === sel.strength));
+  $("#dirName").textContent = "Heading " + COMPASS[sel.dir];
+  const me = scene.blobs.find(b => b.seat === sel.seat); scene.preview = sel.active && me ? { x: me.x, y: me.y, dir: sel.dir, strength: sel.strength } : null;
+}
+function aimAt(e) {
+  if (!sel.active) return; const me = scene.blobs.find(b => b.seat === sel.seat); if (!me) return;
+  const r = cv.getBoundingClientRect(), dx = (e.clientX - r.left - px(me.x)), dy = (e.clientY - r.top - py(me.y));
+  if (dx * dx + dy * dy < 100) return;
+  let best = 0, bd = -Infinity; for (let k = 0; k < 16; k++) { const d = dx * Sim.HEADINGS[k][0] + dy * Sim.HEADINGS[k][1]; if (d > bd + 1e-9) { bd = d; best = k; } }
+  sel.dir = best; updateSel();
+}
+let dragging = false;
+cv.addEventListener("pointerdown", e => { dragging = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); aimAt(e); });
+cv.addEventListener("pointermove", e => { if (dragging) aimAt(e); });
+cv.addEventListener("pointerup", () => { dragging = false; }); cv.addEventListener("pointercancel", () => { dragging = false; });
+$("#bRotL").addEventListener("click", () => { sel.dir = (sel.dir + 15) % 16; updateSel(); });
+$("#bRotR").addEventListener("click", () => { sel.dir = (sel.dir + 1) % 16; updateSel(); });
+$("#segS").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) { sel.strength = +b.dataset.s; updateSel(); } });
+addEventListener("keydown", e => {
+  if (screenId !== "play" || !sel.active) return;
+  if (e.key === "ArrowLeft") { sel.dir = (sel.dir + 15) % 16; updateSel(); e.preventDefault(); } else if (e.key === "ArrowRight") { sel.dir = (sel.dir + 1) % 16; updateSel(); e.preventDefault(); }
+  else if (e.key >= "1" && e.key <= "3") { sel.strength = +e.key; updateSel(); } else if (e.key === "Enter" && document.activeElement === cv) { lock(); e.preventDefault(); }
+});
+
+/* ---------------- one place that shows a view, for both pass-the-phone and room ---------------- */
+let doAct = null;                                    // (action) -> void: pass-the-phone or room
+function sceneFrom(v) { scene.names = v.names; scene.radius = v.radius; scene.melt = null; scene.arrows = []; scene.splashes = []; scene.blobs = v.blobs.filter(b => b.alive).map(b => ({ seat: b.seat, x: b.x, y: b.y, me: b.seat === v.me })); }
+function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; }
+function showPlan(v) {
+  show("play"); sceneFrom(v); controls("plan");
+  if (sel.round !== v.round || sel.seat !== v.me) { const mine = v.blobs[v.me]; sel.dir = Sim.towardCentre(mine); sel.strength = 2; sel.round = v.round; sel.seat = v.me; }
+  $("#btnLock").disabled = false; updateSel();
+  setStatus("Round " + v.round + " of up to " + v.rounds + ". Aim and lock in. Nobody can see your push.");
+}
+function lock() { if (!sel.active) return; $("#btnLock").disabled = true; doAct({ type: "plan", dir: sel.dir, strength: sel.strength }); }
+$("#btnLock").addEventListener("click", lock);
+const waitingFor = v => { const w = []; v.blobs.forEach(b => { if (b.alive && !v.planned[b.seat]) w.push(b.seat); }); return w; };
+function showWaitingPlan(v) {
+  show("play"); sceneFrom(v); controls("none"); scene.preview = null;
+  const w = waitingFor(v), alive = v.blobs[v.me].alive;
+  setStatus((alive ? "Locked in. " : "You are out: watch from the shore. ") + (w.length ? "Waiting for " + nameList(v.names, w) + "." : ""));
+}
+function showRecap(v, isRoom) {
+  show("play"); sceneFrom(v); controls("none"); scene.preview = null;
+  const fell = v.last ? v.last.outs.map(o => o.seat) : [], alive = !isRoom || (v.blobs[v.me] && v.blobs[v.me].alive);
+  const head = fell.length ? esc(nameList(v.names, fell)) + (fell.length > 1 ? " slid" : " slides") + " into the water." : "Everyone is still on the ice.";
+  const waiting = v.blobs.filter(b => b.alive && !v.planned[b.seat]).map(b => b.seat);
+  if (!isRoom) { controls("next"); setStatus(head); }
+  else if (alive && !v.planned[v.me]) { controls("next"); setStatus(head); }
+  else setStatus(head + (waiting.length ? " Waiting for " + nameList(v.names, waiting) + "." : ""));
+}
+function showResults(v, isRoom) {
+  controls("none"); show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
+  $("#resTitle").textContent = isRoom ? "The ice has melted" : "Final standings";
+  $("#resSub").textContent = v.winner != null ? v.names[v.winner] + " is the last blob standing!" : order[0].length > 1 ? "A tie on the ice: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins.";
+  $("#resList").innerHTML = order.flat().map(s => { const b = v.blobs[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${b.alive ? "still on the ice" : "fell in round " + b.outRound}</div></span><span style="color:${COLORS[s % 8]}">●</span></li>`; }).join("");
+  $("#resActions").hidden = isRoom;
+}
+
+/* ---------------- pass the phone ---------------- */
+let local = null, lp = { n: 3, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo", "Gus", "Hal"]) }, queue = [], qi = 0;
+function setupUi() {
+  $("#segN").innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join(""); drawNames();
+}
+function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Player ${i + 1}<input type="text" maxlength="10" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
+$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
+$("#names").addEventListener("input", e => { lp.names[+e.target.dataset.i] = e.target.value; });
+let howBack = "setup";
+$("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
+function newLocal() {
+  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Player " + (i + 1));
+  local = PartyGames.createLocal(E, { players: lp.n, names, options: {} });
+  doAct = a => { try { local.act(queue[qi], a); } catch (err) { toast(err.message); $("#btnLock").disabled = false; return; } afterLock(); };
+  startRound();
+}
+$("#btnStart").addEventListener("click", () => { store.set("names", lp.names); newLocal(); });
+function startRound() { const v = local.view(null); queue = v.blobs.filter(b => b.alive).map(b => b.seat); qi = 0; gate(); }
+function gate() { const v = local.view(null); $("#gateWho").textContent = v.names[queue[qi]]; $("#gateInfo").textContent = "Round " + v.round + ". Player " + (qi + 1) + " of " + queue.length + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
+$("#btnGo").addEventListener("click", () => showPlan(local.view(queue[qi])));
+function afterLock() {
+  qi++; if (qi < queue.length) { gate(); return; }
+  const v = local.view(null);
+  show("play"); controls("none"); playBump(v.last, v.names, () => { if (local.isOver()) { showResults(local.view(null), false); } else { showRecap(local.view(null), false); } });
+}
+$("#btnNext").addEventListener("click", () => {
+  if (!local) { doAct({ type: "next" }); return; }
+  local.view(null).blobs.filter(b => b.alive).forEach(b => { try { local.act(b.seat, { type: "next" }); } catch (e) {} }); startRound();
+});
+$("#btnAgain").addEventListener("click", () => { newLocal(); });
+$("#btnChange").addEventListener("click", () => { show("setup"); });
+
+/* ---------------- room: everyone plans at the same time on their own phone ---------------- */
+let theRoom = null, latest = null;
+function route(v) {
+  if (!v) return;
+  if (v.last && v.last.round !== shownRound && (v.phase === "bump" || v.phase === "over")) {
+    shownRound = v.last.round; show("play"); controls("none");
+    playBump(v.last, v.names, () => route(theRoom.snapshot.view)); return;
+  }
+  if (v.phase === "over") return showResults(v, true);
+  const alive = v.blobs[v.me].alive;
+  if (v.phase === "plan") { if (alive && !v.mine) showPlan(v); else showWaitingPlan(v); }
+  else showRecap(v, true);
+}
+function onRoomSnap(snap) { latest = snap; if (!snap.view || animating) return; route(snap.view); }
+if (roomMode && window.RoomShell) {
+  RoomShell.boot("bumpisland", g => {
+    theRoom = g.room;
+    doAct = a => { theRoom.act(a).catch(err => { toast(err.message); $("#btnLock").disabled = false; }); };
+    theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
+  });
+  $("#setup").hidden = true; show("waiting");
+} else setupUi();
+if (!roomMode) show("setup");
+window.__bump = { get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
+</script>
+</body>
+</html>

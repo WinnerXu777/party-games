@@ -22,12 +22,14 @@
      POST /api/rooms/:code/leave  { token }
      POST /api/rooms/:code/kick   { token, seat }       host only, lobby only
      POST /api/rooms/:code/skip   { token }             host only: play the default move for whoever the game is waiting on
+     POST /api/rooms/:code/arcade?token=...  { sync, tick }   race games only: clock samples and batched progress, with its own per-token limit (server/arcade.js)
      POST /api/rooms/:code/series { token, total, pool, order } host only, lobby only: play a series of games with a points table ({ token, off: true } ends it)
      POST /api/rooms/:code/lobby  { token }             host only, game over -> back to the lobby with the same players (alias: /rematch)
    Errors are { error: "plain sentence" } with a 4xx status. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto"), url = require("url");
 const Series = require("./series.js");
+const Arcade = require("./arcade.js");               // real-time race games: clock, computer players, progress endpoint (docs/arcade-contract.md)
 
 const ROOT = path.join(__dirname, "..");
 const PORT = +process.env.PORT || 8787;
@@ -91,6 +93,7 @@ function snapshot(room, seat) {
     players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
     series: seriesView(room),
     clock: room.clock ? { key: room.clock.key, ms: room.clock.ms, msLeft: Math.max(0, room.clock.at - now()) } : null,
+    arcade: room.status !== "lobby" ? Arcade.publicView(room) : undefined,       // race games: startAt and the server clock
     seriesGames: listGames().filter(id => Series.eligible(engineFor(id))),
     view: room.status === "lobby" ? null : E.view(room.state, seat)
   };
@@ -113,7 +116,7 @@ function createRoom(b, ip) {
   let engine = null;                                    // the game is optional here: a room is a group of friends first, and the host picks the game in the lobby
   if (b.gameId != null) { engine = engineFor(b.gameId); if (!engine) bad("That game is not available online yet."); }
   const p = makePlayer(cleanName(b.name, "Host"));
-  const room = { code: newCode(), gameId: engine ? b.gameId : null, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, series: null, seq: 0, created: now(), updated: now(), lastEvents: [] };
+  const room = { code: newCode(), gameId: engine ? b.gameId : null, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, series: null, arcade: null, seq: 0, created: now(), updated: now(), lastEvents: [] };
   rooms.set(room.code, room);
   return { code: room.code, token: p.token, seat: 0 };
 }
@@ -142,7 +145,7 @@ function startRoom(code, b) {
   room.options = options;
   try { room.state = E.newGame({ players: n, names: room.players.map(p => p.name), options }, rng); } catch (e) { bad(e.message); }
   if (room.series && room.series.done) room.series = null;                          // a finished series does not follow the next game
-  room.status = "playing"; room.gameCounted = null; room.players.forEach(p => { p.left = false; }); room.botMem = {}; bump(room); armClock(room);
+  room.status = "playing"; room.gameCounted = null; room.players.forEach(p => { p.left = false; }); room.botMem = {}; room.arcade = Arcade.attach(room); bump(room); armClock(room);
   broadcast(room, [{ type: "started" }], seat);
   pumpBots(room);
   return { ok: true };
@@ -174,6 +177,7 @@ function botDelay(level) { if (BOT_DELAY_MS != null) return BOT_DELAY_MS; return
 function pumpBots(room) {
   const E = room.engine;
   if (room.botTimer || room.status !== "playing" || !E || !E.botDecide || !E.waitingOn) return;
+  if (room.arcade && Arcade.drivesBots(room)) return;                           // a race: computer players run on the race clock (server/arcade.js)
   const seat = waitingSeats(room).find(s => room.players[s] && room.players[s].bot);
   if (seat == null) return;
   const seq = room.seq, level = room.players[seat].bot;
@@ -216,14 +220,17 @@ function actRoom(code, b) {
   if (room.players[seat].left) bad("You left this game.", 403);
   return applyAct(room, seat, b.action);
 }
-function applyAct(room, seat, action) {
+/* opts (the race layer's own calls): quiet = do not tell every phone about a plain progress tick; trusted = not held to the race clock */
+function applyAct(room, seat, action, opts) {
   let r;
+  if (room.arcade) action = Arcade.stamp(room, action, opts);                  // race games: the server's clock replaces anything the phone says about time
   try { r = room.engine.act(room.state, seat, action, rng); } catch (e) { bad(e.message || "That move is not allowed."); }
   room.state = r.state; bump(room);
   if (room.engine.isOver && room.engine.isOver(room.state)) { room.status = "over"; recordSeries(room); }
   armClock(room);
+  const loud = room.arcade ? Arcade.after(room, r.events) || !(opts && opts.quiet) : true;
   if (room.engine.botObserve) room.players.forEach((p, i) => { if (p.bot) { try { room.engine.botObserve(room.engine.view(room.state, i), r.events, p.bot, (room.botMem[i] = room.botMem[i] || {})); } catch (e) { console.error("botObserve failed:", e.message); } } });
-  broadcast(room, r.events, seat);
+  if (loud) broadcast(room, r.events, seat);
   if (room.status === "playing") pumpBots(room);
   return { ok: true };
 }
@@ -354,8 +361,9 @@ function limited(ip) { const t = now(), a = (hits.get(ip) || []).filter(x => t -
 async function handleApi(req, res, u) {
   const ip = req.socket.remoteAddress || "?";
   if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" }); return res.end(); }
-  if (limited(ip)) return json(res, 429, { error: "Too many requests. Wait a moment." });
   const parts = u.pathname.split("/").filter(Boolean);                 // ["api", "rooms", CODE, action]
+  const raceCall = req.method === "POST" && parts[1] === "rooms" && parts[3] === "arcade" && Arcade.known(parts[2], u.query.token);   // a player of a live race: counted per token by server/arcade.js, not per address
+  if (!raceCall && limited(ip)) return json(res, 429, { error: "Too many requests. Wait a moment." });
   try {
     if (req.method === "GET" && parts[1] === "health") return json(res, 200, { ok: true, games: listGames(), rooms: rooms.size });
     if (parts[1] !== "rooms") bad("Not found.", 404);
@@ -364,7 +372,7 @@ async function handleApi(req, res, u) {
     const b = await readBody(req);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
-    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, series: seriesRoom, rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
+    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, series: seriesRoom, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
     if (!h) bad("Not found.", 404);
     return json(res, 200, h(code, b));
   } catch (e) {
@@ -387,6 +395,7 @@ function serveStatic(req, res, u) {
   });
 }
 
+Arcade.init({ rooms, now, rng, getRoom, seatOf, bad, HttpError, applyAct });
 const server = http.createServer((req, res) => {
   const u = url.parse(req.url, true);
   if (u.pathname.startsWith("/api/")) return handleApi(req, res, u);

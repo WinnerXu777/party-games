@@ -720,6 +720,102 @@
       "hidden": true
     },
     {
+      "id": "boomhill",
+      "name": "Boomhill",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/boomhill/",
+      "brief": "games/boomhill/BRIEF.md",
+      "pitch": "Little tanks on a hill. Pick an angle and power, fire, and watch the ground change. Last tank standing wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#3A2250",
+        "ink": "#FFE9D6",
+        "accent": "#FF6F91"
+      },
+      "roomOptions": [
+        {
+          "key": "mode",
+          "label": "How we shoot",
+          "choices": [
+            {
+              "v": "turns",
+              "label": "Turns (one at a time)"
+            },
+            {
+              "v": "volley",
+              "label": "Volley (all aim in secret, fire together)"
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
+      "id": "breeze",
+      "name": "Bullseye Breeze",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/breeze/",
+      "brief": "games/breeze/BRIEF.md",
+      "pitch": "A windy archery range. Everyone secretly picks where to aim, the wind is shown to all, and every arrow lands at the same moment. Read the wind, cancel it, and hit the middle.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#FFF1CC",
+        "ink": "#3B2A1A",
+        "accent": "#2F9E5A"
+      },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5 rounds"
+            },
+            {
+              "v": 3,
+              "label": "3 rounds (quick)"
+            },
+            {
+              "v": 7,
+              "label": "7 rounds (long)"
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
+      "id": "bumpisland",
+      "name": "Bump Island",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/bumpisland/",
+      "brief": "games/bumpisland/BRIEF.md",
+      "pitch": "Little penguins slide around on a round ice floe that melts a ring at a time. Everyone secretly picks a push, all pushes happen at once, and whoever is still on the ice at the end is the winner.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#DDF3FA",
+        "ink": "#12385B",
+        "accent": "#FF7A59"
+      },
+      "hidden": true
+    },
+    {
       "id": "circuit",
       "name": "Circuit Out",
       "min": 1,
@@ -933,6 +1029,46 @@
         "accent": "#F4C430"
       },
       "cover": "assets/games/fib/generated/cover.png",
+      "hidden": true
+    },
+    {
+      "id": "glowpath",
+      "name": "Glowpath",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/glowpath/",
+      "brief": "games/glowpath/BRIEF.md",
+      "pitch": "A lamplighter runs through a cave at night for one minute, three lanes wide. Dodge stones and pillars, leap the chasms, gather embers. Every light that goes out makes the cave darker. Everyone runs the same cave at the same time; the most light wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#0E1B2C",
+        "ink": "#FFF3D6",
+        "accent": "#FFB84D"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Run length",
+          "choices": [
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
       "hidden": true
     },
     {
