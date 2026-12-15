@@ -19,7 +19,7 @@
   "use strict";
   const PG = root.PartyGames, LOBBY = "../../lobby/";
   const q = new URLSearchParams(root.location.search);
-  let room = null, bar = null, conn = true, sheet = null, sheetOpen = false, shownFor = "", lastSnap = null;
+  let room = null, bar = null, conn = true, sheet = null, sheetOpen = false, shownFor = "", lastSnap = null, sheetFrom = null;
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function goLobby(code) { if (room) room.close(); root.location.replace(LOBBY + (code ? "?room=" + encodeURIComponent(code) : "")); }
@@ -74,15 +74,30 @@
     sheet.innerHTML = `<div class="rs-card"><h3>${title}</h3><p class="rs-sub">${sub}</p>
       <div class="rs-head"><span></span><span>Player</span><span>${counted ? "Points" : ""}</span><span>Total</span></div>${rows}
       <div class="rs-act"><button data-rs="close">Close</button>${over && host ? `<button class="rs-go" data-rs="lobby">${sr.done ? "Final scores" : "Next game"}</button>` : ""}</div></div>`;
+    const wasOpen = sheet.classList.contains("open");
+    if (sheetOpen && !wasOpen) sheetFrom = document.activeElement;
     sheet.classList.toggle("open", sheetOpen);
-    if (sheetOpen) { const b = sheet.querySelector("button"); if (b) b.focus(); }
+    if (sheetOpen) { if (!sheet.contains(document.activeElement)) { const b = sheet.querySelector("button"); if (b) b.focus(); } }
+    else if (wasOpen) {                                                   // give focus back to what opened it, or to the Scores button
+      const back = sheetFrom && sheetFrom !== document.body && document.contains(sheetFrom) ? sheetFrom : document.querySelector('#rs-bar [data-rs="scores"]');
+      sheetFrom = null; if (back && back.focus) back.focus();
+    }
   }
   function trackSheet(snap) {                                           // open it once when a game ends (counted or not), whoever is looking
     const sr = snap.series; lastSnap = snap;
     if (snap.status === "over" && sr && sr.counted !== null) { const key = sr.counted ? "g" + sr.played : "nc"; if (shownFor !== key) { shownFor = key; sheetOpen = true; } }
     paintSheet(snap);
   }
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) { sheetOpen = false; if (lastSnap) paintSheet(lastSnap); } });
+  document.addEventListener("keydown", e => {
+    if (!sheetOpen) return;
+    if (e.key === "Escape") { sheetOpen = false; if (lastSnap) paintSheet(lastSnap); return; }
+    if (e.key !== "Tab" || !sheet) return;                                // keep Tab inside the open sheet
+    const bs = [...sheet.querySelectorAll("button")]; if (!bs.length) return;
+    const first = bs[0], last = bs[bs.length - 1], at = document.activeElement;
+    if (!sheet.contains(at)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  });
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-rs]"); if (!b || !room) return;
     if (b.dataset.rs === "close") { sheetOpen = false; if (lastSnap) paintSheet(lastSnap); }

@@ -31,7 +31,7 @@
   .fld.code{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-weight:700;margin-top:0}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
   .btn.ghost{background:#fff;color:var(--ink);border-color:#C9D0DB}
-  .btn.small{min-height:40px;padding:0 14px;font-size:14px}
+  .btn.small{min-height:44px;padding:0 14px;font-size:14px}
   .btn:disabled{opacity:.4;cursor:default}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .or{margin:16px 0 10px;color:var(--ink-soft);font-size:14px}
@@ -253,6 +253,15 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   if (e.target.matches("[data-name]")) form.name = e.target.value;
   if (e.target.matches("[data-code]")) { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); e.target.value = v; form.code = v; }
+});
+/* radio groups: arrow keys move the choice, wrapping at the ends, and focus follows it (the panel is redrawn on each choice) */
+document.addEventListener("keydown", e => {
+  const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }, dir = keys[e.key], cur = e.target.closest && e.target.closest('[role="radio"]'); if (!dir || !cur) return;
+  const grp = cur.closest('[role="radiogroup"]'); if (!grp) return;
+  const list = [...grp.querySelectorAll('[role="radio"]')].filter(x => !x.hidden && x.getAttribute("aria-disabled") !== "true"), at = list.indexOf(cur); if (at < 0 || list.length < 2) return;
+  e.preventDefault(); const next = list[(at + dir + list.length) % list.length], label = grp.getAttribute("aria-label"), idx = [...grp.querySelectorAll('[role="radio"]')].indexOf(next);
+  next.click();
+  const g2 = [...document.querySelectorAll('[role="radiogroup"]')].find(g => g.getAttribute("aria-label") === label), r2 = g2 && g2.querySelectorAll('[role="radio"]')[idx]; if (r2) r2.focus();
 });
 document.addEventListener("change", e => {
   if (e.target.matches("[data-bot-level]")) { botLevel = e.target.value; return; }

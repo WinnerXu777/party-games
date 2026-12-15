@@ -11,6 +11,12 @@ const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir
   await p.goto(B + '/lobby/'); await p.fill('[data-name]', 'Hal'); await p.click('[data-a="create"]');
   await p.waitForSelector('[data-a="addbot"]'); await p.click('[data-a="addbot"]');
   await p.waitForSelector('#series-panel'); await noSideScroll('lobby before series');
+  for (const a of ['sr-all', 'sr-none']) assert((await p.locator('[data-a="' + a + '"]').boundingBox()).height >= 44, a + ' is at least 44 px tall');
+  await p.focus('[data-a="sr-total"][data-n="3"]'); await p.keyboard.press('ArrowRight');
+  assert.strictEqual(await p.getAttribute('[data-a="sr-total"][data-n="5"]', 'aria-checked'), 'true', 'arrow right picks the next length');
+  assert.strictEqual(await p.evaluate(() => document.activeElement && document.activeElement.dataset.n), '5', 'focus follows the arrow key');
+  await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
+  assert.strictEqual(await p.getAttribute('[data-a="sr-total"][data-n="10"]', 'aria-checked'), 'true', 'arrow left wraps round to the last length');
   await p.click('[data-a="sr-none"]'); await p.check('[data-sr-game="hex"]'); await p.click('[data-a="sr-total"][data-n="3"]'); await p.click('[data-a="sr-start"]');
   await p.waitForSelector('#series-table'); assert(/Game 1 of 3/.test(await p.locator('.sr-progress').innerText()), 'lobby progress line');
   assert(/Start game 1 of 3/.test(await p.locator('[data-a="start"]').innerText()), 'start button names the game number');
@@ -25,6 +31,13 @@ const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir
   assert(await p.locator('#rs-sheet.open').count(), 'results sheet opens when the game ends');
   const sheet = await p.locator('#rs-sheet').innerText(); assert(/Points/.test(sheet), 'sheet says Points'); assert.strictEqual(await p.locator('#rs-sheet .rs-row').count(), 2, 'one row per player');
   await p.screenshot({ path: SP + '/series_sheet.png' }); await noSideScroll('results sheet');
+  const inSheet = () => p.evaluate(() => !!document.activeElement && !!document.activeElement.closest('#rs-sheet'));
+  assert(await inSheet(), 'focus moves into the sheet when it opens');
+  for (let i = 0; i < 6; i++) { await p.keyboard.press('Tab'); assert(await inSheet(), 'Tab stays inside the open sheet (press ' + (i + 1) + ')'); }
+  await p.keyboard.press('Shift+Tab'); assert(await inSheet(), 'Shift+Tab stays inside the open sheet');
+  await p.keyboard.press('Escape'); assert.strictEqual(await p.locator('#rs-sheet.open').count(), 0, 'Escape closes the sheet');
+  assert.strictEqual(await p.evaluate(() => document.activeElement && document.activeElement.dataset.rs), 'scores', 'focus returns to the Scores button');
+  await p.click('#rs-bar [data-rs="scores"]'); await p.waitForSelector('#rs-sheet.open');
   await p.click('#rs-sheet [data-rs="close"]'); assert.strictEqual(await p.locator('#rs-sheet.open').count(), 0, 'sheet closes');
   assert(/Next game/.test(await p.locator('#rs-bar [data-rs="lobby"]').innerText()), 'host button says Next game');
   await p.click('#rs-bar [data-rs="lobby"]'); await p.waitForSelector('#series-table');
