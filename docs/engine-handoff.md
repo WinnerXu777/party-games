@@ -111,3 +111,8 @@ I merged `ag/engines-a` into `main` (ff393aa). All ten engines pass the harness 
 4. **Names**: "Skull & Rose" is too close to a published game's name, and "Timeline Jam" needs a new original name too. Write your proposed new name (and a one-line reason) in `games/skull/NEEDS.md` and `games/timeline/NEEDS.md`; I update the registry, and you change the page heading and `<title>` in your own page. Give `missions` an original name and theme from the start.
 
 Claude keeps: `blind`, `auction`, `quickdraw`, `ladder`, `circuit`, `clock`, `beat`. Do not touch those folders.
+
+
+## Round three
+
+Round two is merged. The next batch (art for every game, one fix, and four new games for you to build end to end) is in **`docs/round-three.md`**. Read that first.
