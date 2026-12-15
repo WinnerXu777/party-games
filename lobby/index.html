@@ -92,7 +92,7 @@ const PG = PartyGames, $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const SEAT = ["#D63B3B", "#C98A12", "#2F8F6B", "#2B5BD7", "#8A4FBF", "#D9708C", "#2B8FA8", "#5B6579"];
 const NKEY = "party-games.name";
-let REG = [], server, room = null, S = null, live = true, busy = "", demo = false;
+let REG = [], server, room = null, S = null, live = true, busy = "", demo = false, waking = false;
 const form = { name: "", code: (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4) };
 let botLevel = "medium";
 const sr = { total: 5, order: "random", pool: null };            // host's draft for a new series; pool null means every game that can be ranked
@@ -107,7 +107,7 @@ const guard = p => Promise.resolve(p).catch(e => toast(e.message));
 /* ---------- screens ---------- */
 function screen() {
   if (S) return roomScreen();
-  if (server === undefined) return `<h1>Play together</h1><p class="lede" role="status">Looking for the game server…</p>`;
+  if (server === undefined) return `<h1>Play together</h1><p class="lede" role="status">${waking ? "Waking the game server… It sleeps when nobody is playing, so the first visit can take up to a minute. Hang on, this page keeps trying." : "Looking for the game server…"}</p>`;
   if (!server) return `<h1>Play together</h1><div class="msg"><p style="margin:0 0 12px">Online rooms need the game server, and this page cannot reach it right now. Passing one phone around still works in every game.</p><div class="row"><button class="btn ghost small" data-a="recheck">Check again</button><button class="btn ghost small" data-a="demo">See a sample lobby</button></div></div>`;
   if (busy) return `<h1>Play together</h1><p class="lede" role="status">${esc(busy)}</p>`;
   return `<h1>Play together</h1>
@@ -276,7 +276,9 @@ document.addEventListener("change", e => {
 (async function boot() {
   paint();
   try { REG = (window.__GAMES__ || await (await fetch("../games.json", { cache: "no-cache" })).json()).games; } catch (e) { REG = []; }
-  server = await PG.detectServer(); paint();
+  const wakeTimer = setTimeout(() => { if (server === undefined) { waking = true; paint(); } }, 3000);   // a slow answer usually means the free host is waking up
+  for (let tryNo = 0; tryNo < 4 && !server; tryNo++) { server = await PG.detectServer(); if (!server && tryNo < 3) { server = undefined; await new Promise(r => setTimeout(r, 3000)); } }
+  clearTimeout(wakeTimer); waking = false; paint();
   const sess = PG.loadSession();
   if (server && sess && (!form.code || form.code === sess.code)) {
     busy = "Reconnecting to your room…"; paint();
