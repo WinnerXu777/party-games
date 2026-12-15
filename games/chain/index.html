@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Once Upon a Chain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF4E8;
+    --paper: #FFFDF8;
+    --paper-2: #EFE6D5;
+    --ink: #241E1C;
+    --muted: #5F534C;
+    --border: #D4C5AC;
+    --burgundy: #7A1F3D;
+    --burgundy-ink: #FFFDF8;
+    --forest: #1E3A34;
+    --forest-ink: #F7FBF9;
+    --ochre: #B57618;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(122,31,61,.07), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(30,58,52,.08), transparent 44%),
+      var(--bg);
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--paper); border: 1.5px solid var(--border); color: var(--burgundy); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1.5px solid var(--border); color: var(--muted); }
+
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: 30px; line-height: 1.12; margin: 4px 0 6px; color: var(--burgundy); }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+
+  .card { background: var(--paper); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 0 rgba(36,30,28,.05); }
+  .card h2 { font-family: "Playfair Display", Georgia, serif; font-size: 20px; margin: 0 0 10px; color: var(--ink); }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { font-weight: 700; font-size: 14px; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; }
+  .stepper button { width: 44px; min-height: 44px; background: var(--paper-2); border: 1.5px solid var(--border); font-size: 20px; padding: 0; }
+  .stepper span { min-width: 28px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
+
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { flex: 1; min-width: 60px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--muted); font-size: 14px; }
+  .seg button.active { background: var(--burgundy); color: var(--burgundy-ink); border-color: var(--burgundy); }
+
+  .names-grid { display: grid; gap: 8px; }
+  .name-row { display: flex; gap: 6px; align-items: center; }
+  .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 14px; }
+  .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 13px; }
+
+  .btn-primary { width: 100%; background: var(--burgundy); color: var(--burgundy-ink); font-size: 16px; padding: 13px 16px; }
+  .btn-forest { width: 100%; background: var(--forest); color: var(--forest-ink); font-size: 16px; padding: 13px 16px; }
+
+  .scores-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .score-chip { flex: 1 1 88px; background: var(--paper); border: 1.5px solid var(--border); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+  .score-chip.done { border-color: var(--forest); }
+  .score-chip .pts { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--burgundy); }
+
+  .word-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
+  .word-pill { min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--ink); font-family: "Playfair Display", Georgia, serif; font-size: 16px; font-weight: 700; }
+  .word-pill.used { background: var(--forest); color: var(--forest-ink); border-color: var(--forest); }
+
+  .story-input { width: 100%; min-height: 92px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--border); font-size: 15px; line-height: 1.45; resize: vertical; }
+  .meta-bar { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 12px; font-size: 13px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+
+  .ballot-card { width: 100%; text-align: left; background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .ballot-quote { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 17px; line-height: 1.4; color: var(--ink); font-weight: 600; }
+  .ballot-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+  .ballot-card.winner { border-color: var(--ochre); background: #FFF8E6; }
+  .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink); }
+  .badge.win { background: var(--ochre); color: #fff; }
+  .badge.mine { background: var(--border); color: var(--ink); }
+
+  .handover { text-align: center; padding: 24px 16px; }
+  .handover .big-name { font-family: "Playfair Display", Georgia, serif; font-size: 28px; color: var(--burgundy); margin: 8px 0 10px; }
+
+  .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg); margin-bottom: 8px; border: 1.5px solid var(--border); }
+  .rank-row.first { border-color: var(--burgundy); background: #FCEFF3; }
+  .rank-place { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--burgundy); width: 34px; }
+  .rank-name { flex: 1; font-weight: 700; }
+  .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+  .err { background: #FDE8EC; border: 1.5px solid var(--burgundy); color: #6B142E; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; display: none; }
+  .err.show { display: block; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="pill" id="topPill">3–8 players</span>
+  </header>
+
+  <main>
+    <div id="errBox" class="err" role="alert"></div>
+
+    <section id="scrSetup" class="screen active">
+      <h1>Once Upon a Chain</h1>
+      <p class="subtitle">Three random words, one sentence each (max 140 chars), then vote anonymously for the best line.</p>
+
+      <div class="card">
+        <div class="row">
+          <span class="label">Players</span>
+          <div class="stepper">
+            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
+            <span id="lblCount">4</span>
+            <button type="button" id="btnMore" aria-label="More players">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Rounds</span>
+          <div class="seg" id="roundSeg">
+            <button type="button" data-r="3">3</button>
+            <button type="button" data-r="5" class="active">5</button>
+            <button type="button" data-r="8">8</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Storytellers</h2>
+        <div id="namesGrid" class="names-grid"></div>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-primary">Open the Book</button>
+    </section>
+
+    <section id="scrPlay" class="screen">
+      <h1>Once Upon a Chain</h1>
+      <div id="scoresStrip" class="scores-strip"></div>
+      <div id="playArea"></div>
+    </section>
+
+    <section id="scrOver" class="screen">
+      <h1>Story Complete</h1>
+      <div id="overCard" class="card"></div>
+      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+    </section>
+  </main>
+</div>
+
+<script src="./content/words.js"></script>
+<script src="./engine.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = window.GameEngine;
+  const $ = id => document.getElementById(id);
+
+  let mode = "local";
+  let room = null;
+  let state = null;
+  let cfgCount = 4;
+  let cfgRounds = 5;
+  let cfgSeats = [
+    { name: "Player 1", bot: "human" },
+    { name: "Quill", bot: "hard" },
+    { name: "Fable", bot: "medium" },
+    { name: "Ink", bot: "easy" }
+  ];
+  let localTurnSeat = null;
+  let localHandoverDone = false;
+  let draftText = "";
+  let lastPhaseKey = "";
+  let phaseTimer = null;
+  let timerSec = 0;
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function showErr(msg) {
+    const el = $("errBox");
+    if (!msg) { el.classList.remove("show"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+
+  function showScreen(id) {
+    ["scrSetup", "scrPlay", "scrOver"].forEach(s => $(s).classList.toggle("active", s === id));
+  }
+
+  function stopTimer() {
+    if (phaseTimer) { clearInterval(phaseTimer); phaseTimer = null; }
+  }
+
+  function renderSetup() {
+    $("lblCount").textContent = String(cfgCount);
+    $("btnLess").disabled = cfgCount <= E.minPlayers;
+    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    $("topPill").textContent = `${cfgCount}p · ${cfgRounds} rounds`;
+    while (cfgSeats.length < cfgCount) {
+      const idx = cfgSeats.length + 1;
+      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
+    }
+    const grid = $("namesGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < cfgCount; i++) {
+      const row = document.createElement("div");
+      row.className = "name-row";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 18;
+      inp.value = cfgSeats[i].name;
+      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
+      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
+      [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = t;
+        if (cfgSeats[i].bot === v) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => { cfgSeats[i].bot = sel.value; });
+      row.appendChild(inp);
+      row.appendChild(sel);
+      grid.appendChild(row);
+    }
+  }
+
+  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
+  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  $("roundSeg").addEventListener("click", e => {
+    const b = e.target.closest("button[data-r]");
+    if (!b) return;
+    cfgRounds = Number(b.dataset.r);
+    $("roundSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    renderSetup();
+  });
+
+  function renderScores(v) {
+    const strip = $("scoresStrip");
+    strip.innerHTML = "";
+    for (let i = 0; i < v.n; i++) {
+      const done = v.phase === "write" ? v.submitted[i] : v.phase === "vote" ? v.voted[i] : false;
+      const chip = document.createElement("div");
+      chip.className = "score-chip" + (done ? " done" : "");
+      chip.innerHTML = `<span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      strip.appendChild(chip);
+    }
+  }
+
+  function renderOver(v) {
+    stopTimer();
+    showScreen("scrOver");
+    $("topPill").textContent = "Complete";
+    const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
+    const rk = [];
+    for (const s of seats) {
+      if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
+      else rk.push([s]);
+    }
+    const card = $("overCard");
+    card.innerHTML = "";
+    rk.forEach((group, idx) => {
+      group.forEach(seat => {
+        const row = document.createElement("div");
+        row.className = "rank-row" + (idx === 0 ? " first" : "");
+        row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
+          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-pts">${v.scores[seat]} pts</span>`;
+        card.appendChild(row);
+      });
+    });
+    $("btnAgain").style.display = mode === "room" ? "none" : "block";
+  }
+
+  function renderWriteCard(area, v, seat, onSubmit) {
+    const lower = draftText.toLowerCase();
+    const pills = v.words.map(w => {
+      const used = lower.includes(w.toLowerCase());
+      return `<button type="button" class="word-pill${used ? " used" : ""}" data-w="${escapeHtml(w)}">${escapeHtml(w)}</button>`;
+    }).join("");
+
+    area.innerHTML = `<div class="card">
+      <h2>${escapeHtml(v.names[seat])}: write a sentence</h2>
+      <p class="subtitle" style="margin-bottom:6px;">Tap a word to insert it. Use at least one word (max 140 chars).</p>
+      <div class="word-row" id="wordRow">${pills}</div>
+      <textarea id="txtLine" class="story-input" maxlength="140" placeholder="Once upon a time...">${escapeHtml(draftText)}</textarea>
+      <div class="meta-bar">
+        <span id="charCount">${draftText.length}/140</span>
+        <span id="timerLbl">${mode === "room" && timerSec > 0 ? timerSec + "s left" : ""}</span>
+      </div>
+      <button type="button" id="btnSubmitLine" class="btn-primary">Submit Sentence</button>
+    </div>`;
+
+    const ta = $("txtLine");
+    function syncPills() {
+      draftText = ta.value;
+      $("charCount").textContent = `${draftText.length}/140`;
+      const lo = draftText.toLowerCase();
+      $("wordRow").querySelectorAll(".word-pill").forEach(p => {
+        p.classList.toggle("used", lo.includes(p.dataset.w.toLowerCase()));
+      });
+    }
+    ta.addEventListener("input", syncPills);
+    $("wordRow").addEventListener("click", e => {
+      const b = e.target.closest("button[data-w]");
+      if (!b) return;
+      const w = b.dataset.w;
+      const sep = ta.value && !ta.value.endsWith(" ") ? " " : "";
+      if (ta.value.length + sep.length + w.length <= 140) {
+        ta.value += sep + w;
+        syncPills();
+        ta.focus();
+      }
+    });
+    $("btnSubmitLine").addEventListener("click", () => onSubmit(ta.value));
+  }
+
+  function renderVoteCard(area, v, seat, onVote) {
+    const cards = v.ballot.map(b => {
+      if (b.isMine) {
+        return `<div class="ballot-card">
+          <div class="ballot-quote">“${escapeHtml(b.text)}”</div>
+          <div class="ballot-foot"><span class="badge mine">Your sentence</span></div>
+        </div>`;
+      }
+      return `<button type="button" class="ballot-card vote-btn" data-id="${escapeHtml(b.id)}">
+        <span class="ballot-quote">“${escapeHtml(b.text)}”</span>
+        <span class="ballot-foot"><span class="badge">Tap to vote</span></span>
+      </button>`;
+    }).join("");
+
+    area.innerHTML = `<div class="card">
+      <h2>${escapeHtml(v.names[seat])}: vote for the best line</h2>
+      <p class="subtitle">Words: <strong>${v.words.map(escapeHtml).join(" · ")}</strong></p>
+      ${cards}
+    </div>`;
+
+    area.querySelectorAll(".vote-btn").forEach(btn => {
+      btn.addEventListener("click", () => onVote(btn.dataset.id));
+    });
+  }
+
+  function renderRevealCard(area, v, canNext, onNext) {
+    const rev = v.lastReveal;
+    if (!rev) return;
+    const rows = rev.entries.map(e => `<div class="ballot-card${e.isWinner ? " winner" : ""}">
+      <div class="ballot-quote">“${escapeHtml(e.text)}”</div>
+      <div class="ballot-foot">
+        <strong>— ${escapeHtml(v.names[e.author])}</strong>
+        <span class="badge${e.isWinner ? " win" : ""}">${e.votes} vote${e.votes === 1 ? "" : "s"}${e.isWinner ? " · Winner +1" : ""} (+${e.points})</span>
+      </div>
+    </div>`).join("");
+
+    const miss = rev.missing.map(s => `<div class="ballot-card">
+      <div class="ballot-quote" style="color:var(--muted);">(no sentence)</div>
+      <div class="ballot-foot"><span>— ${escapeHtml(v.names[s])}</span></div>
+    </div>`).join("");
+
+    area.innerHTML = `<div class="card">
+      <h2>Round ${rev.round} Reveal</h2>
+      <p class="subtitle">Words: <strong>${rev.words.map(escapeHtml).join(" · ")}</strong></p>
+      ${rows}${miss}
+      ${canNext
+        ? `<button type="button" id="btnNextRound" class="btn-forest" style="margin-top:8px;">${v.round + 1 >= v.totalRounds ? "See Final Standings" : "Next Round"}</button>`
+        : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
+    </div>`;
+    const nb = $("btnNextRound");
+    if (nb) nb.addEventListener("click", onNext);
+  }
+
+  // --- Local Mode ---
+  function runLocalBots() {
+    if (!state) return;
+    let changed = true;
+    while (changed && (state.phase === "write" || state.phase === "vote")) {
+      changed = false;
+      const waiting = E.waitingOn(state);
+      for (const p of waiting) {
+        if (cfgSeats[p].bot !== "human") {
+          const a = E.botDecide(E.view(state, p), cfgSeats[p].bot, {}, Math.random);
+          state = E.act(state, p, a, Math.random).state;
+          changed = true;
+          break;
+        }
+      }
+    }
+  }
+
+  function renderLocal() {
+    showErr("");
+    if (E.isOver(state)) { renderOver(E.view(state, null)); return; }
+    showScreen("scrPlay");
+    const vPub = E.view(state, null);
+    $("topPill").textContent = `Rd ${vPub.round + 1}/${vPub.totalRounds} · ${vPub.phase}`;
+    renderScores(vPub);
+    const area = $("playArea");
+
+    if (state.phase === "reveal") {
+      renderRevealCard(area, vPub, true, () => {
+        state = E.act(state, 0, { type: "next" }, Math.random).state;
+        localTurnSeat = null;
+        localHandoverDone = false;
+        draftText = "";
+        runLocalBots();
+        renderLocal();
+      });
+      return;
+    }
+
+    const waitingHumans = E.waitingOn(state).filter(p => cfgSeats[p].bot === "human");
+    if (!waitingHumans.length) {
+      runLocalBots();
+      renderLocal();
+      return;
+    }
+
+    const seat = waitingHumans[0];
+    if (localTurnSeat !== seat + ":" + state.phase) {
+      localTurnSeat = seat + ":" + state.phase;
+      localHandoverDone = false;
+      draftText = "";
+    }
+
+    const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
+    if (humanCount > 1 && !localHandoverDone) {
+      area.innerHTML = `<div class="card handover">
+        <div class="subtitle">Pass the phone to</div>
+        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <p class="subtitle">Time to ${state.phase === "write" ? "write your sentence" : "cast your vote"}.</p>
+        <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vPub.names[seat])}</button>
+      </div>`;
+      $("btnReady").addEventListener("click", () => { localHandoverDone = true; renderLocal(); });
+      return;
+    }
+
+    const v = E.view(state, seat);
+    if (state.phase === "write") {
+      renderWriteCard(area, v, seat, (text) => {
+        try {
+          state = E.act(state, seat, { type: "submit", text }, Math.random).state;
+          draftText = "";
+          localTurnSeat = null;
+          runLocalBots();
+          renderLocal();
+        } catch (e) { showErr(e.message); }
+      });
+    } else if (state.phase === "vote") {
+      renderVoteCard(area, v, seat, (id) => {
+        try {
+          state = E.act(state, seat, { type: "vote", id }, Math.random).state;
+          localTurnSeat = null;
+          runLocalBots();
+          renderLocal();
+        } catch (e) { showErr(e.message); }
+      });
+    }
+  }
+
+  $("btnStart").addEventListener("click", () => {
+    const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
+    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    localTurnSeat = null;
+    localHandoverDone = false;
+    draftText = "";
+    runLocalBots();
+    renderLocal();
+  });
+
+  $("btnAgain").addEventListener("click", () => {
+    state = null;
+    showScreen("scrSetup");
+    renderSetup();
+  });
+
+  // --- Room Mode ---
+  function startRoomTimer(v) {
+    stopTimer();
+    if (v.phase !== "write" && v.phase !== "vote") return;
+    timerSec = v.phase === "write" ? 60 : 30;
+    phaseTimer = setInterval(() => {
+      timerSec--;
+      const lbl = $("timerLbl");
+      if (lbl) lbl.textContent = timerSec > 0 ? timerSec + "s left" : "Time up!";
+      if (timerSec <= 0) {
+        stopTimer();
+        if (v.seat === 0) room.act({ type: "timeUp" });
+      }
+    }, 1000);
+  }
+
+  function renderRoom(v) {
+    showErr("");
+    if (v.phase === "over") { renderOver(v); return; }
+    showScreen("scrPlay");
+    $("topPill").textContent = `Rd ${v.round + 1}/${v.totalRounds} · ${v.phase}`;
+    renderScores(v);
+    const area = $("playArea");
+    const pk = v.round + ":" + v.phase;
+    if (pk !== lastPhaseKey) {
+      lastPhaseKey = pk;
+      draftText = "";
+      startRoomTimer(v);
+    }
+
+    if (v.phase === "reveal") {
+      stopTimer();
+      renderRevealCard(area, v, v.seat === 0, () => room.act({ type: "next" }));
+      return;
+    }
+
+    if (v.seat === null) {
+      area.innerHTML = `<div class="card"><p class="subtitle">Spectating round ${v.round + 1} (${v.phase}).</p></div>`;
+      return;
+    }
+
+    if (v.phase === "write") {
+      if (v.mySubmitted) {
+        const rem = v.submitted.filter(x => !x).length;
+        area.innerHTML = `<div class="card handover">
+          <div class="subtitle">Sentence submitted!</div>
+          <p class="ballot-quote">“${escapeHtml(v.mySubmission)}”</p>
+          <p class="subtitle">Waiting for ${rem} more storyteller${rem === 1 ? "" : "s"}…</p>
+        </div>`;
+        return;
+      }
+      renderWriteCard(area, v, v.seat, (text) => room.act({ type: "submit", text }));
+      return;
+    }
+
+    if (v.phase === "vote") {
+      const canVote = v.ballot.some(b => !b.isMine);
+      if (v.myVoted || !canVote) {
+        area.innerHTML = `<div class="card handover">
+          <div class="subtitle">${v.myVoted ? "Vote cast!" : "Waiting for votes…"}</div>
+          <p class="subtitle">Reveal begins once everyone has voted.</p>
+        </div>`;
+        return;
+      }
+      renderVoteCard(area, v, v.seat, (id) => room.act({ type: "vote", id }));
+    }
+  }
+
+  renderSetup();
+
+  if (window.RoomShell && typeof window.RoomShell.boot === "function") {
+    window.RoomShell.boot("chain", function (g) {
+      mode = "room";
+      room = g;
+      g.onError(msg => showErr(msg));
+      g.onUpdate(v => renderRoom(v));
+    });
+  }
+})();
+</script>
+</body>
+</html>
