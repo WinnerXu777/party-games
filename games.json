@@ -564,7 +564,7 @@
       "name": "Hot Take Meter",
       "min": 3,
       "max": 12,
-      "status": "soon",
+      "status": "playable",
       "path": "games/hottake/",
       "brief": "games/hottake/BRIEF.md",
       "pitch": "A quirky debate statement hits the studio screen. Everyone secretly locks in Agree / Disagree / Depends AND predicts what the room majority will pick, then an animated split meter awards points for sharp room-reading.",
