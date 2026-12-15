@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "game": "Claimstake",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/claim/generated",
+  "raw_dir": "assets/games/claim/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative.",
+  "style": "Warm cartographer's survey map: cream parchment, dark ink contours, wooden boundary stakes, coloured territory washes in terracotta, forest green and cobalt. Polished mobile-game art, clean and readable at 64 px. Palette anchored on #F5EFE0, #231F1A, #C84B31 and #2D6A4F.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, cropped subject, border or frame",
+  "tiers": {
+    "1": "Cover, logo and background."
+  },
+  "assets": [
+    {
+      "id": "claim_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for a party-game site: the title \"Claimstake\" spelled exactly in bold slab-serif lettering at the top, over a charming top-down parchment survey grid with wooden stakes and coloured fenced-in territory plots. Strong silhouette at 170 px."
+    },
+    {
+      "id": "claim_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Claimstake\" in bold Bitter-style slab serif in #231F1A and #C84B31 with slight depth. Wide image 3:1, centered on flat solid #FF00FF chroma-key background."
+    },
+    {
+      "id": "claim_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background: warm cream survey parchment #F5EFE0 with faint map compass lines near the edges, calm and low contrast in the middle where game UI sits. No text, no characters."
+    }
+  ]
+}
