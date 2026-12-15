@@ -480,7 +480,7 @@
       "name": "Deep Sea Greed",
       "min": 2,
       "max": 6,
-      "status": "soon",
+      "status": "playable",
       "path": "games/deepsea/",
       "brief": "games/deepsea/BRIEF.md",
       "pitch": "Shared submarine oxygen tank (`25 O2`). Dive deeper down a path of treasure tiles, pick up treasure or turn back to the sub; carrying treasure drains shared oxygen faster each turn.",

@@ -294,6 +294,8 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
   "use strict";
@@ -304,9 +306,11 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
   const $err = document.getElementById("errBox");
   const $fixMount = document.getElementById("fixMount");
 
+  const roomMode = new URLSearchParams(location.search).has("room");
   let names = ["Nemo", "Cora", "Finn"];
   let options = { dives: 3, maxOxygen: 25 };
   let game = null;
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let fixtureMode = false;
   let fixturePhase = "choose";
   let fixtureData = null;
@@ -337,7 +341,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   }
   function showErr(msg) { $err.textContent = msg || ""; $err.classList.toggle("show", !!msg); }
-  function saveLocal() { if (!game) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function saveLocal() { if (!game || inGameRoom()) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
   function subSvg() {
@@ -351,10 +355,18 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     </svg>`;
   }
 
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "diverRolled") sfx.bubble();
+      if (ev.type === "treasureTaken") sfx.loot();
+      if (ev.type === "diveEnded") sfx.alarm();
+    });
+  }
+
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
-    return game.view(null);
+    return inGameRoom() ? game.view() : game.view(null);
   }
 
   function doAct(p, action) {
@@ -365,15 +377,17 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
       return;
     }
+    if (inGameRoom()) {
+      wantTurnBack = false;
+      game.act(game.me, action);
+      render();
+      return;
+    }
     try {
       const events = game.act(p, action);
       saveLocal();
       wantTurnBack = false;
-      (events || []).forEach(ev => {
-        if (ev.type === "diverRolled") sfx.bubble();
-        if (ev.type === "treasureTaken") sfx.loot();
-        if (ev.type === "diveEnded") sfx.alarm();
-      });
+      handleEvents(events);
       render();
     } catch (e) {
       showErr(e && e.message ? e.message : "That move isn't allowed right now.");
@@ -481,6 +495,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 
     if (v.phase === "diveEnd" || v.phase === "over") {
       const isOver = v.phase === "over";
+      const canAdvance = !inGameRoom() || game.me === 0;
       const sum = v.lastSummary || { reason: "", safeDivers: [], drownedDivers: [], gained: [] };
       const ranked = (v.divers || []).map((d, i) => ({ i, banked: d.banked || 0, gained: (sum.gained && sum.gained[i]) || 0, safe: d.safe })).sort((a, b) => b.banked - a.banked);
       $app.innerHTML = `
@@ -494,8 +509,10 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
               <span><strong>${r.banked} pts</strong> ${r.gained > 0 ? `<span style="color:var(--ok)">(+${r.gained})</span>` : ""}</span>
             </div>`).join("")}
           ${isOver
-            ? `<button class="full" id="btnAgain" style="margin-top:12px">Launch New Expedition</button>`
-            : `<button class="full" id="btnNextDive" style="margin-top:12px">Begin Dive ${(v.dive || 1) + 1}</button>`}
+            ? (inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:12px">Launch New Expedition</button>`)
+            : (canAdvance
+                ? `<button class="full" id="btnNextDive" style="margin-top:12px">Begin Dive ${(v.dive || 1) + 1}</button>`
+                : `<p class="small muted" style="margin-top:12px">Waiting for <strong>${esc(pname(0))}</strong> to start the next dive…</p>`)}
         </div>`;
       const nxt = document.getElementById("btnNextDive");
       if (nxt) nxt.onclick = () => doAct(0, { type: "nextDive" });
@@ -510,6 +527,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     const active = (v.divers && v.divers[v.turn]) || { pos: 0, returning: false, carryingCount: 0, banked: 0 };
     const safeNames = (v.divers || []).map((d, i) => d.safe || d.pos === 0 ? pname(i) : null).filter(Boolean);
     const currentTile = (v.path || []).find(t => t.index === active.pos);
+    const myTurn = !inGameRoom() || v.turn === game.me;
 
     $app.innerHTML = `
       ${o2Html}
@@ -519,13 +537,17 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
           <span class="pill">Carrying ${active.carryingCount} (−${active.carryingCount} O₂)</span>
         </div>
 
-        ${v.phase === "choose" ? `
+        ${!myTurn ? `
+          <p class="muted center" style="margin:12px 0">Waiting for <strong>${esc(pname(v.turn))}</strong> to make their dive move…</p>
+        ` : v.phase === "choose" ? `
           ${active.returning
             ? `<p class="small" style="color:var(--aqua);margin:0 0 10px">Heading back up to the submarine!</p>`
-            : `<div class="dir-toggle">
-                <button class="ghost dir-btn ${!wantTurnBack ? "selected" : ""}" id="btnDown">↓ Keep Diving</button>
-                <button class="ghost dir-btn ${wantTurnBack ? "selected" : ""}" id="btnUp">↑ Turn Back</button>
-              </div>`}
+            : active.pos === 0
+              ? `<p class="small muted" style="margin:0 0 10px">Launching from the submarine hatch.</p>`
+              : `<div class="dir-toggle">
+                  <button class="ghost dir-btn ${!wantTurnBack ? "selected" : ""}" id="btnDown">↓ Keep Diving</button>
+                  <button class="ghost dir-btn ${wantTurnBack ? "selected" : ""}" id="btnUp">↑ Turn Back</button>
+                </div>`}
           <button class="full" id="btnRoll">Roll Brass Depth Dice (2–6)</button>
         ` : `
           <div class="dice-row">
@@ -571,7 +593,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     if (bDown) bDown.onclick = () => { wantTurnBack = false; render(); };
     if (bUp) bUp.onclick = () => { wantTurnBack = true; render(); };
     const bRoll = document.getElementById("btnRoll");
-    if (bRoll) bRoll.onclick = () => doAct(v.turn, { type: "roll", turnBack: active.returning || wantTurnBack });
+    if (bRoll) bRoll.onclick = () => doAct(v.turn, { type: "roll", turnBack: active.returning || (active.pos > 0 && wantTurnBack) });
     const bTake = document.getElementById("btnTake");
     if (bTake) bTake.onclick = () => doAct(v.turn, { type: "tileAction", action: "take" });
     const bDrop = document.getElementById("btnDrop");
@@ -582,6 +604,8 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
@@ -597,7 +621,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     clearSave(); game = null; fixtureMode = false; fixtureData = null; render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "deepsea") {
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "deepsea") {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
@@ -606,7 +630,15 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       }
     } catch (e) {}
   }
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "deepsea" && window.RoomShell &&
+    RoomShell.boot("deepsea", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>
