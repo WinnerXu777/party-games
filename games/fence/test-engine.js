@@ -61,7 +61,17 @@ for (let i = 1; i <= N; i++) {
 }
 const pEasy = Math.round((hardVsEasy / N) * 100);
 const pMed = Math.round((hardVsMed / N) * 100);
-console.log("ok  board sizes 4/5/6, extra turn on claim, duplicate rejection");
+// 4. ranking(state): valid ordering, tie grouping, immutability
+const fin = playMatch(8888, ["hard", "medium"], 4);
+const snapBefore = JSON.stringify(fin);
+const rk = E.ranking(fin);
+assert.strictEqual(JSON.stringify(fin), snapBefore, "ranking must not mutate state");
+assert.strictEqual(rk.flat().sort((a, b) => a - b).join(","), "0,1");
+assert.ok(rk[0].includes(fin.winner), "winner must be in first group");
+const tiedState = { ...fin, n: 3, scores: [5, 8, 5], phase: "over", winner: 1, winners: [1] };
+assert.deepStrictEqual(E.ranking(tiedState), [[1], [0, 2]], "equal fields must stay tied");
+
+console.log("ok  board sizes 4/5/6, extra turn on claim, duplicate rejection, ranking");
 console.log(`    4x4 win% (${N}g): hard-vs-easy=${pEasy}%  hard-vs-medium=${pMed}%`);
 assert.ok(pEasy >= 90, "hard should dominate easy (got " + pEasy + "%)");
 assert.ok(pMed >= 65, "hard should clearly beat medium via chain counting (got " + pMed + "%)");
