@@ -517,6 +517,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) { showErr(e.message); }
   }
 
+  let t0 = null;                                  // run clock: starts at the first tap, keeps running across levels in speedrun
   function doAct(action) {
     clearErr();
     if (fixtureMode) {
@@ -557,6 +558,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
     if (!game) return;
     try {
+      const cur = game.view(0);
+      if (action.type === "toggle") { if (t0 == null) t0 = performance.now() - (cur.elapsedMs || 0); action.elapsedMs = Math.round(performance.now() - t0); }
+      if (action.type === "next" && cur.difficulty !== "speedrun") t0 = null;
       const events = game.act(0, action);
       saveLocal();
       handleEvents(events);

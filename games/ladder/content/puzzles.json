@@ -124,8 +124,8 @@
     {
       "start": "PARK",
       "target": "HARD",
-      "par": 4,
-      "hint": "Split a PART, roll a CART, deal a CARD."
+      "par": 2,
+      "hint": "Just two steps: pass through HARK."
     },
     {
       "start": "FALL",
@@ -238,8 +238,8 @@
     {
       "start": "SHIP",
       "target": "DOCK",
-      "par": 7,
-      "hint": "Visit a SHOP, CHOP wood, COOK, then LOCK in."
+      "par": 6,
+      "hint": "Slip, slap, soap, soak, sock: five stops on the way to DOCK."
     }
   ]
 }

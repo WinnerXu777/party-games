@@ -256,6 +256,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .word-input {
   flex: 1;
+  min-width: 0;
   min-height: 48px;
   padding: 8px 14px;
   border: 2.5px solid var(--ink);
@@ -267,6 +268,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   text-transform: uppercase;
   text-align: center;
 }
+.entry-box button { flex: none; }
 .hint-box {
   margin-top: 10px;
   padding: 10px 12px;
@@ -426,6 +428,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="./content/puzzles.js"></script>
+<script src="./content/words4.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script>
 (() => {
@@ -501,6 +505,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
 
   let options = { mode: "daily", puzzleIndex: 0 };
+  const localDate = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   let game = null;
   let draftWord = "";
 
@@ -695,7 +700,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const sb = document.getElementById("btnStart");
     if (sb) sb.onclick = () => {
       try {
-        game = PartyGames.createLocal(window.GameEngine, { players: 1, names: ["Printer"], options: { ...options } });
+        game = PartyGames.createLocal(window.GameEngine, { players: 1, names: ["Printer"], options: { ...options, date: localDate() } });
         saveLocal();
         sfx.stamp();
         render();

@@ -1,0 +1,81 @@
+/* Blind Chronograph: rules engine. Contract: games/clock/BRIEF.md. Pure functions, no DOM, no Math.random, no clock reads.
+   The page measures each stop with performance.now() and submits elapsedMs. Other players' times stay hidden until everyone has gone. */
+(function (root) {
+"use strict";
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const rnd = rng => (rng || Math.random)();
+const BULLSEYE_MS = 100, MAX_ELAPSED = 120000;
+
+function pickTarget(o, rng) { const step = 250, lo = Math.ceil(o.minTargetMs / step), hi = Math.floor(o.maxTargetMs / step); return (lo + Math.floor(rnd(rng) * (hi - lo + 1))) * step; }
+function newGame(config, rng) {
+  const n = Math.max(2, Math.min(12, config.players | 0 || 2)), c = Object.assign({ targetScore: 5, fadeAfterMs: 2000, minTargetMs: 4000, maxTargetMs: 12000 }, config.options);
+  const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
+  const o = { targetScore: Math.max(1, Math.min(15, +c.targetScore | 0 || 5)), fadeAfterMs: Math.max(0, Math.min(6000, +c.fadeAfterMs | 0)), minTargetMs: Math.max(2000, +c.minTargetMs | 0 || 4000), maxTargetMs: Math.min(30000, +c.maxTargetMs | 0 || 12000) };
+  if (o.maxTargetMs < o.minTargetMs) o.maxTargetMs = o.minTargetMs;
+  return { n, names, options: o, round: 1, phase: "ready", turn: 0, targetMs: pickTarget(o, rng), attempts: Array(n).fill(null), scores: Array(n).fill(0), roundWinners: [], bullseye: false, bestDelta: null, winner: null };
+}
+
+function view(s, p) {
+  const seat = p != null && p >= 0 && p < s.n ? p : null, live = s.phase === "ready" || s.phase === "turn";
+  const v = { id: "clock", phase: s.phase, round: s.round, me: seat, turn: live ? s.turn : null, names: s.names.slice(), options: clone(s.options), targetMs: s.targetMs, fadeAfterMs: s.options.fadeAfterMs, done: s.attempts.map(a => a != null), scores: s.scores.slice(), targetScore: s.options.targetScore };
+  if (s.phase === "result" || s.phase === "over") { v.attempts = s.attempts.map((e, i) => ({ player: i, elapsedMs: e, deltaMs: Math.abs(e - s.targetMs) })); v.roundWinners = s.roundWinners.slice(); v.bullseye = s.bullseye; }
+  if (s.phase === "over") { v.bestDeltaMs = clone(s.bestDelta); v.winner = s.winner; }
+  return v;
+}
+function actions(s, p) {
+  if (s.phase === "ready") return p === s.turn ? [{ type: "beginTurn" }] : [];
+  if (s.phase === "turn") return p === s.turn ? [{ type: "stop", elapsedMs: s.targetMs }, { type: "stop", elapsedMs: Math.max(1, s.targetMs - 500) }] : [];
+  if (s.phase === "result") return [{ type: "next" }];
+  return [];
+}
+function score(s, events) {
+  const deltas = s.attempts.map(e => Math.abs(e - s.targetMs)), best = Math.min(...deltas);
+  s.roundWinners = deltas.map((d, i) => (d === best ? i : -1)).filter(i => i >= 0); s.bullseye = best <= BULLSEYE_MS;
+  s.roundWinners.forEach(i => { s.scores[i] += s.bullseye ? 2 : 1; });
+  deltas.forEach((d, i) => { if (!s.bestDelta || d < s.bestDelta.deltaMs) s.bestDelta = { player: i, deltaMs: d }; });
+  s.phase = "result"; s.turn = null; events.push({ type: "roundScored", winners: s.roundWinners.slice(), bullseye: s.bullseye, deltas });
+}
+function act(state, p, a, rng) {
+  if (state.phase === "over") throw new Error("The match is over.");
+  if (!a) throw new Error("Choose a move.");
+  const s = clone(state), events = [];
+  if (s.phase === "result") {
+    if (a.type !== "next") throw new Error("Continue to the next round.");
+    const top = Math.max(...s.scores);
+    if (top >= s.options.targetScore) {
+      const lead = s.scores.map((x, i) => (x === top ? i : -1)).filter(i => i >= 0);   // a tie on points goes to the player with the single closest stop
+      s.winner = lead.length === 1 ? lead[0] : (s.bestDelta && lead.includes(s.bestDelta.player) ? s.bestDelta.player : lead[0]);
+      s.phase = "over"; events.push({ type: "matchOver", winner: s.winner }); return { state: s, events };
+    }
+    s.round++; s.phase = "ready"; s.turn = 0; s.attempts = Array(s.n).fill(null); s.roundWinners = []; s.bullseye = false; s.targetMs = pickTarget(s.options, rng);
+    return { state: s, events };
+  }
+  if (p !== s.turn) throw new Error("It is " + s.names[s.turn] + "'s turn.");
+  if (s.phase === "ready") { if (a.type !== "beginTurn") throw new Error("Start your turn first."); s.phase = "turn"; events.push({ type: "turnStarted", player: s.turn, targetMs: s.targetMs }); return { state: s, events }; }
+  if (a.type !== "stop") throw new Error("Stop the clock.");
+  const e = Number(a.elapsedMs);
+  if (!isFinite(e) || e <= 0) throw new Error("That time is not valid. Try again.");
+  s.attempts[p] = Math.round(Math.min(e, MAX_ELAPSED)); events.push({ type: "clockStopped", player: p });
+  if (s.attempts.every(x => x != null)) score(s, events); else { s.turn = s.attempts.findIndex(x => x == null); s.phase = "ready"; }
+  return { state: s, events };
+}
+const waitingOn = s => (s.phase === "over" ? [] : s.phase === "result" ? [0] : [s.turn]);
+const autoplay = (s, p) => (s.phase === "ready" ? { type: "beginTurn" } : s.phase === "turn" ? { type: "stop", elapsedMs: s.targetMs } : { type: "next" });
+
+/* computer players count in their heads: their error grows with the length of the target. */
+const SD = { easy: 0.14, medium: 0.07, hard: 0.035 };
+function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function botDecide(v, level, mem, rng) {
+  if (v.phase === "ready") return { type: "beginTurn" };
+  if (v.phase === "result") return { type: "next" };
+  const r = rng || Math.random, sd = (SD[level] || SD.medium) * v.targetMs, bias = level === "easy" ? -0.03 * v.targetMs : 0;
+  return { type: "stop", elapsedMs: Math.max(200, Math.round(v.targetMs + bias + Math.max(-3, Math.min(3, gauss(r))) * sd)) };
+}
+const GameEngine = {
+  id: "clock", minPlayers: 2, maxPlayers: 12, newGame, view, actions, act, isOver: s => s.phase === "over",
+  waitingOn, autoplay, onlineOptions: ["targetScore", "fadeAfterMs"], botLevels: ["easy", "medium", "hard"], botDecide
+};
+root.GameEngine = GameEngine;
+if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;
+})(typeof window !== "undefined" ? window : globalThis);
