@@ -74,7 +74,13 @@ for (let i = 1; i <= N; i++) {
 }
 const pEasy = Math.round((hardVsEasy / N) * 100);
 const pMed = Math.round((hardVsMed / N) * 100);
-console.log("ok  gravity, 4-in-a-row, Anvil crush, Row Shifter, single-use special guard");
+// 5. ranking(state): winner first, draw is [[0,1]], immutability
+const snapWin = JSON.stringify(winRes.state);
+assert.deepStrictEqual(E.ranking(winRes.state), [[0], [1]]);
+assert.strictEqual(JSON.stringify(winRes.state), snapWin, "ranking must not mutate state");
+assert.deepStrictEqual(E.ranking({ ...winRes.state, winner: null, draw: true }), [[0, 1]], "draw must return [[0,1]]");
+
+console.log("ok  gravity, 4-in-a-row, Anvil crush, Row Shifter, single-use special guard, ranking");
 console.log(`    win% (${N}g): hard-vs-easy=${pEasy}%  hard-vs-medium=${pMed}%  maxHardMove=${worstMs}ms`);
 assert.ok(pEasy >= 85, "hard should beat easy clearly (got " + pEasy + "%)");
 assert.ok(pMed >= 70, "hard should beat medium clearly (got " + pMed + "%)");

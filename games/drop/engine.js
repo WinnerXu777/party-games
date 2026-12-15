@@ -438,6 +438,11 @@
     return { type: "drop", col: bestMove.col, kind: bestMove.kind };
   }
 
+  function ranking(state) {
+    if (state.draw || state.winner == null) return [[0, 1]];
+    return [[state.winner], [1 - state.winner]];
+  }
+
   function autoplay(state, p, rng) {
     return botDecide(view(state, p), "medium", {}, rng);
   }
@@ -452,6 +457,7 @@
     view,
     isOver,
     waitingOn,
+    ranking,
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide
