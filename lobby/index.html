@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play together · Party games</title>
+<meta name="claude:search" content="The shared lobby of a mobile party-games site. Friends on separate phones make a room, share a four-letter code, see who has joined, and the host picks which game to play from a row of themed game cards, then starts it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* The lobby belongs to the site, not to a game: white room, porcelain panels, ink and hairlines (same tokens as the home page).
+     The only colour on the page is the people (a colour per seat) and the game cards, which wear their own theme. */
+  :root{--paper:#FFFFFF;--porcelain:#F3F5F8;--rail:#E1E5EB;--ink:#1B2333;--ink-soft:#5B6579;--ok:#2F8F6B;--bad:#B3261E;
+    --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;--body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px 64px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .back{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ink);text-decoration:none;font:italic 500 22px/1 var(--display);letter-spacing:-.01em}
+  .back::before{content:"\2190";font:600 18px var(--body);margin-right:10px;color:var(--ink-soft)}
+  h1{margin:8px 0 10px;font:500 clamp(38px,11vw,56px)/1 var(--display);letter-spacing:-.02em;text-wrap:balance}
+  .lede{margin:0 0 22px;color:var(--ink-soft);max-width:46ch}
+  .panel{background:var(--porcelain);border:1px solid var(--rail);border-radius:18px;padding:16px;margin:0 0 16px}
+  .panel h2{margin:0 0 10px;font:600 15px/1.2 var(--body)}
+  label.f{display:block;font-weight:600;font-size:14px}
+  .fld{display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 14px;background:#fff;border:1px solid #C9D0DB;border-radius:12px;font-size:17px}
+  .fld.code{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-weight:700;margin-top:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
+  .btn.ghost{background:#fff;color:var(--ink);border-color:#C9D0DB}
+  .btn.small{min-height:40px;padding:0 14px;font-size:14px}
+  .btn:disabled{opacity:.4;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .or{margin:16px 0 10px;color:var(--ink-soft);font-size:14px}
+  .join{display:flex;gap:10px}.join .fld{flex:1;min-width:0}
+  .codebox{text-align:center;padding:18px 16px 16px}
+  .code{font:500 clamp(54px,18vw,84px)/1 var(--display);letter-spacing:.14em;padding-left:.14em;margin:2px 0 6px;user-select:all}
+  .hint{margin:0;color:var(--ink-soft);font-size:15px}
+  .who{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--rail)}
+  .who:first-of-type{border-top:0}
+  .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 17px var(--body)}
+  .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .nm small{font-weight:500;color:var(--ink-soft);margin-left:6px}
+  .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#B8C0CC}.dot.on{background:var(--ok)}
+  .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .gc{position:relative;text-align:left;min-height:104px;padding:14px 14px 12px;border-radius:16px;border:2px solid transparent;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;box-shadow:0 10px 22px -16px rgba(27,35,51,.6)}
+  .gc b{font-size:17px;line-height:1.15}
+  .gc small{font-size:13px;opacity:.85}
+  .gc::before{content:"";position:absolute;left:14px;top:14px;width:26px;height:4px;border-radius:2px;background:var(--ac)}
+  .gc[aria-checked=true]{border-color:var(--ink);outline:3px solid #fff;box-shadow:0 0 0 5px var(--ink)}
+  .gc[aria-disabled=true]{opacity:.42;cursor:default;filter:grayscale(.4)}
+  .gc .tick{position:absolute;right:12px;top:10px;font-weight:800;display:none}
+  .gc[aria-checked=true] .tick{display:block}
+  .gc[hidden]{display:none}
+  .gc[tabindex="-1"]{cursor:default}
+  select.fld{margin-top:6px}
+  .warn{background:#FCEDEC;border:1px solid #F0C3C0;color:#7A1C16;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:15px}
+  .msg{padding:16px;border:1px solid var(--rail);border-radius:16px;color:var(--ink-soft)}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;z-index:80;max-width:min(92vw,460px);display:none}
+  @media (prefers-reduced-motion:no-preference){.panel{animation:rise .25s ease both}@keyframes rise{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a class="back" href="../">Party games</a></header>
+  <div id="app"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../platform/config.js"></script>
+<script src="../platform/transport.js"></script>
+<script>
+"use strict";
+const PG = PartyGames, $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SEAT = ["#D63B3B", "#C98A12", "#2F8F6B", "#2B5BD7", "#8A4FBF", "#D9708C", "#2B8FA8", "#5B6579"];
+const NKEY = "party-games.name";
+let REG = [], server, room = null, S = null, live = true, busy = "", demo = false;
+const form = { name: "", code: (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4) };
+const opts = {};                                   // chosen room options per game id, host only
+try { form.name = localStorage.getItem(NKEY) || ""; } catch (e) {}
+const meta = id => REG.find(g => g.id === id);
+const gameUrl = (id, code) => new URL("../" + (meta(id) ? meta(id).path : "games/" + id + "/"), location.href).href + "?room=" + encodeURIComponent(code);
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 3800); }
+const guard = p => Promise.resolve(p).catch(e => toast(e.message));
+
+/* ---------- screens ---------- */
+function screen() {
+  if (S) return roomScreen();
+  if (server === undefined) return `<h1>Play together</h1><p class="lede" role="status">Looking for the game server…</p>`;
+  if (!server) return `<h1>Play together</h1><div class="msg"><p style="margin:0 0 12px">Online rooms need the game server, and this page cannot reach it right now. Passing one phone around still works in every game.</p><div class="row"><button class="btn ghost small" data-a="recheck">Check again</button><button class="btn ghost small" data-a="demo">See a sample lobby</button></div></div>`;
+  if (busy) return `<h1>Play together</h1><p class="lede" role="status">${esc(busy)}</p>`;
+  return `<h1>Play together</h1>
+  <p class="lede">Everyone plays on their own phone. One person makes a room and shares the four-letter code. Then the host picks the game.</p>
+  <div class="panel"><label class="f">Your name<input class="fld" data-name maxlength="16" value="${esc(form.name)}" placeholder="What should friends call you?" autocomplete="nickname"></label>
+    <div class="row" style="margin-top:14px"><button class="btn" data-a="create">Make a room</button></div>
+    <p class="or">or join a friend's room</p>
+    <div class="join"><input class="fld code" data-code maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" placeholder="CODE" value="${esc(form.code)}"><button class="btn" data-a="join">Join</button></div></div>`;
+}
+function roomScreen() {
+  const host = S.you === S.host, n = S.players.length, g = S.gameId ? meta(S.gameId) : null;
+  const people = S.players.map((p, i) => `<div class="who"><span class="av" style="background:${SEAT[i % SEAT.length]}" aria-hidden="true">${esc([...p.name][0] || "?").toUpperCase()}</span>
+    <span class="nm">${esc(p.name)}${i === S.you ? "<small>you</small>" : ""}${i === S.host ? "<small>host</small>" : ""}</span>
+    <span class="dot ${p.connected ? "on" : ""}" role="img" aria-label="${p.connected ? "online" : "offline"}"></span>
+    ${host && i !== S.you ? `<button class="btn ghost small" data-a="kick" data-seat="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ""}</div>`).join("");
+  const cards = REG.filter(x => x.status === "playable").map(x => {
+    const can = S.available.includes(x.id), sel = S.gameId === x.id, t = x.theme || {};
+    const cap = x.min === x.max ? x.min + " players" : x.min + " to " + x.max + " players";
+    const note = !can ? "Pass the phone only" : cap;
+    return `<button class="gc" role="radio" aria-checked="${sel}" ${can ? "" : 'aria-disabled="true"'} ${host ? "" : 'tabindex="-1"'} ${!host && !sel ? "hidden" : ""} data-a="pick" data-id="${esc(x.id)}" style="background:${t.bg || "#eee"};color:${t.ink || "#111"};--ac:${t.accent || "#999"}">
+      <span class="tick" aria-hidden="true">✓</span><b>${esc(x.name)}</b><small>${esc(note)}</small></button>`; }).join("");
+  let status, canStart = false;
+  if (!S.gameId) status = host ? "Pick a game to start." : "Waiting for " + esc(S.players[S.host].name) + " to pick a game.";
+  else if (n < S.minPlayers) status = esc(g.name) + " needs at least " + S.minPlayers + " players. Waiting for " + (S.minPlayers - n) + " more.";
+  else if (n > S.maxPlayers) status = esc(g.name) + " takes up to " + S.maxPlayers + " players. " + (host ? "Remove " + (n - S.maxPlayers) + " or pick another game." : "The host needs to remove " + (n - S.maxPlayers) + ".");
+  else { canStart = true; status = host ? "Everyone here? Start when you are ready." : "Waiting for " + esc(S.players[S.host].name) + " to start."; }
+  const ro = host && g && g.roomOptions ? `<div class="panel"><h2>Options for ${esc(g.name)}</h2>${g.roomOptions.map(o => `<label class="f">${esc(o.label)}<select class="fld" data-opt="${esc(o.key)}">${o.choices.map(c => `<option value="${esc(c.v)}" ${String((opts[g.id] || {})[o.key] ?? o.choices[0].v) === String(c.v) ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select></label>`).join("")}</div>` : "";
+  return `<h1 style="font-size:clamp(30px,9vw,42px)">${demo ? "Sample lobby" : "Your room"}</h1>
+  ${!live ? '<div class="warn" role="status">Connection lost. Reconnecting…</div>' : ""}
+  <div class="panel codebox"><p class="hint" style="margin:0">Room code</p><div class="code" aria-label="Room code ${S.code.split("").join(" ")}">${esc(S.code)}</div>
+    <p class="hint">Friends open this page, type the code and tap Join.</p>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-a="share">Share invite</button></div></div>
+  <div class="panel"><h2>People (${n} of ${S.roomMax})</h2>${people}</div>
+  <div class="panel"><h2>${host ? "Pick a game" : "The game"}</h2><div class="games" role="radiogroup" aria-label="Game">${cards}</div>
+    <p class="hint" style="margin-top:12px" role="status">${status}</p></div>
+  ${ro}
+  <div class="row">${host ? `<button class="btn" data-a="start" ${canStart ? "" : "disabled"}>${g ? "Start " + esc(g.name) : "Pick a game"}</button>` : ""}<button class="btn ghost" data-a="leave">Leave room</button></div>`;
+}
+function paint() { $("#app").innerHTML = screen(); }
+
+/* ---------- room plumbing ---------- */
+function onSnap(snap) {
+  S = snap;
+  if (S.status !== "lobby" && !demo) { room.close(); location.href = gameUrl(S.gameId, S.code); return; }   // a game is running: go to its page (it shows the table, or the result)
+  paint();
+}
+function attach(r) {
+  room = r; live = true; busy = "";
+  PG.saveSession({ server, code: r.code, token: r.token });
+  try { history.replaceState(null, "", "?room=" + r.code); } catch (e) {}
+  r.subscribe(onSnap);
+  r.onConnection(v => { if (room === r) { live = v; paint(); } });
+  r.onClose(msg => { if (room === r) { toast(msg); drop(); } });
+  onSnap(r.snapshot);
+}
+function drop() {
+  if (room && !demo) room.close();
+  room = null; S = null; busy = ""; demo = false; form.code = "";
+  PG.clearSession(); try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  paint(); window.scrollTo(0, 0);
+}
+async function enter(p) {
+  busy = "Connecting…"; paint();
+  try { attach(await p); } catch (e) { busy = ""; paint(); toast(e.message); }
+}
+function name() { const n = (form.name || "").trim() || "Player"; try { localStorage.setItem(NKEY, n); } catch (e) {} return n; }
+function startDemo() {
+  demo = true;
+  const st = { code: "K7QM", gameId: null, status: "lobby", you: 0, host: 0, minPlayers: null, maxPlayers: null, roomMax: 8, available: ["manor"], options: {},
+    players: [["You", 1], ["Mei", 1], ["Jun", 1], ["Ravi", 0]].map((x, i) => ({ seat: i, name: x[0], connected: !!x[1], left: false })) };
+  const fake = { code: st.code, token: "demo", snapshot: st, subscribe() {}, onConnection() {}, onClose() {}, close() {},
+    select(id) { const g = meta(id); st.gameId = id; st.minPlayers = g.min; st.maxPlayers = g.max; paint(); return Promise.resolve(); },
+    start() { toast("This is a sample lobby, so nothing starts."); return Promise.resolve(); },
+    kick(seat) { st.players.splice(seat, 1); paint(); return Promise.resolve(); },
+    leave() { drop(); return Promise.resolve(); } };
+  room = fake; S = st; paint();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-a]"); if (!a) return;
+  switch (a.dataset.a) {
+    case "create": enter(PG.createRoom({ server, name: name() })); break;
+    case "join": if (!/^[A-Z0-9]{4}$/.test(form.code)) { toast("Type the four-letter room code from your friend."); break; } enter(PG.joinRoom({ server, code: form.code, name: name() })); break;
+    case "recheck": server = undefined; paint(); PG.detectServer().then(b => { server = b; paint(); }); break;
+    case "demo": startDemo(); break;
+    case "pick": if (S.you !== S.host) break; if (a.getAttribute("aria-disabled") === "true") { if (!S.available.includes(a.dataset.id)) toast("That game is pass-the-phone only for now."); break; } guard(room.select(a.dataset.id)); break;
+    case "start": { const o = {}; const g = meta(S.gameId); ((g && g.roomOptions) || []).forEach(x => { o[x.key] = (opts[g.id] || {})[x.key] ?? x.choices[0].v; }); guard(room.start(o)); break; }
+    case "kick": guard(room.kick(+a.dataset.seat)); break;
+    case "leave": { const r = room; if (!demo) r.leave(); drop(); break; }
+    case "share": { const link = location.origin + location.pathname + "?room=" + S.code;
+      if (navigator.share) navigator.share({ title: "Party games", text: "Join my room. Code " + S.code + ".", url: link }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText("Join my room. Code " + S.code + ": " + link).then(() => toast("Invite copied. Paste it to your friends."), () => toast("Share this code: " + S.code));
+      else toast("Share this code: " + S.code); break; }
+  }
+});
+document.addEventListener("input", e => {
+  if (e.target.matches("[data-name]")) form.name = e.target.value;
+  if (e.target.matches("[data-code]")) { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); e.target.value = v; form.code = v; }
+});
+document.addEventListener("change", e => {
+  if (!e.target.matches("[data-opt]") || !S || !S.gameId) return;
+  const g = meta(S.gameId), o = ((g && g.roomOptions) || []).find(x => x.key === e.target.dataset.opt), c = o && o.choices.find(x => String(x.v) === e.target.value);
+  (opts[S.gameId] = opts[S.gameId] || {})[e.target.dataset.opt] = c ? c.v : e.target.value;           // keep the choice's own type (a number stays a number)
+});
+
+/* ---------- start ---------- */
+(async function boot() {
+  paint();
+  try { REG = (window.__GAMES__ || await (await fetch("../games.json", { cache: "no-cache" })).json()).games; } catch (e) { REG = []; }
+  server = await PG.detectServer(); paint();
+  const sess = PG.loadSession();
+  if (server && sess && (!form.code || form.code === sess.code)) {
+    busy = "Reconnecting to your room…"; paint();
+    try { attach(await PG.resumeRoom({ server: sess.server, code: sess.code, token: sess.token })); return; }
+    catch (e) { PG.clearSession(); busy = ""; paint(); toast("Your last room has ended."); }
+  }
+})();
+</script>
+</body>
+</html>

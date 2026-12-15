@@ -169,16 +169,15 @@ let setup = { n: 4, names: ["", "", "", "", "", ""], dice: 1 };
 let nbs = [];
 let online = null;                 // {room, server, snap, live} while playing over the network
 let serverBase;                    // undefined = checking, null = no room server, string = base url
-const RKEY = "party-games.manor.room.v1", NKEY = "party-games.name";
+const RKEY = "party-games.manor.notes.v1";   // my notebook for the current room; the room itself is remembered by the shared lobby session
 ui.busy = ""; ui.hold = false;
 
 /* ---------- storage ---------- */
 function persist() { if (online) return persistRoom(); try { localStorage.setItem(KEY, JSON.stringify({ save: game && !game.isOver() ? game.save() : null, ui: { mode: ui.mode, viewer: ui.viewer, gateFor: ui.gateFor, gateNote: ui.gateNote, showReveal: ui.showReveal }, nbs, setup })); } catch (e) {} }
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
-function persistRoom() { if (!online) return; try { localStorage.setItem(RKEY, JSON.stringify({ server: online.server, code: online.room.code, token: online.room.token, nbs })); } catch (e) {} }
+function persistRoom() { if (!online) return; try { localStorage.setItem(RKEY, JSON.stringify({ code: online.room.code, nbs })); } catch (e) {} }
 function loadRoom() { try { return JSON.parse(localStorage.getItem(RKEY) || "null"); } catch (e) { return null; } }
 let saved = load();
-try { setup.myName = localStorage.getItem(NKEY) || ""; } catch (e) { setup.myName = ""; }
 setup.joinCode = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 if (saved && saved.setup) setup = Object.assign(setup, saved.setup);
 
@@ -214,7 +213,6 @@ function render() {
   const app = $("#app");
   if (ui.mode === "setup") app.innerHTML = renderSetup();
   else if (ui.mode === "gate") app.innerHTML = renderGate();
-  else if (ui.mode === "lobby") app.innerHTML = renderLobby();
   else if (ui.mode === "over") app.innerHTML = renderOver();
   else app.innerHTML = renderPlay();
   if (ui.mode === "play") {
@@ -288,7 +286,7 @@ function renderPlay() {
       <p class="hint">${inRoom ? "You are in the " + zhLine(ROM(inRoom)) + "." : "You are in the hallways."} Other detectives: ${V.players.filter(p => p.index !== V.me).map(p => esc(p.name) + (p.eliminated ? " (out)" : "") + (online && !online.snap.players[p.index].connected ? " (offline)" : "") + ", " + p.handSize + " cards").join("; ")}.</p>
     </section></main>`;
 }
-function setupDiceLabel() { return game.config.options && game.config.options.dice === 2 ? "dice" : "die"; }
+function setupDiceLabel() { return game.config.options && Number(game.config.options.dice) === 2 ? "dice" : "die"; }
 
 function renderDisprove(V) {
   const p = V.pending, s = V.players;
@@ -307,7 +305,7 @@ function renderOver() {
     <div class="card"><h2>The case file</h2><div class="cardfile">${cards.map(c => cardEl(c)).join("")}</div>
       <p style="text-align:center">It was <b>${esc(cardName(sol.suspect))}</b> with the <b>${esc(cardName(sol.weapon))}</b> in the <b>${esc(cardName(sol.room))}</b>.</p></div>
     ${online
-      ? `<div class="row" style="justify-content:flex-start">${online.snap.you === online.snap.host ? '<button data-a="rematch" data-autofocus>Play again in this room</button>' : '<p class="hint" style="margin:0">Waiting for the host to start another game.</p>'}<button class="ghost" data-a="leave">Leave room</button></div>`
+      ? `<div class="row" style="justify-content:flex-start">${online.snap.you === online.snap.host ? '<button data-a="rematch" data-autofocus>Back to the lobby</button>' : '<p class="hint" style="margin:0">Waiting for the host to take everyone back to the lobby.</p>'}<button class="ghost" data-a="leave">Leave room</button></div>`
       : `<div class="row" style="justify-content:flex-start"><button data-a="again" data-autofocus>Same detectives, new mansion</button><button class="ghost" data-a="newsetup">Change players</button></div>`}
     <div class="card" style="margin-top:16px"><h2>The story</h2><ul class="logrow">${V.log.slice().map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></main>`;
 }
@@ -451,30 +449,13 @@ function revealDialog(V) {
 /* ---------- online rooms ---------- */
 function onlineCard() {
   const head = `<h2>Play with friends online 线上对局</h2>`;
+  const s = PG.loadSession();
   if (serverBase === undefined) return `<div class="card">${head}<p class="hint" style="margin:0">Looking for the game server…</p></div>`;
-  if (!serverBase) return `<div class="card">${head}<p class="hint">Online rooms need the game server, and this site is not connected to one yet. Passing the phone works everywhere.</p><div class="row"><button class="ghost" data-a="recheck">Check again</button></div></div>`;
-  if (ui.busy) return `<div class="card">${head}<p class="hint" style="margin:0" role="status">${esc(ui.busy)}</p></div>`;
-  return `<div class="card">${head}
-    <p class="hint">Everyone plays on their own phone. Make a room and send the code, or type the code a friend sent you.</p>
-    <label><small style="color:var(--mut)">Your name</small><input class="fld" data-myname maxlength="16" value="${esc(setup.myName || "")}" placeholder="Detective" autocomplete="nickname"></label>
-    <div class="row" style="margin-top:12px"><button data-a="create">Make a room</button></div>
-    <p class="or">or join a friend's room</p>
-    <div class="join"><input class="fld codein" data-joincode maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" placeholder="CODE" value="${esc(setup.joinCode || "")}"><button data-a="join">Join</button></div></div>`;
+  if (!serverBase) return `<div class="card">${head}<p class="hint" style="margin:0">Online rooms need the game server, and this site is not connected to one yet. Passing the phone works everywhere.</p></div>`;
+  return `<div class="card">${head}<p class="hint">Each friend plays on their own phone. Make a room in the lobby, share the code, then pick Midnight Manor.</p>
+    <div class="row"><a class="back" style="background:var(--gold);color:var(--pink);border-color:var(--gold)" href="${LOBBY}${s ? "?room=" + s.code : ""}">${s ? "Back to your room " + esc(s.code) : "Open the lobby"}</a></div></div>`;
 }
-function shareLink() { return location.origin + location.pathname + "?room=" + online.room.code; }
-function renderLobby() {
-  const S = online.snap, host = S.you === S.host, n = S.players.length, ok = n >= S.minPlayers;
-  const rows = S.players.map((p, i) => { const s = D.SUSPECTS[i];
-    return `<div class="seat">${token(s.id)}<div class="pl"><b>${esc(p.name)}</b>${i === S.you ? " (you)" : ""}${i === S.host ? " · host" : ""}<small>${esc(s.name)} ${esc(s.en)}</small></div><span class="dot ${p.connected ? "on" : ""}" role="img" aria-label="${p.connected ? "online" : "offline"}"></span>${host && i !== S.you ? `<button class="ghost" data-a="kick" data-seat="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ""}</div>`; }).join("");
-  return `<main class="setup"><h1 style="font-size:clamp(30px,9vw,44px);margin-top:18px">子夜深宅 <span class="sub" style="font-size:18px">lobby</span></h1>
-    <div class="card"><h2>Room code</h2><div class="code" aria-label="Room code ${S.code.split("").join(" ")}">${esc(S.code)}</div>
-      <p class="hint" style="text-align:center">Friends open this page, type the code, and tap Join.</p>
-      <div class="row" style="justify-content:center"><button data-a="copylink">Share invite link</button></div></div>
-    <div class="card"><h2>Detectives (${n} of ${S.maxPlayers})</h2>${rows}
-      <p class="hint" style="margin:8px 0 0">${n < S.minPlayers ? "Waiting for at least " + (S.minPlayers - n) + " more." : host ? "Everyone here? Start when you are ready." : "Waiting for " + esc(S.players[S.host].name) + " to start."}</p></div>
-    ${host ? `<div class="card"><h2>Movement</h2><label>Dice per turn <select data-dice><option value="1" ${setup.dice === 1 ? "selected" : ""}>One die (slower, more tunnels)</option><option value="2" ${setup.dice === 2 ? "selected" : ""}>Two dice (faster)</option></select></label></div>` : ""}
-    <div class="row" style="justify-content:flex-start">${host ? `<button data-a="startroom" ${ok ? "" : "disabled"} data-autofocus>Open the case</button>` : ""}<button class="ghost" data-a="leave">Leave room</button></div></main>`;
-}
+const LOBBY = "../../lobby/";
 function onlineWaiting(V) {
   if (!online || V.over) return "";
   const w = V.pending ? V.pending.disprover : V.turn;
@@ -484,11 +465,7 @@ function onlineWaiting(V) {
   return `<p class="hint">Waiting for <b>${esc(who.name)}</b>${off ? " (offline)" : ""}…${last}</p>` +
     (off && S.you === S.host ? `<div class="row" style="margin:0 0 10px"><button class="ghost" data-a="skip">Skip ${esc(who.name)} now</button></div>` : "");
 }
-async function enterRoom(promise, server) {
-  ui.busy = "Connecting…"; render();
-  try { const room = await promise; attach(room, server); }
-  catch (e) { ui.busy = ""; toast(e.message); render(); }
-}
+function goLobby(code) { if (online) online.room.close(); location.replace(LOBBY + "?room=" + encodeURIComponent(code)); }
 function attach(room, server, keepNbs) {
   online = { room, server, snap: null, live: true };
   game = { view: () => online.room.view(), get config() { return { options: online.snap.options || {} }; }, get names() { return online.snap.players.map(p => p.name); }, isOver: () => online.snap.status === "over" };
@@ -496,14 +473,13 @@ function attach(room, server, keepNbs) {
   room.subscribe(onSnap);
   room.onConnection(v => { if (online && online.room === room) { online.live = v; if (ui.mode === "play") render(); } });
   room.onClose(msg => { if (online && online.room === room) { toast(msg); dropRoom(); } });
-  try { history.replaceState(null, "", "?room=" + room.code); } catch (e) {}
   ui.busy = ""; ui.hold = false; ui.mode = "setup";
   onSnap(room.snapshot, [], true);
 }
 function dropRoom() {
   if (online) online.room.close();
   online = null; game = null; nbs = []; ui.mode = "setup"; ui.hold = false; ui.busy = ""; setup.joinCode = "";
-  try { localStorage.removeItem(RKEY); history.replaceState(null, "", location.pathname); } catch (e) {}
+  PG.clearSession(); try { localStorage.removeItem(RKEY); history.replaceState(null, "", location.pathname); } catch (e) {}
   closeModal(); render(); window.scrollTo(0, 0);
 }
 function confirmLeave() {
@@ -521,12 +497,13 @@ function accusationModal(acc, S, done) {
 }
 function settle() {
   ui.hold = false; const s = online && online.snap; if (!s) return;
-  ui.mode = s.status === "lobby" ? "lobby" : s.status === "over" ? "over" : "play"; ui.center = true; render(); window.scrollTo(0, 0);
+  if (s.status === "lobby") return goLobby(s.code);
+  ui.mode = s.status === "over" ? "over" : "play"; ui.center = true; render(); window.scrollTo(0, 0);
 }
 function onSnap(S, events, first) {
   if (!online) return;
   online.snap = S; ui.viewer = S.you;
-  if (S.status === "lobby") { if (ui.mode !== "lobby") { closeModal(); ui.hold = false; } ui.mode = "lobby"; persistRoom(); render(); return; }
+  if (S.status === "lobby" || S.gameId !== "manor") { if (S.status === "lobby" && ui.hold) return; goLobby(S.code); return; }   // the table is over (or the host picked another game): back to the shared lobby
   const V = S.view, fresh = ui.mode !== "play" && ui.mode !== "over";
   if (fresh) { ui.center = true; closeModal(); window.scrollTo(0, 0); }
   if (first && V.reveal) { const nb = nbOf(S.you); if (!nb[V.reveal.card.id]) nb[V.reveal.card.id] = "x"; }
@@ -543,11 +520,13 @@ function onSnap(S, events, first) {
 }
 async function bootOnline() {
   serverBase = await PG.detectServer(); render();
-  const r = loadRoom(), param = setup.joinCode;
-  if (r && (!param || param === r.code)) {
+  const s = PG.loadSession(), param = setup.joinCode;
+  if (param && !(s && s.code === param)) return goLobby(param);          // an invite link for a room this phone has not joined: the lobby handles joining
+  if (s && param) {
     ui.busy = "Reconnecting to your room…"; render();
-    try { attach(await PG.resumeRoom({ server: r.server, code: r.code, token: r.token }), r.server, r.nbs); return; }
-    catch (e) { try { localStorage.removeItem(RKEY); } catch (x) {} ui.busy = ""; toast("Your last room has ended."); render(); }
+    let notes = null; try { notes = JSON.parse(localStorage.getItem(RKEY) || "null"); } catch (e) {}
+    try { attach(await PG.resumeRoom({ server: s.server, code: s.code, token: s.token }), s.server, notes && notes.code === s.code ? notes.nbs : []); return; }
+    catch (e) { PG.clearSession(); ui.busy = ""; toast("That room has ended."); history.replaceState(null, "", location.pathname); render(); }
   }
 }
 
@@ -563,19 +542,8 @@ document.addEventListener("click", e => {
     case "resume": { const g = saved && PG.restoreLocal(E, saved.save); if (!g) { toast("That game could not be restored."); break; } game = g; nbs = saved.nbs || []; Object.assign(ui, saved.ui); ui.mode = "gate"; ui.gateFor = game.view(null).pending ? game.view(null).pending.disprover : game.view(null).turn; ui.gateNote = "Welcome back."; render(); break; }
     case "discard": saved = null; try { localStorage.removeItem(KEY); } catch (x) {} render(); break;
     case "help": helpDialog(); break;
-    case "recheck": serverBase = undefined; render(); PG.detectServer().then(b => { serverBase = b; render(); }); break;
-    case "create": case "join": {
-      const name = (setup.myName || "").trim() || "Detective"; try { localStorage.setItem(NKEY, name); } catch (x) {}
-      if (a.dataset.a === "join" && !/^[A-Z0-9]{4}$/.test(setup.joinCode || "")) { toast("Type the 4-letter room code from your friend."); break; }
-      enterRoom(a.dataset.a === "create" ? PG.createRoom({ server: serverBase, gameId: "manor", name }) : PG.joinRoom({ server: serverBase, code: setup.joinCode, name }), serverBase); break; }
-    case "copylink": { const link = shareLink(), msg = "Join my Midnight Manor game. Room code " + online.room.code + ": " + link;
-      if (navigator.share) navigator.share({ title: "Midnight Manor", text: "Join my Midnight Manor game. Room code " + online.room.code + ".", url: link }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(msg).then(() => toast("Invite copied. Paste it to your friends."), () => toast("Share this code: " + online.room.code));
-      else toast("Share this code: " + online.room.code); break; }
-    case "startroom": online.room.start({ dice: setup.dice }).catch(e => toast(e.message)); break;
-    case "kick": online.room.kick(+a.dataset.seat).catch(e => toast(e.message)); break;
     case "skip": online.room.skip().catch(e => toast(e.message)); break;
-    case "rematch": online.room.rematch().catch(e => toast(e.message)); break;
+    case "rematch": online.room.lobby().catch(e => toast(e.message)); break;
     case "leave": if (online.snap.status === "lobby") { const r = online.room; r.leave(); dropRoom(); } else confirmLeave(); break;
     case "go": { ui.viewer = ui.gateFor; ui.mode = "play"; ui.center = true; persist(); render(); const V = game.view(ui.viewer); if (ui.showReveal && V.reveal) { ui.showReveal = false; revealDialog(V); } else ui.showReveal = false; break; }
     case "roll": act({ type: "roll" }); break;
@@ -595,8 +563,6 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("rect[data-move]")) { e.preventDefault(); act({ type: "move", to: e.target.dataset.move }); } });
 document.addEventListener("input", e => {
   if (e.target.dataset.name != null) setup.names[+e.target.dataset.name] = e.target.value;
-  if (e.target.matches("[data-myname]")) setup.myName = e.target.value;
-  if (e.target.matches("[data-joincode]")) { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); e.target.value = v; setup.joinCode = v; }
 });
 document.addEventListener("change", e => { if (e.target.matches("[data-dice]")) setup.dice = +e.target.value; });
 

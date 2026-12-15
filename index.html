@@ -32,6 +32,9 @@
   .hero{display:grid; gap:18px}
   .hero h1{margin:0; max-width:14ch; font:500 clamp(40px,8vw,84px)/.98 var(--display); letter-spacing:-.02em; text-wrap:balance}
   .hero p{margin:0; font-size:18px; color:var(--ink-soft); max-width:48ch}
+  .together{display:inline-flex; align-items:center; width:fit-content; min-height:46px; padding:0 22px; border:1px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-weight:600; font-size:16px}
+  .together:hover{background:var(--ink); color:#fff}
+  .together:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
   .filter{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding-top:6px}
   .filter span{font-weight:600; font-size:14px}
   .seg{display:flex; border:1px solid var(--rail); border-radius:999px; padding:3px}
@@ -127,6 +130,7 @@
   <section class="hero">
     <h1>Pick a game. Pass the phone.</h1>
     <p>Short games for a table of friends. One phone is enough, and there is nothing to sign up for.</p>
+    <a class="together" href="lobby/">Friends on their own phones? Make a room</a>
     <div class="filter" role="group" aria-label="How many people are playing">
       <span>People at the table</span>
       <div class="seg" id="seg">

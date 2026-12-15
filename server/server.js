@@ -12,7 +12,8 @@
 
    API (all JSON; `token` is the secret a player gets when they create or join):
      GET  /api/health                      -> { ok, games: [ids with an engine] }
-     POST /api/rooms        { gameId, name }            -> { code, token, seat }
+     POST /api/rooms        { name, gameId? }           -> { code, token, seat }     a room is a group of friends; the game is optional here
+     POST /api/rooms/:code/select { token, gameId }     host only, lobby only: pick (or change) the game
      POST /api/rooms/:code/join   { name }              -> { code, token, seat }
      GET  /api/rooms/:code/stream?token=...             Server-Sent Events: a `state` event with your snapshot on connect and after every change
      POST /api/rooms/:code/start  { token, options }    host only, lobby -> playing
@@ -20,7 +21,7 @@
      POST /api/rooms/:code/leave  { token }
      POST /api/rooms/:code/kick   { token, seat }       host only, lobby only
      POST /api/rooms/:code/skip   { token }             host only: play the default move for whoever the game is waiting on
-     POST /api/rooms/:code/rematch { token }            host only, game over -> lobby with the same players
+     POST /api/rooms/:code/lobby  { token }             host only, game over -> back to the lobby with the same players (alias: /rematch)
    Errors are { error: "plain sentence" } with a 4xx status. */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto"), url = require("url");
@@ -28,7 +29,7 @@ const http = require("http"), fs = require("fs"), path = require("path"), crypto
 const ROOT = path.join(__dirname, "..");
 const PORT = +process.env.PORT || 8787;
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
-const MAX_ROOMS = 500, MAX_BODY = 16 * 1024;
+const MAX_ROOMS = 500, MAX_BODY = 16 * 1024, ROOM_MAX = 8;   // ROOM_MAX: people in one room; each game then sets its own min/max at start
 const AFK_MS = 25 * 1000;                 // a disconnected player is auto-played after this long
 const LOBBY_TTL = 60 * 60 * 1000, GAME_TTL = 6 * 60 * 60 * 1000;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -62,10 +63,11 @@ function seatOf(room, tok) { const i = room.players.findIndex(p => p.token === t
 function getRoom(code) { const r = rooms.get(String(code || "").toUpperCase()); if (!r) bad("That room code does not exist. Check it with your friend.", 404); return r; }
 
 function snapshot(room, seat) {
-  const E = room.engine;
+  const E = room.engine;                                // null until the host picks a game
   return {
     code: room.code, gameId: room.gameId, status: room.status, seq: room.seq,
-    you: seat, host: room.host, minPlayers: E.minPlayers, maxPlayers: E.maxPlayers,
+    you: seat, host: room.host, minPlayers: E ? E.minPlayers : null, maxPlayers: E ? E.maxPlayers : null,
+    roomMax: ROOM_MAX, available: listGames(),
     options: room.options || {},
     players: room.players.map((p, i) => ({ seat: i, name: p.name, connected: connected(p) && !p.left, left: p.left })),
     view: room.status === "lobby" ? null : E.view(room.state, seat)
@@ -86,17 +88,17 @@ function bump(room) { room.seq++; }
 /* ---------- API handlers ---------- */
 function createRoom(b, ip) {
   if (rooms.size >= MAX_ROOMS) bad("The server is full right now. Try again in a few minutes.", 503);
-  const engine = engineFor(b.gameId);
-  if (!engine) bad("That game is not available online yet.");
+  let engine = null;                                    // the game is optional here: a room is a group of friends first, and the host picks the game in the lobby
+  if (b.gameId != null) { engine = engineFor(b.gameId); if (!engine) bad("That game is not available online yet."); }
   const p = makePlayer(cleanName(b.name, "Host"));
-  const room = { code: newCode(), gameId: b.gameId, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, seq: 0, created: now(), updated: now(), lastEvents: [] };
+  const room = { code: newCode(), gameId: engine ? b.gameId : null, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, seq: 0, created: now(), updated: now(), lastEvents: [] };
   rooms.set(room.code, room);
   return { code: room.code, token: p.token, seat: 0 };
 }
 function joinRoom(code, b) {
   const room = getRoom(code);
-  if (room.status !== "lobby") bad("That game has already started. Ask your friend to start a new room.");
-  if (room.players.length >= room.engine.maxPlayers) bad("That room is full.");
+  if (room.status !== "lobby") bad("A game is already running in that room. Wait for it to finish, or ask your friend to make a new room.");
+  if (room.players.length >= ROOM_MAX) bad("That room is full.");
   const name = cleanName(b.name, "Player " + (room.players.length + 1));
   if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) bad("Someone in this room already uses that name. Pick another.");
   const p = makePlayer(name);
@@ -109,13 +111,25 @@ function startRoom(code, b) {
   if (seat !== room.host) bad("Only the host can start the game.", 403);
   if (room.status !== "lobby") bad("The game has already started.");
   const E = room.engine, n = room.players.length;
+  if (!E) bad("Pick a game first.");
   if (n < E.minPlayers) bad("This game needs at least " + E.minPlayers + " players.");
+  if (n > E.maxPlayers) bad("This game takes at most " + E.maxPlayers + " players. Remove " + (n - E.maxPlayers) + " or pick another game.");
   const options = {};                                   // only the options a game lists as safe for hosts; never the seed
   (E.onlineOptions || []).forEach(k => { if (b.options && typeof b.options === "object" && b.options[k] != null) options[k] = b.options[k]; });
   room.options = options;
   try { room.state = E.newGame({ players: n, names: room.players.map(p => p.name), options }, rng); } catch (e) { bad(e.message); }
   room.status = "playing"; room.players.forEach(p => { p.left = false; }); bump(room);
   broadcast(room, [{ type: "started" }], seat);
+  return { ok: true };
+}
+function selectGame(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token);
+  if (seat !== room.host) bad("Only the host can pick the game.", 403);
+  if (room.status !== "lobby") bad("Finish or leave the current game first.");
+  const engine = engineFor(b.gameId);
+  if (!engine) bad("That game is not available online yet.");
+  room.gameId = b.gameId; room.engine = engine; room.options = {}; bump(room);
+  broadcast(room);
   return { ok: true };
 }
 function actRoom(code, b) {
@@ -179,7 +193,7 @@ function skipRoom(code, b) {
 }
 function rematchRoom(code, b) {
   const room = getRoom(code), seat = seatOf(room, b.token);
-  if (seat !== room.host) bad("Only the host can start a rematch.", 403);
+  if (seat !== room.host) bad("Only the host can take the room back to the lobby.", 403);
   if (room.status !== "over") bad("The game is not over yet.");
   room.players = room.players.filter(p => !p.left);
   room.host = Math.max(0, room.players.findIndex(p => p.token === b.token));
@@ -228,7 +242,7 @@ async function handleApi(req, res, u) {
     const b = await readBody(req);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
-    const h = { join: joinRoom, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, rematch: rematchRoom }[parts[3]];
+    const h = { join: joinRoom, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
     if (!h) bad("Not found.", 404);
     return json(res, 200, h(code, b));
   } catch (e) {

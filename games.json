@@ -45,7 +45,24 @@
       "brief": "games/manor/BRIEF.md",
       "pitch": "A murder at midnight in a lantern-lit garden mansion. The house is rebuilt every game: search its halls, question your friends with clever guesses, and name who did it, with what, and where.",
       "modes": [
-        "pass"
+        "pass",
+        "room"
+      ],
+      "roomOptions": [
+        {
+          "key": "dice",
+          "label": "Dice per turn",
+          "choices": [
+            {
+              "v": 1,
+              "label": "One die (slower, more tunnels)"
+            },
+            {
+              "v": 2,
+              "label": "Two dice (faster)"
+            }
+          ]
+        }
       ],
       "theme": {
         "name": "Lacquer and lantern",

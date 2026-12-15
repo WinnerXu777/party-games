@@ -48,7 +48,19 @@ game.view(p)  game.actions(p)  game.act(p, action)  game.subscribe(fn)  game.isO
 - `waitingOn(state) -> [seat]`: who the game is waiting for right now.
 - `autoplay(state, seat) -> action | null`: the default move for a player who is offline or has left, so nobody is stuck. The server plays it after about 25 seconds, or when the host taps Skip.
 
-A game is available online when `games/<id>/engine.js` exists and the page uses the room transport. Midnight Manor is the reference (`games/manor/index.html`, "online rooms" section).
+A game is available online when `games/<id>/engine.js` exists and its page follows the room (below). Midnight Manor is the reference (`games/manor/index.html`, "online rooms" section).
+
+### The shared lobby (`lobby/index.html`)
+
+A room is a group of friends first; the game is picked inside it. The lobby owns make/join, the code and invite link, the people list, the game picker (from `games.json`: a game is pickable online when the server has its `engine.js`) and Start. Per-game host options come from `roomOptions` in `games.json` (`[{key, label, choices:[{v,label}]}]`, and the engine lists the same keys in `onlineOptions`).
+
+When the host starts, every phone is sent to the game's page with `?room=CODE`. A game page in room mode must:
+
+1. Read `PartyGames.loadSession()` (shared with the lobby). If `?room=` has no matching session, send the visitor to `../../lobby/?room=CODE` to join.
+2. `PartyGames.resumeRoom(session)`, render only from `room.view()`, send moves with `room.act(action)`.
+3. When the snapshot's `status` is `"lobby"` (or `gameId` is not this game), call `room.close()` and go to `../../lobby/?room=CODE`.
+4. On game over, show the result; the host gets a "Back to the lobby" button that calls `room.lobby()`; everyone else waits and is carried back by rule 3.
+5. Offer Leave (`room.leave()` then `PartyGames.clearSession()`).
 
 ## Pass-the-phone rules
 

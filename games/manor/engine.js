@@ -284,7 +284,7 @@
         if (s.rolled) fail("You already rolled this turn.");
         if (s.suggested) fail("You cannot roll after making a suggestion.");
         const dice = [];
-        for (let i = 0; i < (s.options.dice === 2 ? 2 : 1); i++) dice.push(1 + Math.floor(rng() * 6));
+        for (let i = 0; i < (Number(s.options.dice) === 2 ? 2 : 1); i++) dice.push(1 + Math.floor(rng() * 6));
         const total = dice.reduce((a, b) => a + b, 0);
         s.rolled = true; s.dice = dice; s.roll = total;
         s.reach = reachable(s, p, total);

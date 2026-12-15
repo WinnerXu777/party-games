@@ -122,6 +122,35 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual((await call("POST", "/api/rooms/" + code + "/act", { token: C.token, action: { type: "roll" } })).status, 403);   // kicked: no longer in room
     await call("POST", "/api/rooms/" + code + "/leave", { token: A.token });
   });
+  await test("platform room: created without a game, host picks it, others cannot", async () => {
+    const R = (await call("POST", "/api/rooms", { name: "Host" })).body, G = (await call("POST", "/api/rooms/" + R.code + "/join", { name: "Gus" })).body;
+    const s = await stream(R.code, R.token); await until(s, x => x.players.length === 2);
+    assert.strictEqual(s.last.gameId, null); assert.strictEqual(s.last.minPlayers, null); assert(s.last.available.includes("manor")); assert.strictEqual(s.last.roomMax, 8);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token })).status, 400);                 // pick a game first
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/select", { token: G.token, gameId: "manor" })).status, 403);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/select", { token: R.token, gameId: "../x" })).status, 400);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/select", { token: R.token, gameId: "manor" })).status, 200);
+    const st = await until(s, x => x.gameId === "manor"); assert.strictEqual(st.minPlayers, 2); assert.strictEqual(st.maxPlayers, 6);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token })).status, 200);
+    await until(s, x => x.status === "playing");
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/select", { token: R.token, gameId: "manor" })).status, 400);   // not mid-game
+    const sol = rooms.get(R.code).state.solution;
+    await call("POST", "/api/rooms/" + R.code + "/act", { token: R.token, action: { type: "accuse", suspect: sol.suspect, weapon: sol.weapon, room: sol.room } });
+    await until(s, x => x.status === "over");
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/lobby", { token: G.token })).status, 403);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/lobby", { token: R.token })).status, 200);
+    const back = await until(s, x => x.status === "lobby"); assert.strictEqual(back.players.length, 2); assert.strictEqual(back.gameId, "manor"); assert.strictEqual(back.view, null);
+    s.close();
+  });
+  await test("room holds 8 people; a game that takes fewer cannot start with too many", async () => {
+    const R = (await call("POST", "/api/rooms", { name: "P0", gameId: "manor" })).body;
+    for (let i = 1; i < 8; i++) assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/join", { name: "P" + i })).status, 200);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/join", { name: "P8" })).status, 400);
+    const r = await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token });
+    assert.strictEqual(r.status, 400); assert(/at most 6/.test(r.body.error));
+    await call("POST", "/api/rooms/" + R.code + "/kick", { token: R.token, seat: 7 }); await call("POST", "/api/rooms/" + R.code + "/kick", { token: R.token, seat: 6 });
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token })).status, 200);
+  });
   await test("bad json and oversized bodies handled", async () => {
     const r = await new Promise(res => { const req = http.request(base + "/api/rooms", { method: "POST" }, x => { let s = ""; x.on("data", c => s += c); x.on("end", () => res({ status: x.statusCode })); }); req.end("{nope"); });
     assert.strictEqual(r.status, 400);

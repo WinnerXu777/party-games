@@ -53,12 +53,12 @@ Two collaborators build the games: Antigravity makes the art and the frontend of
 
 ## Online rooms (friends on separate phones)
 
-`server/server.js` is a small Node server (no dependencies) that keeps each room's real game state and sends every phone only its own view. Friends open the game, one makes a room, the rest type the 4-letter code or tap the invite link.
+`server/server.js` is a small Node server (no dependencies) that keeps each room's real game state and sends every phone only its own view. Rooms live at the platform level: friends open the shared lobby (`/lobby/`), one makes a room, the rest type the 4-letter code or tap the invite link, and the host picks which game to play. After a game the room goes back to the lobby with the same people, so the group can pick another.
 
 ```
 node server/server.js          # http://localhost:8787 serves the site and the rooms (PORT=... to change)
 node server/test-server.js     # server tests
 ```
 
-It needs a host that keeps one Node process running (Fly, Render, Railway; the `Dockerfile` works on all of them). Vercel hosts the static pages only. To use a separate room server, set `window.PARTY_SERVER = "https://your-server"` in `platform/config.js` (and `ALLOWED_ORIGIN` on the server). Without a reachable server the game shows "online rooms are not connected yet" and pass-the-phone still works. Rooms live in memory, so a server restart ends running games. Playable online today: Midnight Manor.
+It needs a host that keeps one Node process running (Fly, Render, Railway; the `Dockerfile` works on all of them). Vercel hosts the static pages only. To use a separate room server, set `window.PARTY_SERVER = "https://your-server"` in `platform/config.js` (and `ALLOWED_ORIGIN` on the server). Without a reachable server the game shows "online rooms are not connected yet" and pass-the-phone still works. Rooms live in memory, so a server restart ends running games. Playable online today: Midnight Manor. Other games join once they have a rules engine (`games/<id>/engine.js`); see `docs/game-contract.md`.
 - Every game gets its own name, art and content; only classic mechanics are reused.

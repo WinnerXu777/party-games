@@ -67,14 +67,17 @@
         onClose(fn) { closers.add(fn); },
         onConnection(fn) { conns.add(fn); },      // fn(true|false): stream connected / lost and retrying
         act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
+        select: gameId => roomCall(server, "/api/rooms/" + info.code + "/select", { token: info.token, gameId }),   // host only, lobby only
         start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
         kick: seat => roomCall(server, "/api/rooms/" + info.code + "/kick", { token: info.token, seat }),
         skip: () => roomCall(server, "/api/rooms/" + info.code + "/skip", { token: info.token }),
-        rematch: () => roomCall(server, "/api/rooms/" + info.code + "/rematch", { token: info.token }),
+        lobby: () => roomCall(server, "/api/rooms/" + info.code + "/lobby", { token: info.token }),          // host only: back to the lobby after a game
+        rematch: () => roomCall(server, "/api/rooms/" + info.code + "/lobby", { token: info.token }),
         leave() { const p = roomCall(server, "/api/rooms/" + info.code + "/leave", { token: info.token }).catch(() => {}); room.close(); return p; },
         close() { closed = true; if (es) es.close(); }
       };
       es = new EventSource(server + "/api/rooms/" + info.code + "/stream?token=" + info.token);
+      if (root.addEventListener) root.addEventListener("pagehide", () => { closed = true; });   // leaving the page aborts the stream: that is not "the room closed"
       const tm = setTimeout(() => { if (!done) { done = true; closed = true; es.close(); reject(new Error("Could not reach the game server. Check your connection and try again.")); } }, 10000);
       es.onopen = () => conns.forEach(f => f(true));
       es.addEventListener("state", ev => {
@@ -87,10 +90,14 @@
       es.onerror = () => {
         if (es.readyState !== 2) conns.forEach(f => f(false));
         if (es.readyState === 2 && !closed) {
-          clearTimeout(tm);            // the browser gave up: the room is gone or the token is no longer valid
-          closed = true;
-          if (!done) { done = true; reject(new Error("That room is gone or the link is no longer valid.")); }
-          else closers.forEach(f => f("The room has closed."));
+          // The browser gave up: the room is gone or the token is no longer valid. Wait a moment before saying so:
+          // a page that is being left or reloaded gets this error too, and must not act on it (its timers never run).
+          setTimeout(() => {
+            if (closed) return;
+            clearTimeout(tm); closed = true;
+            if (!done) { done = true; reject(new Error("That room is gone or the link is no longer valid.")); }
+            else closers.forEach(f => f("The room has closed."));
+          }, 600);
         }
       };
     });
@@ -111,17 +118,22 @@
        const room = await PartyGames.createRoom({server: base, gameId: "manor", name: "Ann"});   // or joinRoom({server, code, name}) / resumeRoom({server, code, token})
        room.subscribe((snap, events) => render(snap));          // snap = {code, status:"lobby"|"playing"|"over", you, host, players[], view, ...}
        await room.act({type: "roll"});                          // rejects with Error(message) when illegal
-       room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.rematch(); room.close();
+       room.select("manor"); room.start({dice: 1}); room.leave(); room.kick(seat); room.skip(); room.lobby(); room.close();
+       A room is a group of friends first: createRoom needs no gameId, the host picks the game with room.select(id), and room.lobby() brings everyone back after a game.
        room.view() is the engine's view for THIS seat only; the server never sends anyone else's hidden information. */
     async detectServer() {
-      const tries = [];
-      if (root.PARTY_SERVER) tries.push(String(root.PARTY_SERVER).replace(/\/+$/, ""));
+      const tries = [];                                  // the server that served this page first (local dev, or a single-host deploy), then the configured one
       if (root.location && /^https?:/.test(root.location.protocol)) tries.push("");
+      if (root.PARTY_SERVER) tries.push(String(root.PARTY_SERVER).replace(/\/+$/, ""));
       for (const base of tries) {
         try { const r = await fetch(base + "/api/health", { cache: "no-store" }); if (r.ok) { const j = await r.json(); if (j && j.ok) return base || root.location.origin; } } catch (e) {}
       }
       return null;
     },
+    /* The room you are in is remembered on this phone so the lobby page and every game page share it. */
+    saveSession(s) { try { localStorage.setItem("party-games.room.v1", JSON.stringify({ server: s.server, code: s.code, token: s.token })); } catch (e) {} },
+    loadSession() { try { const s = JSON.parse(localStorage.getItem("party-games.room.v1") || "null"); return s && s.code && s.token && s.server ? s : null; } catch (e) { return null; } },
+    clearSession() { try { localStorage.removeItem("party-games.room.v1"); } catch (e) {} },
     createRoom(o) { return roomCall(o.server, "/api/rooms", { gameId: o.gameId, name: o.name }).then(r => connect(o.server, r)); },
     joinRoom(o) { return roomCall(o.server, "/api/rooms/" + encodeURIComponent(String(o.code || "").trim().toUpperCase()) + "/join", { name: o.name }).then(r => connect(o.server, r)); },
     resumeRoom(o) { return connect(o.server, { code: o.code, token: o.token, seat: null }); },
