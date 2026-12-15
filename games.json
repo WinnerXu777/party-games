@@ -1078,6 +1078,46 @@
       "hidden": true
     },
     {
+      "id": "ridgeleap",
+      "name": "Ridge Leap",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/ridgeleap/",
+      "brief": "games/ridgeleap/BRIEF.md",
+      "pitch": "A little hopper runs by itself across floating sky islands at dawn. One thumb, one control: press to hop, keep pressing to hop higher and farther. Land in the middle of every island, grab the stars over the gaps, keep your three feathers. Everyone hops the same sky at the same time; the highest score wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#3A2A5C",
+        "ink": "#FFEFD6",
+        "accent": "#FF8A5B"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Race length",
+          "choices": [
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
+      "hidden": true
+    },
+    {
       "id": "skull",
       "name": "Thorn & Bloom",
       "min": 3,
