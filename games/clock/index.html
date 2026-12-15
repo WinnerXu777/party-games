@@ -406,6 +406,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script>
 (function () {
@@ -420,6 +421,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let names = ["Lukas", "Nadia", "Kenji", "Sora"];
   let options = { targetScore: 5, fadeAfterMs: 2000, minTargetMs: 4000, maxTargetMs: 12000 };
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let game = null;
   let fixtureMode = false;
   let fixturePhase = null;
@@ -539,6 +542,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function getActiveView() {
     if (fixtureMode && fixtureData) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     return game.view(typeof pub.turn === "number" ? pub.turn : 0);
   }
@@ -552,6 +556,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
     if (!game) return;
+    if (inGameRoom()) { game.act(game.me, action); return; }
     try {
       const events = game.act(p, action);
       saveLocal();
@@ -669,6 +674,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const pCount = (v.scores || names).length;
     const pname = i => (game ? game.names[i] : names[i]) || ("Player " + (i + 1));
     $pill.textContent = `Round ${v.round || 1} · ${v.phase}`;
+    const room = inGameRoom(), mine = !room || v.turn === v.me;
 
     if (v.phase === "ready") {
       resetStopwatch();
@@ -690,9 +696,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
                 ${(v.done && v.done[i]) ? "✓ " : ""}${esc(pname(i))} (${v.scores[i]})
               </span>`).join("")}
           </div>
-          <button class="full" id="btnReady">I'm ${esc(pname(active))} — Take the Clock</button>
+          ${mine ? `<button class="full" id="btnReady">${room ? "Take the Clock" : "I'm " + esc(pname(active)) + " — Take the Clock"}</button>` : `<p class="small muted">Waiting for ${esc(pname(active))} to take the clock…</p>`}
         </div>`;
-      document.getElementById("btnReady").onclick = () => { sfx.pusher(); doAct(active, { type: "beginTurn" }); };
+      const rb = document.getElementById("btnReady");
+      if (rb) rb.onclick = () => { sfx.pusher(); doAct(active, { type: "beginTurn" }); };
+      return;
+    }
+
+    if (v.phase === "turn" && !mine) {
+      const active = v.turn || 0;
+      $app.innerHTML = `<div class="card center"><span class="pill">Round ${v.round}</span><h2 style="font-size:26px;margin:10px 0 4px">${esc(pname(active))} is counting…</h2><p class="small muted" style="margin:0">Target <strong style="color:var(--ink)">${fmtSec(v.targetMs)}</strong>. Times are shown when everyone has gone.</p></div>`;
       return;
     }
 
@@ -852,9 +865,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>`).join("")}
         </div>
 
-        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>`;
+        ${room && isOver ? "" : `<button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>`}`;
 
-      document.getElementById("btnNext").onclick = () => {
+      const nb = document.getElementById("btnNext");
+      if (nb) nb.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); render(); }
         else if (isOver) { fixtureMode = false; fixtureData = null; render(); }
         else doAct(0, { type: "next" });
@@ -887,11 +901,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
   document.getElementById("btnRestart").onclick = () => {
+    if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
     resetStopwatch(); clearLocal(); game = null; fixtureMode = false; fixtureData = null;
     closeSheet("settingsSheet"); render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "clock") {
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "clock") {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
@@ -901,7 +916,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "clock" && window.RoomShell &&
+    RoomShell.boot("clock", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { (ev || []).forEach(e => { if (e.type === "roundScored" && e.bullseye) sfx.bullseye(); }); resetStopwatch(); render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>

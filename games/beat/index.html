@@ -356,6 +356,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script>
 (function () {
@@ -379,6 +380,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let names = ["Zoe", "Devon", "Mika", "Toby"];
   let options = { lives: 1, startLength: 1, bpm: 120 };
+  const roomMode = new URLSearchParams(location.search).has("room");
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let game = null;
   let fixtureMode = false;
   let fixturePhase = null;
@@ -551,6 +554,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function getActiveView() {
     if (fixtureMode && fixtureData) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     return game.view(typeof pub.turn === "number" ? pub.turn : 0);
   }
@@ -601,6 +605,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
     if (!game) return;
+    if (inGameRoom()) { game.act(game.me, action); return; }
     try {
       const events = game.act(p, action);
       saveLocal();
@@ -750,6 +755,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const pname = i => (game ? game.names[i] : names[i]) || ("Player " + (i + 1));
     const seq = v.sequence || [];
     const active = v.turn || 0;
+    const room = inGameRoom(), mine = !room || v.turn === v.me;
     $pill.textContent = `Beat ${seq.length} · ${v.phase}`;
 
     const rosterHtml = `
@@ -790,10 +796,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <span class="led extend ${extending ? "ready" : ""}" title="Add +1 new pad"></span>
           </div>
 
-          ${padGridHtml(!isEcho)}
+          ${padGridHtml(!isEcho || !mine)}
         </div>
 
-        ${!isEcho
+        ${!mine
+          ? `<p class="small muted center">${esc(pname(active))} is ${isEcho ? "echoing the beat…" : "listening…"} You can press Play to hear it too.</p>`
+          : !isEcho
           ? `<button class="full" id="btnStartEcho">I Heard It — Echo &amp; Extend!</button>`
           : `<p class="small muted center">${extending ? "Awesome! Tap any of the 6 pads to add a new beat for the next player." : "Tap the pads in the exact order you heard."}</p>`}
       `;
@@ -801,8 +809,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       if (!isEcho) {
         const rep = document.getElementById("btnReplay");
         rep.onclick = () => playSequence(seq, v.bpm);
-        document.getElementById("btnStartEcho").onclick = () => { stopPlayback(); doAct(active, { type: "startEcho" }); };
-      } else {
+        const se = document.getElementById("btnStartEcho");
+        if (se) se.onclick = () => { stopPlayback(); doAct(active, { type: "startEcho" }); };
+      } else if (mine) {
         $app.querySelectorAll(".synth-pad").forEach(btn => {
           btn.onclick = () => {
             const padId = +btn.dataset.pad;
@@ -867,9 +876,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           ${padGridHtml(true)}
         </div>
 
-        <button class="full" id="btnPlayAgain">New Synth Session</button>`;
+        ${room ? "" : `<button class="full" id="btnPlayAgain">New Synth Session</button>`}`;
       document.getElementById("btnPlayWin").onclick = () => playSequence(seq, v.bpm);
-      document.getElementById("btnPlayAgain").onclick = () => {
+      const again = document.getElementById("btnPlayAgain");
+      if (again) again.onclick = () => {
         stopPlayback();
         if (game) { game.restart(); saveLocal(); render(); }
         else { fixtureMode = false; fixtureData = null; render(); }
@@ -902,11 +912,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
   document.getElementById("btnRestart").onclick = () => {
+    if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
     stopPlayback(); clearLocal(); game = null; fixtureMode = false; fixtureData = null;
     closeSheet("settingsSheet"); render();
   };
 
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "beat") {
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "beat") {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
@@ -916,7 +927,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "beat" && window.RoomShell &&
+    RoomShell.boot("beat", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => {
+      (ev || []).forEach(e => { if (e.player !== g.me) { if (e.type === "padHit") { playPadSound(e.pad); } if (e.type === "beatExtended") playExtendChime(); if (e.type === "padMissed") playMissBuzz(); } else if (e.type === "padMissed") playMissBuzz(); else if (e.type === "beatExtended") playExtendChime(); });
+      render(); }); render(); });
+  if (!inRoom) render();
 })();
 </script>
 </body>

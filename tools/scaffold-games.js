@@ -792,6 +792,8 @@ function main() {
   }
   /* a game is playable when its page and its rules engine both exist, and it is a room game when its page follows the room (platform/room-shell.js) */
   const ROOM_OPTIONS = {
+    clock: [{key: "targetScore", label: "Points to win", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 8, label: "8 (long)"}]}, {key: "fadeAfterMs", label: "Dial fades after", choices: [{v: 2000, label: "2 seconds"}, {v: 1000, label: "1 second (hard)"}, {v: 3000, label: "3 seconds (easy)"}]}],
+    beat: [{key: "lives", label: "Lives each", choices: [{v: 1, label: "1 (sudden death)"}, {v: 2, label: "2"}, {v: 3, label: "3 (relaxed)"}]}, {key: "bpm", label: "Tempo", choices: [{v: 120, label: "Medium"}, {v: 90, label: "Slow"}, {v: 150, label: "Fast"}]}],
     auction: [{key: "rounds", label: "Lots", choices: [{v: 8, label: "8 lots"}, {v: 6, label: "6 lots (quick)"}, {v: 10, label: "10 lots"}, {v: 12, label: "12 lots (long)"}]}, {key: "startingCoins", label: "Starting coins", choices: [{v: 100, label: "100"}, {v: 60, label: "60 (tight)"}, {v: 150, label: "150 (loose)"}]}],
     blind: [{key: "hintTokens", label: "Hint tokens", choices: [{v: 8, label: "8 (classic)"}, {v: 6, label: "6 (harder)"}, {v: 4, label: "4 (hard)"}]}, {key: "fuses", label: "Fuses", choices: [{v: 3, label: "3 (classic)"}, {v: 2, label: "2 (risky)"}]}],
     timeline: [{key: "lives", label: "Lives each", choices: [{v: 2, label: "2 (hard)"}, {v: 3, label: "3"}, {v: 4, label: "4 (relaxed)"}]}, {key: "targetScore", label: "Points to win", choices: [{v: 6, label: "6"}, {v: 8, label: "8"}, {v: 12, label: "12"}]}]

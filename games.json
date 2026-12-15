@@ -624,13 +624,52 @@
       "brief": "games/beat/BRIEF.md",
       "pitch": "A Simon-says 1980s pocket drum & synth machine: 6 glowing neon pads play a beat sequence; the active player repeats the sequence from memory and taps one new pad to extend the groove for the next player.",
       "modes": [
-        "pass"
+        "pass",
+        "room"
       ],
       "theme": {
         "bg": "#1A1025",
         "ink": "#F4F1FF",
         "accent": "#00F5D4"
       },
+      "roomOptions": [
+        {
+          "key": "lives",
+          "label": "Lives each",
+          "choices": [
+            {
+              "v": 1,
+              "label": "1 (sudden death)"
+            },
+            {
+              "v": 2,
+              "label": "2"
+            },
+            {
+              "v": 3,
+              "label": "3 (relaxed)"
+            }
+          ]
+        },
+        {
+          "key": "bpm",
+          "label": "Tempo",
+          "choices": [
+            {
+              "v": 120,
+              "label": "Medium"
+            },
+            {
+              "v": 90,
+              "label": "Slow"
+            },
+            {
+              "v": 150,
+              "label": "Fast"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/beat/generated/cover.png",
       "hidden": true
     },
@@ -664,13 +703,52 @@
       "brief": "games/clock/BRIEF.md",
       "pitch": "A target duration appears (e.g. 7.00s). Tap Start, watch the Swiss chronograph fade invisible after 2 seconds, and tap Stop as close to the target as possible. Closest wins the round.",
       "modes": [
-        "pass"
+        "pass",
+        "room"
       ],
       "theme": {
         "bg": "#161A1E",
         "ink": "#F2F4F7",
         "accent": "#E63946"
       },
+      "roomOptions": [
+        {
+          "key": "targetScore",
+          "label": "Points to win",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5"
+            },
+            {
+              "v": 3,
+              "label": "3 (quick)"
+            },
+            {
+              "v": 8,
+              "label": "8 (long)"
+            }
+          ]
+        },
+        {
+          "key": "fadeAfterMs",
+          "label": "Dial fades after",
+          "choices": [
+            {
+              "v": 2000,
+              "label": "2 seconds"
+            },
+            {
+              "v": 1000,
+              "label": "1 second (hard)"
+            },
+            {
+              "v": 3000,
+              "label": "3 seconds (easy)"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/clock/generated/cover.png",
       "hidden": true
     },
