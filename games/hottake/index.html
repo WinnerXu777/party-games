@@ -556,6 +556,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/takes.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
@@ -594,7 +596,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); }
   };
 
+  const roomMode = new URLSearchParams(location.search).has("room");
   let game = null;
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let names = ["Maya", "Leo", "Sam", "Nora", "Kai"];
   let options = { pack: "all", rounds: 8 };
   let fixtureMode = false;
@@ -638,7 +642,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function saveLocal() {
-    if (!game) return;
+    if (!game || inGameRoom()) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
 
@@ -655,6 +659,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "lock") {
       const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
@@ -680,6 +685,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const idx = PHASES.indexOf(fixturePhase);
       const next = PHASES[(idx + 1) % PHASES.length];
       loadFixture(next);
+      return;
+    }
+    if (inGameRoom()) {
+      selStance = null;
+      selPredict = null;
+      game.act(game.me, action);
+      render();
       return;
     }
     try {
@@ -830,8 +842,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     };
   }
 
-  function renderTake(v) {
+  function renderTake(v, pNames) {
     $pill.textContent = `TAKE ${v.round}/${v.totalRounds}`;
+    const canAdvance = !inGameRoom() || game.me === 0;
     $app.innerHTML = `
       <div class="take-stage">
         <span class="pack-badge">${esc(v.pack || "Hot Take")}</span>
@@ -839,18 +852,32 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
       <div class="card center">
         <p class="muted" style="margin:0 0 14px">Don't give away your answer yet! Everyone will secretly pick their stance AND guess the room majority.</p>
-        <button class="full" id="btnStartLock">Open the Voting Booth</button>
+        ${canAdvance
+          ? `<button class="full" id="btnStartLock">Open the Voting Booth</button>`
+          : `<p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[0])}</strong> to open the voting booth…</p>`}
       </div>`;
-    document.getElementById("btnStartLock").onclick = () => doAct(0, { type: "startLock" });
+    const btn = document.getElementById("btnStartLock");
+    if (btn) btn.onclick = () => doAct(0, { type: "startLock" });
   }
 
   function renderLock(v, pNames) {
-    const me = typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 0);
+    const me = inGameRoom() ? game.me : (typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 0));
     $pill.textContent = `LOCK • ${pNames[me]}`;
     const chips = pNames.map((n, i) => {
       const cls = v.locked && v.locked[i] ? "done" : (i === me ? "cur" : "");
       return `<span class="chip ${cls}">${esc(n)}${v.locked && v.locked[i] ? " ✓" : ""}</span>`;
     }).join("");
+
+    if (inGameRoom() && v.locked && v.locked[me]) {
+      const waitingNames = pNames.filter((_, i) => !v.locked[i]);
+      $app.innerHTML = `
+        <div class="chips">${chips}</div>
+        <div class="card center">
+          <h2>Pick Locked!</h2>
+          <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to lock in…</p>
+        </div>`;
+      return;
+    }
 
     $app.innerHTML = `
       <div class="chips">${chips}</div>
@@ -907,6 +934,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       : `Split Studio! Tied: ${maj.map(stanceLabel).join(" & ")}`;
     const picks = v.picks || [];
     const deltas = v.deltas || [];
+    const canAdvance = !inGameRoom() || game.me === 0;
 
     $app.innerHTML = `
       <div class="take-stage" style="padding:18px 14px">
@@ -957,14 +985,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         }).join("")}
       </div>
 
-      <button class="full" id="btnNext">${v.round >= v.totalRounds ? "Final Broadcast Standings" : "Next Hot Take"}</button>`;
+      ${canAdvance
+        ? `<button class="full" id="btnNext">${v.round >= v.totalRounds ? "Final Broadcast Standings" : "Next Hot Take"}</button>`
+        : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[0])}</strong> to continue…</p></div>`}`;
 
     requestAnimationFrame(() => {
       $app.querySelectorAll(".seg").forEach(el => {
         el.style.width = el.dataset.w + "%";
       });
     });
-    document.getElementById("btnNext").onclick = () => doAct(0, { type: "next" });
+    const btn = document.getElementById("btnNext");
+    if (btn) btn.onclick = () => doAct(0, { type: "next" });
   }
 
   function renderOver(v, pNames) {
@@ -991,9 +1022,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>`).join("")}
       </div>
 
-      <button class="full" id="btnPlayAgain">Start a New Broadcast</button>`;
+      ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Start a New Broadcast</button>`}`;
 
-    document.getElementById("btnPlayAgain").onclick = () => {
+    const btnAgain = document.getElementById("btnPlayAgain");
+    if (btnAgain) btnAgain.onclick = () => {
       if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
       clearSave();
       game = null;
@@ -1004,14 +1036,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) { renderSetup(); return; }
     const pNames = playerNames(v);
-    if (gateFor != null && v.phase === "lock") {
+    if (!inGameRoom() && gateFor != null && v.phase === "lock") {
       renderGate(v, pNames);
       return;
     }
-    if (v.phase === "take") renderTake(v);
+    if (v.phase === "take") renderTake(v, pNames);
     else if (v.phase === "lock") renderLock(v, pNames);
     else if (v.phase === "reveal") renderReveal(v, pNames);
     else renderOver(v, pNames);
@@ -1047,13 +1081,21 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
 
   applyPrefs();
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "hottake") {
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "hottake") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) game = PartyGames.restoreLocal(window.GameEngine, raw);
     } catch (e) {}
   }
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "hottake" && window.RoomShell &&
+    RoomShell.boot("hottake", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>

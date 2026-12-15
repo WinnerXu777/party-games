@@ -398,6 +398,9 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/questions.js"></script>
+<script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
   "use strict";
@@ -408,9 +411,11 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
   const $err = document.getElementById("errBox");
   const $fixMount = document.getElementById("fixMount");
 
+  const roomMode = new URLSearchParams(location.search).has("room");
   let names = ["Mina", "Theo", "Jules", "Devon"];
   let options = { rounds: 7, startingChips: 4 };
   let game = null;
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let fixtureMode = false;
   let fixturePhase = "guess";
   let fixtureData = null;
@@ -450,7 +455,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     $err.classList.toggle("show", !!msg);
   }
   function saveLocal() {
-    if (!game) return;
+    if (!game || inGameRoom()) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
@@ -470,9 +475,18 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     </svg>`;
   }
 
+  function handleEvents(events) {
+    (events || []).forEach(ev => {
+      if (ev.type === "guessSubmitted") sfx.tap();
+      if (ev.type === "betsPlaced") sfx.chip();
+      if (ev.type === "answerRevealed") sfx.bell();
+    });
+  }
+
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "guess" || pub.phase === "bet") {
       const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
@@ -489,15 +503,17 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
       return;
     }
+    if (inGameRoom()) {
+      draftBets = {};
+      game.act(game.me, action);
+      render();
+      return;
+    }
     try {
       const prevPhase = game.view(null).phase;
       const events = game.act(p, action);
       saveLocal();
-      (events || []).forEach(ev => {
-        if (ev.type === "guessSubmitted") sfx.tap();
-        if (ev.type === "betsPlaced") sfx.chip();
-        if (ev.type === "answerRevealed") sfx.bell();
-      });
+      handleEvents(events);
       const nextPub = game.view(null);
       draftBets = {};
       if ((nextPub.phase === "guess" || nextPub.phase === "bet") &&
@@ -625,7 +641,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 
   function renderView(v) {
     const pname = i => names[i] || ("Player " + (i + 1));
-    if (gateFor != null && (v.phase === "guess" || v.phase === "bet")) {
+    if (!inGameRoom() && gateFor != null && (v.phase === "guess" || v.phase === "bet")) {
       renderGate(gateFor, v.phase === "guess"
         ? "Enter your secret numerical estimate without anyone peeking."
         : "Place your 2 betting chips on the sorted chalkboard mat.");
@@ -635,7 +651,20 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     $pill.textContent = `Round ${v.round || 1}/${v.totalRounds || 7} · ${v.phase}`;
 
     if (v.phase === "guess") {
-      const me = typeof v.me === "number" ? v.me : (v.turn || 0);
+      const me = inGameRoom() ? game.me : (typeof v.me === "number" ? v.me : (v.turn || 0));
+      if (inGameRoom() && v.submitted && v.submitted[me]) {
+        const waitingNames = names.filter((_, i) => !v.submitted[i]);
+        $app.innerHTML = `
+          <div class="chalkboard">
+            <span class="unit-tag">Answer in ${esc(v.question && v.question.unit ? v.question.unit : "units")}</span>
+            <div class="q-text">${esc(v.question ? v.question.q : "")}</div>
+          </div>
+          <div class="card center">
+            <h2>Guess Locked!</h2>
+            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to submit their guess…</p>
+          </div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="chalkboard">
           <span class="unit-tag">Answer in ${esc(v.question && v.question.unit ? v.question.unit : "units")}</span>
@@ -661,7 +690,20 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     }
 
     if (v.phase === "bet") {
-      const me = typeof v.me === "number" ? v.me : (v.turn || 0);
+      const me = inGameRoom() ? game.me : (typeof v.me === "number" ? v.me : (v.turn || 0));
+      if (inGameRoom() && v.submitted && v.submitted[me]) {
+        const waitingNames = names.filter((_, i) => !v.submitted[i]);
+        $app.innerHTML = `
+          <div class="chalkboard">
+            <span class="unit-tag">${esc(v.question ? v.question.unit : "")}</span>
+            <div class="q-text">${esc(v.question ? v.question.q : "")}</div>
+          </div>
+          <div class="card center">
+            <h2>Wagers Locked!</h2>
+            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to place their bets…</p>
+          </div>`;
+        return;
+      }
       const totalPlaced = Object.values(draftBets).reduce((a, b) => a + b, 0);
       const remaining = 2 - totalPlaced;
       $app.innerHTML = `
@@ -714,6 +756,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 
     if (v.phase === "reveal" || v.phase === "over") {
       const isOver = v.phase === "over";
+      const canAdvance = !inGameRoom() || game.me === 0;
       const ranked = (v.chips || []).map((c, i) => ({ i, c, d: (v.deltas && v.deltas[i]) || 0 })).sort((a, b) => b.c - a.c);
       $app.innerHTML = `
         <div class="chalkboard">
@@ -747,8 +790,10 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
               </div>`).join("")}
           </div>
           ${isOver
-            ? `<button class="full" id="btnPlayAgain" style="margin-top:10px">Play Another Match</button>`
-            : `<button class="full" id="btnNextRound" style="margin-top:10px">Next Question</button>`}
+            ? (inGameRoom() ? "" : `<button class="full" id="btnPlayAgain" style="margin-top:10px">Play Another Match</button>`)
+            : (canAdvance
+                ? `<button class="full" id="btnNextRound" style="margin-top:10px">Next Question</button>`
+                : `<p class="small muted center" style="margin-top:12px">Waiting for <strong>${esc(pname(0))}</strong> to continue…</p>`)}
         </div>`;
       const nxt = document.getElementById("btnNextRound");
       if (nxt) nxt.onclick = () => doAct(0, { type: "next" });
@@ -762,6 +807,8 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
@@ -787,8 +834,8 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     render();
   };
 
-  /* Restore saved game if engine is present */
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "wager") {
+  /* Restore saved game if engine is present (not in room mode) */
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "wager") {
     try {
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
@@ -797,7 +844,15 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       }
     } catch (e) {}
   }
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "wager" && window.RoomShell &&
+    RoomShell.boot("wager", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>

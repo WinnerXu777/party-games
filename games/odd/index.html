@@ -636,6 +636,8 @@ label.fld {
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="./content/words.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script>
 (function () {
@@ -671,7 +673,9 @@ label.fld {
   };
 
   // App state
+  const roomMode = new URLSearchParams(location.search).has("room");
   let game = null;              // PartyGames transport instance when engine.js exists
+  const inGameRoom = () => roomMode && game && game.isRoom;
   let names = ["Maya", "Leo", "Sam", "Nora", "Kai"];
   let options = { wordPack: "food", targetScore: 10, clueRounds: 2 };
   let wordPacks = null;
@@ -748,7 +752,7 @@ label.fld {
   }
 
   function saveLocal() {
-    if (!game) return;
+    if (!game || inGameRoom()) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
 
@@ -757,6 +761,7 @@ label.fld {
   }
 
   function currentPlayerIndex(v) {
+    if (inGameRoom()) return game.me;
     if (!v) return 0;
     if (typeof v.me === "number") return v.me;
     if (typeof v.turn === "number") return v.turn;
@@ -766,6 +771,7 @@ label.fld {
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "deal" || pub.phase === "vote" || pub.phase === "guess") {
       const p = gateFor != null ? gateFor : currentPlayerIndex(pub);
@@ -781,6 +787,13 @@ label.fld {
       const idx = PHASES.indexOf(fixturePhase);
       const next = PHASES[(idx + 1) % PHASES.length];
       loadFixture(next);
+      return;
+    }
+    if (inGameRoom()) {
+      wordVisible = false;
+      selectedVote = null;
+      game.act(game.me, action);
+      render();
       return;
     }
     try {
@@ -944,8 +957,9 @@ label.fld {
     stopTimer();
     const pNames = names;
     const pname = i => pNames[i] || ("Player " + (i + 1));
+    const room = inGameRoom();
 
-    if (gateFor != null && (v.phase === "deal" || v.phase === "vote" || v.phase === "guess")) {
+    if (!room && gateFor != null && (v.phase === "deal" || v.phase === "vote" || v.phase === "guess")) {
       const msg = v.phase === "deal"
         ? "Make sure nobody else is peeking at the screen."
         : v.phase === "vote"
@@ -959,19 +973,29 @@ label.fld {
 
     if (v.phase === "deal") {
       const me = currentPlayerIndex(v);
+      if (room && v.seen && v.seen[me]) {
+        const waitingNames = pNames.filter((_, i) => !v.seen[i]);
+        $app.innerHTML = `
+          <div class="card center">
+            <h2>Word Memorized!</h2>
+            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to inspect their dossier…</p>
+          </div>`;
+        return;
+      }
+      const showWord = room ? true : wordVisible;
       $app.innerHTML = `
         <div class="card">
           <p class="small muted center" style="margin:0 0 8px">Agent dossier for <strong style="color:var(--ink)">${esc(pname(me))}</strong></p>
           <div class="dossier">
             <div class="stamp">Top Secret Word</div>
-            <div class="secret-word ${wordVisible ? "" : "hidden"}" id="secWord">${wordVisible ? esc(v.myWord || "???") : "CLASSIFIED"}</div>
-            <button class="peek-btn" id="btnPeek">${wordVisible ? "Hide Word" : "Hold or Tap to Reveal"}</button>
+            <div class="secret-word ${showWord ? "" : "hidden"}" id="secWord">${showWord ? esc(v.myWord || "???") : "CLASSIFIED"}</div>
+            ${room ? "" : `<button class="peek-btn" id="btnPeek">${wordVisible ? "Hide Word" : "Hold or Tap to Reveal"}</button>`}
           </div>
           <p class="small muted center" style="margin:0 0 14px">Memorize your word. You don't know if you match the group or if you're the Odd One!</p>
-          <button class="full" id="btnSeen">Got It — Hide &amp; Pass</button>
+          <button class="full" id="btnSeen">${room ? "Got It — I'm Ready" : "Got It — Hide & Pass"}</button>
         </div>`;
       const btnPeek = document.getElementById("btnPeek");
-      btnPeek.onclick = () => { wordVisible = !wordVisible; render(); };
+      if (btnPeek) btnPeek.onclick = () => { wordVisible = !wordVisible; render(); };
       document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
       return;
     }
@@ -980,6 +1004,7 @@ label.fld {
       const turn = v.turn || 0;
       const dur = v.deadline || 25;
       const C = 2 * Math.PI * 56;
+      const myTurn = !room || game.me === turn;
       $app.innerHTML = `
         <div class="card center">
           <span class="pill">Clue Round ${v.clueRound || 1}</span>
@@ -999,16 +1024,20 @@ label.fld {
                 ${i < turn ? "✓" : i === turn ? "●" : "○"} ${esc(pname(i))}
               </span>`).join("")}
           </div>
-          <button class="full" id="btnClueDone">Clue Spoken — Next</button>
+          ${myTurn
+            ? `<button class="full" id="btnClueDone">Clue Spoken — Next</button>`
+            : `<p class="small muted" style="margin:8px 0 0">Listening to <strong>${esc(pname(turn))}</strong>…</p>`}
         </div>`;
       startTimer(dur);
-      document.getElementById("btnClueDone").onclick = () => doAct(turn, { type: "clueDone" });
+      const b = document.getElementById("btnClueDone");
+      if (b) b.onclick = () => doAct(turn, { type: "clueDone" });
       return;
     }
 
     if (v.phase === "discuss") {
       const dur = v.deadline || 60;
       const C = 2 * Math.PI * 56;
+      const canAdvance = !room || game.me === 0;
       $app.innerHTML = `
         <div class="card center">
           <h2>Stakeout Debrief</h2>
@@ -1022,16 +1051,28 @@ label.fld {
             <div class="timer-num" id="timerNum">${dur}s</div>
           </div>
           ${lineupSvg(-1)}
-          <button class="full" id="btnStartVote" style="margin-top:10px">Ready — Start Voting</button>
+          ${canAdvance
+            ? `<button class="full" id="btnStartVote" style="margin-top:10px">Ready — Start Voting</button>`
+            : `<p class="small muted" style="margin-top:10px">Waiting for <strong>${esc(pname(0))}</strong> to open voting…</p>`}
         </div>`;
       startTimer(dur);
-      document.getElementById("btnStartVote").onclick = () => doAct(currentPlayerIndex(v), { type: "startVote" });
+      const b = document.getElementById("btnStartVote");
+      if (b) b.onclick = () => doAct(0, { type: "startVote" });
       return;
     }
 
     if (v.phase === "vote") {
       const me = currentPlayerIndex(v);
       const count = (v.scores || names).length;
+      if (room && v.voted && v.voted[me]) {
+        const waitingNames = pNames.filter((_, i) => !v.voted[i]);
+        $app.innerHTML = `
+          <div class="card center">
+            <h2>Vote Locked!</h2>
+            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to cast their vote…</p>
+          </div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="card">
           <h2>Cast Your Vote</h2>
@@ -1056,14 +1097,23 @@ label.fld {
     }
 
     if (v.phase === "guess") {
-      const me = currentPlayerIndex(v);
+      const caughtIdx = typeof v.turn === "number" ? v.turn : 0;
+      const isCaught = !room || game.me === caughtIdx;
+      if (!isCaught) {
+        $app.innerHTML = `
+          <div class="card center">
+            <h2>Suspect Caught!</h2>
+            <p class="muted"><strong style="color:var(--acc)">${esc(pname(caughtIdx))}</strong> was voted out and has one last shot to guess the table's word…</p>
+          </div>`;
+        return;
+      }
       const suggestions = (wordPacks && wordPacks.packs && wordPacks.packs[options.wordPack])
         ? wordPacks.packs[options.wordPack].slice(0, 6).map(p => p[0])
         : ["Coffee", "Tea", "Pancake", "Waffle", "Pizza", "Apple"];
       $app.innerHTML = `
         <div class="card">
           <h2>Caught in the Spotlight!</h2>
-          <p class="muted"><strong style="color:var(--acc)">${esc(pname(me))}</strong>, the table voted you out — but if you guess the table's secret word, you still win the round (+3)!</p>
+          <p class="muted"><strong style="color:var(--acc)">${esc(pname(caughtIdx))}</strong>, the table voted you out — but if you guess the table's secret word, you still win the round (+3)!</p>
           <label class="fld" for="guessInp">Your guess for the table's word</label>
           <input type="text" id="guessInp" placeholder="Type the table's word..." autocomplete="off">
           <p class="small muted" style="margin:12px 0 4px">Or tap a quick idea:</p>
@@ -1074,12 +1124,13 @@ label.fld {
         </div>`;
       const inp = document.getElementById("guessInp");
       $app.querySelectorAll(".sug-btn").forEach(b => { b.onclick = () => { inp.value = b.dataset.w; inp.focus(); }; });
-      document.getElementById("btnSubmitGuess").onclick = () => doAct(me, { type: "guess", word: inp.value.trim() });
+      document.getElementById("btnSubmitGuess").onclick = () => doAct(caughtIdx, { type: "guess", word: inp.value.trim() });
       return;
     }
 
     if (v.phase === "result" || v.phase === "over") {
       const isOver = v.phase === "over";
+      const canAdvance = !room || game.me === 0;
       const scores = v.scores || [];
       const votes = v.votes || [];
       const counts = scores.map(() => 0);
@@ -1122,9 +1173,14 @@ label.fld {
             </div>`).join("")}
         </div>
 
-        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>
+        ${isOver
+          ? (room ? "" : `<button class="full" id="btnNext">Play Again</button>`)
+          : (canAdvance
+              ? `<button class="full" id="btnNext">Next Round</button>`
+              : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(0))}</strong> to deal the next round…</p></div>`)}
       `;
-      document.getElementById("btnNext").onclick = () => {
+      const btnNext = document.getElementById("btnNext");
+      if (btnNext) btnNext.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); gateFor = 0; render(); }
         else doAct(0, { type: "next" });
       };
@@ -1133,6 +1189,8 @@ label.fld {
 
   function render() {
     renderFixtureBar();
+    const restartBtn = document.getElementById("btnRestart");
+    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
@@ -1147,7 +1205,7 @@ label.fld {
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
-  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
+  document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => closeSheet(b.dataset.close); });
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
@@ -1172,10 +1230,11 @@ label.fld {
   };
 
   // Load word packs for guess suggestions
-  fetch("./content/words.json").then(r => r.json()).then(d => { wordPacks = d; }).catch(() => {});
+  wordPacks = (window.GameContent && window.GameContent["odd/words"]) || null;
+  if (!wordPacks) fetch("./content/words.json").then(r => r.json()).then(d => { wordPacks = d; }).catch(() => {});
 
-  // Restore saved local game if engine.js is present
-  if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "odd") {
+  // Restore saved local game if engine.js is present (not in room mode)
+  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "odd") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
@@ -1185,7 +1244,15 @@ label.fld {
     } catch (e) {}
   }
 
-  render();
+  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "odd" && window.RoomShell &&
+    RoomShell.boot("odd", g => {
+      game = g;
+      names = g.names.slice();
+      g.onError = showErr;
+      g.subscribe(ev => { handleEvents(ev); render(); });
+      render();
+    });
+  if (!inRoom) render();
 })();
 </script>
 </body>
