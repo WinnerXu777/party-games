@@ -111,7 +111,8 @@
         "bg": "#1B1B4B",
         "ink": "#E9E4FF",
         "accent": "#F4EFD0"
-      }
+      },
+      "cover": "assets/games/wolf/generated/cover.webp"
     },
     {
       "id": "m24",
@@ -171,7 +172,8 @@
         "bg": "#E6CC9A",
         "ink": "#3A2A14",
         "accent": "#C23B3B"
-      }
+      },
+      "cover": "assets/games/spies/generated/cover.webp"
     },
     {
       "id": "char",
@@ -450,6 +452,7 @@
         "ink": "#FBF3DC",
         "accent": "#E3B341"
       },
+      "cover": "assets/games/blackjack/generated/cover.webp",
       "hidden": true
     },
     {
@@ -471,6 +474,7 @@
         "ink": "#F3EEE0",
         "accent": "#E4572E"
       },
+      "cover": "assets/games/holdem/generated/cover.webp",
       "hidden": true
     },
     {
@@ -551,6 +555,7 @@
         "ink": "#3B1F1A",
         "accent": "#D7263D"
       },
+      "cover": "assets/games/draw/generated/cover.webp",
       "hidden": true
     },
     {
