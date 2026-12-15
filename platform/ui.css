@@ -13,3 +13,6 @@
 }
 /* leave room under the last option so the fixed button never covers it */
 body:has(#btnStart) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+/* the − and + player-count buttons: at least a thumb wide */
+#decP, #incP { min-width: 44px; min-height: 44px; }
