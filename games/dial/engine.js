@@ -288,6 +288,7 @@ const GameEngine = {
   actions,
   act,
   isOver: s => s.phase === "over",
+  series: false,
   waitingOn,
   autoplay,
   onlineOptions: ["targetScore", "mode", "typedClue"],

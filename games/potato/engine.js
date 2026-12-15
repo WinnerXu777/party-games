@@ -276,6 +276,12 @@ const GameEngine = {
   actions,
   act,
   isOver: s => s.phase === "over",
+  ranking: s => {
+    const val = s.penalty.map(x => -x);                                         // higher is better
+    const out = [];
+    val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    return out.filter(g => g.length);
+  },
   waitingOn,
   autoplay,
   onlineOptions: ["rounds", "dares"],

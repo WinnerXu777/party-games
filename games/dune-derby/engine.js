@@ -336,12 +336,18 @@ const GameEngine = (() => {
   }
 
   const GameEngine = Object.assign({}, {
-    TRACK, FINISH, RACERS, GREY, CAMELS, LEG_TILES, RACE_PAYOUT, isRacer, wrap, ranking, canPlaceTile, roll, legBet, raceBet, placeTile,
+    TRACK, FINISH, RACERS, GREY, CAMELS, LEG_TILES, RACE_PAYOUT, isRacer, wrap, camelRanking: ranking, canPlaceTile, roll, legBet, raceBet, placeTile,
     _moveStack: moveStack, _endLeg: endLeg, _endRace: endRace, _findCell: findCell
   }, {
     id: "derby", minPlayers: 2, maxPlayers: 6,
     newGame: newGameConfig, view, actions, act,
     isOver: g => !!g.over,
+    ranking: s => {
+    const val = s.coins;                                         // higher is better
+    const out = [];
+    val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    return out.filter(g => g.length);
+  },
     waitingOn: g => g.over ? [] : [g.turn],
     autoplay: (g, p) => g.over || g.turn !== p ? null : {type: "roll"},
     onlineOptions: [],

@@ -104,6 +104,7 @@ function botDecide(v, level, mem, rng) {
 const GameEngine = {
   id: "ultgrid", minPlayers: 2, maxPlayers: 2,
   newGame, view, actions, act, isOver: s => s.over,
+  ranking: s => (s.winner === 0 || s.winner === 1 ? [[s.winner], [1 - s.winner]] : [[0, 1]]),
   waitingOn: s => (s.over ? [] : [s.turn]),
   autoplay: (s, p) => (s.over || p !== s.turn ? null : legal(s)[0]),
   onlineOptions: [],

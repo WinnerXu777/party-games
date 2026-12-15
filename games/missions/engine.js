@@ -304,6 +304,10 @@ function botDecide(v, level, mem, rng) {
 const GameEngine = {
   id: "missions", minPlayers: 5, maxPlayers: 10,
   newGame, view, actions, act, isOver: s => s.phase === "over",
+  ranking: s => {
+    const win = s.roles.map((r, i) => ((r === "saboteur") === (s.winner === "saboteurs")) ? i : -1).filter(i => i >= 0), lose = s.roles.map((_, i) => i).filter(i => !win.includes(i));
+    return lose.length && win.length ? [win, lose] : [s.roles.map((_, i) => i)];
+  },
   waitingOn, autoplay, onlineOptions: ["assassinTwist"],
   botLevels: ["easy", "medium", "hard"], botDecide, botObserve
 };

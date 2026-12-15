@@ -197,6 +197,7 @@ function autoplay(s, p) {
 const GameEngine = {
   id: "doodle", minPlayers: 4, maxPlayers: 10,
   newGame, view, actions, act, isOver: s => s.phase === "over",
+  series: false,
   waitingOn, autoplay, onlineOptions: ["drawSeconds", "writeSeconds", "promptSeed"]
 };
 root.GameEngine = GameEngine;

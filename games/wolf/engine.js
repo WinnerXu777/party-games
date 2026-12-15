@@ -356,6 +356,10 @@ function botDecide(v, level, mem, rng) {
 const GameEngine = {
   id: "wolf", minPlayers: 6, maxPlayers: 15,
   newGame, view, actions, act, isOver: s => s.phase === "over",
+  ranking: s => {
+    const win = s.roles.map((r, i) => ((r === "wolf") === (s.winner === "wolves")) ? i : -1).filter(i => i >= 0), lose = s.roles.map((_, i) => i).filter(i => !win.includes(i));
+    return lose.length && win.length ? [win, lose] : [s.roles.map((_, i) => i)];
+  },
   waitingOn, autoplay, onlineOptions: ["wolves", "seer", "doctor", "revealRoleOnDeath"],
   botLevels: ["easy", "medium", "hard"], botDecide, botObserve
 };

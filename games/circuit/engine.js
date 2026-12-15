@@ -77,6 +77,7 @@ function act(state, p, a, rng) {
 }
 const GameEngine = {
   id: "circuit", minPlayers: 1, maxPlayers: 1, newGame, view, actions, act, isOver: s => s.phase === "over",
+  series: false,
   waitingOn: s => (s.phase === "over" ? [] : [0]), autoplay: s => actions(s)[0], onlineOptions: [], solve
 };
 root.GameEngine = GameEngine;

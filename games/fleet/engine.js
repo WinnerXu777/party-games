@@ -153,6 +153,7 @@ function botDecide(v, level, mem, rng) {
 const GameEngine = {
   id: "fleet", minPlayers: 2, maxPlayers: 2,
   newGame, view, actions, act, isOver: s => s.phase === "over",
+  ranking: s => (s.winner === 0 || s.winner === 1 ? [[s.winner], [1 - s.winner]] : [[0, 1]]),
   waitingOn: s => (s.phase === "over" ? [] : s.phase === "placing" ? [0, 1].filter(i => !s.fleets[i]) : [s.turn]),
   autoplay: (s, p) => {
     if (s.phase === "placing") return s.fleets[p] ? null : { type: "place", ships: DEFAULT_FLEET.map((len, i) => ({ x: 0, y: i * 2, len, dir: "h" })).filter((_, i) => i < s.options.fleet.length).map((sh, i) => ({ x: 0, y: i * 2, len: s.options.fleet.slice().sort((a, b) => b - a)[i], dir: "h" })) };

@@ -621,6 +621,7 @@
     newGame, view, actions, act,
     waitingOn, autoplay, onlineOptions: ["dice"],
     botLevels: ["easy", "medium", "hard"], botDecide, botObserve,
+    ranking: s => (s.over && s.winner != null) ? [[s.winner], s.players.map((_, i) => i).filter(i => i !== s.winner)].filter(g => g.length) : null,
     isOver: s => !!s.over,
     /* exposed for tests and for the frontend's static data (names, colours) */
     data: { SUSPECTS, WEAPONS, ROOMS, STARTS, BOARD_SIZE }, createBoard, reachable

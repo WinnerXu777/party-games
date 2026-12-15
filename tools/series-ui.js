@@ -1,0 +1,36 @@
+/* End-to-end check of Series mode through the real lobby and room shell (one human plus one computer, Hex Chain).
+     PORT=8791 BOT_DELAY_MS=100 node server/server.js &
+     NODE_PATH=$(npm root -g) node tools/series-ui.js
+   Screenshots go to the OS temp folder. Exits non-zero on any failed assertion or page error. */
+const { chromium } = require('playwright'), assert = require('assert');
+const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir();
+(async () => {
+  const br = await chromium.launch(), ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/status of 400|fonts|ERR_/.test(m.text())) errs.push(m.text()); });
+  const noSideScroll = async where => assert(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'sideways scroll on ' + where);
+  await p.goto(B + '/lobby/'); await p.fill('[data-name]', 'Hal'); await p.click('[data-a="create"]');
+  await p.waitForSelector('[data-a="addbot"]'); await p.click('[data-a="addbot"]');
+  await p.waitForSelector('#series-panel'); await noSideScroll('lobby before series');
+  await p.click('[data-a="sr-none"]'); await p.check('[data-sr-game="hex"]'); await p.click('[data-a="sr-total"][data-n="3"]'); await p.click('[data-a="sr-start"]');
+  await p.waitForSelector('#series-table'); assert(/Game 1 of 3/.test(await p.locator('.sr-progress').innerText()), 'lobby progress line');
+  assert(/Start game 1 of 3/.test(await p.locator('[data-a="start"]').innerText()), 'start button names the game number');
+  await p.waitForTimeout(500); await p.screenshot({ path: SP + '/series_lobby.png', fullPage: true }); await noSideScroll('lobby with series');
+  await p.click('[data-a="start"]'); await p.waitForSelector('#rs-bar');
+  assert(/Game 1 of 3/.test(await p.locator('#rs-bar').innerText()), 'bar shows the game number');
+  for (let i = 0; i < 120 && !(await p.locator('#rs-sheet.open').count()); i++) {
+    const c = p.locator('.hex-cell.empty'), n = await c.count();
+    if (n && /Your turn/.test(await p.locator('#rs-bar').innerText())) await c.nth(Math.floor(Math.random() * n)).click({ force: true }).catch(() => {});
+    await p.waitForTimeout(450);
+  }
+  assert(await p.locator('#rs-sheet.open').count(), 'results sheet opens when the game ends');
+  const sheet = await p.locator('#rs-sheet').innerText(); assert(/Points/.test(sheet), 'sheet says Points'); assert.strictEqual(await p.locator('#rs-sheet .rs-row').count(), 2, 'one row per player');
+  await p.screenshot({ path: SP + '/series_sheet.png' }); await noSideScroll('results sheet');
+  await p.click('#rs-sheet [data-rs="close"]'); assert.strictEqual(await p.locator('#rs-sheet.open').count(), 0, 'sheet closes');
+  assert(/Next game/.test(await p.locator('#rs-bar [data-rs="lobby"]').innerText()), 'host button says Next game');
+  await p.click('#rs-bar [data-rs="lobby"]'); await p.waitForSelector('#series-table');
+  assert(/Game 2 of 3/.test(await p.locator('.sr-progress').innerText()), 'second game announced');
+  const pts = (await p.locator('#series-table .sr-pts').allInnerTexts()).map(Number); assert.strictEqual(pts.length, 2); assert.strictEqual(pts[0] + pts[1], 3, 'a two-player game is worth 2 + 1 points');
+  await p.waitForTimeout(500); await p.screenshot({ path: SP + '/series_standings.png', fullPage: true }); await noSideScroll('standings');
+  assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
+  console.log('series ui ok. screenshots in', SP); await br.close();
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });

@@ -112,7 +112,7 @@ test("passing 16 enters the finish zone; ranking ignores rogues but counts their
   const g = blank(); g.cells[15] = [0, 1, 2]; g.cells[10] = [3, DUSK, 4];
   Engine._moveStack(g, 0, 3, []);
   assert.deepStrictEqual(g.cells[FINISH], [0, 1, 2]);
-  assert.deepStrictEqual(Engine.ranking(g), [2, 1, 0, 4, 3]);
+  assert.deepStrictEqual(Engine.camelRanking(g), [2, 1, 0, 4, 3]);
 });
 
 test("roll: +1 coin for roller, one die used, turn passes, input not mutated", () => {
@@ -154,7 +154,7 @@ test("leg scoring: 1st pays the tile, 2nd pays 1, others cost 1; resets the leg"
 
 test("race bets: 8,5,3,2,1 for right (in order), -1 wrong; winner and loser piles", () => {
   const g = blank(3); g.cells[FINISH] = [4, 3]; g.cells[9] = [2, 1, 0];
-  assert.deepStrictEqual(Engine.ranking(g), [3, 4, 0, 1, 2]);
+  assert.deepStrictEqual(Engine.camelRanking(g), [3, 4, 0, 1, 2]);
   g.coins = [0, 0, 0];
   g.winnerBets = [{p: 1, camel: 3}, {p: 0, camel: 3}, {p: 2, camel: 0}];
   g.loserBets = [{p: 2, camel: 2}, {p: 0, camel: 4}];

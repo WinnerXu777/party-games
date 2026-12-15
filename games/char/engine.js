@@ -187,6 +187,7 @@ function autoplay(s) {
 const GameEngine = {
   id: "char", minPlayers: 4, maxPlayers: 20,
   newGame, view, actions, act, isOver: s => s.phase === "over",
+  series: false,
   waitingOn, autoplay, onlineOptions: ["teams", "turnSeconds", "rounds", "skips"]
 };
 root.GameEngine = GameEngine;

@@ -73,6 +73,7 @@ function act(state, p, a) {
 }
 const GameEngine = {
   id: "ladder", minPlayers: 1, maxPlayers: 1, newGame, view, actions, act, isOver: s => s.phase === "over",
+  series: false,
   waitingOn: s => (s.phase === "over" ? [] : [0]), autoplay: s => actions(s)[0], onlineOptions: [], _shortest: shortest, _dict: dict
 };
 root.GameEngine = GameEngine;

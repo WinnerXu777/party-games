@@ -69,6 +69,14 @@ function botDecide(v, level, mem, rng) {
 }
 const GameEngine = {
   id: "beat", minPlayers: 2, maxPlayers: 10, newGame, view, actions, act, isOver: s => s.phase === "over",
+  ranking: s => {
+    const val = s.lives;                                         // higher is better
+    const out = [];
+    val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
+    const w = s.winner;
+    if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
+    return out.filter(g => g.length);
+  },
   waitingOn, autoplay, onlineOptions: ["lives", "bpm"], botLevels: ["easy", "medium", "hard"], botDecide
 };
 root.GameEngine = GameEngine;
