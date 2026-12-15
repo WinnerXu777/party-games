@@ -79,4 +79,106 @@ t("towardCentre picks the heading that points at the middle", () => {
   assert.strictEqual(Sim.towardCentre(blob(0, -60)), 8); assert.strictEqual(Sim.towardCentre(blob(60, 0)), 12); assert.strictEqual(Sim.towardCentre(blob(0, 60)), 0);
 });
 
+console.log("engine");
+const E = fs.existsSync(path.join(__dirname, "engine.js")) ? require("./engine.js") : null;
+const Series = require("../../server/series.js");
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+const deepFreeze = o => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(deepFreeze); } return o; };
+const P = (dir, strength) => ({ type: "plan", dir, strength });
+const NEXT = { type: "next" };
+const fresh = (n, seed) => E.newGame({ players: n, names: [] }, mulberry(seed || 1));
+const all = (s, fn) => { for (const p of E.waitingOn(s)) s = E.act(s, p, fn(s, p)).state; return s; };
+const inward = (s, p) => P(Sim.towardCentre(s.blobs[p]), 1);
+function playOut(s, choose, guard) {
+  for (let i = 0; i < (guard || 400) && !E.isOver(s); i++) { const w = E.waitingOn(s); assert(w.length, "stuck"); s = E.act(s, w[0], choose(s, w[0])).state; }
+  assert(E.isOver(s), "did not finish"); return s;
+}
+const playRandom = (s, rng) => playOut(s, (st, p) => st.phase === "bump" ? NEXT : P(Math.floor(rng() * 16), 1 + Math.floor(rng() * 3)));
+
+if (E) {
+t("interface", () => {
+  assert.strictEqual(E.id, "bumpisland"); assert.strictEqual(E.minPlayers, 2); assert.strictEqual(E.maxPlayers, 8);
+  ["newGame", "view", "actions", "act", "isOver", "waitingOn", "autoplay", "ranking"].forEach(k => assert.strictEqual(typeof E[k], "function", k));
+});
+t("new game: plan phase, everyone alive and waited on", () => {
+  const s = fresh(4); assert.strictEqual(s.phase, "plan"); assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2, 3]); assert.strictEqual(E.isOver(s), false);
+  assert.strictEqual(E.actions(s, 0).length, 48); assert.strictEqual(J(JSON.parse(J(s))), J(s));
+});
+t("a plan is hidden from everyone else until the reveal", () => {
+  let s = fresh(3); s = E.act(s, 1, P(5, 3)).state;
+  assert.deepStrictEqual(E.view(s, 1).mine, { dir: 5, strength: 3 });
+  for (const who of [0, 2, null]) { const v = E.view(s, who); assert(!v.mine); const txt = J(v); assert(!txt.includes('"strength"') && !txt.includes('"dir"'), "plan leaked to " + who); assert.deepStrictEqual(v.planned, [false, true, false]); }
+  assert.deepStrictEqual(E.waitingOn(s), [0, 2]);
+});
+t("the bump plays when the last live player plans, and is public afterwards", () => {
+  let s = fresh(2); s = E.act(s, 0, P(8, 3)).state; assert.strictEqual(s.phase, "plan");
+  const r = E.act(s, 1, P(0, 3)); s = r.state;
+  assert.strictEqual(s.phase, "bump"); assert(r.events.some(e => e.type === "bump"));
+  const v = E.view(s, null); assert.strictEqual(v.last.plans.length, 2); assert.deepStrictEqual(v.last.plans[0], { dir: 8, strength: 3 });
+  assert.strictEqual(v.last.frames.length, Sim.STEPS / Sim.SAMPLE + 1); assert.strictEqual(E.view(s, 0).round, 1);
+});
+t("next from everyone alive starts the next round with a smaller floe", () => {
+  let s = all(fresh(3), inward); assert.strictEqual(s.phase, "bump");
+  s = E.act(s, 0, NEXT).state; assert.strictEqual(s.phase, "bump");
+  s = all(s, () => NEXT); assert.strictEqual(s.phase, "plan"); assert.strictEqual(s.round, 2); assert.strictEqual(s.radius, 88);
+  assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2]); assert.strictEqual(E.view(s, 0).planned.some(Boolean), false);
+});
+t("refused actions give a sentence and leave the state alone", () => {
+  const s = deepFreeze(fresh(3)), bad = [[0, P(16, 1)], [0, P(-1, 1)], [0, P(2.5, 1)], [0, P(2, 0)], [0, P(2, 4)], [0, { type: "plan" }], [0, NEXT], [0, { type: "dance" }], [3, P(0, 1)], [-1, P(0, 1)], [0, null]];
+  for (const [p, a] of bad) assert.throws(() => E.act(s, p, a), e => e instanceof Error && e.message.length > 8, J(a));
+  const t2 = deepFreeze(E.act(s, 0, P(1, 1)).state); assert.throws(() => E.act(t2, 0, P(2, 2)), /already/i);
+});
+t("act never mutates the state it is given", () => {
+  const rng = mulberry(5); let s = deepFreeze(fresh(4));
+  for (let i = 0; i < 40 && !E.isOver(s); i++) { const p = E.waitingOn(s)[0]; s = deepFreeze(E.act(s, p, s.phase === "bump" ? NEXT : P(Math.floor(rng() * 16), 3)).state); }
+});
+t("a player who is out cannot act and is not waited on", () => {
+  let s = fresh(3); s = all(s, (st, p) => p === 0 ? P(0, 3) : P(Sim.towardCentre(st.blobs[p]), 1));   // seat 0 slides off the rim
+  assert.strictEqual(s.phase, "bump"); assert.strictEqual(s.blobs[0].alive, false); assert.strictEqual(s.outRound[0], 1);
+  assert.deepStrictEqual(E.waitingOn(s), [1, 2]); assert.deepStrictEqual(E.actions(s, 0), []);
+  assert.throws(() => E.act(s, 0, NEXT), /out of this game/);
+  s = all(s, () => NEXT); assert.strictEqual(s.phase, "plan"); assert.deepStrictEqual(E.waitingOn(s), [1, 2]);
+  assert.throws(() => E.act(s, 0, P(1, 1)), /out of this game/);
+});
+t("two players pushed off in the same round tie for first and the game ends", () => {
+  let s = fresh(2); s = all(s, (st, p) => p === 0 ? P(0, 3) : P(8, 3));
+  assert(E.isOver(s)); assert.strictEqual(s.winner, null); assert.deepStrictEqual(E.ranking(s), [[0, 1]]);
+  assert.strictEqual(E.view(s, 0).last.outs.length, 2);
+});
+t("the last blob standing wins", () => {
+  let s = fresh(3); s = all(s, (st, p) => p === 1 ? P(Sim.towardCentre(st.blobs[p]), 1) : P(p === 0 ? 0 : 8, 3));
+  assert(E.isOver(s)); assert.strictEqual(s.winner, 1); assert.deepStrictEqual(E.ranking(s), [[1], [0, 2]]);
+});
+t("autoplay gives a legal move to whoever is waited on", () => {
+  let s = fresh(5, 3);
+  for (let i = 0; i < 200 && !E.isOver(s); i++) { const p = E.waitingOn(s)[0], a = E.autoplay(s, p); assert(a, "no autoplay"); s = E.act(s, p, a).state; }
+  assert(E.isOver(s), "autoplay alone must finish the game");
+});
+t("random games always finish within 8 rounds at 2 to 8 players", () => {
+  for (let n = 2; n <= 8; n++) for (let g = 0; g < 12; g++) { const s = playRandom(fresh(n, g * 7 + n), mulberry(g + 100)); assert(s.round <= Sim.MAX_ROUNDS); assert(Series.validRanking(E.ranking(s), n), "ranking " + J(E.ranking(s))); }
+});
+t("ranking: survivor first, later falls beat earlier, same round ties", () => {
+  const s = { n: 4, phase: "over", outRound: [null, 2, 1, 2] };
+  assert.deepStrictEqual(E.ranking(s), [[0], [1, 3], [2]]);
+  assert.deepStrictEqual(E.ranking({ n: 3, phase: "over", outRound: [3, 3, 3] }), [[0, 1, 2]]);
+});
+t("everyone remaining falling in the same round is a tie, not a crash", () => {
+  let s = fresh(2); s = all(s, (st, p) => P(p === 0 ? 8 : 0, 3)); s = all(s, () => NEXT);
+  for (let i = 0; i < 30 && !E.isOver(s); i++) s = all(s, (st, p) => st.phase === "bump" ? NEXT : P(p === 0 ? 4 : 12, 3));
+  assert(E.isOver(s)); assert(Series.validRanking(E.ranking(s), 2));
+});
+t("after round 8 survivors share first place and the game ends", () => {
+  let s = fresh(2);
+  for (let i = 0; i < 40 && !E.isOver(s); i++) s = all(s, (st, p) => st.phase === "bump" ? NEXT : P(Sim.towardCentre(st.blobs[p]), 1));
+  assert(E.isOver(s)); assert(s.round <= 8); assert(Series.validRanking(E.ranking(s), 2));
+});
+t("view is plain JSON and reveals nothing about the future", () => {
+  const s = playRandom(fresh(4, 2), mulberry(2));
+  for (const who of [null, 0, 1, 2, 3]) { const v = E.view(s, who); assert.strictEqual(J(JSON.parse(J(v))), J(v)); assert(!("turn" in v)); assert(!("seed" in v)); }
+  assert(E.view(s, null).ranking);
+});
+t("same seed and same moves give the same game", () => {
+  const a = playRandom(fresh(5, 9), mulberry(3)), b = playRandom(fresh(5, 9), mulberry(3)); assert.strictEqual(J(a), J(b));
+});
+}
 console.log("\n" + passed + " passed, " + failed + " failed"); process.exit(failed ? 1 : 0);
