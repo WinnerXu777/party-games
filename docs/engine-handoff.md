@@ -96,3 +96,7 @@ The engine and the Chinese word list (`games/draw/content/words.json`, 390 words
 - There are no computer players. Hide "add computer" in the setup, and do not offer it in the page.
 - Words and the whole UI are Chinese-first with a small English line. Use `Noto Sans SC` and `ZCOOL KuaiLe` from Google Fonts (fall back to the system CJK font).
 - The Chinese word list has not been checked by a native speaker yet. If you spot a wrong or odd word, write it in `games/draw/NEEDS.md`.
+
+## Art owed: Midnight Manor
+
+`games/manor/ART_TASK.md` explains it: the 40 images in `assets/games/manor/manifest.json` have not been generated yet. Start with the cover, logo and background, then the portraits, pawns and weapons.
