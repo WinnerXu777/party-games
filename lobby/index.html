@@ -28,7 +28,8 @@
   .panel h2{margin:0 0 10px;font:600 15px/1.2 var(--body)}
   label.f{display:block;font-weight:600;font-size:14px}
   .fld{display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 14px;background:#fff;border:1px solid #C9D0DB;border-radius:12px;font-size:17px}
-  .fld.code{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-weight:700;margin-top:0}
+  .fld.code{text-transform:uppercase;letter-spacing:.3em;padding-left:calc(14px + .3em);text-align:center;font:700 24px/1 var(--body);margin-top:0}
+  .fld.code::placeholder{letter-spacing:.3em;font-weight:600;color:#A5AEBC}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
   .btn.ghost{background:#fff;color:var(--ink);border-color:#C9D0DB}
   .btn.small{min-height:44px;padding:0 14px;font-size:14px}
@@ -37,7 +38,7 @@
   .or{margin:16px 0 10px;color:var(--ink-soft);font-size:14px}
   .join{display:flex;gap:10px}.join .fld{flex:1;min-width:0}
   .codebox{text-align:center;padding:18px 16px 16px}
-  .code{font:500 clamp(54px,18vw,84px)/1 var(--display);letter-spacing:.14em;padding-left:.14em;margin:2px 0 6px;user-select:all}
+  .codebox .code{font:500 clamp(54px,18vw,84px)/1 var(--display);letter-spacing:.14em;padding-left:.14em;margin:2px 0 6px;user-select:all}
   .hint{margin:0;color:var(--ink-soft);font-size:15px}
   .who{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--rail)}
   .who:first-of-type{border-top:0}

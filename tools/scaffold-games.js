@@ -807,12 +807,13 @@ function main() {
       r.modes = ["pass"].concat(/room-shell\.js|resumeRoom/.test(html) ? ["room"] : []);
       if (ROOM_OPTIONS[r.id]) r.roomOptions = ROOM_OPTIONS[r.id]; else if (G.find(g => g.id === r.id) && G.find(g => g.id === r.id).roomOptions) r.roomOptions = G.find(g => g.id === r.id).roomOptions;
     }
-    const cov = `assets/games/${r.id}/generated/cover.png`;
-    if (fs.existsSync(path.join(ROOT, cov)) && !r.cover) r.cover = cov;
+    const cov = `assets/games/${r.id}/generated/cover.png`, covWebp = cov.replace(/\.png$/, ".webp");   // tools/webp-covers.py makes the small copy for big covers
+    if (fs.existsSync(path.join(ROOT, covWebp))) r.cover = covWebp;
+    else if (fs.existsSync(path.join(ROOT, cov)) && !r.cover) r.cover = cov;
   });
   const f = path.join(ROOT, "games.json");
   let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
-  registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });
+  registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover && !/\.webp$/.test(r.cover || "")) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });
   /* games without built-in cover art on the home page stay hidden until a cover exists */
   const HAS_BUILTIN = new Set(["manor", "derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
   registry.forEach(r => { if (r.hidden == null && !HAS_BUILTIN.has(r.id)) r.hidden = true; });

@@ -27,18 +27,20 @@
   .wrap{max-width:1180px; margin:0 auto; padding:0 20px}
 
   /* ---------- the proposed page ---------- */
-  .site{padding:28px 0 72px; display:grid; gap:56px}
+  .site{padding:28px 20px 72px; display:grid; gap:56px}
   .brand{font:italic 500 28px/1 var(--display); letter-spacing:-.01em}
   .hero{display:grid; gap:18px}
   .hero h1{margin:0; max-width:14ch; font:500 clamp(40px,8vw,84px)/.98 var(--display); letter-spacing:-.02em; text-wrap:balance}
   .hero p{margin:0; font-size:18px; color:var(--ink-soft); max-width:48ch}
-  .together{display:inline-flex; align-items:center; width:fit-content; min-height:46px; padding:0 22px; border:1px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-weight:600; font-size:16px}
-  .together:hover{background:var(--ink); color:#fff}
+  .together{display:flex; flex-direction:column; justify-content:center; gap:2px; width:fit-content; min-height:56px; padding:8px 26px; border:1px solid var(--ink); border-radius:18px; background:var(--ink); color:#fff; text-decoration:none}
+  .together b{font-weight:600; font-size:17px; line-height:1.2}
+  .together span{font-size:13.5px; line-height:1.3; opacity:.8}
+  .together:hover{background:#2D3A52}
   .together:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
   .filter{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; padding-top:6px}
   .filter span{font-weight:600; font-size:14px}
   .seg{display:flex; border:1px solid var(--rail); border-radius:999px; padding:3px}
-  .seg button{border:0; background:none; border-radius:999px; padding:7px 15px; font-weight:600; font-size:14px; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+  .seg button{border:0; background:none; border-radius:999px; padding:0 15px; min-height:44px; white-space:nowrap; font-weight:600; font-size:14px; color:var(--ink-soft); font-variant-numeric:tabular-nums}
   .seg button[aria-pressed="true"]{background:var(--ink); color:#fff}
   .count{font-size:14px; color:var(--ink-soft)}
   h2.sec{margin:0 0 6px; font:500 30px/1.1 var(--display)}
@@ -108,14 +110,22 @@
   footer{border-top:1px solid var(--rail); padding-top:22px; color:var(--ink-soft); font-size:14px; max-width:70ch}
   /* phone: two games side by side, so more of the shelf is visible while browsing */
   @media (max-width:640px){
-    .site{gap:36px}
+    .site{gap:36px; padding-top:18px}
+    .brand{font-size:24px}
+    .hero{gap:12px}
+    .hero h1{font-size:clamp(32px,9.5vw,42px); max-width:none}
+    .hero p{font-size:15.5px; line-height:1.45}
+    .together{width:100%; align-items:flex-start}
+    .filter{display:grid; gap:4px; padding-top:2px}
+    .seg{overflow-x:auto; max-width:100%; scrollbar-width:none}
+    .seg::-webkit-scrollbar{display:none}
     .big,.small{grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 12px}
     .big .art{border-radius:16px}
     .big .meta{flex-direction:column; align-items:flex-start; gap:8px; padding-top:9px}
     .big .meta b{font-size:15px}
     .big .meta small{font-size:12.5px; line-height:1.35}
     .big .meta small:nth-of-type(2){display:none}
-    .play,a.play{padding:8px 18px!important; font-size:15px!important; line-height:1!important}
+    .play,a.play{padding:0 18px!important; min-height:44px; display:inline-flex!important; align-items:center; font-size:15px!important; line-height:1!important}
     .small .art{border-radius:14px}
     .small .meta{gap:6px}
     h2.sec{font-size:26px}
@@ -130,7 +140,7 @@
   <section class="hero">
     <h1>Pick a game. Pass the phone.</h1>
     <p>Short games for a table of friends. One phone is enough, and there is nothing to sign up for.</p>
-    <a class="together" href="lobby/">Own phones, or against the computer? Make a room</a>
+    <a class="together" href="lobby/"><b>Make a room</b><span>Own phones, or play the computer</span></a>
     <div class="filter" role="group" aria-label="How many people are playing">
       <span>People at the table</span>
       <div class="seg" id="seg">
@@ -234,7 +244,7 @@
     manor:`background:#D9A441;color:#1B1215;font:700 16px 'Noto Serif SC',serif;padding:10px 26px`
   };
   const genericArt=g=>{const t=g.theme||{};return `<div class="art gen" style="background:${esc(t.bg||"#ddd")}"><h3 class="ttl" style="color:${esc(t.ink||"#222")};font-family:var(--display)">${esc(g.name)}</h3></div>`};
-  const coverArt=g=>`<div class="art"><img class="cv" alt="" src="${esc(g.cover)}"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">${esc(g.name)}</span></div>`;
+  const coverArt=g=>`<div class="art"><img class="cv" alt="" loading="lazy" decoding="async" src="${esc(g.cover)}"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">${esc(g.name)}</span></div>`;
 
   function card(g){
     const el=document.createElement("article"); el.className="g"; el.dataset.min=g.min; el.dataset.max=g.max;
