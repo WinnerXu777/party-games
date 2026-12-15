@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "game": "Bank or Bust",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/bank/generated",
+  "raw_dir": "assets/games/bank/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "A warm copper foundry vault: cast-iron slate #18161B, burnished copper #E07A47, minted brass dice #F3C969 with crisp dark pips, cream ledger ink #F6F0E4, deep teal felt tray #2A7B76. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight across the set.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art."
+  },
+  "assets": [
+    {
+      "id": "bank_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Bank or Bust\" spelled exactly, in bold Archivo Black copper-and-brass lettering, over a bold illustration of six gleaming brass dice tumbling onto a riveted copper vault tray beside stacked gold-stamped bank tokens. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. Check spelling."
+    },
+    {
+      "id": "bank_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Bank or Bust\" in bold Archivo Black style, burnished copper #E07A47 and minted brass #F3C969 with a crisp dark cast-iron outline and riveted sheen. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "bank_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a copper foundry vault dice game: dark cast-iron slate #18161B with subtle riveted copper corner framing and faint warm forge glow at the edges. Very calm and low contrast in the middle where game UI sits. No text, no characters.",
+      "notes": "Behind every screen."
+    }
+  ]
+}
