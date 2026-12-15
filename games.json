@@ -98,7 +98,7 @@
       "name": "Werewolf Night",
       "min": 6,
       "max": 15,
-      "status": "soon",
+      "status": "playable",
       "path": "games/wolf/",
       "brief": "games/wolf/BRIEF.md",
       "pitch": "Hidden roles, night and day phases. The village votes someone out. The phone is the narrator.",

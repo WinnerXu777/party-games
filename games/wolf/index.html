@@ -670,6 +670,7 @@
   </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script>
 (function () {
@@ -718,6 +719,8 @@
 
   // App State
   let game = null;
+  let roomMode = false;
+  function inGameRoom() { return roomMode && game && typeof game.me === "number"; }
   let names = ["Clara", "Rowan", "Maren", "Silas", "Bram", "Freya"];
   let options = { wolves: "auto", seer: true, doctor: true, revealRoleOnDeath: true };
   let fixtureMode = false;
@@ -915,6 +918,7 @@
       return fixtureData;
     }
     if (!game) return null;
+    if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "roleReveal" || pub.phase === "night" || pub.phase === "vote") {
       const p = gateFor != null ? gateFor : findNextActingPlayer(pub);
@@ -940,6 +944,11 @@
       const idx = PHASES.indexOf(fixturePhase);
       const next = PHASES[(idx + 1) % PHASES.length];
       loadFixture(next);
+      return;
+    }
+    if (inGameRoom()) {
+      selectedTarget = null;
+      game.act(game.me, action);
       return;
     }
     try {
@@ -1107,9 +1116,10 @@
   function renderView(v) {
     stopTimer();
     const alive = v.alive || names.map(() => true);
+    const leadSeat = typeof v.leadSeat === "number" ? v.leadSeat : 0;
 
-    // Pass-the-phone gate before private screens
-    if (gateFor != null && (v.phase === "roleReveal" || v.phase === "vote" || (v.phase === "night" && v.night && v.night.youActNow))) {
+    // Pass-the-phone gate before private screens (local mode only)
+    if (!inGameRoom() && gateFor != null && (v.phase === "roleReveal" || v.phase === "vote" || (v.phase === "night" && v.night && v.night.youActNow))) {
       const msg = v.phase === "roleReveal"
         ? "Everyone else look away before revealing your secret role."
         : v.phase === "night"
@@ -1122,12 +1132,25 @@
     if (v.phase === "roleReveal") {
       const me = typeof v.me === "number" ? v.me : 0;
       const info = roleInfo(v.myRole);
+      const seenArr = Array.isArray(v.seen) ? v.seen : [];
       $pill.textContent = "Secret Roles";
+      if (inGameRoom() && seenArr[me]) {
+        $app.innerHTML = `
+          <div class="card center">
+            <h2>Waiting for the Village</h2>
+            <p class="muted small">You have memorized your role. Waiting for everyone else to get ready…</p>
+            <div class="roster-list">
+              ${seenArr.map((ok, i) => `<span class="chip ${ok ? "voted" : ""}">${ok ? "✓" : "○"} ${esc(pname(i))}</span>`).join("")}
+            </div>
+          </div>`;
+        return;
+      }
+      const showFace = inGameRoom() ? true : roleCardOpen;
       $app.innerHTML = `
         <div class="card center">
           <p class="small muted" style="margin:0">Role Card for <strong style="color:var(--moon)">${esc(pname(me))}</strong></p>
           <div class="tarot-card">
-            ${roleCardOpen ? `
+            ${showFace ? `
               ${roleEmblemSvg(v.myRole)}
               <div class="role-title ${esc(v.myRole || "villager")}">${esc(info.label)}</div>
               <p class="small" style="margin:0">${esc(info.desc)}</p>
@@ -1146,11 +1169,12 @@
             `}
           </div>
           <div style="display:flex;flex-direction:column;gap:10px">
-            <button class="btn-secondary full" id="btnToggleCard">${roleCardOpen ? "Hide Role Card" : "Tap to Reveal Role"}</button>
-            <button class="btn-primary full" id="btnSeen">Memorized — Hide &amp; Pass</button>
+            ${inGameRoom() ? "" : `<button class="btn-secondary full" id="btnToggleCard">${roleCardOpen ? "Hide Role Card" : "Tap to Reveal Role"}</button>`}
+            <button class="btn-primary full" id="btnSeen">${inGameRoom() ? "Ready for Nightfall" : "Memorized — Hide &amp; Pass"}</button>
           </div>
         </div>`;
-      document.getElementById("btnToggleCard").onclick = () => { roleCardOpen = !roleCardOpen; sfx.chime(); render(); };
+      const btnToggle = document.getElementById("btnToggleCard");
+      if (btnToggle) btnToggle.onclick = () => { roleCardOpen = !roleCardOpen; sfx.chime(); render(); };
       document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
       return;
     }
@@ -1226,6 +1250,7 @@
 
     if (v.phase === "dawn") {
       const d = v.dawn || { died: [], saved: false };
+      const canAdvance = !inGameRoom() || v.me === leadSeat;
       $pill.textContent = "Dawn";
       $app.innerHTML = `
         <section class="village-hero">
@@ -1245,15 +1270,19 @@
           <div class="roster-list">
             ${alive.map((ok, i) => `<span class="chip ${ok ? "" : "fallen"}">${ok ? "●" : "✕"} ${esc(pname(i))}</span>`).join("")}
           </div>
-          <button class="btn-primary full" id="btnAdvance" style="margin-top:12px">Begin Day Discussion</button>
+          ${canAdvance
+            ? `<button class="btn-primary full" id="btnAdvance" style="margin-top:12px">Begin Day Discussion</button>`
+            : `<p class="small muted" style="margin-top:12px">Waiting for ${esc(pname(leadSeat))} to begin day discussion…</p>`}
         </div>`;
-      document.getElementById("btnAdvance").onclick = () => doAct(0, { type: "advance" });
+      const btnAdv = document.getElementById("btnAdvance");
+      if (btnAdv) btnAdv.onclick = () => doAct(leadSeat, { type: "advance" });
       return;
     }
 
     if (v.phase === "discuss") {
       const dur = 180;
       const C = 2 * Math.PI * 58;
+      const canCallVote = !inGameRoom() || v.me === leadSeat;
       $pill.textContent = "Discussion";
       $app.innerHTML = `
         <div class="card center">
@@ -1270,10 +1299,13 @@
           <div class="roster-list">
             ${alive.map((ok, i) => `<span class="chip ${ok ? "" : "fallen"}">${ok ? "●" : "✕"} ${esc(pname(i))}</span>`).join("")}
           </div>
-          <button class="btn-primary full" id="btnStartVote" style="margin-top:12px">Call the Vote</button>
+          ${canCallVote
+            ? `<button class="btn-primary full" id="btnStartVote" style="margin-top:12px">Call the Vote</button>`
+            : `<p class="small muted" style="margin-top:12px">Waiting for ${esc(pname(leadSeat))} to call the vote…</p>`}
         </div>`;
       startTimer(dur);
-      document.getElementById("btnStartVote").onclick = () => doAct(0, { type: "startVote" });
+      const btnStartVote = document.getElementById("btnStartVote");
+      if (btnStartVote) btnStartVote.onclick = () => doAct(leadSeat, { type: "startVote" });
       return;
     }
 
@@ -1281,6 +1313,18 @@
       const me = typeof v.me === "number" ? v.me : 0;
       const votedArr = (v.vote && v.vote.voted) ? v.vote.voted : [];
       $pill.textContent = "Village Vote";
+      if (inGameRoom() && (!alive[me] || votedArr[me])) {
+        $app.innerHTML = `
+          <div class="card center">
+            <h2>${!alive[me] ? "Watching in Silence" : "Ballot Sealed"}</h2>
+            <p class="small muted">${!alive[me] ? "You have fallen. Waiting for the surviving villagers to cast their votes…" : "Your ballot is in. Waiting for the rest of the village…"}</p>
+            ${votedArr.length ? `
+              <div class="roster-list">
+                ${votedArr.map((done, i) => alive[i] ? `<span class="chip ${done ? "voted" : ""}">${done ? "✓" : "○"} ${esc(pname(i))}</span>` : "").join("")}
+              </div>` : ""}
+          </div>`;
+        return;
+      }
       $app.innerHTML = `
         <div class="card">
           <h2>Cast Your Ballot</h2>
@@ -1311,6 +1355,7 @@
 
     if (v.phase === "voteResult") {
       const vr = v.voteResult || { votes: {}, eliminated: null };
+      const canNext = !inGameRoom() || v.me === leadSeat;
       const counts = alive.map(() => 0);
       if (vr.votes) {
         Object.values(vr.votes).forEach(t => { if (typeof t === "number" && counts[t] != null) counts[t]++; });
@@ -1336,8 +1381,11 @@
               <strong style="text-align:right">${counts[i]}</strong>
             </div>`).join("")}
         </div>
-        <button class="btn-primary full" id="btnNextNight">Night Falls Again</button>`;
-      document.getElementById("btnNextNight").onclick = () => doAct(0, { type: "advance" });
+        ${canNext
+          ? `<button class="btn-primary full" id="btnNextNight">Night Falls Again</button>`
+          : `<p class="small muted center" style="margin-top:8px">Waiting for ${esc(pname(leadSeat))} to continue…</p>`}`;
+      const btnNext = document.getElementById("btnNextNight");
+      if (btnNext) btnNext.onclick = () => doAct(leadSeat, { type: "advance" });
       return;
     }
 
@@ -1359,11 +1407,14 @@
               <span class="role-tag ${esc(r)}">${esc(roleInfo(r).label)}</span>
             </div>`).join("")}
         </div>
-        <button class="btn-primary full" id="btnPlayAgain">Play Another Night</button>`;
-      document.getElementById("btnPlayAgain").onclick = () => {
-        if (game) { game.restart(); saveLocal(); gateFor = findNextActingPlayer(game.view(null)); render(); }
-        else { fixtureMode = false; fixtureData = null; render(); }
-      };
+        ${inGameRoom() ? "" : `<button class="btn-primary full" id="btnPlayAgain">Play Another Night</button>`}`;
+      const btnAgain = document.getElementById("btnPlayAgain");
+      if (btnAgain) {
+        btnAgain.onclick = () => {
+          if (game) { game.restart(); saveLocal(); gateFor = findNextActingPlayer(game.view(null)); render(); }
+          else { fixtureMode = false; fixtureData = null; render(); }
+        };
+      }
     }
   }
 
@@ -1416,25 +1467,44 @@
     render();
   };
 
-  // Restore saved local game if engine.js is loaded
-  if (hasRealEngine()) {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) {
-          game = restored;
-          names = restored.names.slice();
-          const pub = game.view(null);
-          if (pub.phase === "roleReveal" || pub.phase === "night" || pub.phase === "vote") {
-            gateFor = findNextActingPlayer(pub);
+  // Boot: online room mode via RoomShell, or local pass-and-play
+  const inRoom = typeof RoomShell !== "undefined" && RoomShell.boot("wolf", g => {
+    roomMode = true;
+    game = g;
+    names = g.names.slice();
+    fixtureMode = false;
+    fixtureData = null;
+    gateFor = null;
+    selectedTarget = null;
+    g.onError = showErr;
+    g.subscribe(events => {
+      names = g.names.slice();
+      if (events) handleEvents(events);
+      selectedTarget = null;
+      render();
+    });
+    render();
+  });
+
+  if (!inRoom) {
+    if (hasRealEngine()) {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const restored = PartyGames.restoreLocal(window.GameEngine, raw);
+          if (restored) {
+            game = restored;
+            names = restored.names.slice();
+            const pub = game.view(null);
+            if (pub.phase === "roleReveal" || pub.phase === "night" || pub.phase === "vote") {
+              gateFor = findNextActingPlayer(pub);
+            }
           }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
+    render();
   }
-
-  render();
 })();
 </script>
 </body>
