@@ -643,7 +643,8 @@ const G = [
 /* ---------------- playable entries (hand built) ---------------- */
 const PLAYABLE = [
   {id: "derby", name: "Dune Derby", min: 2, max: 6, status: "playable", path: "games/dune-derby/", pitch: "Bet on camels as they race round the dunes. Two rogue camels run the wrong way.", modes: ["pass", "room"], theme: {bg: "#F4A768", ink: "#2B1A12", accent: "#FFC24D"}},
-  {id: "c24", name: "Calculate 24", min: 1, max: 6, status: "playable", path: "games/calculate-24/", pitch: "Make 24 from four numbers using plus, minus, times and divide.", modes: ["solo"], theme: {bg: "#FFFEFA", ink: "#2B5BD7", accent: "#D63B3B"}}
+  {id: "c24", name: "Calculate 24", min: 1, max: 6, status: "playable", path: "games/calculate-24/", pitch: "Make 24 from four numbers using plus, minus, times and divide.", modes: ["solo"], theme: {bg: "#FFFEFA", ink: "#2B5BD7", accent: "#D63B3B"}},
+  {id: "manor3d", name: "3D Manor", min: 1, max: 6, status: "playable", path: "experiments/manor-stage-3d/", pitch: "Step into the manor's opera stage at night. Drag to look around a 360-degree view, tap the glowing rings to walk between the gate, courtyard, stage and bridge. Tilt your phone to look around.", modes: ["solo"], cover: "assets/games/manor3d/generated/cover.webp", theme: {name: "Lacquer and lantern", bg: "#1B1215", ink: "#F4EBD9", accent: "#D9A441"}}
 ];
 
 /* ---------------- generators ---------------- */

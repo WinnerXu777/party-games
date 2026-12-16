@@ -43,6 +43,28 @@
       "pitchZh": "用加、减、乘、除把四个数凑成 24。"
     },
     {
+      "id": "manor3d",
+      "name": "3D Manor",
+      "min": 1,
+      "max": 6,
+      "status": "playable",
+      "path": "experiments/manor-stage-3d/",
+      "pitch": "Step into the manor's opera stage at night. Drag to look around a 360-degree view, tap the glowing rings to walk between the gate, courtyard, stage and bridge. Tilt your phone to look around.",
+      "modes": [
+        "solo"
+      ],
+      "cover": "assets/games/manor3d/generated/cover.webp",
+      "theme": {
+        "name": "Lacquer and lantern",
+        "bg": "#1B1215",
+        "ink": "#F4EBD9",
+        "accent": "#D9A441"
+      },
+      "content": "any",
+      "nameZh": "3D 庄园",
+      "pitchZh": "走进午夜庄园的戏台：拖动环顾 360 度，点按发光的圆环在门口、庭院、戏台和石桥之间走动。手机还能倾斜着看。"
+    },
+    {
       "id": "manor",
       "name": "Midnight Manor",
       "min": 2,
