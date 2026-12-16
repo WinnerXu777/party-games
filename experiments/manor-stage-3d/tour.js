@@ -96,13 +96,19 @@ const layerVert = `
     vLocal = d * r; vWorld = uOrigin + vLocal; gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
   }`;
 const layerFrag = `
-  uniform sampler2D tColor; uniform float uAlpha, uStretch; varying vec2 vUv; varying vec3 vLocal, vWorld;
+  uniform sampler2D tColor; uniform vec3 uOrigin; uniform float uAlpha, uStretch; varying vec2 vUv; varying vec3 vLocal, vWorld;
   void main(){
     // A surface that the picture saw edge-on is a stretched "rubber sheet". It is harmless while you stand where the picture was taken
     // (it still shows the right pixels) but it grows as you move, so drop it once you see it much more face-on than the camera did.
     vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
     float cosC = abs(dot(n, normalize(vLocal))), cosV = abs(dot(n, normalize(vWorld - cameraPosition)));
     if (uStretch > 0.0 && cosV > max(cosC, 0.02) * uStretch) discard;
+    // A big jump in depth between neighbouring samples is an object edge, not a surface. The stretched skin joining them is what smears; cut it once you are off the capture spot
+    // and let the next picture fill the gap.
+    if (uStretch > 0.0) {
+      float g = fwidth(log(length(vLocal))) / max(length(fwidth(vUv)), 1e-6);
+      if (g > 110.0 && length(cameraPosition - uOrigin) > 0.25) discard;
+    }
     gl_FragColor = vec4(texture2D(tColor, vUv).rgb, uAlpha);
   }`;
 const dummy = new THREE.DataTexture(new Uint8Array([20, 14, 16, 255]), 1, 1); dummy.needsUpdate = true; dummy.colorSpace = THREE.SRGBColorSpace;
@@ -150,7 +156,7 @@ const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture 
       vec3 glow = textureLod(tRT, vUv, 3.0).rgb * 0.6 + textureLod(tRT, vUv, 5.0).rgb * 0.4;
       vec2 nd = vUv * 2.0 - 1.0; vec3 d = normalize(uRot * normalize(vec3(nd.x * uAspect * uTan, nd.y * uTan, -1.0)));
       vec2 uv = vec2(0.5 + atan(d.x, -d.z) / (2.0 * PI), 0.5 + asin(clamp(d.y, -1.0, 1.0)) / PI); float lat = asin(clamp(d.y, -1.0, 1.0));
-      col += max(glow - 0.32, 0.0) * vec3(0.26, 0.19, 0.13);                                   // halation
+      col += max(glow - 0.42, 0.0) * vec3(0.17, 0.12, 0.08);                                   // halation
       float lum = dot(col, vec3(0.299, 0.587, 0.114)), warm = clamp((col.r - col.b) * 3.0, 0.0, 1.0);
       float ph = sin(uv.x * 90.0 + uv.y * 40.0) * 3.0;
       float fl = 0.5 * sin(uTime * 6.1 + ph) + 0.5 * sin(uTime * 10.7 + ph * 1.7);
@@ -172,6 +178,11 @@ const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 function resize() {
   const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   rt.setSize(Math.round(w * pr), Math.round(h * pr)); postMat.uniforms.uRes.value.set(w * pr, h * pr); postMat.uniforms.uAspect.value = w / h; ffMat.uniforms.uH.value = h * pr;
+}
+let fovSet = false;
+function resizeFov() {                                                          // on a tall phone screen show about 62 degrees across, not 40: the pictures stay sharper and it feels roomier
+  if (fovSet) return; fovSet = true; const a = innerWidth / innerHeight;
+  if (a < 1) view.fov = clamp(THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(31)) / a)), 75, 98);
 }
 addEventListener('resize', resize); resize();
 
@@ -396,7 +407,7 @@ function fail(msg) { $('err').style.display = 'block'; $('err').textContent = ms
 const _rot = new THREE.Matrix3();
 function draw() {
   // up to three viewpoints near enough to have assets, blended by distance (nearest on top) over a plain backdrop
-  const r = ranked(), have = []; for (const x of r) { const a = assets.get(x.n.id); if (a && a.ready) have.push({ n: x.n, a, w: 1 / Math.pow(0.4 + x.d, 5) }); if (have.length === 3) break; }
+  const r = ranked(), have = []; for (const x of r) { const a = assets.get(x.n.id); if (a && a.ready) have.push({ n: x.n, a, w: 1 / Math.pow(0.4 + x.d, 12) }); if (have.length === 3) break; }
   if (!have.length) return;
   renderer.setRenderTarget(rt); renderer.setClearColor(0x080a12, 1); renderer.clear(true, true, true);
   let li = 0, sum = 0;
@@ -434,7 +445,7 @@ function frame(now) {
   me.x = n0.p[0]; me.y = n0.p[1]; me.z = floorZ(me.x, me.y); view.yaw = n0.yaw; nearest = n0; applyView();
   try {
     const r = ranked().slice(0, 3); await want(r[0].n.id); $('meter').style.width = '60%'; await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {})));
-    sound.setScene(zoneOf(nearest).snd); onZone(); resize(); $('load').classList.add('gone'); started = true; requestAnimationFrame(frame);
+    sound.setScene(zoneOf(nearest).snd); onZone(); resizeFov(); resize(); $('load').classList.add('gone'); started = true; requestAnimationFrame(frame);
     if (matchMedia('(pointer:fine)').matches) canvas.focus({ preventScroll: true });   // so W A S D work straight away on a keyboard
   } catch (e) { fail('The panorama images are missing. Render them with blender/build_stage.py --pano (see README).'); console.error(e); }
 })();
