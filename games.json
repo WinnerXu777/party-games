@@ -49,7 +49,7 @@
       "max": 6,
       "status": "playable",
       "path": "experiments/manor-stage-3d/",
-      "pitch": "Step into the manor's opera stage at night. Drag to look around a 360-degree view, tap the glowing rings to walk between the gate, courtyard, stage and bridge. Tilt your phone to look around.",
+      "pitch": "Walk the manor's opera stage at night in 360 degrees. Hold the joystick to stroll between 13 viewpoints, drag to look around, and listen: lanterns flicker, fireflies drift and a zither plays.",
       "modes": [
         "solo"
       ],
@@ -62,7 +62,7 @@
       },
       "content": "any",
       "nameZh": "3D 庄园",
-      "pitchZh": "走进午夜庄园的戏台：拖动环顾 360 度，点按发光的圆环在门口、庭院、戏台和石桥之间走动。手机还能倾斜着看。"
+      "pitchZh": "夜里漫步庄园戏台的 360 度实景：按住摇杆在 13 个视点间走动，拖动环顾四周，还有灯笼闪烁、萤火虫飘舞和古筝声。"
     },
     {
       "id": "manor",
