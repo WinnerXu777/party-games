@@ -1,0 +1,17 @@
+{
+  "phase": "over",
+  "round": 5,
+  "totalRounds": 5,
+  "players": [
+    { "seat": 0, "name": "Maya", "score": 19480, "color": "#E85D3F", "avgKm": 312.5, "roundWins": 3 },
+    { "seat": 1, "name": "Liam", "score": 16210, "color": "#2E86AB", "avgKm": 698.1, "roundWins": 2 }
+  ],
+  "winners": [0],
+  "history": [
+    { "round": 1, "label": "Marrakech, Morocco", "winner": 0, "bestKm": 219.4 },
+    { "round": 2, "label": "Kyoto, Japan", "winner": 1, "bestKm": 412.0 },
+    { "round": 3, "label": "Lisbon, Portugal", "winner": 0, "bestKm": 88.2 },
+    { "round": 4, "label": "Reykjavik, Iceland", "winner": 0, "bestKm": 190.7 },
+    { "round": 5, "label": "Buenos Aires, Argentina", "winner": 1, "bestKm": 520.3 }
+  ]
+}
