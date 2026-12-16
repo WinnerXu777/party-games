@@ -182,6 +182,18 @@
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   .ribbon{position:absolute; top:8px; left:8px; z-index:110; background:rgba(43,26,18,.85); border-radius:999px; padding:3px 12px; font-weight:800; font-size:12px}
   @media (prefers-reduced-motion:reduce){.camel .rot svg{animation:none!important}.cell.valid .tile{animation:none!important}}
+  /* Landscape phones: board on the left sized by height, players and actions on the right */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .app{max-width:none}
+    #game:not(.hidden){display:grid; grid-template-columns:auto minmax(220px,1fr); grid-template-rows:auto minmax(0,auto) 1fr; height:100dvh; overflow:hidden}
+    .hud{grid-column:1 / -1; padding:4px 12px}
+    .iconbtn{width:32px; height:32px}
+    .stage{grid-column:1; grid-row:2 / span 2; padding:8px; display:flex; align-items:center}
+    .players{grid-column:2; grid-row:2; padding:6px 10px; flex-wrap:wrap; overflow:visible}
+    .actions{grid-column:2; grid-row:3; margin-top:0; padding:4px 10px 8px; gap:6px; overflow-y:auto; min-height:0}
+    .sheet{max-width:640px; max-height:92dvh}
+    .scrim{align-items:center}
+  }
 </style>
 </head>
 <body>
@@ -304,6 +316,10 @@ const ASSET_BASE = "../../assets/generated/";
   function sizeBoard() {
     const w = Math.min($("#game").clientWidth || 360, 560) - 16;
     S = Math.max(40, Math.floor(w / 6));
+    if (matchMedia("(orientation: landscape) and (max-height: 520px)").matches) {   // phone on its side: fit the board to the height
+      const hud = ($(".hud") || {}).offsetHeight || 44;
+      S = Math.max(40, Math.min(Math.floor((innerHeight - hud - 24) / 4), Math.floor((innerWidth * 0.58 - 16) / 6)));
+    }
     $("#board").style.setProperty("--s", S + "px");
   }
 

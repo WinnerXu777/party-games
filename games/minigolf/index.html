@@ -330,6 +330,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+
+/* Landscape phones: course on the right at full height, info and aiming on the left */
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar { padding: 3px 12px; }
+  .back, .icon-btn { min-height: 34px; }
+  .icon-btn { min-width: 38px; }
+  .wrap { max-width: none; padding: 6px 14px 8px; }
+  #app > .panel { display: grid; grid-template-columns: minmax(200px, 1fr) auto; column-gap: 14px; align-items: start; padding: 8px 12px !important; }
+  #app > .panel > * { grid-column: 1; }
+  #app > .panel > .course-shell {
+    grid-column: 2; grid-row: 1 / span 8; margin: 0;
+    width: calc((100dvh - 128px) * 0.625 + 22px); max-width: 46vw;
+  }
+  .hole-head h2 { font-size: 17px; }
+  .players-row { margin-bottom: 4px; }
+  .ctrl-grid { gap: 8px; margin-bottom: 6px; }
+  #btnPutt { min-height: 40px; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

@@ -356,6 +356,36 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation: none !important;
   transition: none !important;
 }
+
+/* Landscape phone: the board lies flat like a real one. Stores at the ends, each player's six pits in a row, stones still sown counter-clockwise */
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar { padding-top: 4px; padding-bottom: 4px; }
+  .icon-btn { min-height: 38px; }
+  .wrap { max-width: 760px; padding: 6px 12px 10px; }
+  .status-bar { padding: 8px 14px; margin-bottom: 8px; }
+  .walnut-board { display: grid; grid-template-columns: 92px 1fr 92px; gap: 8px; align-items: stretch; padding: 10px; border-radius: 22px; margin-bottom: 0; }
+  .store-hollow { flex-direction: column; justify-content: center; padding: 8px 6px; border-radius: 40px; text-align: center; }
+  .store-hollow .store-label { font-size: 12px; }
+  .store-hollow .pit-pebbles { flex: 0 0 auto; height: 70px; width: 100%; }
+  .store-hollow .store-count { min-width: 0; text-align: center; }
+  .walnut-board > .store-hollow:first-child { grid-column: 1; }
+  .walnut-board > .pits-columns { grid-column: 2; }
+  .walnut-board > .store-hollow:last-child { grid-column: 3; }
+  .pits-columns { grid-template-columns: repeat(6, 1fr); grid-template-rows: auto auto auto auto; gap: 4px 6px; margin: 0; }
+  .pits-columns > .flow-arrow { display: none; }
+  .col-head.hd1 { grid-row: 1; grid-column: 1 / -1; }
+  .pit-btn.own1 { grid-row: 2; grid-column: var(--c); }
+  .pit-btn.own0 { grid-row: 3; grid-column: var(--c); }
+  .col-head.hd0 { grid-row: 4; grid-column: 1 / -1; }
+  .pit-btn { min-height: 62px; flex-direction: column-reverse; justify-content: center; gap: 0; padding: 4px; border-radius: 40px; }
+  .pit-btn.own1 { flex-direction: column; }
+  .pit-btn .pit-pebbles { flex: 0 0 auto; height: 34px; }
+  .col-head { padding: 0; }
+  .col-head .dir { display: none; }
+  .col-head.hd0::after { content: "→"; }
+  .col-head.hd1::after { content: "←"; }
+  body.rs-room { padding-bottom: 0; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -771,9 +801,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
 
         <div class="pits-columns">
-          <div class="col-head ${!isOver && v.turn === 0 ? "active-col" : ""}">${esc(pname(0))} ↓</div>
+          <div class="col-head hd0 ${!isOver && v.turn === 0 ? "active-col" : ""}">${esc(pname(0))} <span class="dir">↓</span></div>
           <div class="flow-arrow">↺</div>
-          <div class="col-head ${!isOver && v.turn === 1 ? "active-col" : ""}">${esc(pname(1))} ↑</div>
+          <div class="col-head hd1 ${!isOver && v.turn === 1 ? "active-col" : ""}">${esc(pname(1))} <span class="dir">↑</span></div>
 
           ${rows.map(r => {
             const p0Idx = r;          // 0..5 top to bottom
@@ -783,12 +813,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             const p0Last = v.lastMove && v.lastMove.landed === p0Idx;
             const p1Last = v.lastMove && v.lastMove.landed === p1Idx;
             return `
-              <button type="button" class="pit-btn ${p0Can ? "playable" : ""} ${p0Last ? "last-landed" : ""}" data-pit="${p0Idx}" ${p0Can ? "" : "disabled"} aria-label="${esc(pname(0))} pit ${r + 1}, ${pits[p0Idx]} stones">
+              <button type="button" class="pit-btn own0 ${p0Can ? "playable" : ""} ${p0Last ? "last-landed" : ""}" style="--c:${r + 1}" data-pit="${p0Idx}" ${p0Can ? "" : "disabled"} aria-label="${esc(pname(0))} pit ${r + 1}, ${pits[p0Idx]} stones">
                 <span class="pit-num">${pits[p0Idx]}</span>
                 <span class="pit-pebbles">${renderPebblesSVG(pits[p0Idx], p0Idx)}</span>
               </button>
               <div class="flow-arrow" aria-hidden="true">↔</div>
-              <button type="button" class="pit-btn ${p1Can ? "playable" : ""} ${p1Last ? "last-landed" : ""}" data-pit="${p1Idx}" ${p1Can ? "" : "disabled"} aria-label="${esc(pname(1))} pit ${6 - r}, ${pits[p1Idx]} stones">
+              <button type="button" class="pit-btn own1 ${p1Can ? "playable" : ""} ${p1Last ? "last-landed" : ""}" style="--c:${r + 1}" data-pit="${p1Idx}" ${p1Can ? "" : "disabled"} aria-label="${esc(pname(1))} pit ${6 - r}, ${pits[p1Idx]} stones">
                 <span class="pit-pebbles">${renderPebblesSVG(pits[p1Idx], p1Idx)}</span>
                 <span class="pit-num">${pits[p1Idx]}</span>
               </button>

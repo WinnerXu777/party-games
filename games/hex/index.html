@@ -329,6 +329,20 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation: none !important;
   transition: none !important;
 }
+
+/* Landscape phone: players and status on the left, the whole board on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar { padding-top: 4px; padding-bottom: 4px; }
+  .icon-btn { min-height: 38px; }
+  .wrap { max-width: none; padding: 6px 14px 10px; }
+  #app { display: grid; grid-template-columns: minmax(170px, 1fr) auto; gap: 8px 16px; align-items: start; }
+  #app > * { grid-column: 1; margin-bottom: 0; }
+  #app > .players-strip { grid-template-columns: 1fr; }
+  #app > .board-shell { grid-column: 2; grid-row: 1 / span 6; padding: 6px 4px; }
+  .hex-svg { height: calc(100vh - 92px); height: calc(100dvh - 92px); width: auto; max-width: 62vw; }
+  .legend-row { flex-direction: column; gap: 2px; }
+  body.rs-room { padding-bottom: 0; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

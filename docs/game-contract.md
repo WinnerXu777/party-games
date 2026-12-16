@@ -112,3 +112,7 @@ assets/games/<id>/
 ## Going live
 
 When a game is playable, set its entry in `games.json` to `"status": "playable"` and set `"path": "games/<id>/"`. The home page picks it up from there. If a hub cover was generated, set `"cover": "assets/games/<id>/generated/cover.png"`.
+
+## Landscape
+
+The installed app now rotates (`orientation: "any"` in `manifest.webmanifest`). Pages are portrait-first and only a few have a real sideways layout: Mini Golf, Mancala, Hex Chain, Dune Derby, Glowpath, Bump Island, Bullseye Breeze and Boomhill. Each puts the picture on the left and the controls on the right inside `@media (orientation: landscape) and (max-height: 520px)`. The room bar (`platform/room-shell.js`) shrinks to the bottom-left corner in that mode. Other games still work when turned sideways (they scroll) but are not designed for it; add a block like the ones above and list the page in `tools/landscape-ui.js` when you give one a layout.

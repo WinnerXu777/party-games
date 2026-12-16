@@ -62,6 +62,18 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
 .help li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+/* Landscape phones: the cave takes the left, the score and the buttons sit on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  .top{padding-top:3px;padding-bottom:3px}.chip{min-height:36px}
+  .screen{max-width:none}
+  html body:has(#play:not([hidden])){padding-bottom:0}   /* the room bar floats over the picture's corner instead */
+  #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,280px);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px;max-width:none;padding:0 12px}
+  #cv{grid-column:1;grid-row:1 / span 5;min-height:0;height:100%}
+  #hud,#bar,#strip,#pad{grid-column:2}
+  #pad{grid-row:4;align-self:end;grid-template-columns:1fr 1fr;padding:6px 0 8px}
+  #pad #bJump{grid-column:1 / -1;order:-1}
+  #pad button{min-height:52px}
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

@@ -32,6 +32,7 @@
       "#rs-bar b{letter-spacing:.12em}#rs-bar .rs-st{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 48px)}#rs-bar .rs-off{color:#ffb4a8}#rs-bar .rs-clock{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px}" +
       "#rs-bar button{font:inherit;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}#rs-bar button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}" +
       "#rs-bar .rs-go,#rs-bar .rs-on{background:#ffd34d}body.rs-room{padding-bottom:104px}" +
+      "@media (orientation:landscape) and (max-height:520px){#rs-bar{left:8px;right:auto;margin:0;bottom:calc(6px + env(safe-area-inset-bottom));max-width:min(48vw,400px)}body.rs-room{padding-bottom:64px}#rs-bar button{min-height:32px}#rs-sheet .rs-card{max-height:92vh}}" +
       "body:has([aria-modal=\"true\"].open,[aria-modal=\"true\"].show,dialog[open]) #rs-bar{display:none}" +
       "#rs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9100;display:none;justify-content:center;font:500 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#rs-sheet.open{display:flex}" +
       "#rs-sheet .rs-card{width:min(100%,460px);max-height:82vh;overflow:auto;background:#17171c;color:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.45)}" +
