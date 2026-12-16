@@ -66,7 +66,7 @@ select{font:400 18px "Crimson Pro",serif;color:var(--ink);background:#1B1215;bor
 .tools{display:flex;gap:6px}
 .tools button{padding:8px 12px;min-height:44px;font-size:13px}
 .stage{display:grid;gap:12px;padding:12px;max-width:1180px;margin:0 auto}
-@media(max-width:699px){.boardwrap{max-height:46vh}}
+@media(max-width:699px){.boardwrap{max-height:max(30vh,min(46vh,calc(100dvh - 400px)))}}
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:start}}
 .boardcol{min-width:0}
 .zoombar{display:flex;gap:6px;margin-bottom:8px}

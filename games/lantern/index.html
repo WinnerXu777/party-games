@@ -57,7 +57,7 @@
   .stepper button { width: 44px; min-height: 44px; background: var(--surface-2); border: 1px solid var(--border); font-size: 20px; padding: 0; }
   .stepper span { min-width: 28px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
 
-  .names-grid { display: grid; gap: 8px; }
+  .names-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); font-size: 14px; }
   .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); font-size: 13px; }

@@ -53,7 +53,7 @@
   .seg button { flex: 1; min-width: 60px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--muted); font-size: 14px; }
   .seg button.active { background: var(--terra); color: var(--terra-ink); border-color: var(--terra); }
 
-  .names-grid { display: grid; gap: 8px; }
+  .names-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 14px; }
   .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 13px; }

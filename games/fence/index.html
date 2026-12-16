@@ -336,7 +336,7 @@
           parts.push(`<line x1="${x1 + 6}" y1="${y1}" x2="${x2 - 6}" y2="${y1}" stroke="${COLORS[owner % 4]}" stroke-width="7" stroke-linecap="round"/>`);
         } else if (interactive) {
           parts.push(`<g class="edge-hit" role="button" tabindex="0" aria-label="Horizontal fence row ${r + 1} col ${c + 1}" data-o="h" data-r="${r}" data-c="${c}">
-            <rect x="${x1 + 8}" y="${y1 - 16}" width="${cell - 16}" height="32" fill="transparent"/>
+            <rect x="${x1 + 8}" y="${y1 - 24}" width="${cell - 16}" height="48" fill="transparent"/>
             <line class="edge-ghost" x1="${x1 + 10}" y1="${y1}" x2="${x2 - 10}" y2="${y1}" stroke="#8C7E62" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.45"/>
           </g>`);
         } else {
@@ -360,7 +360,7 @@
           parts.push(`<line x1="${x1}" y1="${y1 + 6}" x2="${x1}" y2="${y2 - 6}" stroke="${COLORS[owner % 4]}" stroke-width="7" stroke-linecap="round"/>`);
         } else if (interactive) {
           parts.push(`<g class="edge-hit" role="button" tabindex="0" aria-label="Vertical fence row ${r + 1} col ${c + 1}" data-o="v" data-r="${r}" data-c="${c}">
-            <rect x="${x1 - 16}" y="${y1 + 8}" width="32" height="${cell - 16}" fill="transparent"/>
+            <rect x="${x1 - 24}" y="${y1 + 8}" width="48" height="${cell - 16}" fill="transparent"/>
             <line class="edge-ghost" x1="${x1}" y1="${y1 + 10}" x2="${x1}" y2="${y2 - 10}" stroke="#8C7E62" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.45"/>
           </g>`);
         } else {

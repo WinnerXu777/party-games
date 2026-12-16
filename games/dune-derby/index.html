@@ -50,7 +50,7 @@
   .hud{display:flex; align-items:center; gap:10px; padding:10px 12px; background:#2a190f}
   .hud .title{font:400 20px "Lilita One"; color:var(--gold); margin-right:auto}
   .badge{background:var(--gold); color:#3a2000; border-radius:999px; padding:3px 12px; font-family:"Lilita One"; font-size:15px}
-  .iconbtn{width:36px; height:36px; border-radius:50%; border:0; background:var(--card2); font-weight:800}
+  .iconbtn{width:44px; height:44px; border-radius:50%; border:0; background:var(--card2); font-weight:800}
 
   .stage{position:relative; padding:12px 0 14px; background:radial-gradient(120% 90% at 50% 0, #f6cf94, #e8a966 60%, #d78f4c)}
   .board{position:relative; margin:0 auto; width:calc(var(--s)*6); height:calc(var(--s)*4)}
@@ -153,7 +153,7 @@
   @keyframes pop{from{transform:scale(.85); opacity:0}}
   .sheet h2{margin:0 0 4px; font-size:24px; color:var(--gold)}
   .sheet p.note{color:var(--muted); font-size:14px; margin:4px 0 12px}
-  .sheet .close{float:right; width:34px; height:34px; border-radius:50%; border:0; background:var(--card2); font-weight:800}
+  .sheet .close{float:right; width:44px; height:44px; border-radius:50%; border:0; background:var(--card2); font-weight:800}
   .row{display:flex; align-items:center; gap:12px; width:100%; border:0; background:var(--card2); border-radius:14px; padding:8px 14px; margin:6px 0; text-align:left; font-size:17px}
   .row:disabled{opacity:.4}
   .row .mini{width:62px; height:38px; flex:none; display:grid; place-items:center}
@@ -187,7 +187,7 @@
     .app{max-width:none}
     #game:not(.hidden){display:grid; grid-template-columns:auto minmax(220px,1fr); grid-template-rows:auto minmax(0,auto) 1fr; height:100dvh; overflow:hidden}
     .hud{grid-column:1 / -1; padding:4px 12px}
-    .iconbtn{width:32px; height:32px}
+    .iconbtn{width:44px; height:44px}
     .stage{grid-column:1; grid-row:2 / span 2; padding:8px; display:flex; align-items:center}
     .players{grid-column:2; grid-row:2; padding:6px 10px; flex-wrap:wrap; overflow:visible}
     .actions{grid-column:2; grid-row:3; margin-top:0; padding:4px 10px 8px; gap:6px; overflow-y:auto; min-height:0}
@@ -542,7 +542,7 @@ const ASSET_BASE = "../../assets/generated/";
     const p = G.turn, d = busy ? "disabled" : "";
     const mine = !online || p === online.room.me;
     const warn = online && !online.live ? `<div class="turn" style="color:var(--bad)" role="status">Connection lost. Reconnecting…</div>` : "";
-    const peekBtn = `<div class="peek"><button class="btn" id="peekBtn" style="width:100%;padding:10px">👁 Hold to peek at my secret bets</button></div>`;
+    const peekBtn = `<div class="peek"><button class="btn" id="peekBtn" style="width:100%;padding:13px 10px;min-height:48px">👁 Hold to peek at my secret bets</button></div>`;
     if (!mine) {
       const sp = online.room.snapshot && online.room.snapshot.players[p], away = sp && !sp.bot && !sp.connected;
       a.innerHTML = `${warn}<div class="turn"><span class="sym">${SYM[p]}</span> Waiting for ${nm(p)}${sp && sp.bot ? " (computer)" : away ? " (offline)" : ""}… <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>

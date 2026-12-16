@@ -361,13 +361,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin: 12px 0;
+  gap: 8px;
+  margin: 8px 0;
 }
+/* the bet button follows you down the page, above the room bar when there is one */
+#btnPlaceBet { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); }
+body.rs-room #btnPlaceBet { bottom: 72px; }
 .chip-btn {
-  width: 64px;
-  height: 64px;
-  min-height: 64px;
+  --chip: min(64px, calc((100vw - 92px) / 5));
+  width: var(--chip);
+  height: var(--chip);
+  min-height: 48px;
   padding: 0;
   border-radius: 50%;
   border: 3px dashed var(--gold);

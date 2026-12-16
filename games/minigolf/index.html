@@ -99,6 +99,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   box-shadow: 0 4px 14px rgba(31, 61, 43, 0.24);
 }
 .back {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -123,6 +124,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .icon-row { display: flex; gap: 6px; }
 .icon-btn {
@@ -218,8 +220,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Course canvas */
 .course-shell {
-  width: 100%;
-  max-width: 340px;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto 10px;
   padding: 8px;
   border-radius: 20px;
@@ -227,9 +229,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border: 3px solid #A8541A;
   box-shadow: 0 10px 24px rgba(31, 61, 43, 0.22);
 }
+/* The whole course, the sliders and Putt must fit on one phone screen, so the course is sized by the height that is left
+   (--aim-chrome is everything else: top bar, names, sliders, button; the room bar adds 64px). */
+:root { --aim-chrome: 335px; }
+body.rs-room { --aim-chrome: 399px; }
+@media (min-height: 761px) { :root { --aim-chrome: 365px; } body.rs-room { --aim-chrome: 429px; } }
 canvas#courseCanvas {
   display: block;
-  width: 100%;
+  height: clamp(220px, min(calc(100dvh - var(--aim-chrome)), calc((100vw - 78px) * 1.6)), 560px);
+  width: auto;
   aspect-ratio: 100 / 160;
   border-radius: 12px;
   background: var(--grass-a);
@@ -246,6 +254,10 @@ canvas#courseCanvas {
 }
 .ctrl-box label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 2px; }
 .ctrl-box input[type="range"] { width: 100%; accent-color: var(--orange); height: 34px; }
+.aim-hint { margin-bottom: 6px; }
+@media (max-height: 760px) { .aim-hint { display: none; } }
+}
+}
 
 /* Scorecard table */
 .sc-wrap { overflow-x: auto; margin: 10px 0; }
@@ -343,8 +355,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     grid-column: 2; grid-row: 1 / span 8; margin: 0;
     width: calc((100dvh - 128px) * 0.625 + 22px); max-width: 46vw;
   }
+  canvas#courseCanvas { width: 100%; height: auto; }
+  body.rs-room .wrap { padding-bottom: 60px; }   /* the room bar floats bottom left: keep the controls above it */
+  .hole-head { margin-bottom: 2px; }
   .hole-head h2 { font-size: 17px; }
   .players-row { margin-bottom: 4px; }
+  .players-row .p-chip { padding: 2px 8px; }
+  .ctrl-box label { margin-bottom: 0; }
+  .ctrl-box input[type="range"] { height: 28px; }
   .ctrl-grid { gap: 8px; margin-bottom: 6px; }
   #btnPutt { min-height: 40px; }
 }
@@ -805,7 +823,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     const lastNote = v.lastShot
-      ? `<div class="small center muted" style="margin-bottom:8px">Last shot: <strong>${esc(pname(v, v.lastShot.player))}</strong> — ${
+      ? `<div class="small center muted last-note" style="margin-bottom:8px">Last shot: <strong>${esc(pname(v, v.lastShot.player))}</strong> — ${
           v.lastShot.result === "holed" ? "Holed in " + v.lastShot.strokes + "!"
           : v.lastShot.result === "water" ? "Splash! +1 penalty stroke"
           : v.lastShot.result === "out" ? "Reached 8-stroke limit"
@@ -829,8 +847,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="course-shell">
           <canvas id="courseCanvas" width="500" height="800" aria-label="Mini-golf course"></canvas>
         </div>
-        ${isMyTurn ? `
-          <div class="small muted center" style="margin-bottom:8px">Drag back on the green to aim, or use the sliders below</div>
+        ${isMyTurn ? `<div class="aim-side">
+          <div class="small muted center aim-hint">Drag back on the green to aim, or use the sliders below</div>
           <div class="ctrl-grid">
             <div class="ctrl-box">
               <label for="angSlider"><span>Angle</span><span id="angVal">${aimAngle}°</span></label>
@@ -841,7 +859,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               <input type="range" id="pwrSlider" min="5" max="100" value="${aimPower}">
             </div>
           </div>
-          <button class="full" id="btnPutt">Putt! (${aimPower}%)</button>`
+          <button class="full" id="btnPutt">Putt! (${aimPower}%)</button></div>`
         : `<div class="center muted" style="padding:8px">Waiting for <strong>${esc(pname(v, v.turn))}</strong> to putt…</div>`}
       </div>`;
 

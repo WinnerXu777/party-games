@@ -234,10 +234,13 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
 /* Chronograph dial */
 .chrono-wrap {
   position: relative;
-  width: 248px;
-  height: 248px;
-  margin: 4px auto 16px;
+  /* the dial gives way on short screens so the Lock In button stays above the fold (and above the room bar) */
+  --dial: clamp(170px, calc(100dvh - 470px), 248px);
+  width: var(--dial);
+  height: var(--dial);
+  margin: 4px auto 12px;
 }
+@media (orientation: landscape) and (max-height: 520px) { .chrono-wrap { --dial: clamp(150px, calc(100dvh - 190px), 220px); } }
 .chrono-wrap svg {
   width: 100%;
   height: 100%;

@@ -1,0 +1,50 @@
+# UI audit: phone play readiness
+
+Run it any time: `PORT=8791 node server/server.js &` then `NODE_PATH=$(npm root -g) node tools/ui-audit.js`.
+It opens every playable game, steps through the first screens, and writes screenshots plus `report.json` to `/tmp/ui-audit` (set `OUT`).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `VIEWS` | `360x640,390x844` | phone sizes. Landscape: `VIEWS=740x360,844x390` |
+| `MODE=room` | pass-the-phone | host a real room from the lobby with a computer player (or a guest) so the room bar is on screen |
+| `GAMES` | all playable | e.g. `GAMES=minigolf,fence` |
+| `STEPS` | 6 | how many screens to walk through per game |
+
+What it reports: sideways scroll, controls covered by something else (fixed bars, other buttons), the main button below the fold or under a bar on the first screen (`belowfold`, `covered-first-screen`), touch targets under 44 px, controls off screen, console errors, failed image loads. It is a heuristic: a `400` on `/act` in room mode is the audit clicking out of turn, and a `429` is the room server's rate limit. Look at the screenshots too.
+
+## What was wrong, what changed
+
+**Putt Garden (the reported bug).** The aim screen was 1,000 px tall at 360 px wide: the course took the whole screen, so the sliders and Putt sat below the fold, and in a room the floating room bar then sat on top of Putt until you scrolled. The course is now sized from the height that is left (`--aim-chrome` in `games/minigolf/index.html`), so course, sliders and Putt fit on one screen at 360x640 and 390x844, in a room or not. On its side the course sits on the right and the controls on the left, clear of the room bar.
+
+**Shared (`platform/ui.css`, every game that links it)**
+- The main button of a screen (`#btnPlay`, `#btnLockBid`, `#btnFile`, `#btnCast`, `#btnPlaceBet` and the like) now sticks to the bottom of the screen above the room bar, so it is never below the fold or under the bar.
+- `overflow-x: hidden` on `body` silently breaks `position: sticky`; the pages now use `overflow-x: clip`.
+- Landscape: slimmer Start bar and top bar, the room bar clearance, and the main button pinned on every short screen.
+- "Preview Fixtures" (a developer shortcut) is hidden on touch screens.
+
+**Per game**
+- Calculate 24: four cards, the operators and the working fit one phone screen, upright and on its side (side-by-side layout).
+- Twenty-One: the Place Wager button is always on screen, chips sized to fit.
+- Hold'em Night: own cards sit beside their label, so Fold, Call and All-In are on the first screen.
+- Midnight Manor: the board gives way so Roll and Accuse are on the first screen.
+- Stop the Clock: the dial shrinks on short screens so Lock In is above the room bar.
+- Dune Derby, Spies, Doodle, Blind Hand, Hold'em presets, Gomoku and Muse chips, Fence Line edges: touch targets raised toward 44 px.
+- Home page: 17 identical placeholder covers (some with old titles such as "Skull & Rose" and "Timeline Jam") are replaced by a per-game placeholder with the right title and its own glyph. Real covers are no longer cropped through their titles (square tiles). The old placeholder PNGs were moved to `assets/games/<id>/placeholder-cover.png`.
+
+## Landscape
+
+`manifest.webmanifest` already says `"orientation": "any"`. Games with their own landscape layout: Dune Derby, Putt Garden, Calculate 24, Hex Chain, Gomoku, Pebble Pit, Muse, Stop the Clock, Boomhill, Bullseye Breeze, Bump Island and Glowpath. All other games stack in one column and rely on the shared rules above: the main button stays on screen and the rest scrolls. A proper two-column landscape layout is still worth doing for the board games listed below.
+
+## Still open (for a later pass)
+
+- Landscape two-column layouts: Hidden Fleet, Ultimate Grid, Claimstake, Drop Line, Fence Line, Circuit Out, Lantern Hunt, Chronicle Line, Spectrum Dial and the big role-card screens (Werewolf, Operation Redact, Most Likely To, Spectrum Dial) where the card is taller than the screen.
+- Dense boards stay under 44 px by design: Hidden Fleet (27 px cells), Ultimate Grid (30 px), Hex Chain (21 px). They need a tap-then-confirm or zoom step, not a bigger board.
+- Setup screens keep a fixed Start bar: it covers the last row while you scroll; the page has padding for it.
+
+## Art slots waiting for Antigravity
+
+Every game has `assets/games/<id>/manifest.json` with a ready prompt for `cover`, `logo` and `bg`. To show a cover on the home shelf, put it at `assets/games/<id>/generated/cover.png` (or `.webp`) and set `"cover"` for that game in `games.json` (`node tools/scaffold-games.js` does this for you when the file exists). Until then the home page draws the placeholder.
+
+- Covers still missing (placeholder on the shelf): every playable game except Dune Derby, Calculate 24, Midnight Manor, Werewolf Night, Word Grid Spies, Twenty-One, Hold'em Night and 涂鸦猜词.
+- Muse card pictures: `assets/games/muse/generated/cards/c001.webp` onward (the page draws coloured placeholders and logs a 404 per card until they exist). See `docs/muse-images.md`.
+- Game-specific art (tier 2 in each manifest) is unchanged.

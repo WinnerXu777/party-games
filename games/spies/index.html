@@ -850,7 +850,7 @@
               ${redList.map(x => `
                 <div class="roster-item">
                   <span>${esc(x.n)}</span>
-                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="red" data-sm-idx="${x.i}" ${canControl ? "" : "disabled"}>${x.i === smRed ? "★ SM" : "Make SM"}</button>
+                  <button style="min-height:44px;padding:4px 8px;font-size:0.72rem" data-sm-team="red" data-sm-idx="${x.i}" ${canControl ? "" : "disabled"}>${x.i === smRed ? "★ SM" : "Make SM"}</button>
                 </div>`).join("")}
             </div>
             <div class="team-col blue">
@@ -858,7 +858,7 @@
               ${blueList.map(x => `
                 <div class="roster-item">
                   <span>${esc(x.n)}</span>
-                  <button style="min-height:36px;padding:4px 8px;font-size:0.72rem" data-sm-team="blue" data-sm-idx="${x.i}" ${canControl ? "" : "disabled"}>${x.i === smBlue ? "★ SM" : "Make SM"}</button>
+                  <button style="min-height:44px;padding:4px 8px;font-size:0.72rem" data-sm-team="blue" data-sm-idx="${x.i}" ${canControl ? "" : "disabled"}>${x.i === smBlue ? "★ SM" : "Make SM"}</button>
                 </div>`).join("")}
             </div>
           </div>

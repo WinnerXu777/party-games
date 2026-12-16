@@ -271,6 +271,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .card-suit-sm { font-size: 12px; }
 .card-mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; opacity: 0.9; pointer-events: none; }
 .card.lg .card-mid { font-size: 28px; }
+/* short phones: smaller own cards sit beside their label, so Fold / Call / Raise land on the first screen */
+@media (max-width: 520px) and (max-height: 760px) {
+  .card.lg { width: 54px; height: 76px; }
+  .card.lg .card-rank { font-size: 15px; }
+  .card.lg .card-mid { font-size: 24px; }
+  .board-row { margin: 8px 0 10px; }
+  .panel { padding: 12px; margin-bottom: 10px; }
+}
 
 /* Seats */
 .seats-grid {
@@ -351,7 +359,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 6px;
   margin: 6px 0 10px;
 }
-.quick-row button { min-height: 40px; padding: 6px 4px; font-size: 12px; }
+.quick-row button { min-height: 44px; padding: 6px 4px; font-size: 12px; }
 
 /* Showdown list */
 .sd-card {
@@ -860,7 +868,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="hole-bar">
           <div>
             <div class="small muted" style="text-transform:uppercase;letter-spacing:0.1em">${esc(pname(v, v.me != null ? v.me : 0))}'s Cards</div>
-            <div class="small muted" style="margin-top:2px">${inGameRoom() ? "Visible only on your phone" : (showHole ? "Tap Hide before passing" : "Tap Peek to view your cards")}</div>
+            <div class="small muted" style="margin-top:2px">${inGameRoom() ? "Only you can see these" : (showHole ? "Tap Hide before passing" : "Tap Peek to view your cards")}</div>
           </div>
           <div class="hole-cards">
             ${showHole ? myCards.map(c => renderCard(c, { lg: true })).join("") : renderCard(null, { lg: true }) + renderCard(null, { lg: true })}

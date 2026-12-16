@@ -16,3 +16,72 @@ body:has(#btnStart) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0p
 
 /* the − and + player-count buttons: at least a thumb wide */
 #decP, #incP { min-width: 44px; min-height: 44px; }
+
+/* ---- Phone on its side (landscape, short screen) ----
+   About 360 px of height is all there is, so the chrome has to give way: a slimmer Start bar, a slimmer top bar, less padding.
+   Pages that draw their own landscape layout keep it; these rules only trim what every page shares. */
+@media (orientation: landscape) and (max-height: 520px) {
+  #btnStart {
+    left: max(16px, calc(50% - 260px)); right: max(16px, calc(50% - 260px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    min-height: 44px; padding-top: 8px; padding-bottom: 8px;
+  }
+  body:has(#btnStart) { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .topbar, header.top, header.bar, .bar.top { padding-top: 3px !important; padding-bottom: 3px !important; }
+  /* the shells' notches and the home bar: keep content off the rounded corners */
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+
+/* ---- The main action stays reachable ----
+   On a long screen (a big hand of cards, a tall form) the button that moves the game on used to sit below the fold, or under the room bar.
+   It now sticks to the bottom of the screen while its block is on screen, clear of the room bar. */
+button.btn-primary:is(#btnNextRound) { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
+body.rs-room button.btn-primary:is(#btnNextRound) { bottom: 72px; }
+button.full:is(#btnPlay, #btnLockBid, #btnSubmit, #btnFile, #btnCast, #btnLockTime, #btnPlaceBet, #btnSendHint, #btnDone, #btnLockIn, #btnConfirm, #btnSealBid, #btnPutt, #btnStartShow, #btnSubmitPhrase, #btnNext) {
+  position: sticky;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+}
+body.rs-room button.full:is(#btnPlay, #btnLockBid, #btnSubmit, #btnFile, #btnCast, #btnLockTime, #btnPlaceBet, #btnSendHint, #btnDone, #btnLockIn, #btnConfirm, #btnSealBid, #btnPutt, #btnStartShow, #btnSubmitPhrase, #btnNext) { bottom: 72px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  body.rs-room button.full:is(#btnPlay, #btnLockBid, #btnSubmit, #btnFile, #btnCast, #btnLockTime, #btnPlaceBet, #btnSendHint, #btnDone, #btnLockIn, #btnConfirm, #btnSealBid, #btnPutt, #btnStartShow, #btnSubmitPhrase, #btnNext) { bottom: 58px; }
+}
+
+/* a pair of play buttons at the end of a long hand (Bluff Cards): stick the pair to the bottom of the screen */
+#btnPlay:not(.full) { box-shadow: 0 6px 16px rgba(0, 0, 0, .4); }
+.action-pair:has(> #btnPlay) {
+  position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+  padding: 8px; margin-left: -8px; margin-right: -8px; border-radius: 16px;
+  background: color-mix(in srgb, var(--card, var(--bg, #1b1b1f)) 88%, transparent);
+  backdrop-filter: blur(4px);
+}
+body.rs-room .action-pair:has(> #btnPlay) { bottom: 72px; }
+@media (orientation: landscape) and (max-height: 520px) { body.rs-room .action-pair:has(> #btnPlay) { bottom: 58px; } }
+
+/* `overflow-x: hidden` on the page turns <body> into a scroll container that never scrolls, and that silently breaks position: sticky.
+   `clip` hides the same sideways overflow without doing that. */
+html, body { overflow-x: clip; }
+
+/* ---- Landscape: every screen's main button stays on screen ----
+   With ~360 px of height, a pass-the-phone card or a form pushes its button off the bottom. Pin the primary button (not ghost or
+   secondary ones) to the bottom edge of its block; the room bar is at the bottom left, so lift it clear of that too. */
+@media (orientation: landscape) and (max-height: 520px) {
+  button.full:not(.ghost):not(.secondary):not(.btn-secondary):not(.burg):not(#btnStart):not(#btnPreview):not(#btnPeek):not(#btnToggleCard):not(#btnRestart),
+  button:is(#btnLock, #btnDone, #btnNextRound, #btnPlay, #btnNext, #btnNextRound, #btnRoll):not(.ghost) {
+    position: sticky;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  }
+  body.rs-room button.full:not(.ghost):not(.secondary):not(.btn-secondary):not(.burg):not(#btnStart):not(#btnPreview):not(#btnPeek):not(#btnToggleCard):not(#btnRestart),
+  body.rs-room button:is(#btnLock, #btnDone, #btnNextRound, #btnPlay, #btnNext, #btnRoll):not(.ghost) { bottom: 58px; }
+}
+
+/* a wrapper that holds nothing but the main button would be the only room the pinned button can move in: let its parent be the block instead */
+@media (orientation: landscape) and (max-height: 520px) {
+  div:has(> button.full:only-child):not(.panel):not(.card):not(.sheet) { display: contents; }
+}
+
+/* "Preview Fixtures" is a developer shortcut for checking screens without a game; players on a phone never need it */
+@media (pointer: coarse) { #btnPreview { display: none !important; } }
