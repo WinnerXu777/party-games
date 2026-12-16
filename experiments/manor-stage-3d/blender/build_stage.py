@@ -72,11 +72,11 @@ def pbr_stone(n=1024, slabs=6):
     micro = fnoise(n, 2.4, 1); mid = fnoise(n, 3.0, 2); big = fnoise(n, 3.6, 4)
     grout = 1 - sstep(d, 0.006, 0.028)
     h = sstep(d, 0.0, 0.05) * 0.8 + 0.13 * micro + 0.06 * mid + 0.04 * lift - 0.1 * grout
-    col = hexrgb("#b0aa9c")[None, None, :] * (0.72 + 0.4 * tone[..., None]) * (0.82 + 0.32 * big[..., None]) * (0.88 + 0.22 * micro[..., None])
+    col = hexrgb("#b0aa9c")[None, None, :] * (0.84 + 0.24 * tone[..., None]) * (0.86 + 0.26 * big[..., None]) * (0.88 + 0.22 * micro[..., None])
     col = col * (1 + 0.06 * (tone[..., None] - 0.5) * np.array([1, 0, -1.2])[None, None, :])
     stain = sstep(mid, 0.55, 0.9) * 0.25
     col = col * (1 - stain[..., None]) + stain[..., None] * hexrgb("#4d5a3c")
-    col = col * (1 - grout[..., None] * 0.55) + grout[..., None] * hexrgb("#262b20") * 0.45
+    col = col * (1 - grout[..., None] * 0.4) + grout[..., None] * hexrgb("#262b20") * 0.3
     rough = 0.5 + 0.3 * micro - 0.15 * stain
     return pbr("stone", col, h, rough, 55)
 
@@ -304,6 +304,7 @@ def beam(mat, p0, p1, w=0.1, w2=None):
     M = Matrix.Translation((p0 + p1) / 2) @ R @ Matrix.Diagonal((w, w2 or w, L, 1.0))
     return cube_m(mat, M, min(w, w2 or w), bevel=w >= 0.07)
 
+CUSTOM_UV = set()   # faces whose UVs were set explicitly (bmesh face.tag is clobbered by operators like bevel)
 def raw_mesh(mat, verts, faces, tag=False, uvs=None):
     bm = bm_of(mat); vs = [bm.verts.new(v) for v in verts]
     uvl = bm.loops.layers.uv.verify()
@@ -313,7 +314,7 @@ def raw_mesh(mat, verts, faces, tag=False, uvs=None):
         except ValueError: continue
         if uvs:
             for l, i in zip(f.loops, idx): l[uvl].uv = uvs[i]
-        f.tag = tag
+        if tag: CUSTOM_UV.add(f)
         fs.append(f)
     return fs
 
@@ -462,7 +463,7 @@ def table(x, y):
     for dx in (-1, 1):
         for dy in (-1, 1): box("wood", (x + dx * 0.38, y + dy * 0.38, 0.37), (0.07, 0.07, 0.74))
     for dx, dy in ((0.75, 0), (-0.75, 0), (0, 0.75), (0, -0.75)):
-        cyl("wood", (x + dx, y + dy, 0.2), 0.17, 0.4, 10, r2=0.19)
+        cyl("wood", (x + dx, y + dy, 0.2), 0.17, 0.4, 24, r2=0.19)
     cyl("cream", (x - 0.1, y + 0.05, 0.86), 0.08, 0.14, 10); sph("cream", (x - 0.1, y + 0.05, 0.84), (0.1, 0.1, 0.08), 10, 6)
     cyl("cream", (x + 0.2, y - 0.1, 0.8), 0.035, 0.05, 8); cyl("cream", (x + 0.12, y + 0.2, 0.8), 0.035, 0.05, 8)
 
@@ -689,7 +690,7 @@ def finalize():
                         c = l.vert.co; u = c.x if abs(n.y) > 0.9 else c.y
                         l[uvl].uv = ((u - x0) / w, (c.z - z0) / h)
                     continue
-            if f.tag: continue
+            if f in CUSTOM_UV: continue
             nx, ny, nz = abs(f.normal.x), abs(f.normal.y), abs(f.normal.z)
             for l in f.loops:
                 c = l.vert.co
@@ -766,13 +767,44 @@ if args.render:
     for n_ in list(nt.nodes):
         if n_.type != "OUTPUT_WORLD": nt.nodes.remove(n_)
     out = [n_ for n_ in nt.nodes if n_.type == "OUTPUT_WORLD"][0]
-    sky = nt.nodes.new("ShaderNodeTexSky"); sky.sky_type = "MULTIPLE_SCATTERING"; sky.sun_elevation = math.radians(-17); sky.sun_rotation = math.radians(200)
+    sky = nt.nodes.new("ShaderNodeTexSky"); sky.sky_type = "MULTIPLE_SCATTERING"; sky.sun_elevation = math.radians(-12); sky.sun_rotation = math.radians(200)
     sky.sun_disc = False; sky.air_density = 1.0
-    bg = nt.nodes.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = 0.55
-    nt.links.new(sky.outputs["Color"], bg.inputs["Color"]); nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
-    vol = nt.nodes.new("ShaderNodeVolumePrincipled"); vol.inputs["Density"].default_value = 0.0016; vol.inputs["Anisotropy"].default_value = 0.35
-    vol.inputs["Color"].default_value = (0.7, 0.78, 1.0, 1)
-    nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
+    bg = nt.nodes.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = 0.22
+    nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    # faint deep-blue night base + a starfield (upper hemisphere only)
+    base = nt.nodes.new("ShaderNodeBackground"); base.inputs["Color"].default_value = (0.006, 0.012, 0.034, 1); base.inputs["Strength"].default_value = 1.0
+    tc = nt.nodes.new("ShaderNodeTexCoord"); vor = nt.nodes.new("ShaderNodeTexVoronoi"); vor.voronoi_dimensions = "3D"; vor.feature = "F1"
+    vor.inputs["Scale"].default_value = 85.0; vor.inputs["Randomness"].default_value = 1.0
+    nt.links.new(tc.outputs["Generated"], vor.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (1, 1, 1, 1)
+    ramp.color_ramp.elements[1].position = 0.11; ramp.color_ramp.elements[1].color = (0, 0, 0, 1); ramp.color_ramp.interpolation = "EASE"
+    nt.links.new(vor.outputs["Distance"], ramp.inputs["Fac"])
+    sr = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(ramp.outputs["Color"], sr.inputs["Color"])
+    sv = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(vor.outputs["Color"], sv.inputs["Color"])
+    sz = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Generated"], sz.inputs["Vector"])
+    def mth(op, a=None, b=None):
+        m_ = nt.nodes.new("ShaderNodeMath"); m_.operation = op
+        if a is not None: nt.links.new(a, m_.inputs[0])
+        if b is not None: m_.inputs[1].default_value = b
+        return m_
+    var = mth("ADD", sv.outputs["Red"], 0.0); m1 = mth("MULTIPLY"); nt.links.new(sr.outputs["Red"], m1.inputs[0]); nt.links.new(var.outputs[0], m1.inputs[1])
+    up = mth("GREATER_THAN", sz.outputs["Z"], 0.04); m2 = mth("MULTIPLY"); nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(up.outputs[0], m2.inputs[1])
+    keep = mth("GREATER_THAN", sv.outputs["Red"], 0.86); m2b = mth("MULTIPLY"); nt.links.new(m2.outputs[0], m2b.inputs[0]); nt.links.new(keep.outputs[0], m2b.inputs[1])
+    m3 = mth("MULTIPLY", m2b.outputs[0], 14.0)
+    stars = nt.nodes.new("ShaderNodeBackground"); stars.inputs["Color"].default_value = (0.82, 0.9, 1.0, 1); nt.links.new(m3.outputs[0], stars.inputs["Strength"])
+    a1 = nt.nodes.new("ShaderNodeAddShader"); a2 = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(bg.outputs["Background"], a1.inputs[0]); nt.links.new(base.outputs["Background"], a1.inputs[1])
+    nt.links.new(a1.outputs["Shader"], a2.inputs[0]); nt.links.new(stars.outputs["Background"], a2.inputs[1])
+    nt.links.new(a2.outputs["Shader"], out.inputs["Surface"])
+    # haze lives in a finite box around the courtyard so the sky stays visible beyond it
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, -2, 4.5)); fog = bpy.context.object; fog.scale = (66, 66, 10); fog.name = "FogBox"
+    fm = bpy.data.materials.new("Fog"); fm.use_nodes = True; fnt = fm.node_tree
+    for n_ in list(fnt.nodes):
+        if n_.type != "OUTPUT_MATERIAL": fnt.nodes.remove(n_)
+    fvol = fnt.nodes.new("ShaderNodeVolumePrincipled"); fvol.inputs["Density"].default_value = 0.0035; fvol.inputs["Anisotropy"].default_value = 0.35
+    fvol.inputs["Color"].default_value = (0.72, 0.8, 1.0, 1)
+    fnt.links.new(fvol.outputs["Volume"], [n_ for n_ in fnt.nodes if n_.type == "OUTPUT_MATERIAL"][0].inputs["Volume"])
+    fog.data.materials.append(fm); fog.visible_shadow = False
     sc.world = wd
     for L in LIGHTS:
         ld = bpy.data.lights.new("L", "POINT"); ld.energy = L["power"] * 14; ld.color = (1.0, 0.58, 0.28); ld.shadow_soft_size = 0.18 * max(L["s"], 0.8)
@@ -782,7 +814,7 @@ if args.render:
     sc.cycles.denoiser = "OPENIMAGEDENOISE"; sc.cycles.max_bounces = 7; sc.cycles.sample_clamp_indirect = 4.0; sc.cycles.volume_bounces = 1
     sc.cycles.volume_step_rate = 2.0; sc.cycles.volume_max_steps = 64
     sc.render.resolution_x = args.res; sc.render.resolution_y = int(args.res * 9 / 16)
-    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = 0.6
+    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = 0.3
     cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); sc.collection.objects.link(cam); sc.camera = cam
     shots = {
         "a_gate": ((0, -15.2, 1.65), (0, 7, 2.5), 20),
@@ -793,6 +825,20 @@ if args.render:
         "f_closeup": ((-1.6, -2.4, 1.3), (0.0, 7.0, 2.7), 35),
     }
     cam.data.sensor_width = 36
+    PANO = {  # name: (x, y, eye z)  -- all spots are north-aligned equirect, image centre = north (+Y)
+        "gate": (0, -15.2, 1.65), "courtyard": (0, -3.0, 1.65), "stage": (0, 7.0, H + 1.62),
+        "wing_w": (-5.9, 8.3, 0.5 + 1.62), "wing_e": (5.9, 8.5, 0.5 + 1.62), "bridge": (19.0, 1.8, 1.65),
+    }
+    if args.pano:
+        shots = {}
+        cam.data.type = "PANO"; cam.data.panorama_type = "EQUIRECTANGULAR"
+        sc.render.resolution_x = args.res; sc.render.resolution_y = args.res // 2
+        for nm in args.pano.split(","):
+            cam.location = PANO[nm]; cam.rotation_euler = (math.pi / 2, 0, 0)
+            sc.render.filepath = os.path.join(args.render, "pano_" + nm + ".png")
+            bpy.ops.render.render(write_still=True); post(sc.render.filepath, vignette=0.0)
+            Image.open(sc.render.filepath).convert("RGB").save(sc.render.filepath[:-4] + ".jpg", quality=88, optimize=True)
+            print("PANO DONE", nm, flush=True)
     for nm, (pos, tgt, lens) in shots.items():
         if args.only and args.only != nm: continue
         cam.location = pos; cam.data.lens = lens
