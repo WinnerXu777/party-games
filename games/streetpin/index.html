@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Streetpin — Dual Street View Map Duel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23122320' stroke='%23c99a3b' stroke-width='2'/%3E%3Ccircle cx='16' cy='14' r='6' fill='%23e85d3f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    :root {
+      --bg: #122320;
+      --bg-deep: #0c1816;
+      --bg-elev: #19312d;
+      --vellum: #f6efe0;
+      --vellum-soft: #ebe1cc;
+      --ink: #1b2a26;
+      --ink-light: #f3ece0;
+      --ink-muted: #9eb3ab;
+      --ink-vellum-muted: #566862;
+      --brass: #c99a3b;
+      --brass-bright: #e6bc5c;
+      --coral: #e85d3f;
+      --coral-hover: #f37054;
+      --border: rgba(201, 154, 59, 0.28);
+      --border-strong: rgba(201, 154, 59, 0.52);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 14px 38px rgba(4, 12, 10, 0.42);
+      --font-display: "Fraunces", Georgia, serif;
+      --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(201, 154, 59, 0.14), transparent 60%),
+        radial-gradient(900px 500px at 90% 10%, rgba(232, 93, 63, 0.10), transparent 55%),
+        var(--bg);
+      color: var(--ink-light);
+      font-family: var(--font-ui);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--brass-bright);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Top chrome */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .games-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(246, 239, 224, 0.08);
+      border: 1px solid var(--border);
+      color: var(--vellum);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .games-link:hover {
+      background: rgba(246, 239, 224, 0.15);
+      border-color: var(--brass);
+    }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.01em;
+      color: var(--vellum);
+    }
+
+    .brand-mini .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 3px rgba(232, 93, 63, 0.25);
+    }
+
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(201, 154, 59, 0.14);
+      border: 1px solid var(--border);
+      color: var(--brass-bright);
+      white-space: nowrap;
+    }
+
+    .source-pill.live {
+      background: rgba(58, 175, 114, 0.18);
+      border-color: rgba(88, 214, 141, 0.45);
+      color: #8ce9b3;
+    }
+
+    /* Main layout container */
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 4px 16px 36px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--vellum);
+      color: var(--ink);
+      border-radius: var(--radius);
+      border: 1px solid rgba(201, 154, 59, 0.45);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-elev);
+      color: var(--ink-light);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    /* Setup Screen */
+    .hero {
+      text-align: center;
+      margin: 8px auto 20px;
+      max-width: 640px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--brass-bright);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(32px, 6vw, 48px);
+      line-height: 1.06;
+      margin: 0 0 10px;
+      color: var(--vellum);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 760px) {
+      .setup-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pin-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex: 0 0 18px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(27, 42, 38, 0.22);
+      background: #fffdf8;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .text-input:focus {
+      border-color: var(--coral);
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(27, 42, 38, 0.18);
+      background: var(--vellum-soft);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { background: #e1d4b8; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 0;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(232, 93, 63, 0.32);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--coral-hover); }
+
+    .btn-brass {
+      background: var(--brass);
+      color: #141c19;
+    }
+    .btn-brass:hover:not(:disabled) { background: var(--brass-bright); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1.5px solid rgba(27, 42, 38, 0.25);
+      color: var(--ink);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(27, 42, 38, 0.06); }
+
+    .btn-ghost-light {
+      background: rgba(246, 239, 224, 0.08);
+      border: 1.5px solid var(--border);
+      color: var(--vellum);
+    }
+    .btn-ghost-light:hover:not(:disabled) { background: rgba(246, 239, 224, 0.16); }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(27, 42, 38, 0.2);
+      background: #fffdf8;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--vellum);
+      border-color: var(--ink);
+    }
+
+    .token-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(27, 42, 38, 0.06);
+      border: 1px dashed rgba(27, 42, 38, 0.25);
+    }
+
+    .token-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .token-box .hint {
+      font-size: 12px;
+      color: var(--ink-vellum-muted);
+      margin: 6px 0 0;
+    }
+
+    .token-box a {
+      color: #a33e25;
+      font-weight: 600;
+    }
+
+    .token-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .start-wrap {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Pass Phone Gate */
+    .gate-card {
+      max-width: 480px;
+      margin: 28px auto;
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .gate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(27, 42, 38, 0.08);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .gate-card h2 {
+      font-family: var(--font-display);
+      font-size: 30px;
+      margin: 0 0 10px;
+    }
+
+    .gate-card p {
+      color: var(--ink-vellum-muted);
+      margin: 0 0 22px;
+    }
+
+    /* HUD bar during play */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .round-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(201, 154, 59, 0.18);
+      color: var(--brass-bright);
+    }
+
+    .turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .score-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .score-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(246, 239, 224, 0.08);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-chip.active {
+      background: rgba(246, 239, 224, 0.2);
+      box-shadow: 0 0 0 1.5px var(--brass);
+    }
+
+    /* Dual Street View Deck */
+    .views-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .views-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .street-frame {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+      cursor: zoom-in;
+      group: true;
+    }
+
+    .street-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .street-frame:hover img {
+      transform: scale(1.02);
+    }
+
+    .street-frame .frame-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(12, 24, 22, 0.55) 0%, transparent 32%, transparent 72%, rgba(12, 24, 22, 0.72) 100%);
+    }
+
+    .frame-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(12, 24, 22, 0.82);
+      border: 1px solid rgba(201, 154, 59, 0.5);
+      color: var(--vellum);
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .compass-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(12, 24, 22, 0.82);
+      border: 1px solid rgba(246, 239, 224, 0.25);
+      color: var(--brass-bright);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(4px);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(12, 24, 22, 0.78);
+      color: var(--vellum);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .credit-tag {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      max-width: 65%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+      color: rgba(246, 239, 224, 0.8);
+    }
+
+    .street-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      background: linear-gradient(110deg, #132623 25%, #1c3732 50%, #132623 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* Map Panel */
+    .map-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .map-canvas {
+      width: 100%;
+      height: 360px;
+      background: #cde2e6;
+      z-index: 1;
+    }
+
+    @media (min-width: 760px) {
+      .map-canvas { height: 420px; }
+    }
+
+    .map-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+    }
+
+    .coord-readout {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .coord-readout strong {
+      color: var(--brass-bright);
+    }
+
+    /* Reveal Screen */
+    .reveal-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .reveal-place h2 {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 4.5vw, 34px);
+      margin: 0;
+      color: var(--vellum);
+    }
+
+    .reveal-place p {
+      margin: 2px 0 0;
+      color: var(--brass-bright);
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .reveal-grid {
+        grid-template-columns: 1.25fr 0.75fr;
+      }
+    }
+
+    .standings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .standing-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #fffdf8;
+      border: 1.5px solid rgba(27, 42, 38, 0.14);
+    }
+
+    .standing-row.closest {
+      border-color: var(--brass);
+      background: #fff9ea;
+      box-shadow: 0 4px 14px rgba(201, 154, 59, 0.18);
+    }
+
+    .standing-name {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .crown-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brass);
+      color: #141c19;
+    }
+
+    .standing-km {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-vellum-muted);
+    }
+
+    .standing-pts {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .standing-pts .gain {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--coral);
+    }
+
+    .standing-pts .total {
+      font-size: 12px;
+      color: var(--ink-vellum-muted);
+    }
+
+    .mini-views {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mini-views img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(27, 42, 38, 0.18);
+      cursor: zoom-in;
+    }
+
+    /* Final Over Screen */
+    .podium-card {
+      max-width: 720px;
+      margin: 12px auto;
+      text-align: center;
+    }
+
+    .podium-card h2 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 5vw, 40px);
+      margin: 6px 0 4px;
+    }
+
+    .history-list {
+      margin-top: 18px;
+      text-align: left;
+      border-top: 1px solid rgba(27, 42, 38, 0.14);
+      padding-top: 14px;
+    }
+
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(27, 42, 38, 0.08);
+      font-size: 14px;
+    }
+
+    .history-row .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-vellum-muted);
+    }
+
+    .over-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    /* Lightbox modal for inspecting street views */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(6, 14, 12, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-bar {
+      width: min(100%, 1040px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .lightbox-img-wrap {
+      width: min(100%, 1040px);
+      max-height: 78vh;
+      overflow: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: #081210;
+      text-align: center;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .lightbox-img-wrap.zoomed img {
+      max-width: none;
+      max-height: none;
+      width: 180%;
+      cursor: grab;
+    }
+
+    /* Custom Leaflet markers */
+    .sp-pin {
+      width: 26px;
+      height: 26px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sp-pin span {
+      transform: rotate(45deg);
+      color: #fff;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .sp-target {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--brass-bright);
+      border: 3px solid #122320;
+      box-shadow: 0 0 0 6px rgba(230, 188, 92, 0.35), 0 4px 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #122320;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #1a2e2a;
+      border: 1px solid var(--brass);
+      color: var(--vellum);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="games-link" href="../../" aria-label="Back to all games">← Games</a>
+    <div class="brand-mini"><span class="dot" aria-hidden="true"></span>Streetpin</div>
+    <div id="sourcePill" class="source-pill">Open Streets</div>
+  </header>
+
+  <main class="shell">
+    <!-- SETUP SCREEN -->
+    <section id="screenSetup" class="screen active" aria-label="Game setup">
+      <div class="hero">
+        <div class="hero-eyebrow">Dual Street View · OpenStreetMap Duel</div>
+        <h1>Two streets.<br />One pin to rule the map.</h1>
+        <p>Inspect two street-level views from a mystery spot on Earth, drop your pin on the world map, and see who lands closest.</p>
+      </div>
+
+      <div class="setup-grid">
+        <div class="card">
+          <div class="section-title">
+            <span>Explorers (2–6)</span>
+            <button id="addPlayerBtn" type="button" class="btn btn-ghost" style="min-height:44px;padding:0 14px;font-size:13px;">+ Add Player</button>
+          </div>
+          <div id="playerList" class="player-list"></div>
+          <p style="font-size:13px;color:var(--ink-vellum-muted);margin:0;">
+            Pass-the-phone privacy gate keeps every player's pin hidden until everyone locks in.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>Expedition Settings</span></div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Rounds</div>
+          <div id="roundChoices" class="seg-group" role="radiogroup" aria-label="Number of rounds">
+            <button type="button" class="seg-btn" data-rounds="3">3 Rounds</button>
+            <button type="button" class="seg-btn active" data-rounds="5">5 Rounds</button>
+            <button type="button" class="seg-btn" data-rounds="7">7 Rounds</button>
+          </div>
+
+          <div class="token-box">
+            <label for="mlyToken">Mapillary Client Token (optional, $0)</label>
+            <div class="token-row">
+              <input id="mlyToken" class="text-input" type="password" placeholder="MLY|..." autocomplete="off" />
+              <button id="saveTokenBtn" type="button" class="icon-btn" title="Save token locally">Save</button>
+            </div>
+            <p class="hint" id="tokenStatus">
+              Leave blank to play immediately with free geotagged street photos, or paste a free token from
+              <a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener">Mapillary Developers</a>
+              for live crowdsourced Street View. Saved only in this browser.
+            </p>
+          </div>
+
+          <div class="start-wrap">
+            <button id="startBtn" type="button" class="btn btn-primary" style="width:100%;">Start Expedition</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASS THE PHONE GATE -->
+    <section id="screenGate" class="screen" aria-label="Pass the phone">
+      <div class="card gate-card">
+        <div class="gate-badge" id="gateRound">ROUND 1 / 5</div>
+        <h2 id="gateTitle">Pass to Player 1</h2>
+        <p id="gateSub">Make sure nobody else is peeking at your pin.</p>
+        <button id="gateReadyBtn" type="button" class="btn btn-primary" style="width:100%;">Show Street Views</button>
+      </div>
+    </section>
+
+    <!-- GUESS SCREEN -->
+    <section id="screenGuess" class="screen" aria-label="Drop your pin">
+      <div class="hud">
+        <div class="hud-left">
+          <span class="round-badge" id="hudRound">R1 / 5</span>
+          <span class="turn-pill">
+            <span id="hudDot" class="pin-swatch"></span>
+            <span id="hudTurnName">Player 1's turn</span>
+          </span>
+        </div>
+        <div id="hudScores" class="score-strip"></div>
+      </div>
+
+      <div class="views-grid" aria-label="Two street views of the mystery location">
+        <div class="street-frame" id="frameA" tabindex="0" role="button" aria-label="Inspect Street View A fullscreen">
+          <div class="street-loading" id="loadA">Fetching Street View A…</div>
+          <img id="imgA" alt="Mystery Street View A" />
+          <div class="frame-overlay"></div>
+          <span class="frame-tag">Street View A</span>
+          <span class="compass-tag" id="compassA">N 000°</span>
+          <span class="credit-tag" id="creditA"></span>
+          <span class="zoom-hint">Tap to inspect</span>
+        </div>
+
+        <div class="street-frame" id="frameB" tabindex="0" role="button" aria-label="Inspect Street View B fullscreen">
+          <div class="street-loading" id="loadB">Fetching Street View B…</div>
+          <img id="imgB" alt="Mystery Street View B" />
+          <div class="frame-overlay"></div>
+          <span class="frame-tag">Street View B</span>
+          <span class="compass-tag" id="compassB">S 180°</span>
+          <span class="credit-tag" id="creditB"></span>
+          <span class="zoom-hint">Tap to inspect</span>
+        </div>
+      </div>
+
+      <div class="map-panel">
+        <div id="guessMap" class="map-canvas" aria-label="Interactive world map to drop your pin"></div>
+        <div class="map-footer">
+          <div class="coord-readout" id="coordReadout">Tap anywhere on the map to drop your pin</div>
+          <button id="lockPinBtn" type="button" class="btn btn-primary" disabled>Lock In Pin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVEAL SCREEN -->
+    <section id="screenReveal" class="screen" aria-label="Round reveal">
+      <div class="reveal-header">
+        <div class="reveal-place">
+          <h2 id="revealTitle">Kyoto, Japan</h2>
+          <p id="revealMeta">East Asia · 35.0037° N, 135.7785° E</p>
+        </div>
+        <button id="nextRoundBtn" type="button" class="btn btn-brass">Next Round →</button>
+      </div>
+
+      <div class="map-panel">
+        <div id="revealMap" class="map-canvas" aria-label="Map showing actual location and all player guesses"></div>
+      </div>
+
+      <div class="reveal-grid">
+        <div class="card">
+          <div class="section-title"><span>Round Results</span></div>
+          <div id="revealStandings" class="standings-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><span>This Round's Views</span></div>
+          <p style="font-size:13px;color:var(--ink-vellum-muted);margin:0;">Tap either photo to inspect the street clues again.</p>
+          <div class="mini-views">
+            <img id="revThumbA" alt="Revealed Street View A" tabindex="0" />
+            <img id="revThumbB" alt="Revealed Street View B" tabindex="0" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="screenOver" class="screen" aria-label="Final standings">
+      <div class="card podium-card">
+        <div class="gate-badge">EXPEDITION COMPLETE</div>
+        <h2 id="overWinner">Maya wins!</h2>
+        <p id="overSub" style="color:var(--ink-vellum-muted);margin:0 0 18px;">Sharpest eyes on the atlas.</p>
+        <div id="overStandings" class="standings-list" style="text-align:left;"></div>
+        <div class="history-list">
+          <div class="section-title" style="font-size:16px;margin-bottom:6px;"><span>Expedition Log</span></div>
+          <div id="overHistory"></div>
+        </div>
+        <div class="over-actions">
+          <button id="playAgainBtn" type="button" class="btn btn-primary">Play Again</button>
+          <button id="backSetupBtn" type="button" class="btn btn-ghost">Change Players</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX FOR FULLSCREEN STREET INSPECTION -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Street view inspector">
+    <div class="lightbox-bar">
+      <span id="lightboxLabel" style="font-weight:700;color:var(--vellum);">Street View A</span>
+      <div style="display:flex;gap:8px;">
+        <button id="lightboxZoomBtn" type="button" class="btn btn-ghost-light" style="min-height:44px;padding:0 14px;font-size:13px;">Toggle Zoom</button>
+        <button id="lightboxCloseBtn" type="button" class="btn btn-brass" style="min-height:44px;padding:0 16px;font-size:13px;">Close</button>
+      </div>
+    </div>
+    <div id="lightboxWrap" class="lightbox-img-wrap">
+      <img id="lightboxImg" alt="Expanded street view" />
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const PIN_COLORS = ["#E85D3F", "#2E86AB", "#2A9D8F", "#9B5DE5", "#E9A03B", "#D84A7F"];
+      const TOKEN_KEY = "streetpin_mapillary_token_v1";
+
+      const FALLBACK_ZONES = [
+        { id: "kyoto", label: "Kyoto, Japan", region: "East Asia", lat: 35.0037, lng: 135.7785, bbox: [135.74, 34.97, 135.81, 35.03] },
+        { id: "lisbon", label: "Lisbon, Portugal", region: "Europe", lat: 38.7139, lng: -9.1394, bbox: [-9.17, 38.69, -9.11, 38.74] },
+        { id: "reykjavik", label: "Reykjavik, Iceland", region: "Europe", lat: 64.1466, lng: -21.9426, bbox: [-21.97, 64.12, -21.90, 64.16] },
+        { id: "marrakech", label: "Marrakech, Morocco", region: "Africa", lat: 31.6295, lng: -7.9811, bbox: [-8.01, 31.61, -7.95, 31.65] },
+        { id: "buenosaires", label: "Buenos Aires, Argentina", region: "South America", lat: -34.6037, lng: -58.3816, bbox: [-58.41, -34.63, -58.35, -34.58] },
+        { id: "vancouver", label: "Vancouver, Canada", region: "North America", lat: 49.2827, lng: -123.1207, bbox: [-123.15, 49.26, -123.09, 49.30] },
+        { id: "capetown", label: "Cape Town, South Africa", region: "Africa", lat: -33.9249, lng: 18.4241, bbox: [18.39, -33.95, 18.46, -33.90] },
+        { id: "sydney", label: "Sydney, Australia", region: "Oceania", lat: -33.8688, lng: 151.2093, bbox: [151.18, -33.89, 151.24, -33.84] }
+      ];
+
+      let zones = FALLBACK_ZONES.slice();
+      let setupPlayers = [
+        { name: "Player 1", color: PIN_COLORS[0] },
+        { name: "Player 2", color: PIN_COLORS[1] }
+      ];
+      let selectedRounds = 5;
+      let mlyToken = "";
+
+      // Active match state
+      let state = null;
+      let guessMap = null;
+      let guessMarker = null;
+      let pendingGuess = null;
+      let revealMap = null;
+      let revealLayer = null;
+
+      // DOM helpers
+      const $ = id => document.getElementById(id);
+      const screens = {
+        setup: $("screenSetup"),
+        gate: $("screenGate"),
+        guess: $("screenGuess"),
+        reveal: $("screenReveal"),
+        over: $("screenOver")
+      };
+
+      function showScreen(name) {
+        Object.keys(screens).forEach(k => screens[k].classList.toggle("active", k === name));
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function compassLabel(deg) {
+        if (typeof deg !== "number" || Number.isNaN(deg)) return "COMPASS —";
+        const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+        const norm = ((Math.round(deg) % 360) + 360) % 360;
+        const dir = dirs[Math.round(norm / 45) % 8];
+        return `${dir} ${String(norm).padStart(3, "0")}°`;
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const toRad = d => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function scoreForKm(km) {
+        if (km <= 1) return 5000;
+        return Math.max(0, Math.round(5000 * Math.exp(-km / 2000)));
+      }
+
+      function fmtKm(km) {
+        if (km < 1) return `${Math.round(km * 1000)} m`;
+        if (km < 100) return `${km.toFixed(1)} km`;
+        return `${Math.round(km).toLocaleString()} km`;
+      }
+
+      function fmtCoords(lat, lng) {
+        const ns = lat >= 0 ? "N" : "S";
+        const ew = lng >= 0 ? "E" : "W";
+        return `${Math.abs(lat).toFixed(4)}° ${ns}, ${Math.abs(lng).toFixed(4)}° ${ew}`;
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // Procedural fallback SVG postcard if offline or API blocked
+      function makeFallbackStreetSvg(zone, viewIdx, compass) {
+        const skyPalettes = [
+          ["#3d6b7d", "#d8b48a"],
+          ["#2b4c5e", "#e59866"],
+          ["#4c7785", "#f0d3a2"],
+          ["#2e5563", "#c99a5b"]
+        ];
+        const pal = skyPalettes[(zone.id.charCodeAt(0) + viewIdx) % skyPalettes.length];
+        const latSign = zone.lat >= 0 ? "Northern Hemisphere" : "Southern Hemisphere";
+        const sunHint = Math.abs(zone.lat) > 50 ? "High-latitude low sun" : Math.abs(zone.lat) < 23 ? "Tropical daylight" : "Temperate sun angle";
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${pal[0]}"/>
+              <stop offset="100%" stop-color="${pal[1]}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky)"/>
+          <polygon points="0,310 260,250 520,285 800,230 800,500 0,500" fill="#203632"/>
+          <polygon points="290,500 375,305 425,305 510,500" fill="#3a4543"/>
+          <line x1="400" y1="315" x2="400" y2="495" stroke="#e6bc5c" stroke-width="6" stroke-dasharray="18 16"/>
+          <rect x="65" y="195" width="130" height="170" rx="6" fill="#2b3f3b" opacity="0.9"/>
+          <rect x="605" y="175" width="145" height="190" rx="6" fill="#253935" opacity="0.9"/>
+          <text x="400" y="128" text-anchor="middle" fill="#f6efe0" font-family="Georgia,serif" font-size="28" font-weight="700">Field Sketch · View ${viewIdx === 0 ? "A" : "B"}</text>
+          <text x="400" y="162" text-anchor="middle" fill="#f6efe0" opacity="0.88" font-family="monospace" font-size="16">${zone.region} · ${latSign} · ${sunHint}</text>
+          <text x="400" y="190" text-anchor="middle" fill="#e6bc5c" font-family="monospace" font-size="14">Bearing ${compassLabel(compass)} (offline fallback)</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      // Fetch 2 street views from Mapillary API v4
+      async function fetchMapillaryPair(zone, token) {
+        const [w, s, e, n] = zone.bbox;
+        const url = `https://graph.mapillary.com/images?fields=id,thumb_1024_url,thumb_2048_url,computed_geometry,geometry,compass_angle,is_pano&bbox=${w},${s},${e},${n}&limit=25&access_token=${encodeURIComponent(token)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Mapillary HTTP ${res.status}`);
+        const json = await res.json();
+        const items = (json.data || []).filter(it => (it.thumb_1024_url || it.thumb_2048_url) && (it.computed_geometry || it.geometry));
+        if (items.length < 2) throw new Error("Not enough Mapillary frames in zone");
+
+        // Pick a primary frame and a second distinct frame nearby
+        const first = items[Math.floor(Math.random() * items.length)];
+        const c1 = (first.computed_geometry || first.geometry).coordinates; // [lng, lat]
+        const others = items.filter(it => it.id !== first.id);
+        // Prefer a frame at least ~50m away or with a different compass angle
+        others.sort((a, b) => {
+          const da = Math.abs((a.compass_angle || 0) - (first.compass_angle || 0));
+          const db = Math.abs((b.compass_angle || 0) - (first.compass_angle || 0));
+          return db - da;
+        });
+        const second = others[Math.floor(Math.random() * Math.min(5, others.length))];
+        return {
+          source: "mapillary",
+          target: { lat: c1[1], lng: c1[0], label: zone.label, region: zone.region },
+          views: [
+            {
+              id: first.id,
+              label: "View A",
+              compass: typeof first.compass_angle === "number" ? first.compass_angle : 45,
+              isPano: !!first.is_pano,
+              url: first.thumb_1024_url || first.thumb_2048_url,
+              credit: "Mapillary · CC BY-SA"
+            },
+            {
+              id: second.id,
+              label: "View B",
+              compass: typeof second.compass_angle === "number" ? second.compass_angle : 225,
+              isPano: !!second.is_pano,
+              url: second.thumb_1024_url || second.thumb_2048_url,
+              credit: "Mapillary · CC BY-SA"
+            }
+          ]
+        };
+      }
+
+      // Zero-token fallback: Wikimedia Commons GeoSearch API (geotagged real-world photos)
+      async function fetchWikimediaPair(zone) {
+        const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${zone.lat}|${zone.lng}&ggsradius=2500&ggsnamespace=6&ggslimit=24&prop=imageinfo|coordinates&iiprop=url|mime&iiurlwidth=1024&format=json&origin=*`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Wikimedia HTTP ${res.status}`);
+        const json = await res.json();
+        const pages = Object.values((json.query && json.query.pages) || {});
+        const photos = pages.filter(p => {
+          const info = p.imageinfo && p.imageinfo[0];
+          if (!info || !info.thumburl) return false;
+          if (!/^image\/(jpeg|webp|png)$/i.test(info.mime || "")) return false;
+          const t = (p.title || "").toLowerCase();
+          if (/(map|logo|flag|coat_of_arms|plan|diagram|stamp|portrait|plaque|menu)/i.test(t)) return false;
+          return true;
+        });
+        if (photos.length < 2) throw new Error("Not enough geotagged photos");
+        const picked = shuffle(photos).slice(0, 2);
+        const coord = (picked[0].coordinates && picked[0].coordinates[0]) || { lat: zone.lat, lon: zone.lng };
+        return {
+          source: "wikimedia",
+          target: { lat: coord.lat, lng: coord.lon, label: zone.label, region: zone.region },
+          views: picked.map((p, idx) => ({
+            id: String(p.pageid),
+            label: idx === 0 ? "View A" : "View B",
+            compass: Math.floor(Math.random() * 360),
+            isPano: false,
+            url: p.imageinfo[0].thumburl,
+            credit: "Wikimedia Commons"
+          }))
+        };
+      }
+
+      async function loadRoundViews(zone) {
+        if (mlyToken) {
+          try {
+            return await fetchMapillaryPair(zone, mlyToken);
+          } catch (err) {
+            console.warn("Mapillary fetch failed, trying Wikimedia fallback:", err);
+            showToast("Mapillary unavailable for zone — using Open Streets");
+          }
+        }
+        try {
+          return await fetchWikimediaPair(zone);
+        } catch (err) {
+          console.warn("Wikimedia fetch failed, using offline field sketch:", err);
+          const cA = Math.floor(Math.random() * 360);
+          const cB = (cA + 165) % 360;
+          return {
+            source: "offline",
+            target: { lat: zone.lat, lng: zone.lng, label: zone.label, region: zone.region },
+            views: [
+              { id: `${zone.id}-a`, label: "View A", compass: cA, isPano: false, url: makeFallbackStreetSvg(zone, 0, cA), credit: "Offline Field Sketch" },
+              { id: `${zone.id}-b`, label: "View B", compass: cB, isPano: false, url: makeFallbackStreetSvg(zone, 1, cB), credit: "Offline Field Sketch" }
+            ]
+          };
+        }
+      }
+
+      // Leaflet tile layer using standard OpenStreetMap tiles (no API key required)
+      function addTileLayer(map) {
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 19
+        }).addTo(map);
+      }
+
+      function makePinIcon(color, initial) {
+        return L.divIcon({
+          className: "",
+          iconSize: [26, 26],
+          iconAnchor: [13, 26],
+          html: `<div class="sp-pin" style="background:${color};"><span>${initial}</span></div>`
+        });
+      }
+
+      function makeTargetIcon() {
+        return L.divIcon({
+          className: "",
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+          html: `<div class="sp-target" title="Actual location">★</div>`
+        });
+      }
+
+      // Setup UI
+      function renderSetupPlayers() {
+        const list = $("playerList");
+        list.innerHTML = "";
+        setupPlayers.forEach((p, idx) => {
+          const row = document.createElement("div");
+          row.className = "player-row";
+          row.innerHTML = `
+            <span class="pin-swatch" style="background:${p.color};" aria-hidden="true"></span>
+            <input class="text-input" type="text" maxlength="18" value="${p.name.replace(/"/g, "&quot;")}" aria-label="Player ${idx + 1} name" />
+            ${setupPlayers.length > 2 ? `<button type="button" class="icon-btn" aria-label="Remove player ${idx + 1}">✕</button>` : ""}
+          `;
+          const inp = row.querySelector("input");
+          inp.addEventListener("input", e => { setupPlayers[idx].name = e.target.value; });
+          const del = row.querySelector("button");
+          if (del) {
+            del.addEventListener("click", () => {
+              setupPlayers.splice(idx, 1);
+              renderSetupPlayers();
+            });
+          }
+          list.appendChild(row);
+        });
+        $("addPlayerBtn").disabled = setupPlayers.length >= 6;
+      }
+
+      function updateTokenPill() {
+        const pill = $("sourcePill");
+        if (mlyToken) {
+          pill.textContent = "Mapillary Live";
+          pill.classList.add("live");
+        } else {
+          pill.textContent = "Open Streets";
+          pill.classList.remove("live");
+        }
+      }
+
+      // Start a match
+      async function startMatch() {
+        const cleanPlayers = setupPlayers.map((p, i) => ({
+          seat: i,
+          name: (p.name || "").trim() || `Player ${i + 1}`,
+          color: p.color,
+          score: 0,
+          totalKm: 0,
+          roundWins: 0
+        }));
+        const deck = shuffle(zones).slice(0, selectedRounds);
+        state = {
+          round: 0,
+          totalRounds: deck.length,
+          deck,
+          players: cleanPlayers,
+          turn: 0,
+          currentData: null,
+          guesses: [],
+          history: []
+        };
+        await beginRound();
+      }
+
+      async function beginRound() {
+        state.turn = 0;
+        state.guesses = [];
+        state.currentData = null;
+        const zone = state.deck[state.round];
+        // Pre-fetch in background while showing pass-the-phone gate
+        const dataPromise = loadRoundViews(zone);
+        state.currentDataPromise = dataPromise;
+        dataPromise.then(d => { state.currentData = d; });
+        openGate();
+      }
+
+      function openGate() {
+        const p = state.players[state.turn];
+        $("gateRound").textContent = `ROUND ${state.round + 1} / ${state.totalRounds}`;
+        $("gateTitle").textContent = `Pass to ${p.name}`;
+        $("gateSub").textContent = state.turn === 0
+          ? "You're up first. Inspect both Street Views and drop your pin."
+          : `Previous pins are hidden. Ready to place your pin, ${p.name}?`;
+        $("gateReadyBtn").textContent = `I'm ${p.name} — Show Street Views`;
+        showScreen("gate");
+      }
+
+      async function openGuessScreen() {
+        const p = state.players[state.turn];
+        pendingGuess = null;
+        $("hudRound").textContent = `R${state.round + 1} / ${state.totalRounds}`;
+        $("hudDot").style.background = p.color;
+        $("hudTurnName").textContent = `${p.name}'s turn`;
+        $("coordReadout").textContent = "Tap anywhere on the map to drop your pin";
+        $("lockPinBtn").disabled = true;
+
+        $("hudScores").innerHTML = state.players.map(pl => `
+          <span class="score-chip ${pl.seat === p.seat ? "active" : ""}">
+            <span class="pin-swatch" style="width:10px;height:10px;flex-basis:10px;background:${pl.color};border-width:1.5px;"></span>
+            ${pl.name}: ${pl.score.toLocaleString()}
+          </span>
+        `).join("");
+
+        // Show loading state on street frames if still fetching
+        $("loadA").style.display = "flex";
+        $("loadB").style.display = "flex";
+        $("imgA").removeAttribute("src");
+        $("imgB").removeAttribute("src");
+
+        showScreen("guess");
+
+        // Init or reset Leaflet guess map
+        if (!guessMap) {
+          guessMap = L.map("guessMap", { worldCopyJump: true, minZoom: 2 }).setView([20, 10], 2);
+          addTileLayer(guessMap);
+          guessMap.on("click", e => {
+            const activePlayer = state.players[state.turn];
+            const lat = e.latlng.lat;
+            const lng = ((((e.latlng.lng + 180) % 360) + 360) % 360) - 180;
+            pendingGuess = { lat, lng };
+            const icon = makePinIcon(activePlayer.color, activePlayer.name.charAt(0).toUpperCase());
+            if (!guessMarker) {
+              guessMarker = L.marker([lat, lng], { icon }).addTo(guessMap);
+            } else {
+              guessMarker.setLatLng([lat, lng]).setIcon(icon);
+            }
+            $("coordReadout").innerHTML = `Pin placed: <strong>${fmtCoords(lat, lng)}</strong>`;
+            $("lockPinBtn").disabled = false;
+          });
+        } else {
+          if (guessMarker) {
+            guessMap.removeLayer(guessMarker);
+            guessMarker = null;
+          }
+          guessMap.setView([20, 10], 2);
+        }
+        setTimeout(() => guessMap.invalidateSize(), 60);
+
+        const data = state.currentData || await state.currentDataPromise;
+        state.currentData = data;
+        populateStreetFrame("A", data.views[0], state.deck[state.round], 0);
+        populateStreetFrame("B", data.views[1], state.deck[state.round], 1);
+      }
+
+      function populateStreetFrame(letter, view, zone, idx) {
+        const img = $("img" + letter);
+        const load = $("load" + letter);
+        $("compass" + letter).textContent = compassLabel(view.compass);
+        $("credit" + letter).textContent = view.credit || "";
+
+        img.onload = () => { load.style.display = "none"; };
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = makeFallbackStreetSvg(zone, idx, view.compass);
+          $("credit" + letter).textContent = "Field Sketch";
+          load.style.display = "none";
+        };
+        img.src = view.url;
+      }
+
+      function lockInPin() {
+        if (!pendingGuess || !state.currentData) return;
+        const p = state.players[state.turn];
+        const t = state.currentData.target;
+        const km = haversineKm(pendingGuess.lat, pendingGuess.lng, t.lat, t.lng);
+        const points = scoreForKm(km);
+
+        state.guesses.push({
+          seat: p.seat,
+          lat: pendingGuess.lat,
+          lng: pendingGuess.lng,
+          km,
+          points
+        });
+
+        if (state.turn + 1 < state.players.length) {
+          state.turn += 1;
+          openGate();
+        } else {
+          openRevealScreen();
+        }
+      }
+
+      function openRevealScreen() {
+        const data = state.currentData;
+        const t = data.target;
+        const sorted = state.guesses.slice().sort((a, b) => a.km - b.km);
+        const bestKm = sorted[0].km;
+
+        sorted.forEach(g => {
+          g.closest = Math.abs(g.km - bestKm) < 0.05;
+          const pl = state.players[g.seat];
+          pl.score += g.points;
+          pl.totalKm += g.km;
+          if (g.closest) pl.roundWins += 1;
+        });
+
+        state.history.push({
+          round: state.round + 1,
+          label: t.label,
+          winnerSeat: sorted[0].seat,
+          bestKm
+        });
+
+        $("revealTitle").textContent = t.label;
+        $("revealMeta").textContent = `${t.region} · ${fmtCoords(t.lat, t.lng)}`;
+        $("nextRoundBtn").textContent = state.round + 1 >= state.totalRounds ? "Final Standings →" : "Next Round →";
+
+        $("revealStandings").innerHTML = sorted.map((g, rank) => {
+          const pl = state.players[g.seat];
+          return `
+            <div class="standing-row ${g.closest ? "closest" : ""}">
+              <span class="pin-swatch" style="background:${pl.color};"></span>
+              <div>
+                <div class="standing-name">
+                  <span>#${rank + 1} ${pl.name}</span>
+                  ${g.closest ? `<span class="crown-tag">Closest Pin</span>` : ""}
+                </div>
+                <div class="standing-km">${fmtKm(g.km)} away</div>
+              </div>
+              <div class="standing-pts">
+                <div class="gain">+${g.points.toLocaleString()}</div>
+                <div class="total">${pl.score.toLocaleString()} pts</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        $("revThumbA").src = $("imgA").src;
+        $("revThumbB").src = $("imgB").src;
+
+        showScreen("reveal");
+
+        if (!revealMap) {
+          revealMap = L.map("revealMap", { worldCopyJump: true, minZoom: 2 }).setView([t.lat, t.lng], 4);
+          addTileLayer(revealMap);
+          revealLayer = L.layerGroup().addTo(revealMap);
+        } else {
+          revealLayer.clearLayers();
+        }
+
+        const boundsPts = [[t.lat, t.lng]];
+        L.marker([t.lat, t.lng], { icon: makeTargetIcon() })
+          .bindPopup(`<strong>${t.label}</strong><br/>Actual location`)
+          .addTo(revealLayer);
+
+        sorted.forEach(g => {
+          const pl = state.players[g.seat];
+          boundsPts.push([g.lat, g.lng]);
+          L.polyline([[g.lat, g.lng], [t.lat, t.lng]], {
+            color: pl.color,
+            weight: 3,
+            dashArray: "7 7",
+            opacity: 0.9
+          }).addTo(revealLayer);
+          L.marker([g.lat, g.lng], { icon: makePinIcon(pl.color, pl.name.charAt(0).toUpperCase()) })
+            .bindPopup(`<strong>${pl.name}</strong><br/>${fmtKm(g.km)} away (+${g.points.toLocaleString()} pts)`)
+            .addTo(revealLayer);
+        });
+
+        setTimeout(() => {
+          revealMap.invalidateSize();
+          if (boundsPts.length > 1) {
+            revealMap.fitBounds(boundsPts, { padding: [46, 46], maxZoom: 12 });
+          } else {
+            revealMap.setView([t.lat, t.lng], 5);
+          }
+        }, 70);
+      }
+
+      function openOverScreen() {
+        const ranked = state.players.slice().sort((a, b) => b.score - a.score || a.totalKm - b.totalKm);
+        const topScore = ranked[0].score;
+        const winners = ranked.filter(p => p.score === topScore);
+        $("overWinner").textContent = winners.length === 1
+          ? `${winners[0].name} wins!`
+          : `Tie: ${winners.map(w => w.name).join(" & ")}!`;
+        $("overSub").textContent = `${state.totalRounds} rounds across the globe`;
+
+        $("overStandings").innerHTML = ranked.map((pl, idx) => {
+          const avgKm = pl.totalKm / state.totalRounds;
+          return `
+            <div class="standing-row ${idx === 0 ? "closest" : ""}">
+              <span class="pin-swatch" style="background:${pl.color};"></span>
+              <div>
+                <div class="standing-name">
+                  <span>#${idx + 1} ${pl.name}</span>
+                  ${pl.roundWins > 0 ? `<span class="crown-tag">${pl.roundWins}× closest</span>` : ""}
+                </div>
+                <div class="standing-km">Avg distance: ${fmtKm(avgKm)}</div>
+              </div>
+              <div class="standing-pts">
+                <div class="gain">${pl.score.toLocaleString()}</div>
+                <div class="total">total pts</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        $("overHistory").innerHTML = state.history.map(h => {
+          const w = state.players[h.winnerSeat];
+          return `
+            <div class="history-row">
+              <span><strong>R${h.round}</strong> · ${h.label}</span>
+              <span class="mono">${w.name} (${fmtKm(h.bestKm)})</span>
+            </div>
+          `;
+        }).join("");
+
+        showScreen("over");
+      }
+
+      // Lightbox inspection
+      function openLightbox(label, src) {
+        if (!src) return;
+        $("lightboxLabel").textContent = label;
+        $("lightboxImg").src = src;
+        $("lightboxWrap").classList.remove("zoomed");
+        $("lightbox").classList.add("open");
+      }
+
+      function closeLightbox() {
+        $("lightbox").classList.remove("open");
+      }
+
+      // Wire events
+      $("addPlayerBtn").addEventListener("click", () => {
+        if (setupPlayers.length >= 6) return;
+        const idx = setupPlayers.length;
+        setupPlayers.push({ name: `Player ${idx + 1}`, color: PIN_COLORS[idx % PIN_COLORS.length] });
+        renderSetupPlayers();
+      });
+
+      $("roundChoices").addEventListener("click", e => {
+        const btn = e.target.closest("[data-rounds]");
+        if (!btn) return;
+        selectedRounds = Number(btn.dataset.rounds);
+        $("roundChoices").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      });
+
+      $("saveTokenBtn").addEventListener("click", () => {
+        const val = $("mlyToken").value.trim();
+        mlyToken = val;
+        if (val) {
+          localStorage.setItem(TOKEN_KEY, val);
+          showToast("Mapillary token saved locally");
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
+          showToast("Cleared Mapillary token — using Open Streets");
+        }
+        updateTokenPill();
+      });
+
+      $("startBtn").addEventListener("click", startMatch);
+      $("gateReadyBtn").addEventListener("click", openGuessScreen);
+      $("lockPinBtn").addEventListener("click", lockInPin);
+      $("nextRoundBtn").addEventListener("click", () => {
+        if (state.round + 1 >= state.totalRounds) {
+          openOverScreen();
+        } else {
+          state.round += 1;
+          beginRound();
+        }
+      });
+
+      $("playAgainBtn").addEventListener("click", startMatch);
+      $("backSetupBtn").addEventListener("click", () => showScreen("setup"));
+
+      ["A", "B"].forEach(letter => {
+        const frame = $("frame" + letter);
+        const handler = () => openLightbox(`Street View ${letter}`, $("img" + letter).src);
+        frame.addEventListener("click", handler);
+        frame.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); }
+        });
+        const thumb = $("revThumb" + letter);
+        thumb.addEventListener("click", () => openLightbox(`Street View ${letter}`, thumb.src));
+      });
+
+      $("lightboxZoomBtn").addEventListener("click", () => $("lightboxWrap").classList.toggle("zoomed"));
+      $("lightboxCloseBtn").addEventListener("click", closeLightbox);
+      $("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) closeLightbox(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+
+      // Boot
+      mlyToken = localStorage.getItem(TOKEN_KEY) || "";
+      if (mlyToken) $("mlyToken").value = mlyToken;
+      updateTokenPill();
+      renderSetupPlayers();
+
+      fetch("content/spots.json")
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => { if (data && Array.isArray(data.zones) && data.zones.length) zones = data.zones; })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>
