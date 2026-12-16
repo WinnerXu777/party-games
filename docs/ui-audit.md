@@ -33,11 +33,12 @@ What it reports: sideways scroll, controls covered by something else (fixed bars
 
 ## Landscape
 
-`manifest.webmanifest` already says `"orientation": "any"`. Games with their own landscape layout: Dune Derby, Putt Garden, Calculate 24, Hex Chain, Gomoku, Pebble Pit, Muse, Stop the Clock, Boomhill, Bullseye Breeze, Bump Island and Glowpath. All other games stack in one column and rely on the shared rules above: the main button stays on screen and the rest scrolls. A proper two-column landscape layout is still worth doing for the board games listed below.
+`manifest.webmanifest` already says `"orientation": "any"`. Games with their own landscape layout: Dune Derby, Putt Garden, Calculate 24, Hex Chain, Gomoku, Pebble Pit, Muse, Stop the Clock, Boomhill, Bullseye Breeze, Bump Island, Glowpath, and every board game: Hidden Fleet, Ultimate Grid, Claimstake, Drop Line, Fence Line, Circuit Out, Lantern Hunt and Chronicle Line. The board games share one pattern: the board sits on the right, sized from the viewport height (`100dvh`) so the whole board is visible at 740×360, and the scores, turn text and controls stack on the left. Chronicle Line's timeline scrolls inside its own column. Games where `body:has(#btnStart)` reserves space for the sticky Start button also set `html body:has(<in-game selector>) { padding-bottom: 0 }` so the page doesn't scroll. All other games stack in one column and rely on the shared rules above: the main button stays on screen and the rest scrolls.
 
 ## Still open (for a later pass)
 
-- Landscape two-column layouts: Hidden Fleet, Ultimate Grid, Claimstake, Drop Line, Fence Line, Circuit Out, Lantern Hunt, Chronicle Line, Spectrum Dial and the big role-card screens (Werewolf, Operation Redact, Most Likely To, Spectrum Dial) where the card is taller than the screen.
+- Landscape two-column layouts for Spectrum Dial and the big role-card screens (Werewolf, Operation Redact, Most Likely To, Pass the Charades) where the card is taller than the screen.
+- Dense boards stay under 44 px per cell by design: Hidden Fleet (~26 px), Ultimate Grid (~25–30 px), Hex Chain (~21 px). Drop Line columns are 39 px wide on a 740×360 phone.
 - Dense boards stay under 44 px by design: Hidden Fleet (27 px cells), Ultimate Grid (30 px), Hex Chain (21 px). They need a tap-then-confirm or zoom step, not a bigger board.
 - Setup screens keep a fixed Start bar: it covers the last row while you scroll; the page has padding for it.
 

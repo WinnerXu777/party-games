@@ -243,6 +243,21 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Landscape phone: what to place and the roster on the left, the timeline scrolls on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  html body:has(#app .rail) { padding-bottom: 0; }
+  main:has(.rail) { max-width: none; padding: 8px 14px 8px; }
+  #app:has(.rail) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 14px; align-content: start; align-items: start; }
+  #app > .roster { grid-column: 1; grid-row: 1; margin-bottom: 8px; }
+  #app > .artifact-card { grid-column: 1; grid-row: 2; padding: 12px; margin-bottom: 8px; }
+  #app > .artifact-card .artifact-title { font-size: 17px; }
+  #app > .card:has(.rail) { display: contents; }
+  #app > .card > h2 { grid-column: 1; grid-row: 3; margin: 0 0 6px; font-size: 14px; }
+  #app > .card > button.full { grid-column: 1; grid-row: 3; }
+  #app > .card > .rail { grid-column: 2; grid-row: 1 / span 4; margin: 0; max-height: calc(100dvh - 76px); overflow-y: auto; padding-right: 4px; overscroll-behavior: contain; }
+  .tl-item { padding: 8px 12px; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

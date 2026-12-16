@@ -339,6 +339,18 @@ label.fld { display: block; font: 600 13px var(--display); letter-spacing: 0.06e
   display: block;
 }
 
+/* Phone on its side: the 9-board arena takes the full height on the right and stays put; players and the turn note sit on the left */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap { max-width: none; padding: 6px 14px 8px; }
+  #app { display: grid; grid-template-columns: minmax(0, 1fr) calc(100dvh - 70px); gap: 8px 16px; align-items: start; }
+  #app > * { grid-column: 1; margin-top: 0; margin-bottom: 0; }
+  #app > .macro-frame { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 54px; width: calc(100dvh - 70px); }
+  .players-strip { flex-direction: column; gap: 6px; }
+  .p-card { padding: 6px 10px; }
+  .turn-note { flex-direction: column; align-items: flex-start; gap: 2px; }
+  #app > .spec-bar { display: none; }
+}
+
 /* Won mini-board overlay */
 .mini-stamp {
   position: absolute;

@@ -333,6 +333,21 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation: none !important;
   transition: none !important;
 }
+
+/* Landscape phone: board on the right, stats and actions on the left */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap:has(.pcb-chassis) { max-width: none; padding: 6px 14px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: start; }
+  .wrap:has(.pcb-chassis) > #fixtureBar, .wrap:has(.pcb-chassis) > .err { grid-column: 1 / -1; }
+  .wrap:has(.pcb-chassis) > #app { display: contents; }
+  #app > .hud-grid { grid-column: 1; grid-row: 1; margin-bottom: 8px; }
+  #app > .card { grid-column: 1; grid-row: 2; margin-bottom: 8px; padding: 10px; }
+  #app > .act-row { grid-column: 1; grid-row: 3; margin: 0; }
+  #app > .pcb-chassis { grid-column: 2; grid-row: 1 / span 4; margin: 0; padding: 8px; align-self: start; }
+  .pcb-grid { --nd: clamp(34px, calc((100dvh - 126px) / 5), 72px); grid-template-columns: repeat(5, var(--nd)); gap: 6px; }
+  .pcb-node { min-height: 0; width: var(--nd); height: var(--nd); }
+  .hud-grid { grid-template-columns: repeat(2, 1fr); }
+  .hud-box { padding: 6px; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

@@ -433,6 +433,33 @@ label.fld { display: block; font-size: 12px; letter-spacing: 0.08em; text-transf
 }
 .setting-row:last-of-type { border-bottom: none; }
 
+/* Phone on its side: the 10x10 chart takes the full height on the right and stays put, the orders and status scroll on the left */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --chart: calc(100dvh - 76px); }
+  .wrap { max-width: none; padding: 6px 14px 8px; }
+  #app { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; }
+  #app > * { grid-column: 1; }
+  .grid-shell { width: var(--chart); max-width: none; margin: 0; }
+  .bp-grid { grid-template-columns: 16px repeat(10, 1fr); gap: 1px; }
+  .axis-lbl { font-size: 10px; }
+  /* placing: one card, orders left, chart right */
+  #app > .bp-card:has(.dock) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: start; }
+  #app > .bp-card:has(.dock) > * { grid-column: 1; }
+  #app > .bp-card:has(.dock) > .grid-shell { grid-column: 2; grid-row: 1 / span 6; }
+  #app > .bp-card:has(.dock) > .dock { flex-wrap: wrap; }
+  /* battle: radar (chart + which ships are sunk) on the right, last salvo and hull status on the left */
+  #app > .bp-card:has(> .grid-shell):not(:has(.dock)) {
+    grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 54px; padding: 6px 10px;
+    display: grid; grid-template-columns: auto 128px; column-gap: 10px; align-content: start;
+  }
+  #app > .bp-card:has(> .grid-shell):not(:has(.dock)) h2 { grid-column: 1 / -1; font-size: 12px; margin-bottom: 2px; }
+  #app > .bp-card:has(> .grid-shell):not(:has(.dock)) > .grid-shell { grid-column: 1; grid-row: 2 / span 2; width: calc(100dvh - 96px); }
+  #app > .bp-card:has(> .grid-shell):not(:has(.dock)) > .small { grid-column: 2; grid-row: 2; }
+  #app > .bp-card:has(> .grid-shell):not(:has(.dock)) > .fleet-tally { grid-column: 2; grid-row: 3; flex-direction: column; align-items: flex-start; align-self: start; }
+  .bp-card { padding: 10px 12px; margin-bottom: 0; }
+  .bp-card h2 { margin-bottom: 6px; }
+  .compass { width: 40px; height: 40px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

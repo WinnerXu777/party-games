@@ -145,6 +145,25 @@
   }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+
+  /* Landscape phone: drop buttons + frame on the right, info on the left */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .wrap:has(.col-bar) { max-width: none; padding: 8px 14px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: start; }
+    .wrap:has(.col-bar) > .topbar { grid-column: 1; grid-row: 1; margin-bottom: 8px; }
+    .wrap:has(.col-bar) > #app { display: contents; }
+    #app > .panel:first-child { grid-column: 1; grid-row: 2; padding: 8px; margin-bottom: 8px; }
+    #app > .panel:nth-child(2) { display: contents; }
+    #app > .panel:nth-child(2) > .status-line { grid-column: 1; grid-row: 3; margin: 0 0 8px; }
+    #app > .panel:nth-child(2) > .kind-bar { grid-column: 1; grid-row: 4; margin-bottom: 0; }
+    #app > .panel:nth-child(2) > #btnAgain { grid-column: 1; grid-row: 5; }
+    #app > .panel:nth-child(2) > .col-bar { grid-column: 2; grid-row: 1; margin: 0 10px 8px; }
+    #app > .panel:nth-child(2) > .frame { grid-column: 2; grid-row: 2 / span 4; align-self: start; padding: 8px; }
+    :root { --c: clamp(24px, calc((100dvh - 128px) / 6), 44px); }
+    .col-bar, .grid { grid-template-columns: repeat(7, var(--c)); }
+    .col-bar { gap: 6px; }
+    .col-btn { min-height: 44px; }
+    .p-card { padding: 6px 8px; }
+  }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

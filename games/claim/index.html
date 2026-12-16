@@ -82,7 +82,7 @@
   .board-scroll { overflow-x: auto; max-width: 100%; padding: 6px 2px 10px; -webkit-overflow-scrolling: touch; }
   .board { display: grid; gap: 5px; margin: 0 auto; width: max-content; background: var(--paper-2); padding: 8px; border-radius: 14px; border: 2px solid var(--border); }
   .tile {
-    width: 46px; height: 46px; min-height: 46px; padding: 0;
+    width: var(--tile, 46px); height: var(--tile, 46px); min-height: 0; padding: 0;
     border-radius: 9px; border: 2px solid var(--border); background: var(--paper);
     display: flex; align-items: center; justify-content: center;
     font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; color: #fff;
@@ -106,6 +106,17 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+
+  /* Phone on its side: the board is sized to the height that is left and sits on the right; scores and the turn banner sit on the left */
+  @media (orientation: landscape) and (max-height: 520px) {
+    html body:has(#scrPlay.active) { padding-bottom: 0; }
+    .wrap { max-width: none; padding: 6px 14px 8px; }
+    #scrPlay.active { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-content: start; align-items: start; }
+    #scrPlay > h1 { display: none; }
+    #scrPlay > .scores-strip, #scrPlay > .turn-banner { grid-column: 1; }
+    #scrPlay > .board-scroll { grid-column: 2; grid-row: 1 / span 4; padding: 0; position: sticky; top: 54px; }
+    .board { --tile: clamp(30px, calc((100dvh - 86px - (var(--n, 5) - 1) * 5px) / var(--n, 5)), 46px); }
+  }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -265,7 +276,8 @@
 
   function renderBoard(el, v, interactive, onClaim) {
     el.innerHTML = "";
-    el.style.gridTemplateColumns = `repeat(${v.size}, 46px)`;
+    el.style.setProperty("--n", v.size);
+    el.style.gridTemplateColumns = `repeat(${v.size}, var(--tile, 46px))`;
     const legalSet = new Set();
     if (interactive) {
       for (const [r, c] of v.legal) legalSet.add(r + "," + c);

@@ -100,6 +100,25 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+
+  /* Landscape phone: village map on the right, status and moves on the left */
+  @media (orientation: landscape) and (max-height: 520px) {
+    html body:has(#mapBox) { padding-bottom: 0; }
+    .wrap:has(#mapBox) { max-width: none; padding: 8px 14px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: start; }
+    .wrap:has(#mapBox) > .topbar { grid-column: 1; grid-row: 1; margin-bottom: 6px; }
+    .wrap:has(#mapBox) > main, #scrPlay.active:has(#mapBox), #scrPlay.active:has(#mapBox) > #playArea { display: contents; }
+    #scrPlay.active:has(#mapBox) > h1 { display: none; }
+    #scrPlay.active:has(#mapBox) > #scoresStrip { grid-column: 1; grid-row: 2; margin-bottom: 6px; }
+    #playArea > .role-bar { grid-column: 1; grid-row: 3; margin-bottom: 6px; padding: 8px 10px; font-size: 13px; }
+    #playArea > .card { grid-column: 1; grid-row: 4; margin-bottom: 0; padding: 8px 10px; }
+    #playArea > .card h2 { display: none; }
+    #playArea > #mapBox { grid-column: 2; grid-row: 1 / span 5; margin: 0; align-self: start; width: auto; padding: 6px; }
+    #mapBox .map-svg { width: calc(100dvh - 76px); }
+    #mapBox .legend { margin-top: 4px; gap: 8px; font-size: 11px; }
+    .move-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .move-btn { padding: 6px 8px; font-size: 13px; }
+    .score-chip { padding: 4px 8px; flex-basis: 70px; }
+  }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

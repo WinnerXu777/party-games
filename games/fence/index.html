@@ -113,6 +113,23 @@
   }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+
+  /* Landscape phone: square board on the right, scores and turn on the left */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .wrap:has(.board-wrap) { max-width: none; padding: 8px 14px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: start; }
+    .wrap:has(.board-wrap) > .topbar { grid-column: 1; grid-row: 1; margin-bottom: 8px; }
+    .wrap:has(.board-wrap) > #app { display: contents; }
+    #app > .panel:first-child { grid-column: 1; grid-row: 2; padding: 8px; margin-bottom: 8px; }
+    #app > .panel:nth-child(2) { display: contents; }
+    #app > .panel:nth-child(2) > .turn-bar { grid-column: 1; grid-row: 3; margin: 0 0 8px; padding: 8px 10px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; }
+    #app > .panel:nth-child(2) > #btnAgain { grid-column: 1; grid-row: 4; margin-top: 0 !important; }
+    #app > .panel:nth-child(2) > .board-wrap {
+      grid-column: 2; grid-row: 1 / span 5; align-self: start; width: auto;
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 6px;
+    }
+    .board-svg { width: calc(100dvh - 32px); max-width: none; }
+    .scores-row { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
