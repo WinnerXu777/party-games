@@ -103,6 +103,42 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+  /* Landscape phones: two columns */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .wrap { max-width: 940px; padding: 6px 14px 10px; }
+    .topbar { margin-bottom: 6px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .subtitle { margin-bottom: 8px; }
+    .card { padding: 10px 14px; margin-bottom: 8px; }
+    .scores-strip { margin-bottom: 6px; }
+    .score-chip { padding: 3px 10px; }
+    #scrSetup.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; align-items: start; }
+    #scrSetup > h1, #scrSetup > .subtitle, #scrSetup > .btn-primary { grid-column: 1 / -1; }
+    #scrSetup > .btn-primary { position: static; }
+    .names-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .btn-primary, .btn-teal { padding: 10px 14px; }
+    #scrPlay > h1 { display: none; }
+    /* guess: question | input */
+    #playArea > .card:has(> .q-text) { display: grid; grid-template-columns: 1.1fr 1fr; gap: 6px 16px; align-items: center; }
+    #playArea > .card > .q-text { grid-column: 1; grid-row: 1; margin: 0; }
+    #playArea > .card > .q-range { grid-column: 1; grid-row: 2; margin: 0; }
+    #playArea > .card > .guess-input { grid-column: 2; grid-row: 1; min-height: 48px; }
+    #playArea > .card > #btnLockGuess { grid-column: 2; grid-row: 2; position: static; }
+    /* reveal: answer + scale | guesses */
+    #playArea > .card:has(> .rv-top) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+    .rv-top { grid-column: 1; grid-row: 1; }
+    .rv-rows { grid-column: 2; grid-row: 1 / span 2; }
+    .rv-top .ans-hero { padding: 6px 10px; margin-bottom: 6px; }
+    .rv-top .ans-hero .subtitle { font-size: 13px; line-height: 1.3; }
+    .ans-note { font-size: 12px; margin-top: 2px; }
+    #scrPlay .topbar, .topbar { margin-bottom: 4px; }
+    .ans-big { font-size: 22px; }
+    .rv-top .scale-bar { margin: 6px 0 2px; height: 18px; }
+    .rv-rows .guess-row { padding: 5px 10px; margin-bottom: 4px; }
+    #playArea > .card > #btnNextRound, #playArea > .card > p.subtitle { grid-column: 1; grid-row: 2; margin-top: 8px !important; position: static; }
+    .handover { padding: 14px 16px; }
+    .handover .big-name { font-size: 22px; margin: 2px 0 6px; }
+  }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -318,13 +354,15 @@
     }).join("");
 
     area.innerHTML = `<div class="card">
+      <div class="rv-top">
       <div class="ans-hero">
         <div class="subtitle" style="margin:0 0 2px;">${escapeHtml(rev.q)}</div>
         <div class="ans-big">${rev.answer.toLocaleString()} ${escapeHtml(rev.unit)}</div>
         <div class="ans-note">${escapeHtml(rev.note)}</div>
       </div>
       <div class="scale-bar" aria-hidden="true">${pins}</div>
-      ${rows}
+      </div>
+      <div class="rv-rows">${rows}</div>
       ${canNext
         ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:10px;">${v.round + 1 >= v.totalRounds ? "Final Scoreboard" : "Next Question"}</button>`
         : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}

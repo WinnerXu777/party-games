@@ -85,3 +85,13 @@ html, body { overflow-x: clip; }
 
 /* "Preview Fixtures" is a developer shortcut for checking screens without a game; players on a phone never need it */
 @media (pointer: coarse) { #btnPreview { display: none !important; } }
+
+/* ---- Landscape: messages float instead of pushing the game down ----
+   An error line ("You have a card you can play.") used to open a row above the table and shove everything below the fold.
+   On a short screen it now sits over the top of the page for as long as it shows. */
+@media (orientation: landscape) and (max-height: 520px) {
+  :is(.err, .err-banner, .errbox, #errBox, #errBanner).show {
+    position: fixed; left: 50%; top: 58px; transform: translateX(-50%); z-index: 60;
+    width: max-content; max-width: min(92vw, 560px); margin: 0; box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+  }
+}

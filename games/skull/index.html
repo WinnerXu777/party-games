@@ -236,6 +236,45 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
 
+/* ---- Phone on its side ----
+   Your move on the left, the table mats on the right; the flip and result cards put the mats beside the words. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap, main { max-width: 960px; }
+  body { padding-bottom: 0; }
+  .card { padding: 10px 14px; margin-bottom: 8px; border-radius: 14px; }
+  .gate { padding: 12px 18px; }
+  .gate h2 { font-size: 24px; margin: 2px 0 4px; }
+  .gate p { margin: 4px 0 !important; }
+  #app:has(> .card + .card) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 12px; align-items: start; }
+  #app:has(> .card + .card) > .card:nth-child(1) { grid-column: 1; grid-row: 1; margin: 0; }
+  #app:has(> .card + .card) > .card:nth-child(2) { grid-column: 2; grid-row: 1; margin: 0; }
+  .card h2 { font-size: 20px; margin-bottom: 4px; }
+  .coaster-row { margin: 6px 0; gap: 10px; }
+  .coaster-btn { width: 72px; height: 72px; min-height: 72px; padding: 4px; }
+  .coaster-btn svg { width: 36px; height: 36px; }
+  .bid-stepper { margin: 6px 0 8px; gap: 12px; }
+  .bid-num { font-size: 32px; }
+  .mats-grid { gap: 6px; margin: 6px 0; }
+  .mat-card { padding: 6px 8px; border-radius: 10px; }
+  .stack-dots { margin: 4px 0 2px; }
+  .dot { width: 20px; height: 20px; font-size: 11px; }
+  #app:has(> .card + .card) > .card:nth-child(2) { display: block !important; }
+  #app:has(> .card + .card) > .card:nth-child(2) > .mats-grid { margin: 6px 0 0; }
+  .card:has(> .bid-actions) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: center; }
+  .card:has(> .bid-actions) > * { grid-column: 1; }
+  .card:has(> .bid-actions) > .bid-actions { grid-column: 2; grid-row: 1 / span 4; }
+  .bid-actions .bid-stepper { margin: 0 0 8px; }
+  .bid-actions button.full { margin-bottom: 8px !important; }
+  .card:has(> .coaster-row):has(> div:not(.coaster-row)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: center; }
+  .card:has(> .coaster-row):has(> div:not(.coaster-row)) > * { grid-column: 1; }
+  .card:has(> .coaster-row):has(> div:not(.coaster-row)) > div:not(.coaster-row) { grid-column: 2; grid-row: 1 / span 3; border-top: 0 !important; margin: 0 !important; padding: 0 !important; display: block; }
+  .card:has(> .coaster-row) > div .bid-stepper { margin: 6px 0 8px; }
+  .card:has(> .mats-grid) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 16px; align-items: center; }
+  .card:has(> .mats-grid) > * { grid-column: 1; }
+  .card:has(> .mats-grid) > .mats-grid { grid-column: 2; grid-row: 1 / span 6; margin: 0; }
+  .card:has(> .mats-grid) > button { margin-top: 8px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -621,6 +660,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
           <span class="pill">Current Bid: ${v.highestBid} by ${esc(pname(v.highestBidder))}</span>
           <h2 style="margin-top:10px">${esc(pname(v.turn))}'s Call</h2>
           <p class="small muted">Raise the bid up to ${maxBid}, or pass and let ${esc(pname(v.highestBidder))} try to flip ${v.highestBid} roses.</p>
+          <div class="bid-actions">
           ${minBid <= maxBid ? `
             <div class="bid-stepper">
               <button class="ghost" id="decBid" aria-label="Decrease bid">−</button>
@@ -630,6 +670,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
             <button class="gold full" id="btnRaise" style="margin-bottom:8px">Raise Bid to ${draftBid}</button>
           ` : `<p class="small" style="color:var(--gold)">Maximum bid reached!</p>`}
           <button class="ghost full" id="btnPass">Pass</button>
+          </div>
         </div>
         <div class="card">
           <h3 style="font-size:16px;color:var(--gold);margin-bottom:6px">Table Mats (${v.totalCoasters} Coasters)</h3>

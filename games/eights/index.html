@@ -504,6 +504,38 @@ select {
   border-bottom: 2px dashed var(--chrome-mid);
 }
 
+/* ---- Phone on its side ----
+   The deck, the top card and the Draw/Pass buttons stand on the left; the hand fills the right. Direction and seats shrink to two slim rows. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap { max-width: 940px; padding: 6px 14px 10px; }
+  body { padding-bottom: 0; }
+  .dir-bar { margin-bottom: 4px; padding: 2px 12px; font-size: 12px; }
+  .players-strip { gap: 6px; margin-bottom: 6px; }
+  .p-booth { padding: 3px 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; border-width: 2px; }
+  .p-booth .pname { font-size: 13px; }
+  .p-booth .pmeta { margin: 0; font-size: 11px; white-space: nowrap; }
+  .booth-table { padding: 10px 14px; margin-bottom: 6px; display: grid; grid-template-columns: 210px minmax(0, 1fr); column-gap: 16px; align-items: start; border-radius: 18px; }
+  .booth-table > .bt-note { grid-column: 1 / -1; grid-row: 1; }
+  .penalty-badge { margin-bottom: 4px; }
+  .booth-table > .piles-row { grid-column: 1; grid-row: 2; padding: 0 0 8px; margin: 0; border-bottom: 0; gap: 14px; }
+  .draw-btn { width: 56px; height: 80px; min-height: 80px; border-radius: 9px; }
+  .draw-btn svg { width: 100%; height: 100%; }
+  .top-card-wrap { width: 58px; height: 82px; border-radius: 9px; }
+  .pile-col { gap: 3px; }
+  .pile-col .small, .suit-badge { font-size: 11px; }
+  .booth-table > .action-pair { grid-column: 1; grid-row: 3; margin-top: 0; gap: 6px; }
+  .action-pair button { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+  .booth-table > .bt-head { grid-column: 2; grid-row: 2; z-index: 1; }
+  .bt-head h2 { font-size: 15px; }
+  .booth-table > .hand-fan { grid-column: 2; grid-row: 2 / span 2; padding: 30px 0 2px; gap: 6px; justify-content: flex-start; align-self: start; }
+  .card-btn { width: 52px; height: 76px; min-height: 76px; border-radius: 9px; }
+  .diner-card { padding: 12px 16px; margin-bottom: 8px; }
+  .gate-card { padding: 12px 18px !important; }
+  .gate-card svg { max-height: 54px; width: auto; }
+  .gate-card p { margin: 4px 0 !important; }
+  .gate-card h2 { margin-bottom: 2px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -969,7 +1001,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const who = pname(playerIdx);
     $pill.textContent = "Pass Phone";
     $app.innerHTML = `
-      <div class="diner-card center" style="padding:28px 18px">
+      <div class="diner-card center gate-card" style="padding:28px 18px">
         ${jukeboxIconSvg()}
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.1em;margin:10px 0 4px">Slide the phone across the booth to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ink);margin-bottom:8px">${esc(who)}</h2>
@@ -1001,7 +1033,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       $app.innerHTML = `
         ${renderPlayersStrip(v)}
         <div class="booth-table">
-          ${v.penaltyPending > 0 ? `<div class="center"><span class="penalty-badge">Draw Penalty Pending: +${v.penaltyPending} cards!</span></div>` : ""}
+          ${v.penaltyPending > 0 ? `<div class="center bt-note"><span class="penalty-badge">Draw Penalty Pending: +${v.penaltyPending} cards!</span></div>` : ""}
 
           <div class="piles-row">
             <div class="pile-col">
@@ -1020,7 +1052,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div class="bt-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <h2 style="margin:0;color:var(--ink)">${room ? "Your hand" : esc(pname(me)) + "'s Hand"}</h2>
             <span class="small muted">${myTurn ? legalSet.size + " playable" : "Waiting for " + esc(pname(v.turn))}</span>
           </div>

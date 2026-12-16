@@ -70,7 +70,7 @@ select{font:400 18px "Crimson Pro",serif;color:var(--ink);background:#1B1215;bor
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:start}}
 .boardcol{min-width:0}
 .zoombar{display:flex;gap:6px;margin-bottom:8px}
-.zoombar button{padding:6px 14px;min-height:44px}
+.zoombar button{padding:6px 14px;min-height:44px;min-width:44px}
 .boardwrap{overflow:auto;max-height:min(66vh,680px);background:#120C0E;border:1px solid var(--line);border-radius:14px;overscroll-behavior:contain}
 .boardwrap svg{display:block;height:auto}
 .panel{min-width:0}
@@ -139,6 +139,29 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .pl{flex:1;min-width:0}.pl small{color:var(--mut);display:block;line-height:1.1}
 .seat button{min-height:36px;padding:4px 12px;font-size:13px}
 .or{color:var(--mut);text-align:center;margin:10px 0 0;font-size:15px}
+/* Landscape phones: board and action panel side by side, each scrolls on its own */
+@media (orientation: landscape) and (max-height: 520px) {
+  .stage { grid-template-columns: minmax(0, 1.25fr) minmax(250px, 1fr); align-items: start; gap: 10px; padding: 6px 10px; }
+  .boardwrap { max-height: calc(100dvh - 61px - 56px); }
+  .zoombar { margin-bottom: 4px; }
+  .panel { position: sticky; top: 67px; max-height: calc(100dvh - 73px); overflow-y: auto; padding-right: 2px; }
+  .status { min-height: 0; margin-bottom: 6px; }
+  .actions { margin-bottom: 6px; }
+  .hint { font-size: 14px; margin-bottom: 6px; }
+  .top { padding: 4px 12px; }
+  /* setup */
+  .setup { max-width: 940px; padding: 8px 16px 16px; column-count: 2; column-gap: 24px; }
+  .setup > * { break-inside: avoid; }
+  .setup h1 { font-size: 44px; margin: 4px 0 0; }
+  .setup .sub { margin-bottom: 6px; }
+  .setup .tag { margin-bottom: 10px; }
+  .setup > .card { margin-bottom: 8px; padding: 10px 14px; }
+  /* gate */
+  .gate { min-height: calc(100dvh - 4px); padding: 8px; gap: 2px; }
+  .gate .big { width: 56px; height: 56px; font-size: 28px; margin-bottom: 0; }
+  .gate h2 { font-size: 28px; }
+  .gate button { margin-top: 8px; padding: 10px 22px; }
+}
 </style>
 </head>
 <body>

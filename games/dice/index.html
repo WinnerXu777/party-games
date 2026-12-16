@@ -393,6 +393,47 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(122, 74, 33, .5); }
 
+/* Landscape phones: players on top, bid state | bid controls */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap { max-width: 940px; padding: 6px 14px 0; }
+  .wood-card, .felt-card { padding: 10px 14px; margin-bottom: 6px; }
+  .wood-card h2, .felt-card h2 { font-size: 16px; margin-bottom: 4px; }
+  .players-strip { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .p-tile { padding: 4px 8px; }
+  .p-tile > div:first-child { font-size: 13px !important; }
+  .pip-dots { margin-top: 2px; }
+  .dice-row { margin: 6px 0; gap: 8px; }
+  .gate-card { padding: 12px 18px !important; max-width: 560px; margin-inline: auto; }
+  .gate-card svg { width: 56px; height: auto; }
+  .gate-card h2 { font-size: 24px !important; margin-bottom: 4px !important; }
+  .gate-card p { margin: 0 0 8px !important; }
+  /* rolling: cup beside text */
+  .cup-stage { min-height: 100px; }
+  .cup-stage .cup-wrap svg { max-height: 92px; width: auto; }
+  .felt-card.center > h2 { margin-bottom: 0; }
+  .felt-card.center > p.small { margin: 0 0 2px; }
+  .cup-stage.lifted .cup-wrap { transform: translateY(-46px) rotate(-14deg) scale(.7); }
+  /* bidding */
+  .bid-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr); gap: 0 16px; align-items: start; }
+  .bid-card > .bid-left { grid-column: 1; grid-row: 1; }
+  .bid-card > .bid-right { grid-column: 2; grid-row: 1 / span 2; }
+  .bid-card > div:not(.bid-left):not(.bid-right) { grid-column: 1; grid-row: 2; margin-top: 8px !important; }
+  .current-bid { padding: 8px; margin-bottom: 8px; }
+  .bid-big { font-size: 26px; }
+  .bid-left .center { margin-bottom: 6px !important; }
+  .stepper { margin: 4px 0 8px; }
+  .face-picker { margin-bottom: 8px; }
+  .face-btn { min-height: 48px; }
+  .hist-list { max-height: 64px; overflow-y: auto; }
+  /* reveal: result | all cups */
+  #app:has(> .rev-head) { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr); gap: 0 12px; align-items: start; }
+  #app:has(> .rev-head) > .rev-head { grid-column: 1; grid-row: 1; }
+  #app:has(> .rev-head) > .rev-head h2 { font-size: 20px !important; margin: 4px 0 !important; }
+  #app:has(> .rev-head) > .felt-card { grid-column: 2; grid-row: 1 / span 3; }
+  #app:has(> .rev-head) > #btnNext { grid-column: 1; grid-row: 2; position: static; }
+  .rev-row { padding: 4px 10px; margin-bottom: 4px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -719,7 +760,7 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
     const who = names[playerIdx] || ("Player " + (playerIdx + 1));
     $pill.textContent = "Pass Cup";
     $app.innerHTML = `
-      <div class="wood-card center" style="padding:28px 18px">
+      <div class="wood-card center gate-card" style="padding:28px 18px">
         ${cupSvg()}
         <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:8px 0 4px">Pass the phone to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin-bottom:8px">${esc(who)}</h2>
@@ -774,7 +815,8 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
       const totalDice = (v.diceCounts || []).reduce((a, b) => a + b, 0) || 20;
       $app.innerHTML = `
         ${renderPlayersStrip(v)}
-        <div class="felt-card">
+        <div class="felt-card bid-card">
+          <div class="bid-left">
           <div class="current-bid">
             <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Current Bid on Table</div>
             ${v.bid
@@ -787,7 +829,9 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
             <button class="ghost" id="btnPeekMine">${cupLifted ? "Hide My Dice" : "Peek Under My Cup"}</button>
             ${cupLifted && v.myDice ? `<div class="dice-row">${v.myDice.map(d => dieSvg(d, "sm")).join("")}</div>` : ""}
           </div>
+          </div>
 
+          <div class="bid-right">
           <h2 class="center">${esc(pname(me))}'s Turn</h2>
           <div class="stepper">
             <button class="ghost" id="decQ" aria-label="Decrease quantity">−</button>
@@ -805,6 +849,7 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
           <div class="action-pair">
             <button id="btnBid">Bid ${bidQty} × ${bidFace}s</button>
             <button class="liar" id="btnLiar" ${!v.bid ? "disabled" : ""}>Call Liar!</button>
+          </div>
           </div>
 
           ${(v.history && v.history.length) ? `
@@ -834,7 +879,7 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
       const rev = v.reveal || { dice: [], counted: 0, bidTrue: true, loser: 0 };
       const targetFace = v.bid ? v.bid.face : 0;
       $app.innerHTML = `
-        <div class="wood-card center">
+        <div class="wood-card center rev-head">
           <span class="pill">${isOver ? "Last Cup Standing" : "Cups Lifted!"}</span>
           <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:10px 0 6px">
             ${isOver ? esc(pname(v.winner)) + " Wins the Table!" : (rev.bidTrue ? "The Bid Was TRUE!" : "LIAR CAUGHT!")}

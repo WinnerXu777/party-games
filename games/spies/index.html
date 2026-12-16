@@ -459,6 +459,64 @@
       transition: none !important;
     }
   }
+  .opt-row label { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Landscape phones: word grid on the left, controls on the right */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .shell { max-width: 940px; padding: 6px 14px 8px; }
+    .dossier-card { padding: 8px 12px; margin-bottom: 8px; }
+    .dossier-card h1 { font-size: 1.3rem; margin: 2px 0 4px; }
+    .dossier-card h2 { font-size: .95rem; margin: 0 0 6px; padding-bottom: 4px; }
+    .stamp { margin-bottom: 2px; padding: 2px 8px; }
+    .paperclip { top: -10px; width: 20px; height: auto; }
+    .score-strip { gap: 6px; margin-bottom: 6px; }
+    .team-box { padding: 3px 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .team-count { font-size: 1.2rem; }
+    .clue-banner { padding: 0 12px; margin-bottom: 6px; min-height: 31px; flex-wrap: nowrap; }
+    .clue-word { font-size: 1.05rem; }
+    .shell { padding-bottom: 0; }
+    body { padding-bottom: 0; }
+    .shell .dossier-card:last-child { margin-bottom: 4px; }
+    .clue-num { min-width: 28px; height: 28px; }
+    .word-tile { min-height: 44px; font-size: clamp(.58rem, 1.6vw, .74rem); }
+    .grid-5x5 { margin: 0; gap: 4px; }
+
+    /* guess: score | clue on one row, then the card */
+    #app:has(> .score-strip):has(> .dossier-card) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; align-items: start; }
+    #app:has(> .score-strip):has(> .dossier-card) > .score-strip { grid-column: 1 / -1; }
+    #app:has(> .score-strip):has(> .clue-banner) > .score-strip { grid-column: 1; }
+    #app:has(> .score-strip) > .clue-banner { grid-column: 2; grid-row: 1; margin-bottom: 6px; }
+    #app:has(> .score-strip) > .dossier-card { grid-column: 1 / -1; }
+    /* card: grid | everything else */
+    .dossier-card:has(> .grid-5x5) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 4px 14px; align-content: start; }
+    .dossier-card:has(> .grid-5x5) > * { grid-column: 2; }
+    .dossier-card:has(> .grid-5x5) > .grid-5x5 { grid-column: 1; grid-row: 1 / span 12; }
+    .dossier-card:has(> .grid-5x5) > .paperclip { grid-column: auto; }
+    .dossier-card:has(> .grid-5x5) > .stamp { justify-self: start; }
+    .dossier-card:has(> .grid-5x5) > p { margin: 0 !important; font-size: .78rem; line-height: 1.25; }
+    .dossier-card:has(> .grid-5x5) > p.muted:not(.center) { display: none; }
+    .dossier-card:has(> .grid-5x5) > .grid-5x5 { align-self: start; }
+    .dossier-card:has(> .grid-5x5) > h1 { font-size: 1.15rem; margin: 2px 0 !important; }
+    .dossier-card:has(> .grid-5x5) button.full { margin-top: 4px !important; }
+    .peek-hold { padding: 6px; font-size: .82rem; }
+    .dossier-card:has(> .grid-5x5) > h2 { margin: 2px 0 0 !important; font-size: .85rem; padding-bottom: 2px; }
+    .dossier-card:has(> .grid-5x5) > button.full { padding-block: 8px; min-height: 44px; }
+    .dossier-card:has(> .grid-5x5) { row-gap: 2px; }
+    .dossier-card:has(> .grid-5x5) > button.full { position: static; }
+    .clue-form { margin: 4px 0; }
+    .val-hint { min-height: 0; margin-bottom: 4px; }
+    /* gate */
+    .dossier-card.center[style] { padding: 14px 16px !important; max-width: 560px; margin-inline: auto; }
+    /* setup + team setup */
+    #app:has(> section.dossier-card) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }
+    #app:has(> section.dossier-card) > section.dossier-card, #app:has(> section.dossier-card) > button, #app:has(> section.dossier-card) > p { grid-column: 1 / -1; }
+    #app:has(> section.dossier-card) > section.dossier-card p { margin: 0; }
+    .name-row { margin-bottom: 4px; }
+    .dossier-card:has(> .teams-grid) { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 2px 14px; align-items: start; }
+    .dossier-card:has(> .teams-grid) > .teams-grid { grid-column: 2; grid-row: 1 / span 4; margin: 0; }
+    .dossier-card:has(> .teams-grid) > :not(.teams-grid):not(.paperclip) { grid-column: 1; }
+    .roster-item { padding: 3px 0; }
+  }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

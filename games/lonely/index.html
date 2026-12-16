@@ -108,6 +108,42 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+  /* Landscape phones: two columns */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .wrap { max-width: 940px; padding: 6px 14px 10px; }
+    .topbar { margin-bottom: 4px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .subtitle { margin-bottom: 8px; }
+    .card { padding: 10px 14px; margin-bottom: 8px; }
+    .card h2 { font-size: 17px; margin-bottom: 4px; }
+    .scores-strip { margin-bottom: 6px; }
+    .score-chip { padding: 3px 10px; }
+    #scrSetup.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; align-items: start; }
+    #scrSetup > h1, #scrSetup > .subtitle, #scrSetup > .btn-primary { grid-column: 1 / -1; }
+    #scrSetup > .btn-primary { position: static; }
+    .names-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .btn-primary, .btn-teal { padding: 10px 14px; }
+    #scrPlay > h1 { display: none; }
+    /* pick: heading + lock | numbers */
+    #playArea > .card:has(> .num-grid) { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 4px 16px; align-items: center; }
+    #playArea > .card > h2 { grid-column: 1; grid-row: 1; margin: 0; }
+    #playArea > .card > .subtitle { grid-column: 1; grid-row: 2; margin: 0 !important; }
+    #playArea > .card > .num-grid { grid-column: 2; grid-row: 1 / span 3; grid-template-columns: repeat(4, 1fr); margin: 0; gap: 8px; }
+    .num-btn { min-height: 52px; font-size: 22px; }
+    #playArea > .card > #btnLock { grid-column: 1; grid-row: 3; position: static; }
+    /* reveal: banner | tallies */
+    #playArea > .card:has(> .banner) { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr); gap: 0 16px; align-items: start; }
+    #playArea > .card > h2 { grid-column: 1; }
+    #playArea > .card > .banner { grid-column: 1; grid-row: 2; margin: 4px 0 8px; padding: 8px; }
+    #playArea > .card > .rv-rows { grid-column: 2; grid-row: 1 / span 3; }
+    .rv-rows .tally-row { padding: 4px 10px; margin-bottom: 4px; }
+    .tally-num { width: 30px; height: 30px; }
+    #playArea > .card > #btnNextRound, #playArea > .card > p.subtitle:last-child { grid-column: 1; grid-row: 3; margin-top: 0 !important; position: static; }
+    .handover { padding: 14px 16px; max-width: 560px; margin-inline: auto; }
+    .handover .big-name { font-size: 22px; margin: 2px 0 6px; }
+    #overCard { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .rank-row { margin-bottom: 6px; padding: 6px 12px; }
+  }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -297,7 +333,7 @@
       </div>`;
     }).join("");
 
-    return banner + rows;
+    return banner + `<div class="rv-rows">${rows}</div>`;
   }
 
   function renderOver(v, rk) {

@@ -418,6 +418,60 @@ input[type="range"] {
 .muted { color: var(--mut); }
 .center { text-align: center; }
 
+/* Landscape phones: lot on the left, controls / standings on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  main { max-width: 940px; padding: 8px 14px 12px; }
+  .card { padding: 12px 14px; margin-bottom: 10px; }
+  .card h2 { font-size: 16px; margin-bottom: 6px; }
+  .hero { padding: 4px 6px 8px; }
+  .hero h1 { font-size: 26px; }
+  .pedestal { padding: 10px 12px; margin-bottom: 8px; }
+  .pedestal svg { width: 36px; height: 36px; }
+  .pedestal .small.deco { margin-bottom: 2px !important; }
+  #app > .card > button.full, #app > .card > .bid-actions > button.full { position: static; box-shadow: none; }
+  #app > .card:has(> .bid-actions) .lot-blurb { display: none; }
+  #app:has(> .card + .card) > .card:first-child .lot-blurb { margin-bottom: 4px; }
+  #app:has(> .card + .card) > .card:first-child .pedestal svg { display: none; }
+  #app:has(> .card + .card) > .card:first-child { padding: 8px 12px; }
+  #app:has(> .card + .card) > .card:first-child .pedestal { margin-bottom: 6px; padding: 6px 10px; }
+  #app:has(> .outcome-banner) > .card { padding: 8px 12px; }
+  #app:has(> .outcome-banner) > .card .ledger-row { padding: 3px 10px; margin-bottom: 3px; }
+  #app:has(> .outcome-banner) > .card h2 { margin-bottom: 4px; }
+  #app > .card:has(> .bid-actions) .lot-name { margin-bottom: 8px; }
+  input[type="range"] { height: 28px; }
+  .kind-tag { margin-bottom: 4px; padding: 3px 8px; font-size: 11px; letter-spacing: .05em; }
+  .lot-name { font-size: 19px; margin: 2px 0 4px; }
+  .lot-blurb { font-size: 12px; margin-bottom: 6px; }
+  .lot-val { padding: 4px 14px; }
+  .lot-val strong { font-size: 20px; }
+  .ledger-row { padding: 6px 10px; margin-bottom: 5px; }
+  .purse-box { padding: 8px 12px; margin-bottom: 8px; }
+  .bid-readout { padding: 8px; margin-bottom: 8px; }
+  .bid-readout .amt { font-size: 34px; }
+  .chip-row { margin: 8px 0; }
+  .chip-row button { min-height: 44px; }
+  .outcome-banner { padding: 12px; margin-bottom: 10px; }
+  .outcome-banner svg { width: 44px; height: 44px; }
+  .gate-card { padding: 14px 18px; max-width: 560px; margin-inline: auto; }
+  .gate-card h2 { font-size: 22px; margin: 2px 0; }
+  .gate-card p { margin-bottom: 10px; }
+  .gate-card .deco-rule { margin: 4px auto; }
+
+  /* reveal: lot | standings */
+  #app:has(> .card:first-child > .pedestal):has(> .card + .card) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
+  /* bid: lot | controls */
+  #app > .card:has(> .bid-actions) { display: grid; grid-template-columns: 0.8fr 1.4fr; gap: 0 14px; align-items: center; }
+  .bid-actions { display: grid; grid-template-columns: 1fr 1.1fr; gap: 6px 10px; align-items: stretch; }
+  .bid-actions > .purse-box { flex-direction: column; justify-content: center; align-items: flex-start; gap: 4px; margin: 0; }
+  .bid-actions > .bid-readout { margin: 0; }
+  .bid-actions > input[type="range"], .bid-actions > .chip-row, .bid-actions > button { grid-column: 1 / -1; margin-top: 0; margin-bottom: 0; }
+  /* gavel / over: result | breakdown */
+  #app:has(> .outcome-banner) { display: grid; grid-template-columns: 1fr 1.2fr; gap: 0 12px; align-items: start; }
+  #app:has(> .outcome-banner) > .outcome-banner { grid-column: 1; grid-row: 1; }
+  #app:has(> .outcome-banner) > .card { grid-column: 2; grid-row: 1 / span 3; }
+  #app:has(> .outcome-banner) > button { grid-column: 1; grid-row: 2; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
@@ -756,7 +810,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const who = names[playerIdx] || ("Bidder " + (playerIdx + 1));
     $pill.textContent = "Private Bid";
     $app.innerHTML = `
-      <div class="card gate">
+      <div class="card gate gate-card">
         <p class="small deco" style="color:var(--acc-hi);letter-spacing:.12em">Pass the Paddle To</p>
         <h2>${esc(who)}</h2>
         <div class="deco-rule"><span class="deco-diamond"></span></div>
@@ -839,6 +893,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       $app.innerHTML = `
         <div class="card">
           ${renderLotCard(v.lot, v.round, v.totalRounds)}
+          <div class="bid-actions">
           <div class="purse-box">
             <span><strong>${esc(pname(me))}</strong>'s Purse</span>
             <span class="coin-pill" style="font-size:18px">◉ ${purse} Coins</span>
@@ -856,6 +911,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <button class="ghost" data-set="${purse}">All-In</button>
           </div>
           <button class="full" id="btnLockBid">Seal Secret Bid (${currentBid} Coins)</button>
+          </div>
         </div>`;
 
       const $amt = document.getElementById("bidAmt");

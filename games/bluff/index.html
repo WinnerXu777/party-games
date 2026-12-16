@@ -483,6 +483,54 @@ select {
   border-bottom: 1px solid rgba(232, 199, 122, 0.22);
 }
 
+/* ---- Phone on its side ----
+   Top row: the pile and claim, the rank to call, and the two buttons. Under it the whole hand in one row.
+   Player seats shrink to one line; the pass-the-phone card puts the card back beside its text. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap { max-width: 940px; padding: 6px 14px 10px; }
+  body { padding-bottom: 0; }
+  .players-strip { gap: 6px; margin-bottom: 6px; }
+  .p-seat { padding: 4px 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; }
+  .p-seat .pname { font-size: 13px; }
+  .p-seat .pcount { margin: 0; font-size: 11px; }
+  .baize-table { padding: 10px 14px; margin-bottom: 6px; display: grid; grid-template-columns: 170px minmax(0, 1fr) 140px; column-gap: 8px; align-items: start; }
+  .baize-table > .pile-stage { grid-column: 1; grid-row: 1; padding: 0; margin: 0; gap: 8px; flex-wrap: nowrap; border-bottom: 0; justify-content: flex-start; }
+  .pile-stack { width: 46px; height: 64px; }
+  .pile-stack svg { width: 46px; height: 64px; }
+  .pile-badge { min-width: 24px; height: 24px; font-size: 11px; bottom: -6px; right: -6px; }
+  .claim-plaque { min-width: 0; padding: 4px 8px; }
+  .claim-plaque .small { font-size: 10px; margin: 0 !important; }
+  .claim-big { font-size: 16px; }
+  .baize-table > .bt-rank { grid-column: 2; grid-row: 1; margin: 0 !important; }
+  .bt-rank > .small { margin-bottom: 2px !important; font-size: 11px; }
+  .rank-grid { margin: 0; gap: 2px; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+  .rank-btn { min-height: 44px; font-size: 15px; }
+  .baize-table > .action-pair { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; gap: 6px; margin: 0 !important; }
+  .baize-table > .action-pair:has(> #btnPlay) { position: static; padding: 0; margin: 0 !important; background: none; backdrop-filter: none; }
+  .action-pair button { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+  .baize-table > .bt-head { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
+  .baize-table > .bt-head h2 { font-size: 15px; }
+  .baize-table > .bt-note { grid-column: 1 / -1; grid-row: 3; margin: 2px 0 0 !important; }
+  .baize-table > .hand-fan { grid-column: 1 / -1; grid-row: 4; padding: 10px 2px 2px; gap: 4px; }
+  .card-btn { width: 48px; height: 70px; min-height: 70px; flex: none; border-radius: 8px; }
+  .card-rank { font-size: 13px; }
+  .card-suit-sm { font-size: 11px; }
+  .card-corner { width: 14px; }
+  .card-btn.selected { transform: translateY(-8px) scale(1.04); }
+  .wood-panel { padding: 12px 16px; }
+  .gate-card { display: grid; grid-template-columns: 90px minmax(0, 1fr); column-gap: 18px; align-items: center; text-align: left; padding: 12px 18px !important; }
+  .gate-card > * { grid-column: 2; }
+  .gate-card > .gate-art { grid-column: 1; grid-row: 1 / span 4; margin: 0 !important; }
+  .wood-panel:has(> .reveal-row) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  .wood-panel:has(> .reveal-row) > * { grid-column: 1; }
+  .wood-panel:has(> .reveal-row) > .reveal-row { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+  .wood-panel:has(> .reveal-row) > :is(button, p:last-child) { grid-column: 2; grid-row: 4; margin-top: 8px !important; }
+  .wood-panel:has(> .reveal-row) h2 { font-size: 22px !important; margin: 6px 0 !important; }
+  .wood-panel:has(> .reveal-row) > .pill { justify-self: center; }
+  .gate-card h2 { margin-bottom: 4px !important; }
+  .gate-card p { margin: 0 0 8px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .flip-wrap { transform: rotateY(180deg) !important; }
@@ -864,8 +912,8 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     const who = pname(playerIdx);
     $pill.textContent = "Pass Hand";
     $app.innerHTML = `
-      <div class="wood-panel center" style="padding:30px 18px">
-        <div style="width:74px;height:106px;margin:0 auto 14px;border-radius:9px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,0.55)">${cardBackSvg(74, 106)}</div>
+      <div class="wood-panel center gate-card" style="padding:30px 18px">
+        <div class="gate-art" style="width:74px;height:106px;margin:0 auto 14px;border-radius:9px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,0.55)">${cardBackSvg(74, 106)}</div>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:0 0 4px">Pass the phone to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin-bottom:8px">${esc(who)}</h2>
         <p class="muted" style="margin:0 0 22px">Your cards stay concealed until the phone is in your hands.</p>
@@ -913,12 +961,12 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
             </div>
           </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div class="bt-head" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <h2 style="margin:0">${room ? "Your hand" : esc(pname(me)) + "'s Hand"} (${hand.length})</h2>
             <span class="small muted">${myTurn ? `Selected: <strong style="color:var(--gold)">${selectedIdx.length}/${maxPlay}</strong>` : `Waiting for <strong style="color:var(--gold)">${esc(pname(v.turn))}</strong>`}</span>
           </div>
 
-          ${claim && claim.lastCard && myTurn ? `<p class="small" style="color:var(--gold);margin:8px 0 0"><strong>${esc(pname(claim.by))} played their last card.</strong> Call Bluff, or play on and they win.</p>` : ""}
+          ${claim && claim.lastCard && myTurn ? `<p class="small bt-note" style="color:var(--gold);margin:8px 0 0"><strong>${esc(pname(claim.by))} played their last card.</strong> Call Bluff, or play on and they win.</p>` : ""}
           <div class="hand-fan" role="group" aria-label="Your cards">
             ${hand.map((c, idx) => {
               const nc = normCard(c);
@@ -929,7 +977,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
             }).join("")}
           </div>
 
-          <div style="margin-top:14px">
+          <div class="bt-rank" style="margin-top:14px">
             <div class="small muted" style="margin-bottom:6px">
               ${lockRank ? `Claiming rank locked to <strong style="color:var(--gold)">${esc(RANK_NAMES[chosenRank] || chosenRank)}</strong>` : "Rank to claim:"}
             </div>

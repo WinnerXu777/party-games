@@ -529,6 +529,37 @@ select {
   border-bottom: 1px solid var(--sky-border);
 }
 
+/* ---- Phone on its side ----
+   Left: the counters and your own hand, held in place while you scroll. Right: the fireworks, your teammates' cards and the log. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap { max-width: 960px; padding: 6px 14px 14px; }
+  body { padding-bottom: 0; }
+  .sky-panel { padding: 10px 12px; margin-bottom: 8px; border-radius: 14px; }
+  .sky-panel h2 { font-size: 16px; margin-bottom: 6px; }
+  .gate-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 18px; align-items: center; text-align: left; padding: 12px 18px !important; }
+  .gate-card > * { grid-column: 2; }
+  .gate-card > :first-child { grid-column: 1; grid-row: 1 / span 4; margin: 0 auto; }
+  .gate-card p { margin: 2px 0 8px !important; }
+  .gate-card h2 { margin-bottom: 2px !important; }
+  #app:has(> .hud-grid) { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 12px; align-items: start; }
+  #app:has(> .hud-grid) > .last-banner { grid-column: 1 / -1; grid-row: 1; margin-bottom: 6px; padding: 4px 10px; font-size: 13px; }
+  #app:has(> .hud-grid) > .sp-me { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 58px; }
+  #app:has(> .hud-grid) > .hud-grid { grid-column: 2; grid-row: 2; margin-bottom: 8px; gap: 6px; }
+  .hud-box { padding: 4px 4px; border-radius: 10px; }
+  .hud-val { font-size: 16px; }
+  .hud-lbl { font-size: 10px; margin: 0; }
+  #app:has(> .hud-grid) > .sp-fw { grid-column: 2; grid-row: 3; }
+  #app:has(> .hud-grid) > .sp-tm { grid-column: 2; grid-row: 4; }
+  #app:has(> .hud-grid) > .sp-log { grid-column: 2; grid-row: 5; }
+  .my-hand-row { gap: 6px; margin: 6px 0 8px; }
+  .blind-card-btn { width: 54px; height: 82px; min-height: 82px; padding: 4px; border-radius: 10px; }
+  .hint-num-big { font-size: 22px; }
+  .slot-lbl { font-size: 10px; }
+  .hint-col-pill { font-size: 9px; padding: 1px 5px; }
+  .confirm-bar { padding: 6px 8px; margin-top: 4px; }
+  .confirm-bar .action-pair button { min-height: 44px; padding: 6px 8px; font-size: 13px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -990,7 +1021,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const who = pname(playerIdx);
     $pill.textContent = "Pass Phone";
     $app.innerHTML = `
-      <div class="sky-panel center" style="padding:30px 18px">
+      <div class="sky-panel center gate-card" style="padding:30px 18px">
         ${lanternSvg(76)}
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:10px 0 4px">Pass the phone to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--text);margin-bottom:8px">${esc(who)}</h2>
@@ -1047,12 +1078,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="hud-box"><div class="hud-val" style="color:var(--green)">★ ${score}</div><div class="hud-lbl">Score</div></div>
         </div>
 
-        <div class="sky-panel">
+        <div class="sky-panel sp-fw">
           <h2>Fireworks Sky</h2>
           ${renderFireworksBoard(v.fireworks)}
         </div>
 
-        <div class="sky-panel">
+        <div class="sky-panel sp-tm">
           <h2>Teammates' Hands (Facing You)</h2>
           ${others.map((o, idx) => `
             <div class="teammate-row">
@@ -1076,7 +1107,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>`).join("")}
         </div>
 
-        <div class="sky-panel">
+        <div class="sky-panel sp-me">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
             <h2 style="margin:0">${esc(pname(me))}'s Blind Hand</h2>
             <span class="small muted">${myTurn ? "Tap a card to Play or Discard" : "Waiting for " + esc(pname(v.turn)) + "…"}</span>
@@ -1107,7 +1138,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>` : ""}
         </div>
 
-        <div class="sky-panel">
+        <div class="sky-panel sp-log">
           <h2>Move Log &amp; Discards (${discard.length})</h2>
           ${log.length ? `<ul class="log-list">${log.slice(-5).reverse().map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No moves yet.</p>`}
           ${discard.length ? `

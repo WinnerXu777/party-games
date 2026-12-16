@@ -240,6 +240,52 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
 
+/* Landscape phones: controls on the left, dive path on the right */
+@media (orientation: landscape) and (max-height: 520px) {
+  main { max-width: 960px; padding: 8px 14px 12px; }
+  .card { padding: 10px 12px; margin-bottom: 8px; }
+  .card h2 { font-size: 16px; margin-bottom: 4px; }
+  .hero { padding: 0 6px 4px; }
+  .hero p { margin: 4px auto 6px; }
+  .hero svg { width: 56px; height: auto; }
+  .o2-box { padding: 8px 12px; margin-bottom: 8px; }
+  .o2-box { display: flex; align-items: center; gap: 12px; }
+  .o2-box .o2-head { margin: 0; gap: 10px; flex: 0 0 auto; }
+  .o2-box .o2-track { flex: 1; height: 12px; }
+  .dice-row { margin: 2px 0 4px; }
+  .card .small.center { margin-bottom: 6px !important; }
+  .die { width: 38px; height: 38px; font-size: 19px; }
+  .dir-toggle { margin: 6px 0 8px; }
+  .diver-row { padding: 5px 10px; margin-bottom: 4px; }
+  .sub-dock { padding: 6px 12px; margin-bottom: 6px; }
+  .ruin { min-height: 40px; padding: 2px; }
+  .ruin span:first-child { font-size: 14px !important; }
+  .diver-pin { margin-top: 1px; padding: 1px 6px; }
+  .gate-card, .err { max-width: 560px; }
+  /* play: o2 + turn | path ; crew manifest full width below */
+  #app:has(> .o2-box):has(> .card + .card + .card) {
+    display: grid; grid-template-columns: minmax(250px, 0.9fr) 1.6fr; gap: 0 12px; align-items: start;
+  }
+  #app:has(> .o2-box):has(> .card + .card + .card) > .o2-box { grid-column: 2; grid-row: 1; }
+  #app:has(> .o2-box):has(> .card + .card + .card) > .card:nth-child(2) { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 58px; }
+  #app:has(> .o2-box):has(> .card + .card + .card) > .card:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .turn-head { flex-wrap: nowrap !important; margin-bottom: 4px !important; }
+  .turn-head h2 { font-size: 14px !important; white-space: nowrap; }
+  .turn-head .pill { padding: 3px 8px; font-size: 11px; white-space: nowrap; }
+  .turn-btns { gap: 6px !important; }
+  .turn-btns > button.full { padding: 9px 12px; font-size: 14px; min-height: 44px; }
+  #app > .card:nth-child(2) > button.full { padding: 10px 12px; }
+  #app:has(> .o2-box):has(> .card + .card + .card) > .card:nth-child(4) { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 8px; }
+  #app:has(> .o2-box):has(> .card + .card + .card) > .card:nth-child(4) > h3 { grid-column: 1 / -1; margin-bottom: 4px !important; }
+  #app:has(> .o2-box):has(> .card + .card + .card) .path-grid { grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  #app:has(> .o2-box):has(> .card + .card + .card) > .card > button.full,
+  #app:has(> .o2-box):has(> .card + .card + .card) > .card > div > button.full { position: static; box-shadow: none; }
+  /* dive end / over: summary beside the tank */
+  #app:has(> .o2-box):not(:has(> .card + .card)) > .card { padding: 10px 14px; }
+  #app:has(> .o2-box):not(:has(> .card + .card)) .diver-row { padding: 4px 10px; margin-bottom: 3px; }
+  #app:has(> .o2-box):not(:has(> .card + .card)) > .card > p { margin: 2px 0 6px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -534,7 +580,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     $app.innerHTML = `
       ${o2Html}
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+        <div class="turn-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
           <h2>${esc(pname(v.turn))}'s Turn</h2>
           <span class="pill">Carrying ${active.carryingCount} (−${active.carryingCount} O₂)</span>
         </div>
@@ -557,7 +603,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
             <span class="die">${v.lastRoll ? v.lastRoll.dice[1] : 2}</span>
           </div>
           <p class="small center muted" style="margin:0 0 12px">Moved ${v.lastRoll ? v.lastRoll.steps : 0} steps (weight penalty −${v.lastRoll ? v.lastRoll.penalty : 0}) to depth #${active.pos}.</p>
-          <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="turn-btns" style="display:flex;flex-direction:column;gap:8px">
             ${currentTile && currentTile.hasTreasure
               ? `<button class="full" id="btnTake">Pick Up Tier ${currentTile.tier} Relic ${tierShape(currentTile.tier)}</button>`
               : (active.carryingCount > 0 ? `<button class="ghost full" id="btnDrop">Drop 1 Carried Relic Here</button>` : "")}
