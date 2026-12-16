@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "game": "Gomoku",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/gomoku/generated",
+  "raw_dir": "assets/games/gomoku/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "Warm tea-house board game art: kaya-wood board with fine dark-brown grid lines, polished black and white glass-and-slate stones with soft highlights, deep tea-green background (#1C2623), cream (#F3ECDC) and lamp-gold (#F0C35A) accents. Polished mobile-game art: clean, readable at 64 px, consistent lighting and outline weight.",
+  "negative": "watermark, signature, photorealism, blurry edges, cropped subject, border or frame, copyrighted characters, existing game artwork, extra text beyond what the prompt asks for",
+  "tiers": {
+    "1": "Cover."
+  },
+  "assets": [
+    {
+      "id": "gomoku_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Shown on the home page shelf.",
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Gomoku\" spelled exactly in bold serif lettering at the top with the two Chinese characters 五子棋 small beneath it, over a close-up of a wooden board with a row of five black stones in a line and white stones blocking around it, one glowing gold ring marking the last stone. Strong silhouette that works at 170 px."
+    }
+  ]
+}
