@@ -171,7 +171,8 @@ An arcade game is eligible for a series automatically (`ranking` and `maxPlayers
 | `games/ridgeleap/*`, `tools/ridge-ui.js` | Ridge Leap, the second race game (section 11) |
 | `games/brolly/*`, `tools/brolly-ui.js` | Brolly Dash, the third race game (section 12) |
 | `games/skidway/*`, `platform/wheel.js`, `tools/skid-ui.js` | Skidway, the fourth race game (section 13), and its reusable steering control |
-| `games/{sprinkle,pennant,dollhouse}/BRIEF.md` | the next three race games (not registered until they have a page) |
+| `games/pennant/*`, `tools/pennant-ui.js` | Pennant Dash, the fifth race game (section 14) |
+| `games/{sprinkle,dollhouse}/BRIEF.md` | the next two race games (not registered until they have a page) |
 
 ## 10. The second family: secret-plan games (Bump Island)
 
@@ -224,3 +225,16 @@ Skidway is the "everyone together, same track, slippery car" race the design in 
 - **The room-shell bar.** The shared bar (code, clock, Leave) is a fixed element at the bottom of the screen. In a room the page keeps its 58 px of padding so the pad sits above the bar and a thumb cannot hit Leave by accident.
 
 Files: `games/skidway/{BRIEF.md,sim.js,engine.js,test-engine.js,index.html}`, `platform/wheel.js`, `assets/games/skidway/manifest.json`, `tools/skid-ui.js` (390 px browser check: finger drags on the pad, the wheel and the handbrake, the twist banners, two phones and a computer, with the verified score equal to what the browser ran), and a Series test in `server/test-arcade.js`.
+
+## 14. The fifth race game (Pennant Dash): timing to the frame, and a tap stamped with its own time
+
+Pennant Dash is a sports-day sprint to a footstep drum. It is the first game of the family where the *exact frame* of an input is the whole game, so it tests the protocol harder than the others. What is new:
+
+- **The tap is stamped with the frame of the touch event, not the frame being drawn.** The page converts the pointer event's own `timeStamp` (the same clock as `ArcadeClient.clock()`) into a frame number and applies the tap when the simulation reaches that frame, so a slow draw or a late `requestAnimationFrame` never turns a perfect into a good. A tap whose timestamp is more than 250 ms away from the page's clock is stamped with the page's clock instead. The log is `[frame, 1]`, tiny (about 100 entries in 45 seconds), and the engine accepts only code 1.
+- **Judgement windows are in frames.** Perfect is 5 frames (83 ms), good 10 (167 ms), each side of the beat. Because a beat 26 to 36 frames apart has a 21-frame window, the first tap in a window is judged and any second tap for the same beat counts as a stray tap, so mashing is punished (`mashing every 4 frames` is a test: it scores less than tapping 8 frames late on every beat).
+- **The beat is the frame counter.** The drum is a list of beat frames made from the seed (three or more tempo segments, each changing by 2 to 4 frames). Audio is off by default and only decoration, and a phone with a slow speaker or a Bluetooth headset loses nothing. The phone's touch and display latency (typically 30 to 80 ms) is the same for every beat, so a player adapts to it in a few beats, but it is *not* compensated for in the engine. A per-phone offset setting would be easy to add (shift the stamped frame), and is left out because the engine cannot tell a calibration from a cheat.
+- **Speed is a smoothed rhythm quality.** `q` moves a quarter of the way toward the quality of each beat (perfect 1, good 0.3, miss 0), speed is `3 + 10 q²` metres a second, so the best player runs about 13 m/s and a sloppy one about 6. The spread between computer levels (easy about 360, medium about 570, hard about 640 over 45 seconds) comes only from the timing noise and the odd forgotten beat (`sigma` 5.2, 3 and 1.3 frames).
+- **Hurdles are beats, not obstacles.** A hurdle is a beat where your tap is also the jump; missing it halves `q` and halves the speed for half a second. There is no way to die and no early finish, so every phone runs until the whistle.
+- **Known limit: a macro could tap perfectly.** The beats are computable from the seed, so a tampered page could send perfect taps, as a tampered page could in any game here (a bot does exactly this in the tests). The server proves the *replay* is honest, not that a person's thumb made it. For a party game with friends this is the same trust as every other game; it would matter in a ranked setting.
+
+Files: `games/pennant/{BRIEF.md,sim.js,engine.js,test-engine.js,index.html}`, `assets/games/pennant/manifest.json`, `tools/pennant-ui.js` (390 px browser check: real taps by button, track and space bar judged on the beat, two phones and a computer, the verified score equal to what the browser ran), and a Series test in `server/test-arcade.js`.

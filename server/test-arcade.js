@@ -361,6 +361,33 @@ const validPartition = (g, n) => { const flat = g.flat().sort(); return flat.len
     s.close();
   });
 
+  await test("series: three Pennant Dash races (a rhythm sprint with one tap as input) with two computers; a no-show finishes last, every game hands out 6 points", async () => {
+    hits.clear();
+    const BS = require("../games/pennant/sim.js");
+    const host = (await call("POST", "/api/rooms", { name: "Ann" })).body, code = host.code, tok = host.token;
+    await call("POST", "/api/rooms/" + code + "/select", { token: tok, gameId: "pennant" });
+    await call("POST", "/api/rooms/" + code + "/bot", { token: tok, level: "medium" }); await call("POST", "/api/rooms/" + code + "/bot", { token: tok, level: "hard" });
+    const s = await stream(code, tok);
+    const sr = await call("POST", "/api/rooms/" + code + "/series", { token: tok, total: 3, pool: ["pennant"], order: "random" }); assert.strictEqual(sr.status, 200, JSON.stringify(sr.body));
+    const places = [];
+    for (let g = 1; g <= 3; g++) {
+      await until(s, x => x.status === "lobby" && x.gameId === "pennant");
+      assert.strictEqual((await call("POST", "/api/rooms/" + code + "/start", { token: tok, options: { length: 10 } })).status, 200);
+      const r = { code, who: [host], streams: [s] };
+      await ready(r, 0); const snap = await running(r, 0);
+      if (g !== 2) { const b = BS.botRun(BS.makeCourse(snap.view.seed), g === 1 ? "hard" : "easy", BS.mulberry32(g), 600); await runPhone(r, 0, { log: b.log, end: b.run.f, run: b.run }); }       // game 2: this phone does not report at all
+      const over = await until(s, x => x.status === "over", 16000);
+      assert.strictEqual(over.series.counted, true, "the race counted for the series"); assert.strictEqual(over.series.played, g);
+      places.push(over.series.last.places.slice().sort((a, b) => a.seat - b.seat));
+      if (g < 3) assert.strictEqual((await call("POST", "/api/rooms/" + code + "/lobby", { token: tok })).status, 200);
+    }
+    const fin = s.last.series; assert.strictEqual(fin.done, true); assert.strictEqual(fin.played, 3);
+    places.forEach((p, i) => assert.strictEqual(p.reduce((a, x) => a + x.points, 0), 6, "game " + (i + 1) + " hands out 3+2+1 points"));
+    assert.strictEqual(places[1][0].place, 3, "the phone that never reported came last in game 2");
+    assert.strictEqual(fin.scores.reduce((a, x) => a + x, 0), 18);
+    s.close();
+  });
+
   await sleep(50);
   console.log(passed + " arcade tests passed");
   server.close(); process.exit(process.exitCode || 0);

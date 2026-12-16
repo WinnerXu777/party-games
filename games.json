@@ -1362,6 +1362,49 @@
       "hidden": true
     },
     {
+      "id": "pennant",
+      "name": "Pennant Dash",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/pennant/",
+      "brief": "games/pennant/BRIEF.md",
+      "pitch": "Sports day: sprint down a track by tapping in time with the footstep drum. The better your timing, the faster you run, and on every hurdle beat your tap is the jump. The runner who gets furthest wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#2F5D3A",
+        "ink": "#FFF8E1",
+        "accent": "#F2C14E"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Race length",
+          "choices": [
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "彩旗冲刺",
+      "pitchZh": "运动会开跑！跟着鼓点点屏幕：点得越准，跑得越快；遇到栏架，在鼓点上点一下就能跳过去。鼓点会变速，跑得最远的人获胜。",
+      "hidden": true
+    },
+    {
       "id": "quickdraw",
       "name": "Quick Draw Duel",
       "min": 2,

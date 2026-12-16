@@ -1,23 +1,25 @@
 # Pennant Dash
 
-> Stub. A real-time race for the arcade family: read `docs/arcade-contract.md` and copy `games/glowpath/` (`sim.js`, `engine.js`, `test-engine.js`, `index.html`). This page says what is different. Not registered in `games.json` until the game has a page; Claude writes `sim.js` and `engine.js` first, then Antigravity can build or restyle the page.
+> A real-time race for the "arcade" family: every phone runs the same sports-day sprint at the same moment, to the same drum. Read `docs/arcade-contract.md` first: it explains the race protocol every game of this family shares
 
 **Players:** 1 to 8   **Modes:** pass the phone, own phones (room code, everyone races at the same moment)
-**Owner split:** Claude writes `sim.js`, `engine.js`, the tests and a first working page; Antigravity owns art and polish. Read `docs/game-contract.md` first.
+**Owner split:** Claude wrote `engine.js`, `sim.js`, the tests, the server side and a complete working `index.html` with procedural art (everything is drawn with canvas shapes, no image files needed).
 
-Sports day: sprint a track of hurdles by tapping in rhythm; the better your timing, the faster you go.
+Sports day: sprint down a track by tapping in time with the footstep drum. The better your timing, the faster you run, and on every hurdle beat your tap is the jump. The runner who gets furthest wins.
 
-## Controls (one line)
+## Rules (what the engine and the simulation implement)
 
-One thumb: tap anywhere. A tap near a hurdle jumps it; a tap on the beat of the footstep drum speeds you up.
-
-## Rules (draft)
-
-- A flat running track seen from behind. A drum beat (the footsteps) sets a tempo, 100 to 140 beats per minute, from the seed. Hurdles come on the beat at varying distances.
-- Tapping within 80 ms of a beat is a **perfect** (speed up), within 160 ms is **good** (keep speed), otherwise you stumble (slow down). A tap close before a hurdle jumps it; a tap too late or too early clips it.
-- Distance after 45 or 60 seconds decides, plus a small bonus per perfect streak. Equal distances share a place.
+- The drum is a list of beat frames made from a seed the server picks when the race starts: about 106 to 133 beats a minute, changing tempo every 20 to 30 beats by 2 to 4 frames. It is the same for every player. The first beat is 1.2 seconds after the whistle.
+- The only input is a tap, `[frame, 1]`. A tap within **5 frames (83 ms)** of the next unjudged beat is **perfect**, within **10 frames (167 ms)** it is **good**. A tap anywhere else, or a second tap for a beat already taken, is a **stray tap**. A beat with no tap by 10 frames after it is a **miss**.
+- Speed is `3 + 10 q²` metres a second, where `q` (0 to 1, starting at 0.3) is a rhythm quality smoothed over the last few beats: a perfect pulls it a quarter of the way to 1, a good a quarter of the way to 0.3, a miss a quarter of the way to 0, a stray tap multiplies it by 0.9. Precision is worth a lot (about 12.9 m/s for someone perfect, about 6 for someone who is merely good, about 4 for someone who never taps) and mashing is worse than tapping late.
+- About one beat in four is a **hurdle** (gaps of 2 to 6 beats, never in the first six beats). The tap on a hurdle beat is the jump. Missing it **clips** the hurdle: `q` is halved and the runner is at half speed for 30 frames.
+- Score = whole metres run + 5 for every fifth perfect in a row. There is no early end: every runner runs until the whistle (30, 45 or 60 seconds, `options.length`, 10 to 90 allowed by the engine). Equal scores share a place.
+- The beat comes from the frame counter, never from audio: **sound is only decoration** and is off by default. The page stamps each tap with the frame of the touch event itself (not the frame it is drawing), so a slow frame never costs a perfect. A phone with a slow speaker loses nothing.
+- Pass-the-phone: each runner takes a turn on the same drum and hurdles and the scores are compared at the end. Room: everyone runs together; a countdown ends at the same instant on every phone and the standings pills show everyone's last verified score.
 
 ## Theme: Autumn sports day
+
+Warm peach sky, a row of orange and gold autumn trees, a terracotta running track with chalk lines, bunting along both sides, a sprinter seen from behind. Chunky slab lettering (Alfa Slab One), friendly body text (Mulish).
 
 | | |
 |---|---|
@@ -25,20 +27,49 @@ One thumb: tap anywhere. A tap near a hurdle jumps it; a tap on the beat of the 
 | Text | `#FFF8E1` |
 | Accent | `#F2C14E` |
 | Secondary | `#E4572E` |
-| Display font | Bungee (Google Fonts) |
-| Body font | Nunito |
+| Display font | Alfa Slab One (Google Fonts) |
+| Body font | Mulish |
 
-This theme belongs to this game alone. Do not reuse another game's look, and do not use the home page's white theme here. Small **Games** link (`href="../../"`) in a corner. Original names, art and rules text only: nothing here imitates a published game.
+This theme belongs to this game alone. Do not reuse it in another game, and do not use the home page's white theme here. The small **Games** link (`href="../../"`) is in the top-left corner.
 
-## What is different from Glowpath
+## Screens
 
-- Rhythm timing rather than spatial dodging: there are no lanes. The input is a single code (`[frame, 1]`), so logs are tiny, but timing matters to the frame, which is exactly why the shared 60 steps a second and replay exist.
-- The beat comes from the seed and is derived from the frame counter, never from audio: **audio is decoration only** (sound is off by default), and the visual metronome is the real cue. A phone with audio latency must not lose.
-- Bots tap at the beat plus a level-dependent error (easy +-90 ms, hard +-25 ms).
+- Setup (pass-the-phone): 1 to 6 players with names, race length, How to play
+- "Pass the phone to <name>" gate, then a 3-2-1-Go countdown over the track
+- The race: canvas view from behind the runner (sky, trees, the track running into the distance, bunting, a chalk line for every beat and a hurdle for every hurdle beat running toward a yellow target bar at the runner's feet, the sprinter jumping or stumbling), HUD with tempo (beats a minute), score and time, a time bar, "PERFECT! / good (early) / good (late) / stray tap / missed / CLIPPED!" feedback, a streak counter, and a full-width TAP button. Tapping anywhere on the track also counts. Room only: standings pills and a place.
+- Between players: that player's score, metres, perfect, good, missed and clipped
+- Final standings
+- Room only: "Getting ready" list while phones load, "Waiting for the others" after your run ends, then the same final standings
 
-## Same as Glowpath (do not redesign)
+Controls: tap anywhere on the track, on the big button, or press the space bar. Touch targets are at least 44 px.
 
-- Phases `ready`, `running`, `over`; actions `ready`, `tick {from, upTo, log}`, `end` (server only); the replay-verified input log; `E.arcade` descriptor; `view` with `seed` hidden until `running`, `runners`, `mine`, `ranking`, `scores`; no `turn` key.
-- 60 fixed steps a second, no `Math.random`, no `Date.now`, no `Math.sin/cos/pow/exp/log` in `sim.js` or `engine.js`.
-- Three computer levels (easy, medium, hard) that really differ, run headlessly from `sim.js`; pass-the-phone is a time trial on one seed, one runner after another.
-- Mobile first at 390 px, touch targets of at least 44 px, no sideways scroll, `prefers-reduced-motion` respected, sound off by default with a toggle, plain canvas 2D with no libraries and no build step.
+## Engine contract
+
+Config passed to `newGame`:
+
+```
+{ players: 1..8, names, options: { length: 45 } }
+```
+
+Phases: ready → running → over. There is no `turn` key on purpose: everyone acts at once.
+
+`view(state, p)` (p = seat, or null for the public view):
+
+```
+{ id, phase, me, n, names, fps: 60, frames, length,
+  seed,                         // null in `ready`; the drum's seed once the race is running
+  ready: [bool],
+  runners: [{ seat, name, secs, score, dist, streak, perfect, good, miss, clip, f, done, dnf }],   // public: everyone's verified progress
+  mine,                         // your own verified run state (null for the public view and before the race)
+  ranking?, scores? }           // only in `over`
+```
+
+Actions: `{type:'ready'}`; `{type:'tick', from, upTo, log}` where `log` is a list of `[frame, 1]`; `{type:'end'}` only the server's race clock may send it.
+
+Events: `started`, `progress {seat}`, `finished {seat, score, dnf}`, `over`.
+
+Hidden information: none, except that the seed is withheld until the race is on.
+
+## Art
+
+`assets/games/pennant/manifest.json` lists optional sprites and backgrounds. The page draws everything with shapes so the game plays with none of them; each image that lands in `assets/games/pennant/generated/` should replace a drawn shape.
