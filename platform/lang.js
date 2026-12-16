@@ -15,8 +15,6 @@
   const zh = {
     /* shared chrome and the home page */
     "Party games": "派对游戏", "Language": "语言", "English": "English", "Chinese": "中文",
-    "Pick a game. Pass the phone.": "选个游戏，传着手机玩。",
-    "Short games for a table of friends. One phone is enough, and there is nothing to sign up for.": "给一桌朋友玩的短小游戏。一部手机就够了，不用注册。",
     "Make a room": "创建房间", "Own phones, or play the computer": "用各自的手机，或者和电脑玩",
     "People at the table": "几个人玩", "How many people are playing": "有几个人在玩",
     "Any": "不限", "Two": "2 人", "3 to 4": "3 至 4 人", "5 to 8": "5 至 8 人", "9 or more": "9 人以上",

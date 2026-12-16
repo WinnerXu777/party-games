@@ -17,7 +17,7 @@ const english = t => (t.match(/[A-Za-z]{4,}/g) || []).filter(w => w !== w.toUppe
   /* A */
   await a.goto(B + '/'); await a.waitForSelector('.g');
   assert.strictEqual(await a.evaluate(() => document.documentElement.lang), 'zh-Hans', 'html lang is zh-Hans');
-  assert(CJK.test(await a.locator('h1').innerText()), 'the heading is Chinese by browser language');
+  assert(CJK.test(await a.locator('.together b').innerText()), 'the Make a room button is Chinese by browser language');
   assert.strictEqual(await a.locator('.pg-lang [aria-pressed="true"]').innerText(), '中文', 'the switch shows 中文 pressed');
   const cards = await a.locator('.g').allInnerTexts();
   assert(!cards.some(t => /Word Ladder|单词天梯/.test(t)), 'Word Ladder is not offered in Chinese');
@@ -27,9 +27,9 @@ const english = t => (t.match(/[A-Za-z]{4,}/g) || []).filter(w => w !== w.toUppe
   const left = english(text); assert(left.length === 0, 'English left on the Chinese home page: ' + left.join(', '));
   assert(await wide(a), 'no sideways scroll on the Chinese home page');
   await a.click('.pg-lang [data-lang="en"]');
-  assert(/Pick a game/.test(await a.locator('h1').innerText()), 'English heading after the switch');
+  assert(/Make a room/.test(await a.locator('.together b').innerText()), 'English button after the switch');
   assert((await a.locator('.g').allInnerTexts()).some(t => /Word Ladder/.test(t)), 'Word Ladder comes back in English');
-  await a.reload(); await a.waitForSelector('.g'); assert(/Pick a game/.test(await a.locator('h1').innerText()), 'English is remembered after a reload (beats the browser language)');
+  await a.reload(); await a.waitForSelector('.g'); assert(/Make a room/.test(await a.locator('.together b').innerText()), 'English is remembered after a reload (beats the browser language)');
   await a.click('.pg-lang [data-lang="zh"]');
   console.log('A ok: home page language, Word Ladder hidden, remembered');
 
