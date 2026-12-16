@@ -52,8 +52,12 @@
   .badge{background:var(--gold); color:#3a2000; border-radius:999px; padding:3px 12px; font-family:"Lilita One"; font-size:15px}
   .iconbtn{width:44px; height:44px; border-radius:50%; border:0; background:var(--card2); font-weight:800}
 
-  .stage{position:relative; padding:12px 0 14px; background:radial-gradient(120% 90% at 50% 0, #f6cf94, #e8a966 60%, #d78f4c)}
-  .board{position:relative; margin:0 auto; width:calc(var(--s)*6); height:calc(var(--s)*4)}
+  .stage{position:relative; overflow:hidden; padding:calc(var(--s,58px)*1.05) 0 calc(var(--s,58px)*.62); background:radial-gradient(120% 90% at 50% 0, #f6cf94, #e8a966 60%, #d78f4c)}
+  #scene{position:absolute; left:0; top:0; pointer-events:none; z-index:0}
+  .sp{animation:spb 1.1s ease-in-out infinite alternate; transform-box:fill-box}
+  .cheer-on .sp{animation-duration:.32s}
+  @keyframes spb{to{transform:translateY(-2.5px)}}
+  .board{position:relative; z-index:1; margin:0 auto; width:calc(var(--s)*6); height:calc(var(--s)*4)}
   .cell{position:absolute; width:var(--s); height:var(--s); padding:calc(var(--s)*.045)}
   .cell .tile{position:relative; width:100%; height:100%; border-radius:calc(var(--s)*.2); background:linear-gradient(#fbe3b6,#f0c486); box-shadow:inset 0 calc(var(--s)*-.05) 0 rgba(130,75,20,.28), 0 2px 3px rgba(90,50,10,.25); background-size:cover}
   .cell.b .tile{background:linear-gradient(#f5d39d,#e9b872)}
@@ -95,6 +99,12 @@
   @keyframes runstrip{0%,24.9%{background-position:0 0}25%,49.9%{background-position:33.333% 0}50%,74.9%{background-position:66.666% 0}75%,100%{background-position:100% 0}}
   .camel.cheer .rot{animation:spin .9s ease-in-out 2}
   @keyframes spin{50%{transform:scale(1.25) rotate(14deg)}}
+  .dust{position:absolute; width:calc(var(--s)*.3); height:calc(var(--s)*.3); border-radius:50%; background:radial-gradient(rgba(240,214,168,.95),rgba(240,214,168,0) 70%); pointer-events:none; z-index:6}
+  .flash{position:absolute; inset:-12px; background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 72%); z-index:90; pointer-events:none; animation:flash .7s ease-out forwards}
+  @keyframes flash{from{opacity:1}to{opacity:0}}
+  .stackchip{position:absolute; display:flex; flex-direction:column; align-items:center; gap:calc(var(--s)*.02); z-index:55; pointer-events:none; padding:calc(var(--s)*.03); border-radius:999px; background:rgba(43,26,18,.72); box-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .stackchip i{width:calc(var(--s)*.17); height:calc(var(--s)*.17); border-radius:50%; display:grid; place-items:center; font:400 calc(var(--s)*.12) "Lilita One"; font-style:normal; line-height:1; border:calc(var(--s)*.02) solid var(--bd,#fff)}
+  .stackchip i.top{box-shadow:0 0 0 calc(var(--s)*.025) var(--gold)}
   .puff{position:absolute; width:calc(var(--s)*.4); height:calc(var(--s)*.4); border-radius:50%; background:radial-gradient(rgba(255,240,210,.95),rgba(255,240,210,0) 70%); animation:puff .6s ease-out forwards; pointer-events:none; z-index:5}
   @keyframes puff{from{transform:scale(.3); opacity:1}to{transform:scale(2); opacity:0}}
   .tilemark{position:absolute; width:var(--s); height:var(--s); display:grid; place-items:center; pointer-events:none; z-index:4}
@@ -111,6 +121,7 @@
   .bigdie small{position:absolute; bottom:calc(var(--s)*-.5); left:50%; transform:translateX(-50%); font:800 14px Nunito; white-space:nowrap; background:rgba(43,26,18,.9); border-radius:999px; padding:3px 12px; text-shadow:none}
   .bigdie.grey{background:linear-gradient(90deg,#1d1d25 50%,#fbf8f1 50%)}
   .bigdie.grey span{background:rgba(0,0,0,.35); border-radius:50%; width:70%; height:70%; display:grid; place-items:center}
+  .bigdie.tumble{animation:none}
   .bigdie.out{animation:dieout .25s ease-in both}
   @keyframes diepop{from{transform:scale(0) rotate(-300deg)}to{transform:scale(1) rotate(0)}}
   @keyframes dieout{to{transform:scale(.4) translateY(-60px); opacity:0}}
@@ -181,7 +192,7 @@
   .conf{position:fixed; top:-12px; width:10px; height:14px; z-index:400; pointer-events:none; animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   .ribbon{position:absolute; top:8px; left:8px; z-index:110; background:rgba(43,26,18,.85); border-radius:999px; padding:3px 12px; font-weight:800; font-size:12px}
-  @media (prefers-reduced-motion:reduce){.camel .rot svg{animation:none!important}.cell.valid .tile{animation:none!important}}
+  @media (prefers-reduced-motion:reduce){.sp{animation:none!important}.camel .rot svg{animation:none!important}.cell.valid .tile{animation:none!important}}
   /* Landscape phones: board on the left sized by height, players and actions on the right */
   @media (orientation: landscape) and (max-height: 520px) {
     .app{max-width:none}
@@ -306,21 +317,24 @@ const ASSET_BASE = "../../assets/generated/";
   const center = p => p === FINISH ? {x: 3 * S, y: 2 * S} : {x: (RING[p - 1][0] + .5) * S, y: (RING[p - 1][1] + .5) * S};
   const K = () => S * .92;
   const heading = (cam, p) => p === FINISH ? 0 : HEAD[p - 1] + (cam < RACERS ? 0 : 180);
+  // camels in a stack fan upwards and sideways, and each one up is a little bigger with a deeper shadow, so you can read the order: bottom camel lowest on screen, top camel highest
   const slot = (p, lvl) => {
-    const c = center(p), k = Math.min(lvl, 6), fin = p === FINISH;
-    return {x: c.x - K() / 2 + k * S * (fin ? .06 : .045), y: c.y - K() / 2 - k * S * .1, s: fin ? 1.5 : 1};
+    const c = center(p), k = Math.min(lvl, 6), fin = p === FINISH, h = fin ? 0 : HEAD[p - 1], vert = h === 90 || h === 270, e = S * (.16 * Math.min(k, 3) + .06 * Math.max(0, k - 3));
+    // on a straight that runs sideways the riders rise up the screen; on one that runs up or down they step out to the side, so the stack never lines up behind itself
+    return {x: c.x - K() / 2 + (vert ? e * .85 : k * S * .05), y: c.y - K() / 2 - (vert ? e * .5 : e) + (k ? S * .05 : 0), s: (fin ? 1.5 : 1) * (1 + .035 * Math.min(k, 4))};
   };
+  const shadowFor = (lvl, bob = 0) => `drop-shadow(0 ${(3 + lvl * 3 + 9 * bob).toFixed(1)}px ${(2 + lvl * 2 + 4 * bob).toFixed(1)}px rgba(60,30,10,${(Math.max(.22, .4 - .04 * lvl) - .15 * bob).toFixed(2)}))`;
   const tf = (x, y, s = 1, sx = 1, sy = 1) => `translate(${x}px,${y}px) scale(${s * sx},${s * sy})`;
   const shortest = (a, b) => ((b - a + 540) % 360) - 180;
 
   function sizeBoard() {
-    const w = Math.min($("#game").clientWidth || 360, 560) - 16;
-    S = Math.max(40, Math.floor(w / 6));
+    const w = Math.min($("#game").clientWidth || 360, 560) - 10;
+    S = Math.max(40, Math.floor(w / 6.5));                 // a little margin each side for the fence
     if (matchMedia("(orientation: landscape) and (max-height: 520px)").matches) {   // phone on its side: fit the board to the height
       const hud = ($(".hud") || {}).offsetHeight || 44;
       S = Math.max(40, Math.min(Math.floor((innerHeight - hud - 24) / 4), Math.floor((innerWidth * 0.58 - 16) / 6)));
     }
-    $("#board").style.setProperty("--s", S + "px");
+    $("#board").style.setProperty("--s", S + "px"); $("#stage").style.setProperty("--s", S + "px");
   }
 
   function applyBoardArt() {
@@ -333,7 +347,7 @@ const ASSET_BASE = "../../assets/generated/";
   }
 
   function buildBoard() {
-    const b = $("#board"); b.querySelectorAll(".cell,.fline,.fltag,.island,.camel,#tilelayer,.bigdie,.puff").forEach(n => n.remove());
+    const b = $("#board"); b.querySelectorAll(".cell,.fline,.fltag,.island,.camel,#tilelayer,#stacklayer,.bigdie,.puff,.dust,.flash").forEach(n => n.remove());
     sizeBoard();
     RING.forEach(([c, r], i) => {
       const p = i + 1, d = document.createElement("div");
@@ -346,7 +360,7 @@ const ASSET_BASE = "../../assets/generated/";
       <div class="island" id="island">
         <div class="row1"><span class="legbadge" id="legB">Leg 1</span><span class="lg">${camelSVG(5)}<b>◀</b>${camelSVG(6)}<span>run backwards</span></span></div>
         <div class="row1"><svg class="pyr" id="pyrIsland" viewBox="0 0 60 50"><path d="M30 3 L57 46 H3Z" fill="#f2b35d" stroke="#8a4a14" stroke-width="3" stroke-linejoin="round"/><path d="M30 3 L30 46 M16 26 H44" stroke="#8a4a14" stroke-width="1.8"/><circle cx="30" cy="9" r="3.5" fill="#3a2000"/></svg><div class="dice" id="dice"></div></div>
-      </div><div id="tilelayer"></div>`);
+      </div><div id="tilelayer"></div><div id="stacklayer"></div>`);
     camEls.length = 0;
     CAMELS.forEach((c, i) => {
       const e = document.createElement("div");
@@ -356,14 +370,14 @@ const ASSET_BASE = "../../assets/generated/";
       e.setAttribute("aria-label", c.name); e._x = 0; e._y = 0; e._s = 1; e._r = 0;
       b.appendChild(e); camEls[i] = e;
     });
-    applyBoardArt();
+    applyBoardArt(); paintScene();
   }
 
   function place(cam, p, lvl) {
     const e = camEls[cam], t = slot(p, lvl), r = heading(cam, p);
     e._x = t.x; e._y = t.y; e._s = t.s; e._r = r; e._lvl = lvl;
     e.style.transform = tf(t.x, t.y, t.s); e.style.zIndex = 10 + lvl + (p === FINISH ? 30 : 0);
-    e.querySelector(".rot").style.transform = `rotate(${r}deg)`;
+    const rot = e.querySelector(".rot"); rot.style.transform = `rotate(${r}deg)`; rot.style.filter = shadowFor(lvl);
   }
   function layout(cells) { cells.forEach((stack, p) => stack.forEach((cam, l) => place(cam, p, l))); }
 
@@ -375,46 +389,129 @@ const ASSET_BASE = "../../assets/generated/";
     await e.animate([{transform: tf(x0, y0, s0)}, {transform: tf(t.x, t.y, t.s)}], {duration: ms, easing: "ease-out"}).finished.catch(() => {});
   }
 
-  /* ---------- animation ---------- */
-  async function hopTo(e, t, rTarget, lvl) {
-    const x0 = e._x, y0 = e._y, s0 = e._s, r0 = e._r, r1 = r0 + shortest(r0, rTarget), ms = T(320);
-    e._x = t.x; e._y = t.y; e._s = t.s; e._r = r1; e._lvl = lvl;
-    e.style.transform = tf(t.x, t.y, t.s);
-    const rot = e.querySelector(".rot"); rot.style.transform = `rotate(${r1}deg)`;
-    const top = Math.max(s0, t.s);
-    rot.animate([{transform: `rotate(${r0}deg)`, filter: "drop-shadow(0 3px 2px rgba(60,30,10,.4))"}, {transform: `rotate(${(r0 + r1) / 2}deg)`, filter: "drop-shadow(0 16px 7px rgba(60,30,10,.22))", offset: .5}, {transform: `rotate(${r1}deg)`, filter: "drop-shadow(0 3px 2px rgba(60,30,10,.4))"}], {duration: ms, easing: "ease-in-out"});
-    await e.animate([
-      {transform: tf(x0, y0, s0)},
-      {transform: tf((x0 + t.x) / 2, (y0 + t.y) / 2 - S * .08, top * 1.3), offset: .5},
-      {transform: tf(t.x, t.y, t.s, .93, .93), offset: .92},
-      {transform: tf(t.x, t.y, t.s)}
-    ], {duration: ms, easing: "ease-in-out"}).finished.catch(() => {});
+  /* ---------- scenery behind the board: dunes, fence, grandstand, palms (drawn in code; a generated backdrop.png still shows through) ---------- */
+  function rnd(seed) { let a = seed >>> 0; return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; }
+  function palm(cx, cy, r, R) {
+    let s = `<ellipse cx="${cx + r * .22}" cy="${cy + r * .3}" rx="${r * 1.05}" ry="${r * .9}" fill="rgba(90,50,10,.22)"/>`;
+    for (let k = 0; k < 9; k++) {
+      const a = k * 40 + R() * 14, rad = a * Math.PI / 180, L = r * (.85 + R() * .25), w = r * .2;
+      const ex = cx + Math.cos(rad) * L, ey = cy + Math.sin(rad) * L, nx = -Math.sin(rad) * w, ny = Math.cos(rad) * w, mx = cx + Math.cos(rad) * L * .55, my = cy + Math.sin(rad) * L * .55;
+      s += `<path d="M${cx} ${cy} Q${mx + nx} ${my + ny} ${ex} ${ey} Q${mx - nx} ${my - ny} ${cx} ${cy}Z" fill="${k % 2 ? "#3f9a4f" : "#2f8443"}" stroke="#206a35" stroke-width="1"/><path d="M${cx} ${cy} L${ex} ${ey}" stroke="#a8e08a" stroke-width="1" opacity=".7"/>`;
+    }
+    return s + `<circle cx="${cx}" cy="${cy}" r="${r * .17}" fill="#7a4a1c"/><circle cx="${cx - r * .08}" cy="${cy - r * .06}" r="${r * .07}" fill="#a8672a"/>`;
   }
+  function paintScene() {
+    const st = $("#stage"), bd = $("#board"); if (!st || !bd) return;
+    let svg = $("#scene"); if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.id = "scene"; svg.setAttribute("aria-hidden", "true"); st.insertBefore(svg, st.firstChild); }
+    const W = st.clientWidth, H = st.clientHeight, bx = bd.offsetLeft, by = bd.offsetTop, bw = 6 * S, bh = 4 * S, R = rnd(20241216), stand = by > S * .75;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    let o = "";
+    for (let i = 0; i < 7; i++) {                                                    // dunes: soft crescents with a lit edge
+      const x = R() * W, y = R() * H, w = S * (1.2 + R() * 1.6), h = S * (.5 + R() * .5);
+      o += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="rgba(190,120,50,.13)"/><path d="M${x - w} ${y} Q${x} ${y - h * 1.15} ${x + w} ${y}" fill="none" stroke="rgba(255,244,214,.35)" stroke-width="${S * .05}" stroke-linecap="round"/>`;
+    }
+    for (let i = 0; i < 26; i++) {                                                   // wind ripples
+      const x = R() * W, y = R() * H, w = S * (.3 + R() * .5);
+      o += `<path d="M${x} ${y} q${w / 2} ${-S * .07} ${w} 0 t${w} 0" fill="none" stroke="rgba(150,90,30,.17)" stroke-width="${Math.max(1, S * .03)}" stroke-linecap="round"/>`;
+    }
+    const fx = bx - S * .12, fy = by - S * .12, fw = bw + S * .24, fh = bh + S * .24, post = S * .046;    // fence round the track
+    o += `<rect x="${fx + 2}" y="${fy + 4}" width="${fw}" height="${fh}" rx="${S * .3}" fill="none" stroke="rgba(90,50,10,.22)" stroke-width="${S * .09}"/>`;
+    o += `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="${S * .3}" fill="none" stroke="#8a4a14" stroke-width="${S * .085}"/><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="${S * .3}" fill="none" stroke="#fff4df" stroke-width="${S * .05}" stroke-dasharray="${S * .22} ${S * .12}"/>`;
+    const perim = []; for (let i = 0; i <= 12; i++) { perim.push([fx + fw * i / 12, fy], [fx + fw * i / 12, fy + fh]); } for (let j = 1; j < 8; j++) { perim.push([fx, fy + fh * j / 8], [fx + fw, fy + fh * j / 8]); }
+    perim.forEach(([x, y]) => { o += `<circle cx="${x}" cy="${y}" r="${post}" fill="#8a4a14"/><circle cx="${x - post * .3}" cy="${y - post * .3}" r="${post * .45}" fill="#d9a05a"/>`; });
+    if (stand) {                                                                     // grandstand above the track
+      const gx = bx, gw = bw, gy = by - S * .98, gh = S * .78;
+      o += `<rect x="${gx + 3}" y="${gy + 5}" width="${gw}" height="${gh}" rx="${S * .12}" fill="rgba(90,50,10,.25)"/><rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="${S * .12}" fill="#7a4a2a" stroke="#4a2a14" stroke-width="2"/>`;
+      for (let r = 0; r < 3; r++) {
+        const ry = gy + S * .22 + r * S * .17;
+        o += `<rect x="${gx + S * .1}" y="${ry}" width="${gw - S * .2}" height="${S * .13}" rx="${S * .05}" fill="#e8c78f"/>`;
+        for (let k = 0; k < 20; k++) {
+          const hx = gx + S * .26 + k * (gw - S * .5) / 19 + (R() - .5) * S * .06, cols = ["#e63946", "#2f6fed", "#1fa971", "#8e44ad", "#ffc24d", "#ff7a3d", "#fff4df", "#2ec4b6"];
+          o += `<g class="sp" style="animation-delay:${(R() * 1.2).toFixed(2)}s"><circle cx="${hx}" cy="${ry + S * .075}" r="${S * .065}" fill="${cols[Math.floor(R() * cols.length)]}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/></g>`;
+        }
+      }
+      for (let k = 0; k < 14; k++) o += `<rect x="${gx + k * gw / 14}" y="${gy - S * .02}" width="${gw / 14}" height="${S * .2}" fill="${k % 2 ? "#fff4df" : "#e63946"}" opacity=".96"/>`;     // striped awning
+      o += `<rect x="${gx}" y="${gy + S * .18}" width="${gw}" height="${S * .03}" fill="rgba(60,30,10,.35)"/>`;
+      o += `<path d="M${gx} ${gy - S * .04} Q${gx + gw / 2} ${gy + S * .06} ${gx + gw} ${gy - S * .04}" fill="none" stroke="#6b3a14" stroke-width="2"/>`;
+      for (let k = 0; k < 15; k++) { const t = k / 14, x = gx + gw * t, y = gy - S * .04 + Math.sin(Math.PI * t) * S * .1 * 1.05; o += `<path d="M${x - S * .05} ${y} L${x + S * .05} ${y} L${x} ${y + S * .12}Z" fill="${["#ffc24d", "#2f6fed", "#e63946", "#1fa971"][k % 4]}"/>`; }
+    }
+    // start/finish gate: a post with chequered flags where the line crosses the track
+    const gy2 = by + S, gx2 = fx - S * .02;
+    o += `<rect x="${gx2 - 2}" y="${gy2 - S * .3}" width="4" height="${S * .6}" rx="2" fill="#4a2a14"/>`;
+    for (let k = 0; k < 2; k++) { const y = gy2 - S * .28 + k * S * .17; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) o += `<rect x="${gx2 - S * .02 - (i + 1) * S * .06}" y="${y + j * S * .06}" width="${S * .06}" height="${S * .06}" fill="${(i + j) % 2 ? "#fff" : "#2b1a12"}"/>`; }
+    if (by >= S * .5) {                                                              // palms and a cactus in the strip below the track
+      const py = by + bh + S * .38;
+      o += palm(bx + S * .35, py, S * .5, R) + palm(bx + bw - S * .35, py, S * .46, R);
+      o += `<g transform="translate(${bx + bw / 2} ${py})"><ellipse cx="3" cy="5" rx="${S * .24}" ry="${S * .18}" fill="rgba(90,50,10,.22)"/><circle r="${S * .2}" fill="#4fa55a" stroke="#2f7a3f" stroke-width="2"/>${[0, 1, 2, 3, 4, 5].map(k => `<path d="M0 0 L${Math.cos(k * 1.047) * S * .2} ${Math.sin(k * 1.047) * S * .2}" stroke="#2f7a3f" stroke-width="1.5"/>`).join("")}<circle r="${S * .06}" fill="#ff7aa8"/></g>`;
+      for (let i = 0; i < 5; i++) { const rx = bx + S * (1.1 + R() * 3.8), ry = py + (R() - .5) * S * .3, rr = S * (.07 + R() * .08); o += `<ellipse cx="${rx + 2}" cy="${ry + 3}" rx="${rr}" ry="${rr * .8}" fill="rgba(90,50,10,.25)"/><ellipse cx="${rx}" cy="${ry}" rx="${rr}" ry="${rr * .8}" fill="#b89a74" stroke="#8a6a44" stroke-width="1"/>`; }
+    }
+    svg.innerHTML = o;
+  }
+
+  /* ---------- animation ---------- */
   function puff(p) {
     const c = center(p), d = document.createElement("div"); d.className = "puff";
     d.style.left = c.x - S * .2 + "px"; d.style.top = c.y - S * .2 + "px"; $("#board").appendChild(d); setTimeout(() => d.remove(), 650);
   }
+  function kick(x, y, r) {                                  // a puff of sand behind a running camel's feet
+    const k = K(), rad = r * Math.PI / 180, ux = Math.cos(rad), uy = Math.sin(rad), d = document.createElement("div"); d.className = "dust";
+    d.style.left = x + k / 2 - ux * k * .4 - S * .15 + "px"; d.style.top = y + k / 2 - uy * k * .4 - S * .15 + "px"; $("#board").appendChild(d);
+    d.animate([{transform: "translate(0,0) scale(.4)", opacity: .85}, {transform: `translate(${-ux * S * .3}px,${-uy * S * .3 - S * .08}px) scale(2.1)`, opacity: 0}], {duration: 560, easing: "ease-out"}).finished.then(() => d.remove(), () => d.remove());
+  }
+  const ease = t => .3 * t + .7 * (.5 - .5 * Math.cos(Math.PI * t));
+  const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  const cr = (a, b, c, d, t) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+  function pathAt(pts, u) {                                 // smooth curve through the waypoints: corners are rounded
+    const n = pts.length - 1, i = Math.max(0, Math.min(n - 1, Math.floor(u))), t = Math.min(1, u - i), P = k => pts[Math.max(0, Math.min(n, k))];
+    const a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+    return {x: cr(a.x, b.x, c.x, d.x, t), y: cr(a.y, b.y, c.y, d.y, t), s: b.s + (c.s - b.s) * t};
+  }
+  /* the stack runs as one: it follows a smooth line round the corners, turns to face the way it is going, bobs with every stride, kicks up sand, and the riders sway a beat behind */
   async function animateMove(ev) {
     const target = {};
     ev.cells.forEach((st, c) => st.forEach((cam, l) => target[cam] = {c, l}));
     const stack = ev.stack, n = ev.path.length, lv0 = stack.map(i => camEls[i]._lvl || 0);
-    stack.forEach(i => camEls[i].classList.add("running"));
-    for (let j = 0; j < n; j++) {
-      const last = j === n - 1, cell = ev.path[j];
-      await Promise.all(stack.map((cam, idx) => {
-        const lvl = last ? target[cam].l : Math.round(lv0[idx] + (target[cam].l - lv0[idx]) * (j + 1) / n);
-        const c = last ? target[cam].c : cell;
-        return hopTo(camEls[cam], slot(c, lvl), heading(cam, c), lvl);
-      }));
-      if (cell !== FINISH) puff(cell);
-    }
-    stack.forEach(i => camEls[i].classList.remove("running"));
+    $("#sr").textContent = `${stack.map(i => CAMELS[i].name).join(" and ")} moved to ${ev.to === FINISH ? "the finish" : "space " + ev.to}`;
+    const sl = $("#stacklayer"); if (sl) sl.innerHTML = "";
+    if (RM) { layout(ev.cells); return; }
+    stack.forEach(i => camEls[i].classList.add("running")); $("#stage").classList.add("cheer-on");
+    const wp = stack.map((cam, idx) => {
+      const pts = [{x: camEls[cam]._x, y: camEls[cam]._y, s: camEls[cam]._s}];
+      for (let j = 0; j < n; j++) {
+        const last = j === n - 1, cell = last ? target[cam].c : ev.path[j], lvl = last ? target[cam].l : Math.round(lv0[idx] + (target[cam].l - lv0[idx]) * (j + 1) / n);
+        pts.push(slot(cell, lvl));
+      }
+      return pts;
+    });
+    const rT = stack.map(cam => heading(cam, target[cam].c)), st = stack.map((cam, idx) => ({r: camEls[cam]._r, dist: 0, lx: wp[idx][0].x, ly: wp[idx][0].y, step: 0}));
+    const D = 300 * n + 140, t0 = performance.now(); let prevT = t0, nextPuff = 0;
+    await new Promise(res => {
+      const frame = now => {
+        const p = Math.min(1, (now - t0) / D), u = n * ease(p), dt = Math.max(.001, (now - prevT) / 1000); prevT = now;
+        stack.forEach((cam, idx) => {
+          const e = camEls[cam], s = st[idx], q = pathAt(wp[idx], u), q2 = pathAt(wp[idx], Math.min(n, u + .03)), q1 = pathAt(wp[idx], Math.max(0, u - .03));
+          let ang = Math.hypot(q2.x - q1.x, q2.y - q1.y) > .002 * S ? Math.atan2(q2.y - q1.y, q2.x - q1.x) * 180 / Math.PI : rT[idx];
+          ang += shortest(ang, rT[idx]) * smooth((p - .82) / .18);                 // settle onto the final heading
+          s.r += shortest(s.r, ang) * Math.min(1, dt * 16);
+          s.dist += Math.hypot(q.x - s.lx, q.y - s.ly); s.lx = q.x; s.ly = q.y;
+          const ph = s.dist / (S * .5) * Math.PI - idx * .6, bob = Math.abs(Math.sin(ph)), lvlNow = lv0[idx] + (target[cam].l - lv0[idx]) * p;
+          e.style.transform = tf(q.x, q.y - S * .03 * bob, q.s * (1 + .055 * bob));
+          const rot = e.querySelector(".rot"); rot.style.transform = `rotate(${(s.r + Math.sin(ph) * 2.4).toFixed(2)}deg)`; rot.style.filter = shadowFor(lvlNow, bob);
+          if (idx === 0) { const k = Math.floor(ph / Math.PI); if (k > s.step) { s.step = k; kick(q.x, q.y, s.r); } }
+        });
+        while (nextPuff < n && u >= nextPuff + .5) { const c = ev.path[nextPuff++]; if (c !== FINISH) puff(c); }
+        if (p < 1) requestAnimationFrame(frame); else res();
+      };
+      requestAnimationFrame(frame);
+    });
+    stack.forEach(i => camEls[i].classList.remove("running")); $("#stage").classList.remove("cheer-on");
+    stack.forEach(cam => place(cam, target[cam].c, target[cam].l));
+    stack.forEach(cam => { const e = camEls[cam]; e.animate([{transform: tf(e._x, e._y, e._s, 1.07, .93)}, {transform: tf(e._x, e._y, e._s, .98, 1.02), offset: .55}, {transform: tf(e._x, e._y, e._s)}], {duration: 260, easing: "ease-out"}); });
     await Promise.all(camEls.map((e, i) => {                       // camels that got pushed up or down glide into place
       if (stack.includes(i)) return null;
       const t = target[i]; return t ? glideTo(e, slot(t.c, t.l), heading(i, t.c), T(220)) : null;
     }));
     layout(ev.cells);
-    $("#sr").textContent = `${stack.map(i => CAMELS[i].name).join(" and ")} moved to ${ev.to === FINISH ? "the finish" : "space " + ev.to}`;
   }
 
   function toast(msg, ms = 1500) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms); }
@@ -433,11 +530,18 @@ const ASSET_BASE = "../../assets/generated/";
   }
   async function showDie(ev) {
     const c = CAMELS[ev.camel], d = document.createElement("div");
-    d.className = "bigdie" + (ev.grey ? " grey" : ""); if (!ev.grey) d.style.background = c.color;
+    d.className = "bigdie" + (ev.grey ? " grey" : "") + (RM ? "" : " tumble"); if (!ev.grey) d.style.background = c.color;
     d.innerHTML = `<span>${ev.value}</span><small>${ev.grey ? `Grey die: ${c.name} runs ${ev.value} backwards` : `${c.name} runs ${ev.value}`}</small>`;
     $("#board").appendChild(d);
     for (const id of ["rollBtn", "pyrIsland"]) { const b = document.getElementById(id); if (b) { b.classList.add("shake"); setTimeout(() => b.classList.remove("shake"), 500); } }
-    await sleep(T(950)); d.classList.add("out"); await sleep(T(250)); d.remove();
+    if (!RM) {                                                      // the die drops in, tumbles, bounces and settles on its number
+      const sp = d.querySelector("span"), lab = d.querySelector("small"); lab.style.opacity = 0; let k = 0;
+      const iv = setInterval(() => { sp.textContent = 1 + (k++ % 3); }, 70);
+      setTimeout(() => { clearInterval(iv); sp.textContent = ev.value; lab.style.opacity = 1; }, 560);
+      d.animate([{transform: "translateY(-170px) scale(.5) rotate(-540deg)", opacity: 0}, {transform: "translateY(0) scale(1.12) rotate(14deg)", opacity: 1, offset: .5}, {transform: "translateY(-30px) scale(1.02) rotate(-8deg)", offset: .7},
+        {transform: "translateY(0) scale(1) rotate(0)", offset: .86}, {transform: "translateY(-8px) scale(1)", offset: .93}, {transform: "translateY(0) scale(1) rotate(0)"}], {duration: 760, easing: "ease-out"});
+    }
+    await sleep(T(RM ? 950 : 1250)); d.classList.remove("tumble"); d.classList.add("out"); await sleep(T(250)); d.remove();
   }
 
   /* ---------- overlays ---------- */
@@ -460,6 +564,7 @@ const ASSET_BASE = "../../assets/generated/";
     });
   }
   async function showRaceEnd(ev) {
+    $("#board").insertAdjacentHTML("beforeend", '<div class="flash"></div>'); setTimeout(() => document.querySelectorAll(".flash").forEach(f => f.remove()), 800);
     camEls[ev.winner].classList.add("cheer");
     const wi = camEls[ev.winner].querySelector("img.still"); if (wi && has(`camels/${CAMELS[ev.winner].id}_cheer.png`)) wi.src = url(`camels/${CAMELS[ev.winner].id}_cheer.png`);
     confetti(); await sleep(T(1500));
@@ -526,6 +631,16 @@ const ASSET_BASE = "../../assets/generated/";
       L.appendChild(m);
     });
   }
+  function renderStacks() {                                  // small tags that list each stack from top to bottom
+    const L = $("#stacklayer"); if (!L) return; L.innerHTML = "";
+    (G.cells || []).forEach((st, p) => {
+      if (p === FINISH || st.length < 2) return;
+      const [c, r] = RING[p - 1], m = document.createElement("div"); m.className = "stackchip"; m.style.left = `calc(var(--s)*${c + .76})`; m.style.top = `calc(var(--s)*${r + .08})`;
+      m.setAttribute("aria-label", "Stack, top to bottom: " + st.slice().reverse().map(i => CAMELS[i].name).join(", "));
+      m.innerHTML = st.slice().reverse().map((cam, k) => { const cc = CAMELS[cam]; return `<i class="${k === 0 ? "top" : ""}" style="background:${cc.badgeBg || "#fff"};color:${cc.badgeFg || cc.color};--bd:${cc.color}">${badgeText(cam)}</i>`; }).join("");
+      L.appendChild(m);
+    });
+  }
   function renderPlayers() {
     $("#players").innerHTML = G.coins.map((c, i) => {
       const chips = G.legBets.filter(b => b.p === i).map(b => `<i style="background:${CAMELS[b.camel].color}">${b.value}</i>`).join("");
@@ -573,7 +688,7 @@ const ASSET_BASE = "../../assets/generated/";
     const hide = () => peek.querySelectorAll(".peekpop").forEach(x => x.remove());
     pb.addEventListener("pointerdown", show); ["pointerup", "pointerleave", "pointercancel"].forEach(t => pb.addEventListener(t, hide)); pb.addEventListener("contextmenu", e => e.preventDefault());
   }
-  function refresh() { layout(G.cells); renderTiles(); renderPlayers(); renderActions(); renderDice(); }
+  function refresh() { layout(G.cells); renderStacks(); renderTiles(); renderPlayers(); renderActions(); renderDice(); }
 
   async function perform(fn) {
     if (busy || G.over) return;
@@ -646,7 +761,7 @@ const ASSET_BASE = "../../assets/generated/";
   function startGame(n) {
     demo = false; busy = false; closeScrims(); nPlayers = n;
     G = Engine.newGame(n); showGameScreen(); buildBoard();
-    layout(G.cells); renderTiles(); renderPlayers(); renderActions(); renderDice();
+    layout(G.cells); renderStacks(); renderTiles(); renderPlayers(); renderActions(); renderDice();
     CAMELS.forEach((_, i) => {          // camels drop onto the track one by one
       const e = camEls[i];
       e.animate([{transform: tf(e._x, e._y, 2.2), opacity: 0}, {transform: tf(e._x, e._y, .9), opacity: 1, offset: .72}, {transform: tf(e._x, e._y, 1), opacity: 1}],
@@ -672,7 +787,7 @@ const ASSET_BASE = "../../assets/generated/";
   $("#start").onclick = () => startGame(nPlayers); $("#demo").onclick = startDemo;
   $("#howSetup").onclick = openHow; $("#helpBtn").onclick = openHow;
   $("#quitBtn").onclick = () => { if (online) return confirmLeave(); const s = scrim(`<h2>Leave this race?</h2><p class="note">The current race will be lost.</p><button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Keep racing</button>`); s.querySelector("#yes").onclick = toSetup; s.querySelector("#no").onclick = () => s.remove(); };
-  window.addEventListener("resize", () => { if (!G || $("#game").classList.contains("hidden")) return; sizeBoard(); layout(G.cells); });
+  window.addEventListener("resize", () => { if (!G || $("#game").classList.contains("hidden")) return; sizeBoard(); layout(G.cells); renderStacks(); paintScene(); });
 
   /* ---------- playing in a room (friends on their own phones) ---------- */
   function goLobby(code) { if (online) online.room.close(); location.replace(LOBBY + (code ? "?room=" + encodeURIComponent(code) : "")); }
