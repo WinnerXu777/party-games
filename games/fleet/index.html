@@ -395,6 +395,22 @@ label.fld { display: block; font-size: 12px; letter-spacing: 0.08em; text-transf
   background: rgba(229, 72, 77, 0.2);
 }
 
+
+/* Ship art (vector hulls drawn in JS, see hullArt) */
+.bp-grid, .mini-grid { position: relative; }
+.ship-art { position: absolute; inset: 0; width: 100%; height: 100%; padding: 2px; box-sizing: border-box; pointer-events: none; z-index: 2; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4)); }
+.mini-grid .ship-art { padding: 1px; }
+.ship-art.sel { filter: drop-shadow(0 0 3px var(--ok)) drop-shadow(0 0 1px var(--ok)); }
+.ship-art.sunk .hull { fill: #F6B9BB; }
+.ship-art.sunk { filter: saturate(.6) brightness(.85) drop-shadow(0 1px 1px rgba(0, 0, 0, .4)); }
+.pill-ship { display: inline-block; width: calc(var(--l) * 17px); height: 17px; flex: 0 0 auto; }
+.pill-ship.tiny { width: calc(var(--l) * 11px); height: 11px; margin-right: 6px; vertical-align: -1px; }
+.pill-ship .ship-art { position: static; padding: 0; width: 100%; height: 100%; display: block; }
+.tally-chip { display: inline-flex; align-items: center; }
+.mini-cell.ship { background: rgba(18, 58, 122, 0.5); border-color: rgba(216, 232, 255, 0.2); }
+.mini-cell.hit { background: transparent; border-color: transparent; z-index: 3; }
+.mini-cell.hit::after { content: ""; position: absolute; inset: 20%; border-radius: 50%; background: var(--red); border: 1px solid #FFD6D8; box-shadow: 0 0 6px var(--red-glow); }
+
 /* Modal Sheets */
 .sheet-backdrop {
   position: fixed;
@@ -446,7 +462,14 @@ label.fld { display: block; font-size: 12px; letter-spacing: 0.08em; text-transf
   #app > .bp-card:has(.dock) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-content: start; }
   #app > .bp-card:has(.dock) > * { grid-column: 1; }
   #app > .bp-card:has(.dock) > .grid-shell { grid-column: 2; grid-row: 1 / span 6; }
-  #app > .bp-card:has(.dock) > .dock { flex-wrap: wrap; }
+  #app > .bp-card:has(.dock) > .dock { flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  #app > .bp-card:has(.dock) > p.small { display: none; }
+  .ship-pill { padding: 4px 8px; gap: 5px; font-size: 11px; }
+  .pill-ship { width: calc(var(--l) * 13px); height: 13px; }
+  #app > .bp-card:has(.dock) > .ctrl-row { margin-bottom: 8px; }
+  #app > .bp-card:has(.dock) > .grid-shell { margin-bottom: 0; }
+  .pill-ship.tiny { width: calc(var(--l) * 8px); height: 8px; margin-right: 4px; }
+  .tally-chip { font-size: 11px; padding: 3px 6px; }
   /* battle: radar (chart + which ships are sunk) on the right, last salvo and hull status on the left */
   #app > .bp-card:has(> .grid-shell):not(:has(.dock)) {
     grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 54px; padding: 6px 10px;
@@ -695,6 +718,75 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     </svg>`;
   }
 
+
+  // ---- Ship art: top-down vector hulls drawn in code (bow to the right, 60 units per cell) ----
+  const SHIP_KINDS = ["carrier", "battleship", "cruiser", "submarine", "destroyer"];
+  // The engine only needs lengths, so boards built by bots have no kind: pick one from the length.
+  function kindsFor(ships) {
+    let threes = 0;
+    return ships.map(s => {
+      if (SHIP_KINDS.indexOf(s.kind) >= 0) return s.kind;
+      if (s.len >= 5) return "carrier";
+      if (s.len === 4) return "battleship";
+      if (s.len === 3) return (threes++ % 2) ? "submarine" : "cruiser";
+      return "destroyer";
+    });
+  }
+  function hullArt(kind, W) {
+    const K = "#0B2552", D = "#123A7A", S = "#BFD3F2", R = "#E5484D";
+    const line = `stroke="${K}" stroke-width="1.6" stroke-linejoin="round"`;
+    const hullPath = (h, bow) => {
+      const top = 30 - h, bot = 30 + h;
+      return `<path class="hull" d="M10 ${top} H${W - bow} Q${W - 5} ${top + 3} ${W - 2} 30 Q${W - 5} ${bot - 3} ${W - bow} ${bot} H10 Q4 ${bot} 4 ${bot - 5} V${top + 5} Q4 ${top} 10 ${top} Z" fill="#E4EEFF" ${line}/>`;
+    };
+    const turret = cx => `<rect x="${cx + 2}" y="26.2" width="16" height="3" fill="${K}"/><rect x="${cx + 2}" y="30.8" width="16" height="3" fill="${K}"/><circle cx="${cx}" cy="30" r="7.5" fill="${D}" ${line}/><circle cx="${cx}" cy="30" r="2.6" fill="${S}"/>`;
+    const funnel = cx => `<ellipse cx="${cx}" cy="30" rx="8.5" ry="6.5" fill="${K}"/><ellipse cx="${cx}" cy="30" rx="4.6" ry="3" fill="${R}"/>`;
+    const tower = (cx, w) => `<rect x="${cx - w / 2}" y="21.5" width="${w}" height="17" rx="3.5" fill="${D}" ${line}/><rect x="${cx - w / 2 + 4}" y="26" width="${w - 8}" height="8" rx="2" fill="${S}"/>`;
+    const plane = (cx, cy) => `<g fill="${D}" opacity=".8"><rect x="${cx - 8}" y="${cy - 1.6}" width="16" height="3.2" rx="1.5"/><rect x="${cx - 2}" y="${cy - 8}" width="4" height="16" rx="1.5"/><rect x="${cx - 8}" y="${cy - 4}" width="4" height="8" rx="1"/></g>`;
+    if (kind === "carrier") {
+      let planes = "";
+      for (const f of [0.16, 0.3, 0.44]) planes += plane(Math.round(W * f), 38);
+      return hullPath(20, 36)
+        + `<rect x="16" y="13" width="${W - 62}" height="34" rx="3" fill="${S}" ${line}/>`
+        + `<line x1="26" y1="29" x2="${W - 56}" y2="29" stroke="#fff" stroke-width="2" stroke-dasharray="9 7"/>`
+        + planes
+        + `<rect x="${W * 0.62}" y="5" width="34" height="12" rx="3" fill="${D}" ${line}/><rect x="${W * 0.62 + 7}" y="8" width="14" height="6" rx="1.5" fill="${S}"/>`
+        + `<circle cx="${W - 40}" cy="30" r="5" fill="none" stroke="${K}" stroke-width="1.4"/>`;
+    }
+    if (kind === "battleship") {
+      return hullPath(17.5, 36)
+        + `<rect x="16" y="17.5" width="${W - 64}" height="25" rx="7" fill="${S}"/>`
+        + turret(Math.round(W * 0.17)) + turret(Math.round(W * 0.3)) + funnel(Math.round(W * 0.47)) + tower(Math.round(W * 0.6), 26) + turret(Math.round(W * 0.77));
+    }
+    if (kind === "cruiser") {
+      return hullPath(16, 30)
+        + `<rect x="16" y="18" width="${W - 56}" height="24" rx="7" fill="${S}"/>`
+        + turret(Math.round(W * 0.2)) + funnel(Math.round(W * 0.43)) + tower(Math.round(W * 0.58), 22) + turret(Math.round(W * 0.74));
+    }
+    if (kind === "submarine") {
+      return `<rect x="9" y="13" width="12" height="4" rx="1" fill="${D}"/><rect x="9" y="43" width="12" height="4" rx="1" fill="${D}"/>`
+        + `<rect class="hull" x="5" y="19" width="${W - 10}" height="22" rx="11" fill="#E4EEFF" ${line}/>`
+        + `<line x1="22" y1="30" x2="${W * 0.38}" y2="30" stroke="${D}" stroke-width="1.6" stroke-dasharray="5 4"/><line x1="${W * 0.64}" y1="30" x2="${W - 22}" y2="30" stroke="${D}" stroke-width="1.6" stroke-dasharray="5 4"/>`
+        + `<rect x="${W * 0.43}" y="21.5" width="36" height="17" rx="8" fill="${D}" ${line}/><circle cx="${W * 0.43 + 24}" cy="30" r="4" fill="${S}"/><rect x="${W * 0.43 + 8}" y="28.6" width="8" height="2.8" fill="${R}"/>`;
+    }
+    // destroyer
+    return hullPath(13, 28)
+      + `<rect x="14" y="19" width="${W - 50}" height="22" rx="6" fill="${S}"/>`
+      + funnel(Math.round(W * 0.3)) + tower(Math.round(W * 0.5), 18) + turret(Math.round(W * 0.72));
+  }
+  function shipSvg(kind, len, dir, cls, place) {
+    const W = len * 60, vert = dir === "v";
+    const body = hullArt(kind, W);
+    const g = vert ? `<g transform="translate(60 0) rotate(90)">${body}</g>` : body;
+    const st = place ? ` style="grid-column:${place.x + place.off} / span ${vert ? 1 : len};grid-row:${place.y + place.off} / span ${vert ? len : 1}"` : "";
+    return `<svg class="ship-art ${cls || ""}" viewBox="${vert ? `0 0 60 ${W}` : `0 0 ${W} 60`}" preserveAspectRatio="none" aria-hidden="true" focusable="false"${st}>${g}</svg>`;
+  }
+  // overlay markup for a list of ships inside a grid (off = first grid line of the board: 2 with axis labels, 1 without)
+  function shipLayer(ships, off, selId) {
+    const kinds = kindsFor(ships);
+    return ships.map((s, i) => shipSvg(kinds[i], s.len, s.dir, (s.sunk ? "sunk " : "") + (selId != null && s.id === selId ? "sel" : ""), { x: s.x, y: s.y, off })).join("");
+  }
+
   // Placement helpers (client-side UI editing only; engine validates on place/ready)
   function shipCells(s) {
     const out = [];
@@ -917,10 +1009,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     for (let y = 0; y < 10; y++) {
       gridHtml += `<div class="axis-lbl">${y + 1}</div>`;
       for (let x = 0; x < 10; x++) {
-        const hasShip = shipMap.has(x + "," + y);
-        gridHtml += `<button type="button" class="cell ${hasShip ? "ship" : ""}" data-x="${x}" data-y="${y}" aria-label="Deploy at ${coordLabel(x, y)}"></button>`;
+        gridHtml += `<button type="button" class="cell" data-x="${x}" data-y="${y}" aria-label="Deploy at ${coordLabel(x, y)}"></button>`;
       }
     }
+
+    const draftArt = shipLayer(draftShips.map(d => ({ ...d, kind: SHIP_KINDS[d.id] })), 2, selectedShipId);
 
     $app.innerHTML = `
       <div class="bp-card">
@@ -932,7 +1025,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             const act = selectedShipId === spec.id;
             return `<button type="button" class="ship-pill ${act ? "active" : ""} ${placed ? "placed" : ""}" data-sid="${spec.id}">
               <span>${spec.name}</span>
-              <span class="pips">${'<span class="pip"></span>'.repeat(spec.len)}</span>
+              <span class="pill-ship" style="--l:${spec.len}">${shipSvg(SHIP_KINDS[spec.id], spec.len, "h")}</span>
             </button>`;
           }).join("")}
         </div>
@@ -941,7 +1034,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <button type="button" class="ghost" id="btnAuto">Auto-Place</button>
           <button type="button" class="ghost" id="btnClear">Clear</button>
         </div>
-        <div class="grid-shell"><div class="bp-grid">${gridHtml}</div></div>
+        <div class="grid-shell"><div class="bp-grid">${gridHtml}${draftArt}</div></div>
         <button class="full ${allPlaced ? "" : "ghost"}" id="btnLockFleet" ${allPlaced ? "" : "disabled"}>
           ${allPlaced ? "Lock Fleet & Ready" : `Place All 5 Vessels (${draftShips.length}/5)`}
         </button>
@@ -974,7 +1067,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
 
     document.getElementById("btnLockFleet").onclick = () => {
-      const payload = draftShips.map(({ len, x, y, dir }) => ({ len, x, y, dir }));
+      const payload = draftShips.map(({ id, len, x, y, dir }) => ({ len, x, y, dir, kind: SHIP_KINDS[id] }));
       doAct(activePlayer, { type: "place", ships: payload });
     };
   }
@@ -996,7 +1089,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         cells += `<div class="mini-cell ${cls}"></div>`;
       }
     }
-    return `<div class="mini-wrap"><div class="mini-grid" aria-label="Your own fleet status">${cells}</div></div>`;
+    const art = shipLayer(myBoard.ships || [], 1);
+    return `<div class="mini-wrap"><div class="mini-grid" aria-label="Your own fleet status">${cells}${art}</div></div>`;
   }
 
   function renderBattle(v, isOver) {
@@ -1024,7 +1118,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const idx = sunkCopy.indexOf(spec.len);
       const isSunk = idx >= 0;
       if (isSunk) sunkCopy.splice(idx, 1);
-      return `<span class="tally-chip ${isSunk ? "sunk" : ""}">${spec.name} (${spec.len})</span>`;
+      return `<span class="tally-chip ${isSunk ? "sunk" : ""}"><span class="pill-ship tiny" style="--l:${spec.len}">${shipSvg(SHIP_KINDS[spec.id], spec.len, "h", isSunk ? "sunk" : "")}</span>${spec.name} (${spec.len})</span>`;
     }).join("");
 
     $app.innerHTML = `
@@ -1049,7 +1143,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       <div class="bp-card">
         <h2>${isOver ? "Enemy Sector — Final Chart" : `Enemy Radar · ${esc(pname(v.me != null ? v.me : activePlayer))}'s Turn`}</h2>
-        <div class="grid-shell"><div class="bp-grid">${gridHtml}</div></div>
+        <div class="grid-shell"><div class="bp-grid">${gridHtml}${isOver ? shipLayer((v.enemyBoard && v.enemyBoard.ships) || [], 2) : ""}</div></div>
         <div class="small dim">Enemy Fleet Intel:</div>
         <div class="fleet-tally">${tallyHtml}</div>
       </div>

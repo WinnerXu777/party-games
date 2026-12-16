@@ -4,6 +4,7 @@
 "use strict";
 
 const N = 10, DEFAULT_FLEET = [5, 4, 3, 3, 2];
+const SHIP_KINDS = ["carrier", "battleship", "cruiser", "submarine", "destroyer"]; // art only; rules use len
 const cellsOf = sh => Array.from({ length: sh.len }, (_, i) => [sh.dir === "h" ? sh.x + i : sh.x, sh.dir === "v" ? sh.y + i : sh.y]);
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
 const rnd = rng => (rng || Math.random)();
@@ -50,7 +51,7 @@ function newGame(config) {
 /* which of p's ships are sunk, given the shots the opponent fired */
 function shipStatus(s, p) {
   const fired = s.shots[1 - p];
-  return (s.fleets[p] || []).map(sh => { const cs = cellsOf(sh), hits = cs.filter(c => fired.some(f => same(f, c))); return { x: sh.x, y: sh.y, len: sh.len, dir: sh.dir, sunk: hits.length === sh.len, hits }; });
+  return (s.fleets[p] || []).map(sh => { const cs = cellsOf(sh), hits = cs.filter(c => fired.some(f => same(f, c))); return { x: sh.x, y: sh.y, len: sh.len, dir: sh.dir, kind: sh.kind, sunk: hits.length === sh.len, hits }; });
 }
 const resultOf = (s, shooter, x, y) => {
   const tgt = 1 - shooter, sh = (s.fleets[tgt] || []).find(sh => cellsOf(sh).some(c => same(c, [x, y])));
@@ -64,13 +65,13 @@ function view(s, p) {
   const v = { id: "fleet", phase: s.phase, me: p, turn: s.turn, names: s.names.slice(), winner: s.winner, lastShot: s.last ? Object.assign({}, s.last) : null, placementLegal: p != null && !!s.fleets[p], options: JSON.parse(JSON.stringify(s.options)) };
   if (p == null) { v.myBoard = { ships: [], shotsAgainstMe: [] }; v.enemyBoard = { shots: [], sunkShips: [] }; return v; }
   const mine = shipStatus(s, p), foe = shipStatus(s, 1 - p);
-  v.myBoard = { ships: mine.map(x => ({ x: x.x, y: x.y, len: x.len, dir: x.dir, sunk: x.sunk, hits: x.hits })), shotsAgainstMe: s.shots[1 - p].map(([x, y]) => ({ x, y, hit: mine.some(m => cellsOf(m).some(c => same(c, [x, y]))) })) };
+  v.myBoard = { ships: mine.map(x => ({ x: x.x, y: x.y, len: x.len, dir: x.dir, kind: x.kind, sunk: x.sunk, hits: x.hits })), shotsAgainstMe: s.shots[1 - p].map(([x, y]) => ({ x, y, hit: mine.some(m => cellsOf(m).some(c => same(c, [x, y]))) })) };
   const sunkCells = foe.filter(f => f.sunk).flatMap(f => cellsOf(f));
   v.enemyBoard = { shots: s.shots[p].map(([x, y]) => {
     if (sunkCells.some(c => same(c, [x, y]))) return { x, y, result: "sunk" };
     return { x, y, result: foe.some(f => cellsOf(f).some(c => same(c, [x, y]))) ? "hit" : "miss" };
   }), sunkShips: foe.filter(f => f.sunk).map(f => f.len) };
-  if (s.phase === "over") v.enemyBoard.ships = foe.map(f => ({ x: f.x, y: f.y, len: f.len, dir: f.dir, sunk: f.sunk }));
+  if (s.phase === "over") v.enemyBoard.ships = foe.map(f => ({ x: f.x, y: f.y, len: f.len, dir: f.dir, kind: f.kind, sunk: f.sunk }));
   if (s.phase === "battle") v.shotsLeft = s.turn === p ? s.shotsLeft : 0;
   return v;
 }
@@ -90,7 +91,7 @@ function act(s, p, a) {
     if (a.type !== "place") throw new Error("Place your fleet first.");
     if (s.fleets[p]) throw new Error("Your fleet is already in place.");
     validateFleet(a.ships, s.options.fleet);
-    const fleets = s.fleets.slice(); fleets[p] = a.ships.map(sh => ({ x: sh.x, y: sh.y, len: sh.len, dir: sh.dir }));
+    const fleets = s.fleets.slice(); fleets[p] = a.ships.map(sh => ({ x: sh.x, y: sh.y, len: sh.len, dir: sh.dir, kind: SHIP_KINDS.indexOf(sh.kind) >= 0 ? sh.kind : undefined }));
     events.push({ type: "placed", player: p });
     const ns = Object.assign({}, s, { fleets });
     if (fleets[0] && fleets[1]) { ns.phase = "battle"; ns.turn = 0; ns.shotsLeft = s.options.salvo ? alive(ns, 0) : 1; events.push({ type: "turnChanged" }); }

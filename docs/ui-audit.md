@@ -49,3 +49,7 @@ Every game has `assets/games/<id>/manifest.json` with a ready prompt for `cover`
 - Covers still missing (placeholder on the shelf): every playable game except Dune Derby, Calculate 24, Midnight Manor, Werewolf Night, Word Grid Spies, Twenty-One, Hold'em Night and 涂鸦猜词.
 - Muse card pictures: `assets/games/muse/generated/cards/c001.webp` onward (the page draws coloured placeholders and logs a 404 per card until they exist). See `docs/muse-images.md`.
 - Game-specific art (tier 2 in each manifest) is unchanged.
+
+## Vector art drawn in code
+
+- Hidden Fleet ships are top-down SVG hulls built in `games/fleet/index.html` (`hullArt`, `shipSvg`, `shipLayer`): Carrier, Battleship, Cruiser, Submarine and Destroyer. They show on the placement grid, the dock buttons, the "Your Fleet" board (red dots mark hits), the enemy-fleet list, and the enemy fleet on the final chart. The engine now carries an optional `kind` per ship so the two length-3 ships stay distinct; rules still use length only. To swap in painted ships later, change `shipSvg` to return an `<img>` from `assets/games/fleet/` and keep the same grid placement.
