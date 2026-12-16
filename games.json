@@ -1215,8 +1215,8 @@
         }
       ],
       "content": "any",
-      "nameZh": "落子连线",
-      "pitchZh": "四子连线，但带一点新花样：每位玩家有一个铁砧和一个推手。"
+      "nameZh": "四子棋",
+      "pitchZh": "经典的四子连线：把棋子投进竖列，先连成四子一线的人赢。还可以打开新花样：每位玩家有一个铁砧和一个推手。"
     },
     {
       "id": "echo",
@@ -1411,6 +1411,62 @@
       "content": "any",
       "nameZh": "萤光小径",
       "pitchZh": "提灯人在夜里穿过三条车道宽的山洞一分钟。躲开石头和石柱，跳过裂缝，收集火星。大家同时跑同一个山洞，谁的光最亮谁赢。"
+    },
+    {
+      "id": "gomoku",
+      "name": "Gomoku",
+      "min": 2,
+      "max": 2,
+      "status": "playable",
+      "path": "games/gomoku/",
+      "brief": "games/gomoku/BRIEF.md",
+      "pitch": "Take turns putting stones on the board. The first to line up five in a row wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#1C2623",
+        "ink": "#F3ECDC",
+        "accent": "#F0C35A"
+      },
+      "roomOptions": [
+        {
+          "key": "size",
+          "label": "Board size",
+          "choices": [
+            {
+              "v": 15,
+              "label": "15 by 15"
+            },
+            {
+              "v": 13,
+              "label": "13 by 13 (quick)"
+            },
+            {
+              "v": 19,
+              "label": "19 by 19 (long)"
+            }
+          ]
+        },
+        {
+          "key": "swap",
+          "label": "Swap rule (the second player may take over Black after the first stone)",
+          "choices": [
+            {
+              "v": false,
+              "label": "Off"
+            },
+            {
+              "v": true,
+              "label": "On"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "五子棋",
+      "pitchZh": "黑白两色轮流落子，谁先连成五子一线（横、竖或斜）谁就赢。可以与朋友同屏对战，或联机对战电脑。"
     },
     {
       "id": "hex",

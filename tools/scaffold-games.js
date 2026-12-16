@@ -808,6 +808,7 @@ function main() {
     ballpark: [{key: "rounds", label: "Questions", choices: [{v: 5, label: "5"}, {v: 8, label: "8"}, {v: 12, label: "12 (long)"}]}],
     scramble: [{key: "rounds", label: "Rounds", choices: [{v: 3, label: "3"}, {v: 5, label: "5 (long)"}]}],
     muse: [{key: "laps", label: "Turns as Storyteller", choices: [{v: 1, label: "One each"}, {v: 2, label: "Two each (long)"}]}],
+    gomoku: [{key: "size", label: "Board size", choices: [{v: 15, label: "15 by 15"}, {v: 13, label: "13 by 13 (quick)"}, {v: 19, label: "19 by 19 (long)"}]}, {key: "swap", label: "Swap rule (the second player may take over Black after the first stone)", choices: [{v: false, label: "Off"}, {v: true, label: "On"}]}],
     echo: [{key: "maxRounds", label: "Longest pattern", choices: [{v: 8, label: "8 rounds"}, {v: 6, label: "6 rounds (quick)"}, {v: 10, label: "10 rounds (long)"}]}],
     glowpath: [{key: "length", label: "Run length", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
     ridgeleap: [{key: "length", label: "Race length", choices: [{v: 45, label: "45 seconds"}, {v: 60, label: "60 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
@@ -838,6 +839,7 @@ function main() {
     ballpark: {pitch: "Guess a real-world number before the clock runs out. Closest to the truth wins the round.", bg: "#121C22", ink: "#F4F1E8", accent: "#E9C46A"},
     scramble: {pitch: "Seven letters for everyone. Only the words nobody else found score.", bg: "#B8422A", ink: "#FFFDF8", accent: "#FFE3A8"},
     muse: {pitch: "Tell a tale about a secret picture. Everyone slips in a picture that fits, then guesses which was yours. Too obvious or too strange scores nothing.", bg: "#1D1527", ink: "#F7EFE0", accent: "#F2B84B"},
+    gomoku: {pitch: "Take turns putting stones on the board. The first to line up five in a row wins.", bg: "#1C2623", ink: "#F3ECDC", accent: "#F0C35A"},
     echo: {pitch: "Watch the glowing pattern, then echo it back before the clock runs out. Every round adds a step.", bg: "#0D0F1A", ink: "#F8FAFC", accent: "#06B6D4"}};
   registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; if (m.bg) r.theme.bg = m.bg; if (m.ink) r.theme.ink = m.ink; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; if (r.id === "potato") r.theme.bg = "#C45222"; });   // the home page draws white text on this; the art palette keeps the brighter orange
   const ZH = require("./zh-games.js");
