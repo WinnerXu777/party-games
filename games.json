@@ -1639,6 +1639,44 @@
       "hidden": true
     },
     {
+      "id": "muse",
+      "name": "Muse",
+      "min": 3,
+      "max": 8,
+      "status": "playable",
+      "path": "games/muse/",
+      "brief": "games/muse/BRIEF.md",
+      "pitch": "Tell a tale about a secret picture. Everyone slips in a picture that fits, then guesses which was yours. Too obvious or too strange scores nothing.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#1D1527",
+        "ink": "#F7EFE0",
+        "accent": "#F2B84B"
+      },
+      "roomOptions": [
+        {
+          "key": "laps",
+          "label": "Turns as Storyteller",
+          "choices": [
+            {
+              "v": 1,
+              "label": "One each"
+            },
+            {
+              "v": 2,
+              "label": "Two each (long)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "缪斯",
+      "pitchZh": "围绕一张秘密图画讲一句话。其他人各出一张相配的图，大家再猜哪张是你的。太明显或太离奇，都拿不到分。"
+    },
+    {
       "id": "paintball",
       "name": "Paintball Peek",
       "min": 2,

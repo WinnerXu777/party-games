@@ -1,0 +1,1824 @@
+{
+  "version": 1,
+  "game": "Muse",
+  "view": "see BRIEF.md and docs/muse-images.md",
+  "generated_dir": "assets/games/muse/generated",
+  "raw_dir": "assets/games/muse/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. Raw files go to raw/<asset.path>.",
+  "style": "Abstract painterly dream picture for a storytelling card game: simple strong shapes, soft layered paint and paper texture, a few luminous colours against a calm ground, gentle light, a little mysterious and open to many readings. Looks hand-painted and original, like a modern gouache or risograph print. Portrait 2:3. One clear focal idea, nothing busy. Palette leans on deep plum #1D1527, cream #F7EFE0, lamp amber #F2B84B, teal #5FD3C4 and rose #EF7B8F, but each card may use its own harmonious palette.",
+  "negative": "text, letters, numbers, captions, watermark, signature, logo, human faces, realistic people, photorealism, 3d render, frame, border, card edge, copyrighted characters, existing game artwork",
+  "tiers": {
+    "1": "Cover, logo, background and the first 60 cards: enough to play with real art.",
+    "2": "The remaining cards."
+  },
+  "assets": [
+    {
+      "id": "muse_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for a party-game shelf: the title \"Muse\" spelled exactly, in elegant serif lettering at the top, over a painterly dream scene of a tall open door floating above a calm lake, with golden ribbons and one lantern drifting through. Deep plum, cream and amber. Strong silhouette at 170 px."
+    },
+    {
+      "id": "muse_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Muse\" in elegant serif letters, cream with a soft amber glow and slight depth. Wide image 3:1, centered, on a flat pure magenta #FF00FF background with no shadow on the background."
+    },
+    {
+      "id": "muse_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background for a storytelling game: deep plum night with faint drifting paper textures and a few tiny amber stars. Very calm and low contrast in the middle where game UI sits, richer near the edges. No text, no characters."
+    },
+    {
+      "id": "muse_c001",
+      "path": "cards/c001.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Gold ribbons curl like a wave around a tiny boat carrying one lantern. Mood words: sea, gold, journey. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c002",
+      "path": "cards/c002.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A spiral stair of pale light climbing out of a violet fog. Mood words: stairs, light, dream. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c003",
+      "path": "cards/c003.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A rust-orange comma of paint curled asleep inside a blue circle. Mood words: fox, sleep, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c004",
+      "path": "cards/c004.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Torn sheets of white and grey whirling above a still green field. Mood words: storm, paper, change. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c005",
+      "path": "cards/c005.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A pale crescent with a small dark doorway at its centre. Mood words: moon, door, secret. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c006",
+      "path": "cards/c006.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Amber gears dripping honey onto a dark teal table. Mood words: time, gold, sweet. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c007",
+      "path": "cards/c007.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Rows of round red shapes repeating smaller and smaller into the distance. Mood words: fruit, echo, memory. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c008",
+      "path": "cards/c008.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A white winding line crossing a cracked rose-coloured plain. Mood words: road, desert, journey. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c009",
+      "path": "cards/c009.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "One silver line falling through layers of soft blue brushstrokes. Mood words: rain, thread, quiet. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c010",
+      "path": "cards/c010.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Tiny orange sparks blooming like flowers from black soil. Mood words: fire, garden, growth. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c011",
+      "path": "cards/c011.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A loose arch made of many small dark flying shapes over a gold river. Mood words: birds, bridge, river. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c012",
+      "path": "cards/c012.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A faceted teal peak catching light from a pink sky. Mood words: mountain, glass, morning. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c013",
+      "path": "cards/c013.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A big round machine shape covered in moss and small white flowers. Mood words: machine, sleep, growth. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c014",
+      "path": "cards/c014.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tapering cone of pastel rings travelling from a tiny dot to a wide horizon. Mood words: whisper, distance, voice. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c015",
+      "path": "cards/c015.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A long black sweeping form with two yellow dots in a field of dusty violet. Mood words: cat, shadow, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c016",
+      "path": "cards/c016.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A crowd of diamond kites in clashing colours arguing in a pale sky. Mood words: kite, crowd, sky. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c017",
+      "path": "cards/c017.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small round table with a steaming cup at the edge of a cliff of stars. Mood words: tea, cliff, calm. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c018",
+      "path": "cards/c018.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A green bell shape sinking through dark blue water with a trail of bubbles. Mood words: bell, sea, sound. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c019",
+      "path": "cards/c019.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A meadow that continues upside down in a still lake with a seam of gold between. Mood words: mirror, meadow, double. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c020",
+      "path": "cards/c020.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Tall arches of soft grey wings around a single warm window. Mood words: moth, church, light. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c021",
+      "path": "cards/c021.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small glowing orange circle held in a cupped dark shape. Mood words: sun, hand, warm. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c022",
+      "path": "cards/c022.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A folded cream map covered with unlabelled coloured islands and dotted routes. Mood words: map, journey, unknown. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c023",
+      "path": "cards/c023.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Deep purple clouds with slow gold lightning crawling inside. Mood words: storm, gold, power. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c024",
+      "path": "cards/c024.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "One bright green dot in a vast cracked brown field with a faint halo. Mood words: seed, patience, hope. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c025",
+      "path": "cards/c025.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Pale grey smoke curling into rungs reaching a lilac sky. Mood words: stairs, smoke, dream. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c026",
+      "path": "cards/c026.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tall blue tower of tiny silver fish shapes with a beam of light. Mood words: sea, light, guide. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c027",
+      "path": "cards/c027.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Clouds that look like knitted wool in warm reds and creams. Mood words: weather, soft, home. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c028",
+      "path": "cards/c028.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "White daisies whose petals are clock hands pointing every direction. Mood words: time, flower, confusion. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c029",
+      "path": "cards/c029.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A slim blue train made of falling leaves crossing an orange bridge. Mood words: train, autumn, journey. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c030",
+      "path": "cards/c030.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A spill of black ink forming transparent wings over turquoise. Mood words: insect, ink, swift. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c031",
+      "path": "cards/c031.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Dark tree shapes each holding a small warm window of light. Mood words: forest, lantern, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c032",
+      "path": "cards/c032.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small red shape walking beside a shadow that is much larger and blue. Mood words: shadow, walk, company. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c033",
+      "path": "cards/c033.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "White crystals dissolving into flowing pink ribbons. Mood words: salt, silk, change. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c034",
+      "path": "cards/c034.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A glass jar shape with a swirling grey cloud and one gold flash. Mood words: storm, jar, small. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c035",
+      "path": "cards/c035.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Stalls of glowing colour blobs under a navy sky with strings of dots. Mood words: night, market, crowd. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c036",
+      "path": "cards/c036.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Stacked yellow crescents with holes forming a stairway. Mood words: moon, stairs, funny. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c037",
+      "path": "cards/c037.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A drooping tree whose leaves are falling threads of white light. Mood words: tree, light, sad. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c038",
+      "path": "cards/c038.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A round red shape with a thin needle pointing off the page. Mood words: heart, compass, longing. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c039",
+      "path": "cards/c039.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Rolling beige dunes with turquoise ripples like waves moving through. Mood words: desert, sea, motion. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c040",
+      "path": "cards/c040.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tall grey wall with many tiny windows, each a different colour. Mood words: windows, city, many. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c041",
+      "path": "cards/c041.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Small white folded boats on a dark violet sea in neat rows. Mood words: boat, paper, army. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c042",
+      "path": "cards/c042.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Slow overlapping grey-blue hills rising and falling under a mist. Mood words: giant, sleep, hills. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c043",
+      "path": "cards/c043.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Patchwork rectangles of greens and golds seen from high above, stitched with thin lines. Mood words: fields, patchwork, home. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c044",
+      "path": "cards/c044.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A pale round form moving like a diver through deep blue water with small stars. Mood words: moon, swim, dream. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c045",
+      "path": "cards/c045.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Black angular shapes with glowing cherry-red cracks. Mood words: fire, coal, heat. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c046",
+      "path": "cards/c046.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A spiral of tall slim book spines in warm browns rising into light. Mood words: books, spiral, knowledge. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c047",
+      "path": "cards/c047.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Long white and blue icicle keys in a row with a faint melody of dots. Mood words: ice, music, cold. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c048",
+      "path": "cards/c048.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A bright blob with a ragged tail bumping through a field of tidy stars. Mood words: comet, clumsy, sky. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c049",
+      "path": "cards/c049.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A round loaf-shaped hill glowing warm gold at sunrise. Mood words: morning, warm, home. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c050",
+      "path": "cards/c050.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Bent thin copper wires forming a rainbow arc over a dull grey plain. Mood words: rainbow, wire, hope. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c051",
+      "path": "cards/c051.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A row of tall doors each painted a different bright colour on a white wall. Mood words: door, colour, choice. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c052",
+      "path": "cards/c052.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Soft grey fog hiding the masts of boats lit by pale lamps. Mood words: fog, harbour, quiet. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c053",
+      "path": "cards/c053.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Yellow and black stripes arranged like musicians over a field of lavender. Mood words: bee, music, crowd. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c054",
+      "path": "cards/c054.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A cascade of crystal drops falling through a dark red room. Mood words: falling, crystal, drama. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c055",
+      "path": "cards/c055.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Pale sharp shapes rising like a wave against an orange sky. Mood words: sea, danger, wave. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c056",
+      "path": "cards/c056.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A balance with a single white feather on one side and a stone on the other. Mood words: balance, feather, choice. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c057",
+      "path": "cards/c057.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "White sheets hanging on lines strung between clouds. Mood words: cloud, home, calm. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c058",
+      "path": "cards/c058.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A warm yellow window glowing in a dark blue street with steam. Mood words: night, warm, home. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c059",
+      "path": "cards/c059.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A grey disc pulling thin silver filaments up from a dark plain. Mood words: moon, pull, power. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c060",
+      "path": "cards/c060.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A green valley that folds over itself like paper in impossible origami. Mood words: valley, paper, puzzle. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c061",
+      "path": "cards/c061.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tall flower with a beam of yellow light turning among cliffs. Mood words: flower, light, guide. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c062",
+      "path": "cards/c062.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A rounded teal volcano shape with steam and a tiny handle. Mood words: fire, tea, funny. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c063",
+      "path": "cards/c063.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A navy sky with visible white stitches closing a tear. Mood words: sky, repair, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c064",
+      "path": "cards/c064.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Small spiral shells climbing a huge red wall in a slow line. Mood words: snail, courage, journey. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c065",
+      "path": "cards/c065.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A crowd of pale ice shapes with raised arms all glittering. Mood words: ice, crowd, joy. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c066",
+      "path": "cards/c066.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A reef of pink and orange branching shapes singing in rings of sound. Mood words: sea, music, colour. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c067",
+      "path": "cards/c067.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small cream house leaning at a steep angle on a green hill. Mood words: house, home, tilt. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c068",
+      "path": "cards/c068.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Dull grey cut-out stars joined by thread on a rust background. Mood words: stars, metal, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c069",
+      "path": "cards/c069.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A blue river made of many small keys flowing past reeds. Mood words: river, keys, secret. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c070",
+      "path": "cards/c070.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "One fat gold bolt lying down on a purple hill like a cat. Mood words: storm, sleep, funny. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c071",
+      "path": "cards/c071.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A heavy white blanket bending a dark pine into a deep bow. Mood words: snow, weight, winter. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c072",
+      "path": "cards/c072.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Glowing paper lanterns falling softly through dusk like rain. Mood words: lantern, rain, dusk. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c073",
+      "path": "cards/c073.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tall thin silver needle stitching the horizon between sea and sky. Mood words: sea, needle, repair. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c074",
+      "path": "cards/c074.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Green hedges with slightly open doors showing slivers of different skies. Mood words: garden, door, secret. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c075",
+      "path": "cards/c075.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Long coloured streaks swirling across a pale plain around a lone tree. Mood words: wind, colour, tree. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c076",
+      "path": "cards/c076.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A round white moon in a bowl of swirling teal and orange. Mood words: moon, soup, warm. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c077",
+      "path": "cards/c077.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "An iridescent green-blue shell shape unfolding into a shield. Mood words: insect, shield, protection. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c078",
+      "path": "cards/c078.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A huge lilac cloud shaped like an open mouth over sleepy rooftops. Mood words: cloud, sleep, funny. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c079",
+      "path": "cards/c079.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Warm lamp light deep in a tunnel of dark layered rock with ripples in the air. Mood words: tunnel, echo, deep. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c080",
+      "path": "cards/c080.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A field of tiny yellow dots arranged in loose rings. Mood words: sun, many, joy. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c081",
+      "path": "cards/c081.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A rainbow arc held shut by a heavy iron padlock shape. Mood words: rainbow, lock, secret. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c082",
+      "path": "cards/c082.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "One small flame standing upright against a violent swirl of dark wind. Mood words: fire, wind, courage. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c083",
+      "path": "cards/c083.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A pink orchid shaped like a rocket leaving a trail of petals. Mood words: flower, rocket, journey. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c084",
+      "path": "cards/c084.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Silhouettes of rooftops with round pale moons and tiny cat shapes watching. Mood words: cat, moon, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c085",
+      "path": "cards/c085.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Thick white roots glowing under dark earth reaching toward a buried lamp. Mood words: tree, light, deep. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c086",
+      "path": "cards/c086.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A line of round pastel shapes of different sizes marching across a cream field. Mood words: crowd, slow, colour. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c087",
+      "path": "cards/c087.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A pink desert with a few small amber lights floating just above the sand. Mood words: desert, light, quiet. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c088",
+      "path": "cards/c088.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A silver spoon scooping a handful of bright dots out of a black sky. Mood words: stars, sweet, funny. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c089",
+      "path": "cards/c089.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A lit table and chair on a white floor that fades into pale blue sky. Mood words: home, sky, empty. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c090",
+      "path": "cards/c090.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A knot of orange and pink threads unravelling over a green horizon. Mood words: morning, thread, confusion. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c091",
+      "path": "cards/c091.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Pale steps descending into dark green water below a calm surface. Mood words: stairs, lake, secret. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c092",
+      "path": "cards/c092.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A taut round surface in deep red with silver drops bouncing off it. Mood words: rain, music, drum. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c093",
+      "path": "cards/c093.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A circular dark well rimmed with soft white moths gathering above it. Mood words: moth, wish, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c094",
+      "path": "cards/c094.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A cream envelope shape opening into a wide bright landscape. Mood words: letter, journey, surprise. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c095",
+      "path": "cards/c095.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A large rounded green shape with two round ears resting by a stream. Mood words: bear, moss, calm. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c096",
+      "path": "cards/c096.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small yellow shape running toward a long blue shape on a rust field. Mood words: shadow, chase, speed. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c097",
+      "path": "cards/c097.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Purple and gold bands crossing like cloth woven across the whole sky. Mood words: dusk, thread, sky. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c098",
+      "path": "cards/c098.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tall thin tower with a bowed top dripping pale yellow. Mood words: time, melt, funny. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c099",
+      "path": "cards/c099.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Bright striped tents and a round wheel shape standing silent under snow. Mood words: snow, crowd, quiet. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c100",
+      "path": "cards/c100.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small round grey-brown world with one green sprout and a ring of dust. Mood words: seed, planet, small. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c101",
+      "path": "cards/c101.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A pale sail made from many overlapping tiny scraps of paper catching a gold wind. Mood words: boat, paper, wind. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c102",
+      "path": "cards/c102.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "One lit window high in a very tall dark tower against a starry sky. Mood words: night, window, lonely. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c103",
+      "path": "cards/c103.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Slanting golden beams crossing a green gorge like rope planks. Mood words: bridge, light, courage. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c104",
+      "path": "cards/c104.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A ring of round red and cream caps leaning toward each other in a dark wood. Mood words: forest, secret, crowd. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c105",
+      "path": "cards/c105.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Black and white swirls flowing in opposite directions across a blue page. Mood words: ink, sea, change. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c106",
+      "path": "cards/c106.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tall lamp-post shape walking on long legs over a field of dark flowers. Mood words: lamp, sleep, funny. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c107",
+      "path": "cards/c107.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A dark pavement with a bright puddle holding a whole golden sunset. Mood words: mirror, rain, dusk. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c108",
+      "path": "cards/c108.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A plain white oval with a tiny crack letting warm light out. Mood words: mask, truth, light. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c109",
+      "path": "cards/c109.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A heap of silver curved shapes piled into a peak under a pale moon. Mood words: mountain, moon, many. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c110",
+      "path": "cards/c110.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A thin line cast from a small boat up into a pink cloud. Mood words: boat, cloud, patience. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c111",
+      "path": "cards/c111.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Three doors in a row: one open and bright, one shut, one half in shadow. Mood words: door, choice, mystery. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c112",
+      "path": "cards/c112.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Tiny dark birds arranged so they make the pattern of a star chart. Mood words: birds, stars, pattern. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c113",
+      "path": "cards/c113.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A slow wide river of amber sliding between white cliffs. Mood words: ice, sweet, slow. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c114",
+      "path": "cards/c114.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small closed box shape pressing a thick bent bar deep into a dark green lawn. Mood words: secret, weight, heavy. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c115",
+      "path": "cards/c115.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A tiny sea with high waves inside a cup, spilling blue onto a saucer. Mood words: storm, tea, small. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c116",
+      "path": "cards/c116.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Warm orange glow trapped beneath a thick pale blue layer. Mood words: fire, ice, hidden. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c117",
+      "path": "cards/c117.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Floating islands of grass and flowers tied together with thin lines of light. Mood words: garden, sky, dream. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c118",
+      "path": "cards/c118.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A round bronze bell hanging between two green hills with rings of sound. Mood words: bell, valley, sound. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c119",
+      "path": "cards/c119.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Many curling arms holding open books in a deep blue room. Mood words: sea, books, knowledge. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c120",
+      "path": "cards/c120.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A pale window with a soft cloud of fog and a single drawn dot. Mood words: window, quiet, cold. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c121",
+      "path": "cards/c121.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A crowd of bright round umbrellas seen from above on a wet grey street. Mood words: rain, crowd, colour. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c122",
+      "path": "cards/c122.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Black spiky branches framing a huge red sun. Mood words: sun, danger, dusk. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c123",
+      "path": "cards/c123.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A long lit rectangle moving through a dark blue street with sleepy shapes inside. Mood words: night, home, journey. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c124",
+      "path": "cards/c124.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A round lumpy grey-pink moon with thumbprints in its surface. Mood words: moon, soft, small. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c125",
+      "path": "cards/c125.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A layered grey and cream nest shape glowing at dusk among branches. Mood words: insect, home, tree. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c126",
+      "path": "cards/c126.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A long table laid with blue waves instead of food, with chairs on the shore. Mood words: sea, table, calm. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c127",
+      "path": "cards/c127.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Tall green walls with a bright path of light winding toward the middle. Mood words: maze, light, journey. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c128",
+      "path": "cards/c128.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A spinning wheel of every colour smearing across a dark ground. Mood words: colour, motion, joy. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c129",
+      "path": "cards/c129.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A round dark hill breathing a thin ribbon of pink smoke. Mood words: fire, sleep, hills. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c130",
+      "path": "cards/c130.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A plain where everything, grass, hills and clouds, is in shining grey and white. Mood words: morning, quiet, silver. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c131",
+      "path": "cards/c131.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A small pool of light tending a row of dim lamps. Mood words: lamp, guide, night. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c132",
+      "path": "cards/c132.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A chest overflowing with ordinary round stones painted in gold light. Mood words: gold, small, treasure. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c133",
+      "path": "cards/c133.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Five pale streaks spreading out like fingers over a dark sea. Mood words: wind, hand, sea. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c134",
+      "path": "cards/c134.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "Tall trunks each reflecting a different sky. Mood words: forest, mirror, double. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c135",
+      "path": "cards/c135.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A grey picture with one bright orange shape escaping out of the frame. Mood words: colour, escape, change. Do not draw any lettering."
+    },
+    {
+      "id": "muse_c136",
+      "path": "cards/c136.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        768
+      ],
+      "background": "opaque",
+      "wired": true,
+      "prompt": "A circle of flowers with a long thin shadow pointing between them. Mood words: time, garden, shadow. Do not draw any lettering."
+    }
+  ]
+}

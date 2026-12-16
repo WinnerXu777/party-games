@@ -11,6 +11,11 @@ const { chromium } = require('playwright');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), game = process.argv[2], bots = +(process.argv[3] || 1), maxSteps = +(process.argv[4] || 400);
 const SERIES = !!process.env.SERIES, GUESTS = +(process.env.GUESTS || 0);   // GUESTS=n: n more people join from the host's page (for games with no computer players; they never move)
 const MOVES = {
+  muse: async p => { const nx = p.locator('#btnNext'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
+    const c = p.locator('.pic[aria-pressed]:not([disabled])'); if (!await c.count()) return false;
+    await c.nth(Math.floor(Math.random() * await c.count())).click();
+    if (await p.locator('#clueIn').count()) { await p.locator('#clueIn').fill('a quiet door'); const b = p.locator('#btnClue:not([disabled])'); if (await b.count()) { await b.click(); return true; } return false; }
+    const b = p.locator('#btnPlay:not([disabled]), #btnVote:not([disabled])'); if (await b.count()) { await b.first().click(); return true; } return false; },
   lonely: async p => { const nx = p.locator('#btnNextRound'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
     const n = p.locator('#numGrid [data-n]:not([disabled])'); const k = await n.count(); if (!k) return false;
     await n.nth(Math.floor(Math.random() * k)).click(); const lk = p.locator('#btnLock:not([disabled])'); if (await lk.count()) { await lk.click(); return true; } return false; },
@@ -111,7 +116,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
   for (let i = 0; i < maxSteps && !over; i++) {
     const bar = await a.textContent('#rs-bar', {timeout: 3000}).then(x => x.replace(/\s+/g, ' ')).catch(async e => { if (/lobby/.test(a.url()) && moves > 3) return 'Game over (host tapped Play Again)'; console.log('BAR GONE at step', i, 'moves', moves, a.url(), errs); process.exit(1); });
     if (/Game over/.test(bar)) { over = true; break; }
-    if (/Your turn/.test(bar) || ['lonely', 'chain', 'ballpark', 'scramble', 'echo'].includes(game) || game === 'skull' || game === 'minigolf' || game === 'blackjack' || game === 'holdem' || game === 'clock' || game === 'quiz' || game === 'bank' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
+    if (/Your turn/.test(bar) || ['lonely', 'chain', 'ballpark', 'scramble', 'echo', 'muse'].includes(game) || game === 'skull' || game === 'minigolf' || game === 'blackjack' || game === 'holdem' || game === 'clock' || game === 'quiz' || game === 'bank' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
   }
   ok(over, game + ': game finished after ' + moves + ' human moves');
   if (over && SERIES) {

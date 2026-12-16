@@ -3,7 +3,7 @@
    PORT=8791 node server/server.js &   NODE_PATH=$(npm root -g) node tools/pass-smoke.js            (GAMES=lonely,claim to pick) */
 const { chromium } = require('playwright'), assert = require('assert');
 const B = process.env.BASE || 'http://localhost:8791';
-const GAMES = (process.env.GAMES || 'lonely,claim,lantern,chain,ballpark,scramble,echo').split(',');
+const GAMES = (process.env.GAMES || 'lonely,claim,lantern,chain,ballpark,scramble,echo,muse').split(',');
 (async () => {
   const br = await chromium.launch(), bad = [];
   for (const id of GAMES) {

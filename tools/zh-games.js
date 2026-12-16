@@ -41,6 +41,7 @@ module.exports = {
   chain: { name: "接龙造句", pitch: "三个随机词语，每人写一句话，再投票选出最喜欢的一句。词语目前只有英文。", content: "en", hideInZh: true },
   ballpark: { name: "估个大概", pitch: "在倒计时结束前猜出一个现实世界里的数字，谁最接近真相谁赢下本轮。题目目前只有英文。", content: "en" },
   scramble: { name: "字母冲刺", pitch: "大家拿到同样的七个字母，只有别人没找到的单词才得分。需要英文单词。", content: "en", hideInZh: true },
+  muse: { name: "缪斯", pitch: "围绕一张秘密图画讲一句话。其他人各出一张相配的图，大家再猜哪张是你的。太明显或太离奇，都拿不到分。" },
   echo: { name: "回声记忆", pitch: "看发光的四色键依次亮起，在倒计时结束前按原样点回去。每一轮多一步，直到只剩记性最好的人。" },
   torchkeep: { name: "火把守卫", pitch: "多人实时合作闯关的技术原型，还不能玩。" },
   paintball: { name: "彩弹探头", pitch: "轻量手机射击的技术原型，还不能玩。" },
