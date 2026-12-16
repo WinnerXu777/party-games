@@ -1,0 +1,7 @@
+{
+  "name": "manor-stage-tour",
+  "private": true,
+  "description": "Opera Stage 360 tour. `npm run build` bundles tour.js + three.js into tour.bundle.js (the only script the page loads).",
+  "scripts": { "build": "esbuild tour.js --bundle --minify --format=esm --outfile=tour.bundle.js --legal-comments=eof" },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "0.187.0" }
+}

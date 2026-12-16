@@ -58,7 +58,7 @@ addEventListener('resize', resize); resize();
 const loader = new THREE.TextureLoader(); const cache = new Map();
 function pano(id, onProgress) {
   if (cache.has(id)) return cache.get(id);
-  const pr = new Promise((res, rej) => loader.load(`panos/pano_${id}.jpg`, t => {
+  const pr = new Promise((res, rej) => loader.load(`panos/pano_${id}.webp`, t => {
     t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
     t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 1; res(t);
   }, onProgress, () => rej(new Error('missing pano ' + id))));

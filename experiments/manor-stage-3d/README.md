@@ -4,17 +4,17 @@ An experiment: the Midnight Manor Opera Stage courtyard as a Street-View-style t
 Six viewpoints, each a path-traced 360° panorama rendered in Blender Cycles. Drag to look
 around, tap a ring on the floor (or the chips, the mini-map, or keys 1–6) to walk to the next one.
 
-Open it over a local server (it uses ES modules): `python3 -m http.server 8000`, then
+Open it over a local server (it uses ES modules): `python3 -m http.server 8000` from the repo root, then
 `http://localhost:8000/experiments/manor-stage-3d/`. Deep links: `#courtyard`, `#stage`, …
 
 ## Files
 
 | | |
 |---|---|
-| `index.html`, `tour.js` | The viewer. Vanilla JS + vendored three.js (`vendor/three`, MIT). No build step, no external hosts except Google Fonts. |
-| `panos/pano_<id>.jpg` | 2048×1024 equirect images. Image centre = north, right = east. |
+| `index.html`, `tour.bundle.js` | The page and the one script it loads. `tour.bundle.js` is built from `tour.js` + three.js (MIT, licence kept in the file) with `npm i && npm run build`. No external hosts except Google Fonts. |
+| `panos/pano_<id>.webp` | 2048×1024 equirect images (WebP q84, about 1.2 MB for all six). Image centre = north, right = east. |
 | `blender/build_stage.py` | Builds the whole scene procedurally with `bpy` and renders the panoramas. |
-| `previews/` | Stills from the scene used while developing. |
+| `previews/` | Stills used while developing (not needed by the page). |
 
 ## Re-render the panoramas
 
@@ -37,3 +37,7 @@ About 8–12 minutes per panorama on 4 CPU cores (no GPU). `--res 1024 --samples
   render, not a photograph. Swapping in CC0 PBR textures and scanned props (Poly Haven, ambientCG) is the next step.
 - The "Tilt" (gyroscope) button has not been tested on a real device.
 - Panoramas are fixed viewpoints: you cannot walk freely, and hotspots are linked by hand to avoid pointing through walls.
+
+## Size
+
+About 2.5 MB in the repo (1.2 MB panoramas, 0.55 MB script, 1 MB previews); the page itself loads about 1.8 MB.
