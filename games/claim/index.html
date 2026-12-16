@@ -171,6 +171,8 @@
 </div>
 
 <script src="./engine.js"></script>
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script>
 (function () {
@@ -390,9 +392,10 @@
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("claim", function (g) {
       mode = "room";
-      room = g;
-      g.onError(msg => showErr(msg));
-      g.onUpdate(v => renderView(v, (r, c) => room.act({ type: "claim", r, c })));
+      room = { act: function (a) { return g.act(g.me, a); } };
+      g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
+      var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
+      onUpdate(v => renderView(v, (r, c) => room.act({ type: "claim", r, c })));
     });
   }
 })();

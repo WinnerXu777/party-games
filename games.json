@@ -710,6 +710,48 @@
       "hidden": true
     },
     {
+      "id": "ballpark",
+      "name": "Ballpark",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/ballpark/",
+      "brief": "games/ballpark/BRIEF.md",
+      "pitch": "Guess a real-world number before the clock runs out. Closest to the truth wins the round.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#121C22",
+        "ink": "#F4F1E8",
+        "accent": "#E9C46A"
+      },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Questions",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5"
+            },
+            {
+              "v": 8,
+              "label": "8"
+            },
+            {
+              "v": 12,
+              "label": "12 (long)"
+            }
+          ]
+        }
+      ],
+      "content": "en",
+      "nameZh": "估个大概",
+      "pitchZh": "在倒计时结束前猜出一个现实世界里的数字，谁最接近真相谁赢下本轮。题目目前只有英文。"
+    },
+    {
       "id": "bank",
       "name": "Bank or Bust",
       "min": 2,
@@ -962,6 +1004,49 @@
       "hidden": true
     },
     {
+      "id": "chain",
+      "name": "Once Upon a Chain",
+      "min": 3,
+      "max": 8,
+      "status": "playable",
+      "path": "games/chain/",
+      "brief": "games/chain/BRIEF.md",
+      "pitch": "Three random words, one sentence each, then vote for your favourite line.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#7A1F3D",
+        "ink": "#FFFDF8",
+        "accent": "#E9C46A"
+      },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5"
+            },
+            {
+              "v": 3,
+              "label": "3 (quick)"
+            },
+            {
+              "v": 8,
+              "label": "8 (long)"
+            }
+          ]
+        }
+      ],
+      "content": "en",
+      "nameZh": "接龙造句",
+      "pitchZh": "三个随机词语，每人写一句话，再投票选出最喜欢的一句。词语目前只有英文。",
+      "hideInZh": true
+    },
+    {
       "id": "circuit",
       "name": "Circuit Out",
       "min": 1,
@@ -983,6 +1068,48 @@
       "nameZh": "电路熄灯",
       "pitchZh": "5×5 的发光电路板，点一个节点会让它和上下左右的节点一起切换。用尽量少的步数让所有节点熄灭。",
       "hidden": true
+    },
+    {
+      "id": "claim",
+      "name": "Claimstake",
+      "min": 2,
+      "max": 6,
+      "status": "playable",
+      "path": "games/claim/",
+      "brief": "games/claim/BRIEF.md",
+      "pitch": "Claim tiles and wall off pockets of land. Empty land you fully enclose counts for you.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#7A2A1A",
+        "ink": "#FFFDF8",
+        "accent": "#F2C56B"
+      },
+      "roomOptions": [
+        {
+          "key": "size",
+          "label": "Board size",
+          "choices": [
+            {
+              "v": "auto",
+              "label": "Fits the table"
+            },
+            {
+              "v": "small",
+              "label": "Small (5 by 5)"
+            },
+            {
+              "v": "large",
+              "label": "Large (7 by 7)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "圈地大战",
+      "pitchZh": "轮流占格子，用自己的格子把空地围起来。完全围住的空地都算你的。"
     },
     {
       "id": "clock",
@@ -1109,6 +1236,48 @@
       "pitchZh": "四子连线，但带一点新花样：每位玩家有一个铁砧和一个推手。"
     },
     {
+      "id": "echo",
+      "name": "Echo Chamber",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/echo/",
+      "brief": "games/echo/BRIEF.md",
+      "pitch": "Watch the glowing pattern, then echo it back before the clock runs out. Every round adds a step.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#0D0F1A",
+        "ink": "#F8FAFC",
+        "accent": "#06B6D4"
+      },
+      "roomOptions": [
+        {
+          "key": "maxRounds",
+          "label": "Longest pattern",
+          "choices": [
+            {
+              "v": 8,
+              "label": "8 rounds"
+            },
+            {
+              "v": 6,
+              "label": "6 rounds (quick)"
+            },
+            {
+              "v": 10,
+              "label": "10 rounds (long)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "回声记忆",
+      "pitchZh": "看发光的四色键依次亮起，在倒计时结束前按原样点回去。每一轮多一步，直到只剩记性最好的人。"
+    },
+    {
       "id": "fakenews",
       "name": "Fake News Bureau",
       "min": 3,
@@ -1196,6 +1365,28 @@
       "content": "en",
       "nameZh": "两真一假",
       "pitchZh": "轮到的讲述者私下写下两件真事和一件谎话（可参考提示），三句话随机排好，其他人来猜哪句是假的。",
+      "hidden": true
+    },
+    {
+      "id": "ghostgallery",
+      "name": "Ghost Gallery",
+      "min": 2,
+      "max": 8,
+      "status": "soon",
+      "path": "games/ghostgallery/",
+      "brief": "games/ghostgallery/BRIEF.md",
+      "pitch": "",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#222",
+        "ink": "#fff",
+        "accent": "#ccc"
+      },
+      "content": "any",
+      "nameZh": "幽灵射击场",
+      "pitchZh": "合作射击的技术原型，还不能玩。",
       "hidden": true
     },
     {
@@ -1314,6 +1505,50 @@
       "hidden": true
     },
     {
+      "id": "lantern",
+      "name": "Lantern Hunt",
+      "min": 3,
+      "max": 6,
+      "status": "playable",
+      "path": "games/lantern/",
+      "brief": "games/lantern/BRIEF.md",
+      "pitch": "One of you is a hidden Thief slipping between lantern posts. The rest chase by footprints and sound.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#0D1518",
+        "ink": "#DCE8E6",
+        "accent": "#F4B942"
+      },
+      "content": "any",
+      "nameZh": "提灯追踪",
+      "pitchZh": "你们中有一个躲起来的小偷，在十六盏灯之间溜走；其他人靠脚印和声响追捕。每个人都会当一次小偷。"
+    },
+    {
+      "id": "lasermaze",
+      "name": "Laser Tag Maze",
+      "min": 2,
+      "max": 8,
+      "status": "soon",
+      "path": "games/lasermaze/",
+      "brief": "games/lasermaze/BRIEF.md",
+      "pitch": "",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#222",
+        "ink": "#fff",
+        "accent": "#ccc"
+      },
+      "content": "any",
+      "nameZh": "激光迷宫",
+      "pitchZh": "第一人称迷宫射击的技术原型，还不能玩。",
+      "hidden": true
+    },
+    {
       "id": "likely",
       "name": "Most Likely To...",
       "min": 3,
@@ -1338,6 +1573,48 @@
       "hidden": true
     },
     {
+      "id": "lonely",
+      "name": "Lonely Number",
+      "min": 3,
+      "max": 8,
+      "status": "playable",
+      "path": "games/lonely/",
+      "brief": "games/lonely/BRIEF.md",
+      "pitch": "Everyone secretly picks a number. The lowest number nobody else picked wins the round.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#141821",
+        "ink": "#F6F1E3",
+        "accent": "#E5A93B"
+      },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 8,
+              "label": "8"
+            },
+            {
+              "v": 5,
+              "label": "5 (quick)"
+            },
+            {
+              "v": 12,
+              "label": "12 (long)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "孤独数字",
+      "pitchZh": "每人秘密选一个数字。没人和你选一样的数字里，最小的那个赢下本轮。"
+    },
+    {
       "id": "mancala",
       "name": "Pebble Pit",
       "min": 2,
@@ -1359,6 +1636,28 @@
       "content": "any",
       "nameZh": "卵石坑",
       "pitchZh": "经典的六坑播棋，核桃木棋盘配光滑的河石。逆时针播种，在自己的仓里连环再走，还能隔着棋盘吃子。",
+      "hidden": true
+    },
+    {
+      "id": "paintball",
+      "name": "Paintball Peek",
+      "min": 2,
+      "max": 8,
+      "status": "soon",
+      "path": "games/paintball/",
+      "brief": "games/paintball/BRIEF.md",
+      "pitch": "",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#222",
+        "ink": "#fff",
+        "accent": "#ccc"
+      },
+      "content": "any",
+      "nameZh": "彩弹探头",
+      "pitchZh": "轻量手机射击的技术原型，还不能玩。",
       "hidden": true
     },
     {
@@ -1532,6 +1831,45 @@
       "hidden": true
     },
     {
+      "id": "scramble",
+      "name": "Scramble Sprint",
+      "min": 2,
+      "max": 8,
+      "status": "playable",
+      "path": "games/scramble/",
+      "brief": "games/scramble/BRIEF.md",
+      "pitch": "Seven letters for everyone. Only the words nobody else found score.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#B8422A",
+        "ink": "#FFFDF8",
+        "accent": "#FFE3A8"
+      },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 3,
+              "label": "3"
+            },
+            {
+              "v": 5,
+              "label": "5 (long)"
+            }
+          ]
+        }
+      ],
+      "content": "en",
+      "nameZh": "字母冲刺",
+      "pitchZh": "大家拿到同样的七个字母，只有别人没找到的单词才得分。需要英文单词。",
+      "hideInZh": true
+    },
+    {
       "id": "skidway",
       "name": "Skidway",
       "min": 1,
@@ -1676,6 +2014,28 @@
       "content": "en",
       "nameZh": "编年线",
       "pitchZh": "轮流把一项发明、一部电影或一个历史事件放到共享时间线上正确的位置，放错就失去一条命。",
+      "hidden": true
+    },
+    {
+      "id": "torchkeep",
+      "name": "Torchkeep",
+      "min": 1,
+      "max": 1,
+      "status": "soon",
+      "path": "games/torchkeep/",
+      "brief": "games/torchkeep/BRIEF.md",
+      "pitch": "",
+      "modes": [
+        "pass"
+      ],
+      "theme": {
+        "bg": "#222",
+        "ink": "#fff",
+        "accent": "#ccc"
+      },
+      "content": "any",
+      "nameZh": "火把守卫",
+      "pitchZh": "多人实时合作闯关的技术原型，还不能玩。",
       "hidden": true
     },
     {

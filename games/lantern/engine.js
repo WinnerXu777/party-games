@@ -328,7 +328,8 @@
       totalRounds: state.totalRounds,
       maxTurns: MAX_TURNS,
       round: state.round,
-      turn: state.turn,
+      turn: waitingOn(state).length ? waitingOn(state)[0] : null,   // the seat that has to move: the room bar reads this name
+      turnNo: state.turn,
       phase: state.phase,
       thief: state.thief,
       activeSeat: active,

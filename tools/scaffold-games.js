@@ -787,7 +787,7 @@ function main() {
     if (known.has(id) || builtPaths.has(`games/${id}/`) || !fs.existsSync(bf) || !fs.existsSync(path.join(ROOT, "games", id, "index.html"))) continue;
     const b = fs.readFileSync(bf, "utf8"), pl = /\*\*Players:\*\*\s*(\d+)(?:\s*to\s*(\d+))?/.exec(b), col = k => { const m = new RegExp("\\|\\s*" + k + "\\s*\\|\\s*`(#[0-9A-Fa-f]{3,8})`").exec(b); return m && m[1]; };
     const lines = b.split("\n"), at = lines.findIndex(l => l.startsWith("**Owner split:**")), pitch = at >= 0 ? (lines.slice(at + 1).find(l => l.trim()) || "").trim() : "";
-    registry.push({id, name: (/^#\s+(.+)$/m.exec(b) || [0, id])[1].trim(), min: pl ? +pl[1] : 2, max: pl ? +(pl[2] || pl[1]) : 8, status: "soon", path: `games/${id}/`, brief: `games/${id}/BRIEF.md`, pitch,
+    registry.push({id, name: (/^#\s+(.+)$/m.exec(b) || [0, id])[1].replace(/\s*\(`[^`]*`\).*$/, "").trim(), min: pl ? +pl[1] : 2, max: pl ? +(pl[2] || pl[1]) : 8, status: "soon", path: `games/${id}/`, brief: `games/${id}/BRIEF.md`, pitch,
       modes: /own phones/.test(b) ? ["pass", "room"] : ["pass"], theme: {bg: col("Background") || "#222", ink: col("Text") || "#fff", accent: col("Accent") || "#ccc"}});
   }
   /* a game is playable when its page and its rules engine both exist, and it is a room game when its page follows the room (platform/room-shell.js) */
@@ -802,6 +802,12 @@ function main() {
     auction: [{key: "rounds", label: "Lots", choices: [{v: 8, label: "8 lots"}, {v: 6, label: "6 lots (quick)"}, {v: 10, label: "10 lots"}, {v: 12, label: "12 lots (long)"}]}, {key: "startingCoins", label: "Starting coins", choices: [{v: 100, label: "100"}, {v: 60, label: "60 (tight)"}, {v: 150, label: "150 (loose)"}]}],
     breeze: [{key: "rounds", label: "Rounds", choices: [{v: 5, label: "5 rounds"}, {v: 3, label: "3 rounds (quick)"}, {v: 7, label: "7 rounds (long)"}]}],
     boomhill: [{key: "mode", label: "How we shoot", choices: [{v: "turns", label: "Turns (one at a time)"}, {v: "volley", label: "Volley (all aim in secret, fire together)"}]}],
+    lonely: [{key: "rounds", label: "Rounds", choices: [{v: 8, label: "8"}, {v: 5, label: "5 (quick)"}, {v: 12, label: "12 (long)"}]}],
+    claim: [{key: "size", label: "Board size", choices: [{v: "auto", label: "Fits the table"}, {v: "small", label: "Small (5 by 5)"}, {v: "large", label: "Large (7 by 7)"}]}],
+    chain: [{key: "rounds", label: "Rounds", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 8, label: "8 (long)"}]}],
+    ballpark: [{key: "rounds", label: "Questions", choices: [{v: 5, label: "5"}, {v: 8, label: "8"}, {v: 12, label: "12 (long)"}]}],
+    scramble: [{key: "rounds", label: "Rounds", choices: [{v: 3, label: "3"}, {v: 5, label: "5 (long)"}]}],
+    echo: [{key: "maxRounds", label: "Longest pattern", choices: [{v: 8, label: "8 rounds"}, {v: 6, label: "6 rounds (quick)"}, {v: 10, label: "10 rounds (long)"}]}],
     glowpath: [{key: "length", label: "Run length", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
     ridgeleap: [{key: "length", label: "Race length", choices: [{v: 45, label: "45 seconds"}, {v: 60, label: "60 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
     brolly: [{key: "length", label: "Race length", choices: [{v: 45, label: "45 seconds"}, {v: 60, label: "60 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
@@ -823,15 +829,22 @@ function main() {
     if (fs.existsSync(path.join(ROOT, covWebp))) r.cover = covWebp;
     else if (fs.existsSync(path.join(ROOT, cov)) && !r.cover) r.cover = cov;
   });
-  const META = {bank: {pitch: "Roll, set aside, and decide whether to bank. Bust and you lose the turn."}, fence: {pitch: "Draw fences on a grid of posts. Close a field to claim it and go again."}, drop: {pitch: "Four in a row with a twist: each player has an Anvil and a Shifter."}, quiz: {pitch: "Fast questions on your own phone, in English and Chinese. Quicker right answers score more.", accent: "#FFD23F"}};
-  registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; if (r.id === "potato") r.theme.bg = "#C45222"; });   // the home page draws white text on this; the art palette keeps the brighter orange
+  const META = {bank: {pitch: "Roll, set aside, and decide whether to bank. Bust and you lose the turn."}, fence: {pitch: "Draw fences on a grid of posts. Close a field to claim it and go again."}, drop: {pitch: "Four in a row with a twist: each player has an Anvil and a Shifter."}, quiz: {pitch: "Fast questions on your own phone, in English and Chinese. Quicker right answers score more.", accent: "#FFD23F"},
+    lonely: {pitch: "Everyone secretly picks a number. The lowest number nobody else picked wins the round.", bg: "#141821", ink: "#F6F1E3", accent: "#E5A93B"},
+    claim: {pitch: "Claim tiles and wall off pockets of land. Empty land you fully enclose counts for you.", bg: "#7A2A1A", ink: "#FFFDF8", accent: "#F2C56B"},
+    lantern: {pitch: "One of you is a hidden Thief slipping between lantern posts. The rest chase by footprints and sound.", bg: "#0D1518", ink: "#DCE8E6", accent: "#F4B942"},
+    chain: {pitch: "Three random words, one sentence each, then vote for your favourite line.", bg: "#7A1F3D", ink: "#FFFDF8", accent: "#E9C46A"},
+    ballpark: {pitch: "Guess a real-world number before the clock runs out. Closest to the truth wins the round.", bg: "#121C22", ink: "#F4F1E8", accent: "#E9C46A"},
+    scramble: {pitch: "Seven letters for everyone. Only the words nobody else found score.", bg: "#B8422A", ink: "#FFFDF8", accent: "#FFE3A8"},
+    echo: {pitch: "Watch the glowing pattern, then echo it back before the clock runs out. Every round adds a step.", bg: "#0D0F1A", ink: "#F8FAFC", accent: "#06B6D4"}};
+  registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; if (m.bg) r.theme.bg = m.bg; if (m.ink) r.theme.ink = m.ink; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; if (r.id === "potato") r.theme.bg = "#C45222"; });   // the home page draws white text on this; the art palette keeps the brighter orange
   const ZH = require("./zh-games.js");
   registry.forEach(r => { const z = ZH[r.id]; r.content = (z && z.content) || "any"; if (z) { r.nameZh = z.name; r.pitchZh = z.pitch; if (z.hideInZh) r.hideInZh = true; } });
   const f = path.join(ROOT, "games.json");
   let old = {}; try { JSON.parse(fs.readFileSync(f, "utf8")).games.forEach(x => old[x.id] = x); } catch (e) {}
   registry.forEach(r => { const o = old[r.id]; if (o) { if (o.status === "playable") r.status = "playable"; if (o.cover && !/\.webp$/.test(r.cover || "")) r.cover = o.cover; if (o.hidden != null) r.hidden = o.hidden; } });
   /* games without built-in cover art on the home page stay hidden until a cover exists */
-  const HAS_BUILTIN = new Set(["bank", "fence", "drop", "quiz" /* generic cover until their art exists */, "manor", "derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
+  const HAS_BUILTIN = new Set(["bank", "fence", "drop", "quiz", "lonely", "claim", "lantern", "chain", "ballpark", "scramble", "echo" /* generic cover until their art exists */, "manor", "derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
   registry.forEach(r => { if (r.hidden == null && !HAS_BUILTIN.has(r.id)) r.hidden = true; });
   w(f, JSON.stringify({note: "Registry for the home page. Set status to 'playable' when a game ships; set 'cover' to a generated cover image path; remove 'hidden' to show a game on the shelf.", games: registry}, null, 2) + "\n");
   console.log(G.length + " game workspaces, " + registry.length + " registry entries");

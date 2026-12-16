@@ -151,6 +151,8 @@
 </div>
 
 <script src="./engine.js"></script>
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script>
 (function () {
@@ -328,7 +330,7 @@
 
   function renderPlayView(v, seatToAct, onMove, onNext) {
     showScreen("scrPlay");
-    $("topPill").textContent = `Rd ${v.round + 1}/${v.totalRounds} · Turn ${v.turn}/${v.maxTurns}`;
+    $("topPill").textContent = `Rd ${v.round + 1}/${v.totalRounds} · Turn ${v.turnNo}/${v.maxTurns}`;
     renderScores(v);
     const area = $("playArea");
 
@@ -451,7 +453,7 @@
     if (needsHandover) {
       showScreen("scrPlay");
       const vPub = E.view(state, null);
-      $("topPill").textContent = `Rd ${vPub.round + 1}/${vPub.totalRounds} · Turn ${vPub.turn}/${vPub.maxTurns}`;
+      $("topPill").textContent = `Rd ${vPub.round + 1}/${vPub.totalRounds} · Turn ${vPub.turnNo}/${vPub.maxTurns}`;
       renderScores(vPub);
       $("playArea").innerHTML = `<div class="card handover">
         <div class="subtitle">Everyone else close your eyes! Pass the phone to the Thief:</div>
@@ -492,9 +494,10 @@
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("lantern", function (g) {
       mode = "room";
-      room = g;
-      g.onError(msg => showErr(msg));
-      g.onUpdate(v => {
+      room = { act: function (a) { return g.act(g.me, a); } };
+      g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
+      var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
+      onUpdate(v => {
         showErr("");
         if (v.phase === "over") { renderOver(v); return; }
         renderPlayView(v, v.seat, (to) => room.act({ type: "move", to }), () => room.act({ type: "next" }));

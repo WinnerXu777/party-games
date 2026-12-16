@@ -5,6 +5,19 @@ const assert = require("assert");
 const E = require("./engine.js");
 const { mulberry } = require("../../tools/lib/strength.js");
 
+// 1b. The room bar reads view.turn as "the seat to move" (docs/game-contract.md): it must be that seat, not the turn counter
+{
+  const rng = mulberry(5);
+  let s = E.newGame({ players: 4 }, rng);
+  for (let step = 0; step < 40 && !E.isOver(s); step++) {
+    const w = E.waitingOn(s)[0];
+    for (let p = 0; p < s.n; p++) assert.strictEqual(E.view(s, p).turn, w, "view.turn is the seat that has to move (step " + step + ")");
+    assert.strictEqual(typeof E.view(s, 0).turnNo, "number", "the turn counter is view.turnNo");
+    const a = E.botDecide(E.view(s, w), "easy", {}, rng);
+    E.act(s, w, a, rng);
+  }
+}
+
 // 1. View leak test: Hunter view NEVER contains Thief's node id during play
 {
   const rng = mulberry(11);

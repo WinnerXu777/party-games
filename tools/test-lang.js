@@ -44,10 +44,10 @@ test("a game whose words only exist in English is hidden in Chinese only when th
   assert.strictEqual(zh.visible(clue), true); assert.strictEqual(zh.englishOnly(clue), true); assert.strictEqual(en.englishOnly(clue), false);
   assert.strictEqual(zh.englishOnly(odd), false); assert.strictEqual(zh.englishOnly(hex), false); assert.strictEqual(zh.visible(hex), true);
 });
-test("the registry gives every game a Chinese name and pitch; only Word Ladder is hidden in Chinese", () => {
+test("the registry gives every game a Chinese name and pitch; the games that need English words (Word Ladder, Scramble Sprint, Once Upon a Chain) are hidden in Chinese", () => {
   const games = require("../games.json").games;
   games.forEach(g => { assert(g.nameZh && g.pitchZh, g.id + " has no Chinese name or pitch"); assert(["any", "both", "en", "zh"].includes(g.content), g.id + " has no content flag"); });
-  assert.deepStrictEqual(games.filter(g => g.hideInZh).map(g => g.id), ["ladder"]);
+  assert.deepStrictEqual(games.filter(g => g.hideInZh).map(g => g.id).sort(), ["chain", "ladder", "scramble"]);
   assert(games.find(g => g.id === "odd").roomOptions.some(o => o.key === "lang"), "Odd One Out offers its Words option in a room");
 });
 console.log(bad ? bad + " of " + n + " FAILED" : n + " passed"); process.exit(bad ? 1 : 0);
