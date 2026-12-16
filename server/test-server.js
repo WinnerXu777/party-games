@@ -1,7 +1,7 @@
 "use strict";
 /* Room server tests: node server/test-server.js */
 process.env.BOT_DELAY_MS = "0";
-process.env.OFFER_MS = "400";                          // a vote on the next game closes after 0.4 s in tests (20 s for real)                       // computer players answer at once in tests
+process.env.OFFER_MS = "1500";                         // a vote on the next game closes after 1.5 s in tests (long enough that a slow machine does not close it mid-test) (20 s for real)                       // computer players answer at once in tests
 const http = require("http"), assert = require("assert");
 const { server, rooms, hits } = require("./server.js");
 let base, passed = 0;
@@ -361,12 +361,13 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
   await test("vote: a series by vote shows three cards, no game is chosen yet, and everyone voting picks the winner", async () => {
     const R = await mkRoom(["Hal", "Gus"]); assert.strictEqual((await setSeries(R, 0, VOTE)).status, 200);
     let v = await view(R, 1); assert.strictEqual(v.gameId, null); assert.strictEqual(v.offer.ids.length, 3); assert.strictEqual(new Set(v.offer.ids).size, 3);
-    assert.strictEqual(v.offer.voted, 0); assert.strictEqual(v.offer.of, 2); assert(v.offer.msLeft > 0 && v.offer.msLeft <= 400);
+    assert.strictEqual(v.offer.voted, 0); assert.strictEqual(v.offer.of, 2); assert(v.offer.msLeft > 0 && v.offer.msLeft <= 1500);
     const [x, y] = v.offer.ids;
     assert.strictEqual((await post(R, 0, "vote", { gameId: "nope" })).status, 400, "a game that is not on a card");
     assert.strictEqual((await post(R, 0, "vote", { gameId: x })).status, 200);
     v = await view(R, 0); assert.strictEqual(v.offer.mine, x); assert.strictEqual(v.offer.voted, 1); assert.strictEqual(v.offer.votes[x], 1); assert.strictEqual(v.gameId, null);
-    await post(R, 1, "vote", { gameId: y }); await post(R, 1, "vote", { gameId: x });          // a vote can be changed
+    await post(R, 0, "vote", { gameId: y }); v = await view(R, 0); assert.strictEqual(v.offer.mine, y, "a vote can be changed"); assert.strictEqual(v.offer.voted, 1);
+    await post(R, 0, "vote", { gameId: x }); await post(R, 1, "vote", { gameId: x });            // the last person to vote closes it
     v = await view(R, 1); assert.strictEqual(v.gameId, x, "both voted x"); assert.strictEqual(v.offer, null);
   });
   await test("vote: a tie goes to one of the tied games, and a vote that never comes is left out when time runs out", async () => {
@@ -374,9 +375,9 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     let v = await view(R, 0); const [x, y] = v.offer.ids; await post(R, 0, "vote", { gameId: x }); await post(R, 1, "vote", { gameId: y });
     v = await view(R, 0); assert([x, y].includes(v.gameId), "tie: " + v.gameId);
     R = await mkRoom(["Hal", "Gus", "Cy"]); await setSeries(R, 0, VOTE3); v = await view(R, 0); const z = v.offer.ids[2];
-    await post(R, 2, "vote", { gameId: z }); assert.strictEqual((await view(R, 0)).gameId, null, "two people have not voted yet"); await wait(550);
+    await post(R, 2, "vote", { gameId: z }); assert.strictEqual((await view(R, 0)).gameId, null, "two people have not voted yet"); await wait(1800);
     v = await view(R, 0); assert.strictEqual(v.gameId, z, "the only vote wins when the time is up"); assert.strictEqual(v.offer, null);
-    R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, VOTE); await wait(550); v = await view(R, 0);
+    R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, VOTE); await wait(1800); v = await view(R, 0);
     assert(v.gameId && VOTE.pool.includes(v.gameId), "nobody voted: a card is picked at random"); assert.strictEqual(v.offer, null);
   });
   await test("vote: the host can still choose any game, which closes the vote; a vote is refused outside a vote", async () => {
