@@ -1,31 +1,40 @@
 {
-  "phase": "guess",
-  "round": 1,
+  "n": 2,
+  "names": ["Maya", "Liam"],
+  "colors": ["#E85D3F", "#2E86AB"],
+  "options": { "rounds": 5 },
+  "round": 0,
   "totalRounds": 5,
-  "players": [
-    { "seat": 0, "name": "Maya", "score": 0, "color": "#E85D3F", "submitted": false },
-    { "seat": 1, "name": "Liam", "score": 0, "color": "#2E86AB", "submitted": false }
-  ],
-  "turn": 0,
-  "me": 0,
-  "source": "mapillary",
-  "views": [
+  "phase": "guess",
+  "photos": [
     {
-      "id": "mly_sample_a",
-      "label": "View A",
-      "compass": 84,
-      "isPano": false,
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Marrakech_street.jpg/1024px-Marrakech_street.jpg",
-      "credit": "Mapillary / Wikimedia"
+      "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Marrakech_street.jpg/480px-Marrakech_street.jpg",
+      "author": "Wikimedia contributor",
+      "license": "CC BY-SA 4.0",
+      "source": "Wikimedia Commons"
     },
     {
-      "id": "mly_sample_b",
-      "label": "View B",
-      "compass": 251,
-      "isPano": false,
       "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Djemaa_el_Fna%2C_evening.JPG/1024px-Djemaa_el_Fna%2C_evening.JPG",
-      "credit": "Mapillary / Wikimedia"
+      "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Djemaa_el_Fna%2C_evening.JPG/480px-Djemaa_el_Fna%2C_evening.JPG",
+      "author": "Wikimedia contributor",
+      "license": "CC BY-SA 4.0",
+      "source": "Wikimedia Commons"
     }
   ],
-  "myGuess": null
+  "answered": [false, false],
+  "myPin": null,
+  "scores": [0, 0],
+  "totalKm": [0, 0],
+  "roundWins": [0, 0],
+  "seat": 0,
+  "lastReveal": null,
+  "history": [],
+  "winners": [],
+  "winner": null,
+  "strings": {
+    "title": "Streetpin",
+    "prompt": "Inspect both street views and drop your pin on the world map.",
+    "overTitle": "Expedition Complete"
+  }
 }

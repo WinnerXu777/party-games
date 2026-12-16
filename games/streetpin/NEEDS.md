@@ -1,31 +1,31 @@
-# Streetpin — Needs for Claude
+# Streetpin — Registry & Integration Notes for Claude
 
-## 1. Registry entry (`games.json`)
-Please add `streetpin` to `games.json` once `engine.js` is wired:
+Everything in `docs/streetpin-next.md` is implemented on `ag/streetpin-engine`:
+- Build-time photo bank (`tools/build-streetpin.js` -> `games/streetpin/content/spots.json` + `spots.js`, 126 dual-view spots / 252 geotagged Wikimedia Commons photos with photographer and license attribution).
+- Pure UMD engine (`games/streetpin/engine.js`) with simultaneous pins, 60 s server deadline (`timeUp`), `waitingOn`, `autoplay`, `ranking`, `onlineOptions: ["rounds"]`, blind 3-level bots, and no-leak `"guess"` views (no `lat`/`lng`/`label`/`turn`).
+- Tests (`games/streetpin/test-engine.js`) passing along with `tools/test-engines.js` (60/60), `tools/test-rankings.js` (9/9), and `server/test-series.js` (17/17).
+- Vendored Leaflet 1.9.4 (`games/streetpin/vendor/`) + `RoomShell.boot("streetpin", ...)` + 104+ px bottom room-bar clearance + photo credits under every image.
+- `games/streetpin/BRIEF.md` and `assets/games/streetpin/manifest.json` (image generation quota was temporarily exhausted, so `raw/` and `generated/` have `.gitkeep` ready for cover/logo/bg generation later).
+
+## Suggested registry values (`tools/scaffold-games.js` & `tools/zh-games.js`)
 - `id`: `"streetpin"`
 - `name`: `"Streetpin"`
 - `nameZh`: `"街景落针"`
-- `min`: `2`, `max`: `6`
-- `modes`: `["pass", "room"]`
 - `pitch`: `"Inspect two street-level views from a mystery spot on Earth, drop your pin on the world map, and see who lands closest."`
+- `pitchZh`: `"查看地球上同一神秘地点的两张街景照片，在世界地图上落针，看谁离真实位置最近。"`
+- `content`: `"any"`
 - `theme`: `{ "name": "Cartographer's Field Kit", "bg": "#122320", "ink": "#F6EFE0", "accent": "#E85D3F" }`
-- `roomOptions`: `rounds` (`3`, `5`, `7`)
-
-## 2. External-hosts note
-This game uses Option 2 (zero-cost, no-billing stack):
-- **Leaflet 1.9.4** (unpkg CDN) + **OpenStreetMap** map tiles (`tile.openstreetmap.org`) for the interactive pin-drop map.
-- **Mapillary API v4** (`graph.mapillary.com/images`) when the user supplies their own free `MLY|...` Client Token in `localStorage` (never committed).
-- **Wikimedia Commons GeoSearch API** (`commons.wikimedia.org/w/api.php` with `origin=*`) as a zero-token instant-play street photo source, plus an offline SVG field-sketch fallback.
-
-If we want zero external CDN script dependencies in production, Leaflet 1.9.4 JS/CSS can be vendored under `games/streetpin/vendor/`.
-
-## 3. Engine contract (`games/streetpin/engine.js`)
-Fixtures in `games/streetpin/fixtures/` (`guess.json`, `reveal.json`, `over.json`) define the exact `view(state, p)` shapes:
-- **Config:** `{ players, names, options: { rounds: 3 | 5 | 7 } }`
-- **Phases:** `"guess"` -> `"reveal"` -> `"over"`
-- **Actions:**
-  - `{ type: "pin", lat, lng }` (during `"guess"` — in room mode all players can submit simultaneously without seeing each other's pins until `"reveal"`!)
-  - `{ type: "nextRound" }` (during `"reveal"`, advances to next round or `"over"`)
-- **Scoring:** Haversine distance in km; `points = km <= 1 ? 5000 : Math.round(5000 * Math.exp(-km / 2000))`.
-- **Ranking:** Sort by total `score` descending (tie-break by lowest total `km`), returning `number[][]` for series mode.
-- **Mapillary / photo fetching:** In room mode, the host/server (or deterministic zone seed from `content/spots.json`) picks the zone/image IDs so every player in the room sees the exact same two Street Views.
+- `roomOptions`:
+  ```json
+  [
+    {
+      "key": "rounds",
+      "label": "Rounds",
+      "choices": [
+        { "v": 3, "label": "3 rounds (quick)" },
+        { "v": 5, "label": "5 rounds" },
+        { "v": 7, "label": "7 rounds (long)" }
+      ]
+    }
+  ]
+  ```

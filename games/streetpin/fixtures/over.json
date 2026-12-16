@@ -1,17 +1,29 @@
 {
+  "n": 2,
+  "names": ["Maya", "Liam"],
+  "colors": ["#E85D3F", "#2E86AB"],
+  "options": { "rounds": 3 },
+  "round": 2,
+  "totalRounds": 3,
   "phase": "over",
-  "round": 5,
-  "totalRounds": 5,
-  "players": [
-    { "seat": 0, "name": "Maya", "score": 19480, "color": "#E85D3F", "avgKm": 312.5, "roundWins": 3 },
-    { "seat": 1, "name": "Liam", "score": 16210, "color": "#2E86AB", "avgKm": 698.1, "roundWins": 2 }
+  "photos": [],
+  "answered": [true, true],
+  "myPin": { "lat": 38.7139, "lng": -9.1394 },
+  "scores": [12980, 9210],
+  "totalKm": [812.5, 2698.1],
+  "roundWins": [2, 1],
+  "seat": 0,
+  "lastReveal": null,
+  "history": [
+    { "round": 1, "label": "Marrakech, Morocco", "region": "Africa", "winners": [0], "bestKm": 219.4 },
+    { "round": 2, "label": "Kyoto, Japan", "region": "East Asia", "winners": [1], "bestKm": 412.0 },
+    { "round": 3, "label": "Lisbon, Portugal", "region": "Europe", "winners": [0], "bestKm": 88.2 }
   ],
   "winners": [0],
-  "history": [
-    { "round": 1, "label": "Marrakech, Morocco", "winner": 0, "bestKm": 219.4 },
-    { "round": 2, "label": "Kyoto, Japan", "winner": 1, "bestKm": 412.0 },
-    { "round": 3, "label": "Lisbon, Portugal", "winner": 0, "bestKm": 88.2 },
-    { "round": 4, "label": "Reykjavik, Iceland", "winner": 0, "bestKm": 190.7 },
-    { "round": 5, "label": "Buenos Aires, Argentina", "winner": 1, "bestKm": 520.3 }
-  ]
+  "winner": 0,
+  "strings": {
+    "title": "Streetpin",
+    "prompt": "Inspect both street views and drop your pin on the world map.",
+    "overTitle": "Expedition Complete"
+  }
 }

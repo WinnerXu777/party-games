@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "game": "Streetpin",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/streetpin/generated",
+  "raw_dir": "assets/games/streetpin/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative.",
+  "style": "Cartographer's Field Kit: deep botanical pine-slate, warm atlas vellum parchment, brushed brass compass instruments, signal vermilion map pins, crisp editorial print texture. Polished mobile-game art: clean, readable at 64 px. Palette anchored on #122320, #F6EFE0, #C99A3B and #E85D3F.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, cropped subject, border or frame",
+  "tiers": {
+    "1": "Cover, logo and background."
+  },
+  "assets": [
+    {
+      "id": "streetpin_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for a party-game site: the title \"Streetpin\" spelled exactly in bold serif lettering at the top, over an illustrated vintage-modern atlas map on deep pine-slate with two angled street-scene postcards and a glowing vermilion map pin connected by a brass dashed geodesic line to a golden compass star. Strong silhouette at 170 px."
+    },
+    {
+      "id": "streetpin_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Streetpin\" in bold Fraunces-style serif in #F6EFE0 and #C99A3B with a small vermilion map pin dot above the i. Wide image 3:1, centered on flat solid #FF00FF chroma-key background."
+    },
+    {
+      "id": "streetpin_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background: deep botanical pine-slate #122320 with subtle brass topographic contour lines and faint latitude-longitude graticules near the edges, calm and low contrast in the middle where game UI sits. No text, no characters."
+    }
+  ]
+}

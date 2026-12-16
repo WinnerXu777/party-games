@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="vendor/leaflet.css" />
   <style>
     :root {
       --bg: #122320;
@@ -51,10 +51,7 @@
       overflow-x: hidden;
     }
 
-    button, input, select {
-      font: inherit;
-      color: inherit;
-    }
+    button, input, select { font: inherit; color: inherit; }
 
     :focus-visible {
       outline: 3px solid var(--brass-bright);
@@ -69,7 +66,6 @@
       }
     }
 
-    /* Top chrome */
     .topbar {
       display: flex;
       align-items: center;
@@ -93,14 +89,9 @@
       text-decoration: none;
       font-weight: 600;
       font-size: 14px;
-      letter-spacing: 0.01em;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
-
-    .games-link:hover {
-      background: rgba(246, 239, 224, 0.15);
-      border-color: var(--brass);
-    }
+    .games-link:hover { background: rgba(246, 239, 224, 0.15); border-color: var(--brass); }
 
     .brand-mini {
       display: inline-flex;
@@ -109,10 +100,8 @@
       font-family: var(--font-display);
       font-weight: 800;
       font-size: 19px;
-      letter-spacing: -0.01em;
       color: var(--vellum);
     }
-
     .brand-mini .dot {
       width: 10px;
       height: 10px;
@@ -121,37 +110,39 @@
       box-shadow: 0 0 0 3px rgba(232, 93, 63, 0.25);
     }
 
-    .source-pill {
+    .clock-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(201, 154, 59, 0.14);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(201, 154, 59, 0.16);
       border: 1px solid var(--border);
       color: var(--brass-bright);
-      white-space: nowrap;
+      min-width: 72px;
+      justify-content: center;
+    }
+    .clock-pill.low {
+      background: rgba(232, 93, 63, 0.25);
+      border-color: var(--coral);
+      color: #ffd0c4;
     }
 
-    .source-pill.live {
-      background: rgba(58, 175, 114, 0.18);
-      border-color: rgba(88, 214, 141, 0.45);
-      color: #8ce9b3;
-    }
-
-    /* Main layout container */
     .shell {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 4px 16px 36px;
+      padding: 4px 16px 40px;
+    }
+    body.rs-room .shell {
+      padding-bottom: 116px;
     }
 
     .screen { display: none; }
     .screen.active { display: block; }
 
-    /* Cards */
     .card {
       background: var(--vellum);
       color: var(--ink);
@@ -161,22 +152,11 @@
       padding: 20px;
     }
 
-    .card-dark {
-      background: var(--bg-elev);
-      color: var(--ink-light);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      padding: 18px;
-    }
-
-    /* Setup Screen */
     .hero {
       text-align: center;
       margin: 8px auto 20px;
       max-width: 640px;
     }
-
     .hero-eyebrow {
       display: inline-flex;
       align-items: center;
@@ -188,7 +168,6 @@
       color: var(--brass-bright);
       margin-bottom: 8px;
     }
-
     .hero h1 {
       font-family: var(--font-display);
       font-weight: 800;
@@ -197,12 +176,7 @@
       margin: 0 0 10px;
       color: var(--vellum);
     }
-
-    .hero p {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 15px;
-    }
+    .hero p { margin: 0; color: var(--ink-muted); font-size: 15px; }
 
     .setup-grid {
       display: grid;
@@ -211,11 +185,8 @@
       max-width: 820px;
       margin: 0 auto;
     }
-
     @media (min-width: 760px) {
-      .setup-grid {
-        grid-template-columns: 1.15fr 0.85fr;
-      }
+      .setup-grid { grid-template-columns: 1.15fr 0.85fr; }
     }
 
     .section-title {
@@ -229,18 +200,8 @@
       gap: 8px;
     }
 
-    .player-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .player-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .player-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .player-row { display: flex; align-items: center; gap: 10px; }
 
     .pin-swatch {
       width: 18px;
@@ -263,10 +224,7 @@
       font-weight: 600;
       font-size: 15px;
     }
-
-    .text-input:focus {
-      border-color: var(--coral);
-    }
+    .text-input:focus { border-color: var(--coral); }
 
     .icon-btn {
       min-width: 44px;
@@ -281,7 +239,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .icon-btn:hover { background: #e1d4b8; }
 
     .btn {
@@ -298,30 +255,22 @@
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
     }
-
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
     .btn-primary {
       background: var(--coral);
       color: #fff;
       box-shadow: 0 8px 20px rgba(232, 93, 63, 0.32);
     }
     .btn-primary:hover:not(:disabled) { background: var(--coral-hover); }
-
-    .btn-brass {
-      background: var(--brass);
-      color: #141c19;
-    }
+    .btn-brass { background: var(--brass); color: #141c19; }
     .btn-brass:hover:not(:disabled) { background: var(--brass-bright); }
-
     .btn-ghost {
       background: transparent;
       border: 1.5px solid rgba(27, 42, 38, 0.25);
       color: var(--ink);
     }
     .btn-ghost:hover:not(:disabled) { background: rgba(27, 42, 38, 0.06); }
-
     .btn-ghost-light {
       background: rgba(246, 239, 224, 0.08);
       border: 1.5px solid var(--border);
@@ -335,7 +284,6 @@
       gap: 8px;
       margin-bottom: 16px;
     }
-
     .seg-btn {
       min-height: 44px;
       border-radius: var(--radius-sm);
@@ -345,59 +293,14 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .seg-btn.active { background: var(--ink); color: var(--vellum); border-color: var(--ink); }
 
-    .seg-btn.active {
-      background: var(--ink);
-      color: var(--vellum);
-      border-color: var(--ink);
-    }
-
-    .token-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(27, 42, 38, 0.06);
-      border: 1px dashed rgba(27, 42, 38, 0.25);
-    }
-
-    .token-box label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .token-box .hint {
-      font-size: 12px;
-      color: var(--ink-vellum-muted);
-      margin: 6px 0 0;
-    }
-
-    .token-box a {
-      color: #a33e25;
-      font-weight: 600;
-    }
-
-    .token-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .start-wrap {
-      margin-top: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* Pass Phone Gate */
     .gate-card {
       max-width: 480px;
       margin: 28px auto;
       text-align: center;
       padding: 32px 24px;
     }
-
     .gate-badge {
       display: inline-flex;
       align-items: center;
@@ -410,19 +313,9 @@
       font-weight: 700;
       margin-bottom: 14px;
     }
+    .gate-card h2 { font-family: var(--font-display); font-size: 30px; margin: 0 0 10px; }
+    .gate-card p { color: var(--ink-vellum-muted); margin: 0 0 22px; }
 
-    .gate-card h2 {
-      font-family: var(--font-display);
-      font-size: 30px;
-      margin: 0 0 10px;
-    }
-
-    .gate-card p {
-      color: var(--ink-vellum-muted);
-      margin: 0 0 22px;
-    }
-
-    /* HUD bar during play */
     .hud {
       display: flex;
       flex-wrap: wrap;
@@ -435,14 +328,7 @@
       background: var(--bg-elev);
       border: 1px solid var(--border);
     }
-
-    .hud-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
+    .hud-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .round-badge {
       font-family: var(--font-mono);
       font-size: 13px;
@@ -452,21 +338,8 @@
       background: rgba(201, 154, 59, 0.18);
       color: var(--brass-bright);
     }
-
-    .turn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .score-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .turn-pill { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .score-strip { display: flex; flex-wrap: wrap; gap: 8px; }
     .score-chip {
       display: inline-flex;
       align-items: center;
@@ -478,37 +351,36 @@
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
-
     .score-chip.active {
       background: rgba(246, 239, 224, 0.2);
       box-shadow: 0 0 0 1.5px var(--brass);
     }
+    .score-chip.done { opacity: 0.92; border: 1px solid rgba(88, 214, 141, 0.45); }
 
-    /* Dual Street View Deck */
     .views-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
       margin-bottom: 14px;
     }
-
     @media (min-width: 640px) {
-      .views-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .views-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .photo-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
     }
 
     .street-frame {
       position: relative;
-      border-radius: var(--radius);
-      overflow: hidden;
       background: var(--bg-deep);
-      border: 1px solid var(--border);
       aspect-ratio: 16 / 10;
       cursor: zoom-in;
-      group: true;
+      overflow: hidden;
     }
-
     .street-frame img {
       width: 100%;
       height: 100%;
@@ -516,95 +388,41 @@
       display: block;
       transition: transform 0.25s ease;
     }
-
-    .street-frame:hover img {
-      transform: scale(1.02);
-    }
-
-    .street-frame .frame-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(180deg, rgba(12, 24, 22, 0.55) 0%, transparent 32%, transparent 72%, rgba(12, 24, 22, 0.72) 100%);
-    }
+    .street-frame:hover img { transform: scale(1.02); }
 
     .frame-tag {
       position: absolute;
       top: 10px;
       left: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(12, 24, 22, 0.82);
+      background: rgba(12, 24, 22, 0.84);
       border: 1px solid rgba(201, 154, 59, 0.5);
       color: var(--vellum);
       font-size: 12px;
       font-weight: 700;
-      backdrop-filter: blur(4px);
     }
-
-    .compass-tag {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(12, 24, 22, 0.82);
-      border: 1px solid rgba(246, 239, 224, 0.25);
-      color: var(--brass-bright);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      backdrop-filter: blur(4px);
-    }
-
     .zoom-hint {
       position: absolute;
       bottom: 10px;
       right: 10px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(12, 24, 22, 0.78);
+      background: rgba(12, 24, 22, 0.8);
       color: var(--vellum);
       font-size: 11px;
       font-weight: 600;
     }
-
-    .credit-tag {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      max-width: 65%;
+    .photo-credit {
+      padding: 8px 12px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      border-top: 1px solid rgba(201, 154, 59, 0.18);
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 11px;
-      color: rgba(246, 239, 224, 0.8);
     }
 
-    .street-loading {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: var(--ink-muted);
-      font-size: 13px;
-      background: linear-gradient(110deg, #132623 25%, #1c3732 50%, #132623 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite linear;
-    }
-
-    @keyframes shimmer {
-      from { background-position: 200% 0; }
-      to { background-position: -200% 0; }
-    }
-
-    /* Map Panel */
     .map-panel {
       background: var(--bg-elev);
       border: 1px solid var(--border);
@@ -612,17 +430,8 @@
       overflow: hidden;
       box-shadow: var(--shadow);
     }
-
-    .map-canvas {
-      width: 100%;
-      height: 360px;
-      background: #cde2e6;
-      z-index: 1;
-    }
-
-    @media (min-width: 760px) {
-      .map-canvas { height: 420px; }
-    }
+    .map-canvas { width: 100%; height: 350px; background: #cde2e6; z-index: 1; }
+    @media (min-width: 760px) { .map-canvas { height: 410px; } }
 
     .map-footer {
       display: flex;
@@ -634,18 +443,9 @@
       background: var(--bg-deep);
       border-top: 1px solid var(--border);
     }
+    .coord-readout { font-family: var(--font-mono); font-size: 13px; color: var(--ink-muted); }
+    .coord-readout strong { color: var(--brass-bright); }
 
-    .coord-readout {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    .coord-readout strong {
-      color: var(--brass-bright);
-    }
-
-    /* Reveal Screen */
     .reveal-header {
       display: flex;
       flex-wrap: wrap;
@@ -654,20 +454,13 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-
     .reveal-place h2 {
       font-family: var(--font-display);
       font-size: clamp(24px, 4.5vw, 34px);
       margin: 0;
       color: var(--vellum);
     }
-
-    .reveal-place p {
-      margin: 2px 0 0;
-      color: var(--brass-bright);
-      font-family: var(--font-mono);
-      font-size: 13px;
-    }
+    .reveal-place p { margin: 2px 0 0; color: var(--brass-bright); font-family: var(--font-mono); font-size: 13px; }
 
     .reveal-grid {
       display: grid;
@@ -675,19 +468,9 @@
       gap: 16px;
       margin-top: 14px;
     }
+    @media (min-width: 760px) { .reveal-grid { grid-template-columns: 1.25fr 0.75fr; } }
 
-    @media (min-width: 760px) {
-      .reveal-grid {
-        grid-template-columns: 1.25fr 0.75fr;
-      }
-    }
-
-    .standings-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .standings-list { display: flex; flex-direction: column; gap: 10px; }
     .standing-row {
       display: grid;
       grid-template-columns: auto 1fr auto;
@@ -698,22 +481,12 @@
       background: #fffdf8;
       border: 1.5px solid rgba(27, 42, 38, 0.14);
     }
-
     .standing-row.closest {
       border-color: var(--brass);
       background: #fff9ea;
       box-shadow: 0 4px 14px rgba(201, 154, 59, 0.18);
     }
-
-    .standing-name {
-      font-weight: 700;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .standing-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .crown-tag {
       font-size: 11px;
       font-weight: 700;
@@ -724,36 +497,13 @@
       background: var(--brass);
       color: #141c19;
     }
+    .standing-km { font-family: var(--font-mono); font-size: 12px; color: var(--ink-vellum-muted); }
+    .standing-pts { text-align: right; font-family: var(--font-mono); }
+    .standing-pts .gain { font-weight: 700; font-size: 16px; color: var(--coral); }
+    .standing-pts .total { font-size: 12px; color: var(--ink-vellum-muted); }
 
-    .standing-km {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-vellum-muted);
-    }
-
-    .standing-pts {
-      text-align: right;
-      font-family: var(--font-mono);
-    }
-
-    .standing-pts .gain {
-      font-weight: 700;
-      font-size: 16px;
-      color: var(--coral);
-    }
-
-    .standing-pts .total {
-      font-size: 12px;
-      color: var(--ink-vellum-muted);
-    }
-
-    .mini-views {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
+    .mini-views { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .mini-views figure { margin: 0; }
     .mini-views img {
       width: 100%;
       aspect-ratio: 16 / 10;
@@ -761,28 +511,20 @@
       border-radius: 10px;
       border: 1px solid rgba(27, 42, 38, 0.18);
       cursor: zoom-in;
+      display: block;
+    }
+    .mini-views figcaption {
+      font-size: 10px;
+      color: var(--ink-vellum-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Final Over Screen */
-    .podium-card {
-      max-width: 720px;
-      margin: 12px auto;
-      text-align: center;
-    }
-
-    .podium-card h2 {
-      font-family: var(--font-display);
-      font-size: clamp(28px, 5vw, 40px);
-      margin: 6px 0 4px;
-    }
-
-    .history-list {
-      margin-top: 18px;
-      text-align: left;
-      border-top: 1px solid rgba(27, 42, 38, 0.14);
-      padding-top: 14px;
-    }
-
+    .podium-card { max-width: 720px; margin: 12px auto; text-align: center; }
+    .podium-card h2 { font-family: var(--font-display); font-size: clamp(28px, 5vw, 40px); margin: 6px 0 4px; }
+    .history-list { margin-top: 18px; text-align: left; border-top: 1px solid rgba(27, 42, 38, 0.14); padding-top: 14px; }
     .history-row {
       display: flex;
       justify-content: space-between;
@@ -792,22 +534,9 @@
       border-bottom: 1px solid rgba(27, 42, 38, 0.08);
       font-size: 14px;
     }
+    .history-row .mono { font-family: var(--font-mono); font-size: 12px; color: var(--ink-vellum-muted); }
+    .over-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
 
-    .history-row .mono {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-vellum-muted);
-    }
-
-    .over-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 22px;
-    }
-
-    /* Lightbox modal for inspecting street views */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -819,9 +548,7 @@
       justify-content: center;
       padding: 16px;
     }
-
     .lightbox.open { display: flex; }
-
     .lightbox-bar {
       width: min(100%, 1040px);
       display: flex;
@@ -830,33 +557,25 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-
     .lightbox-img-wrap {
       width: min(100%, 1040px);
-      max-height: 78vh;
+      max-height: 76vh;
       overflow: auto;
       border-radius: var(--radius);
       border: 1px solid var(--border-strong);
       background: #081210;
       text-align: center;
     }
-
-    .lightbox-img-wrap img {
-      max-width: 100%;
-      max-height: 76vh;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
+    .lightbox-img-wrap img { max-width: 100%; max-height: 74vh; object-fit: contain; display: block; margin: 0 auto; }
+    .lightbox-img-wrap.zoomed img { max-width: none; max-height: none; width: 180%; cursor: grab; }
+    .lightbox-credit {
+      width: min(100%, 1040px);
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
     }
 
-    .lightbox-img-wrap.zoomed img {
-      max-width: none;
-      max-height: none;
-      width: 180%;
-      cursor: grab;
-    }
-
-    /* Custom Leaflet markers */
     .sp-pin {
       width: 26px;
       height: 26px;
@@ -868,7 +587,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .sp-pin span {
       transform: rotate(45deg);
       color: #fff;
@@ -877,7 +595,6 @@
       font-size: 11px;
       line-height: 1;
     }
-
     .sp-target {
       width: 32px;
       height: 32px;
@@ -895,7 +612,7 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 9600;
@@ -911,7 +628,6 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
     }
-
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -919,16 +635,16 @@
   <header class="topbar">
     <a class="games-link" href="../../" aria-label="Back to all games">← Games</a>
     <div class="brand-mini"><span class="dot" aria-hidden="true"></span>Streetpin</div>
-    <div id="sourcePill" class="source-pill">Open Streets</div>
+    <div id="clockPill" class="clock-pill" aria-live="off">1:00</div>
   </header>
 
   <main class="shell">
-    <!-- SETUP SCREEN -->
+    <!-- SETUP SCREEN (pass-the-phone only) -->
     <section id="screenSetup" class="screen active" aria-label="Game setup">
       <div class="hero">
         <div class="hero-eyebrow">Dual Street View · OpenStreetMap Duel</div>
         <h1>Two streets.<br />One pin to rule the map.</h1>
-        <p>Inspect two street-level views from a mystery spot on Earth, drop your pin on the world map, and see who lands closest.</p>
+        <p>Inspect two street-level photos from a mystery spot on Earth, drop your pin on the world map, and see who lands closest.</p>
       </div>
 
       <div class="setup-grid">
@@ -951,28 +667,15 @@
             <button type="button" class="seg-btn active" data-rounds="5">5 Rounds</button>
             <button type="button" class="seg-btn" data-rounds="7">7 Rounds</button>
           </div>
-
-          <div class="token-box">
-            <label for="mlyToken">Mapillary Client Token (optional, $0)</label>
-            <div class="token-row">
-              <input id="mlyToken" class="text-input" type="password" placeholder="MLY|..." autocomplete="off" />
-              <button id="saveTokenBtn" type="button" class="icon-btn" title="Save token locally">Save</button>
-            </div>
-            <p class="hint" id="tokenStatus">
-              Leave blank to play immediately with free geotagged street photos, or paste a free token from
-              <a href="https://www.mapillary.com/dashboard/developers" target="_blank" rel="noopener">Mapillary Developers</a>
-              for live crowdsourced Street View. Saved only in this browser.
-            </p>
-          </div>
-
-          <div class="start-wrap">
-            <button id="startBtn" type="button" class="btn btn-primary" style="width:100%;">Start Expedition</button>
-          </div>
+          <p style="font-size:13px;color:var(--ink-vellum-muted);margin:0 0 18px;">
+            60 seconds per round. Within 1 km scores 5,000 points; farther away decays smoothly by distance.
+          </p>
+          <button id="startBtn" type="button" class="btn btn-primary" style="width:100%;">Start Expedition</button>
         </div>
       </div>
     </section>
 
-    <!-- PASS THE PHONE GATE -->
+    <!-- PASS THE PHONE GATE (pass-the-phone only) -->
     <section id="screenGate" class="screen" aria-label="Pass the phone">
       <div class="card gate-card">
         <div class="gate-badge" id="gateRound">ROUND 1 / 5</div>
@@ -989,31 +692,29 @@
           <span class="round-badge" id="hudRound">R1 / 5</span>
           <span class="turn-pill">
             <span id="hudDot" class="pin-swatch"></span>
-            <span id="hudTurnName">Player 1's turn</span>
+            <span id="hudTurnName">Player 1</span>
           </span>
         </div>
         <div id="hudScores" class="score-strip"></div>
       </div>
 
       <div class="views-grid" aria-label="Two street views of the mystery location">
-        <div class="street-frame" id="frameA" tabindex="0" role="button" aria-label="Inspect Street View A fullscreen">
-          <div class="street-loading" id="loadA">Fetching Street View A…</div>
-          <img id="imgA" alt="Mystery Street View A" />
-          <div class="frame-overlay"></div>
-          <span class="frame-tag">Street View A</span>
-          <span class="compass-tag" id="compassA">N 000°</span>
-          <span class="credit-tag" id="creditA"></span>
-          <span class="zoom-hint">Tap to inspect</span>
+        <div class="photo-card">
+          <div class="street-frame" id="frameA" tabindex="0" role="button" aria-label="Inspect Street View A fullscreen">
+            <img id="imgA" alt="Mystery Street View A" />
+            <span class="frame-tag">Street View A</span>
+            <span class="zoom-hint">Tap to inspect</span>
+          </div>
+          <div class="photo-credit" id="creditA"></div>
         </div>
 
-        <div class="street-frame" id="frameB" tabindex="0" role="button" aria-label="Inspect Street View B fullscreen">
-          <div class="street-loading" id="loadB">Fetching Street View B…</div>
-          <img id="imgB" alt="Mystery Street View B" />
-          <div class="frame-overlay"></div>
-          <span class="frame-tag">Street View B</span>
-          <span class="compass-tag" id="compassB">S 180°</span>
-          <span class="credit-tag" id="creditB"></span>
-          <span class="zoom-hint">Tap to inspect</span>
+        <div class="photo-card">
+          <div class="street-frame" id="frameB" tabindex="0" role="button" aria-label="Inspect Street View B fullscreen">
+            <img id="imgB" alt="Mystery Street View B" />
+            <span class="frame-tag">Street View B</span>
+            <span class="zoom-hint">Tap to inspect</span>
+          </div>
+          <div class="photo-credit" id="creditB"></div>
         </div>
       </div>
 
@@ -1050,8 +751,14 @@
           <div class="section-title"><span>This Round's Views</span></div>
           <p style="font-size:13px;color:var(--ink-vellum-muted);margin:0;">Tap either photo to inspect the street clues again.</p>
           <div class="mini-views">
-            <img id="revThumbA" alt="Revealed Street View A" tabindex="0" />
-            <img id="revThumbB" alt="Revealed Street View B" tabindex="0" />
+            <figure>
+              <img id="revThumbA" alt="Revealed Street View A" tabindex="0" />
+              <figcaption id="revCreditA"></figcaption>
+            </figure>
+            <figure>
+              <img id="revThumbB" alt="Revealed Street View B" tabindex="0" />
+              <figcaption id="revCreditB"></figcaption>
+            </figure>
           </div>
         </div>
       </div>
@@ -1061,14 +768,14 @@
     <section id="screenOver" class="screen" aria-label="Final standings">
       <div class="card podium-card">
         <div class="gate-badge">EXPEDITION COMPLETE</div>
-        <h2 id="overWinner">Maya wins!</h2>
-        <p id="overSub" style="color:var(--ink-vellum-muted);margin:0 0 18px;">Sharpest eyes on the atlas.</p>
+        <h2 id="overWinner">Winner!</h2>
+        <p id="overSub" style="color:var(--ink-vellum-muted);margin:0 0 18px;"></p>
         <div id="overStandings" class="standings-list" style="text-align:left;"></div>
         <div class="history-list">
           <div class="section-title" style="font-size:16px;margin-bottom:6px;"><span>Expedition Log</span></div>
           <div id="overHistory"></div>
         </div>
-        <div class="over-actions">
+        <div id="overActions" class="over-actions">
           <button id="playAgainBtn" type="button" class="btn btn-primary">Play Again</button>
           <button id="backSetupBtn" type="button" class="btn btn-ghost">Change Players</button>
         </div>
@@ -1076,7 +783,7 @@
     </section>
   </main>
 
-  <!-- LIGHTBOX FOR FULLSCREEN STREET INSPECTION -->
+  <!-- LIGHTBOX -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Street view inspector">
     <div class="lightbox-bar">
       <span id="lightboxLabel" style="font-weight:700;color:var(--vellum);">Street View A</span>
@@ -1088,46 +795,38 @@
     <div id="lightboxWrap" class="lightbox-img-wrap">
       <img id="lightboxImg" alt="Expanded street view" />
     </div>
+    <div id="lightboxCredit" class="lightbox-credit"></div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="../../platform/transport.js"></script>
+  <script src="../../platform/lang.js"></script>
+  <script src="../../platform/room-shell.js"></script>
+  <script src="vendor/leaflet.js"></script>
+  <script src="content/spots.js"></script>
+  <script src="engine.js"></script>
   <script>
     (function () {
       "use strict";
 
+      const STR = {
+        tapMap: "Tap anywhere on the map to drop your pin",
+        pinPlaced: "Pin placed:",
+        lockedWaiting: "Pin locked! Waiting for other players…",
+        lockPin: "Lock In Pin",
+        pinnedBtn: "Pin Locked ✓",
+        nextRound: "Next Round →",
+        finalStandings: "Final Standings →",
+        waitingHost: "Waiting for {name}…",
+        closestPin: "Closest Pin",
+        noPin: "No pin (time up)",
+        passFirst: "You're up first. Inspect both Street Views and drop your pin.",
+        passNext: "Previous pins are hidden. Ready to place your pin, {name}?",
+        showViews: "I'm {name} — Show Street Views"
+      };
+
       const PIN_COLORS = ["#E85D3F", "#2E86AB", "#2A9D8F", "#9B5DE5", "#E9A03B", "#D84A7F"];
-      const TOKEN_KEY = "streetpin_mapillary_token_v1";
-
-      const FALLBACK_ZONES = [
-        { id: "kyoto", label: "Kyoto, Japan", region: "East Asia", lat: 35.0037, lng: 135.7785, bbox: [135.74, 34.97, 135.81, 35.03] },
-        { id: "lisbon", label: "Lisbon, Portugal", region: "Europe", lat: 38.7139, lng: -9.1394, bbox: [-9.17, 38.69, -9.11, 38.74] },
-        { id: "reykjavik", label: "Reykjavik, Iceland", region: "Europe", lat: 64.1466, lng: -21.9426, bbox: [-21.97, 64.12, -21.90, 64.16] },
-        { id: "marrakech", label: "Marrakech, Morocco", region: "Africa", lat: 31.6295, lng: -7.9811, bbox: [-8.01, 31.61, -7.95, 31.65] },
-        { id: "buenosaires", label: "Buenos Aires, Argentina", region: "South America", lat: -34.6037, lng: -58.3816, bbox: [-58.41, -34.63, -58.35, -34.58] },
-        { id: "vancouver", label: "Vancouver, Canada", region: "North America", lat: 49.2827, lng: -123.1207, bbox: [-123.15, 49.26, -123.09, 49.30] },
-        { id: "capetown", label: "Cape Town, South Africa", region: "Africa", lat: -33.9249, lng: 18.4241, bbox: [18.39, -33.95, 18.46, -33.90] },
-        { id: "sydney", label: "Sydney, Australia", region: "Oceania", lat: -33.8688, lng: 151.2093, bbox: [151.18, -33.89, 151.24, -33.84] }
-      ];
-
-      let zones = FALLBACK_ZONES.slice();
-      let setupPlayers = [
-        { name: "Player 1", color: PIN_COLORS[0] },
-        { name: "Player 2", color: PIN_COLORS[1] }
-      ];
-      let selectedRounds = 5;
-      let mlyToken = "";
-
-      // Active match state
-      let state = null;
-      let guessMap = null;
-      let guessMarker = null;
-      let pendingGuess = null;
-      let revealMap = null;
-      let revealLayer = null;
-
-      // DOM helpers
       const $ = id => document.getElementById(id);
       const screens = {
         setup: $("screenSetup"),
@@ -1137,9 +836,31 @@
         over: $("screenOver")
       };
 
+      let setupPlayers = [
+        { name: "Player 1", color: PIN_COLORS[0] },
+        { name: "Player 2", color: PIN_COLORS[1] }
+      ];
+      let selectedRounds = 5;
+
+      let theGame = null;
+      let localSeat = 0;         // active seat in pass-the-phone mode
+      let gateShown = false;     // pass-the-phone hand-off gate state
+      let lastRoundRendered = -1;
+      let lastRevealKey = "";
+
+      let guessMap = null;
+      let guessMarker = null;
+      let pendingGuess = null;
+      let revealMap = null;
+      let revealLayer = null;
+
+      // Local countdown timer (pass-the-phone only; server handles room clock)
+      let localDeadlineEnd = 0;
+      let localDeadlineKey = "";
+      let localTimerId = null;
+
       function showScreen(name) {
         Object.keys(screens).forEach(k => screens[k].classList.toggle("active", k === name));
-        window.scrollTo({ top: 0, behavior: "instant" });
       }
 
       let toastTimer = null;
@@ -1151,32 +872,11 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
       }
 
-      function compassLabel(deg) {
-        if (typeof deg !== "number" || Number.isNaN(deg)) return "COMPASS —";
-        const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-        const norm = ((Math.round(deg) % 360) + 360) % 360;
-        const dir = dirs[Math.round(norm / 45) % 8];
-        return `${dir} ${String(norm).padStart(3, "0")}°`;
-      }
-
-      function haversineKm(lat1, lon1, lat2, lon2) {
-        const R = 6371;
-        const toRad = d => (d * Math.PI) / 180;
-        const dLat = toRad(lat2 - lat1);
-        const dLon = toRad(lon2 - lon1);
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      }
-
-      function scoreForKm(km) {
-        if (km <= 1) return 5000;
-        return Math.max(0, Math.round(5000 * Math.exp(-km / 2000)));
-      }
-
       function fmtKm(km) {
-        if (km < 1) return `${Math.round(km * 1000)} m`;
-        if (km < 100) return `${km.toFixed(1)} km`;
-        return `${Math.round(km).toLocaleString()} km`;
+        if (km === null || km === undefined) return STR.noPin;
+        if (km < 1) return `${Math.round(km * 1000)} m away`;
+        if (km < 100) return `${km.toFixed(1)} km away`;
+        return `${Math.round(km).toLocaleString()} km away`;
       }
 
       function fmtCoords(lat, lng) {
@@ -1185,150 +885,20 @@
         return `${Math.abs(lat).toFixed(4)}° ${ns}, ${Math.abs(lng).toFixed(4)}° ${ew}`;
       }
 
-      function shuffle(arr) {
-        const a = arr.slice();
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
+      function fmtCredit(ph) {
+        if (!ph) return "";
+        return `Photo: ${ph.author || "Contributor"} · ${ph.license || "CC BY-SA"} (${ph.source || "Wikimedia Commons"})`;
       }
 
-      // Procedural fallback SVG postcard if offline or API blocked
-      function makeFallbackStreetSvg(zone, viewIdx, compass) {
-        const skyPalettes = [
-          ["#3d6b7d", "#d8b48a"],
-          ["#2b4c5e", "#e59866"],
-          ["#4c7785", "#f0d3a2"],
-          ["#2e5563", "#c99a5b"]
-        ];
-        const pal = skyPalettes[(zone.id.charCodeAt(0) + viewIdx) % skyPalettes.length];
-        const latSign = zone.lat >= 0 ? "Northern Hemisphere" : "Southern Hemisphere";
-        const sunHint = Math.abs(zone.lat) > 50 ? "High-latitude low sun" : Math.abs(zone.lat) < 23 ? "Tropical daylight" : "Temperate sun angle";
+      function makeFallbackSvg(label) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
-          <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${pal[0]}"/>
-              <stop offset="100%" stop-color="${pal[1]}"/>
-            </linearGradient>
-          </defs>
-          <rect width="800" height="500" fill="url(#sky)"/>
-          <polygon points="0,310 260,250 520,285 800,230 800,500 0,500" fill="#203632"/>
-          <polygon points="290,500 375,305 425,305 510,500" fill="#3a4543"/>
-          <line x1="400" y1="315" x2="400" y2="495" stroke="#e6bc5c" stroke-width="6" stroke-dasharray="18 16"/>
-          <rect x="65" y="195" width="130" height="170" rx="6" fill="#2b3f3b" opacity="0.9"/>
-          <rect x="605" y="175" width="145" height="190" rx="6" fill="#253935" opacity="0.9"/>
-          <text x="400" y="128" text-anchor="middle" fill="#f6efe0" font-family="Georgia,serif" font-size="28" font-weight="700">Field Sketch · View ${viewIdx === 0 ? "A" : "B"}</text>
-          <text x="400" y="162" text-anchor="middle" fill="#f6efe0" opacity="0.88" font-family="monospace" font-size="16">${zone.region} · ${latSign} · ${sunHint}</text>
-          <text x="400" y="190" text-anchor="middle" fill="#e6bc5c" font-family="monospace" font-size="14">Bearing ${compassLabel(compass)} (offline fallback)</text>
+          <rect width="800" height="500" fill="#19312d"/>
+          <text x="400" y="245" text-anchor="middle" fill="#f6efe0" font-family="Georgia,serif" font-size="26">${label}</text>
+          <text x="400" y="280" text-anchor="middle" fill="#9eb3ab" font-family="monospace" font-size="14">Image unavailable offline</text>
         </svg>`;
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       }
 
-      // Fetch 2 street views from Mapillary API v4
-      async function fetchMapillaryPair(zone, token) {
-        const [w, s, e, n] = zone.bbox;
-        const url = `https://graph.mapillary.com/images?fields=id,thumb_1024_url,thumb_2048_url,computed_geometry,geometry,compass_angle,is_pano&bbox=${w},${s},${e},${n}&limit=25&access_token=${encodeURIComponent(token)}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Mapillary HTTP ${res.status}`);
-        const json = await res.json();
-        const items = (json.data || []).filter(it => (it.thumb_1024_url || it.thumb_2048_url) && (it.computed_geometry || it.geometry));
-        if (items.length < 2) throw new Error("Not enough Mapillary frames in zone");
-
-        // Pick a primary frame and a second distinct frame nearby
-        const first = items[Math.floor(Math.random() * items.length)];
-        const c1 = (first.computed_geometry || first.geometry).coordinates; // [lng, lat]
-        const others = items.filter(it => it.id !== first.id);
-        // Prefer a frame at least ~50m away or with a different compass angle
-        others.sort((a, b) => {
-          const da = Math.abs((a.compass_angle || 0) - (first.compass_angle || 0));
-          const db = Math.abs((b.compass_angle || 0) - (first.compass_angle || 0));
-          return db - da;
-        });
-        const second = others[Math.floor(Math.random() * Math.min(5, others.length))];
-        return {
-          source: "mapillary",
-          target: { lat: c1[1], lng: c1[0], label: zone.label, region: zone.region },
-          views: [
-            {
-              id: first.id,
-              label: "View A",
-              compass: typeof first.compass_angle === "number" ? first.compass_angle : 45,
-              isPano: !!first.is_pano,
-              url: first.thumb_1024_url || first.thumb_2048_url,
-              credit: "Mapillary · CC BY-SA"
-            },
-            {
-              id: second.id,
-              label: "View B",
-              compass: typeof second.compass_angle === "number" ? second.compass_angle : 225,
-              isPano: !!second.is_pano,
-              url: second.thumb_1024_url || second.thumb_2048_url,
-              credit: "Mapillary · CC BY-SA"
-            }
-          ]
-        };
-      }
-
-      // Zero-token fallback: Wikimedia Commons GeoSearch API (geotagged real-world photos)
-      async function fetchWikimediaPair(zone) {
-        const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${zone.lat}|${zone.lng}&ggsradius=2500&ggsnamespace=6&ggslimit=24&prop=imageinfo|coordinates&iiprop=url|mime&iiurlwidth=1024&format=json&origin=*`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Wikimedia HTTP ${res.status}`);
-        const json = await res.json();
-        const pages = Object.values((json.query && json.query.pages) || {});
-        const photos = pages.filter(p => {
-          const info = p.imageinfo && p.imageinfo[0];
-          if (!info || !info.thumburl) return false;
-          if (!/^image\/(jpeg|webp|png)$/i.test(info.mime || "")) return false;
-          const t = (p.title || "").toLowerCase();
-          if (/(map|logo|flag|coat_of_arms|plan|diagram|stamp|portrait|plaque|menu)/i.test(t)) return false;
-          return true;
-        });
-        if (photos.length < 2) throw new Error("Not enough geotagged photos");
-        const picked = shuffle(photos).slice(0, 2);
-        const coord = (picked[0].coordinates && picked[0].coordinates[0]) || { lat: zone.lat, lon: zone.lng };
-        return {
-          source: "wikimedia",
-          target: { lat: coord.lat, lng: coord.lon, label: zone.label, region: zone.region },
-          views: picked.map((p, idx) => ({
-            id: String(p.pageid),
-            label: idx === 0 ? "View A" : "View B",
-            compass: Math.floor(Math.random() * 360),
-            isPano: false,
-            url: p.imageinfo[0].thumburl,
-            credit: "Wikimedia Commons"
-          }))
-        };
-      }
-
-      async function loadRoundViews(zone) {
-        if (mlyToken) {
-          try {
-            return await fetchMapillaryPair(zone, mlyToken);
-          } catch (err) {
-            console.warn("Mapillary fetch failed, trying Wikimedia fallback:", err);
-            showToast("Mapillary unavailable for zone — using Open Streets");
-          }
-        }
-        try {
-          return await fetchWikimediaPair(zone);
-        } catch (err) {
-          console.warn("Wikimedia fetch failed, using offline field sketch:", err);
-          const cA = Math.floor(Math.random() * 360);
-          const cB = (cA + 165) % 360;
-          return {
-            source: "offline",
-            target: { lat: zone.lat, lng: zone.lng, label: zone.label, region: zone.region },
-            views: [
-              { id: `${zone.id}-a`, label: "View A", compass: cA, isPano: false, url: makeFallbackStreetSvg(zone, 0, cA), credit: "Offline Field Sketch" },
-              { id: `${zone.id}-b`, label: "View B", compass: cB, isPano: false, url: makeFallbackStreetSvg(zone, 1, cB), credit: "Offline Field Sketch" }
-            ]
-          };
-        }
-      }
-
-      // Leaflet tile layer using standard OpenStreetMap tiles (no API key required)
       function addTileLayer(map) {
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -1354,7 +924,41 @@
         });
       }
 
-      // Setup UI
+      function stopLocalClock() {
+        if (localTimerId) { clearInterval(localTimerId); localTimerId = null; }
+        localDeadlineKey = "";
+        localDeadlineEnd = 0;
+      }
+
+      function syncLocalClock(v) {
+        const pill = $("clockPill");
+        if (!theGame || theGame.isRoom || v.phase !== "guess") {
+          stopLocalClock();
+          pill.style.display = theGame && theGame.isRoom ? "none" : "inline-flex";
+          pill.textContent = v.phase === "guess" ? "1:00" : "—";
+          pill.classList.remove("low");
+          return;
+        }
+        pill.style.display = "inline-flex";
+        const key = `r${v.round}:s${localSeat}`;
+        if (localDeadlineKey !== key) {
+          stopLocalClock();
+          localDeadlineKey = key;
+          localDeadlineEnd = Date.now() + 60000;
+          const tick = () => {
+            const left = Math.max(0, Math.ceil((localDeadlineEnd - Date.now()) / 1000));
+            pill.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+            pill.classList.toggle("low", left <= 10);
+            if (left <= 0) {
+              stopLocalClock();
+              try { theGame.act(null, { type: "timeUp" }); } catch (e) {}
+            }
+          };
+          tick();
+          localTimerId = setInterval(tick, 500);
+        }
+      }
+
       function renderSetupPlayers() {
         const list = $("playerList");
         list.innerHTML = "";
@@ -1366,273 +970,235 @@
             <input class="text-input" type="text" maxlength="18" value="${p.name.replace(/"/g, "&quot;")}" aria-label="Player ${idx + 1} name" />
             ${setupPlayers.length > 2 ? `<button type="button" class="icon-btn" aria-label="Remove player ${idx + 1}">✕</button>` : ""}
           `;
-          const inp = row.querySelector("input");
-          inp.addEventListener("input", e => { setupPlayers[idx].name = e.target.value; });
+          row.querySelector("input").addEventListener("input", e => { setupPlayers[idx].name = e.target.value; });
           const del = row.querySelector("button");
-          if (del) {
-            del.addEventListener("click", () => {
-              setupPlayers.splice(idx, 1);
-              renderSetupPlayers();
-            });
-          }
+          if (del) del.addEventListener("click", () => { setupPlayers.splice(idx, 1); renderSetupPlayers(); });
           list.appendChild(row);
         });
         $("addPlayerBtn").disabled = setupPlayers.length >= 6;
       }
 
-      function updateTokenPill() {
-        const pill = $("sourcePill");
-        if (mlyToken) {
-          pill.textContent = "Mapillary Live";
-          pill.classList.add("live");
-        } else {
-          pill.textContent = "Open Streets";
-          pill.classList.remove("live");
+      function activeSeatForView() {
+        if (!theGame) return 0;
+        if (theGame.isRoom) return theGame.me;
+        return localSeat;
+      }
+
+      function ensureGuessMap() {
+        if (guessMap) return;
+        guessMap = L.map("guessMap", { worldCopyJump: true, minZoom: 2 }).setView([20, 10], 2);
+        addTileLayer(guessMap);
+        guessMap.on("click", e => {
+          if (!theGame) return;
+          const seat = activeSeatForView();
+          const v = theGame.view(seat);
+          if (v.phase !== "guess" || v.myPin) return;
+          const lat = e.latlng.lat;
+          const lng = ((((e.latlng.lng + 180) % 360) + 360) % 360) - 180;
+          pendingGuess = { lat, lng };
+          const color = (v.colors && v.colors[seat]) || PIN_COLORS[seat % PIN_COLORS.length];
+          const initial = (v.names[seat] || "P").charAt(0).toUpperCase();
+          const icon = makePinIcon(color, initial);
+          if (!guessMarker) guessMarker = L.marker([lat, lng], { icon }).addTo(guessMap);
+          else guessMarker.setLatLng([lat, lng]).setIcon(icon);
+          $("coordReadout").innerHTML = `${STR.pinPlaced} <strong>${fmtCoords(lat, lng)}</strong>`;
+          $("lockPinBtn").disabled = false;
+        });
+      }
+
+      function setPhoto(imgEl, creditEl, photo, fallbackLabel) {
+        if (!photo) return;
+        creditEl.textContent = fmtCredit(photo);
+        if (imgEl.dataset.src !== photo.url) {
+          imgEl.dataset.src = photo.url;
+          imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = makeFallbackSvg(fallbackLabel); };
+          imgEl.src = photo.url;
         }
       }
 
-      // Start a match
-      async function startMatch() {
-        const cleanPlayers = setupPlayers.map((p, i) => ({
-          seat: i,
-          name: (p.name || "").trim() || `Player ${i + 1}`,
-          color: p.color,
-          score: 0,
-          totalKm: 0,
-          roundWins: 0
-        }));
-        const deck = shuffle(zones).slice(0, selectedRounds);
-        state = {
-          round: 0,
-          totalRounds: deck.length,
-          deck,
-          players: cleanPlayers,
-          turn: 0,
-          currentData: null,
-          guesses: [],
-          history: []
-        };
-        await beginRound();
-      }
+      function render() {
+        if (!theGame) {
+          showScreen("setup");
+          $("clockPill").textContent = "1:00";
+          return;
+        }
 
-      async function beginRound() {
-        state.turn = 0;
-        state.guesses = [];
-        state.currentData = null;
-        const zone = state.deck[state.round];
-        // Pre-fetch in background while showing pass-the-phone gate
-        const dataPromise = loadRoundViews(zone);
-        state.currentDataPromise = dataPromise;
-        dataPromise.then(d => { state.currentData = d; });
-        openGate();
-      }
-
-      function openGate() {
-        const p = state.players[state.turn];
-        $("gateRound").textContent = `ROUND ${state.round + 1} / ${state.totalRounds}`;
-        $("gateTitle").textContent = `Pass to ${p.name}`;
-        $("gateSub").textContent = state.turn === 0
-          ? "You're up first. Inspect both Street Views and drop your pin."
-          : `Previous pins are hidden. Ready to place your pin, ${p.name}?`;
-        $("gateReadyBtn").textContent = `I'm ${p.name} — Show Street Views`;
-        showScreen("gate");
-      }
-
-      async function openGuessScreen() {
-        const p = state.players[state.turn];
-        pendingGuess = null;
-        $("hudRound").textContent = `R${state.round + 1} / ${state.totalRounds}`;
-        $("hudDot").style.background = p.color;
-        $("hudTurnName").textContent = `${p.name}'s turn`;
-        $("coordReadout").textContent = "Tap anywhere on the map to drop your pin";
-        $("lockPinBtn").disabled = true;
-
-        $("hudScores").innerHTML = state.players.map(pl => `
-          <span class="score-chip ${pl.seat === p.seat ? "active" : ""}">
-            <span class="pin-swatch" style="width:10px;height:10px;flex-basis:10px;background:${pl.color};border-width:1.5px;"></span>
-            ${pl.name}: ${pl.score.toLocaleString()}
-          </span>
-        `).join("");
-
-        // Show loading state on street frames if still fetching
-        $("loadA").style.display = "flex";
-        $("loadB").style.display = "flex";
-        $("imgA").removeAttribute("src");
-        $("imgB").removeAttribute("src");
-
-        showScreen("guess");
-
-        // Init or reset Leaflet guess map
-        if (!guessMap) {
-          guessMap = L.map("guessMap", { worldCopyJump: true, minZoom: 2 }).setView([20, 10], 2);
-          addTileLayer(guessMap);
-          guessMap.on("click", e => {
-            const activePlayer = state.players[state.turn];
-            const lat = e.latlng.lat;
-            const lng = ((((e.latlng.lng + 180) % 360) + 360) % 360) - 180;
-            pendingGuess = { lat, lng };
-            const icon = makePinIcon(activePlayer.color, activePlayer.name.charAt(0).toUpperCase());
-            if (!guessMarker) {
-              guessMarker = L.marker([lat, lng], { icon }).addTo(guessMap);
-            } else {
-              guessMarker.setLatLng([lat, lng]).setIcon(icon);
+        // In pass-the-phone mode, advance localSeat to the first unanswered player
+        if (!theGame.isRoom) {
+          const pub = theGame.view(0);
+          if (pub.phase === "guess") {
+            const nextUnanswered = pub.answered.findIndex(done => !done);
+            if (nextUnanswered !== -1 && nextUnanswered !== localSeat) {
+              localSeat = nextUnanswered;
+              gateShown = true;
+              pendingGuess = null;
             }
-            $("coordReadout").innerHTML = `Pin placed: <strong>${fmtCoords(lat, lng)}</strong>`;
-            $("lockPinBtn").disabled = false;
-          });
-        } else {
-          if (guessMarker) {
-            guessMap.removeLayer(guessMarker);
-            guessMarker = null;
-          }
-          guessMap.setView([20, 10], 2);
-        }
-        setTimeout(() => guessMap.invalidateSize(), 60);
-
-        const data = state.currentData || await state.currentDataPromise;
-        state.currentData = data;
-        populateStreetFrame("A", data.views[0], state.deck[state.round], 0);
-        populateStreetFrame("B", data.views[1], state.deck[state.round], 1);
-      }
-
-      function populateStreetFrame(letter, view, zone, idx) {
-        const img = $("img" + letter);
-        const load = $("load" + letter);
-        $("compass" + letter).textContent = compassLabel(view.compass);
-        $("credit" + letter).textContent = view.credit || "";
-
-        img.onload = () => { load.style.display = "none"; };
-        img.onerror = () => {
-          img.onerror = null;
-          img.src = makeFallbackStreetSvg(zone, idx, view.compass);
-          $("credit" + letter).textContent = "Field Sketch";
-          load.style.display = "none";
-        };
-        img.src = view.url;
-      }
-
-      function lockInPin() {
-        if (!pendingGuess || !state.currentData) return;
-        const p = state.players[state.turn];
-        const t = state.currentData.target;
-        const km = haversineKm(pendingGuess.lat, pendingGuess.lng, t.lat, t.lng);
-        const points = scoreForKm(km);
-
-        state.guesses.push({
-          seat: p.seat,
-          lat: pendingGuess.lat,
-          lng: pendingGuess.lng,
-          km,
-          points
-        });
-
-        if (state.turn + 1 < state.players.length) {
-          state.turn += 1;
-          openGate();
-        } else {
-          openRevealScreen();
-        }
-      }
-
-      function openRevealScreen() {
-        const data = state.currentData;
-        const t = data.target;
-        const sorted = state.guesses.slice().sort((a, b) => a.km - b.km);
-        const bestKm = sorted[0].km;
-
-        sorted.forEach(g => {
-          g.closest = Math.abs(g.km - bestKm) < 0.05;
-          const pl = state.players[g.seat];
-          pl.score += g.points;
-          pl.totalKm += g.km;
-          if (g.closest) pl.roundWins += 1;
-        });
-
-        state.history.push({
-          round: state.round + 1,
-          label: t.label,
-          winnerSeat: sorted[0].seat,
-          bestKm
-        });
-
-        $("revealTitle").textContent = t.label;
-        $("revealMeta").textContent = `${t.region} · ${fmtCoords(t.lat, t.lng)}`;
-        $("nextRoundBtn").textContent = state.round + 1 >= state.totalRounds ? "Final Standings →" : "Next Round →";
-
-        $("revealStandings").innerHTML = sorted.map((g, rank) => {
-          const pl = state.players[g.seat];
-          return `
-            <div class="standing-row ${g.closest ? "closest" : ""}">
-              <span class="pin-swatch" style="background:${pl.color};"></span>
-              <div>
-                <div class="standing-name">
-                  <span>#${rank + 1} ${pl.name}</span>
-                  ${g.closest ? `<span class="crown-tag">Closest Pin</span>` : ""}
-                </div>
-                <div class="standing-km">${fmtKm(g.km)} away</div>
-              </div>
-              <div class="standing-pts">
-                <div class="gain">+${g.points.toLocaleString()}</div>
-                <div class="total">${pl.score.toLocaleString()} pts</div>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        $("revThumbA").src = $("imgA").src;
-        $("revThumbB").src = $("imgB").src;
-
-        showScreen("reveal");
-
-        if (!revealMap) {
-          revealMap = L.map("revealMap", { worldCopyJump: true, minZoom: 2 }).setView([t.lat, t.lng], 4);
-          addTileLayer(revealMap);
-          revealLayer = L.layerGroup().addTo(revealMap);
-        } else {
-          revealLayer.clearLayers();
-        }
-
-        const boundsPts = [[t.lat, t.lng]];
-        L.marker([t.lat, t.lng], { icon: makeTargetIcon() })
-          .bindPopup(`<strong>${t.label}</strong><br/>Actual location`)
-          .addTo(revealLayer);
-
-        sorted.forEach(g => {
-          const pl = state.players[g.seat];
-          boundsPts.push([g.lat, g.lng]);
-          L.polyline([[g.lat, g.lng], [t.lat, t.lng]], {
-            color: pl.color,
-            weight: 3,
-            dashArray: "7 7",
-            opacity: 0.9
-          }).addTo(revealLayer);
-          L.marker([g.lat, g.lng], { icon: makePinIcon(pl.color, pl.name.charAt(0).toUpperCase()) })
-            .bindPopup(`<strong>${pl.name}</strong><br/>${fmtKm(g.km)} away (+${g.points.toLocaleString()} pts)`)
-            .addTo(revealLayer);
-        });
-
-        setTimeout(() => {
-          revealMap.invalidateSize();
-          if (boundsPts.length > 1) {
-            revealMap.fitBounds(boundsPts, { padding: [46, 46], maxZoom: 12 });
           } else {
-            revealMap.setView([t.lat, t.lng], 5);
+            gateShown = false;
           }
-        }, 70);
-      }
+        }
 
-      function openOverScreen() {
-        const ranked = state.players.slice().sort((a, b) => b.score - a.score || a.totalKm - b.totalKm);
-        const topScore = ranked[0].score;
-        const winners = ranked.filter(p => p.score === topScore);
-        $("overWinner").textContent = winners.length === 1
-          ? `${winners[0].name} wins!`
-          : `Tie: ${winners.map(w => w.name).join(" & ")}!`;
-        $("overSub").textContent = `${state.totalRounds} rounds across the globe`;
+        const seat = activeSeatForView();
+        const v = theGame.view(seat);
 
-        $("overStandings").innerHTML = ranked.map((pl, idx) => {
-          const avgKm = pl.totalKm / state.totalRounds;
-          return `
+        if (v.phase === "guess") {
+          // Pass-the-phone privacy gate
+          if (!theGame.isRoom && gateShown) {
+            stopLocalClock();
+            const nm = v.names[seat];
+            $("gateRound").textContent = `ROUND ${v.round + 1} / ${v.totalRounds}`;
+            $("gateTitle").textContent = `Pass to ${nm}`;
+            $("gateSub").textContent = seat === 0 ? STR.passFirst : STR.passNext.replace("{name}", nm);
+            $("gateReadyBtn").textContent = STR.showViews.replace("{name}", nm);
+            showScreen("gate");
+            return;
+          }
+
+          syncLocalClock(v);
+          const color = (v.colors && v.colors[seat]) || PIN_COLORS[seat % PIN_COLORS.length];
+          $("hudRound").textContent = `R${v.round + 1} / ${v.totalRounds}`;
+          $("hudDot").style.background = color;
+          $("hudTurnName").textContent = theGame.isRoom ? v.names[seat] : `${v.names[seat]}'s turn`;
+          $("hudScores").innerHTML = v.names.map((nm, i) => `
+            <span class="score-chip ${i === seat ? "active" : ""} ${v.answered[i] ? "done" : ""}">
+              <span class="pin-swatch" style="width:10px;height:10px;flex-basis:10px;background:${(v.colors && v.colors[i]) || PIN_COLORS[i % PIN_COLORS.length]};border-width:1.5px;"></span>
+              ${nm}: ${v.scores[i].toLocaleString()}${v.answered[i] ? " ✓" : ""}
+            </span>
+          `).join("");
+
+          setPhoto($("imgA"), $("creditA"), v.photos[0], "Street View A");
+          setPhoto($("imgB"), $("creditB"), v.photos[1], "Street View B");
+
+          showScreen("guess");
+          ensureGuessMap();
+
+          const roundKey = `${v.round}:${seat}`;
+          if (lastRoundRendered !== roundKey) {
+            lastRoundRendered = roundKey;
+            pendingGuess = null;
+            if (guessMarker) { guessMap.removeLayer(guessMarker); guessMarker = null; }
+            guessMap.setView([20, 10], 2);
+          }
+
+          if (v.myPin) {
+            const initial = (v.names[seat] || "P").charAt(0).toUpperCase();
+            const icon = makePinIcon(color, initial);
+            if (!guessMarker) guessMarker = L.marker([v.myPin.lat, v.myPin.lng], { icon }).addTo(guessMap);
+            else guessMarker.setLatLng([v.myPin.lat, v.myPin.lng]).setIcon(icon);
+            const waitingCount = v.answered.filter(x => !x).length;
+            $("coordReadout").textContent = `${STR.lockedWaiting} (${v.n - waitingCount}/${v.n} ready)`;
+            $("lockPinBtn").textContent = STR.pinnedBtn;
+            $("lockPinBtn").disabled = true;
+          } else {
+            $("lockPinBtn").textContent = STR.lockPin;
+            if (pendingGuess) {
+              $("coordReadout").innerHTML = `${STR.pinPlaced} <strong>${fmtCoords(pendingGuess.lat, pendingGuess.lng)}</strong>`;
+              $("lockPinBtn").disabled = false;
+            } else {
+              $("coordReadout").textContent = STR.tapMap;
+              $("lockPinBtn").disabled = true;
+            }
+          }
+          setTimeout(() => guessMap.invalidateSize(), 60);
+          return;
+        }
+
+        if (v.phase === "reveal" && v.lastReveal) {
+          syncLocalClock(v);
+          const rev = v.lastReveal;
+          const t = rev.target;
+          $("revealTitle").textContent = t.label;
+          $("revealMeta").textContent = `${t.region} · ${fmtCoords(t.lat, t.lng)}`;
+
+          const canAdvance = !theGame.isRoom || seat === 0;
+          const nextBtn = $("nextRoundBtn");
+          nextBtn.disabled = !canAdvance;
+          nextBtn.textContent = canAdvance
+            ? (v.round + 1 >= v.totalRounds ? STR.finalStandings : STR.nextRound)
+            : STR.waitingHost.replace("{name}", v.names[0]);
+
+          $("revealStandings").innerHTML = rev.guesses.map((g, rank) => {
+            const nm = v.names[g.seat];
+            const col = (v.colors && v.colors[g.seat]) || PIN_COLORS[g.seat % PIN_COLORS.length];
+            return `
+              <div class="standing-row ${g.closest ? "closest" : ""}">
+                <span class="pin-swatch" style="background:${col};"></span>
+                <div>
+                  <div class="standing-name">
+                    <span>#${rank + 1} ${nm}</span>
+                    ${g.closest ? `<span class="crown-tag">${STR.closestPin}</span>` : ""}
+                  </div>
+                  <div class="standing-km">${fmtKm(g.km)}</div>
+                </div>
+                <div class="standing-pts">
+                  <div class="gain">+${g.points.toLocaleString()}</div>
+                  <div class="total">${v.scores[g.seat].toLocaleString()} pts</div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          setPhoto($("revThumbA"), $("revCreditA"), rev.photos[0], "Street View A");
+          setPhoto($("revThumbB"), $("revCreditB"), rev.photos[1], "Street View B");
+
+          showScreen("reveal");
+
+          const revKey = `rev:${rev.round}:${t.lat}:${t.lng}`;
+          if (!revealMap) {
+            revealMap = L.map("revealMap", { worldCopyJump: true, minZoom: 2 }).setView([t.lat, t.lng], 4);
+            addTileLayer(revealMap);
+            revealLayer = L.layerGroup().addTo(revealMap);
+          }
+          if (lastRevealKey !== revKey) {
+            lastRevealKey = revKey;
+            revealLayer.clearLayers();
+            const boundsPts = [[t.lat, t.lng]];
+            L.marker([t.lat, t.lng], { icon: makeTargetIcon() })
+              .bindPopup(`<strong>${t.label}</strong><br/>Actual location`)
+              .addTo(revealLayer);
+
+            rev.guesses.forEach(g => {
+              if (g.lat === null || g.lng === null) return;
+              const nm = v.names[g.seat];
+              const col = (v.colors && v.colors[g.seat]) || PIN_COLORS[g.seat % PIN_COLORS.length];
+              boundsPts.push([g.lat, g.lng]);
+              L.polyline([[g.lat, g.lng], [t.lat, t.lng]], {
+                color: col, weight: 3, dashArray: "7 7", opacity: 0.9
+              }).addTo(revealLayer);
+              L.marker([g.lat, g.lng], { icon: makePinIcon(col, nm.charAt(0).toUpperCase()) })
+                .bindPopup(`<strong>${nm}</strong><br/>${fmtKm(g.km)} (+${g.points.toLocaleString()} pts)`)
+                .addTo(revealLayer);
+            });
+
+            setTimeout(() => {
+              revealMap.invalidateSize();
+              if (boundsPts.length > 1) revealMap.fitBounds(boundsPts, { padding: [46, 46], maxZoom: 12 });
+              else revealMap.setView([t.lat, t.lng], 5);
+            }, 70);
+          } else {
+            setTimeout(() => revealMap.invalidateSize(), 60);
+          }
+          return;
+        }
+
+        if (v.phase === "over") {
+          syncLocalClock(v);
+          const ranked = v.names.map((nm, i) => ({
+            seat: i,
+            name: nm,
+            color: (v.colors && v.colors[i]) || PIN_COLORS[i % PIN_COLORS.length],
+            score: v.scores[i],
+            avgKm: v.totalKm[i] / Math.max(1, v.totalRounds),
+            roundWins: v.roundWins[i]
+          })).sort((a, b) => b.score - a.score || a.avgKm - b.avgKm);
+
+          const winNames = v.winners.map(i => v.names[i]);
+          $("overWinner").textContent = winNames.length === 1
+            ? `${winNames[0]} wins!`
+            : `Tie: ${winNames.join(" & ")}!`;
+          $("overSub").textContent = `${v.totalRounds} rounds across the globe`;
+
+          $("overStandings").innerHTML = ranked.map((pl, idx) => `
             <div class="standing-row ${idx === 0 ? "closest" : ""}">
               <span class="pin-swatch" style="background:${pl.color};"></span>
               <div>
@@ -1640,43 +1206,57 @@
                   <span>#${idx + 1} ${pl.name}</span>
                   ${pl.roundWins > 0 ? `<span class="crown-tag">${pl.roundWins}× closest</span>` : ""}
                 </div>
-                <div class="standing-km">Avg distance: ${fmtKm(avgKm)}</div>
+                <div class="standing-km">Avg: ${fmtKm(pl.avgKm)}</div>
               </div>
               <div class="standing-pts">
                 <div class="gain">${pl.score.toLocaleString()}</div>
                 <div class="total">total pts</div>
               </div>
             </div>
-          `;
-        }).join("");
+          `).join("");
 
-        $("overHistory").innerHTML = state.history.map(h => {
-          const w = state.players[h.winnerSeat];
-          return `
-            <div class="history-row">
-              <span><strong>R${h.round}</strong> · ${h.label}</span>
-              <span class="mono">${w.name} (${fmtKm(h.bestKm)})</span>
-            </div>
-          `;
-        }).join("");
+          $("overHistory").innerHTML = v.history.map(h => {
+            const wNames = h.winners.length ? h.winners.map(i => v.names[i]).join(", ") : "—";
+            return `
+              <div class="history-row">
+                <span><strong>R${h.round}</strong> · ${h.label}</span>
+                <span class="mono">${wNames}${h.bestKm !== null ? ` (${fmtKm(h.bestKm).replace(" away", "")})` : ""}</span>
+              </div>
+            `;
+          }).join("");
 
-        showScreen("over");
+          $("overActions").style.display = theGame.isRoom ? "none" : "flex";
+          showScreen("over");
+        }
       }
 
-      // Lightbox inspection
-      function openLightbox(label, src) {
+      // Lightbox
+      function openLightbox(label, src, credit) {
         if (!src) return;
         $("lightboxLabel").textContent = label;
         $("lightboxImg").src = src;
+        $("lightboxCredit").textContent = credit || "";
         $("lightboxWrap").classList.remove("zoomed");
         $("lightbox").classList.add("open");
       }
+      function closeLightbox() { $("lightbox").classList.remove("open"); }
 
-      function closeLightbox() {
-        $("lightbox").classList.remove("open");
+      function startLocalGame() {
+        const names = setupPlayers.map((p, i) => (p.name || "").trim() || `Player ${i + 1}`);
+        localSeat = 0;
+        gateShown = true;
+        lastRoundRendered = -1;
+        lastRevealKey = "";
+        theGame = PartyGames.createLocal(window.GameEngine, {
+          players: names.length,
+          names,
+          options: { rounds: selectedRounds }
+        });
+        theGame.subscribe(() => render());
+        render();
       }
 
-      // Wire events
+      // Wire UI controls
       $("addPlayerBtn").addEventListener("click", () => {
         if (setupPlayers.length >= 6) return;
         const idx = setupPlayers.length;
@@ -1691,43 +1271,52 @@
         $("roundChoices").querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b === btn));
       });
 
-      $("saveTokenBtn").addEventListener("click", () => {
-        const val = $("mlyToken").value.trim();
-        mlyToken = val;
-        if (val) {
-          localStorage.setItem(TOKEN_KEY, val);
-          showToast("Mapillary token saved locally");
-        } else {
-          localStorage.removeItem(TOKEN_KEY);
-          showToast("Cleared Mapillary token — using Open Streets");
-        }
-        updateTokenPill();
+      $("startBtn").addEventListener("click", startLocalGame);
+
+      $("gateReadyBtn").addEventListener("click", () => {
+        gateShown = false;
+        render();
       });
 
-      $("startBtn").addEventListener("click", startMatch);
-      $("gateReadyBtn").addEventListener("click", openGuessScreen);
-      $("lockPinBtn").addEventListener("click", lockInPin);
+      $("lockPinBtn").addEventListener("click", () => {
+        if (!theGame || !pendingGuess) return;
+        const seat = activeSeatForView();
+        try {
+          theGame.act(seat, { type: "pin", lat: pendingGuess.lat, lng: pendingGuess.lng });
+          pendingGuess = null;
+        } catch (err) {
+          showToast(err && err.message ? err.message : "Could not place pin.");
+        }
+      });
+
       $("nextRoundBtn").addEventListener("click", () => {
-        if (state.round + 1 >= state.totalRounds) {
-          openOverScreen();
-        } else {
-          state.round += 1;
-          beginRound();
+        if (!theGame) return;
+        const seat = theGame.isRoom ? theGame.me : 0;
+        localSeat = 0;
+        gateShown = !theGame.isRoom;
+        try {
+          theGame.act(seat, { type: "next" });
+        } catch (err) {
+          showToast(err && err.message ? err.message : "Could not advance round.");
         }
       });
 
-      $("playAgainBtn").addEventListener("click", startMatch);
-      $("backSetupBtn").addEventListener("click", () => showScreen("setup"));
+      $("playAgainBtn").addEventListener("click", startLocalGame);
+      $("backSetupBtn").addEventListener("click", () => {
+        stopLocalClock();
+        theGame = null;
+        render();
+      });
 
       ["A", "B"].forEach(letter => {
         const frame = $("frame" + letter);
-        const handler = () => openLightbox(`Street View ${letter}`, $("img" + letter).src);
+        const handler = () => openLightbox(`Street View ${letter}`, $("img" + letter).src, $("credit" + letter).textContent);
         frame.addEventListener("click", handler);
         frame.addEventListener("keydown", e => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handler(); }
         });
         const thumb = $("revThumb" + letter);
-        thumb.addEventListener("click", () => openLightbox(`Street View ${letter}`, thumb.src));
+        thumb.addEventListener("click", () => openLightbox(`Street View ${letter}`, thumb.src, $("revCredit" + letter).textContent));
       });
 
       $("lightboxZoomBtn").addEventListener("click", () => $("lightboxWrap").classList.toggle("zoomed"));
@@ -1735,16 +1324,15 @@
       $("lightbox").addEventListener("click", e => { if (e.target === $("lightbox")) closeLightbox(); });
       document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
-      // Boot
-      mlyToken = localStorage.getItem(TOKEN_KEY) || "";
-      if (mlyToken) $("mlyToken").value = mlyToken;
-      updateTokenPill();
+      // Boot: room mode or pass-the-phone
       renderSetupPlayers();
-
-      fetch("content/spots.json")
-        .then(r => (r.ok ? r.json() : null))
-        .then(data => { if (data && Array.isArray(data.zones) && data.zones.length) zones = data.zones; })
-        .catch(() => {});
+      const inRoom = window.RoomShell && RoomShell.boot("streetpin", game => {
+        theGame = game;
+        theGame.onError = msg => showToast(msg);
+        theGame.subscribe(() => render());
+        render();
+      });
+      if (!inRoom) render();
     })();
   </script>
 </body>
