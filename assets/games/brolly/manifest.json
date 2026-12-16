@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "game": "Brolly Dash",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/brolly/generated",
+  "raw_dir": "assets/games/brolly/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Hand-painted mobile-game art for a cosy rainy-rooftop dodger: pale rain-washed blue sky (#CFE8F5), grey-blue storm clouds, terracotta roof tiles (#E76F51), an orange umbrella (#F4A261) with a navy outline (#1D3557), soft rounded shapes, clean silhouettes readable at 64 px, one soft light from above, consistent outline weight across the set. Original characters and shapes.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "brolly_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Brolly Dash\" spelled exactly in chunky rounded coral lettering with a cream outline, a little person under a big orange umbrella on a terracotta rooftop ledge, hailstones, a flowerpot and gold coins falling from grey-blue clouds above. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "brolly_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Brolly Dash\" in chunky rounded coral lettering with a navy outline, a tiny umbrella tucked over the first letter. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "brolly_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait rainy city sky: pale blue-grey gradient, a row of storm clouds across the very top, faint far rooftops in soft blue silhouette near the bottom, thin diagonal rain streaks. The middle stays calm and uncluttered so falling objects read. No text.",
+      "notes": "Behind the whole run."
+    },
+    {
+      "id": "brolly_ledge",
+      "path": "ledge.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        1080,
+        256
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "The front edge of a terracotta tiled rooftop seen straight on: a thick lighter-coral rain gutter along the top, rows of overlapping tiles below. Seamless sideways.",
+      "notes": "Bottom strip of the play area; repeats sideways."
+    },
+    {
+      "id": "brolly_umbrella",
+      "path": "umbrella.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small friendly person in a yellow raincoat seen from the front, holding a big orange-and-coral umbrella over their head, navy outline, a little round face. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "The player. Closed-up pose."
+    },
+    {
+      "id": "brolly_umbrella_open",
+      "path": "umbrella_open.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The same person with the umbrella thrown wide open as a much bigger dome, a faint translucent white bubble around it. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Shield pose; about 2x wider."
+    },
+    {
+      "id": "brolly_hail",
+      "path": "hail.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "One round hailstone, pale ice-blue with a white highlight and a thin darker outline. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Falling hazard."
+    },
+    {
+      "id": "brolly_pot",
+      "path": "pot.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A terracotta flowerpot with a green leafy plant, tipping slightly as it falls, cream rim, navy outline. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Big slow hazard, about 2 columns wide."
+    },
+    {
+      "id": "brolly_coin",
+      "path": "coin.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A plump gold coin with a star stamped in the middle and a darker amber rim. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Collectable."
+    },
+    {
+      "id": "brolly_coat_on",
+      "path": "coat_on.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        96,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A tiny yellow raincoat with a hood, navy outline. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "HUD: a raincoat you still have."
+    },
+    {
+      "id": "brolly_coat_off",
+      "path": "coat_off.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        96,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The same raincoat in faded grey-blue. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "HUD: a raincoat you lost."
+    }
+  ]
+}

@@ -1,24 +1,28 @@
 # Ridge Leap
 
-> Stub. A real-time race for the arcade family: read `docs/arcade-contract.md` and copy `games/glowpath/` (`sim.js`, `engine.js`, `test-engine.js`, `index.html`). This page says what is different. Not registered in `games.json` until the game has a page; Claude writes `sim.js` and `engine.js` first, then Antigravity can build or restyle the page.
+> A real-time race for the "arcade" family: every phone hops across the same chain of floating islands at the same moment. Read `docs/arcade-contract.md` first: it explains the race protocol every game of this family shares (this game copies Glowpath's). If something is missing or wrong, write it in `games/ridgeleap/NEEDS.md` and Claude will update the brief, the engine and the simulation.
 
 **Players:** 1 to 8   **Modes:** pass the phone, own phones (room code, everyone races at the same moment)
-**Owner split:** Claude writes `sim.js`, `engine.js`, the tests and a first working page; Antigravity owns art and polish. Read `docs/game-contract.md` first.
+**Owner split:** Claude wrote `engine.js`, `sim.js`, the tests, the server side and a complete working `index.html` with procedural art (everything is drawn with canvas shapes, no image files needed). Antigravity may replace the drawing and add the art listed in `assets/games/ridgeleap/manifest.json` without touching `sim.js` or `engine.js`.
 
-A side-scrolling hop across floating sky islands at dawn: every tap launches, and how long you hold sets how high and far.
+A little hopper runs by itself across floating sky islands at dawn. One thumb, one control: press to hop, keep pressing to hop higher and farther. Land in the middle of every island, grab the stars over the gaps, keep your three feathers. Everyone hops the same sky at the same time; the highest score wins.
 
-## Controls (one line)
+## Rules (what the engine and the simulation implement)
 
-One thumb: tap to hop, hold to hop higher and farther. Nothing else.
-
-## Rules (draft)
-
-- A side view, not three lanes: your runner crosses a chain of floating islands separated by gaps of different widths. Speed rises slowly over the race.
-- Hop height and distance depend on how long the finger stays down (0 to 0.25 s of hold). Landing short of an island costs one of 3 feathers and puts you back on the last island you left; with none left the run ends.
-- Stars float above the gaps and over tall rocks; wide gaps need a full hold, small ones a tap. A perfect landing (centre of the island) adds a streak bonus.
-- Score = metres + 5 per star + a streak bonus + 40 per feather left when time is up. Equal scores share a place. 45 or 60 seconds.
+- The sky is a list of islands made from a seed the server picks when the race starts. It is the same for every hopper, so the race is fair and no positions need to travel between phones.
+- You run to the right by yourself, faster as you go (6 m/s rising to 9 m/s). You only choose when to hop and how long to push.
+- **The hop:** finger down on an island hops at once (a tap rises about 0.5 m and flies about 2.3 m at the start speed). Keeping the finger down pushes for up to 15 more frames (a quarter of a second): the full hold rises 1.3 m and flies about 4 m at the start speed, 6 m at full speed. A press just before landing (6 frames) hops on landing.
+- **Gaps** are between 1.2 m and 72% of what a full hold clears. Some islands are up to 0.9 m higher or 1.2 m lower than the last one. Running off an island's end, landing short, or hitting the side of a higher island is a **fall**.
+- A fall costs one of your 3 feathers, puts you back on the island you last landed on (1.2 m from its left end), and leaves you dazed for 0.6 s. With no feather left your run ends.
+- **Perfect landing:** land on a new island in its middle half. It builds a streak: each perfect landing is worth 3 points times the streak length (at most 5). Any other landing, or a fall, resets the streak.
+- **Stars** (5 points each) float above gaps (higher the wider the gap) and sit in short rows on some islands. Each star counts once.
+- Score = metres reached + 5 per star + streak points + 40 per feather left when time is up (only if you were still hopping at the end). Equal scores share a place.
+- Race length is the host's choice: 30, 45 or 60 seconds (`options.length`, 5 to 90 allowed by the engine).
+- Pass-the-phone: each hopper takes a turn on the same sky and the scores are compared at the end. Room: everyone hops together; a countdown ends at the same instant on every phone.
 
 ## Theme: Sky islands at dawn
+
+Violet night fading to a coral and peach horizon, mint-grass islands with plum rock underneath, a gold sun. Round friendly lettering (Baloo 2), warm body text (Nunito).
 
 | | |
 |---|---|
@@ -29,17 +33,50 @@ One thumb: tap to hop, hold to hop higher and farther. Nothing else.
 | Display font | Baloo 2 (Google Fonts) |
 | Body font | Nunito |
 
-This theme belongs to this game alone. Do not reuse another game's look, and do not use the home page's white theme here. Small **Games** link (`href="../../"`) in a corner. Original names, art and rules text only: nothing here imitates a published game.
+This theme belongs to this game alone. Do not reuse it in another game, and do not use the home page's white theme here. The small **Games** link (`href="../../"`) is in the top-left corner.
 
-## What is different from Glowpath
+## Screens
 
-- Side view and one input with a duration: the log is `[frame, 1]` for press and `[frame, 2]` for release, so a hold is two entries. `sim.js` has a vertical axis only (no lanes) and an analogue jump; everything else (protocol, ticks, replay, clock, bots) is copied from Glowpath unchanged.
-- The course is a list of islands (`x`, `width`, `height`) and gaps from the seed, with a minimum island length so a perfect player can always chain hops (test: the hard bot never dies).
-- Bots decide the hold from the distance to the next gap; levels differ in how precisely they time the release.
+- Setup (pass-the-phone): 1 to 6 hoppers with names, race length, How to play
+- "Pass the phone to <name>" gate, then a 3-2-1-Go countdown over the sky
+- The run: canvas side view (parallax clouds and far rocks, islands with a lighter middle stripe that marks the perfect zone, stars, the hopper with a hold meter above its head while pushing), HUD with score, stars, 3 feathers and a time bar, a full-width HOLD button as well as the whole canvas as the touch area
+- Between hoppers: that hopper's score and the pass screen
+- Final standings
+- Room only: "Getting ready" list while phones load, the live standings strip during the run, "Waiting for the others" after your run ends, then the same final standings
 
-## Same as Glowpath (do not redesign)
+Controls: press and hold anywhere on the canvas, or the big button, or space / arrow up. Touch targets are at least 44 px (the button is 68 px high). `prefers-reduced-motion` switches off shake, sparks, bobbing, cloud drift and camera easing. Sound is off until the player switches it on.
 
-- Phases `ready`, `running`, `over`; actions `ready`, `tick {from, upTo, log}`, `end` (server only); the replay-verified input log; `E.arcade` descriptor; `view` with `seed` hidden until `running`, `runners`, `mine`, `ranking`, `scores`; no `turn` key.
-- 60 fixed steps a second, no `Math.random`, no `Date.now`, no `Math.sin/cos/pow/exp/log` in `sim.js` or `engine.js`.
-- Three computer levels (easy, medium, hard) that really differ, run headlessly from `sim.js`; pass-the-phone is a time trial on one seed, one runner after another.
-- Mobile first at 390 px, touch targets of at least 44 px, no sideways scroll, `prefers-reduced-motion` respected, sound off by default with a toggle, plain canvas 2D with no libraries and no build step.
+## Engine contract
+
+Config passed to `newGame`:
+
+```
+{ players: 1..8, names, options: { length: 45 } }
+```
+
+Phases: ready → running → over. There is no `turn` key on purpose: everyone acts at once.
+
+`view(state, p)` (p = seat, or null for the public view):
+
+```
+{ id, phase, me, n, names, fps: 60, frames, length,
+  seed,                         // null in `ready`; the sky's seed once the race is running
+  ready: [bool],                // who has loaded the page (ready phase)
+  runners: [{ seat, name, z, score, stars, feathers, perfects, f, done, dnf, out }],   // public: everyone's verified progress (z = metres reached)
+  mine,                         // your own verified run state (null for the public view and before the race), so a reloaded phone can carry on
+  ranking?, scores? }           // only in `over`: ranking = number[][] best first, ties share a group
+```
+
+Actions accepted by `act(state, p, action)`:
+
+- `{ type:'ready' }` the page has loaded (room pages send it by themselves)
+- `{ type:'tick', from, upTo, log }` progress: `log` is the list of `[frame, code]` inputs (1 = finger down, 2 = finger up) from frame `from` up to frame `upTo`. The engine replays them through `sim.js`; a phone never sends a score.
+- `{ type:'end' }` only the server's race clock (seat `null`) may send it
+
+Events: `started`, `progress {seat}`, `finished {seat, score, dnf}`, `over`.
+
+Hidden information: none, except that the seed is withheld until the race is on.
+
+## Art
+
+`assets/games/ridgeleap/manifest.json` lists optional sprites and backgrounds. The page draws everything with shapes so the game plays with none of them; each image that lands in `assets/games/ridgeleap/generated/` should replace its shape (wire them in `draw()` in `index.html`; keep a side view and the light from the low sun on the right).

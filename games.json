@@ -896,6 +896,49 @@
       "hidden": true
     },
     {
+      "id": "brolly",
+      "name": "Brolly Dash",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/brolly/",
+      "brief": "games/brolly/BRIEF.md",
+      "pitch": "Rain, hail and falling flowerpots: slide your umbrella along a rooftop ledge, catch the coins and keep your three raincoats dry. Everyone gets the same weather at the same time; the highest score wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#CFE8F5",
+        "ink": "#1D3557",
+        "accent": "#F4A261"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Race length",
+          "choices": [
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "雨伞快跑",
+      "pitchZh": "冰雹、花盆和金币从云里掉到屋顶边沿。滑动雨伞接金币、躲开别的东西，保住三件雨衣。大家同时面对一模一样的天气。",
+      "hidden": true
+    },
+    {
       "id": "bumpisland",
       "name": "Bump Island",
       "min": 2,
@@ -1319,6 +1362,49 @@
       "hidden": true
     },
     {
+      "id": "pennant",
+      "name": "Pennant Dash",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/pennant/",
+      "brief": "games/pennant/BRIEF.md",
+      "pitch": "Sports day: sprint down a track by tapping in time with the footstep drum. The better your timing, the faster you run, and on every hurdle beat your tap is the jump. The runner who gets furthest wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#2F5D3A",
+        "ink": "#FFF8E1",
+        "accent": "#F2C14E"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Race length",
+          "choices": [
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "彩旗冲刺",
+      "pitchZh": "运动会开跑！跟着鼓点点屏幕：点得越准，跑得越快；遇到栏架，在鼓点上点一下就能跳过去。鼓点会变速，跑得最远的人获胜。",
+      "hidden": true
+    },
+    {
       "id": "quickdraw",
       "name": "Quick Draw Duel",
       "min": 2,
@@ -1401,6 +1487,110 @@
       "content": "both",
       "nameZh": "知识大比拼",
       "pitchZh": "在自己的手机上抢答，中英双语。答得越快，得分越高。"
+    },
+    {
+      "id": "ridgeleap",
+      "name": "Ridge Leap",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/ridgeleap/",
+      "brief": "games/ridgeleap/BRIEF.md",
+      "pitch": "A little hopper runs by itself across floating sky islands at dawn. One thumb, one control: press to hop, keep pressing to hop higher and farther. Land in the middle of every island, grab the stars over the gaps, keep your three feathers. Everyone hops the same sky at the same time; the highest score wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#3A2A5C",
+        "ink": "#FFEFD6",
+        "accent": "#FF8A5B"
+      },
+      "roomOptions": [
+        {
+          "key": "length",
+          "label": "Race length",
+          "choices": [
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 30,
+              "label": "30 seconds (quick)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "云岛跳跳",
+      "pitchZh": "小跳鸟自己向前跑，你只管按住起跳：轻点是小跳，按得越久跳得越高越远。落在岛的正中间有连击加分，收集星星，别丢掉三根羽毛。",
+      "hidden": true
+    },
+    {
+      "id": "skidway",
+      "name": "Skidway",
+      "min": 1,
+      "max": 8,
+      "status": "playable",
+      "path": "games/skidway/",
+      "brief": "games/skidway/BRIEF.md",
+      "pitch": "Three laps round an icy night circuit in a car that drives itself: you only steer. The car keeps sliding the way it was going, so steer early and swing the back round with the handbrake. Now and then your steering flips left and right for a few seconds, everyone's at the same moments. The fastest finisher wins.",
+      "modes": [
+        "pass",
+        "room"
+      ],
+      "theme": {
+        "bg": "#0E1233",
+        "ink": "#EAF4FF",
+        "accent": "#37E6FF"
+      },
+      "roomOptions": [
+        {
+          "key": "twist",
+          "label": "Steering twist",
+          "choices": [
+            {
+              "v": "twist",
+              "label": "Surprise flips (left and right swap now and then)"
+            },
+            {
+              "v": "off",
+              "label": "Off (normal steering)"
+            },
+            {
+              "v": "backwards",
+              "label": "Always reversed"
+            }
+          ]
+        },
+        {
+          "key": "length",
+          "label": "Race limit",
+          "choices": [
+            {
+              "v": 90,
+              "label": "90 seconds"
+            },
+            {
+              "v": 60,
+              "label": "60 seconds (quick)"
+            },
+            {
+              "v": 120,
+              "label": "120 seconds (long)"
+            }
+          ]
+        }
+      ],
+      "content": "any",
+      "nameZh": "滑冰赛道",
+      "pitchZh": "夜晚的冰面赛道，小车自己往前开，你只管转向。路面特别滑，转弯要早，还可以拉手刹甩尾。每隔一会儿左右方向会突然对调，所有人同时翻转。跑三圈，最快冲线的赢。",
+      "hidden": true
     },
     {
       "id": "skull",

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "game": "Pennant Dash",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/pennant/generated",
+  "raw_dir": "assets/games/pennant/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Warm hand-painted mobile sports-day art: peach autumn sky (#F5C98A), orange and gold trees, terracotta running track (#C8553D) with white chalk lines, bright bunting flags in red (#E4572E), gold (#F2C14E) and cream (#FFF8E1), chunky friendly cartoon athletes seen from behind, soft rounded shapes, clean silhouettes readable at 64 px, consistent outline weight across the set. Original characters and shapes.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "pennant_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling.",
+      "prompt": "Square box-art cover for the home page: a cheerful cartoon sprinter seen from behind leaping a red-and-white hurdle on a terracotta track, autumn trees and bunting flags behind, a drum with sound waves in the corner, the title PENNANT DASH in chunky gold slab lettering across the top."
+    },
+    {
+      "id": "pennant_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "The word only.",
+      "prompt": "The words PENNANT DASH in chunky gold slab-serif lettering with a dark brown outline, a small triangular bunting flag hanging off the final H."
+    },
+    {
+      "id": "pennant_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Tall background for menus.",
+      "prompt": "Tall sports-day scene: warm peach sky, a row of orange and gold autumn trees, green field, bunting strung between poles, calm and empty in the middle so text can sit on it."
+    },
+    {
+      "id": "pennant_runner",
+      "path": "runner.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        384
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "Seen from behind, mid-stride. Tinted per player in the page.",
+      "prompt": "Cartoon sprinter seen from behind in mid-stride, plain light shirt so it can be tinted, a headband, arms pumping, soft shadow."
+    },
+    {
+      "id": "pennant_runner_jump",
+      "path": "runner_jump.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        384
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "The jump pose.",
+      "prompt": "The same cartoon sprinter seen from behind leaping, one leg stretched out, arms up."
+    },
+    {
+      "id": "pennant_hurdle",
+      "path": "hurdle.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        192
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "A hurdle seen from the front.",
+      "prompt": "A track hurdle seen from the front: white posts and a red-and-white striped bar, tiny shadow."
+    },
+    {
+      "id": "pennant_track",
+      "path": "track.png",
+      "tier": 2,
+      "kind": "background",
+      "size": [
+        512,
+        512
+      ],
+      "background": "opaque",
+      "wired": false,
+      "notes": "Seamless track texture.",
+      "prompt": "Seamless top-down terracotta running-track texture, fine rubbery grain, very low contrast."
+    },
+    {
+      "id": "pennant_bunting",
+      "path": "bunting.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        128
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "A string of flags.",
+      "prompt": "A string of triangular bunting flags in red, gold, cream and green hanging in a gentle curve."
+    },
+    {
+      "id": "pennant_drum",
+      "path": "drum.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "Tempo icon.",
+      "prompt": "A small cartoon marching drum with two drumsticks, red and gold."
+    },
+    {
+      "id": "pennant_whistle",
+      "path": "whistle.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "transparent",
+      "wired": false,
+      "notes": "Start icon.",
+      "prompt": "A cartoon silver sports whistle on a red cord."
+    }
+  ]
+}

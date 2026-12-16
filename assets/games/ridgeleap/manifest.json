@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "game": "Ridge Leap",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/ridgeleap/generated",
+  "raw_dir": "assets/games/ridgeleap/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative. If an asset has 'reference', attach that already-approved image so it matches. Raw files go to raw/<asset.path>.",
+  "style": "Hand-painted mobile-game art for a cheerful sky-island hopper at dawn: violet night sky (#3A2A5C) fading to a coral and peach horizon, mint-green grass tops (#7BD8C8) on plum-purple floating rocks, warm gold sun and stars (#FFD166), soft rounded shapes, clean silhouettes readable at 64 px, one light source from the low sun at the right, consistent outline weight across the set. Original characters and shapes.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, extra limbs, cropped subject, border or frame, drop shadow on the background, background gradient",
+  "tiers": {
+    "1": "Cover, logo and background: do these first (the cover also shows on the home page).",
+    "2": "Game-specific art. The page draws every one of these with canvas shapes today, so each image is an upgrade, not a blocker."
+  },
+  "assets": [
+    {
+      "id": "leap_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        640,
+        640
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for the home-page shelf of a party-game site: the game title \"Ridge Leap\" spelled exactly in chunky rounded coral lettering with a soft cream outline, over a dawn sky with three floating grass-topped islands in a row, a small round coral bird mid-hop with a gold tail feather, gold stars above the gaps. Title in the upper area, illustration below, strong silhouette that works at 170 px.",
+      "notes": "Shown on the home page. The only image that must contain text: check the spelling."
+    },
+    {
+      "id": "leap_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [
+        768,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Ridge Leap\" in chunky rounded coral lettering with a cream outline, with a tiny gold feather tucked above the first letter. Wide image 3:1, centered. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "In-game header art. Check spelling."
+    },
+    {
+      "id": "leap_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [
+        1080,
+        1920
+      ],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait dawn sky: violet at the top fading to coral and peach at the horizon, a low gold sun on the right, soft pink clouds, faint far-away floating rocks in plum silhouette. No islands in the foreground, no text. The lower third stays calm so islands read on top.",
+      "notes": "Behind the whole run; scrolls slowly."
+    },
+    {
+      "id": "leap_hopper",
+      "path": "hopper.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A small round coral bird-like hopper with a cream belly, a gold crest and tail feather, a tiny gold beak and one big friendly eye, standing side-on facing right, feet on the ground. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Running pose; the page squashes and stretches it."
+    },
+    {
+      "id": "leap_hopper_air",
+      "path": "hopper_air.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        256,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The same round coral hopper in mid-air, side-on facing right, tail feather streaming behind, feet tucked, a little stretched upward. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Jump pose."
+    },
+    {
+      "id": "leap_island",
+      "path": "island.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        512,
+        256
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A floating sky island seen from the side: a mint-green grass top with a lighter highlight and a few tiny gold and coral flowers, plum-purple rock hanging underneath in a rounded wedge, flat top edge. 2:1. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Stretched to any island width; keep the top edge straight."
+    },
+    {
+      "id": "leap_star",
+      "path": "star.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        128,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A plump five-point gold star with a darker amber outline, a soft glow, a tiny sparkle. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Collectable."
+    },
+    {
+      "id": "leap_feather_on",
+      "path": "feather_on.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        96,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "A single coral feather, slightly curved, with a lighter centre line. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "HUD: a feather you still have."
+    },
+    {
+      "id": "leap_feather_off",
+      "path": "feather_off.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        96,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "The same feather in dull grey-violet, faded. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "HUD: a feather you lost."
+    },
+    {
+      "id": "leap_cloud",
+      "path": "cloud.png",
+      "tier": 2,
+      "kind": "sprite",
+      "size": [
+        384,
+        128
+      ],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "One soft pink-cream cloud, flat bottom, rounded puffs, no outline. Place the subject on a perfectly flat, solid, single-color chroma-key background of #FF00FF: no gradient, no floor shadow, no glow, no texture. The subject must not contain that color.",
+      "notes": "Parallax decoration, repeated at different sizes."
+    }
+  ]
+}

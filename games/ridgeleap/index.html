@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3A2A5C">
+<title>Ridge Leap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#3A2A5C;--bg2:#523A7E;--ink:#FFEFD6;--coral:#FF8A5B;--mint:#7BD8C8;--gold:#FFD166;--rose:#FF7A8A;--panel:rgba(40,28,66,.94);--line:rgba(255,239,214,.2)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow:hidden}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;letter-spacing:.01em;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;flex:0 0 auto}
+.top h1{font-size:24px;flex:1;text-align:center;color:var(--coral);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:rgba(255,239,214,.07);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px}
+.chip:active{background:rgba(255,239,214,.18)}
+.screen{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;max-width:520px;width:100%;margin:0 auto}
+.card{background:linear-gradient(180deg,rgba(255,239,214,.08),rgba(255,239,214,.03));border:2px solid var(--line);border-radius:20px;padding:14px}
+.lead{font-size:15px;opacity:.92;margin:0}
+.btn{min-height:52px;border-radius:18px;border:0;padding:0 22px;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:20px;color:#3a1608;background:linear-gradient(180deg,#FFB08E,var(--coral));box-shadow:0 5px 0 #b8512b,0 8px 18px rgba(0,0,0,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8512b}
+.btn.alt{background:rgba(255,239,214,.1);color:var(--ink);box-shadow:none;border:2px solid var(--line);font-size:17px}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.92}
+input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.22);padding:0 12px;width:100%}
+select option{color:#222}
+.names{display:grid;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}.seg button{flex:1 1 44px;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,239,214,.06);font-weight:800}
+.seg button[aria-pressed=true]{background:var(--coral);color:#3a1608;border-color:var(--coral)}
+.hero{text-align:center;padding:10px 0}
+.hero .big{font-size:34px;color:var(--coral)}
+.who{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:32px;color:var(--mint)}
+/* play */
+#play{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative;max-width:520px;width:100%;margin:0 auto}
+#hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:2px 12px 4px}
+#hud .sc{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:32px;color:var(--gold);text-align:center;line-height:1;min-width:84px}
+#hud .l{font-size:14px;font-weight:800}#hud .r{text-align:right;font-size:14px;font-weight:800}
+.fe{display:inline-block;width:12px;height:22px;border-radius:12px 12px 12px 2px;background:var(--coral);transform:rotate(18deg);margin-left:5px;vertical-align:-5px;box-shadow:0 0 8px rgba(255,138,91,.6)}.fe.off{background:#5d4a7e;box-shadow:none}
+#bar{height:6px;margin:0 12px;border-radius:3px;background:rgba(255,239,214,.14);overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--coral))}
+#strip{display:flex;gap:5px;flex-wrap:wrap;padding:6px 12px 0;min-height:30px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;background:rgba(255,239,214,.09);font-size:12px;font-weight:800;border:1.5px solid transparent;white-space:nowrap}
+.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#2a1a40;font-size:12px}
+.pill.me{border-color:var(--coral);background:rgba(255,138,91,.18)}.pill.dead{opacity:.55}
+#cv{flex:1 1 auto;min-height:0;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad{padding:8px 12px calc(10px + env(safe-area-inset-bottom));touch-action:none}
+#pad button{width:100%;min-height:68px;border-radius:20px;border:2px solid var(--line);background:rgba(123,216,200,.18);font-family:"Baloo 2",sans-serif;font-weight:800;font-size:20px;letter-spacing:.04em;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad button.down{background:rgba(255,138,91,.5);border-color:var(--coral)}
+#count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:120px;color:var(--gold);text-shadow:0 0 30px rgba(255,209,102,.8),0 4px 0 #000}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,239,214,.07);border:2px solid transparent}
+.list li.me{border-color:var(--coral)}.list .pl{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;color:var(--coral);text-align:center}.list .sub{font-size:12px;opacity:.78}.list .pts{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px}
+.note{font-size:13px;opacity:.82}
+.err{color:var(--rose);font-weight:800;min-height:1.2em}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:800;z-index:50}
+.help li{margin:6px 0}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<header class="top">
+  <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
+  <h1>Ridge Leap</h1>
+  <button class="chip" id="btnSound" aria-pressed="false" title="Sound is off by default">Sound off</button>
+</header>
+
+<section class="screen" id="setup">
+  <div class="hero"><div class="big">Hop the sky islands</div><p class="lead">Your hopper runs by itself. Tap to hop, hold to hop higher and farther, and land in the middle of every island. Everyone hops the same sky for a minute. Highest score wins.</p></div>
+  <div class="card"><b>Hoppers</b><div class="seg" id="segN" role="group" aria-label="How many runners" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="card"><label class="f">Race length<select id="selLen"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select></label>
+    <p class="note" style="margin:8px 0 0">One phone, taking turns: each hopper gets the same sky. Want to race at the same time on separate phones? Open the room lobby from the home page.</p></div>
+  <button class="btn" id="btnStart">Start</button>
+  <button class="btn alt" id="btnHow">How to play</button>
+</section>
+
+<section class="screen" id="gate" hidden>
+  <div class="hero"><p class="lead">Pass the phone to</p><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
+  <button class="btn" id="btnGo">I'm ready</button>
+</section>
+
+<section id="play" hidden>
+  <div id="hud"><div class="l"><span id="hStars">0</span> stars</div><div class="sc" id="hScore">0</div><div class="r" id="hFeathers" aria-label="feathers left"></div></div>
+  <div id="bar"><i id="barFill"></i></div>
+  <div id="strip" aria-label="Standings" hidden></div>
+  <canvas id="cv" aria-label="The sky islands. Press and hold anywhere to hop: a tap is a small hop, a long hold is a big one."></canvas>
+  <div id="count" hidden aria-live="assertive"></div>
+  <div id="pad"><button id="bHop" aria-label="Hop. Hold to hop higher and farther.">HOLD TO HOP HIGHER</button></div>
+</section>
+
+<section class="screen" id="between" hidden>
+  <div class="hero"><p class="lead" id="btwWho"></p><div class="big" id="btwScore"></div><p class="lead" id="btwDetail"></p></div>
+  <div class="err" id="btwErr"></div>
+  <button class="btn" id="btnNext">Next</button>
+</section>
+
+<section class="screen" id="results" hidden>
+  <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
+  <ol class="list" id="resList"></ol>
+  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Hop again</button><button class="btn alt" id="btnChange" style="flex:1">Change hoppers</button></div>
+</section>
+
+<section class="screen" id="waiting" hidden>
+  <div class="hero"><div class="big" id="waitTitle">Getting ready</div><p class="lead" id="waitInfo"></p></div>
+  <ol class="list" id="waitList"></ol>
+</section>
+
+<section class="screen" id="how" hidden>
+  <div class="card help"><h2>How to play</h2>
+    <ul><li>Your hopper <b>runs by itself</b>. <b>Press and hold anywhere</b> (or the big button, or the space bar) to hop: a quick tap is a small hop, <b>holding longer hops higher and farther</b>, up to a quarter of a second of push.</li>
+    <li>Cross the <b>gaps</b> and land on the next island. Hop early for small gaps and just before the edge for wide ones. Tall steps need a longer hold.</li>
+    <li>Land in the <b>middle</b> of an island for a <b>perfect landing</b>: it builds a streak worth more each time. Grab <b>stars</b>: the ones over the gaps need a bigger hop.</li>
+    <li>Falling in a gap, or hitting an island's side, costs one of your <b>3 feathers</b> and sets you back on the last island. With none left your run ends.</li>
+    <li>Score = metres + 5 per star + streak bonus + 40 for every feather left when time is up. The sky is the same for everyone.</li></ul></div>
+  <button class="btn" id="btnHowBack">Back</button>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<script src="../../platform/transport.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script src="../../platform/arcade-client.js"></script>
+<script src="./sim.js"></script>
+<script src="./engine.js"></script>
+<script>
+"use strict";
+const Sim = LeapSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const roomMode = new URLSearchParams(location.search).has("room");
+const COLORS = ["#FF8A5B", "#7BD8C8", "#FFD166", "#B69CFF", "#8BE36B", "#FF9BD0", "#6FB6FF", "#F2E36B"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("ridgeleap.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("ridgeleap.v1." + k, JSON.stringify(v)); } catch (e) {} } };
+let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
+
+function show(id) { ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } }
+let screenId = "setup";
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
+
+/* ---------------- sound (off until switched on) ---------------- */
+let actx = null, soundOn = false;
+function beep(freq, ms, type, vol, slide) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + ms / 1000);
+    g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
+  } catch (e) {}
+}
+const sfx = { jump: () => beep(300, 140, "triangle", 0.08, 620), star: () => beep(880, 90, "sine", 0.06, 1320), hit: () => beep(160, 260, "sawtooth", 0.09, 60), go: () => beep(660, 300, "square", 0.05), tick: () => beep(440, 100, "square", 0.04), land: () => beep(200, 90, "sine", 0.07, 140), perfect: () => beep(660, 200, "triangle", 0.07, 990) };
+$("#btnSound").addEventListener("click", () => { soundOn = !soundOn; $("#btnSound").setAttribute("aria-pressed", soundOn); $("#btnSound").textContent = soundOn ? "Sound on" : "Sound off"; store.set("sound", soundOn); if (soundOn) sfx.tick(); });
+soundOn = false;   // sound is always off at the start of a visit
+
+/* ---------------- the run: one local sim, driven by a clock ---------------- */
+let course = null, run = null, runLog = [], pending = [], runOrigin = 0, raf = 0, onRunEnd = null, runClock = ArcadeClient.clock, fx = [], pops = [], shake = 0, flash = 0, started = false, camTop = 0, camX = 0, squash = 0, isDown = false;
+const FRAME_MS = 1000 / Sim.FPS;
+
+function startRun(c, frames, origin, resumeRun, onEnd) {
+  course = c; run = resumeRun ? JSON.parse(JSON.stringify(resumeRun)) : Sim.startRun(frames); runLog = []; pending = []; runOrigin = origin; onRunEnd = onEnd; fx = []; pops = []; shake = flash = squash = 0; started = false;
+  camTop = c.isl[Math.max(0, run.last)].top; camX = run.x; isDown = false; padState(false);
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+function input(code) { if (!run || run.end || !started) return; pending.push(code); }
+function loop() {
+  raf = requestAnimationFrame(loop);
+  const now = runClock(), due = Math.floor((now - runOrigin) / FRAME_MS);
+  if (due >= 0 && !started) { started = true; sfx.go(); }
+  if (started && run && !run.end) {
+    let n = Math.min(due - run.f, 20);                                         // after a stall the run waits rather than racing ahead blind
+    if (due - run.f > 20) runOrigin += (due - run.f - 20) * FRAME_MS;
+    for (; n > 0 && !run.end; n--) {
+      for (const code of pending) { const was = run.on; Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); if (code === 1 && was >= 0 && run.on < 0) { sfx.jump(); squash = -1; } }
+      pending = [];
+      const b = { s: run.stars, fe: run.feathers, pf: run.perfects, on: run.on, bonus: run.bonus };
+      Sim.tick(run, course);
+      if (run.stars > b.s) { sfx.star(); if (!reduced) for (let i = 0; i < 5; i++) fx.push({ k: "spark", t: 0, a: i, x: run.x, y: run.y + 0.6 }); }
+      if (run.feathers < b.fe) { sfx.hit(); flash = 1; shake = reduced ? 0 : 1; pops.push({ t: 0, txt: run.end === 2 ? "Out of feathers" : "Oops!", c: "#FF7A8A" }); }
+      else if (b.on < 0 && run.on >= 0) {
+        squash = 1;
+        if (run.perfects > b.pf) { sfx.perfect(); pops.push({ t: 0, txt: "Perfect +" + (run.bonus - b.bonus), c: "#FFD166" }); } else sfx.land();
+      }
+    }
+    showCount(run.f < 36 ? "Go" : null);
+    if (ac && ac.started) ac.report(run.f);
+    if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__ridgeLast = { score: Sim.score(run), f: run.f, best: run.best, stars: run.stars, feathers: run.feathers, perfects: run.perfects, falls: run.falls }; cb(run, runLog); }
+  } else if (countdownTo) updateCount(now);
+  draw(now); hud();
+}
+function showCount(txt) { const c = $("#count"); if (txt == null) { c.hidden = true; return; } c.hidden = false; if (c.textContent !== txt) { c.textContent = txt; if (txt !== "Go") sfx.tick(); } }
+let countdownTo = null;
+function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(String(Math.ceil(ms / 1000))); else if (ms > -500) showCount("Go"); else showCount(null); }
+
+/* ---------------- drawing: a side view, pastel islands floating at dawn ---------------- */
+const cv = $("#cv"), g = cv.getContext("2d");
+let W = 390, H = 400, PPM = 28, BASE = 240;
+const SHOW_X = 0.3;                                                              // where the hopper stands across the screen
+function resize() { const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); PPM = Math.max(18, Math.min(34, W / 13.5)); BASE = H * 0.6; }
+addEventListener("resize", () => { if (screenId === "play") resize(); });
+if (window.ResizeObserver) new ResizeObserver(() => { if (screenId === "play") resize(); }).observe(cv);
+const hash = n => { n = Math.imul(n ^ 61, 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const wx = x => W * SHOW_X + (x - camX) * PPM, wy = y => BASE - (y - camTop) * PPM;
+
+function draw(now) {
+  if (!run || screenId !== "play") return;
+  const t = now / 1000, k = reduced ? 1 : 0.12;
+  camX += (run.x - camX) * (reduced ? 1 : 0.5);
+  const cur = course.isl[run.on >= 0 ? run.on : Math.max(0, run.last)];
+  camTop += ((cur ? cur.top : 0) + (run.on < 0 ? Math.max(0, run.y * 0.3) : 0) - camTop) * k;
+  g.save();
+  if (shake > 0) { g.translate(Math.sin(t * 90) * 5 * shake, Math.cos(t * 70) * 4 * shake); shake = Math.max(0, shake - 0.06); }
+  // sky: dawn gradient, a low sun, drifting clouds, far hills
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#2D2150"); sky.addColorStop(0.45, "#7A4B86"); sky.addColorStop(0.75, "#F08A78"); sky.addColorStop(1, "#FFC69A"); g.fillStyle = sky; g.fillRect(-10, -10, W + 20, H + 20);
+  const sunX = W * 0.72 - camX * 0.3 % (W * 2), sunG = g.createRadialGradient(sunX, H * 0.62, 6, sunX, H * 0.62, W * 0.45); sunG.addColorStop(0, "rgba(255,236,176,.95)"); sunG.addColorStop(0.2, "rgba(255,200,130,.45)"); sunG.addColorStop(1, "rgba(255,160,110,0)"); g.fillStyle = sunG; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 7; i++) { const par = 0.1 + (i % 3) * 0.06, span = W + 200, x = (((i * 173 + hash(i) * 120) - camX * PPM * par) % span + span) % span - 100, y = H * (0.08 + 0.38 * hash(i + 11)) + (reduced ? 0 : Math.sin(t * 0.4 + i) * 3), w = 54 + hash(i + 5) * 60; g.fillStyle = "rgba(255,236,226," + (0.22 + 0.12 * (i % 3)) + ")"; roundRect(x, y, w, 12, 6); g.fill(); roundRect(x + w * 0.2, y - 8, w * 0.5, 12, 6); g.fill(); }
+  for (let i = 0; i < 4; i++) { const par = 0.22, span = W + 260, x = (((i * 211 + hash(i + 40) * 90) - camX * PPM * par) % span + span) % span - 130, y = H * (0.5 + 0.12 * hash(i + 21)), w = 120 + hash(i + 3) * 70; g.fillStyle = "rgba(90,50,110,.35)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * 0.5, y); g.lineTo(x + w * 0.38, y + 34 + hash(i) * 22); g.lineTo(x + w * 0.12, y + 14); g.closePath(); g.fill(); }
+  // islands
+  const isl = course.isl, left = run.x - W * SHOW_X / PPM - 2, right = run.x + W * (1 - SHOW_X) / PPM + 2;
+  let i0 = Math.max(0, run.ci - 2); while (i0 > 0 && isl[i0].x + isl[i0].w > left) i0--;
+  for (let i = i0; i < isl.length && isl[i].x < right; i++) { if (isl[i].x + isl[i].w < left) continue; drawIsland(isl[i], i, t); }
+  // stars
+  const st = course.stars; let s0 = Math.max(0, run.si - 3); while (s0 > 0 && st[s0].x > left) s0--;
+  for (let i = s0; i < st.length && st[i].x < right; i++) { if (run.tk.indexOf(i) >= 0 || st[i].x < left) continue; drawStar(wx(st[i].x), wy(st[i].y) + (reduced ? 0 : Math.sin(t * 3 + i) * 2.5), 0.32 * PPM + 3, t + i); }
+  drawHopper(t);
+  // sparks and pop-ups
+  fx = fx.filter(f => (f.t += 1) < 26);
+  for (const f of fx) { const a = 1 - f.t / 26, ang = f.a * 1.3 + 0.3; g.fillStyle = "rgba(255,225,130," + a + ")"; g.beginPath(); g.arc(wx(f.x) + Math.cos(ang) * f.t * 1.8, wy(f.y) - f.t * 1.2 + Math.sin(ang) * 5, 3 * a + 1, 0, 6.3); g.fill(); }
+  pops = pops.filter(p => (p.t += 1) < 60);
+  g.textAlign = "center"; g.font = "800 22px 'Baloo 2', sans-serif";
+  for (const p of pops) { const a = Math.min(1, (60 - p.t) / 20); g.globalAlpha = a; g.lineWidth = 4; g.strokeStyle = "rgba(40,20,60,.7)"; g.strokeText(p.txt, W * SHOW_X + 6, H * 0.26 - p.t * 0.6); g.fillStyle = p.c; g.fillText(p.txt, W * SHOW_X + 6, H * 0.26 - p.t * 0.6); g.globalAlpha = 1; }
+  g.restore();
+  if (flash > 0) { g.fillStyle = "rgba(255,90,110," + (flash * 0.3) + ")"; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - 0.05); }
+}
+function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function drawIsland(it, i, t) {
+  const x0 = wx(it.x), x1 = wx(it.x + it.w), y = wy(it.top), w = x1 - x0, depth = Math.min(2.6, 1.2 + it.w * 0.18) * PPM, tint = hash(i * 7 + 2);
+  g.fillStyle = "rgba(40,20,60,.18)"; g.beginPath(); g.ellipse((x0 + x1) / 2, y + depth + 14, Math.min(w, 400) * 0.35, 5, 0, 0, 6.3); g.fill();
+  const rock = g.createLinearGradient(0, y, 0, y + depth); rock.addColorStop(0, "#8A5A6E"); rock.addColorStop(1, "#4A2F5E"); g.fillStyle = rock;
+  g.beginPath(); g.moveTo(x0, y + 4); g.lineTo(x1, y + 4); g.quadraticCurveTo(x1 - w * 0.08, y + depth * 0.5, x1 - w * 0.28, y + depth * 0.82); g.lineTo(x1 - w * 0.4, y + depth); g.lineTo(x0 + w * (0.25 + tint * 0.1), y + depth * 0.7); g.quadraticCurveTo(x0 + w * 0.06, y + depth * 0.5, x0, y + 4); g.closePath(); g.fill();
+  g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x0 + w * 0.12, y + 8, w * 0.2, 3);
+  g.fillStyle = "#7BD8C8"; roundRect(x0 - 2, y - 5, w + 4, 11, 5); g.fill(); g.fillStyle = "#A8EBDD"; roundRect(x0 + 2, y - 5, Math.max(4, w - 4), 4, 2); g.fill();
+  g.fillStyle = "rgba(255,255,255,.55)"; const mx = x0 + w * 0.5, mw = w * 0.5; g.fillRect(mx - mw / 2, y + 7, mw, 2);                       // the middle half is the "perfect" landing zone
+  for (let k = 0; k < 4; k++) { const fx0 = x0 + w * (0.1 + 0.8 * hash(i * 5 + k)); g.fillStyle = k % 2 ? "#FFD166" : "#FF8A5B"; g.beginPath(); g.arc(fx0, y - 7, 2.2, 0, 6.3); g.fill(); }
+}
+function drawStar(x, y, r, t) {
+  const gl = g.createRadialGradient(x, y, 0, x, y, r * 2.4); gl.addColorStop(0, "rgba(255,225,130,.7)"); gl.addColorStop(1, "rgba(255,200,90,0)"); g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.4, 0, 6.3); g.fill();
+  g.fillStyle = "#FFD166"; g.strokeStyle = "#B8761C"; g.lineWidth = 1.5; g.beginPath();
+  const P = [[0, -1], [0.29, -0.4], [0.95, -0.31], [0.47, 0.15], [0.59, 0.81], [0, 0.5], [-0.59, 0.81], [-0.47, 0.15], [-0.95, -0.31], [-0.29, -0.4]];
+  P.forEach((p, i) => { const px = x + p[0] * r * 1.15, py = y + p[1] * r * 1.15; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath(); g.fill(); g.stroke();
+}
+function drawHopper(t) {
+  const px = W * SHOW_X, gy = wy(run.y), s = PPM * 1.25, air = run.on < 0, hold = run.held && run.hl > 0 ? (15 - run.hl) / 15 : 0;
+  squash += (0 - squash) * (reduced ? 1 : 0.2);
+  const sq = squash, sx = 1 + sq * 0.18 * (sq > 0 ? 1 : -0.7), sy = 1 - sq * 0.2 * (sq > 0 ? 1 : -0.7) + (air ? Math.min(0.15, Math.abs(run.vy) * 0.015) : 0);
+  const run_ = !air && run.stun === 0, bob = run_ && !reduced ? Math.abs(Math.sin(run.f * 0.4)) * 2.5 : 0, dazed = run.stun > 0;
+  g.fillStyle = "rgba(40,20,60,.3)"; g.beginPath(); g.ellipse(px, wy(cur0Top()) + 2, 0.5 * s * (1 - Math.min(0.5, run.y * 0.2)), 0.1 * s, 0, 0, 6.3); g.fill();
+  g.save(); g.translate(px, gy - bob); g.scale(sx, sy);
+  g.fillStyle = "#FF8A5B"; g.beginPath(); g.ellipse(0, -0.55 * s, 0.5 * s, 0.5 * s, 0, 0, 6.3); g.fill();                                // body
+  g.fillStyle = "#FFB08E"; g.beginPath(); g.ellipse(0.08 * s, -0.4 * s, 0.34 * s, 0.3 * s, 0, 0, 6.3); g.fill();                         // belly
+  const wag = air ? -0.5 : Math.sin(run.f * 0.4) * 0.15; g.fillStyle = "#FFD166"; g.save(); g.translate(-0.45 * s, -0.7 * s); g.rotate(wag - 0.6); g.beginPath(); g.ellipse(-0.25 * s, 0, 0.35 * s, 0.12 * s, 0, 0, 6.3); g.fill(); g.restore();   // tail feather
+  g.fillStyle = "#FFD166"; g.beginPath(); g.moveTo(0.05 * s, -1.02 * s); g.lineTo(-0.1 * s, -1.3 * s); g.lineTo(0.18 * s, -1.08 * s); g.closePath(); g.fill();                  // crest
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(0.2 * s, -0.7 * s, 0.14 * s, 0, 6.3); g.fill(); g.fillStyle = "#2a1a40"; g.beginPath(); g.arc((dazed ? 0.2 : 0.24) * s, -0.7 * s, 0.07 * s, 0, 6.3); g.fill();
+  g.fillStyle = "#FFD166"; g.beginPath(); g.moveTo(0.45 * s, -0.62 * s); g.lineTo(0.72 * s, -0.55 * s); g.lineTo(0.45 * s, -0.48 * s); g.closePath(); g.fill();                  // beak
+  g.fillStyle = "#c2552d"; if (!air) { const l = Math.sin(run.f * 0.4) * 0.12; g.fillRect(-0.18 * s + l * s, -0.08 * s, 0.1 * s, 0.1 * s); g.fillRect(0.1 * s - l * s, -0.08 * s, 0.1 * s, 0.1 * s); } else g.fillRect(-0.05 * s, -0.12 * s, 0.1 * s, 0.14 * s);
+  g.restore();
+  if (run.held && air && run.hl > 0) { g.fillStyle = "rgba(255,239,214,.25)"; roundRect(px - 22, gy - 1.55 * s - 8, 44, 6, 3); g.fill(); g.fillStyle = "#7BD8C8"; roundRect(px - 22, gy - 1.55 * s - 8, 44 * hold + 4, 6, 3); g.fill(); }
+}
+const cur0Top = () => { const i = course.isl[run.on >= 0 ? run.on : Math.max(0, run.last)]; return i ? i.top : 0; };
+
+let lastHud = "";
+function hud() {
+  if (!run) return;
+  const sc = Sim.score(run), key = sc + "|" + run.stars + "|" + run.feathers + "|" + (run.f >> 3);
+  if (key === lastHud) return; lastHud = key;
+  $("#hScore").textContent = sc; $("#hStars").textContent = run.stars; $("#barFill").style.width = Math.min(100, run.f / run.max * 100) + "%";
+  $("#hFeathers").innerHTML = [0, 1, 2].map(i => `<span class="fe${i < run.feathers ? "" : " off"}"></span>`).join("");
+  if (strip.live) renderStrip();
+}
+
+/* ---------------- controls: finger down = hop, finger up = let go ---------------- */
+function padState(on) { const b = $("#bHop"); if (b) b.classList.toggle("down", !!on); }
+function down() { if (isDown) return; isDown = true; padState(true); input(1); }
+function up() { if (!isDown) return; isDown = false; padState(false); input(2); }
+for (const el of [cv, $("#bHop")]) {
+  el.addEventListener("pointerdown", e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} down(); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(ev, () => up());
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+addEventListener("blur", up);
+addEventListener("keydown", e => { if (screenId !== "play" || e.repeat) return; if (e.key === " " || e.key === "ArrowUp" || e.key === "w") { down(); e.preventDefault(); } });
+addEventListener("keyup", e => { if (e.key === " " || e.key === "ArrowUp" || e.key === "w") up(); });
+
+/* ---------------- standings strip (room races) ---------------- */
+const strip = { live: false, runners: [], names: [], me: null };
+function renderStrip() {
+  const el = $("#strip"); if (!strip.live) { el.hidden = true; return; } el.hidden = false;
+  const rs = strip.runners.map(r => Object.assign({}, r)); if (run && strip.me != null && rs[strip.me]) { rs[strip.me].score = Sim.score(run); rs[strip.me].out = run.end === 2; }
+  const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
+  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b style="background:${COLORS[i % 8]}">${k + 1}</b>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
+}
+
+/* ---------------- pass the phone: runners take turns on the same cave ---------------- */
+let local = null, lp = { n: 2, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo"]), len: store.get("len", 60) }, turn = 0, resultsShown = false;
+function setupUi() {
+  $("#segN").innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join("");
+  const dev = +new URLSearchParams(location.search).get("len");                  // ?len=10 : short runs for testing
+  if (dev >= 5 && dev <= 90 && !$("#selLen option[value='" + dev + "']")) { const o = document.createElement("option"); o.value = dev; o.textContent = dev + " seconds (test)"; $("#selLen").prepend(o); lp.len = dev; }
+  $("#selLen").value = String(lp.len);
+  drawNames();
+}
+function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Hopper ${i + 1}<input type="text" maxlength="12" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
+$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
+$("#names").addEventListener("input", e => { const i = +e.target.dataset.i; lp.names[i] = e.target.value; });
+$("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); let howBack = "setup";
+$("#btnHowBack").addEventListener("click", () => show(howBack));
+$("#btnStart").addEventListener("click", () => {
+  lp.len = +$("#selLen").value; store.set("names", lp.names); store.set("len", lp.len);
+  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Hopper " + (i + 1));
+  local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
+  for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
+  course = Sim.makeCourse(local.view(0).seed); turn = 0; gate();
+});
+function gate() {
+  const names = local.names;
+  $("#gateWho").textContent = names[turn]; $("#gateInfo").textContent = lp.n > 1 ? "Hopper " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the sky is the same for all." : "A solo run: beat your own best.";
+  show("gate"); $("#btnGo").focus();
+}
+$("#btnGo").addEventListener("click", () => {
+  show("play"); strip.live = false; renderStrip(); resize(); lastHud = ""; hud();
+  const frames = local.view(0).frames; runOrigin = runClock() + 3000; countdownTo = runOrigin;
+  startRun(course, frames, runOrigin, null, (r, log) => finishLocal(r, log));
+});
+function finishLocal(r, log) {
+  countdownTo = null;
+  try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
+  const v = local.view(null), me = v.runners[turn];
+  $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": out of feathers" : ": time!");
+  $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.best) + " m, " + r.stars + " stars, " + r.perfects + " perfect landings, " + r.feathers + (r.feathers === 1 ? " feather" : " feathers") + " left";
+  const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
+  setTimeout(() => { if (screenId === "play") show("between"); }, 700);
+}
+$("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null), false); turn++; gate(); });
+function showResults(v, isRoom, series) {
+  show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
+  $("#resTitle").textContent = isRoom ? "Sky crossed" : "Final standings";
+  const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the sky." : "Your score: " + v.scores[0];
+  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.z} m, ${r.stars} stars, ${r.perfects} perfect, ${r.out ? "out of feathers" : r.dnf ? "did not finish" : r.feathers + " feathers left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  $("#resActions").hidden = isRoom;
+}
+$("#btnAgain").addEventListener("click", () => { local.restart(); for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" }); course = Sim.makeCourse(local.view(0).seed); turn = 0; gate(); });
+$("#btnChange").addEventListener("click", () => { show("setup"); });
+
+/* ---------------- room race: every phone runs the same cave at the same moment ---------------- */
+let ac = null, theRoom = null, raceKey = null, myRoomRun = false;
+function waitingScreen(snap, title, info) {
+  const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl" style="color:${COLORS[i % 8]}">●</span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
+}
+function onRoomSnap(snap) {
+  const v = snap.view; if (!v) return;
+  strip.names = v.names; strip.me = v.me;
+  if (v.phase === "ready") {
+    if (!v.ready[v.me]) theRoom.act({ type: "ready" }).catch(e => toast(e.message));
+    if (!ac.haveClock) ac.sync(5);
+    if (!myRoomRun) waitingScreen(snap, "Getting ready", "Waiting for everyone's phone to load the sky.");
+  } else if (v.phase === "running") {
+    if (!myRoomRun && !(v.mine && v.mine.end)) beginRace(snap);
+    else if (!myRoomRun) waitingScreen(snap, "Run complete", "Waiting for the others to finish.");
+    if (!strip.live || !ac.last) strip.runners = v.runners;
+    if (screenId === "waiting") waitingScreen(snap, $("#waitTitle").textContent, $("#waitInfo").textContent);
+    if (strip.live) renderStrip();
+  } else if (v.phase === "over") {
+    myRoomRun = false; cancelAnimationFrame(raf); run = null; countdownTo = null; showCount(null); ac.stop(); strip.live = false;
+    showResults(v, true);
+  }
+}
+async function beginRace(snap) {
+  myRoomRun = true; const v = snap.view;
+  if (!ac.haveClock) await ac.sync(4, 150);
+  const startAt = snap.arcade && snap.arcade.startAt, c = Sim.makeCourse(v.seed), now = runClock();
+  let origin = ac.localTime(startAt), resume = null;
+  if (v.mine && v.mine.f > 0) { resume = v.mine; origin = now - v.mine.f * FRAME_MS + 400; ac.resume(v.mine.f); }       // a reloaded phone carries on from where the server verified it
+  else if (now > origin + 1500) origin = now + 1500;                                                                       // a late phone gets its own short countdown and a shorter run
+  show("play"); strip.live = true; strip.runners = v.runners; renderStrip(); resize(); lastHud = ""; countdownTo = origin;
+  ac.start(snap.arcade && snap.arcade.tickMs);
+  startRun(c, v.frames, origin, resume, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
+}
+function waitingAfterRun(r) {
+  setTimeout(() => { if (!theRoom || !theRoom.snapshot.view || theRoom.snapshot.view.phase !== "running") return; waitingScreen(theRoom.snapshot, r.end === 2 ? "Out of feathers" : "Time!", "You scored " + Sim.score(r) + ". Waiting for the others to finish."); }, 900);
+}
+if (roomMode && window.RoomShell && GameEngine.id === "ridgeleap") {
+  RoomShell.boot("ridgeleap", g => {
+    theRoom = g.room; const s = PartyGames.loadSession();
+    ac = ArcadeClient.create({ server: s ? s.server : "", code: theRoom.code, token: theRoom.token });
+    ac.started = true;
+    ac.onStandings(rs => { strip.runners = rs; renderStrip(); });
+    theRoom.subscribe(snap => onRoomSnap(snap));
+    onRoomSnap(theRoom.snapshot);
+  });
+  $("#setup").hidden = true;
+} else setupUi();
+show(roomMode ? "waiting" : "setup");
+if (roomMode) $("#waitTitle").textContent = "Joining the room";
+window.__ridge = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; } };
+</script>
+</body>
+</html>
