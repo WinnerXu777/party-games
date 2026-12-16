@@ -828,6 +828,9 @@ if args.render:
     PANO = {  # name: (x, y, eye z)  -- all spots are north-aligned equirect, image centre = north (+Y)
         "gate": (0, -15.2, 1.65), "courtyard": (0, -3.0, 1.65), "stage": (0, 7.0, H + 1.62),
         "wing_w": (-5.9, 8.3, 0.5 + 1.62), "wing_e": (5.9, 8.5, 0.5 + 1.62), "bridge": (19.0, 1.8, 1.65),
+        # stepping stones for the walk joystick
+        "path": (0, -9.5, 1.65), "court_w": (-6.0, -3.0, 1.65), "court_e": (6.0, -3.0, 1.65), "front": (0, 2.4, 1.65),
+        "front_w": (-7.0, 2.4, 1.65), "front_e": (7.0, 2.4, 1.65), "bridge_w": (-19.0, 1.8, 1.65),
     }
     if args.pano:
         shots = {}
