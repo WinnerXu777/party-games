@@ -21,6 +21,7 @@ ap.add_argument("--samples", type=int, default=48)
 ap.add_argument("--res", type=int, default=960)
 ap.add_argument("--only", default=None)
 ap.add_argument("--pano", default=None, help="comma list of spawn names to render as equirect panoramas")
+ap.add_argument("--depth", default=None, help="comma list (or 'all') of spawn names to render as 16-bit depth panoramas (depth_<name>.png)")
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -831,6 +832,26 @@ if args.render:
         # stepping stones for the walk joystick
         "path": (0, -9.5, 1.65), "court_w": (-6.0, -3.0, 1.65), "court_e": (6.0, -3.0, 1.65), "front": (0, 2.4, 1.65),
         "front_w": (-7.0, 2.4, 1.65), "front_e": (7.0, 2.4, 1.65), "bridge_w": (-19.0, 1.8, 1.65),
+        # a denser grid so that walking freely never takes you far from a viewpoint (made by a greedy fill of the walkable area)
+        "n01": (13.5, 1.8, 1.65),
+        "n02": (-13.5, 1.8, 1.65),
+        "n03": (-9.0, -8.0, 1.65),
+        "n04": (9.0, -8.0, 1.65),
+        "n05": (-5.0, -10.0, 1.65),
+        "n06": (5.0, -10.0, 1.65),
+        "n07": (-9.0, -1.0, 1.65),
+        "n08": (9.0, -1.0, 1.65),
+        "n09": (9.0, 6.0, 2.12),
+        "n10": (-3.0, -6.0, 1.65),
+        "n11": (3.0, -6.0, 1.65),
+        "n12": (-4.0, 4.0, 1.65),
+        "n13": (4.0, 4.0, 1.65),
+        "n14": (-3.0, 10.0, 2.64),
+        "n15": (2.0, 10.0, 2.64),
+        "n16": (-9.0, 8.0, 2.12),
+        "n17": (-9.0, -5.0, 1.65),
+        "n18": (-8.0, 5.0, 1.93),
+        "n19": (9.0, -5.0, 1.65),
     }
     if args.pano:
         shots = {}
@@ -842,6 +863,32 @@ if args.render:
             bpy.ops.render.render(write_still=True); post(sc.render.filepath, vignette=0.0)
             Image.open(sc.render.filepath).convert("RGB").save(sc.render.filepath[:-4] + ".jpg", quality=88, optimize=True)
             print("PANO DONE", nm, flush=True)
+    if args.depth:
+        # Depth panorama: every surface becomes an emission shader whose grey value is log(distance from the camera), so one
+        # un-filtered sample per pixel is an exact distance map. t = ln(d / 0.25 m) / ln(480): 0 is 0.25 m, 1 is 120 m (or the sky).
+        shots = {}
+        cam.data.type = "PANO"; cam.data.panorama_type = "EQUIRECTANGULAR"
+        sc.render.resolution_x = args.res; sc.render.resolution_y = args.res // 2
+        fog.hide_render = True
+        dm = bpy.data.materials.new("Depth"); dm.use_nodes = True; dt = dm.node_tree
+        for n_ in list(dt.nodes): dt.nodes.remove(n_)
+        geo = dt.nodes.new("ShaderNodeNewGeometry"); dist = dt.nodes.new("ShaderNodeVectorMath"); dist.operation = "DISTANCE"
+        lg = dt.nodes.new("ShaderNodeMath"); lg.operation = "LOGARITHM"; lg.inputs[1].default_value = math.e
+        ad = dt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; ad.inputs[1].default_value = -math.log(0.25)
+        dv = dt.nodes.new("ShaderNodeMath"); dv.operation = "DIVIDE"; dv.inputs[1].default_value = math.log(480.0); dv.use_clamp = True
+        em = dt.nodes.new("ShaderNodeEmission"); eo = dt.nodes.new("ShaderNodeOutputMaterial")
+        dt.links.new(geo.outputs["Position"], dist.inputs[0]); dt.links.new(dist.outputs["Value"], lg.inputs[0]); dt.links.new(lg.outputs["Value"], ad.inputs[0])
+        dt.links.new(ad.outputs["Value"], dv.inputs[0]); dt.links.new(dv.outputs["Value"], em.inputs["Color"]); dt.links.new(em.outputs["Emission"], eo.inputs["Surface"])
+        dw = bpy.data.worlds.new("DepthWorld"); dw.use_nodes = True; bgn = dw.node_tree.nodes["Background"]
+        bgn.inputs["Color"].default_value = (1, 1, 1, 1); bgn.inputs["Strength"].default_value = 1.0; sc.world = dw
+        sc.view_layers[0].material_override = dm
+        sc.cycles.samples = 1; sc.cycles.use_denoising = False; sc.cycles.use_adaptive_sampling = False; sc.cycles.filter_width = 0.01
+        sc.view_settings.view_transform = "Raw"; sc.view_settings.look = "None"; sc.view_settings.exposure = 0.0; sc.view_settings.gamma = 1.0
+        sc.render.dither_intensity = 0.0; sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_depth = "16"; sc.render.image_settings.color_mode = "BW"
+        for nm in (PANO if args.depth == "all" else args.depth.split(",")):
+            cam.location = PANO[nm]; cam.rotation_euler = (math.pi / 2, 0, 0); dist.inputs[1].default_value = PANO[nm]
+            sc.render.filepath = os.path.join(args.render, "depth_" + nm + ".png")
+            bpy.ops.render.render(write_still=True); print("DEPTH DONE", nm, flush=True)
     for nm, (pos, tgt, lens) in shots.items():
         if args.only and args.only != nm: continue
         cam.location = pos; cam.data.lens = lens

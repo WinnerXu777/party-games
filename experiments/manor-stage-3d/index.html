@@ -39,16 +39,6 @@
   #chips .btn b{font-family:"Noto Serif SC",serif;font-weight:600;font-size:1rem}
   #chips .btn small{font-size:.74rem;opacity:.8}
 
-  /* hotspots: rings that sit on the floor where you can walk to */
-  .hot{position:fixed;left:0;top:0;z-index:2;display:none;min-width:64px;min-height:64px;padding:0;border:0;background:none;cursor:pointer;
-    transform:translate(-50%,-50%);text-align:center;will-change:transform}
-  .hot i{display:block;width:44px;height:44px;margin:0 auto;border-radius:50%;border:3px solid var(--ink);background:rgba(27,18,21,.45);
-    box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 18px rgba(217,164,65,.55);position:relative;transition:transform .15s}
-  .hot i::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-9px 0 0 -6px;border-right:3px solid var(--gold);border-top:3px solid var(--gold);transform:rotate(-45deg) translate(0,-1px)}
-  .hot:hover i,.hot:focus-visible i{transform:scale(1.15);border-color:var(--gold)}
-  .hot span{display:block;margin-top:4px;padding:2px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:.85rem;white-space:nowrap}
-  .hot span b{font-family:"Noto Serif SC",serif;font-weight:600;margin-right:4px}
-
   #map{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(72px + env(safe-area-inset-bottom));width:168px;height:106px;border:1px solid var(--line);
     border-radius:10px;background:var(--glass);touch-action:none}
   #stick{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;touch-action:none;
@@ -91,8 +81,6 @@
 <canvas id="map" width="336" height="212" aria-hidden="true"></canvas>
 <div id="hint" role="note">Drag to look · hold the circle to walk</div>
 <div id="stick" role="application" aria-label="Walk joystick: hold and push in a direction to walk that way"><i></i></div>
-
-<div id="hots"></div>
 
 <div id="bottom" class="bar"><div id="chips" role="group" aria-label="Viewpoints"></div></div>
 
