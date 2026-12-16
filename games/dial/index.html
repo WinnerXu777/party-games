@@ -309,6 +309,51 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(224, 185, 107, .3); }
 
+/* ---- Phone on its side ----
+   The dial card splits in two: the dial (with its poles) on the left, the text and buttons on the right. Scores shrink to one slim row. */
+.cardcols { display: contents; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .wrap { max-width: 900px; padding: 8px 14px 14px; }
+  .radio-card { padding: 10px 14px; margin-bottom: 8px; border-radius: 16px; }
+  .radio-card.gate { padding: 12px 18px !important; }
+  .radio-card.gate h2 { margin-bottom: 4px !important; }
+  .radio-card.gate p { margin-bottom: 8px !important; }
+  .cardcols {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto;
+    column-gap: 18px; align-items: center;
+  }
+  .cardcols .cc-dial { grid-column: 1; grid-row: 1 / span 2; min-width: 0; }
+  .cardcols .cc-top { grid-column: 2; grid-row: 1; align-self: end; min-width: 0; }
+  .cardcols .cc-bot { grid-column: 2; grid-row: 2; align-self: start; min-width: 0; }
+  .cardcols.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cardcols.two .cc-top { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  .cardcols.two .cc-bot { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .cc-dial .dial-wrap { max-width: min(100%, calc((100dvh - 172px) * 1.86)); margin-bottom: 4px; }
+  .poles { margin-bottom: 6px; }
+  .pole-box { min-height: 38px; padding: 4px 8px; font-size: 13px; }
+  .clue-box { margin-bottom: 8px; padding: 8px 12px; }
+  .clue-box .txt { font-size: 18px; }
+  .slider-row { margin: 0 0 4px; }
+  .score-grid { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; margin-bottom: 6px; }
+  .score-tile { padding: 2px 8px; display: flex; align-items: center; justify-content: space-between; border-radius: 10px; }
+  .score-tile .small { font-size: 12px; }
+  .score-val { font-size: 20px; }
+  /* guess and reveal screens carry a scores row too: the dial gives up a little more height */
+  #app:has(.score-grid) .cc-dial .dial-wrap { max-width: min(100%, calc((100dvh - 214px) * 1.86)); }
+  /* reveal: the result card on the left, scores and Next Round on the right, so nothing falls below the screen */
+  #app:has(> .score-grid + #btnNext), #app:has(> .score-grid:last-child) {
+    display: grid; grid-template-columns: minmax(0, 1fr) 210px; column-gap: 12px; align-items: start;
+  }
+  #app:has(> .score-grid + #btnNext) > .radio-card, #app:has(> .score-grid:last-child) > .radio-card { grid-column: 1; grid-row: 1 / span 3; }
+  #app:has(> .score-grid + #btnNext) > .score-grid, #app:has(> .score-grid:last-child) > .score-grid { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; }
+  #app:has(> .score-grid + #btnNext) > #btnNext { grid-column: 2; grid-row: 2; }
+  #app:has(> .score-grid + #btnNext) .cardcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
+  #app:has(> .score-grid + #btnNext) .cc-top h2 { font-size: 20px !important; }
+  #app:has(> .score-grid + #btnNext) .cc-dial .dial-wrap { max-width: min(100%, calc((100dvh - 150px) * 1.86)); }
+  .cardcols h2 { font-size: 16px; margin-bottom: 4px; }
+  .cc-bot .small.muted { margin-bottom: 6px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -696,7 +741,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     const who = names[psychicIdx] || ("Player " + (psychicIdx + 1));
     $pill.textContent = "Pass to Psychic";
     $app.innerHTML = `
-      <div class="radio-card center" style="padding:28px 18px">
+      <div class="radio-card center gate" style="padding:28px 18px">
         <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px">Pass the radio to the Psychic</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--acc);margin-bottom:10px">${esc(who)}</h2>
         <p class="muted" style="margin:0 0 22px">Make sure teammates aren't looking at the screen before opening the shutter.</p>
@@ -717,6 +762,10 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     }
 
     $pill.textContent = v.phase;
+
+    /* card body in three parts: what comes before the dial, the dial itself (with its poles), what comes after.
+       Upright it is one column in that order; on a phone on its side the dial sits left and the text and buttons right. */
+    const cols = (top, dialHtml, bot, extra) => `<div class="cardcols ${extra || ""}"><div class="cc-top">${top}</div><div class="cc-dial">${polesHtml}${dialHtml}</div><div class="cc-bot">${bot}</div></div>`;
 
     const polesHtml = `
       <div class="poles">
@@ -740,13 +789,12 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       const showNow = inGameRoom() ? true : targetVisible;
       $app.innerHTML = `
         <div class="radio-card">
-          <p class="small muted center" style="margin:0 0 10px">Psychic: <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong></p>
-          ${polesHtml}
-          ${renderDialSvg({ showTarget: showNow, target: v.target, dial: v.target || 50, interactive: false })}
-          <div style="display:grid;gap:10px;margin-top:10px">
-            ${inGameRoom() ? "" : `<button class="ghost full" id="btnPeek">${targetVisible ? "Close Shutter (Hide Target)" : "Open Shutter (Peek at Target)"}</button>`}
-            <button class="full" id="btnSeen">Got It — Lock Shutter &amp; Give Clue</button>
-          </div>
+          ${cols(`<p class="small muted center" style="margin:0 0 10px">Psychic: <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong></p>`,
+            renderDialSvg({ showTarget: showNow, target: v.target, dial: v.target || 50, interactive: false }),
+            `<div style="display:grid;gap:10px;margin-top:10px">
+              ${inGameRoom() ? "" : `<button class="ghost full" id="btnPeek">${targetVisible ? "Close Shutter (Hide Target)" : "Open Shutter (Peek at Target)"}</button>`}
+              <button class="full" id="btnSeen">Got It — Lock Shutter &amp; Give Clue</button>
+            </div>`)}
         </div>`;
       const bp = document.getElementById("btnPeek");
       if (bp) bp.onclick = () => { targetVisible = !targetVisible; render(); };
@@ -768,14 +816,20 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       }
       $app.innerHTML = `
         <div class="radio-card">
-          <h2>Give Your Clue</h2>
-          <p class="small muted">Psychic <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong> — type a short clue or say it out loud to the team.</p>
-          ${polesHtml}
-          <label class="fld" for="clueInp">Clue phrase (optional if spoken)</label>
-          <input type="text" id="clueInp" maxlength="60" placeholder="e.g. Roasted garlic & basil">
-          <div style="display:grid;gap:10px;margin-top:14px">
-            <button class="full" id="btnSendClue">Send Clue &amp; Hand Over Dial</button>
-            <button class="ghost full" id="btnSpoken">I Said It Out Loud — Hand Over Dial</button>
+          <div class="cardcols two">
+            <div class="cc-top">
+              <h2>Give Your Clue</h2>
+              <p class="small muted">Psychic <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong> — type a short clue or say it out loud to the team.</p>
+              ${polesHtml}
+            </div>
+            <div class="cc-bot">
+              <label class="fld" for="clueInp">Clue phrase (optional if spoken)</label>
+              <input type="text" id="clueInp" maxlength="60" placeholder="e.g. Roasted garlic & basil">
+              <div style="display:grid;gap:10px;margin-top:14px">
+                <button class="full" id="btnSendClue">Send Clue &amp; Hand Over Dial</button>
+                <button class="ghost full" id="btnSpoken">I Said It Out Loud — Hand Over Dial</button>
+              </div>
+            </div>
           </div>
         </div>`;
       const inp = document.getElementById("clueInp");
@@ -789,10 +843,9 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       $app.innerHTML = `
         ${renderScores(v.scores)}
         <div class="radio-card">
-          ${v.clue ? `<div class="clue-box"><div class="lbl">${esc(pname(v.psychic))}'s Clue</div><div class="txt">"${esc(v.clue)}"</div></div>` : ""}
-          ${polesHtml}
-          ${renderDialSvg({ showTarget: false, target: 50, dial: localDial, interactive: canGuess })}
-          ${canGuess ? `
+          ${cols(v.clue ? `<div class="clue-box"><div class="lbl">${esc(pname(v.psychic))}'s Clue</div><div class="txt">"${esc(v.clue)}"</div></div>` : "",
+          renderDialSvg({ showTarget: false, target: 50, dial: localDial, interactive: canGuess }),
+          canGuess ? `
             <div class="slider-row">
               <input type="range" id="dialSlider" min="0" max="100" value="${localDial}" aria-label="Dial position">
               <span class="freq-readout" id="freqReadout">${localDial}%</span>
@@ -801,7 +854,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
             <button class="full" id="btnLock">Lock In Dial</button>
           ` : `
             <p class="muted center" style="margin:12px 0 0">Waiting for <strong>${esc(pname(guesser))}</strong> to tune and lock the dial…</p>
-          `}
+          `)}
         </div>`;
       if (canGuess) {
         bindDialDragging(guesser);
@@ -816,14 +869,13 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       const rev = v.reveal || { target: v.target || 50, points: 0 };
       $app.innerHTML = `
         <div class="radio-card center">
-          <span class="pill">${isOver ? "Final Broadcast" : "Shutter Open!"}</span>
+          ${cols(`<span class="pill">${isOver ? "Final Broadcast" : "Shutter Open!"}</span>
           <h2 style="font-size:clamp(24px,7vw,34px);color:var(--acc);margin:8px 0 4px">
             ${rev.points === 4 ? "BULLSEYE! +4 PTS" : rev.points > 0 ? `+${rev.points} POINTS!` : "Missed the Band (0 pts)"}
           </h2>
-          ${v.clue ? `<p class="small muted" style="margin:0 0 12px">Clue: <strong style="color:var(--cream)">"${esc(v.clue)}"</strong></p>` : ""}
-          ${polesHtml}
-          ${renderDialSvg({ showTarget: true, target: rev.target, dial: v.dial, interactive: false })}
-          <p class="small muted">Target was <strong>${rev.target}%</strong> · Your dial landed at <strong>${v.dial}%</strong></p>
+          ${v.clue ? `<p class="small muted" style="margin:0 0 12px">Clue: <strong style="color:var(--cream)">"${esc(v.clue)}"</strong></p>` : ""}`,
+          renderDialSvg({ showTarget: true, target: rev.target, dial: v.dial, interactive: false }),
+          `<p class="small muted">Target was <strong>${rev.target}%</strong> · Your dial landed at <strong>${v.dial}%</strong></p>`)}
         </div>
         ${renderScores(v.scores)}
         ${isOver

@@ -518,6 +518,41 @@ label.fld {
   padding: 11px 0;
   border-bottom: 1px solid var(--gold-dim);
 }
+/* ---- Phone on its side ----
+   On stage: stats across the top, the clock on the left, the prompt on the right and the two big buttons along the bottom.
+   The pass-the-phone and score screens split in two as well, so the main button never leaves the screen. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .curtain-banner { max-height: 24px; }
+  .wrap { max-width: 920px; padding: 6px 14px 12px; }
+  .playbill { padding: 10px 14px; margin-bottom: 8px; border-radius: 14px; }
+  .playbill h2 { font-size: 18px; margin-bottom: 4px; }
+  .gate-box { padding: 10px 14px; }
+  .gate-box svg { display: none; }
+  .actor-spotlight { font-size: 30px; margin: 2px 0 4px; }
+  .warning-strip { margin: 4px 0 8px; padding: 6px 12px; }
+  .gate-box p { margin-bottom: 8px !important; }
+  #app:has(> .gate-box) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 12px; align-items: start; }
+  /* acting */
+  .playbill:has(> .timer-wrap) {
+    display: grid; grid-template-columns: 124px minmax(0, 1fr); column-gap: 16px; align-items: center;
+  }
+  .playbill:has(> .timer-wrap) > .stats-strip { grid-column: 1 / -1; grid-row: 1; margin-bottom: 4px; }
+  .playbill:has(> .timer-wrap) > .timer-wrap { grid-column: 1; grid-row: 2; width: 112px; height: 112px; margin: 0 auto; }
+  .playbill:has(> .timer-wrap) > .prompt-marquee { grid-column: 2; grid-row: 2; margin: 0; padding: 10px 14px; }
+  .playbill:has(> .timer-wrap) > .act-controls { grid-column: 1 / -1; grid-row: 3; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .timer-wrap svg { width: 112px; height: 112px; }
+  .timer-num { font-size: 32px; }
+  .prompt-text { font-size: clamp(22px, 4.4vw, 30px); }
+  .prompt-cat { margin-bottom: 4px; }
+  /* result and final: the show so far on the left, scoreboard on the right, button under the left card */
+  #app:has(> #btnNextTurn) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 12px; align-items: start; }
+  #app:has(> #btnNextTurn) > :nth-child(1) { grid-column: 1; grid-row: 1; }
+  #app:has(> #btnNextTurn) > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+  #app:has(> #btnNextTurn) > #btnNextTurn { grid-column: 1; grid-row: 2; }
+  .guessed-list li { padding: 3px 0; }
+  .ornament-divider { margin: 4px 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
