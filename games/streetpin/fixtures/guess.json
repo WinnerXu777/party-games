@@ -1,0 +1,31 @@
+{
+  "phase": "guess",
+  "round": 1,
+  "totalRounds": 5,
+  "players": [
+    { "seat": 0, "name": "Maya", "score": 0, "color": "#E85D3F", "submitted": false },
+    { "seat": 1, "name": "Liam", "score": 0, "color": "#2E86AB", "submitted": false }
+  ],
+  "turn": 0,
+  "me": 0,
+  "source": "mapillary",
+  "views": [
+    {
+      "id": "mly_sample_a",
+      "label": "View A",
+      "compass": 84,
+      "isPano": false,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Marrakech_street.jpg/1024px-Marrakech_street.jpg",
+      "credit": "Mapillary / Wikimedia"
+    },
+    {
+      "id": "mly_sample_b",
+      "label": "View B",
+      "compass": 251,
+      "isPano": false,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Djemaa_el_Fna%2C_evening.JPG/1024px-Djemaa_el_Fna%2C_evening.JPG",
+      "credit": "Mapillary / Wikimedia"
+    }
+  ],
+  "myGuess": null
+}

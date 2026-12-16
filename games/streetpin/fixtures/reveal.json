@@ -1,0 +1,33 @@
+{
+  "phase": "reveal",
+  "round": 1,
+  "totalRounds": 5,
+  "players": [
+    { "seat": 0, "name": "Maya", "score": 4420, "color": "#E85D3F", "submitted": true },
+    { "seat": 1, "name": "Liam", "score": 2810, "color": "#2E86AB", "submitted": true }
+  ],
+  "target": {
+    "lat": 31.6295,
+    "lng": -7.9811,
+    "label": "Marrakech, Morocco",
+    "region": "Africa"
+  },
+  "guesses": [
+    { "seat": 0, "lat": 33.5731, "lng": -7.5898, "km": 219.4, "points": 4420, "closest": true },
+    { "seat": 1, "lat": 36.8065, "lng": 10.1815, "km": 1785.2, "points": 2048, "closest": false }
+  ],
+  "views": [
+    {
+      "id": "mly_sample_a",
+      "label": "View A",
+      "compass": 84,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Marrakech_street.jpg/1024px-Marrakech_street.jpg"
+    },
+    {
+      "id": "mly_sample_b",
+      "label": "View B",
+      "compass": 251,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Djemaa_el_Fna%2C_evening.JPG/1024px-Djemaa_el_Fna%2C_evening.JPG"
+    }
+  ]
+}
