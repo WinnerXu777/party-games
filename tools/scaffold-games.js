@@ -848,6 +848,7 @@ function main() {
   /* games without built-in cover art on the home page stay hidden until a cover exists */
   const HAS_BUILTIN = new Set(["bank", "fence", "drop", "quiz", "lonely", "claim", "lantern", "chain", "ballpark", "scramble", "echo", "muse" /* generic cover until their art exists */, "manor", "derby", "c24", "odd", "wolf", "m24", "dice", "spies", "char", "doodle", "caption", "dial", "clue", "fleet", "potato"]);
   registry.forEach(r => { if (r.hidden == null && !HAS_BUILTIN.has(r.id)) r.hidden = true; });
+  registry.forEach(r => { if (r.status === "playable") delete r.hidden; });   /* every game people can play is on the shelf (a plain colour cover until its art exists); only unfinished prototypes stay hidden */
   w(f, JSON.stringify({note: "Registry for the home page. Set status to 'playable' when a game ships; set 'cover' to a generated cover image path; remove 'hidden' to show a game on the shelf.", games: registry}, null, 2) + "\n");
   console.log(G.length + " game workspaces, " + registry.length + " registry entries");
 }
