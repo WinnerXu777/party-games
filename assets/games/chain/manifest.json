@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "game": "Once Upon a Chain",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/chain/generated",
+  "raw_dir": "assets/games/chain/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative.",
+  "style": "Warm storybook press: cream book paper, burgundy cloth binding, gilded brass ornaments, fountain pen and stamped word slips. Polished mobile-game art, clean and readable at 64 px. Palette anchored on #FAF4E8, #7A1F3D, #1E3A34 and #C98A2B.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, cropped subject, border or frame",
+  "tiers": {
+    "1": "Cover, logo and background."
+  },
+  "assets": [
+    {
+      "id": "chain_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for a party-game site: the title \"Once Upon a Chain\" spelled exactly in ornate Playfair Display-style serif lettering at the top, over an open cream storybook with three glowing word slips and a brass fountain pen. Strong silhouette at 170 px."
+    },
+    {
+      "id": "chain_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Once Upon a Chain\" in Playfair Display serif in #7A1F3D and #C98A2B with slight depth. Wide image 3:1, centered on flat solid #FF00FF chroma-key background."
+    },
+    {
+      "id": "chain_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background: warm cream storybook paper #FAF4E8 with delicate burgundy and gold corner filigree near the edges, calm and low contrast in the middle where game UI sits. No text, no characters."
+    }
+  ]
+}

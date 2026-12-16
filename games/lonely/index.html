@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lonely Number</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141821;
+    --bg-deep: #0E1118;
+    --surface: #1D2332;
+    --surface-2: #273044;
+    --border: #3B4660;
+    --ink: #F6F1E3;
+    --muted: #B6BBD0;
+    --brass: #E5A93B;
+    --brass-ink: #1A1405;
+    --teal: #2DD4BF;
+    --teal-ink: #07221E;
+    --coral: #F05D5E;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background:
+      radial-gradient(circle at 18% 8%, rgba(229,169,59,.14), transparent 42%),
+      radial-gradient(circle at 86% 88%, rgba(45,212,191,.10), transparent 45%),
+      var(--bg);
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease, background .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--brass); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .round-pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+
+  h1 { font-family: "Fraunces", Georgia, serif; font-size: 32px; line-height: 1.1; margin: 4px 0 6px; letter-spacing: -0.02em; color: var(--ink); }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 16px; line-height: 1.45; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .card h2 { font-family: "Fraunces", Georgia, serif; font-size: 20px; margin: 0 0 10px; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; }
+  .stepper button { width: 44px; min-height: 44px; background: var(--surface-2); border: 1px solid var(--border); font-size: 20px; padding: 0; }
+  .stepper span { min-width: 28px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
+
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { flex: 1; min-width: 60px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  .seg button.active { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+
+  .names-grid { display: grid; gap: 8px; margin-top: 8px; }
+  .name-row { display: flex; gap: 6px; align-items: center; }
+  .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); color: var(--ink); font-size: 14px; }
+  .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); color: var(--ink); font-size: 13px; }
+
+  .btn-primary { width: 100%; background: var(--brass); color: var(--brass-ink); font-size: 16px; padding: 13px 16px; }
+  .btn-teal { width: 100%; background: var(--teal); color: var(--teal-ink); font-size: 16px; padding: 13px 16px; }
+  .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); }
+
+  .scores-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .score-chip { flex: 1 1 88px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; }
+  .score-chip.locked { border-color: var(--teal); }
+  .score-chip .pts { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--brass); }
+  .score-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .score-chip.locked .dot { background: var(--teal); }
+
+  .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .num-btn { min-height: 62px; background: var(--surface-2); border: 2px solid var(--border); border-radius: 14px; font-family: "Fraunces", Georgia, serif; font-size: 26px; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+  .num-btn.selected { background: var(--brass); color: var(--brass-ink); border-color: #FFF3D1; transform: translateY(-2px); }
+
+  .banner { border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px; font-weight: 700; }
+  .banner.win { background: rgba(45,212,191,.16); border: 1px solid var(--teal); color: var(--teal); }
+  .banner.none { background: rgba(240,93,94,.16); border: 1px solid var(--coral); color: #FFB3B4; }
+
+  .tally-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--bg-deep); margin-bottom: 6px; border: 1px solid transparent; }
+  .tally-row.winner { border-color: var(--teal); background: rgba(45,212,191,.10); }
+  .tally-num { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-family: "Fraunces", Georgia, serif; font-size: 20px; font-weight: 800; flex-shrink: 0; }
+  .tally-row.winner .tally-num { background: var(--teal); color: var(--teal-ink); }
+  .tally-who { flex: 1; font-size: 14px; line-height: 1.35; }
+  .tally-tag { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 999px; }
+  .tally-tag.win { background: var(--teal); color: var(--teal-ink); }
+  .tally-tag.clash { background: rgba(240,93,94,.22); color: #FFB3B4; }
+  .tally-tag.high { background: var(--surface-2); color: var(--muted); }
+
+  .handover { text-align: center; padding: 26px 16px; }
+  .handover .big-name { font-family: "Fraunces", Georgia, serif; font-size: 28px; color: var(--brass); margin: 8px 0 10px; }
+
+  .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg-deep); margin-bottom: 8px; border: 1px solid var(--border); }
+  .rank-row.first { border-color: var(--brass); background: rgba(229,169,59,.12); }
+  .rank-place { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--brass); width: 36px; }
+  .rank-name { flex: 1; font-weight: 700; }
+  .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+  .err { background: rgba(240,93,94,.2); border: 1px solid var(--coral); color: #FFD0D0; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; display: none; }
+  .err.show { display: block; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="round-pill" id="roundPill">3–8 players</span>
+  </header>
+
+  <main>
+    <div id="errBox" class="err" role="alert"></div>
+
+    <!-- Setup Screen -->
+    <section id="scrSetup" class="screen active">
+      <h1>Lonely Number</h1>
+      <p class="subtitle">Pick a secret whole number from 1 to N. The lowest number nobody else picked wins 3 points.</p>
+
+      <div class="card">
+        <div class="row">
+          <span class="label">Players</span>
+          <div class="stepper">
+            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
+            <span id="lblCount">4</span>
+            <button type="button" id="btnMore" aria-label="More players">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Rounds</span>
+          <div class="seg" id="roundSeg">
+            <button type="button" data-r="5">5</button>
+            <button type="button" data-r="8" class="active">8</button>
+            <button type="button" data-r="12">12</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Seats</h2>
+        <div id="namesGrid" class="names-grid"></div>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-primary">Start Game</button>
+    </section>
+
+    <!-- Play Screen -->
+    <section id="scrPlay" class="screen">
+      <h1>Lonely Number</h1>
+      <div id="scoresStrip" class="scores-strip"></div>
+      <div id="playArea"></div>
+    </section>
+
+    <!-- Game Over Screen -->
+    <section id="scrOver" class="screen">
+      <h1>Final Standings</h1>
+      <div id="overCard" class="card"></div>
+      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+    </section>
+  </main>
+</div>
+
+<script src="./engine.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = window.GameEngine;
+  const $ = id => document.getElementById(id);
+
+  let mode = "local"; // "local" | "room"
+  let room = null;
+  let state = null;
+  let cfgCount = 4;
+  let cfgRounds = 8;
+  let cfgSeats = [
+    { name: "Player 1", bot: "human" },
+    { name: "Player 2", bot: "human" },
+    { name: "Comet", bot: "medium" },
+    { name: "Pixel", bot: "hard" }
+  ];
+  let botMem = [];
+  let localTurnSeat = null;
+  let localHandoverDone = false;
+  let draftPick = null;
+  let lastPhaseKey = "";
+
+  function showErr(msg) {
+    const el = $("errBox");
+    if (!msg) { el.classList.remove("show"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+
+  function showScreen(id) {
+    ["scrSetup", "scrPlay", "scrOver"].forEach(s => $(s).classList.toggle("active", s === id));
+  }
+
+  function renderSetup() {
+    $("lblCount").textContent = String(cfgCount);
+    $("btnLess").disabled = cfgCount <= E.minPlayers;
+    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    $("roundPill").textContent = `1–${cfgCount + 3} · ${cfgRounds} rounds`;
+    while (cfgSeats.length < cfgCount) {
+      const idx = cfgSeats.length + 1;
+      cfgSeats.push({ name: "Player " + idx, bot: idx > 2 ? "medium" : "human" });
+    }
+    const grid = $("namesGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < cfgCount; i++) {
+      const row = document.createElement("div");
+      row.className = "name-row";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 18;
+      inp.value = cfgSeats[i].name;
+      inp.setAttribute("aria-label", "Seat " + (i + 1) + " name");
+      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Seat " + (i + 1) + " control");
+      [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = t;
+        if (cfgSeats[i].bot === v) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => { cfgSeats[i].bot = sel.value; });
+      row.appendChild(inp);
+      row.appendChild(sel);
+      grid.appendChild(row);
+    }
+  }
+
+  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
+  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  $("roundSeg").addEventListener("click", e => {
+    const b = e.target.closest("button[data-r]");
+    if (!b) return;
+    cfgRounds = Number(b.dataset.r);
+    $("roundSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    renderSetup();
+  });
+
+  function renderScores(v) {
+    const strip = $("scoresStrip");
+    strip.innerHTML = "";
+    for (let i = 0; i < v.n; i++) {
+      const div = document.createElement("div");
+      div.className = "score-chip" + (v.locked[i] ? " locked" : "");
+      div.innerHTML = `<span class="dot"></span><span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      strip.appendChild(div);
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function renderRevealHtml(v) {
+    const rev = v.lastReveal;
+    if (!rev) return "";
+    const counts = {};
+    for (let i = 0; i < v.n; i++) {
+      const p = rev.picks[i];
+      if (!counts[p]) counts[p] = [];
+      counts[p].push(v.names[i]);
+    }
+    const nums = Object.keys(counts).map(Number).sort((a, b) => a - b);
+    let banner = rev.winningNumber !== null
+      ? `<div class="banner win">${escapeHtml(v.names[rev.winner])} won +3 pts with #${rev.winningNumber}!</div>`
+      : `<div class="banner none">No unique number — nobody scores this round.</div>`;
+
+    let rows = nums.map(num => {
+      const who = counts[num];
+      const isWin = num === rev.winningNumber;
+      const isClash = who.length > 1;
+      const tag = isWin
+        ? `<span class="tally-tag win">Lowest unique +3</span>`
+        : isClash
+          ? `<span class="tally-tag clash">Clash ×${who.length}</span>`
+          : `<span class="tally-tag high">Unique</span>`;
+      return `<div class="tally-row${isWin ? " winner" : ""}">
+        <div class="tally-num">${num}</div>
+        <div class="tally-who">${who.map(escapeHtml).join(", ")}</div>
+        ${tag}
+      </div>`;
+    }).join("");
+
+    return banner + rows;
+  }
+
+  function renderOver(v, rk) {
+    showScreen("scrOver");
+    $("roundPill").textContent = "Complete";
+    const card = $("overCard");
+    card.innerHTML = "";
+    rk.forEach((group, idx) => {
+      const place = idx + 1;
+      group.forEach(seat => {
+        const row = document.createElement("div");
+        row.className = "rank-row" + (idx === 0 ? " first" : "");
+        row.innerHTML = `<span class="rank-place">#${place}</span>
+          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-pts">${v.scores[seat]} pts</span>`;
+        card.appendChild(row);
+      });
+    });
+    $("btnAgain").style.display = mode === "room" ? "none" : "block";
+  }
+
+  // --- Local Mode ---
+  function runLocalBots() {
+    if (!state || state.phase !== "pick") return;
+    let changed = true;
+    while (changed && state.phase === "pick") {
+      changed = false;
+      for (let i = 0; i < state.n; i++) {
+        if (!state.locked[i] && cfgSeats[i].bot !== "human") {
+          const a = E.botDecide(E.view(state, i), cfgSeats[i].bot, botMem[i], Math.random);
+          state = E.act(state, i, a, Math.random).state;
+          changed = true;
+          break;
+        }
+      }
+    }
+  }
+
+  function nextLocalHuman() {
+    if (!state || state.phase !== "pick") return null;
+    for (let i = 0; i < state.n; i++) {
+      if (!state.locked[i] && cfgSeats[i].bot === "human") return i;
+    }
+    return null;
+  }
+
+  function renderLocal() {
+    showErr("");
+    if (E.isOver(state)) {
+      renderOver(E.view(state, null), E.ranking(state));
+      return;
+    }
+    showScreen("scrPlay");
+    const vAll = E.view(state, null);
+    $("roundPill").textContent = `Round ${vAll.round + 1}/${vAll.totalRounds} · 1–${vAll.maxNum}`;
+    renderScores(vAll);
+    const area = $("playArea");
+
+    if (state.phase === "reveal") {
+      area.innerHTML = `<div class="card"><h2>Round ${vAll.round + 1} Reveal</h2>${renderRevealHtml(vAll)}
+        <button type="button" id="btnNextRound" class="btn-primary" style="margin-top:12px;">${vAll.round + 1 >= vAll.totalRounds ? "See Final Standings" : "Next Round"}</button></div>`;
+      $("btnNextRound").addEventListener("click", () => {
+        state = E.act(state, 0, { type: "next" }, Math.random).state;
+        localTurnSeat = null;
+        localHandoverDone = false;
+        draftPick = null;
+        runLocalBots();
+        renderLocal();
+      });
+      return;
+    }
+
+    const humanSeat = nextLocalHuman();
+    if (humanSeat === null) {
+      runLocalBots();
+      renderLocal();
+      return;
+    }
+    if (localTurnSeat !== humanSeat) {
+      localTurnSeat = humanSeat;
+      localHandoverDone = false;
+      draftPick = null;
+    }
+
+    const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
+    if (humanCount > 1 && !localHandoverDone) {
+      area.innerHTML = `<div class="card handover">
+        <div class="subtitle">Pass the phone to</div>
+        <div class="big-name">${escapeHtml(vAll.names[humanSeat])}</div>
+        <p class="subtitle">Keep your number secret from everyone else.</p>
+        <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vAll.names[humanSeat])}</button>
+      </div>`;
+      $("btnReady").addEventListener("click", () => { localHandoverDone = true; renderLocal(); });
+      return;
+    }
+
+    const v = E.view(state, humanSeat);
+    renderPickCard(area, v, humanSeat, (n) => {
+      draftPick = n;
+      state = E.act(state, humanSeat, { type: "pick", n }, Math.random).state;
+      renderLocal();
+    }, () => {
+      state = E.act(state, humanSeat, { type: "lock", n: draftPick }, Math.random).state;
+      draftPick = null;
+      localTurnSeat = null;
+      localHandoverDone = false;
+      runLocalBots();
+      renderLocal();
+    });
+  }
+
+  function renderPickCard(area, v, seat, onPick, onLock) {
+    const selected = draftPick !== null ? draftPick : v.myPick;
+    let btns = "";
+    for (let n = 1; n <= v.maxNum; n++) {
+      btns += `<button type="button" class="num-btn${selected === n ? " selected" : ""}" data-n="${n}">${n}</button>`;
+    }
+    area.innerHTML = `<div class="card">
+      <h2>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
+      <p class="subtitle" style="margin-bottom:4px;">Lowest unique number wins 3 points.</p>
+      <div class="num-grid" id="numGrid">${btns}</div>
+      <button type="button" id="btnLock" class="btn-teal" ${selected === null ? "disabled" : ""}>${selected === null ? "Tap a number" : "Lock in " + selected}</button>
+    </div>`;
+    $("numGrid").addEventListener("click", e => {
+      const b = e.target.closest("button[data-n]");
+      if (!b) return;
+      onPick(Number(b.dataset.n));
+    });
+    $("btnLock").addEventListener("click", () => {
+      if (selected !== null) onLock(selected);
+    });
+  }
+
+  $("btnStart").addEventListener("click", () => {
+    const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
+    botMem = Array.from({ length: cfgCount }, () => ({}));
+    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    localTurnSeat = null;
+    localHandoverDone = false;
+    draftPick = null;
+    runLocalBots();
+    renderLocal();
+  });
+
+  $("btnAgain").addEventListener("click", () => {
+    state = null;
+    showScreen("scrSetup");
+    renderSetup();
+  });
+
+  // --- Room Mode ---
+  function renderRoom(v) {
+    showErr("");
+    if (v.phase === "over") {
+      // Compute ranking from scores for local display
+      const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
+      const rk = [];
+      for (const s of seats) {
+        if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
+        else rk.push([s]);
+      }
+      renderOver(v, rk);
+      return;
+    }
+
+    showScreen("scrPlay");
+    $("roundPill").textContent = `Round ${v.round + 1}/${v.totalRounds} · 1–${v.maxNum}`;
+    renderScores(v);
+    const area = $("playArea");
+    const phaseKey = v.round + ":" + v.phase;
+    if (phaseKey !== lastPhaseKey) {
+      lastPhaseKey = phaseKey;
+      draftPick = v.myPick;
+    }
+
+    if (v.phase === "reveal") {
+      const isHostSeat = v.seat === 0;
+      area.innerHTML = `<div class="card"><h2>Round ${v.round + 1} Reveal</h2>${renderRevealHtml(v)}
+        ${isHostSeat
+          ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:12px;">${v.round + 1 >= v.totalRounds ? "Finish Game" : "Next Round"}</button>`
+          : `<p class="subtitle" style="text-align:center;margin-top:12px;">Waiting for ${escapeHtml(v.names[0])} to continue…</p>`}
+      </div>`;
+      const btn = $("btnNextRound");
+      if (btn) btn.addEventListener("click", () => room.act({ type: "next" }));
+      return;
+    }
+
+    if (v.myLocked) {
+      const rem = v.locked.filter(x => !x).length;
+      area.innerHTML = `<div class="card handover">
+        <div class="subtitle">You locked in</div>
+        <div class="big-name">${v.myPick}</div>
+        <p class="subtitle">Waiting for ${rem} more player${rem === 1 ? "" : "s"}…</p>
+      </div>`;
+      return;
+    }
+
+    if (v.seat === null) {
+      area.innerHTML = `<div class="card"><p class="subtitle">Spectating round ${v.round + 1}.</p></div>`;
+      return;
+    }
+
+    renderPickCard(area, v, v.seat, (n) => {
+      draftPick = n;
+      room.act({ type: "pick", n });
+      renderRoom(v);
+    }, (n) => {
+      room.act({ type: "lock", n });
+    });
+  }
+
+  renderSetup();
+
+  if (window.RoomShell && typeof window.RoomShell.boot === "function") {
+    window.RoomShell.boot("lonely", function (g) {
+      mode = "room";
+      room = g;
+      g.onError(msg => showErr(msg));
+      g.onUpdate(v => renderRoom(v));
+    });
+  }
+})();
+</script>
+</body>
+</html>

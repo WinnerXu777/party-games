@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "game": "Lonely Number",
+  "view": "see BRIEF.md",
+  "generated_dir": "assets/games/lonely/generated",
+  "raw_dir": "assets/games/lonely/raw",
+  "how_to_build_a_prompt": "final prompt = style + ' ' + asset.prompt ; negative prompt = negative.",
+  "style": "Midnight brass-and-slate number vault: deep charcoal slate, warm cream ivory, brushed brass gold, glowing teal accent for the lone winner, crisp serif numerals. Polished mobile-game art: clean, readable at 64 px. Palette anchored on #141821, #F6F1E3, #E5A93B and #2DD4BF.",
+  "negative": "text or letters (unless the prompt asks for them), watermark, signature, photorealism, blurry edges, cropped subject, border or frame",
+  "tiers": {
+    "1": "Cover, logo and background."
+  },
+  "assets": [
+    {
+      "id": "lonely_cover",
+      "path": "cover.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [640, 640],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Square box-art cover for a party-game site: the title \"Lonely Number\" spelled exactly in bold serif lettering at the top, over a row of brass number tiles on dark slate where duplicate tiles are dimmed and a single glowing teal tile stands out as the lowest unique number. Strong silhouette at 170 px."
+    },
+    {
+      "id": "lonely_logo",
+      "path": "logo.png",
+      "tier": 1,
+      "kind": "sprite",
+      "size": [768, 256],
+      "background": "chroma",
+      "chroma": "#FF00FF",
+      "wired": false,
+      "prompt": "Title lettering reading exactly \"Lonely Number\" in bold Fraunces-style serif in #F6F1E3 and #E5A93B with slight depth. Wide image 3:1, centered on flat solid #FF00FF chroma-key background."
+    },
+    {
+      "id": "lonely_bg",
+      "path": "bg.png",
+      "tier": 1,
+      "kind": "background",
+      "size": [1080, 1920],
+      "background": "opaque",
+      "wired": false,
+      "prompt": "Portrait phone background: deep charcoal slate #141821 with subtle brass geometric vault lines near the edges, calm and low contrast in the middle where game UI sits. No text, no characters."
+    }
+  ]
+}

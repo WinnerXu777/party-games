@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Claimstake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5EFE0;
+    --paper: #FFFBF0;
+    --paper-2: #EAE1CB;
+    --ink: #231F1A;
+    --muted: #5C5246;
+    --border: #CBBFA4;
+    --accent: #B33D26;
+    --accent-ink: #FFFDF8;
+    --radius: 14px;
+    --p0: #C84B31;
+    --p1: #2D6A4F;
+    --p2: #2B59C3;
+    --p3: #7B2CBF;
+    --p4: #B87914;
+    --p5: #0E7C7B;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
+  body {
+    background-image:
+      linear-gradient(to right, rgba(35,31,26,.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(35,31,26,.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--paper); border: 1.5px solid var(--border); color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1.5px solid var(--border); color: var(--muted); }
+
+  h1 { font-family: "Bitter", Georgia, serif; font-size: 30px; line-height: 1.1; margin: 4px 0 6px; color: var(--ink); }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+
+  .card { background: var(--paper); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 0 rgba(35,31,26,.06); }
+  .card h2 { font-family: "Bitter", Georgia, serif; font-size: 18px; margin: 0 0 10px; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { font-weight: 700; font-size: 14px; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; }
+  .stepper button { width: 44px; min-height: 44px; background: var(--paper-2); border: 1.5px solid var(--border); font-size: 20px; padding: 0; }
+  .stepper span { min-width: 28px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
+
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { flex: 1; min-width: 68px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--muted); font-size: 13px; }
+  .seg button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .names-grid { display: grid; gap: 8px; }
+  .name-row { display: flex; gap: 6px; align-items: center; }
+  .swatch { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(0,0,0,.15); }
+  .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 14px; }
+  .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 13px; }
+
+  .btn-primary { width: 100%; background: var(--accent); color: var(--accent-ink); font-size: 16px; padding: 13px 16px; }
+
+  .scores-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .score-chip { flex: 1 1 92px; background: var(--paper); border: 2px solid var(--border); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+  .score-chip.active { border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+  .score-chip .nm { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-chip .pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+  .turn-banner { padding: 10px 12px; border-radius: 12px; background: var(--paper); border: 1.5px solid var(--border); margin-bottom: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+  .board-scroll { overflow-x: auto; max-width: 100%; padding: 6px 2px 10px; -webkit-overflow-scrolling: touch; }
+  .board { display: grid; gap: 5px; margin: 0 auto; width: max-content; background: var(--paper-2); padding: 8px; border-radius: 14px; border: 2px solid var(--border); }
+  .tile {
+    width: 46px; height: 46px; min-height: 46px; padding: 0;
+    border-radius: 9px; border: 2px solid var(--border); background: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; color: #fff;
+    position: relative;
+  }
+  .tile.legal { border-color: var(--ink); border-style: dashed; background: #FFF8E1; }
+  .tile.legal:hover { background: #FDECB2; }
+  .tile.owned { border-color: rgba(0,0,0,.22); }
+  .tile.enclosed {
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0 4px, transparent 4px 8px);
+  }
+  .tile.last { box-shadow: inset 0 0 0 3px #FFFBF0; }
+
+  .rank-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); margin-bottom: 8px; border: 1.5px solid var(--border); }
+  .rank-row.first { border-color: var(--accent); background: #FFF2EC; }
+  .rank-place { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--accent); width: 32px; }
+  .rank-name { flex: 1; font-weight: 700; }
+  .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+  .err { background: #FDE8E5; border: 1.5px solid var(--accent); color: #7C1E0E; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; display: none; }
+  .err.show { display: block; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="pill" id="topPill">2–6 players</span>
+  </header>
+
+  <main>
+    <div id="errBox" class="err" role="alert"></div>
+
+    <section id="scrSetup" class="screen active">
+      <h1>Claimstake</h1>
+      <p class="subtitle">Claim adjacent tiles and wall off pockets of empty land with your tiles and the board edge to capture them. Most tiles wins.</p>
+
+      <div class="card">
+        <div class="row">
+          <span class="label">Players</span>
+          <div class="stepper">
+            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
+            <span id="lblCount">2</span>
+            <button type="button" id="btnMore" aria-label="More players">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Board</span>
+          <div class="seg" id="sizeSeg">
+            <button type="button" data-s="auto" class="active">Auto</button>
+            <button type="button" data-s="small">5×5</button>
+            <button type="button" data-s="large">7×7</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Surveyors</h2>
+        <div id="namesGrid" class="names-grid"></div>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-primary">Start Survey</button>
+    </section>
+
+    <section id="scrPlay" class="screen">
+      <h1>Claimstake</h1>
+      <div id="scoresStrip" class="scores-strip"></div>
+      <div id="turnBanner" class="turn-banner"></div>
+      <div class="board-scroll">
+        <div id="boardEl" class="board" role="grid" aria-label="Claimstake board"></div>
+      </div>
+    </section>
+
+    <section id="scrOver" class="screen">
+      <h1>Final Survey</h1>
+      <div id="overCard" class="card"></div>
+      <div class="board-scroll">
+        <div id="overBoard" class="board" aria-label="Final board"></div>
+      </div>
+      <button type="button" id="btnAgain" class="btn-primary" style="margin-top:12px;">Play Again</button>
+    </section>
+  </main>
+</div>
+
+<script src="./engine.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = window.GameEngine;
+  const $ = id => document.getElementById(id);
+  const COLORS = ["#C84B31", "#2D6A4F", "#2B59C3", "#7B2CBF", "#B87914", "#0E7C7B"];
+
+  let mode = "local";
+  let room = null;
+  let state = null;
+  let cfgCount = 2;
+  let cfgSize = "auto";
+  let cfgSeats = [
+    { name: "Player 1", bot: "human" },
+    { name: "Atlas", bot: "medium" }
+  ];
+  let botTimer = null;
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function showErr(msg) {
+    const el = $("errBox");
+    if (!msg) { el.classList.remove("show"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+
+  function showScreen(id) {
+    ["scrSetup", "scrPlay", "scrOver"].forEach(s => $(s).classList.toggle("active", s === id));
+  }
+
+  function previewDim() {
+    if (cfgSize === "small") return 5;
+    if (cfgSize === "large") return 7;
+    return cfgCount <= 2 ? 5 : cfgCount <= 4 ? 6 : 7;
+  }
+
+  function renderSetup() {
+    $("lblCount").textContent = String(cfgCount);
+    $("btnLess").disabled = cfgCount <= E.minPlayers;
+    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    const d = previewDim();
+    $("topPill").textContent = `${cfgCount}p · ${d}×${d}`;
+    while (cfgSeats.length < cfgCount) {
+      const idx = cfgSeats.length + 1;
+      cfgSeats.push({ name: "Player " + idx, bot: idx > 1 ? "medium" : "human" });
+    }
+    const grid = $("namesGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < cfgCount; i++) {
+      const row = document.createElement("div");
+      row.className = "name-row";
+      const sw = document.createElement("span");
+      sw.className = "swatch";
+      sw.style.background = COLORS[i];
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.maxLength = 18;
+      inp.value = cfgSeats[i].name;
+      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
+      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
+      [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = t;
+        if (cfgSeats[i].bot === v) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => { cfgSeats[i].bot = sel.value; });
+      row.appendChild(sw);
+      row.appendChild(inp);
+      row.appendChild(sel);
+      grid.appendChild(row);
+    }
+  }
+
+  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
+  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  $("sizeSeg").addEventListener("click", e => {
+    const b = e.target.closest("button[data-s]");
+    if (!b) return;
+    cfgSize = b.dataset.s;
+    $("sizeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    renderSetup();
+  });
+
+  function renderBoard(el, v, interactive, onClaim) {
+    el.innerHTML = "";
+    el.style.gridTemplateColumns = `repeat(${v.size}, 46px)`;
+    const legalSet = new Set();
+    if (interactive) {
+      for (const [r, c] of v.legal) legalSet.add(r + "," + c);
+    }
+    const lastKey = v.lastMove ? (v.lastMove.r + "," + v.lastMove.c) : "";
+
+    for (let r = 0; r < v.size; r++) {
+      for (let c = 0; c < v.size; c++) {
+        const idx = r * v.size + c;
+        const owner = v.board[idx];
+        const key = r + "," + c;
+        const isLegal = legalSet.has(key);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile";
+        btn.setAttribute("aria-label", `Row ${r + 1} Col ${c + 1}${owner >= 0 ? ", " + v.names[owner] : isLegal ? ", legal move" : ", empty"}`);
+        if (owner >= 0) {
+          btn.classList.add("owned");
+          btn.style.backgroundColor = COLORS[owner % COLORS.length];
+          if (v.enclosed[idx]) btn.classList.add("enclosed");
+          if (key === lastKey) btn.classList.add("last");
+          btn.textContent = v.enclosed[idx] ? "◆" : String(owner + 1);
+          btn.disabled = true;
+        } else if (isLegal) {
+          btn.classList.add("legal");
+          btn.addEventListener("click", () => onClaim(r, c));
+        } else {
+          btn.disabled = true;
+        }
+        el.appendChild(btn);
+      }
+    }
+  }
+
+  function renderView(v, onClaim) {
+    showErr("");
+    if (v.phase === "over") {
+      showScreen("scrOver");
+      $("topPill").textContent = "Complete";
+      const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.counts[b] - v.counts[a]);
+      const rk = [];
+      for (const s of seats) {
+        if (rk.length && v.counts[s] === v.counts[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
+        else rk.push([s]);
+      }
+      const card = $("overCard");
+      card.innerHTML = "";
+      rk.forEach((group, idx) => {
+        group.forEach(seat => {
+          const row = document.createElement("div");
+          row.className = "rank-row" + (idx === 0 ? " first" : "");
+          row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
+            <span class="swatch" style="background:${COLORS[seat % COLORS.length]}"></span>
+            <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+            <span class="rank-pts">${v.counts[seat]} tiles</span>`;
+          card.appendChild(row);
+        });
+      });
+      renderBoard($("overBoard"), v, false, () => {});
+      $("btnAgain").style.display = mode === "room" ? "none" : "block";
+      return;
+    }
+
+    showScreen("scrPlay");
+    $("topPill").textContent = `${v.size}×${v.size} · Move ${v.moveCount + 1}`;
+    const strip = $("scoresStrip");
+    strip.innerHTML = "";
+    for (let i = 0; i < v.n; i++) {
+      const chip = document.createElement("div");
+      chip.className = "score-chip" + (i === v.turn ? " active" : "");
+      chip.innerHTML = `<span class="nm"><span class="swatch" style="background:${COLORS[i % COLORS.length]}"></span>${escapeHtml(v.names[i])}</span><span class="pts">${v.counts[i]}</span>`;
+      strip.appendChild(chip);
+    }
+
+    const canAct = mode === "local"
+      ? (cfgSeats[v.turn].bot === "human")
+      : (v.seat === v.turn);
+
+    const encNote = v.lastMove && v.lastMove.enclosedCells.length > 0
+      ? ` (${v.names[v.lastMove.player]} enclosed +${v.lastMove.enclosedCells.length}!)`
+      : "";
+    const prompt = v.counts[v.turn] === 0 ? "stake any empty tile" : "claim an adjacent tile";
+    $("turnBanner").innerHTML = `<span class="swatch" style="background:${COLORS[v.turn % COLORS.length]}"></span>
+      <span>${canAct ? escapeHtml(v.names[v.turn]) + "'s turn — " + prompt : "Waiting for " + escapeHtml(v.names[v.turn]) + "…"}${escapeHtml(encNote)}</span>`;
+
+    renderBoard($("boardEl"), v, canAct, onClaim);
+  }
+
+  function stepLocal() {
+    if (!state) return;
+    renderView(E.view(state, null), (r, c) => {
+      try {
+        state = E.act(state, state.turn, { type: "claim", r, c }, Math.random).state;
+        stepLocal();
+      } catch (e) { showErr(e.message); }
+    });
+    if (!E.isOver(state) && cfgSeats[state.turn].bot !== "human") {
+      clearTimeout(botTimer);
+      botTimer = setTimeout(() => {
+        const p = state.turn;
+        const a = E.botDecide(E.view(state, p), cfgSeats[p].bot, {}, Math.random);
+        state = E.act(state, p, a, Math.random).state;
+        stepLocal();
+      }, 220);
+    }
+  }
+
+  $("btnStart").addEventListener("click", () => {
+    clearTimeout(botTimer);
+    const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
+    state = E.newGame({ players: cfgCount, names, options: { size: cfgSize } }, Math.random);
+    stepLocal();
+  });
+
+  $("btnAgain").addEventListener("click", () => {
+    clearTimeout(botTimer);
+    state = null;
+    showScreen("scrSetup");
+    renderSetup();
+  });
+
+  renderSetup();
+
+  if (window.RoomShell && typeof window.RoomShell.boot === "function") {
+    window.RoomShell.boot("claim", function (g) {
+      mode = "room";
+      room = g;
+      g.onError(msg => showErr(msg));
+      g.onUpdate(v => renderView(v, (r, c) => room.act({ type: "claim", r, c })));
+    });
+  }
+})();
+</script>
+</body>
+</html>
