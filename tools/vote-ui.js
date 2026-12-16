@@ -56,7 +56,8 @@ const wide = p => p.evaluate(() => document.documentElement.scrollWidth <= inner
     await h.waitForURL(new RegExp('games/' + (id === 'derby' ? 'dune-derby' : id)), { timeout: 8000 }); await g.waitForURL(new RegExp('games/' + (id === 'derby' ? 'dune-derby' : id)), { timeout: 8000 });
     await new Promise(r => setTimeout(r, 1500));
     await openLeave(h); await h.waitForSelector(voteBtn, { timeout: 5000 }); await h.click(voteBtn);
-    await openLeave(g); await g.waitForSelector(voteBtn + ':has-text("(1 of 2)")', { timeout: 5000 }); await g.click(voteBtn);
+    await new Promise(r => setTimeout(r, 2500));                       // the first vote has to reach the other phone before its dialog is drawn (slow over the internet)
+    await openLeave(g); await g.waitForSelector(voteBtn + ':has-text("(1 of 2)")', { timeout: 8000 }); await g.click(voteBtn);
     await h.waitForURL(/lobby/, { timeout: 8000 }); await g.waitForURL(/lobby/, { timeout: 8000 });
     console.log('C ok: ' + id + ' skip vote from its Leave dialog');
   }
