@@ -81,7 +81,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 
 <section id="play" hidden>
   <div id="status" role="status" aria-live="polite"></div>
-  <canvas id="cv" tabindex="0" aria-label="The ice floe. Tap or drag to aim your push, or use the turn buttons."></canvas>
+  <canvas id="cv" tabindex="0" aria-label="The archery range. Slide to steer the shaky crosshair, tap to jump it, or use the arrow buttons. Lock in takes the crosshair where it is."></canvas>
   <div id="ctl">
     <div id="ctlPlan" hidden>
       <div id="aimInfo"></div>
@@ -105,7 +105,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 
 <section class="screen" id="how" hidden>
   <div class="card help"><h2>How to play</h2>
-    <ul><li>Everyone <b>secretly picks an aim point</b> on the target and a style, then taps Lock in. Tap or drag on the target, or use the arrow buttons.</li>
+    <ul><li>Everyone <b>secretly picks an aim point</b> on the target and a style, then taps Lock in. Slide a finger anywhere on the range to steer the crosshair, tap to jump it to a spot, or use the arrow buttons. <b>Your hands shake</b>: the crosshair sways (bold sways twice as much), and Lock in takes it wherever it is at that moment.</li>
     <li>The wind and the range are shown. <b>Each wind level pushes 1 unit per 10 m</b> (30 m, level 3 pushes 9 units). Arrows also <b>drop range / 5 units</b>, so aim high. Aim the opposite way to cancel it.</li>
     <li>Every arrow also gets a small <b>hidden wobble</b> (up to 5 units each way). A <b>bold</b> shot doubles the wobble but scores one and a half times.</li>
     <li>Rings are worth 10, 8, 6, 4, 2 and 1. Past arrows stay on the target so you can learn the wind. Most points wins.</li></ul></div>
@@ -158,6 +158,7 @@ function mark(m) {
 function paint() {
   requestAnimationFrame(paint);
   if (screenId !== "play" || !W) return;
+  tickAim();
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#CFE8A8"); g.addColorStop(1, "#9CCB6B"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.beginPath(); ctx.ellipse(CX + 4, CY + 6, 46 * S, 46 * S, 0, 0, 7); ctx.fill();
   for (const r of RING_COLORS) { ctx.fillStyle = r[0]; ctx.beginPath(); ctx.arc(CX, CY, r[1] * S, 0, 7); ctx.fill(); }
@@ -191,19 +192,42 @@ function playShots(last, names, done) {
 }
 
 /* ---------------- aiming ---------------- */
-const sel = { x: 0, y: 0, style: "steady", seat: 0, active: false, round: 0 };
+const sel = { x: 0, y: 0, bx: 0, by: 0, style: "steady", seat: 0, active: false, round: 0 };
 const clampAim = v => Math.max(-Sim.AIM_MAX, Math.min(Sim.AIM_MAX, v));
+/* Shaky hands: the crosshair sways around the spot you steer it to (bold shakes twice as much), and Lock in takes it wherever it is at that moment.
+   ?noshake and "reduce motion" switch the sway off. */
+const SHAKE = { steady: 3, bold: 6 }, NOSHAKE = new URLSearchParams(location.search).has("noshake");
+const shakePh = [0, 1, 2, 3].map(() => Math.random() * 6.283);
+function sway(t) {
+  if (reduced || NOSHAKE) return [0, 0];
+  const A = SHAKE[sel.style] || 3, s = t / 1000, p = shakePh;
+  return [A * (0.6 * Math.sin(1.7 * s + p[0]) + 0.4 * Math.sin(2.9 * s + p[1]) + 0.25 * Math.sin(0.6 * s + p[2])), A * (0.6 * Math.sin(1.3 * s + p[3]) + 0.4 * Math.sin(3.3 * s + p[0] * 1.7) + 0.25 * Math.sin(0.7 * s + p[1]))];
+}
+let infoAt = "";
+function tickAim() {
+  if (!sel.active) return;
+  const w = sway(performance.now()), fx = clampAim(sel.bx + w[0]), fy = clampAim(sel.by + w[1]);
+  sel.x = Math.round(fx); sel.y = Math.round(fy); scene.cross = { x: fx, y: fy, seat: sel.seat };
+  const t = "Aim " + sel.x + ", " + sel.y + " (" + (sel.style === "bold" ? "bold" : "steady") + ")"; if (t !== infoAt) { infoAt = t; $("#aimInfo").textContent = t; }
+}
 function updateSel() {
   $$("#segS button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === sel.style));
-  $("#aimInfo").textContent = "Aim " + sel.x + ", " + sel.y + " (" + (sel.style === "bold" ? "bold" : "steady") + ")";
-  scene.cross = sel.active ? { x: sel.x, y: sel.y, seat: sel.seat } : null;
+  if (!sel.active) scene.cross = null; else tickAim();
 }
-function aimAt(e) { if (!sel.active) return; const r = cv.getBoundingClientRect(); sel.x = clampAim(Math.round((e.clientX - r.left - CX) / S)); sel.y = clampAim(Math.round((e.clientY - r.top - CY) / S)); updateSel(); }
-let dragging = false;
-cv.addEventListener("pointerdown", e => { dragging = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); aimAt(e); });
-cv.addEventListener("pointermove", e => { if (dragging) aimAt(e); });
-cv.addEventListener("pointerup", () => { dragging = false; }); cv.addEventListener("pointercancel", () => { dragging = false; });
-const nudge = (dx, dy) => { if (!sel.active) return; sel.x = clampAim(sel.x + dx); sel.y = clampAim(sel.y + dy); updateSel(); };
+/* slide anywhere on the range to move the crosshair by the same distance (so your finger does not hide it); a plain tap jumps it to that spot */
+let drag = null;
+cv.addEventListener("pointerdown", e => { if (!sel.active) return; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, bx: sel.bx, by: sel.by, moved: false }; });
+cv.addEventListener("pointermove", e => {
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
+  sel.bx = clampAim(drag.bx + dx / S); sel.by = clampAim(drag.by + dy / S); updateSel();
+});
+cv.addEventListener("pointerup", e => {
+  if (drag && !drag.moved && sel.active) { const r = cv.getBoundingClientRect(); sel.bx = clampAim((e.clientX - r.left - CX) / S); sel.by = clampAim((e.clientY - r.top - CY) / S); updateSel(); }
+  drag = null;
+});
+cv.addEventListener("pointercancel", () => { drag = null; });
+const nudge = (dx, dy) => { if (!sel.active) return; sel.bx = clampAim(sel.bx + dx); sel.by = clampAim(sel.by + dy); updateSel(); };
 $("#nL").addEventListener("click", () => nudge(-1, 0)); $("#nR").addEventListener("click", () => nudge(1, 0)); $("#nU").addEventListener("click", () => nudge(0, -1)); $("#nD").addEventListener("click", () => nudge(0, 1));
 $("#segS").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) { sel.style = b.dataset.s; updateSel(); } });
 addEventListener("keydown", e => {
@@ -219,11 +243,11 @@ function sceneFrom(v) { scene.names = v.names; scene.marks = []; scene.past = pa
 function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; }
 function showPlan(v) {
   show("play"); sceneFrom(v); controls("plan");
-  if (sel.round !== v.round || sel.seat !== v.me) { sel.x = 0; sel.y = 0; sel.style = "steady"; sel.round = v.round; sel.seat = v.me; }
+  if (sel.round !== v.round || sel.seat !== v.me) { sel.x = 0; sel.y = 0; sel.bx = 0; sel.by = 0; sel.style = "steady"; sel.round = v.round; sel.seat = v.me; }
   $("#btnLock").disabled = false; updateSel();
-  setStatus("Round " + v.round + " of " + v.rounds + ". " + windText(v) + ".<br>Aim and lock in. Nobody can see your shot.");
+  setStatus("Round " + v.round + " of " + v.rounds + ". " + windText(v) + ".<br>Slide to steer. Your hands shake: lock in on target.");
 }
-function lock() { if (!sel.active) return; $("#btnLock").disabled = true; doAct({ type: "plan", x: sel.x, y: sel.y, style: sel.style }); }
+function lock() { if (!sel.active) return; tickAim(); $("#btnLock").disabled = true; doAct({ type: "plan", x: sel.x, y: sel.y, style: sel.style }); }
 $("#btnLock").addEventListener("click", lock);
 function showWaitingPlan(v) {
   show("play"); sceneFrom(v); controls("none");
@@ -297,7 +321,7 @@ if (roomMode && window.RoomShell) {
   $("#setup").hidden = true; show("waiting");
 } else setupUi();
 if (!roomMode) show("setup");
-window.__breeze = { get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
+window.__breeze = { sway, get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
 </script>
 </body>
 </html>

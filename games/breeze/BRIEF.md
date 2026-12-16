@@ -13,6 +13,7 @@ A windy archery range. Everyone secretly picks where to aim, the wind is shown t
 - You secretly choose an **aim point** (whole numbers x and y from -60 to 60, the target is centred on 0, 0, y grows downward) and a **style**: steady or bold.
 - Where the arrow lands = aim point + wind push + drop + wobble. **Wind push:** each level pushes 1 unit per 10 m of range (30 m, level 3 = 9 units) sideways, and `wy` the same way up/down (positive `wy` pushes down). **Drop:** every arrow falls range / 5 units (so aim high). **Wobble:** a small hidden shake of -5 to 5 in each direction, doubled for a bold shot. Everything is whole numbers.
 - Points by distance from the middle: within 4 units 10 points, within 8 units 8, within 14 units 6, within 22 units 4, within 32 units 2, within 44 units 1 (the edge of the target), otherwise 0. A bold shot scores one and a half times, rounded down (so 15, 12, 9, 6, 3, 1, 0).
+- **Aiming (page only, the engine is unchanged):** slide a finger anywhere on the range to move the crosshair by the same distance, or tap to jump it. **Shaky hands:** the crosshair sways around the spot you steer to (3 units steady, 6 bold; off with reduced motion or `?noshake`), and Lock in sends the crosshair's position at that instant. `tools/breeze-aim.js` tests this.
 - Everyone's aims and landings stay public after each round, so players can learn how the wind behaves. Highest total after the last round wins; equal totals share the place (and the Series points).
 
 ## Theme: Sunny archery lawn
