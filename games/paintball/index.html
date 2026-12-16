@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paintball Peek — Light FPS POC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #131622;
+    --surface: #1D2234;
+    --border: #384162;
+    --ink: #F8FAFC;
+    --muted: #A6B2CF;
+    --yellow: #FACC15;
+    --yellow-ink: #1C1502;
+    --pink: #F43F5E;
+    --cyan: #22D3EE;
+    --lime: #84CC16;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 14px; min-height: 100dvh; overflow-x: hidden; user-select: none; -webkit-user-select: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 8px 12px; font-weight: 700; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+  .wrap { max-width: 540px; margin: 0 auto; padding: 10px 12px 24px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--yellow); text-decoration: none; font-weight: 700; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--yellow); }
+
+  h1 { font-family: "Bungee", Impact, sans-serif; font-size: 24px; margin: 0 0 2px; color: var(--yellow); letter-spacing: 0.02em; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+  .net-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+  .net-btn { flex: 1; font-size: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 6px; }
+  .net-btn.active { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow); }
+
+  .scores { display: flex; gap: 6px; margin-bottom: 8px; }
+  .schip { flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+  .schip .pts { font-family: "JetBrains Mono", monospace; color: var(--yellow); }
+
+  .canvas-box { position: relative; border: 2px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 10px; background: #0C0F18; }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+
+  .overlay { position: absolute; inset: 0; background: rgba(12,15,24,.88); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; }
+  .overlay.show { display: flex; }
+  .overlay h2 { font-family: "Bungee", sans-serif; font-size: 24px; color: var(--yellow); margin: 0 0 8px; }
+  .btn-primary { background: var(--yellow); color: var(--yellow-ink); padding: 12px 22px; font-size: 15px; }
+
+  .ctrl-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .tgt-btn { background: var(--surface); border: 2px solid var(--border); color: var(--ink); font-size: 13px; min-height: 48px; }
+  .tgt-btn.peeking { border-color: var(--pink); background: rgba(244,63,94,.16); }
+  .duck-btn { width: 100%; min-height: 62px; font-size: 16px; background: var(--cyan); color: #042127; border: 2px solid #A5F3FC; }
+  .duck-btn.held { background: #155E75; color: #E0F2FE; }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="pill" id="clockPill">60s</span>
+  </header>
+
+  <main>
+    <h1>Paintball Peek</h1>
+    <p class="hint">Hold <strong>DUCK &amp; RELOAD</strong> to dodge incoming paintballs; release to pop up and tap any peeking rival to shoot!</p>
+
+    <div class="net-bar" role="group" aria-label="Network preset">
+      <button type="button" class="net-btn" data-net="lan">LAN · 0ms</button>
+      <button type="button" class="net-btn active" data-net="wifi">Wi-Fi · 80ms</button>
+      <button type="button" class="net-btn" data-net="4g">Flaky 4G · 180ms</button>
+    </div>
+
+    <div class="scores" id="scoreRow"></div>
+
+    <div class="canvas-box">
+      <canvas id="cv" width="520" height="330" aria-label="Paintball Peek first-person arena"></canvas>
+      <div class="overlay" id="endOverlay">
+        <h2 id="endTitle">Match Over!</h2>
+        <p id="endDesc" style="margin:0 0 14px;"></p>
+        <button type="button" id="btnRestart" class="btn-primary">Rematch</button>
+      </div>
+    </div>
+
+    <div class="ctrl-row" id="targetBtns">
+      <button type="button" class="tgt-btn" data-seat="1">Shoot Cobalt</button>
+      <button type="button" class="tgt-btn" data-seat="2">Shoot Lime</button>
+      <button type="button" class="tgt-btn" data-seat="3">Shoot Coral</button>
+    </div>
+    <button type="button" class="duck-btn" id="btnDuck">HOLD TO DUCK &amp; RELOAD (Space)</button>
+  </main>
+</div>
+
+<script src="./sim.js"></script>
+<script src="./net-loop.js"></script>
+<script>
+(function () {
+  "use strict";
+  const Sim = window.PaintballSim;
+  const Net = window.PaintballNet;
+  const $ = id => document.getElementById(id);
+  const cv = $("cv");
+  const ctx = cv.getContext("2d");
+
+  const COLORS = ["#FACC15", "#38BDF8", "#84CC16", "#FB7185"];
+  const SLOTS = [
+    { x: 110, y: 182 }, // seat 1
+    { x: 260, y: 168 }, // seat 2
+    { x: 410, y: 182 }  // seat 3
+  ];
+
+  let session = null;
+  let simClockMs = 0;
+  let accumMs = 0;
+  let lastMs = performance.now();
+  let duckHeld = false;
+  let queuedFire = -1;
+  let coverRise = 0;
+
+  function initSession(rttMs, jitterMs, lossPct) {
+    session = Net.createSession({ players: 4, seat: 0, rttMs, jitterMs, lossPct });
+    simClockMs = 0; accumMs = 0; queuedFire = -1;
+    $("endOverlay").classList.remove("show");
+  }
+  initSession(80, 20, 0);
+
+  document.querySelectorAll(".net-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".net-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const m = btn.dataset.net;
+      if (m === "lan") { session.netCfg.rttMs = 0; session.netCfg.jitterMs = 0; session.netCfg.lossPct = 0; }
+      else if (m === "wifi") { session.netCfg.rttMs = 80; session.netCfg.jitterMs = 20; session.netCfg.lossPct = 0; }
+      else { session.netCfg.rttMs = 180; session.netCfg.jitterMs = 50; session.netCfg.lossPct = 8; }
+    });
+  });
+
+  $("btnRestart").addEventListener("click", () => initSession(session.netCfg.rttMs, session.netCfg.jitterMs, session.netCfg.lossPct));
+
+  const btnDuck = $("btnDuck");
+  function setDuck(v) { duckHeld = v; btnDuck.classList.toggle("held", v); }
+  btnDuck.addEventListener("pointerdown", e => { e.preventDefault(); setDuck(true); });
+  window.addEventListener("pointerup", () => setDuck(false));
+  window.addEventListener("pointercancel", () => setDuck(false));
+  window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); setDuck(true); } });
+  window.addEventListener("keyup", e => { if (e.code === "Space") setDuck(false); });
+
+  $("targetBtns").addEventListener("pointerdown", e => {
+    const b = e.target.closest("button[data-seat]");
+    if (b) { e.preventDefault(); queuedFire = Number(b.dataset.seat); }
+  });
+
+  // Also allow tapping directly on rivals in the canvas!
+  cv.addEventListener("pointerdown", e => {
+    const rect = cv.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * cv.width;
+    let best = 1, bestD = 999;
+    SLOTS.forEach((sl, idx) => {
+      const d = Math.abs(cx - sl.x);
+      if (d < bestD) { bestD = d; best = idx + 1; }
+    });
+    queuedFire = best;
+  });
+
+  function seatPos(seat) {
+    if (seat === 0) return { x: cv.width / 2, y: cv.height - 20 };
+    return SLOTS[seat - 1] || { x: 260, y: 170 };
+  }
+
+  function drawArena(rs, dt) {
+    const me = rs.players[0];
+    const targetRise = (!me.peeking || me.stunT > 0) ? 1 : 0;
+    coverRise += (targetRise - coverRise) * Math.min(1, dt * 14);
+
+    // Perspective gym hall
+    ctx.fillStyle = "#181C2E";
+    ctx.fillRect(0, 0, cv.width, 165);
+    // Floor
+    ctx.fillStyle = "#232942";
+    ctx.fillRect(0, 165, cv.width, cv.height - 165);
+    // Perspective lane lines
+    ctx.strokeStyle = "#343E63";
+    ctx.lineWidth = 2;
+    [60, 190, 330, 460].forEach(bx => {
+      ctx.beginPath();
+      ctx.moveTo(cv.width / 2 + (bx - cv.width / 2) * 0.45, 165);
+      ctx.lineTo(bx, cv.height);
+      ctx.stroke();
+    });
+
+    // Rival bunkers & players (seats 1, 2, 3)
+    for (let s = 1; s < rs.players.length; s++) {
+      const pl = rs.players[s];
+      const sl = SLOTS[s - 1];
+      const col = COLORS[s];
+
+      // Player body when peeking
+      if (pl.peeking && pl.stunT <= 0) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.roundRect(sl.x - 18, sl.y - 48, 36, 46, 10);
+        ctx.fill();
+        // Goggles
+        ctx.fillStyle = "#0F172A";
+        ctx.fillRect(sl.x - 12, sl.y - 38, 24, 9);
+        ctx.fillStyle = "#E0F2FE";
+        ctx.fillRect(sl.x - 9, sl.y - 36, 7, 5);
+        ctx.fillRect(sl.x + 2, sl.y - 36, 7, 5);
+      }
+
+      // Bunker crate
+      ctx.fillStyle = "#2F3757";
+      ctx.strokeStyle = pl.peeking ? col : "#4B5680";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(sl.x - 42, sl.y - 6, 84, 48, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Name & status
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "700 12px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(pl.stunT > 0 ? "SPLAT!" : pl.name, sl.x, sl.y + 22);
+    }
+
+    // Flying paintballs (grow smoothly as they approach you!)
+    rs.balls.forEach(b => {
+      const a = seatPos(b.from);
+      const z = seatPos(b.to);
+      const t = b.prog;
+      const x = a.x + (z.x - a.x) * t;
+      const arc = Math.sin(t * Math.PI) * 34;
+      const y = a.y + (z.y - a.y) * t - arc;
+      const r = b.to === 0 ? 5 + t * 18 : 14 - t * 8;
+      ctx.fillStyle = COLORS[b.from % COLORS.length];
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(4, r), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // Foreground player barricade (rises when ducking!)
+    const barY = cv.height - 34 - coverRise * 98;
+    ctx.fillStyle = "#1E293B";
+    ctx.strokeStyle = "#38BDF8";
+    ctx.lineWidth = 3;
+    ctx.fillRect(0, barY, cv.width, cv.height - barY);
+    ctx.beginPath(); ctx.moveTo(0, barY); ctx.lineTo(cv.width, barY); ctx.stroke();
+
+    // Ammo pips on barricade
+    const ammoInt = Math.floor(me.ammo);
+    for (let i = 0; i < Sim.MAX_AMMO; i++) {
+      ctx.fillStyle = i < ammoInt ? "#FACC15" : "#334155";
+      ctx.beginPath();
+      ctx.arc(cv.width / 2 - 55 + i * 22, barY + 18, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Visor paint splatter when local player is hit
+    if (me.stunT > 0) {
+      ctx.fillStyle = "rgba(244,63,94,0.34)";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = "#FFF1F2";
+      ctx.font = "700 26px Bungee, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("SPLATTED!", cv.width / 2, cv.height / 2);
+    }
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastMs) / 1000);
+    lastMs = now;
+    accumMs += dt * 1000;
+
+    while (accumMs >= 50) {
+      accumMs -= 50;
+      simClockMs += 50;
+      const fire = duckHeld ? -1 : queuedFire;
+      queuedFire = -1;
+      session.sendClientInput(simClockMs, { duck: duckHeld, fire });
+      session.stepAuthoritativeServer(simClockMs);
+      session.processIncomingSnapshots(simClockMs);
+    }
+
+    const rs = session.getRenderState(simClockMs);
+    drawArena(rs, dt);
+
+    $("clockPill").textContent = Math.ceil(rs.timeLeft) + "s";
+    $("scoreRow").innerHTML = rs.players.map((p, i) =>
+      `<div class="schip" style="border-color:${COLORS[i]}"><span>${p.name}</span><span class="pts">${p.score}</span></div>`
+    ).join("");
+
+    document.querySelectorAll(".tgt-btn").forEach(btn => {
+      const s = Number(btn.dataset.seat);
+      const pl = rs.players[s];
+      btn.classList.toggle("peeking", !!(pl && pl.peeking && pl.stunT <= 0));
+    });
+
+    if (rs.status === "over") {
+      const sorted = rs.players.slice().sort((a, b) => b.score - a.score);
+      $("endTitle").textContent = sorted[0].name + " Wins!";
+      $("endDesc").textContent = sorted.map((p, i) => `#${i + 1} ${p.name}: ${p.score}`).join(" · ");
+      $("endOverlay").classList.add("show");
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

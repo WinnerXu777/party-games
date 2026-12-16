@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laser Tag Maze — 2.5D Raycaster POC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@700;800&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080A14;
+    --surface: #12172A;
+    --border: #2C3966;
+    --ink: #F1F5FF;
+    --muted: #9AA8D6;
+    --cyan: #22D3EE;
+    --cyan-ink: #041D24;
+    --magenta: #F43F5E;
+    --lime: #A3E635;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 14px; min-height: 100dvh; overflow-x: hidden; user-select: none; -webkit-user-select: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 8px 12px; font-weight: 700; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+  .wrap { max-width: 540px; margin: 0 auto; padding: 10px 12px 24px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--cyan); text-decoration: none; font-weight: 700; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--cyan); }
+
+  h1 { font-family: "Orbitron", sans-serif; font-size: 22px; margin: 0 0 2px; color: var(--cyan); letter-spacing: 0.04em; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+  .net-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+  .net-btn { flex: 1; font-size: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 6px; }
+  .net-btn.active { background: var(--cyan); color: var(--cyan-ink); border-color: var(--cyan); }
+
+  .scores { display: flex; gap: 6px; margin-bottom: 8px; }
+  .schip { flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+  .schip .pts { font-family: "JetBrains Mono", monospace; color: var(--cyan); }
+
+  .canvas-box { position: relative; border: 2px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 10px; background: #05070E; }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+
+  .overlay { position: absolute; inset: 0; background: rgba(5,7,14,.88); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; }
+  .overlay.show { display: flex; }
+  .overlay h2 { font-family: "Orbitron", sans-serif; font-size: 24px; color: var(--cyan); margin: 0 0 8px; }
+  .btn-primary { background: var(--cyan); color: var(--cyan-ink); padding: 12px 22px; font-size: 15px; }
+
+  .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .joy-pad { width: 124px; height: 124px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); position: relative; touch-action: none; flex-shrink: 0; }
+  .joy-knob { width: 48px; height: 48px; border-radius: 50%; background: var(--cyan); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .fire-btn { width: 92px; height: 92px; border-radius: 50%; background: var(--magenta); color: #fff; font-family: "Orbitron", sans-serif; font-size: 14px; border: 3px solid #FDA4AF; box-shadow: 0 0 20px rgba(244,63,94,.45); }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="pill" id="clockPill">60s</span>
+  </header>
+
+  <main>
+    <h1>Laser Tag Maze</h1>
+    <p class="hint">2.5D Raycaster FPS POC · Left stick moves &amp; turns (or WASD + Space). Tag rivals in the neon maze!</p>
+
+    <div class="net-bar" role="group" aria-label="Network preset">
+      <button type="button" class="net-btn" data-net="lan">LAN · 0ms</button>
+      <button type="button" class="net-btn active" data-net="wifi">Wi-Fi · 80ms</button>
+      <button type="button" class="net-btn" data-net="4g">Flaky 4G · 180ms</button>
+    </div>
+
+    <div class="scores" id="scoreRow"></div>
+
+    <div class="canvas-box">
+      <canvas id="cv" width="520" height="320" aria-label="Laser Tag Maze 2.5D raycaster view"></canvas>
+      <div class="overlay" id="endOverlay">
+        <h2 id="endTitle">Match Over!</h2>
+        <p id="endDesc" style="margin:0 0 14px;"></p>
+        <button type="button" id="btnRestart" class="btn-primary">Play Again</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="joy-pad" id="joyPad" aria-label="Move and turn joystick">
+        <div class="joy-knob" id="joyKnob"></div>
+      </div>
+      <button type="button" class="fire-btn" id="btnFire">FIRE</button>
+    </div>
+  </main>
+</div>
+
+<script src="./sim.js"></script>
+<script src="./net-loop.js"></script>
+<script>
+(function () {
+  "use strict";
+  const Sim = window.LaserMazeSim;
+  const Net = window.LaserMazeNet;
+  const $ = id => document.getElementById(id);
+  const cv = $("cv");
+  const ctx = cv.getContext("2d");
+
+  const COLORS = ["#22D3EE", "#F43F5E", "#A3E635", "#FACC15"];
+  const FOV = 1.12; // ~64 deg
+  const RAYS = 130;
+
+  let session = null;
+  let simClockMs = 0;
+  let accumMs = 0;
+  let lastMs = performance.now();
+  const keys = {};
+  let joyFwd = 0, joyTurn = 0, wantFire = 0;
+
+  function initSession(rttMs, jitterMs, lossPct) {
+    session = Net.createSession({ players: 4, seat: 0, rttMs, jitterMs, lossPct });
+    simClockMs = 0; accumMs = 0; wantFire = 0;
+    $("endOverlay").classList.remove("show");
+  }
+  initSession(80, 20, 0);
+
+  document.querySelectorAll(".net-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".net-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const m = btn.dataset.net;
+      if (m === "lan") { session.netCfg.rttMs = 0; session.netCfg.jitterMs = 0; session.netCfg.lossPct = 0; }
+      else if (m === "wifi") { session.netCfg.rttMs = 80; session.netCfg.jitterMs = 20; session.netCfg.lossPct = 0; }
+      else { session.netCfg.rttMs = 180; session.netCfg.jitterMs = 50; session.netCfg.lossPct = 8; }
+    });
+  });
+
+  $("btnRestart").addEventListener("click", () => initSession(session.netCfg.rttMs, session.netCfg.jitterMs, session.netCfg.lossPct));
+  $("btnFire").addEventListener("pointerdown", e => { e.preventDefault(); wantFire = 1; });
+
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if (e.code === "Space") { e.preventDefault(); wantFire = 1; }
+  });
+  window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+  const joyPad = $("joyPad"), joyKnob = $("joyKnob");
+  let joyId = null;
+  function updateJoy(cx, cy) {
+    const r = joyPad.getBoundingClientRect();
+    const mx = r.left + r.width / 2, my = r.top + r.height / 2, maxR = r.width * 0.36;
+    let dx = cx - mx, dy = cy - my;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    joyTurn = dx / maxR;
+    joyFwd = -dy / maxR;
+  }
+  joyPad.addEventListener("pointerdown", e => { e.preventDefault(); joyId = e.pointerId; joyPad.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+  joyPad.addEventListener("pointermove", e => { if (e.pointerId === joyId) updateJoy(e.clientX, e.clientY); });
+  function resetJoy() { joyId = null; joyFwd = 0; joyTurn = 0; joyKnob.style.transform = "translate(-50%,-50%)"; }
+  joyPad.addEventListener("pointerup", resetJoy);
+  joyPad.addEventListener("pointercancel", resetJoy);
+
+  function sampleInput() {
+    let fwd = joyFwd, turn = joyTurn;
+    if (keys["KeyW"] || keys["ArrowUp"]) fwd = 1;
+    if (keys["KeyS"] || keys["ArrowDown"]) fwd = -1;
+    if (keys["KeyA"] || keys["ArrowLeft"]) turn = -1;
+    if (keys["KeyD"] || keys["ArrowRight"]) turn = 1;
+    const fire = wantFire; wantFire = 0;
+    return { fwd, turn, fire };
+  }
+
+  // --- Classic 2.5D DDA Raycaster ---
+  function drawRaycast(rs) {
+    const W = cv.width, H = cv.height;
+    const me = rs.players[0];
+
+    // Ceiling & floor gradients
+    ctx.fillStyle = "#090D1F";
+    ctx.fillRect(0, 0, W, H / 2);
+    ctx.fillStyle = "#11162B";
+    ctx.fillRect(0, H / 2, W, H / 2);
+
+    const zBuf = new Float64Array(RAYS);
+    const colW = W / RAYS;
+
+    for (let i = 0; i < RAYS; i++) {
+      const rayA = me.a - FOV / 2 + (i / RAYS) * FOV;
+      const rdx = Math.cos(rayA), rdy = Math.sin(rayA);
+      let mx = Math.floor(me.x), my = Math.floor(me.y);
+      const ddx = Math.abs(1 / (rdx || 1e-6)), ddy = Math.abs(1 / (rdy || 1e-6));
+      let sx, sy, sdx, sdy;
+      if (rdx < 0) { sx = -1; sdx = (me.x - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - me.x) * ddx; }
+      if (rdy < 0) { sy = -1; sdy = (me.y - my) * ddy; } else { sy = 1; sdy = (my + 1 - me.y) * ddy; }
+
+      let hit = 0, side = 0;
+      for (let step = 0; step < 22 && !hit; step++) {
+        if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
+        if (Sim.isWall(mx + 0.5, my + 0.5)) hit = 1;
+      }
+      const rawDist = side === 0 ? (sdx - ddx) : (sdy - ddy);
+      const perp = Math.max(0.15, rawDist * Math.cos(rayA - me.a));
+      zBuf[i] = perp;
+
+      const sliceH = Math.min(H, (H * 0.92) / perp);
+      const top = (H - sliceH) / 2;
+      const shade = Math.max(0.16, 1 - perp / 9.5);
+      // Neon cyan N/S walls, neon violet E/W walls
+      if (side === 0) {
+        ctx.fillStyle = `rgb(${Math.round(28 * shade)}, ${Math.round(180 * shade)}, ${Math.round(220 * shade)})`;
+      } else {
+        ctx.fillStyle = `rgb(${Math.round(130 * shade)}, ${Math.round(55 * shade)}, ${Math.round(210 * shade)})`;
+      }
+      ctx.fillRect(i * colW, top, colW + 1, sliceH);
+    }
+
+    // Depth-buffered billboard sprites for rivals
+    const sprites = rs.players
+      .filter((p, idx) => idx !== 0 && p.respawnT <= 0)
+      .map(p => ({ p, dist: Math.hypot(p.x - me.x, p.y - me.y) }))
+      .sort((a, b) => b.dist - a.dist);
+
+    sprites.forEach(({ p, dist }) => {
+      let ang = Math.atan2(p.y - me.y, p.x - me.x) - me.a;
+      while (ang > Math.PI) ang -= Math.PI * 2;
+      while (ang < -Math.PI) ang += Math.PI * 2;
+      if (Math.abs(ang) > FOV * 0.65) return;
+      const perp = Math.max(0.3, dist * Math.cos(ang));
+      const screenX = ((ang + FOV / 2) / FOV) * W;
+      const rayIdx = Math.max(0, Math.min(RAYS - 1, Math.floor((screenX / W) * RAYS)));
+      if (perp > zBuf[rayIdx]) return; // occluded behind neon wall!
+
+      const spH = Math.min(H * 0.85, (H * 0.72) / perp);
+      const spW = spH * 0.48;
+      const col = COLORS[p.id % COLORS.length];
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.roundRect(screenX - spW / 2, H / 2 - spH * 0.45, spW, spH * 0.85, 8);
+      ctx.fill();
+      // Glowing target chest core
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(screenX, H / 2 - spH * 0.05, Math.max(3, spW * 0.18), 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Crosshair & Laser flash
+    ctx.strokeStyle = "#22D3EE";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 10, H / 2); ctx.lineTo(W / 2 + 10, H / 2);
+    ctx.moveTo(W / 2, H / 2 - 10); ctx.lineTo(W / 2, H / 2 + 10);
+    ctx.stroke();
+
+    if (me.flashT > 0) {
+      ctx.strokeStyle = "#22D3EE";
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(W / 2, H); ctx.lineTo(W / 2, H / 2); ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(W / 2, H); ctx.lineTo(W / 2, H / 2); ctx.stroke();
+    }
+
+    // Respawn visor overlay
+    if (me.respawnT > 0) {
+      ctx.fillStyle = "rgba(244,63,94,0.38)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#FFF1F2";
+      ctx.font = "700 22px Orbitron, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`TAGGED! Respawning ${me.respawnT.toFixed(1)}s`, W / 2, H / 2);
+    }
+
+    // Top-right mini-radar (80x80)
+    const rx = W - 88, ry = 8, cell = 8;
+    ctx.fillStyle = "rgba(5,7,14,0.75)";
+    ctx.fillRect(rx - 2, ry - 2, 84, 84);
+    for (let y = 0; y < 10; y++) {
+      for (let x = 0; x < 10; x++) {
+        if (Sim.MAP[y][x] === "#") {
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(rx + x * cell, ry + y * cell, cell - 1, cell - 1);
+        }
+      }
+    }
+    rs.players.forEach((p, idx) => {
+      if (p.respawnT > 0) return;
+      ctx.fillStyle = COLORS[idx % COLORS.length];
+      ctx.beginPath();
+      ctx.arc(rx + p.x * cell, ry + p.y * cell, idx === 0 ? 3.2 : 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastMs) / 1000);
+    lastMs = now;
+    accumMs += dt * 1000;
+    while (accumMs >= 50) {
+      accumMs -= 50;
+      simClockMs += 50;
+      session.sendClientInput(simClockMs, sampleInput());
+      session.stepAuthoritativeServer(simClockMs);
+      session.processIncomingSnapshots(simClockMs);
+    }
+    const rs = session.getRenderState(simClockMs);
+    drawRaycast(rs);
+
+    $("clockPill").textContent = Math.ceil(rs.timeLeft) + "s";
+    $("scoreRow").innerHTML = rs.players.map((p, i) =>
+      `<div class="schip" style="border-color:${COLORS[i]}"><span>${p.name}</span><span class="pts">${p.score}</span></div>`
+    ).join("");
+
+    if (rs.status === "over") {
+      const sorted = rs.players.slice().sort((a, b) => b.score - a.score);
+      $("endTitle").textContent = sorted[0].name + " Wins!";
+      $("endDesc").textContent = sorted.map((p, i) => `#${i + 1} ${p.name}: ${p.score}`).join(" · ");
+      $("endOverlay").classList.add("show");
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

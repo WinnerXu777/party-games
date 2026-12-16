@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scramble Sprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F1E5;
+    --paper: #FFFBF2;
+    --paper-2: #EAE0CC;
+    --ink: #1F1B18;
+    --muted: #5F554C;
+    --border: #CBBFA7;
+    --terra: #B8422A;
+    --terra-ink: #FFFDF8;
+    --emerald: #1F7A5A;
+    --emerald-ink: #F5FFF9;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--terra); outline-offset: 2px; }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--paper); border: 1.5px solid var(--border); color: var(--terra); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1.5px solid var(--border); color: var(--muted); }
+
+  h1 { font-family: "Fraunces", Georgia, serif; font-size: 30px; line-height: 1.1; margin: 4px 0 6px; color: var(--ink); }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+
+  .card { background: var(--paper); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 0 rgba(31,27,24,.06); }
+  .card h2 { font-family: "Fraunces", Georgia, serif; font-size: 18px; margin: 0 0 10px; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .label { font-weight: 700; font-size: 14px; }
+  .stepper { display: inline-flex; align-items: center; gap: 8px; }
+  .stepper button { width: 44px; min-height: 44px; background: var(--paper-2); border: 1.5px solid var(--border); font-size: 20px; padding: 0; }
+  .stepper span { min-width: 28px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
+
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; min-width: 60px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--muted); font-size: 14px; }
+  .seg button.active { background: var(--terra); color: var(--terra-ink); border-color: var(--terra); }
+
+  .names-grid { display: grid; gap: 8px; }
+  .name-row { display: flex; gap: 6px; align-items: center; }
+  .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 14px; }
+  .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 13px; }
+
+  .btn-primary { width: 100%; background: var(--terra); color: var(--terra-ink); font-size: 16px; padding: 13px 16px; }
+  .btn-emerald { width: 100%; background: var(--emerald); color: var(--emerald-ink); font-size: 16px; padding: 13px 16px; }
+  .btn-ghost { background: var(--paper-2); border: 1.5px solid var(--border); color: var(--ink); }
+
+  .scores-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .score-chip { flex: 1 1 88px; background: var(--paper); border: 1.5px solid var(--border); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+  .score-chip.done { border-color: var(--emerald); }
+  .score-chip .pts { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--terra); }
+
+  .tray { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+  .letter-tile { width: 44px; height: 52px; min-height: 52px; padding: 0; background: #FFF9EC; border: 2px solid var(--ink); border-radius: 10px; box-shadow: 0 3px 0 var(--border); font-family: "Fraunces", Georgia, serif; font-size: 24px; font-weight: 800; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+  .letter-tile.used { opacity: 0.3; transform: translateY(2px); box-shadow: none; }
+
+  .draft-box { min-height: 48px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 10px; text-transform: uppercase; }
+  .ctrl-row { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 8px; margin-bottom: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .wchip { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink); text-transform: uppercase; }
+  .wchip.uniq { background: rgba(31,122,90,.16); color: var(--emerald); border: 1px solid var(--emerald); }
+  .wchip.dup { background: var(--paper-2); color: var(--muted); text-decoration: line-through; }
+
+  .reveal-block { padding: 10px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--border); margin-bottom: 8px; }
+  .reveal-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+
+  .handover { text-align: center; padding: 24px 16px; }
+  .handover .big-name { font-family: "Fraunces", Georgia, serif; font-size: 26px; color: var(--terra); margin: 8px 0 10px; }
+
+  .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg); margin-bottom: 8px; border: 1.5px solid var(--border); }
+  .rank-row.first { border-color: var(--terra); background: #FFF0EC; }
+  .rank-place { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--terra); width: 34px; }
+  .rank-name { flex: 1; font-weight: 700; }
+  .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+  .err { background: #FDE8E5; border: 1.5px solid var(--terra); color: #7C1E0E; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; display: none; }
+  .err.show { display: block; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+</style>
+<link rel="stylesheet" href="../../platform/ui.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="home-link" href="../../">Games</a>
+    <span class="pill" id="topPill">2–8 players</span>
+  </header>
+
+  <main>
+    <div id="errBox" class="err" role="alert"></div>
+
+    <section id="scrSetup" class="screen active">
+      <h1>Scramble Sprint</h1>
+      <p class="subtitle">Same 7 letters for 45 seconds. Only words nobody else found score — longer words earn up to 8 points!</p>
+
+      <div class="card">
+        <div class="row">
+          <span class="label">Players</span>
+          <div class="stepper">
+            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
+            <span id="lblCount">4</span>
+            <button type="button" id="btnMore" aria-label="More players">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="label">Rounds</span>
+          <div class="seg" id="roundSeg">
+            <button type="button" data-r="3" class="active">3</button>
+            <button type="button" data-r="5">5</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Wordsmiths</h2>
+        <div id="namesGrid" class="names-grid"></div>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-primary">Start Sprint</button>
+    </section>
+
+    <section id="scrPlay" class="screen">
+      <h1>Scramble Sprint</h1>
+      <div id="scoresStrip" class="scores-strip"></div>
+      <div id="playArea"></div>
+    </section>
+
+    <section id="scrOver" class="screen">
+      <h1>Final Tally</h1>
+      <div id="overCard" class="card"></div>
+      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+    </section>
+  </main>
+</div>
+
+<script src="./content/racks.js"></script>
+<script src="./engine.js"></script>
+<script src="../../platform/room-shell.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = window.GameEngine;
+  const $ = id => document.getElementById(id);
+
+  let mode = "local";
+  let room = null;
+  let state = null;
+  let cfgCount = 4;
+  let cfgRounds = 3;
+  let cfgSeats = [
+    { name: "Player 1", bot: "human" },
+    { name: "Lex", bot: "hard" },
+    { name: "Quill", bot: "medium" },
+    { name: "Pip", bot: "easy" }
+  ];
+  let usedIdx = [];
+  let localTurnSeat = null;
+  let localHandoverDone = false;
+  let localTimer = null;
+  let localSec = 45;
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function showErr(msg) {
+    const el = $("errBox");
+    if (!msg) { el.classList.remove("show"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+  function showScreen(id) {
+    ["scrSetup", "scrPlay", "scrOver"].forEach(s => $(s).classList.toggle("active", s === id));
+  }
+  function stopLocalTimer() {
+    if (localTimer) { clearInterval(localTimer); localTimer = null; }
+  }
+
+  function renderSetup() {
+    $("lblCount").textContent = String(cfgCount);
+    $("btnLess").disabled = cfgCount <= E.minPlayers;
+    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    $("topPill").textContent = `${cfgCount}p · ${cfgRounds} rounds`;
+    while (cfgSeats.length < cfgCount) {
+      const idx = cfgSeats.length + 1;
+      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
+    }
+    const grid = $("namesGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < cfgCount; i++) {
+      const row = document.createElement("div");
+      row.className = "name-row";
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.maxLength = 18; inp.value = cfgSeats[i].name;
+      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
+      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
+      [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = t;
+        if (cfgSeats[i].bot === v) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => { cfgSeats[i].bot = sel.value; });
+      row.appendChild(inp); row.appendChild(sel);
+      grid.appendChild(row);
+    }
+  }
+
+  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
+  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  $("roundSeg").addEventListener("click", e => {
+    const b = e.target.closest("button[data-r]");
+    if (!b) return;
+    cfgRounds = Number(b.dataset.r);
+    $("roundSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    renderSetup();
+  });
+
+  function renderScores(v) {
+    const strip = $("scoresStrip");
+    strip.innerHTML = "";
+    for (let i = 0; i < v.n; i++) {
+      const chip = document.createElement("div");
+      chip.className = "score-chip" + (v.done[i] ? " done" : "");
+      chip.innerHTML = `<span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      strip.appendChild(chip);
+    }
+  }
+
+  function renderOver(v) {
+    stopLocalTimer();
+    showScreen("scrOver");
+    $("topPill").textContent = "Complete";
+    const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
+    const rk = [];
+    for (const s of seats) {
+      if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
+      else rk.push([s]);
+    }
+    const card = $("overCard");
+    card.innerHTML = "";
+    rk.forEach((group, idx) => {
+      group.forEach(seat => {
+        const row = document.createElement("div");
+        row.className = "rank-row" + (idx === 0 ? " first" : "");
+        row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
+          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-pts">${v.scores[seat]} pts</span>`;
+        card.appendChild(row);
+      });
+    });
+    $("btnAgain").style.display = mode === "room" ? "none" : "block";
+  }
+
+  function renderSprintCard(area, v, seat, onAddWord, onDone) {
+    const wordStr = usedIdx.map(i => v.letters[i]).join("");
+    const tiles = v.letters.map((ch, idx) =>
+      `<button type="button" class="letter-tile${usedIdx.includes(idx) ? " used" : ""}" data-idx="${idx}" ${usedIdx.includes(idx) ? "disabled" : ""}>${escapeHtml(ch)}</button>`
+    ).join("");
+    const foundChips = v.myWords.map(w => `<span class="wchip">${escapeHtml(w)}</span>`).join("");
+
+    area.innerHTML = `<div class="card">
+      <div class="row" style="margin-bottom:4px;">
+        <h2 style="margin:0;">${escapeHtml(v.names[seat])}</h2>
+        <span class="pill" id="localClock">${mode === "local" ? localSec + "s" : v.myWords.length + " words"}</span>
+      </div>
+      <div class="tray" id="letterTray">${tiles}</div>
+      <div class="draft-box" id="draftBox">${escapeHtml(wordStr) || "…"}</div>
+      <div class="ctrl-row">
+        <button type="button" id="btnClear" class="btn-ghost">Clear</button>
+        <button type="button" id="btnBack" class="btn-ghost">⌫</button>
+        <button type="button" id="btnAddWord" class="btn-emerald" ${wordStr.length < 3 ? "disabled" : ""}>Add Word</button>
+      </div>
+      <button type="button" id="btnDone" class="btn-primary">Done (${v.myWords.length} word${v.myWords.length === 1 ? "" : "s"})</button>
+      <div class="chips">${foundChips || '<span class="subtitle" style="margin:0;">Tap letters to build 3–7 letter words.</span>'}</div>
+    </div>`;
+
+    $("letterTray").addEventListener("click", e => {
+      const b = e.target.closest("button[data-idx]");
+      if (!b) return;
+      const idx = Number(b.dataset.idx);
+      if (!usedIdx.includes(idx)) {
+        usedIdx.push(idx);
+        renderSprintCard(area, v, seat, onAddWord, onDone);
+      }
+    });
+    $("btnClear").addEventListener("click", () => { usedIdx = []; renderSprintCard(area, v, seat, onAddWord, onDone); });
+    $("btnBack").addEventListener("click", () => { usedIdx.pop(); renderSprintCard(area, v, seat, onAddWord, onDone); });
+    $("btnAddWord").addEventListener("click", () => {
+      const w = usedIdx.map(i => v.letters[i]).join("");
+      usedIdx = [];
+      onAddWord(w);
+    });
+    $("btnDone").addEventListener("click", () => { usedIdx = []; onDone(); });
+  }
+
+  function renderRevealCard(area, v, canNext, onNext) {
+    const rev = v.lastReveal;
+    if (!rev) return;
+    const blocks = rev.perPlayer.map((items, i) => {
+      const chips = items.length
+        ? items.map(it => `<span class="wchip ${it.unique ? "uniq" : "dup"}">${escapeHtml(it.word)}${it.unique ? " +" + it.pts : ""}</span>`).join("")
+        : `<span class="subtitle" style="margin:0;">No words</span>`;
+      return `<div class="reveal-block">
+        <div class="reveal-head"><span>${escapeHtml(v.names[i])}</span><span style="color:var(--terra)">+${rev.gained[i]} pts</span></div>
+        <div class="chips" style="margin-top:0;">${chips}</div>
+      </div>`;
+    }).join("");
+
+    area.innerHTML = `<div class="card">
+      <h2>Round ${rev.round} Reveal</h2>
+      <p class="subtitle">Crossed-out words were found by 2+ players (0 pts).</p>
+      ${blocks}
+      ${canNext
+        ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:8px;">${v.round + 1 >= v.totalRounds ? "Final Tally" : "Next Rack"}</button>`
+        : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
+    </div>`;
+    const nb = $("btnNextRound");
+    if (nb) nb.addEventListener("click", onNext);
+  }
+
+  function runLocalBots() {
+    if (!state || state.phase !== "sprint") return;
+    let changed = true;
+    while (changed && state.phase === "sprint") {
+      changed = false;
+      for (const p of E.waitingOn(state)) {
+        if (cfgSeats[p].bot !== "human") {
+          const a = E.botDecide(E.view(state, p), cfgSeats[p].bot, {}, Math.random);
+          state = E.act(state, p, a, Math.random).state;
+          changed = true;
+          break;
+        }
+      }
+    }
+  }
+
+  function startLocalClock(seat) {
+    stopLocalTimer();
+    localSec = 45;
+    localTimer = setInterval(() => {
+      localSec--;
+      const el = $("localClock");
+      if (el) el.textContent = localSec + "s";
+      if (localSec <= 0) {
+        stopLocalTimer();
+        if (state && state.phase === "sprint" && !state.done[seat]) {
+          state = E.act(state, seat, { type: "done" }, Math.random).state;
+          usedIdx = []; localTurnSeat = null;
+          runLocalBots(); renderLocal();
+        }
+      }
+    }, 1000);
+  }
+
+  function renderLocal() {
+    showErr("");
+    if (E.isOver(state)) { renderOver(E.view(state, null)); return; }
+    showScreen("scrPlay");
+    const vPub = E.view(state, null);
+    $("topPill").textContent = `Rack ${vPub.round + 1}/${vPub.totalRounds}`;
+    renderScores(vPub);
+    const area = $("playArea");
+
+    if (state.phase === "reveal") {
+      stopLocalTimer();
+      renderRevealCard(area, vPub, true, () => {
+        state = E.act(state, 0, { type: "next" }, Math.random).state;
+        localTurnSeat = null; localHandoverDone = false; usedIdx = [];
+        runLocalBots(); renderLocal();
+      });
+      return;
+    }
+
+    const humans = E.waitingOn(state).filter(p => cfgSeats[p].bot === "human");
+    if (!humans.length) { runLocalBots(); renderLocal(); return; }
+    const seat = humans[0];
+    const turnKey = state.round + ":" + seat;
+    if (localTurnSeat !== turnKey) {
+      localTurnSeat = turnKey;
+      localHandoverDone = false;
+      usedIdx = [];
+      stopLocalTimer();
+    }
+    const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
+    if (humanCount > 1 && !localHandoverDone) {
+      area.innerHTML = `<div class="card handover">
+        <div class="subtitle">Pass the phone to</div>
+        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <p class="subtitle">You have 45 seconds on this rack.</p>
+        <button type="button" id="btnReady" class="btn-primary">Start ${escapeHtml(vPub.names[seat])}'s Turn</button>
+      </div>`;
+      $("btnReady").addEventListener("click", () => { localHandoverDone = true; startLocalClock(seat); renderLocal(); });
+      return;
+    }
+    if (!localTimer) startLocalClock(seat);
+
+    renderSprintCard(area, E.view(state, seat), seat, (w) => {
+      try {
+        state = E.act(state, seat, { type: "word", word: w }, Math.random).state;
+        renderLocal();
+      } catch (e) { showErr(e.message); renderLocal(); }
+    }, () => {
+      stopLocalTimer();
+      state = E.act(state, seat, { type: "done" }, Math.random).state;
+      localTurnSeat = null;
+      runLocalBots(); renderLocal();
+    });
+  }
+
+  $("btnStart").addEventListener("click", () => {
+    const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
+    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    localTurnSeat = null; localHandoverDone = false; usedIdx = [];
+    runLocalBots(); renderLocal();
+  });
+
+  $("btnAgain").addEventListener("click", () => { stopLocalTimer(); state = null; showScreen("scrSetup"); renderSetup(); });
+
+  renderSetup();
+
+  if (window.RoomShell && typeof window.RoomShell.boot === "function") {
+    window.RoomShell.boot("scramble", function (g) {
+      mode = "room"; room = g;
+      g.onError(msg => showErr(msg));
+      g.onUpdate(v => {
+        showErr("");
+        if (v.phase === "over") { renderOver(v); return; }
+        showScreen("scrPlay");
+        $("topPill").textContent = `Rack ${v.round + 1}/${v.totalRounds}`;
+        renderScores(v);
+        const area = $("playArea");
+        if (v.phase === "reveal") {
+          usedIdx = [];
+          renderRevealCard(area, v, v.seat === 0, () => room.act({ type: "next" }));
+          return;
+        }
+        if (v.seat === null) {
+          area.innerHTML = `<div class="card"><p class="subtitle">Spectating rack ${v.round + 1}.</p></div>`;
+          return;
+        }
+        if (v.myDone) {
+          const rem = v.done.filter(x => !x).length;
+          area.innerHTML = `<div class="card handover">
+            <div class="subtitle">Locked in ${v.myWords.length} word${v.myWords.length === 1 ? "" : "s"}</div>
+            <p class="subtitle">Waiting for ${rem} more player${rem === 1 ? "" : "s"} or the clock…</p>
+          </div>`;
+          return;
+        }
+        renderSprintCard(area, v, v.seat, (w) => room.act({ type: "word", word: w }), () => room.act({ type: "done" }));
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
