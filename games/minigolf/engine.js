@@ -5,7 +5,10 @@
 "use strict";
 
 const W = 100, H = 160, BALL_R = 1.6, DT = 1 / 120, MAX_STEPS = 3600, SAMPLE_EVERY = 4;
-const SPEED_PER_POWER = 1.2, DECEL = 50, SAND_DECEL = 260, WALL_E = 0.75, BUMPER_E = 1.1, BUMPER_MIN = 35, CUP_SPEED = 55, STOP_SPEED = 1.5, MAX_STROKES = 8;
+const SPEED_PER_POWER = 1.2, WALL_E = 0.75, WALL_SLIP = 0.97, BUMPER_E = 1.1, BUMPER_MIN = 35, CUP_SPEED = 55, STOP_SPEED = 1.5, MAX_STROKES = 8;
+/* Rolling friction: a small constant drag (the felt) plus a drag that grows with speed (air and surface), so a ball sheds speed quickly at first and then rolls out
+   slowly, as a real ball does. Sand is the same idea with a much heavier constant. Rails are WALL_HALF thick on each side of their line. */
+const ROLL_A = 15, ROLL_B = 0.5, SAND_A = 140, SAND_B = 1.5, WALL_HALF = 1.0, CUP_PULL = 120, SAMPLE_DT = SAMPLE_EVERY * DT, WALL_R = BALL_R + WALL_HALF;
 const clone = o => JSON.parse(JSON.stringify(o));
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 
@@ -15,7 +18,7 @@ function allCourses() {
 }
 
 /* ---------- physics ---------- */
-const BORDER = [[0, 0, W, 0], [W, 0, W, H], [W, H, 0, H], [0, H, 0, 0]];
+const BORDER = [[WALL_HALF, WALL_HALF, W - WALL_HALF, WALL_HALF], [W - WALL_HALF, WALL_HALF, W - WALL_HALF, H - WALL_HALF], [W - WALL_HALF, H - WALL_HALF, WALL_HALF, H - WALL_HALF], [WALL_HALF, H - WALL_HALF, WALL_HALF, WALL_HALF]];
 const inRect = (p, r) => p[0] >= r[0] && p[0] <= r[0] + r[2] && p[1] >= r[1] && p[1] <= r[1] + r[3];
 
 function simulate(course, from, angleDeg, power) {
@@ -25,15 +28,15 @@ function simulate(course, from, angleDeg, power) {
   for (; step < MAX_STEPS; step++) {
     const sand = (course.sand || []).some(r => inRect([x, y], r)), speed = Math.hypot(vx, vy);
     if (speed < STOP_SPEED) break;
-    const ns = Math.max(0, speed - (sand ? SAND_DECEL : DECEL) * DT); vx *= ns / speed; vy *= ns / speed;
+    const ns = Math.max(0, speed - (sand ? SAND_A + SAND_B * speed : ROLL_A + ROLL_B * speed) * DT); vx *= ns / speed; vy *= ns / speed;
     x += vx * DT; y += vy * DT;
     for (const w of walls) {
       const ex = w[2] - w[0], ey = w[3] - w[1], l2 = ex * ex + ey * ey || 1, t = Math.max(0, Math.min(1, ((x - w[0]) * ex + (y - w[1]) * ey) / l2)), cx = w[0] + t * ex, cy = w[1] + t * ey;
       let dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
-      if (d < BALL_R) {
+      if (d < WALL_R) {
         if (d < 1e-9) { dx = -ey; dy = ex; d = Math.hypot(dx, dy) || 1; } const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny;
-        if (vn < 0) { vx -= (1 + WALL_E) * vn * nx; vy -= (1 + WALL_E) * vn * ny; if (bounces.length < 40) bounces.push([r1(x), r1(y)]); }
-        x = cx + nx * BALL_R; y = cy + ny * BALL_R;
+        if (vn < 0) { const vt = vx * -ny + vy * nx; vx = -ny * vt * WALL_SLIP + nx * -WALL_E * vn; vy = nx * vt * WALL_SLIP + ny * -WALL_E * vn; if (bounces.length < 40) bounces.push([r1(x), r1(y)]); }
+        x = cx + nx * WALL_R; y = cy + ny * WALL_R;
       }
     }
     for (const b of course.bumpers || []) {
@@ -45,7 +48,12 @@ function simulate(course, from, angleDeg, power) {
       }
     }
     if ((course.water || []).some(r => inRect([x, y], r))) { result = "water"; path.push([r1(x), r1(y)]); break; }
-    if (Math.hypot(x - course.cup[0], y - course.cup[1]) < cupR && Math.hypot(vx, vy) < CUP_SPEED) { result = "holed"; path.push([r1(course.cup[0]), r1(course.cup[1])]); break; }
+    const cd = Math.hypot(x - course.cup[0], y - course.cup[1]);
+    if (cd < cupR) {                                                     // over the cup: a slow ball drops (an off-centre one must be slower), a fast one skips over and bends a little
+      const sp = Math.hypot(vx, vy);
+      if (sp < CUP_SPEED * (1 - 0.4 * (cd / cupR))) { result = "holed"; path.push([r1(course.cup[0]), r1(course.cup[1])]); break; }
+      if (cd > 1e-6) { const pull = CUP_PULL * (1 - cd / cupR) * DT; vx += (course.cup[0] - x) / cd * pull; vy += (course.cup[1] - y) / cd * pull; }
+    }
     if (step % SAMPLE_EVERY === 0) path.push([r1(x), r1(y)]);
   }
   if (result === "rolled") path.push([r1(x), r1(y)]);
@@ -115,7 +123,7 @@ function act(state, p, a) {
   s.balls[p] = sim.end;
   if (result === "holed") { s.done[p] = true; s.holed = s.holed || Array(s.n).fill(false); s.holed[p] = true; events.push({ type: "holed", player: p, strokes: s.strokes[p] }); }
   else if (s.strokes[p] >= MAX_STROKES) { s.strokes[p] = MAX_STROKES; s.done[p] = true; result = "out"; }
-  s.lastShot = { player: p, path: sim.path, result: result === "out" ? "out" : result, strokes: s.strokes[p] };
+  s.lastShot = { player: p, path: sim.path, dt: SAMPLE_DT, result: result === "out" ? "out" : result, strokes: s.strokes[p] };
   if (s.done.every(Boolean)) {
     s.phase = "holeOver"; s.turn = p; s.holed = null; s.scorecard.forEach((row, i) => row.push(s.strokes[i])); events.push({ type: "holeOver", hole: s.hole + 1 });
   } else s.turn = nextPlayer(s, p);
@@ -133,7 +141,7 @@ function distanceMap(course) {                                           // BFS 
   const g = 2, cols = Math.ceil(W / g), rows = Math.ceil(H / g), dist = new Float32Array(cols * rows).fill(1e9), blocked = new Uint8Array(cols * rows);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const p = [i * g + g / 2, j * g + g / 2]; let b = (course.water || []).some(r => inRect(p, r));
-    if (!b) for (const w of course.walls || []) { const ex = w[2] - w[0], ey = w[3] - w[1], l2 = ex * ex + ey * ey || 1, t = Math.max(0, Math.min(1, ((p[0] - w[0]) * ex + (p[1] - w[1]) * ey) / l2)); if (Math.hypot(p[0] - (w[0] + t * ex), p[1] - (w[1] + t * ey)) < BALL_R + 0.6) { b = true; break; } }
+    if (!b) for (const w of course.walls || []) { const ex = w[2] - w[0], ey = w[3] - w[1], l2 = ex * ex + ey * ey || 1, t = Math.max(0, Math.min(1, ((p[0] - w[0]) * ex + (p[1] - w[1]) * ey) / l2)); if (Math.hypot(p[0] - (w[0] + t * ex), p[1] - (w[1] + t * ey)) < WALL_R + 0.4) { b = true; break; } }
     blocked[j * cols + i] = b ? 1 : 0;
   }
   const q = [], ci = Math.floor(course.cup[0] / g), cj = Math.floor(course.cup[1] / g); dist[cj * cols + ci] = 0; q.push([ci, cj]);

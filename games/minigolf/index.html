@@ -346,7 +346,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 /* Landscape phones: course on the right at full height, info and aiming on the left */
 @media (orientation: landscape) and (max-height: 520px) {
   .topbar { padding: 3px 12px; }
-  .back, .icon-btn { min-height: 34px; }
+  .back, .icon-btn { min-height: 44px; }
   .icon-btn { min-width: 38px; }
   .wrap { max-width: none; padding: 6px 14px 8px; }
   #app > .panel { display: grid; grid-template-columns: minmax(200px, 1fr) auto; column-gap: 14px; align-items: start; padding: 8px 12px !important; }
@@ -480,7 +480,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let aimPower = 48;
   let lastAimKey = "";
   let lastAnimSig = "";
-  let animPos = null; // { player, x, y }
   let animRaf = null;
 
   const $app = document.getElementById("app");
@@ -514,9 +513,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function handleEvents(events) {
     (events || []).forEach(ev => {
       if (ev.type === "putt") sfx.putt_tap();
-      else if (ev.type === "bounced") sfx.wall_bounce();
-      else if (ev.type === "splash") sfx.splash();
-      else if (ev.type === "holed") sfx.cup_drop();
+      else if (ev.type === "bounced") { if (isReducedMotion()) sfx.wall_bounce(); }   // with motion on, playShot makes these sounds as the ball arrives
+      else if (ev.type === "splash") { if (isReducedMotion()) sfx.splash(); }
+      else if (ev.type === "holed") { if (isReducedMotion()) sfx.cup_drop(); }
       else if (ev.type === "gameOver") sfx.hole_cheer();
     });
   }
@@ -566,183 +565,316 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; render(); };
   }
 
-  function drawCourse(canvas, v, showAim) {
-    if (!canvas || !v || !v.course) return;
-    const c = v.course;
-    const ctx = canvas.getContext("2d");
-    const S = 5; // 100x160 -> 500x800
-    ctx.clearRect(0, 0, 500, 800);
+  // ======================= Course art and ball animation =======================
+  // The course is painted once per hole into an off-screen canvas (grass, rails, sand, pond, bumpers, cup). Every frame then only draws the moving parts on top:
+  // the ball (shaded, with spots that roll), its trail, dust, splashes, the flag and the aim guide.
+  const S = 6;                                   // canvas pixels per course unit: the canvas is 600 x 960
+  const CW = 600, CH = 960;
+  const staticCache = new Map();
+  function seeded(seed) { let a = (seed >>> 0) || 1; return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; }
+  function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function mix(hex, to, t) {
+    const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = p(hex), b = p(to);
+    return "rgb(" + a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(",") + ")";
+  }
+  const distSeg = (px, py, w) => {
+    const ex = w[2] - w[0], ey = w[3] - w[1], l2 = ex * ex + ey * ey || 1, t = Math.max(0, Math.min(1, ((px - w[0]) * ex + (py - w[1]) * ey) / l2));
+    return Math.hypot(px - (w[0] + t * ex), py - (w[1] + t * ey));
+  };
+  const inRect = (px, py, r, pad) => px > r[0] - pad && px < r[0] + r[2] + pad && py > r[1] - pad && py < r[1] + r[3] + pad;
+  const BORDER_WALLS = [[1, 1, 99, 1], [99, 1, 99, 159], [99, 159, 1, 159], [1, 159, 1, 1]];   // same lines the engine uses
 
-    // Striped lawn
-    for (let y = 0; y < 160; y += 10) {
-      ctx.fillStyle = (Math.floor(y / 10) % 2 === 0) ? "#6CC551" : "#60B947";
-      ctx.fillRect(0, y * S, 500, 10 * S);
-    }
-
-    // Sand bunkers
-    (c.sand || []).forEach(r => {
-      ctx.fillStyle = "#F5DC9B";
-      ctx.strokeStyle = "#D4B36A";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(r[0] * S, r[1] * S, r[2] * S, r[3] * S, 16);
-      ctx.fill();
-      ctx.stroke();
+  function paintRail(ctx, walls) {
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const path = w => { ctx.beginPath(); ctx.moveTo(w[0] * S, w[1] * S); ctx.lineTo(w[2] * S, w[3] * S); };
+    walls.forEach(w => { ctx.strokeStyle = "rgba(20,50,20,.28)"; ctx.lineWidth = 2.6 * S; path([w[0] + 0.5, w[1] + 1.1, w[2] + 0.5, w[3] + 1.1]); ctx.stroke(); });   // soft shadow on the grass
+    walls.forEach(w => { ctx.strokeStyle = "#6E2D0C"; ctx.lineWidth = 2.5 * S; path(w); ctx.stroke(); });                                           // dark edge
+    walls.forEach(w => { ctx.strokeStyle = "#FF7A3D"; ctx.lineWidth = 1.9 * S; path(w); ctx.stroke(); });                                           // painted wood
+    ctx.lineCap = "butt";
+    walls.forEach(w => {                                                                                                                           // candy stripes
+      const len = Math.hypot(w[2] - w[0], w[3] - w[1]); if (len < 6) return;
+      ctx.strokeStyle = "#FFF1D2"; ctx.lineWidth = 1.9 * S; ctx.setLineDash([2.6 * S, 2.6 * S]); ctx.lineDashOffset = -1.3 * S; path(w); ctx.stroke();
     });
+    ctx.setLineDash([]); ctx.lineCap = "round";
+    walls.forEach(w => { ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 0.45 * S; path([w[0] - 0.15, w[1] - 0.45, w[2] - 0.15, w[3] - 0.45]); ctx.stroke(); });   // top highlight
+    const posts = new Set();
+    walls.forEach(w => [[w[0], w[1]], [w[2], w[3]]].forEach(([x, y]) => {                                                                          // round posts at the ends
+      const k = x + "," + y; if (posts.has(k)) return; posts.add(k);
+      const g = ctx.createRadialGradient((x - 0.4) * S, (y - 0.5) * S, 0.2 * S, x * S, y * S, 1.5 * S);
+      g.addColorStop(0, "#C9632A"); g.addColorStop(1, "#7A3410");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x * S, y * S, 1.45 * S, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#FFF1D2"; ctx.lineWidth = 0.35 * S; ctx.beginPath(); ctx.arc(x * S, y * S, 1.1 * S, 0, 7); ctx.stroke();
+    }));
+  }
 
-    // Water ponds
-    (c.water || []).forEach(r => {
-      ctx.fillStyle = "#4AA3DF";
-      ctx.strokeStyle = "#2A7EB5";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(r[0] * S, r[1] * S, r[2] * S, r[3] * S, 18);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo((r[0] + 4) * S, (r[1] + r[3] * 0.4) * S);
-      ctx.lineTo((r[0] + r[2] - 8) * S, (r[1] + r[3] * 0.4) * S);
-      ctx.stroke();
-    });
+  function paintCourse(c, key) {
+    const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+    const ctx = cv.getContext("2d"), R = seeded(hashStr(key));
+    const walls = c.walls || [], sand = c.sand || [], water = c.water || [], bumpers = c.bumpers || [];
+    const free = (x, y) => {
+      if (x < 4 || y < 4 || x > 96 || y > 156) return false;
+      if (sand.some(r => inRect(x, y, r, 3)) || water.some(r => inRect(x, y, r, 3))) return false;
+      if (Math.hypot(x - c.tee[0], y - c.tee[1]) < 12 || Math.hypot(x - c.cup[0], y - c.cup[1]) < 9) return false;
+      if (bumpers.some(b => Math.hypot(x - b[0], y - b[1]) < b[2] + 4)) return false;
+      return !walls.some(w => distSeg(x, y, w) < 4);
+    };
 
-    // Tee mat
-    ctx.fillStyle = "#429636";
-    ctx.beginPath();
-    ctx.roundRect((c.tee[0] - 8) * S, (c.tee[1] - 4) * S, 16 * S, 8 * S, 8);
-    ctx.fill();
-
-    // Walls (candy-painted wooden rails)
+    // lawn: mown stripes, soft mottling, blades and a darker edge
+    const lawn = ctx.createLinearGradient(0, 0, 0, CH); lawn.addColorStop(0, "#63BE4B"); lawn.addColorStop(1, "#58B340");
+    ctx.fillStyle = lawn; ctx.fillRect(0, 0, CW, CH);
+    for (let i = 0; i < 16; i++) { ctx.fillStyle = i % 2 ? "rgba(255,255,255,.055)" : "rgba(0,40,0,.05)"; ctx.fillRect(0, i * 10 * S, CW, 10 * S); }
+    for (let i = 0; i < 520; i++) { ctx.fillStyle = R() < 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,50,0,.06)"; ctx.beginPath(); ctx.ellipse(R() * CW, R() * CH, 3 + R() * 9, 2 + R() * 5, R() * 3, 0, 7); ctx.fill(); }
     ctx.lineCap = "round";
-    (c.walls || []).forEach(w => {
-      ctx.strokeStyle = "#8C3D12";
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.moveTo(w[0] * S, w[1] * S);
-      ctx.lineTo(w[2] * S, w[3] * S);
-      ctx.stroke();
-      ctx.strokeStyle = "#FF7A3D";
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(w[0] * S, w[1] * S);
-      ctx.lineTo(w[2] * S, w[3] * S);
-      ctx.stroke();
-    });
-
-    // Bumpers
-    (c.bumpers || []).forEach(b => {
-      ctx.fillStyle = "#FF595E";
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(b[0] * S, b[1] * S, b[2] * S, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#FFCA3A";
-      ctx.beginPath();
-      ctx.arc(b[0] * S, b[1] * S, b[2] * S * 0.42, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Cup + Flag
-    ctx.fillStyle = "#172E20";
-    ctx.beginPath();
-    ctx.arc(c.cup[0] * S, c.cup[1] * S, (c.cupRadius || 3.2) * S, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#E8F7DC";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    // Flag pole
-    ctx.strokeStyle = "#FFF";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(c.cup[0] * S, c.cup[1] * S);
-    ctx.lineTo(c.cup[0] * S, (c.cup[1] - 12) * S);
-    ctx.stroke();
-    ctx.fillStyle = "#FF7A3D";
-    ctx.beginPath();
-    ctx.moveTo(c.cup[0] * S, (c.cup[1] - 12) * S);
-    ctx.lineTo((c.cup[0] + 9) * S, (c.cup[1] - 9) * S);
-    ctx.lineTo(c.cup[0] * S, (c.cup[1] - 6) * S);
-    ctx.closePath();
-    ctx.fill();
-
-    // Last shot trail faint line
-    if (v.lastShot && v.lastShot.path && v.lastShot.path.length > 1) {
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.moveTo(v.lastShot.path[0][0] * S, v.lastShot.path[0][1] * S);
-      for (let i = 1; i < v.lastShot.path.length; i++) ctx.lineTo(v.lastShot.path[i][0] * S, v.lastShot.path[i][1] * S);
-      ctx.stroke();
-      ctx.setLineDash([]);
+    for (let i = 0; i < 1100; i++) {
+      const x = R() * CW, y = R() * CH, a = -1.9 + R() * 0.7; ctx.strokeStyle = R() < 0.55 ? "rgba(190,240,150,.3)" : "rgba(20,90,30,.22)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5); ctx.stroke();
+    }
+    // the green: a lighter apron round the cup and a mowed pad at the tee
+    let g = ctx.createRadialGradient(c.cup[0] * S, c.cup[1] * S, 2 * S, c.cup[0] * S, c.cup[1] * S, 17 * S);
+    g.addColorStop(0, "rgba(160,235,120,.55)"); g.addColorStop(1, "rgba(160,235,120,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+    // clover and daisies on the open lawn
+    for (let i = 0; i < 90; i++) { const x = R() * 100, y = R() * 160; if (!free(x, y)) continue; ctx.fillStyle = "rgba(40,120,50,.45)"; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x * S + Math.cos(k * 2.1) * 3, y * S + Math.sin(k * 2.1) * 3, 2.6, 0, 7); ctx.fill(); } }
+    for (let i = 0, n = 0; i < 400 && n < 11; i++) {
+      const x = R() * 100, y = R() * 160; if (!free(x, y)) continue; n++;
+      const px = x * S, py = y * S, pink = R() < 0.3;
+      ctx.fillStyle = pink ? "#FFC2D6" : "#FFFFFF"; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(px + Math.cos(k * 1.047) * 4.2, py + Math.sin(k * 1.047) * 4.2, 3, 1.8, k * 1.047, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#FFC83D"; ctx.beginPath(); ctx.arc(px, py, 2.2, 0, 7); ctx.fill();
     }
 
-    // Aim line for active ball
-    if (showAim && typeof v.turn === "number" && v.balls[v.turn] && !animPos) {
-      const b = v.balls[v.turn];
-      const rad = aimAngle * Math.PI / 180;
-      const len = 8 + (aimPower / 100) * 34;
-      const tx = b[0] + Math.cos(rad) * len;
-      const ty = b[1] + Math.sin(rad) * len;
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 5;
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath();
-      ctx.moveTo(b[0] * S, b[1] * S);
-      ctx.lineTo(tx * S, ty * S);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      // Arrowhead
-      ctx.fillStyle = "#FF7A3D";
-      ctx.beginPath();
-      ctx.arc(tx * S, ty * S, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // tee pad
+    const tx = c.tee[0] * S, ty = c.tee[1] * S;
+    ctx.fillStyle = "rgba(0,50,0,.25)"; ctx.beginPath(); ctx.roundRect(tx - 8.6 * S, ty - 3.6 * S, 17.2 * S, 8.4 * S, 14); ctx.fill();
+    g = ctx.createLinearGradient(0, ty - 4 * S, 0, ty + 4 * S); g.addColorStop(0, "#3F9A3A"); g.addColorStop(1, "#2F8230");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(tx - 8 * S, ty - 4 * S, 16 * S, 8 * S, 12); ctx.fill();
+    ctx.strokeStyle = "#CFF2B8"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 1.5; for (let i = -6; i <= 6; i += 3) { ctx.beginPath(); ctx.moveTo(tx + i * S, ty - 3 * S); ctx.lineTo(tx + i * S, ty + 3 * S); ctx.stroke(); }
+    [-1, 1].forEach(sx => { ctx.fillStyle = sx < 0 ? "#FFFFFF" : "#FFD23F"; ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(tx + sx * 6.2 * S, ty + 2.2 * S, 1 * S, 0, 7); ctx.fill(); ctx.stroke(); });
 
-    // Balls
-    (v.balls || []).forEach((b, i) => {
-      if (!b) return;
-      if (v.done && v.done[i] && (!animPos || animPos.player !== i)) return;
-      const px = (animPos && animPos.player === i) ? animPos.x : b[0];
-      const py = (animPos && animPos.player === i) ? animPos.y : b[1];
-      ctx.fillStyle = "rgba(0,0,0,0.25)";
-      ctx.beginPath();
-      ctx.arc(px * S + 2, py * S + 3, (c.ballRadius || 1.6) * S + 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = BALL_COLORS[i % BALL_COLORS.length];
-      ctx.strokeStyle = i === v.turn ? "#FFFFFF" : "#1F3D2B";
-      ctx.lineWidth = i === v.turn ? 4 : 2.5;
-      ctx.beginPath();
-      ctx.arc(px * S, py * S, (c.ballRadius || 1.6) * S + 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    // sand bunkers: lip shadow, speckles and raked lines
+    sand.forEach(r => {
+      const x = r[0] * S, y = r[1] * S, w = r[2] * S, h = r[3] * S, rad = Math.min(30, w / 3, h / 3);
+      ctx.fillStyle = "rgba(0,40,0,.22)"; ctx.beginPath(); ctx.roundRect(x + 2, y + 5, w, h, rad); ctx.fill();
+      g = ctx.createLinearGradient(x, y, x + w * 0.4, y + h); g.addColorStop(0, "#F8E7B0"); g.addColorStop(1, "#EBCB86");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.clip();
+      ctx.strokeStyle = "rgba(160,110,40,.35)"; ctx.lineWidth = 9; ctx.beginPath(); ctx.roundRect(x + 2, y + 5, w, h, rad); ctx.stroke();      // inner shadow under the top-left lip
+      ctx.strokeStyle = "rgba(170,120,50,.28)"; ctx.lineWidth = 1.6;
+      for (let yy = y + 14; yy < y + h - 6; yy += 13) { ctx.beginPath(); ctx.moveTo(x + 8, yy); ctx.bezierCurveTo(x + w * 0.3, yy - 5, x + w * 0.65, yy + 5, x + w - 8, yy); ctx.stroke(); }
+      for (let i = 0; i < w * h / 380; i++) { ctx.fillStyle = R() < 0.5 ? "rgba(150,105,40,.3)" : "rgba(255,255,255,.4)"; ctx.fillRect(x + R() * w, y + R() * h, 1.6, 1.6); }
+      ctx.restore();
+      ctx.strokeStyle = "#C6A15A"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke();
+    });
+
+    // ponds: stone rim, deep water, ripples, lily pads
+    water.forEach(r => {
+      const x = r[0] * S, y = r[1] * S, w = r[2] * S, h = r[3] * S, rad = Math.min(34, w / 3, h / 3);
+      ctx.fillStyle = "rgba(0,40,0,.22)"; ctx.beginPath(); ctx.roundRect(x + 2, y + 5, w, h, rad); ctx.fill();
+      ctx.strokeStyle = "#B7B2A5"; ctx.lineWidth = 11; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke();
+      ctx.strokeStyle = "#8F8A7C"; ctx.lineWidth = 2; ctx.setLineDash([11, 6]); ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.stroke(); ctx.setLineDash([]);
+      g = ctx.createLinearGradient(x, y, x + w * 0.3, y + h); g.addColorStop(0, "#6CCBF5"); g.addColorStop(1, "#2A7EC0");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.clip();
+      g = ctx.createRadialGradient(x + w / 2, y + h / 2, 4, x + w / 2, y + h / 2, Math.max(w, h) * 0.6); g.addColorStop(0, "rgba(10,60,120,.35)"); g.addColorStop(1, "rgba(10,60,120,0)"); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 2.2;
+      for (let i = 0; i < Math.max(3, w * h / 5200); i++) { const ax = x + 14 + R() * (w - 40), ay = y + 12 + R() * (h - 26), aw = 14 + R() * 22; ctx.beginPath(); ctx.ellipse(ax, ay, aw, aw * 0.28, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); }
+      ctx.fillStyle = "rgba(255,255,255,.14)"; ctx.beginPath(); ctx.moveTo(x, y + h * 0.15); ctx.lineTo(x + w * 0.42, y); ctx.lineTo(x + w * 0.22, y); ctx.lineTo(x, y + h * 0.4); ctx.fill();
+      const pads = w * h > 4200 ? 3 : 1;
+      for (let i = 0; i < pads; i++) {
+        const px = x + 24 + R() * (w - 48), py = y + 20 + R() * (h - 40), pr = 10 + R() * 5, a0 = R() * 6;
+        ctx.fillStyle = "#3EA85A"; ctx.strokeStyle = "#2B7F43"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, pr, a0, a0 + 5.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (i === 0) { ctx.fillStyle = "#FF9EC0"; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(px + Math.cos(k * 1.257) * 4, py + Math.sin(k * 1.257) * 4, 4, 2.2, k * 1.257, 0, 7); ctx.fill(); } ctx.fillStyle = "#FFE066"; ctx.beginPath(); ctx.arc(px, py, 2.4, 0, 7); ctx.fill(); }
+      }
+      ctx.restore();
+    });
+
+    // cup (the flag is drawn each frame so it can wave)
+    const cx = c.cup[0] * S, cy = c.cup[1] * S, cr = (c.cupRadius || 3.2) * S;
+    ctx.fillStyle = "rgba(0,40,0,.25)"; ctx.beginPath(); ctx.arc(cx + 1, cy + 2, cr + 5, 0, 7); ctx.fill();
+    g = ctx.createRadialGradient(cx - cr * 0.3, cy - cr * 0.3, 1, cx, cy, cr + 4); g.addColorStop(0, "#F4FFE8"); g.addColorStop(1, "#B9D8A0");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, cr + 4, 0, 7); ctx.fill();
+    g = ctx.createRadialGradient(cx + cr * 0.25, cy + cr * 0.3, 1, cx, cy, cr); g.addColorStop(0, "#0A1A10"); g.addColorStop(1, "#264A33");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, cr - 1.5, 3.4, 5.9); ctx.stroke();
+
+    // bumpers: glossy candy domes
+    bumpers.forEach(b => {
+      const x = b[0] * S, y = b[1] * S, r = b[2] * S;
+      ctx.fillStyle = "rgba(0,40,0,.26)"; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, r + 2, r * 0.92, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 0.9); g.addColorStop(0, "#FF8A8D"); g.addColorStop(0.6, "#FF4B52"); g.addColorStop(1, "#C4242E");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.88, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 3; ctx.setLineDash([7, 7]); ctx.beginPath(); ctx.arc(x, y, r * 0.68, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      g = ctx.createRadialGradient(x - r * 0.15, y - r * 0.2, 1, x, y, r * 0.44); g.addColorStop(0, "#FFE98A"); g.addColorStop(1, "#F2A81D");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.5, r * 0.26, r * 0.12, -0.7, 0, 7); ctx.fill();
+    });
+
+    paintRail(ctx, BORDER_WALLS.concat(walls));
+
+    // soft vignette so the middle of the lawn reads as the play area
+    g = ctx.createRadialGradient(CW / 2, CH / 2, CH * 0.28, CW / 2, CH / 2, CH * 0.72); g.addColorStop(0, "rgba(0,40,0,0)"); g.addColorStop(1, "rgba(0,40,0,.2)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+    return cv;
+  }
+  function courseLayer(v) {
+    const c = v.course, key = v.hole + "|" + (c.name || "") + "|" + JSON.stringify([c.tee, c.cup, c.walls, c.sand, c.water, c.bumpers]);
+    let cv = staticCache.get(key);
+    if (!cv) { if (staticCache.size > 12) staticCache.clear(); cv = paintCourse(c, key); staticCache.set(key, cv); }
+    return cv;
+  }
+
+  // ---------- the ball: shaded, with spots on a sphere that turn as it rolls ----------
+  const SPOTS = [[0, 0, 1], [0.94, 0, 0.34], [-0.47, 0.82, 0.34], [-0.47, -0.82, 0.34], [0, 0.94, -0.34], [0.5, -0.8, -0.34]];
+  const spinState = {};                                     // per player: the spot vectors after all the rolling so far
+  function spinOf(i) { return spinState[i] || (spinState[i] = SPOTS.map(s => s.slice())); }
+  function rollBall(i, dx, dy, r) {                         // move (dx,dy) course units: turn the ball about the axis across the direction of travel
+    const d = Math.hypot(dx, dy); if (d < 1e-6) return;
+    const ang = d / r, kx = -dy / d, ky = dx / d, ca = Math.cos(ang), sa = Math.sin(ang);
+    spinState[i] = spinOf(i).map(([x, y, z]) => {
+      const dot = kx * x + ky * y, cxk = ky * z, cyk = -kx * z, czk = kx * y - ky * x;   // k = (kx, ky, 0)
+      return [x * ca + cxk * sa + kx * dot * (1 - ca), y * ca + cyk * sa + ky * dot * (1 - ca), z * ca + czk * sa];
+    });
+  }
+  function drawBall(ctx, i, px, py, c, opt) {
+    opt = opt || {};
+    const sc = opt.scale == null ? 1 : opt.scale; if (sc <= 0.02) return;
+    const r = ((c.ballRadius || 1.6) * S + 1.2) * sc, col = BALL_COLORS[i % BALL_COLORS.length], x = px * S, y = py * S;
+    ctx.save(); ctx.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
+    ctx.fillStyle = "rgba(0,35,0,.3)"; ctx.beginPath(); ctx.ellipse(x + r * 0.28, y + r * 0.42, r * 1.02, r * 0.85, 0, 0, 7); ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.4, r * 0.1, x, y, r * 1.05); g.addColorStop(0, mix(col, "#ffffff", 0.7)); g.addColorStop(0.45, col); g.addColorStop(1, mix(col, "#000000", 0.38));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    spinOf(i).forEach(([sx, sy, sz]) => {
+      if (sz < 0.15) return; ctx.fillStyle = "rgba(255,255,255," + (0.18 + sz * 0.45).toFixed(2) + ")";
+      ctx.beginPath(); ctx.ellipse(x + sx * r * 0.78, y + sy * r * 0.78, r * 0.2 * (0.5 + sz * 0.5), r * 0.2 * (0.5 + sz * 0.5) * (0.4 + sz * 0.6), Math.atan2(sy, sx), 0, 7); ctx.fill();
+    });
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - r * 0.42, r * 0.26, r * 0.15, -0.7, 0, 7); ctx.fill();
+    ctx.strokeStyle = opt.turn ? "#FFFFFF" : "rgba(0,30,0,.45)"; ctx.lineWidth = opt.turn ? 3 : 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFlag(ctx, c, time) {
+    const x = c.cup[0] * S, y = c.cup[1] * S, top = y - 14 * S, w = 10 * S, wave = k => Math.sin(time * 6 + k * 2.2) * 2.2;
+    ctx.fillStyle = "rgba(0,40,0,.2)"; ctx.beginPath(); ctx.ellipse(x + 3, y + 3, 6, 3, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, top); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 1.2, y); ctx.lineTo(x + 1.2, top); ctx.stroke();
+    ctx.fillStyle = "#FF7A3D"; ctx.beginPath(); ctx.moveTo(x, top); ctx.quadraticCurveTo(x + w * 0.5, top + 1.5 * S + wave(1), x + w, top + 2.6 * S + wave(2)); ctx.quadraticCurveTo(x + w * 0.5, top + 4.4 * S + wave(3), x, top + 5.2 * S); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#B8460F"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x, top - 1, 3, 0, 7); ctx.fill();
+  }
+
+  function drawAim(ctx, b) {
+    const rad = aimAngle * Math.PI / 180, ux = Math.cos(rad), uy = Math.sin(rad), p = aimPower / 100;
+    const col = p < 0.5 ? mix("#7CFC6A", "#FFE23A", p * 2) : mix("#FFE23A", "#FF4B3A", (p - 0.5) * 2), len = 8 + p * 36;
+    ctx.save(); ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 3; ctx.setLineDash([2, 11]);                                // faint line to show the direction beyond the arrow
+    ctx.beginPath(); ctx.moveTo((b[0] + ux * len) * S, (b[1] + uy * len) * S); ctx.lineTo((b[0] + ux * (len + 30)) * S, (b[1] + uy * (len + 30)) * S); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 6;                                                          // the pulled-back putter head
+    ctx.beginPath(); ctx.moveTo((b[0] - ux * 2.6) * S, (b[1] - uy * 2.6) * S); ctx.lineTo((b[0] - ux * (3 + p * 7)) * S, (b[1] - uy * (3 + p * 7)) * S); ctx.stroke();
+    const dots = Math.max(3, Math.round(len / 3.6));
+    for (let i = 1; i <= dots; i++) {
+      const t = i / dots, d = 3.4 + (len - 3.4) * t; ctx.fillStyle = "rgba(0,40,0,.3)"; ctx.beginPath(); ctx.arc((b[0] + ux * d) * S + 1, (b[1] + uy * d) * S + 2, 3.6 + t * 2, 0, 7); ctx.fill();
+      ctx.fillStyle = col; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc((b[0] + ux * d) * S, (b[1] + uy * d) * S, 3.2 + t * 2, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    const ex = (b[0] + ux * (len + 2.6)) * S, ey = (b[1] + uy * (len + 2.6)) * S;
+    ctx.fillStyle = col; ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(ex + ux * 10, ey + uy * 10); ctx.lineTo(ex - uy * 8 - ux * 2, ey + ux * 8 - uy * 2); ctx.lineTo(ex + uy * 8 - ux * 2, ey - ux * 8 - uy * 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFx(ctx, fx, now) {
+    (fx.bursts || []).forEach(b => {
+      const dur = b.kind === "cup" ? 0.9 : b.kind === "splash" ? 0.8 : b.kind === "dust" ? 0.55 : 0.4, a = (now - b.t0) / dur; if (a < 0 || a > 1) return;
+      const x = b.x * S, y = b.y * S, fade = 1 - a;
+      if (b.kind === "wall" || b.kind === "tap") {
+        ctx.strokeStyle = "rgba(255,255,255," + (0.8 * fade).toFixed(2) + ")"; ctx.lineWidth = 3 * fade + 1; ctx.beginPath(); ctx.arc(x, y, (b.kind === "tap" ? 9 : 12) + a * 22, 0, 7); ctx.stroke();
+        for (let k = 0; k < 6; k++) { const an = b.seed + k * 1.047, d = 8 + a * 26; ctx.fillStyle = "rgba(255,236,160," + (0.9 * fade).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(x + Math.cos(an) * d, y + Math.sin(an) * d, 2.6 * fade + 0.5, 0, 7); ctx.fill(); }
+      } else if (b.kind === "splash") {
+        for (let k = 0; k < 3; k++) { const aa = Math.max(0, a - k * 0.16); if (aa <= 0) continue; ctx.strokeStyle = "rgba(255,255,255," + (0.8 * (1 - aa)).toFixed(2) + ")"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 10 + aa * 52, (10 + aa * 52) * 0.62, 0, 0, 7); ctx.stroke(); }
+        for (let k = 0; k < 9; k++) { const an = b.seed + k * 0.7, d = a * (30 + (k % 3) * 12), h = Math.sin(a * Math.PI) * (20 + (k % 3) * 8); ctx.fillStyle = "rgba(210,240,255," + (0.95 * fade).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(x + Math.cos(an) * d, y + Math.sin(an) * d * 0.6 - h, 3.2 * fade + 0.6, 0, 7); ctx.fill(); }
+      } else if (b.kind === "cup") {
+        ctx.strokeStyle = "rgba(255,226,90," + (0.9 * fade).toFixed(2) + ")"; ctx.lineWidth = 4 * fade + 1; ctx.beginPath(); ctx.arc(x, y, 14 + a * 40, 0, 7); ctx.stroke();
+        for (let k = 0; k < 10; k++) { const an = b.seed + k * 0.628, d = 10 + a * 56, sz = 5 * fade + 1; ctx.fillStyle = k % 2 ? "rgba(255,226,90," + fade.toFixed(2) + ")" : "rgba(255,255,255," + fade.toFixed(2) + ")"; const sx = x + Math.cos(an) * d, sy = y + Math.sin(an) * d - a * 12; ctx.beginPath(); ctx.moveTo(sx, sy - sz); ctx.lineTo(sx + sz * 0.35, sy - sz * 0.35); ctx.lineTo(sx + sz, sy); ctx.lineTo(sx + sz * 0.35, sy + sz * 0.35); ctx.lineTo(sx, sy + sz); ctx.lineTo(sx - sz * 0.35, sy + sz * 0.35); ctx.lineTo(sx - sz, sy); ctx.lineTo(sx - sz * 0.35, sy - sz * 0.35); ctx.closePath(); ctx.fill(); }
+      } else if (b.kind === "dust") {
+        for (let k = 0; k < 4; k++) { const an = b.seed + k * 1.6; ctx.fillStyle = "rgba(226,196,130," + (0.5 * fade).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(x + Math.cos(an) * a * 14, y + Math.sin(an) * a * 10 - a * 10, 4 + a * 7, 0, 7); ctx.fill(); }
+      }
     });
   }
 
-  function maybeAnimateShot(canvas, v, showAim) {
-    if (!v.lastShot || !v.lastShot.path || v.lastShot.path.length < 2) return;
-    const sig = v.hole + ":" + v.lastShot.player + ":" + v.lastShot.strokes + ":" + v.lastShot.path.length;
-    if (sig === lastAnimSig) return;
-    lastAnimSig = sig;
-    if (isReducedMotion()) return;
+  // one frame: painted course + everything that moves
+  function drawFrame(canvas, v, st) {
+    st = st || {};
+    const ctx = canvas.getContext("2d"), c = v.course;
+    ctx.setTransform(canvas.width / CW, 0, 0, canvas.height / CH, 0, 0);
+    ctx.drawImage(courseLayer(v), 0, 0);
+    drawFlag(ctx, c, st.time || 0);
+    const ball = st.ball;
+    if (ball && ball.trail && ball.trail.length > 1) {                                      // fading trail behind the moving ball
+      const tr = ball.trail; ctx.lineCap = "round";
+      for (let i = 1; i < tr.length; i++) { const k = i / tr.length; ctx.strokeStyle = "rgba(255,255,255," + (0.42 * k).toFixed(2) + ")"; ctx.lineWidth = 1 + k * 5; ctx.beginPath(); ctx.moveTo(tr[i - 1][0] * S, tr[i - 1][1] * S); ctx.lineTo(tr[i][0] * S, tr[i][1] * S); ctx.stroke(); }
+    }
+    if (st.showAim && !ball && typeof v.turn === "number" && v.balls[v.turn]) drawAim(ctx, v.balls[v.turn]);
+    (v.balls || []).forEach((b, i) => {
+      if (!b || (v.done && v.done[i]) || (ball && ball.player === i)) return;
+      drawBall(ctx, i, b[0], b[1], c, { turn: i === v.turn && !ball });
+    });
+    if (ball) drawBall(ctx, ball.player, ball.x, ball.y, c, { scale: ball.scale, alpha: ball.alpha });
+    if (st.fx) drawFx(ctx, st.fx, st.now || 0);
+  }
+  function drawCourse(canvas, v, showAim) {
+    if (!canvas || !v || !v.course) return;
+    drawFrame(canvas, v, { showAim: showAim && !animating, time: 0 });
+  }
+
+  // ---------- shot playback: real time, along the path the engine returned ----------
+  let animating = false, pendingRender = false;
+  function shotSig(v) { return v && v.lastShot && v.lastShot.path ? v.hole + ":" + v.lastShot.player + ":" + v.lastShot.strokes + ":" + v.lastShot.path.length : ""; }
+  function shotWantsPlayback(v) {
+    if (!v || !v.lastShot || !v.lastShot.path || v.lastShot.path.length < 2 || isReducedMotion()) return false;
+    const sig = shotSig(v); return sig && sig !== lastAnimSig && !!document.getElementById("courseCanvas");
+  }
+  function playShot(v, done) {
+    const canvas = document.getElementById("courseCanvas"), shot = v.lastShot, path = shot.path, dt = shot.dt || 1 / 30, c = v.course, player = shot.player;
+    lastAnimSig = shotSig(v); animating = true;
     if (animRaf) cancelAnimationFrame(animRaf);
-    const path = v.lastShot.path;
-    let idx = 0;
-    const step = () => {
-      if (idx >= path.length) {
-        animPos = null;
-        drawCourse(canvas, v, showAim);
-        return;
+    document.querySelectorAll("#app button, #app input").forEach(el => { el.disabled = true; });
+    const n = path.length, dur = (n - 1) * dt, k = Math.max(1, dur / 4.5);        // real time; a very long roll is sped up to fit in about 4.5 seconds
+    const tail = shot.result === "holed" ? 0.55 : shot.result === "water" ? 0.9 : 0.25;
+    // find the bounces: sharp changes of direction along the path (rails and bumpers)
+    const hits = [];
+    for (let i = 1; i < n - 1; i++) {
+      const ax = path[i][0] - path[i - 1][0], ay = path[i][1] - path[i - 1][1], bx = path[i + 1][0] - path[i][0], by = path[i + 1][1] - path[i][1], la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if (la < 0.3 || lb < 0.3) continue;
+      if ((ax * bx + ay * by) / (la * lb) < 0.5 && (!hits.length || i - hits[hits.length - 1].i > 2)) hits.push({ i, x: path[i][0], y: path[i][1], sp: Math.min(la, lb) / dt });
+    }
+    const seed = hashStr(shotSig(v)) % 7;
+    const fx = { bursts: [{ kind: "tap", x: path[0][0], y: path[0][1], t0: 0, seed }] };
+    const trail = [], t00 = performance.now();
+    let hi = 0, lastDust = -1, sunk = false, prev = path[0];
+    const toneAt = (f, d, type, vol) => tone(f, d, type, vol, 0);
+    const frame = now => {
+      const el = Math.max(0, (now - t00) / 1000 * k), t = Math.min(el, dur);
+      const fi = Math.min(n - 1, Math.floor(t / dt)), fr = Math.min(1, (t - fi * dt) / dt), a = path[fi], b = path[Math.min(n - 1, fi + 1)];
+      const x = a[0] + (b[0] - a[0]) * fr, y = a[1] + (b[1] - a[1]) * fr, sp = Math.hypot(b[0] - a[0], b[1] - a[1]) / dt;
+      rollBall(player, x - prev[0], y - prev[1], c.ballRadius || 1.6); prev = [x, y];
+      trail.push([x, y]); if (trail.length > 26) trail.shift();
+      while (hi < hits.length && hits[hi].i * dt <= t) { const h = hits[hi++]; fx.bursts.push({ kind: "wall", x: h.x, y: h.y, t0: el, seed: seed + hi }); toneAt(380 + Math.min(300, h.sp * 2), 0.06, "sine", Math.min(0.1, 0.03 + h.sp / 1500)); }
+      if (sp > 8 && (c.sand || []).some(r => x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]) && el - lastDust > 0.07) { lastDust = el; fx.bursts.push({ kind: "dust", x, y, t0: el, seed: el * 7 }); }
+      let ball = { player, x, y, scale: 1, alpha: 1, trail };
+      if (el > dur) {
+        const a2 = Math.min(1, (el - dur) / tail);
+        if (shot.result === "holed") {
+          const e = Math.min(1, a2 / 0.55); ball = { player, x: c.cup[0], y: c.cup[1], scale: 1 - e * e, alpha: 1, trail: [] };
+          if (!sunk) { sunk = true; fx.bursts.push({ kind: "cup", x: c.cup[0], y: c.cup[1], t0: el, seed }); toneAt(523.25, 0.1, "triangle", 0.09); toneAt(659.25, 0.14, "triangle", 0.09); }
+        } else if (shot.result === "water") {
+          ball = { player, x, y, scale: Math.max(0, 1 - a2 * 1.6), alpha: Math.max(0, 1 - a2 * 1.3), trail: [] };
+          if (!sunk) { sunk = true; fx.bursts.push({ kind: "splash", x, y, t0: el, seed }); toneAt(220, 0.12, "sine", 0.08); setTimeout(() => toneAt(140, 0.18, "triangle", 0.07), 80); }
+        } else ball.trail = trail.slice(-8);
       }
-      animPos = { player: v.lastShot.player, x: path[idx][0], y: path[idx][1] };
-      drawCourse(canvas, v, false);
-      idx += Math.max(1, Math.ceil(path.length / 26));
-      animRaf = requestAnimationFrame(step);
+      drawFrame(canvas, v, { ball, fx, now: el, time: el });
+      if (el < dur + tail) animRaf = requestAnimationFrame(frame);
+      else { animating = false; animRaf = null; done(); }
     };
-    animRaf = requestAnimationFrame(step);
+    animRaf = requestAnimationFrame(frame);
   }
 
   function renderSetup() {
@@ -807,6 +939,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     document.getElementById("btnPreview").onclick = () => loadFixture("aim");
   }
 
+  // power that rolls a ball about d units on plain grass, plus a little so it arrives slowly (same friction numbers as engine.js)
+  function suggestPower(d) {
+    const A = 15, B = 0.5, want = d * 0.75, roll = v0 => v0 / B - (A / (B * B)) * Math.log(1 + B * v0 / A);
+    let lo = 1, hi = 120; for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (roll(mid) < want) lo = mid; else hi = mid; }
+    return Math.max(12, Math.min(90, Math.round(lo / 1.2)));
+  }
+
   function renderAim(v) {
     $pill.textContent = `Hole ${v.hole} / ${v.holes} · Par ${v.course.par}`;
     const actingSeat = inGameRoom() ? v.me : v.turn;
@@ -819,7 +958,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       lastAimKey = aKey;
       const deg = Math.atan2(v.course.cup[1] - b[1], v.course.cup[0] - b[0]) * 180 / Math.PI;
       aimAngle = Math.round(((deg % 360) + 360) % 360);
-      aimPower = Math.max(15, Math.min(85, Math.round(Math.hypot(v.course.cup[0] - b[0], v.course.cup[1] - b[1]) * 0.72)));
+      aimPower = suggestPower(Math.hypot(v.course.cup[0] - b[0], v.course.cup[1] - b[1]));
     }
 
     const lastNote = v.lastShot
@@ -845,7 +984,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
         ${lastNote}
         <div class="course-shell">
-          <canvas id="courseCanvas" width="500" height="800" aria-label="Mini-golf course"></canvas>
+          <canvas id="courseCanvas" width="600" height="960" aria-label="Mini-golf course"></canvas>
         </div>
         ${isMyTurn ? `<div class="aim-side">
           <div class="small muted center aim-hint">Drag back on the green to aim, or use the sliders below</div>
@@ -865,7 +1004,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     const canvas = document.getElementById("courseCanvas");
     drawCourse(canvas, v, isMyTurn);
-    maybeAnimateShot(canvas, v, isMyTurn);
 
     if (isMyTurn) {
       const angS = document.getElementById("angSlider");
@@ -885,6 +1023,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       // Drag-to-aim (slingshot pull back from ball)
       let dragging = false;
       const updateFromPtr = e => {
+        if (animating) return;
         const rect = canvas.getBoundingClientRect();
         const cx = (e.clientX - rect.left) * (100 / rect.width);
         const cy = (e.clientY - rect.top) * (160 / rect.height);
@@ -970,6 +1109,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render() {
     renderFixtureBar();
     const v = getActiveView();
+    if (animating) return;                                               // a putt is rolling: show the result when it stops (playShot calls render again)
+    if (v && v.lastShot && !fixtureMode) {
+      if (shotWantsPlayback(v)) { playShot(v, render); return; }
+      lastAnimSig = shotSig(v);
+    }
     if (!v) { renderSetup(); return; }
     if (v.phase === "aim") renderAim(v);
     else if (v.phase === "holeOver") renderHoleOver(v);

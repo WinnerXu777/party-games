@@ -25,6 +25,19 @@ t("a slow putt on target drops in; a fast one skips over", () => {
   const c = C({}), slow = E.simulate(c, [50, 40], 270, 40), fast = E.simulate(c, [50, 40], 270, 100);
   assert.strictEqual(slow.result, "holed"); assert.notStrictEqual(fast.result, "holed");
 });
+t("the ball sheds speed fast and then creeps: the last half of the roll is slower than the first half", () => {
+  const r = E.simulate(C({}), [50, 150], 270, 70), pts = r.path, mid = Math.floor(pts.length / 2);
+  assert(Math.abs(pts[mid][1] - pts[0][1]) > Math.abs(pts[pts.length - 1][1] - pts[mid][1]), "front half should cover more ground");
+});
+t("the ball never overlaps a rail and the putt reports its sample interval", () => {
+  const c = C({ walls: [[20, 80, 80, 80]] }), r = E.simulate(c, [50, 140], 270, 90);
+  assert(r.path.every(p => Math.abs(p[1] - 80) > 2.4 || p[1] > 80 === (r.path[0][1] > 80)), "ball crossed the rail");
+  const s = E.act(game(1, 3), 0, { type: "putt", angle: 270, power: 50 }).state; assert(Math.abs(E.view(s, 0).lastShot.dt - 1 / 30) < 1e-9);
+});
+t("an off-centre ball must be slower to drop than a centred one", () => {
+  const c = C({ cupRadius: 3.2 }), centred = E.simulate(c, [50, 45], 270, 52), off = E.simulate(c, [52.8, 45], 270, 52);
+  assert.strictEqual(centred.result, "holed"); assert.notStrictEqual(off.result, "holed");
+});
 function game(n, holes) { return E.newGame({ players: n, names: ["A", "B", "C", "D", "E", "F"].slice(0, n), options: { holes } }); }
 t("first shot goes in seat order, then the ball farthest from the cup", () => {
   let s = game(3, 3); assert.strictEqual(s.turn, 0);
