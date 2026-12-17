@@ -31,7 +31,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--kraft); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -45,7 +45,7 @@ body {
     repeating-linear-gradient(-45deg, rgba(60, 42, 30, 0.025) 0 3px, transparent 3px 10px);
   background-size: 22px 22px, 17px 17px, auto;
   background-position: 0 0, 8px 11px, 0 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, .marker {
@@ -483,6 +483,88 @@ label.fld {
 }
 .setting-row:last-of-type { border-bottom: none; }
 
+
+/* ===== the sketchbook ===== */
+.book { padding-top: 30px; border-radius: 6px 6px 14px 12px; background:
+  radial-gradient(circle at 50% 13px, var(--kraft-dark) 0 4.5px, rgba(60,42,30,.35) 5px, transparent 6px) 11px 0 / 22px 26px repeat-x,
+  linear-gradient(180deg, #FFF8EA, var(--paper) 30%, #F3E5CD); }
+.book::before { display: none; }
+.coil { position: absolute; top: -12px; left: 14px; right: 14px; height: 30px; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse 6px 13px at 50% 50%, transparent 0 3.2px, #2E2924 3.6px 5.4px, transparent 5.9px) 0 0 / 22px 30px repeat-x;
+  filter: drop-shadow(1px 2px 0 rgba(0,0,0,.25)); }
+.coil::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 2px 7px at 42% 40%, rgba(255,255,255,.55), transparent 3px) 0 0 / 22px 30px repeat-x; }
+
+/* square-ish pads everywhere so a drawing looks the same on every screen */
+.canvas-frame { aspect-ratio: 4 / 5; background: #FFFDF8; border-radius: 6px; box-shadow: inset 0 0 22px rgba(174, 134, 93, .28); }
+.canvas-frame.readonly { max-height: 58dvh; margin-left: auto; margin-right: auto; width: min(100%, calc(58dvh * .8)); }
+.draw-page { padding: 26px 10px 12px; }
+.draw-page .timer-row, .draw-page .prompt-strip { margin-left: 4px; margin-right: 4px; }
+.draw-page .canvas-frame { margin: 0 auto 8px; width: min(100%, calc(47dvh * .8)); }
+.prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 6px 10px; margin-bottom: 8px; }
+.prompt-row .txt { font-size: clamp(17px, 4.6vw, 22px); line-height: 1.15; }
+.prompt-row .timer-badge { flex: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.draw-page .crayon-btn { height: 56px; }
+.draw-page .crayon-btn .cr { height: 46px; }
+.draw-page .crayon-bar { margin-bottom: 8px; }
+.brush-ring { position: absolute; left: 0; top: 0; border-radius: 50%; border: 2px solid; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); transition: opacity .12s ease; box-shadow: 0 0 0 1.5px rgba(255,255,255,.85); }
+.brush-ring.on { opacity: .9; }
+
+/* crayons as crayons */
+.crayon-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+.crayons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; }
+.crayon-btn {
+  width: 100%; min-width: 0; height: 64px; padding: 0; border: 0; border-radius: 4px 4px 6px 6px; box-shadow: none; background: transparent !important;
+  display: flex; align-items: flex-end; justify-content: center; transition: transform .15s cubic-bezier(.2,1.4,.4,1);
+}
+.crayon-btn .cr { position: relative; width: 26px; height: 54px; border-radius: 3px 3px 5px 5px; background: var(--c); box-shadow: inset -5px 0 0 rgba(0,0,0,.18), inset 4px 0 0 rgba(255,255,255,.22), 2px 3px 0 rgba(60,42,30,.35); }
+.crayon-btn .cr::before { content: ""; position: absolute; left: 3px; right: 3px; top: -13px; height: 14px; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: brightness(1.08); }
+.crayon-btn .cr::after { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 24px; background: repeating-linear-gradient(180deg, rgba(255,253,248,.9) 0 2px, transparent 2px 5px) top / 100% 5px no-repeat, rgba(255,253,248,.88); border-top: 2px solid rgba(0,0,0,.25); border-bottom: 2px solid rgba(0,0,0,.25); }
+.crayon-btn.active { transform: translateY(-8px); box-shadow: none; }
+.crayon-btn.active .cr { box-shadow: inset -5px 0 0 rgba(0,0,0,.18), inset 4px 0 0 rgba(255,255,255,.22), 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+.crayon-btn:focus-visible { outline-offset: 0; }
+.pad-tools { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: center; }
+.size-btn .size-dot { background: var(--dot, currentColor); }
+
+/* a closed sketchbook for the gate */
+.cover { position: relative; min-height: calc(100dvh - 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 34px 22px 22px;
+  border: 3px solid var(--ink); border-radius: 10px 18px 18px 10px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(0,0,0,.05) 22px 23px),
+    radial-gradient(130% 90% at 30% 10%, #D8574A, #B23E33 60%, #8E2F27);
+  box-shadow: inset 10px 0 0 rgba(0,0,0,.18), 5px 7px 0 rgba(60,42,30,.45), 9px 11px 0 #F3E5CD, 10px 12px 0 var(--ink); }
+.cover::before { content: ""; position: absolute; left: -12px; top: 18px; bottom: 18px; width: 22px; background: radial-gradient(ellipse 11px 5px at 50% 50%, transparent 0 2.6px, #2E2924 3px 4.6px, transparent 5px) 0 0 / 22px 20px repeat-y; }
+.cover .label { background: #FFFDF8; border: 2.5px solid var(--ink); border-radius: 6px; padding: 14px 18px 12px; transform: rotate(-2deg); box-shadow: 3px 4px 0 rgba(60,42,30,.35); max-width: 92%; }
+.cover .label small { display: block; font-size: 15px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; }
+.cover .label .nm { font: 400 clamp(40px, 13vw, 62px)/1.05 "Permanent Marker", cursive; color: var(--ink); word-break: break-word; }
+.cover p { color: #FFF3E6; margin: 18px 0 8px; max-width: 30ch; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
+.cover .grow { flex: 1; min-height: 8px; }
+.cover .full { margin-top: auto; background: var(--paper); color: var(--ink); }
+.slide-in { animation: slideIn .42s cubic-bezier(.2,.9,.3,1.05); }
+@keyframes slideIn { from { transform: translateX(110%) rotate(6deg); } }
+.pass-ghost { position: fixed; z-index: 60; margin: 0 !important; pointer-events: none; transform-origin: 50% 0; }
+
+/* the reveal: one page at a time */
+.leaf-wrap { perspective: 1200px; }
+.leaf { position: relative; transform-origin: left center; touch-action: pan-y; cursor: pointer; }
+.leaf.turn { animation: leafIn .55s cubic-bezier(.3,.1,.2,1) both; }
+@keyframes leafIn { from { transform: rotateY(-75deg); opacity: .2; } }
+.leaf .chain-quote { font-size: clamp(26px, 7.5vw, 36px); text-align: center; padding: 30px 6px; }
+.page-no { font-size: 15px; color: var(--ink-soft); }
+.thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; margin: 6px 0 10px; scrollbar-width: thin; }
+.thumb { flex: 0 0 auto; width: 76px; border: 2px solid var(--ink); border-radius: 6px; background: #FFFDF8; padding: 3px; font-size: 12px; line-height: 1.15; box-shadow: 2px 2px 0 rgba(60,42,30,.3); }
+.thumb canvas { width: 100%; aspect-ratio: 4 / 5; display: block; }
+.thumb .t { height: 87px; overflow: hidden; padding: 2px; font-family: "Permanent Marker", cursive; color: var(--ink); }
+.thumb.now { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); }
+.tap-hint { text-align: center; font-size: 15px; color: var(--ink-soft); margin: 0 0 8px; }
+.crown-mark { position: absolute; right: 8px; top: -26px; width: 74px; height: 56px; z-index: 3; pointer-events: none; overflow: visible; }
+.crown-mark path { fill: rgba(232, 166, 40, .35); stroke: #D99412; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.crown-mark.draw path { stroke-dasharray: 400; stroke-dashoffset: 400; animation: crownDraw .8s ease-out forwards; fill-opacity: 0; }
+@keyframes crownDraw { 70% { fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; } }
+.screen-enter { animation: screenIn .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -543,6 +625,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     </div>
     <div class="setting-row">
       <div>
+        <strong>Vibration</strong>
+        <div class="small soft">A buzz when you pass the book and turn pages</div>
+      </div>
+      <button class="paper-btn" id="toggleVibrate">On</button>
+    </div>
+    <div class="setting-row">
+      <div>
         <strong>Reduced Motion</strong>
         <div class="small soft">Disable wiggles and page pops</div>
       </div>
@@ -559,6 +648,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/phrases.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script src="./look.js"></script>
 <script>
 (() => {
   "use strict";
@@ -599,12 +689,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     .catch(() => {});
 
   // Preferences
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
 
   // Procedural Web Audio SFX
   let audioCtx = null;
@@ -654,6 +749,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         osc.stop(ctx.currentTime + i * 0.16 + 0.15);
       });
     },
+    scratch() { KIT.noise(0.06, 0.025, 2600 + Math.random() * 1600, 0, "bandpass", 1200); },
+    page() { KIT.noise(0.26, 0.09, 2800, 0, "bandpass", 500); },
+    shut() { KIT.noise(0.12, 0.12, 600, 0, "lowpass", 90); },
     chime() {
       const ctx = getCtx(); if (!ctx) return;
       [523, 659, 784, 1046].forEach((f, i) => {
@@ -721,8 +819,38 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
+  let lastScreen = "", leafKey = "", crownKey = "", passNext = false;
+
+  /* passing the book: the page closes and slides off; the next gate slides in */
+  function passBook() {
+    sfx.shut(); KIT.buzz(15);
+    const pg = $app.querySelector(".sketch-card");
+    if (!pg || KIT.reduced()) return;
+    const r = pg.getBoundingClientRect();
+    const g = pg.cloneNode(true);
+    g.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+    g.classList.add("pass-ghost");
+    g.style.cssText = `left:${r.left}px;top:${Math.max(0, r.top)}px;width:${r.width}px;height:${Math.min(r.height, innerHeight)}px;overflow:hidden;`;
+    document.body.appendChild(g);
+    g.animate([{ transform: "none" }, { transform: "perspective(900px) rotateX(-70deg) scaleY(.6)", offset: .45 }, { transform: "perspective(900px) rotateX(-70deg) scaleY(.6) translateX(-130%) rotate(-8deg)", opacity: .7 }], { duration: 620, easing: "cubic-bezier(.5,0,.5,1)" }).onfinish = () => g.remove();
+    setTimeout(() => g.remove(), 1000);
+    passNext = true;
+  }
+
+  /* replay a drawing stroke by stroke */
+  function replay(canvas, list, ms) {
+    const total = (list || []).reduce((n, st) => n + (st.points ? st.points.length : 0), 0);
+    if (!canvas || !total || KIT.reduced()) { drawStrokesToCanvas(canvas, list); return; }
+    let lastTick = 0;
+    KIT.tween(ms || Math.min(2200, 500 + total * 9), k => {
+      const n = Math.ceil(total * k);
+      drawStrokesToCanvas(canvas, list, n);
+      if (n - lastTick > 6) { lastTick = n; sfx.scratch(); }
+    });
+  }
+  const CROWN = '<svg class="crown-mark" viewBox="0 0 74 56" aria-hidden="true"><path d="M6 46 L10 14 L24 32 L37 6 L50 32 L64 14 L68 46 Z M8 52 L66 52"/></svg>';
   function stopTimer() {
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   }
@@ -854,11 +982,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     for (const ev of events) {
       if (ev.type === "submitted" || ev.type === "roundAdvanced" || ev.type === "revealStep") sfx.flip();
       if (ev.type === "crowned") { sfx.chime(); crownedChain = ev.chain; }
+      if (ev.type === "revealStep") KIT.buzz(6);
     }
   }
 
   // Render normalized strokes onto a canvas
-  function drawStrokesToCanvas(canvas, strokeList) {
+  function drawStrokesToCanvas(canvas, strokeList, upto) {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -876,27 +1005,45 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     ctx.fillStyle = "#FFFDF8";
     ctx.fillRect(0, 0, w, h);
 
-    for (const s of (strokeList || [])) {
-      if (!s.points || !s.points.length) continue;
-      ctx.strokeStyle = s.color || "#26211D";
-      ctx.fillStyle = s.color || "#26211D";
-      ctx.lineWidth = Math.max(2, (s.width || 0.018) * w);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      if (s.points.length === 1) {
-        const [nx, ny] = s.points[0];
-        ctx.beginPath();
-        ctx.arc(nx * w, ny * h, ctx.lineWidth / 2, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(s.points[0][0] * w, s.points[0][1] * h);
-        for (let i = 1; i < s.points.length; i++) {
-          ctx.lineTo(s.points[i][0] * w, s.points[i][1] * h);
-        }
-        ctx.stroke();
+    // faint paper tooth
+    ctx.fillStyle = "rgba(174,134,93,.07)";
+    const rnd = KIT.seeded(7);
+    for (let i = 0; i < 140; i++) ctx.fillRect(rnd() * w, rnd() * h, 1.2, 1.2);
+
+    let left = upto == null ? Infinity : upto;
+    const path = (pts, jx, jy) => {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0] * w + jx, pts[0][1] * h + jy);
+      if (pts.length === 2) { ctx.lineTo(pts[1][0] * w + jx, pts[1][1] * h + jy); return; }
+      for (let i = 1; i < pts.length - 1; i++) {   /* quadratic curves through the midpoints */
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2 * w + jx, my = (pts[i][1] + pts[i + 1][1]) / 2 * h + jy;
+        ctx.quadraticCurveTo(pts[i][0] * w + jx, pts[i][1] * h + jy, mx, my);
       }
-    }
+      const L = pts[pts.length - 1];
+      ctx.lineTo(L[0] * w + jx, L[1] * h + jy);
+    };
+    (strokeList || []).forEach((s, si) => {
+      if (!s.points || !s.points.length || left <= 0) return;
+      const pts = s.points.length > left ? s.points.slice(0, left) : s.points;
+      left -= pts.length;
+      const col = s.color || "#26211D";
+      const lw = Math.max(2, (s.width || 0.018) * w);
+      const r = KIT.seeded(si * 131 + s.points.length * 7 + Math.round(s.points[0][0] * 997));
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = col; ctx.fillStyle = col;
+      if (pts.length === 1) {
+        ctx.globalAlpha = .92;
+        ctx.beginPath(); ctx.arc(pts[0][0] * w, pts[0][1] * h, lw / 2, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        return;
+      }
+      ctx.globalAlpha = .88; ctx.lineWidth = lw; path(pts, 0, 0); ctx.stroke();
+      /* crayon edge: two thin passes slightly off the line */
+      ctx.globalAlpha = .28; ctx.lineWidth = Math.max(1, lw * .45);
+      path(pts, (r() - .5) * lw * .5, (r() - .5) * lw * .5); ctx.stroke();
+      path(pts, (r() - .5) * lw * .5, (r() - .5) * lw * .5); ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
   }
 
   function renderFixtureBar() {
@@ -1005,14 +1152,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     stopTimer();
     $pill.textContent = "Pass Phone";
     $app.innerHTML = `
-      <div class="sketch-card center" style="padding:30px 18px">
-        <p class="small soft" style="text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px">Pass the sketchbook to</p>
-        <h2 style="font-size:clamp(30px,8vw,44px);color:var(--red);margin-bottom:10px">${esc(pname(playerIdx))}</h2>
-        <p class="soft" style="margin:0 0 22px">Next step: <strong>${esc(taskLabel)}</strong>. Keep the screen hidden until ${esc(pname(playerIdx))} is holding the phone!</p>
-        <button class="full" id="btnUnlock">I'm ${esc(pname(playerIdx))} — Ready!</button>
+      <div class="cover${passNext && !KIT.reduced() ? " slide-in" : ""}">
+        <div class="grow"></div>
+        <div class="label">
+          <small>Sketchbook of</small>
+          <div class="nm">${esc(pname(playerIdx))}</div>
+        </div>
+        <p>Next: <strong>${esc(taskLabel)}</strong>. Keep it shut until ${esc(pname(playerIdx))} is holding the phone.</p>
+        <div class="grow"></div>
+        <button class="full" id="btnUnlock">I'm ${esc(pname(playerIdx))}: open it</button>
       </div>`;
+    passNext = false;
     document.getElementById("btnUnlock").onclick = () => {
-      sfx.flip();
+      sfx.page(); KIT.buzz(10);
       gateFor = null;
       render();
     };
@@ -1032,7 +1184,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = "Write";
     const sug = pickSuggestions(3);
     $app.innerHTML = `
-      <div class="sketch-card">
+      <div class="sketch-card book">
+        <div class="coil" aria-hidden="true"></div>
         <div class="timer-row">
           <h2>Write a Starter Phrase</h2>
           ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
@@ -1069,6 +1222,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const submit = () => {
       const txt = inp.value.trim() || sug[0] || "A happy doodle";
       stopTimer();
+      passBook();
       doAct(activePlayer, { type: "submitText", text: txt });
     };
     document.getElementById("btnSubmitPhrase").onclick = submit;
@@ -1078,29 +1232,29 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderDraw(v) {
     $pill.textContent = "Draw · R" + (v.round || 1);
     $app.innerHTML = `
-      <div class="sketch-card">
-        <div class="timer-row">
-          <h2>Draw This!</h2>
+      <div class="sketch-card book draw-page">
+        <div class="coil" aria-hidden="true"></div>
+        <h2 class="sr-only">Draw this</h2>
+        <div class="prompt-strip prompt-row">
+          <div><div class="lbl">Draw this</div>
+          <div class="txt">"${esc(v.input || "A surprise doodle")}"</div></div>
           ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
-        </div>
-        <div class="prompt-strip">
-          <div class="lbl">Sketch this phrase</div>
-          <div class="txt">"${esc(v.input || "A surprise doodle")}"</div>
         </div>
         <div class="canvas-frame">
           <canvas id="drawCanvas" aria-label="Drawing pad"></canvas>
+          <span class="brush-ring" id="brushRing" aria-hidden="true"></span>
         </div>
         <div class="crayon-bar">
           <div class="crayons" role="radiogroup" aria-label="Crayon colors">
-            ${CRAYONS.map(c => `<button type="button" class="crayon-btn ${activeColor === c.hex ? "active" : ""}" data-color="${c.hex}" style="background:${c.hex}" aria-label="${c.name} crayon" aria-checked="${activeColor === c.hex}"></button>`).join("")}
+            ${CRAYONS.map(c => `<button type="button" role="radio" class="crayon-btn ${activeColor === c.hex ? "active" : ""}" data-color="${c.hex}" aria-label="${c.name} crayon" aria-checked="${activeColor === c.hex}"><span class="cr" style="--c:${c.hex}"></span></button>`).join("")}
           </div>
-          <div class="sizes" role="radiogroup" aria-label="Brush sizes">
-            ${BRUSH_SIZES.map((s, idx) => `<button type="button" class="size-btn ${activeSizeIdx === idx ? "active" : ""}" data-size="${idx}" aria-label="Brush size ${s.label}"><span class="size-dot" style="width:${s.px}px;height:${s.px}px"></span></button>`).join("")}
+          <div class="pad-tools">
+            <div class="sizes" role="radiogroup" aria-label="Brush sizes">
+              ${BRUSH_SIZES.map((s, idx) => `<button type="button" role="radio" class="size-btn ${activeSizeIdx === idx ? "active" : ""}" data-size="${idx}" aria-label="Brush size ${s.label}" aria-checked="${activeSizeIdx === idx}"><span class="size-dot" style="width:${s.px}px;height:${s.px}px;--dot:${activeColor}"></span></button>`).join("")}
+            </div>
+            <button type="button" class="paper-btn" id="btnUndo">↶ Undo</button>
+            <button type="button" class="paper-btn" id="btnClear">✕ Clear</button>
           </div>
-        </div>
-        <div class="tool-row">
-          <button type="button" class="paper-btn" id="btnUndo">↶ Undo</button>
-          <button type="button" class="paper-btn" id="btnClear">✕ Clear</button>
         </div>
         <button class="full" id="btnSubmitDraw">Done Drawing!</button>
       </div>`;
@@ -1117,43 +1271,60 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
     }
 
+    /* brush preview: a ring the size and colour of the crayon follows the pointer */
+    const ring = document.getElementById("brushRing");
+    function moveRing(e, show) {
+      if (!ring) return;
+      const r = canvas.getBoundingClientRect(), d = Math.max(4, BRUSH_SIZES[activeSizeIdx].norm * r.width);
+      ring.style.width = ring.style.height = d + "px";
+      ring.style.borderColor = activeColor;
+      ring.style.left = (e.clientX - r.left) + "px"; ring.style.top = (e.clientY - r.top) + "px";
+      ring.classList.toggle("on", !!show);
+    }
+    let scratchT = 0;
     canvas.addEventListener("pointerdown", e => {
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       drawing = true;
       currentStroke = { color: activeColor, width: BRUSH_SIZES[activeSizeIdx].norm, points: [getNorm(e)] };
       strokes.push(currentStroke);
-      sfx.crayon();
+      sfx.crayon(); KIT.buzz(4);
+      moveRing(e, true);
       drawStrokesToCanvas(canvas, strokes);
     });
     canvas.addEventListener("pointermove", e => {
+      moveRing(e, drawing || e.pointerType === "mouse");
       if (!drawing || !currentStroke) return;
       e.preventDefault();
       const pt = getNorm(e);
       const last = currentStroke.points[currentStroke.points.length - 1];
-      if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.006) {
+      if (currentStroke.points.length < 399 && (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.006)) {
         currentStroke.points.push(pt);
         drawStrokesToCanvas(canvas, strokes);
+        const now = performance.now(); if (now - scratchT > 90) { scratchT = now; sfx.scratch(); }
       }
     });
-    const endDraw = () => { drawing = false; currentStroke = null; };
+    const endDraw = () => { drawing = false; currentStroke = null; if (ring) ring.classList.remove("on"); };
     canvas.addEventListener("pointerup", endDraw);
     canvas.addEventListener("pointercancel", endDraw);
+    canvas.addEventListener("pointerleave", e => { if (!drawing && ring) ring.classList.remove("on"); });
 
     $app.querySelectorAll(".crayon-btn").forEach(b => {
       b.onclick = () => {
         activeColor = b.dataset.color;
+        sfx.crayon(); KIT.buzz(6);
         $app.querySelectorAll(".crayon-btn").forEach(x => {
           const on = x.dataset.color === activeColor;
           x.classList.toggle("active", on);
           x.setAttribute("aria-checked", String(on));
         });
+        $app.querySelectorAll(".size-dot").forEach(d => d.style.setProperty("--dot", activeColor));
       };
     });
     $app.querySelectorAll(".size-btn").forEach(b => {
       b.onclick = () => {
         activeSizeIdx = +b.dataset.size;
-        $app.querySelectorAll(".size-btn").forEach(x => x.classList.toggle("active", +x.dataset.size === activeSizeIdx));
+        $app.querySelectorAll(".size-btn").forEach(x => { const on = +x.dataset.size === activeSizeIdx; x.classList.toggle("active", on); x.setAttribute("aria-checked", String(on)); });
       };
     });
     document.getElementById("btnUndo").onclick = () => { strokes.pop(); drawStrokesToCanvas(canvas, strokes); };
@@ -1161,6 +1332,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     const submit = () => {
       stopTimer();
+      passBook();
       doAct(activePlayer, { type: "submitDrawing", strokes: strokes.slice() });
     };
     document.getElementById("btnSubmitDraw").onclick = submit;
@@ -1170,7 +1342,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderDescribe(v) {
     $pill.textContent = "Describe · R" + (v.round || 2);
     $app.innerHTML = `
-      <div class="sketch-card">
+      <div class="sketch-card book">
+        <div class="coil" aria-hidden="true"></div>
         <div class="timer-row">
           <h2>What Is This?</h2>
           ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
@@ -1185,8 +1358,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     drawStrokesToCanvas(document.getElementById("viewCanvas"), Array.isArray(v.input) ? v.input : []);
     const inp = document.getElementById("descInp");
+    inp.onkeydown = e => { if (e.key === "Enter") document.getElementById("btnSubmitDesc").click(); };
     const submit = () => {
       stopTimer();
+      passBook();
       doAct(activePlayer, { type: "submitText", text: inp.value.trim() || "Something mysterious" });
     };
     document.getElementById("btnSubmitDesc").onclick = submit;
@@ -1222,9 +1397,63 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const shownCount = isOver ? rev.items.length : Math.min(rev.items.length, (rev.index || 0) + 1);
     const visibleItems = rev.items.slice(0, shownCount);
     const isCrowned = crownedChain === rev.chainOwner;
+    const canNext = !isOver && !(inGameRoom() && v.me !== 0);
+    const cur = visibleItems[visibleItems.length - 1];
+    const lk = rev.chainOwner + ":" + shownCount + ":" + isOver;
+    const turnNow = lk !== leafKey && !KIT.reduced();
+    const freshLeaf = lk !== leafKey;
+    leafKey = lk;
+    const ck = rev.chainOwner + ":" + crownedChain;
+    const crownNow = isCrowned && ck !== crownKey && !KIT.reduced();
+    crownKey = ck;
+
+    if (!isOver && cur) {
+      $app.innerHTML = `
+      <div class="sketch-card book">
+        <div class="coil" aria-hidden="true"></div>
+        <div class="book-header">
+          <div>
+            <div class="small soft">Sketchbook of</div>
+            <h2>${esc(pname(rev.chainOwner))}</h2>
+          </div>
+          <button type="button" class="crown-btn ${isCrowned ? "crowned" : ""}" id="btnCrown">
+            ${isCrowned ? "👑 Crowned!" : "👑 Crown Favorite"}
+          </button>
+        </div>
+        <div class="leaf-wrap">
+          <div class="chain-page leaf${turnNow ? " turn" : ""}" id="leaf" ${canNext ? 'role="button" tabindex="0" aria-label="Turn the page"' : ""}>
+            ${isCrowned ? CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`) : ""}
+            <div class="book-header" style="margin-bottom:6px"><div class="author-tag" style="margin:0">${cur.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} ${esc(pname(cur.by))}</div><span class="page-no">page ${shownCount} of ${rev.items.length}</span></div>
+            ${cur.kind === "text"
+              ? `<div class="chain-quote">"${esc(cur.data)}"</div>`
+              : `<div class="canvas-frame readonly" style="margin-bottom:0"><canvas id="leafCanvas" aria-label="Drawing by ${esc(pname(cur.by))}"></canvas></div>`}
+          </div>
+        </div>
+        ${visibleItems.length > 1 ? `<div class="thumbs" aria-label="Earlier pages">${visibleItems.map((it, i) => `<div class="thumb${i === visibleItems.length - 1 ? " now" : ""}">${it.kind === "text" ? `<div class="t">${esc(it.data)}</div>` : `<canvas data-thumb="${i}" aria-hidden="true"></canvas>`}</div>`).join("")}</div>` : ""}
+        ${canNext ? `<p class="tap-hint">Tap or swipe the page to turn it</p><button class="full" id="btnRevNext">Turn the Page →</button>`
+          : `<button class="full" id="btnRevNext" disabled>Waiting for ${esc(pname(0))}…</button>`}
+      </div>`;
+      const lc = document.getElementById("leafCanvas");
+      if (lc) { if (freshLeaf) replay(lc, cur.data, null); else drawStrokesToCanvas(lc, cur.data); }
+      visibleItems.forEach((it, i) => { if (it.kind === "drawing") drawStrokesToCanvas($app.querySelector(`canvas[data-thumb="${i}"]`), it.data); });
+      if (freshLeaf) { sfx.page(); KIT.buzz(8); }
+      if (crownNow) KIT.buzz([20, 30, 40]);
+      document.getElementById("btnCrown").onclick = () => doAct(activePlayer, { type: "crown", chain: rev.chainOwner });
+      if (canNext) {
+        const go = () => doAct(activePlayer, { type: "revealNext" });
+        document.getElementById("btnRevNext").onclick = go;
+        const leaf = document.getElementById("leaf");
+        let sx = null;
+        leaf.addEventListener("pointerdown", e => { sx = e.clientX; });
+        leaf.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) < 8 || dx < -40) go(); });
+        leaf.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      }
+      return;
+    }
 
     $app.innerHTML = `
-      <div class="sketch-card">
+      <div class="sketch-card book">
+        <div class="coil" aria-hidden="true"></div>
         <div class="book-header">
           <div>
             <div class="small soft">${isOver ? "Final Storybook" : "Chain Storybook"}</div>
@@ -1236,7 +1465,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
 
         ${visibleItems.map((item, idx) => `
-          <div class="chain-page">
+          <div class="chain-page" style="position:relative">
+            ${idx === 0 && isCrowned ? CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`) : ""}
             <div class="author-tag">${item.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} ${esc(pname(item.by))}</div>
             ${item.kind === "text"
               ? `<div class="chain-quote">"${esc(item.data)}"</div>`
@@ -1258,6 +1488,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         drawStrokesToCanvas(c, Array.isArray(item.data) ? item.data : []);
       }
     });
+    if (isOver && freshLeaf) {
+      sfx.chime(); KIT.buzz([30, 40, 60]);
+      setTimeout(() => { const h = $app.querySelector(".marker"); if (h) { const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top, CRAYONS.map(c => c.hex), { count: 70 }); } }, 200);
+    }
 
     document.getElementById("btnCrown").onclick = () => doAct(activePlayer, { type: "crown", chain: rev.chainOwner });
     const nextBtn = document.getElementById("btnRevNext");
@@ -1318,6 +1552,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
+    const key = !v ? "setup" : v.phase + ":" + (v.round || 0) + ":" + gateFor + ":" + activePlayer;
+    if (key !== lastScreen) { lastScreen = key; if (!$app.querySelector(".slide-in, .leaf.turn")) KIT.enter($app); }
   }
 
   // Sheets & Settings
@@ -1327,6 +1563,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
@@ -1336,14 +1573,22 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.crayon();
+  };
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
+    syncPrefs(); KIT.buzz(20);
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
     if (inGameRoom()) return;
