@@ -24,7 +24,7 @@
   --shadow: 0 12px 28px rgba(0, 0, 0, .4);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg-deep); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -35,8 +35,9 @@ body {
     var(--bg);
   color: var(--cream);
   font: 600 16px/1.45 "Nunito", system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 h1, h2, h3, .bungee {
   font-family: "Bungee", Impact, sans-serif;
   font-weight: 400;
@@ -309,6 +310,78 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(224, 185, 107, .3); }
 
+
+/* ===== the radio: walnut cabinet, glass over the dial, grille cloth, two knobs ===== */
+.radio {
+  position: relative; max-width: 440px; margin: 0 auto 14px; padding: 14px 14px 12px; border-radius: 26px 26px 18px 18px;
+  background:
+    repeating-linear-gradient(92deg, rgba(0,0,0,.10) 0 2px, transparent 2px 9px, rgba(255,220,170,.05) 9px 11px, transparent 11px 17px),
+    radial-gradient(140% 90% at 30% 10%, #8A5531, #5E3519 60%, #3E2210);
+  box-shadow: inset 0 2px 0 rgba(255, 220, 170, .35), inset 0 -4px 0 rgba(0,0,0,.35), 0 3px 0 #2A170A, 0 18px 30px rgba(0,0,0,.5);
+}
+.radio::before { content: ""; position: absolute; inset: 6px; border-radius: 21px 21px 14px 14px; border: 1.5px solid rgba(255, 210, 150, .22); pointer-events: none; }
+.dial-window {
+  position: relative; border-radius: 16px 16px 8px 8px; padding: 8px 8px 4px; overflow: hidden;
+  background: linear-gradient(180deg, #2C1A0C, #1E1208);
+  box-shadow: inset 0 4px 10px rgba(0,0,0,.7), 0 1px 0 rgba(255, 220, 170, .3);
+}
+.radio-low { display: grid; grid-template-columns: 58px 1fr 58px; align-items: center; gap: 12px; margin-top: 10px; }
+.grille {
+  height: 50px; border-radius: 10px;
+  background:
+    repeating-linear-gradient(45deg, rgba(0,0,0,.28) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(255,240,210,.12) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #C9A46A, #A88147);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.55), 0 1px 0 rgba(255, 220, 170, .25);
+  display: grid; place-items: center;
+}
+.grille span { font: 400 12px "Bungee", sans-serif; letter-spacing: .18em; color: #3E2210; opacity: .75; text-shadow: 0 1px 0 rgba(255,240,210,.4); }
+.knob {
+  width: 52px; height: 52px; border-radius: 50%; position: relative; justify-self: center;
+  background: repeating-conic-gradient(from 0deg, #E8C47C 0 6deg, #A97F35 6deg 12deg);
+  box-shadow: 0 4px 6px rgba(0,0,0,.55), inset 0 0 0 5px rgba(0,0,0,.15);
+  transform: rotate(var(--r, 0deg)); transition: transform .08s linear;
+}
+.knob::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE7B0, #D4A752 55%, #8C6A29); box-shadow: inset 0 -2px 3px rgba(0,0,0,.35); }
+.knob::after { content: ""; position: absolute; left: 50%; top: 9px; width: 4px; height: 13px; margin-left: -2px; border-radius: 2px; background: #3E2210; }
+.shutter { transition: transform .32s cubic-bezier(.5,0,.2,1); }
+.shutter.open { transform: translateX(336px); }
+.flash { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at 50% 90%, rgba(255, 215, 110, .95), rgba(255, 190, 60, 0) 70%); opacity: 0; }
+.flash.go { animation: goldFlash 1s ease-out; }
+@keyframes goldFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+.dial-wrap { cursor: grab; }
+.dial-wrap[data-interactive="0"] { cursor: default; }
+.dial-wrap.dragging { cursor: grabbing; }
+.tip { transition: opacity .15s ease; }
+
+/* brass team plates */
+.score-tile {
+  position: relative; border-radius: 10px; border: 0; padding: 8px 10px 10px;
+  background: linear-gradient(180deg, #F2D58F, #D2A955 55%, #A97F35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 3px 0 #6E5020, 0 8px 14px rgba(0,0,0,.35);
+  color: #3E2A08;
+}
+.score-tile::before, .score-tile::after { content: ""; position: absolute; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF1C8, #8C6A29); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.score-tile::before { left: 7px; } .score-tile::after { right: 7px; }
+.score-tile .small.muted { color: #5A3F0E; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.score-tile .score-val { color: #3E2210; font-size: 32px; line-height: 1.1; text-shadow: 0 1px 0 rgba(255,240,200,.7); }
+.score-tile.lead { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 3px 0 #6E5020, 0 0 0 3px var(--acc), 0 8px 14px rgba(0,0,0,.35); }
+.score-tile.hit { animation: plateHit .7s ease; }
+@keyframes plateHit { 30% { transform: scale(1.08); filter: brightness(1.25); } }
+.score-tile .plus { position: absolute; right: 10px; bottom: 6px; font: 400 16px "Bungee", sans-serif; color: #A3330E; }
+
+/* pass-the-radio gate fills the screen */
+.gate-card { min-height: calc(100dvh - 120px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 4px; }
+.gate-card .who { font: 400 clamp(40px, 13vw, 64px)/1.02 "Bungee", Impact, sans-serif; color: var(--acc); text-shadow: 0 4px 0 var(--bg-deep), 0 0 26px rgba(255,122,69,.35); word-break: break-word; margin: 6px 0 10px; }
+.gate-card .grow { flex: 1; min-height: 10px; }
+.gate-card .full { margin-top: auto; }
+.mini-radio { width: 140px; height: auto; filter: drop-shadow(0 8px 10px rgba(0,0,0,.4)); }
+.result-head { font: 400 clamp(26px, 8vw, 36px)/1.1 "Bungee", sans-serif; color: var(--acc); margin: 8px 0 4px; }
+.result-head.bull { color: #FFD56A; text-shadow: 0 0 18px rgba(255, 213, 106, .6), 0 3px 0 var(--bg-deep); }
+.screen-enter { animation: screenIn .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -358,6 +431,10 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="toggle-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="toggle-row">
       <span>Reduce Motion</span>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -372,6 +449,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/spectrums.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -380,8 +458,14 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
   const PREF_KEY = "partygames.dial.prefs.v1";
   const PHASES = ["psychicPeek", "clue", "guessing", "reveal", "over"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);   /* the old page saved this setting but never applied it */
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
 
   let actx = null;
   function tone(f, d, t, v) {
@@ -400,7 +484,10 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
   const sfx = {
     click: () => tone(920, 0.025, "square", 0.025),
     lock: () => { tone(180, 0.12, "triangle", 0.1); setTimeout(() => tone(130, 0.1, "sine", 0.09), 50); },
-    reveal: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.08), i * 95))
+    reveal: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.08), i * 95)),
+    shutter: () => { KIT.noise(0.28, 0.07, 1600, 0, "bandpass", 400); KIT.noise(0.05, 0.08, 700, 0.27, "lowpass", 120); },
+    staticTune: () => { KIT.noise(0.9, 0.06, 5200, 0, "bandpass", 700); KIT.noise(0.6, 0.03, 900, 0.2, "bandpass", 2600); },
+    resolve: pts => { if (pts === 4) { KIT.tone(880, 0.7, "sine", 0.07); KIT.tone(1320, 0.9, "sine", 0.035, 0.05); } else if (pts > 0) KIT.tone(660, 0.35, "sine", 0.05); else KIT.tone(220, 0.35, "sawtooth", 0.04, 0, 180); }
   };
 
   const roomMode = new URLSearchParams(location.search).has("room");
@@ -416,6 +503,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
   let targetVisible = false;
   let localDial = 50;
   let lastClickStep = 50;
+  let revealKey = "", lastScreen = "", prevScores = null;
 
   const $app = document.getElementById("app");
   const $err = document.getElementById("errBox");
@@ -444,14 +532,25 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     return `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}"/>`;
   }
 
-  function renderDialSvg({ showTarget, target, dial, interactive }) {
+  /* shutter: "closed" covers the target bands, "open" shows them; the bands are drawn whenever a target is known */
+  function renderDialSvg({ showTarget, target, dial, interactive, shutter, sweep }) {
     const cx = 200, cy = 195, r = 160;
     const t = typeof target === "number" ? target : 50;
-    const bands = showTarget ? `
+    const hasTarget = typeof target === "number" && (showTarget || shutter);
+    const shut = shutter || (showTarget ? "open" : "closed");
+    const bands = hasTarget ? `
+      <g id="bands" ${sweep ? 'clip-path="url(#sweepClip)"' : ""}>
       ${arcSector(cx, cy, r, t - 16, t + 16, "#E0B96B")}
       ${arcSector(cx, cy, r, t - 9, t + 9, "#FF9F5A")}
       ${arcSector(cx, cy, r, t - 3, t + 3, "#FF5722")}
-    ` : `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy} Z" fill="#0B4F4F"/>`;
+      </g>` : "";
+    let louvres = "";
+    for (let y = 48; y < 195; y += 12) louvres += `<rect x="40" y="${y}" width="320" height="3" fill="#063C3C" opacity=".55"/><rect x="40" y="${y + 3}" width="320" height="1.2" fill="#3FA6A0" opacity=".35"/>`;
+    let nums = "";
+    for (let v = 0; v <= 100; v += 10) {
+      const a = valToAngle(v), rr = r - 32;
+      nums += `<text x="${(cx + rr * Math.cos(a)).toFixed(1)}" y="${(cy - rr * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" font-family="Bungee, sans-serif" font-size="11" fill="#5B3A12" opacity=".85">${v}</text>`;
+    }
 
     // Tick marks every 5 units
     let ticks = "";
@@ -460,20 +559,40 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       const inner = v % 10 === 0 ? r - 18 : r - 10;
       const x1 = cx + inner * Math.cos(a), y1 = cy - inner * Math.sin(a);
       const x2 = cx + (r - 2) * Math.cos(a), y2 = cy - (r - 2) * Math.sin(a);
-      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${showTarget ? "#084848" : "#BFE3DE"}" stroke-width="${v % 10 === 0 ? 2.5 : 1.2}" opacity="0.7"/>`;
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#4A2E0E" stroke-width="${v % 10 === 0 ? 2.5 : 1.2}" opacity="0.8"/>`;
+    }
+    for (let v = 1; v < 100; v++) {
+      if (v % 5 === 0) continue;
+      const a = valToAngle(v);
+      ticks += `<line x1="${(cx + (r - 6) * Math.cos(a)).toFixed(1)}" y1="${(cy - (r - 6) * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 2) * Math.cos(a)).toFixed(1)}" y2="${(cy - (r - 2) * Math.sin(a)).toFixed(1)}" stroke="#4A2E0E" stroke-width=".7" opacity=".55"/>`;
     }
 
     const na = valToAngle(dial);
     const nx = cx + (r - 12) * Math.cos(na), ny = cy - (r - 12) * Math.sin(na);
 
-    return `<div class="dial-wrap" id="dialWrap" data-interactive="${interactive ? "1" : "0"}">
+    const tipA = valToAngle(dial), tipX = cx + (r + 4) * Math.cos(tipA), tipY = cy - (r + 4) * Math.sin(tipA);
+    return `<div class="radio"><div class="dial-window"><div class="flash" id="dialFlash"></div>
+      <div class="dial-wrap" id="dialWrap" data-interactive="${interactive ? "1" : "0"}">
       <svg class="dial-svg" viewBox="0 0 400 215" role="img" aria-label="Radio dial set to ${Math.round(dial)} out of 100">
+        <defs>
+          <radialGradient id="faceG" cx="50%" cy="100%" r="95%"><stop offset="0%" stop-color="#FFF9E6"/><stop offset="70%" stop-color="#FCEBC4"/><stop offset="100%" stop-color="#EBCF94"/></radialGradient>
+          <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".55"/><stop offset="45%" stop-color="#fff" stop-opacity=".06"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="metalG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#17908E"/><stop offset="100%" stop-color="#0A5555"/></linearGradient>
+          <clipPath id="faceClip"><path d="M 40 195 A 160 160 0 0 1 360 195 Z"/></clipPath>
+          <clipPath id="sweepClip"><path id="sweepPath" d="M ${cx} ${cy} L ${cx} ${cy} Z"/></clipPath>
+        </defs>
         <!-- Brass outer bezel -->
         <path d="M 24 195 A 176 176 0 0 1 376 195 Z" fill="#E0B96B" stroke="#8C6A29" stroke-width="4"/>
+        <path d="M 30 195 A 170 170 0 0 1 370 195" fill="none" stroke="#FFF1C8" stroke-width="1.5" opacity=".6"/>
         <!-- Glowing cream scale face -->
-        <path d="M 40 195 A 160 160 0 0 1 360 195 Z" fill="#FFF3D6"/>
+        <path d="M 40 195 A 160 160 0 0 1 360 195 Z" fill="url(#faceG)"/>
         ${bands}
-        ${ticks}
+        <!-- the sliding shutter over the target -->
+        <g clip-path="url(#faceClip)"><g id="shutter" class="shutter${shut === "open" ? " open" : ""}">
+          <rect x="38" y="30" width="324" height="170" fill="url(#metalG)"/>${louvres}
+          <rect x="356" y="30" width="6" height="170" fill="#E0B96B"/><rect x="350" y="100" width="4" height="40" rx="2" fill="#FFF3D6" opacity=".8"/>
+        </g></g>
+        ${ticks}${nums}
         <!-- Inner dial arc border -->
         <path d="M 40 195 A 160 160 0 0 1 360 195" fill="none" stroke="#8C6A29" stroke-width="3"/>
         <!-- Orange radio needle -->
@@ -484,17 +603,45 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
         <circle cx="${cx}" cy="${cy}" r="6" fill="#084848"/>
         <!-- Base bar -->
         <rect x="20" y="193" width="360" height="14" rx="7" fill="#084848" stroke="#E0B96B" stroke-width="2"/>
+        <!-- glass over the dial -->
+        <path d="M 40 195 A 160 160 0 0 1 360 195 Z" fill="url(#glassG)" pointer-events="none"/>
+        <path d="M 62 170 A 140 140 0 0 1 170 62" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35" pointer-events="none"/>
+        <g id="tip" class="tip" opacity="0" pointer-events="none"><rect id="tipBox" x="${(tipX - 24).toFixed(1)}" y="${(tipY - 26).toFixed(1)}" width="48" height="22" rx="6" fill="#FF5722" stroke="#FFF3D6" stroke-width="1.5"/><text id="tipTxt" x="${tipX.toFixed(1)}" y="${(tipY - 10).toFixed(1)}" text-anchor="middle" font-family="Bungee, sans-serif" font-size="12" fill="#FFF3D6">${Math.round(dial)}%</text></g>
       </svg>
-    </div>`;
+      </div></div>
+      <div class="radio-low" aria-hidden="true">
+        <span class="knob" id="knobTune" style="--r:${((dial - 50) * 2.7).toFixed(1)}deg"></span>
+        <div class="grille"><span>Spectrum</span></div>
+        <span class="knob" style="--r:-40deg"></span>
+      </div></div>`;
+  }
+
+  /* reveal: the shutter slides open, the scoring wedge sweeps out from the target, static resolves into a tone */
+  function playReveal(t, points, done) {
+    const sh = document.getElementById("shutter"), sp = document.getElementById("sweepPath");
+    sfx.shutter(); sfx.staticTune(); KIT.buzz(12);
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (sh) sh.classList.add("open"); }));
+    setTimeout(() => {
+      KIT.tween(520, k => {
+        const w = 17 * KIT.ease.out(k), a1 = valToAngle(Math.max(0, t - w)), a2 = valToAngle(Math.min(100, t + w)), R = 170;
+        if (sp) sp.setAttribute("d", `M 200 195 L ${(200 + R * Math.cos(a1)).toFixed(1)} ${(195 - R * Math.sin(a1)).toFixed(1)} A ${R} ${R} 0 0 1 ${(200 + R * Math.cos(a2)).toFixed(1)} ${(195 - R * Math.sin(a2)).toFixed(1)} Z`);
+      }, () => {
+        const b = document.getElementById("bands"); if (b) b.removeAttribute("clip-path");
+        sfx.resolve(points);
+        if (points === 4) { const f = document.getElementById("dialFlash"); if (f) f.classList.add("go"); KIT.buzz([30, 40, 80]); }
+        else if (points > 0) KIT.buzz(25);
+        done && done();
+      });
+    }, 340);
   }
 
   function saveLocal() { if (game && !inGameRoom()) try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function handleEvents(events) {
     (events || []).forEach(ev => {
       if (ev.type === "locked") sfx.lock();
-      if (ev.type === "revealed") sfx.reveal();
+      if (ev.type === "revealed" && !KIT.P.sound) {}
     });
   }
 
@@ -589,7 +736,12 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       if (l2) { l2.setAttribute("x2", nx.toFixed(1)); l2.setAttribute("y2", ny.toFixed(1)); }
       if (slider) slider.value = String(localDial);
       if (readout) readout.textContent = localDial + "%";
-      if (Math.abs(localDial - lastClickStep) >= 4) { sfx.click(); lastClickStep = localDial; }
+      const tx = 200 + 164 * Math.cos(a), ty = 195 - 164 * Math.sin(a);
+      const tb = document.getElementById("tipBox"), tt = document.getElementById("tipTxt");
+      if (tb) { tb.setAttribute("x", (tx - 24).toFixed(1)); tb.setAttribute("y", (Math.max(2, ty - 26)).toFixed(1)); }
+      if (tt) { tt.setAttribute("x", tx.toFixed(1)); tt.setAttribute("y", (Math.max(2, ty - 26) + 16).toFixed(1)); tt.textContent = localDial + "%"; }
+      const kn = document.getElementById("knobTune"); if (kn) kn.style.setProperty("--r", ((localDial - 50) * 2.7).toFixed(1) + "deg");
+      if (Math.abs(localDial - lastClickStep) >= 4) { sfx.click(); KIT.buzz(4); lastClickStep = localDial; }
       doAct(pIndex, { type: "setDial", value: localDial });
     }
 
@@ -603,10 +755,16 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       updateVisual(val);
     }
 
+    /* R10: press anywhere on the radio's dial window and drag; the pointer stays captured past the edge */
     let dragging = false;
-    wrap.addEventListener("pointerdown", e => { dragging = true; wrap.setPointerCapture(e.pointerId); fromPointer(e); });
-    wrap.addEventListener("pointermove", e => { if (dragging) fromPointer(e); });
-    wrap.addEventListener("pointerup", () => { dragging = false; });
+    const tip = document.getElementById("tip");
+    const area = wrap.closest(".dial-window") || wrap;
+    area.style.touchAction = "none";
+    const stop = () => { dragging = false; wrap.classList.remove("dragging"); if (tip) tip.setAttribute("opacity", "0"); };
+    area.addEventListener("pointerdown", e => { dragging = true; try { area.setPointerCapture(e.pointerId); } catch (x) {} wrap.classList.add("dragging"); if (tip) tip.setAttribute("opacity", "1"); fromPointer(e); });
+    area.addEventListener("pointermove", e => { if (dragging) fromPointer(e); });
+    area.addEventListener("pointerup", stop);
+    area.addEventListener("pointercancel", stop);
     if (slider) slider.addEventListener("input", () => updateVisual(+slider.value));
   }
 
@@ -696,13 +854,23 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     const who = names[psychicIdx] || ("Player " + (psychicIdx + 1));
     $pill.textContent = "Pass to Psychic";
     $app.innerHTML = `
-      <div class="radio-card center" style="padding:28px 18px">
-        <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px">Pass the radio to the Psychic</p>
-        <h2 style="font-size:clamp(28px,8vw,40px);color:var(--acc);margin-bottom:10px">${esc(who)}</h2>
-        <p class="muted" style="margin:0 0 22px">Make sure teammates aren't looking at the screen before opening the shutter.</p>
-        <button class="full" id="btnUnlock">I'm ${esc(who)} — Peek at Target</button>
+      <div class="radio-card gate-card">
+        <div class="grow"></div>
+        <svg class="mini-radio" viewBox="0 0 140 96" aria-hidden="true">
+          <rect x="4" y="10" width="132" height="82" rx="14" fill="#6B3E1F" stroke="#3E2210" stroke-width="3"/>
+          <path d="M60 10 L40 0 M80 10 L104 2" stroke="#E0B96B" stroke-width="3" stroke-linecap="round"/>
+          <path d="M22 54 A 48 48 0 0 1 118 54 Z" fill="#FFF3D6" stroke="#E0B96B" stroke-width="3"/>
+          <rect x="22" y="22" width="96" height="34" fill="#0E6E6E" opacity=".92"/>
+          <line x1="70" y1="54" x2="96" y2="30" stroke="#FF5722" stroke-width="4" stroke-linecap="round"/>
+          <rect x="34" y="64" width="72" height="20" rx="5" fill="#C9A46A"/><circle cx="20" cy="76" r="8" fill="#E0B96B"/><circle cx="120" cy="76" r="8" fill="#E0B96B"/>
+        </svg>
+        <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:8px 0 0">Pass the radio to the psychic</p>
+        <div class="who">${esc(who)}</div>
+        <p class="muted" style="margin:0 0 12px;max-width:32ch">Make sure the team can't see the screen before you slide the shutter open.</p>
+        <div class="grow"></div>
+        <button class="full" id="btnUnlock">I'm ${esc(who)}: peek at the target</button>
       </div>`;
-    document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
+    document.getElementById("btnUnlock").onclick = () => { KIT.buzz(10); gateFor = null; render(); };
   }
 
   function renderView(v) {
@@ -710,6 +878,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     const poles = v.poles || ["Left", "Right"];
     const guesser = typeof v.guesser === "number" ? v.guesser : ((v.psychic + 1) % Math.max(1, names.length));
     if (typeof v.dial === "number") localDial = v.dial;
+    if (v.phase !== "reveal" && v.phase !== "over" && Array.isArray(v.scores)) prevScores = v.scores.slice();
 
     if (!inGameRoom() && gateFor != null && v.phase === "psychicPeek") {
       renderGate(gateFor);
@@ -742,14 +911,19 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
         <div class="radio-card">
           <p class="small muted center" style="margin:0 0 10px">Psychic: <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong></p>
           ${polesHtml}
-          ${renderDialSvg({ showTarget: showNow, target: v.target, dial: v.target || 50, interactive: false })}
+          ${renderDialSvg({ showTarget: showNow, target: v.target, dial: v.target || 50, interactive: false, shutter: showNow ? "open" : "closed" })}
           <div style="display:grid;gap:10px;margin-top:10px">
-            ${inGameRoom() ? "" : `<button class="ghost full" id="btnPeek">${targetVisible ? "Close Shutter (Hide Target)" : "Open Shutter (Peek at Target)"}</button>`}
+            ${inGameRoom() ? "" : `<button class="ghost full" id="btnPeek">${targetVisible ? "Close the Shutter" : "Slide the Shutter Open"}</button>`}
             <button class="full" id="btnSeen">Got It — Lock Shutter &amp; Give Clue</button>
           </div>
         </div>`;
       const bp = document.getElementById("btnPeek");
-      if (bp) bp.onclick = () => { targetVisible = !targetVisible; render(); };
+      if (bp) bp.onclick = () => {
+        targetVisible = !targetVisible;
+        const sh = document.getElementById("shutter"); if (sh) sh.classList.toggle("open", targetVisible);
+        bp.textContent = targetVisible ? "Close the Shutter" : "Slide the Shutter Open";
+        sfx.shutter(); KIT.buzz(10);
+      };
       document.getElementById("btnSeen").onclick = () => doAct(v.psychic, { type: "seen" });
       return;
     }
@@ -791,13 +965,13 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
         <div class="radio-card">
           ${v.clue ? `<div class="clue-box"><div class="lbl">${esc(pname(v.psychic))}'s Clue</div><div class="txt">"${esc(v.clue)}"</div></div>` : ""}
           ${polesHtml}
-          ${renderDialSvg({ showTarget: false, target: 50, dial: localDial, interactive: canGuess })}
+          ${renderDialSvg({ showTarget: false, target: null, dial: localDial, interactive: canGuess, shutter: "closed" })}
           ${canGuess ? `
             <div class="slider-row">
               <input type="range" id="dialSlider" min="0" max="100" value="${localDial}" aria-label="Dial position">
               <span class="freq-readout" id="freqReadout">${localDial}%</span>
             </div>
-            <p class="small muted center" style="margin:0 0 12px">Drag the needle or slide the tuner, then lock it in!</p>
+            <p class="small muted center" style="margin:0 0 12px">Drag anywhere on the dial (or use the tuner), then lock it in.</p>
             <button class="full" id="btnLock">Lock In Dial</button>
           ` : `
             <p class="muted center" style="margin:12px 0 0">Waiting for <strong>${esc(pname(guesser))}</strong> to tune and lock the dial…</p>
@@ -805,7 +979,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
         </div>`;
       if (canGuess) {
         bindDialDragging(guesser);
-        document.getElementById("btnLock").onclick = () => { sfx.lock(); doAct(guesser, { type: "lock" }); };
+        document.getElementById("btnLock").onclick = () => { sfx.lock(); KIT.buzz(20); doAct(guesser, { type: "lock" }); };
       }
       return;
     }
@@ -814,15 +988,19 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       const isOver = v.phase === "over";
       const canAdvance = !inGameRoom() || game.me === 0;
       const rev = v.reveal || { target: v.target || 50, points: 0 };
+      const rk = "rev:" + (v.scores || []).join(",") + ":" + rev.target + ":" + v.dial + ":" + v.phase;
+      const fresh = rk !== revealKey;
+      revealKey = rk;
+      const anim = fresh && !KIT.reduced();
       $app.innerHTML = `
         <div class="radio-card center">
           <span class="pill">${isOver ? "Final Broadcast" : "Shutter Open!"}</span>
-          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--acc);margin:8px 0 4px">
+          <h2 class="result-head${rev.points === 4 ? " bull" : ""}" id="resHead" style="${anim ? "visibility:hidden" : ""}">
             ${rev.points === 4 ? "BULLSEYE! +4 PTS" : rev.points > 0 ? `+${rev.points} POINTS!` : "Missed the Band (0 pts)"}
           </h2>
           ${v.clue ? `<p class="small muted" style="margin:0 0 12px">Clue: <strong style="color:var(--cream)">"${esc(v.clue)}"</strong></p>` : ""}
           ${polesHtml}
-          ${renderDialSvg({ showTarget: true, target: rev.target, dial: v.dial, interactive: false })}
+          ${renderDialSvg({ showTarget: true, target: rev.target, dial: v.dial, interactive: false, shutter: anim ? "closed" : "open", sweep: anim })}
           <p class="small muted">Target was <strong>${rev.target}%</strong> · Your dial landed at <strong>${v.dial}%</strong></p>
         </div>
         ${renderScores(v.scores)}
@@ -832,9 +1010,26 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
               ? `<button class="full" id="btnNext">Next Round</button>`
               : `<div class="radio-card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(0))}</strong> to start the next round…</p></div>`)}
       `;
+      const sc = v.scores || [];
+      const before = prevScores && prevScores.length === sc.length ? prevScores : sc;
+      const settle = () => {
+        const h = document.getElementById("resHead"); if (h) h.style.visibility = "";
+        $app.querySelectorAll(".score-tile").forEach((tile, i) => {
+          const from = before[i] != null ? before[i] : sc[i];
+          if (sc[i] !== from) {
+            tile.classList.add("hit");
+            const val = tile.querySelector(".score-val"); if (val) KIT.countUp(val, from, sc[i], 700);
+            const plus = document.createElement("span"); plus.className = "plus"; plus.textContent = "+" + (sc[i] - from); tile.appendChild(plus);
+          }
+        });
+        if (rev.points === 4) { const d = document.getElementById("dialWrap"); if (d) { const r = d.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height * .6, ["#FFD56A", "#FF7A45", "#FFF3D6", "#E0B96B"], { count: 70 }); } }
+        if (isOver) sfx.reveal();
+        prevScores = sc.slice();
+      };
+      if (fresh) { if (anim) playReveal(rev.target, rev.points, settle); else { sfx.resolve(rev.points); settle(); } }
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => {
-        if (isOver && game) { game.restart(); saveLocal(); gateFor = game.view(null).psychic || 0; render(); }
+        if (isOver && game) { game.restart(); saveLocal(); prevScores = null; gateFor = game.view(null).psychic || 0; render(); }
         else doAct(0, { type: "next" });
       };
     }
@@ -847,6 +1042,8 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
+    const key = !v ? "setup" : v.phase + ":" + gateFor + ":" + (v.psychic != null ? v.psychic : "") + ":" + (v.scores || []).join(",");
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
@@ -855,6 +1052,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
@@ -862,13 +1060,22 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.click();
+  };
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
+    syncPrefs(); KIT.buzz(20);
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("btnRestart").onclick = () => {
     clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
     closeSheet("settingsSheet"); render();
@@ -879,7 +1086,7 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) { game = restored; names = restored.names.slice(); }
+        if (restored) { game = restored; names = restored.names.slice(); const pv = game.view(null); if (pv.phase === "psychicPeek") gateFor = pv.psychic; }
       }
     } catch (e) {}
   }
