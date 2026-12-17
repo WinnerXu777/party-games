@@ -88,12 +88,40 @@
     margin-bottom: 10px; font-size: 14px; font-weight: 700;
   }
   .board-wrap {
-    width: 100%; display: flex; justify-content: center; touch-action: manipulation;
+    width: 100%; display: flex; justify-content: center; touch-action: none; -webkit-tap-highlight-color: transparent;
   }
-  .board-svg { width: 100%; max-width: 440px; height: auto; display: block; user-select: none; }
-  .edge-hit { cursor: pointer; }
-  .edge-hit:hover .edge-ghost { opacity: .65; }
-  .edge-hit:focus-visible .edge-ghost { opacity: .85; stroke: var(--ink); }
+  .board-svg { width: min(100%, 60dvh, 560px); height: auto; display: block; user-select: none; -webkit-user-select: none; border-radius: 18px; box-shadow: 0 2px 0 #4F7D45, 0 14px 30px -14px rgba(31,51,38,.6); }
+  .edge-hit { cursor: pointer; outline: none; }
+  .edge-ghost { opacity: 0; transition: opacity .1s ease; pointer-events: none; }
+  @media (hover: hover) { .edge-hit:hover .edge-ghost { opacity: .4; } }
+  .edge-hit.pressed .edge-ghost { opacity: .92; }
+  .edge-hit:focus-visible .edge-ghost { opacity: .7; }
+  .edge-hit:focus-visible polygon { stroke: #FBF7EC; stroke-width: 2.5; stroke-dasharray: 4 4; }
+  .rail.grow.h { transform-box: fill-box; transform-origin: 0% 50%; animation: growH .15s ease-out both; }
+  .rail.grow.v { transform-box: fill-box; transform-origin: 50% 0%; animation: growV .15s ease-out both; }
+  @keyframes growH { from { transform: scaleX(0); } to { transform: none; } }
+  @keyframes growV { from { transform: scaleY(0); } to { transform: none; } }
+  .rail.last { filter: drop-shadow(0 0 3px rgba(251,247,236,.9)); }
+  .field.fill-in { transform-box: fill-box; animation: fieldIn .42s cubic-bezier(.3,.9,.4,1) .14s both; }
+  @keyframes fieldIn { from { transform: scale(0.001, 1); opacity: .2; } to { transform: none; opacity: 1; } }
+  .field.fill-in[style*="50% 0%"], .field.fill-in[style*="50% 100%"] { animation-name: fieldInY; }
+  @keyframes fieldInY { from { transform: scale(1, 0.001); opacity: .2; } to { transform: none; opacity: 1; } }
+  .field.sway { transform-box: fill-box; transform-origin: 50% 100% !important; animation: sway 1.6s ease-in-out var(--sd, 0ms) 3 both; }
+  @keyframes sway { 0%,100% { transform: none; } 30% { transform: skewX(-4deg); } 70% { transform: skewX(4deg); } }
+  .pennant { transform-box: fill-box; transform-origin: 0% 100%; }
+  .pop { animation: pop 1.2s ease-out .3s both; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; transform: scale(1.12); } 30% { transform: scale(1); } 75% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 0; transform: translateY(-18px); } }
+  .again-badge { position: absolute; top: -9px; right: -4px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--p0); color: #fff; box-shadow: 0 2px 0 rgba(31,51,38,.25); animation: badgeIn .35s ease-out both; white-space: nowrap; }
+  @keyframes badgeIn { from { opacity: 0; transform: translateY(4px) scale(.8); } to { opacity: 1; transform: none; } }
+  .sc-card { position: relative; }
+  .fx-bar { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 70; display: flex; gap: 6px; align-items: center; padding: 6px; border-radius: 14px; background: rgba(31,51,38,.92); color: #FBF7EC; font-size: 12px; font-weight: 700; }
+  .fx-bar button { min-height: 44px; flex: 1; background: #FBF7EC; color: var(--ink); padding: 6px 8px; }
+  .fx-bar button[aria-pressed="true"] { background: var(--p0); color: #fff; }
+  .screen-enter { animation: rise .3s ease-out both; }
+  .screen-enter:has(#btnStart) { animation-name: fadein; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .icon-btn svg { display: block; }
 
   .stepper { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 10px 0 14px; }
   .stepper b { font-family: "Fraunces", serif; font-size: 26px; min-width: 34px; text-align: center; }
@@ -119,11 +147,11 @@
 <body>
 <div class="wrap">
   <header class="topbar">
-    <a class="games-link" href="../../">← Games</a>
+    <a class="games-link" href="../../"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M2 3v10M14 3v10M1 6h14M1 10h14" stroke="#8A6239" stroke-width="2" stroke-linecap="round"/></svg>Games</a>
     <div class="top-right">
       <span class="pill" id="phasePill">Meadow</span>
       <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
-      <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+      <button class="icon-btn" id="btnSettings" aria-label="Settings"></button>
     </div>
   </header>
 
@@ -157,6 +185,10 @@
       <button class="btn-ghost" id="toggleSound">On</button>
     </div>
     <div class="pref-row">
+      <div><strong>Vibration</strong><div class="small muted">A tap on each fence</div></div>
+      <button class="btn-ghost" id="toggleVibe">On</button>
+    </div>
+    <div class="pref-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Disable subtle transitions</div></div>
       <button class="btn-ghost" id="toggleMotion">Auto</button>
     </div>
@@ -171,6 +203,7 @@
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -180,34 +213,21 @@
   const COLORS = ["#C8553D", "#3A6EA5", "#D99B26", "#7B4B94"];
   const FILLS  = ["rgba(200,85,61,.26)", "rgba(58,110,165,.24)", "rgba(217,155,38,.28)", "rgba(123,75,148,.24)"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
-  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   applyMotion();
 
-  let actx = null;
-  function tone(freq, dur, type, vol) {
-    if (!prefs.sound) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const now = actx.currentTime;
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type || "triangle";
-      o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(vol || 0.06, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      o.connect(g); g.connect(actx.destination);
-      o.start(now); o.stop(now + dur);
-    } catch (e) {}
-  }
   const sfx = {
-    place: () => tone(310, 0.08, "triangle", 0.06),
-    claim: () => { tone(523, 0.14, "sine", 0.07); setTimeout(() => tone(659, 0.18, "sine", 0.06), 80); },
-    win: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.2, "triangle", 0.07), i * 95)); }
+    place: () => { KIT.noise(.05, .28, 650, 0, "bandpass"); KIT.tone(210, .08, "triangle", .1, 0, 140); KIT.buzz(8); },
+    claim: () => { KIT.tone(523, .14, "sine", .07, .1); KIT.tone(659, .18, "sine", .06, .18); KIT.tone(784, .22, "sine", .05, .28); KIT.buzz([10, 30, 14]); },
+    win: () => { [440, 554, 659, 880].forEach((f, i) => KIT.tone(f, .22, "triangle", .08, .5 + i * .1)); KIT.buzz([20, 40, 20, 40, 60]); }
   };
+  let fx = null;
+  let fixtureView = null;
 
   let game = null;
   let roomMode = false;
@@ -227,17 +247,23 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
   function saveLocal() { if (!game || inRoom()) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function handleEvents(events) {
+    fx = null;
     (events || []).forEach(ev => {
-      if (ev.type === "fenced") { ev.claimed && ev.claimed.length ? sfx.claim() : sfx.place(); }
-      if (ev.type === "gameOver") sfx.win();
+      if (ev.type === "fenced") {
+        sfx.place();
+        if (ev.claimed && ev.claimed.length) sfx.claim();
+        fx = { edge: { o: ev.o, r: ev.r, c: ev.c }, claimed: (ev.claimed || []).map(b => b.slice()), over: false };
+      }
+      if (ev.type === "gameOver") { sfx.win(); if (fx) fx.over = true; else fx = { over: true }; }
     });
   }
 
   function doDraw(o, r, c) {
     showErr("");
+    if (fixtureView) { fixtureDraw(o, r, c); return; }
     if (!game) return;
     const action = { type: "draw", o, r, c };
     if (inRoom()) { game.act(game.me, action); return; }
@@ -297,88 +323,157 @@
     };
   }
 
-  function renderBoardSvg(v, interactive) {
+  /* ---------- the meadow board ---------- */
+  const CELL = 64, PAD = 30;
+  function shade(hex, k) { return KIT.shade(hex, k); }
+  function railSvg(x1, y1, x2, y2, color, cls, extra) {
+    const hz = y1 === y2;
+    const dx = hz ? 0 : 3.2, dy = hz ? 3.2 : 0;
+    const dark = shade(color, -.38), lite = shade(color, .25);
+    let ties = "";
+    const len = hz ? x2 - x1 : y2 - y1;
+    for (let k = 1; k <= 3; k++) {
+      const t = k / 4;
+      const tx = x1 + (x2 - x1) * t, ty = y1 + (y2 - y1) * t;
+      ties += hz ? `<line x1="${tx}" y1="${ty - 6}" x2="${tx}" y2="${ty + 6}" stroke="${dark}" stroke-width="2.4" stroke-linecap="round"/>`
+                 : `<line x1="${tx - 6}" y1="${ty}" x2="${tx + 6}" y2="${ty}" stroke="${dark}" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+    void len;
+    return `<g class="${cls || ""}" ${extra || ""}>
+      <line x1="${x1 + 3}" y1="${y1 + 4}" x2="${x2 + 3}" y2="${y2 + 4}" stroke="rgba(18,40,16,.35)" stroke-width="9" stroke-linecap="round"/>
+      ${ties}
+      <line x1="${x1 - dx}" y1="${y1 - dy}" x2="${x2 - dx}" y2="${y2 - dy}" stroke="${dark}" stroke-width="4.2" stroke-linecap="round"/>
+      <line x1="${x1 + dx}" y1="${y1 + dy}" x2="${x2 + dx}" y2="${y2 + dy}" stroke="${dark}" stroke-width="4.2" stroke-linecap="round"/>
+      <line x1="${x1 - dx}" y1="${y1 - dy - .6}" x2="${x2 - dx}" y2="${y2 - dy - .6}" stroke="${lite}" stroke-width="2" stroke-linecap="round"/>
+      <line x1="${x1 + dx}" y1="${y1 + dy - .6}" x2="${x2 + dx}" y2="${y2 + dy - .6}" stroke="${lite}" stroke-width="2" stroke-linecap="round"/>
+    </g>`;
+  }
+  function edgeEnds(o, r, c) {
+    const x = PAD + c * CELL, y = PAD + r * CELL;
+    return o === "h" ? [x + 7, y, x + CELL - 7, y] : [x, y + 7, x, y + CELL - 7];
+  }
+  function seeded(a) { return KIT.seeded(a); }
+
+  function renderBoardSvg(v, interactive, fx) {
     const size = v.size;
-    const pad = 28;
-    const cell = 64;
-    const dim = pad * 2 + size * cell;
+    const dim = PAD * 2 + size * CELL;
     const lm = v.lastMove;
     const pNames = v.names || names;
+    const parts = [];
+    const turnColor = COLORS[v.turn % 4];
+    // defs: grass noise and one crop pattern per player
+    let defs = `<filter id="grassN" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .14  0 0 0 0 .3  0 0 0 0 .12  0 0 0 .5 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <radialGradient id="grassG" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#8DBE6E"/><stop offset=".7" stop-color="#6FA457"/><stop offset="1" stop-color="#5C9154"/></radialGradient>
+      <radialGradient id="postTop" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#C79B66"/><stop offset=".55" stop-color="#8A6239"/><stop offset="1" stop-color="#5A3D22"/></radialGradient>`;
+    for (let i = 0; i < Math.max(2, (pNames || []).length); i++) {
+      const col = COLORS[i % 4];
+      defs += `<pattern id="crop${i}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(${[35, -35, 0, 90][i % 4]})"><rect width="10" height="10" fill="${shade(col, .55)}"/><rect width="10" height="4.2" fill="${shade(col, .05)}"/><rect y="4.2" width="10" height="1" fill="${shade(col, -.3)}" opacity=".45"/></pattern>`;
+    }
+    parts.push(`<defs>${defs}</defs>`);
+    // meadow ground, noise, survey grid, flowers
+    parts.push(`<rect x="0" y="0" width="${dim}" height="${dim}" rx="18" fill="url(#grassG)"/>`);
+    parts.push(`<rect x="0" y="0" width="${dim}" height="${dim}" rx="18" fill="#fff" filter="url(#grassN)" opacity=".55"/>`);
+    const rnd = seeded(size * 977 + 13);
+    for (let i = 0; i < size * size * 2.2; i++) {
+      const fx0 = 8 + rnd() * (dim - 16), fy0 = 8 + rnd() * (dim - 16);
+      const col = ["#FFF6D6", "#F7D774", "#F2B8C6", "#FFFFFF"][Math.floor(rnd() * 4)];
+      parts.push(`<g opacity=".85"><circle cx="${fx0}" cy="${fy0}" r="1.9" fill="${col}"/><circle cx="${fx0}" cy="${fy0}" r=".8" fill="#E2A11B"/></g>`);
+      if (rnd() < .5) parts.push(`<path d="M${fx0 + 5} ${fy0 + 6}q1.5 -5 3 -7M${fx0 + 7} ${fy0 + 6}q0 -4 2 -6" stroke="#3F7A3A" stroke-width="1" fill="none" opacity=".6"/>`);
+    }
+    for (let i = 0; i <= size; i++) {
+      const p = PAD + i * CELL;
+      parts.push(`<line x1="${p}" y1="${PAD}" x2="${p}" y2="${dim - PAD}" stroke="#F3ECD8" stroke-width="1" stroke-dasharray="2 6" opacity=".55"/>`);
+      parts.push(`<line x1="${PAD}" y1="${p}" x2="${dim - PAD}" y2="${p}" stroke="#F3ECD8" stroke-width="1" stroke-dasharray="2 6" opacity=".55"/>`);
+    }
 
-    let parts = [];
-
-    // Claimed fields
+    // claimed fields: ploughed crop rows and a pennant
+    const winSet = v.phase === "over" ? new Set(v.winners || []) : null;
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         const owner = v.boxes[r][c];
-        const x = pad + c * cell;
-        const y = pad + r * cell;
-        if (owner !== null) {
-          const initial = (pNames[owner] || "P").slice(0, 1).toUpperCase();
-          parts.push(`<rect x="${x + 4}" y="${y + 4}" width="${cell - 8}" height="${cell - 8}" rx="8" fill="${FILLS[owner % 4]}"/>`);
-          parts.push(`<text x="${x + cell / 2}" y="${y + cell / 2 + 7}" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="22" fill="${COLORS[owner % 4]}">${esc(initial)}</text>`);
+        if (owner === null || owner === undefined) continue;
+        const x = PAD + c * CELL, y = PAD + r * CELL;
+        let origin = "50% 50%";
+        const isNew = fx && fx.claimed && fx.claimed.some(b => b[0] === r && b[1] === c);
+        if (isNew && fx.edge) {
+          const e = fx.edge;
+          if (e.o === "h") origin = e.r === r ? "50% 0%" : "50% 100%";
+          else origin = e.c === c ? "0% 50%" : "100% 50%";
         }
+        const cls = "field" + (isNew ? " fill-in" : "") + (winSet && winSet.has(owner) ? " sway" : "");
+        const st = `transform-origin:${origin};--sd:${((r + c) % 4) * 90}ms`;
+        parts.push(`<g class="${cls}" style="${st}">
+          <rect x="${x + 5}" y="${y + 5}" width="${CELL - 10}" height="${CELL - 10}" rx="6" fill="url(#crop${owner})" stroke="${shade(COLORS[owner % 4], -.25)}" stroke-width="1.2" stroke-opacity=".5"/>
+          <g class="pennant"><line x1="${x + CELL - 17}" y1="${y + CELL - 13}" x2="${x + CELL - 17}" y2="${y + 13}" stroke="#4A3826" stroke-width="2" stroke-linecap="round"/><path d="M${x + CELL - 16} ${y + 13}l12 4.5l-12 4.5z" fill="${COLORS[owner % 4]}" stroke="${shade(COLORS[owner % 4], -.4)}" stroke-width="1"/></g>
+          <title>${esc(pNames[owner] || "")}'s field</title>
+        </g>`);
       }
     }
 
-    // Horizontal fences
-    for (let r = 0; r <= size; r++) {
-      for (let c = 0; c < size; c++) {
-        const owner = v.h[r][c];
-        const x1 = pad + c * cell;
-        const y1 = pad + r * cell;
-        const x2 = x1 + cell;
-        const isLast = lm && lm.o === "h" && lm.r === r && lm.c === c;
-        if (owner !== null) {
-          if (isLast) {
-            parts.push(`<line x1="${x1 + 6}" y1="${y1}" x2="${x2 - 6}" y2="${y1}" stroke="#1F3326" stroke-width="11" stroke-linecap="round" opacity="0.22"/>`);
-          }
-          parts.push(`<line x1="${x1 + 6}" y1="${y1}" x2="${x2 - 6}" y2="${y1}" stroke="${COLORS[owner % 4]}" stroke-width="7" stroke-linecap="round"/>`);
-        } else if (interactive) {
-          parts.push(`<g class="edge-hit" role="button" tabindex="0" aria-label="Horizontal fence row ${r + 1} col ${c + 1}" data-o="h" data-r="${r}" data-c="${c}">
-            <rect x="${x1 + 8}" y="${y1 - 16}" width="${cell - 16}" height="32" fill="transparent"/>
-            <line class="edge-ghost" x1="${x1 + 10}" y1="${y1}" x2="${x2 - 10}" y2="${y1}" stroke="#8C7E62" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.45"/>
-          </g>`);
-        } else {
-          parts.push(`<line x1="${x1 + 10}" y1="${y1}" x2="${x2 - 10}" y2="${y1}" stroke="#CFC09E" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round" opacity="0.5"/>`);
-        }
+    // fences, then the empty gaps (hit diamonds tile the board: each point goes to its nearest gap)
+    const hits = [];
+    const addEdge = (o, r, c, owner) => {
+      const [x1, y1, x2, y2] = edgeEnds(o, r, c);
+      const isLast = lm && lm.o === o && lm.r === r && lm.c === c;
+      if (owner !== null && owner !== undefined) {
+        const grow = fx && fx.edge && fx.edge.o === o && fx.edge.r === r && fx.edge.c === c;
+        parts.push(railSvg(x1, y1, x2, y2, COLORS[owner % 4], "rail" + (grow ? " grow " + o : "") + (isLast && v.phase !== "over" ? " last" : "")));
+        return;
       }
-    }
+      parts.push(`<line class="gap" x1="${x1 + 4}" y1="${y1}" x2="${x2 - 4}" y2="${y2}" stroke="#F3ECD8" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round" opacity=".7"/>`);
+      if (!interactive) return;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, hh = CELL / 2;
+      const pts = o === "h" ? `${mx - hh},${my} ${mx},${my - hh} ${mx + hh},${my} ${mx},${my + hh}` : `${mx},${my - hh} ${mx + hh},${my} ${mx},${my + hh} ${mx - hh},${my}`;
+      hits.push(`<g class="edge-hit" role="button" tabindex="0" aria-label="${o === "h" ? "Horizontal" : "Vertical"} fence row ${r + 1} col ${c + 1}" data-o="${o}" data-r="${r}" data-c="${c}">
+        <polygon points="${pts}" fill="transparent"/>
+        <g class="edge-ghost">${railSvg(x1, y1, x2, y2, turnColor, "")}</g>
+      </g>`);
+    };
+    for (let r = 0; r <= size; r++) for (let c = 0; c < size; c++) addEdge("h", r, c, v.h[r][c]);
+    for (let r = 0; r < size; r++) for (let c = 0; c <= size; c++) addEdge("v", r, c, v.v[r][c]);
 
-    // Vertical fences
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c <= size; c++) {
-        const owner = v.v[r][c];
-        const x1 = pad + c * cell;
-        const y1 = pad + r * cell;
-        const y2 = y1 + cell;
-        const isLast = lm && lm.o === "v" && lm.r === r && lm.c === c;
-        if (owner !== null) {
-          if (isLast) {
-            parts.push(`<line x1="${x1}" y1="${y1 + 6}" x2="${x1}" y2="${y2 - 6}" stroke="#1F3326" stroke-width="11" stroke-linecap="round" opacity="0.22"/>`);
-          }
-          parts.push(`<line x1="${x1}" y1="${y1 + 6}" x2="${x1}" y2="${y2 - 6}" stroke="${COLORS[owner % 4]}" stroke-width="7" stroke-linecap="round"/>`);
-        } else if (interactive) {
-          parts.push(`<g class="edge-hit" role="button" tabindex="0" aria-label="Vertical fence row ${r + 1} col ${c + 1}" data-o="v" data-r="${r}" data-c="${c}">
-            <rect x="${x1 - 16}" y="${y1 + 8}" width="32" height="${cell - 16}" fill="transparent"/>
-            <line class="edge-ghost" x1="${x1}" y1="${y1 + 10}" x2="${x1}" y2="${y2 - 10}" stroke="#8C7E62" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.45"/>
-          </g>`);
-        } else {
-          parts.push(`<line x1="${x1}" y1="${y1 + 10}" x2="${x1}" y2="${y2 - 10}" stroke="#CFC09E" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round" opacity="0.5"/>`);
-        }
-      }
-    }
-
-    // Wooden posts
+    // wooden posts seen from above
     for (let r = 0; r <= size; r++) {
       for (let c = 0; c <= size; c++) {
-        const cx = pad + c * cell;
-        const cy = pad + r * cell;
-        parts.push(`<circle cx="${cx}" cy="${cy}" r="6.5" fill="#4A3826" stroke="#FBF7EC" stroke-width="2"/>`);
+        const cx = PAD + c * CELL, cy = PAD + r * CELL;
+        parts.push(`<circle cx="${cx + 2.5}" cy="${cy + 3.5}" r="7.5" fill="rgba(18,40,16,.35)"/><circle cx="${cx}" cy="${cy}" r="7.5" fill="url(#postTop)" stroke="#3E2A17" stroke-width="1.3"/><circle cx="${cx}" cy="${cy}" r="3.8" fill="none" stroke="#3E2A17" stroke-width=".7" opacity=".5"/>`);
       }
     }
+    parts.push(hits.join(""));
+    if (fx && fx.claimed && fx.claimed.length) {
+      let sx = 0, sy = 0;
+      fx.claimed.forEach(([r, c]) => { sx += PAD + c * CELL + CELL / 2; sy += PAD + r * CELL + CELL / 2; });
+      sx /= fx.claimed.length; sy /= fx.claimed.length;
+      parts.push(`<g class="pop" style="transform-origin:${sx}px ${sy}px"><rect x="${sx - 24}" y="${sy - 17}" width="48" height="30" rx="15" fill="#FBF7EC" stroke="#1F3326" stroke-width="2"/><text x="${sx}" y="${sy + 5}" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="18" fill="#1F3326">+${fx.claimed.length}</text></g>`);
+    }
 
-    return `<svg class="board-svg" viewBox="0 0 ${dim} ${dim}" aria-label="Fence Line ${size} by ${size} meadow">${parts.join("")}</svg>`;
+    return `<svg class="board-svg" id="boardSvg" viewBox="0 0 ${dim} ${dim}" role="group" aria-label="Fence Line ${size} by ${size} meadow">${parts.join("")}</svg>`;
+  }
+
+  /* press shows a solid ghost fence; release places it; sliding off the board cancels */
+  function wireBoard() {
+    const svg = document.getElementById("boardSvg");
+    if (!svg) return;
+    let cur = null;
+    const hitAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest(".edge-hit") : null; };
+    const setCur = h => { if (cur === h) return; if (cur) cur.classList.remove("pressed"); cur = h; if (cur) { cur.classList.add("pressed"); KIT.tone(900, .02, "square", .02); } };
+    svg.addEventListener("pointerdown", e => {
+      const h = e.target.closest && e.target.closest(".edge-hit");
+      if (!h) return;
+      e.preventDefault();
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      setCur(h);
+    });
+    svg.addEventListener("pointermove", e => { if (cur || e.buttons) { if (!e.buttons && e.pointerType === "mouse") return; if (cur) setCur(hitAt(e.clientX, e.clientY)); } });
+    svg.addEventListener("pointerup", e => {
+      const h = cur && hitAt(e.clientX, e.clientY) === cur ? cur : null;
+      setCur(null);
+      if (h) doDraw(h.dataset.o, +h.dataset.r, +h.dataset.c);
+    });
+    svg.addEventListener("pointercancel", () => setCur(null));
+    svg.querySelectorAll(".edge-hit").forEach(el => {
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doDraw(el.dataset.o, +el.dataset.r, +el.dataset.c); } });
+    });
   }
 
   function renderView(v) {
@@ -398,6 +493,7 @@
         <div class="scores-row">
           ${pNames.map((nm, i) => `
             <div class="sc-card ${v.phase === "playing" && i === v.turn ? "active" : ""}">
+              ${v.phase === "playing" && i === v.turn && v.lastMove && v.lastMove.player === i && v.lastMove.claimed && v.lastMove.claimed.length ? `<span class="again-badge">Go again</span>` : ""}
               <span class="sc-dot" style="background:${COLORS[i % 4]}"></span>
               <span class="sc-name">${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
               <span class="sc-num" style="color:${COLORS[i % 4]}">${v.scores[i] || 0}</span>
@@ -414,7 +510,7 @@
         </div>
 
         <div class="board-wrap">
-          ${renderBoardSvg(v, isMyTurn)}
+          ${renderBoardSvg(v, isMyTurn, fx)}
         </div>
 
         ${v.phase === "over" && !inRoom() ? `
@@ -422,17 +518,27 @@
       </div>
     `;
 
-    $app.querySelectorAll(".edge-hit").forEach(el => {
-      const fire = () => doDraw(el.dataset.o, +el.dataset.r, +el.dataset.c);
-      el.addEventListener("click", fire);
-      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
-    });
+    wireBoard();
+    const ended = fx && fx.over;
+    fx = null;
+    if (ended && !KIT.reduced()) {
+      setTimeout(() => {
+        const b = document.getElementById("boardSvg"); if (!b) return;
+        const rc = b.getBoundingClientRect();
+        const w = (v.winners || []).map(i => COLORS[i % 4]);
+        KIT.burst(rc.left + rc.width / 2, rc.top + rc.height * .4, w.concat(["#F7D774", "#FBF7EC", "#5C9154"]), { count: 90 });
+      }, 650);
+    }
 
     const again = document.getElementById("btnAgain");
-    if (again) again.onclick = () => { game.restart(); saveLocal(); render(); };
+    if (again) again.onclick = () => { if (fixtureView) return; game.restart(); saveLocal(); render(); };
   }
 
+  let lastScreen = "";
   function render() {
+    const scr = fixtureView ? "play" : game ? "play" : "setup";
+    if (scr !== lastScreen) { lastScreen = scr; KIT.enter($app); }
+    if (fixtureView) { renderView(fixtureView); return; }
     if (!game) { renderSetup(); return; }
     const v = inRoom() ? game.view() : game.view(null);
     renderView(v);
@@ -442,8 +548,10 @@
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     document.getElementById("btnRestart").style.display = inRoom() ? "none" : "";
     openSheet("settingsSheet");
@@ -452,8 +560,19 @@
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    applyMotion();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    KIT.buzz(12);
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
+    applyMotion();
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
   };
@@ -480,7 +599,35 @@
     render();
   });
 
-  if (!joined) {
+  /* fixture preview: with no engine, show the saved fixture views and let a tap place a fence */
+  function fixtureDraw(o, r, c) {
+    const v = fixtureView;
+    if (o === "h") v.h[r][c] = v.turn; else v.v[r][c] = v.turn;
+    sfx.place();
+    fx = { edge: { o, r, c }, claimed: [] };
+    v.lastMove = { player: v.turn, o, r, c, claimed: [] };
+    render();
+  }
+  function startFixtures() {
+    const bar = document.createElement("div");
+    bar.className = "fx-bar";
+    bar.innerHTML = `<span>Preview</span><button type="button" data-fix="playing">Playing</button><button type="button" data-fix="over">Over</button><button type="button" data-fix="setup">Setup</button>`;
+    document.body.appendChild(bar);
+    const pick = name => {
+      bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.fix === name));
+      if (name === "setup") { fixtureView = null; render(); return; }
+      fetch(`./fixtures/${name}.json`).then(r => r.json()).then(j => {
+        fixtureView = j;
+        if (name === "over") fx = { over: true };
+        render();
+      }).catch(e => showErr("Fixture missing: " + name));
+    };
+    bar.addEventListener("click", e => { const b = e.target.closest("button[data-fix]"); if (b) pick(b.dataset.fix); });
+    pick("playing");
+  }
+
+  if (!joined && !window.GameEngine) { startFixtures(); }
+  else if (!joined) {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw && window.GameEngine) {
