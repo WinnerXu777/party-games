@@ -62,6 +62,48 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
 .help li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+body{background:radial-gradient(110% 60% at 50% 0%,#18324E,var(--bg) 70%)}
+body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for the fixed Start button is only needed on the setup screen */
+.btn{transition:transform .1s,box-shadow .1s,filter .1s}.btn:hover:not([disabled]){filter:brightness(1.06)}
+.seg button:active{transform:translateY(1px)}
+@keyframes enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.screen-enter{animation:enter .22s cubic-bezier(.2,.8,.2,1) backwards}
+.screen-enter:has(#btnStart){animation-name:fadein}
+#hEmBox{display:inline-flex;align-items:center;gap:4px;font:20px "Lilita One",sans-serif;color:#FFD27A}
+#hEmBox.pop{animation:cpop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes cpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+#hEmIco{display:inline-flex}
+#hLives{display:flex;justify-content:flex-end;gap:2px}
+.flyem{position:fixed;left:0;top:0;z-index:70;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,184,77,.9))}
+#pad button{display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+/* gate */
+.curtain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;border-radius:24px;padding:24px 12px;
+  background:radial-gradient(55% 40% at 50% 52%,rgba(255,184,77,.32),transparent 70%),linear-gradient(180deg,#050A14,#14304A 60%,#1d3f5c);border:2px solid var(--line);box-shadow:inset 0 -30px 50px rgba(0,0,0,.35)}
+.curtain .who{font-size:clamp(30px,10vw,46px);line-height:1.1;color:var(--amber);text-shadow:0 0 18px rgba(255,184,77,.6)}
+#gateArt{animation:popin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes popin{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.82}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:190px}
+.pod{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.pod .nm{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .lt{filter:drop-shadow(0 0 12px rgba(255,184,77,.85));animation:popin .4s ease both,flick 2.4s ease-in-out infinite;animation-delay:calc(var(--d) + .35s),1s}
+.pod .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;padding-top:6px;font:24px "Lilita One",sans-serif;color:#2a1a00;transform-origin:bottom;animation:rise .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d);box-shadow:0 0 24px rgba(255,184,77,.25)}
+.pod .blk small{display:inline-flex;align-items:center;gap:3px;font:700 12px Quicksand,sans-serif}
+.pod.p1 .blk{height:96px;background:linear-gradient(#FFE29A,#FFB84D)}.pod.p2 .blk{height:70px;background:linear-gradient(#9BEDE8,#3FD0C9)}.pod.p3 .blk{height:52px;background:linear-gradient(#FFB3B3,#FF7A7A)}
+.pod .nm{animation:popin .4s ease both;animation-delay:calc(var(--d) + .35s)}
+.list li{animation:enter .3s ease backwards}
+#btnAgain{font-size:22px}
+.kit-sheet{position:fixed;inset:0;z-index:60;background:rgba(2,6,12,.65);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.kit-card{width:100%;max-width:420px;background:#13263B;border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:4px}
+.kit-card h2{color:var(--amber);font-size:24px}
+.kit-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-weight:700}
+.kit-tog{min-height:44px;min-width:72px;border-radius:999px;border:2px solid var(--line);background:rgba(255,243,214,.06);font-weight:700}
+.kit-tog[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.kit-close{margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:rgba(255,243,214,.08);font-weight:700}
+#btnSet{padding:0}
+@media (prefers-reduced-motion:reduce){.screen-enter,#gateArt,.pod .blk,.pod .lt,.pod .nm,.list li,#hEmBox.pop{animation:none!important}}
 /* Landscape phones: the cave takes the left, the score and the buttons sit on the right */
 @media (orientation: landscape) and (max-height: 520px) {
   .top{padding-top:3px;padding-bottom:3px}.chip{min-height:36px}
@@ -81,7 +123,7 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Glowpath</h1>
-  <button class="chip" id="btnSound" aria-pressed="false" title="Sound is off by default">Sound off</button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
@@ -94,17 +136,17 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 </section>
 
 <section class="screen" id="gate" hidden>
-  <div class="hero"><p class="lead">Pass the phone to</p><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
+  <div class="curtain"><p class="lead">Pass the phone to</p><div id="gateArt"></div><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
   <button class="btn" id="btnGo">I'm ready</button>
 </section>
 
 <section id="play" hidden>
-  <div id="hud"><div class="l"><span id="hEmbers">0</span> embers</div><div class="sc" id="hScore">0</div><div class="r" id="hLives" aria-label="lights left"></div></div>
+  <div id="hud"><div class="l"><span id="hEmBox" aria-label="embers"><span id="hEmIco"></span><span id="hEmbers">0</span></span></div><div class="sc" id="hScore">0</div><div class="r" id="hLives" aria-label="lights left"></div></div>
   <div id="bar"><i id="barFill"></i></div>
   <div id="strip" aria-label="Standings" hidden></div>
-  <canvas id="cv" aria-label="The cave. Swipe left or right to change lane, tap or swipe up to jump."></canvas>
+  <canvas id="cv" aria-label="The cave. Swipe left or right anywhere to change lane, swipe up or tap to jump."></canvas>
   <div id="count" hidden aria-live="assertive"></div>
-  <div id="pad"><button id="bL" aria-label="Move left">◀</button><button id="bJump" aria-label="Jump">JUMP</button><button id="bR" aria-label="Move right">▶</button></div>
+  <div id="pad"><button id="bL" aria-label="Move left"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(0deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="bJump" aria-label="Jump">JUMP</button><button id="bR" aria-label="Move right"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </section>
 
 <section class="screen" id="between" hidden>
@@ -115,6 +157,7 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 
 <section class="screen" id="results" hidden>
   <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
+  <div class="podium" id="podium" aria-hidden="true"></div>
   <ol class="list" id="resList"></ol>
   <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Run again</button><button class="btn alt" id="btnChange">Change runners</button></div>
 </section>
@@ -140,6 +183,7 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 <script src="../../platform/arcade-client.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 "use strict";
 const Sim = GlowSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -150,24 +194,13 @@ const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("glo
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
 
-function show(id) { ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } }
+function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } if (changed && id !== "play") KIT.enter($("#" + id)); }
 let screenId = "setup";
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 
-/* ---------------- sound (off until switched on) ---------------- */
-let actx = null, soundOn = false;
-function beep(freq, ms, type, vol, slide) {
-  if (!soundOn) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
-    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + ms / 1000);
-    g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
-  } catch (e) {}
-}
-const sfx = { jump: () => beep(330, 160, "triangle", 0.08, 660), ember: () => beep(880, 90, "sine", 0.06, 1320), hit: () => beep(140, 260, "sawtooth", 0.09, 60), go: () => beep(660, 300, "square", 0.05), tick: () => beep(440, 100, "square", 0.04), oil: () => beep(520, 260, "triangle", 0.07, 1040) };
-$("#btnSound").addEventListener("click", () => { soundOn = !soundOn; $("#btnSound").setAttribute("aria-pressed", soundOn); $("#btnSound").textContent = soundOn ? "Sound on" : "Sound off"; store.set("sound", soundOn); if (soundOn) sfx.tick(); });
-soundOn = false;   // sound is always off at the start of a visit
+/* ---------------- sound and vibration: remembered in the settings sheet (look.js) ---------------- */
+KIT.load("glowpath.v1");
+const sfx = { jump: sfxL.jump, go: sfxL.go, tick: sfxL.tick };
 
 /* ---------------- the run: one local sim, driven by a clock ---------------- */
 let course = null, run = null, runLog = [], pending = [], runOrigin = 0, raf = 0, runDone = null, onRunEnd = null, runClock = ArcadeClient.clock, fx = [], shake = 0, flash = 0, lastRun = null, dispLane = 1, started = false;
@@ -190,8 +223,8 @@ function loop() {
       pending = [];
       const before = { e: run.embers, l: run.lives };
       Sim.tick(run, course);
-      if (run.embers > before.e) { sfx.ember(); if (!reduced) for (let i = 0; i < 4; i++) fx.push({ k: "spark", t: 0, a: i }); }
-      if (run.lives < before.l) { sfx.hit(); flash = 1; shake = reduced ? 0 : 1; } else if (run.lives > before.l) sfx.oil();
+      if (run.embers > before.e) { sfxL.ember(); KIT.buzz(6); if (!reduced) for (let i = 0; i < 4; i++) fx.push({ k: "spark", t: 0, a: i }); flyToHud(look.rx, look.ry - 20, EMBER_SVG, $("#hEmIco"), $("#hEmBox")); }
+      if (run.lives < before.l) { sfxL.crash(); KIT.buzz([40, 30, 40]); look.hitT = performance.now(); flash = 1; shake = reduced || KIT.reduced() ? 0 : 1; } else if (run.lives > before.l) { sfxL.oil(); KIT.buzz(10); }
     }
     showCount(run.f < 36 ? "Go" : null);
     if (ac && ac.started) ac.report(run.f);
@@ -207,7 +240,7 @@ function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(St
 const cv = $("#cv"), g = cv.getContext("2d");
 let W = 390, H = 400, FOCAL = 300, HY = 120;
 const CAMH = 3, LANE_W = 1.15, PLAYER_D = 5.2;
-function resize() { const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); HY = H * 0.3; FOCAL = (H * 0.5) * PLAYER_D / CAMH; }
+function resize() { const r = cv.getBoundingClientRect(); const dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); HY = H * 0.3; FOCAL = (H * 0.5) * PLAYER_D / CAMH; }
 addEventListener("resize", () => { if (screenId === "play") resize(); });
 const hash = n => { n = Math.imul(n ^ 61, 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const sx = (xw, d) => W / 2 + xw * FOCAL / d, sy = (yw, d) => HY + (CAMH - yw) * FOCAL / d;
@@ -233,9 +266,17 @@ function draw(now) {
   for (let k = Math.floor(zc / 3) + 40; k >= Math.floor(zc / 3); k--) {
     const z0 = k * 3, d0 = z0 - zc + 0.01, d1 = z0 + 1.5 - zc; if (d0 < 1.2) continue;
     if (k % 2 === 0) { road(-edge, edge, d0, d1); g.fillStyle = "rgba(255,243,214,.05)"; g.fill(); }
-    for (const side of [-1, 1]) { const h = 1 + hash(k * 2 + (side > 0 ? 1 : 0)) * 3.2, xw = side * (edge + 0.2 + hash(k + side) * 0.6); const x = sx(xw - camX, d0), y1 = sy(0, d0), y2 = sy(h, d0), w = 0.7 * FOCAL / d0; g.fillStyle = k % 5 === 0 ? "#173247" : "#122a3e"; g.beginPath(); g.moveTo(x - w, y1); g.lineTo(x - w * 0.35, y2); g.lineTo(x + w * 0.35, y2); g.lineTo(x + w, y1); g.fill(); if (k % 5 === 0) { g.fillStyle = "rgba(63,208,201,.85)"; g.beginPath(); g.arc(x, y2 + w * 0.15, Math.max(1, w * 0.12), 0, 6.3); g.fill(); } }
+    for (const side of [-1, 1]) { const h = 1 + hash(k * 2 + (side > 0 ? 1 : 0)) * 3.2, xw = side * (edge + 0.2 + hash(k + side) * 0.6); const x = sx(xw - camX, d0), y1 = sy(0, d0), y2 = sy(h, d0), w = 0.7 * FOCAL / d0; g.fillStyle = k % 5 === 0 ? "#173247" : "#122a3e"; g.beginPath(); g.moveTo(x - w, y1); g.lineTo(x - w * 0.35, y2); g.lineTo(x + w * 0.35, y2); g.lineTo(x + w, y1); g.fill();
+      g.fillStyle = "rgba(90,130,165,.18)"; g.beginPath(); g.moveTo(x - side * w * .35, y2); g.lineTo(x - side * w, y1); g.lineTo(x - side * w * .6, y1); g.closePath(); g.fill();
+      if (w > 6) { g.strokeStyle = "rgba(2,6,12,.55)"; g.lineWidth = Math.max(1, w * .04); g.beginPath(); g.moveTo(x - w * .2, y2 + (y1 - y2) * .2); g.lineTo(x + w * .05, y2 + (y1 - y2) * .45); g.lineTo(x - w * .1, y2 + (y1 - y2) * .7); g.stroke(); }
+      if (k % 5 === 0) { const pulse = reduced ? .8 : .55 + .45 * Math.sin(t * 1.6 + k), cr = Math.max(1.5, w * 0.16); const cg = g.createRadialGradient(x, y2 + w * .15, 0, x, y2 + w * .15, cr * 4); cg.addColorStop(0, "rgba(63,208,201," + (.45 * pulse).toFixed(3) + ")"); cg.addColorStop(1, "rgba(63,208,201,0)"); g.fillStyle = cg; g.beginPath(); g.arc(x, y2 + w * .15, cr * 4, 0, 6.3); g.fill();
+        g.fillStyle = "rgba(160,255,248," + (.6 + .4 * pulse).toFixed(3) + ")"; g.beginPath(); g.moveTo(x, y2 + w * .15 - cr * 1.6); g.lineTo(x + cr * .7, y2 + w * .15); g.lineTo(x, y2 + w * .15 + cr * .9); g.lineTo(x - cr * .7, y2 + w * .15); g.closePath(); g.fill(); } }
   }
   for (const lx of [-0.5, 0.5]) for (let k = Math.floor(zc / 4); k < Math.floor(zc / 4) + 28; k++) { const d0 = k * 4 - zc + 0.5, d1 = d0 + 1.6; if (d0 < 1.2) continue; g.strokeStyle = "rgba(255,243,214,.22)"; g.lineWidth = Math.max(1, 0.05 * FOCAL / d0); g.beginPath(); g.moveTo(sx(lx * LANE_W * 2 - camX, d0), sy(0, d0)); g.lineTo(sx(lx * LANE_W * 2 - camX, d1), sy(0, d1)); g.stroke(); }
+  for (let k = Math.floor(zc / 1.5); k < Math.floor(zc / 1.5) + 50; k++) { const d0 = k * 1.5 - zc; if (d0 < 1.3) continue; g.strokeStyle = "rgba(4,10,20,.35)"; g.lineWidth = Math.max(.6, .03 * FOCAL / d0); g.beginPath(); g.moveTo(sx(-edge - camX, d0), sy(0, d0)); g.lineTo(sx(edge - camX, d0), sy(0, d0)); g.stroke();
+    if (k % 2) for (const lx of [-1, 0, 1]) { const xs = sx(lx * LANE_W + (hash(k * 3 + lx) - .5) * .5 - camX, d0); g.beginPath(); g.moveTo(xs, sy(0, d0)); g.lineTo(sx(lx * LANE_W + (hash(k * 3 + lx) - .5) * .5 - camX, d0 + 1.5), sy(0, d0 + 1.5)); g.stroke(); } }
+  { const wx = sx((dispLane - 1) * LANE_W - camX, PLAYER_D + 1.6), wy = sy(0, PLAYER_D + 1.6), wr = FOCAL / (PLAYER_D + 1.6) * 1.4, wet = g.createRadialGradient(wx, wy, 0, wx, wy, wr); wet.addColorStop(0, "rgba(255,214,140,.28)"); wet.addColorStop(1, "rgba(255,214,140,0)"); g.fillStyle = wet; g.beginPath(); g.ellipse(wx, wy, wr, wr * .35, 0, 0, 6.3); g.fill();
+    for (let i = 0; i < 5; i++) { const hx = wx + (hash(i * 11 + Math.floor(zc / 1.5)) - .5) * wr * 1.4, hy = wy + (hash(i * 7 + 3) - .5) * wr * .4; g.fillStyle = "rgba(255,240,210,.35)"; g.beginPath(); g.ellipse(hx, hy, 6 + hash(i) * 8, 1.2, 0, 0, 6.3); g.fill(); } }
   // things in the cave, far to near (and the runner drawn in its place)
   const todo = [];
   const items = course.items, picks = course.picks;
@@ -243,7 +284,7 @@ function draw(now) {
   for (let i = i0; i < items.length && items[i].a < run.z + 75; i++) todo.push({ d: (items[i].a + items[i].b) / 2 - zc, it: items[i] });
   let p0 = run.pi; while (p0 > 0 && picks[p0 - 1].z > run.z - 6) p0--;
   for (let i = p0; i < picks.length && picks[i].z < run.z + 75; i++) { if (run.tk.indexOf(i) >= 0) continue; todo.push({ d: picks[i].z - zc, pk: picks[i], idx: i }); }
-  todo.push({ d: PLAYER_D, me: true });
+  todo.push({ d: PLAYER_D, me: true }); emit.length = 0;
   todo.sort((a, b) => b.d - a.d);
   for (const o of todo) { if (o.me) drawRunner(t); else if (o.it) drawItem(o.it, zc, camX, t); else drawPick(o.pk, zc, camX, t, o.idx); }
   // sparks
@@ -251,43 +292,77 @@ function draw(now) {
   for (const f of fx) { const a = 1 - f.t / 24, ang = f.a * 1.6 + 0.4, d = PLAYER_D, bx = sx((dispLane - 1) * LANE_W - camX, d), by = sy(0.9 + run.y, d); g.fillStyle = "rgba(255,210,122," + a + ")"; g.beginPath(); g.arc(bx + Math.cos(ang) * f.t * 2.2, by - f.t * 1.6 + Math.sin(ang) * 6, 3 * a + 1, 0, 6.3); g.fill(); }
   g.restore();
   // darkness: the lantern's reach shrinks as lights go out
-  const R = H * (0.18 + 0.13 * run.lives) + (reduced ? 0 : Math.sin(t * 9) * 3), px = sx((dispLane - 1) * LANE_W - camX, PLAYER_D), py = sy(1.1 + run.y, PLAYER_D);
+  const pnow = performance.now(), hk = (pnow - look.hitT) / 300, dim = hk >= 0 && hk < 1 ? (reduced ? .7 : .45 + .3 * Math.abs(Math.sin(pnow / 28))) + (1 - (reduced ? .7 : .6)) * hk : 1;
+  if (run.end && !look.endT) { look.endT = pnow; if (run.end === 1) sfxL.swell(); } if (!run.end) look.endT = 0;
+  const ek = look.endT && run.end === 1 ? KIT.ease.inOut(Math.min(1, (pnow - look.endT) / 700)) : 0;
+  const R = H * (0.18 + 0.13 * run.lives) * (1 + (reduced ? 0 : (Math.sin(t * 9) * .02 + Math.sin(t * 23) * .01))) * dim * (1 + ek * 4), px = sx((dispLane - 1) * LANE_W - camX, PLAYER_D), py = sy(1.1 + run.y, PLAYER_D);
+  // dust motes drifting in the lantern light
+  if (!reduced) { if (!look.motes) look.motes = Array.from({ length: 22 }, (_, i) => ({ a: hash(i * 5) * 6.283, r: .2 + hash(i * 3) * .9, sp: .2 + hash(i) * .5, ph: hash(i + 40) * 6 }));
+    look.motes.forEach(m => { const a = m.a + t * m.sp * .3, mx = px + Math.cos(a) * m.r * R * .9 + Math.sin(t * .7 + m.ph) * 6, my = py + Math.sin(a) * m.r * R * .6 - ((t * 8 * m.sp + m.ph * 20) % 30); g.fillStyle = "rgba(255,230,180," + (.25 + .25 * Math.sin(t * 2 + m.ph)).toFixed(3) + ")"; g.beginPath(); g.arc(mx, my, 1 + m.sp, 0, 6.3); g.fill(); }); }
   const dark = g.createRadialGradient(px, py, R * 0.25, px, py, R * 1.9); dark.addColorStop(0, "rgba(4,8,16,0)"); dark.addColorStop(0.45, "rgba(4,8,16,.35)"); dark.addColorStop(1, "rgba(4,8,16,.9)"); g.fillStyle = dark; g.fillRect(0, 0, W, H);
+  for (const f of emit) f();
+  if (ek > 0) { g.fillStyle = "rgba(255,200,120," + (ek * .35).toFixed(3) + ")"; g.fillRect(0, 0, W, H); }
+  look.rx = px; look.ry = py;
   if (flash > 0) { g.fillStyle = "rgba(255,90,90," + (flash * 0.35) + ")"; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - 0.05); }
   if (run.inv > 0 && run.lives > 0 && !reduced && (run.f >> 2) % 2) { g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(0, 0, W, H); }
 }
 function drawRunner(t) {
-  const d = PLAYER_D, x = sx((dispLane - 1) * LANE_W - (dispLane - 1) * LANE_W * 0.35, d), yg = sy(0, d), s = FOCAL / d, jy = run.y * s, bob = reduced || run.y > 0 ? 0 : Math.abs(Math.sin(run.f * 0.35)) * 4;
-  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(x, yg, 0.4 * s * (1 - Math.min(0.5, run.y * 0.3)), 0.1 * s, 0, 0, 6.3); g.fill();
+  const d = PLAYER_D, x = sx((dispLane - 1) * LANE_W - (dispLane - 1) * LANE_W * 0.35, d), yg = sy(0, d), s = FOCAL / d, jy = run.y * s, air = run.y > 0;
+  const now = performance.now(); if (look.wasAir && !air) { look.landT = now; sfxL.land(); } look.wasAir = air;
+  const ph = run.f * 0.35, fr = reduced || air ? 0 : Math.floor(run.f / 6) % 3, bob = reduced || air ? 0 : [0, 3, 1.5][fr];
+  const lk = reduced ? 0 : Math.max(0, 1 - (now - look.landT) / 180), sqx = 1 + lk * .22, sqy = 1 - lk * .25, stretch = air && !reduced ? 1 + Math.min(.12, Math.abs(run.vy) * .012) : 1;
+  g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(x, yg, 0.4 * s * (1 - Math.min(0.5, run.y * 0.3)), 0.1 * s, 0, 0, 6.3); g.fill();
   const y = yg - jy - bob, blink = run.inv > 0 && (run.f >> 2) % 2 === 0 && !reduced;
-  g.globalAlpha = blink ? 0.45 : 1;
-  g.fillStyle = "#2f8f9d"; roundRect(x - 0.28 * s, y - 0.95 * s, 0.56 * s, 0.8 * s, 0.2 * s); g.fill();                  // coat
-  g.fillStyle = "#1f5f70"; g.fillRect(x - 0.22 * s, y - 0.2 * s, 0.17 * s, 0.2 * s + (run.y > 0 ? 0 : Math.sin(run.f * 0.35) * 3)); g.fillRect(x + 0.05 * s, y - 0.2 * s, 0.17 * s, 0.2 * s - (run.y > 0 ? 0 : Math.sin(run.f * 0.35) * 3));
-  g.fillStyle = "#FFE2B0"; g.beginPath(); g.arc(x, y - 1.15 * s, 0.22 * s, 0, 6.3); g.fill();                              // head
-  g.fillStyle = "#7a3b1d"; g.beginPath(); g.arc(x, y - 1.25 * s, 0.24 * s, Math.PI, 0); g.fill();                         // hat
-  const lx = x + 0.45 * s, ly = y - 0.85 * s;                                                                              // lantern on a short staff
+  g.save(); g.globalAlpha = blink ? 0.45 : 1; g.translate(x, y); g.scale(sqx / Math.sqrt(stretch), sqy * stretch); g.translate(-x, -y);
+  const legA = air ? -.12 : [0, .14, -.14][fr], legB = air ? .1 : -legA;
+  g.fillStyle = "#1f5f70"; g.fillRect(x - 0.22 * s, y - 0.2 * s, 0.17 * s, (0.22 + legA) * s); g.fillRect(x + 0.05 * s, y - 0.2 * s, 0.17 * s, (0.22 + legB) * s);
+  g.fillStyle = "#14303A"; g.fillRect(x - 0.24 * s, y + (0.0 + legA) * s, 0.21 * s, 0.07 * s); g.fillRect(x + 0.03 * s, y + (0.0 + legB) * s, 0.21 * s, 0.07 * s);
+  const coat = g.createLinearGradient(x - .28 * s, 0, x + .28 * s, 0); coat.addColorStop(0, "#2a7f8c"); coat.addColorStop(.7, "#3aa5b2"); coat.addColorStop(1, "#5fd0d8");
+  g.fillStyle = coat; roundRect(x - 0.28 * s, y - 0.95 * s, 0.56 * s, 0.8 * s, 0.2 * s); g.fill(); g.strokeStyle = "#071320"; g.lineWidth = Math.max(1.5, .035 * s); g.stroke();
+  g.fillStyle = "#FFE2B0"; g.beginPath(); g.arc(x, y - 1.15 * s, 0.22 * s, 0, 6.3); g.fill(); g.stroke();
+  g.fillStyle = "#7a3b1d"; g.beginPath(); g.arc(x, y - 1.25 * s, 0.24 * s, Math.PI, 0); g.fill();
+  const sway = reduced ? 0 : Math.sin(ph) * (air ? .02 : .07), lx = x + (0.45 + sway) * s, ly = y - 0.85 * s + (reduced ? 0 : Math.abs(Math.cos(ph)) * .04 * s);
   g.strokeStyle = "#5b3a1c"; g.lineWidth = Math.max(2, 0.05 * s); g.beginPath(); g.moveTo(x + 0.25 * s, y - 0.6 * s); g.lineTo(lx, ly - 0.2 * s); g.stroke();
-  const glow = g.createRadialGradient(lx, ly, 1, lx, ly, 0.9 * s); glow.addColorStop(0, "rgba(255,226,150,.95)"); glow.addColorStop(1, "rgba(255,184,77,0)"); g.fillStyle = glow; g.beginPath(); g.arc(lx, ly, 0.9 * s, 0, 6.3); g.fill();
-  g.fillStyle = "#FFD27A"; roundRect(lx - 0.12 * s, ly - 0.17 * s, 0.24 * s, 0.34 * s, 0.07 * s); g.fill();
-  g.globalAlpha = 1;
+  const hk = (now - look.hitT) / 300, lit = hk >= 0 && hk < 1 && !reduced ? .35 + .65 * Math.abs(Math.sin(now / 30)) : 1;
+  const glow = g.createRadialGradient(lx, ly, 1, lx, ly, 0.9 * s); glow.addColorStop(0, "rgba(255,226,150," + (.95 * lit).toFixed(3) + ")"); glow.addColorStop(1, "rgba(255,184,77,0)"); g.fillStyle = glow; g.beginPath(); g.arc(lx, ly, 0.9 * s, 0, 6.3); g.fill();
+  g.fillStyle = lit < .7 ? "#B98A3A" : "#FFD27A"; roundRect(lx - 0.12 * s, ly - 0.17 * s, 0.24 * s, 0.34 * s, 0.07 * s); g.fill(); g.strokeStyle = "#5a3a10"; g.lineWidth = Math.max(1, .025 * s); g.stroke();
+  g.restore();
 }
+const emit = [];
 function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function drawItem(it, zc, camX, t) {
   const dm = (it.a + it.b) / 2 - zc, d0 = Math.max(0.7, it.a - zc), d1 = Math.max(0.7, it.b - zc); if (it.b - zc < 2.2) return;
   const xw = (it.lane - 1) * LANE_W, s = FOCAL / dm, x = sx(xw - camX, dm), yg = sy(0, dm);
+  const warn = it.lane === run.lane && it.a - run.z > 0 && it.a - run.z < Sim.speed(run) * 1.5, wk = warn ? (reduced ? .8 : .6 + .4 * Math.sin(t * 10)) : 0;
+  const E = f => dm > PLAYER_D + 1.5 ? emit.push(f) : f();                         // far things glow above the dark; near ones draw in place, in depth order
+  const near = Math.max(0, Math.min(1, 1 - (dm - PLAYER_D) / 40));               // the lantern lights near things more
   if (it.k === "gap") {
-    const x0 = xw - LANE_W * 0.5, x1 = xw + LANE_W * 0.5;
-    g.beginPath(); g.moveTo(sx(x0 - camX, d0), sy(0, d0)); g.lineTo(sx(x1 - camX, d0), sy(0, d0)); g.lineTo(sx(x1 - camX, d1), sy(0, d1)); g.lineTo(sx(x0 - camX, d1), sy(0, d1)); g.closePath(); g.fillStyle = "#04070d"; g.fill();
-    g.strokeStyle = "rgba(63,208,201,.85)"; g.lineWidth = Math.max(1, 0.04 * s); g.stroke();
+    const x0 = xw - LANE_W * 0.5, x1 = xw + LANE_W * 0.5, quad = (a, b, da, db) => { g.beginPath(); g.moveTo(sx(a - camX, da), sy(0, da)); g.lineTo(sx(b - camX, da), sy(0, da)); g.lineTo(sx(b - camX, db), sy(0, db)); g.lineTo(sx(a - camX, db), sy(0, db)); g.closePath(); };
+    const dg = g.createLinearGradient(0, sy(0, d0), 0, sy(0, d1)); dg.addColorStop(0, "#000000"); dg.addColorStop(.6, "#02040a"); dg.addColorStop(1, "#0b1626");
+    quad(x0, x1, d0, d1); g.fillStyle = dg; g.fill();
+    const lip = () => { g.strokeStyle = "rgba(190,210,225," + (.55 + .45 * near).toFixed(3) + ")"; g.lineWidth = Math.max(1.2, 0.06 * FOCAL / d0); g.beginPath(); g.moveTo(sx(x0 - camX, d1), sy(0, d1)); g.lineTo(sx(x1 - camX, d1), sy(0, d1)); g.stroke();
+      g.strokeStyle = "rgba(255,200,120," + (.5 + .5 * near).toFixed(3) + ")"; g.beginPath(); g.moveTo(sx(x0 - camX, d0), sy(0, d0)); g.lineTo(sx(x1 - camX, d0), sy(0, d0)); g.stroke();
+      g.fillStyle = "rgba(200,215,230,.7)"; for (let i = 0; i < 6; i++) { const fx2 = x0 + (i + .5) / 6 * LANE_W, cx = sx(fx2 - camX, d0), cy = sy(0, d0), r = Math.max(1, .05 * FOCAL / d0) * (.6 + hash(i + it.a * 7 | 0)); g.fillRect(cx - r, cy - r * .3, r * 2, r * 1.2); }
+      if (wk) { quad(x0, x1, d0, d1); g.strokeStyle = "rgba(255,110,90," + (wk * .9).toFixed(3) + ")"; g.lineWidth = Math.max(2, .08 * FOCAL / d0); g.stroke(); } };
+    if (it.a - zc > 1.6) E(lip);
   } else if (it.k === "rock") {
-    const w = 0.5 * s, h = 0.62 * s; g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(x, yg, w * 1.1, 0.1 * s, 0, 0, 6.3); g.fill();
-    g.fillStyle = "#6c7f92"; g.beginPath(); g.moveTo(x - w, yg); g.lineTo(x - w * 0.7, yg - h * 0.7); g.lineTo(x - w * 0.1, yg - h); g.lineTo(x + w * 0.6, yg - h * 0.8); g.lineTo(x + w, yg); g.closePath(); g.fill();
+    const w = 0.5 * s, h = 0.62 * s;
+    g.fillStyle = "rgba(0,0,0,.55)"; g.beginPath(); g.ellipse(x, yg - 0.06 * s, w * 1.2, 0.16 * s, 0, Math.PI, 0); g.fill();
+    const path = () => { g.beginPath(); g.moveTo(x - w, yg); g.lineTo(x - w * 0.7, yg - h * 0.7); g.lineTo(x - w * 0.1, yg - h); g.lineTo(x + w * 0.6, yg - h * 0.8); g.lineTo(x + w, yg); g.closePath(); };
+    const rg = g.createLinearGradient(0, yg - h, 0, yg); rg.addColorStop(0, "#5d7186"); rg.addColorStop(1, "#8a7058"); g.fillStyle = rg; path(); g.fill();
     g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.moveTo(x - w * 0.7, yg - h * 0.7); g.lineTo(x - w * 0.1, yg - h); g.lineTo(x, yg - h * 0.55); g.closePath(); g.fill();
+    E(() => { path(); g.strokeStyle = "rgba(255,190,100," + (.45 + .5 * near).toFixed(3) + ")"; g.lineWidth = Math.max(1.2, .05 * s); g.stroke();
+      if (wk) { const wg = g.createRadialGradient(x, yg - h * .4, 0, x, yg - h * .4, w * 2.2); wg.addColorStop(0, "rgba(255,110,90," + (wk * .45).toFixed(3) + ")"); wg.addColorStop(1, "rgba(255,110,90,0)"); g.fillStyle = wg; g.beginPath(); g.arc(x, yg - h * .4, w * 2.2, 0, 6.3); g.fill(); } });
   } else {
-    const w = 0.42 * s, h = 2.4 * s; g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(x, yg, w * 1.2, 0.1 * s, 0, 0, 6.3); g.fill();
-    const col = g.createLinearGradient(x - w, 0, x + w, 0); col.addColorStop(0, "#2b3d52"); col.addColorStop(0.5, "#4d6a86"); col.addColorStop(1, "#22324a"); g.fillStyle = col;
-    g.beginPath(); g.moveTo(x - w, yg); g.lineTo(x - w * 0.7, yg - h); g.lineTo(x + w * 0.7, yg - h); g.lineTo(x + w, yg); g.closePath(); g.fill();
+    const w = 0.42 * s, h = 2.4 * s;
+    g.fillStyle = "rgba(0,0,0,.55)"; g.beginPath(); g.ellipse(x, yg - 0.05 * s, w * 1.4, 0.14 * s, 0, Math.PI, 0); g.fill();
+    const col = g.createLinearGradient(x - w, 0, x + w, 0); col.addColorStop(0, "#2b3d52"); col.addColorStop(0.5, "#56708c"); col.addColorStop(1, "#22324a"); g.fillStyle = col;
+    const path = () => { g.beginPath(); g.moveTo(x - w, yg); g.lineTo(x - w * 0.7, yg - h); g.lineTo(x + w * 0.7, yg - h); g.lineTo(x + w, yg); g.closePath(); };
+    path(); g.fill();
     g.fillStyle = "rgba(63,208,201,.95)"; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x - w * 0.3 + k * w * 0.3, yg - h * (0.3 + k * 0.2)); g.lineTo(x - w * 0.05 + k * w * 0.3, yg - h * (0.42 + k * 0.2)); g.lineTo(x + w * 0.1 + k * w * 0.3, yg - h * (0.3 + k * 0.2)); g.closePath(); g.fill(); }
+    E(() => { path(); g.strokeStyle = "rgba(255,190,100," + (.45 + .5 * near).toFixed(3) + ")"; g.lineWidth = Math.max(1.2, .045 * s); g.stroke();
+      const lg = g.createLinearGradient(0, yg, 0, yg - h * .5); lg.addColorStop(0, "rgba(255,184,77," + (.35 * (.4 + near)).toFixed(3) + ")"); lg.addColorStop(1, "rgba(255,184,77,0)"); g.fillStyle = lg; path(); g.fill();
+      if (wk) { const wg = g.createRadialGradient(x, yg - h * .4, 0, x, yg - h * .4, h * .7); wg.addColorStop(0, "rgba(255,110,90," + (wk * .4).toFixed(3) + ")"); wg.addColorStop(1, "rgba(255,110,90,0)"); g.fillStyle = wg; g.beginPath(); g.arc(x, yg - h * .4, h * .7, 0, 6.3); g.fill(); } });
   }
 }
 function drawPick(p, zc, camX, t, idx) {
@@ -302,7 +377,7 @@ function hud() {
   const sc = Sim.score(run), key = sc + "|" + run.embers + "|" + run.lives + "|" + (run.f >> 3);
   if (key === lastHud) return; lastHud = key;
   $("#hScore").textContent = sc; $("#hEmbers").textContent = run.embers; $("#barFill").style.width = Math.min(100, run.f / run.max * 100) + "%";
-  $("#hLives").innerHTML = [0, 1, 2].map(i => `<span class="lamp${i < run.lives ? "" : " off"}"></span>`).join("");
+  $("#hLives").innerHTML = [0, 1, 2].map(i => LANTERN_SVG(i < run.lives)).join("");
   if (strip.live) renderStrip();
 }
 
@@ -315,8 +390,8 @@ let sw = null;
 cv.addEventListener("pointerdown", e => { sw = { x: e.clientX, y: e.clientY, t: performance.now(), used: false }; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
 cv.addEventListener("pointermove", e => {
   if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
-  if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy)) { input(dx < 0 ? 1 : 2); sw.x = e.clientX; sw.y = e.clientY; sw.used = true; }
-  else if (dy < -34 && Math.abs(dy) > Math.abs(dx)) { input(3); sw.used = true; sw.y = e.clientY; sw.x = e.clientX; }
+  if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) { input(dx < 0 ? 1 : 2); sw.x = e.clientX; sw.y = e.clientY; sw.used = true; }
+  else if (dy < -24 && Math.abs(dy) > Math.abs(dx)) { input(3); sw.used = true; sw.y = e.clientY; sw.x = e.clientX; }
 });
 cv.addEventListener("pointerup", e => { if (sw && !sw.used && performance.now() - sw.t < 350) input(3); sw = null; });
 cv.addEventListener("pointercancel", () => { sw = null; });
@@ -353,11 +428,23 @@ $("#btnStart").addEventListener("click", () => {
   const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Runner " + (i + 1));
   local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
-  course = Sim.makeCourse(local.view(0).seed); turn = 0; gate();
+  course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate();
 });
+const SAVE = "glowpath.v1.save";
+function saveLocal(t) { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), turn: t })); } catch (e) {} }
+function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} }
+/* a refresh between runs comes back to the next runner's gate (a run cut short by a refresh starts again from the gate) */
+function restoreLocal() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
+    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2) { clearSave(); return false; }
+    local = g2; lp.n = local.names.length; course = Sim.makeCourse(local.view(0).seed); turn = Math.min(d.turn | 0, lp.n - 1);
+    if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
+  } catch (e) { clearSave(); return false; }
+}
 function gate() {
   const names = local.names;
-  $("#gateWho").textContent = names[turn]; $("#gateInfo").textContent = lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the cave is the same for all." : "A solo run: beat your own best.";
+  $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = runnerSvg(140); $("#gateInfo").textContent = lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the cave is the same for all." : "A solo run: beat your own best.";
   show("gate"); $("#btnGo").focus();
 }
 $("#btnGo").addEventListener("click", () => {
@@ -371,6 +458,7 @@ function finishLocal(r, log) {
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": the light went out" : ": time!");
   $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.z) + " m, " + r.embers + " embers, " + r.lives + (r.lives === 1 ? " light" : " lights") + " left";
+  saveLocal(turn + 1);
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
   setTimeout(() => { if (screenId === "play") show("between"); }, 700);
 }
@@ -381,9 +469,15 @@ function showResults(v, isRoom, series) {
   const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the most light." : "Your score: " + v.scores[0];
   $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.z} m, ${r.embers} embers, ${r.out ? "light went out" : r.dnf ? "did not finish" : r.lives + " lights left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
+  const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
+  $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
+    return `<div class="pod p${p2}" style="--d:${d}s"><span class="lt">${LANTERN_SVG(!r.out, p2 === 1 ? 50 : 38)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${EMBER_SVG.replace(/width="18" height="18"/, 'width="13" height="13"')} ${r.embers}</small></div></div>`; }).join("");
+  if (!isRoom) clearSave();
+  sfxL.fanfare();
+  if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#FFB84D", "#FFD27A", "#3FD0C9", "#FFF3D6"], { count: 80 }); }, 650);
 }
-$("#btnAgain").addEventListener("click", () => { local.restart(); for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" }); course = Sim.makeCourse(local.view(0).seed); turn = 0; gate(); });
-$("#btnChange").addEventListener("click", () => { show("setup"); });
+$("#btnAgain").addEventListener("click", () => { local.restart(); for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" }); course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate(); });
+$("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
 
 /* ---------------- room race: every phone runs the same cave at the same moment ---------------- */
 let ac = null, theRoom = null, raceKey = null, myRoomRun = false;
@@ -434,7 +528,9 @@ if (roomMode && window.RoomShell && GameEngine.id === "glowpath") {
   });
   $("#setup").hidden = true;
 } else setupUi();
-show(roomMode ? "waiting" : "setup");
+if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#hEmIco").innerHTML = EMBER_SVG;
 if (roomMode) $("#waitTitle").textContent = "Joining the room";
 window.__glow = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; } };
 </script>
