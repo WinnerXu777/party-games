@@ -396,11 +396,148 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+
+/* ---- the tavern table: felt with grain and candlelight, a wood rim, brass seats ---- */
+body {
+  background:
+    radial-gradient(70% 45% at 12% 4%, rgba(255, 190, 100, .22), transparent 70%),
+    radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(0, 0, 0, .55)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 50% 50%, var(--felt) 0%, var(--felt-deep) 85%);
+  background-attachment: fixed;
+}
+body:has(#app .screen-play) { padding-bottom: 0; }
+.wrap { isolation: isolate; }
+.felt-card.table {
+  position: relative; margin: 14px 4px 22px; border: 0; border-radius: 22px; padding: 16px 14px;
+  background: radial-gradient(80% 60% at 25% 10%, rgba(255, 200, 120, .16), transparent 70%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(120% 100% at 50% 40%, #23684A, #143F2B 90%);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35), inset 0 10px 30px rgba(0, 0, 0, .45), inset 0 -6px 20px rgba(0, 0, 0, .35);
+}
+.felt-card.table::before {
+  content: ""; position: absolute; inset: -11px; border-radius: 30px; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(255, 220, 160, .25), transparent 18%, transparent 80%, rgba(0, 0, 0, .35)),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 9px, rgba(255, 210, 150, .07) 9px 11px, transparent 11px 23px),
+    repeating-linear-gradient(88deg, transparent 0 37px, rgba(30, 14, 4, .35) 37px 39px, transparent 39px 61px),
+    linear-gradient(90deg, #5A3416, #7A4A21 30%, #5E3618 55%, #83522A 80%, #5A3416);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, .55), inset 0 0 0 2px rgba(20, 10, 2, .6);
+}
+.felt-card.table h2 { text-shadow: 0 2px 0 rgba(0, 0, 0, .4); }
+/* seats round the table: brass name plates with the dice each player has left */
+.players-strip { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+.p-tile { position: relative; padding: 6px 6px 8px; background: linear-gradient(180deg, #4A2B13, #2C180A); border: 1.5px solid #7A4A21; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+.p-tile .plate { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 10px; border-radius: 6px; background: linear-gradient(180deg, #F8E2A8, #C9A050); color: #2C180A; font-weight: 700; font-size: 13px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2), 0 1px 0 rgba(255, 255, 255, .3); }
+.p-tile.active { border-color: var(--brass); box-shadow: 0 0 0 2px rgba(244, 213, 141, .35), 0 0 18px rgba(244, 213, 141, .45); }
+.p-tile.active::after { content: ""; position: absolute; left: 50%; top: -7px; width: 10px; height: 10px; margin-left: -5px; background: var(--brass); transform: rotate(45deg); border-radius: 2px; }
+.p-tile.out { text-decoration: none; }
+.p-tile.out .plate { background: #5b4a35; color: #b9a27a; text-decoration: line-through; }
+.mini-dice { display: flex; gap: 3px; justify-content: center; margin-top: 6px; min-height: 13px; }
+.mini-die { width: 13px; height: 13px; border-radius: 3.5px; background: linear-gradient(135deg, #FFFDF4, #E6D7B5); box-shadow: 0 1.5px 0 #8A6A3E, 0 2px 3px rgba(0, 0, 0, .4); position: relative; }
+.mini-die::after { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #231710; }
+/* dice */
+.die-svg { filter: none; overflow: visible; }
+.die-svg.hit { filter: drop-shadow(0 0 8px rgba(244, 213, 141, .95)); transform: translateY(-3px) scale(1.08); }
+.die-svg.lit { animation: lit .35s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lit { 0% { transform: scale(1); filter: none; } 45% { transform: translateY(-6px) scale(1.22); } 100% { transform: translateY(-3px) scale(1.08); filter: drop-shadow(0 0 8px rgba(244, 213, 141, .95)); } }
+.die-svg.lost { animation: rolloff 1s cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes rolloff { 0% { transform: none; opacity: 1; } 100% { transform: translate(110px, 30px) rotate(540deg); opacity: 0; } }
+.die-svg.gone { opacity: .22; }
+.tumble { animation: tumble .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: var(--d, 0s); }
+@keyframes tumble { 0% { opacity: 0; transform: translateY(-18px) rotate(var(--r, 90deg)) scale(.7); } 100% { opacity: 1; transform: none; } }
+/* the cup */
+.cup-stage { min-height: 230px; }
+.cup-stage .cup-wrap { transform-origin: 50% 90%; }
+.cup-stage.shake .cup-wrap { animation: shake .45s ease-in-out both; }
+@keyframes shake { 0%, 100% { transform: rotate(0); } 16% { transform: rotate(-8deg) translateY(-6px); } 33% { transform: rotate(8deg) translateY(-8px); } 50% { transform: rotate(-8deg) translateY(-6px); } 66% { transform: rotate(8deg) translateY(-8px); } 83% { transform: rotate(-6deg) translateY(-4px); } }
+.cup-stage.slam .cup-wrap { animation: slam .22s cubic-bezier(.5, 0, .8, .4) both; }
+@keyframes slam { 0% { transform: translateY(-14px); } 70% { transform: translateY(2px) scale(1.06, .92); } 100% { transform: none; } }
+.cup-stage.lifted .cup-wrap { transform: translate(-44px, -96px) rotate(-24deg) scale(.82); opacity: .9; }
+.cup-dice .dice-row { gap: 8px; }
+/* bid tiles */
+.bid-tile { text-align: center; padding: 12px; border-radius: 16px; background: linear-gradient(180deg, rgba(44, 24, 10, .85), rgba(30, 16, 6, .9)); border: 2px solid var(--brass-dim); box-shadow: 0 6px 14px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 230, 170, .15); margin-bottom: 14px; perspective: 600px; }
+.bid-tile .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--brass-dim); }
+.bid-tile .face-up { display: inline-flex; align-items: center; gap: 12px; font-family: "Rye", Georgia, serif; font-size: clamp(34px, 11vw, 48px); color: var(--ivory); line-height: 1.1; margin-top: 2px; }
+.bid-tile .face-up .die-svg { width: 64px; height: 64px; }
+.bid-tile.flip .face-up { animation: flip .5s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes flip { 0% { transform: rotateX(90deg); opacity: .2; } 60% { transform: rotateX(-12deg); opacity: 1; } 100% { transform: none; } }
+.builder { border-radius: 16px; padding: 12px 10px 14px; background: rgba(10, 30, 20, .45); border: 1.5px dashed rgba(244, 213, 141, .4); margin-bottom: 12px; }
+.builder .row1 { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.builder .qty { font-family: "Rye", Georgia, serif; font-size: 44px; color: var(--ivory); min-width: 2ch; text-align: center; line-height: 1; }
+.builder .times { font-family: "Rye", Georgia, serif; font-size: 28px; color: var(--brass-dim); }
+.builder .row1 .die-svg { width: 60px; height: 60px; }
+.builder .step { width: 48px; height: 48px; min-height: 48px; padding: 0; font-size: 26px; line-height: 1; border-radius: 50%; }
+.face-picker { gap: 4px; margin: 12px 0 4px; }
+.face-btn { min-height: 54px; padding: 4px 0; border-radius: 12px; background: transparent; border: 2px solid transparent; transition: transform .15s ease, box-shadow .15s ease; }
+.face-btn .die-svg { width: 42px; height: 42px; }
+.face-btn.selected { background: rgba(244, 213, 141, .16); border-color: var(--brass); transform: translateY(-6px); box-shadow: 0 0 16px rgba(244, 213, 141, .55); }
+.face-btn.nope { opacity: .38; }
+.face-btn .tag { display: block; font-size: 10px; color: var(--brass-dim); line-height: 1; margin-top: 2px; }
+.why { min-height: 1.4em; text-align: center; font-size: 13px; color: var(--brass-dim); margin: 6px 0 0; }
+.why.bad { color: #FFB4A8; }
+.why.shakeit { animation: nudge .3s ease; }
+@keyframes nudge { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+#btnBid[aria-disabled="true"] { opacity: .5; }
+.peek-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.peek-row .dice-row { margin: 0; gap: 6px; }
+/* the reveal */
+.rev-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rev-head .bid-tile { flex: 1; margin: 0; padding: 8px; }
+.rev-head .bid-tile .face-up { font-size: 30px; }.rev-head .bid-tile .face-up .die-svg { width: 44px; height: 44px; }
+.counter { flex: 0 0 auto; min-width: 96px; text-align: center; padding: 8px; border-radius: 16px; background: rgba(250, 243, 224, .1); border: 2px solid var(--brass-dim); }
+.counter b { display: block; font-family: "Rye", Georgia, serif; font-size: 46px; line-height: 1; color: var(--ivory); }
+.counter.bump b { animation: bump .2s ease; }
+@keyframes bump { 50% { transform: scale(1.25); } }
+.cups-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; margin: 14px 0 4px; }
+.seat { position: relative; text-align: center; padding: 4px 4px 8px; border-radius: 14px; }
+.seat.loser { background: rgba(184, 50, 39, .18); box-shadow: inset 0 0 0 1.5px rgba(242, 139, 130, .6); }
+.seat .plate { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 10px; border-radius: 6px; background: linear-gradient(180deg, #F8E2A8, #C9A050); color: #2C180A; font-weight: 700; font-size: 13px; }
+.seat .pot { position: relative; height: 74px; display: flex; align-items: flex-end; justify-content: center; }
+.seat .pot .dice-row { margin: 0; gap: 3px; flex-wrap: nowrap; position: relative; z-index: 0; }
+.seat .pot .die-svg { width: 28px; height: 28px; }
+.seat .mini-cup { position: absolute; left: 50%; bottom: -4px; margin-left: -36px; z-index: 1; transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .45s ease; }
+.seat.up .mini-cup { transform: translate(34px, -46px) rotate(28deg) scale(.7); opacity: 0; }
+.seat .note { font-size: 12px; min-height: 1.3em; color: #FFB4A8; }
+.stamp { display: table; margin: 4px auto 0; pointer-events: none; transform: rotate(-8deg); font-family: "Rye", Georgia, serif; font-size: clamp(42px, 15vw, 70px); padding: 2px 18px; border: 5px solid currentColor; border-radius: 14px; background: rgba(20, 10, 4, .55); text-shadow: 0 3px 0 rgba(0, 0, 0, .5); white-space: nowrap; }
+.stamp.true { color: #7FE0A2; }.stamp.liar { color: #FF6B5B; }
+.stamp.show { animation: stamp .42s cubic-bezier(.3, 1.4, .4, 1) both; }
+@keyframes stamp { 0% { opacity: 0; transform: rotate(-8deg) scale(2.4); } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+.stamp[hidden] { display: table !important; visibility: hidden; }
+.rev-stage.counting .die-svg:not(.lit):not(.hit) { opacity: .5; transition: opacity .3s ease; }
+.verdict { text-align: center; margin: 6px 0 0; min-height: 1.5em; color: var(--ivory); }
+body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimmed #btnNext { opacity: .35; transition: opacity .3s ease; }
+.rev-stage { position: relative; }
+/* gate: a curtain across the whole table */
+.curtain { position: relative; overflow: hidden; min-height: calc(100dvh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 28px 18px; border-radius: 20px;
+  background: radial-gradient(45% 30% at 50% 42%, rgba(255, 190, 100, .3), transparent 70%), repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 6px, transparent 6px 26px, rgba(255, 140, 120, .08) 26px 30px, transparent 30px 44px), linear-gradient(180deg, #5E1712, #3B0C09 70%, #2A0806);
+  border: 2px solid #7A4A21; box-shadow: inset 0 -40px 60px rgba(0, 0, 0, .45), 0 14px 30px rgba(0, 0, 0, .5); }
+.curtain::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px; background: repeating-linear-gradient(90deg, #C9A050 0 18px, #8A6216 18px 22px); box-shadow: 0 4px 10px rgba(0, 0, 0, .5); }
+.curtain .cup-big { animation: popin .5s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 18px 20px rgba(0, 0, 0, .5)); }
+@keyframes popin { 0% { opacity: 0; transform: scale(.6) translateY(20px); } 100% { opacity: 1; transform: none; } }
+.curtain h2 { font-size: clamp(30px, 9vw, 44px); color: var(--ivory); text-shadow: 0 3px 0 rgba(0, 0, 0, .5); }
+/* game over: the winner's cup on a pedestal, candles twinkling */
+.podium { position: relative; display: flex; flex-direction: column; align-items: center; padding: 8px 0 0; }
+.podium .glow { position: absolute; top: 0; left: 50%; width: 260px; height: 220px; margin-left: -130px; background: radial-gradient(closest-side, rgba(255, 200, 110, .45), transparent); pointer-events: none; }
+.podium .cup-big { position: relative; animation: popin .6s cubic-bezier(.2, .8, .2, 1) both; }
+.pedestal { position: relative; width: 190px; height: 64px; margin-top: -12px; border-radius: 10px 10px 4px 4px; background: repeating-linear-gradient(92deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 10px), linear-gradient(180deg, #8A5A2C, #4A2B13); box-shadow: 0 12px 20px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 220, 160, .3); display: grid; place-items: center; transform-origin: bottom; animation: rise .5s cubic-bezier(.2, .9, .25, 1.1) both; }
+@keyframes rise { from { transform: scaleY(0); } to { transform: none; } }
+.pedestal .plate { padding: 3px 14px; border-radius: 6px; background: linear-gradient(180deg, #F8E2A8, #C9A050); color: #2C180A; font-family: "Rye", Georgia, serif; font-size: 18px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #FFE3A0; box-shadow: 0 0 10px 3px rgba(255, 210, 120, .8); animation: twinkle 1.8s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes twinkle { 0%, 100% { opacity: .1; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
+.screen-enter { animation: enter .24s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFEF8"/><stop offset=".55" stop-color="#F4EAD2"/><stop offset="1" stop-color="#D9C6A0"/></linearGradient>
+  <radialGradient id="goldpip" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFE8A0"/><stop offset=".6" stop-color="#D9A93C"/><stop offset="1" stop-color="#8A6216"/></radialGradient>
+  <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2E1708"/><stop offset=".3" stop-color="#6A3C18"/><stop offset=".48" stop-color="#8A5428"/><stop offset=".7" stop-color="#5A3214"/><stop offset="1" stop-color="#24120A"/></linearGradient>
+  <filter id="hide" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in" result="t"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge></filter>
+</defs></svg>
 <header class="topbar">
   <a class="back" href="../../" aria-label="Back to Party Games">← Games</a>
   <span class="pill" id="phasePill">Tavern Table</span>
@@ -443,6 +580,10 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="toggle-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibe">On</button>
+    </div>
+    <div class="toggle-row">
       <span>Reduce Motion</span>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -456,6 +597,7 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -464,8 +606,12 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
   const PREF_KEY = "partygames.dice.prefs.v1";
   const PHASES = ["rolling", "bidding", "reveal", "over"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  const syncPrefs = () => { KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); };
+  syncPrefs();
+  const RM = () => KIT.reduced();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   let actx = null;
   function tone(f, d, t, v) {
@@ -482,10 +628,19 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
     } catch (e) {}
   }
   const sfx = {
-    cup: () => { tone(120, 0.14, "sine", 0.14); setTimeout(() => tone(95, 0.1, "triangle", 0.1), 50); },
-    bid: () => tone(380, 0.08, "triangle", 0.08),
-    call: () => { tone(240, 0.22, "sawtooth", 0.09); setTimeout(() => tone(190, 0.3, "sawtooth", 0.08), 160); },
-    win: () => [392, 494, 587, 784].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.09), i * 110))
+    cup: () => { KIT.noise(.12, .12, 700, 0, "lowpass", 200); KIT.tone(150, .1, "sine", .08); },
+    rattle: () => { for (let i = 0; i < 9; i++) KIT.noise(.035, .14, 2600 + Math.random() * 1600, i * .048 + Math.random() * .012, "bandpass", 1800); },
+    slam: () => { KIT.noise(.18, .3, 500, 0, "lowpass", 60); KIT.tone(90, .2, "sine", .14, 0, 50); },
+    bid: () => { KIT.noise(.05, .12, 1500, 0, "bandpass", 900); KIT.tone(420, .07, "triangle", .06); },
+    flip: () => KIT.noise(.08, .08, 3000, 0, "highpass", 1500),
+    nope: () => KIT.tone(180, .14, "square", .05, 0, 140),
+    call: () => { KIT.noise(.25, .28, 400, 0, "lowpass", 60); KIT.tone(240, .22, "sawtooth", .07, .02, 180); KIT.tone(190, .3, "sawtooth", .06, .18, 140); },
+    lift: () => KIT.noise(.07, .06, 1200, 0, "bandpass", 700),
+    count: n => KIT.tone(520 + n * 45, .09, "triangle", .07),
+    trueBid: () => [523, 659, 784].forEach((f, i) => KIT.tone(f, .2, "triangle", .07, i * .08)),
+    liar: () => { KIT.tone(330, .5, "sawtooth", .05, 0, 120); KIT.noise(.3, .2, 900, 0, "lowpass", 80); },
+    lost: () => [0, .09, .17, .24, .3].forEach((d, i) => KIT.noise(.04, .1 - i * .015, 2200, d, "bandpass", 1400)),
+    win: () => { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .22, "triangle", .08, i * .11)); KIT.tone(988, .6, "sine", .05, .5); }
   };
 
   let game = null;
@@ -523,38 +678,40 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
     5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]],
     6: [[18, 16], [46, 16], [18, 32], [46, 32], [18, 48], [46, 48]]
   };
-  function dieSvg(face, cls) {
-    const pts = PIPS[face] || [];
-    const fill = face === 1 ? "#B83227" : "#231710";
-    return `<svg class="die-svg ${cls || ""}" viewBox="0 0 64 64" aria-label="Die showing ${face}">
-      <rect x="4" y="4" width="56" height="56" rx="12" fill="#FAF3E0" stroke="#7A4A21" stroke-width="3"/>
-      <rect x="7" y="7" width="50" height="50" rx="9" fill="none" stroke="#FFFDF6" stroke-width="1.5" opacity="0.7"/>
-      ${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${face === 1 ? 7 : 5.2}" fill="${fill}"/>`).join("")}
+  function dieSvg(face, cls, attrs) {
+    const pts = PIPS[face] || [], wild = face === 1 && options.onesWild, r = face === 1 ? 7 : 5.2;
+    return `<svg class="die-svg ${cls || ""}" viewBox="0 0 64 66" role="img" aria-label="Die showing ${face}${wild ? " (wild)" : ""}"${attrs || ""}>
+      <ellipse cx="33" cy="61" rx="25" ry="4.5" fill="rgba(0,0,0,.38)"/>
+      <rect x="4" y="3" width="56" height="56" rx="13" fill="url(#ivory)" stroke="#8A6A3E" stroke-width="1.6"/>
+      <path d="M10 14 Q10 8 17 8 H40" stroke="rgba(255,255,255,.9)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M56 22 V48 Q56 55 49 55 H22" stroke="rgba(120,90,50,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      ${pts.map(([x, y]) => `<circle cx="${x + .8}" cy="${y + .9}" r="${r}" fill="rgba(255,255,255,.85)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${wild ? "url(#goldpip)" : "#231710"}"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .45}" fill="rgba(0,0,0,.35)"/>`).join("")}
     </svg>`;
   }
 
-  function cupSvg() {
-    return `<svg width="136" height="136" viewBox="0 0 140 140" aria-hidden="true">
-      <defs>
-        <linearGradient id="leather" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#3C200C"/>
-          <stop offset="45%" stop-color="#7A4A21"/>
-          <stop offset="100%" stop-color="#2E1708"/>
-        </linearGradient>
-      </defs>
-      <ellipse cx="70" cy="116" rx="50" ry="12" fill="rgba(0,0,0,0.4)"/>
-      <path d="M36,24 L104,24 L116,112 C116,120 24,120 24,112 Z" fill="url(#leather)" stroke="#F4D58D" stroke-width="2.5"/>
-      <ellipse cx="70" cy="24" rx="34" ry="8" fill="#5A3315" stroke="#F4D58D" stroke-width="2"/>
-      <path d="M32,68 Q70,76 108,68" fill="none" stroke="#F4D58D" stroke-width="2" stroke-dasharray="5 5" opacity="0.7"/>
-      <path d="M28,96 Q70,104 112,96" fill="none" stroke="#F4D58D" stroke-width="2" opacity="0.5"/>
+  function cupSvg(size, cls) {
+    size = size || 136;
+    return `<svg class="${cls || ""}" width="${size}" height="${size}" viewBox="0 0 140 140" aria-hidden="true">
+      <ellipse cx="70" cy="120" rx="54" ry="11" fill="rgba(0,0,0,0.45)"/>
+      <g filter="url(#hide)"><path d="M36,22 L104,22 L117,110 C117,122 23,122 23,110 Z" fill="url(#leather)"/></g>
+      <path d="M36,22 L104,22 L117,110 C117,122 23,122 23,110 Z" fill="none" stroke="#1A0C04" stroke-width="2.5"/>
+      <path d="M44,26 L40,104" stroke="rgba(255,220,170,.22)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M27,100 C27,110 113,110 113,100" fill="none" stroke="#C9A050" stroke-width="5"/>
+      <path d="M27,100 C27,110 113,110 113,100" fill="none" stroke="#F4D58D" stroke-width="1.5" opacity=".8"/>
+      <path d="M31,72 Q70,80 109,72" fill="none" stroke="#F4D58D" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.85"/>
+      <path d="M34,44 Q70,51 106,44" fill="none" stroke="#F4D58D" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.7"/>
+      <ellipse cx="70" cy="22" rx="34" ry="8" fill="#3A1F0C" stroke="#C9A050" stroke-width="3"/>
+      <ellipse cx="70" cy="21" rx="30" ry="5.5" fill="#1A0C04"/>
+      <path d="M40,20 Q70,12 100,20" fill="none" stroke="rgba(255,236,190,.55)" stroke-width="1.6"/>
     </svg>`;
   }
+  const miniDice = c => c > 0 ? Array.from({ length: c }, () => `<span class="mini-die"></span>`).join("") : `<span class="small muted">Out</span>`;
 
   function saveLocal() {
     if (!game) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function syncBidDefaults(v) {
     if (v && v.bid) {
@@ -638,11 +795,11 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 
   function renderPlayersStrip(v) {
     const counts = v.diceCounts || names.map(() => 5);
-    return `<div class="players-strip">
+    return `<div class="players-strip" aria-label="Seats">
       ${counts.map((c, i) => `
-        <div class="p-tile ${i === v.turn ? "active" : ""} ${c === 0 ? "out" : ""}">
-          <div style="font-weight:700;font-size:14px">${esc(names[i] || ("Player " + (i + 1)))}</div>
-          <div class="pip-dots">${c > 0 ? Array.from({ length: c }, () => `<span class="pip-dot"></span>`).join("") : `<span class="small muted">Out</span>`}</div>
+        <div class="p-tile ${i === v.turn && v.phase === "bidding" ? "active" : ""} ${c === 0 ? "out" : ""}">
+          <span class="plate">${esc(names[i] || ("Player " + (i + 1)))}</span>
+          <div class="mini-dice" aria-label="${c} dice">${miniDice(c)}</div>
         </div>`).join("")}
     </div>`;
   }
@@ -719,20 +876,48 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
     const who = names[playerIdx] || ("Player " + (playerIdx + 1));
     $pill.textContent = "Pass Cup";
     $app.innerHTML = `
-      <div class="wood-card center" style="padding:28px 18px">
-        ${cupSvg()}
-        <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:8px 0 4px">Pass the phone to</p>
-        <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin-bottom:8px">${esc(who)}</h2>
-        <p class="muted" style="margin:0 0 20px">Keep your dice hidden under the leather cup until it's in your hands.</p>
-        <button class="full" id="btnUnlock">I'm ${esc(who)} — Take the Cup</button>
+      <div class="curtain screen-enter">
+        <span class="cup-big">${cupSvg(170)}</span>
+        <p class="small muted" style="text-transform:uppercase;letter-spacing:.14em;margin:6px 0 0">Pass the phone to</p>
+        <h2>${esc(who)}</h2>
+        <p class="muted" style="margin:0 0 16px;max-width:30ch">Everyone else, eyes on your drink. Your dice stay under the cup until it is in your hands.</p>
+        <button class="full" id="btnUnlock">${esc(who)}, take the cup</button>
       </div>`;
     document.getElementById("btnUnlock").onclick = () => { sfx.cup(); gateFor = null; render(); };
+    document.getElementById("btnUnlock").focus();
   }
 
+  /* shake the cup (once per player per round), then slam it down */
+  const shaken = new Set();
+  async function shakeCup(stage, key) {
+    if (shaken.has(key)) return; shaken.add(key);
+    if (RM()) return;
+    stage.classList.add("shake"); sfx.rattle(); await wait(450);
+    stage.classList.remove("shake"); stage.classList.add("slam"); await wait(150); sfx.slam(); KIT.buzz([30, 20, 30]); await wait(100); stage.classList.remove("slam");
+  }
+  const tumbleRow = dice => dice.map((d, i) => dieSvg(d, "tumble", ` style="--d:${(i * .06).toFixed(2)}s;--r:${[90, -120, 60, -70, 140][i % 5]}deg"`)).join("");
+
+  /* the bid tile flips when the bid on the table changes */
+  let lastBidKey = "";
+  function bidTile(v, label) {
+    const key = v.bid ? v.bid.by + ":" + v.bid.qty + ":" + v.bid.face : "", flip = key && key !== lastBidKey && !RM(); lastBidKey = key;
+    if (flip) sfx.flip();
+    return `<div class="bid-tile ${flip ? "flip" : ""}">
+      <div class="lbl">${label || "Bid on the table"}</div>
+      ${v.bid ? `<div class="face-up">${v.bid.qty} × ${dieSvg(v.bid.face)}</div><div class="small muted">by <strong>${esc(names[v.bid.by] || "")}</strong></div>`
+              : `<div class="rye" style="font-size:22px;color:var(--ivory);margin-top:4px">No bid yet: open the bidding</div>`}
+    </div>`;
+  }
+  const minFace = () => options.onesWild ? 2 : 1;
+  const legal = (v, q, f) => f >= minFace() && q >= 1 && (!v.bid || q > v.bid.qty || (q === v.bid.qty && f > v.bid.face));
+  const whyNot = (v, q, f) => f < minFace() ? "1s are wild: you can't bid on them" : v.bid ? "Must beat " + v.bid.qty + " × " + v.bid.face + "s: raise the count, or keep it and pick a higher face" : "";
+
+  let revealPlayed = "", revealRun = 0;
   function renderView(v) {
     const pname = i => names[i] || ("Player " + (i + 1));
     const room = !!(game && game.isRoom);                 // own phone: no pass-the-phone gates, and only act on your own turn
     if (room) gateFor = null;
+    document.body.classList.remove("dimmed");
 
     if (gateFor != null && (v.phase === "rolling" || v.phase === "bidding")) {
       renderGate(gateFor);
@@ -743,70 +928,64 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
 
     if (room && v.phase === "rolling" && v.seen && v.seen[v.me]) {
       const waitFor = v.seen.map((x, i) => x ? -1 : i).filter(i => i >= 0).map(pname).join(", ");
-      $app.innerHTML = `${renderPlayersStrip(v)}<div class="felt-card center"><h2>Cups down</h2><p class="small muted">Waiting for ${esc(waitFor)} to look at their dice.</p></div>`;
+      $app.innerHTML = `<div class="screen-play">${renderPlayersStrip(v)}<div class="felt-card table center"><h2>Cups down</h2>${cupSvg(110)}<p class="small muted">Waiting for ${esc(waitFor)} to look at their dice.</p></div></div>`;
       return;
     }
     if (v.phase === "rolling") {
       const me = typeof v.me === "number" ? v.me : 0;
-      $app.innerHTML = `
+      $app.innerHTML = `<div class="screen-play">
         ${renderPlayersStrip(v)}
-        <div class="felt-card center">
+        <div class="felt-card table center">
           <h2>${esc(pname(me))}'s Cup</h2>
           <p class="small muted">${cupLifted ? "Tap the cup to drop it back down." : "Tap the leather cup to peek at your dice."}</p>
-          <div class="cup-stage ${cupLifted ? "lifted" : ""}" id="cupStage" role="button" tabindex="0" aria-pressed="${cupLifted}">
-            <div class="cup-wrap">${cupSvg()}</div>
+          <div class="cup-stage ${cupLifted ? "lifted" : ""}" id="cupStage" role="button" tabindex="0" aria-pressed="${cupLifted}" aria-label="${cupLifted ? "Drop the cup" : "Lift the cup to peek"}">
+            <div class="cup-wrap">${cupSvg(150)}</div>
             <div class="cup-dice">
-              <div class="dice-row">${(v.myDice || []).map(d => dieSvg(d)).join("")}</div>
+              <div class="dice-row">${cupLifted ? tumbleRow(v.myDice || []) : ""}</div>
             </div>
           </div>
           <button class="full" id="btnSeen" style="margin-top:8px">Drop Cup &amp; Pass</button>
-        </div>`;
+        </div></div>`;
       const stage = document.getElementById("cupStage");
-      const toggleCup = () => { sfx.cup(); cupLifted = !cupLifted; render(); };
+      shakeCup(stage, me + ":" + (v.myDice || []).join("") + ":" + (v.diceCounts || []).join(""));
+      const toggleCup = () => { if (stage.classList.contains("shake")) return; sfx.cup(); cupLifted = !cupLifted; render(); };
       stage.onclick = toggleCup;
       stage.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleCup(); } };
-      document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
+      document.getElementById("btnSeen").onclick = () => { sfx.slam(); KIT.buzz(20); doAct(me, { type: "seen" }); };
       return;
     }
 
     if (v.phase === "bidding") {
       const me = typeof v.turn === "number" ? v.turn : 0;
       const totalDice = (v.diceCounts || []).reduce((a, b) => a + b, 0) || 20;
-      $app.innerHTML = `
+      const ok = legal(v, bidQty, bidFace), myTurn = !room || v.turn === v.me;
+      $app.innerHTML = `<div class="screen-play">
         ${renderPlayersStrip(v)}
-        <div class="felt-card">
-          <div class="current-bid">
-            <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Current Bid on Table</div>
-            ${v.bid
-              ? `<div class="bid-big">${v.bid.qty} × ${dieSvg(v.bid.face, "sm")}</div>
-                 <div class="small muted" style="margin-top:4px">by <strong>${esc(pname(v.bid.by))}</strong></div>`
-              : `<div class="rye" style="font-size:20px;color:var(--ivory)">Opening Bid — Set the Pace</div>`}
+        <div class="felt-card table">
+          ${bidTile(v)}
+          <div class="peek-row">
+            <button class="ghost" id="btnPeekMine" aria-pressed="${cupLifted}">${cupLifted ? "Hide my dice" : "Peek under my cup"}</button>
+            ${cupLifted && v.myDice ? `<div class="dice-row">${tumbleRow(v.myDice).replace(/die-svg tumble/g, "die-svg sm tumble")}</div>` : ""}
           </div>
-
-          <div class="center" style="margin-bottom:12px">
-            <button class="ghost" id="btnPeekMine">${cupLifted ? "Hide My Dice" : "Peek Under My Cup"}</button>
-            ${cupLifted && v.myDice ? `<div class="dice-row">${v.myDice.map(d => dieSvg(d, "sm")).join("")}</div>` : ""}
+          <h2 class="center" id="turnTitle">${esc(pname(me))}'s turn</h2>
+          <div class="builder" role="group" aria-label="Your bid">
+            <div class="row1">
+              <button class="ghost step" id="decQ" aria-label="One fewer" ${bidQty <= 1 ? "disabled" : ""}>−</button>
+              <span class="qty" aria-live="polite">${bidQty}</span><span class="times">×</span>${dieSvg(bidFace)}
+              <button class="ghost step" id="incQ" aria-label="One more" ${bidQty >= totalDice ? "disabled" : ""}>+</button>
+            </div>
+            <div class="face-picker" role="radiogroup" aria-label="Pick die face">
+              ${[1, 2, 3, 4, 5, 6].map(f => `
+                <button class="face-btn ${bidFace === f ? "selected" : ""} ${legal(v, bidQty, f) ? "" : "nope"}" data-face="${f}" role="radio" aria-checked="${bidFace === f}" aria-label="Face ${f}${f < minFace() ? ", wild" : ""}">
+                  ${dieSvg(f)}${f < minFace() ? `<span class="tag">wild</span>` : ""}
+                </button>`).join("")}
+            </div>
+            <p class="why ${ok ? "" : "bad"}" id="why">${ok ? (v.bid ? "Beats " + v.bid.qty + " × " + v.bid.face + "s" : "Any bid opens the round") : esc(whyNot(v, bidQty, bidFace))}</p>
           </div>
-
-          <h2 class="center">${esc(pname(me))}'s Turn</h2>
-          <div class="stepper">
-            <button class="ghost" id="decQ" aria-label="Decrease quantity">−</button>
-            <b>${bidQty}</b>
-            <button class="ghost" id="incQ" aria-label="Increase quantity">+</button>
-          </div>
-
-          <div class="face-picker" role="group" aria-label="Pick die face">
-            ${[1, 2, 3, 4, 5, 6].map(f => `
-              <button class="face-btn ${bidFace === f ? "selected" : ""}" data-face="${f}" aria-label="Face ${f}">
-                ${dieSvg(f, "sm")}
-              </button>`).join("")}
-          </div>
-
           <div class="action-pair">
-            <button id="btnBid">Bid ${bidQty} × ${bidFace}s</button>
+            <button id="btnBid" aria-disabled="${!ok}">Bid ${bidQty} × ${bidFace}s</button>
             <button class="liar" id="btnLiar" ${!v.bid ? "disabled" : ""}>Call Liar!</button>
           </div>
-
           ${(v.history && v.history.length) ? `
             <div style="margin-top:14px">
               <div class="small muted">Bid history</div>
@@ -814,55 +993,95 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
                 ${v.history.map(h => `<span class="hist-chip">${esc(pname(h.by))}: <strong>${h.qty}×${h.face}</strong></span>`).join("")}
               </div>
             </div>` : ""}
-        </div>`;
+        </div></div>`;
 
       document.getElementById("btnPeekMine").onclick = () => { sfx.cup(); cupLifted = !cupLifted; render(); };
-      document.getElementById("decQ").onclick = () => { if (bidQty > 1) { bidQty--; render(); } };
-      document.getElementById("incQ").onclick = () => { if (bidQty < totalDice) { bidQty++; render(); } };
-      $app.querySelectorAll(".face-btn").forEach(b => { b.onclick = () => { bidFace = +b.dataset.face; render(); }; });
-      document.getElementById("btnBid").onclick = () => doAct(me, { type: "bid", qty: bidQty, face: bidFace });
-      document.getElementById("btnLiar").onclick = () => doAct(me, { type: "call" });
-      if (room && v.turn !== v.me) {
+      document.getElementById("decQ").onclick = () => { if (bidQty > 1) { bidQty--; KIT.buzz(5); render(); } };
+      document.getElementById("incQ").onclick = () => { if (bidQty < totalDice) { bidQty++; KIT.buzz(5); render(); } };
+      $app.querySelectorAll(".face-btn").forEach(b => { b.onclick = () => { bidFace = +b.dataset.face; KIT.buzz(5); render(); }; });
+      document.getElementById("btnBid").onclick = () => {
+        if (!legal(v, bidQty, bidFace)) { const w = document.getElementById("why"); w.textContent = whyNot(v, bidQty, bidFace); w.className = "why bad"; void w.offsetWidth; w.classList.add("shakeit"); sfx.nope(); KIT.buzz([15, 30, 15]); return; }
+        KIT.buzz(8); doAct(me, { type: "bid", qty: bidQty, face: bidFace });
+      };
+      document.getElementById("btnLiar").onclick = () => { KIT.buzz([40, 30, 40]); doAct(me, { type: "call" }); };
+      if (!myTurn) {
         document.getElementById("btnBid").disabled = true; document.getElementById("btnLiar").disabled = true;
-        $app.querySelector("h2.center").textContent = "Waiting for " + pname(v.turn);
-      } else if (room) $app.querySelector("h2.center").textContent = "Your turn";
+        document.getElementById("turnTitle").textContent = "Waiting for " + pname(v.turn);
+      } else if (room) document.getElementById("turnTitle").textContent = "Your turn";
       return;
     }
 
-    if (v.phase === "reveal" || v.phase === "over") {
-      const isOver = v.phase === "over";
+    if (v.phase === "reveal") {
       const rev = v.reveal || { dice: [], counted: 0, bidTrue: true, loser: 0 };
-      const targetFace = v.bid ? v.bid.face : 0;
-      $app.innerHTML = `
-        <div class="wood-card center">
-          <span class="pill">${isOver ? "Last Cup Standing" : "Cups Lifted!"}</span>
-          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:10px 0 6px">
-            ${isOver ? esc(pname(v.winner)) + " Wins the Table!" : (rev.bidTrue ? "The Bid Was TRUE!" : "LIAR CAUGHT!")}
-          </h2>
-          ${v.bid ? `<p class="muted" style="margin:0">Bid was <strong>${v.bid.qty} × ${v.bid.face}s</strong> — table held <strong style="color:var(--ivory)">${rev.counted}</strong>. <strong>${esc(pname(rev.loser))}</strong> loses a die.</p>` : ""}
+      const targetFace = v.bid ? v.bid.face : 0, hit = d => d === targetFace || (options.onesWild && d === 1);
+      const key = JSON.stringify(rev) + "|" + (v.history || []).length, play = key !== revealPlayed && !RM();
+      const lostIdx = hand => { for (let k = hand.length - 1; k >= 0; k--) if (!hit(hand[k])) return k; return hand.length - 1; };
+      $app.innerHTML = `<div class="screen-play">
+        <div class="rev-head">${bidTile(v, "The bid")}<div class="counter" id="counter"><span class="small muted">Found</span><b id="countN">${play ? 0 : rev.counted}</b></div></div>
+        <div class="felt-card table rev-stage ${play ? "" : "counting"}">
+          <div class="cups-grid">
+            ${(rev.dice || []).map((hand, i) => `
+              <div class="seat ${play ? "" : "up"} ${!play && i === rev.loser ? "loser" : ""}" data-seat="${i}">
+                <span class="plate">${esc(pname(i))}</span>
+                <div class="pot">
+                  <div class="dice-row">${hand.length ? hand.map((d, k) => dieSvg(d, "sm" + (!play && hit(d) ? " hit" : "") + (!play && i === rev.loser && k === lostIdx(hand) ? " gone" : ""), ` data-hit="${hit(d) ? 1 : 0}" data-k="${k}"`)).join("") : `<span class="small muted">Out</span>`}</div>
+                  ${hand.length ? `<span class="mini-cup">${cupSvg(72)}</span>` : ""}
+                </div>
+                <div class="note">${!play && i === rev.loser ? "loses a die" : ""}</div>
+              </div>`).join("")}
+          </div>
+          <div class="stamp ${rev.bidTrue ? "true" : "liar"}" id="stamp" ${play ? "hidden" : ""} role="status">${rev.bidTrue ? "TRUE" : "LIAR!"}</div>
+          <p class="verdict" id="verdict">${play ? "" : verdictText(v, rev)}</p>
         </div>
-
-        <div class="felt-card">
-          <h2>Every Cup Revealed</h2>
-          ${(rev.dice || []).map((hand, i) => `
-            <div class="rev-row ${i === rev.loser ? "loser" : ""}">
-              <strong>${esc(pname(i))}${i === rev.loser ? " (−1)" : ""}</strong>
-              <div class="dice-row" style="margin:0;justify-content:flex-end">
-                ${hand.length ? hand.map(d => {
-                  const hit = d === targetFace || (options.onesWild && d === 1);
-                  return dieSvg(d, "sm" + (hit ? " hit" : ""));
-                }).join("") : `<span class="small muted">Out</span>`}
-              </div>
-            </div>`).join("")}
-        </div>
-
-        <button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>
-      `;
-      document.getElementById("btnNext").onclick = () => {
-        if (isOver && game) { game.restart(); if (!game.isRoom) { saveLocal(); gateFor = 0; render(); } }
-        else doAct(0, { type: "next" });
-      };
+        <button class="full" id="btnNext">Next Round</button></div>`;
+      document.getElementById("btnNext").onclick = () => { revealPlayed = key; revealRun++; doAct(0, { type: "next" }); };
+      if (play) runReveal(v, rev, key, hit, lostIdx);
+      return;
     }
+
+    if (v.phase === "over") {
+      const w = v.winner, rev = v.reveal;
+      const sparks = Array.from({ length: 12 }, (_, i) => `<span class="spark" style="left:${8 + (i * 37) % 84}%;top:${(i * 23) % 60}%;--d:${(i * .27).toFixed(2)}s"></span>`).join("");
+      $app.innerHTML = `<div class="screen-play screen-enter">
+        <div class="felt-card table center">
+          <span class="pill">Last cup standing</span>
+          <div class="podium"><span class="glow"></span>${RM() ? "" : sparks}
+            <span class="cup-big">${cupSvg(150)}</span>
+            <div class="pedestal"><span class="plate">${esc(pname(w))}</span></div>
+          </div>
+          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:16px 0 4px">${esc(pname(w))} wins the table!</h2>
+          ${rev && v.bid ? `<p class="muted small" style="margin:0">Last call: ${v.bid.qty} × ${v.bid.face}s, the table held ${rev.counted}.</p>` : ""}
+        </div>
+        ${renderPlayersStrip(v)}
+        <button class="full" id="btnNext">Play Again</button></div>`;
+      if (!document.body.dataset.cheered || document.body.dataset.cheered !== String(revealRun)) { document.body.dataset.cheered = String(revealRun); sfx.win(); KIT.buzz([20, 40, 20, 40, 60]);
+        if (!RM()) setTimeout(() => { const c = $app.querySelector(".cup-big"); if (!c) return; const r = c.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 20, ["#F4D58D", "#FFF4DF", "#C9A050", "#FF9F6B"], { count: 90 }); }, 500); }
+      document.getElementById("btnNext").onclick = () => { if (game) { game.restart(); if (!game.isRoom) { saveLocal(); gateFor = 0; render(); } } else if (fixtureMode) loadFixture("rolling"); };
+    }
+  }
+  function verdictText(v, rev) {
+    const pname = i => names[i] || ("Player " + (i + 1));
+    return v.bid ? `Bid ${v.bid.qty} × ${v.bid.face}s, the table held <strong>${rev.counted}</strong>. <strong>${esc(pname(rev.loser))}</strong> loses a die.` : "";
+  }
+  /* lift every cup in turn, light the matching dice one by one while the counter counts, stamp the verdict, roll the lost die away */
+  async function runReveal(v, rev, key, hit, lostIdx) {
+    const run = ++revealRun, alive = () => run === revealRun && document.getElementById("countN");
+    document.body.classList.add("dimmed"); sfx.call();
+    await wait(350);
+    const seats = [...$app.querySelectorAll(".seat")];
+    for (const st of seats) { if (!alive()) return; st.classList.add("up"); sfx.lift(); await wait(120); }
+    await wait(380);
+    let n = 0; const cnt = document.getElementById("countN"), box = document.getElementById("counter"); $app.querySelector(".rev-stage").classList.add("counting");
+    for (const st of seats) for (const d of st.querySelectorAll(".die-svg[data-hit='1']")) {
+      if (!alive()) return; d.classList.add("lit"); n++; cnt.textContent = n; box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump"); sfx.count(n); KIT.buzz(6); await wait(170);
+    }
+    await wait(350); if (!alive()) return;
+    const stamp = document.getElementById("stamp"); stamp.hidden = false; stamp.classList.add("show"); if (rev.bidTrue) sfx.trueBid(); else sfx.liar(); KIT.buzz([40, 30, 40]);
+    document.body.classList.remove("dimmed");
+    await wait(700); if (!alive()) return;
+    const ls = seats[rev.loser]; if (ls) { ls.classList.add("loser"); const hand = rev.dice[rev.loser] || [], d = ls.querySelector(`.die-svg[data-k='${lostIdx(hand)}']`); if (d) { d.classList.add("lost"); sfx.lost(); KIT.buzz(20); } ls.querySelector(".note").textContent = "loses a die"; }
+    document.getElementById("verdict").innerHTML = verdictText(v, rev);
+    revealPlayed = key;
   }
 
   function render() {
@@ -878,6 +1097,7 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
@@ -886,11 +1106,19 @@ label.fld { display: block; font-size: 13px; color: var(--brass-dim); margin-bot
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.bid();
+  };
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = !prefs.vibrate;
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); KIT.buzz(12);
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
   document.getElementById("btnRestart").onclick = () => {
     clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
