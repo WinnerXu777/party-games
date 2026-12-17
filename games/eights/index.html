@@ -504,6 +504,94 @@ select {
   border-bottom: 2px dashed var(--chrome-mid);
 }
 
+/* ---- the booth: formica top with a chrome edge ---- */
+.booth-table {
+  position: relative;
+  border: 7px solid transparent;
+  background:
+    radial-gradient(circle at 3px 4px, rgba(218,53,56,.55) 0 1.1px, transparent 1.6px) 0 0 / 23px 19px padding-box,
+    radial-gradient(circle at 9px 12px, rgba(27,35,51,.45) 0 1px, transparent 1.5px) 0 0 / 31px 27px padding-box,
+    radial-gradient(circle at 15px 6px, rgba(42,157,143,.55) 0 1.2px, transparent 1.7px) 0 0 / 37px 29px padding-box,
+    radial-gradient(circle at 20px 18px, rgba(245,183,0,.6) 0 1px, transparent 1.5px) 0 0 / 41px 33px padding-box,
+    radial-gradient(120% 80% at 50% 0%, #FFFFFF, #FBF3DE 70%) padding-box,
+    linear-gradient(180deg, #FFFFFF 0%, #C7D1DC 30%, #8B97A8 50%, #E9EEF3 70%, #7E8A9B 100%) border-box;
+  box-shadow: 0 0 0 2.5px var(--ink), 0 7px 0 var(--ink), var(--shadow);
+  padding: 14px 12px 12px;
+}
+.napkins { position: absolute; top: -26px; right: 10px; width: 46px; height: 52px; pointer-events: none; transform: rotate(6deg); filter: drop-shadow(2px 3px 0 rgba(27,35,51,.35)); }
+.dir-bar { border-width: 2.5px; box-shadow: 0 3px 0 var(--ink); }
+.dir-arrow { display: inline-block; width: 22px; height: 22px; vertical-align: -5px; transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+.dir-arrow.ccw { transform: scaleX(-1); }
+.dir-arrow.spin { animation: dirSpin .7s cubic-bezier(.3,1.3,.5,1); }
+@keyframes dirSpin { from { transform: rotate(-360deg) scale(1.5); } }
+.p-booth { position: relative; border-width: 2.5px; box-shadow: 0 3px 0 var(--ink); transition: background .2s, border-color .2s; }
+.p-booth .pname { font-family: "Righteous", sans-serif; font-weight: 400; }
+.p-booth.skipped { animation: boothShake .5s; }
+@keyframes boothShake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.p-booth.win { background: #1B2333; color: #FFF; border-color: #FF4D6D; animation: neon 2.2s linear infinite; }
+.p-booth.win .pmeta { color: #B8F0DE; }
+@keyframes neon { 0%, 18%, 22%, 25%, 53%, 57%, 100% { box-shadow: 0 0 6px #FF4D6D, 0 0 18px #FF4D6D, inset 0 0 8px rgba(255,77,109,.6); text-shadow: 0 0 8px #FF8FA3; }
+  20%, 24%, 55% { box-shadow: none; text-shadow: none; } }
+
+.piles-row { border-bottom: 0; padding: 6px 0 4px; margin-bottom: 4px; gap: 26px; }
+.draw-btn { overflow: visible; background: transparent; border: 0; box-shadow: none; width: 78px; height: 112px; }
+.draw-btn .deck-card { position: absolute; inset: 0; border-radius: 12px; border: 2.5px solid var(--ink); overflow: hidden; background: var(--cherry); }
+.draw-btn .deck-card + .deck-card { }
+.draw-btn:disabled { opacity: 1; }
+.draw-btn.can { animation: deckNudge 1.8s ease-in-out infinite; }
+@keyframes deckNudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-4px) rotate(-2deg); } 90% { transform: translateY(0) rotate(1deg); } }
+.discard { position: relative; width: 82px; height: 116px; }
+.discard .under { position: absolute; inset: 0; border-radius: 12px; border: 2.5px solid var(--ink); background: var(--cream); }
+.discard .top-card-wrap { position: absolute; inset: 0; box-shadow: 3px 3px 0 var(--ink); }
+.discard .top-card-wrap.land { animation: land .32s cubic-bezier(.3,1.5,.5,1); }
+@keyframes land { from { transform: scale(1.18) rotate(var(--r0, -10deg)); } }
+.pile-hint { min-height: 22px; text-align: center; font-size: 13.5px; font-weight: 800; color: var(--ink-soft); margin: 6px 0 2px; }
+.pile-hint.warn { color: var(--cherry-dark); animation: hintPop .3s ease-out; }
+@keyframes hintPop { from { transform: scale(1.12); } }
+.fx-badge { position: absolute; left: 50%; top: 50%; z-index: 6; pointer-events: none; font-family: "Righteous", sans-serif; font-size: 30px; color: #fff; background: var(--cherry); border: 3px solid var(--ink); border-radius: 999px; padding: 2px 16px; box-shadow: 0 4px 0 var(--ink); white-space: nowrap; animation: badgeBurst 1.1s cubic-bezier(.3,1.5,.5,1) forwards; }
+.fx-badge.gold { background: var(--gold); color: var(--ink); }
+.fx-badge.spin { animation: badgeSpin 1.1s ease-out forwards; }
+@keyframes badgeBurst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-12deg); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(4deg); } 40% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -80%) scale(1); } }
+@keyframes badgeSpin { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-360deg) scale(.4); } 45% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1.2); } 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+
+.hand-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.hand-head h2 { font-size: 19px; color: var(--ink); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand-scroll { overflow-x: auto; overflow-y: hidden; margin: 0 -12px; padding: 18px 4px 10px; scrollbar-width: thin; isolation: isolate; }
+.hand-row { display: flex; width: max-content; margin: 0 auto; padding-right: 2px; }
+.hand-row .card-btn { width: 64px; height: 94px; min-height: 94px; flex: 0 0 auto; margin-left: -20px; box-shadow: -3px 0 0 rgba(27,35,51,.18), 0 4px 0 var(--ink); }
+.hand-row .card-btn:first-child { margin-left: 0; }
+.card-btn.legal { border-color: var(--ink); transform: translateY(-8px); box-shadow: -3px 0 0 rgba(27,35,51,.18), 0 8px 0 var(--ink), 0 10px 14px rgba(27,35,51,.25); }
+.card-btn.legal:hover:not(:disabled) { transform: translateY(-13px); }
+.card-btn.legal::after { content: ""; position: absolute; left: 50%; top: 3px; width: 0; height: 0; margin-left: -5px; border: 5px solid transparent; border-bottom: 6px solid var(--ink); border-top: 0; }
+.card-btn.dim { opacity: 1; }
+.card-btn.dim::before { content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(184,240,222,.55); pointer-events: none; }
+.card-btn.newcard { animation: flipIn .45s var(--d, 0ms) cubic-bezier(.3,1.2,.5,1) backwards; }
+@keyframes flipIn { 0% { transform: rotateY(90deg) translateY(-20px); } 100% { transform: none; } }
+.card-face { background: radial-gradient(110% 80% at 30% 15%, #FFFFFF, var(--cream) 70%); }
+
+.playbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 0 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, var(--white), var(--chrome-hi)); border-top: 3px solid var(--ink); box-shadow: 0 -6px 18px rgba(27,35,51,.2); }
+.playbar::before { content: ""; display: block; height: 7px; margin: 0 -12px 8px;
+  background-image: linear-gradient(45deg, var(--ink) 25%, transparent 25%), linear-gradient(-45deg, var(--ink) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--ink) 75%), linear-gradient(-45deg, transparent 75%, var(--ink) 75%);
+  background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0; background-color: var(--white); }
+.playbar-in { max-width: 560px; margin: 0 auto; }
+.playbar .action-pair { margin-top: 0; }
+.playbar .wait { text-align: center; font-weight: 800; color: var(--ink-soft); padding: 12px 0; }
+body.has-bar .wrap { padding-bottom: 110px; }
+
+.suit-pick-btn { border: 3px solid var(--ink); background: radial-gradient(120% 90% at 30% 20%, #FFFFFF, #E6ECF2 45%, #AEB9C7 100%); box-shadow: 0 5px 0 var(--ink), inset 0 2px 0 #fff; min-height: 88px; border-radius: 18px; font-family: "Righteous", sans-serif; font-weight: 400; color: var(--ink); }
+.suit-pick-btn svg { width: 40px; height: 40px; }
+.suit-pick-btn.red svg { color: var(--cherry); }
+.suit-pick-btn:not(.red) svg { color: var(--ink); }
+.suit-badge svg, .pile-hint svg, .fx-badge svg { width: 1em; height: 1em; vertical-align: -.12em; }
+.flyer { position: fixed; z-index: 70; width: 68px; height: 98px; margin: -49px 0 0 -34px; border-radius: 11px; border: 2.5px solid var(--ink); background: var(--cream); overflow: hidden; pointer-events: none; box-shadow: 0 8px 16px rgba(27,35,51,.35); }
+.flyer.red { color: var(--cherry); }
+.flyer.back { background: var(--cherry); }
+.round-card .score-fill { transition: width .9s cubic-bezier(.2,.9,.25,1); }
+.screen-enter { animation: enter .24s cubic-bezier(.2,.8,.3,1) backwards; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadein { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -563,6 +651,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="setting-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibe">On</button>
+    </div>
+    <div class="setting-row">
       <span>Reduced Motion</span>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -588,6 +680,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -602,37 +695,36 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     { id: "spades", sym: "♠", label: "Spades", red: false }
   ];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
-
-  // Web Audio SFX (card_deal, card_play, draw_flip, skip_sting, reverse_whoosh, win_jingle)
-  let actx = null;
-  function tone(f, d, type, vol, delay) {
-    if (!prefs.sound) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const t0 = actx.currentTime + (delay || 0);
-      const o = actx.createOscillator();
-      const g = actx.createGain();
-      o.type = type || "triangle";
-      o.frequency.setValueAtTime(f, t0);
-      g.gain.setValueAtTime(vol || 0.08, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-      o.connect(g);
-      g.connect(actx.destination);
-      o.start(t0);
-      o.stop(t0 + d);
-    } catch (e) {}
+  function syncPrefs() {
+    KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
   }
+  syncPrefs();
+  const RM = () => KIT.reduced();
+  const T = KIT.tone, N = KIT.noise;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // jukebox sounds
   const sfx = {
-    card_deal: () => { tone(440, 0.06, "sine", 0.07, 0); tone(554, 0.06, "triangle", 0.06, 0.05); },
-    card_play: () => { tone(523.25, 0.08, "triangle", 0.09, 0); tone(659.25, 0.09, "sine", 0.07, 0.04); },
-    draw_flip: () => { tone(310, 0.07, "sine", 0.07, 0); },
-    skip_sting: () => { tone(392, 0.1, "square", 0.05, 0); tone(261.6, 0.14, "square", 0.05, 0.09); },
-    reverse_whoosh: () => { [330, 440, 587, 440].forEach((f, i) => tone(f, 0.07, "sine", 0.07, i * 0.04)); },
-    win_jingle: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.2, "triangle", 0.09, i * 0.1)); }
+    card_deal: () => { N(.06, .16, 3000, 0, "bandpass", 1500); N(.06, .14, 3000, .08, "bandpass", 1500); },
+    ding: (d) => { T(1318.5, .5, "sine", .07, d || 0); T(1975.5, .35, "sine", .035, (d || 0) + .005); T(659, .12, "triangle", .04, d || 0); },
+    card_play: (d) => { N(.07, .25, 1800, d || 0, "lowpass", 200); sfx.ding((d || 0) + .03); },
+    draw_flip: (d) => { N(.12, .14, 2600, d || 0, "bandpass", 900); },
+    buzzer: () => { T(110, .28, "sawtooth", .07); T(116, .28, "square", .03); },
+    skip_sting: () => { T(784, .09, "square", .05); T(523, .14, "square", .05, .09); },
+    plus_two: () => { T(587, .08, "square", .05); T(880, .12, "square", .05, .08); },
+    reverse_whoosh: () => { N(.4, .2, 600, 0, "bandpass", 3000); [330, 440, 587, 440].forEach((f, i) => T(f, .07, "sine", .06, i * .05)); },
+    win_jingle: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => T(f, .22, "triangle", .085, i * .1)); N(.6, .06, 5000, .5, "highpass", 3000); }
   };
+  const SUIT_PATH = {
+    hearts: '<path d="M12 21.2C7.4 17.6 2.6 14 2.6 9.1 2.6 6.1 4.9 3.9 7.6 3.9c1.9 0 3.4 1 4.4 2.6 1-1.6 2.5-2.6 4.4-2.6 2.7 0 5 2.2 5 5.2 0 4.9-4.8 8.5-9.4 12.1z" fill="currentColor"/>',
+    diamonds: '<path d="M12 1.8 20.4 12 12 22.2 3.6 12z" fill="currentColor"/>',
+    clubs: '<circle cx="12" cy="7" r="4.3" fill="currentColor"/><circle cx="6.8" cy="13.3" r="4.3" fill="currentColor"/><circle cx="17.2" cy="13.3" r="4.3" fill="currentColor"/><path d="M11 12h2l1.6 9.4H9.4z" fill="currentColor"/>',
+    spades: '<path d="M12 2C9.5 6.4 3.2 9.2 3.2 14a4.6 4.6 0 0 0 7.8 3.2L9.6 21.6h4.8L13 17.2a4.6 4.6 0 0 0 7.8-3.2C20.8 9.2 14.5 6.4 12 2z" fill="currentColor"/>'
+  };
+  const suitSvg = id => `<svg viewBox="0 0 24 24" aria-hidden="true">${SUIT_PATH[id] || SUIT_PATH.spades}</svg>`;
 
   let game = null;
   let names = ["Peggy", "Buddy", "Ruby", "Jukebox Bot"];
@@ -644,6 +736,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let gateFor = null;
   let pendingEightIndex = null;
+  let viewer = null;
+  let busy = false, botsRunning = false;
+  let hint = "";
+  let lastScreen = "";
   const roomMode = new URLSearchParams(location.search).has("room");
   const inGameRoom = () => roomMode && game && game.isRoom;
 
@@ -725,7 +821,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!game) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function getActiveView() {
     if (fixtureMode) return fixtureData;
@@ -733,67 +829,130 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "playing" || pub.phase === "suitPick") {
-      const p = gateFor != null ? gateFor : (typeof pub.turn === "number" ? pub.turn : 0);
+      const t = typeof pub.turn === "number" ? pub.turn : 0;
+      const p = gateFor != null ? gateFor : (bots[t] ? viewerIdx() : t);
+      if (!bots[p]) viewer = p;
       return game.view(p);
     }
     return pub;
   }
 
-  function maybeStepBots() {
-    if (!game || fixtureMode) return;
-    let safety = 12;
-    while (safety-- > 0) {
+  function viewerIdx() { return viewer != null && !bots[viewer] ? viewer : Math.max(0, bots.findIndex(b => !b)); }
+  const humanCount = () => bots.filter(b => !b).length;
+  const live = v => v.phase === "playing" || v.phase === "suitPick";
+
+  // bots take their turns one at a time so their plays can be seen
+  async function runBots() {
+    if (botsRunning || !game || inGameRoom() || typeof window.GameEngine.botMove !== "function") return;
+    botsRunning = true;
+    let safety = 400;
+    while (game && safety-- > 0) {
       const pub = game.view(null);
-      if (pub.phase !== "playing" && pub.phase !== "suitPick") break;
-      const t = pub.turn;
-      if (!bots[t] || typeof window.GameEngine.botMove !== "function") break;
+      if (!live(pub) || !bots[pub.turn]) break;
+      await wait(RM() ? 250 : 820);
+      if (!game || botsRunning !== true) break;
+      const t = game.view(null).turn;
+      if (!bots[t]) break;
+      let ev;
       try {
-        const move = window.GameEngine.botMove(game.state, t);
-        if (!move) break;
-        game.act(t, move);
-        saveLocal();
+        const mv = window.GameEngine.botMove(game.state, t);
+        if (!mv) break;
+        ev = game.act(t, mv); saveLocal();
       } catch (e) { break; }
+      handleEvents(ev);
+      render(ev);
     }
+    botsRunning = false;
+    if (!game) return;
+    const pub = game.view(null);
+    if (live(pub) && !bots[pub.turn] && humanCount() > 1 && pub.turn !== viewer) gateFor = pub.turn;
+    render();
   }
 
   function handleEvents(events) {
     (events || []).forEach(ev => {
-      if (ev.type === "played") sfx.card_play();
+      if (ev.type === "played") { sfx.card_play(); KIT.buzz(10); }
       if (ev.type === "drew") sfx.draw_flip();
-      if (ev.type === "skipped") sfx.skip_sting();
+      if (ev.type === "skipped") { sfx.skip_sting(); KIT.buzz([20, 30, 20]); }
       if (ev.type === "reversed") sfx.reverse_whoosh();
-      if (ev.type === "roundOver" || ev.type === "gameOver") sfx.win_jingle();
+      if (ev.type === "played" && ev.card && ev.card.rank === "2" && options.houseCards) sfx.plus_two();
+      if (ev.type === "roundOver" || ev.type === "gameOver") { sfx.win_jingle(); KIT.buzz([30, 50, 30, 50, 90]); }
     });
   }
 
-  function doAct(p, action) {
+  function makeFlyer(x, y, card, back) {
+    const f = document.createElement("div");
+    const nc = card ? normCard(card) : null;
+    f.className = "flyer" + (back ? " back" : "") + (nc && suitInfo(nc.suit).red ? " red" : "");
+    f.setAttribute("aria-hidden", "true");
+    f.innerHTML = back ? dinerCardBackSvg() : cardFaceHtml(nc, true);
+    f.style.left = x + "px"; f.style.top = y + "px"; document.body.appendChild(f);
+    return f;
+  }
+  const mid = r => [r.left + r.width / 2, r.top + r.height / 2];
+  // a card from my hand flies to the discard pile
+  function flyToDiscard(fromEl, card, done) {
+    const pile = $app.querySelector(".discard");
+    if (!fromEl || !pile || RM()) { done(); return; }
+    const [x, y] = mid(fromEl.getBoundingClientRect()), [x2, y2] = mid(pile.getBoundingClientRect());
+    const f = makeFlyer(x, y, card), rot = (Math.random() - .5) * 24;
+    fromEl.style.visibility = "hidden";
+    f.animate([{ transform: "none" }, { transform: `translate(${(x2 - x) * .5}px,${(y2 - y) * .5 - 50}px) rotate(${rot * .5}deg) scale(1.1)`, offset: .5 }, { transform: `translate(${x2 - x}px,${y2 - y}px) rotate(${rot}deg) scale(1.2)` }],
+      { duration: 360, easing: "cubic-bezier(.4,.1,.3,1)", fill: "forwards" }).onfinish = () => { done(); setTimeout(() => f.remove(), 30); };
+  }
+  // backs slide out of the deck toward the hand
+  function flyFromDeck(n, toEl, done) {
+    const deck = $app.querySelector(".draw-btn");
+    if (!deck || !toEl || RM() || !n) { done(); return; }
+    const [x, y] = mid(deck.getBoundingClientRect()), tr = toEl.getBoundingClientRect();
+    const x2 = Math.min(tr.right - 40, tr.left + tr.width / 2 + 60), y2 = tr.top + tr.height / 2;
+    const k = Math.min(n, 6);
+    for (let i = 0; i < k; i++) {
+      const f = makeFlyer(x, y, null, true);
+      f.animate([{ transform: "none" }, { transform: `translate(${x2 - x + i * 8}px,${y2 - y}px) rotate(${6 - i * 3}deg)` }], { duration: 340, delay: i * 90, easing: "cubic-bezier(.3,.6,.3,1)", fill: "both" }).onfinish = () => f.remove();
+      sfx.draw_flip(i * .09);
+    }
+    setTimeout(done, 340 + (k - 1) * 90);
+  }
+
+  function doAct(p, action, fromEl) {
     showErr("");
-    if (inGameRoom()) { game.act(game.me, action); return; }
+    if (busy) return;
+    hint = "";
+    if (inGameRoom()) {
+      if (action.type === "play" && fromEl) { const c = (game.view().hand || [])[action.cardIndex]; busy = true; flyToDiscard(fromEl, c, () => { busy = false; }); }
+      game.act(game.me, action); return;
+    }
     if (fixtureMode) {
-      if (action.type === "play") sfx.card_play();
-      else if (action.type === "draw") sfx.draw_flip();
-      else sfx.card_deal();
-      const idx = PHASES.indexOf(fixturePhase);
-      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      const go = () => { const idx = PHASES.indexOf(fixturePhase); loadFixture(PHASES[(idx + 1) % PHASES.length]); };
+      if (action.type === "play") { sfx.card_play(); go(); }
+      else if (action.type === "draw") { sfx.draw_flip(); go(); }
+      else { sfx.card_deal(); go(); }
       return;
     }
-    try {
-      const prev = game.view(null);
-      const events = game.act(p, action);
-      saveLocal();
-      handleEvents(events);
-      maybeStepBots();
-      const next = game.view(null);
-      const humanCount = bots.filter(b => !b).length;
-      if ((next.phase === "playing" || next.phase === "suitPick") && humanCount > 1 && (next.phase !== prev.phase || next.turn !== p)) {
-        gateFor = typeof next.turn === "number" ? next.turn : 0;
-      } else {
-        gateFor = null;
-      }
-      render();
-    } catch (e) {
-      showErr(e && e.message ? e.message : "That play is not legal.");
+    const prev = game.view(null);
+    const card = action.type === "play" && prev.phase === "playing" ? (game.view(p).hand || [])[action.cardIndex] : null;
+    let events;
+    try { events = game.act(p, action); }
+    catch (e) {
+      hint = e && e.message ? e.message : "That play is not legal.";
+      sfx.buzzer(); KIT.buzz([40, 30, 40]);
+      render(); return;
     }
+    saveLocal();
+    const finish = () => {
+      busy = false;
+      handleEvents(events);
+      const next = game.view(null);
+      if (live(next) && bots[next.turn]) { gateFor = null; render(events); runBots(); return; }
+      if (live(next) && humanCount() > 1 && (next.turn !== viewer || next.phase !== prev.phase && prev.phase === "roundOver")) gateFor = next.turn;
+      else gateFor = null;
+      render(events);
+    };
+    const drew = events.find(e => e.type === "drew");
+    if (card && fromEl) { busy = true; flyToDiscard(fromEl, card, finish); }
+    else if (drew) { busy = true; flyFromDeck(drew.n || 1, $app.querySelector(".hand-scroll"), finish); }
+    else finish();
   }
 
   async function loadFixture(phase) {
@@ -803,7 +962,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const r = await fetch("./fixtures/" + phase + ".json");
       fixtureData = await r.json();
       gateFor = null;
-      render();
+      render(phase === "over" || phase === "roundOver" ? [{ type: "roundOver", winner: fixtureData.roundWinner }] : null);
     } catch (e) {
       showErr("Could not load ./fixtures/" + phase + ".json");
     }
@@ -830,22 +989,34 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     };
   }
 
-  function renderPlayersStrip(v) {
+  function renderPlayersStrip(v, opts) {
+    opts = opts || {};
     const counts = v.handCounts || names.map(() => 0);
     const scores = v.scores || counts.map(() => 0);
-    const dir = v.direction === -1 ? "↺ Counter-clockwise" : "↻ Clockwise";
+    const ccw = v.direction === -1;
     return `
       <div class="dir-bar">
-        <span>Direction: <strong>${dir}</strong></span>
+        <span><svg class="dir-arrow ${ccw ? "ccw" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 2.5v5h-5" fill="none" stroke="var(--cherry)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>${ccw ? "Counter-clockwise" : "Clockwise"}</strong></span>
         <span>Target: <strong>${options.targetScore} pts</strong></span>
       </div>
       <div class="players-strip">
         ${counts.map((c, i) => `
-          <div class="p-booth ${i === v.turn ? "active" : ""}">
+          <div class="p-booth ${i === v.turn && live(v) ? "active" : ""} ${opts.win === i ? "win" : ""}" data-booth="${i}">
             <div class="pname">${bots[i] ? "🤖 " : ""}${esc(pname(i))}</div>
-            <div class="pmeta">${c} cards • <strong>${scores[i] || 0} pts</strong></div>
+            <div class="pmeta">${c} ${c === 1 ? "card" : "cards"} • <strong>${scores[i] || 0} pts</strong></div>
           </div>`).join("")}
       </div>`;
+  }
+  function napkinSvg() {
+    return `<svg class="napkins" viewBox="0 0 46 52" aria-hidden="true">
+      <rect x="6" y="2" width="34" height="14" rx="2" fill="#FFFFFF" stroke="#1B2333" stroke-width="2"/>
+      <path d="M10 2 v14 M16 2 v14 M22 2 v14 M28 2 v14 M34 2 v14" stroke="#C7D1DC" stroke-width="1"/>
+      <rect x="2" y="12" width="42" height="36" rx="6" fill="url(#chromeG)" stroke="#1B2333" stroke-width="2.5"/>
+      <rect x="9" y="20" width="28" height="18" rx="3" fill="#da3538" stroke="#1B2333" stroke-width="2"/>
+      <text x="23" y="33" text-anchor="middle" font-family="Righteous, sans-serif" font-size="10" fill="#fff">EAT</text>
+      <defs><linearGradient id="chromeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#C7D1DC"/><stop offset=".55" stop-color="#8B97A8"/><stop offset="1" stop-color="#E9EEF3"/></linearGradient></defs>
+    </svg>`;
   }
 
   function openSuitModal(cardIdx, me) {
@@ -853,18 +1024,20 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const grid = document.getElementById("suitModalGrid");
     grid.innerHTML = SUITS.map(s => `
       <button class="suit-pick-btn ${s.red ? "red" : ""}" data-suit="${s.id}">
-        <span class="big-sym">${s.sym}</span>
+        ${suitSvg(s.id)}
         <span>${s.label}</span>
       </button>`).join("");
     grid.querySelectorAll("[data-suit]").forEach(b => {
       b.onclick = () => {
         const chosen = b.dataset.suit;
         closeSheet("suitModal");
-        doAct(me, { type: "play", cardIndex: pendingEightIndex, suit: chosen });
+        const from = $app.querySelector(`[data-card="${pendingEightIndex}"]`);
+        doAct(me, { type: "play", cardIndex: pendingEightIndex, suit: chosen }, from);
         pendingEightIndex = null;
       };
     });
     openSheet("suitModal");
+    const f = grid.querySelector("button"); f && f.focus();
   }
 
   function renderSetup() {
@@ -954,10 +1127,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         });
         saveLocal();
         sfx.card_deal();
-        maybeStepBots();
-        const humanCount = bots.filter(b => !b).length;
+        viewer = bots.findIndex(b => !b);
         const pub = game.view(null);
-        gateFor = humanCount > 1 ? (typeof pub.turn === "number" ? pub.turn : 0) : null;
+        if (bots[pub.turn]) { gateFor = null; render(); runBots(); return; }
+        gateFor = humanCount() > 1 ? (typeof pub.turn === "number" ? pub.turn : 0) : null;
         render();
       } catch (e) { showErr(e.message); }
     };
@@ -976,93 +1149,161 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <p class="muted" style="margin:0 0 20px">Hands stay hidden while switching seats.</p>
         <button class="full" id="btnUnlock">I'm ${esc(who)} — Show My Hand</button>
       </div>`;
-    document.getElementById("btnUnlock").onclick = () => { sfx.card_deal(); gateFor = null; render(); };
+    document.getElementById("btnUnlock").onclick = () => { sfx.card_deal(); viewer = playerIdx; gateFor = null; render(); };
   }
 
-  function renderView(v) {
+  function renderView(v, events) {
+    events = events || [];
+    const has = t => events.find(e => e.type === t);
     const room = inGameRoom();
+    document.body.classList.remove("has-bar");
     if (room && v.options) Object.assign(options, v.options);
-    if (!room && gateFor != null && (v.phase === "playing" || v.phase === "suitPick")) {
+    if (!room && gateFor != null && live(v)) {
       renderGate(gateFor);
       return;
     }
 
-    $pill.textContent = v.phase === "suitPick" ? "Wild Suit" : (v.phase === "roundOver" ? "Round End" : v.phase);
+    $pill.textContent = v.phase === "suitPick" ? "Wild Suit" : (v.phase === "roundOver" ? "Round End" : v.phase === "over" ? "Champion" : "Playing");
 
-    if (v.phase === "playing") {
-      const me = room ? v.me : (typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0));
-      const myTurn = !room || v.turn === v.me;
+    if (v.phase === "playing" || (v.phase === "suitPick" && v.turn !== v.me)) {
+      const me = typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 0);
+      const myTurn = v.phase === "playing" && v.turn === me;
       const hand = v.hand || [];
-      const legalSet = new Set(v.legal || []);
+      const legalSet = new Set(myTurn ? (v.legal || []) : []);
       const top = normCard(v.top);
       const topSuit = suitInfo(top.suit);
       const chosen = v.chosenSuit ? suitInfo(v.chosenSuit) : null;
+      const canDraw = myTurn && (v.canDraw != null ? v.canDraw : legalSet.size === 0);
+      const canPass = myTurn && (v.canPass != null ? v.canPass : false);
+      const deckN = v.drawPile != null ? v.drawPile : 0;
+      const layers = deckN > 20 ? 4 : deckN > 8 ? 3 : deckN > 0 ? 2 : 0;
+      const rnd = KIT.seeded((top.rank.charCodeAt(0) || 1) * 31 + (top.suit.length * 7) + (v.handCounts || []).reduce((a, b) => a + b, 0));
+      const r0 = (rnd() - .5) * 14, u1 = (rnd() - .5) * 18, u2 = (rnd() - .5) * 18;
+      let hintHtml;
+      if (hint) hintHtml = `<div class="pile-hint warn" role="status">${esc(hint)}</div>`;
+      else if (v.phase === "suitPick") hintHtml = `<div class="pile-hint">${esc(pname(v.turn))} is picking a suit…</div>`;
+      else if (!myTurn) hintHtml = `<div class="pile-hint">${esc(pname(v.turn))}'s turn</div>`;
+      else if (v.penaltyPending > 0) hintHtml = `<div class="pile-hint warn">Play a 2 to pass it on, or draw ${v.penaltyPending}</div>`;
+      else if (legalSet.size) hintHtml = `<div class="pile-hint">Tap a lifted card to play it</div>`;
+      else if (canDraw) hintHtml = `<div class="pile-hint">No match. Draw from the deck</div>`;
+      else hintHtml = `<div class="pile-hint">Nothing to play. Pass your turn</div>`;
 
       $app.innerHTML = `
         ${renderPlayersStrip(v)}
         <div class="booth-table">
-          ${v.penaltyPending > 0 ? `<div class="center"><span class="penalty-badge">Draw Penalty Pending: +${v.penaltyPending} cards!</span></div>` : ""}
-
+          ${napkinSvg()}
           <div class="piles-row">
             <div class="pile-col">
-              <button class="draw-btn" id="btnDrawPile" aria-label="Draw a card (${v.drawPile || 0} left)">
-                ${dinerCardBackSvg()}
+              <button class="draw-btn ${canDraw ? "can" : ""}" id="btnDrawPile" aria-label="Draw a card (${deckN} left)" ${canDraw ? "" : "disabled"}>
+                ${Array.from({ length: layers }, (_, i) => `<span class="deck-card" style="transform:translate(${(layers - 1 - i) * 2.5}px,${(layers - 1 - i) * 2.5}px)">${i === layers - 1 ? dinerCardBackSvg() : ""}</span>`).join("")}
               </button>
-              <span class="small muted">Deck: <strong>${v.drawPile != null ? v.drawPile : 0}</strong></span>
+              <span class="small muted">Deck: <strong>${deckN}</strong></span>
             </div>
             <div class="pile-col">
-              <div class="top-card-wrap ${topSuit.red ? "red" : ""}" aria-label="Top discard: ${esc(top.rank)} of ${esc(topSuit.label)}">
-                ${cardFaceHtml(top, true)}
+              <div class="discard">
+                <div class="under" style="transform:rotate(${u1.toFixed(1)}deg)"></div>
+                <div class="under" style="transform:rotate(${u2.toFixed(1)}deg)"></div>
+                <div class="top-card-wrap ${topSuit.red ? "red" : ""}" style="transform:rotate(${r0.toFixed(1)}deg)" aria-label="Top discard: ${esc(top.rank)} of ${esc(topSuit.label)}">
+                  ${cardFaceHtml(top, true)}
+                </div>
               </div>
               ${chosen
-                ? `<span class="suit-badge">Suit: ${chosen.sym} ${chosen.label}</span>`
+                ? `<span class="suit-badge ${chosen.red ? "red" : ""}">Suit: ${suitSvg(chosen.id)} ${chosen.label}</span>`
                 : `<span class="small muted">Match ${topSuit.sym} or ${esc(top.rank)}</span>`}
             </div>
           </div>
+          ${hintHtml}
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h2 style="margin:0;color:var(--ink)">${room ? "Your hand" : esc(pname(me)) + "'s Hand"}</h2>
-            <span class="small muted">${myTurn ? legalSet.size + " playable" : "Waiting for " + esc(pname(v.turn))}</span>
+          <div class="hand-head">
+            <h2>${room ? "Your hand" : esc(pname(me)) + "'s hand"}</h2>
+            <span class="small muted">${hand.length} cards${myTurn ? ` • <strong style="color:var(--ink)">${legalSet.size} playable</strong>` : ""}</span>
           </div>
-
-          <div class="hand-fan" role="group" aria-label="Your cards">
-            ${hand.map((c, idx) => {
-              const nc = normCard(c);
-              const si = suitInfo(nc.suit);
-              const isLegal = myTurn && (legalSet.size === 0 || legalSet.has(idx));
-              return `<button class="card-btn ${si.red ? "red" : ""} ${legalSet.has(idx) ? "legal" : (legalSet.size || !myTurn ? "dim" : "")}" ${myTurn ? "" : "disabled"} data-card="${idx}" aria-label="${esc(nc.rank)} of ${si.label}${isLegal ? ", playable" : ""}">
-                ${cardFaceHtml(nc, true)}
-              </button>`;
-            }).join("")}
+          <div class="hand-scroll">
+            <div class="hand-row" role="group" aria-label="Your cards">
+              ${hand.map((c, idx) => {
+                const nc = normCard(c);
+                const si = suitInfo(nc.suit);
+                const ok = legalSet.has(idx);
+                return `<button class="card-btn ${si.red ? "red" : ""} ${ok ? "legal" : (myTurn && legalSet.size ? "dim" : "")}" ${myTurn ? "" : "disabled"} data-card="${idx}" style="z-index:${idx + 1}" aria-label="${esc(nc.rank)} of ${si.label}${ok ? ", playable" : ""}">
+                  ${cardFaceHtml(nc, true)}
+                </button>`;
+              }).join("")}
+            </div>
           </div>
-
+        </div>
+        <div class="playbar"><div class="playbar-in">
           ${myTurn ? `<div class="action-pair">
-            <button class="chrome" id="btnDraw">${v.penaltyPending > 0 ? "Draw " + v.penaltyPending : "Draw Card"}</button>
-            <button class="ghost" id="btnPass">Pass Turn</button>
-          </div>` : ""}
-        </div>`;
+            <button class="chrome" id="btnDraw" ${canDraw ? "" : "aria-disabled=\"true\""}>${v.penaltyPending > 0 ? "Draw " + v.penaltyPending : "Draw Card"}</button>
+            <button class="ghost" id="btnPass" ${canPass ? "" : "aria-disabled=\"true\""}>Pass Turn</button>
+          </div>` : `<div class="wait">${v.phase === "suitPick" ? esc(pname(v.turn)) + " is picking a suit…" : "Waiting for " + esc(pname(v.turn)) + "…"}</div>`}
+        </div></div>`;
+      document.body.classList.add("has-bar");
+      $app.querySelectorAll(".playbar [aria-disabled]").forEach(b => { b.style.opacity = ".45"; });
 
       $app.querySelectorAll("[data-card]").forEach(btn => {
         btn.onclick = () => {
+          if (busy) return;
           const i = +btn.dataset.card;
           const nc = normCard(hand[i]);
-          if (nc.rank === "8") openSuitModal(i, me);
-          else doAct(me, { type: "play", cardIndex: i });
+          if (nc.rank === "8" && legalSet.has(i)) openSuitModal(i, me);
+          else doAct(me, { type: "play", cardIndex: i }, btn);
         };
       });
-      document.getElementById("btnDrawPile").onclick = () => { if (myTurn) doAct(me, { type: "draw" }); };
+      const drawFn = () => { if (!myTurn || busy) return; doAct(me, { type: "draw" }); };
+      document.getElementById("btnDrawPile").onclick = drawFn;
       const bd = document.getElementById("btnDraw"), bp = document.getElementById("btnPass");
-      if (bd) bd.onclick = () => doAct(me, { type: "draw" });
-      if (bp) bp.onclick = () => doAct(me, { type: "pass" });
+      if (bd) bd.onclick = drawFn;
+      if (bp) bp.onclick = () => { if (!busy) doAct(me, { type: "pass" }); };
+      hint = "";
+
+      /* motion for what just happened */
+      const reduced = RM();
+      const pile = $app.querySelector(".discard"), topEl = $app.querySelector(".top-card-wrap");
+      const played = has("played");
+      if (played && topEl) {
+        topEl.style.setProperty("--r0", (r0 - 14) + "deg");
+        topEl.classList.add("land");
+        // someone else's card flies in from their booth
+        if (played.player !== me && !reduced) {
+          const booth = $app.querySelector(`[data-booth="${played.player}"]`);
+          if (booth) {
+            const [x, y] = mid(booth.getBoundingClientRect()), [x2, y2] = mid(pile.getBoundingClientRect());
+            const f = makeFlyer(x, y, played.card);
+            topEl.style.opacity = "0";
+            f.animate([{ transform: "scale(.5)" }, { transform: `translate(${x2 - x}px,${y2 - y}px) rotate(${r0}deg) scale(1.2)` }], { duration: 420, easing: "cubic-bezier(.4,.1,.3,1)" })
+              .onfinish = () => { f.remove(); topEl.style.opacity = ""; topEl.classList.remove("land"); void topEl.offsetWidth; topEl.classList.add("land"); };
+          }
+        }
+      }
+      const badge = (html, cls) => { if (!pile) return; const b = document.createElement("div"); b.className = "fx-badge " + (cls || ""); b.innerHTML = html; pile.appendChild(b); setTimeout(() => b.remove(), 1200); };
+      const delay = played && played.player !== me && !reduced ? 420 : 120;
+      if (played && played.card && played.card.rank === "2" && options.houseCards) setTimeout(() => badge("+2!"), delay);
+      const sk = has("skipped");
+      if (sk && !has("reversed")) setTimeout(() => { badge("SKIP!"); const b = $app.querySelector(`[data-booth="${sk.player}"]`); b && b.classList.add("skipped"); }, delay);
+      if (has("reversed")) setTimeout(() => { badge("⟲", "gold spin"); const a = $app.querySelector(".dir-arrow"); a && a.classList.add("spin"); }, delay);
+      const sc = has("suitChosen");
+      if (sc) setTimeout(() => badge(suitSvg(sc.suit), "gold"), delay + 80);
+      // my drawn cards flip up at the end of the hand
+      const dr = has("drew");
+      if (dr && dr.player === me && myTurn !== undefined) {
+        const cards = [...$app.querySelectorAll(".hand-row .card-btn")].slice(-dr.n);
+        cards.forEach((c, k) => { c.style.setProperty("--d", (k * 90) + "ms"); c.classList.add("newcard"); });
+        const sc2 = $app.querySelector(".hand-scroll"); if (sc2) sc2.scrollLeft = sc2.scrollWidth;
+      } else if (dr && !reduced) {
+        const booth = $app.querySelector(`[data-booth="${dr.player}"]`), deck = $app.querySelector(".draw-btn");
+        if (booth && deck) {
+          const [x, y] = mid(deck.getBoundingClientRect()), [x2, y2] = mid(booth.getBoundingClientRect());
+          for (let i = 0; i < Math.min(dr.n, 5); i++) {
+            const f = makeFlyer(x, y, null, true);
+            f.animate([{ transform: "none" }, { transform: `translate(${x2 - x}px,${y2 - y}px) scale(.4)`, opacity: .3 }], { duration: 380, delay: i * 80, fill: "both" }).onfinish = () => f.remove();
+          }
+        }
+      }
       return;
     }
 
     if (v.phase === "suitPick") {
-      const me = room ? v.me : (typeof v.turn === "number" ? v.turn : 0);
-      if (room && v.turn !== v.me) {
-        $app.innerHTML = `${renderPlayersStrip(v)}<div class="diner-card center"><span class="pill">Crazy Eight!</span><h2 style="font-size:24px;color:var(--ink);margin:10px 0 4px">${esc(pname(v.turn))} is picking a suit</h2></div>`;
-        return;
-      }
+      const me = typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 0);
       $app.innerHTML = `
         ${renderPlayersStrip(v)}
         <div class="diner-card center">
@@ -1072,7 +1313,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="suit-grid">
             ${SUITS.map(s => `
               <button class="suit-pick-btn ${s.red ? "red" : ""}" data-suit="${s.id}">
-                <span class="big-sym">${s.sym}</span>
+                ${suitSvg(s.id)}
                 <span>${s.label}</span>
               </button>`).join("")}
           </div>
@@ -1088,9 +1329,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const scores = v.scores || names.map(() => 0);
       const winIdx = typeof v.winner === "number" ? v.winner : (typeof v.roundWinner === "number" ? v.roundWinner : 0);
       const target = options.targetScore || 100;
+      const fresh = !!(has("roundOver") || has("gameOver"));
 
       $app.innerHTML = `
-        <div class="diner-card center">
+        ${renderPlayersStrip(v, { win: winIdx })}
+        <div class="diner-card center round-card">
+          ${isOver ? jukeboxIconSvg() : ""}
           <span class="pill">${isOver ? "Jukebox Champion!" : "Round Complete!"}</span>
           <h2 style="font-size:clamp(26px,8vw,38px);color:var(--ink);margin:10px 0 6px">
             ${esc(pname(winIdx))} ${isOver ? "Wins the Diner!" : "Takes the Round!"}
@@ -1105,9 +1349,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               return `<div class="score-row">
                 <div class="score-head">
                   <strong>${i === winIdx ? "★ " : ""}${esc(pname(i))}</strong>
-                  <span><strong>${sc}</strong> / ${target} pts</span>
+                  <span><strong data-sc="${i}">${sc}</strong> / ${target} pts</span>
                 </div>
-                <div class="score-bar"><div class="score-fill" style="width:${pct}%"></div></div>
+                <div class="score-bar"><div class="score-fill" data-fill="${i}" style="width:${fresh && i === winIdx && !RM() ? 0 : pct}%"></div></div>
               </div>`;
             }).join("")}
           </div>
@@ -1119,26 +1363,51 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const nb = document.getElementById("btnNext");
       if (nb) nb.onclick = () => {
         if (isOver) {
-          if (game) { game.restart(); saveLocal(); sfx.card_deal(); gateFor = 0; render(); }
+          if (game) { game.restart(); saveLocal(); sfx.card_deal(); viewer = bots.findIndex(b => !b); const pub = game.view(null); if (bots[pub.turn]) { gateFor = null; render(); runBots(); } else { gateFor = humanCount() > 1 ? pub.turn : null; render(); } }
           else { fixtureMode = false; fixtureData = null; render(); }
         } else {
           doAct(typeof v.turn === "number" ? v.turn : 0, { type: "next" });
         }
       };
+      if (fresh) {
+        const ro = has("roundOver");
+        const fill = $app.querySelector(`[data-fill="${winIdx}"]`), num = $app.querySelector(`[data-sc="${winIdx}"]`);
+        const to = scores[winIdx] || 0, from = Math.max(0, to - (ro && ro.points || 0));
+        if (fill) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.min(100, Math.round(to / target * 100)) + "%"; }));
+        if (num) KIT.countUp(num, from, to, RM() ? 1 : 900);
+        setTimeout(() => {
+          const b = $app.querySelector(".p-booth.win");
+          if (!b) return;
+          const r = b.getBoundingClientRect();
+          KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#da3538", "#B8F0DE", "#F5B700", "#FFFFFF", "#1B2333"], { count: isOver ? 140 : 70 });
+        }, 200);
+      }
     }
   }
 
-  function render() {
+  function render(events) {
     renderFixtureBar();
     const v = getActiveView();
-    if (!v) renderSetup();
-    else renderView(v);
+    const screen = !v ? "setup" : (gateFor != null && live(v) && !inGameRoom()) ? "gate" : (live(v) ? "table" : v.phase);
+    if (!v) { document.body.classList.remove("has-bar"); renderSetup(); }
+    else renderView(v, events);
+    if (screen !== lastScreen) KIT.enter($app);
+    lastScreen = screen;
   }
 
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); KIT.buzz(12);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(x => x.classList.remove("open")); });
   document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
@@ -1150,17 +1419,18 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.ding();
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    syncPrefs();
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("btnRestart").onclick = () => {
     if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
-    clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
-    closeSheet("settingsSheet"); render();
+    clearSave(); game = null; botsRunning = "stop"; fixtureMode = false; fixtureData = null; gateFor = null; viewer = null;
+    closeSheet("settingsSheet"); render(); setTimeout(() => { if (botsRunning === "stop") botsRunning = false; }, 900);
   };
 
   if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "eights") {
@@ -1173,13 +1443,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           names = restored.names.slice();
           if (restored.config && Array.isArray(restored.config.bots)) bots = restored.config.bots.slice();
           if (restored.config && restored.config.options) Object.assign(options, restored.config.options);
+          const v0 = restored.view(null);
+          viewer = bots.findIndex(b => !b);
+          if (live(v0) && !bots[v0.turn] && humanCount() > 1) gateFor = v0.turn;
+          if (live(v0) && bots[v0.turn]) setTimeout(runBots, 300);
         }
       }
     } catch (e) {}
   }
 
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "eights" && window.RoomShell &&
-    RoomShell.boot("eights", g => { game = g; names = g.names.slice(); bots = names.map(() => false); g.onError = showErr; g.subscribe(ev => { handleEvents(ev); render(); }); render(); });
+    RoomShell.boot("eights", g => { game = g; names = g.names.slice(); bots = names.map(() => false); g.onError = showErr; g.subscribe(ev => { handleEvents(ev); render(ev); }); render(); });
   if (!inRoom) render();
 })();
 </script>
