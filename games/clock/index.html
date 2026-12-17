@@ -26,7 +26,7 @@
   --shadow: 0 14px 36px rgba(0, 0, 0, .55);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -37,7 +37,7 @@ body {
     var(--bg);
   color: var(--ink);
   font: 600 16px/1.45 "Nunito", system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .swiss {
   font-family: "Oswald", Impact, sans-serif;
@@ -234,31 +234,59 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
 /* Chronograph dial */
 .chrono-wrap {
   position: relative;
-  width: 248px;
-  height: 248px;
+  width: min(272px, 76vw);
+  aspect-ratio: 1;
   margin: 4px auto 16px;
+  --fog: 0;
 }
-.chrono-wrap svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 10px 24px rgba(0,0,0,.6));
+.chrono-wrap > svg { position: relative; width: 100%; height: 100%; display: block; filter: drop-shadow(0 12px 22px rgba(0,0,0,.65)); }
+/* sunburst face under the transparent dial area of the svg */
+.dial-sun {
+  position: absolute; inset: 7%; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255,255,255,.07), transparent 62%),
+    repeating-conic-gradient(from 0deg, #1d232a 0deg 1.2deg, #232a33 1.2deg 2.4deg),
+    #1d232a;
+  box-shadow: inset 0 0 26px rgba(0,0,0,.75);
 }
+.chrono-wrap .hand-g, .chrono-readout { filter: blur(calc(var(--fog) * 3px)); opacity: calc(1 - var(--fog)); }
+/* fog condenses on the glass as the hand disappears */
+.fog {
+  position: absolute; inset: 7%; border-radius: 50%; pointer-events: none;
+  opacity: calc(var(--fog) * .92);
+  background:
+    radial-gradient(circle at 34% 30%, rgba(225,232,238,.34), transparent 42%),
+    radial-gradient(circle at 68% 66%, rgba(205,214,222,.28), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(160,172,184,.2), rgba(120,130,140,.32));
+  backdrop-filter: blur(calc(var(--fog) * 5px));
+  -webkit-backdrop-filter: blur(calc(var(--fog) * 5px));
+}
+/* domed glass: a highlight arc at the top-left and a slow moving reflection */
+.glass {
+  position: absolute; inset: 7%; border-radius: 50%; pointer-events: none; overflow: hidden;
+  background: radial-gradient(120% 90% at 28% 8%, rgba(255,255,255,.12) 0 38%, transparent 39%);
+}
+.glass::after {
+  content: ""; position: absolute; inset: -20%;
+  background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.07) 48%, transparent 54%);
+  animation: sheen 9s ease-in-out infinite alternate;
+}
+@keyframes sheen { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
 .chrono-readout {
   position: absolute;
   left: 50%;
-  top: 64%;
+  top: 66%;
   transform: translate(-50%, -50%);
-  padding: 4px 12px;
-  border-radius: 6px;
-  background: rgba(14, 17, 20, .92);
-  border: 1px solid var(--line);
+  padding: 3px 12px;
+  border-radius: 5px;
+  background: linear-gradient(#0A0C0F, #14181D);
+  border: 1px solid #4A5565;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.8);
   font-family: "Oswald", sans-serif;
-  font-size: 26px;
+  font-size: 24px;
   font-variant-numeric: tabular-nums;
   letter-spacing: .04em;
   color: var(--ink);
-  transition: opacity .35s ease;
 }
 .stealth-badge {
   position: absolute;
@@ -267,33 +295,66 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
   transform: translate(-50%, -50%);
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(230, 57, 70, .16);
+  background: rgba(22, 26, 30, .78);
   border: 1px solid var(--acc);
   color: #FF9BA3;
   font-family: "Oswald", sans-serif;
   font-size: 13px;
   letter-spacing: .14em;
   text-transform: uppercase;
+  white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity .35s ease;
 }
 .stealth-badge.on { opacity: 1; }
+/* closeness arc drawn from the target to the stop */
+.miss-arc { fill: none; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawArc .6s ease-out .1s forwards; }
+@keyframes drawArc { to { stroke-dashoffset: 0; } }
+.bull-ring { fill: none; stroke: var(--gold); stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: bullRing 1s ease-out both; }
+@keyframes bullRing { 0% { transform: scale(.7); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.06); opacity: .85; } }
+.c-good { color: var(--ok); stroke: var(--ok); }
+.c-near { color: #F5A623; stroke: #F5A623; }
+.c-far { color: var(--acc-hi); stroke: var(--acc-hi); }
+.engr { font: 600 8px "Oswald", sans-serif; fill: #2A3038; paint-order: stroke; stroke: rgba(255,255,255,.45); stroke-width: .6px; }
+@property --fog { syntax: "<number>"; inherits: true; initial-value: 0; }
+.chrono-wrap.clearing { transition: --fog .55s ease-out; }
+.chrono-wrap.pressed .crown { transform: translateX(-2px); }
+.crown { transition: transform .08s; }
 
 .result-chip {
   text-align: center;
   padding: 12px 14px;
   border-radius: 10px;
   background: rgba(14, 17, 20, .82);
-  border: 1.5px solid var(--ok);
+  border: 1.5px solid currentColor;
   margin-bottom: 14px;
 }
 .result-chip .big {
   font-family: "Oswald", sans-serif;
-  font-size: 32px;
-  color: var(--ok);
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.result-chip .sub { color: var(--mut); font-size: 14px; }
+.result-chip.bull { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 22px rgba(244,196,48,.3); }
+
+/* closeness scale on each result row: −1 s … target … +1 s */
+.scale { position: relative; height: 14px; margin-top: 7px; border-radius: 7px; background: linear-gradient(90deg, rgba(255,85,99,.22), rgba(245,166,35,.18) 30%, rgba(61,220,151,.25) 45% 55%, rgba(245,166,35,.18) 70%, rgba(255,85,99,.22)); border: 1px solid var(--line); }
+.scale::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; }
+.scale i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: currentColor; border: 2px solid #0E1114; box-shadow: 0 0 0 1px currentColor; }
+.scale i.edge { border-radius: 2px; }
+.attempt-row.res { display: block; }
+.res-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.res-delta { font-family: "Oswald", sans-serif; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.res-delta.bull { color: var(--gold); }
+.slide-in { animation: slideIn .42s cubic-bezier(.2,.9,.3,1.1) both; animation-delay: var(--d, 0s); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-22px); } }
+.screen-enter { animation: rise .3s ease-out both; }
+.screen-enter:has(#btnStart), .screen-enter:has(#btnPreview) { animation-name: fadein; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fadein { from { opacity: 0; } }
 
 /* Roster & results */
 .roster { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 14px; }
@@ -360,7 +421,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   <span class="pill" id="phasePill">Chronometer</span>
   <div class="top-actions">
     <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
-    <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings"></button>
   </div>
 </header>
 
@@ -396,6 +457,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
+      <div><strong>Vibration</strong><div class="small muted">A short buzz when you stop the clock</div></div>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="set-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Respects system setting by default</div></div>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -410,6 +475,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -429,7 +495,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let fixtureMode = false;
   let fixturePhase = null;
   let fixtureData = null;
-  let prefs = { sound: true, reducedMotion: false };
+  const PREF_KEY = "partygames.clock.prefs";
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
+  let lastScreen = "";
 
   // Live stopwatch state
   let swState = "idle"; // 'idle' | 'running' | 'stopped'
@@ -463,6 +538,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const sfx = {
     pusher: () => { clickTone(1100, 0.04, 0.18, "square"); clickTone(520, 0.06, 0.12, "triangle"); },
     tick: () => clickTone(1900, 0.025, 0.09, "sine"),
+    tock: () => clickTone(2600, 0.012, 0.035, "square"),
     stop: () => { clickTone(880, 0.06, 0.18, "triangle"); clickTone(1320, 0.12, 0.14, "sine"); },
     bullseye: () => {
       const c = ctx(); if (!c) return;
@@ -494,7 +570,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearLocal() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
 
   function resetStopwatch() {
@@ -505,40 +581,119 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     swLastTickSec = -1;
   }
 
-  function chronoSvg(targetMs) {
+  // a point on the dial at angle deg (0 = 12 o'clock) and radius r
+  function dialPt(deg, r) { const a = (deg - 90) * Math.PI / 180; return [120 + r * Math.cos(a), 120 + r * Math.sin(a)]; }
+  function arcPath(d1, d2, r) {
+    if (Math.abs(d2 - d1) < .4) d2 = d1 + (d2 >= d1 ? .4 : -.4);
+    const [x1, y1] = dialPt(d1, r), [x2, y2] = dialPt(d2, r);
+    const large = Math.abs(d2 - d1) > 180 ? 1 : 0, sweep = d2 > d1 ? 1 : 0;
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${large} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  }
+  const msDeg = ms => (ms / 1000) * 6;   // one turn = 60 s
+  function closeClass(absMs) { return absMs <= 100 ? "c-good" : absMs <= 500 ? "c-near" : "c-far"; }
+  function fmtSigned(ms) { return (ms >= 0 ? "+" : "−") + (Math.abs(ms) / 1000).toFixed(2) + " s"; }
+
+  // precision subdial: one full turn is ±1 s around the target at the top
+  const SUB = { x: 120, y: 86, r: 30 };
+  function subPt(deg, r) { const a = (deg - 90) * Math.PI / 180; return [SUB.x + r * Math.cos(a), SUB.y + r * Math.sin(a)]; }
+  function subArc(ms, r) {
+    const d = Math.max(-1000, Math.min(1000, ms)) * .1799;
+    const e = Math.abs(d) < .6 ? (d >= 0 ? .6 : -.6) : d;
+    const [x1, y1] = subPt(0, r), [x2, y2] = subPt(e, r);
+    return { d: `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${Math.abs(e) > 180 ? 1 : 0} ${e > 0 ? 1 : 0} ${x2.toFixed(2)} ${y2.toFixed(2)}`, x: x2, y: y2 };
+  }
+  function chronoSvg(targetMs, marks, noHand) {
+    let subTicks = "";
+    for (let i = 0; i < 20; i++) {
+      const maj = i % 5 === 0, [x1, y1] = subPt(i * 18, SUB.r + 2), [x2, y2] = subPt(i * 18, SUB.r - (maj ? 4 : 2));
+      subTicks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${i === 0 ? "#3DDC97" : maj ? "#C3CAD2" : "#5D6978"}" stroke-width="${maj ? 1.2 : .7}"/>`;
+    }
     let ticks = "";
     for (let i = 0; i < 60; i++) {
-      const ang = i * 6;
       const major = i % 5 === 0;
-      const r1 = major ? 92 : 98;
-      const r2 = 106;
-      const stroke = i === 0 ? "#da3642" : major ? "#F2F4F7" : "#5D6978";
-      const w = major ? 2.5 : 1.2;
-      ticks += `<line x1="120" y1="${120 - r1}" x2="120" y2="${120 - r2}" stroke="${stroke}" stroke-width="${w}" transform="rotate(${ang} 120 120)"/>`;
+      const r1 = major ? 91 : 98;
+      const stroke = i === 0 ? "#da3642" : major ? "#F2F4F7" : "#6A7686";
+      ticks += `<line x1="120" y1="${120 - r1}" x2="120" y2="${120 - 106}" stroke="${stroke}" stroke-width="${major ? 2.6 : 1.1}" transform="rotate(${i * 6} 120 120)"/>`;
     }
-    const targetDeg = ((targetMs / 1000) % 60) * 6;
+    // engraved seconds on the bezel
+    let nums = "";
+    for (let i = 5; i <= 60; i += 5) {
+      const [x, y] = dialPt(i * 6, 117.5);
+      nums += `<text x="${x.toFixed(1)}" y="${(y + 2.6).toFixed(1)}" text-anchor="middle" class="engr">${i}</text>`;
+    }
+    const targetDeg = msDeg(targetMs % 60000);
+    const [tx, ty] = dialPt(targetDeg, 102);
     return `
-      <svg viewBox="0 0 240 240" aria-hidden="true">
+      <svg viewBox="-6 -6 252 252" aria-hidden="true">
         <defs>
-          <radialGradient id="dialGrad" cx="50%" cy="42%" r="58%">
-            <stop offset="0%" stop-color="#252C35"/>
-            <stop offset="100%" stop-color="#111418"/>
-          </radialGradient>
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#E9EDF1"/><stop offset=".22" stop-color="#8E98A4"/><stop offset=".45" stop-color="#D5DBE1"/>
+            <stop offset=".62" stop-color="#6C7682"/><stop offset=".82" stop-color="#C3CAD2"/><stop offset="1" stop-color="#59626D"/>
+          </linearGradient>
+          <linearGradient id="steelIn" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#C8CFD6"/><stop offset=".5" stop-color="#5E6874"/><stop offset="1" stop-color="#A9B2BC"/>
+          </linearGradient>
+          <linearGradient id="crownG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1E6EB"/><stop offset=".5" stop-color="#7F8994"/><stop offset="1" stop-color="#C3CAD2"/></linearGradient>
+          <mask id="faceHole"><rect x="-10" y="-10" width="280" height="280" fill="#fff"/><circle cx="120" cy="120" r="108.5" fill="#000"/></mask>
         </defs>
-        <circle cx="120" cy="120" r="115" fill="#2B323B" stroke="#4A5565" stroke-width="3"/>
-        <circle cx="120" cy="120" r="109" fill="url(#dialGrad)" stroke="#161A1E" stroke-width="2"/>
+        <g class="crown">
+          <rect x="233" y="111" width="9" height="18" rx="2" fill="url(#crownG)" stroke="#3B434D" stroke-width=".8"/>
+          ${[114, 117, 120, 123, 126].map(y => `<line x1="234.5" y1="${y}" x2="240.5" y2="${y}" stroke="#4A5565" stroke-width=".7"/>`).join("")}
+          <rect x="228" y="114.5" width="6" height="11" fill="#8E98A4" stroke="#3B434D" stroke-width=".6"/>
+          <rect x="207" y="38" width="12" height="9" rx="2" fill="url(#crownG)" stroke="#3B434D" stroke-width=".6" transform="rotate(45 213 42.5)"/>
+          <rect x="207" y="193" width="12" height="9" rx="2" fill="url(#crownG)" stroke="#3B434D" stroke-width=".6" transform="rotate(-45 213 197.5)"/>
+        </g>
+        <g mask="url(#faceHole)">
+          <circle cx="120" cy="120" r="124" fill="url(#steel)"/>
+          <circle cx="120" cy="120" r="124" fill="none" stroke="#2A3038" stroke-width="1.2"/>
+          <circle cx="120" cy="120" r="111.5" fill="url(#steelIn)"/>
+        </g>
+        ${nums}
+        <circle cx="120" cy="120" r="108.5" fill="none" stroke="#0B0D10" stroke-width="1.6"/>
         ${ticks}
         <polygon points="120,16 115,25 125,25" fill="#da3642"/>
-        <g transform="rotate(${targetDeg} 120 120)" opacity=".75">
-          <polygon points="120,25 116,32 124,32" fill="#3DDC97"/>
+        <g transform="rotate(${targetDeg} 120 120)">
+          <polygon points="120,25 115.5,33 124.5,33" fill="#3DDC97" stroke="#0E1114" stroke-width=".8"/>
         </g>
-        <circle cx="120" cy="76" r="16" fill="none" stroke="#38414E" stroke-width="1.2"/>
-        <text x="120" y="79" text-anchor="middle" fill="#95A0AE" font-family="Oswald,sans-serif" font-size="9" letter-spacing="1.5">GENÈVE</text>
-        <g id="swHandGroup" transform="rotate(0 120 120)" style="transition: opacity .35s ease">
-          <line x1="120" y1="142" x2="120" y2="26" stroke="#da3642" stroke-width="3.2" stroke-linecap="round"/>
+        <g class="subdial">
+          <circle cx="${SUB.x}" cy="${SUB.y}" r="${SUB.r + 3}" fill="#12161A" stroke="#4A5565" stroke-width="1.2"/>
+          ${subTicks}
+          <text x="${SUB.x}" y="${SUB.y + 13}" text-anchor="middle" fill="#6A7686" font-family="Oswald,sans-serif" font-size="6.5" letter-spacing=".6">±1 SEC</text>
+          <text x="${SUB.x - 20}" y="${SUB.y + 2}" text-anchor="middle" fill="#6A7686" font-family="Oswald,sans-serif" font-size="6">−</text>
+          <text x="${SUB.x + 20}" y="${SUB.y + 2}" text-anchor="middle" fill="#6A7686" font-family="Oswald,sans-serif" font-size="6">+</text>
+        </g>
+        <text x="120" y="190" text-anchor="middle" fill="#95A0AE" font-family="Oswald,sans-serif" font-size="8" letter-spacing="1.8">GENÈVE</text>
+        <text x="120" y="199" text-anchor="middle" fill="#5D6978" font-family="Oswald,sans-serif" font-size="5.5" letter-spacing="2">CHRONOGRAPHE</text>
+        <g id="swMarks">${marks || ""}</g>
+        <g class="hand-g" id="swHandWrap"${noHand ? ' style="display:none"' : ""}><g id="swHandGroup" transform="rotate(0 120 120)">
+          <line x1="120" y1="146" x2="120" y2="24" stroke="#da3642" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="120" cy="140" r="4" fill="none" stroke="#da3642" stroke-width="2"/>
           <circle cx="120" cy="120" r="7" fill="#da3642" stroke="#F2F4F7" stroke-width="2"/>
-        </g>
+          <circle cx="120" cy="120" r="2" fill="#F2F4F7"/>
+        </g></g>
       </svg>`;
+  }
+  // marks for one stop: an arc along the rim from the target to the stop, a dot where it stopped, a gold ring for a bullseye
+  function missMarks(targetMs, elapsedMs) {
+    const d = elapsedMs - targetMs, cls = closeClass(Math.abs(d));
+    const t = msDeg(targetMs % 60000), e = t + Math.max(-359, Math.min(359, msDeg(d)));
+    const [ex, ey] = dialPt(e, 86);
+    const sa = subArc(d, SUB.r - 4);
+    return `<path class="miss-arc ${cls}" style="stroke-width:4.5" pathLength="1" d="${sa.d}"/><circle cx="${sa.x.toFixed(1)}" cy="${sa.y.toFixed(1)}" r="3" class="${cls}" fill="currentColor" stroke="#0E1114" stroke-width="1"/>
+      <path class="miss-arc ${cls}" pathLength="1" d="${arcPath(t, e, 86)}"/>
+      <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.5" class="${cls}" fill="currentColor" stroke="#0E1114" stroke-width="1.5"/>
+      ${Math.abs(d) <= 100 ? `<circle class="bull-ring" cx="120" cy="120" r="104"/>` : ""}`;
+  }
+  // all players' stops on one dial, for the results screen
+  function allMarks(targetMs, attempts, winSet) {
+    const t = msDeg(targetMs % 60000);
+    return attempts.map(a => {
+      const d = a.elapsedMs - targetMs, cls = closeClass(Math.abs(d)), r = winSet.has(a.player) ? 86 : 78;
+      const e = t + Math.max(-359, Math.min(359, msDeg(d)));
+      const [ex, ey] = dialPt(e, r);
+      const sa = subArc(d, SUB.r - (winSet.has(a.player) ? 4 : 7));
+      return `<path class="miss-arc ${cls}" style="stroke-width:${winSet.has(a.player) ? 4 : 2.2}" pathLength="1" d="${sa.d}"/><circle cx="${sa.x.toFixed(1)}" cy="${sa.y.toFixed(1)}" r="${winSet.has(a.player) ? 2.8 : 1.9}" class="${cls}" fill="currentColor" stroke="#0E1114" stroke-width=".8"/><path class="miss-arc ${cls}" style="stroke-width:${winSet.has(a.player) ? 6 : 3.5};opacity:${winSet.has(a.player) ? 1 : .7}" pathLength="1" d="${arcPath(t, e, r)}"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${winSet.has(a.player) ? 4.5 : 3}" class="${cls}" fill="currentColor" stroke="#0E1114" stroke-width="1.2"/>`;
+    }).join("");
   }
 
   function getActiveView() {
@@ -726,63 +881,59 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="target-num">${fmtSec(targetMs)}</div>
           </div>
 
-          <div class="chrono-wrap">
+          <div class="chrono-wrap" id="swWrap">
+            <div class="dial-sun"></div>
             ${chronoSvg(targetMs)}
             <div class="chrono-readout" id="swReadout">0.00s</div>
-            <div class="stealth-badge" id="swStealth">BLIND COUNT</div>
+            <div class="fog"></div>
+            <div class="glass"></div>
+            <div class="stealth-badge" id="swStealth">Blind count</div>
           </div>
 
-          <div id="swResultArea"></div>
+          <div id="swResultArea" aria-live="polite"></div>
 
           <button class="pusher" id="btnPusher">START CLOCK</button>
         </div>`;
 
+      const $wrap = document.getElementById("swWrap");
       const $hand = document.getElementById("swHandGroup");
       const $read = document.getElementById("swReadout");
       const $stealth = document.getElementById("swStealth");
       const $pusher = document.getElementById("btnPusher");
       const $resArea = document.getElementById("swResultArea");
+      let lastTenth = -1;
 
+      // the hand and readout sink behind fog on the glass over the last 0.6 s before the fade
       function updateDial(elapsedMs, forceVisible) {
         const deg = ((elapsedMs / 1000) % 60) * 6;
         $hand.setAttribute("transform", `rotate(${deg.toFixed(2)} 120 120)`);
         $read.textContent = fmtSec(elapsedMs);
-        if (forceVisible) {
-          $hand.style.opacity = "1";
-          $read.style.opacity = "1";
-          $stealth.classList.remove("on");
-        } else if (elapsedMs >= fadeMs) {
-          $hand.style.opacity = "0";
-          $read.style.opacity = "0";
-          $stealth.classList.add("on");
-        } else {
-          // Smooth fade in final 400ms before fadeMs
-          const remain = fadeMs - elapsedMs;
-          const op = remain < 400 ? Math.max(0, remain / 400) : 1;
-          $hand.style.opacity = String(op);
-          $read.style.opacity = String(op);
-          $stealth.classList.remove("on");
-        }
+        let fog = 0;
+        if (!forceVisible) fog = elapsedMs >= fadeMs ? 1 : Math.max(0, 1 - (fadeMs - elapsedMs) / 600);
+        $wrap.style.setProperty("--fog", fog.toFixed(3));
+        $stealth.classList.toggle("on", !forceVisible && elapsedMs >= fadeMs);
       }
 
       function tickLoop(now) {
         if (swState !== "running") return;
         swElapsedMs = now - swStartPerf;
-        const sec = Math.floor(swElapsedMs / 1000);
-        if (sec > swLastTickSec && swElapsedMs < fadeMs) {
-          swLastTickSec = sec;
-          sfx.tick();
+        const tenth = Math.floor(swElapsedMs / 100);
+        if (tenth > lastTenth && swElapsedMs < fadeMs) {
+          lastTenth = tenth;
+          if (tenth % 10 === 0) sfx.tick(); else sfx.tock();
         }
         updateDial(swElapsedMs, false);
         swRaf = requestAnimationFrame(tickLoop);
       }
 
+      const press = () => { $wrap.classList.add("pressed"); setTimeout(() => $wrap.classList.remove("pressed"), 120); };
       $pusher.onclick = () => {
         if (swState === "idle") {
-          sfx.pusher();
+          sfx.pusher(); press();
           swState = "running";
           swStartPerf = performance.now();
-          swLastTickSec = -1;
+          lastTenth = -1;
+          $wrap.classList.remove("clearing");
           $resArea.innerHTML = "";
           $pusher.textContent = "STOP CLOCK";
           $pusher.classList.add("stop-mode");
@@ -793,24 +944,33 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           swElapsedMs = Math.max(10, Math.round(performance.now() - swStartPerf));
           const delta = swElapsedMs - targetMs;
           const absDelta = Math.abs(delta);
-          if (absDelta <= 100) sfx.bullseye();
-          else sfx.stop();
+          const bull = absDelta <= 100;
+          press(); KIT.buzz(10);
+          if (bull) { sfx.stop(); setTimeout(sfx.bullseye, 120); } else sfx.stop();
+          $wrap.classList.add("clearing");
           updateDial(swElapsedMs, true);
+          document.getElementById("swMarks").innerHTML = missMarks(targetMs, swElapsedMs);
           $pusher.style.display = "none";
+          const cls = closeClass(absDelta);
           $resArea.innerHTML = `
-            <div class="result-chip">
-              <div class="small swiss muted">${absDelta <= 100 ? "SWISS BULLSEYE!" : "CLOCK STOPPED"}</div>
-              <div class="big">${fmtSec(swElapsedMs)}</div>
-              <div class="small muted">Off by <strong style="color:var(--ink)">${fmtDelta(delta)}</strong> (${delta >= 0 ? "late" : "early"})</div>
+            <div class="result-chip slide-in ${bull ? "bull" : cls}">
+              <div class="small swiss">${bull ? "Swiss bullseye!" : absDelta <= 500 ? "Close" : delta > 0 ? "Too late" : "Too early"}</div>
+              <div class="big">${fmtSigned(delta)}</div>
+              <div class="sub">Stopped at <strong style="color:var(--ink)">${fmtSec(swElapsedMs)}</strong> · target ${fmtSec(targetMs)}</div>
             </div>
             <div class="${fixtureMode ? "btn-row" : ""}">
               ${fixtureMode ? `<button class="ghost" id="btnRetryLocal">Try Again</button>` : ""}
               <button class="full" id="btnLockTime">${fixtureMode ? "See Results" : "Lock In &amp; Pass"}</button>
             </div>`;
+          if (bull) {
+            const r = $wrap.getBoundingClientRect();
+            setTimeout(() => KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4C430", "#F2F4F7", "#C3CAD2"], { count: 70 }), 250);
+          }
           const retryBtn = document.getElementById("btnRetryLocal");
           if (retryBtn) retryBtn.onclick = () => {
             resetStopwatch();
             updateDial(0, true);
+            document.getElementById("swMarks").innerHTML = "";
             $resArea.innerHTML = "";
             $pusher.style.display = "";
             $pusher.textContent = "START CLOCK";
@@ -825,9 +985,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (v.phase === "result" || v.phase === "over") {
       resetStopwatch();
       const isOver = v.phase === "over";
-      const attempts = (v.attempts || []).slice().sort((a, b) => a.deltaMs - b.deltaMs);
+      const attempts = (v.attempts || []).filter(a => a && a.elapsedMs != null).slice().sort((a, b) => a.deltaMs - b.deltaMs);
       const winSet = new Set(v.roundWinners || []);
       const ranked = (v.scores || []).map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s);
+      const fresh = lastScreen !== v.phase + v.round;
+      const n = attempts.length;
+      // rows slide in from worst to best, so the winner lands last
+      const delay = idx => fresh ? `--d:${((n - 1 - idx) * 0.18 + 0.15).toFixed(2)}s` : "";
+      const pos = ms => { const d = Math.max(-1000, Math.min(1000, ms)); return 50 + d / 20; };
 
       $app.innerHTML = `
         <div class="card center">
@@ -835,27 +1000,34 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2 style="font-size:28px;margin:8px 0 4px">
             ${isOver
               ? esc(pname(v.winner)) + " Wins!"
-              : (v.roundWinners || []).map(pname).join(" & ") + " Closest!"}
+              : (v.roundWinners || []).map(pname).map(esc).join(" & ") + " Closest!"}
           </h2>
-          <p class="small muted" style="margin:0">
+          <p class="small muted" style="margin:0 0 10px">
             Target was <strong style="color:var(--ink)">${fmtSec(v.targetMs)}</strong>
             ${v.bullseye ? " · <strong style='color:var(--gold)'>Swiss Bullseye (+2)</strong>" : ""}
           </p>
+          <div class="chrono-wrap" style="width:min(250px,70vw)">
+            <div class="dial-sun"></div>
+            ${chronoSvg(v.targetMs, allMarks(v.targetMs, attempts, winSet) + (v.bullseye ? `<circle class="bull-ring" cx="120" cy="120" r="104"/>` : ""), true)}
+            <div class="glass"></div>
+          </div>
         </div>
 
         <div class="card">
           <h2>Round Precision</h2>
-          ${attempts.map((a, idx) => `
-            <div class="attempt-row ${winSet.has(a.player) ? "winner" : ""}">
-              <div>
-                <strong>#${idx + 1} ${esc(pname(a.player))}</strong>
-                <div class="small muted">${a.elapsedMs >= v.targetMs ? "+" : "−"}${fmtSec(a.deltaMs)} from target</div>
+          ${attempts.map((a, idx) => {
+            const d = a.elapsedMs - v.targetMs, cls = closeClass(a.deltaMs), bull = a.deltaMs <= 100;
+            return `
+            <div class="attempt-row res ${winSet.has(a.player) ? "winner" : ""} ${fresh ? "slide-in" : ""}" style="${delay(idx)}">
+              <div class="res-top">
+                <strong>#${idx + 1} ${esc(pname(a.player))}${bull ? ' <span class="delta-pill bull">BULLSEYE</span>' : ""}</strong>
+                <span class="res-delta ${bull ? "bull" : cls}">${fmtSigned(d)}</span>
               </div>
-              <div style="text-align:right">
-                <div class="time-mono">${fmtSec(a.elapsedMs)}</div>
-                <span class="delta-pill ${a.deltaMs <= 100 ? "bull" : ""}">${a.deltaMs <= 100 ? "BULLSEYE " : ""}${fmtDelta(a.deltaMs)}</span>
-              </div>
-            </div>`).join("")}
+              <div class="small muted">Stopped at ${fmtSec(a.elapsedMs)}</div>
+              <div class="scale ${cls}" aria-hidden="true"><i class="${Math.abs(d) > 1000 ? "edge" : ""}" style="left:${pos(d)}%"></i></div>
+            </div>`;
+          }).join("")}
+          <div class="small muted" style="display:flex;justify-content:space-between;margin-top:2px"><span>1 s early</span><span>target</span><span>1 s late</span></div>
         </div>
 
         <div class="card">
@@ -869,6 +1041,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
         ${room && isOver ? "" : `<button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>`}`;
 
+      if (fresh) {
+        attempts.forEach((a, idx) => setTimeout(() => sfx.tick(), (KIT.reduced() ? 0 : ((n - 1 - idx) * 180 + 150))));
+        setTimeout(() => {
+          const w = $app.querySelector(".attempt-row.res.winner");
+          if (!w) return;
+          const r = w.getBoundingClientRect();
+          KIT.burst(r.left + r.width * .8, r.top + r.height / 2, ["#da3642", "#FF5563", "#E9EDF1", "#8E98A4"], { count: isOver ? 120 : 70 });
+          if (isOver || v.bullseye) sfx.bullseye();
+        }, KIT.reduced() ? 0 : (n - 1) * 180 + 600);
+      }
+
       const nb = document.getElementById("btnNext");
       if (nb) nb.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); render(); }
@@ -881,27 +1064,34 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render() {
     renderFixtureBar();
     const v = getActiveView();
+    const key = v ? v.phase + v.round + (v.phase === "ready" || v.phase === "turn" ? ":" + v.turn : "") : "setup";
     if (!v) renderSetup();
     else renderView(v);
+    if (key !== lastScreen) KIT.enter($app);
+    lastScreen = key;
   }
 
   // Sheets
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
-  document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; e.target.textContent = prefs.sound ? "On" : "Off"; };
+  document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; syncPrefs(); e.target.textContent = prefs.sound ? "On" : "Off"; };
+  document.getElementById("toggleVibrate").onclick = e => { prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12); e.target.textContent = prefs.vibrate ? "On" : "Off"; };
   document.getElementById("toggleMotion").onclick = e => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    syncPrefs();
     e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-bg.open").forEach(bg => bg.classList.remove("open")); });
   document.getElementById("btnRestart").onclick = () => {
     if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
     resetStopwatch(); clearLocal(); game = null; fixtureMode = false; fixtureData = null;
