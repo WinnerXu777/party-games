@@ -307,6 +307,76 @@ label.fld { display: block; font: 700 13px var(--display); color: var(--soft); m
   color: var(--text);
 }
 
+
+/* ---- carved walnut: grain, hollows, river stones ---- */
+.walnut-board {
+  position: relative;
+  background:
+    repeating-linear-gradient(88deg, rgba(30, 18, 12, .2) 0 1px, transparent 1px 7px, rgba(255, 225, 190, .05) 7px 8px, transparent 8px 19px),
+    repeating-radial-gradient(ellipse 150% 38% at 28% 118%, transparent 0 15px, rgba(30, 18, 12, .17) 15px 16px, transparent 16px 27px),
+    linear-gradient(160deg, #6A4631 0%, #4E3223 48%, #3A2418 100%);
+  border: 3px solid #7A533C;
+  box-shadow: inset 0 2px 0 rgba(255, 228, 196, .18), inset 0 -4px 10px rgba(0, 0, 0, .45), 0 14px 32px rgba(0, 0, 0, .55);
+}
+.store-hollow {
+  position: relative; min-height: 80px; border: none; border-radius: 40px;
+  background: radial-gradient(ellipse at 50% 32%, #140A06, #22140D 68%, #2E1C12);
+  box-shadow: inset 0 10px 18px rgba(0, 0, 0, .85), inset 0 -2px 0 rgba(255, 222, 186, .2), 0 1px 0 rgba(255, 222, 186, .1);
+  transition: box-shadow .3s ease;
+}
+.store-hollow.active-store { box-shadow: inset 0 10px 18px rgba(0, 0, 0, .85), inset 0 -2px 0 rgba(255, 222, 186, .2), 0 0 0 2px var(--side), 0 0 18px var(--side-glow); }
+.store-hollow.winner { box-shadow: inset 0 10px 18px rgba(0, 0, 0, .85), 0 0 0 3px var(--side), 0 0 34px var(--side-glow); animation: winglow 1.8s ease-in-out infinite; }
+@keyframes winglow { 50% { box-shadow: inset 0 10px 18px rgba(0, 0, 0, .85), 0 0 0 3px var(--side), 0 0 50px var(--side-glow); } }
+.st0, .own0 { --side: rgba(82, 183, 136, .85); --side-glow: rgba(82, 183, 136, .4); --side-ink: #52B788; }
+.st1, .own1 { --side: rgba(224, 159, 62, .9); --side-glow: rgba(224, 159, 62, .4); --side-ink: #E09F3E; }
+.store-count { font: 700 24px var(--display); min-width: 46px; height: 38px; line-height: 36px; text-align: center; border-radius: 10px;
+  background: linear-gradient(#5A3B29, #3E281B); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .65), 0 1px 0 rgba(255, 222, 186, .22); }
+.store-label { color: var(--side-ink); }
+.pit-btn {
+  position: relative; min-height: 72px; border: none;
+  background: radial-gradient(ellipse at 50% 36%, #130905, #22140D 60%, #301E14);
+  box-shadow: inset 0 8px 14px rgba(0, 0, 0, .85), inset 0 -2px 0 rgba(255, 222, 186, .22);
+  transition: box-shadow .2s ease, filter .3s ease, transform .1s ease;
+}
+.pit-btn.playable { border: none; box-shadow: inset 0 8px 14px rgba(0, 0, 0, .85), inset 0 -2px 0 rgba(255, 222, 186, .22), 0 0 0 2px var(--side), 0 0 14px var(--side-glow); }
+.pit-btn.playable:hover { background: radial-gradient(ellipse at 50% 36%, #1A0E08, #2A1810 60%, #382317); }
+.pit-btn.last-landed, .pit-btn.landing, .store-hollow.landing { box-shadow: inset 0 8px 14px rgba(0, 0, 0, .85), 0 0 0 2px #F6EBD8, 0 0 16px rgba(246, 235, 216, .35); }
+.walnut-board.turn0 .own1, .walnut-board.turn1 .own0 { filter: brightness(.68) saturate(.65); }
+.pit-btn:disabled { opacity: 1; }
+.pit-btn.own0:not(:nth-last-child(3))::after, .pit-btn.own1:not(:nth-child(6))::after {
+  content: ""; position: absolute; left: 50%; width: 7px; height: 7px; pointer-events: none;
+  border-right: 2px solid var(--side-ink); border-bottom: 2px solid var(--side-ink); opacity: .45;
+}
+.pit-btn.own0::after { bottom: -8px; transform: translateX(-50%) rotate(45deg); }
+.pit-btn.own1::after { top: -8px; transform: translateX(-50%) rotate(-135deg); }
+.pit-num { font: 700 15px var(--display); min-width: 28px; height: 26px; line-height: 24px; border-radius: 7px;
+  background: linear-gradient(#5A3B29, #3E281B); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .65), 0 1px 0 rgba(255, 222, 186, .22); }
+.bump { animation: bump .22s ease; }
+@keyframes bump { 50% { transform: scale(1.25); color: #fff; } }
+.col-head.hd0 { color: #52B788; } .col-head.hd1 { color: #E09F3E; }
+.col-head.active-col { text-shadow: 0 0 10px currentColor; }
+.col-head .dir { display: inline-block; }
+.well { position: relative; flex: 1; align-self: stretch; min-height: 50px; }
+.store-hollow .well { min-height: 60px; }
+.stone {
+  position: absolute; width: 16px; height: 13px; margin: -6.5px 0 0 -8px; border-radius: 52% 48% 50% 46%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .62), transparent 36%), radial-gradient(circle at 60% 70%, rgba(0, 0, 0, .22), transparent 60%), var(--c);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, .6); transform: rotate(var(--r, 0deg));
+}
+.stone.fly { position: fixed; left: 0; top: 0; margin: 0; z-index: 70; pointer-events: none; }
+.extra-badge { position: absolute; right: 16px; top: -13px; z-index: 3; padding: 4px 10px; border-radius: 999px;
+  background: var(--side-ink); color: #1E130E; font: 800 11px var(--body); text-transform: uppercase; letter-spacing: .06em;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .5); animation: popin .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes popin { from { transform: scale(0); } }
+.turn-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .6), transparent 40%), var(--side-ink); }
+.plus { position: fixed; z-index: 75; pointer-events: none; font: 700 22px var(--display); color: #F6EBD8; text-shadow: 0 2px 0 #000; }
+.screen-enter { animation: enter .26s cubic-bezier(.2, .8, .3, 1) backwards; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadein { from { opacity: 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .pit-btn::after { display: none; } .pit-btn .well { min-height: 34px; } }
+
 /* Sheets */
 .sheet-backdrop {
   position: fixed;
@@ -439,6 +509,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     </div>
     <div class="set-row">
       <div>
+        <strong>Vibration</strong>
+        <div class="small soft">A light tap as each stone drops</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleVibe">On</button>
+    </div>
+    <div class="set-row">
+      <div>
         <strong>Reduced Motion</strong>
         <div class="small soft">Disable pit transition effects</div>
       </div>
@@ -454,6 +531,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script src="./look.js"></script>
 <script>
 (() => {
   "use strict";
@@ -462,12 +540,18 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const SAVE_KEY = "pg_save_mancala_v1";
   const PREF_KEY = "pg_prefs_mancala_v1";
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() {
+    KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+  }
+  syncPrefs();
+  const RM = () => KIT.reduced();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   let audioCtx = null;
   function getCtx() {
@@ -479,6 +563,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) { return null; }
   }
   const sfx = {
+    tock() { KIT.noise(.05, .3, 2200, 0, "bandpass", 700); KIT.tone(540 + Math.random() * 80, .05, "triangle", .05, 0, 300); },
+    lift() { KIT.noise(.18, .08, 1400, 0, "bandpass", 500); },
     sow(count) {
       const ctx = getCtx(); if (!ctx) return;
       const clicks = Math.min(Math.max(count || 3, 1), 6);
@@ -579,7 +665,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
   function hasEngine() {
     return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
@@ -590,24 +676,100 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     return null;
   }
 
-  // Deterministic river-stone SVG cluster for a pit
-  const STONE_COLORS = ["#52B788", "#E09F3E", "#F6EBD8", "#74C69D", "#C98A36", "#9DB4AB"];
-  function renderPebblesSVG(count, seed) {
-    const shown = Math.min(count, 10);
-    if (shown === 0) return `<svg viewBox="0 0 100 44" aria-hidden="true"></svg>`;
-    let circles = "";
-    for (let i = 0; i < shown; i++) {
-      const col = i % 5;
-      const row = Math.floor(i / 5);
-      const jitterX = ((seed * 17 + i * 29) % 7) - 3;
-      const jitterY = ((seed * 13 + i * 19) % 5) - 2;
-      const cx = 16 + col * 17 + jitterX;
-      const cy = (shown <= 5 ? 22 : (14 + row * 16)) + jitterY;
-      const fill = STONE_COLORS[(seed + i) % STONE_COLORS.length];
-      circles += `<ellipse cx="${cx}" cy="${cy}" rx="7.5" ry="6" fill="${fill}" stroke="rgba(26,16,11,0.55)" stroke-width="1"/>
-                  <ellipse cx="${cx - 2}" cy="${cy - 2}" rx="2.4" ry="1.4" fill="rgba(255,255,255,0.42)"/>`;
+  // River stones: scattered in each hollow, heaping toward the middle as the count grows
+  const STONE_COLORS = ["#52B788", "#E09F3E", "#F6EBD8", "#9DB4AB", "#C98A36", "#74C69D", "#8E8A80"];
+  const isStore = i => i === 6 || i === 13;
+  function hash(a, b) { let x = (a * 374761393 + b * 668265263) | 0; x = Math.imul(x ^ (x >>> 13), 1274126177); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
+  function spot(w, k) {
+    const st = isStore(w), layer = Math.floor(k / (st ? 14 : 7)), shrink = Math.max(.3, 1 - layer * .2);
+    return { x: 50 + (hash(w * 31 + k, 7) - .5) * 2 * (st ? 40 : 34) * shrink, y: 56 + (hash(w * 17 + k, 3) - .5) * 2 * 24 * shrink - layer * 6, r: Math.floor(hash(k, w) * 180) };
+  }
+  const colorOf = (w, k) => STONE_COLORS[(w * 3 + k) % STONE_COLORS.length];
+  function stoneHtml(w, k) { const p = spot(w, k); return `<span class="stone" style="left:${p.x.toFixed(1)}%;top:${p.y.toFixed(1)}%;--c:${colorOf(w, k)};--r:${p.r}deg;z-index:${k}"></span>`; }
+  function wellHtml(w, count) { let h = ""; for (let k = 0; k < Math.min(count, isStore(w) ? 40 : 22); k++) h += stoneHtml(w, k); return `<span class="well" data-well="${w}" aria-hidden="true">${h}</span>`; }
+
+  // ---- sowing: lift, hop pit to pit dropping one stone, capture into the store ----
+  const W = i => $app.querySelector(`[data-well="${i}"]`);
+  function wellPoint(w, k) { const r = W(w).getBoundingClientRect(), p = spot(w, k); return { x: r.left + r.width * p.x / 100, y: r.top + r.height * p.y / 100 }; }
+  function flyStone(color, x, y) { const e = document.createElement("span"); e.className = "stone fly"; e.style.setProperty("--c", color); e.style.transform = `translate(${x}px,${y}px)`; e._x = x; e._y = y; document.body.appendChild(e); return e; }
+  function moveTo(e, x, y, ms, lift) {
+    const kf = [{ transform: `translate(${e._x}px,${e._y}px)` }];
+    if (lift) kf.push({ transform: `translate(${(e._x + x) / 2}px,${Math.min(e._y, y) - lift}px)` });
+    kf.push({ transform: `translate(${x}px,${y}px)` });
+    const a = e.animate(kf, { duration: ms, easing: "ease-in-out", fill: "forwards" }); e._x = x; e._y = y; return a.finished;
+  }
+  function floatText(txt, el) {
+    const r = el.getBoundingClientRect(), f = document.createElement("div"); f.className = "plus"; f.textContent = txt;
+    f.style.left = (r.left + r.width / 2 - 16) + "px"; f.style.top = (r.top) + "px"; document.body.appendChild(f);
+    f.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-38px)", opacity: 0 }], { duration: 1100, easing: "ease-out", fill: "forwards" }).finished.then(() => f.remove());
+  }
+  async function animSow(events) {
+    if (RM()) return;
+    const sw = (events || []).find(e => e.type === "sowed"); if (!sw || !W(sw.pit)) return;
+    const cnt = {};
+    $app.querySelectorAll("[data-count]").forEach(e => { cnt[e.dataset.count] = +e.textContent; });
+    const setCount = (i, n) => { cnt[i] = n; const e = $app.querySelector(`[data-count="${i}"]`); if (e) { e.textContent = n; e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); } };
+    const src = W(sw.pit), sr = src.getBoundingClientRect(), old = [...src.querySelectorAll(".stone")];
+    const fl = sw.path.map((_, k) => {
+      const o = old[k], r = o ? o.getBoundingClientRect() : { left: sr.left + sr.width / 2 - 7, top: sr.top + sr.height / 2 - 6 };
+      return flyStone(o ? o.style.getPropertyValue("--c") : colorOf(sw.pit, k), r.left, r.top);
+    });
+    old.forEach(o => o.remove()); setCount(sw.pit, 0);
+    sfx.lift();
+    const hover = (i, j, up) => { const r = W(i).getBoundingClientRect(); return { x: r.left + r.width / 2 - 7 + (j % 4 - 1.5) * 8, y: r.top - (up || 0) - Math.floor(j / 4) * 7 }; };
+    await Promise.all(fl.map((e, k) => { const h = hover(sw.pit, k, 6); return moveTo(e, h.x, h.y, 240); }));
+    const ms = sw.path.length > 10 ? 105 : 140;
+    let lastBuzz = 0;
+    for (let k = 0; k < sw.path.length; k++) {
+      const t = sw.path[k], to = wellPoint(t, cnt[t]);
+      fl.slice(k + 1).forEach((e, j) => { const h = hover(t, j, 16); moveTo(e, h.x, h.y, ms); });
+      await moveTo(fl[k], to.x - 7, to.y - 6, ms, 14);
+      fl[k].remove(); W(t).insertAdjacentHTML("beforeend", stoneHtml(t, cnt[t])); setCount(t, cnt[t] + 1);
+      sfx.tock(); const now = performance.now(); if (now - lastBuzz > 120) { KIT.buzz(6); lastBuzz = now; }
     }
-    return `<svg viewBox="0 0 100 44" aria-hidden="true">${circles}</svg>`;
+    const land = W(sw.landed).closest(".pit-btn, .store-hollow"); if (land) land.classList.add("landing");
+    const store = sw.player === 0 ? 6 : 13;
+    const cap = events.find(e => e.type === "captured");
+    if (cap) {
+      await wait(260);
+      sfx.capture(); KIT.buzz([20, 30, 20]);
+      const movers = [...W(cap.fromPit).querySelectorAll(".stone"), ...W(cap.oppositePit).querySelectorAll(".stone")];
+      const fs = movers.map(o => { const r = o.getBoundingClientRect(), f = flyStone(o.style.getPropertyValue("--c"), r.left, r.top); o.remove(); return f; });
+      setCount(cap.fromPit, 0); setCount(cap.oppositePit, 0);
+      const base = cnt[store];
+      await Promise.all(fs.map((f, j) => { const p = wellPoint(store, base + j); return wait(j * 35).then(() => moveTo(f, p.x - 7, p.y - 6, 420, 34)); }));
+      fs.forEach((f, j) => { f.remove(); W(store).insertAdjacentHTML("beforeend", stoneHtml(store, base + j)); });
+      setCount(store, base + cap.count); floatText("+" + cap.count, W(store));
+    }
+    if (events.some(e => e.type === "extraTurn")) { sfx.extra(); floatText("Again!", W(store)); }
+    if (events.some(e => e.type === "swept")) {
+      await wait(300);
+      const jobs = [];
+      for (let i = 0; i < 13; i++) {
+        if (isStore(i)) continue;
+        const to = i < 6 ? 6 : 13, os = [...W(i).querySelectorAll(".stone")];
+        os.forEach((o, j) => { const r = o.getBoundingClientRect(), f = flyStone(o.style.getPropertyValue("--c"), r.left, r.top); o.remove();
+          const p = wellPoint(to, (cnt[to] || 0) + jobs.length); jobs.push(wait(jobs.length * 20).then(() => moveTo(f, p.x - 7, p.y - 6, 380, 26)).then(() => f.remove())); });
+        if (os.length) setCount(i, 0);
+      }
+      sfx.sow(6); await Promise.all(jobs);
+    }
+    await wait(180);
+  }
+  function animPost(events) {
+    const go = (events || []).find(e => e.type === "gameOver"); if (!go) return;
+    $app.querySelectorAll(".store-count[data-count]").forEach(e => KIT.countUp(e, 0, +e.textContent, RM() ? 1 : 900));
+    const w = $app.querySelector(".store-hollow.winner");
+    if (w) { const r = w.getBoundingClientRect(); setTimeout(() => KIT.burst(r.left + r.width / 2, r.top + r.height / 2, STONE_COLORS, { count: 90 }), 400); }
+  }
+  let busy = false, chain = Promise.resolve();
+  function play(events) {
+    busy = true;
+    chain = chain.then(async () => {
+      try { await animSow(events); } catch (e) {}
+      render(); document.querySelectorAll(".stone.fly,.plus").forEach(e => e.remove()); busy = false;
+      handleEvents((events || []).filter(e => e.type === "gameOver")); animPost(events);
+    });
   }
 
   async function loadFixture(key) {
@@ -623,6 +785,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function doSow(pit) {
+    if (busy) return;
     clearErr();
     if (fixtureMode) {
       if (!fixtureData || fixtureData.phase !== "playing") return;
@@ -636,51 +799,53 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const ownStore = p === 0 ? 6 : 13;
       const oppStore = p === 0 ? 13 : 6;
       let cur = pit;
-      sfx.sow(stones);
+      const path = [], evs = [];
       while (stones > 0) {
         cur = (cur + 1) % 14;
         if (cur === oppStore) continue;
         v.pits[cur]++;
-        stones--;
+        stones--; path.push(cur);
       }
+      evs.push({ type: "sowed", player: p, pit, path, landed: cur });
       let captured = 0;
       const landedOwnPit = (p === 0 && cur >= 0 && cur <= 5) || (p === 1 && cur >= 7 && cur <= 12);
       if (landedOwnPit && v.pits[cur] === 1 && v.pits[12 - cur] > 0) {
         captured = v.pits[12 - cur] + 1;
+        evs.push({ type: "captured", player: p, fromPit: cur, oppositePit: 12 - cur, count: captured });
         v.pits[ownStore] += captured;
         v.pits[cur] = 0;
         v.pits[12 - cur] = 0;
-        sfx.capture();
       }
       const extraTurn = cur === ownStore;
-      if (extraTurn) sfx.extra();
+      if (extraTurn) evs.push({ type: "extraTurn", player: p });
       v.extraTurn = extraTurn;
       v.lastMove = { player: p, pit, landed: cur, captured };
       // Check end
       const p0Sum = v.pits.slice(0, 6).reduce((a, b) => a + b, 0);
       const p1Sum = v.pits.slice(7, 13).reduce((a, b) => a + b, 0);
       if (p0Sum === 0 || p1Sum === 0) {
+        evs.push({ type: "swept" });
         v.pits[6] += p0Sum;
         v.pits[13] += p1Sum;
         for (let i = 0; i < 6; i++) { v.pits[i] = 0; v.pits[7 + i] = 0; }
         v.phase = "over";
         v.extraTurn = false;
         v.winner = v.pits[6] > v.pits[13] ? 0 : (v.pits[13] > v.pits[6] ? 1 : "draw");
-        sfx.win();
+        evs.push({ type: "gameOver", winner: v.winner });
       } else if (!extraTurn) {
         v.turn = 1 - p;
       }
       v.scores = [v.pits[6], v.pits[13]];
-      render();
+      play(evs);
       return;
     }
     if (!game) return;
     const v = game.view(null);
     try {
-      const events = game.act(v.turn, { type: "sow", pit });
+      const events = game.act(game.isRoom ? game.me : v.turn, { type: "sow", pit });
+      if (game.isRoom) return;
       saveLocal();
-      handleEvents(events);
-      render();
+      play(events);
     } catch (e) {
       sfx.err();
       showErr(e.message || "Illegal move.");
@@ -690,9 +855,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function handleEvents(events) {
     if (!Array.isArray(events)) return;
     for (const ev of events) {
-      if (ev.type === "sowed") sfx.sow((ev.path || []).length);
-      if (ev.type === "extraTurn") sfx.extra();
-      if (ev.type === "captured") sfx.capture();
       if (ev.type === "gameOver") sfx.win();
     }
   }
@@ -766,6 +928,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const isOver = v.phase === "over";
     const pits = v.pits || Array(14).fill(0);
     $pill.textContent = isOver ? "Finished" : (v.extraTurn ? "Extra Turn!" : "Sowing");
+    const winS = isOver && v.winner !== "draw" ? (v.winner === 0 ? 6 : 13) : null;
 
     // Vertical counter-clockwise layout:
     // Top Store = pits[13] (Player 1)
@@ -786,18 +949,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       ` : `
         <div class="status-bar ${v.extraTurn ? "extra" : ""}">
           <div>
-            <strong>${esc(pname(v.turn))}'s Turn</strong>
+            <strong class="st${v.turn}"><span class="turn-dot"></span>${esc(pname(v.turn))}'s Turn</strong>
             <div class="small soft">${v.lastMove && v.lastMove.captured > 0 ? "Captured " + v.lastMove.captured + " stones!" : (v.extraTurn ? "Landed in store — go again!" : "Tap a pit on your side to sow")}</div>
           </div>
-          ${v.extraTurn ? `<span class="badge-pill">Extra Turn</span>` : `<span class="small soft disp">${v.turn === 0 ? "Left ↓" : "Right ↑"}</span>`}
+          ${v.extraTurn ? `<span class="badge-pill">Extra Turn</span>` : `<span class="small soft disp">${v.turn === 0 ? "Jade side, sow down ↓" : "Amber side, sow up ↑"}</span>`}
         </div>
       `}
 
-      <div class="walnut-board" aria-label="Carved Walnut Mancala Board">
-        <div class="store-hollow ${!isOver && v.turn === 1 ? "active-store" : ""}" aria-label="${esc(pname(1))} Store: ${pits[13]} stones">
-          <span class="store-label">${esc(pname(1))} Store</span>
-          <div class="pit-pebbles">${renderPebblesSVG(pits[13], 13)}</div>
-          <span class="store-count">${pits[13]}</span>
+      <div class="walnut-board ${isOver ? "" : "turn" + v.turn}" aria-label="Carved Walnut Mancala Board">
+        <div class="store-hollow st1 ${!isOver && v.turn === 1 ? "active-store" : ""} ${winS === 13 ? "winner" : ""}" aria-label="${esc(pname(1))} Store: ${pits[13]} stones">
+          ${!isOver && v.extraTurn && v.turn === 1 ? `<span class="extra-badge">Extra turn!</span>` : ""}
+          <span class="store-label">${esc(pname(1))}</span>
+          ${wellHtml(13, pits[13])}
+          <span class="store-count" data-count="13">${pits[13]}</span>
         </div>
 
         <div class="pits-columns">
@@ -814,22 +978,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             const p1Last = v.lastMove && v.lastMove.landed === p1Idx;
             return `
               <button type="button" class="pit-btn own0 ${p0Can ? "playable" : ""} ${p0Last ? "last-landed" : ""}" style="--c:${r + 1}" data-pit="${p0Idx}" ${p0Can ? "" : "disabled"} aria-label="${esc(pname(0))} pit ${r + 1}, ${pits[p0Idx]} stones">
-                <span class="pit-num">${pits[p0Idx]}</span>
-                <span class="pit-pebbles">${renderPebblesSVG(pits[p0Idx], p0Idx)}</span>
+                <span class="pit-num" data-count="${p0Idx}">${pits[p0Idx]}</span>
+                ${wellHtml(p0Idx, pits[p0Idx])}
               </button>
               <div class="flow-arrow" aria-hidden="true">↔</div>
               <button type="button" class="pit-btn own1 ${p1Can ? "playable" : ""} ${p1Last ? "last-landed" : ""}" style="--c:${r + 1}" data-pit="${p1Idx}" ${p1Can ? "" : "disabled"} aria-label="${esc(pname(1))} pit ${6 - r}, ${pits[p1Idx]} stones">
-                <span class="pit-pebbles">${renderPebblesSVG(pits[p1Idx], p1Idx)}</span>
-                <span class="pit-num">${pits[p1Idx]}</span>
+                ${wellHtml(p1Idx, pits[p1Idx])}
+                <span class="pit-num" data-count="${p1Idx}">${pits[p1Idx]}</span>
               </button>
             `;
           }).join("")}
         </div>
 
-        <div class="store-hollow ${!isOver && v.turn === 0 ? "active-store" : ""}" aria-label="${esc(pname(0))} Store: ${pits[6]} stones">
-          <span class="store-label">${esc(pname(0))} Store</span>
-          <div class="pit-pebbles">${renderPebblesSVG(pits[6], 6)}</div>
-          <span class="store-count">${pits[6]}</span>
+        <div class="store-hollow st0 ${!isOver && v.turn === 0 ? "active-store" : ""} ${winS === 6 ? "winner" : ""}" aria-label="${esc(pname(0))} Store: ${pits[6]} stones">
+          ${!isOver && v.extraTurn && v.turn === 0 ? `<span class="extra-badge">Extra turn!</span>` : ""}
+          <span class="store-label">${esc(pname(0))}</span>
+          ${wellHtml(6, pits[6])}
+          <span class="store-count" data-count="6">${pits[6]}</span>
         </div>
       </div>
     `;
@@ -839,23 +1004,34 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
     const rm = document.getElementById("btnRematch");
     if (rm) rm.onclick = () => {
-      if (game) { game.restart(); saveLocal(); render(); }
+      if (game) { game.restart(); if (!game.isRoom) saveLocal(); render(); }
       else loadFixture("playing");
     };
   }
 
+  let lastScreen = "";
   function render() {
     renderFixtureBar();
     const v = getActiveView();
     if (!v) renderSetup();
     else renderGame(v);
+    const key = v ? v.phase : "setup";
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
   // Sheets & Settings
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(x => x.classList.remove("open")); });
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12);
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
   document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
@@ -865,13 +1041,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
   document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound;
+    prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("toggleMotion").onclick = () => {
-    prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    prefs.reducedMotion = !prefs.reducedMotion; syncPrefs();
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
@@ -896,7 +1071,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   // room play (friends and computers on their own phones): the room supplies the game and the shell adds the room bar
-  const inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { if (typeof handleEvents === "function") handleEvents(ev); render(); }); render(); });
+  const inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => play(ev)); render(); });
   if (!inRoom) render();
 })();
 </script>
