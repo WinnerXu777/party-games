@@ -30,3 +30,10 @@ Three tier-1 images listed in `assets/games/chain/manifest.json`:
 3. `bg.png` (1080x1920) — warm cream storybook background
 
 Page is fully playable and styled with pure CSS today.
+
+## Look refresh (2026-12-17): notes for the engine
+
+- **Story history in `view()`.** The view only carries `lastReveal`, so in room mode the page builds the story itself from each `lastReveal` and keeps it in `sessionStorage` (`pg_chain_room_story`). Someone who joins or opens a new tab mid-game sees only the chapters revealed since then. Please add `story: [{ round, words, text, authors }]` (the winning line or lines of each finished chapter) to `view()`; the page would read it instead. Local play already reads `state.history`.
+- **Tied winners.** When two lines tie, the page joins them into one chapter, in ballot order. If the rules should pick one, the engine should say which.
+- **Room timer.** The 60 s / 30 s countdown is still a page-side timer (seat 0 sends `timeUp`). A `deadline` in the view would let every phone show the same time after a refresh.
+- The doc matched the code (template layout, word chips, "Submit Sentence", instant bots, no sound). The page now has local save/restore (`pg_chain_save_v1`, local play only) and sound/vibration settings.

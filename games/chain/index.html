@@ -6,7 +6,7 @@
 <title>Once Upon a Chain</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #FAF4E8;
@@ -17,90 +17,234 @@
     --border: #D4C5AC;
     --burgundy: #7A1F3D;
     --burgundy-ink: #FFFDF8;
+    --cloth: #5C1630;
+    --cloth-2: #3F0E21;
+    --gilt: #D9B25C;
+    --gilt-2: #A87A22;
     --forest: #1E3A34;
     --forest-ink: #F7FBF9;
     --ochre: #B57618;
-    --radius: 16px;
+    --radius: 6px;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
+  html { overflow-x: clip; background: var(--cloth-2); }
+  html, body { margin: 0; padding: 0; color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; }
+  /* the burgundy cloth cover the book lies open on: linen weave, a soft light from the top left */
   body {
+    overflow-x: clip;
     background:
-      radial-gradient(circle at 12% 8%, rgba(122,31,61,.07), transparent 40%),
-      radial-gradient(circle at 88% 92%, rgba(30,58,52,.08), transparent 44%),
-      var(--bg);
+      radial-gradient(ellipse at 20% 0%, rgba(255,220,200,.12), transparent 55%),
+      radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.45), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px),
+      linear-gradient(160deg, var(--cloth), var(--cloth-2));
+    background-attachment: fixed;
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   button, input, select, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
+  button { cursor: pointer; border: 0; border-radius: 8px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease, background .15s ease; }
   button:active:not(:disabled) { transform: scale(0.97); }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--burgundy); outline-offset: 2px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--gilt-2); outline-offset: 2px; }
 
-  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--paper); border: 1.5px solid var(--border); color: var(--burgundy); text-decoration: none; font-weight: 700; font-size: 14px; }
-  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 1.5px solid var(--border); color: var(--muted); }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 10px 12px 28px; }
+  /* cloth bar: gilt-stamped labels */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .home-link, .icon-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 12px; border-radius: 4px; background: transparent; border: 1.5px solid rgba(217,178,92,.7); box-shadow: inset 0 0 0 3px rgba(0,0,0,.18), inset 0 0 0 4px rgba(217,178,92,.35); color: var(--gilt); text-decoration: none; font: 700 14px "Playfair Display", Georgia, serif; letter-spacing: .06em; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+  .icon-btn { width: 44px; padding: 0; }
+  .pill { flex: 1; text-align: center; font: italic 600 15px "Playfair Display", Georgia, serif; color: var(--gilt); text-shadow: 0 1px 0 rgba(0,0,0,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+  /* ---- paper ---- */
+  .page {
+    position: relative; background-color: var(--bg); background-image: var(--grain), linear-gradient(180deg, #FCF7EC, #F5ECDA);
+    border-radius: 3px; padding: 18px 18px 30px; color: var(--ink);
+    /* stacked page edges on the outer side, a cast shadow on the cloth */
+    box-shadow: 1px 1px 0 #E8DDC8, 2px 2px 0 #D2C3A6, 3px 3px 0 #EFE6D5, 4px 4px 0 #CDBD9F, 5px 5px 0 #E9DFCB, 6px 6px 0 #B9A887, 10px 14px 24px rgba(0,0,0,.45);
+  }
+  .page::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 40px rgba(120,80,30,.12); }
+  .folio { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font: italic 400 12px "Playfair Display", Georgia, serif; color: #8F7F6E; }
+
+  /* an open spread: on a phone the two pages stack with the gutter between them; wider, they sit side by side */
+  .spread { display: grid; gap: 0; filter: drop-shadow(0 0 0 transparent); }
+  .spread .leaf-l { border-radius: 3px 3px 0 0; background-image: var(--grain), linear-gradient(0deg, rgba(90,60,20,.22), rgba(90,60,20,0) 26px), linear-gradient(180deg, #FCF7EC, #F5ECDA); padding-bottom: 26px; }
+  .spread .leaf-r { border-radius: 0 0 3px 3px; background-image: var(--grain), linear-gradient(180deg, rgba(90,60,20,.24), rgba(90,60,20,0) 26px), linear-gradient(180deg, #FCF7EC, #F5ECDA); }
+  .spread .leaf-l::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 2px; background: rgba(90,60,20,.25); filter: blur(1px); z-index: 1; }
+  @media (min-width: 820px) {
+    .wrap { max-width: 1000px; }
+    .spread { grid-template-columns: 1fr 1fr; }
+    .spread .leaf-l { border-radius: 3px 0 0 3px; background-image: var(--grain), linear-gradient(270deg, rgba(90,60,20,.24), rgba(90,60,20,0) 30px), linear-gradient(180deg, #FCF7EC, #F5ECDA); box-shadow: -1px 1px 0 #E8DDC8, -2px 2px 0 #D2C3A6, -3px 3px 0 #EFE6D5, -4px 4px 0 #CDBD9F, -5px 5px 0 #E9DFCB, -6px 6px 0 #B9A887, -6px 14px 24px rgba(0,0,0,.45); }
+    .spread .leaf-r { border-radius: 0 3px 3px 0; background-image: var(--grain), linear-gradient(90deg, rgba(90,60,20,.26), rgba(90,60,20,0) 30px), linear-gradient(180deg, #FCF7EC, #F5ECDA); }
+    .spread .leaf-l::before { display: none; }
+  }
+
+  /* ---- type ---- */
   h1 { font-family: "Playfair Display", Georgia, serif; font-size: 30px; line-height: 1.12; margin: 4px 0 6px; color: var(--burgundy); }
-  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 14px; line-height: 1.45; }
+  .kicker { margin: 0 0 6px; font: 700 11px "Inter", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); text-align: center; }
+  .chapter { margin: 0 0 2px; text-align: center; font: 900 clamp(26px, 8vw, 34px)/1.05 "Playfair Display", Georgia, serif; color: var(--burgundy); }
+  .chapter small { display: block; margin-top: 4px; font: italic 400 14px "Playfair Display", Georgia, serif; color: var(--muted); }
+  .rule { display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; color: var(--gilt-2); font-size: 15px; }
+  .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gilt-2), transparent); }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 12px; line-height: 1.45; }
 
-  .card { background: var(--paper); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 0 rgba(36,30,28,.05); }
-  .card h2 { font-family: "Playfair Display", Georgia, serif; font-size: 20px; margin: 0 0 10px; color: var(--ink); }
+  .story-line { margin: 0 0 10px; font: 400 18px/1.55 "Playfair Display", Georgia, serif; color: var(--ink); text-wrap: pretty; }
+  .story-line .ch { display: block; font: 700 11px "Inter", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--gilt-2); margin-bottom: 2px; }
+  .story-line.sealed { font-style: italic; color: var(--muted); }
+  .dc { float: left; font: 900 3.15em/.82 "Playfair Display", Georgia, serif; margin: .06em .08em 0 0; color: var(--burgundy); text-shadow: 1px 1px 0 rgba(217,178,92,.6); }
+  .earlier { text-align: center; font: italic 400 13px "Playfair Display", Georgia, serif; color: var(--muted); margin: 0 0 8px; }
 
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-  .row:last-child { margin-bottom: 0; }
-  .label { font-weight: 700; font-size: 14px; }
+  /* ---- title page (setup) ---- */
+  .title-page { text-align: center; padding: 22px 18px 26px; }
+  .title-page .crest { width: 64px; height: 64px; margin: 0 auto 4px; display: block; }
+  .title-page h1 { font-size: clamp(34px, 11vw, 46px); font-weight: 900; line-height: 1; margin: 6px 0 4px; }
+  .title-page h1 em { display: block; font-size: .5em; font-weight: 400; color: var(--muted); margin-bottom: 4px; }
+  .title-page .subtitle { max-width: 34ch; margin: 0 auto 4px; font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 15px; }
+  .section-h { font: 700 11px "Inter", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); text-align: left; margin: 14px 0 8px; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(122,31,61,.25); }
+  .label { font: 700 16px "Playfair Display", Georgia, serif; }
   .stepper { display: inline-flex; align-items: center; gap: 8px; }
-  .stepper button { width: 44px; min-height: 44px; background: var(--paper-2); border: 1.5px solid var(--border); font-size: 20px; padding: 0; }
-  .stepper span { min-width: 28px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 700; }
+  .stepper button { width: 44px; min-height: 44px; background: transparent; border: 1.5px solid var(--burgundy); color: var(--burgundy); font-size: 20px; padding: 0; border-radius: 50%; }
+  .stepper span { min-width: 28px; text-align: center; font: 900 22px "Playfair Display", Georgia, serif; font-variant-numeric: tabular-nums; color: var(--burgundy); }
+  .seg { display: flex; gap: 6px; }
+  .seg button { min-width: 48px; background: transparent; border: 1.5px solid var(--border); color: var(--muted); font: 700 16px "Playfair Display", Georgia, serif; border-radius: 4px; }
+  .seg button.active { background: var(--burgundy); color: var(--burgundy-ink); border-color: var(--burgundy); box-shadow: inset 0 0 0 2px var(--burgundy), inset 0 0 0 3px rgba(217,178,92,.7); }
 
-  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-  .seg button { flex: 1; min-width: 60px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--muted); font-size: 14px; }
-  .seg button.active { background: var(--burgundy); color: var(--burgundy-ink); border-color: var(--burgundy); }
-
-  .names-grid { display: grid; gap: 8px; }
+  .names-grid { display: grid; gap: 6px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
-  .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 14px; }
-  .name-row select { min-height: 44px; padding: 8px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 13px; }
+  .name-row .no { width: 22px; font: italic 700 14px "Playfair Display", Georgia, serif; color: var(--gilt-2); text-align: right; }
+  .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 4px; border: 0; border-bottom: 1.5px solid var(--border); border-radius: 0; background: transparent; font: 400 17px "Playfair Display", Georgia, serif; }
+  .name-row select { min-height: 44px; padding: 8px 4px; border-radius: 4px; background: rgba(255,255,255,.5); border: 1.5px solid var(--border); font-size: 13px; }
 
-  .btn-primary { width: 100%; background: var(--burgundy); color: var(--burgundy-ink); font-size: 16px; padding: 13px 16px; }
-  .btn-forest { width: 100%; background: var(--forest); color: var(--forest-ink); font-size: 16px; padding: 13px 16px; }
+  .btn-primary, .btn-forest {
+    width: 100%; color: var(--burgundy-ink); font: 700 17px "Playfair Display", Georgia, serif; letter-spacing: .03em; padding: 13px 16px; border-radius: 6px;
+    background: linear-gradient(180deg, #8E2A4B, var(--burgundy) 55%, #5E1730);
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.15), inset 0 0 0 4px rgba(217,178,92,.55), 0 3px 0 #3F0E21, 0 8px 16px rgba(60,10,25,.35);
+    text-shadow: 0 1px 0 rgba(0,0,0,.35);
+  }
+  .btn-forest { background: linear-gradient(180deg, #2A4E46, var(--forest) 55%, #132723); box-shadow: inset 0 0 0 2px rgba(0,0,0,.15), inset 0 0 0 4px rgba(217,178,92,.55), 0 3px 0 #0C1A17, 0 8px 16px rgba(10,30,25,.35); }
+  .btn-primary:active:not(:disabled), .btn-forest:active:not(:disabled) { transform: translateY(2px); }
 
+  /* ---- storytellers: little bookplates on the cloth ---- */
   .scores-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .score-chip { flex: 1 1 88px; background: var(--paper); border: 1.5px solid var(--border); border-radius: 12px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
-  .score-chip.done { border-color: var(--forest); }
-  .score-chip .pts { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--burgundy); }
+  .score-chip { position: relative; flex: 1 1 78px; min-width: 0; background: var(--bg); background-image: var(--grain); border-radius: 2px; padding: 5px 8px 5px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 400 14px "Playfair Display", Georgia, serif; box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px rgba(122,31,61,.45), 0 2px 4px rgba(0,0,0,.35); }
+  .score-chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-chip .pts { font: 900 16px "Playfair Display", Georgia, serif; font-variant-numeric: tabular-nums; color: var(--burgundy); }
+  .score-chip.done::after { content: "✓"; position: absolute; top: -7px; right: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--forest); color: var(--forest-ink); font: 700 11px/18px "Inter", sans-serif; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.4); animation: pop .3s cubic-bezier(.2,1.6,.4,1); }
 
-  .word-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 12px; }
-  .word-pill { min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--ink); font-family: "Playfair Display", Georgia, serif; font-size: 16px; font-weight: 700; }
-  .word-pill.used { background: var(--forest); color: var(--forest-ink); border-color: var(--forest); }
+  /* ---- writing ---- */
+  .word-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 8px 0 12px; }
+  .word-pill { position: relative; min-height: 44px; padding: 8px 14px; border-radius: 3px; background: #FFFBF2; border: 1.5px solid var(--burgundy); color: var(--burgundy); font: italic 700 18px "Playfair Display", Georgia, serif; box-shadow: 0 2px 0 rgba(122,31,61,.35); }
+  .word-pill .w { position: relative; }
+  .word-pill .w::after { content: ""; position: absolute; left: -3px; right: -3px; top: 54%; height: 2px; background: var(--burgundy); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+  .word-pill .tick { display: inline-block; width: 0; overflow: hidden; vertical-align: -2px; color: var(--forest); transition: width .2s ease; font-style: normal; }
+  .word-pill.used { border-color: var(--forest); color: rgba(30,58,52,.75); background: #EEF3EC; box-shadow: 0 2px 0 rgba(30,58,52,.35); }
+  .word-pill.used .w::after { transform: scaleX(1); background: var(--forest); }
+  .word-pill.used .tick { width: 1.1em; margin-left: 4px; }
+  .story-input {
+    width: 100%; min-height: 116px; padding: 4px 6px 4px 34px; border: 0; border-radius: 0; resize: vertical;
+    font: italic 400 18px/29px "Playfair Display", Georgia, serif; color: var(--ink);
+    background: linear-gradient(90deg, transparent 26px, rgba(181,60,90,.45) 26px 27px, transparent 27px), repeating-linear-gradient(180deg, transparent 0 28px, rgba(60,90,130,.28) 28px 29px);
+    background-attachment: local;
+  }
+  .story-input::placeholder { color: #A1928A; }
+  .meta-bar { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 12px; font: 600 13px "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: var(--muted); }
 
-  .story-input { width: 100%; min-height: 92px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1.5px solid var(--border); font-size: 15px; line-height: 1.45; resize: vertical; }
-  .meta-bar { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 12px; font-size: 13px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+  /* ---- vote: candidate lines typeset as quotes, ornaments between ---- */
+  .ballot-card { position: relative; width: 100%; text-align: center; background: transparent; border: 0; border-radius: 4px; padding: 12px 14px; margin: 0; display: flex; flex-direction: column; gap: 6px; color: var(--ink); font-weight: 400; }
+  .vote-btn { min-height: 56px; }
+  .vote-btn:hover, .vote-btn:focus-visible { background: rgba(217,178,92,.14); }
+  .vote-btn:active:not(:disabled) { background: rgba(217,178,92,.26); }
+  .ballot-quote { font: italic 400 19px/1.45 "Playfair Display", Georgia, serif; color: var(--ink); text-wrap: pretty; }
+  .ballot-quote::before { content: "\201C"; font: 700 1.5em/0 "Playfair Display", Georgia, serif; color: var(--burgundy); vertical-align: -.3em; margin-right: 2px; }
+  .ballot-quote::after { content: "\201D"; font: 700 1.5em/0 "Playfair Display", Georgia, serif; color: var(--burgundy); vertical-align: -.3em; margin-left: 2px; }
+  .ballot-foot { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .ballot-card.mine { opacity: .62; }
+  .orn { text-align: center; color: var(--gilt-2); font-size: 18px; line-height: 1; margin: 2px 0; user-select: none; }
+  .badge { font: 700 11px "Inter", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .badge.win { color: var(--gilt-2); }
+  .badge.mine { color: var(--muted); }
+  .vote-btn .badge { color: var(--burgundy); }
 
-  .ballot-card { width: 100%; text-align: left; background: var(--bg); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .ballot-quote { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 17px; line-height: 1.4; color: var(--ink); font-weight: 600; }
-  .ballot-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
-  .ballot-card.winner { border-color: var(--ochre); background: #FFF8E6; }
-  .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink); }
-  .badge.win { background: var(--ochre); color: #fff; }
-  .badge.mine { background: var(--border); color: var(--ink); }
+  /* ---- reveal: the winning line is printed, then gilded ---- */
+  .printed { position: relative; display: block; margin: 6px 0 4px; font: 400 21px/1.5 "Playfair Display", Georgia, serif; color: var(--ink); text-align: left; text-wrap: pretty; }
+  .printed .dc { font-size: 3.1em; }
+  .printed .gild { background-image: linear-gradient(90deg, #B98B2E, #F2D48A 40%, #C99A3D 60%, #E8C873); background-repeat: no-repeat; background-size: 100% 2px; background-position: 0 100%; padding-bottom: 2px; }
+  .printed.go .ch-c { opacity: 0; animation: ink .25s ease forwards; animation-delay: calc(var(--i) * var(--step)); }
+  .printed.go .gild { animation: gild .6s ease forwards; animation-delay: var(--total); background-size: 0% 2px; }
+  @keyframes ink { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
+  @keyframes gild { to { background-size: 100% 2px; } }
+  .byline { text-align: right; font: italic 400 15px "Playfair Display", Georgia, serif; color: var(--muted); margin: 0 0 10px; }
+  .others { margin-top: 6px; }
+  .others .ballot-card { padding: 8px 6px; }
+  .others .ballot-quote { font-size: 16px; color: #4A3F39; }
+  .pts-tag { font: 900 15px "Playfair Display", Georgia, serif; color: var(--burgundy); }
 
-  .handover { text-align: center; padding: 24px 16px; }
-  .handover .big-name { font-family: "Playfair Display", Georgia, serif; font-size: 28px; color: var(--burgundy); margin: 8px 0 10px; }
+  /* ---- pass-the-book gate ---- */
+  .gate { min-height: calc(100dvh - 150px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 24px 20px 40px; }
+  .gate svg { width: 120px; height: auto; margin-bottom: 6px; filter: drop-shadow(2px 4px 4px rgba(60,30,10,.25)); }
+  .gate .big-name { font: 900 clamp(38px, 12vw, 56px)/1.02 "Playfair Display", Georgia, serif; color: var(--burgundy); margin: 4px 0 6px; word-break: break-word; }
+  .gate .btn-primary { margin-top: auto; }
+  .gate .spacer { flex: 1; }
+  .handover { text-align: center; padding: 22px 16px 34px; }
+  .handover .big-name { font: 900 30px "Playfair Display", Georgia, serif; color: var(--burgundy); margin: 8px 0 10px; }
 
-  .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg); margin-bottom: 8px; border: 1.5px solid var(--border); }
-  .rank-row.first { border-color: var(--burgundy); background: #FCEFF3; }
-  .rank-place { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--burgundy); width: 34px; }
-  .rank-name { flex: 1; font-weight: 700; }
-  .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+  /* ---- the end ---- */
+  .end-title { margin: 0; text-align: center; font: italic 900 clamp(44px, 14vw, 64px)/1 "Playfair Display", Georgia, serif; color: var(--burgundy); text-shadow: 1px 1px 0 rgba(217,178,92,.7); }
+  .laureate { text-align: center; margin: 4px 0 12px; font: italic 400 16px "Playfair Display", Georgia, serif; color: var(--muted); }
+  .laureate b { font-style: normal; font-weight: 900; color: var(--burgundy); }
+  .toc { margin: 4px 0 0; }
+  .toc h3 { margin: 0 0 6px; text-align: center; font: 700 11px "Inter", sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  .rank-row { display: flex; align-items: baseline; gap: 8px; padding: 9px 2px; font: 400 18px "Playfair Display", Georgia, serif; }
+  .rank-row.first { font-weight: 900; color: var(--burgundy); }
+  .rank-place { width: 30px; font-style: italic; color: var(--gilt-2); font-weight: 700; }
+  .rank-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+  .rank-row .dots { flex: 1; border-bottom: 2px dotted rgba(95,83,76,.5); transform: translateY(-5px); min-width: 12px; }
+  .rank-pts { font-weight: 900; font-variant-numeric: tabular-nums; }
+  .ribbon { display: inline-block; margin-left: 6px; padding: 1px 8px; background: var(--burgundy); color: var(--gilt); font: 700 10px "Inter", sans-serif; letter-spacing: .14em; text-transform: uppercase; vertical-align: 3px; clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%); }
+  .book-full .story-line { font-size: 17px; }
+  .book-full h3 { margin: 0 0 10px; text-align: center; font: italic 700 20px "Playfair Display", Georgia, serif; color: var(--burgundy); }
+  .over-stack { display: grid; gap: 14px; margin-bottom: 14px; }
 
-  .err { background: #FDE8EC; border: 1.5px solid var(--burgundy); color: #6B142E; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; display: none; }
+  /* the final flip-through */
+  .flipbook { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(40,8,20,.78); perspective: 1600px; animation: fadeIn .25s ease; }
+  .flipbook.out { animation: fadeOut .4s ease forwards; }
+  .fb-stack { position: relative; width: min(86vw, 420px); height: min(62dvh, 520px); }
+  .fb-page { position: absolute; inset: 0; transform-origin: left center; backface-visibility: hidden; padding: 26px 22px; overflow: hidden; }
+  .fb-page.turn { animation: leaf .62s cubic-bezier(.45,.05,.3,1) forwards; }
+  .fb-page .chapter { margin-bottom: 10px; }
+  .fb-skip { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 16px; min-width: 88px; background: transparent; color: var(--gilt); border: 1.5px solid rgba(217,178,92,.7); font: italic 700 15px "Playfair Display", Georgia, serif; }
+  @keyframes leaf { 0% { transform: rotateY(0); box-shadow: 0 0 0 rgba(0,0,0,0); } 50% { box-shadow: -30px 10px 40px rgba(0,0,0,.4); } 100% { transform: rotateY(-178deg); } }
+
+  /* page turn on submit */
+  .turn-sheet { position: fixed; z-index: 60; margin: 0; overflow: hidden; pointer-events: none; transform-origin: left center; backface-visibility: hidden; }
+  .turn-sheet .sweep { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(60,30,10,0), rgba(60,30,10,.35)); opacity: 0; animation: sweep .7s ease forwards; }
+  @keyframes sweep { 50% { opacity: 1; } 100% { opacity: .2; } }
+
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes fadeOut { to { opacity: 0; } }
+  .screen-enter { animation: screenIn .24s cubic-bezier(.2,.8,.2,1); }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+
+  .err { background: #FDE8EC; border: 1.5px solid var(--burgundy); color: #6B142E; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; display: none; }
   .err.show { display: block; }
+  .shake { animation: shake .36s ease; }
+  @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
   .screen { display: none; }
   .screen.active { display: block; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* settings sheet */
+  .kit-sheet { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(40,8,20,.6); padding: 16px; }
+  .kit-sheet[hidden] { display: none; }
+  .kit-card { width: min(100%, 340px); background: var(--bg); background-image: var(--grain); border-radius: 3px; padding: 18px; box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 5px var(--gilt-2), 0 18px 40px rgba(0,0,0,.5); }
+  .kit-card h2 { margin: 0 0 8px; text-align: center; font: 900 24px "Playfair Display", Georgia, serif; color: var(--burgundy); }
+  .kit-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed rgba(122,31,61,.25); font: 400 17px "Playfair Display", Georgia, serif; }
+  .kit-tog { min-width: 64px; background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
+  .kit-tog[aria-pressed="true"] { background: var(--burgundy); border-color: var(--burgundy); color: var(--burgundy-ink); }
+  .kit-close { width: 100%; margin-top: 14px; background: transparent; border: 1.5px solid var(--burgundy); color: var(--burgundy); font: 700 16px "Playfair Display", Georgia, serif; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -109,18 +253,27 @@
   <header class="topbar">
     <a class="home-link" href="../../">Games</a>
     <span class="pill" id="topPill">3–8 players</span>
+    <button type="button" id="btnSettings" class="icon-btn" aria-label="Settings"></button>
   </header>
 
   <main>
     <div id="errBox" class="err" role="alert"></div>
 
     <section id="scrSetup" class="screen active">
-      <h1>Once Upon a Chain</h1>
-      <p class="subtitle">Three random words, one sentence each (max 140 chars), then vote anonymously for the best line.</p>
+      <div class="page title-page">
+        <svg class="crest" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 18c8-4 16-4 24 2v34c-8-6-16-6-24-2z" fill="#FFFBF2" stroke="#7A1F3D" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M56 18c-8-4-16-4-24 2v34c8-6 16-6 24-2z" fill="#F5ECDA" stroke="#7A1F3D" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M13 26c5-2 9-2 14 1M13 32c5-2 9-2 14 1M13 38c5-2 9-2 14 1M37 27c5-3 9-3 14-1M37 33c5-3 9-3 14-1" stroke="#B57618" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M44 10l-6 22 3 1 7-21z" fill="#1E3A34"/><path d="M38 32l-1 4 3-3z" fill="#241E1C"/>
+        </svg>
+        <h1><em>a tale told in turns</em>Once Upon a Chain</h1>
+        <div class="rule" aria-hidden="true">❦</div>
+        <p class="subtitle">Three words a chapter. Everyone writes one line using them; the table votes, and the best line joins the story.</p>
 
-      <div class="card">
+        <div class="section-h">The edition</div>
         <div class="row">
-          <span class="label">Players</span>
+          <span class="label">Storytellers</span>
           <div class="stepper">
             <button type="button" id="btnLess" aria-label="Fewer players">−</button>
             <span id="lblCount">4</span>
@@ -128,17 +281,15 @@
           </div>
         </div>
         <div class="row">
-          <span class="label">Rounds</span>
+          <span class="label">Chapters</span>
           <div class="seg" id="roundSeg">
             <button type="button" data-r="3">3</button>
             <button type="button" data-r="5" class="active">5</button>
             <button type="button" data-r="8">8</button>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <h2>Storytellers</h2>
+        <div class="section-h">By</div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -146,21 +297,22 @@
     </section>
 
     <section id="scrPlay" class="screen">
-      <h1>Once Upon a Chain</h1>
+      <h1 class="sr-only">Once Upon a Chain</h1>
       <div id="scoresStrip" class="scores-strip"></div>
       <div id="playArea"></div>
     </section>
 
     <section id="scrOver" class="screen">
-      <h1>Story Complete</h1>
-      <div id="overCard" class="card"></div>
-      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+      <h1 class="sr-only">Story Complete</h1>
+      <div id="overCard"></div>
+      <button type="button" id="btnAgain" class="btn-primary">Write Another Book</button>
     </section>
   </main>
 </div>
 
 <script src="./content/words.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
@@ -169,6 +321,9 @@
   "use strict";
   const E = window.GameEngine;
   const $ = id => document.getElementById(id);
+  const SAVE_KEY = "pg_chain_save_v1";
+  const ROOM_STORY_KEY = "pg_chain_room_story";
+  const hasRoomParam = new URLSearchParams(location.search).has("room");
 
   let mode = "local";
   let room = null;
@@ -187,9 +342,44 @@
   let lastPhaseKey = "";
   let phaseTimer = null;
   let timerSec = 0;
+  let roomStory = [];
+  let printedKey = "";
+  let flippedKey = "";
+  let lastScreenKey = "";
+  let lastDone = {};
+
+  KIT.load("pg_chain");
+  $("btnSettings").innerHTML = KIT.GEAR;
+  KIT.settings($("btnSettings"));
+
+  /* ---- sound: paper, quill, a small bell ---- */
+  const sfx = {
+    turn() { KIT.noise(.42, .11, 3200, 0, "bandpass", 500); KIT.noise(.16, .05, 1400, .28, "lowpass", 200); },
+    quill() { KIT.noise(.07, .05, 5200, 0, "highpass", 2600); },
+    vote() { KIT.noise(.09, .08, 900, 0, "lowpass", 120); KIT.tone(520, .12, "sine", .05, .02); },
+    bell() { KIT.tone(784, .5, "sine", .06); KIT.tone(1175, .7, "sine", .035, .08); },
+    nope() { KIT.tone(196, .16, "triangle", .07, 0, 150); },
+    fanfare() { [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .42, "triangle", .06, i * .12)); KIT.tone(1568, .8, "sine", .03, .5); }
+  };
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function roman(n) {
+    const t = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]; let s = "";
+    for (const [v, r] of t) while (n >= v) { s += r; n -= v; }
+    return s;
+  }
+  const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  function chapterHead(n, total, sub) {
+    return `<h2 class="chapter" aria-label="Chapter ${n} of ${total}">Chapter ${roman(n)}<small>${sub || ("of " + (WORDS[total] || total).toLowerCase())}</small></h2>`;
+  }
+
+  /* a real drop cap on the story text (not on the chapter label above it) */
+  function dropText(t) {
+    if (!t) return "<em>(no line won this chapter)</em>";
+    const c = [...t]; const f = c.shift();
+    return `<span class="dc" aria-hidden="true">${escapeHtml(f)}</span><span class="sr-only">${escapeHtml(f)}</span>${escapeHtml(c.join(""))}`;
   }
 
   function showErr(msg) {
@@ -202,16 +392,84 @@
   function showScreen(id) {
     ["scrSetup", "scrPlay", "scrOver"].forEach(s => $(s).classList.toggle("active", s === id));
   }
+  function enterIfNew(key) {
+    if (key !== lastScreenKey) { lastScreenKey = key; KIT.enter($("playArea")); }
+  }
 
   function stopTimer() {
     if (phaseTimer) { clearInterval(phaseTimer); phaseTimer = null; }
   }
 
+  /* ---- the story so far: the winning line of each chapter ---- */
+  function chapterOf(rec) {
+    const w = rec.entries.filter(e => e.isWinner);
+    return { round: rec.round, words: rec.words.slice(), text: w.map(e => e.text).join(" "), authors: w.map(e => e.author) };
+  }
+  function currentStory() {
+    if (mode === "room") return roomStory.filter(Boolean);
+    return state && state.history ? state.history.map(chapterOf) : [];
+  }
+  function trackRoomStory(v) {
+    if (v.round === 0 && v.phase === "write" && roomStory.length) roomStory = [];
+    if (v.lastReveal) roomStory[v.lastReveal.round - 1] = chapterOf(v.lastReveal);
+    try { sessionStorage.setItem(ROOM_STORY_KEY, JSON.stringify(roomStory)); } catch (e) {}
+  }
+  function storyPage(v, uptoRound, label) {
+    const story = currentStory().filter(c => c.round <= uptoRound);
+    let body;
+    if (!story.length) {
+      body = `<p class="story-line sealed">${dropText("Once upon a time… the first page is still blank. Your line begins the tale.")}</p>`;
+    } else {
+      const shown = story.slice(-2);
+      const hidden = story.length - shown.length;
+      body = (hidden ? `<p class="earlier">… ${hidden} earlier chapter${hidden === 1 ? "" : "s"} …</p>` : "") +
+        shown.map((c, i) => `<p class="story-line"><span class="ch">Chapter ${roman(c.round)}${c.authors.length ? " · " + c.authors.map(a => escapeHtml(v.names[a])).join(" & ") : ""}</span>${i === 0 ? dropText(c.text) : c.text ? escapeHtml(c.text) : "<em>(no line won this chapter)</em>"}</p>`).join("");
+    }
+    return `<article class="page leaf-l"><p class="kicker">${label || "The story so far"}</p>${body}<span class="folio">${(v.round + 1) * 2}</span></article>`;
+  }
+  function spread(v, left, right) {
+    return `<div class="spread">${left}<article class="page leaf-r" id="actPage">${right}<span class="folio">${(v.round + 1) * 2 + 1}</span></article></div>`;
+  }
+
+  /* ---- page turn: a copy of the right page swings away over the new one ---- */
+  function turnPage(then) {
+    sfx.turn(); KIT.buzz(14);
+    const pg = $("actPage");
+    if (KIT.reduced() || !pg) { then(); return; }
+    const r = pg.getBoundingClientRect();
+    const sheet = pg.cloneNode(true);
+    sheet.removeAttribute("id");
+    sheet.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+    sheet.classList.add("turn-sheet");
+    sheet.setAttribute("aria-hidden", "true");
+    sheet.inert = true;
+    const top = Math.max(0, r.top);
+    sheet.style.cssText = `left:${r.left}px;top:${top}px;width:${r.width}px;height:${Math.min(r.bottom, innerHeight) - top}px;`;
+    sheet.querySelectorAll("textarea").forEach((t, i) => { t.value = pg.querySelectorAll("textarea")[i].value; });
+    const sw = document.createElement("div"); sw.className = "sweep"; sheet.appendChild(sw);
+    document.body.appendChild(sheet);
+    then();
+    const a = sheet.animate([
+      { transform: "perspective(1600px) rotateY(0deg)", filter: "brightness(1)" },
+      { transform: "perspective(1600px) rotateY(-70deg)", filter: "brightness(.85)", offset: .45 },
+      { transform: "perspective(1600px) rotateY(-120deg)", filter: "brightness(.7)", opacity: 0 }
+    ], { duration: 720, easing: "cubic-bezier(.45,.05,.35,1)" });
+    a.onfinish = () => sheet.remove();
+    setTimeout(() => sheet.remove(), 1200);
+  }
+
+  /* ---- save (local play only) ---- */
+  function saveLocal() {
+    if (mode !== "local" || !state) return;
+    try { localStorage.setItem(SAVE_KEY, E.isOver(state) ? "" : JSON.stringify({ state, cfgSeats, cfgCount, cfgRounds })); } catch (e) {}
+  }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
+
   function renderSetup() {
     $("lblCount").textContent = String(cfgCount);
     $("btnLess").disabled = cfgCount <= E.minPlayers;
     $("btnMore").disabled = cfgCount >= E.maxPlayers;
-    $("topPill").textContent = `${cfgCount}p · ${cfgRounds} rounds`;
+    $("topPill").textContent = `${cfgCount} storytellers · ${cfgRounds} chapters`;
     while (cfgSeats.length < cfgCount) {
       const idx = cfgSeats.length + 1;
       cfgSeats.push({ name: "Player " + idx, bot: "medium" });
@@ -221,6 +479,8 @@
     for (let i = 0; i < cfgCount; i++) {
       const row = document.createElement("div");
       row.className = "name-row";
+      const no = document.createElement("span");
+      no.className = "no"; no.textContent = roman(i + 1); no.setAttribute("aria-hidden", "true");
       const inp = document.createElement("input");
       inp.type = "text";
       inp.maxLength = 18;
@@ -236,77 +496,143 @@
         sel.appendChild(opt);
       });
       sel.addEventListener("change", () => { cfgSeats[i].bot = sel.value; });
+      row.appendChild(no);
       row.appendChild(inp);
       row.appendChild(sel);
       grid.appendChild(row);
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; sfx.quill(); KIT.buzz(8); renderSetup(); } });
+  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; sfx.quill(); KIT.buzz(8); renderSetup(); } });
   $("roundSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
     if (!b) return;
     cfgRounds = Number(b.dataset.r);
     $("roundSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    sfx.quill(); KIT.buzz(8);
     renderSetup();
   });
 
   function renderScores(v) {
     const strip = $("scoresStrip");
     strip.innerHTML = "";
+    const now = {};
     for (let i = 0; i < v.n; i++) {
       const done = v.phase === "write" ? v.submitted[i] : v.phase === "vote" ? v.voted[i] : false;
+      now[i] = done;
       const chip = document.createElement("div");
       chip.className = "score-chip" + (done ? " done" : "");
-      chip.innerHTML = `<span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.setAttribute("aria-label", `${v.names[i]}: ${v.scores[i]} points${done ? ", done" : ""}`);
+      chip.innerHTML = `<span class="nm">${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      if (done && lastDone[i] === false) chip.classList.add("fresh");
       strip.appendChild(chip);
     }
+    lastDone = now;
   }
 
+  function topLine(v) {
+    const what = { write: "writing", vote: "voting", reveal: "read aloud" }[v.phase] || v.phase;
+    $("topPill").textContent = `Chapter ${roman(v.round + 1)} of ${roman(v.totalRounds)} · ${what}`;
+  }
+
+  /* ---- the end ---- */
   function renderOver(v) {
     stopTimer();
     showScreen("scrOver");
-    $("topPill").textContent = "Complete";
+    $("topPill").textContent = "The End";
     const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
     const rk = [];
     for (const s of seats) {
       if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
       else rk.push([s]);
     }
-    const card = $("overCard");
-    card.innerHTML = "";
-    rk.forEach((group, idx) => {
-      group.forEach(seat => {
-        const row = document.createElement("div");
-        row.className = "rank-row" + (idx === 0 ? " first" : "");
-        row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
-          <span class="rank-pts">${v.scores[seat]} pts</span>`;
-        card.appendChild(row);
-      });
-    });
+    const story = currentStory();
+    const top = rk[0] || [];
+    const rows = rk.map((group, idx) => group.map(seat => `<div class="rank-row${idx === 0 ? " first" : ""}">
+        <span class="rank-place">${roman(idx + 1)}.</span>
+        <span class="rank-name">${escapeHtml(v.names[seat])}</span>${idx === 0 ? '<span class="ribbon">Laureate</span>' : ""}
+        <span class="dots" aria-hidden="true"></span>
+        <span class="rank-pts" data-to="${v.scores[seat]}">${v.scores[seat]}</span>
+      </div>`).join("")).join("");
+    const book = story.length
+      ? story.map((c, i) => `<p class="story-line"><span class="ch">Chapter ${roman(c.round)}</span>${i === 0 ? dropText(c.text) : c.text ? escapeHtml(c.text) : "<em>(no line won this chapter)</em>"}</p>`).join("")
+      : `<p class="story-line sealed">The pages of this book were written in another room.</p>`;
+    $("overCard").innerHTML = `<div class="over-stack">
+      <article class="page">
+        <p class="kicker">Here the story ends</p>
+        <h2 class="end-title">The End</h2>
+        <div class="rule" aria-hidden="true">❦</div>
+        <p class="laureate">${top.length > 1 ? "Shared laurels for " : "Laureate of the tale: "}<b>${top.map(s => escapeHtml(v.names[s])).join(" & ")}</b></p>
+        <section class="toc"><h3>Contents</h3>${rows}</section>
+      </article>
+      <article class="page book-full"><h3>The whole tale</h3>${book}</article>
+    </div>`;
     $("btnAgain").style.display = mode === "room" ? "none" : "block";
+
+    const key = "over:" + story.length + ":" + v.scores.join(",");
+    const celebrate = () => {
+      sfx.fanfare(); KIT.buzz([30, 50, 30, 50, 80]);
+      $("overCard").querySelectorAll(".rank-pts").forEach(el => KIT.countUp(el, 0, Number(el.dataset.to), 900));
+      const t = $("overCard").querySelector(".end-title");
+      if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#D9B25C", "#F2D48A", "#7A1F3D", "#FAF4E8", "#1E3A34"], { count: 70 }); }
+    };
+    if (key === flippedKey) return;
+    flippedKey = key;
+    window.scrollTo(0, 0);
+    KIT.enter($("overCard"));
+    if (KIT.reduced() || !story.length) { celebrate(); return; }
+    flipThrough(story, celebrate);
   }
 
+  /* pages flip through every chapter before the standings */
+  function flipThrough(story, done) {
+    const fb = document.createElement("div");
+    fb.className = "flipbook";
+    fb.setAttribute("role", "dialog");
+    fb.setAttribute("aria-label", "The finished book");
+    const pages = story.map((c, i) => `<article class="page fb-page" style="z-index:${story.length - i}">
+        ${chapterHead(c.round, story.length, "")}
+        <div class="rule" aria-hidden="true">❧</div>
+        <p class="story-line">${dropText(c.text)}</p>
+      </article>`).join("");
+    fb.innerHTML = `<div class="fb-stack">${pages}<article class="page fb-page" style="z-index:0;display:grid;place-items:center;"><h2 class="end-title">The End</h2></article></div><button type="button" class="fb-skip">Skip</button>`;
+    document.body.appendChild(fb);
+    let finished = false, timers = [];
+    const finish = () => {
+      if (finished) return; finished = true;
+      timers.forEach(clearTimeout);
+      fb.classList.add("out");
+      setTimeout(() => fb.remove(), 400);
+      done();
+    };
+    fb.querySelector(".fb-skip").addEventListener("click", finish);
+    fb.querySelector(".fb-skip").focus();
+    const els = fb.querySelectorAll(".fb-page");
+    const step = Math.max(420, Math.min(900, 4200 / story.length));
+    story.forEach((c, i) => timers.push(setTimeout(() => { els[i].classList.add("turn"); sfx.turn(); }, 700 + i * step)));
+    timers.push(setTimeout(finish, 700 + story.length * step + 700));
+  }
+
+  /* ---- writing ---- */
   function renderWriteCard(area, v, seat, onSubmit) {
     const lower = draftText.toLowerCase();
     const pills = v.words.map(w => {
       const used = lower.includes(w.toLowerCase());
-      return `<button type="button" class="word-pill${used ? " used" : ""}" data-w="${escapeHtml(w)}">${escapeHtml(w)}</button>`;
+      return `<button type="button" class="word-pill${used ? " used" : ""}" data-w="${escapeHtml(w)}" aria-pressed="${used}"><span class="w">${escapeHtml(w)}</span><span class="tick" aria-hidden="true">✓</span></button>`;
     }).join("");
 
-    area.innerHTML = `<div class="card">
-      <h2>${escapeHtml(v.names[seat])}: write a sentence</h2>
-      <p class="subtitle" style="margin-bottom:6px;">Tap a word to insert it. Use at least one word (max 140 chars).</p>
-      <div class="word-row" id="wordRow">${pills}</div>
-      <textarea id="txtLine" class="story-input" maxlength="140" placeholder="Once upon a time...">${escapeHtml(draftText)}</textarea>
+    area.innerHTML = spread(v, storyPage(v, v.round), `
+      ${chapterHead(v.round + 1, v.totalRounds)}
+      <p class="kicker" style="margin-top:8px">${escapeHtml(v.names[seat])}, write the next line</p>
+      <div class="word-row" id="wordRow" aria-label="This chapter's words">${pills}</div>
+      <label class="sr-only" for="txtLine">Your sentence</label>
+      <textarea id="txtLine" class="story-input" maxlength="140" placeholder="…and then">${escapeHtml(draftText)}</textarea>
       <div class="meta-bar">
         <span id="charCount">${draftText.length}/140</span>
         <span id="timerLbl">${mode === "room" && timerSec > 0 ? timerSec + "s left" : ""}</span>
       </div>
-      <button type="button" id="btnSubmitLine" class="btn-primary">Submit Sentence</button>
-    </div>`;
+      <button type="button" id="btnSubmitLine" class="btn-primary">Turn the Page</button>`);
 
     const ta = $("txtLine");
     function syncPills() {
@@ -314,7 +640,10 @@
       $("charCount").textContent = `${draftText.length}/140`;
       const lo = draftText.toLowerCase();
       $("wordRow").querySelectorAll(".word-pill").forEach(p => {
-        p.classList.toggle("used", lo.includes(p.dataset.w.toLowerCase()));
+        const used = lo.includes(p.dataset.w.toLowerCase());
+        if (used && !p.classList.contains("used")) { sfx.quill(); KIT.buzz(6); }
+        p.classList.toggle("used", used);
+        p.setAttribute("aria-pressed", used);
       });
     }
     ta.addEventListener("input", syncPills);
@@ -329,60 +658,100 @@
         ta.focus();
       }
     });
-    $("btnSubmitLine").addEventListener("click", () => onSubmit(ta.value));
-  }
-
-  function renderVoteCard(area, v, seat, onVote) {
-    const cards = v.ballot.map(b => {
-      if (b.isMine) {
-        return `<div class="ballot-card">
-          <div class="ballot-quote">“${escapeHtml(b.text)}”</div>
-          <div class="ballot-foot"><span class="badge mine">Your sentence</span></div>
-        </div>`;
+    $("btnSubmitLine").addEventListener("click", () => {
+      const text = ta.value.trim();
+      const lo = text.toLowerCase();
+      if (!text || !v.words.some(w => lo.includes(w.toLowerCase()))) {
+        sfx.nope(); KIT.buzz([20, 40, 20]);
+        const pg = $("actPage"); if (pg && !KIT.reduced()) { pg.classList.remove("shake"); void pg.offsetWidth; pg.classList.add("shake"); }
       }
-      return `<button type="button" class="ballot-card vote-btn" data-id="${escapeHtml(b.id)}">
-        <span class="ballot-quote">“${escapeHtml(b.text)}”</span>
-        <span class="ballot-foot"><span class="badge">Tap to vote</span></span>
-      </button>`;
-    }).join("");
-
-    area.innerHTML = `<div class="card">
-      <h2>${escapeHtml(v.names[seat])}: vote for the best line</h2>
-      <p class="subtitle">Words: <strong>${v.words.map(escapeHtml).join(" · ")}</strong></p>
-      ${cards}
-    </div>`;
-
-    area.querySelectorAll(".vote-btn").forEach(btn => {
-      btn.addEventListener("click", () => onVote(btn.dataset.id));
+      onSubmit(ta.value);
     });
   }
 
+  /* ---- voting ---- */
+  function renderVoteCard(area, v, seat, onVote) {
+    const cards = v.ballot.map(b => {
+      if (b.isMine) {
+        return `<div class="ballot-card mine">
+          <div class="ballot-quote">${escapeHtml(b.text)}</div>
+          <div class="ballot-foot"><span class="badge mine">your line</span></div>
+        </div>`;
+      }
+      return `<button type="button" class="ballot-card vote-btn" data-id="${escapeHtml(b.id)}" aria-label="Vote for: ${escapeHtml(b.text)}">
+        <span class="ballot-quote">${escapeHtml(b.text)}</span>
+        <span class="ballot-foot"><span class="badge">choose this line</span></span>
+      </button>`;
+    }).join('<div class="orn" aria-hidden="true">❧</div>');
+
+    area.innerHTML = spread(v, storyPage(v, v.round), `
+      ${chapterHead(v.round + 1, v.totalRounds, "which line comes next?")}
+      <p class="kicker" style="margin-top:8px">${escapeHtml(v.names[seat])} votes · ${v.words.map(escapeHtml).join(" · ")}</p>
+      <div class="rule" aria-hidden="true">❦</div>
+      ${cards}`);
+
+    area.querySelectorAll(".vote-btn").forEach(btn => {
+      btn.addEventListener("click", () => { sfx.vote(); onVote(btn.dataset.id); });
+    });
+  }
+
+  /* ---- the reading: the winning line is printed and gilded ---- */
   function renderRevealCard(area, v, canNext, onNext) {
     const rev = v.lastReveal;
     if (!rev) return;
-    const rows = rev.entries.map(e => `<div class="ballot-card${e.isWinner ? " winner" : ""}">
-      <div class="ballot-quote">“${escapeHtml(e.text)}”</div>
-      <div class="ballot-foot">
-        <strong>— ${escapeHtml(v.names[e.author])}</strong>
-        <span class="badge${e.isWinner ? " win" : ""}">${e.votes} vote${e.votes === 1 ? "" : "s"}${e.isWinner ? " · Winner +1" : ""} (+${e.points})</span>
-      </div>
-    </div>`).join("");
+    const winners = rev.entries.filter(e => e.isWinner);
+    const others = rev.entries.filter(e => !e.isWinner);
+    const text = winners.map(e => e.text).join(" ");
+    const key = "rev:" + rev.round + ":" + text;
+    const animate = key !== printedKey && !KIT.reduced() && text;
+    printedKey = key;
+    let printed;
+    if (text) {
+      const chars = [...text];
+      const step = Math.max(12, Math.min(38, 1300 / chars.length));
+      const first = chars.shift();
+      printed = `<p class="printed${animate ? " go" : ""}" style="--step:${step}ms;--total:${Math.round(chars.length * step + 250)}ms"><span class="dc">${escapeHtml(first)}</span><span class="gild" aria-label="${escapeHtml(text.slice(1))}">${
+        animate ? chars.map((c, i) => `<span class="ch-c" style="--i:${i}" aria-hidden="true">${escapeHtml(c)}</span>`).join("") : escapeHtml(chars.join(""))}</span></p>
+        <p class="byline">— ${winners.map(e => escapeHtml(v.names[e.author])).join(" & ")} <span class="pts-tag">+${winners[0].points}</span></p>`;
+    } else {
+      printed = `<p class="story-line sealed">No line won a vote, so this chapter stays blank.</p>`;
+    }
+    const otherRows = others.map(e => `<div class="ballot-card">
+        <div class="ballot-quote">${escapeHtml(e.text)}</div>
+        <div class="ballot-foot"><span>— ${escapeHtml(v.names[e.author])}</span><span class="badge">${e.votes} vote${e.votes === 1 ? "" : "s"}</span>${e.points ? `<span class="pts-tag">+${e.points}</span>` : ""}</div>
+      </div>`).join('<div class="orn" aria-hidden="true">·</div>');
+    const miss = rev.missing.map(s => `<div class="ballot-foot" style="margin-top:4px"><em>${escapeHtml(v.names[s])} left the page blank</em></div>`).join("");
+    const last = v.round + 1 >= v.totalRounds;
 
-    const miss = rev.missing.map(s => `<div class="ballot-card">
-      <div class="ballot-quote" style="color:var(--muted);">(no sentence)</div>
-      <div class="ballot-foot"><span>— ${escapeHtml(v.names[s])}</span></div>
-    </div>`).join("");
-
-    area.innerHTML = `<div class="card">
-      <h2>Round ${rev.round} Reveal</h2>
-      <p class="subtitle">Words: <strong>${rev.words.map(escapeHtml).join(" · ")}</strong></p>
-      ${rows}${miss}
-      ${canNext
-        ? `<button type="button" id="btnNextRound" class="btn-forest" style="margin-top:8px;">${v.round + 1 >= v.totalRounds ? "See Final Standings" : "Next Round"}</button>`
-        : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
-    </div>`;
+    area.innerHTML = spread(v, storyPage(v, rev.round - 1), `
+      ${chapterHead(rev.round, v.totalRounds, rev.words.join(" · "))}
+      <div class="rule" aria-hidden="true">❦</div>
+      ${printed}
+      ${others.length || miss ? `<div class="others"><p class="kicker">Also written</p>${otherRows}${miss}</div>` : ""}
+      <div style="margin-top:14px">${canNext
+        ? `<button type="button" id="btnNextRound" class="btn-forest">${last ? "Close the Book" : "Turn to Chapter " + roman(rev.round + 1)}</button>`
+        : `<p class="subtitle" style="text-align:center;margin-top:10px;font-style:italic">Waiting for ${escapeHtml(v.names[0])} to turn the page…</p>`}</div>`);
+    if (animate) { setTimeout(sfx.bell, Math.min(1600, [...text].length * 30)); KIT.buzz(18); }
     const nb = $("btnNextRound");
-    if (nb) nb.addEventListener("click", onNext);
+    if (nb) nb.addEventListener("click", () => turnPage(onNext));
+  }
+
+  function gatePage(name, line, btnLabel) {
+    return `<article class="page gate">
+      <svg viewBox="0 0 120 96" aria-hidden="true">
+        <path d="M14 20h86a6 6 0 0 1 6 6v58a6 6 0 0 1-6 6H14z" fill="#5C1630"/>
+        <path d="M18 16h82v68H18z" fill="#F5ECDA"/><path d="M18 16h82v4H18z" fill="#E4D6BC"/>
+        <path d="M10 14h88a6 6 0 0 1 6 6v58a6 6 0 0 1-6 6H10z" fill="#7A1F3D"/>
+        <rect x="22" y="24" width="66" height="44" rx="2" fill="none" stroke="#D9B25C" stroke-width="2"/>
+        <path d="M40 46h30M46 54h18" stroke="#D9B25C" stroke-width="2.4" stroke-linecap="round"/><text x="55" y="42" text-anchor="middle" fill="#D9B25C" font-family="Georgia,serif" font-size="12" font-weight="700">❦</text>
+        <path d="M80 84v12l5-4 5 4V84z" fill="#1E3A34"/>
+      </svg>
+      <p class="kicker">Pass the book to</p>
+      <div class="big-name">${escapeHtml(name)}</div>
+      <p class="subtitle" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:16px">${line}</p>
+      <div class="spacer"></div>
+      <button type="button" id="btnReady" class="btn-primary">${btnLabel}</button>
+    </article>`;
   }
 
   // --- Local Mode ---
@@ -405,14 +774,16 @@
 
   function renderLocal() {
     showErr("");
+    saveLocal();
     if (E.isOver(state)) { renderOver(E.view(state, null)); return; }
     showScreen("scrPlay");
     const vPub = E.view(state, null);
-    $("topPill").textContent = `Rd ${vPub.round + 1}/${vPub.totalRounds} · ${vPub.phase}`;
+    topLine(vPub);
     renderScores(vPub);
     const area = $("playArea");
 
     if (state.phase === "reveal") {
+      enterIfNew("reveal:" + vPub.round);
       renderRevealCard(area, vPub, true, () => {
         state = E.act(state, 0, { type: "next" }, Math.random).state;
         localTurnSeat = null;
@@ -440,35 +811,38 @@
 
     const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
     if (humanCount > 1 && !localHandoverDone) {
-      area.innerHTML = `<div class="card handover">
-        <div class="subtitle">Pass the phone to</div>
-        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
-        <p class="subtitle">Time to ${state.phase === "write" ? "write your sentence" : "cast your vote"}.</p>
-        <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vPub.names[seat])}</button>
-      </div>`;
-      $("btnReady").addEventListener("click", () => { localHandoverDone = true; renderLocal(); });
+      enterIfNew("gate:" + localTurnSeat + ":" + vPub.round);
+      area.innerHTML = gatePage(vPub.names[seat], state.phase === "write" ? `Chapter ${roman(vPub.round + 1)} needs your line.` : `Choose the line for Chapter ${roman(vPub.round + 1)}.`, `I am ${escapeHtml(vPub.names[seat])}`);
+      $("btnReady").addEventListener("click", () => { sfx.turn(); KIT.buzz(10); localHandoverDone = true; renderLocal(); });
       return;
     }
 
     const v = E.view(state, seat);
+    enterIfNew("act:" + localTurnSeat + ":" + v.round);
     if (state.phase === "write") {
       renderWriteCard(area, v, seat, (text) => {
-        try {
-          state = E.act(state, seat, { type: "submit", text }, Math.random).state;
+        let next;
+        try { next = E.act(state, seat, { type: "submit", text }, Math.random).state; }
+        catch (e) { showErr(e.message); return; }
+        turnPage(() => {
+          state = next;
           draftText = "";
           localTurnSeat = null;
           runLocalBots();
           renderLocal();
-        } catch (e) { showErr(e.message); }
+        });
       });
     } else if (state.phase === "vote") {
       renderVoteCard(area, v, seat, (id) => {
-        try {
-          state = E.act(state, seat, { type: "vote", id }, Math.random).state;
+        let next;
+        try { next = E.act(state, seat, { type: "vote", id }, Math.random).state; }
+        catch (e) { showErr(e.message); return; }
+        turnPage(() => {
+          state = next;
           localTurnSeat = null;
           runLocalBots();
           renderLocal();
-        } catch (e) { showErr(e.message); }
+        });
       });
     }
   }
@@ -479,13 +853,18 @@
     localTurnSeat = null;
     localHandoverDone = false;
     draftText = "";
+    flippedKey = ""; printedKey = "";
+    sfx.turn(); KIT.buzz(16);
     runLocalBots();
     renderLocal();
   });
 
   $("btnAgain").addEventListener("click", () => {
     state = null;
+    clearSave();
+    lastScreenKey = "";
     showScreen("scrSetup");
+    KIT.enter($("scrSetup"));
     renderSetup();
   });
 
@@ -505,11 +884,16 @@
     }, 1000);
   }
 
+  function waitPage(v, head, body) {
+    return spread(v, storyPage(v, v.round), `${chapterHead(v.round + 1, v.totalRounds)}<div class="handover">${head}${body}</div>`);
+  }
+
   function renderRoom(v) {
     showErr("");
+    trackRoomStory(v);
     if (v.phase === "over") { renderOver(v); return; }
     showScreen("scrPlay");
-    $("topPill").textContent = `Rd ${v.round + 1}/${v.totalRounds} · ${v.phase}`;
+    topLine(v);
     renderScores(v);
     const area = $("playArea");
     const pk = v.round + ":" + v.phase;
@@ -521,43 +905,63 @@
 
     if (v.phase === "reveal") {
       stopTimer();
+      enterIfNew("reveal:" + v.round);
       renderRevealCard(area, v, v.seat === 0, () => room.act({ type: "next" }));
       return;
     }
 
     if (v.seat === null) {
-      area.innerHTML = `<div class="card"><p class="subtitle">Spectating round ${v.round + 1} (${v.phase}).</p></div>`;
+      enterIfNew("spec:" + pk);
+      area.innerHTML = waitPage(v, `<p class="kicker">Reading over their shoulders</p>`, `<p class="subtitle" style="font-style:italic">Chapter ${roman(v.round + 1)} is being ${v.phase === "write" ? "written" : "voted on"}.</p>`);
       return;
     }
 
     if (v.phase === "write") {
       if (v.mySubmitted) {
+        enterIfNew("sent:" + pk);
         const rem = v.submitted.filter(x => !x).length;
-        area.innerHTML = `<div class="card handover">
-          <div class="subtitle">Sentence submitted!</div>
-          <p class="ballot-quote">“${escapeHtml(v.mySubmission)}”</p>
-          <p class="subtitle">Waiting for ${rem} more storyteller${rem === 1 ? "" : "s"}…</p>
-        </div>`;
+        area.innerHTML = waitPage(v, `<p class="kicker">Your line is in</p><p class="ballot-quote">${escapeHtml(v.mySubmission)}</p>`,
+          `<p class="subtitle" style="font-style:italic">Waiting for ${rem} more storyteller${rem === 1 ? "" : "s"}…</p>`);
         return;
       }
-      renderWriteCard(area, v, v.seat, (text) => room.act({ type: "submit", text }));
+      enterIfNew("write:" + pk);
+      const prev = $("txtLine");
+      if (prev && document.activeElement === prev) draftText = prev.value;
+      renderWriteCard(area, v, v.seat, (text) => { const lo = text.toLowerCase(); if (text.trim() && v.words.some(w => lo.includes(w.toLowerCase()))) turnPage(() => room.act({ type: "submit", text })); else room.act({ type: "submit", text }); });
       return;
     }
 
     if (v.phase === "vote") {
       const canVote = v.ballot.some(b => !b.isMine);
       if (v.myVoted || !canVote) {
-        area.innerHTML = `<div class="card handover">
-          <div class="subtitle">${v.myVoted ? "Vote cast!" : "Waiting for votes…"}</div>
-          <p class="subtitle">Reveal begins once everyone has voted.</p>
-        </div>`;
+        enterIfNew("voted:" + pk);
+        area.innerHTML = waitPage(v, `<p class="kicker">${v.myVoted ? "Vote cast" : "Waiting for votes"}</p>`, `<p class="subtitle" style="font-style:italic">The reading begins once everyone has voted.</p>`);
         return;
       }
-      renderVoteCard(area, v, v.seat, (id) => room.act({ type: "vote", id }));
+      enterIfNew("vote:" + pk);
+      renderVoteCard(area, v, v.seat, (id) => turnPage(() => room.act({ type: "vote", id })));
     }
   }
 
   renderSetup();
+
+  /* refresh mid-game: reopen the book where it was */
+  if (!hasRoomParam) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.state && s.state.phase && s.state.phase !== "over") {
+          state = s.state;
+          cfgSeats = s.cfgSeats || cfgSeats; cfgCount = s.cfgCount || cfgCount; cfgRounds = s.cfgRounds || cfgRounds;
+          renderSetup();
+          renderLocal();
+        }
+      }
+    } catch (e) { state = null; }
+  } else {
+    try { roomStory = JSON.parse(sessionStorage.getItem(ROOM_STORY_KEY) || "[]") || []; } catch (e) { roomStory = []; }
+  }
 
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("chain", function (g) {
