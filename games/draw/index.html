@@ -27,17 +27,26 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: #1A1236; }
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
   background:
-    radial-gradient(90% 42% at 50% 0%, rgba(215, 38, 61, 0.14), transparent 60%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-warm) 100%);
+    radial-gradient(1.4px 1.4px at 8% 14%, rgba(255, 244, 214, .9) 60%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 23% 31%, rgba(255, 244, 214, .7) 60%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 41% 9%, rgba(255, 244, 214, .85) 60%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 57% 26%, rgba(255, 244, 214, .6) 60%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 71% 12%, rgba(255, 244, 214, .9) 60%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 86% 34%, rgba(255, 244, 214, .7) 60%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 94% 7%, rgba(255, 244, 214, .8) 60%, transparent 100%),
+    radial-gradient(1px 1px at 34% 44%, rgba(255, 244, 214, .5) 60%, transparent 100%),
+    radial-gradient(120% 40% at 50% 100%, rgba(255, 160, 70, .45), transparent 70%),
+    linear-gradient(180deg, #1A1236 0%, #2B1B4E 30%, #4E2758 55%, #8E3D4A 78%, #D9783C 100%);
+  background-attachment: fixed;
   color: var(--ink);
   font: 500 16px/1.48 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, .brush {
@@ -124,6 +133,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-size: 14px;
 }
 .back:hover { background: rgba(215, 38, 61, 0.4); }
+.back { white-space: nowrap; flex-shrink: 0; }
+.topbar .pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pill {
   padding: 5px 12px;
   border-radius: 999px;
@@ -145,15 +156,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .wrap {
+  position: relative;
+  z-index: 1;
   max-width: 620px;
   margin: 0 auto;
-  padding: 14px 12px 72px;
+  padding: 52px 12px 72px;
 }
 
 .card-panel {
-  background: var(--paper);
-  border: 2px solid rgba(59, 31, 26, 0.2);
-  border-radius: 18px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 190, 110, .22), transparent 60%),
+    var(--paper);
+  border: 3px solid #6E4518;
+  border-radius: 14px;
   padding: 15px;
   margin-bottom: 12px;
   box-shadow: var(--shadow);
@@ -213,6 +228,7 @@ canvas#drawCanvas {
   cursor: crosshair;
 }
 canvas#drawCanvas.readonly { cursor: default; touch-action: auto; }
+.board-inner canvas { display: block; width: 100%; height: 100%; }
 
 /* Status ribbon with countdown ring */
 .turn-ribbon {
@@ -447,20 +463,140 @@ select {
   border-bottom: 1px solid rgba(59, 31, 26, 0.16);
 }
 
+
+/* ===== night market ===== */
+:root { --wood: #6E4518; --wood-hi: #9A6629; --gold: #E0A43A; }
+.card-panel { box-shadow: 0 12px 28px rgba(10, 4, 24, .45), inset 0 0 0 2px rgba(255, 220, 160, .35); }
+.garland { position: absolute; left: 0; right: 0; top: 60px; height: 58px; z-index: 0; pointer-events: none; overflow: hidden; }
+.garland .cord { position: absolute; left: -2%; width: 104%; top: 0; height: 20px; }
+.garland .lan { position: absolute; translate: -50% 0; transform-origin: 50% 0; animation: sway 3.4s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes sway { from { rotate: -6deg; } to { rotate: 6deg; } }
+.lan-svg { display: block; overflow: visible; }
+.lan-svg.lit { filter: drop-shadow(0 0 6px rgba(255, 170, 70, .75)); }
+.stalls { position: fixed; left: 0; right: 0; bottom: 0; height: 96px; z-index: 0; pointer-events: none; }
+.stalls svg { width: 100%; height: 100%; display: block; }
+
+/* stall awning over the main boards */
+.stall { position: relative; margin-top: 30px; }
+.stall::before { content: ""; position: absolute; left: -9px; right: -9px; top: -26px; height: 31px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.0) 55%, rgba(0,0,0,.22) 70%, transparent 71%), repeating-linear-gradient(90deg, var(--red) 0 24px, #FFF1D2 24px 48px);
+  border-radius: 7px 7px 0 0;
+  -webkit-mask: radial-gradient(12px 10px at 12px 21px, #000 96%, transparent 100%) 0 0 / 24px 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 21px no-repeat;
+  mask: radial-gradient(12px 10px at 12px 21px, #000 96%, transparent 100%) 0 0 / 24px 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 21px no-repeat; }
+.stall::after { content: ""; position: absolute; left: -11px; right: -11px; top: -29px; height: 6px; border-radius: 4px; background: linear-gradient(180deg, var(--wood-hi), var(--wood)); pointer-events: none; }
+.hero-sign { padding: 18px 16px 14px; }
+.hero-sign h1 { text-shadow: 0 2px 0 rgba(255, 200, 120, .6); }
+.hero-lans { display: flex; justify-content: center; gap: 18px; margin: -6px 0 2px; }
+
+/* bilingual: Chinese large, English small, one line */
+button .en { display: inline; font-size: 12px; margin-left: 5px; opacity: .85; }
+h1 .en, h2 .en { display: inline; font-size: 13px; margin-left: 6px; font-weight: 600; opacity: .8; letter-spacing: .01em; }
+@media (max-width: 379px) {
+  button .en { display: none; }
+  .wrap { padding-left: 8px; padding-right: 8px; }
+  .back .en { display: none; }
+}
+.back .en { display: inline; font-size: 12px; margin-left: 2px; }
+
+/* the draw screen */
+.turn-ribbon { flex-wrap: nowrap; background: var(--paper); border: 3px solid var(--wood); border-radius: 12px; padding: 8px 10px; box-shadow: 0 8px 20px rgba(10, 4, 24, .4); }
+.turn-ribbon > div:first-child { min-width: 0; flex: 1; }
+.turn-ribbon .hint-slots { justify-content: flex-start; margin: 4px 0 0; gap: 6px; }
+.turn-ribbon .char-slot { width: 38px; height: 42px; font-size: 22px; }
+.view-row { padding: 8px 10px !important; }
+.view-row .views { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.view-row .views button { flex: 0 0 auto; }
+.board-frame { width: min(100%, calc(52dvh * 4 / 3 + 20px)); margin: 0 auto; box-shadow: 0 0 36px rgba(255, 170, 80, .35), 0 10px 24px rgba(10, 4, 24, .5); background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 46px, rgba(110, 69, 24, .45) 46px 49px, rgba(0,0,0,0) 49px 52px), linear-gradient(135deg, #D9A554, var(--bamboo) 50%, #B37B2D); }
+.board-inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 45% at 50% -8%, rgba(255, 190, 100, .16), transparent 70%); }
+.tool-tray { width: min(100%, calc(52dvh * 4 / 3 + 20px)); margin: 0 auto 12px; padding: 6px 8px 8px; background: linear-gradient(180deg, #7C4F1E, #5C3A14); border: 2px solid #3E270D; border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 10px 22px rgba(10, 4, 24, .45); }
+.tool-tray .palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0; }
+.swatch { width: 100%; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent !important; box-shadow: none; display: grid; place-items: center; }
+.swatch i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #FFF1D2; box-shadow: 0 2px 0 rgba(0,0,0,.35); transition: transform .15s cubic-bezier(.2, 1.4, .4, 1); }
+.swatch.active { transform: none; box-shadow: none; }
+.swatch.active i { transform: scale(1.18); box-shadow: 0 0 0 3px var(--gold), 0 0 12px rgba(255, 190, 90, .9); }
+.tool-tray .tool-row { margin-top: 4px; flex-wrap: nowrap; gap: 6px; }
+.tool-tray .size-row { gap: 4px; }
+.tool-tray button.ghost { background: rgba(255, 241, 210, .12); color: #FFF1D2; border-color: rgba(255, 241, 210, .35); }
+.tool-tray .size-btn span { background: #FFF1D2 !important; }
+.tool-tray .size-btn.active { background: rgba(255, 190, 90, .3); border-color: var(--gold); }
+.icon-tool { width: 44px; min-width: 44px; padding: 0; display: grid; place-items: center; }
+.finish { flex: 1; min-width: 0; padding: 8px 10px; white-space: nowrap; }
+
+/* lantern timer, its candle burns down */
+.timer-lantern { --burn: 1; position: relative; display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.timer-lantern svg { width: 46px; height: 60px; overflow: visible; filter: drop-shadow(0 0 8px rgba(255, 160, 60, .6)); }
+.timer-lantern .candle { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(max(.06, var(--burn))); transition: transform .4s linear; }
+.timer-lantern .flame { transform: translateY(calc((1 - var(--burn)) * 24.5px)); transition: transform .4s linear; }
+.timer-lantern .flame-in { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .5s ease-in-out infinite alternate; }
+@keyframes flick { from { transform: scale(.92, 1.06) skewX(-3deg); } to { transform: scale(1.05, .95) skewX(3deg); } }
+.timer-lantern .timer-num { min-width: 30px; text-align: right; font-size: 19px; font-family: "ZCOOL KuaiLe", sans-serif; font-weight: 400; color: var(--red-deep); }
+.timer-lantern.low svg { animation: lowGlow .8s ease-in-out infinite alternate; }
+.timer-lantern.low .timer-num { color: var(--red); }
+@keyframes lowGlow { to { filter: drop-shadow(0 0 14px rgba(255, 60, 40, .95)); } }
+
+/* a correct guess lights a lantern that floats away */
+.sky-lantern { position: fixed; z-index: 85; pointer-events: none; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; animation: rise 3s cubic-bezier(.45, 0, .7, 1) forwards; }
+.sky-lantern .lan-svg { transform-origin: 50% 0; animation: lightUp .55s ease-out both, sway 1.3s ease-in-out .55s infinite alternate; }
+.sky-lantern .tag { margin-top: -4px; background: #FFE9B0; color: var(--red-deep); border: 2px solid var(--red-deep); border-radius: 6px; padding: 0 10px; font: 17px/1.5 "ZCOOL KuaiLe", sans-serif; white-space: nowrap; box-shadow: 0 0 14px rgba(255, 180, 80, .8); }
+@keyframes rise { 0%, 20% { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-78vh); opacity: 0; } }
+@keyframes lightUp { from { filter: brightness(.4) saturate(.5); } to { filter: brightness(1) drop-shadow(0 0 12px rgba(255, 170, 70, .95)); } }
+.sky-lantern.still, .sky-lantern.still .lan-svg { animation: none !important; }
+.sky-lantern.still .lan-svg { filter: drop-shadow(0 0 12px rgba(255, 170, 70, .95)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the answer unfurls on a red banner */
+.banner { position: relative; max-width: 300px; margin: 6px auto 12px; padding: 0 4px; }
+.banner .cloth { position: relative; background: linear-gradient(180deg, #CF2238, #A3172A); color: #FFE08A; border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold); padding: 6px 22px 8px; box-shadow: inset 0 0 0 2px rgba(255, 224, 138, .35), 0 6px 14px rgba(59, 31, 26, .3); }
+.banner .cloth::before, .banner .cloth::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: var(--gold); transform: rotate(45deg); }
+.banner .cloth::before { left: 8px; } .banner .cloth::after { right: 8px; }
+.banner .cat { display: block; font-size: 12px; font-weight: 700; color: #FFD8A0; letter-spacing: .1em; }
+.banner .word { font: 46px/1.15 "ZCOOL KuaiLe", sans-serif; letter-spacing: .08em; text-shadow: 0 2px 0 #6E0F1C; }
+.banner .word span { display: inline-block; }
+.banner .rod { position: absolute; top: -8px; bottom: -8px; width: 10px; border-radius: 5px; background: linear-gradient(90deg, #5C3A14, var(--wood-hi) 45%, #5C3A14); }
+.banner .rod.l { left: -1px; } .banner .rod.r { right: -1px; }
+.banner.unfurl .cloth { animation: unfurl .75s cubic-bezier(.3, .8, .3, 1) both; }
+.banner.unfurl .rod.l { animation: rodL .75s cubic-bezier(.3, .8, .3, 1) both; }
+.banner.unfurl .rod.r { animation: rodR .75s cubic-bezier(.3, .8, .3, 1) both; }
+.banner.unfurl .word span { animation: charIn .45s cubic-bezier(.2, 1.4, .4, 1) calc(.6s + var(--i) * .14s) both; }
+@keyframes unfurl { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes rodL { from { left: calc(50% - 10px); } }
+@keyframes rodR { from { right: calc(50% - 10px); } }
+@keyframes charIn { from { opacity: 0; transform: scale(1.6); } }
+
+/* gate, over */
+.gate-panel { min-height: calc(100dvh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gate-lan { margin-bottom: 8px; }
+.gate-lan .lan-svg { transform-origin: 50% 0; animation: sway 3s ease-in-out infinite alternate; }
+.winner-lan { display: flex; justify-content: center; margin: -4px 0 6px; }
+.winner-lan .lan-svg { transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite alternate; filter: drop-shadow(0 0 16px rgba(255, 170, 70, .9)); }
+.rank-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 6px; border-radius: 10px; background: #FFFDF7; border: 1.5px solid rgba(59, 31, 26, .16); }
+.rank-row .rk { width: 26px; height: 26px; flex: 0 0 26px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: #FFE9B0; font-size: 13px; font-weight: 800; }
+.rank-row .nm { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-row b { font: 22px "ZCOOL KuaiLe", sans-serif; color: var(--red-deep); }
+.rank-row.first { background: linear-gradient(90deg, #FFE3A6, #FFF3D1); border-color: var(--gold); }
+.rank-row.first .rk { background: var(--red); }
+
+.screen-enter { animation: screenIn .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .garland .lan, .lan-svg, .flame-in, .timer-lantern svg { animation: none !important; }
 }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-motion .flame-in, body.reduced-motion .timer-lantern svg { animation: none !important; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 
 <header class="topbar">
-  <a class="back" href="../../" aria-label="Back to all games">← 游戏大厅 Games</a>
+  <a class="back" href="../../" aria-label="返回游戏大厅 Back to all games">← 大厅<span class="en">Games</span></a>
   <span class="pill" id="phasePill">涂鸦猜词</span>
   <div class="icon-row">
     <button class="icon-btn" id="btnHelp" aria-label="玩法说明 How to play" title="玩法说明">?</button>
@@ -468,6 +604,31 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   </div>
 </header>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="lanLit" cx=".46" cy=".42" r=".62">
+      <stop offset="0" stop-color="#FFEBB0"/><stop offset=".32" stop-color="#FF9550"/><stop offset=".7" stop-color="#E2333F"/><stop offset="1" stop-color="#951A2A"/>
+    </radialGradient>
+  </defs>
+</svg>
+<div class="garland" id="garland" aria-hidden="true"></div>
+<div class="stalls" aria-hidden="true">
+  <svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice">
+    <g fill="#170D22">
+      <path d="M-10 54L4 40h72l14 14z"/><rect x="0" y="54" width="80" height="42"/>
+      <path d="M128 46l14-16h106l14 16z"/><rect x="140" y="46" width="110" height="50"/>
+      <path d="M296 58l12-14h90l12 14z"/><rect x="306" y="58" width="94" height="38"/>
+      <rect x="96" y="70" width="24" height="26"/><rect x="266" y="74" width="26" height="22"/>
+    </g>
+    <g fill="#F2A54A" opacity=".55">
+      <rect x="10" y="60" width="60" height="14" rx="2"/><rect x="152" y="54" width="86" height="16" rx="2"/><rect x="316" y="64" width="74" height="12" rx="2"/>
+    </g>
+    <g fill="#D7263D" opacity=".8">
+      <circle cx="40" cy="47" r="3"/><circle cx="195" cy="38" r="3.5"/><circle cx="352" cy="51" r="3"/>
+    </g>
+  </svg>
+</div>
+<div class="sr-only" id="liveMsg" aria-live="polite"></div>
 <main class="wrap">
   <div class="err" id="errBox" role="alert"></div>
   <div id="fixBarMount"></div>
@@ -502,6 +663,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">开 On</button>
     </div>
     <div class="setting-row">
+      <span>振动 <span class="en">Vibration</span></span>
+      <button class="ghost" id="toggleVibrate">开 On</button>
+    </div>
+    <div class="setting-row">
       <span>减少动效 <span class="en">Reduced Motion</span></span>
       <button class="ghost" id="toggleMotion">自动 Auto</button>
     </div>
@@ -516,20 +681,28 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js" onerror="window.__NO_WORDS=true"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
 
   const SAVE_KEY = "partygames.draw.save.v1";
   const PREF_KEY = "partygames.draw.prefs.v1";
+  const CLOCK_KEY = "partygames.draw.clock.v1";
   const PHASES = ["pick", "draw", "reveal", "over"];
   const PALETTE = ["#222222", "#d7263d", "#1b7f79", "#f4a21d", "#2c6bed", "#8b3dff", "#7a4a21", "#ffffff"];
-  const SIZES = [{ w: 5, label: "细" }, { w: 12, label: "中" }, { w: 24, label: "粗" }];
+  const SIZES = [{ w: 5, label: "细", en: "Thin" }, { w: 12, label: "中", en: "Medium" }, { w: 24, label: "粗", en: "Thick" }];
+  const COLOR_NAMES = { "#222222": "墨黑 Black", "#d7263d": "灯笼红 Red", "#1b7f79": "翡翠 Jade", "#f4a21d": "橙黄 Orange", "#2c6bed": "蓝 Blue", "#8b3dff": "紫 Purple", "#7a4a21": "棕 Brown", "#ffffff": "白 White (eraser)" };
   const DIFF_ZH = { easy: "简单 Easy", medium: "中等 Medium", hard: "困难 Hard" };
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
 
   // Web Audio SFX
   let actx = null;
@@ -552,8 +725,61 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     wrong_buzz: () => { tone(190, 0.12, "sawtooth", 0.06, 0); },
     hint_pop: () => { tone(520, 0.08, "sine", 0.07, 0); },
     turn_gong: () => { tone(240, 0.35, "triangle", 0.1, 0); tone(360, 0.3, "sine", 0.06, 0.04); },
-    win_drum: () => { [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.09)); }
+    win_drum: () => { [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.09)); },
+    firecracker: () => {
+      for (let i = 0; i < 10; i++) {
+        const d = i * 0.055 + Math.random() * 0.03;
+        KIT.noise(0.045, 0.15, 2200 + Math.random() * 2400, d, "highpass");
+        KIT.tone(80 + Math.random() * 50, 0.05, "square", 0.025, d);
+      }
+    },
+    unroll: () => { KIT.noise(0.55, 0.05, 1400, 0, "bandpass", 300); },
+    tick: () => { KIT.tone(1250, 0.03, "square", 0.025); }
   };
+
+  /* ---- lanterns ---- */
+  function lanternSvg(w, lit) {
+    return `<svg class="lan-svg${lit ? " lit" : ""}" width="${w}" height="${Math.round(w * 1.6)}" viewBox="0 0 40 64" aria-hidden="true" focusable="false">
+      <line x1="20" y1="0" x2="20" y2="8" stroke="#2A160F" stroke-width="1.6"/>
+      <rect x="12" y="6.5" width="16" height="5" rx="1.6" fill="#E0A43A" stroke="#8C5E1F" stroke-width="1"/>
+      <ellipse cx="20" cy="27.5" rx="17" ry="16" fill="${lit ? "url(#lanLit)" : "#7C2333"}" stroke="#7E1222" stroke-width="1"/>
+      <path d="M20 11.8V43.2M13.5 13.2Q7 27.5 13.5 41.8M26.5 13.2Q33 27.5 26.5 41.8" fill="none" stroke="#7E1222" stroke-width="1.1" opacity=".55"/>
+      <rect x="12" y="42.5" width="16" height="5" rx="1.6" fill="#E0A43A" stroke="#8C5E1F" stroke-width="1"/>
+      <path d="M20 47.5V62M17 48.5V59M23 48.5V59" stroke="#E8B04A" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function buildGarland() {
+    const g = document.getElementById("garland");
+    if (!g) return;
+    const n = innerWidth < 480 ? 7 : 11;
+    let html = `<svg class="cord" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 1 Q50 27 100 1" fill="none" stroke="#2A160F" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      const y = 1 * (1 - t) * (1 - t) + 2 * 27 * t * (1 - t) + 1 * t * t;
+      html += `<span class="lan" style="left:${(t * 104 - 2).toFixed(2)}%;top:${(y - 3).toFixed(1)}px;--d:${(-i * 0.41).toFixed(2)}s">${lanternSvg(i % 2 ? 18 : 22, true)}</span>`;
+    }
+    g.innerHTML = html;
+  }
+  function announce(msg) { const el = document.getElementById("liveMsg"); if (el) el.textContent = msg; }
+  function floatLantern(player) {
+    const name = pname(getActiveView() || {}, player);
+    sfx.firecracker(); KIT.buzz([12, 30, 12, 30, 24]);
+    announce(name + " 猜对了 · " + name + " guessed it");
+    setTimeout(() => {
+      const host = document.querySelector(".board-frame");
+      const r = host ? host.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      const x = r.left + r.width / 2, y = Math.min(innerHeight - 80, Math.max(90, r.top + r.height * 0.55));
+      const still = KIT.reduced();
+      const el = document.createElement("div");
+      el.className = "sky-lantern" + (still ? " still" : "");
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = lanternSvg(56, true) + `<span class="tag">${esc(name)}</span>`;
+      el.style.left = x + "px"; el.style.top = y + "px";
+      document.body.appendChild(el);
+      KIT.burst(x, y, ["#D7263D", "#B5172B", "#E8432F", "#F2C14E", "#D7263D"], { count: 80 });
+      setTimeout(() => el.remove(), still ? 1500 : 3100);
+    }, 30);
+  }
 
   let game = null;
   let names = ["小雨", "阿哲", "林琳"];
@@ -578,6 +804,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let sentHint1 = false;
   let sentHint2 = false;
   let sentTimeUp = false;
+  let lastTickLeft = null;
+  let revealShown = null;
+  let overShown = false;
+  let lastScreen = null;
 
   const $app = document.getElementById("app");
   const $err = document.getElementById("errBox");
@@ -598,7 +828,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!game || inGameRoom()) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); sessionStorage.removeItem(CLOCK_KEY); } catch (e) {} }
 
   function getActiveView() {
     if (fixtureMode) return fixtureData;
@@ -614,7 +844,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function handleEvents(events) {
     (events || []).forEach(ev => {
-      if (ev.type === "guessed") ev.correct ? sfx.guess_ding() : sfx.wrong_buzz();
+      if (ev.type === "guessed") { if (ev.correct) { sfx.guess_ding(); floatLantern(ev.player); } else { sfx.wrong_buzz(); KIT.buzz(8); } }
       else if (ev.type === "hint") sfx.hint_pop();
       else if (ev.type === "turnOver") sfx.turn_gong();
       else if (ev.type === "gameOver") sfx.win_drum();
@@ -650,19 +880,29 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function stopClock() {
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
   }
+  function ensureClock(v) {
+    if (clockTurnNo !== v.turnNo) {
+      clockTurnNo = v.turnNo;
+      clockStartMs = Date.now();
+      /* keep the candle where it was after a refresh: the engine has no deadline, so the start time is kept per turn */
+      const ck = (v.names || []).join("|") + "#" + v.turnNo + "/" + v.totalTurns + "#" + v.drawer;
+      try {
+        const st = JSON.parse(sessionStorage.getItem(CLOCK_KEY) || "null");
+        if (st && st.k === ck && Date.now() - st.t < ((v.seconds || 90) + 30) * 1000) clockStartMs = st.t;
+        else sessionStorage.setItem(CLOCK_KEY, JSON.stringify({ k: ck, t: clockStartMs }));
+      } catch (e) {}
+      sentHint1 = v.hintLevel >= 1;
+      sentHint2 = v.hintLevel >= 2;
+      sentTimeUp = false;
+    }
+  }
   function syncClock(v) {
     if (!v || v.phase !== "draw" || fixtureMode) {
       stopClock();
       clockTurnNo = null;
       return;
     }
-    if (clockTurnNo !== v.turnNo) {
-      clockTurnNo = v.turnNo;
-      clockStartMs = Date.now();
-      sentHint1 = v.hintLevel >= 1;
-      sentHint2 = v.hintLevel >= 2;
-      sentTimeUp = false;
-    }
+    ensureClock(v);
     if (!clockTimer) {
       clockTimer = setInterval(() => {
         const cur = getActiveView();
@@ -671,12 +911,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         const total = cur.seconds || 90;
         const left = Math.max(0, Math.ceil(total - elapsed));
         const numEl = document.getElementById("timerNum");
-        const arcEl = document.getElementById("timerArc");
+        const lanEl = document.getElementById("timerLantern");
         if (numEl) numEl.textContent = left;
-        if (arcEl) {
-          const frac = Math.max(0, Math.min(1, left / total));
-          arcEl.style.strokeDashoffset = String(138 * (1 - frac));
+        if (lanEl) {
+          const frac = Math.max(0, Math.min(1, (total - elapsed) / total));
+          lanEl.style.setProperty("--burn", frac.toFixed(3));
+          lanEl.classList.toggle("low", left <= 10);
+          lanEl.setAttribute("aria-label", "剩余时间 " + left + " 秒 · " + left + " seconds left");
         }
+        if (left <= 5 && left > 0 && left !== lastTickLeft) { lastTickLeft = left; sfx.tick(); }
         const iAmDrawer = inGameRoom() ? (cur.me === cur.drawer) : (localGuessSeat == null);
         if (iAmDrawer && !fixtureMode && game) {
           if (!sentHint1 && cur.hintLevel < 1 && elapsed >= total * 0.4) {
@@ -753,7 +996,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = "涂鸦猜词 · 设置";
     const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "draw";
     $app.innerHTML = `
-      <div class="center" style="margin-bottom:14px">
+      <div class="card-panel stall hero-sign center">
+        <div class="hero-lans">${lanternSvg(22, true)}${lanternSvg(28, true)}${lanternSvg(22, true)}</div>
         <h1 style="font-size:clamp(36px,10vw,50px);color:var(--red-deep)">涂鸦猜词</h1>
         <div class="small muted" style="font-weight:700;letter-spacing:0.08em">DOODLE GUESS · 夜市花灯</div>
         <p class="muted small" style="margin:6px auto 0;max-width:38ch">一个人画，大家猜。仅限真人同玩，不含电脑玩家。<span class="en">Draw the secret Chinese word while friends guess. People only.</span></p>
@@ -834,7 +1078,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderGate(v, seat) {
     $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 传手机`;
     $app.innerHTML = `
-      <div class="card-panel center" style="padding:28px 16px">
+      <div class="card-panel stall gate-panel center" style="padding:28px 16px">
+        <div class="gate-lan">${lanternSvg(60, true)}</div>
         <div class="small muted">私密选词 · Private Word Pick</div>
         <h2 style="font-size:30px;margin:10px 0">请传给 ${esc(pname(v, seat))}</h2>
         <p class="muted small" style="margin:0 0 20px">本轮由你作画，别让其他人看到题目。<span class="en">Pass the phone to ${esc(pname(v, seat))} to pick a secret word.</span></p>
@@ -861,7 +1106,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (!isDrawer) {
       $app.innerHTML = renderScoreStrip(v) + `
-        <div class="card-panel center" style="padding:28px 16px">
+        <div class="card-panel stall center" style="padding:28px 16px">
+          <div class="gate-lan">${lanternSvg(44, false)}</div>
           <h2 style="font-size:26px">等待 ${esc(pname(v, v.drawer))} 选词…</h2>
           <p class="muted small">Waiting for ${esc(pname(v, v.drawer))} to choose a word…</p>
         </div>`;
@@ -869,7 +1115,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     $app.innerHTML = renderScoreStrip(v) + `
-      <div class="card-panel">
+      <div class="card-panel stall">
         <h2>选一个词来画 <span class="en">${esc(pname(v, v.drawer))}, pick a word to draw</span></h2>
         <p class="muted small" style="margin:0">切勿在画板上写汉字、字母或数字。<span class="en">No characters, letters, or numbers on the canvas.</span></p>
         <div class="choice-grid">
@@ -890,12 +1136,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderDraw(v) {
-    $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 作画猜词`;
+    $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 作画`;
     const isDrawer = inGameRoom() ? (v.me === v.drawer) : (localGuessSeat == null);
+    if (!fixtureMode) ensureClock(v);
     const total = v.seconds || 90;
     const elapsed = clockTurnNo === v.turnNo ? (Date.now() - clockStartMs) / 1000 : 0;
     const left = Math.max(0, Math.ceil(total - elapsed));
-    const dashOffset = 138 * (1 - Math.max(0, Math.min(1, left / total)));
+    const burn = Math.max(0, Math.min(1, (total - elapsed) / total));
 
     const hintHtml = (v.hint || []).map(ch => `<div class="char-slot ${ch ? "" : "blank"}">${ch ? esc(ch) : "？"}</div>`).join("");
 
@@ -903,9 +1150,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!inGameRoom() && !fixtureMode) {
       const guessers = v.names.map((_, i) => i).filter(i => i !== v.drawer && !(v.solved && v.solved[i]) && !(v.passed && v.passed[i]));
       localToggle = `
-        <div class="card-panel" style="padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between">
-          <span class="small muted">同机模式切换视角 <span class="en">Pass-the-phone view</span></span>
-          <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <div class="card-panel view-row">
+          <div class="views" role="group" aria-label="同机模式切换视角 Pass-the-phone view">
             <button class="${localGuessSeat == null ? "" : "ghost"} small" id="btnViewDrawer">🎨 ${esc(pname(v, v.drawer))}</button>
             ${guessers.map(g => `<button class="${localGuessSeat === g ? "jade" : "ghost"} small" data-gseat="${g}">猜：${esc(pname(v, g))}</button>`).join("")}
           </div>
@@ -922,20 +1168,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="hint-slots">${hintHtml}</div>
         </div>`;
 
+    const hasStrokes = !!(v.strokes && v.strokes.length);
     const drawerTools = isDrawer ? `
-      <div class="card-panel" style="padding:12px">
-        <div class="palette" role="group" aria-label="画笔颜色 Brush colors">
-          ${PALETTE.map(c => `<button class="swatch ${penColor === c ? "active" : ""}" data-col="${c}" style="background:${c}" aria-label="颜色 ${c}"></button>`).join("")}
+      <div class="tool-tray">
+        <div class="palette" role="group" aria-label="画笔颜色 Brush colours">
+          ${PALETTE.map(c => `<button class="swatch ${penColor === c ? "active" : ""}" data-col="${c}" aria-pressed="${penColor === c}" aria-label="颜色 ${COLOR_NAMES[c] || c}"><i style="background:${c}"></i></button>`).join("")}
         </div>
         <div class="tool-row">
           <div class="size-row">
-            ${SIZES.map(s => `<button class="ghost size-btn ${penWidth === s.w ? "active" : ""}" data-sz="${s.w}" aria-label="画笔大小 ${s.label}"><span style="width:${Math.min(22, s.w + 4)}px;height:${Math.min(22, s.w + 4)}px;border-radius:50%;background:var(--ink);display:block"></span></button>`).join("")}
+            ${SIZES.map(s => `<button class="ghost size-btn ${penWidth === s.w ? "active" : ""}" data-sz="${s.w}" aria-pressed="${penWidth === s.w}" aria-label="画笔大小 ${s.label} ${s.en}"><span style="width:${Math.min(22, s.w + 4)}px;height:${Math.min(22, s.w + 4)}px;border-radius:50%;display:block"></span></button>`).join("")}
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="ghost" id="btnUndo" ${(v.strokes && v.strokes.length) ? "" : "disabled"}>撤销 Undo</button>
-            <button class="ghost" id="btnClear" ${(v.strokes && v.strokes.length) ? "" : "disabled"}>清空 Clear</button>
-            <button class="jade" id="btnEndTurn">结束本轮 Finish</button>
-          </div>
+          <button class="ghost icon-tool" id="btnUndo" aria-label="撤销 Undo" title="撤销 Undo" ${hasStrokes ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 7A8.5 8.5 0 1 1 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          <button class="ghost icon-tool" id="btnClear" aria-label="清空 Clear" title="清空 Clear" ${hasStrokes ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="jade finish" id="btnEndTurn">完成 <span class="en">Finish</span></button>
         </div>
       </div>` : "";
 
@@ -950,8 +1195,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>`
           : `<form class="guess-form" id="guessForm">
               <input type="text" id="guessInput" autocomplete="off" maxlength="30" placeholder="输入中文猜词… Type Chinese guess" aria-label="输入猜词">
-              <button type="submit" class="jade" id="btnGuessSend">猜 Send</button>
-              <button type="button" class="ghost" id="btnPass">放弃 Pass</button>
+              <button type="submit" class="jade" id="btnGuessSend">猜 <span class="en">Send</span></button>
+              <button type="button" class="ghost" id="btnPass">放弃 <span class="en">Pass</span></button>
             </form>
             <div class="small muted" style="margin-top:6px">剩余次数 Guesses left: ${v.guessesLeft != null ? v.guessesLeft : 8}</div>`}
       </div>` : "";
@@ -972,17 +1217,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.innerHTML = renderScoreStrip(v) + localToggle + `
       <div class="turn-ribbon">
         ${headerBanner}
-        <div class="timer-ring" aria-label="剩余时间 ${left} 秒">
-          <svg width="52" height="52" viewBox="0 0 52 52">
-            <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(59,31,26,0.16)" stroke-width="5"/>
-            <circle id="timerArc" cx="26" cy="26" r="22" fill="none" stroke="#D7263D" stroke-width="5" stroke-dasharray="138" stroke-dashoffset="${dashOffset}" stroke-linecap="round"/>
-          </svg>
+        <div class="timer-lantern${left <= 10 ? " low" : ""}" id="timerLantern" style="--burn:${burn.toFixed(3)}" role="timer" aria-label="剩余时间 ${left} 秒 · ${left} seconds left">
           <span class="timer-num" id="timerNum">${left}</span>
+          <svg viewBox="0 0 52 68" aria-hidden="true" focusable="false">
+            <line x1="26" y1="0" x2="26" y2="6" stroke="#2A160F" stroke-width="1.6"/>
+            <rect x="14" y="4.5" width="24" height="6" rx="2" fill="#E0A43A" stroke="#8C5E1F"/>
+            <rect x="9" y="10" width="34" height="44" rx="10" fill="url(#lanLit)" opacity=".95"/>
+            <path d="M17 11Q12 32 17 53M35 11Q40 32 35 53M26 10V54" fill="none" stroke="#7E1222" stroke-width="1" opacity=".4"/>
+            <rect class="candle" x="21" y="25" width="10" height="25" rx="2" fill="#FFF4DA" stroke="#E7CFA2" stroke-width=".8"/>
+            <g class="flame"><g class="flame-in"><path d="M26 13c3.4 4.4 4.6 6.6 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-2 1.2-4.2 4.6-8.6z" fill="#FFC23D"/><path d="M26 17.6c1.7 2.2 2.3 3.3 2.3 4.3a2.3 2.3 0 0 1-4.6 0c0-1 .6-2.1 2.3-4.3z" fill="#FFF7D0"/></g></g>
+            <rect x="14" y="53.5" width="24" height="6" rx="2" fill="#E0A43A" stroke="#8C5E1F"/>
+            <path d="M26 59.5v8M23 60.5v5M29 60.5v5" stroke="#E8B04A" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
         </div>
       </div>
-      <div class="board-frame">
+      <div class="board-frame"${isDrawer ? ' style="border-radius:16px 16px 0 0;margin-bottom:0"' : ' style="margin-bottom:12px"'}>
         <div class="board-inner">
-          <canvas id="drawCanvas" width="1000" height="750" class="${isDrawer ? "" : "readonly"}"></canvas>
+          <canvas id="drawCanvas" width="1000" height="750" class="${isDrawer ? "" : "readonly"}" aria-label="${isDrawer ? "画板 Drawing board" : "画作 The drawing"}"></canvas>
         </div>
       </div>
       ${drawerTools}${guessBox}${feedHtml}`;
@@ -1027,8 +1278,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       canvas.onpointerup = finishStroke;
       canvas.onpointercancel = finishStroke;
 
-      $app.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { penColor = b.dataset.col; render(); });
-      $app.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { penWidth = +b.dataset.sz; render(); });
+      $app.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { penColor = b.dataset.col; KIT.tone(520 + PALETTE.indexOf(penColor) * 40, .05, "triangle", .05); KIT.buzz(5); render(); });
+      $app.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { penWidth = +b.dataset.sz; KIT.buzz(5); render(); });
       document.getElementById("btnUndo").onclick = () => doAct(v.drawer, { type: "undo" });
       document.getElementById("btnClear").onclick = () => doAct(v.drawer, { type: "clear" });
       document.getElementById("btnEndTurn").onclick = () => doAct(v.drawer, { type: "timeUp" });
@@ -1057,10 +1308,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     stopClock();
     $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 揭晓`;
     const canNext = !inGameRoom() || v.me === v.drawer;
+    const unfurl = revealShown !== v.turnNo && !KIT.reduced();
+    if (revealShown !== v.turnNo && !fixtureMode) { sfx.unroll(); KIT.buzz(14); }
+    revealShown = v.turnNo;
     $app.innerHTML = renderScoreStrip(v) + `
-      <div class="card-panel center">
-        <div class="small muted">本轮答案 Answer (${esc(v.category || "")})</div>
-        <div class="brush" style="font-size:44px;color:var(--red-deep);margin:6px 0">${esc(v.word || "")}</div>
+      <div class="card-panel stall center">
+        <div class="small muted">本轮答案 <span class="en" style="display:inline">Answer</span></div>
+        <div class="banner${unfurl ? " unfurl" : ""}" role="img" aria-label="答案 ${esc(v.word || "")}">
+          <span class="rod l"></span>
+          <div class="cloth"><span class="cat">${esc(v.category || "")}</span><div class="word">${Array.from(v.word || "").map((ch, i) => `<span style="--i:${i}">${esc(ch)}</span>`).join("")}</div></div>
+          <span class="rod r"></span>
+        </div>
         <div class="board-frame" style="max-width:340px;margin:10px auto">
           <div class="board-inner"><canvas id="revealCanvas" width="1000" height="750" class="readonly"></canvas></div>
         </div>
@@ -1084,30 +1342,43 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     stopClock();
     $pill.textContent = "最终排名 Final";
     const order = v.scores.map((sc, i) => ({ i, sc, name: pname(v, i) })).sort((a, b) => b.sc - a.sc);
+    const firstShow = !overShown;
+    overShown = true;
     $app.innerHTML = `
-      <div class="card-panel center" style="padding:24px 16px">
-        <div class="small muted">游戏结束 Game Over</div>
-        <h1 style="font-size:38px;color:var(--red-deep);margin:8px 0">${esc(pname(v, v.winner))} 获胜！</h1>
-        <div class="small muted" style="margin-bottom:16px">${esc(pname(v, v.winner))} Wins!</div>
+      <div class="card-panel stall center" style="padding:20px 16px 24px">
+        <div class="winner-lan">${lanternSvg(70, true)}</div>
+        <div class="small muted">游戏结束 <span class="en" style="display:inline">Game Over</span></div>
+        <h1 style="font-size:38px;color:var(--red-deep);margin:4px 0">${esc(pname(v, v.winner))} 获胜！</h1>
+        <div class="small muted" style="margin-bottom:16px">${esc(pname(v, v.winner))} wins the night market!</div>
         <div style="text-align:left;margin-bottom:18px">
           ${order.map((row, idx) => `
-            <div class="feed-item ${idx === 0 ? "correct" : ""}" style="margin-bottom:6px">
-              <span><strong>#${idx + 1} ${esc(row.name)}</strong></span>
-              <span style="font-weight:800">${row.sc} 分</span>
+            <div class="rank-row ${idx === 0 ? "first" : ""}">
+              <span class="rk">${idx + 1}</span>
+              <span class="nm">${esc(row.name)}</span>
+              <span><b data-to="${row.sc}">${row.sc}</b> 分</span>
             </div>`).join("")}
         </div>
         ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">再来一局 <span class="en">Play Again</span></button>`}
       </div>`;
     const pa = document.getElementById("btnPlayAgain");
-    if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; render(); };
+    if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; overShown = false; render(); };
+    if (firstShow) {
+      $app.querySelectorAll(".rank-row b[data-to]").forEach(b => KIT.countUp(b, 0, +b.dataset.to, 900));
+      setTimeout(() => {
+        const l = $app.querySelector(".winner-lan");
+        if (l) { const r = l.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#D7263D", "#F2C14E", "#E8432F", "#FFE9B0"], { count: 110 }); }
+      }, 250);
+      KIT.buzz([30, 40, 60]);
+    }
   }
 
   function render() {
     renderFixtureBar();
     const v = getActiveView();
-    if (!v) { renderSetup(); return; }
+    if (!v) { renderSetup(); afterRender("setup"); return; }
     if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "pick") {
       renderGate(v, gateFor);
+      afterRender("gate:" + v.turnNo);
       return;
     }
     if (v.phase === "pick") renderPick(v);
@@ -1115,6 +1386,20 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     else if (v.phase === "reveal") renderReveal(v);
     else if (v.phase === "over") renderOver(v);
     else renderSetup();
+    if (v.phase !== "over") overShown = false;
+    afterRender(v.phase + ":" + v.turnNo + ":" + localGuessSeat + ":" + fixtureMode);
+  }
+  function labelButtons(root) {
+    root.querySelectorAll("button").forEach(b => {
+      if (!b.hasAttribute("aria-label") && b.querySelector(".en")) b.setAttribute("aria-label", b.textContent.replace(/\s+/g, " ").trim());
+    });
+  }
+  function afterRender(key) {
+    labelButtons($app);
+    if (key !== lastScreen) {
+      if (lastScreen && lastScreen.split(":")[0] === "draw" && !key.startsWith("draw")) document.querySelectorAll(".sky-lantern.still").forEach(el => el.remove());
+      lastScreen = key; KIT.enter($app);
+    }
   }
 
   // Sheets
@@ -1124,6 +1409,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "开 On" : "关 Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "减少 Reduced" : "自动 Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "开 On" : "关 Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
@@ -1131,14 +1417,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "开 On" : "关 Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.hint_pop();
+  };
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "开 On" : "关 Off";
+    syncPrefs(); KIT.buzz(20);
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "减少 Reduced" : "自动 Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
+  buildGarland();
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
     if (inGameRoom()) return;
