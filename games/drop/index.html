@@ -80,7 +80,7 @@
   .p-card.active0 { border-color: var(--p0); box-shadow: 0 0 0 2px rgba(255,90,95,.25); }
   .p-card.active1 { border-color: var(--p1); box-shadow: 0 0 0 2px rgba(255,200,61,.25); }
   .p-head { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; }
-  .disc-dot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; }
+  .disc-dot { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto; background: var(--dc); }
   .sp-tags { display: flex; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
   .sp-tag { padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
   .sp-tag.ready { color: var(--cyan); border-color: rgba(56,189,248,.5); }
@@ -145,6 +145,73 @@
   }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+
+  /* ---- the steel frame: brushed metal, bolts, cut-out holes ---- */
+  .rig { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 4px; padding: 0 10px 12px; --hop: 46px; }
+  .plate {
+    position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--hop) + 2px); border-radius: 14px; pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #6E87A6 0%, #3E5876 9%, #2B4361 50%, #22384F 92%, #4A6584 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.45), inset 2px 0 0 rgba(255,255,255,.12), inset -2px 0 0 rgba(0,0,0,.3), 0 12px 26px rgba(0,0,0,.5);
+  }
+  .plate i { position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #DCE8F5, #7D93AD 55%, #3B4E66); box-shadow: 0 1px 1px rgba(0,0,0,.6); }
+  .plate i::after { content: ""; position: absolute; left: 2px; right: 2px; top: 4px; height: 1.4px; background: rgba(20,30,45,.7); transform: rotate(35deg); }
+  .plate .b1 { left: 4px; top: 4px; } .plate .b2 { right: 4px; top: 4px; } .plate .b3 { left: 4px; bottom: 4px; } .plate .b4 { right: 4px; bottom: 4px; }
+  .col { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 5px; padding: 0 0 0; min-height: 0; background: none; border-radius: 10px; }
+  .col:disabled { opacity: 1; cursor: default; }
+  .col:active:not(:disabled) { transform: none; }
+  .col:focus-visible { outline: 3px solid var(--cyan); outline-offset: 1px; }
+  .hopper { position: relative; height: var(--hop); display: flex; align-items: center; justify-content: center; }
+  .hopper .ghost { position: relative; inset: auto; width: 86%; aspect-ratio: 1; opacity: 0; transform: translateY(6px); transition: opacity .15s ease, transform .15s ease; }
+  .col:not(:disabled):hover .ghost, .col:not(:disabled):focus-visible .ghost, .col:not(:disabled):active .ghost { opacity: .85; transform: none; }
+  .col:not(:disabled):hover .hole, .col:not(:disabled):active .hole { box-shadow: inset 0 4px 8px rgba(0,0,0,.8), 0 0 0 2px rgba(56,189,248,.35); }
+  .rig.mine .col:not(:disabled) .hopper::after { content: ""; position: absolute; bottom: 2px; width: 0; height: 0; border: 5px solid transparent; border-top-color: rgba(56,189,248,.55); }
+  .rig.mine .col:not(:disabled):hover .hopper::after { opacity: 0; }
+  .hole {
+    position: relative; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 50% 60%, #0B1522, #050B13 70%);
+    box-shadow: inset 0 4px 8px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.12), 0 1px 0 rgba(255,255,255,.18);
+  }
+  .disc {
+    position: absolute; inset: 6%; border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, var(--hi) 0 12%, var(--base) 46%, var(--lo) 100%);
+    box-shadow: inset 0 -3px 5px rgba(0,0,0,.32), inset 0 2px 2px rgba(255,255,255,.4), 0 2px 4px rgba(0,0,0,.55);
+  }
+  .disc::after { content: ""; position: absolute; inset: 21%; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 2px rgba(0,0,0,.28), 0 1px 0 rgba(0,0,0,.15); }
+  .disc.p0 { --hi: #FFC2C4; --base: #FF5A5F; --lo: #A9262B; }
+  .disc.p1 { --hi: #FFF2C2; --base: #FFC83D; --lo: #B8800C; }
+  .disc.k-anvil { --hi: #E8EEF5; --base: #8C9AAD; --lo: #3E4A5A; }
+  .disc.k-anvil::before, .disc.k-shiftL::before, .disc.k-shiftR::before, .kind-btn .mini::before {
+    content: ""; position: absolute; inset: 28%; z-index: 1; opacity: .38; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; background: #000;
+  }
+  .k-anvil { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7h13c0 2 2 3 5 3v2c-3 0-4 1-4 3h-2v2h3v2H6v-2h3v-2H8C6 15 3 13 3 9z' fill='%23000'/%3E%3C/svg%3E"); } .k-shiftL { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12l7-7v4h9v6h-9v4z' fill='%23000'/%3E%3C/svg%3E"); } .k-shiftR { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12l-7-7v4H4v6h9v4z' fill='%23000'/%3E%3C/svg%3E"); }
+  .disc.fly { position: fixed; inset: auto; z-index: 60; pointer-events: none; }
+  .disc.last::after { border-color: rgba(255,255,255,.75); }
+  .disc.win { animation: winpulse 1s ease-in-out infinite; }
+  @keyframes winpulse { 50% { filter: brightness(1.3); box-shadow: inset 0 -3px 5px rgba(0,0,0,.32), 0 0 16px 4px rgba(255,255,255,.55); } }
+  .rig.won .disc:not(.win) { filter: brightness(.45) saturate(.6); }
+  .disc.settle { animation: settle .32s cubic-bezier(.5,0,1,1) both; }
+  @keyframes settle { from { transform: translateY(calc(-100% - 6px)); } }
+  .winline { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; }
+  .winline line { stroke-linecap: round; }
+  .winline .glow { stroke: rgba(56,189,248,.55); stroke-width: 16; filter: blur(4px); }
+  .winline .core { stroke: #fff; stroke-width: 5; stroke-dasharray: 600; stroke-dashoffset: 600; animation: drawline .6s ease-out .15s forwards; }
+  @keyframes drawline { to { stroke-dashoffset: 0; } }
+  .shard { position: fixed; z-index: 61; pointer-events: none; width: 9px; height: 9px; clip-path: polygon(50% 0, 100% 100%, 0 80%); }
+  .shudder { animation: shudder .36s linear; }
+  @keyframes shudder { 20% { transform: translateX(-2px); } 40% { transform: translateX(2px); } 60% { transform: translateX(-1.5px); } 80% { transform: translateX(1px); } }
+  .kind-btn { position: relative; }
+  .kind-btn .mini { position: relative; display: block; width: 26px; height: 26px; border-radius: 50%; margin-bottom: 2px;
+    background: radial-gradient(circle at 34% 28%, var(--hi) 0 12%, var(--base) 46%, var(--lo) 100%); box-shadow: inset 0 -2px 3px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.5); }
+  .kind-btn .mini.p0 { --hi: #FFC2C4; --base: #FF5A5F; --lo: #A9262B; } .kind-btn .mini.p1 { --hi: #FFF2C2; --base: #FFC83D; --lo: #B8800C; }
+  .kind-btn .mini.k-anvil { --hi: #E8EEF5; --base: #8C9AAD; --lo: #3E4A5A; }
+  .p-card .disc-dot { background: radial-gradient(circle at 34% 28%, #fff 0 12%, transparent 30%), var(--dc); box-shadow: inset 0 -2px 3px rgba(0,0,0,.35); }
+  .screen-enter { animation: enter .26s cubic-bezier(.2,.8,.3,1) backwards; }
+  .screen-enter:has(#btnStart) { animation-name: fadein; }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes fadein { from { opacity: 0; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -188,7 +255,11 @@
       <button class="btn-ghost" id="toggleSound">On</button>
     </div>
     <div class="pref-row">
-      <div><strong>Reduced Motion</strong><div class="small muted">Disable button transitions</div></div>
+      <div><strong>Vibration</strong><div class="small muted">A short buzz when a disc lands</div></div>
+      <button class="btn-ghost" id="toggleVibe">On</button>
+    </div>
+    <div class="pref-row">
+      <div><strong>Reduced Motion</strong><div class="small muted">Discs appear in place without falling</div></div>
       <button class="btn-ghost" id="toggleMotion">Auto</button>
     </div>
     <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
@@ -202,6 +273,7 @@
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -209,13 +281,18 @@
   const SAVE_KEY = "pg_drop_save_v1";
   const PREF_KEY = "pg_drop_prefs_v1";
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
-  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  function applyMotion() {
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    if (window.KIT) { KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false; }
+  }
   applyMotion();
+  const RM = () => KIT.reduced();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -233,6 +310,9 @@
     } catch (e) {}
   }
   const sfx = {
+    clank: () => { KIT.noise(.08, .25, 3200, 0, "bandpass", 1400); KIT.tone(820, .09, "square", .03, 0, 600); KIT.tone(190, .12, "triangle", .08); },
+    crunch: () => { KIT.noise(.32, .35, 1800, 0, "lowpass", 120); KIT.tone(90, .3, "sawtooth", .06, 0, 50); },
+    gear: () => { for (let i = 0; i < 6; i++) { KIT.noise(.03, .18, 2600, i * .06, "bandpass", 1800); } KIT.tone(140, .4, "sawtooth", .03, 0, 110); },
     drop: () => tone(260, 0.1, "triangle", 0.07),
     anvil: () => { tone(130, 0.22, "sawtooth", 0.08); setTimeout(() => tone(95, 0.2, "triangle", 0.08), 80); },
     shift: () => { tone(360, 0.1, "sine", 0.06); setTimeout(() => tone(480, 0.12, "sine", 0.06), 70); },
@@ -258,20 +338,114 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
   function saveLocal() { if (!game || inRoom()) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function handleEvents(events) {
-    (events || []).forEach(ev => {
-      if (ev.type === "dropped") {
-        if (ev.kind === "anvil") sfx.anvil();
-        else if (ev.kind === "shiftL" || ev.kind === "shiftR") sfx.shift();
-        else sfx.drop();
+    (events || []).forEach(ev => { if (ev.type === "gameOver") sfx.win(); });
+  }
+
+  /* ---- motion: discs fall and bounce, the anvil crushes, the shifter slides a row ---- */
+  const holeEl = (r, c) => $app.querySelector(`[data-cell="${r}-${c}"]`);
+  function discRect(h) { const r = h.getBoundingClientRect(), k = r.width * .06; return { left: r.left + k, top: r.top + k, width: r.width - 2 * k, height: r.height - 2 * k }; }
+  function mkFly(cls, r) { const d = document.createElement("span"); d.className = "disc fly " + cls; Object.assign(d.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); document.body.appendChild(d); return d; }
+  function fall(el, from, to) {
+    const dist = Math.abs(to - from), ms = Math.min(640, 220 + Math.sqrt(dist) * 22) / .7;
+    return el.animate([
+      { transform: `translateY(${from}px)`, easing: "cubic-bezier(.55,0,1,.45)" },
+      { transform: `translateY(${to}px)`, offset: .7, easing: "ease-out" },
+      { transform: `translateY(${to - 8}px)`, offset: .8, easing: "ease-in" },
+      { transform: `translateY(${to}px)`, offset: .88, easing: "ease-out" },
+      { transform: `translateY(${to - 3}px)`, offset: .94, easing: "ease-in" },
+      { transform: `translateY(${to}px)` }
+    ], { duration: ms, fill: "forwards" }).finished;
+  }
+  function shards(r, color) {
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement("span"); s.className = "shard"; s.style.background = color; s.style.left = cx + "px"; s.style.top = cy + "px"; document.body.appendChild(s);
+      const a = Math.PI * 2 * i / 10 + Math.random() * .5, d = 40 + Math.random() * 40;
+      s.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 50}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }],
+        { duration: 650, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" }).finished.then(() => s.remove());
+    }
+  }
+  async function animDrop(ev, oldBoard) {
+    if (RM() || !ev) return null;
+    const c = ev.col, kind = ev.kind || "normal", shift = kind === "shiftL" || kind === "shiftR";
+    const col = $app.querySelector(`.col[data-col="${c}"]`); if (!col) return null;
+    const firstRow = kind === "anvil" && ev.crushed ? ev.row - 1 : ev.row;
+    const h = holeEl(firstRow, c); if (!h) return null;
+    const hr = discRect(h), hop = col.querySelector(".hopper").getBoundingClientRect();
+    const fly = mkFly(`p${ev.player} k-${kind}`, hr);
+    await fall(fly, hop.top - hr.top, 0);
+    sfx.clank(); KIT.buzz([10, 20, 10]);
+    if (kind === "anvil" && ev.crushed) {
+      await wait(120);
+      const under = holeEl(ev.row, c), ud = under && under.querySelector(".disc");
+      if (ud) { shards(discRect(under), getComputedStyle(ud).getPropertyValue("--base")); ud.remove(); }
+      sfx.crunch(); KIT.buzz([30, 20, 40]);
+      const rig = $app.querySelector(".rig"); rig.classList.add("shudder");
+      const dy = discRect(under).top - hr.top;
+      await fly.animate([{ transform: "translateY(0)" }, { transform: `translateY(${dy}px)` }], { duration: 200, easing: "cubic-bezier(.6,0,1,1)", fill: "forwards" }).finished;
+      await wait(140);
+    }
+    if (shift) {
+      await wait(120);
+      const rig = $app.querySelector(".rig"); rig.classList.add("shudder"); sfx.gear(); KIT.buzz([8, 30, 8, 30, 8]);
+      const dir = kind === "shiftR" ? 1 : -1, r = ev.row;
+      const pitch = holeEl(r, 1).getBoundingClientRect().left - holeEl(r, 0).getBoundingClientRect().left;
+      const jobs = [];
+      for (let cc = 0; cc < 7; cc++) {
+        const el = cc === c ? fly : (holeEl(r, cc) && holeEl(r, cc).querySelector(".disc"));
+        if (!el) continue;
+        const dest = cc + dir, wrap = dest < 0 || dest > 6;
+        const base = el === fly ? "" : "";
+        if (!wrap) jobs.push(el.animate([{ transform: base + "translate(0,0)" }, { transform: `translate(${dir * pitch}px,0)` }], { duration: 420, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }).finished);
+        else {
+          jobs.push(el.animate([{ transform: "translate(0,0)", opacity: 1 }, { transform: `translate(${dir * pitch}px,0)`, opacity: 0 }], { duration: 420, easing: "ease-in", fill: "forwards" }).finished);
+          const other = holeEl(r, dir > 0 ? 0 : 6), cl = mkFly(el.className.replace(/\b(fly|last|win)\b/g, "").trim(), discRect(other));
+          jobs.push(cl.animate([{ transform: `translate(${-dir * pitch}px,0)`, opacity: 0 }, { transform: "translate(0,0)", opacity: 1 }], { duration: 420, easing: "ease-out", fill: "forwards" }).finished);
+        }
       }
-      if (ev.type === "gameOver") sfx.win();
+      await Promise.all(jobs); await wait(80);
+      // what the row looks like after the slide, before the discs above settle
+      const row = oldBoard[r].slice(); row[c] = ev.player;
+      return { row: r, slid: row.map((_, cc) => row[(cc - dir + 7) % 7]) };
+    }
+    return null;
+  }
+  function animPost(events, info, old) {
+    const ev = (events || []).find(e => e.type === "dropped");
+    if (info && !RM() && game) {
+      const b = (inRoom() ? game.view() : game.view(null)).board;
+      for (let r = 0; r <= info.row; r++) for (let c = 0; c < 7; c++) {
+        const was = r === info.row ? info.slid[c] : old[r][c];
+        if (b[r][c] !== null && b[r][c] !== was) { const d = holeEl(r, c) && holeEl(r, c).querySelector(".disc"); if (d) d.classList.add("settle"); }
+      }
+    }
+    const go = (events || []).find(e => e.type === "gameOver");
+    if (go) {
+      handleEvents([go]);
+      if (go.winner != null && !RM()) {
+        const rig = $app.querySelector(".rig").getBoundingClientRect();
+        setTimeout(() => KIT.burst(rig.left + rig.width / 2, rig.top + rig.height / 3, go.winner === 0 ? ["#FF5A5F", "#FF888C", "#FFC2C4", "#fff"] : ["#FFC83D", "#FFE082", "#FFF2C2", "#fff"], { count: 120 }), 450);
+      }
+    }
+  }
+  let busy = false, chain = Promise.resolve();
+  function play(events, oldBoard) {
+    busy = true;
+    chain = chain.then(async () => {
+      let info = null;
+      const ev = (events || []).find(e => e.type === "dropped");
+      try { info = await animDrop(ev, oldBoard); } catch (e) {}
+      if (ev && RM()) sfx.clank();
+      render(); document.querySelectorAll(".disc.fly,.shard").forEach(e => e.remove()); busy = false;
+      animPost(events, info, oldBoard);
     });
   }
 
   function doDrop(col) {
+    if (busy) return;
     showErr("");
     if (!game) return;
     const action = { type: "drop", col, kind: selectedKind };
@@ -285,8 +459,7 @@
       const events = game.act(v.turn, action);
       selectedKind = "normal";
       saveLocal();
-      handleEvents(events);
-      render();
+      play(events, v.board);
     } catch (e) {
       showErr(e && e.message ? e.message : "That drop is not allowed.");
     }
@@ -302,11 +475,11 @@
       <div class="panel">
         <h2 style="font-size:16px;margin-bottom:10px;color:var(--cyan)">Players</h2>
         <div class="name-row">
-          <span class="disc-dot" style="background:var(--p0)"></span>
+          <span class="disc-dot" style="--dc:var(--p0)"></span>
           <input type="text" maxlength="18" value="${esc(names[0])}" data-idx="0" aria-label="Player 1 name">
         </div>
         <div class="name-row">
-          <span class="disc-dot" style="background:var(--p1)"></span>
+          <span class="disc-dot" style="--dc:var(--p1)"></span>
           <input type="text" maxlength="18" value="${esc(names[1])}" data-idx="1" aria-label="Player 2 name">
         </div>
       </div>
@@ -354,7 +527,7 @@
           ${[0, 1].map(i => `
             <div class="p-card ${v.phase === "playing" && v.turn === i ? ("active" + i) : ""}">
               <div class="p-head">
-                <span class="disc-dot" style="background:var(--p${i})"></span>
+                <span class="disc-dot" style="--dc:var(--p${i})"></span>
                 <span>${esc(pNames[i])}${inRoom() && i === v.me ? " (You)" : ""}</span>
               </div>
               <div class="sp-tags">
@@ -370,30 +543,29 @@
 
         ${isMyTurn && (mySp.anvil > 0 || mySp.shift > 0) ? `
           <div class="kind-bar" role="radiogroup" aria-label="Disc type">
-            <button class="kind-btn ${selectedKind === "normal" ? "sel" : ""}" data-kind="normal"><span>●</span><span>Normal</span></button>
-            <button class="kind-btn ${selectedKind === "anvil" ? "sel" : ""}" data-kind="anvil" ${mySp.anvil > 0 ? "" : "disabled"}><span>⬇</span><span>Anvil (${mySp.anvil})</span></button>
-            <button class="kind-btn ${selectedKind === "shiftL" ? "sel" : ""}" data-kind="shiftL" ${mySp.shift > 0 ? "" : "disabled"}><span>←</span><span>Shift L</span></button>
-            <button class="kind-btn ${selectedKind === "shiftR" ? "sel" : ""}" data-kind="shiftR" ${mySp.shift > 0 ? "" : "disabled"}><span>→</span><span>Shift R</span></button>
+            <button class="kind-btn ${selectedKind === "normal" ? "sel" : ""}" data-kind="normal" role="radio" aria-checked="${selectedKind === "normal"}"><span class="mini p${activeSeat}"></span><span>Normal</span></button>
+            <button class="kind-btn ${selectedKind === "anvil" ? "sel" : ""}" data-kind="anvil" role="radio" aria-checked="${selectedKind === "anvil"}" ${mySp.anvil > 0 ? "" : "disabled"}><span class="mini k-anvil"></span><span>Anvil</span></button>
+            <button class="kind-btn ${selectedKind === "shiftL" ? "sel" : ""}" data-kind="shiftL" role="radio" aria-checked="${selectedKind === "shiftL"}" ${mySp.shift > 0 ? "" : "disabled"}><span class="mini p${activeSeat} k-shiftL"></span><span>Shift ←</span></button>
+            <button class="kind-btn ${selectedKind === "shiftR" ? "sel" : ""}" data-kind="shiftR" role="radio" aria-checked="${selectedKind === "shiftR"}" ${mySp.shift > 0 ? "" : "disabled"}><span class="mini p${activeSeat} k-shiftR"></span><span>Shift →</span></button>
           </div>` : ""}
 
-        <div class="col-bar">
+        <div class="rig ${isMyTurn ? "mine" : ""} ${v.winLine ? "won" : ""}">
+          <div class="plate" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
           ${[0, 1, 2, 3, 4, 5, 6].map(c => {
             const full = v.board[0][c] !== null;
-            return `<button class="col-btn" data-col="${c}" aria-label="Drop in column ${c + 1}" ${(!isMyTurn || full) ? "disabled" : ""}>▼</button>`;
+            return `<button class="col" data-col="${c}" aria-label="Drop in column ${c + 1}${full ? ", full" : ""}" ${(!isMyTurn || full) ? "disabled" : ""}>
+              <span class="hopper"><span class="disc ghost p${activeSeat} k-${selectedKind}"></span></span>
+              ${v.board.map((row, r) => {
+                const cell = row[c];
+                const isWin = winSet.has(r + "," + c);
+                const isLast = v.lastMove && v.lastMove.row === r && v.lastMove.col === c && v.lastMove.kind !== "shiftL" && v.lastMove.kind !== "shiftR";
+                return `<span class="hole" data-cell="${r}-${c}">${cell === null ? "" : `<span class="disc p${cell} ${isWin ? "win" : ""} ${isLast ? "last" : ""}"></span>`}</span>`;
+              }).join("")}
+            </button>`;
           }).join("")}
+          ${v.winLine ? `<svg class="winline" aria-hidden="true"></svg>` : ""}
         </div>
-
-        <div class="frame">
-          <div class="grid">
-            ${v.board.map((row, r) => row.map((cell, c) => {
-              const cls = cell === 0 ? "p0" : (cell === 1 ? "p1" : "");
-              const isWin = winSet.has(r + "," + c);
-              const isLast = v.lastMove && v.lastMove.row === r && v.lastMove.col === c && v.lastMove.kind !== "shiftL" && v.lastMove.kind !== "shiftR";
-              const full = v.board[0][c] !== null;
-              return `<button class="slot ${cls} ${isWin ? "win" : ""} ${isLast ? "last" : ""}" data-col="${c}" aria-label="Row ${r + 1} Col ${c + 1}" ${(!isMyTurn || full) ? "disabled" : ""}></button>`;
-            }).join("")).join("")}
-          </div>
-        </div>
+        <p class="small muted" style="text-align:center;margin:8px 0 0">${isMyTurn ? "Tap anywhere in a column to drop." : ""}</p>
 
         ${v.phase === "over" && !inRoom() ? `
           <button class="btn-primary full" id="btnAgain" style="margin-top:12px">Rematch</button>` : ""}
@@ -408,19 +580,39 @@
     });
     const again = document.getElementById("btnAgain");
     if (again) again.onclick = () => { game.restart(); selectedKind = "normal"; saveLocal(); render(); };
+    // the win line: a glowing stroke through the centres of the four discs
+    const wl = $app.querySelector(".winline");
+    if (wl && v.winLine && v.winLine.length) {
+      const rig = $app.querySelector(".rig").getBoundingClientRect();
+      const pt = ([r, c]) => { const h = holeEl(r, c).getBoundingClientRect(); return [h.left + h.width / 2 - rig.left, h.top + h.height / 2 - rig.top]; };
+      const pts = v.winLine.map(pt).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const [a, b] = [pts[0], pts[pts.length - 1]];
+      wl.setAttribute("viewBox", `0 0 ${rig.width} ${rig.height}`);
+      wl.innerHTML = `<line class="glow" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><line class="core" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    }
   }
 
+  let lastScreen = "";
   function render() {
-    if (!game) { renderSetup(); return; }
-    const v = inRoom() ? game.view() : game.view(null);
-    renderView(v);
+    let key = "setup";
+    if (!game) renderSetup();
+    else { const v = inRoom() ? game.view() : game.view(null); renderView(v); key = v.phase; }
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
   // Sheets
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(x => x.classList.remove("open")); });
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false; applyMotion(); KIT.buzz(12);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+  };
   document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     document.getElementById("btnRestart").style.display = inRoom() ? "none" : "";
@@ -431,7 +623,7 @@
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
   document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound;
+    prefs.sound = !prefs.sound; applyMotion();
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
   };
@@ -451,12 +643,14 @@
     names = g.names.slice();
     selectedKind = "normal";
     g.onError = showErr;
+    let lastBoard = null;
     g.subscribe(events => {
       names = g.names.slice();
       selectedKind = "normal";
-      if (events) handleEvents(events);
-      render();
+      const old = lastBoard; lastBoard = g.view().board;
+      if (events && events.length && old) play(events, old); else render();
     });
+    lastBoard = g.view().board;
     render();
   });
 
