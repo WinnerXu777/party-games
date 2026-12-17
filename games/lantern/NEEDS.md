@@ -22,3 +22,9 @@ Three tier-1 images listed in `assets/games/lantern/manifest.json`:
 3. `bg.png` (1080x1920) — foggy night village background
 
 Page is fully playable with an SVG lantern map today.
+
+## Look refresh notes (2026-12-17)
+
+- **Save:** the engine has no `save()` / `restore()`. The page saves `{state, cfgSeats, cfgCount}` to `localStorage` under `pg_lantern_save_v1` and resumes after a refresh. When more than one human is playing, the thief's turn returns to the handover screen. A platform-level save (as other games use with `PartyGames.restoreLocal`) would be better.
+- **Walk animation:** the view has no record of where a token came from, so the page remembers the positions it last showed and walks tokens from there. A `from` field on the `hunterMoved` event (and `thiefMoved` in the thief's own view) would make this exact in room mode after a reconnect.
+- **Map coordinates:** posts sit at x 12–88 and y 10–89 in a 0–100 box. The page draws them in a `0 -4 100 108` viewBox, leaving room for skylines at the top and bottom edges. Each post's tap target has a 7-unit radius, which is 48 px at 390 wide and 44 px at 360.

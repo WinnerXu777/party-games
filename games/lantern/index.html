@@ -24,7 +24,7 @@
     --radius: 16px;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Source Sans 3", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Source Sans 3", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: clip; }
   body {
     background:
       radial-gradient(circle at 20% 10%, rgba(244,185,66,.12), transparent 44%),
@@ -32,6 +32,7 @@
       var(--bg);
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
 
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
@@ -41,7 +42,9 @@
 
   .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--amber); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .top-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn { width: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center; background: var(--surface); border: 1px solid var(--border); color: var(--amber); }
+  .home-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--amber); text-decoration: none; font-weight: 700; font-size: 14px; }
   .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
 
   h1 { font-family: "Cinzel", Georgia, serif; font-size: 28px; line-height: 1.15; margin: 4px 0 6px; color: var(--amber); }
@@ -75,17 +78,97 @@
   .role-bar.thief { border-color: var(--crimson); background: rgba(230,57,70,.12); }
   .role-bar.noise { border-color: var(--amber); background: rgba(244,185,66,.12); }
 
-  .map-box { background: var(--bg-deep); border: 1.5px solid var(--border); border-radius: 16px; padding: 8px; margin-bottom: 10px; }
-  .map-svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+  /* the night town: cobbles under fog */
+  .map-box { position: relative; overflow: hidden; border: 1.5px solid var(--border); border-radius: 16px; padding: 6px; margin-bottom: 10px; isolation: isolate;
+    background:
+      radial-gradient(ellipse at 50% 120%, rgba(244,185,66,.10), transparent 60%),
+      radial-gradient(circle at 30% 30%, #142126 0 1.2px, transparent 1.6px) 0 0 / 9px 7px,
+      radial-gradient(circle at 70% 75%, #132025 0 1.4px, transparent 1.8px) 3px 2px / 11px 8px,
+      linear-gradient(#0E1A1E, #0A1215); box-shadow: inset 0 0 40px rgba(0,0,0,.6); }
+  .map-box::before, .map-box::after { content: ""; position: absolute; inset: -10% -40%; pointer-events: none; z-index: 2; opacity: .55;
+    background: radial-gradient(ellipse 34% 16% at 22% 30%, rgba(190,214,208,.16), transparent 70%),
+      radial-gradient(ellipse 30% 14% at 70% 62%, rgba(190,214,208,.14), transparent 70%),
+      radial-gradient(ellipse 26% 12% at 45% 88%, rgba(190,214,208,.12), transparent 70%);
+    animation: drift 38s linear infinite alternate; }
+  .map-box::after { opacity: .4; transform: scaleX(-1); animation-duration: 55s; animation-direction: alternate-reverse; }
+  @keyframes drift { from { translate: -12% 0; } to { translate: 12% 2%; } }
+  .map-svg { position: relative; z-index: 1; width: 100%; height: auto; display: block; touch-action: manipulation; -webkit-tap-highlight-color: transparent; overflow: visible; }
+  .street { stroke: #1F2E33; stroke-width: 3.6; stroke-linecap: round; }
+  .cobble { stroke: #33474D; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .7 .85; }
+  .post { outline: none; }
+  .post .hit { fill: transparent; stroke: none; }
+  .post .glow { fill: url(#lampG); opacity: 0; transition: opacity .4s; }
+  .post.lit .glow { opacity: 1; }
+  .post .lamp { fill: #4A4A3C; stroke: #2D3A3F; stroke-width: .3; transition: fill .3s; }
+  .post.lit .lamp { fill: #FFD77A; filter: drop-shadow(0 0 1.2px #F4B942); }
+  .post .pulse { fill: rgba(244,185,66,.12); stroke: var(--amber); stroke-width: .7; transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(.92); opacity: .95; } 50% { transform: scale(1.1); opacity: .55; } }
+  .post.legal { cursor: pointer; }
+  .post.legal:hover .pulse, .post.legal:focus-visible .pulse { fill: rgba(244,185,66,.3); }
+  .post:focus-visible .hit { stroke: var(--amber); stroke-width: .9; stroke-dasharray: 1.2 .8; }
+  .post-name { font: 600 3.1px "Source Sans 3", sans-serif; fill: #A9BFBC; paint-order: stroke; stroke: #0A1215; stroke-width: .9px; stroke-linejoin: round; }
+  .post.legal .post-name { fill: var(--amber); }
+  .prints { animation: printIn .5s ease-out both; }
+  @keyframes printIn { from { opacity: 0; } }
+  .noise circle { fill: none; stroke: var(--amber); stroke-width: .5; transform-box: fill-box; transform-origin: center; }
+  .noise .n2 { transform: scale(1.55); opacity: .6; }
+  .noise .n3 { transform: scale(2.1); opacity: .35; }
+  .noise circle { animation: ripple 2.4s ease-out infinite; }
+  .noise .n2 { animation-delay: .8s; } .noise .n3 { animation-delay: 1.6s; }
+  @keyframes ripple { from { transform: scale(1); opacity: .95; } to { transform: scale(2.5); opacity: 0; } }
+  .token { transition: transform .55s cubic-bezier(.45,.05,.4,1); }
+  .token .fig { animation: bob .55s ease-in-out; }
+  .hand-lamp { filter: drop-shadow(0 0 1px #F4B942); }
+  /* catch / escape */
+  .map-svg.flare .post .glow { opacity: 1; animation: flare 1.2s ease-out; }
+  .map-svg.flare .post .lamp { fill: #FFE7A8; }
+  @keyframes flare { 0% { opacity: .2; } 30% { opacity: 1; transform: scale(1.5); } 100% { opacity: 1; } }
+  .map-svg.flare .post .glow { transform-box: fill-box; transform-origin: center; }
+  .spot { fill: url(#spotG); opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .map-svg.flare .spot { opacity: 1; }
+  .dim-night { fill: #050A0C; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  .map-svg.flare .dim-night { opacity: .45; }
+  .thief-tok.vanish .fig { animation: vanish 1.4s ease-in forwards; }
+  @keyframes vanish { to { opacity: 0; filter: blur(1.4px); transform: translateY(-1.5px) scale(.8); } }
+  .fogpuff { fill: url(#fogG); transform-box: fill-box; transform-origin: center; opacity: 0; pointer-events: none; }
+  .map-svg.escaped .fogpuff { opacity: 1; animation: puff 1.6s ease-out both; }
+  @keyframes puff { from { transform: scale(.2); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1); opacity: .9; } }
+  .map-svg.escaped .thief-tok:not(.vanish) .fig { opacity: .35; filter: blur(.6px); }
+  .stamp { position: absolute; z-index: 3; left: 50%; top: 46%; translate: -50% -50%; rotate: -6deg; font-family: "Cinzel", Georgia, serif; font-weight: 800; font-size: 30px; letter-spacing: .06em; padding: 4px 16px; border-radius: 10px; pointer-events: none; text-transform: uppercase; white-space: nowrap; }
+  .stamp.caught { color: #FFE9B0; background: rgba(26,19,2,.78); border: 2px solid var(--amber); box-shadow: 0 0 24px rgba(244,185,66,.55); }
+  .stamp.escaped { color: #DCE8E6; background: rgba(13,21,24,.7); border: 2px solid #7E9C9A; box-shadow: 0 0 28px rgba(190,214,208,.35); }
+  .stamp.anim { animation: stampIn .5s cubic-bezier(.2,1.6,.4,1) both; animation-delay: var(--d, 0s); }
+  @keyframes stampIn { from { opacity: 0; scale: 1.8; } to { opacity: 1; scale: 1; } }
+  @keyframes bob { 0%, 100% { translate: 0 0; } 25%, 75% { translate: 0 -.5px; } }
+  .move-list { margin-top: 2px; }
+  .move-list summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 700; padding: 0 4px; }
+  .move-list summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+  .tap-hint { font-size: 13px; color: var(--muted); margin: 6px 2px 0; }
+  /* settings sheet */
+  .kit-sheet { position: fixed; inset: 0; z-index: 60; display: grid; place-items: end center; background: rgba(4,8,10,.62); }
+  .kit-sheet[hidden] { display: none; }
+  .kit-card { width: min(520px, 100%); background: var(--surface); border: 1px solid var(--border); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
+  .kit-card h2 { font-family: "Cinzel", Georgia, serif; color: var(--amber); margin: 0 0 10px; font-size: 20px; }
+  .kit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-weight: 700; }
+  .kit-tog { min-width: 72px; background: var(--surface-2); border: 1px solid var(--border); }
+  .kit-tog[aria-pressed="true"] { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+  .kit-close { width: 100%; margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  .screen-enter { animation: rise .32s ease-out both; }
+  .screen-enter:has(#btnStart) { animation-name: fadein; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes fadein { from { opacity: 0; } }
+  .over-crest { display: block; margin: 0 auto 8px; }
+  .over-crest .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.8s ease-in-out infinite; }
+  @keyframes flicker { 0%, 100% { transform: scale(1, 1); } 40% { transform: scale(.94, 1.06); } 70% { transform: scale(1.04, .96); } }
+  .gain { color: var(--amber); }
 
   .move-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .move-btn { background: var(--surface-2); border: 1.5px solid var(--border); color: var(--ink); font-size: 14px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .move-btn.thief-move { border-color: var(--crimson); }
   .move-btn.stay-move { border-color: var(--amber); }
 
-  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .legend span { display: inline-flex; align-items: center; gap: 5px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .legend { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink); margin-top: 8px; position: relative; z-index: 3; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 5px; border-radius: 999px; background: rgba(21,34,39,.85); border: 1px solid var(--border); }
 
   .handover { text-align: center; padding: 26px 16px; }
   .handover .big-name { font-family: "Cinzel", Georgia, serif; font-size: 26px; color: var(--amber); margin: 8px 0 10px; }
@@ -106,8 +189,8 @@
 <body>
 <div class="wrap">
   <header class="topbar">
-    <a class="home-link" href="../../">Games</a>
-    <span class="pill" id="topPill">3–6 players</span>
+    <a class="home-link" href="../../"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M4 2h6l-1 2H5z" fill="currentColor"/><rect x="3.5" y="4" width="7" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 6.5c-1 1.3-1 2.6 0 3.6 1-1 1-2.3 0-3.6z" fill="currentColor"/><path d="M5 13h4l-1 3H6z" fill="currentColor"/></svg>Games</a>
+    <div class="top-right"><span class="pill" id="topPill">3–6 players</span><button type="button" class="icon-btn" id="btnSettings" aria-label="Settings"></button></div>
   </header>
 
   <main>
@@ -151,6 +234,7 @@
 </div>
 
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
@@ -162,6 +246,7 @@
   const NODE_BY_ID = {};
   MAP.nodes.forEach(n => { NODE_BY_ID[n.id] = n; });
   const $ = id => document.getElementById(id);
+  const SAVE_KEY = "pg_lantern_save_v1";
 
   let mode = "local";
   let room = null;
@@ -175,6 +260,14 @@
   ];
   let localRevealSeat = null;
   let botTimer = null;
+  // what the screen last showed: tokens walk from here, and the round-end effect plays only when it was seen live
+  let shownPos = {}, shownRound = -1, shownPhase = null, shownScreen = null;
+
+  const prefs = KIT.load("pg_lantern");
+  function syncPrefs() { KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
+  syncPrefs();
+  $("btnSettings").innerHTML = KIT.GEAR;
+  KIT.settings($("btnSettings"), syncPrefs);
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -189,7 +282,138 @@
 
   function showScreen(id) {
     ["scrSetup", "scrPlay", "scrOver"].forEach(s => $(s).classList.toggle("active", s === id));
+    if (shownScreen !== id) { shownScreen = id; KIT.enter($(id)); }
   }
+
+  /* ---------- save and restore (pass-the-phone only) ---------- */
+  function saveGame() {
+    if (mode !== "local") return;
+    try { localStorage.setItem(SAVE_KEY, state ? JSON.stringify({ state, cfgSeats, cfgCount }) : ""); } catch (e) {}
+  }
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (!d || !d.state || !d.state.phase || E.isOver(d.state)) return false;
+      state = d.state; cfgSeats = d.cfgSeats || cfgSeats; cfgCount = d.cfgCount || state.n;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- sound ---------- */
+  const sfx = {
+    step() { for (let i = 0; i < 4; i++) KIT.noise(.045, .06, 900, .06 + i * .12, "lowpass", 200); },
+    hum() { KIT.tone(110, .7, "sine", .07, 0, 116); KIT.tone(220, .5, "triangle", .025, .05); },
+    bell() { [0, .55].forEach(d => { KIT.tone(784, 1.6, "sine", .09, d); KIT.tone(1568, 1.1, "sine", .035, d); KIT.tone(2350, .6, "sine", .018, d); }); },
+    wind(vol) { KIT.noise(1.6, vol || .07, 520, 0, "bandpass", 160); KIT.noise(1.2, (vol || .07) * .6, 300, .5, "bandpass", 900); },
+    tap() { KIT.tone(520, .05, "triangle", .05); }
+  };
+
+  /* ---------- map ---------- */
+  /* ---------- the night town ---------- */
+  const SEAT_COLORS = ["#4EA8DE", "#7BD389", "#C792EA", "#F78C6B", "#5EEAD4", "#FFCB6B"];
+  function hunterFig(seat) {
+    const c = SEAT_COLORS[seat % SEAT_COLORS.length];
+    return `<g class="fig hunter"><ellipse cx="0" cy="4.6" rx="2.6" ry=".8" fill="rgba(0,0,0,.45)"/><path d="M-1.9 4.4 L-1.3 -.6 Q0 -1.6 1.3 -.6 L1.9 4.4 Z" fill="${c}" stroke="#0B1114" stroke-width=".35"/><circle cx="0" cy="-2.1" r="1.25" fill="#E9D8BF" stroke="#0B1114" stroke-width=".3"/><path d="M-1.5 -2.6 Q0 -4.2 1.5 -2.6 Z" fill="#2B2118"/><path d="M1.4 .2 L3 .9" stroke="#0B1114" stroke-width=".45"/><rect x="2.35" y=".9" width="1.4" height="1.8" rx=".3" fill="#FFD77A" stroke="#6B4518" stroke-width=".3" class="hand-lamp"/><text x="0" y="3.3" text-anchor="middle" font-size="2.1" font-weight="700" fill="#0B1114" font-family="JetBrains Mono, monospace">${seat + 1}</text></g>`;
+  }
+  function thiefFig() {
+    return `<g class="fig thief"><ellipse cx="0" cy="4.6" rx="2.6" ry=".8" fill="rgba(0,0,0,.5)"/><path d="M-2.4 4.5 Q-2.2 -1 0 -3.8 Q2.2 -1 2.4 4.5 Q0 3.6 -2.4 4.5Z" fill="#3A1418" stroke="#E63946" stroke-width=".4"/><path d="M-1.1 -1.7 Q0 -2.6 1.1 -1.7 Q0 -.9 -1.1 -1.7Z" fill="#0B0607"/><circle cx="-.45" cy="-1.7" r=".22" fill="#F4B942"/><circle cx=".45" cy="-1.7" r=".22" fill="#F4B942"/></g>`;
+  }
+  function footprintsIcon(age) {
+    return `<g class="prints age${age}" opacity="${age === 1 ? .95 : .45}"><path d="M-1.8 1.4c-.6-.9-.3-2.4.5-2.6.8-.2 1.1 1 .9 1.9-.2.8-.9 1.4-1.4.7z" fill="#D9822B"/><circle cx="-1.25" cy="2.1" r=".42" fill="#D9822B"/><path d="M1 -.6c-.6-.9-.3-2.4.5-2.6.8-.2 1.1 1 .9 1.9-.2.8-.9 1.4-1.4.7z" fill="#D9822B"/><circle cx="1.55" cy=".1" r=".42" fill="#D9822B"/></g>`;
+  }
+  function townBackdrop() {
+    // buildings in silhouette around the edges, and the moon
+    const roofs = (base, hmin, hvar, seed) => {
+      let d = "", x = -2;
+      const r = KIT.seeded(seed);
+      while (x < 104) { if (seed === 7 && x > 80 && x < 99) { x += 2; continue; } const w = 5 + r() * 7, h = hmin + r() * hvar, peak = r() < .5; d += peak ? `M${x} ${base}V${base - h}L${x + w / 2} ${base - h - 2.6}L${x + w} ${base - h}V${base}Z` : `M${x} ${base}V${base - h}H${x + w}V${base}Z`; x += w + .4; }
+      return d;
+    };
+    const windows = (base, hmin, seed) => { let s = ""; const r = KIT.seeded(seed); for (let x = 2; x < 100; x += 3.5 + r() * 6) if (r() < .5) s += `<rect x="${x.toFixed(1)}" y="${(base - hmin * .6 - r() * 1.2).toFixed(1)}" width=".9" height="1" fill="#F4B942" opacity="${(.3 + r() * .45).toFixed(2)}"/>`; return s; };
+    return `<g class="town" aria-hidden="true">
+      <circle cx="90" cy="-1" r="7" fill="url(#moonG)"/><circle cx="90" cy="-1" r="4.2" fill="#E9F1EC"/><circle cx="88.4" cy="-2" r=".8" fill="#C9D6D0"/><circle cx="91.6" cy=".6" r=".6" fill="#C9D6D0"/>
+      <path d="${roofs(2.6, 2.2, 3, 7)}" fill="#061013" opacity=".9"/>
+      <path d="${roofs(104.5, 3, 3, 11)}" fill="#061013"/>
+      ${windows(2.6, 2.2, 3)}${windows(104.5, 3, 5)}
+    </g>`;
+  }
+
+  function buildMapSvg(v, legalIds, from) {
+    from = from || {};
+    const reveal = v.phase === "roundOver" && !!v.thiefPos;
+    const legalSet = new Set(legalIds);
+    const fpMap = {};
+    v.footprints.forEach(f => { fpMap[f.node] = f.age; });
+    const hunters = Object.entries(v.hunterPos).map(([s, pos]) => ({ seat: Number(s), pos }));
+    const litNodes = new Set(hunters.map(h => h.pos));
+
+    const streets = MAP.edges.map(([a, b]) => {
+      const na = NODE_BY_ID[a], nb = NODE_BY_ID[b];
+      return `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" class="street"/><line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" class="cobble"/>`;
+    }).join("");
+
+    const posts = MAP.nodes.map(nd => {
+      const isLegal = legalSet.has(nd.id);
+      const lit = litNodes.has(nd.id);
+      const fpAge = fpMap[nd.id];
+      return `<g class="post ${lit ? "lit" : ""} ${isLegal ? "legal" : ""}" data-node="${nd.id}" ${isLegal ? `role="button" tabindex="0" aria-label="Move to ${escapeHtml(nd.name)}"` : ""} transform="translate(${nd.x} ${nd.y})">
+        <circle r="7" class="hit"/>
+        <circle r="9" class="glow"/>
+        ${isLegal ? `<circle r="5.6" class="pulse"/>` : ""}
+        ${fpAge !== undefined ? `<g transform="translate(-4.4 1.6)">${footprintsIcon(fpAge)}</g>` : ""}
+        <rect x="-.35" y="-4.2" width=".7" height="5" fill="#2D3A3F"/><rect x="-1.1" y=".6" width="2.2" height=".7" rx=".3" fill="#2D3A3F"/>
+        <path d="M-1.3 -4.4 L1.3 -4.4 L.9 -6.6 L-.9 -6.6 Z" class="lamp"/><path d="M-1.5 -6.6 L1.5 -6.6 L0 -7.8 Z" fill="#2D3A3F"/>
+        <text y="7.4" text-anchor="middle" class="post-name">${escapeHtml(nd.name)}</text>
+      </g>`;
+    }).join("");
+
+    // noise rings ripple around hunters who can hear the thief
+    const noise = hunters.filter(h => v.noise[h.seat]).map(h => { const n = NODE_BY_ID[h.pos]; return `<g class="noise" transform="translate(${n.x} ${n.y})"><circle r="4"/><circle r="4" class="n2"/><circle r="4" class="n3"/></g>`; }).join("");
+
+    // tokens: hunters with lanterns, the thief only when visible; a crowd on one post spreads out
+    const byNode = {};
+    hunters.forEach(h => { (byNode[h.pos] = byNode[h.pos] || []).push(h.seat); });
+    const tok = [];
+    hunters.forEach(h => {
+      const group = byNode[h.pos], k = group.indexOf(h.seat), off = (k - (group.length - 1) / 2) * 3.4;
+      const to = NODE_BY_ID[h.pos], fr = NODE_BY_ID[from["h" + h.seat] || h.pos];
+      tok.push(`<g class="token" data-tok="h${h.seat}" data-tx="${to.x + off + 2.2}" data-ty="${to.y - 2.4}" style="transform:translate(${fr.x + off + 2.2}px,${fr.y - 2.4}px)">${hunterFig(h.seat)}</g>`);
+    });
+    if (v.thiefPos) {
+      const to = NODE_BY_ID[v.thiefPos], fr = NODE_BY_ID[from.t || v.thiefPos];
+      tok.push(`<g class="token thief-tok" data-tok="t" data-tx="${to.x - 3.6}" data-ty="${to.y - 2.4}" style="transform:translate(${fr.x - 3.6}px,${fr.y - 2.4}px)">${thiefFig()}</g>`);
+    }
+
+    return `<svg class="map-svg" viewBox="0 -4 100 108" role="group" aria-label="Village lantern map">
+      <defs><radialGradient id="moonG"><stop offset="0" stop-color="rgba(233,241,236,.55)"/><stop offset="1" stop-color="rgba(233,241,236,0)"/></radialGradient>
+      <radialGradient id="lampG"><stop offset="0" stop-color="rgba(255,215,122,.55)"/><stop offset="1" stop-color="rgba(255,215,122,0)"/></radialGradient>
+      <radialGradient id="spotG"><stop offset="0" stop-color="rgba(255,236,180,.75)"/><stop offset=".55" stop-color="rgba(255,215,122,.25)"/><stop offset="1" stop-color="rgba(255,215,122,0)"/></radialGradient>
+      <radialGradient id="fogG"><stop offset="0" stop-color="rgba(205,224,219,.85)"/><stop offset=".6" stop-color="rgba(190,214,208,.4)"/><stop offset="1" stop-color="rgba(190,214,208,0)"/></radialGradient></defs>
+      ${townBackdrop()}${streets}${noise}${reveal ? `<rect class="dim-night" x="-5" y="-5" width="110" height="115"/>` : ""}${posts}${reveal ? `<circle class="spot" cx="${NODE_BY_ID[v.thiefPos].x}" cy="${NODE_BY_ID[v.thiefPos].y - 2}" r="13"/>` : ""}${tok.join("")}${reveal ? `<ellipse class="fogpuff" cx="${NODE_BY_ID[v.thiefPos].x - 3.6}" cy="${NODE_BY_ID[v.thiefPos].y - 2}" rx="9" ry="6.5"/>` : ""}</svg>`;
+  }
+
+  function legendHtml(v) {
+    return `<div class="legend" aria-label="Map key">
+      <span><svg viewBox="-4 -5 8 10" width="16" height="20" aria-hidden="true">${hunterFig(0)}</svg>Hunter</span>
+      <span><svg viewBox="-3 -3.5 6 6.5" width="18" height="18" aria-hidden="true">${footprintsIcon(1)}</svg>Footprints</span>
+      <span><svg viewBox="-6 -6 12 12" width="18" height="18" aria-hidden="true"><circle r="2.6" fill="none" stroke="#F4B942" stroke-width=".8"/><circle r="4.4" fill="none" stroke="#F4B942" stroke-width=".6" opacity=".6"/></svg>Noise (≤2 steps)</span>
+      ${v.thiefPos ? `<span><svg viewBox="-3 -4.5 6 9.5" width="14" height="20" aria-hidden="true">${thiefFig()}</svg>Thief</span>` : ""}
+    </div>`;
+  }
+
+  // walk tokens to their new posts after the map is in the page
+  function walkTokens(root) {
+    const toks = root.querySelectorAll(".token");
+    let moved = false;
+    toks.forEach(t => { const want = `translate(${t.dataset.tx}px,${t.dataset.ty}px)`; if (t.style.transform.replace(/\s/g, "") !== want.replace(/\s/g, "")) moved = true; });
+    if (!moved) return false;
+    root.getBoundingClientRect();
+    requestAnimationFrame(() => toks.forEach(t => { t.style.transform = `translate(${t.dataset.tx}px,${t.dataset.ty}px)`; }));
+    return true;
+  }
+
 
   function renderSetup() {
     $("lblCount").textContent = String(cfgCount);
@@ -241,60 +465,6 @@
     }
   }
 
-  function buildMapSvg(v, legalIds) {
-    const legalSet = new Set(legalIds);
-    const fpMap = {};
-    v.footprints.forEach(f => { fpMap[f.node] = f.age; });
-    const huntersByNode = {};
-    Object.entries(v.hunterPos).forEach(([s, pos]) => {
-      if (!huntersByNode[pos]) huntersByNode[pos] = [];
-      huntersByNode[pos].push(Number(s));
-    });
-
-    const lines = MAP.edges.map(([a, b]) => {
-      const na = NODE_BY_ID[a], nb = NODE_BY_ID[b];
-      return `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#2A444D" stroke-width="1.3" stroke-linecap="round"/>`;
-    }).join("");
-
-    const nodes = MAP.nodes.map(nd => {
-      const isThiefHere = v.thiefPos === nd.id;
-      const hs = huntersByNode[nd.id] || [];
-      const hasNoise = hs.some(s => v.noise[s]);
-      const fpAge = fpMap[nd.id];
-      const isLegal = legalSet.has(nd.id);
-
-      let ring = "";
-      if (hasNoise) {
-        ring += `<circle cx="${nd.x}" cy="${nd.y}" r="8.2" fill="none" stroke="#F4B942" stroke-width="0.9" stroke-dasharray="2 1.5" opacity="0.85"/>`;
-      }
-      if (isLegal) {
-        ring += `<circle cx="${nd.x}" cy="${nd.y}" r="6.4" fill="rgba(244,185,66,0.18)" stroke="#F4B942" stroke-width="1.1"/>`;
-      }
-
-      let fill = "#1C2E35";
-      let stroke = "#4B6D78";
-      let label = "";
-      if (isThiefHere) {
-        fill = "#E63946"; stroke = "#FFE5E7"; label = "T";
-      } else if (hs.length > 0) {
-        fill = "#4EA8DE"; stroke = "#E8F6FF"; label = hs.map(s => s + 1).join("");
-      } else if (fpAge !== undefined) {
-        fill = fpAge === 1 ? "#D9822B" : "#7A4B1C";
-        stroke = "#F4B942";
-        label = "•";
-      }
-
-      return `<g data-node="${nd.id}" style="cursor:${isLegal ? "pointer" : "default"}">
-        ${ring}
-        <circle cx="${nd.x}" cy="${nd.y}" r="4.6" fill="${fill}" stroke="${stroke}" stroke-width="1.1"/>
-        ${label ? `<text x="${nd.x}" y="${nd.y + 1.5}" text-anchor="middle" font-size="4.2" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace">${label}</text>` : ""}
-        <text x="${nd.x}" y="${nd.y + 9.2}" text-anchor="middle" font-size="3.1" fill="#9CB4B2" font-family="Source Sans 3, sans-serif">${escapeHtml(nd.name)}</text>
-      </g>`;
-    }).join("");
-
-    return `<svg class="map-svg" viewBox="0 0 100 102" role="img" aria-label="Village lantern map">${lines}${nodes}</svg>`;
-  }
-
   function legalForView(v, seat) {
     if (v.phase !== "play" || seat !== v.activeSeat) return [];
     if (seat === v.thief) {
@@ -304,7 +474,21 @@
     return cur ? [cur].concat(MAP.adj[cur]) : [];
   }
 
+  // the "from" positions for this view, then remember what is now on screen
+  function fromFor(v) {
+    if (v.round !== shownRound) { shownPos = {}; if (v.phase === "play") sfx.wind(.05); }
+    return Object.assign({}, shownPos);
+  }
+  function remember(v) {
+    shownRound = v.round; shownPhase = v.phase;
+    Object.entries(v.hunterPos).forEach(([s, pos]) => { shownPos["h" + s] = pos; });
+    if (v.thiefPos) shownPos.t = v.thiefPos;
+  }
+
+  const crest = `<svg class="over-crest" width="64" height="84" viewBox="0 0 64 84" aria-hidden="true"><defs><radialGradient id="crestG"><stop offset="0" stop-color="rgba(255,215,122,.6)"/><stop offset="1" stop-color="rgba(255,215,122,0)"/></radialGradient></defs><circle cx="32" cy="42" r="30" fill="url(#crestG)"/><path d="M24 14h16l-3 6H27z" fill="#2D3A3F"/><path d="M32 4a5 5 0 0 1 5 5h-10a5 5 0 0 1 5-5z" fill="none" stroke="#2D3A3F" stroke-width="2.4"/><rect x="21" y="20" width="22" height="34" rx="5" fill="rgba(255,215,122,.16)" stroke="#F4B942" stroke-width="2.4"/><path class="flame" d="M32 28c-6 7-6 14 0 19 6-5 6-12 0-19z" fill="#FFD77A"/><path d="M24 54h16l-3 8H27z" fill="#2D3A3F"/></svg>`;
+
   function renderOver(v) {
+    const fresh = shownScreen !== "scrOver";
     showScreen("scrOver");
     $("topPill").textContent = "Complete";
     const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
@@ -314,18 +498,44 @@
       else rk.push([s]);
     }
     const card = $("overCard");
-    card.innerHTML = "";
+    card.innerHTML = crest;
     rk.forEach((group, idx) => {
       group.forEach(seat => {
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
           <span class="rank-name">${escapeHtml(v.names[seat])}</span>
-          <span class="rank-pts">${v.scores[seat]} pts</span>`;
+          <span class="rank-pts"><span class="num">${v.scores[seat]}</span> pts</span>`;
         card.appendChild(row);
       });
     });
     $("btnAgain").style.display = mode === "room" ? "none" : "block";
+    if (fresh) {
+      card.querySelectorAll(".num").forEach(n => KIT.countUp(n, 0, Number(n.textContent), 900));
+      sfx.bell();
+      const r = card.querySelector(".over-crest").getBoundingClientRect();
+      setTimeout(() => KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4B942", "#FFD77A", "#D9822B", "#DCE8E6"], { count: 90 }), 250);
+    }
+  }
+
+  // round end: lanterns flare and spotlight the thief, or fog swallows the cloak
+  function playRoundEnd(svg, o, box) {
+    const live = !KIT.reduced();
+    setTimeout(() => {
+      if (o.caught) {
+        svg.classList.add("flare");
+        sfx.bell(); KIT.buzz([30, 50, 80]);
+        const r = box.getBoundingClientRect();
+        if (live) setTimeout(() => KIT.burst(r.left + r.width / 2, r.top + r.height * .46, ["#F4B942", "#FFD77A", "#FFF3C9"], { count: 70 }), 300);
+      } else {
+        const t = svg.querySelector(".thief-tok");
+        if (t) t.classList.add("vanish");
+        svg.classList.add("escaped");
+        sfx.wind(.11); KIT.buzz(25);
+      }
+      const st = box.querySelector(".stamp");
+      if (st) { st.hidden = false; st.classList.add("anim"); }
+    }, live ? 650 : 0);
   }
 
   function renderPlayView(v, seatToAct, onMove, onNext) {
@@ -333,27 +543,39 @@
     $("topPill").textContent = `Rd ${v.round + 1}/${v.totalRounds} · Turn ${v.turnNo}/${v.maxTurns}`;
     renderScores(v);
     const area = $("playArea");
+    const seenLive = shownPhase === "play" && shownRound === v.round;
+    const from = fromFor(v);
 
     if (v.phase === "roundOver" && v.lastOutcome) {
       const o = v.lastOutcome;
       const canNext = mode === "local" || v.seat === 0;
+      const where = escapeHtml(NODE_BY_ID[o.thiefPos].name);
       const headline = o.caught
-        ? `${escapeHtml(v.names[o.catcher])} caught ${escapeHtml(v.names[o.thief])} at ${escapeHtml(NODE_BY_ID[o.thiefPos].name)}!`
-        : `${escapeHtml(v.names[o.thief])} escaped at ${escapeHtml(NODE_BY_ID[o.thiefPos].name)}!`;
+        ? `${escapeHtml(v.names[o.catcher])} caught ${escapeHtml(v.names[o.thief])} at ${where}!`
+        : `${escapeHtml(v.names[o.thief])} slipped away into the fog at ${where}.`;
       const gainedRows = v.names.map((nm, i) =>
-        `<div class="rank-row"><span class="rank-name">${i === o.thief ? "🗝 " : "🏮 "}${escapeHtml(nm)}</span><span class="rank-pts">+${o.gained[i]} (total ${v.scores[i]})</span></div>`
+        `<div class="rank-row"><span class="rank-name">${i === o.thief ? "🗝 " : "🏮 "}${escapeHtml(nm)}</span><span class="rank-pts"><span class="gain">+${o.gained[i]}</span> · <span class="num" data-from="${v.scores[i] - o.gained[i]}">${v.scores[i]}</span></span></div>`
       ).join("");
       area.innerHTML = `<div class="card">
         <h2>Round ${o.round} Over</h2>
         <p style="font-weight:700;color:var(--amber);margin:0 0 10px;">${headline}</p>
-        <div class="map-box">${buildMapSvg(v, [])}</div>
+        <div class="map-box" id="mapBox">${buildMapSvg(v, [], from)}<div class="stamp ${o.caught ? "caught" : "escaped"}"${seenLive ? " hidden" : ""}>${o.caught ? "Caught!" : "Escaped"}</div></div>
         ${gainedRows}
         ${canNext
           ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:8px;">${v.round + 1 >= v.totalRounds ? "Final Standings" : "Next Round"}</button>`
           : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
       </div>`;
+      const box = $("mapBox"), svg = box.querySelector("svg");
+      if (seenLive) {
+        walkTokens(svg);
+        playRoundEnd(svg, o, box);
+        area.querySelectorAll(".num").forEach(n => KIT.countUp(n, Number(n.dataset.from), Number(n.textContent), 900));
+      } else {
+        svg.classList.add(o.caught ? "flare" : "escaped");
+      }
+      remember(v);
       const nb = $("btnNextRound");
-      if (nb) nb.addEventListener("click", onNext);
+      if (nb) nb.addEventListener("click", () => { sfx.tap(); onNext(); });
       return;
     }
 
@@ -367,10 +589,10 @@
     if (canAct) {
       if (isMyThief) {
         barClass += " thief";
-        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Thief):</strong> Slip to a connected post. Keep your screen hidden!`;
+        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Thief):</strong> Slip to a glowing post. Keep your screen hidden!`;
       } else {
         if (myNoise) barClass += " noise";
-        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Hunter):</strong> ${myNoise ? "Lantern hums — Thief is within 2 steps! " : ""}Move to a connected post or hold your post.`;
+        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Hunter):</strong> ${myNoise ? "Your lantern hums: the Thief is within 2 steps! " : ""}Tap a glowing post to move, or your own post to hold.`;
       }
     } else {
       const activeIsThief = v.activeSeat === v.thief;
@@ -380,7 +602,7 @@
     let movesHtml = "";
     if (canAct) {
       const curPos = isMyThief ? v.thiefPos : v.hunterPos[seatToAct];
-      movesHtml = `<div class="card"><h2>Choose destination</h2><div class="move-grid" id="moveGrid">` +
+      movesHtml = `<details class="move-list"><summary>Or pick from a list</summary><div class="move-grid" id="moveGrid">` +
         legal.map(id => {
           const nd = NODE_BY_ID[id];
           const isStay = id === curPos;
@@ -388,35 +610,29 @@
             <span>${escapeHtml(nd.name)}</span>
             <span>${isStay ? "Hold" : "→"}</span>
           </button>`;
-        }).join("") + `</div></div>`;
+        }).join("") + `</div></details>`;
     }
 
     area.innerHTML = `<div class="${barClass}">${barText}</div>
-      <div class="map-box" id="mapBox">${buildMapSvg(v, legal)}
-        <div class="legend">
-          <span><i class="dot" style="background:#4EA8DE"></i>Hunter</span>
-          <span><i class="dot" style="background:#D9822B"></i>Footprints</span>
-          <span><i class="dot" style="border:1.5px dashed #F4B942"></i>Noise (≤2 steps)</span>
-          ${v.thiefPos ? `<span><i class="dot" style="background:#E63946"></i>Thief</span>` : ""}
-        </div>
+      <div class="map-box" id="mapBox">${buildMapSvg(v, legal, from)}
+        ${legendHtml(v)}
       </div>
       ${movesHtml}`;
+    const svg = $("mapBox").querySelector("svg");
+    if (walkTokens(svg)) sfx.step();
+    remember(v);
+    if (canAct && myNoise) { setTimeout(sfx.hum, 300); KIT.buzz([15, 40, 15]); }
 
     if (canAct) {
+      let done = false;
+      const go = to => { if (done || !legal.includes(to)) return; done = true; sfx.tap(); KIT.buzz(10); onMove(to); };
       const mg = $("moveGrid");
-      if (mg) {
-        mg.addEventListener("click", e => {
-          const b = e.target.closest("button[data-to]");
-          if (b) onMove(b.dataset.to);
-        });
-      }
-      const mb = $("mapBox");
-      if (mb) {
-        mb.addEventListener("click", e => {
-          const g = e.target.closest("g[data-node]");
-          if (g && legal.includes(g.dataset.node)) onMove(g.dataset.node);
-        });
-      }
+      if (mg) mg.addEventListener("click", e => { const b = e.target.closest("button[data-to]"); if (b) go(b.dataset.to); });
+      svg.addEventListener("click", e => { const g = e.target.closest("g.post.legal"); if (g) go(g.dataset.node); });
+      svg.addEventListener("keydown", e => {
+        const g = e.target.closest && e.target.closest("g.post.legal");
+        if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(g.dataset.node); }
+      });
     }
   }
 
@@ -424,6 +640,7 @@
   function stepLocal() {
     showErr("");
     if (!state) return;
+    saveGame();
     if (E.isOver(state)) { renderOver(E.view(state, null)); return; }
 
     if (state.phase === "roundOver") {
@@ -444,7 +661,7 @@
         state = E.act(state, active, a, Math.random).state;
         localRevealSeat = null;
         stepLocal();
-      }, 240);
+      }, KIT.reduced() ? 300 : 700);
       return;
     }
 
@@ -479,21 +696,24 @@
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
     state = E.newGame({ players: cfgCount, names }, Math.random);
     localRevealSeat = null;
+    shownPos = {}; shownRound = -1; shownPhase = null;
     stepLocal();
   });
 
   $("btnAgain").addEventListener("click", () => {
     clearTimeout(botTimer);
     state = null;
+    saveGame();
     showScreen("scrSetup");
     renderSetup();
   });
 
   renderSetup();
-
+  let inRoom = false;
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
-    window.RoomShell.boot("lantern", function (g) {
+    inRoom = window.RoomShell.boot("lantern", function (g) {
       mode = "room";
+      clearTimeout(botTimer);
       room = { act: function (a) { return g.act(g.me, a); } };
       g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
@@ -504,6 +724,7 @@
       });
     });
   }
+  if (!inRoom) { if (loadGame()) stepLocal(); else KIT.enter($("scrSetup")); }
 })();
 </script>
 </body>
