@@ -28,7 +28,7 @@
   --shadow: 0 14px 36px rgba(34, 4, 9, 0.55);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--deep); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -39,7 +39,7 @@ body {
     linear-gradient(180deg, var(--sec) 0%, var(--bg) 34%, var(--deep) 100%);
   color: var(--ink);
   font: 500 16px/1.5 "Lora", Georgia, serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: 0.001ms !important;
@@ -518,6 +518,117 @@ label.fld {
   padding: 11px 0;
   border-bottom: 1px solid var(--gold-dim);
 }
+
+/* ===== the stage: drapes with folds, a wood floor, footlights, a spotlight ===== */
+.stage {
+  position: relative; overflow: hidden; isolation: isolate;
+  margin: 0 -14px; padding: 12px 40px 64px;
+  min-height: calc(100dvh - 128px);
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(60% 46% at 50% 38%, rgba(255, 236, 180, .2), transparent 70%),
+    linear-gradient(180deg, #2A060D 0%, #3A0912 60%, #24050B 100%);
+}
+.stage::before, .stage::after {           /* side drapes: vertical folds, lit edge, dark crease */
+  content: ""; position: absolute; top: 0; bottom: 44px; width: 34px; z-index: 3; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.45), transparent 30%, rgba(255,190,190,.18) 50%, transparent 70%, rgba(0,0,0,.5)) 0 0 / 17px 100%,
+    linear-gradient(180deg, #A32638, #7A1626 60%, #5A0F1B);
+  box-shadow: 0 0 18px rgba(0,0,0,.6);
+}
+.stage::before { left: 0; border-bottom-right-radius: 40% 16px; }
+.stage::after { right: 0; border-bottom-left-radius: 40% 16px; }
+.floor {                                   /* wood boards in perspective, a lip, footlights */
+  position: absolute; left: 0; right: 0; bottom: 0; height: 56px; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55), transparent 40%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #7A4A25, #5C3418 70%, #3E220F);
+  transform-origin: bottom; box-shadow: inset 0 3px 0 #A06A3A;
+}
+.floor .lights { position: absolute; left: 6%; right: 6%; top: 10px; display: flex; justify-content: space-between; }
+.floor .lights i { width: 10px; height: 10px; border-radius: 50%; background: #FFF1BE; box-shadow: 0 0 6px 2px rgba(255, 228, 140, .9), 0 -10px 24px 8px rgba(255, 220, 130, .28); }
+.spot {                                    /* the cone from the flies onto the card */
+  position: absolute; left: 50%; top: -20px; width: 160%; height: 92%; transform: translateX(-50%); z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 240, 200, .26), rgba(255, 240, 200, .05) 80%, transparent);
+  clip-path: polygon(44% 0, 56% 0, 78% 100%, 22% 100%);
+  filter: blur(6px);
+}
+.stage > *:not(.spot):not(.floor) { position: relative; z-index: 1; }
+.stage-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--mut); }
+.stage-top strong { color: var(--cream); }
+.pile { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 8px; border: 1.5px solid var(--gold); background: rgba(45,7,13,.7); color: var(--cream); font: 400 18px "Abril Fatface", Georgia, serif; }
+.pile .mini { width: 18px; height: 24px; border-radius: 3px; background: linear-gradient(180deg, #FFF8E6, #F0D48C); border: 1.5px solid var(--gold); box-shadow: 2px 2px 0 #C79A3E, 4px 4px 0 rgba(0,0,0,.3); }
+.pile.bump { animation: bump .4s cubic-bezier(.2,1.6,.4,1); }
+@keyframes bump { 40% { transform: scale(1.25); } }
+
+/* timer: gold, then red and beating for the last ten seconds */
+.timer-wrap { width: 132px; height: 132px; margin: 6px auto 8px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.timer-wrap svg { width: 132px; height: 132px; }
+#timerProg { transition: stroke-dashoffset 1s linear, stroke .3s ease; }
+.timer-wrap.urgent #timerProg { stroke: #FF5A4E; }
+.timer-wrap.urgent .timer-num { color: #FF8E82; }
+.timer-wrap.beat { animation: beat .5s ease; }
+@keyframes beat { 0% { transform: scale(1); } 18% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.timer-num.urgent { animation: none; }
+
+/* the prompt as a gold-framed playbill card under the spot */
+.prompt-marquee {
+  position: relative; margin: 6px 0 14px; padding: 18px 16px 22px;
+  background: radial-gradient(circle at 50% 22%, #FFFCF0 0%, #F7E3AA 70%, #EBCB7A 100%);
+  border: 3px solid var(--gold); border-radius: 6px;
+  box-shadow: inset 0 0 0 5px #FFF6DF, inset 0 0 0 7px var(--sec), 0 18px 30px rgba(0,0,0,.55), 0 0 60px rgba(255, 230, 160, .25);
+}
+.prompt-marquee::before, .prompt-marquee::after { content: "✦"; position: absolute; top: 8px; color: var(--sec); font-size: 12px; }
+.prompt-marquee::before { left: 12px; } .prompt-marquee::after { right: 12px; }
+.prompt-text { font-size: clamp(30px, 9vw, 44px); line-height: 1.1; text-wrap: balance; }
+.prompt-marquee.in { animation: cardIn .38s cubic-bezier(.2,1.3,.4,1); }
+@keyframes cardIn { from { transform: translateY(26px) scale(.9) rotate(-2deg); opacity: 0; } }
+.fly-card { position: fixed; z-index: 60; margin: 0 !important; pointer-events: none; }
+.act-controls { margin-top: auto; grid-template-columns: 1fr; }
+.act-controls .btn-correct { min-height: 72px; font: 400 26px "Abril Fatface", Georgia, serif; letter-spacing: .03em; }
+.score-pop { position: fixed; z-index: 61; pointer-events: none; font: 400 30px "Abril Fatface", Georgia, serif; color: #8BF0B2; text-shadow: 0 2px 0 #0B3A1E, 0 0 16px rgba(80,220,140,.6); }
+
+/* full-height curtain gate */
+.gate-stage { justify-content: center; text-align: center; }
+.gate-stage .actor-spotlight { font-size: clamp(44px, 14vw, 68px); line-height: 1; margin: 8px 0 10px; color: var(--cream); text-shadow: 0 0 30px rgba(255, 230, 160, .55), 0 4px 0 #2A060D; word-break: break-word; }
+.gate-stage .kick { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+.gate-stage .grow { flex: 1; min-height: 12px; }
+.mini-scores { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0 14px; }
+.mini-scores span { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--gold-dim); background: rgba(45,7,13,.6); font-size: 13px; font-weight: 700; color: var(--mut); }
+.mini-scores span.up { border-color: var(--gold); color: var(--cream); }
+.mini-scores b { font: 400 16px "Abril Fatface", Georgia, serif; color: var(--cream); margin-left: 4px; }
+
+/* curtains that open and close over the whole screen */
+.curtains { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: flex; }
+.curtains .drape { flex: 1; height: 100%;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.5), transparent 25%, rgba(255,200,200,.2) 50%, transparent 75%, rgba(0,0,0,.55)) 0 0 / 46px 100%,
+    radial-gradient(120% 60% at 50% 0%, #B02B40, #7A1626 55%, #4A0D17);
+  box-shadow: 0 0 40px rgba(0,0,0,.7);
+}
+.curtains .drape.l { border-bottom-right-radius: 30% 40px; }
+.curtains .drape.r { border-bottom-left-radius: 30% 40px; }
+.curtains .valance { position: absolute; left: 0; right: 0; top: 0; height: 46px; background: linear-gradient(180deg, #5B0E1B, #8E1F2F); border-bottom: 3px solid var(--gold); box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+
+/* turn result tickets and the curtain call */
+.ticket { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 6px; border-radius: 4px; background: linear-gradient(180deg, #FFF8E6, #F1D891); color: var(--deep); font-weight: 700; border-left: 6px solid var(--sec); box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+.ticket .star { color: var(--sec); }
+.ticket.in { animation: ticketIn .32s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes ticketIn { from { opacity: 0; transform: translateX(-24px) rotate(-3deg); } }
+.big-score { font: 400 clamp(54px, 16vw, 72px)/1 "Abril Fatface", Georgia, serif; color: var(--cream); text-shadow: 0 0 26px rgba(255,230,160,.5); margin: 4px 0; }
+.bows { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin: 6px 0 4px; min-height: 170px; }
+.bow { flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bow .pts { font: 400 30px "Abril Fatface", Georgia, serif; color: var(--cream); }
+.bow .riser { width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #F7DD9A, #C79A3E); border: 2px solid var(--gold); border-bottom: 0; box-shadow: inset 0 -12px 18px rgba(110, 60, 10, .35); display: grid; place-items: start center; padding-top: 6px; font: 400 18px "Abril Fatface", Georgia, serif; color: var(--deep); }
+.bow .tn { font-size: 12px; font-weight: 700; color: var(--mut); text-align: center; line-height: 1.2; min-height: 30px; }
+.bow.win .tn { color: var(--cream); }
+.bow.in { animation: bowUp .6s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i) * 160ms + 200ms); transform-origin: bottom; }
+@keyframes bowUp { from { opacity: 0; transform: translateY(40px); } 70% { transform: translateY(0) rotate(0); } 85% { transform: rotate(-4deg) scaleY(.96); } }
+.screen-enter { animation: screenIn .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -589,6 +700,10 @@ label.fld {
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
+      <div><strong>Vibration</strong><div class="small muted">A buzz on Correct, Skip and the final bell</div></div>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="set-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Calm animations and transitions</div></div>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -604,6 +719,7 @@ label.fld {
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__charNoEngine=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -613,12 +729,17 @@ label.fld {
   const PHASES = ["teamSetup", "ready", "acting", "turnResult", "over"];
   const TEAM_NAMES = ["Crimson Troupe", "Gilded Guild", "Velvet Players", "Spotlight Cast"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p) prefs = { ...prefs, ...p };
   } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
 
   let names = ["Clara", "Julian", "Mina", "Theo", "Nora", "felix"].map(s => s[0].toUpperCase() + s.slice(1));
   let options = {
@@ -636,6 +757,9 @@ label.fld {
   let turnLog = [];
   let timerHandle = null;
   let remainingSec = 60;
+  let resultKey = "";
+  let handledOver = false;
+  let overKey = "";
 
   const $app = document.getElementById("app");
   const $pill = document.getElementById("topPill");
@@ -671,6 +795,12 @@ label.fld {
     correctDing() { tone(587.3, 0.12, "triangle", 0.18, 0); tone(880, 0.24, "sine", 0.18, 0.09); },
     skipSwish() { tone(360, 0.12, "sine", 0.12, 0); tone(220, 0.15, "sine", 0.1, 0.07); },
     timerTick() { tone(740, 0.05, "square", 0.05, 0); },
+    urgentTick() { tone(980, 0.05, "square", 0.06, 0); KIT.noise(0.03, 0.05, 3000, 0, "highpass", 2000); },
+    curtain() { KIT.noise(0.7, 0.07, 700, 0, "lowpass", 120); },
+    applauseReal(sec) {   /* many small claps */
+      const n = Math.round((sec || 1.6) * 28);
+      for (let i = 0; i < n; i++) KIT.noise(0.04 + Math.random() * 0.03, 0.05 + Math.random() * 0.05, 1800 + Math.random() * 2400, Math.random() * (sec || 1.6), "bandpass", 900);
+    },
     timerEndBuzzer() { tone(196, 0.45, "sawtooth", 0.16, 0); tone(146.8, 0.5, "sawtooth", 0.14, 0.18); },
     applause() {
       const ctx = getCtx();
@@ -678,6 +808,7 @@ label.fld {
       for (let i = 0; i < 6; i++) {
         tone(523.25 + i * 65, 0.18, "triangle", 0.08, i * 0.06);
       }
+      sfx.applauseReal(2.4);
     }
   };
 
@@ -697,7 +828,92 @@ label.fld {
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); localStorage.removeItem(CLOCK_KEY); } catch (e) {}
+  }
+
+  /* ---- the turn clock: one deadline per turn, kept across re-renders and refreshes ---- */
+  const CLOCK_KEY = "partygames.char.clock.v1";
+  let clock = null;
+  try { clock = JSON.parse(localStorage.getItem(CLOCK_KEY) || "null"); } catch (e) {}
+  function turnKey(v) { return fixtureMode ? "fixture:" + fixturePhase : (v.actor + ":" + v.turnsLeft + ":" + (v.scores || []).length); }
+  function secondsFor(v, fallback) {
+    const k = turnKey(v);
+    if (!clock || clock.key !== k) {
+      clock = { key: k, endsAt: Date.now() + fallback * 1000, total: Math.max(fallback, (v.options && v.options.turnSeconds) || options.turnSeconds || 60) };
+      try { localStorage.setItem(CLOCK_KEY, JSON.stringify(clock)); } catch (e) {}
+    }
+    return Math.max(0, Math.ceil((clock.endsAt - Date.now()) / 1000));
+  }
+
+  /* ---- curtains ---- */
+  function curtainsEl() {
+    const c = document.createElement("div");
+    c.className = "curtains"; c.setAttribute("aria-hidden", "true");
+    c.innerHTML = '<div class="drape l"></div><div class="drape r"></div><div class="valance"></div>';
+    document.body.appendChild(c);
+    return c;
+  }
+  function curtainOpen() {
+    if (KIT.reduced()) return;
+    sfx.curtain();
+    const c = curtainsEl(), [l, r] = c.querySelectorAll(".drape");
+    const o = { duration: 900, easing: "cubic-bezier(.55,0,.25,1)", fill: "forwards" };
+    l.animate([{ transform: "translateX(0) skewY(0)" }, { transform: "translateX(-104%) skewY(3deg)" }], o);
+    r.animate([{ transform: "translateX(0) skewY(0)" }, { transform: "translateX(104%) skewY(-3deg)" }], o).onfinish = () => c.remove();
+    c.querySelector(".valance").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 300, fill: "forwards" });
+    setTimeout(() => c.remove(), 1500);
+  }
+  let curtainBusy = false;
+  function curtainClose(then) {
+    if (KIT.reduced()) { then(); return; }
+    curtainBusy = true;
+    sfx.curtain();
+    const c = curtainsEl(), [l, r] = c.querySelectorAll(".drape");
+    const o = { duration: 650, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" };
+    l.animate([{ transform: "translateX(-104%)" }, { transform: "translateX(0)" }], o);
+    r.animate([{ transform: "translateX(104%)" }, { transform: "translateX(0)" }], o).onfinish = () => {
+      setTimeout(() => { curtainBusy = false; then(); c.remove(); curtainOpen(); }, 350);
+    };
+    setTimeout(() => { if (c.isConnected) { curtainBusy = false; c.remove(); then(); } }, 2500);
+  }
+
+  /* ---- correct: the card flies up into the pile; skip: it slides off to the side ---- */
+  function cardExit(kind) {
+    const card = $app.querySelector(".prompt-marquee");
+    if (!card || KIT.reduced()) return null;
+    const r = card.getBoundingClientRect();
+    const ghost = card.cloneNode(true);
+    ghost.classList.remove("in"); ghost.classList.add("fly-card");
+    ghost.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
+    document.body.appendChild(ghost);
+    return { ghost, r, kind };
+  }
+  function cardFly(f) {
+    if (!f) return;
+    const { ghost, r, kind } = f;
+    let a;
+    if (kind === "correct") {
+      const pile = $app.querySelector(".pile .mini");
+      const t = pile ? pile.getBoundingClientRect() : { left: r.left + r.width - 30, top: 70, width: 18, height: 24 };
+      const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height / 2 - (r.top + r.height / 2);
+      a = ghost.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(.55) rotate(-8deg)`, opacity: 1, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.08) rotate(-14deg)`, opacity: .4 }], { duration: 520, easing: "cubic-bezier(.4,0,.6,1)" });
+      a.onfinish = () => { ghost.remove(); const p = $app.querySelector(".pile"); if (p) { p.classList.remove("bump"); void p.offsetWidth; p.classList.add("bump"); } };
+      const pop = document.createElement("div"); pop.className = "score-pop"; pop.textContent = "+1";
+      pop.style.left = (r.left + r.width / 2 - 18) + "px"; pop.style.top = (r.top - 10) + "px";
+      document.body.appendChild(pop);
+      pop.animate([{ transform: "translateY(0) scale(.6)", opacity: 0 }, { transform: "translateY(-30px) scale(1.2)", opacity: 1, offset: .3 }, { transform: "translateY(-70px) scale(1)", opacity: 0 }], { duration: 900, easing: "ease-out" }).onfinish = () => pop.remove();
+    } else {
+      a = ghost.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(-30px) rotate(-4deg)", offset: .25 }, { transform: `translateX(${innerWidth}px) rotate(14deg)`, opacity: .6 }], { duration: 440, easing: "cubic-bezier(.5,0,.75,0)" });
+      a.onfinish = () => ghost.remove();
+    }
+    setTimeout(() => ghost.remove(), 1200);
+  }
+
+  /* rose petals for the curtain call */
+  function roseShape(c, p) {
+    c.fillStyle = "#2E7D3A"; c.fillRect(-1, 0, 2, p.s * 2.2);
+    c.fillStyle = p.c; c.beginPath(); c.arc(0, 0, p.s, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(60,0,10,.55)"; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, p.s * .55, 0, Math.PI * 1.5); c.stroke();
   }
 
   function masksSvg() {
@@ -731,26 +947,31 @@ label.fld {
     return pub;
   }
 
+  let pendingOpen = false;
   function handleEvents(events) {
     (events || []).forEach(ev => {
-      if (ev.type === "turnStarted") { turnLog = []; }
+      if (ev.type === "turnStarted") { turnLog = []; pendingOpen = true; }
       if (ev.type === "correct") {
-        sfx.correctDing();
+        sfx.correctDing(); KIT.buzz(25);
         if (ev.prompt) turnLog.push(ev.prompt);
       }
-      if (ev.type === "skipped") sfx.skipSwish();
-      if (ev.type === "turnEnded") sfx.timerEndBuzzer();
-      if (ev.type === "gameOver") sfx.applause();
+      if (ev.type === "skipped") { sfx.skipSwish(); KIT.buzz(10); }
+      if (ev.type === "turnEnded") { sfx.timerEndBuzzer(); KIT.buzz([80, 60, 160]); }
+      if (ev.type === "gameOver") { sfx.applause(); handledOver = true; }
     });
   }
+  const endsTurn = evs => (evs || []).some(e => e.type === "turnEnded");
 
+  let flyNext = null;
   function doAct(p, action) {
     showErr("");
+    if (action.type === "correct" || action.type === "skip") flyNext = cardExit(action.type);
     if (inGameRoom()) { game.act(game.me, action); return; }
     if (fixtureMode) {
       if (action.type === "correct") sfx.correctDing();
       else if (action.type === "skip") sfx.skipSwish();
       else if (action.type === "timeUp") sfx.timerEndBuzzer();
+      if (flyNext) { cardFly(flyNext); flyNext = null; return; }
       const idx = PHASES.indexOf(fixturePhase);
       const next = PHASES[(idx + 1) % PHASES.length];
       loadFixture(next);
@@ -763,8 +984,10 @@ label.fld {
       const nextPub = game.view(null);
       if (nextPub.phase === "ready") gateLocked = true;
       if (nextPub.phase === "acting") gateLocked = false;
-      render();
+      if (endsTurn(events)) { stopTimer(); if (flyNext) { flyNext.ghost.remove(); flyNext = null; } curtainClose(render); }
+      else render();
     } catch (e) {
+      if (flyNext) { flyNext.ghost.remove(); flyNext = null; }
       showErr(e && e.message ? e.message : "That action isn't allowed right now.");
     }
   }
@@ -913,33 +1136,37 @@ label.fld {
     if (prevBtn) prevBtn.onclick = () => loadFixture("teamSetup");
   }
 
-  function startActingTimer(totalSec, actorIdx) {
+  function startActingTimer(totalSec, actorIdx, maxSec) {
     stopTimer();
-    remainingSec = Math.max(1, Math.round(totalSec || options.turnSeconds || 60));
-    const maxSec = Math.max(remainingSec, options.turnSeconds || 60);
+    remainingSec = Math.max(0, Math.round(totalSec));
+    maxSec = Math.max(remainingSec, maxSec || options.turnSeconds || 60, 1);
     const C = 2 * Math.PI * 62;
     const $num = document.getElementById("timerNum");
     const $prog = document.getElementById("timerProg");
-    function paint() {
+    const $wrap = $num && $num.closest(".timer-wrap");
+    function paint(beat) {
       if ($num) {
         $num.textContent = remainingSec;
         $num.classList.toggle("urgent", remainingSec <= 10);
+      }
+      if ($wrap) {
+        $wrap.classList.toggle("urgent", remainingSec <= 10);
+        $wrap.setAttribute("aria-label", remainingSec + " seconds left");
+        if (beat && remainingSec <= 10 && !KIT.reduced()) { $wrap.classList.remove("beat"); void $wrap.offsetWidth; $wrap.classList.add("beat"); }
       }
       if ($prog) {
         const frac = Math.max(0, Math.min(1, remainingSec / maxSec));
         $prog.style.strokeDashoffset = String(C * (1 - frac));
       }
     }
-    paint();
+    paint(false);
+    const end = () => { stopTimer(); if (!fixtureMode) doAct(actorIdx, { type: "timeUp" }); else sfx.timerEndBuzzer(); };
+    if (remainingSec <= 0) { setTimeout(end, 50); return; }
     timerHandle = setInterval(() => {
-      remainingSec--;
-      paint();
-      if (remainingSec <= 5 && remainingSec > 0) sfx.timerTick();
-      if (remainingSec <= 0) {
-        stopTimer();
-        sfx.timerEndBuzzer();
-        if (!fixtureMode) doAct(actorIdx, { type: "timeUp" });
-      }
+      remainingSec = fixtureMode ? remainingSec - 1 : Math.max(0, Math.ceil((clock.endsAt - Date.now()) / 1000));
+      paint(true);
+      if (remainingSec <= 10 && remainingSec > 0) { sfx.urgentTick(); KIT.buzz(8); }
+      if (remainingSec <= 0) end();
     }, 1000);
   }
 
@@ -981,27 +1208,25 @@ label.fld {
       const teamIdx = typeof v.team === "number" ? v.team : 0;
       const isMyTurn = !inGameRoom() || v.me === actorIdx;
       $app.innerHTML = `
-        <div class="playbill gate-box">
+        <section class="stage gate-stage">
+          <div class="spot" aria-hidden="true"></div>
+          <div class="grow"></div>
           ${masksSvg()}
-          <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(tname(teamIdx))} · Turns Left: ${v.turnsLeft ?? "—"}</div>
+          <div class="kick">${esc(tname(teamIdx))} · turns left ${v.turnsLeft ?? "—"}</div>
           <div class="actor-spotlight">${esc(pname(actorIdx))}</div>
           ${isMyTurn
-            ? `<div class="warning-strip">Actor, face away from your team!</div>
-               <p class="small muted" style="margin:0 0 18px">No one else may see your screen. Tap below when you are ready for the ${v.secondsLeft || options.turnSeconds}s clock.</p>
-               <button class="full" id="btnActorReady">I'm ${esc(pname(actorIdx))} — Start Turn</button>`
+            ? `<div><span class="warning-strip">Face away from your team</span></div>
+               <p class="small muted" style="margin:0 0 6px">Only you may see this screen. The ${v.secondsLeft || options.turnSeconds}s clock starts when you tap.</p>`
             : `<p class="small muted" style="margin:10px 0 0">Waiting for <strong>${esc(pname(actorIdx))}</strong> to take the stage…</p>`}
-        </div>
-        <div class="playbill">
-          <h2>Current Standings</h2>
-          ${scores.map((s, i) => `
-            <div class="score-row ${i === teamIdx ? "leader" : ""}">
-              <span><strong>${esc(tname(i))}</strong> ${i === teamIdx ? "(Up Next)" : ""}</span>
-              <span class="score-pts">${s}</span>
-            </div>`).join("")}
-        </div>`;
+          <div class="mini-scores">${scores.map((s, i) => `<span class="${i === teamIdx ? "up" : ""}">${esc(tname(i))}<b>${s}</b></span>`).join("")}</div>
+          <div class="grow"></div>
+          ${isMyTurn ? `<button class="full" id="btnActorReady">I'm ${esc(pname(actorIdx))}: raise the curtain</button>` : ""}
+          <div class="floor" aria-hidden="true"><div class="lights">${"<i></i>".repeat(7)}</div></div>
+        </section>`;
       const btnR = document.getElementById("btnActorReady");
       if (btnR) btnR.onclick = () => {
         gateLocked = false;
+        pendingOpen = true;
         if (v.phase === "ready") doAct(actorIdx, { type: "start" });
         else render();
       };
@@ -1012,37 +1237,40 @@ label.fld {
       const actorIdx = typeof v.actor === "number" ? v.actor : 0;
       const teamIdx = typeof v.team === "number" ? v.team : 0;
       const isActor = !inGameRoom() || v.me === actorIdx;
-      const sec = typeof v.secondsLeft === "number" ? v.secondsLeft : (v.deadline || options.turnSeconds);
+      const full = typeof v.secondsLeft === "number" ? v.secondsLeft : (v.deadline || options.turnSeconds);
+      const sec = secondsFor(v, full);
       const C = 2 * Math.PI * 62;
+      const floor = `<div class="floor" aria-hidden="true"><div class="lights">${"<i></i>".repeat(7)}</div></div>`;
       $pill.textContent = tname(teamIdx);
 
       if (!isActor) {
         $app.innerHTML = `
-          <div class="playbill center" style="padding:26px 16px">
+          <section class="stage gate-stage">
+            <div class="spot" aria-hidden="true"></div>
+            <div class="grow"></div>
             ${masksSvg()}
-            <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(tname(teamIdx))} On Stage</div>
-            <h2 style="font-size:28px;margin:8px 0">${esc(pname(actorIdx))} is Acting!</h2>
-            <p class="muted small" style="margin:0 0 14px">Watch ${esc(pname(actorIdx))} and shout out guesses! The secret prompt is visible only on their phone.</p>
-            <div class="stats-strip" style="justify-content:center;gap:20px">
-              <span>Turn Score: <strong style="color:var(--cream)">+${v.turnScore || 0}</strong></span>
-              <span>Skips Left: <strong style="color:var(--cream)">${v.skipsLeft ?? 0}</strong></span>
-            </div>
-          </div>`;
+            <div class="kick">${esc(tname(teamIdx))} on stage</div>
+            <div class="actor-spotlight">${esc(pname(actorIdx))}</div>
+            <p class="muted small" style="margin:0 0 14px">Watch and shout your guesses. Only the actor's phone shows the prompt.</p>
+            <div class="mini-scores"><span class="up">This turn<b>+${v.turnScore || 0}</b></span><span>Skips left<b>${v.skipsLeft ?? 0}</b></span></div>
+            <div class="grow"></div>
+            ${floor}
+          </section>`;
         return;
       }
 
       $app.innerHTML = `
-        <div class="playbill">
-          <div class="stats-strip">
-            <span>Actor: <strong style="color:var(--cream)">${esc(pname(actorIdx))}</strong></span>
-            <span>Turn Score: <strong style="color:var(--cream)">+${v.turnScore || 0}</strong></span>
-            <span>Skips: <strong style="color:var(--cream)">${v.skipsLeft ?? 0}</strong></span>
+        <section class="stage">
+          <div class="spot" aria-hidden="true"></div>
+          <div class="stage-top">
+            <span><strong>${esc(pname(actorIdx))}</strong> · ${esc(tname(teamIdx))}</span>
+            <span class="pile" aria-label="${v.turnScore || 0} correct this turn"><span class="mini" aria-hidden="true"></span>${v.turnScore || 0}</span>
           </div>
-          <div class="timer-wrap" aria-live="polite">
+          <div class="timer-wrap${sec <= 10 ? " urgent" : ""}" role="timer" aria-label="${sec} seconds left">
             <svg width="148" height="148" viewBox="0 0 148 148">
               <circle cx="74" cy="74" r="62" fill="none" stroke="rgba(247,221,154,0.2)" stroke-width="10"/>
               <circle id="timerProg" cx="74" cy="74" r="62" fill="none" stroke="#F7DD9A" stroke-width="10"
-                stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>
+                stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.max(0, Math.min(1, sec / ((clock && clock.total) || full || 60))))}"/>
             </svg>
             <div class="timer-readout">
               <div class="timer-num" id="timerNum">${sec}</div>
@@ -1050,18 +1278,21 @@ label.fld {
             </div>
           </div>
 
-          <div class="prompt-marquee">
+          <div class="prompt-marquee${flyNext ? " in" : ""}">
             <div class="prompt-cat">${esc(v.category || "Stage")}</div>
             <div class="prompt-text">${esc(v.prompt || "Act it out!")}</div>
           </div>
 
           <div class="act-controls">
-            <button class="btn-correct full" id="btnCorrect">✓ Correct (+1)</button>
-            <button class="btn-skip full" id="btnSkip" ${(v.skipsLeft || 0) <= 0 ? "disabled" : ""}>Skip Prompt (${v.skipsLeft ?? 0} left)</button>
+            <button class="btn-correct full" id="btnCorrect">Correct +1</button>
+            <button class="btn-skip full" id="btnSkip" ${(v.skipsLeft || 0) <= 0 ? "disabled" : ""}>Skip (${v.skipsLeft ?? 0} left)</button>
           </div>
-        </div>`;
+          ${floor}
+        </section>`;
 
-      startActingTimer(sec, actorIdx);
+      if (flyNext) { cardFly(flyNext); flyNext = null; }
+      if (pendingOpen) { pendingOpen = false; curtainOpen(); }
+      startActingTimer(sec, actorIdx, (clock && clock.total) || full);
       document.getElementById("btnCorrect").onclick = () => doAct(actorIdx, { type: "correct" });
       document.getElementById("btnSkip").onclick = () => doAct(actorIdx, { type: "skip" });
       return;
@@ -1074,14 +1305,17 @@ label.fld {
       const canNext = !inGameRoom() || v.me === actorIdx;
       $pill.textContent = "Curtain Call";
 
+      const fresh = resultKey !== turnKey(v) + ":r";
+      resultKey = turnKey(v) + ":r";
       $app.innerHTML = `
         <div class="playbill center">
-          <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">Time's Up!</div>
-          <h2>${esc(pname(actorIdx))} Scored +${v.turnScore || 0}</h2>
-          <div class="ornament-divider">${esc(tname(teamIdx))}</div>
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">The curtain falls</div>
+          <h2>${esc(pname(actorIdx))} · ${esc(tname(teamIdx))}</h2>
+          <div class="big-score" id="turnBig">+${v.turnScore || 0}</div>
+          <div class="ornament-divider">Guessed</div>
           ${guessed.length
-            ? `<ul class="guessed-list">${guessed.map(g => `<li><span>★</span><span>${esc(g)}</span></li>`).join("")}</ul>`
-            : `<p class="muted small" style="margin:6px 0 12px">No prompts guessed on that turn — shake it off for the next act!</p>`}
+            ? `<ul class="guessed-list">${guessed.map((g, i) => `<li class="ticket${fresh ? " in" : ""}" style="--i:${i}"><span class="star" aria-hidden="true">★</span><span>${esc(g)}</span></li>`).join("")}</ul>`
+            : `<p class="muted small" style="margin:6px 0 12px">Nothing guessed this time. Shake it off for the next act.</p>`}
         </div>
 
         <div class="playbill">
@@ -1098,6 +1332,7 @@ label.fld {
           ? `<button class="full" id="btnNextTurn">Next Actor's Turn</button>`
           : `<div class="playbill center"><p class="small muted" style="margin:0">Waiting for ${esc(pname(actorIdx))} to continue…</p></div>`}
       `;
+      if (fresh && (v.turnScore || 0) > 0) { const b = document.getElementById("turnBig"); KIT.tween(700, k => { b.textContent = "+" + Math.round((v.turnScore || 0) * KIT.ease.out(k)); }); }
       const btnNT = document.getElementById("btnNextTurn");
       if (btnNT) btnNT.onclick = () => doAct(actorIdx, { type: "next" });
       return;
@@ -1109,11 +1344,23 @@ label.fld {
       const top = ranked[0] ? ranked[0].s : 0;
       const winners = ranked.filter(r => r.s === top).map(r => tname(r.i));
 
+      const fresh = overKey !== scores.join(",");
+      overKey = scores.join(",");
+      const maxS = Math.max(1, ...scores);
+      const order = scores.map((s, i) => i);   /* teams stand in their own order; the winners rise highest */
       $app.innerHTML = `
+        <section class="stage gate-stage" style="min-height:auto;padding-bottom:70px">
+          <div class="spot" aria-hidden="true"></div>
+          <div class="kick">Curtain call</div>
+          <h2 style="font-size:clamp(30px,9vw,40px);color:var(--cream);margin:4px 0 8px;text-shadow:0 0 26px rgba(255,230,160,.5)">${esc(winners.join(" & "))} ${winners.length > 1 ? "share the bow" : "take the bow"}</h2>
+          <div class="bows">${order.map((i, k) => `<div class="bow${scores[i] === top ? " win" : ""}${fresh ? " in" : ""}" style="--i:${k}">
+              <span class="pts" data-to="${scores[i]}">${scores[i]}</span>
+              <div class="riser" style="height:${30 + Math.round(90 * scores[i] / maxS)}px">${scores[i] === top ? "★" : ""}</div>
+              <span class="tn">${esc(tname(i))}</span>
+            </div>`).join("")}</div>
+          <div class="floor" aria-hidden="true"><div class="lights">${"<i></i>".repeat(7)}</div></div>
+        </section>
         <div class="playbill center">
-          ${masksSvg()}
-          <div class="small muted" style="text-transform:uppercase;letter-spacing:.14em">Standing Ovation</div>
-          <h2 style="font-size:32px;color:var(--cream);margin-top:4px">${esc(winners.join(" & "))} ${winners.length > 1 ? "Tie!" : "Wins!"}</h2>
           <div class="ornament-divider">Final Curtain</div>
           ${ranked.map((r, idx) => `
             <div class="score-row ${r.s === top ? "leader" : ""}">
@@ -1123,6 +1370,17 @@ label.fld {
         </div>
         ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Encore — Play Again</button>`}
       `;
+      if (fresh) {
+        $app.querySelectorAll(".bow .pts").forEach(el => KIT.countUp(el, 0, +el.dataset.to, 1100));
+        KIT.buzz([40, 60, 40, 60, 120]);
+        setTimeout(() => {
+          const h = $app.querySelector(".bows"); if (!h) return;
+          const r = h.getBoundingClientRect();
+          KIT.burst(r.left + r.width / 2, r.top, ["#C8102E", "#E0435A", "#9E0F2A", "#F27A8A"], { count: 46, shape: roseShape });
+        }, 700);
+        if (!handledOver) sfx.applauseReal(2.4);
+      }
+      handledOver = false;
       const btnPA = document.getElementById("btnPlayAgain");
       if (btnPA) btnPA.onclick = () => {
         if (game) { clearSave(); game = null; gateLocked = true; render(); }
@@ -1131,11 +1389,14 @@ label.fld {
     }
   }
 
+  let lastScreen = "";
   function render() {
     renderFixtureBar();
     const v = getActiveView();
     if (!v) renderSetup(false);
     else renderView(v);
+    const key = !v ? "setup" : v.phase + ":" + (v.phase === "acting" ? turnKey(v) : (v.actor + ":" + v.turnsLeft)) + ":" + gateLocked;
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
   // Sheets & Prefs
@@ -1145,6 +1406,7 @@ label.fld {
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
@@ -1154,14 +1416,22 @@ label.fld {
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.correctDing();
+  };
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
+    syncPrefs(); KIT.buzz(20);
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
     if (inGameRoom()) return;
@@ -1179,7 +1449,7 @@ label.fld {
       game = g;
       names = g.names.slice();
       g.onError = showErr;
-      g.subscribe(ev => { handleEvents(ev); render(); });
+      g.subscribe(ev => { handleEvents(ev); if (endsTurn(ev)) { stopTimer(); curtainClose(render); } else if (!curtainBusy) render(); });
       render();
     });
   if (!inRoom) {
