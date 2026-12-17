@@ -54,7 +54,7 @@ Phases: aim (current player picks angle and power) → rolling (the page animate
 `view(state, p)` returns (fields marked private are only present for the player who may see them):
 
 ```
-{ phase, hole, holes, me, turn, course: { w, h, par, tee:[x,y], cup:[x,y], cupRadius, walls:[[x1,y1,x2,y2]], sand:[[x,y,w,h]], water:[[x,y,w,h]], bumpers:[[x,y,r]] }, balls: [[x,y]|null] per player (null = holed), strokes: [] this hole, scorecard: [[strokes per hole]], par: [], lastShot?: { player, path: [[x,y]] sampled every 2 steps, result: 'rolled'|'water'|'holed'|'out' }, winner? }
+{ phase, hole, holes, me, turn, course: { w, h, par, tee:[x,y], cup:[x,y], cupRadius, walls:[[x1,y1,x2,y2]], sand:[[x,y,w,h]], water:[[x,y,w,h]], bumpers:[[x,y,r]] }, balls: [[x,y]|null] per player (null = holed), strokes: [] this hole, scorecard: [[strokes per hole]], par: [], lastShot?: { player, path: [[x,y]] one point every dt seconds, dt (1/30), bounces: [{i, kind:'wall'|'bumper', n?}] (i = path index of the hit), result: 'rolled'|'water'|'holed'|'out' }, winner? }
 ```
 
 Actions accepted by `act(state, p, action)`:

@@ -366,7 +366,7 @@ function createCourse(opts) {
     const ls = v.lastShot, path = ls.path, c = v.course, p = ls.player, cup = c.cup;
     setView(v);
     return new Promise(resolve => {
-      const n = path.length, bIdx = bounceIndices(path), retSpot = v.balls[p] || path[0], red = o.reduced();
+      const n = path.length, bIdx = Array.isArray(ls.bounces) ? ls.bounces.map(h => Math.min(n - 1, h.i)) : bounceIndices(path), pps = ls.dt ? 1 / ls.dt : PTS_PER_SEC, retSpot = v.balls[p] || path[0], red = o.reduced();
       const s = shot = { player: p, x: path[0][0], y: path[0][1], scale: 1, alpha: 1, dark: 0, roll: 0, dir: Math.atan2(path[Math.min(1, n - 1)][1] - path[0][1], path[Math.min(1, n - 1)][0] - path[0][0]) };
       const finish = () => { shot = null; if (o.onRoll) o.onRoll(0); draw(); resolve(); };
       if (red) {                                                      // reduced motion: jump to the end, show the outcome without movement
@@ -381,7 +381,7 @@ function createCourse(opts) {
       s.step = now => {
         if (t0 == null) { t0 = now; prev = [s.x, s.y, now]; }
         if (stage === "roll") {
-          const f = (now - t0) / 1000 * PTS_PER_SEC * SPEED, i = Math.min(n - 1, Math.floor(f)), j = Math.min(n - 1, i + 1), fr = f - i;
+          const f = (now - t0) / 1000 * pps * SPEED, i = Math.min(n - 1, Math.floor(f)), j = Math.min(n - 1, i + 1), fr = f - i;
           let x = lerp(path[i][0], path[j][0], fr), y = lerp(path[i][1], path[j][1], fr);
           if (ls.result === "holed") { const w = clamp((f - (n - 7)) / 6, 0, 1); x = lerp(x, cup[0], w * w * .7); y = lerp(y, cup[1], w * w * .7); }
           const dt = Math.max(1, now - prev[2]) / 1000, d = Math.hypot(x - prev[0], y - prev[1]);

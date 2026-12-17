@@ -6,7 +6,7 @@ This is the first game to do. It has the clearest gap between what the game is (
 
 ## What I saw (2026-12-16)
 
-- **The shot is a blink.** `maybeAnimateShot` (around line 707) moves `Math.ceil(path.length / 26)` points per frame, so every putt plays in about 26 frames (≈0.4 s), short or long. Then the next player's aim line appears at once. The engine samples the path every 2 steps of 1/120 s, so **one path point is 1/60 s of real time**. The real speed is already in the data and is not used.
+- **The shot is a blink.** `maybeAnimateShot` (around line 707) moves `Math.ceil(path.length / 26)` points per frame, so every putt plays in about 26 frames (≈0.4 s), short or long. Then the next player's aim line appears at once. The engine samples the path every 4 steps of 1/120 s, so **one path point is 1/30 s of real time** (the view now also sends it as `lastShot.dt`). The real speed is already in the data and is not used.
 - **No cup drop.** On `result === "holed"` the ball just stops at the cup centre and disappears on the next render. There is no drop, flag lift, sound timing or celebration. Water does the same: no splash, the ball just reappears.
 - **Drag is boxed in.** Drag-to-aim (in `renderAim`) only listens on the canvas and scales pull as `dist * 2.1`. Full power needs about 48 course units of pull, but the tee sits about 10 units above the bottom edge, so you run out of canvas. It also measures from the ball, so you must start on the ball. Releasing does nothing; you still have to find the Putt button below the sliders.
 - **Everything is rebuilt on every action.** `render()` replaces `#app.innerHTML`, so the canvas is recreated on each act. That is one reason the animation cannot run smoothly across state changes.
