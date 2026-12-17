@@ -1,0 +1,5 @@
+# Bump Island: notes from the look refresh
+
+- **Blob size vs. the doc.** The doc asks for blobs at least 36 px across at 390 px wide. With the floe at radius 100 and blobs at radius 8 (sim.js), the physics radius at full width is only about 30 px. The page draws blobs 1.25× their physics radius (`VIS` in look.js), so they are about 37 px across. Touching blobs overlap by a few pixels, which the contact squash hides. The camera also zooms in as the floe shrinks, so blobs grow in later rounds. If the engine ever wants blobs that touch exactly, `BLOB_R` would need to be about 10.
+- **Collisions are found from the frames.** The view has no per-step collision events, so the page finds contacts by checking blob distance between the sampled frames (every 3 steps). A very fast glancing bump can fall between two samples and get no star or sound. Optional engine request: add `last.hits: [{ step, a, b }]` from `Sim.resolve`.
+- **Save/restore** was missing. It is now in the page (`bumpisland.v1.save`, holds `{ game, queue, qi }`).
