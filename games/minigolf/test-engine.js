@@ -14,6 +14,11 @@ t("ball bounces off a wall", () => {
   const c = C({ walls: [[30, 80, 70, 80]], cup: [50, 20] }), r = E.simulate(c, [50, 140], 270, 80);
   assert(r.bounces.length > 0 && r.end[1] > 80, "should stay below the wall: " + r.end);
 });
+t("hits carry the path index and kind of each bounce", () => {
+  const c = C({ walls: [[30, 80, 70, 80]], bumpers: [[50, 110, 3]] }), r = E.simulate(c, [50, 140], 270, 80);
+  assert(r.hits.length === r.bounces.length && r.hits.length > 0);
+  for (const h of r.hits) { assert(h.i >= 1 && h.i < r.path.length, "index in range: " + h.i); assert(h.kind === "wall" || (h.kind === "bumper" && h.n === 0)); }
+});
 t("sand slows the ball", () => {
   const plain = E.simulate(C({}), [50, 140], 270, 50), sandy = E.simulate(C({ sand: [[0, 60, 100, 60]] }), [50, 140], 270, 50);
   assert(sandy.end[1] > plain.end[1] + 5);

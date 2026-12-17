@@ -117,6 +117,8 @@
     restoreLocal(Engine, json) {
       try { const d = JSON.parse(json); if (d.id !== Engine.id) return null; return wrap(Engine, d.state, Math.random, d.config); } catch (e) { return null; }
     },
+    /** Old name some pages still call: same as restoreLocal. */
+    loadLocal(Engine, json) { return PartyGames.restoreLocal(Engine, json); },
     /* ---- Room-code play over the network (needs server/server.js running somewhere) ----
        const base = await PartyGames.detectServer();            // null when no room server is reachable
        const room = await PartyGames.createRoom({server: base, gameId: "manor", name: "Ann"});   // or joinRoom({server, code, name}) / resumeRoom({server, code, token})

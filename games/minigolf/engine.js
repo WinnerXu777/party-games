@@ -21,7 +21,7 @@ const inRect = (p, r) => p[0] >= r[0] && p[0] <= r[0] + r[2] && p[1] >= r[1] && 
 function simulate(course, from, angleDeg, power) {
   const a = angleDeg * Math.PI / 180, sp = Math.max(0, Math.min(100, power)) * SPEED_PER_POWER, cupR = course.cupRadius || 3.2;
   let x = from[0], y = from[1], vx = Math.cos(a) * sp, vy = Math.sin(a) * sp;
-  const walls = BORDER.concat(course.walls || []), path = [[r1(x), r1(y)]], bounces = []; let result = "rolled", step = 0;
+  const walls = BORDER.concat(course.walls || []), path = [[r1(x), r1(y)]], bounces = [], hits = []; let result = "rolled", step = 0;
   for (; step < MAX_STEPS; step++) {
     const sand = (course.sand || []).some(r => inRect([x, y], r)), speed = Math.hypot(vx, vy);
     if (speed < STOP_SPEED) break;
@@ -32,15 +32,15 @@ function simulate(course, from, angleDeg, power) {
       let dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
       if (d < BALL_R) {
         if (d < 1e-9) { dx = -ey; dy = ex; d = Math.hypot(dx, dy) || 1; } const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny;
-        if (vn < 0) { vx -= (1 + WALL_E) * vn * nx; vy -= (1 + WALL_E) * vn * ny; if (bounces.length < 40) bounces.push([r1(x), r1(y)]); }
+        if (vn < 0) { vx -= (1 + WALL_E) * vn * nx; vy -= (1 + WALL_E) * vn * ny; if (bounces.length < 40) { bounces.push([r1(x), r1(y)]); hits.push({ i: path.length, kind: "wall" }); } }
         x = cx + nx * BALL_R; y = cy + ny * BALL_R;
       }
     }
-    for (const b of course.bumpers || []) {
+    for (const [bn, b] of (course.bumpers || []).entries()) {
       let dx = x - b[0], dy = y - b[1], d = Math.hypot(dx, dy); const rr = b[2] + BALL_R;
       if (d < rr) {
         if (d < 1e-9) { dx = 1; dy = 0; d = 1; } const nx = dx / d, ny = dy / d, vn = vx * nx + vy * ny;
-        if (vn < 0) { vx -= (1 + BUMPER_E) * vn * nx; vy -= (1 + BUMPER_E) * vn * ny; const s2 = Math.hypot(vx, vy); if (s2 < BUMPER_MIN) { vx *= BUMPER_MIN / s2; vy *= BUMPER_MIN / s2; } if (bounces.length < 40) bounces.push([r1(x), r1(y)]); }
+        if (vn < 0) { vx -= (1 + BUMPER_E) * vn * nx; vy -= (1 + BUMPER_E) * vn * ny; const s2 = Math.hypot(vx, vy); if (s2 < BUMPER_MIN) { vx *= BUMPER_MIN / s2; vy *= BUMPER_MIN / s2; } if (bounces.length < 40) { bounces.push([r1(x), r1(y)]); hits.push({ i: path.length, kind: "bumper", n: bn }); } }
         x = b[0] + nx * rr; y = b[1] + ny * rr;
       }
     }
@@ -50,7 +50,7 @@ function simulate(course, from, angleDeg, power) {
   }
   if (result === "rolled") path.push([r1(x), r1(y)]);
   const end = result === "holed" ? [course.cup[0], course.cup[1]] : result === "water" ? from.slice() : [r2(x), r2(y)];
-  return { path, end, result, bounces };
+  return { path, end, result, bounces, hits };
 }
 
 /* ---------- game flow ---------- */
@@ -115,7 +115,7 @@ function act(state, p, a) {
   s.balls[p] = sim.end;
   if (result === "holed") { s.done[p] = true; s.holed = s.holed || Array(s.n).fill(false); s.holed[p] = true; events.push({ type: "holed", player: p, strokes: s.strokes[p] }); }
   else if (s.strokes[p] >= MAX_STROKES) { s.strokes[p] = MAX_STROKES; s.done[p] = true; result = "out"; }
-  s.lastShot = { player: p, path: sim.path, result: result === "out" ? "out" : result, strokes: s.strokes[p] };
+  s.lastShot = { player: p, path: sim.path, dt: DT * SAMPLE_EVERY, bounces: sim.hits, result: result === "out" ? "out" : result, strokes: s.strokes[p] };
   if (s.done.every(Boolean)) {
     s.phase = "holeOver"; s.turn = p; s.holed = null; s.scorecard.forEach((row, i) => row.push(s.strokes[i])); events.push({ type: "holeOver", hole: s.hole + 1 });
   } else s.turn = nextPlayer(s, p);
