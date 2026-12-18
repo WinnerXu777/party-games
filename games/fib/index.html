@@ -26,7 +26,7 @@
   --shadow: 0 14px 30px rgba(8, 19, 15, .48);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -37,7 +37,7 @@ body {
     var(--bg);
   color: var(--ink);
   font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .deco {
   font-family: "Righteous", system-ui, sans-serif;
@@ -481,15 +481,81 @@ input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--acc
 .muted { color: var(--mut); }
 .center { text-align: center; }
 
+
+/* ===== printed tickets ===== */
+.ticket, .ticket-btn {
+  position: relative; border: 0; border-radius: 6px; padding: 14px 22px 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cg fill='none' stroke='%23F4C430' stroke-opacity='.13' stroke-width='.8'%3E%3Cpath d='M0 20C15 5 15 35 30 20S45 5 60 20 75 35 90 20 105 5 120 20'/%3E%3Cpath d='M0 20C15 35 15 5 30 20S45 35 60 20 75 5 90 20 105 35 120 20'/%3E%3Cpath d='M0 13C20 3 20 23 40 13S60 3 80 13 100 23 120 13'/%3E%3Cpath d='M0 27C20 37 20 17 40 27S60 37 80 27 100 17 120 27'/%3E%3Cpath d='M0 6C10 1 20 11 30 6S50 1 60 6 80 11 90 6 110 1 120 6'/%3E%3Cpath d='M0 34C10 39 20 29 30 34S50 39 60 34 80 29 90 34 110 39 120 34'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 40px, linear-gradient(180deg, #17302A, #10221C);
+  -webkit-mask: radial-gradient(circle 5px at 0 9px, #0000 96%, #000) left / 51% 18px repeat-y, radial-gradient(circle 5px at 100% 9px, #0000 96%, #000) right / 51% 18px repeat-y;
+  mask: radial-gradient(circle 5px at 0 9px, #0000 96%, #000) left / 51% 18px repeat-y, radial-gradient(circle 5px at 100% 9px, #0000 96%, #000) right / 51% 18px repeat-y;
+  overflow: hidden;
+}
+.ticket::before, .ticket::after { display: none; }
+.ticket .frame, .ticket-btn .frame { position: absolute; inset: 6px 11px; border: 1.5px dashed rgba(244, 196, 48, .5); border-radius: 4px; pointer-events: none; }
+.ticket-btn .frame { border-style: solid; border-color: rgba(244, 196, 48, .22); }
+.ticket-btn.selected { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cg fill='none' stroke='%23F4C430' stroke-opacity='.13' stroke-width='.8'%3E%3Cpath d='M0 20C15 5 15 35 30 20S45 5 60 20 75 35 90 20 105 5 120 20'/%3E%3Cpath d='M0 20C15 35 15 5 30 20S45 35 60 20 75 5 90 20 105 35 120 20'/%3E%3Cpath d='M0 13C20 3 20 23 40 13S60 3 80 13 100 23 120 13'/%3E%3Cpath d='M0 27C20 37 20 17 40 27S60 37 80 27 100 17 120 27'/%3E%3Cpath d='M0 6C10 1 20 11 30 6S50 1 60 6 80 11 90 6 110 1 120 6'/%3E%3Cpath d='M0 34C10 39 20 29 30 34S50 39 60 34 80 29 90 34 110 39 120 34'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 40px, linear-gradient(180deg, #3A3412, #241F0B); box-shadow: none; }
+.ticket-btn.selected .frame { border: 2.5px solid var(--acc); }
+.ticket-btn.selected .t-pick { opacity: 1; transform: rotate(-8deg) scale(1); }
+.t-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.t-serial { font: 700 11px/1 "Courier New", monospace; letter-spacing: .12em; color: rgba(244, 196, 48, .75); }
+.t-kind { font: 400 11px/1 "Righteous", sans-serif; letter-spacing: .16em; color: var(--mut); text-transform: uppercase; }
+.ticket-row { gap: 10px; align-items: center; }
+.ticket-letter { width: 46px; height: 52px; font-size: 32px; border-radius: 6px; margin-right: 4px; background: linear-gradient(135deg, #FFE68F, #F4C430 45%, #C9971A); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 2px 0 #7A5A0C; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+.t-pick { position: absolute; right: 14px; top: 10px; font: 400 13px "Righteous", sans-serif; letter-spacing: .1em; color: #1A241E; background: var(--acc); padding: 2px 8px; border-radius: 4px; opacity: 0; transform: rotate(-8deg) scale(1.4); transition: transform .2s cubic-bezier(.2, 1.5, .4, 1), opacity .15s; }
+
+/* the foil */
+.foil-zone { min-height: 64px; margin-top: 10px; border: 0; border-radius: 6px; background: rgba(0,0,0,.25); }
+.foil-under { min-height: 64px; position: relative; }
+.foil-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; border-radius: 6px; transition: opacity .35s ease; }
+.foil-canvas:focus-visible { outline: 3px solid var(--acc-hi); outline-offset: 2px; }
+.foil-canvas.gone { opacity: 0; pointer-events: none; }
+.foil-sheen { position: absolute; inset: 0; pointer-events: none; border-radius: 6px; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, transparent 60%) -150% 0 / 200% 100% no-repeat; animation: sheen 3.2s ease-in-out infinite; transition: opacity .2s; }
+.foil-zone.touched .foil-sheen, .foil-zone.done .foil-sheen { opacity: 0; }
+@keyframes sheen { 0%, 40% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
+.stamp.fib { font-size: 24px; letter-spacing: .1em; background: var(--fib); color: #fff; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--fib); transform: rotate(-6deg); }
+.stamp.truth { display: inline-flex; align-items: center; gap: 6px; }
+.tick { width: 22px; height: 22px; }
+.tick path { fill: none; stroke: #0B261D; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 0; }
+.foil-zone.just .tick path { animation: tickDraw .45s .15s ease-out both; }
+@keyframes tickDraw { from { stroke-dashoffset: 30; } }
+.foil-zone.just .stamp.fib { animation: fibSlam .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes fibSlam { from { transform: rotate(-6deg) scale(1.8); opacity: 0; } }
+.ticket.shake { animation: tShake .5s ease-in-out; }
+@keyframes tShake { 15% { transform: translateX(-7px) rotate(-1deg); } 35% { transform: translateX(6px) rotate(1deg); } 55% { transform: translateX(-4px); } 75% { transform: translateX(3px); } }
+.reveal-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.reveal-hint p { margin: 0; }
+
+/* gate, golden ticket */
+.gate-full { min-height: calc(100dvh - 150px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gate-full .ticket { width: 100%; padding: 30px 24px; }
+.golden { position: relative; text-align: center; padding: 26px 22px; border-radius: 8px; color: #2B2004; overflow: hidden;
+  background: radial-gradient(120% 80% at 30% 0%, #FFF4C2, transparent 55%), linear-gradient(135deg, #C99516, #FFE07A 30%, #F4C430 50%, #FFF1A8 65%, #B8860B);
+  -webkit-mask: radial-gradient(circle 5px at 0 9px, #0000 96%, #000) left / 51% 18px repeat-y, radial-gradient(circle 5px at 100% 9px, #0000 96%, #000) right / 51% 18px repeat-y; mask: radial-gradient(circle 5px at 0 9px, #0000 96%, #000) left / 51% 18px repeat-y, radial-gradient(circle 5px at 100% 9px, #0000 96%, #000) right / 51% 18px repeat-y;
+  margin-bottom: 16px; }
+.golden::before { content: ""; position: absolute; inset: 8px 13px; border: 2px dashed rgba(90, 60, 0, .45); border-radius: 5px; pointer-events: none; }
+.golden::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .7) 48%, transparent 60%) -150% 0 / 200% 100% no-repeat; animation: sheen 2.6s ease-in-out infinite; }
+.golden .g-kind { font: 400 13px "Righteous", sans-serif; letter-spacing: .3em; }
+.golden .g-name { font: 400 clamp(30px, 9vw, 42px)/1.1 "Righteous", sans-serif; margin: 8px 0 4px; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); overflow-wrap: anywhere; }
+.golden .g-pts { font-weight: 900; }
+.golden .g-serial { font: 700 11px "Courier New", monospace; letter-spacing: .14em; opacity: .7; margin-top: 10px; }
+
+.screen-enter { animation: screenIn .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: .01ms !important;
 }
+body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  .foil-sheen, .golden::after { display: none; }
 }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
@@ -525,9 +591,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <li><strong style="color:var(--ink)">Write 2 Truths &amp; 1 Fib:</strong> The Storyteller privately types 2 true statements and 1 fib (tap <em>Starter Ideas</em> if you want inspiration).</li>
       <li><strong style="color:var(--ink)">Interrogate:</strong> The 3 statements shuffle onto tickets A, B, and C. Ask the Storyteller quick questions out loud!</li>
       <li><strong style="color:var(--ink)">Secret Vote:</strong> Every other player secretly votes on which ticket is the fib.</li>
-      <li><strong style="color:var(--ink)">Scratch-Off Reveal:</strong> Tap the gold foil on each ticket to scratch it off and expose the fib!</li>
+      <li><strong style="color:var(--ink)">Scratch-Off Reveal:</strong> Rub the gold foil on each ticket with your finger to scratch it off and expose the fib. "Scratch All" does it in one go.</li>
     </ol>
-    <p class="small muted">Scoring: Spot the fib → <strong>+2 pts</strong>. Storyteller → <strong>+1 pt</strong> for every player they fooled.</p>
+    <p class="small muted">Scoring: Spot the fib → <strong>+1 pt</strong>. Storyteller → <strong>+1 pt</strong> for every player they fooled.</p>
   </div>
 </div>
 
@@ -541,6 +607,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <div class="toggle-row">
       <span>Sound Effects</span>
       <button class="ghost" id="toggleSound">On</button>
+    </div>
+    <div class="toggle-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibrate">On</button>
     </div>
     <div class="toggle-row">
       <span>Reduce Motion</span>
@@ -557,6 +627,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/triplets.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -574,7 +645,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     "I once won a raffle or giveaway I completely forgot I had entered"
   ];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
 
   let actx = null;
@@ -595,8 +666,59 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     punch: () => tone(440, 0.08, "triangle", 0.08),
     scratch: () => { [620, 740, 880].forEach((f, i) => setTimeout(() => tone(f, 0.05, "sawtooth", 0.04), i * 35)); },
     fibPop: () => { [392, 523, 659].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.09), i * 85)); },
-    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); }
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); },
+    rub: () => KIT.noise(0.07, 0.07, 3000 + Math.random() * 2500, 0, "bandpass", 1800),
+    ding: () => { KIT.tone(880, 0.12, "triangle", 0.07); KIT.tone(1320, 0.18, "triangle", 0.06, 0.08); },
+    fibHit: () => { KIT.tone(220, 0.25, "sawtooth", 0.07, 0, 110); KIT.noise(0.12, 0.12, 400, 0, "lowpass"); }
   };
+  const SCR_KEY = "partygames.fib.scratch.v1";
+  let lastScreen = null, overShown = false;
+
+  /* foil flakes: one overlay canvas for every ticket */
+  let flakeCv = null, flakes = [], flakeRaf = 0;
+  function addFlakes(x, y, n) {
+    if (KIT.reduced()) return;
+    if (!flakeCv) {
+      flakeCv = document.createElement("canvas"); flakeCv.setAttribute("aria-hidden", "true");
+      flakeCv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60";
+      document.body.appendChild(flakeCv);
+    }
+    for (let i = 0; i < n; i++) flakes.push({ x: x + (Math.random() - .5) * 20, y, vx: (Math.random() - .5) * 2.4, vy: -Math.random() * 1.5, s: 2 + Math.random() * 3, r: Math.random() * 6, vr: (Math.random() - .5) * .4, t: 0, c: ["#F4C430", "#FFE68F", "#C9971A", "#FFF1A8"][i % 4] });
+    if (!flakeRaf) flakeRaf = requestAnimationFrame(stepFlakes);
+  }
+  function stepFlakes() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    if (flakeCv.width !== innerWidth * dpr) { flakeCv.width = innerWidth * dpr; flakeCv.height = innerHeight * dpr; }
+    const c = flakeCv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, innerWidth, innerHeight);
+    flakes = flakes.filter(f => f.t < 70 && f.y < innerHeight + 10);
+    flakes.forEach(f => { f.t++; f.vy += .16; f.vx *= .98; f.x += f.vx; f.y += f.vy; f.r += f.vr; c.save(); c.globalAlpha = Math.min(1, (70 - f.t) / 20); c.translate(f.x, f.y); c.rotate(f.r); c.fillStyle = f.c; c.fillRect(-f.s / 2, -f.s / 3, f.s, f.s * .66); c.restore(); });
+    flakeRaf = flakes.length ? requestAnimationFrame(stepFlakes) : 0;
+    if (!flakeRaf) c.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  function paintFoil(cv) {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = c.createLinearGradient(0, 0, w, h * 2);
+    [[0, "#B8860B"], [.18, "#F4C430"], [.34, "#FFF1A8"], [.48, "#E2AE1E"], [.66, "#FFE07A"], [.82, "#C99516"], [1, "#F4C430"]].forEach(([o, col]) => g.addColorStop(o, col));
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(110, 72, 0, .16)"; c.lineWidth = 1;
+    for (let x = -h; x < w; x += 4) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.stroke(); }
+    const rnd = KIT.seeded(Math.round(w * 13 + h));
+    for (let i = 0; i < w * h / 30; i++) { c.fillStyle = rnd() < .5 ? "rgba(255,255,255,.35)" : "rgba(90,60,0,.18)"; c.fillRect(rnd() * w, rnd() * h, 1, 1); }
+    c.fillStyle = "rgba(70, 45, 0, .78)"; c.font = "16px Righteous, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("SCRATCH HERE", w / 2, h / 2 + 1);
+    [24, w - 24].forEach(x => { c.beginPath(); c.arc(x, h / 2, 11, 0, 7); c.strokeStyle = "rgba(70,45,0,.5)"; c.lineWidth = 2; c.stroke(); c.font = "13px Righteous, sans-serif"; c.fillText("$", x, h / 2 + 1); });
+  }
+  function clearedFrac(cv) {
+    try {
+      const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+      let clear = 0, n = 0;
+      for (let i = 3; i < d.length; i += 4 * 9) { n++; if (d[i] < 40) clear++; }
+      return n ? clear / n : 1;
+    } catch (e) { return 1; }
+  }
 
   let game = null;
   let names = ["Maya", "Leo", "Sam", "Nora"];
@@ -678,7 +800,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); sessionStorage.removeItem(SCR_KEY); } catch (e) {}
   }
 
   function playerNames(v) {
@@ -853,18 +975,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (btnPrev) btnPrev.onclick = () => { sfx.punch(); loadFixture("write"); };
   }
 
+  function serial(v, i) { return "No. " + String(((v.round || 1) * 7919 + i * 313 + 41) % 10000).padStart(4, "0") + "-" + LETTERS[i]; }
+  function ticketHead(v, i, kind) { return `<span class="frame" aria-hidden="true"></span><div class="t-head"><span class="t-kind">${kind}</span><span class="t-serial">${serial(v, i)}</span></div>`; }
+
   function renderGate(v, pNames) {
     const isWrite = v.phase === "write";
     $pill.textContent = `Round ${v.round}/${v.totalRounds}`;
     $app.innerHTML = `
-      <div class="card gate">
+      <div class="gate-full"><div class="ticket gate">
+        <span class="frame" aria-hidden="true"></span>
+        <div class="t-serial" style="margin-bottom:12px">ADMIT ONE · ROUND ${v.round} OF ${v.totalRounds}</div>
         <span class="gate-tag">${isWrite ? "Storyteller's Secret Turn" : "Pass the Phone"}</span>
         <h2>${esc(pNames[gateFor])}</h2>
         <p>${isWrite
           ? `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> so nobody peeks while they write 2 truths and 1 fib.`
           : `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly vote on which ticket is the fib.`}</p>
         <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Open My Screen</button>
-      </div>`;
+      </div></div>`;
     document.getElementById("btnReady").onclick = () => {
       gateFor = null;
       sfx.punch();
@@ -970,6 +1097,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       ${stmts.map((st, i) => `
         <div class="ticket">
+          ${ticketHead(v, i, "Statement")}
           <div class="ticket-row">
             <span class="ticket-letter">${LETTERS[i]}</span>
             <div class="ticket-text">${esc(st)}</div>
@@ -1015,7 +1143,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       ${stmts.map((st, i) => `
-        <button type="button" class="ticket-btn ${selectedCard === i ? "selected" : ""}" data-card="${i}">
+        <button type="button" class="ticket-btn ${selectedCard === i ? "selected" : ""}" data-card="${i}" aria-pressed="${selectedCard === i}">
+          ${ticketHead(v, i, "Is this the fib?")}
+          <span class="t-pick" aria-hidden="true">MY PICK</span>
           <div class="ticket-row">
             <span class="ticket-letter">${LETTERS[i]}</span>
             <div class="ticket-text">${esc(st)}</div>
@@ -1029,7 +1159,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.querySelectorAll("[data-card]").forEach(btn => {
       btn.onclick = () => {
         selectedCard = Number(btn.dataset.card);
-        sfx.punch();
+        sfx.punch(); KIT.buzz(8);
         render();
       };
     });
@@ -1044,28 +1174,37 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (lastRevealRound !== v.round) {
       lastRevealRound = v.round;
       scratched = [false, false, false];
+      try { const st = JSON.parse(sessionStorage.getItem(SCR_KEY) || "null"); if (st && st.k === v.round && !fixtureMode) scratched = st.s; } catch (e) {}
     }
     const stmts = v.statements || [];
     const votes = v.votes || [];
     const fibIdx = typeof v.fibIndex === "number" ? v.fibIndex : 0;
     const deltas = v.deltas || [];
-    const allScratched = scratched.every(Boolean);
-    const fibRevealed = scratched[fibIdx];
     const canNext = !inGameRoom() || v.me === teller;
     $pill.textContent = `Scratch • R${v.round}`;
+    const storeScr = () => { try { sessionStorage.setItem(SCR_KEY, JSON.stringify({ k: v.round, s: scratched })); } catch (e) {} };
 
+    const under = i => {
+      const isFib = i === fibIdx;
+      return `<div class="foil-under ${isFib ? "is-fib" : "is-truth"}">
+        ${isFib ? `<span class="stamp fib">FIB!</span><span class="small">Made up</span>`
+                : `<span class="stamp truth"><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>TRUTH</span><span class="small">100% real</span>`}
+      </div>`;
+    };
     $app.innerHTML = `
-      <div class="card center" style="padding:14px 16px">
-        <h2 style="margin-bottom:4px">Scratch the Gold Foil!</h2>
-        <p class="small muted" style="margin:0 0 10px">Tap each golden foil strip below to expose which of ${esc(pNames[teller])}'s tickets was the fib.</p>
-        ${!allScratched ? `<button type="button" class="ghost" id="btnScratchAll">Scratch All Tickets</button>` : ""}
+      <div class="card" style="padding:14px 16px">
+        <h2 style="margin-bottom:6px">Scratch the Gold Foil!</h2>
+        <div class="reveal-hint">
+          <p class="small muted">Rub each foil strip with your finger to see which of ${esc(pNames[teller])}'s tickets was the fib.</p>
+          ${scratched.every(Boolean) ? "" : `<button type="button" class="ghost" id="btnScratchAll" style="flex-shrink:0">Scratch All</button>`}
+        </div>
       </div>
 
       ${stmts.map((st, i) => {
-        const isFib = i === fibIdx;
         const voters = votes.map((c, idx) => (idx !== teller && c === i) ? pNames[idx] : null).filter(Boolean);
         return `
-          <div class="ticket">
+          <div class="ticket" id="tk${i}">
+            ${ticketHead(v, i, "Scratch &amp; reveal")}
             <div class="ticket-row">
               <span class="ticket-letter">${LETTERS[i]}</span>
               <div class="ticket-text">${esc(st)}</div>
@@ -1073,52 +1212,94 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="small muted" style="margin-top:8px">
               ${voters.length ? `Suspected by: <strong>${esc(voters.join(", "))}</strong>` : "No votes on this ticket"}
             </div>
-            <div class="foil-zone">
-              <div class="foil-under ${isFib ? "is-fib" : "is-truth"}">
-                <span class="stamp ${isFib ? "fib" : "truth"}">${isFib ? "★ THE FIB!" : "✓ TRUTH"}</span>
-                <span class="small">${isFib ? "Caught!" : "100% Real"}</span>
-              </div>
-              <button type="button" class="foil-cover ${scratched[i] ? "scratched" : ""}" data-scratch="${i}" aria-label="Scratch gold foil on ticket ${LETTERS[i]}">
-                🪙 Tap to Scratch Foil
-              </button>
+            <div class="foil-zone ${scratched[i] ? "done" : ""}" id="fz${i}">
+              ${under(i)}
+              ${scratched[i] ? "" : `<canvas class="foil-canvas" data-scratch="${i}" tabindex="0" role="button" aria-label="Gold foil on ticket ${LETTERS[i]}. Rub to scratch, or press Enter to scratch it off."></canvas><span class="foil-sheen" aria-hidden="true"></span>`}
             </div>
           </div>`;
       }).join("")}
+      <div id="revealTail" aria-live="polite"></div>`;
 
-      ${fibRevealed ? `
+    const tail = document.getElementById("revealTail");
+    function fillTail(animate) {
+      if (!scratched[fibIdx] || tail.childElementCount) return;
+      tail.innerHTML = `
         <div class="card">
           <h2>Round Points</h2>
           <p class="small muted" style="margin:0 0 10px">${esc(pNames[teller])} fooled <strong>${v.fooledCount || 0}</strong> player${v.fooledCount === 1 ? "" : "s"}!</p>
-          ${pNames.map((n, i) => `
-            <div class="p-row">
+          ${pNames.map((n, i) => {
+            const tot = v.scores ? v.scores[i] : 0, d = deltas[i] || 0;
+            return `<div class="p-row">
               <strong>${i === teller ? "★ " : ""}${esc(n)}</strong>
-              <span class="pts-badge">+${deltas[i] || 0} pts (Total ${v.scores ? v.scores[i] : 0})</span>
-            </div>`).join("")}
+              <span class="pts-badge">+<span data-cu="${d}">${d}</span> pts (Total <span data-from="${tot - d}" data-cu="${tot}">${tot}</span>)</span>
+            </div>`;
+          }).join("")}
         </div>
         ${canNext
           ? `<button class="full" id="btnNext">${v.round >= v.totalRounds ? "See Grand Prize Scoreboard" : "Next Storyteller"}</button>`
-          : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[teller])}</strong> to continue…</p></div>`}
-      ` : `<p class="small muted center">Scratch the foil tickets to unlock the round scoreboard!</p>`}`;
+          : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[teller])}</strong> to continue…</p></div>`}`;
+      if (animate) tail.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, +(el.dataset.from || 0), +el.dataset.cu, 700));
+      const btnNext = document.getElementById("btnNext");
+      if (btnNext) btnNext.onclick = () => doAct(teller, { type: "next" });
+    }
+    if (!scratched.some(Boolean) || !scratched[fibIdx]) tail.innerHTML = `<p class="small muted center">Find the fib to unlock the round scoreboard!</p>`;
+    else fillTail(false);
+
+    function finish(idx, quiet) {
+      if (scratched[idx]) return;
+      scratched[idx] = true; storeScr();
+      const zone = document.getElementById("fz" + idx), cv = zone && zone.querySelector("canvas");
+      if (zone) { zone.classList.add("done", "just"); }
+      if (cv) { cv.classList.add("gone"); setTimeout(() => cv.remove(), 400); }
+      const tk = document.getElementById("tk" + idx);
+      if (idx === fibIdx) {
+        sfx.fibHit(); setTimeout(sfx.fibPop, 120); KIT.buzz([20, 30, 40]);
+        if (tk && !KIT.reduced()) { tk.classList.remove("shake"); void tk.offsetWidth; tk.classList.add("shake"); }
+        if (zone) { const r = zone.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FF6B57", "#F4C430", "#FFE68F", "#FDF8EC"], { count: 70 }); }
+      } else if (!quiet) { sfx.ding(); KIT.buzz(10); }
+      if (scratched.every(Boolean)) { const b = document.getElementById("btnScratchAll"); if (b) b.remove(); }
+      if (tail.firstElementChild && tail.firstElementChild.tagName === "P" && scratched[fibIdx]) tail.innerHTML = "";
+      fillTail(true);
+    }
+
+    $app.querySelectorAll("canvas[data-scratch]").forEach(cv => {
+      const idx = Number(cv.dataset.scratch);
+      const zone = document.getElementById("fz" + idx);
+      paintFoil(cv);
+      const c = cv.getContext("2d");
+      let down = false, last = null, moves = 0, lastSnd = 0;
+      const R = 17;
+      const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const erase = (a, b) => {
+        c.globalCompositeOperation = "destination-out";
+        c.lineCap = "round"; c.lineWidth = R * 2;
+        c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+        c.beginPath(); c.arc(b[0], b[1], R, 0, 7); c.fill();
+      };
+      cv.addEventListener("pointerdown", e => {
+        if (scratched[idx]) return;
+        e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+        down = true; last = pt(e); erase(last, last); zone.classList.add("touched"); sfx.rub();
+      });
+      cv.addEventListener("pointermove", e => {
+        if (!down || scratched[idx]) return;
+        const p = pt(e); erase(last, p);
+        const dist = Math.hypot(p[0] - last[0], p[1] - last[1]);
+        if (dist > 2) addFlakes(e.clientX, e.clientY, Math.min(4, 1 + Math.round(dist / 8)));
+        const t = performance.now(); if (t - lastSnd > 70) { lastSnd = t; sfx.rub(); KIT.buzz(3); }
+        last = p;
+        if (++moves % 5 === 0 && clearedFrac(cv) >= 0.55) { down = false; finish(idx); }
+      });
+      const up = () => { if (!down) return; down = false; if (!scratched[idx] && clearedFrac(cv) >= 0.55) finish(idx); };
+      cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      cv.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(idx); } });
+    });
 
     const btnAll = document.getElementById("btnScratchAll");
-    if (btnAll) {
-      btnAll.onclick = () => {
-        scratched = [true, true, true];
-        sfx.fibPop();
-        render();
-      };
-    }
-    $app.querySelectorAll("[data-scratch]").forEach(btn => {
-      btn.onclick = () => {
-        const idx = Number(btn.dataset.scratch);
-        scratched[idx] = true;
-        if (idx === fibIdx) sfx.fibPop();
-        else sfx.scratch();
-        render();
-      };
-    });
-    const btnNext = document.getElementById("btnNext");
-    if (btnNext) btnNext.onclick = () => doAct(teller, { type: "next" });
+    if (btnAll) btnAll.onclick = () => {
+      const order = [0, 1, 2].filter(i => !scratched[i] && i !== fibIdx).concat(scratched[fibIdx] ? [] : [fibIdx]);
+      order.forEach((i, k) => setTimeout(() => finish(i, k < order.length - 1 && i !== fibIdx ? false : false), KIT.reduced() ? 0 : k * 260));
+    };
   }
 
   function renderOver(v, pNames) {
@@ -1129,11 +1310,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const top = ranked[0] ? ranked[0].score : 0;
     const champs = ranked.filter(r => r.score === top).map(r => r.name).join(" & ");
 
+    const first = !overShown; overShown = true;
     $app.innerHTML = `
-      <div class="ticket center" style="padding:24px 18px">
-        <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:900">Golden Ticket Winner</div>
-        <h2 style="font-size:36px;color:var(--acc);margin:6px 0">${esc(champs)}</h2>
-        <div class="small muted">${top} point${top === 1 ? "" : "s"}</div>
+      <div class="golden">
+        <div class="g-kind">★ GOLDEN TICKET ★</div>
+        <div class="g-name">${esc(champs)}</div>
+        <div class="g-pts"><span data-cu="${top}">${top}</span> point${top === 1 ? "" : "s"} · grand prize</div>
+        <div class="g-serial">No. 0001-GOLD · ROUND ${v.totalRounds || ""} OF ${v.totalRounds || ""}</div>
       </div>
 
       <div class="card">
@@ -1141,14 +1324,20 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${ranked.map((r, idx) => `
           <div class="p-row">
             <strong>#${idx + 1} ${esc(r.name)}</strong>
-            <span class="pts-badge">${r.score} pts</span>
+            <span class="pts-badge"><span data-cu="${r.score}">${r.score}</span> pts</span>
           </div>`).join("")}
       </div>
 
       ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Another Round</button>`}`;
 
+    if (first) {
+      $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
+      sfx.win(); KIT.buzz([30, 40, 60]);
+      setTimeout(() => { const g = $app.querySelector(".golden"); if (g) { const r = g.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4C430", "#FFE68F", "#FFF1A8", "#C9971A"], { count: 110 }); } }, 200);
+    }
     const pa = document.getElementById("btnPlayAgain");
     if (pa) pa.onclick = () => {
+      overShown = false;
       if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
       clearSave();
       game = null;
@@ -1160,10 +1349,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render() {
     renderFixtureBar();
     const v = getActiveView();
-    if (!v) { renderSetup(); return; }
+    if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && (v.phase === "write" || v.phase === "vote")) {
       renderGate(v, pNames);
+      afterRender("gate:" + v.round + ":" + gateFor);
       return;
     }
     if (v.phase === "write") renderWrite(v, pNames);
@@ -1171,9 +1361,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     else if (v.phase === "vote") renderVote(v, pNames);
     else if (v.phase === "reveal") renderReveal(v, pNames);
     else renderOver(v, pNames);
+    afterRender(v.phase + ":" + v.round + ":" + (v.phase === "vote" ? v.turn : ""));
+  }
+  function afterRender(key) {
+    if (key.split(":")[0] !== "over") overShown = false;
+    if (key !== lastScreen) { const ph = lastScreen && lastScreen.split(":")[0]; lastScreen = key; KIT.enter($app); if (ph !== key.split(":")[0]) window.scrollTo(0, 0); }
   }
 
   function applyPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "On" : "Auto";
@@ -1191,6 +1388,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   });
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
+  document.getElementById("toggleVibrate").onclick = () => { prefs.vibrate = prefs.vibrate === false; applyPrefs(); KIT.buzz(20); };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
     if (inGameRoom()) return;
@@ -1216,7 +1418,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "fib") {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) game = PartyGames.loadLocal(window.GameEngine, raw);
+        if (raw) {
+          game = PartyGames.loadLocal(window.GameEngine, raw);
+          const pub = game.view(null);
+          if (pub.phase === "write") gateFor = typeof pub.teller === "number" ? pub.teller : 0;
+          else if (pub.phase === "vote" && typeof pub.turn === "number") gateFor = pub.turn;
+        }
       } catch (e) {}
     }
     render();
