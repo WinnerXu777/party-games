@@ -24,13 +24,8 @@
     --radius: 16px;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: hidden; }
-  body {
-    background:
-      radial-gradient(circle at 18% 8%, rgba(229,169,59,.14), transparent 42%),
-      radial-gradient(circle at 86% 88%, rgba(45,212,191,.10), transparent 45%),
-      var(--bg);
-  }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; min-height: 100dvh; overflow-x: clip; }
+  body { background: transparent; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
   button, input, select { font: inherit; color: inherit; }
@@ -104,6 +99,88 @@
   .rank-name { flex: 1; font-weight: 700; }
   .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
 
+
+  /* ===== the vault ===== */
+  .vault { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(229,169,59,.10), transparent 55%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
+      linear-gradient(180deg, #1a1f2b, #0e1118); }
+  .vault svg { position: absolute; left: 50%; top: 52%; width: 640px; height: 640px; margin: -320px 0 0 -320px; opacity: .10; }
+  .vault::before, .vault::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16px; background: radial-gradient(circle, #6b6f7e 0 3px, transparent 3.6px) 50% 0 / 16px 44px repeat-y; opacity: .5; }
+  .vault::before { left: 4px; } .vault::after { right: 4px; }
+  .wrap { position: relative; z-index: 1; }
+  h1.logo { text-align: center; font-size: 36px; color: var(--brass); margin: 18px 0 4px; text-shadow: 0 2px 0 #6e4d12, 0 0 20px rgba(229,169,59,.3); }
+  .steel { background: linear-gradient(180deg, #232a3a, #1a2030); border: 1px solid #3B4660; border-radius: 16px; box-shadow: 0 12px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); position: relative; }
+  .steel::before { content: ""; position: absolute; inset: 6px; border-radius: 11px; pointer-events: none;
+    background: radial-gradient(circle, #69708a 0 2.2px, transparent 2.8px) 0 0 / 100% 100% no-repeat; }
+  .card { background: linear-gradient(180deg, #232a3a, #1a2030); box-shadow: 0 12px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); }
+  .iconb { width: 44px; height: 44px; padding: 0; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--brass); display: inline-flex; align-items: center; justify-content: center; }
+  .iconb svg { width: 22px; height: 22px; }
+  .topr { display: flex; gap: 8px; align-items: center; }
+
+  /* coins */
+  .coin { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 11px; color: #3a2606;
+    background: radial-gradient(circle at 35% 30%, #fff1c4, #E5A93B 45%, #9a6a1a 90%); box-shadow: inset 0 0 0 2px rgba(110,70,10,.55), 0 2px 4px rgba(0,0,0,.45); flex-shrink: 0; }
+  .score-chip { background: linear-gradient(180deg, #232a3a, #1a2030); }
+  .score-chip .dot { display: none; }
+  .score-chip.locked .coin { box-shadow: inset 0 0 0 2px rgba(110,70,10,.55), 0 0 0 2px var(--teal); }
+
+  /* brass dial buttons */
+  .num-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .num-btn { position: relative; min-height: 64px; border-radius: 50%; aspect-ratio: 1; padding: 0; border: 0;
+    background: radial-gradient(circle at 50% 50%, #3a2a10 0 52%, transparent 53%), conic-gradient(from 0deg, #f6d68a, #b07b22, #f3cf78, #8f5f18, #f6d68a, #b07b22, #f3cf78, #8f5f18, #f6d68a);
+    box-shadow: 0 5px 0 #4c3208, 0 8px 12px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,240,200,.35);
+    color: #f3cf78; font-size: 26px; text-shadow: 0 -1px 0 rgba(0,0,0,.8), 0 1px 0 rgba(255,220,150,.25); transition: transform .08s ease, box-shadow .08s ease; }
+  .num-btn::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; box-shadow: inset 0 3px 6px rgba(0,0,0,.6); pointer-events: none; }
+  .num-btn.selected { background: radial-gradient(circle at 50% 50%, #E5A93B 0 52%, transparent 53%), conic-gradient(from 0deg, #f6d68a, #b07b22, #f3cf78, #8f5f18, #f6d68a, #b07b22, #f3cf78, #8f5f18, #f6d68a);
+    color: #2b1a02; text-shadow: 0 1px 0 rgba(255,240,200,.6); transform: translateY(4px); box-shadow: 0 1px 0 #4c3208, 0 2px 6px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,240,200,.35), 0 0 0 3px var(--teal); }
+  .num-btn.press { transform: translateY(5px) scale(.96); box-shadow: 0 0 0 #4c3208, 0 1px 3px rgba(0,0,0,.45); }
+
+  /* reveal number line */
+  .line { display: grid; gap: 4px; align-items: end; margin: 6px 0 4px; }
+  .slot { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-height: 140px; }
+  .slot .stack { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; min-height: 0; }
+  .slot .plate { width: 100%; max-width: 40px; aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: "Fraunces", serif; font-weight: 800; font-size: 17px; color: var(--muted);
+    background: linear-gradient(180deg, #2b3346, #1a2030); border: 1.5px solid #3B4660; transition: background .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease; }
+  .slot .coin { flex: none; width: 24px; height: 24px; max-width: 100%; font-size: 10px; }
+  .slot .coin.wait { opacity: 0; }
+  .slot .coin.drop { animation: coindrop .45s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes coindrop { from { transform: translateY(-90px) rotateX(70deg); opacity: 0; } }
+  .slot.clash .plate { background: rgba(240,93,94,.22); border-color: var(--coral); color: #FFB3B4; }
+  .slot.clash .stack { animation: shake .45s ease both; }
+  @keyframes shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+  .slot.win .plate { background: var(--teal); color: var(--teal-ink); border-color: #9ff3e6; box-shadow: 0 0 16px rgba(45,212,191,.8); }
+  .slot.win .coin { box-shadow: inset 0 0 0 2px rgba(110,70,10,.55), 0 0 0 2px var(--teal), 0 0 12px rgba(45,212,191,.9); }
+  .plus3 { font-family: "Fraunces", serif; font-weight: 800; color: var(--teal); font-size: 18px; min-height: 22px; }
+  .plus3.pop { animation: pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes pop { from { transform: scale(0); } }
+  .banner.wait, .tally-row.wait { opacity: 0; }
+  .banner.go, .tally-row.go { animation: fadeUp .35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
+
+  /* gate: vault door */
+  .gatefull { min-height: calc(100dvh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; }
+  .door { width: min(230px, 62vw); aspect-ratio: 1; margin-bottom: 16px; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
+  .door .wheel { transform-origin: 100px 100px; transform-box: view-box; transition: transform .45s cubic-bezier(.5,0,.3,1); }
+  .door.spin .wheel { transform: rotate(150deg); }
+  .gatefull .big-name { font-family: "Fraunces", Georgia, serif; font-size: clamp(30px, 9vw, 40px); color: var(--brass); margin: 6px 0 8px; overflow-wrap: anywhere; }
+  .gatefull button { max-width: 360px; }
+
+  /* settings */
+  .sheet-bg { position: fixed; inset: 0; z-index: 60; background: rgba(5,7,12,.75); display: none; align-items: flex-end; justify-content: center; padding: 12px; }
+  .sheet-bg.open { display: flex; }
+  .sheet { width: 100%; max-width: 480px; padding: 16px; }
+  .sheet h2 { font-family: "Fraunces", serif; margin: 0 0 8px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #2b3346; }
+  .tog { min-width: 80px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+  .tog[aria-pressed="true"] { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+
+  .screen-enter { animation: screenIn .35s ease both; }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+  body:has(#scrSetup.active) .screen-enter { animation-name: fadeOnly; }
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
   .err { background: rgba(240,93,94,.2); border: 1px solid var(--coral); color: #FFD0D0; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; display: none; }
   .err.show { display: block; }
   .screen { display: none; }
@@ -112,10 +189,11 @@
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
+<div class="vault" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="none" stroke="#E5A93B" stroke-width="3"/><circle cx="100" cy="100" r="80" fill="none" stroke="#E5A93B" stroke-width="1.5" stroke-dasharray="2 6"/><circle cx="100" cy="100" r="40" fill="none" stroke="#E5A93B" stroke-width="3"/><g stroke="#E5A93B" stroke-width="5" stroke-linecap="round"><path d="M100 60V20M100 140V180M60 100H20M140 100H180M72 72L44 44M128 128L156 156M128 72L156 44M72 128L44 156"/></g></svg></div>
 <div class="wrap">
   <header class="topbar">
-    <a class="home-link" href="../../">Games</a>
-    <span class="round-pill" id="roundPill">3–8 players</span>
+    <a class="home-link" href="../../" aria-label="Back to all games">‹ Games</a>
+    <span class="topr"><span class="round-pill" id="roundPill">3–8 players</span><button type="button" class="iconb" id="btnSettings" aria-label="Settings"></button></span>
   </header>
 
   <main>
@@ -123,8 +201,8 @@
 
     <!-- Setup Screen -->
     <section id="scrSetup" class="screen active">
-      <h1>Lonely Number</h1>
-      <p class="subtitle">Pick a secret whole number from 1 to N. The lowest number nobody else picked wins 3 points.</p>
+      <h1 class="logo">Lonely Number</h1>
+      <p class="subtitle" style="text-align:center">Pick a secret whole number from 1 to N. The lowest number nobody else picked wins 3 points.</p>
 
       <div class="card">
         <div class="row">
@@ -155,24 +233,34 @@
 
     <!-- Play Screen -->
     <section id="scrPlay" class="screen">
-      <h1>Lonely Number</h1>
       <div id="scoresStrip" class="scores-strip"></div>
       <div id="playArea"></div>
     </section>
 
     <!-- Game Over Screen -->
     <section id="scrOver" class="screen">
-      <h1>Final Standings</h1>
+      <h1 class="logo">Final Standings</h1>
       <div id="overCard" class="card"></div>
       <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
     </section>
   </main>
 </div>
 
+<div class="sheet-bg" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet steel">
+    <h2 id="setTitle">Settings</h2>
+    <div class="srow"><span>Sound (clicks, clashes, vault door)</span><button type="button" class="tog" id="togSound" aria-pressed="true">On</button></div>
+    <div class="srow"><span>Vibration</span><button type="button" class="tog" id="togVibe" aria-pressed="true">On</button></div>
+    <div class="srow"><span>Reduce motion</span><button type="button" class="tog" id="togMotion" aria-pressed="false">Off</button></div>
+    <button type="button" class="btn-teal" id="btnQuit" style="margin-top:12px">Quit to setup</button>
+    <button type="button" class="btn-primary" id="btnCloseSet" style="margin-top:10px">Close</button>
+  </div>
+</div>
 <script src="./engine.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -195,6 +283,46 @@
   let localHandoverDone = false;
   let draftPick = null;
   let lastPhaseKey = "";
+  const SAVE_KEY = "pg_lonely_save_v1", PREF_KEY = "pg_lonely_prefs_v1", SEQ_KEY = "pg_lonely_seq";
+  const isRoomUrl = new URLSearchParams(location.search).has("room");
+  let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
+  function applyPrefs(save) {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    [["togSound", prefs.sound], ["togVibe", prefs.vibrate], ["togMotion", prefs.reducedMotion]].forEach(([id, on]) => { $(id).setAttribute("aria-pressed", String(!!on)); $(id).textContent = on ? "On" : "Off"; });
+    if (save) try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  const sfx = {
+    click: () => { KIT.noise(.03, .12, 3200, 0, "bandpass"); KIT.tone(1800, .02, "square", .02); KIT.buzz(8); },
+    lock: () => { KIT.noise(.05, .14, 1800, 0, "bandpass"); KIT.tone(220, .1, "triangle", .07, .04); KIT.buzz(16); },
+    coin: () => { KIT.tone(1500 + Math.random() * 400, .12, "sine", .04); KIT.tone(2600, .05, "sine", .02, .02); KIT.buzz(6); },
+    clash: () => { KIT.noise(.25, .1, 600, 0, "bandpass", 300); KIT.tone(140, .25, "sawtooth", .04); KIT.buzz([40, 30, 40]); },
+    clunk: () => { KIT.noise(.18, .2, 180, 0, "lowpass"); KIT.tone(70, .4, "triangle", .1); KIT.tone(523, .3, "triangle", .04, .25); KIT.tone(784, .4, "triangle", .04, .38); KIT.buzz(50); },
+    none: () => { KIT.tone(300, .25, "triangle", .04, 0, 200); },
+    door: () => { KIT.noise(.4, .06, 500, 0, "lowpass"); KIT.tone(90, .3, "triangle", .06, .1); },
+    win: () => { [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .4, "triangle", .05, i * .12)); }
+  };
+  function seqOnce(k) {
+    let seen = ""; try { seen = sessionStorage.getItem(SEQ_KEY) || ""; } catch (e) {}
+    try { sessionStorage.setItem(SEQ_KEY, k); } catch (e) {}
+    return seen !== k && !KIT.reduced();
+  }
+  function saveLocal() { if (mode === "local" && state) try { localStorage.setItem(SAVE_KEY, JSON.stringify({ state, cfgSeats, botMem })); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); localStorage.removeItem(SAVE_KEY); sessionStorage.removeItem(SEQ_KEY); } catch (e) {} }
+  let timers = [];
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  let lastKey = "";
+  function enterIf(key) { timers.forEach(clearTimeout); timers = []; if (key !== lastKey) { const first = lastKey === ""; lastKey = key; KIT.enter($("playArea")); KIT.enter($("overCard")); if (!first) window.scrollTo(0, 0); } }
+  const ini = nm => escapeHtml(String(nm).trim().charAt(0).toUpperCase() || "?");
+  const doorSvg = () => `<svg class="door" id="door" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="96" fill="#2b3346" stroke="#6b7186" stroke-width="4"/>
+    <circle cx="100" cy="100" r="82" fill="#1f2534" stroke="#4a5168" stroke-width="2"/>
+    ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<circle cx="${(100 + Math.cos(a) * 89).toFixed(1)}" cy="${(100 + Math.sin(a) * 89).toFixed(1)}" r="3" fill="#7a8096"/>`; }).join("")}
+    <g class="wheel"><circle cx="100" cy="100" r="44" fill="none" stroke="#E5A93B" stroke-width="7"/>
+      <g stroke="#E5A93B" stroke-width="8" stroke-linecap="round"><path d="M100 56V30M100 144V170M56 100H30M144 100H170"/></g>
+      <g fill="#f3cf78"><circle cx="100" cy="28" r="7"/><circle cx="100" cy="172" r="7"/><circle cx="28" cy="100" r="7"/><circle cx="172" cy="100" r="7"/></g>
+      <circle cx="100" cy="100" r="16" fill="#E5A93B"/><circle cx="100" cy="100" r="7" fill="#6e4d12"/></g>
+  </svg>`;
 
   function showErr(msg) {
     const el = $("errBox");
@@ -258,7 +386,8 @@
     for (let i = 0; i < v.n; i++) {
       const div = document.createElement("div");
       div.className = "score-chip" + (v.locked[i] ? " locked" : "");
-      div.innerHTML = `<span class="dot"></span><span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      div.innerHTML = `<span class="coin" aria-hidden="true">${ini(v.names[i])}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      if (v.locked[i]) div.title = "Locked in";
       strip.appendChild(div);
     }
   }
@@ -267,7 +396,36 @@
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  function renderRevealHtml(v) {
+  function lineHtml(v, rev, fresh) {
+    const by = {};
+    for (let i = 0; i < v.n; i++) { const p = rev.picks[i]; if (p == null) continue; (by[p] = by[p] || []).push(i); }
+    const max = v.maxNum || Math.max(...Object.keys(by).map(Number), 1);
+    let order = 0;
+    const slots = Array.from({ length: max }, (_, k) => {
+      const num = k + 1, who = by[num] || [], clash = who.length > 1, win = num === rev.winningNumber;
+      return `<div class="slot ${!fresh && clash ? "clash" : ""} ${!fresh && win ? "win" : ""}" data-num="${num}" data-n="${who.length}">
+        <span class="plus3 ${!fresh && win ? "" : ""}">${!fresh && win ? "+3" : ""}</span>
+        <div class="stack">${who.map(i => `<span class="coin ${fresh ? "wait" : ""}" data-o="${order++}" title="${escapeHtml(v.names[i])}">${ini(v.names[i])}</span>`).join("")}</div>
+        <div class="plate">${num}</div></div>`;
+    }).join("");
+    return `<div class="line" style="grid-template-columns:repeat(${max},minmax(0,1fr))" role="img" aria-label="${Object.keys(by).sort((a, b) => a - b).map(n => n + ": " + by[n].map(i => v.names[i]).join(" and ")).join("; ")}">${slots}</div>`;
+  }
+  function animateReveal(area, v, rev) {
+    const coins = [...area.querySelectorAll(".slot .coin.wait")].sort((a, b) => a.dataset.o - b.dataset.o);
+    // drop in seat order, one at a time
+    coins.forEach((c, k) => later(300 + k * 380, () => { c.classList.remove("wait"); c.classList.add("drop"); sfx.coin(); }));
+    let t = 300 + coins.length * 380 + 300;
+    const clashes = [...area.querySelectorAll(".slot")].filter(sl => +sl.dataset.n > 1);
+    clashes.forEach((sl, k) => later(t + k * 320, () => { sl.classList.add("clash"); sfx.clash(); }));
+    t += clashes.length * 320 + 400;
+    later(t, () => {
+      const w = rev.winningNumber != null && area.querySelector(`.slot[data-num="${rev.winningNumber}"]`);
+      if (w) { w.classList.add("win"); const p3 = w.querySelector(".plus3"); p3.textContent = "+3"; p3.classList.add("pop"); sfx.clunk(); const b = w.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top + b.height / 2, ["#2DD4BF", "#E5A93B", "#F6F1E3"], { count: 50 }); }
+      else sfx.none();
+      area.querySelectorAll(".banner.wait, .tally-row.wait").forEach((x, k) => { x.classList.remove("wait"); x.classList.add("go"); x.style.animationDelay = (k * 70) + "ms"; });
+    });
+  }
+  function renderRevealHtml(v, fresh) {
     const rev = v.lastReveal;
     if (!rev) return "";
     const counts = {};
@@ -278,8 +436,8 @@
     }
     const nums = Object.keys(counts).map(Number).sort((a, b) => a - b);
     let banner = rev.winningNumber !== null
-      ? `<div class="banner win">${escapeHtml(v.names[rev.winner])} won +3 pts with #${rev.winningNumber}!</div>`
-      : `<div class="banner none">No unique number — nobody scores this round.</div>`;
+      ? `<div class="banner win ${fresh ? "wait" : ""}">${escapeHtml(v.names[rev.winner])} won +3 pts with #${rev.winningNumber}!</div>`
+      : `<div class="banner none ${fresh ? "wait" : ""}">No unique number — nobody scores this round.</div>`;
 
     let rows = nums.map(num => {
       const who = counts[num];
@@ -290,18 +448,19 @@
         : isClash
           ? `<span class="tally-tag clash">Clash ×${who.length}</span>`
           : `<span class="tally-tag high">Unique</span>`;
-      return `<div class="tally-row${isWin ? " winner" : ""}">
+      return `<div class="tally-row${isWin ? " winner" : ""} ${fresh ? "wait" : ""}">
         <div class="tally-num">${num}</div>
         <div class="tally-who">${who.map(escapeHtml).join(", ")}</div>
         ${tag}
       </div>`;
     }).join("");
 
-    return banner + rows;
+    return lineHtml(v, rev, fresh) + banner + rows;
   }
 
   function renderOver(v, rk) {
     showScreen("scrOver");
+    enterIf("over");
     $("roundPill").textContent = "Complete";
     const card = $("overCard");
     card.innerHTML = "";
@@ -317,6 +476,7 @@
       });
     });
     $("btnAgain").style.display = mode === "room" ? "none" : "block";
+    if (seqOnce("over:" + v.scores.join(","))) { sfx.win(); later(250, () => { const f = card.querySelector(".rank-row.first"); if (f) { const b = f.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top, ["#E5A93B", "#f6d68a", "#2DD4BF", "#F6F1E3"]); } }); }
   }
 
   // --- Local Mode ---
@@ -346,6 +506,7 @@
 
   function renderLocal() {
     showErr("");
+    saveLocal();
     if (E.isOver(state)) {
       renderOver(E.view(state, null), E.ranking(state));
       return;
@@ -357,8 +518,11 @@
     const area = $("playArea");
 
     if (state.phase === "reveal") {
-      area.innerHTML = `<div class="card"><h2>Round ${vAll.round + 1} Reveal</h2>${renderRevealHtml(vAll)}
+      enterIf("rev" + vAll.round);
+      const fresh = seqOnce("rev:" + vAll.round + ":" + vAll.lastReveal.picks.join(","));
+      area.innerHTML = `<div class="card"><h2>Round ${vAll.round + 1}: the vault opens</h2>${renderRevealHtml(vAll, fresh)}
         <button type="button" id="btnNextRound" class="btn-primary" style="margin-top:12px;">${vAll.round + 1 >= vAll.totalRounds ? "See Final Standings" : "Next Round"}</button></div>`;
+      if (fresh) animateReveal(area, vAll, vAll.lastReveal);
       $("btnNextRound").addEventListener("click", () => {
         state = E.act(state, 0, { type: "next" }, Math.random).state;
         localTurnSeat = null;
@@ -384,21 +548,27 @@
 
     const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
     if (humanCount > 1 && !localHandoverDone) {
-      area.innerHTML = `<div class="card handover">
-        <div class="subtitle">Pass the phone to</div>
+      enterIf("gate" + vAll.round + ":" + humanSeat);
+      area.innerHTML = `<div class="gatefull">${doorSvg()}
+        <div class="subtitle" style="margin:0">Pass the phone to</div>
         <div class="big-name">${escapeHtml(vAll.names[humanSeat])}</div>
         <p class="subtitle">Keep your number secret from everyone else.</p>
         <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vAll.names[humanSeat])}</button>
       </div>`;
-      $("btnReady").addEventListener("click", () => { localHandoverDone = true; renderLocal(); });
+      $("btnReady").addEventListener("click", () => {
+        if (KIT.reduced()) { localHandoverDone = true; renderLocal(); return; }
+        $("door").classList.add("spin"); sfx.door(); $("btnReady").disabled = true;
+        setTimeout(() => { localHandoverDone = true; renderLocal(); }, 480);
+      });
       return;
     }
 
     const v = E.view(state, humanSeat);
+    enterIf("pick" + vAll.round + ":" + humanSeat);
     renderPickCard(area, v, humanSeat, (n) => {
       draftPick = n;
       state = E.act(state, humanSeat, { type: "pick", n }, Math.random).state;
-      renderLocal();
+      saveLocal();
     }, () => {
       state = E.act(state, humanSeat, { type: "lock", n: draftPick }, Math.random).state;
       draftPick = null;
@@ -410,10 +580,10 @@
   }
 
   function renderPickCard(area, v, seat, onPick, onLock) {
-    const selected = draftPick !== null ? draftPick : v.myPick;
+    let selected = draftPick !== null ? draftPick : v.myPick;
     let btns = "";
     for (let n = 1; n <= v.maxNum; n++) {
-      btns += `<button type="button" class="num-btn${selected === n ? " selected" : ""}" data-n="${n}">${n}</button>`;
+      btns += `<button type="button" class="num-btn${selected === n ? " selected" : ""}" data-n="${n}" aria-pressed="${selected === n}">${n}</button>`;
     }
     area.innerHTML = `<div class="card">
       <h2>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
@@ -424,10 +594,15 @@
     $("numGrid").addEventListener("click", e => {
       const b = e.target.closest("button[data-n]");
       if (!b) return;
-      onPick(Number(b.dataset.n));
+      selected = Number(b.dataset.n);
+      sfx.click();
+      $("numGrid").querySelectorAll(".num-btn").forEach(x => { const on = x === b; x.classList.toggle("selected", on); x.setAttribute("aria-pressed", String(on)); });
+      b.classList.add("press"); setTimeout(() => b.classList.remove("press"), 110);
+      const lb = $("btnLock"); lb.disabled = false; lb.textContent = "Lock in " + selected;
+      onPick(selected);
     });
     $("btnLock").addEventListener("click", () => {
-      if (selected !== null) onLock(selected);
+      if (selected !== null) { sfx.lock(); onLock(selected); }
     });
   }
 
@@ -435,6 +610,7 @@
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
     botMem = Array.from({ length: cfgCount }, () => ({}));
     state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    try { sessionStorage.removeItem(SEQ_KEY); } catch (e) {}
     localTurnSeat = null;
     localHandoverDone = false;
     draftPick = null;
@@ -443,6 +619,7 @@
   });
 
   $("btnAgain").addEventListener("click", () => {
+    clearSave(); lastKey = "";
     state = null;
     showScreen("scrSetup");
     renderSetup();
@@ -475,15 +652,19 @@
 
     if (v.phase === "reveal") {
       const isHostSeat = v.seat === 0;
-      area.innerHTML = `<div class="card"><h2>Round ${v.round + 1} Reveal</h2>${renderRevealHtml(v)}
+      enterIf("rev" + v.round);
+      const fresh = seqOnce("rev:" + v.round + ":" + v.lastReveal.picks.join(","));
+      area.innerHTML = `<div class="card"><h2>Round ${v.round + 1}: the vault opens</h2>${renderRevealHtml(v, fresh)}
         ${isHostSeat
           ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:12px;">${v.round + 1 >= v.totalRounds ? "Finish Game" : "Next Round"}</button>`
           : `<p class="subtitle" style="text-align:center;margin-top:12px;">Waiting for ${escapeHtml(v.names[0])} to continue…</p>`}
       </div>`;
       const btn = $("btnNextRound");
       if (btn) btn.addEventListener("click", () => room.act({ type: "next" }));
+      if (fresh) animateReveal(area, v, v.lastReveal);
       return;
     }
+    enterIf("pick" + v.round + ":" + !!v.myLocked);
 
     if (v.myLocked) {
       const rem = v.locked.filter(x => !x).length;
@@ -503,13 +684,35 @@
     renderPickCard(area, v, v.seat, (n) => {
       draftPick = n;
       room.act({ type: "pick", n });
-      renderRoom(v);
     }, (n) => {
       room.act({ type: "lock", n });
     });
   }
 
+  $("btnSettings").innerHTML = KIT.GEAR;
+  const closeSet = () => $("settingsSheet").classList.remove("open");
+  $("btnSettings").onclick = () => { $("btnQuit").hidden = mode === "room" || !state; $("settingsSheet").classList.add("open"); };
+  $("btnCloseSet").onclick = closeSet;
+  $("settingsSheet").addEventListener("click", e => { if (e.target.id === "settingsSheet") closeSet(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSet(); });
+  $("togSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(true); };
+  $("togVibe").onclick = () => { prefs.vibrate = !prefs.vibrate; applyPrefs(true); KIT.buzz(12); };
+  $("togMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); };
+  $("btnQuit").onclick = () => { closeSet(); clearSave(); state = null; lastKey = ""; showScreen("scrSetup"); renderSetup(); };
+  applyPrefs(false);
+
   renderSetup();
+  if (!isRoomUrl) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY), sv = raw && JSON.parse(raw);
+      if (sv && sv.state && sv.state.phase) {
+        state = sv.state; cfgCount = state.n;
+        if (Array.isArray(sv.cfgSeats)) cfgSeats = sv.cfgSeats;
+        botMem = Array.isArray(sv.botMem) ? sv.botMem : Array.from({ length: state.n }, () => ({}));
+        renderLocal();
+      }
+    } catch (e) { state = null; }
+  }
 
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("lonely", function (g) {

@@ -22,3 +22,11 @@ Three tier-1 images listed in `assets/games/lonely/manifest.json`:
 3. `bg.png` (1080x1920) — midnight slate vault background
 
 Page is fully playable and styled with pure CSS today.
+
+## Look refresh (look/social-b)
+
+- **Save/restore** was missing in pass-the-phone mode: the page now saves engine state, seats and bot memory
+  (`pg_lonely_save_v1`) and restores it after a refresh, with the pass-the-phone gate.
+- The scoreboard chips already show this round's +3 while the reveal plays, because the view's scores include it. A
+  `scoresBefore` field in `lastReveal` would let the page count the score up when the winner's coin lights.
+- Coins drop in seat order (the view has no pick order); that is fine for a secret pick.
