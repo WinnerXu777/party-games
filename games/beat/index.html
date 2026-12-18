@@ -31,7 +31,7 @@
   --shadow: 0 14px 36px rgba(0, 0, 0, .55);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -42,7 +42,7 @@ body {
     var(--bg);
   color: var(--ink);
   font: 600 16px/1.45 "Nunito", system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .synth-font {
   font-family: "Bungee", Impact, sans-serif;
@@ -176,83 +176,107 @@ input[type="text"], select {
 .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5px; font-family: "Bungee", sans-serif; }
 
-/* Pocket Synth Chassis */
+/* Pocket Synth Chassis: rounded body, corner screws, speaker grille, power LED */
 .chassis {
-  background: linear-gradient(180deg, #2C1A42, #1B0F2B);
+  position: relative;
+  background:
+    radial-gradient(circle at 12px 12px, #8C7AA8 0 2.2px, #3A2754 2.4px 4.5px, transparent 5px),
+    radial-gradient(circle at calc(100% - 12px) 12px, #8C7AA8 0 2.2px, #3A2754 2.4px 4.5px, transparent 5px),
+    radial-gradient(circle at 12px calc(100% - 12px), #8C7AA8 0 2.2px, #3A2754 2.4px 4.5px, transparent 5px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #8C7AA8 0 2.2px, #3A2754 2.4px 4.5px, transparent 5px),
+    linear-gradient(180deg, #34204F, #22143A 55%, #1A0F2C);
   border: 2px solid #593884;
-  border-radius: 20px;
-  padding: 16px 14px 18px;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 14px 34px rgba(0,0,0,.6);
+  border-radius: 24px;
+  padding: 20px 16px 22px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.35), 0 6px 0 #120A1E, 0 18px 34px rgba(0,0,0,.6);
   margin-bottom: 14px;
 }
-.chassis-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-bottom: 12px;
-}
+.chassis-top { display: flex; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+.side-kit { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; flex: 0 0 auto; }
+.grille { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle, #0D0716 1.4px, transparent 1.8px) 0 0 / 6px 6px, #2A1A40; border: 2px solid #4A3168; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+.pwr { display: flex; align-items: center; gap: 5px; font: 800 9px "Nunito", sans-serif; letter-spacing: .12em; color: var(--mut); }
+.pwr i { width: 8px; height: 8px; border-radius: 50%; background: #FF3B6B; box-shadow: 0 0 8px #FF3B6B; }
+.pwr i.blink { animation: blink .5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
 .lcd {
-  flex: 1;
-  background: #0A1B1D;
+  flex: 1; min-width: 0;
+  position: relative;
+  background: linear-gradient(180deg, #0B201F, #071514);
   border: 2px solid #1C4B4C;
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 8px 10px 8px;
   box-shadow: inset 0 2px 10px rgba(0, 0, 0, .75);
+  overflow: hidden;
 }
-.lcd-label { font-family: "Bungee", sans-serif; font-size: 12px; color: #54B8AA; letter-spacing: .08em; }
+.lcd::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); pointer-events: none; }
+.lcd-label { font-family: "Bungee", sans-serif; font-size: 11px; color: #54B8AA; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lcd-main { font-family: "Bungee", sans-serif; font-size: 16px; color: var(--acc); text-shadow: 0 0 10px rgba(0, 245, 212, .5); margin-top: 2px; }
+.lcd-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wave { width: 64px; height: 20px; flex: 0 0 auto; }
+.wave path { fill: none; stroke: var(--acc); stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(0,245,212,.8)); opacity: .25; }
+.wave.blip path { animation: blip .45s ease-out; }
+@keyframes blip { 0% { opacity: 1; stroke-dasharray: 0 200; } 40% { opacity: 1; stroke-dasharray: 200 0; } 100% { opacity: .25; } }
+/* step bar inside the LCD */
+.stepbar { display: flex; gap: 3px; margin-top: 6px; }
+.stepbar i { flex: 1; height: 8px; border-radius: 2px; background: rgba(0,245,212,.12); border: 1px solid rgba(0,245,212,.3); transition: background .12s; }
+.stepbar i.done { background: var(--acc); box-shadow: 0 0 6px rgba(0,245,212,.7); }
+.stepbar i.playing { background: #FFB800; border-color: #FFB800; box-shadow: 0 0 8px #FFB800; }
+.stepbar i.extend { border-style: dashed; border-color: #FFB800; background: transparent; }
+.stepbar i.extend.ready { background: rgba(255,184,0,.35); animation: blink .8s steps(2) infinite; }
+.stepbar i.grow { background: #FFB800; border-color: #FFB800; animation: grow .45s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes grow { from { transform: scaleX(0); } }
 
-.step-leds {
-  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-  margin: 0 0 14px;
-}
-.led {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: #170C24; border: 1.5px solid #5A3B82;
-  transition: background .12s ease, box-shadow .12s ease;
-}
-.led.done { background: var(--acc); border-color: var(--acc); box-shadow: 0 0 10px var(--acc); }
-.led.playing { background: #FFB800; border-color: #FFB800; box-shadow: 0 0 12px #FFB800; transform: scale(1.2); }
-.led.extend { border-color: #FF3B6B; border-style: dashed; }
-.led.extend.ready { background: #FF3B6B; border-style: solid; box-shadow: 0 0 12px #FF3B6B; }
-
-/* 6 Neon Synth Pads */
+/* 6 rubber synth pads */
 .pad-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 .synth-pad {
   position: relative;
+  overflow: hidden;
   min-height: 92px;
   padding: 10px 6px;
-  border-radius: 14px;
-  border: 2px solid var(--pad-c);
-  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(17, 9, 26, .85));
+  border-radius: 16px;
+  border: 2px solid color-mix(in srgb, var(--pad-c) 70%, #000);
+  background:
+    radial-gradient(120% 90% at 50% 20%, color-mix(in srgb, var(--pad-c) 22%, #3A2752), #1A0F28 80%);
   color: var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  box-shadow: 0 4px 0 rgba(0,0,0,.45), inset 0 0 18px color-mix(in srgb, var(--pad-c) 24%, transparent);
-  transition: transform .08s ease, box-shadow .12s ease, background .12s ease;
+  box-shadow: 0 4px 0 #0E0718, inset 0 2px 0 rgba(255,255,255,.14), inset 0 -6px 12px rgba(0,0,0,.35), 0 0 10px color-mix(in srgb, var(--pad-c) 25%, transparent);
+  transition: transform .07s ease, box-shadow .1s ease, background .1s ease;
 }
+.synth-pad:disabled { opacity: 1; }
 .synth-pad .pad-num {
   position: absolute; top: 6px; left: 8px;
-  font-family: "Nunito", sans-serif; font-size: 12px; font-weight: 800;
-  color: var(--pad-c); opacity: .85;
+  font-family: "Nunito", sans-serif; font-size: 11px; font-weight: 800;
+  color: var(--pad-c); opacity: .8;
 }
-.synth-pad .pad-icon { font-size: 22px; line-height: 1; }
-.synth-pad .pad-lbl { font-family: "Bungee", sans-serif; font-size: 12px; letter-spacing: .04em; color: var(--ink); }
+.synth-pad .pad-icon { width: 30px; height: 30px; color: var(--pad-c); filter: drop-shadow(0 0 4px var(--pad-c)); }
+.synth-pad .pad-lbl { font-family: "Bungee", sans-serif; font-size: 11px; letter-spacing: .04em; color: var(--ink); }
 .synth-pad.lit, .synth-pad:active:not(:disabled) {
-  background: var(--pad-c);
-  color: #11091A;
-  transform: translateY(2px) scale(.97);
-  box-shadow: 0 0 26px var(--pad-c), inset 0 0 12px rgba(255,255,255,.55);
+  transform: translateY(2px);
+  background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--pad-c) 85%, #fff), var(--pad-c) 60%, color-mix(in srgb, var(--pad-c) 60%, #000));
+  box-shadow: 0 2px 0 #0E0718, 0 0 26px var(--pad-c), inset 0 0 12px rgba(255,255,255,.5);
 }
+.synth-pad.lit .pad-icon, .synth-pad:active:not(:disabled) .pad-icon { color: #11091A; filter: none; }
 .synth-pad.lit .pad-lbl, .synth-pad.lit .pad-num,
-.synth-pad:active:not(:disabled) .pad-lbl, .synth-pad:active:not(:disabled) .pad-num {
-  color: #11091A;
-}
+.synth-pad:active:not(:disabled) .pad-lbl, .synth-pad:active:not(:disabled) .pad-num { color: #11091A; }
+.synth-pad .ripple { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 3px solid var(--pad-c); pointer-events: none; animation: ripple .55s ease-out forwards; }
+@keyframes ripple { from { transform: scale(.4); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+/* miss: the wrong pad red, the right one green */
+.synth-pad.wrong { --pad-c: #FF3B6B; background: #FF3B6B; box-shadow: 0 0 30px #FF3B6B; animation: nope .3s linear 2; }
+.synth-pad.right { --pad-c: #3DFF8B; background: #3DFF8B; box-shadow: 0 0 30px #3DFF8B; }
+.synth-pad.wrong .pad-icon, .synth-pad.right .pad-icon, .synth-pad.wrong .pad-lbl, .synth-pad.right .pad-lbl, .synth-pad.wrong .pad-num, .synth-pad.right .pad-num { color: #11091A; filter: none; }
+.synth-pad .tag { position: absolute; bottom: 4px; right: 6px; font: 900 10px "Nunito", sans-serif; color: #11091A; letter-spacing: .06em; }
+@keyframes nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.synth-pad.gold { --pad-c: #FFB800; background: radial-gradient(120% 100% at 50% 30%, #FFE08A, #FFB800 55%, #B37F00); box-shadow: 0 0 34px #FFB800; }
+.synth-pad.gold .pad-icon, .synth-pad.gold .pad-lbl, .synth-pad.gold .pad-num { color: #11091A; filter: none; }
+.synth-pad:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 .roster { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
 .p-chip {
@@ -268,8 +292,15 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
 }
 .miss-card {
   padding: 12px; border-radius: 12px; text-align: center;
-  background: var(--bg-deep); border: 1.5px solid var(--line);
+  background: var(--bg-deep); border: 2px solid var(--line);
 }
+.miss-card svg { width: 40px; height: 40px; display: block; margin: 6px auto; filter: drop-shadow(0 0 5px currentColor); }
+.miss-card.ok { border-color: #3DFF8B; box-shadow: 0 0 14px rgba(61,255,139,.3); }
+.miss-card.bad { border-color: #FF3B6B; box-shadow: 0 0 14px rgba(255,59,107,.3); }
+.screen-enter { animation: rise .3s ease-out both; }
+.screen-enter:has(#btnStart), .screen-enter:has(#btnPreview) { animation-name: fadein; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fadein { from { opacity: 0; } }
 
 /* Sheets */
 .sheet-bg {
@@ -310,7 +341,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   <span class="pill" id="phasePill">Pocket Synth</span>
   <div class="top-actions">
     <button class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
-    <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings"></button>
   </div>
 </header>
 
@@ -346,6 +377,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
+      <div><strong>Vibration</strong><div class="small muted">A tiny tap on every pad press</div></div>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="set-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Respects system setting by default</div></div>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -360,19 +395,30 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
 
   const SAVE_KEY = "partygames.beat.v1";
   const PHASES = ["listen", "echo", "miss", "over"];
+  const ic = d => `<svg class="pad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const PADS = [
-    { id: 0, name: "KICK", icon: "🥁", color: "#FF3B6B" },
-    { id: 1, name: "SNARE", icon: "⚡", color: "#FFB800" },
-    { id: 2, name: "HI-HAT", icon: "✨", color: "#00F5D4" },
-    { id: 3, name: "SYNTH C", icon: "🎹", color: "#9B5DE5" },
-    { id: 4, name: "SYNTH E", icon: "🎵", color: "#00BBF9" },
-    { id: 5, name: "SYNTH G", icon: "🌟", color: "#7AE582" }
+    { id: 0, name: "KICK", icon: ic('<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M4 12.5l3 1.5M20 12.5l-3 1.5M9 15.5l3-3 3 3"/><path d="M9 3l3 5M17 2l-3 6"/>'), color: "#FF3B6B" },
+    { id: 1, name: "SNARE", icon: ic('<path d="M13.5 2L5 13.5h6L9.5 22 19 9.5h-6.2z"/>'), color: "#FFB800" },
+    { id: 2, name: "HI-HAT", icon: ic('<path d="M11 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15c.3 1.6 1.1 2.4 2.7 2.7-1.6.3-2.4 1.1-2.7 2.7-.3-1.6-1.1-2.4-2.7-2.7 1.6-.3 2.4-1.1 2.7-2.7z"/>'), color: "#00F5D4" },
+    { id: 3, name: "SYNTH C", icon: ic('<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M7 5v14M12 5v14M17 5v14"/><path d="M5.2 5v7h3.4V5M14.6 5v7h-0.1h3.5V5" fill="currentColor" stroke-width="1"/>'), color: "#9B5DE5" },
+    { id: 4, name: "SYNTH E", icon: ic('<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="15" r="2.6"/><path d="M9 9l10-2"/>'), color: "#00BBF9" },
+    { id: 5, name: "SYNTH G", icon: ic('<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/>'), color: "#7AE582" }
+  ];
+  // a little waveform per pad for the LCD blip
+  const WAVES = [
+    "M0 10 Q8 -6 16 10 T32 10 T48 10 T64 10",
+    "M0 10 L4 3 L7 16 L11 5 L14 14 L18 7 L22 13 L27 9 L33 11 L40 10 L64 10",
+    "M0 10 L2 6 L3 14 L5 7 L6 13 L8 8 L9 12 L11 9 L12 11 L14 10 L64 10",
+    "M0 15 V5 H8 V15 H16 V5 H24 V15 H32 V5 H40 V15 H48 V5 H56 V15 H64",
+    "M0 15 L10 5 V15 L20 5 V15 L30 5 V15 L40 5 V15 L50 5 V15 L60 5 V15",
+    "M0 10 L5 4 L10 16 L15 4 L20 16 L25 4 L30 16 L35 4 L40 16 L45 4 L50 16 L55 4 L60 16 L64 10"
   ];
 
   const $app = document.getElementById("app");
@@ -388,7 +434,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let fixtureMode = false;
   let fixturePhase = null;
   let fixtureData = null;
-  let prefs = { sound: true, reducedMotion: false };
+  const PREF_KEY = "partygames.beat.prefs";
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
+  let busy = false, fxTimer = null, lastKey = "";
   let playbackTimers = [];
   let isPlayingBack = false;
 
@@ -501,6 +556,33 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
   }
 
+  // a wrong pad flashes red beside the right one in green; a new beat glows gold and the step bar grows; then the next screen
+  function showFx(events) {
+    const miss = (events || []).find(e => e.type === "padMissed"), ext = (events || []).find(e => e.type === "beatExtended");
+    if (!miss && !ext) return false;
+    busy = true;
+    $app.querySelectorAll(".synth-pad").forEach(b => b.disabled = true);
+    const pad = i => $app.querySelector(`.synth-pad[data-pad="${i}"]`);
+    let wait;
+    if (miss) {
+      playMissBuzz(); KIT.buzz([60, 40, 60]);
+      const w = pad(miss.actual), r = pad(miss.expected);
+      if (r) { r.classList.add("right"); r.insertAdjacentHTML("beforeend", '<span class="tag">RIGHT</span>'); }
+      if (w && miss.actual !== miss.expected) { w.classList.remove("lit"); w.classList.add("wrong"); w.insertAdjacentHTML("beforeend", '<span class="tag">YOURS</span>'); }
+      const lcd = document.getElementById("lcdMain"); if (lcd) lcd.textContent = "WRONG PAD!";
+      wait = 900;
+    } else {
+      playExtendChime(); KIT.buzz(15);
+      const g = pad(ext.pad); if (g) g.classList.add("gold");
+      const bar = $app.querySelector(".stepbar .extend"); if (bar) { bar.classList.remove("extend", "ready"); bar.classList.add("grow"); }
+      const lcd = document.getElementById("lcdMain"); if (lcd) lcd.textContent = `${ext.newLength}-STEP GROOVE!`;
+      wait = 650;
+    }
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(() => { busy = false; render(); }, KIT.reduced() ? Math.min(wait, 500) : wait);
+    return true;
+  }
+
   function stopPlayback() {
     playbackTimers.forEach(clearTimeout);
     playbackTimers = [];
@@ -510,6 +592,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function flashPad(padIdx, durationMs) {
     const el = $app.querySelector(`.synth-pad[data-pad="${padIdx}"]`);
     if (!el) return;
+    if (!KIT.reduced()) { const r = document.createElement("span"); r.className = "ripple"; el.appendChild(r); setTimeout(() => r.remove(), 600); }
+    const w = $app.querySelector(".wave");
+    if (w) { w.querySelector("path").setAttribute("d", WAVES[padIdx] || WAVES[0]); w.classList.remove("blip"); void w.getBoundingClientRect(); w.classList.add("blip"); }
     el.classList.add("lit");
     const tid = setTimeout(() => el.classList.remove("lit"), durationMs || 220);
     playbackTimers.push(tid);
@@ -519,7 +604,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     stopPlayback();
     isPlayingBack = true;
     const stepMs = Math.max(260, Math.round(60000 / (bpm || 120)));
-    const leds = $app.querySelectorAll(".led[data-step]");
+    const leds = $app.querySelectorAll(".stepbar i[data-step]");
+    const pwr = $app.querySelector(".pwr i");
+    if (pwr) pwr.classList.add("blink");
     seq.forEach((padIdx, i) => {
       const tid = setTimeout(() => {
         leds.forEach(l => l.classList.remove("playing"));
@@ -531,6 +618,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
     const endTid = setTimeout(() => {
       leds.forEach(l => l.classList.remove("playing"));
+      if (pwr) pwr.classList.remove("blink");
       isPlayingBack = false;
       if (onDone) onDone();
     }, seq.length * stepMs + 220);
@@ -550,7 +638,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearLocal() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
 
   function getActiveView() {
@@ -577,14 +665,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             fixtureData = { ...fixtureData, progress: prog + 1 };
             render();
           } else {
-            playMissBuzz();
+            showFx([{ type: "padMissed", expected: seq[prog], actual: action.pad }]);
+            clearTimeout(fxTimer);
+            fxTimer = setTimeout(() => { busy = false; render(); }, KIT.reduced() ? 400 : 900);
             fixtureData = {
               ...fixtureData,
               phase: "miss",
               lastMiss: { player: fixtureData.turn || 0, expected: seq[prog], actual: action.pad, eliminatedNow: true }
             };
             fixturePhase = "miss";
-            render();
           }
         } else {
           playExtendChime();
@@ -611,11 +700,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try {
       const events = game.act(p, action);
       saveLocal();
-      (events || []).forEach(ev => {
-        if (ev.type === "beatExtended") playExtendChime();
-        if (ev.type === "padMissed") playMissBuzz();
-      });
-      render();
+      if (!showFx(events)) render();
     } catch (e) {
       showErr(e && e.message ? e.message : "Action not allowed right now.");
     }
@@ -648,6 +733,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     document.getElementById("btnExitFix").onclick = () => { stopPlayback(); fixtureMode = false; fixtureData = null; render(); };
   }
 
+  const waveSvg = `<svg class="wave" viewBox="0 0 64 20" aria-hidden="true"><path d="M0 10 H64"/></svg>`;
+  const sideKit = `<div class="side-kit" aria-hidden="true"><div class="pwr"><i></i>PWR</div><div class="grille"></div></div>`;
   function padGridHtml(disabled) {
     return `
       <div class="pad-grid">
@@ -674,8 +761,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="chassis-top">
           <div class="lcd">
             <div class="lcd-label">SOUNDCHECK · TAP ANY PAD</div>
-            <div class="lcd-main" id="jamLcd">READY TO JAM</div>
+            <div class="lcd-row"><div class="lcd-main" id="jamLcd">READY TO JAM</div>${waveSvg}</div>
           </div>
+          ${sideKit}
         </div>
         ${padGridHtml(false)}
       </div>
@@ -725,7 +813,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.querySelectorAll(".synth-pad").forEach(btn => {
       btn.onclick = () => {
         const id = +btn.dataset.pad;
-        playPadSound(id);
+        playPadSound(id); KIT.buzz(8);
         flashPad(id, 180);
         const lcd = document.getElementById("jamLcd");
         if (lcd) lcd.textContent = `PAD 0${id + 1} · ${PADS[id].name}`;
@@ -753,6 +841,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function renderView(v) {
     stopPlayback();
+    clearTimeout(fxTimer); busy = false;
     const pCount = (v.lives || names).length;
     const pname = i => (game ? game.names[i] : names[i]) || ("Player " + (i + 1));
     const seq = v.sequence || [];
@@ -779,7 +868,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ? (extending ? "SEQUENCE MATCHED · ADD 1 NEW PAD!" : `ECHOING ${prog}/${seq.length} · ${pname(active).toUpperCase()}`)
         : `LISTEN CLOSELY · ${pname(active).toUpperCase()}'S TURN`;
       const lcdMain = isEcho
-        ? (extending ? "TAP +1 NEW PAD" : `STEP ${prog + 1} OF ${seq.length}`)
+        ? (extending ? "TAP +1 NEW PAD" : `STEP ${prog + 1}/${seq.length}`)
         : `${seq.length}-STEP GROOVE`;
 
       $app.innerHTML = `
@@ -788,15 +877,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="chassis-top">
             <div class="lcd">
               <div class="lcd-label">${esc(lcdSub)}</div>
-              <div class="lcd-main" id="lcdMain">${esc(lcdMain)}</div>
+              <div class="lcd-row"><div class="lcd-main" id="lcdMain">${esc(lcdMain)}</div>${waveSvg}</div>
+              <div class="stepbar" role="img" aria-label="Step ${Math.min(prog, seq.length)} of ${seq.length}">
+                ${seq.map((_, i) => `<i class="${isEcho && i < prog ? "done" : ""}" data-step="${i}"></i>`).join("")}<i class="extend ${extending ? "ready" : ""}"></i>
+              </div>
             </div>
-            ${!isEcho ? `<button class="ghost" id="btnReplay" style="padding:8px 12px;font-size:12px">▶ Play</button>` : ""}
+            ${sideKit}
           </div>
-
-          <div class="step-leds" aria-label="Beat progress">
-            ${seq.map((_, i) => `<span class="led ${isEcho && i < prog ? "done" : ""}" data-step="${i}"></span>`).join("")}
-            <span class="led extend ${extending ? "ready" : ""}" title="Add +1 new pad"></span>
-          </div>
+          ${!isEcho ? `<button class="ghost" id="btnReplay" style="width:100%;margin:-4px 0 12px">▶ Play the beat</button>` : ""}
 
           ${padGridHtml(!isEcho || !mine)}
         </div>
@@ -816,8 +904,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       } else if (mine) {
         $app.querySelectorAll(".synth-pad").forEach(btn => {
           btn.onclick = () => {
+            if (busy) return;
             const padId = +btn.dataset.pad;
-            playPadSound(padId);
+            playPadSound(padId); KIT.buzz(8);
             flashPad(padId, 160);
             doAct(active, { type: "tap", pad: padId });
           };
@@ -838,14 +927,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <p class="small muted" style="margin:0">${m.eliminatedNow ? "Out of lives — eliminated from the jam!" : "Lost 1 life — still in the groove!"}</p>
 
           <div class="miss-box">
-            <div class="miss-card" style="border-color:${expPad.color}">
-              <div class="small muted">Expected</div>
-              <div style="font-size:28px;margin:4px 0">${expPad.icon}</div>
+            <div class="miss-card ok">
+              <div class="small muted">Right pad</div>
+              <span style="color:${expPad.color}">${expPad.icon}</span>
               <div class="synth-font" style="color:${expPad.color};font-size:13px">${expPad.name}</div>
             </div>
-            <div class="miss-card" style="border-color:${actPad.color}">
+            <div class="miss-card bad">
               <div class="small muted">Tapped</div>
-              <div style="font-size:28px;margin:4px 0">${actPad.icon}</div>
+              <span style="color:${actPad.color}">${actPad.icon}</span>
               <div class="synth-font" style="color:${actPad.color};font-size:13px">${actPad.name}</div>
             </div>
           </div>
@@ -857,6 +946,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     if (v.phase === "over") {
+      if (lastKey !== "over") setTimeout(() => { const h = $app.querySelector("h2"); if (!h) return; const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, PADS.map(p => p.color), { count: 120 }); playExtendChime(); }, 120);
       $app.innerHTML = `
         <div class="card center">
           <span class="pill">Synth Champion</span>
@@ -868,13 +958,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="chassis-top">
             <div class="lcd">
               <div class="lcd-label">WINNING GROOVE · ${seq.length} STEPS</div>
-              <div class="lcd-main">PRESS PLAY TO HEAR IT</div>
+              <div class="lcd-row"><div class="lcd-main">PRESS PLAY</div>${waveSvg}</div>
+              <div class="stepbar">${seq.map((_, i) => `<i class="done" data-step="${i}"></i>`).join("")}</div>
             </div>
-            <button class="ghost" id="btnPlayWin" style="padding:8px 12px;font-size:12px">▶ Play</button>
+            ${sideKit}
           </div>
-          <div class="step-leds">
-            ${seq.map((_, i) => `<span class="led done" data-step="${i}"></span>`).join("")}
-          </div>
+          <button class="ghost" id="btnPlayWin" style="width:100%;margin:-4px 0 12px">▶ Play the winning beat</button>
           ${padGridHtml(true)}
         </div>
 
@@ -892,8 +981,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render() {
     renderFixtureBar();
     const v = getActiveView();
+    const key = v ? (v.phase === "over" ? "over" : v.phase + (v.sequence || []).length + ":" + v.turn) : "setup";
     if (!v) renderSetup();
     else renderView(v);
+    if (key !== lastKey) KIT.enter($app);
+    lastKey = key;
   }
 
   // Sheets
@@ -903,16 +995,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
-  document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; e.target.textContent = prefs.sound ? "On" : "Off"; };
+  document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; syncPrefs(); e.target.textContent = prefs.sound ? "On" : "Off"; };
+  document.getElementById("toggleVibrate").onclick = e => { prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12); e.target.textContent = prefs.vibrate ? "On" : "Off"; };
   document.getElementById("toggleMotion").onclick = e => {
-    prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    prefs.reducedMotion = !prefs.reducedMotion; syncPrefs();
     e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-bg.open").forEach(bg => bg.classList.remove("open")); });
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
   document.getElementById("btnRestart").onclick = () => {
     if (inGameRoom()) { closeSheet("settingsSheet"); game.restart(); return; }
     stopPlayback(); clearLocal(); game = null; fixtureMode = false; fixtureData = null;
@@ -931,8 +1026,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "beat" && window.RoomShell &&
     RoomShell.boot("beat", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => {
-      (ev || []).forEach(e => { if (e.player !== g.me) { if (e.type === "padHit") { playPadSound(e.pad); } if (e.type === "beatExtended") playExtendChime(); if (e.type === "padMissed") playMissBuzz(); } else if (e.type === "padMissed") playMissBuzz(); else if (e.type === "beatExtended") playExtendChime(); });
-      render(); }); render(); });
+      if (!showFx(ev)) { render(); (ev || []).forEach(e => { if (e.player !== g.me && e.type === "padHit") { playPadSound(e.pad); flashPad(e.pad, 160); } }); } }); render(); });
   if (!inRoom) render();
 })();
 </script>

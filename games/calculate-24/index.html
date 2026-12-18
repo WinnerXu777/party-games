@@ -19,93 +19,141 @@
     --wob2:18px 255px 18px 225px/225px 18px 255px 18px;
   }
   *{box-sizing:border-box}
-  html,body{margin:0; min-height:100%}
+  /* the paper lives on the page itself, as a 36 px tile, so the lines run the full height with no seam */
+  html{margin:0; min-height:100%; overflow-x:clip;
+    background:var(--paper) linear-gradient(180deg,transparent 0 35px,var(--line) 35px 36px) 0 20px/100% 36px repeat}
   body{
-    font:400 19px/1.35 var(--ui); color:var(--pencil); min-height:100vh; min-height:100dvh;
-    background:var(--paper) repeating-linear-gradient(180deg,transparent 0 35px,var(--line) 35px 36px);
-    background-position:0 20px; padding:20px 16px 56px 46px; display:flex; justify-content:center; position:relative;
+    margin:0; font:400 19px/1.35 var(--ui); color:var(--pencil); min-height:100vh; min-height:100dvh;
+    padding:12px 14px 40px 46px; display:flex; justify-content:center; position:relative; overflow-x:clip;
   }
-  body::before{content:""; position:fixed; left:30px; top:0; bottom:0; width:2px; background:var(--margin); opacity:.85}
+  body::before{content:""; position:fixed; left:30px; top:0; bottom:0; width:2px; background:var(--margin); opacity:.85; z-index:0}
   body::after{content:""; position:fixed; left:-9px; top:0; bottom:0; width:26px; pointer-events:none;
     background:radial-gradient(circle at 13px 22%, #E6ECF5 0 9px, transparent 10px), radial-gradient(circle at 13px 50%, #E6ECF5 0 9px, transparent 10px), radial-gradient(circle at 13px 78%, #E6ECF5 0 9px, transparent 10px)}
-  main{width:100%; max-width:620px; display:flex; flex-direction:column; gap:20px; position:relative}
-  button{font:inherit; color:inherit; cursor:pointer}
+  /* paper grain and a faint coffee ring, fixed behind everything */
+  .grain{position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .coffee{position:fixed; right:-38px; bottom:-30px; width:170px; height:170px; pointer-events:none; z-index:0; opacity:.5}
+  main{width:100%; max-width:560px; display:flex; flex-direction:column; gap:10px; position:relative; z-index:1}
+  button{font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent}
   button:focus-visible,a:focus-visible{outline:3px solid var(--blue); outline-offset:3px}
 
-  .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px}
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:8px}
+  .topbar .right{display:flex; gap:8px; align-items:center}
   .back{font:700 22px var(--hand); color:var(--blue); text-decoration:none; border:2px solid var(--blue); border-radius:var(--wob); padding:2px 16px 4px; min-height:44px; display:inline-flex; align-items:center; background:var(--paper)}
   .back:hover{background:var(--hi)}
-  .btn{border:2px solid var(--blue); border-radius:var(--wob); background:var(--paper); color:var(--blue); padding:6px 20px 8px; font:400 19px var(--ui); transition:background .12s, transform .1s}
+  .btn{border:2px solid var(--blue); border-radius:var(--wob); background:var(--paper); color:var(--blue); padding:6px 16px 8px; min-height:44px; font:400 19px var(--ui); transition:background .12s, transform .1s}
   .btn:hover{background:#EEF3FF}
   .btn:active{transform:scale(.97) rotate(-1deg)}
   .btn:disabled{opacity:.4; cursor:default}
   .btn.primary{background:var(--blue); color:#fff; box-shadow:2px 3px 0 var(--blue-soft)}
   .btn.primary:hover{background:#3C6BE6}
+  .icon{width:44px; padding:0; display:inline-grid; place-items:center}
 
-  header{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap}
-  h1{font:700 clamp(44px,11vw,66px)/.9 var(--hand); margin:0; color:var(--blue); transform:rotate(-1.5deg); transform-origin:left bottom}
+  header{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  h1{font:700 clamp(36px,10vw,58px)/.9 var(--hand); margin:0; color:var(--blue); transform:rotate(-1.5deg); transform-origin:left bottom; white-space:nowrap}
   h1 span{color:var(--red); position:relative}
   h1 span::after{content:""; position:absolute; inset:-4px -8px -2px; border:3px solid var(--red); border-radius:50%/55%; transform:rotate(-4deg)}
-  .sub{color:var(--soft); margin-top:8px}
-  .stats{display:flex; gap:4px; border:2px solid var(--blue); border-radius:var(--wob2); padding:4px 8px; background:var(--paper)}
-  .stat{text-align:center; padding:0 10px}
-  .stat b{display:block; font:700 30px/1 var(--hand); color:var(--blue)}
-  .stat small{color:var(--soft); font-size:14px}
+  .sub{color:var(--soft); font-size:16px; margin-top:-4px}
+  .stats{display:flex; gap:0; border:2px solid var(--blue); border-radius:var(--wob2); padding:2px 4px; background:var(--paper); flex:none}
+  .stat{text-align:center; padding:0 6px}
+  .stat b{display:block; font:700 24px/1 var(--hand); color:var(--blue); font-variant-numeric:tabular-nums}
+  .stat small{color:var(--soft); font-size:12px}
+  .stat b.bump{animation:bump .5s ease}
+  @keyframes bump{40%{transform:scale(1.5) rotate(-6deg); color:var(--red)}}
 
-  .target{display:flex; align-items:baseline; justify-content:center; gap:10px; font:500 26px var(--hand); color:var(--pencil)}
-  .target b{font:700 44px var(--hand); color:var(--red)}
-  .timer{font:700 26px var(--hand); font-variant-numeric:tabular-nums; color:var(--blue)}
+  .target{display:flex; align-items:baseline; justify-content:center; gap:8px; font:500 24px var(--hand); color:var(--pencil)}
+  .target b{font:700 36px var(--hand); color:var(--red)}
+  .timer{font:700 24px var(--hand); font-variant-numeric:tabular-nums; color:var(--blue)}
 
-  .table{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding-top:6px}
-  @media (max-width:480px){ .table{grid-template-columns:repeat(2,1fr)} }
+  .table{display:flex; justify-content:center; gap:10px; padding:10px 2px 0; min-height:118px; align-items:flex-start}
+  .table .card{flex:0 0 calc((100% - 30px) / 4)}
   .card{
-    position:relative; aspect-ratio:3/4; border:2.5px solid var(--blue); border-radius:var(--wob); cursor:pointer; user-select:none;
-    background:#fff repeating-linear-gradient(180deg,transparent 0 23px,var(--line) 23px 24px); background-position:0 6px;
+    position:relative; aspect-ratio:3/4; border:2.5px solid var(--blue); border-radius:var(--wob); cursor:pointer; user-select:none; padding:0;
+    background:#fff repeating-linear-gradient(180deg,transparent 0 15px,var(--line) 15px 16px); background-position:0 6px;
     color:var(--blue); display:flex; align-items:center; justify-content:center;
-    box-shadow:3px 5px 0 var(--blue-soft); transition:transform .15s, background-color .15s, box-shadow .15s;
+    box-shadow:2px 4px 0 var(--blue-soft), 2px 8px 14px rgba(75,85,99,.12); transition:transform .15s, background-color .15s, box-shadow .15s;
+    transform:rotate(var(--rot,0deg));
   }
   .card::before{content:""; position:absolute; left:0; right:0; top:22%; height:2px; background:var(--margin); opacity:.8}
-  .card:nth-child(1){transform:rotate(-2deg)} .card:nth-child(2){transform:rotate(1.3deg)} .card:nth-child(3){transform:rotate(-1deg)} .card:nth-child(4){transform:rotate(2deg)}
   .card:hover{transform:translateY(-3px) rotate(0)}
-  .card.sel{background-color:var(--hi); transform:translateY(-10px) rotate(0); box-shadow:3px 12px 0 var(--blue-soft)}
-  .card .big{font:700 clamp(64px,16vw,96px)/1 var(--hand); position:relative}
-  .card.result{background:#FFF2A8; border-color:#C99A00; color:#33290A; box-shadow:3px 5px 0 rgba(201,154,0,.25)}
+  .card.sel{background-color:var(--hi); transform:translateY(-10px) rotate(0); box-shadow:3px 14px 0 var(--blue-soft), 2px 16px 18px rgba(75,85,99,.16)}
+  .card .big{font:700 clamp(40px,12.5vw,64px)/1 var(--hand); position:relative; z-index:1}
+  .card.result{background-color:#FFF2A8; border-color:#C99A00; color:#33290A; box-shadow:2px 4px 0 rgba(201,154,0,.25), 2px 8px 14px rgba(75,85,99,.12)}
   .card.result::before{display:none}
-  .card.result::after{content:""; position:absolute; right:-2px; bottom:-2px; width:26px; height:26px; background:linear-gradient(135deg,#F0DE86 50%,var(--paper) 50%); border-top-left-radius:6px}
-  .table .card:only-child{grid-column:1/-1; justify-self:center; width:min(48%,200px)}
-  .card.pop{animation:pop .3s ease}
+  .card.result.sel{background-color:#FFE680}
+  .dog{position:absolute; top:-2.5px; right:-2.5px; width:18px; height:18px; background:linear-gradient(225deg,var(--paper) 50%,#DCE6F5 50%); border-bottom-left-radius:4px; box-shadow:-1px 1px 2px rgba(75,85,99,.2)}
+  .table .card:only-child{flex-basis:min(34%,150px)}
   .frac{display:inline-flex; flex-direction:column; align-items:center; font-size:.6em; line-height:1}
   .frac i{display:block; width:100%; height:3px; background:currentColor; margin:3px 0; border-radius:2px}
-  @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  /* ink circles round the picked card and operator */
+  .ring{position:absolute; inset:-10%; width:120%; height:120%; pointer-events:none; overflow:visible; z-index:2}
+  .ring path{fill:none; stroke:var(--blue); stroke-width:3.2; stroke-linecap:round; stroke-dasharray:330; stroke-dashoffset:330; animation:draw .35s ease-out forwards}
+  .ring.red{inset:-3%; width:106%; height:106%}
+  .ring.red path{stroke:var(--red); stroke-width:3}
+  .ring.still path{animation:none; stroke-dashoffset:0}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  /* merging: the second card slides onto the first, both squash, the result is written in */
+  .card.slide{transition:transform .22s ease-in; z-index:3}
+  .card.squash{animation:squash .26s ease-out}
+  @keyframes squash{50%{transform:scale(1.1,.86) rotate(0)}}
+  .card.written .big{animation:writeIn .45s ease-out both}
+  @keyframes writeIn{from{clip-path:inset(0 100% 0 0); transform:rotate(-4deg)}to{clip-path:inset(0 0 0 0)}}
+  .card.written{animation:land .3s ease-out}
+  @keyframes land{0%{transform:scale(1.12,.9)}100%{transform:rotate(var(--rot,0deg))}}
+  .ball{position:fixed; width:34px; height:34px; z-index:20; pointer-events:none; animation:toss .7s cubic-bezier(.3,.1,.6,1) forwards}
+  @keyframes toss{0%{transform:translate(0,0) rotate(0) scale(.6)}30%{transform:translate(calc(var(--bx)*.35),-70px) rotate(200deg) scale(1)}100%{transform:translate(var(--bx),var(--by)) rotate(620deg) scale(.8); opacity:.2}}
+  .xmark{position:absolute; inset:8%; width:84%; height:84%; z-index:3; pointer-events:none; animation:fadeX 1.6s ease forwards}
+  .xmark path{fill:none; stroke:var(--red); stroke-width:7; stroke-linecap:round; stroke-dasharray:90; stroke-dashoffset:90; animation:draw .25s ease-out forwards}
+  .xmark path + path{animation-delay:.18s}
+  @keyframes fadeX{70%{opacity:1}100%{opacity:0}}
+  .tick{position:absolute; right:-14px; top:-22px; width:48px; height:48px; z-index:3; pointer-events:none; overflow:visible}
+  .tick path{fill:none; stroke:var(--red); stroke-width:6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:90; stroke-dashoffset:90; animation:draw .4s ease-out .5s forwards}
   @keyframes shake{0%,100%{translate:0}25%{translate:-8px}75%{translate:8px}}
-  .shake{animation:shake .3s}
+  .shake{animation:shake .3s 2}
 
-  .ops{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; max-width:420px; width:100%; margin:0 auto}
-  .op{aspect-ratio:1.25; border:2.5px solid var(--blue); border-radius:50%/60%; background:var(--paper); color:var(--blue); font:700 44px/1 var(--hand); padding:0 0 4px; transition:background .12s, transform .1s}
+  .ops{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; max-width:380px; width:100%; margin:4px auto 0}
+  .op{position:relative; min-height:52px; border:2.5px solid var(--blue); border-radius:50%/60%; background:var(--paper); color:var(--blue); font:700 38px/1 var(--hand); padding:0 0 4px; transition:background .12s, transform .1s}
   .op:hover{background:#EEF3FF}
   .op:active{transform:scale(.94)}
   .op.sel{background:var(--hi); transform:rotate(-4deg) scale(1.06)}
+  .tools{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .tools .btn{padding:4px 6px 6px; font-size:17px}
 
-  .msg{min-height:34px; text-align:center; font:700 28px/1.15 var(--hand)}
-  .msg.win{color:var(--red); font-size:40px; text-decoration:underline wavy var(--red) 2px; text-underline-offset:6px}
+  .now{min-height:40px; text-align:center; font:700 32px/40px var(--hand); color:var(--blue); font-variant-numeric:tabular-nums}
+  .now .q{color:var(--soft)}
+  .now .pend{display:inline-block; width:22px; border-bottom:3px dotted var(--soft); margin:0 4px; animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .msg{min-height:30px; text-align:center; font:700 26px/1.15 var(--hand)}
+  .msg.win{color:var(--red); font-size:36px; text-decoration:underline wavy var(--red) 2px; text-underline-offset:6px}
   .msg.bad{color:var(--bad)}
   .msg.info{color:var(--pencil); font-weight:500}
-  .log{min-height:96px; padding:6px 4px; display:flex; flex-direction:column; font:500 27px/36px var(--hand); font-variant-numeric:tabular-nums; color:var(--pencil)}
+  .log{padding:0 4px; display:flex; flex-direction:column; align-items:center; font:500 24px/30px var(--hand); font-variant-numeric:tabular-nums; color:var(--pencil)}
   .log .hint{color:var(--soft)}
   .log .step b{color:var(--blue)}
-  .actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:center}
-  .keys{text-align:center; color:var(--soft); font-size:15px}
+  .log .step.fresh{animation:writeIn .4s ease-out both}
+  .keys{text-align:center; color:var(--soft); font-size:15px; margin-top:8px}
+  @media (pointer:coarse){ .keys{display:none} }
   kbd{border:1.5px solid var(--line); border-radius:5px; padding:0 6px; font:inherit; background:#fff}
+  /* settings sheet */
+  .kit-sheet{position:fixed; inset:0; z-index:50; display:grid; place-items:end center; background:rgba(75,85,99,.45)}
+  .kit-sheet[hidden]{display:none}
+  .kit-card{width:min(480px,100%); background:var(--paper) linear-gradient(180deg,transparent 0 35px,var(--line) 35px 36px) 0 8px/100% 36px; border:2.5px solid var(--blue); border-bottom:0; border-radius:18px 18px 0 0; padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+  .kit-card h2{margin:0 0 6px; font:700 34px var(--hand); color:var(--blue)}
+  .kit-row{display:flex; align-items:center; justify-content:space-between; min-height:54px; font-size:20px}
+  .kit-tog{min-width:76px; min-height:44px; border:2px solid var(--blue); border-radius:var(--wob); background:var(--paper); color:var(--blue)}
+  .kit-tog[aria-pressed="true"]{background:var(--blue); color:#fff}
+  .kit-close{width:100%; min-height:44px; margin-top:10px; border:2px solid var(--blue); border-radius:var(--wob); background:var(--paper); color:var(--blue)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 </style>
 </head>
 <body>
+<div class="grain" aria-hidden="true"></div>
+<svg class="coffee" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="62" fill="none" stroke="#C9A27A" stroke-width="7" opacity=".35"/><path d="M30 70 A58 58 0 0 1 120 34" fill="none" stroke="#B8875A" stroke-width="3" opacity=".35"/><circle cx="85" cy="85" r="56" fill="none" stroke="#C9A27A" stroke-width="2" opacity=".25"/></svg>
 <main>
-  <div class="topbar"><a class="back" href="../../">Games</a><button class="btn primary" id="next">New puzzle</button></div>
+  <div class="topbar"><a class="back" href="../../">Games</a><div class="right"><button class="btn icon" id="btnSettings" aria-label="Settings"></button><button class="btn primary" id="next">New puzzle</button></div></div>
   <header>
     <div>
       <h1>Calculate <span>24</span></h1>
-      <div class="sub">Use all four cards, each exactly once.</div>
     </div>
     <div class="stats" aria-label="Your stats">
       <div class="stat"><b id="sSolved">0</b><small>Solved</small></div>
@@ -113,6 +161,7 @@
       <div class="stat"><b id="sBest">–</b><small>Best</small></div>
     </div>
   </header>
+  <div class="sub">Use all four cards, each exactly once.</div>
 
   <div class="target">Make <b>24</b> in <span class="timer" id="timer">0:00</span></div>
 
@@ -125,21 +174,25 @@
     <button class="op" data-op="÷" aria-label="divide">÷</button>
   </section>
 
-  <div class="msg info" id="msg" role="status" aria-live="polite"></div>
-  <section class="log" id="log" aria-label="Your steps"></section>
-
-  <div class="actions">
+  <div class="tools">
     <button class="btn" id="undo">Undo</button>
     <button class="btn" id="reset">Reset</button>
     <button class="btn" id="hint">Hint</button>
     <button class="btn" id="skip">Skip</button>
   </div>
+
+  <div class="now" id="now" aria-live="polite"></div>
+  <div class="msg info" id="msg" role="status" aria-live="polite"></div>
+  <section class="log" id="log" aria-label="Your steps"></section>
+
   <div class="keys">Pick a card, an operator, then another card. Keys: <kbd>1</kbd> to <kbd>4</kbd> pick a card, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> operators, <kbd>Backspace</kbd> undo, <kbd>Enter</kbd> new puzzle</div>
 </main>
 
+<script src="./look.js"></script>
 <script>
 (() => {
   const TARGET = 24;
+  const GAME_KEY = 'calc24.game';
 
   // ---------- exact fractions ----------
   const gcd = (a,b) => b ? gcd(b, a % b) : Math.abs(a);
@@ -182,12 +235,27 @@
 
   // ---------- state ----------
   let tiles = [], history = [], selTile = null, selOp = null;
-  let startNums = [], solution = '', t0 = 0, timerId = null, done = false, usedHelp = false, nextId = 0;
+  let startNums = [], solution = '', t0 = 0, timerId = null, done = false, usedHelp = false, nextId = 0, dog = 0;
+  let busy = false, freshStep = false, frozen = null;
   let stats = {solved: 0, streak: 0, best: null};
   const $ = id => document.getElementById(id);
+  const ROT = [-2, 1.3, -1, 2];
 
   try { Object.assign(stats, JSON.parse(localStorage.getItem('calc24') || '{}')); } catch (e) {}
   const saveStats = () => { try { localStorage.setItem('calc24', JSON.stringify(stats)); } catch (e) {} };
+  function saveGame() {
+    try {
+      localStorage.setItem(GAME_KEY, JSON.stringify({ startNums, solution, tiles, history, elapsed: frozen != null ? frozen : Date.now() - t0, done, usedHelp, nextId, dog, msg: $('msg').textContent, msgCls: $('msg').className }));
+    } catch (e) {}
+  }
+
+  // ---------- sound: pencil and paper ----------
+  KIT.load('calc24');
+  $('btnSettings').innerHTML = KIT.GEAR;
+  KIT.settings($('btnSettings'));
+  const scratch = (d = 0) => KIT.noise(.06, .05, 3200, d, 'bandpass');
+  const paper = () => { KIT.noise(.22, .06, 700, 0, 'bandpass', 2400); };
+  const crumple = () => { for (let i = 0; i < 4; i++) KIT.noise(.05, .06, 1500 + i * 500, i * .05, 'bandpass'); };
 
   const mmss = s => Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0');
   function renderStats() {
@@ -202,16 +270,18 @@
     while (!solveNums(nums));
     startNums = nums;
     solution = solveNums(nums);
-    loadPuzzle();
+    dog = Math.floor(Math.random() * 4);
+    paper();
+    loadPuzzle(true);
   }
 
-  function loadPuzzle() {
-    tiles = startNums.map(n => ({
-      id: nextId++, v: frac(n), suit: '', raw: n, result: false
+  function loadPuzzle(deal) {
+    tiles = startNums.map((n, i) => ({
+      id: nextId++, v: frac(n), suit: '', raw: n, result: false, home: i
     }));
-    history = []; selTile = null; selOp = null; done = false;
+    history = []; selTile = null; selOp = null; done = false; frozen = null;
     t0 = Date.now(); $('timer').textContent = '0:00';
-    startTimer(); setMsg('', 'info'); render();
+    startTimer(); setMsg('', 'info'); render(deal);
   }
   function startTimer() {
     stopTimer();
@@ -222,50 +292,78 @@
   function setMsg(text, cls = 'info') { const m = $('msg'); m.textContent = text; m.className = 'msg ' + cls; }
 
   // ---------- rendering ----------
+  // a wobbly ink loop drawn round whatever is picked
+  const drawn = new Set();   // loops already drawn stay drawn when the cards are redrawn
+  function inkLoop(seed, red) {
+    const still = drawn.has(seed); drawn.add(seed);
+    const r = KIT.seeded(seed), pts = [];
+    for (let k = 0; k <= 20; k++) { const a = -2.2 + k / 20 * Math.PI * 2.15, rr = 45 + (r() - .5) * 3; pts.push([50 + rr * Math.cos(a), 50 + rr * 1.02 * Math.sin(a)]); }
+    let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (let k = 1; k < pts.length - 1; k++) { const mx = (pts[k][0] + pts[k + 1][0]) / 2, my = (pts[k][1] + pts[k + 1][1]) / 2; d += ` Q${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; }
+    return `<svg class="ring${red ? ' red' : ''}${still ? ' still' : ''}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+  }
   const label = t => t.v.d === 1 ? String(t.v.n) : null;
-  function render() {
+  function render(deal) {
     const table = $('table'); table.innerHTML = '';
     tiles.forEach((t, idx) => {
       const b = document.createElement('button');
       b.className = 'card' + (t.result ? ' result' : '') +
-        (selTile === t.id ? ' sel' : '') + (t.pop ? ' pop' : '');
+        (selTile === t.id ? ' sel' : '') + (t.fresh ? ' written' : '');
       b.dataset.id = t.id;
+      b.style.setProperty('--rot', (ROT[t.home != null ? t.home : idx] || 0) + 'deg');
       b.setAttribute('aria-label', `Card ${fmt(t.v)}${selTile === t.id ? ', selected' : ''}`);
       const l = label(t);
       const face = l != null ? l :
         `<span class="frac"><span>${t.v.n}</span><i></i><span>${t.v.d}</span></span>`;
-      b.innerHTML = `<span class="big">${face}</span>`;
+      b.innerHTML = `<span class="big">${face}</span>` + (!t.result && t.home === dog ? '<span class="dog" aria-hidden="true"></span>' : '') +
+        (selTile === t.id ? inkLoop(t.id * 7 + 3) : '') +
+        (done && tiles.length === 1 && eq(t.v, frac(TARGET)) ? inkLoop(99, true) + '<svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 26 L18 38 L44 6"/></svg>' : '');
       b.addEventListener('click', () => clickTile(t.id));
+      if (deal && !KIT.reduced()) b.animate([{ transform: 'translateY(-40px) rotate(-12deg)', opacity: 0 }, { transform: `rotate(${ROT[idx]}deg)`, opacity: 1 }], { duration: 380, delay: idx * 80, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'backwards' });
       table.appendChild(b);
-      t.pop = false;
+      t.fresh = false;
     });
-    document.querySelectorAll('.op').forEach(o => o.classList.toggle('sel', o.dataset.op === selOp));
+    document.querySelectorAll('.op').forEach(o => {
+      const on = o.dataset.op === selOp;
+      o.classList.toggle('sel', on);
+      const old = o.querySelector('.ring'); if (old && !on) old.remove();
+      if (on && !old) o.insertAdjacentHTML('beforeend', inkLoop(o.dataset.op.charCodeAt(0)));
+    });
+
+    // the step being written: "13 − 5 = …"
+    if (selTile == null) [...drawn].forEach(k => { if (k !== 99) drawn.delete(k); });
+    if (!done) drawn.delete(99);
+    const A = tiles.find(t => t.id === selTile);
+    $('now').innerHTML = A ? `${fmt(A.v)} ${selOp ? selOp : '<span class="pend"></span>'} ${selOp ? '<span class="pend"></span>' : ''} <span class="q">= …</span>` : '';
 
     const log = $('log'); log.innerHTML = '';
     if (!history.length) log.innerHTML = '<div class="hint">Your steps will appear here.</div>';
-    history.forEach(h => {
-      const d = document.createElement('div'); d.className = 'step';
+    history.forEach((h, k) => {
+      const d = document.createElement('div'); d.className = 'step' + (k === history.length - 1 && freshStep ? ' fresh' : '');
       d.innerHTML = `${fmt(h.a)} ${h.o} ${fmt(h.b)} = <b>${fmt(h.r)}</b>`;
       log.appendChild(d);
     });
+    freshStep = false;
     $('undo').disabled = !history.length || done;
     $('reset').disabled = !history.length;
     $('hint').disabled = done;
     $('skip').disabled = done;
+    saveGame();
   }
 
   // ---------- actions ----------
   function clickTile(id) {
-    if (done) return;
-    if (selTile === null) { selTile = id; render(); return; }
+    if (done || busy) return;
+    if (selTile === null) { selTile = id; scratch(); KIT.buzz(6); render(); return; }
     if (selTile === id) { selTile = null; selOp = null; render(); return; }
-    if (!selOp) { selTile = id; render(); return; }
+    if (!selOp) { selTile = id; scratch(); KIT.buzz(6); render(); return; }
     combine(selTile, id, selOp);
   }
   function clickOp(o) {
-    if (done) return;
+    if (done || busy) return;
     if (selTile === null) { setMsg('Pick a card first.', 'info'); return; }
     selOp = selOp === o ? null : o;
+    scratch(); KIT.buzz(6);
     render();
   }
   function combine(aId, bId, o) {
@@ -274,66 +372,115 @@
     if (!r) {
       setMsg("Can't divide by zero.", 'bad');
       const el = document.querySelector(`[data-id="${bId}"]`); el.classList.add('shake');
-      selOp = null; setTimeout(render, 300); return;
+      KIT.tone(150, .2, 'sawtooth', .05);
+      selOp = null; setTimeout(render, 600); return;
     }
-    history.push({a: A.v, b: B.v, o, r, before: tiles.map(t => ({...t}))});
-    const idxA = tiles.indexOf(A);
-    tiles = tiles.filter(t => t !== A && t !== B);
-    tiles.splice(Math.min(idxA, tiles.length), 0, {id: nextId++, v: r, suit: '', raw: 0, result: true, pop: true});
-    selTile = null; selOp = null; setMsg('', 'info');
-    if (tiles.length === 1) finish(r);
-    render();
+    const elA = document.querySelector(`.card[data-id="${aId}"]`), elB = document.querySelector(`.card[data-id="${bId}"]`);
+    const apply2 = () => {
+      busy = false;
+      history.push({a: A.v, b: B.v, o, r, before: tiles.map(t => ({...t, fresh: false}))});
+      const idxA = tiles.indexOf(A);
+      tiles = tiles.filter(t => t !== A && t !== B);
+      tiles.splice(Math.min(idxA, tiles.length), 0, {id: nextId++, v: r, suit: '', raw: 0, result: true, fresh: true, home: A.home});
+      selTile = null; selOp = null; setMsg('', 'info'); freshStep = true;
+      scratch(); scratch(.08); scratch(.17);
+      if (tiles.length === 1) finish(r);
+      render();
+      if (tiles.length === 1 && !done) wrongFinal();
+    };
+    if (KIT.reduced() || !elA || !elB) { apply2(); return; }
+    busy = true;
+    const ra = elA.getBoundingClientRect(), rb = elB.getBoundingClientRect();
+    elB.classList.add('slide');
+    elB.style.transform = `translate(${ra.left - rb.left}px, ${ra.top - rb.top}px) scale(.92)`;
+    paper();
+    setTimeout(() => {
+      elA.classList.add('squash'); elB.classList.add('squash');
+      // the spent card leaves as a crumpled ball
+      const ball = document.createElement('div'); ball.className = 'ball';
+      ball.innerHTML = '<svg viewBox="0 0 34 34"><path d="M17 2 L27 6 L32 16 L28 28 L16 32 L5 27 L2 15 L8 5Z" fill="#fff" stroke="#2B5BD7" stroke-width="2"/><path d="M8 10 L17 16 L26 9 M17 16 L14 29 M17 16 L30 20 M5 20 L12 17" fill="none" stroke="#C9DBF3" stroke-width="1.6"/></svg>';
+      ball.style.left = (ra.left + ra.width / 2 - 17) + 'px'; ball.style.top = (ra.top + ra.height / 2 - 17) + 'px';
+      ball.style.setProperty('--bx', (innerWidth - ra.left + 30) + 'px'); ball.style.setProperty('--by', (innerHeight - ra.top + 40) + 'px');
+      document.body.appendChild(ball); setTimeout(() => ball.remove(), 750);
+      crumple();
+      setTimeout(apply2, 160);
+    }, 230);
+  }
+  function wrongFinal() {
+    const el = document.querySelector('.card');
+    if (!el) return;
+    el.classList.add('shake');
+    el.insertAdjacentHTML('beforeend', '<svg class="xmark" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 18 L80 84"/><path d="M80 16 L22 82"/></svg>');
+    KIT.tone(196, .18, 'triangle', .07); KIT.tone(147, .3, 'triangle', .07, .14);
+    KIT.buzz([40, 30, 60]);
   }
   function finish(r) {
     if (eq(r, frac(TARGET))) {
-      done = true; stopTimer();
+      done = true; stopTimer(); frozen = Date.now() - t0;
       const secs = Math.floor((Date.now() - t0) / 1000);
       if (!usedHelp) {
+        const from = {s: stats.solved, k: stats.streak};
         stats.solved++; stats.streak++;
         if (stats.best == null || secs < stats.best) stats.best = secs;
         saveStats(); renderStats();
+        [['sSolved', from.s, stats.solved], ['sStreak', from.k, stats.streak]].forEach(([id, a, b]) => {
+          const el = $(id); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+          KIT.countUp(el, a, b, 500);
+        });
       }
       setMsg(`24! Solved in ${mmss(secs)}`, 'win');
+      [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .22, 'triangle', .08, .35 + i * .09));
+      KIT.buzz([20, 40, 30]);
+      setTimeout(() => {
+        const c = document.querySelector('.card');
+        if (c) { const b = c.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top + b.height / 2, ['#2B5BD7', '#D63B3B', '#4B5563', '#FFE680'], { count: 36 }); }
+      }, 450);
     } else {
       setMsg(`That makes ${fmt(r)}, not 24. Undo or reset to try again.`, 'bad');
     }
   }
   function undo() {
-    if (!history.length || done) return;
+    if (!history.length || done || busy) return;
     const h = history.pop();
     tiles = h.before; selTile = null; selOp = null;
+    KIT.noise(.15, .05, 1200);
     setMsg('', 'info'); render();
   }
   function reset() {
-    if (!history.length) return;
+    if (!history.length || busy) return;
+    if (done) usedHelp = true;   // solving the same cards again doesn't count twice
     const keep = t0;
-    loadPuzzle();
+    loadPuzzle(true);
+    paper();
     t0 = keep; // resetting the cards doesn't reset the clock
+    saveGame();
   }
   function breakStreak() { if (!usedHelp) { stats.streak = 0; saveStats(); renderStats(); } usedHelp = true; }
   function hint() {
-    if (done) return;
+    if (done || busy) return;
     // Hint: show the first operation of a working solution, not the whole thing.
     breakStreak();
     const items = tiles.map(t => ({v: t.v, s: fmt(t.v)}));
     const sol = solve(items);
-    if (!sol) { setMsg("No way to reach 24 from here. Try Undo.", 'bad'); return; }
+    if (!sol) { setMsg("No way to reach 24 from here. Try Undo.", 'bad'); saveGame(); return; }
     // find the first inner-most operation in the solution string
     const m = sol.match(/\(([^()]+)\)/);
     setMsg('Try: ' + (m ? m[1] : sol.slice(1, -1)), 'info');
+    scratch(); saveGame();
   }
   function skip() {
-    if (done) return;
-    breakStreak(); done = true; stopTimer();
+    if (done || busy) return;
+    breakStreak(); done = true; stopTimer(); frozen = Date.now() - t0;
     setMsg(`One answer: ${solution} = 24`, 'info'); render();
   }
 
   $('ops').addEventListener('click', e => { const b = e.target.closest('.op'); if (b) clickOp(b.dataset.op); });
   $('undo').onclick = undo; $('reset').onclick = reset; $('hint').onclick = hint; $('skip').onclick = skip;
-  $('next').onclick = () => { usedHelp = false; newPuzzle(); };
+  $('next').onclick = () => { if (busy) return; usedHelp = false; newPuzzle(); };
 
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('.kit-sheet:not([hidden])')) return;
     const k = e.key;
     if (k >= '1' && k <= '4') { const t = tiles[+k - 1]; if (t) clickTile(t.id); }
     else if (k === '+') clickOp('+');
@@ -345,7 +492,21 @@
   });
 
   renderStats();
-  newPuzzle();
+  // pick up the puzzle you were on after a refresh
+  let restored = false;
+  try {
+    const g = JSON.parse(localStorage.getItem(GAME_KEY) || 'null');
+    if (g && Array.isArray(g.startNums) && g.startNums.length === 4 && Array.isArray(g.tiles) && g.tiles.length) {
+      ({ startNums, solution, tiles, history, done, usedHelp, nextId, dog } = g);
+      t0 = Date.now() - (g.elapsed || 0); frozen = done ? (g.elapsed || 0) : null;
+      $('timer').textContent = mmss(Math.floor((g.elapsed || 0) / 1000));
+      if (!done) startTimer();
+      setMsg(g.msg || '', (g.msgCls || 'msg info').replace('msg ', ''));
+      render();
+      restored = true;
+    }
+  } catch (e) {}
+  if (!restored) newPuzzle();
 })();
 </script>
 </body>

@@ -29,7 +29,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -43,7 +43,7 @@ body {
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 body::before {
@@ -446,6 +446,117 @@ label.fld { display: block; font-size: 15px; color: var(--soft); margin: 8px 0 3
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation: none !important; transition: none !important;
 }
+/* ---- look refresh: index cards, ink buzzers, handwriting pad ---- */
+html, body { overflow-x: clip; }
+.stopwatch svg { width: 22px; height: 22px; }
+.stopwatch .sw-hand { transform-origin: 12px 13.5px; animation: swHand 1s steps(12) infinite; }
+@keyframes swHand { to { transform: rotate(360deg); } }
+/* index cards */
+.cards-row { gap: 12px; padding: 6px 2px 4px; position: relative; }
+.num-card {
+  aspect-ratio: 3 / 3.7; min-height: 84px; border: 0; border-radius: 4px 4px 6px 3px;
+  background:
+    linear-gradient(180deg, transparent 0 20px, rgba(255,107,107,.7) 20px 22px, transparent 22px),
+    repeating-linear-gradient(180deg, transparent 0 15px, rgba(43,91,215,.18) 15px 16px) 0 22px / 100% calc(100% - 22px) no-repeat,
+    #FFFDF4;
+  color: var(--c-ink, var(--blue));
+  font: 700 clamp(48px, 14vw, 68px)/1 var(--hand);
+  box-shadow: 1px 2px 0 rgba(27,35,51,.08), 3px 8px 14px rgba(27,35,51,.16);
+  transform: rotate(var(--rot, 0deg));
+  transition: transform .2s cubic-bezier(.3,1.4,.5,1), opacity .2s ease;
+  padding-top: 14px;
+  text-shadow: .6px .4px 0 currentColor;
+}
+.num-card::before { content: ""; position: absolute; top: -7px; left: 50%; width: 34px; height: 14px; margin-left: -17px; background: rgba(255,232,122,.75); transform: rotate(-3deg); box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+.num-card:nth-child(odd), .num-card:nth-child(even) { transform: rotate(var(--rot, 0deg)); }
+.num-card:hover:not(:disabled) { transform: translateY(-4px) rotate(var(--rot, 0deg)); background-color: #FFFDF4; }
+.num-card:disabled:not(.used) { opacity: 1; cursor: default; }
+.num-card.used { opacity: 0; transform: translateY(-26px) rotate(calc(var(--rot, 0deg) * 4)) scale(.6); box-shadow: none; pointer-events: none; }
+.cards-row.deal .num-card { animation: dealIn .45s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes dealIn { from { opacity: 0; transform: translateY(-40px) rotate(-14deg) scale(.8); } }
+.go-stamp { position: absolute; left: 50%; top: 50%; z-index: 5; pointer-events: none; font: 700 72px/1 var(--hand); color: var(--red-deep); border: 5px solid var(--red-deep); border-radius: 14px; padding: 0 18px; background: rgba(255,255,255,.55); transform: translate(-50%,-50%) rotate(-12deg); animation: stamp .9s ease-out forwards; }
+@keyframes stamp { 0% { transform: translate(-50%,-50%) rotate(-12deg) scale(2.6); opacity: 0; } 18% { transform: translate(-50%,-50%) rotate(-12deg) scale(1); opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+/* equation strip */
+.expr-line {
+  min-height: 74px; border: 0; border-radius: 4px; padding: 6px 12px 6px 34px; position: relative;
+  background: linear-gradient(90deg, transparent 24px, rgba(255,107,107,.6) 24px 26px, transparent 26px), repeating-linear-gradient(180deg, #FFFEF6 0 31px, rgba(43,91,215,.22) 31px 32px);
+  box-shadow: 0 2px 0 rgba(27,35,51,.08), 2px 6px 12px rgba(27,35,51,.1);
+  font: 700 clamp(36px, 11vw, 48px)/1.1 var(--hand); color: var(--ink); word-break: normal; overflow-wrap: anywhere;
+}
+.expr-toks { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: .18em; }
+.expr-toks .t-num { color: var(--blue); }
+.expr-toks .t-op { color: var(--ink); }
+.expr-toks .new { animation: writeIn .28s ease-out; display: inline-block; }
+@keyframes writeIn { from { clip-path: inset(0 100% 0 0); transform: translateY(2px); } to { clip-path: inset(0 0 0 0); } }
+.caret { display: inline-block; width: 3px; height: .9em; background: var(--blue); border-radius: 2px; vertical-align: -.1em; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.expr-eq { color: var(--red); white-space: nowrap; }
+.expr-placeholder { font-size: 24px; }
+.cards-left { font: 700 18px var(--hand); color: var(--soft); text-align: right; margin: -6px 2px 8px; }
+.act-row button { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.op-key { min-height: 52px; font-size: 34px; border-radius: var(--wob); }
+.strike-box { position: relative; text-align: center; padding: 6px 0 4px; }
+.strike-eq { position: relative; display: inline-block; font: 700 clamp(34px, 10vw, 44px)/1.1 var(--hand); color: var(--ink); padding: 0 6px; }
+.strike-eq svg { position: absolute; left: -4px; right: -4px; top: 0; width: calc(100% + 8px); height: 100%; overflow: visible; }
+.strike-eq path { fill: none; stroke: var(--red-deep); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw .35s ease-out forwards; }
+.strike-eq path + path { animation-delay: .25s; }
+.strike-why { font: 700 22px var(--hand); color: var(--red-deep); margin: 4px 0 0; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.hint-note { display: inline-block; margin: 0 0 10px; padding: 4px 12px; background: #FFF3A8; font: 700 22px var(--hand); color: var(--ink); transform: rotate(-1.5deg); box-shadow: 2px 4px 8px rgba(27,35,51,.14); animation: dealIn .4s ease-out; }
+/* ink buzzers */
+.buzzers { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 4px; justify-items: center; }
+.buzz {
+  position: relative; width: 100px; height: 100px; min-height: 0; padding: 0; border: 0; border-radius: 50%;
+  background: none; box-shadow: none; color: #FFF; display: grid; place-items: center; align-content: center; gap: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.buzz:hover:not(:disabled) { background: none; }
+.buzz svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.buzz .bz-shadow { fill: rgba(27,35,51,.18); }
+.buzz .bz-fill { fill: var(--ink-c); }
+.buzz .bz-gloss { fill: rgba(255,255,255,.22); }
+.buzz .bz-line { fill: none; stroke: #1B2333; stroke-width: 2.6; stroke-linejoin: round; }
+.buzz .bz-line2 { fill: none; stroke: #1B2333; stroke-width: 1.2; opacity: .55; }
+.buzz .bz-outline { animation: inkBoil 1.6s steps(3) infinite; transform-origin: 50px 50px; }
+@keyframes inkBoil { 33% { transform: rotate(1.2deg); } 66% { transform: rotate(-.8deg) scale(1.01); } }
+.buzz > span { position: relative; z-index: 1; text-align: center; line-height: 1.05; max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.bz-name { font: 700 22px var(--hand); }
+.bz-pts { font: 700 14px var(--ui); opacity: .92; }
+.bz-state { font: 700 13px var(--ui); letter-spacing: .06em; text-transform: uppercase; }
+.buzz:active:not(:disabled) svg, .buzz.squash svg { transform: scale(1.08, .86); transition: transform .08s; }
+.buzz.squash { animation: squash .3s cubic-bezier(.3,1.6,.5,1); }
+@keyframes squash { 0% { transform: scale(1.12, .82); } 60% { transform: scale(.95, 1.06); } 100% { transform: none; } }
+.buzz:disabled { opacity: 1; }
+.buzz.dim .bz-fill { fill: #C9CED8; }
+.buzz.dim { color: #4A5262; }
+.buzz.dim > span { text-shadow: none; }
+.buzz.answering .bz-fill { fill: var(--ink-c); }
+.buzz.answering::after { content: ""; position: absolute; inset: -8px; border: 3px dashed var(--ink-c); border-radius: 50%; animation: spin 6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.buzz.locked .bz-fill { fill: #FCE3E3; }
+.buzz.locked { color: var(--red-deep); }
+.buzz.locked > span { text-shadow: none; }
+.bz-ring { fill: none; stroke: var(--red-deep); stroke-width: 5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50px 50px; transition: stroke-dashoffset 1s linear; }
+.buzz:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+/* round over: tick and rewritten score */
+.homework { border: 0; border-radius: 4px; background: repeating-linear-gradient(180deg, #FFFEF6 0 27px, rgba(43,91,215,.2) 27px 28px); box-shadow: 2px 6px 14px rgba(27,35,51,.14); transform: rotate(-.8deg); }
+.homework .sol-eq { text-decoration: none; display: inline-block; position: relative; padding-right: 48px; }
+.tick-svg { position: absolute; right: 0; top: -12px; width: 46px; height: 46px; overflow: visible; }
+.tick-svg path { fill: none; stroke: var(--red-deep); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 90; stroke-dashoffset: 90; animation: draw .45s ease-out .35s forwards; }
+.score-row { border: 0; border-bottom: 2px dashed var(--grid-bold); border-radius: 0; background: transparent; padding: 8px 6px; }
+.score-row.leader { background: rgba(255,232,122,.55); border-color: var(--grid-bold); border-radius: 6px; }
+.score-row .sw { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--ink-c); margin-right: 8px; border: 2px solid var(--ink); vertical-align: -1px; }
+.score-old { position: relative; display: inline-block; margin-right: 8px; color: var(--soft); }
+.score-old::after { content: ""; position: absolute; left: -3px; right: -3px; top: 52%; height: 3px; background: var(--red-deep); border-radius: 2px; transform: rotate(-12deg) scaleX(0); transform-origin: left; animation: strikeX .3s ease-out .5s forwards; }
+@keyframes strikeX { to { transform: rotate(-12deg) scaleX(1); } }
+.score-new { display: inline-block; color: var(--red-deep); animation: writeIn .35s ease-out .8s both; }
+.trophy { width: 84px; height: 84px; display: block; margin: 0 auto 4px; }
+.big-num.scribble { animation: scribble .5s ease-out; }
+@keyframes scribble { from { clip-path: inset(0 100% 0 0); transform: rotate(-6deg) scale(.9); } to { clip-path: inset(0 0 0 0); } }
+.screen-enter { animation: rise .3s ease-out both; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fadein { from { opacity: 0; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -498,6 +609,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     </div>
     <div class="setting-row">
       <div>
+        <strong>Vibration</strong>
+        <div class="small soft">A buzz on your buzzer, a jolt on a wrong answer</div>
+      </div>
+      <button class="paper" id="toggleVibrate">On</button>
+    </div>
+    <div class="setting-row">
+      <div>
         <strong>Reduced Motion</strong>
         <div class="small soft">Disable stopwatch pulse animations</div>
       </div>
@@ -513,6 +631,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script src="./look.js"></script>
 <script>
 (() => {
   "use strict";
@@ -522,12 +641,41 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "pg_prefs_m24_v1";
 
   // Preferences
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
   if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
+
+  // each racer writes in their own pen
+  const INKS = ["#2B5BD7", "#E0464B", "#1D8F5A", "#E8892B", "#7B4BD1", "#0E9AA7", "#D9478F", "#8A5A2B", "#5E7D1E", "#B8333F", "#3E7CC4", "#6A6F7C"];
+  const ink = i => INKS[i % INKS.length];
+  // a hand-drawn circle: a seeded wobble round the rim, so each buzzer is its own ink loop
+  function wobble(r, seed, amp) {
+    const rnd = KIT.seeded(seed), n = 14, pts = [];
+    for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, rr = r + (rnd() - .5) * amp * 2; pts.push([50 + rr * Math.cos(a), 50 + rr * Math.sin(a)]); }
+    let d = "";
+    for (let k = 0; k <= n; k++) {
+      const p0 = pts[k % n], p1 = pts[(k + 1) % n], mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+      d += k === 0 ? `M${mx.toFixed(1)} ${my.toFixed(1)}` : ` Q${p0[0].toFixed(1)} ${p0[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    return d + "Z";
+  }
+  const LOCK_C = 2 * Math.PI * 44;
+  let lockLeft = [];        // seconds of lockout left per seat (local count, the engine only says yes/no)
+  let lockTotal = 3;
+  let strike = null;        // { text, why } a wrong answer crossed out for a moment
+  let hintPair = null, goStamp = false, dealtRound = null, lastScreenKey = "";
+  let tickHandle = null;
+  function bzzt() { KIT.tone(118, .16, "sawtooth", .07); KIT.tone(236, .12, "square", .03); KIT.noise(.12, .05, 900); }
+  function penScratch(delay) { KIT.noise(.07, .035, 2600, delay || 0, "bandpass"); }
 
   // Procedural Web Audio SFX
   let audioCtx = null;
@@ -632,7 +780,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
   function hasEngine() {
     return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
@@ -653,6 +801,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       timeLeft = Math.max(0, timeLeft - 1);
       const el = document.getElementById(isCountdown ? "cdNum" : "timerVal");
       if (el) el.textContent = isCountdown ? String(Math.max(1, timeLeft)) : (timeLeft + "s");
+      if (el && isCountdown && timeLeft > 0) { el.classList.remove("scribble"); void el.offsetWidth; el.classList.add("scribble"); penScratch(); }
       const sw = document.getElementById("stopwatch");
       if (sw) sw.classList.toggle("urgent", timeLeft <= 10);
       if (timeLeft > 0 && timeLeft <= 10) sfx.tick();
@@ -661,6 +810,36 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         if (onExpire) onExpire();
       }
     }, 1000);
+  }
+
+  function stopTicks() { if (tickHandle) { clearInterval(tickHandle); tickHandle = null; } }
+  function startTicks() {
+    if (tickHandle) return;
+    tickHandle = setInterval(() => {
+      if (!game || inGameRoom() || fixtureMode || gateFor != null) { stopTicks(); return; }
+      const before = game.view(null);
+      if (before.phase !== "playing") { stopTicks(); return; }
+      let events;
+      try { events = game.act(0, { type: "tick", ms: 1000 }); } catch (e) { stopTicks(); return; }
+      lockLeft = lockLeft.map(x => Math.max(0, (x || 0) - 1));
+      saveLocal();
+      const v = game.view(null);
+      (events || []).forEach(ev => { if (ev.type === "hint") { hintPair = ev.pair; KIT.tone(880, .1, "sine", .05); render(); } });
+      if (v.phase !== "playing" || v.lockedOut.join() !== before.lockedOut.join()) { if (v.phase !== "playing") { stopTicks(); KIT.tone(196, .5, "triangle", .08); } render(); return; }
+      const tv = document.getElementById("timerVal"); if (tv) tv.textContent = v.deadline + "s";
+      const sw = document.getElementById("stopwatch"); if (sw) sw.classList.toggle("urgent", v.deadline <= 10);
+      if (v.deadline > 0 && v.deadline <= 10) sfx.tick();
+      updateLockRings(v);
+    }, 1000);
+  }
+  function updateLockRings(v) {
+    document.querySelectorAll(".buzz[data-buzz]").forEach(b => {
+      const i = +b.dataset.buzz, ring = b.querySelector(".bz-ring"), st = b.querySelector(".bz-state");
+      if (!v.lockedOut[i]) return;
+      const left = Math.max(0, lockLeft[i] || 0);
+      if (ring) ring.style.strokeDashoffset = (LOCK_C * (1 - left / lockTotal)).toFixed(1);
+      if (st) st.textContent = left > 0 ? "locked " + left : "locked";
+    });
   }
 
   function exprString() {
@@ -716,8 +895,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
     try {
+      const shown = exprDisplay();
       const events = game.act(p, action);
       saveLocal();
+      const wrong = (events || []).find(ev => ev.type === "wrongAnswer");
+      if (wrong) { strike = { text: shown || "?", why: wrong.reason || "Not 24", who: p }; setTimeout(() => { strike = null; render(); }, 1800); }
       handleEvents(events);
       if (action.type === "buzz") {
         gateFor = p;
@@ -736,10 +918,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function handleEvents(events) {
     if (!Array.isArray(events)) return;
     for (const ev of events) {
-      if (ev.type === "roundStarted") { tokens = []; sfx.buzz(); }
-      if (ev.type === "wrongAnswer") { sfx.wrong(); if (ev.reason && (!inGameRoom() || ev.player === game.me)) showErr(ev.reason); }
-      if (ev.type === "lockout") sfx.wrong();
-      if (ev.type === "roundWon" || ev.type === "gameOver") { tokens = []; sfx.win(); }
+      if (ev.type === "roundStarted") { tokens = []; hintPair = null; goStamp = true; lockLeft = []; KIT.tone(523, .1, "square", .06); KIT.tone(784, .22, "square", .06, .1); KIT.noise(.18, .08, 300, .1); }
+      if (ev.type === "wrongAnswer") { sfx.wrong(); KIT.buzz([40, 30, 90]); if (ev.reason && inGameRoom() && ev.player === game.me) showErr(ev.reason); }
+      if (ev.type === "lockout") { lockTotal = (options && options.lockoutSeconds) || 3; lockLeft[ev.player] = lockTotal; }
+      if (ev.type === "hint") hintPair = ev.pair;
+      if (ev.type === "roundWon" || ev.type === "gameOver") { tokens = []; sfx.win(); KIT.buzz([20, 40, 20]); }
     }
   }
 
@@ -833,12 +1016,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderGate(playerIdx) {
-    stopTimer();
+    stopTimer(); stopTicks();
     $pill.textContent = "Buzzed In!";
     $app.innerHTML = `
       <div class="sheet-card center" style="padding:28px 16px">
         <p class="small soft" style="text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px">Pass the keypad to</p>
-        <h2 style="font-size:clamp(34px,9vw,48px);color:var(--red);margin-bottom:8px">${esc(pname(playerIdx))}</h2>
+        <div style="display:flex;justify-content:center;margin:4px 0 6px">${buzzerHtml(playerIdx, (getActiveView().scores || [])[playerIdx] || 0, "answering", true)}</div>
+        <h2 style="font-size:clamp(34px,9vw,48px);color:${ink(playerIdx)};margin-bottom:8px">${esc(pname(playerIdx))}</h2>
         <p class="soft" style="margin:0 0 20px">You buzzed first! Tap below to open the calculator pad and enter your 24 equation.</p>
         <button class="full" id="btnUnlock">I'm ${esc(pname(playerIdx))} — Enter Equation</button>
       </div>`;
@@ -850,13 +1034,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderCountdown(v) {
+    stopTicks();
     $pill.textContent = "Get Ready";
+    penScratch();
     const startSec = v.deadline != null ? Math.ceil(v.deadline) : 3;
     const canStart = !inGameRoom() || game.me === 0;
     $app.innerHTML = `
       <div class="sheet-card countdown-box center">
         <div class="small soft">ROUND ${v.round || 1} — PENCILS READY!</div>
-        <div class="big-num" id="cdNum">${startSec}</div>
+        <div class="big-num scribble" id="cdNum">${startSec}</div>
         <p class="soft" style="margin:0 0 14px">Four cards drop when the stopwatch hits zero.</p>
         ${canStart
           ? `<button class="paper" id="btnSkipCd">Start Now →</button>`
@@ -865,6 +1051,32 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const btn = document.getElementById("btnSkipCd");
     if (btn) btn.onclick = () => { stopTimer(); doAct(0, { type: "timeUp" }); };
     if (canStart) startTimer(startSec, () => doAct(0, { type: "timeUp" }), true);
+  }
+
+  function buzzerHtml(i, sc, state, still) {
+    const st = state === "locked" ? `locked${lockLeft[i] ? " " + lockLeft[i] : ""}` : state === "answering" ? "answering" : state === "dim" ? "wait" : "buzz!";
+    const left = Math.max(0, lockLeft[i] || 0);
+    const tag = still ? "div" : "button";
+    return `<${tag} ${still ? "" : 'type="button"'} class="buzz ${state}" data-buzz="${i}" style="--ink-c:${ink(i)}" ${!still && state !== "ready" ? "disabled" : ""} aria-label="${esc(pname(i))} buzzer, ${sc} points${state === "locked" ? ", locked out" : ""}">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path class="bz-shadow" d="${wobble(45, 900 + i, 1.6)}" transform="translate(3 5)"/>
+        <path class="bz-fill" d="${wobble(45, 100 + i, 1.6)}"/>
+        <ellipse class="bz-gloss" cx="40" cy="30" rx="22" ry="11" transform="rotate(-20 40 30)"/>
+        <g class="bz-outline"><path class="bz-line" d="${wobble(46, 100 + i, 2)}"/><path class="bz-line2" d="${wobble(47.5, 300 + i, 2.4)}"/></g>
+        ${state === "locked" ? `<circle class="bz-ring" cx="50" cy="50" r="44" stroke-dasharray="${LOCK_C.toFixed(1)}" style="stroke-dashoffset:${(LOCK_C * (1 - left / (lockTotal || 3))).toFixed(1)}"/>` : ""}
+      </svg>
+      <span class="bz-name">${esc(pname(i))}</span>
+      <span class="bz-pts">${sc} / ${options.targetWins}</span>
+      <span class="bz-state">${st}</span>
+    </${tag}>`;
+  }
+  const STOPWATCH_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="8.5" fill="#FFF" stroke="currentColor" stroke-width="2"/><path d="M10 2.5h4M12 2.5v2.5M18.5 6.5l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sw-hand" d="M12 13.5V8.5" stroke="var(--red-deep)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  function strikeHtml() {
+    if (!strike) return "";
+    return `<div class="strike-box">
+      <span class="strike-eq">${esc(strike.text)} = 24<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M2 30 Q50 6 98 14"/><path d="M4 12 Q52 34 96 28"/></svg></span>
+      <p class="strike-why">${esc(pname(strike.who))}: ${esc(strike.why)}</p>
+    </div>`;
   }
 
   function renderPlaying(v) {
@@ -878,27 +1090,37 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const mySeat = room ? game.me : buzzed;
     const myLocked = room && !!locked[game.me];
     const canEdit = room ? !myLocked : buzzed != null;
+    const ROT = [-3, 2.2, -1.4, 2.8];
+    const deal = dealtRound !== (v.round || 1);
+    dealtRound = v.round || 1;
+    const lastTok = tokens.length - 1;
+    const toks = tokens.map((t, k) => `<span class="${t.kind === "num" ? "t-num" : "t-op"}${k === lastTok && freshTok ? " new" : ""}">${esc(t.text)}</span>`).join("");
+    freshTok = false;
+    const stamp = goStamp; goStamp = false;
 
     $app.innerHTML = `
       <div class="sheet-card">
         <div class="race-head">
           <h2>Make 24!</h2>
-          ${v.deadline != null ? `<span class="stopwatch ${v.deadline <= 10 ? "urgent" : ""}" id="stopwatch" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+          ${v.deadline != null ? `<span class="stopwatch ${v.deadline <= 10 ? "urgent" : ""}" id="stopwatch" aria-live="off">${STOPWATCH_SVG}<span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
         </div>
 
-        <div class="cards-row" aria-label="Four number cards">
+        <div class="cards-row ${deal ? "deal" : ""}" aria-label="Four number cards">
           ${nums.map((n, idx) => `
-            <button type="button" class="num-card ${usedCardIndices.has(idx) ? "used" : ""}" data-cidx="${idx}" ${!canEdit || usedCardIndices.has(idx) ? "disabled" : ""} aria-label="Number card ${n}">
+            <button type="button" class="num-card ${usedCardIndices.has(idx) ? "used" : ""}" data-cidx="${idx}" style="--rot:${ROT[idx]}deg;--i:${idx}${canEdit && mySeat != null ? ";--c-ink:" + ink(mySeat) : ""}" ${!canEdit || usedCardIndices.has(idx) ? "disabled" : ""} aria-label="Number card ${n}">
               ${n}
             </button>`).join("")}
+          ${stamp ? `<div class="go-stamp" aria-hidden="true">GO!</div>` : ""}
         </div>
+        ${hintPair ? `<div class="center"><span class="hint-note">Hint: start with ${hintPair[0]} and ${hintPair[1]}</span></div>` : ""}
 
-        ${canEdit ? `
-          <div class="small soft" style="margin-bottom:4px">Answering: <strong style="color:var(--red-deep)">${esc(pname(mySeat))}</strong></div>
-          <div class="expr-line" aria-live="polite">
-            <span>${tokens.length ? esc(exprDisplay()) : `<span class="expr-placeholder">Tap cards &amp; operators to make 24...</span>`}</span>
-            <span style="color:var(--red)">= 24</span>
+        ${strike ? strikeHtml() : canEdit ? `
+          <div class="small soft" style="margin-bottom:4px">Answering: <strong style="color:${ink(mySeat)}">${esc(pname(mySeat))}</strong></div>
+          <div class="expr-line" aria-live="polite" aria-label="Your equation">
+            <span class="expr-toks">${tokens.length ? toks : `<span class="expr-placeholder">Tap a card…</span>`}<span class="caret" aria-hidden="true"></span></span>
+            <span class="expr-eq">= 24</span>
           </div>
+          <div class="cards-left">${4 - usedCardIndices.size ? (4 - usedCardIndices.size) + " card" + (4 - usedCardIndices.size === 1 ? "" : "s") + " left" : "all four used ✓"}</div>
           <div class="op-pad" aria-label="Operators and brackets">
             <button type="button" class="op-key" data-op="+" data-raw="+" aria-label="plus">+</button>
             <button type="button" class="op-key" data-op="−" data-raw="-" aria-label="minus">−</button>
@@ -924,15 +1146,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <h2>${room ? "Live Standings" : "Player Buzzers"}</h2>
         ${room ? renderScoresList(scores) : `
         <div class="buzzers">
-          ${scores.map((sc, i) => {
-            const isLocked = !!locked[i];
-            const isBuzzed = buzzed === i;
-            return `<button type="button" class="buzzer-btn ${isBuzzed ? "buzzed" : ""} ${isLocked ? "locked" : ""}" data-buzz="${i}" ${isLocked || isBuzzed ? "disabled" : ""}>
-              <strong>${esc(pname(i))}</strong>
-              <span class="buzz-score">${sc} / ${options.targetWins} pts</span>
-              ${isLocked ? `<span class="buzz-tag">LOCKED OUT</span>` : isBuzzed ? `<span class="buzz-tag">ANSWERING!</span>` : `<span class="small soft">Tap to Buzz</span>`}
-            </button>`;
-          }).join("")}
+          ${scores.map((sc, i) => buzzerHtml(i, sc, locked[i] ? "locked" : buzzed === i ? "answering" : buzzed != null ? "dim" : "ready", false)).join("")}
         </div>`}
       </div>
     `;
@@ -941,48 +1155,58 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       btn.onclick = () => {
         const idx = +btn.dataset.cidx;
         tokens.push({ kind: "num", text: String(nums[idx]), raw: String(nums[idx]), cardIdx: idx });
-        sfx.tick();
+        freshTok = true; penScratch(); KIT.buzz(6);
         render();
       };
     });
     $app.querySelectorAll(".op-key").forEach(btn => {
       btn.onclick = () => {
         tokens.push({ kind: "op", text: btn.dataset.op, raw: btn.dataset.raw });
-        sfx.tick();
+        freshTok = true; penScratch(); KIT.buzz(6);
         render();
       };
     });
     const backBtn = document.getElementById("btnBack");
-    if (backBtn) backBtn.onclick = () => { tokens.pop(); render(); };
+    if (backBtn) backBtn.onclick = () => { tokens.pop(); KIT.noise(.12, .04, 1400); render(); };
     const clrBtn = document.getElementById("btnClear");
-    if (clrBtn) clrBtn.onclick = () => { tokens = []; render(); };
+    if (clrBtn) clrBtn.onclick = () => { tokens = []; KIT.noise(.25, .05, 1100); render(); };
     const subBtn = document.getElementById("btnSubmit");
     if (subBtn) subBtn.onclick = () => {
       stopTimer();
       doAct(mySeat, { type: "submit", expr: exprString() });
     };
-    $app.querySelectorAll(".buzzer-btn[data-buzz]").forEach(btn => {
-      btn.onclick = () => doAct(+btn.dataset.buzz, { type: "buzz" });
+    $app.querySelectorAll("button.buzz[data-buzz]").forEach(btn => {
+      btn.onclick = () => {
+        const i = +btn.dataset.buzz;
+        btn.classList.add("squash"); bzzt(); KIT.buzz(35);
+        $app.querySelectorAll("button.buzz[data-buzz]").forEach(o => { o.disabled = true; if (o !== btn) o.classList.add("dim"); });
+        setTimeout(() => doAct(i, { type: "buzz" }), KIT.reduced() ? 0 : 280);
+      };
     });
 
-    if (v.deadline != null && (!room || game.me === 0)) {
-      startTimer(v.deadline, () => doAct(room ? game.me : (buzzed != null ? buzzed : 0), { type: "timeUp" }), false);
+    if (room) {
+      if (v.deadline != null && game.me === 0) startTimer(v.deadline, () => doAct(game.me, { type: "timeUp" }), false);
+    } else if (fixtureMode) {
+      if (v.deadline != null) startTimer(v.deadline, () => doAct(0, { type: "timeUp" }), false);
+    } else if (gateFor == null) {
+      stopTimer(); startTicks();
     }
   }
+  let freshTok = false;
 
-  function renderScoresList(scores) {
+  function renderScoresList(scores, rewrite) {
     const maxS = Math.max(0, ...scores);
     return `<div class="score-list">
       ${scores.map((sc, i) => `
-        <div class="score-row ${sc === maxS && sc > 0 ? "leader" : ""}">
-          <strong>${sc === maxS && sc > 0 ? "★ " : ""}${esc(pname(i))}</strong>
-          <span class="score-pts">${sc}</span>
+        <div class="score-row ${sc === maxS && sc > 0 ? "leader" : ""}" style="--ink-c:${ink(i)}">
+          <strong><span class="sw" aria-hidden="true"></span>${sc === maxS && sc > 0 ? "★ " : ""}${esc(pname(i))}</strong>
+          <span class="score-pts">${rewrite === i && sc > 0 ? `<span class="score-old" aria-hidden="true">${sc - 1}</span><span class="score-new">${sc}</span>` : sc}</span>
         </div>`).join("")}
     </div>`;
   }
 
   function renderRoundOver(v, isOver) {
-    stopTimer();
+    stopTimer(); stopTicks();
     $pill.textContent = isOver ? "Champion!" : "Round Over";
     const scores = v.scores || names.map(() => 0);
     const canAdvance = !inGameRoom() || game.me === 0;
@@ -990,15 +1214,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.innerHTML = `
       <div class="sheet-card center">
         <div class="small soft">${isOver ? "FINAL SCOREBOARD" : "ROUND " + (v.round || 1) + " RESULT"}</div>
-        <h2 style="font-size:clamp(34px,9vw,48px);color:var(--red);margin-top:4px">
-          ${v.winner != null ? (isOver ? "🏆 " + esc(pname(v.winner)) + " Wins!" : esc(pname(v.winner)) + " Solved It!") : "Round Skipped"}
+        ${isOver && v.winner != null ? `<svg class="trophy" viewBox="0 0 84 84" aria-hidden="true"><path d="M26 14h32v18c0 12-7 20-16 20s-16-8-16-20z" fill="#FFE87A" stroke="#1B2333" stroke-width="3" stroke-linejoin="round"/><path d="M26 20H15c0 10 5 16 13 17M58 20h11c0 10-5 16-13 17" fill="none" stroke="#1B2333" stroke-width="3" stroke-linecap="round"/><path d="M42 52v10M30 72h24l-3-10H33z" fill="#FFE87A" stroke="#1B2333" stroke-width="3" stroke-linejoin="round"/><text x="42" y="38" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="20" fill="#C93636">24</text></svg>` : ""}
+        <h2 style="font-size:clamp(34px,9vw,48px);color:${v.winner != null ? ink(v.winner) : "var(--red)"};margin-top:4px">
+          ${v.winner != null ? (isOver ? esc(pname(v.winner)) + " Wins!" : esc(pname(v.winner)) + " Solved It!") : "Round Skipped"}
         </h2>
         ${v.solution ? `
           <div class="homework">
             <div class="small soft" style="margin-bottom:4px">Homework Solution</div>
-            <div class="sol-eq">${esc(v.solution)}</div>
+            <div class="sol-eq">${esc(String(v.solution).replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−"))}${v.winner != null ? `<svg class="tick-svg" viewBox="0 0 46 46" aria-hidden="true"><path d="M6 24 L18 36 L42 6"/></svg>` : ""}</div>
           </div>` : ""}
-        ${renderScoresList(scores)}
+        ${renderScoresList(scores, v.winner)}
         ${isOver
           ? (inGameRoom() ? "" : `<button class="full" id="btnNext">Play Again</button>`)
           : (canAdvance
@@ -1006,6 +1231,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               : `<p class="small soft" style="margin-top:12px">Waiting for <strong>${esc(pname(0))}</strong> to start the next round…</p>`)}
       </div>`;
 
+    const rk = (isOver ? "over" : "ro") + (v.round || 1) + ":" + v.winner;
+    if (rk !== celebrated) {
+      celebrated = rk;
+      if (v.winner != null) {
+        setTimeout(() => KIT.noise(.18, .05, 2200, 0, "bandpass"), 350);
+        if (isOver) setTimeout(() => { const t = $app.querySelector("h2"); if (t) { const b = t.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top + b.height / 2, [ink(v.winner), "#FFE87A", "#FF6B6B", "#2B5BD7"], { count: 46 }); } }, 300);
+      }
+    }
     const btnNext = document.getElementById("btnNext");
     if (btnNext) btnNext.onclick = () => {
       if (isOver && game) {
@@ -1024,7 +1257,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     };
   }
 
+  let celebrated = "";
   function renderView(v) {
+    const key = v.phase + (gateFor != null ? ":gate" : "") + ":" + (v.round || 1);
+    if (key !== lastScreenKey) { lastScreenKey = key; KIT.enter($app); }
     if (!inGameRoom() && v.phase === "playing" && gateFor != null) {
       renderGate(gateFor);
       return;
@@ -1041,7 +1277,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
-    if (!v) renderSetup();
+    if (!v) { stopTicks(); if (lastScreenKey !== "setup") { lastScreenKey = "setup"; KIT.enter($app); } renderSetup(); }
     else renderView(v);
   }
 
@@ -1049,8 +1285,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
@@ -1061,16 +1299,22 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
+    syncPrefs(); KIT.buzz(20);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open")); });
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
     document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
   document.getElementById("btnRestart").onclick = () => {
-    stopTimer();
+    stopTimer(); stopTicks();
     clearSave();
     game = null;
     fixtureMode = false;
