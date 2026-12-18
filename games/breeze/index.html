@@ -45,6 +45,51 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#fff;border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
 .help li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+body{background:radial-gradient(120% 60% at 50% 0%,#FFF9E8,var(--bg) 70%)}
+body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for the fixed Start button is only needed on the setup screen */
+.top h1{text-shadow:0 2px 0 #fff,0 4px 0 rgba(47,158,90,.18)}
+.btn{transition:transform .1s,box-shadow .1s,filter .1s}.btn:hover:not([disabled]){filter:brightness(1.06)}
+.chip:active,.seg button:active,.nudge button:active{transform:translateY(1px)}
+@keyframes enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.screen-enter{animation:enter .22s cubic-bezier(.2,.8,.2,1) backwards}
+.screen-enter:has(#btnStart){animation-name:fadein}
+/* aiming controls: one info row, one row of arrows plus Lock in */
+.aimrow{display:flex;align-items:center;gap:8px}
+#aimInfo{flex:1;text-align:left;font-size:14px;min-width:0}
+.aimrow .seg{width:auto;flex:0 0 auto;flex-wrap:nowrap}.aimrow .seg button{flex:0 0 auto;padding:0 10px;font-size:14px}
+.lockrow{display:grid;grid-template-columns:repeat(4,minmax(44px,48px)) 1fr;gap:6px}
+.nudge{display:contents}.nudge button{display:flex;align-items:center;justify-content:center;padding:0;min-width:44px;box-shadow:0 3px 0 rgba(59,42,26,.15)}
+.lockrow .btn{min-width:0;padding:0 8px}
+#board li{align-items:center;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.7);animation:enter .3s ease backwards;animation-delay:var(--d)}
+#board .tot{font-family:"Titan One",sans-serif;font-size:16px}
+/* the gate: a little lawn with a target */
+.curtain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;border-radius:24px;padding:28px 12px 20px;position:relative;overflow:hidden;
+  background:linear-gradient(#3C8A3E 0 20px,#BFE39A 20px,#86C25E);border:2px solid rgba(47,107,52,.5);box-shadow:inset 0 -30px 50px rgba(30,80,20,.2)}
+.curtain .lead{background:rgba(255,250,235,.9);border-radius:999px;padding:4px 14px}
+.curtain .who{font-size:clamp(30px,10vw,46px);line-height:1.1;text-shadow:0 3px 0 #fff}
+#gateArt{animation:popin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes popin{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:200px}
+.pod{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.pod .nm{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;padding-top:6px;font:22px "Titan One",sans-serif;color:#3B2A1A;transform-origin:bottom;animation:rise .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.pod .blk small{font:800 12px Mulish,sans-serif;opacity:.75}
+.pod.p1 .blk{height:96px;background:linear-gradient(#FFE08A,#FFC93C)}.pod.p2 .blk{height:70px;background:linear-gradient(#CFEFB5,#8FD07A)}.pod.p3 .blk{height:52px;background:linear-gradient(#FFC2B3,#F08A70)}
+.pod svg,.pod .nm{animation:popin .4s ease both;animation-delay:calc(var(--d) + .35s)}
+.list li{animation:enter .3s ease backwards}
+#btnAgain{font-size:22px}
+/* settings sheet */
+.kit-sheet{position:fixed;inset:0;z-index:60;background:rgba(59,42,26,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.kit-card{width:100%;max-width:420px;background:#FFF9E8;border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:4px}
+.kit-card h2{color:var(--coral);font-size:24px}
+.kit-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(59,42,26,.25);font-weight:700}
+.kit-tog{min-height:44px;min-width:72px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800}
+.kit-tog[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.kit-close{margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800}
+#btnSet{padding:0}
+@media (prefers-reduced-motion:reduce){.screen-enter,.pod .blk,.pod svg,.pod .nm,#gateArt,.list li,#board li{animation:none!important}}
 /* Landscape phones: the picture takes the left, the controls sit on the right */
 @media (orientation: landscape) and (max-height: 520px) {
   .top{padding-top:3px;padding-bottom:3px}.chip{min-height:36px}.top h1{font-size:20px}
@@ -62,7 +107,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Bullseye Breeze</h1>
-  <span style="min-width:44px"></span>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
@@ -75,7 +120,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 </section>
 
 <section class="screen" id="gate" hidden>
-  <div class="hero"><p class="lead">Pass the phone to</p><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
+  <div class="curtain"><p class="lead">Pass the phone to</p><div id="gateArt"></div><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
   <button class="btn" id="btnGo">I'm ready</button>
 </section>
 
@@ -84,10 +129,9 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
   <canvas id="cv" tabindex="0" aria-label="The archery range. Slide to steer the shaky crosshair, tap to jump it, or use the arrow buttons. Lock in takes the crosshair where it is."></canvas>
   <div id="ctl">
     <div id="ctlPlan" hidden>
-      <div id="aimInfo"></div>
-      <div class="nudge"><button id="nL" aria-label="Aim one unit left">&#9664;</button><button id="nR" aria-label="Aim one unit right">&#9654;</button><button id="nU" aria-label="Aim one unit up">&#9650;</button><button id="nD" aria-label="Aim one unit down">&#9660;</button></div>
-      <div class="seg" id="segS" role="group" aria-label="Shot style"><button data-s="steady">Steady</button><button data-s="bold">Bold (x1.5, shakier)</button></div>
-      <button class="btn" id="btnLock">Lock in</button>
+      <div class="aimrow"><div id="aimInfo"></div><div class="seg" id="segS" role="group" aria-label="Shot style"><button data-s="steady">Steady</button><button data-s="bold" aria-label="Bold: scores times 1.5, shakier">Bold &times;1.5</button></div></div>
+      <div class="lockrow"><div class="nudge"><button id="nL" aria-label="Aim one unit left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(0deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nR" aria-label="Aim one unit right"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nU" aria-label="Aim one unit up"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(90deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nD" aria-label="Aim one unit down"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(270deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <button class="btn" id="btnLock">Lock in</button></div>
     </div>
     <div id="ctlNext" hidden><ul id="board"></ul><button class="btn" id="btnNext">Next round</button></div>
   </div>
@@ -95,6 +139,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 
 <section class="screen" id="results" hidden>
   <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
+  <div class="podium" id="podium" aria-hidden="true"></div>
   <ol class="list" id="resList"></ol>
   <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Play again</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
 </section>
@@ -118,6 +163,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 <script src="../../platform/room-shell.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 "use strict";
 const Sim = BreezeSim, E = GameEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -130,62 +176,64 @@ let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
 
 let screenId = "setup";
-function show(id) { ["setup", "gate", "play", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") resize(); }
+function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") resize(); if (changed && id !== "play") KIT.enter($("#" + id)); }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 const setStatus = html => { $("#status").innerHTML = html; };
 const windText = v => { const a = (n, l, r) => n < 0 ? l.repeat(Math.min(6, -n)) : n > 0 ? r.repeat(Math.min(6, n)) : ""; return "Wind " + (v.wx ? a(v.wx, "&#9664;", "&#9654;") + " " + Math.abs(v.wx) : "calm") + (v.wy ? " &middot; " + a(v.wy, "&#9650;", "&#9660;") + " " + Math.abs(v.wy) : "") + " &middot; Range " + v.range + " m"; };
 
 /* ---------------- the scene ---------------- */
-const scene = { marks: [], names: [], past: [], cross: null };
+const scene = { marks: [], names: [], past: [], cross: null, aims: [], pops: [], flashes: [], trail: [], wind: null, shake: null };
+KIT.load("breeze.v1");
 const cv = $("#cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, S = 1, CX = 0, CY = 0;
 function resize() {
-  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); if (!r.width) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); if (!r.width) return;
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  W = r.width; H = r.height; S = Math.min(W, H) / 2 / (Sim.AIM_MAX + 6); CX = W / 2; CY = H / 2;
+  W = r.width; H = r.height; S = Math.min(W * .47 / 47, (H - 10) / 2 / 50); CX = W / 2; CY = H / 2 + Math.min(16, Math.max(0, H / 2 - 50 * S));   // the target fills the width
 }
 addEventListener("resize", resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
 const px = x => CX + x * S, py = y => CY + y * S;
 const RING_COLORS = [["#F7F1DE", 44], ["#E8573E", 32], ["#F7F1DE", 22], ["#2F9E5A", 14], ["#F7F1DE", 8], ["#FFC93C", 4]];
 
-function mark(m) {
-  const x = px(m.x), y = py(m.y), c = COLORS[m.seat % 8];
-  ctx.save(); ctx.globalAlpha = m.alpha == null ? 1 : m.alpha;
-  ctx.fillStyle = c; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, m.big ? 8 : 5, 0, 7); ctx.fill(); ctx.stroke();
-  if (m.label) { ctx.fillStyle = "#3B2A1A"; ctx.font = "800 13px Mulish,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.fillText(m.label, x, y - 12); }
-  ctx.restore();
-}
-function paint() {
+function paint(now) {
   requestAnimationFrame(paint);
   if (screenId !== "play" || !W) return;
-  tickAim();
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#CFE8A8"); g.addColorStop(1, "#9CCB6B"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.beginPath(); ctx.ellipse(CX + 4, CY + 6, 46 * S, 46 * S, 0, 0, 7); ctx.fill();
-  for (const r of RING_COLORS) { ctx.fillStyle = r[0]; ctx.beginPath(); ctx.arc(CX, CY, r[1] * S, 0, 7); ctx.fill(); }
-  ctx.strokeStyle = "rgba(59,42,26,.35)"; ctx.lineWidth = 1.5; for (const r of RING_COLORS) { ctx.beginPath(); ctx.arc(CX, CY, r[1] * S, 0, 7); ctx.stroke(); }
-  ctx.strokeStyle = "rgba(59,42,26,.12)"; ctx.beginPath(); ctx.moveTo(CX - 50 * S, CY); ctx.lineTo(CX + 50 * S, CY); ctx.moveTo(CX, CY - 50 * S); ctx.lineTo(CX, CY + 50 * S); ctx.stroke();
-  for (const p of scene.past) { ctx.strokeStyle = "rgba(59,42,26,.4)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px(p.x), py(p.y)); ctx.lineTo(px(p.lx), py(p.ly)); ctx.stroke(); ctx.setLineDash([]); mark({ seat: p.seat, x: p.lx, y: p.ly, alpha: .75 }); }
-  for (const m of scene.marks) mark(m);
-  const c = scene.cross;
-  if (c) { const x = px(c.x), y = py(c.y); ctx.strokeStyle = "#3B2A1A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.moveTo(x - 20, y); ctx.lineTo(x + 20, y); ctx.moveTo(x, y - 20); ctx.lineTo(x, y + 20); ctx.stroke(); ctx.fillStyle = COLORS[c.seat % 8]; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }
+  tickAim(); paintScene(performance.now());
 }
 requestAnimationFrame(paint);
 
 /* ---------------- reveal: aims appear, arrows drift with the wind, points pop ---------------- */
 let animating = false, shownRound = 0, animToken = 0;
+const isBull = s => s.lx * s.lx + s.ly * s.ly <= 16;
 function playShots(last, names, done) {
-  animating = true; const token = ++animToken, t0 = performance.now();
-  scene.names = names; scene.cross = null; scene.marks = [];
-  const A = (reduced ? 200 : 900) / SPEED, D = (reduced ? 300 : 1100) / SPEED, P = (reduced ? 200 : 900) / SPEED;
+  animating = true; const token = ++animToken, t0 = performance.now(), red = reduced || KIT.reduced();
+  scene.names = names; scene.cross = null; scene.marks = []; scene.aims = []; scene.past = []; scene.pops = [];
+  scene.wind = { wx: last.wx, wy: last.wy, range: last.range };
+  const A = (red ? 300 : 800) / SPEED, F = (red ? 0 : 450) / SPEED, P = (red ? 900 : 1400) / SPEED;
+  const aims = line => last.shots.map(s => ({ seat: s.seat, x: s.x, y: s.y, lx: s.lx, ly: s.ly, line }));
+  let landed = false, whooshed = false;
+  function land(now) {
+    landed = true; scene.shake = { t: now }; scene.aims = aims(true);
+    scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, qt: red ? null : now, lt: now + (red ? 0 : 750 / SPEED), label: names[s.seat].slice(0, 8) + " +" + s.pts }));
+    last.shots.forEach((s, i) => { sfx.thunk(i * .03); scene.pops.push({ x: px(s.lx), y: py(s.ly) - 30, t: now, text: "+" + s.pts, gold: isBull(s) }); });
+    if (last.shots.some(isBull)) {
+      scene.flashes.push({ t: now }); sfx.ooh(); KIT.buzz([20, 40, 20, 40, 70]);
+      const r = cv.getBoundingClientRect(); KIT.burst(r.left + CX, r.top + CY, ["#FFC93C", "#E8573E", "#2F9E5A", "#FFFFFF"], { count: 70 });
+    } else KIT.buzz(14);
+  }
   function tick(now) {
-    if (token !== animToken) return; const t = now - t0;
-    if (t < A + D) {
-      const k = t < A ? 0 : (t - A) / D, e = k * k * (3 - 2 * k);
-      scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.x + (s.lx - s.x) * e, y: s.y + (s.ly - s.y) * e, big: true, label: names[s.seat].slice(0, 6) }));
-      setStatus(t < A ? "Everyone's aim, revealed!" : "The wind carries the arrows...");
-    } else if (t < A + D + P) {
-      scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, big: true, label: "+" + s.pts })); setStatus("Round " + last.round + " results");
-    } else { animating = false; done(); return; }
+    if (token !== animToken) return; const t = Math.max(0, now - t0);
+    if (t < A) { scene.aims = last.shots.map(s => ({ seat: s.seat, x: s.x, y: s.y, label: names[s.seat].slice(0, 8) })); setStatus("Everyone's aim, revealed!"); }
+    else if (t < A + F) {
+      if (!whooshed) { whooshed = true; sfx.whoosh(); scene.aims = aims(false); }
+      const k = (t - A) / F, e = KIT.ease.out(k);
+      scene.marks = last.shots.map((s, i) => {
+        const ex = px(s.x + (s.lx - s.x) * k * k), ey = py(s.y + (s.ly - s.y) * k * k), sx0 = KIT.clamp(px(s.x) + (i - (last.shots.length - 1) / 2) * 24, 20, W - 20), sy0 = H + 40;
+        return { seat: s.seat, x: s.lx, y: s.ly, sx: sx0 + (ex - sx0) * e, sy: sy0 + (ey - sy0) * e, sc: 1.6 - .6 * e };
+      });
+      setStatus("The wind carries the arrows...");
+    } else if (t < A + F + P) { if (!landed) land(now); setStatus("Round " + last.round + " results"); }
+    else { animating = false; done(); return; }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
@@ -239,25 +287,33 @@ addEventListener("keydown", e => {
 /* ---------------- one place that shows a view, for both pass-the-phone and room ---------------- */
 let doAct = null;
 function pastFor(v) { return (v.history || []).flatMap(h => h.shots.filter(s => v.me == null || s.seat === v.me)); }
-function sceneFrom(v) { scene.names = v.names; scene.marks = []; scene.past = pastFor(v); scene.cross = null; }
+function sceneFrom(v) {
+  scene.names = v.names; scene.marks = []; scene.aims = []; scene.past = pastFor(v); scene.cross = null;
+  scene.wind = v.range ? { wx: v.wx, wy: v.wy, range: v.range } : v.last ? { wx: v.last.wx, wy: v.last.wy, range: v.last.range } : null;
+}
 function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; }
 function showPlan(v) {
   show("play"); sceneFrom(v); controls("plan");
   if (sel.round !== v.round || sel.seat !== v.me) { sel.x = 0; sel.y = 0; sel.bx = 0; sel.by = 0; sel.style = "steady"; sel.round = v.round; sel.seat = v.me; }
   $("#btnLock").disabled = false; updateSel();
-  setStatus("Round " + v.round + " of " + v.rounds + ". " + windText(v) + ".<br>Slide to steer. Your hands shake: lock in on target.");
+  setStatus("Round " + v.round + " of " + v.rounds + ". " + windText(v) + ".<br>Slide anywhere to steer. The circle shows your shake.");
 }
-function lock() { if (!sel.active) return; tickAim(); $("#btnLock").disabled = true; doAct({ type: "plan", x: sel.x, y: sel.y, style: sel.style }); }
+function lock() { if (!sel.active) return; tickAim(); $("#btnLock").disabled = true; sfx.twang(); KIT.buzz(10); doAct({ type: "plan", x: sel.x, y: sel.y, style: sel.style }); }
 $("#btnLock").addEventListener("click", lock);
 function showWaitingPlan(v) {
   show("play"); sceneFrom(v); controls("none");
   const w = v.planned.map((p, i) => p ? -1 : i).filter(i => i >= 0);
   setStatus("Locked in. " + (w.length ? "Waiting for " + w.map(i => esc(v.names[i])).join(" and ") + "." : ""));
 }
+let recapCounted = 0;
+function bestShot(v, seat) { let b = null; (v.history || []).forEach(h => h.shots.forEach(s => { if (s.seat === seat && (!b || s.pts > b.pts || (s.pts === b.pts && s.lx * s.lx + s.ly * s.ly < b.lx * b.lx + b.ly * b.ly))) b = s; })); return b; }
 function showRecap(v, isRoom) {
   show("play"); sceneFrom(v); controls("none"); const last = v.last;
-  scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, big: true, label: "+" + s.pts })); scene.past = [];
-  $("#board").innerHTML = last.shots.slice().sort((a, b) => v.totals[b.seat] - v.totals[a.seat] || a.seat - b.seat).map(s => `<li><span style="color:${COLORS[s.seat % 8]}">&#9679;</span> <span><b>${esc(v.names[s.seat])}</b></span><span><span class="gain">+${s.pts}</span> &middot; ${v.totals[s.seat]}</span></li>`).join("");
+  scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, label: v.names[s.seat].slice(0, 8) + " +" + s.pts })); scene.past = [];
+  scene.aims = last.shots.map(s => ({ seat: s.seat, x: s.x, y: s.y, lx: s.lx, ly: s.ly, line: true }));
+  const rows = last.shots.slice().sort((a, b) => b.pts - a.pts || v.totals[b.seat] - v.totals[a.seat] || a.seat - b.seat);
+  $("#board").innerHTML = rows.map((s, i) => `<li style="--d:${i * 60}ms"><span style="color:${COLORS[s.seat % 8]}">&#9679;</span> <span><b>${esc(v.names[s.seat])}</b></span><span><span class="gain">+${s.pts}</span> &middot; <span class="tot" data-to="${v.totals[s.seat]}" data-from="${v.totals[s.seat] - s.pts}">${v.totals[s.seat]}</span></span></li>`).join("");
+  if (recapCounted !== last.round) { recapCounted = last.round; $$("#board .tot").forEach(el => KIT.countUp(el, +el.dataset.from, +el.dataset.to, 700)); }
   const waiting = v.planned.map((p, i) => p ? -1 : i).filter(i => i >= 0);
   if (!isRoom || (v.me != null && !v.planned[v.me])) { controls("next"); setStatus("Round " + last.round + " results. " + windText(Object.assign({ range: last.range, wx: last.wx, wy: last.wy }))); }
   else { setStatus("Waiting for " + waiting.map(i => esc(v.names[i])).join(" and ") + "."); }
@@ -268,6 +324,12 @@ function showResults(v, isRoom) {
   $("#resSub").textContent = order[0].length > 1 ? "A tie at the top: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins with " + v.totals[order[0][0]] + " points!";
   $("#resList").innerHTML = order.flat().map(s => `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b></span><span><b>${v.totals[s]}</b> <span class="sub">points</span></span></li>`).join("");
   $("#resActions").hidden = isRoom;
+  const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
+  $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p, d]) => { const s = top[i], b = bestShot(v, s);
+    return `<div class="pod p${p}" style="--d:${d}s">${targetSvg(p === 1 ? 84 : 66, b ? [b.lx, b.ly] : null, COLORS[s % 8])}<div class="nm">${esc(v.names[s])}</div><div class="blk">${place[s]}<small>${v.totals[s]} pts</small></div></div>`; }).join("");
+  if (!isRoom) clearSave();
+  if (!(reduced || KIT.reduced())) setTimeout(() => { if (screenId !== "results") return; sfx.fanfare(); const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 40, ["#FFC93C", "#E8573E", "#2F9E5A", "#2F7DDB", "#fff"]); }, 650);
+  else sfx.fanfare();
 }
 
 /* ---------------- pass the phone ---------------- */
@@ -280,18 +342,31 @@ $("#segN").addEventListener("click", e => { const b = e.target.closest("button[d
 $("#names").addEventListener("input", e => { lp.names[+e.target.dataset.i] = e.target.value; });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
+const SAVE = "breeze.v1.save";
+function saveLocal() { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), qi })); } catch (e) {} }
+function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} }
+function localAct(a) { try { local.act(qi, a); } catch (err) { toast(err.message); $("#btnLock").disabled = false; return; } afterLock(); }
+function restoreLocal() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
+    const g = PartyGames.restoreLocal(E, d.game); if (!g || g.isOver()) { clearSave(); return false; }
+    local = g; doAct = localAct; const v = local.view(null); lp.n = v.names.length; qi = d.qi | 0;
+    if (v.last) { shownRound = v.last.round; recapCounted = v.last.round; }
+    if (v.phase === "reveal") showRecap(v, false); else gate(); return true;
+  } catch (e) { clearSave(); return false; }
+}
 function newLocal() {
   const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Player " + (i + 1));
   local = PartyGames.createLocal(E, { players: lp.n, names, options: { rounds: lp.rounds } });
-  doAct = a => { try { local.act(qi, a); } catch (err) { toast(err.message); $("#btnLock").disabled = false; return; } afterLock(); };
+  doAct = localAct; recapCounted = 0;
   startRound();
 }
 $("#btnStart").addEventListener("click", () => { lp.rounds = +$("#selRounds").value; store.set("names", lp.names); store.set("rounds", lp.rounds); newLocal(); });
-function startRound() { qi = 0; gate(); }
-function gate() { const v = local.view(null); $("#gateWho").textContent = v.names[qi]; $("#gateInfo").textContent = "Round " + v.round + " of " + v.rounds + ". Player " + (qi + 1) + " of " + lp.n + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
+function startRound() { qi = 0; saveLocal(); gate(); }
+function gate() { const v = local.view(null); $("#gateWho").textContent = v.names[qi]; $("#gateWho").style.color = COLORS[qi % 8]; $("#gateArt").innerHTML = targetSvg(132, null); $("#gateInfo").textContent = "Round " + v.round + " of " + v.rounds + ". Player " + (qi + 1) + " of " + lp.n + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
 $("#btnGo").addEventListener("click", () => showPlan(local.view(qi)));
 function afterLock() {
-  qi++; if (qi < lp.n) { gate(); return; }
+  qi++; saveLocal(); if (qi < lp.n) { gate(); return; }
   const v = local.view(null); show("play"); controls("none");
   playShots(v.last, v.names, () => { if (local.isOver()) showResults(local.view(null), false); else showRecap(local.view(null), false); });
 }
@@ -300,7 +375,7 @@ $("#btnNext").addEventListener("click", () => {
   for (let i = 0; i < lp.n; i++) { try { local.act(i, { type: "next" }); } catch (e) {} } startRound();
 });
 $("#btnAgain").addEventListener("click", () => { newLocal(); });
-$("#btnChange").addEventListener("click", () => { show("setup"); });
+$("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
 
 /* ---------------- room: everyone aims at the same time on their own phone ---------------- */
 let theRoom = null;
@@ -320,7 +395,8 @@ if (roomMode && window.RoomShell) {
   });
   $("#setup").hidden = true; show("waiting");
 } else setupUi();
-if (!roomMode) show("setup");
+if (!roomMode && !restoreLocal()) show("setup");
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
 window.__breeze = { sway, get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
 </script>
 </body>
