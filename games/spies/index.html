@@ -34,7 +34,7 @@
     color: var(--ink);
     font-family: var(--font);
     line-height: 1.48;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -449,6 +449,112 @@
   }
   .opt-row:last-child { border-bottom: none; }
 
+
+  /* ===== file tabs for the scores ===== */
+  .tabs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px; margin: 4px 6px -2px; position: relative; z-index: 1; }
+  .ftab { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 6px 8px 8px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; color: #FFF8EC; transition: padding .2s ease; min-width: 0; }
+  .ftab.red { background: var(--red); border-color: #7A1E1E; }
+  .ftab.blue { background: var(--blue); border-color: #1D3F6D; }
+  .ftab b { font-size: 1.6rem; line-height: 1; font-weight: 400; }
+  .ftab small { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+  .ftab.active { padding-top: 12px; box-shadow: 0 -4px 0 rgba(58,42,20,.18); }
+  .ftab:not(.active) { opacity: .72; }
+  .turn-note { font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-bottom: 8px; text-align: center; }
+  .board-card { padding: 12px 6px 10px; }
+  .board-card .paperclip { right: 26px; }
+
+  /* ===== index cards ===== */
+  .grid-5x5 { gap: 4px; position: relative; margin: 6px 0 12px; }
+  .word-tile { min-height: 60px; padding: 0; border: 0; background: none; box-shadow: none; perspective: 600px; font-size: 14px; word-break: normal; transition: none; display: block; }
+  .word-tile:hover:not(:disabled) { transform: none; background: none; }
+  .word-tile:disabled { opacity: 1; cursor: default; }
+  .card-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s ease; }
+  .word-tile.is-rev .card-in { transform: rotateY(180deg); }
+  .word-tile.flip-new .card-in { animation: cardFlip .7s cubic-bezier(.3,1.3,.5,1) both; }
+  @keyframes cardFlip { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .face.front {
+    background:
+      linear-gradient(180deg, transparent 0 11px, rgba(194,59,59,.55) 11px 12.5px, transparent 12.5px),
+      repeating-linear-gradient(180deg, transparent 0 13px, rgba(46,94,158,.14) 13px 14px),
+      #FFFBEE;
+    border: 1px solid rgba(58,42,20,.35);
+    box-shadow: 1px 2px 0 rgba(58,42,20,.22);
+    padding-top: 8px;
+  }
+  button.word-tile:not(:disabled):hover .face.front { background-color: #FFF6DA; box-shadow: 1px 3px 0 rgba(58,42,20,.3); }
+  button.word-tile:not(:disabled):active .face.front { transform: translateY(1px); }
+  .face .w { display: inline-block; white-space: nowrap; text-transform: uppercase; line-height: 1.1; transform-origin: center; color: var(--ink); }
+  .face.back { transform: rotateY(180deg); background: #F4E7C8; border: 3px solid var(--bystander); justify-content: flex-end; }
+  .face.back svg { width: 62%; max-height: 62%; flex: 1 1 auto; margin-top: 2px; }
+  .face.back .w { width: 100%; text-align: center; padding: 1px 2px 2px; color: #3A2A14; background: var(--bystander); }
+  .is-rev.t-red .face.back { border-color: var(--red); } .is-rev.t-red .face.back .w { background: var(--red); color: #FFF8EC; }
+  .is-rev.t-blue .face.back { border-color: var(--blue); } .is-rev.t-blue .face.back .w { background: var(--blue); color: #FFF8EC; }
+  .is-rev.t-assassin .face.back { background: #26201B; border-color: #000; } .is-rev.t-assassin .face.back .w { background: #000; color: #F4E7C8; }
+  .word-tile.ghost .face.back { opacity: .55; }
+
+  /* spymaster key overlay: colour plus a symbol */
+  .face.front .ov { position: absolute; inset: 0; pointer-events: none; }
+  .ksym { position: absolute; top: 1px; left: 3px; font-size: 12px; line-height: 1; font-family: system-ui, sans-serif; font-weight: 700; }
+  .k-red .ov { background: rgba(194,59,59,.30); box-shadow: inset 0 0 0 3px var(--red); } .k-red .ksym { color: #8A1E1E; }
+  .k-blue .ov { background: rgba(46,94,158,.30); box-shadow: inset 0 0 0 3px var(--blue); } .k-blue .ksym { color: #163A6A; }
+  .k-bystander .ov { background: rgba(187,163,120,.30); } .k-bystander .ksym { color: #6E5838; }
+  .k-assassin .ov { background: rgba(20,16,12,.82); box-shadow: inset 0 0 0 2px var(--red); } .k-assassin .w { color: #F4E7C8; position: relative; } .k-assassin .ksym { color: #FF9A8A; }
+
+  /* reveal stamp over the board */
+  .reveal-stamp { position: absolute; left: 50%; top: 50%; z-index: 5; pointer-events: none; padding: 6px 16px; border: 4px solid currentColor; border-radius: 6px; font-size: clamp(1.4rem, 7vw, 2.1rem); letter-spacing: .12em; text-transform: uppercase; background: rgba(250,242,222,.82); transform: translate(-50%,-50%) rotate(-8deg); animation: slam .5s cubic-bezier(.2,1.6,.4,1) both, stampOut .4s ease 1.2s forwards; white-space: nowrap; }
+  .reveal-stamp.red { color: var(--red); } .reveal-stamp.blue { color: var(--blue); } .reveal-stamp.bystander { color: #6E5838; }
+  @keyframes slam { from { opacity: 0; transform: translate(-50%,-50%) rotate(-8deg) scale(2.4); } to { opacity: 1; transform: translate(-50%,-50%) rotate(-8deg) scale(1); } }
+  @keyframes stampOut { to { opacity: 0; } }
+
+  /* assassin */
+  .terminated { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; align-content: center; gap: 14px; background: radial-gradient(circle at 50% 45%, #6E0F0F, #1A0404 75%); color: #F4E7C8; text-align: center; padding: 20px; animation: fadeIn .3s ease both; cursor: pointer; }
+  .terminated svg { width: 96px; height: 96px; }
+  .terminated .t-stamp { border: 5px solid #FF5A4A; color: #FF5A4A; padding: 6px 18px; font-size: clamp(2rem, 11vw, 3.2rem); letter-spacing: .12em; transform: rotate(-7deg); animation: tslam .55s cubic-bezier(.2,1.6,.4,1) .25s both; }
+  @keyframes tslam { from { opacity: 0; transform: rotate(-7deg) scale(2.4); } to { opacity: 1; transform: rotate(-7deg) scale(1); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* clue typed on a strip of paper */
+  .clue-strip { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 14px; margin: 0 4px 12px; background: #FFFBEE; border: 1px solid rgba(58,42,20,.3); box-shadow: 2px 3px 0 rgba(58,42,20,.2); transform: rotate(-.6deg);
+    -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+  .clue-strip .clue-word { font-size: 1.4rem; }
+  .clue-strip .caret { display: inline-block; width: .55em; border-bottom: 2px solid var(--ink); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* key peek control */
+  .peek-hold { display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid #7A1E1E; background: repeating-linear-gradient(135deg, #F4E7C8 0 10px, #EED9AE 10px 20px); color: #7A1E1E; letter-spacing: .06em; min-height: 52px; }
+  .peek-hold svg { width: 24px; height: 24px; flex: none; }
+  .peek-hold.peeking { background: #7A1E1E; color: #FFF8EC; }
+
+  /* gate */
+  .gate-full { min-height: calc(100dvh - 120px); display: flex; flex-direction: column; justify-content: center; }
+  .eyes-only { position: relative; margin: 26px 4px 0; padding: 30px 18px 22px; border: 2px solid var(--ink); border-radius: 4px 12px 12px 12px; background: linear-gradient(170deg, #E9CF98, #D8B77A); box-shadow: 6px 8px 0 rgba(58,42,20,.25); text-align: center; }
+  .eyes-only .tab { position: absolute; top: -26px; left: -2px; padding: 3px 16px; border: 2px solid var(--ink); border-bottom: 0; border-radius: 10px 10px 0 0; color: #FFF8EC; letter-spacing: .1em; }
+  .eyes-only .big-stamp { display: inline-block; margin: 6px 0 14px; padding: 6px 14px; border: 4px double currentColor; font-size: clamp(1.6rem, 8vw, 2.3rem); letter-spacing: .1em; transform: rotate(-5deg); }
+  .eyes-only svg { width: 64px; height: 64px; display: block; margin: 0 auto 6px; }
+  .eyes-only h2 { border: 0; font-size: 1.25rem; }
+
+  .icon-btn svg { width: 22px; height: 22px; }
+  .screen-enter { animation: screenIn .35s ease both; }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+  body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+
+  /* landscape: the board fills the screen */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .shell { max-width: 960px; }
+    .word-tile { min-height: max(44px, calc((100dvh - 170px) / 5)); }
+    .topbar { padding: 4px 12px; }
+    .shell { padding-top: 8px; }
+    #app:has(.board-card .grid-5x5) { display: grid; grid-template-columns: minmax(170px, 26%) 1fr; gap: 6px 12px; align-items: start; }
+    #app:has(.board-card .grid-5x5) > * { grid-column: 1; }
+    #app:has(.board-card .grid-5x5) > .board-card { grid-column: 2; grid-row: 1 / span 4; margin: 0; padding-top: 8px; }
+    #app .tabs { grid-template-columns: 1fr; margin: 0; gap: 4px; }
+    #app .tabs .ftab { border-radius: 10px; border-bottom: 2px solid; padding: 6px 8px; }
+    #app .tabs .turn-note { padding: 0; }
+    #app .clue-strip { margin: 0 0 6px; }
+    #app .clue-strip .clue-word { font-size: 1.2rem; }
+  }
   body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
     animation: none !important;
     transition: none !important;
@@ -510,6 +616,10 @@
         <button id="toggleSound">On</button>
       </div>
       <div class="opt-row">
+        <div><strong>Vibration</strong><div class="small muted">Buzz on reveals and the assassin</div></div>
+        <button id="toggleVibrate">On</button>
+      </div>
+      <div class="opt-row">
         <div><strong>Reduced Motion</strong><div class="small muted">Disable card &amp; button transitions</div></div>
         <button id="toggleMotion">Auto</button>
       </div>
@@ -525,6 +635,7 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -533,7 +644,7 @@
   const PREF_KEY = "pg_spies_prefs_v1";
   const PHASES = ["teamSetup", "spymasterClue", "guessing", "over"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, reducedMotion: false, vibrate: true };
   try {
     const sp = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (sp && typeof sp === "object") prefs = { ...prefs, ...sp };
@@ -541,6 +652,7 @@
 
   function applyMotionPref() {
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
   }
   applyMotionPref();
 
@@ -562,7 +674,8 @@
     } catch (e) {}
   }
   const sfx = {
-    type: () => tone(920, 0.035, "square", 0.03, 420),
+    type: () => { tone(920, 0.035, "square", 0.03, 420); KIT.noise(.025, .05, 3000, 0, "highpass"); },
+    clack: () => { KIT.noise(.04, .12, 2400, 0, "bandpass"); KIT.noise(.05, .1, 900, .03, "bandpass"); },
     stamp: () => tone(135, 0.14, "triangle", 0.12, 55),
     flip: () => tone(480, 0.08, "triangle", 0.06, 680),
     assassin: () => { tone(180, 0.45, "sawtooth", 0.09, 75); },
@@ -576,6 +689,91 @@
   let fixtureMode = false;
   let fixturePhase = "teamSetup";
   let fixtureData = null;
+
+  // look: flip, stamp and typed clue state (UI only)
+  let flipIdx = null, pendingStamp = null, termShow = false;
+  const TYPED_KEY = "pg_spies_typed";
+  function silSvg(t) {
+    if (t === "assassin") return '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#F4E7C8" d="M20 4c-8 0-13 5-13 12 0 4 2 7 5 9v5h16v-5c3-2 5-5 5-9 0-7-5-12-13-12z"/><circle cx="14.5" cy="17" r="3.6" fill="#26201B"/><circle cx="25.5" cy="17" r="3.6" fill="#26201B"/><path d="M18 23l2-3 2 3z" fill="#26201B"/><path d="M15 30v4M20 30v4M25 30v4" stroke="#26201B" stroke-width="1.6"/></svg>';
+    const col = t === "red" ? "#C23B3B" : t === "blue" ? "#2E5E9E" : "#9A8560";
+    const hat = t === "bystander" ? "" : `<path fill="${col}" d="M9 15h22l-3-2h-2l-1-7c-3-2-7-2-10 0l-1 7h-2z"/>`;
+    return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="18" r="7" fill="${col}"/>${hat}<path fill="${col}" d="M6 40c0-10 6-14 14-14s14 4 14 14z"/>${t === "bystander" ? "" : '<path d="M20 27l-3 13h6z" fill="#F4E7C8" opacity=".75"/>'}</svg>`;
+  }
+  const KSYM = { red: "■", blue: "◆", bystander: "○", assassin: "☠" };
+  const STAMP = { red: "Red Agent", blue: "Blue Agent", bystander: "Bystander", assassin: "Terminated" };
+  function tileHtml(cell, idx, o) {
+    const rev = cell.revealedAs || (o.all ? (cell.key || "bystander") : null);
+    const key = !rev && o.key && cell.key ? cell.key : null;
+    const cls = ["word-tile", "card"];
+    if (rev) cls.push("is-rev", "t-" + rev);
+    if (o.all && !cell.revealedAs) cls.push("ghost");
+    if (key) cls.push("k-" + key);
+    if (cell.revealedAs && idx === flipIdx) cls.push("flip-new");
+    const label = esc(cell.word) + (rev ? " — " + STAMP[rev] : key ? " — key: " + key : "");
+    const inner = `<span class="card-in">
+        <span class="face front">${key ? `<span class="ov"></span><span class="ksym" aria-hidden="true">${KSYM[key]}</span>` : ""}<span class="w">${esc(cell.word)}</span></span>
+        <span class="face back">${rev ? silSvg(rev) : ""}<span class="w">${esc(cell.word)}</span></span>
+      </span>`;
+    if (o.button) return `<button class="${cls.join(" ")}" data-idx="${idx}" aria-label="${label}" ${rev || o.disabled ? "disabled" : ""}>${inner}</button>`;
+    return `<div class="${cls.join(" ")}" role="img" aria-label="${label}">${inner}</div>`;
+  }
+  /* fit every word: 15 px down to 12 px, then squeeze sideways rather than go below 12 px */
+  function fitWords() {
+    $app.querySelectorAll(".grid-5x5 .face .w").forEach(el => {
+      const face = el.parentElement, avail = face.clientWidth - 6;
+      if (avail <= 0) return;
+      let fs = el.closest(".back") ? 13 : 16;
+      el.style.transform = ""; el.style.fontSize = fs + "px";
+      while (el.scrollWidth > avail && fs > 12) { fs--; el.style.fontSize = fs + "px"; }
+      if (el.scrollWidth > avail) el.style.transform = `scaleX(${Math.max(.6, avail / el.scrollWidth).toFixed(3)})`;
+    });
+  }
+  function tabsHtml(rem, isRedTurn, note) {
+    return `<div class="tabs" aria-label="Agents left: red ${rem.red}, blue ${rem.blue}">
+      <div class="ftab red ${isRedTurn ? "active" : ""}"><small>Red</small><b>${rem.red}</b><small>left</small></div>
+      <div class="turn-note">${note}</div>
+      <div class="ftab blue ${!isRedTurn ? "active" : ""}"><small>Blue</small><b>${rem.blue}</b><small>left</small></div>
+    </div>`;
+  }
+  function showStamp() {
+    if (!pendingStamp) return;
+    const t = pendingStamp; pendingStamp = null;
+    if (t === "assassin") return;
+    const grid = $app.querySelector(".grid-5x5");
+    if (!grid) return;
+    const el = document.createElement("div");
+    el.className = "reveal-stamp " + t; el.textContent = STAMP[t];
+    grid.appendChild(el);
+    setTimeout(() => sfx.stamp(), KIT.reduced() ? 0 : 280);
+    setTimeout(() => el.remove(), 1700);
+  }
+  function showTerminated() {
+    if (!termShow) return;
+    termShow = false;
+    const el = document.createElement("div");
+    el.className = "terminated"; el.setAttribute("role", "alert");
+    el.innerHTML = `${silSvg("assassin")}<div class="t-stamp">Terminated</div><p>The assassin was contacted. Tap to see the file.</p>`;
+    document.body.appendChild(el);
+    KIT.buzz([500, 120, 500]);
+    const close = () => el.remove();
+    el.onclick = close;
+    setTimeout(close, 3200);
+  }
+  function typeClue(word, key) {
+    const el = document.getElementById("clueTyped");
+    if (!el) return;
+    let done = ""; try { done = sessionStorage.getItem(TYPED_KEY) || ""; } catch (e) {}
+    if (done === key || KIT.reduced()) { el.textContent = word; try { sessionStorage.setItem(TYPED_KEY, key); } catch (e) {} return; }
+    try { sessionStorage.setItem(TYPED_KEY, key); } catch (e) {}
+    let i = 0; el.innerHTML = '<span class="caret"></span>';
+    const step = () => {
+      if (!document.body.contains(el)) return;
+      i++; el.innerHTML = esc(word.slice(0, i)) + (i < word.length ? '<span class="caret"></span>' : "");
+      sfx.type();
+      if (i < word.length) setTimeout(step, 95);
+    };
+    setTimeout(step, 250);
+  }
 
   // UI-only transient state
   let gateForTeam = null; // 'red' | 'blue' | null for spymaster handoff
@@ -605,7 +803,7 @@
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); localStorage.removeItem(SAVE_KEY); sessionStorage.removeItem(TYPED_KEY); } catch (e) {}
   }
 
   function paperclipSvg() {
@@ -642,8 +840,8 @@
   function handleEvents(events) {
     (events || []).forEach(ev => {
       if (ev.type === "clueGiven") sfx.stamp();
-      if (ev.type === "revealed") sfx.flip();
-      if (ev.type === "assassin") sfx.assassin();
+      if (ev.type === "revealed") { sfx.clack(); setTimeout(sfx.flip, 120); flipIdx = ev.index; pendingStamp = ev.as; KIT.buzz(ev.as === "red" || ev.as === "blue" ? 18 : [30, 40, 30]); }
+      if (ev.type === "assassin") { sfx.assassin(); termShow = true; }
       if (ev.type === "gameOver") sfx.win();
     });
   }
@@ -809,14 +1007,18 @@
     $pill.textContent = "Pass Phone";
     const isRed = team === "red";
     $app.innerHTML = `
-      <div class="dossier-card center" style="padding:26px 16px">
-        ${paperclipSvg()}
-        <span class="stamp ${isRed ? "" : "blue"}">Spymaster Only</span>
-        <h2 style="border:none;margin-top:10px">Pass the Phone to the ${isRed ? "RED" : "BLUE"} Spymaster</h2>
-        <p class="muted">All field operatives must look away. The secret key grid is hidden until the Spymaster holds to peek.</p>
-        <button class="${isRed ? "btn-red" : "btn-blue"} full" id="btnUnlockGate" style="margin-top:14px">
-          I'm the ${isRed ? "Red" : "Blue"} Spymaster — Open Dossier
-        </button>
+      <div class="gate-full">
+        <div class="eyes-only">
+          <span class="tab" style="background:${isRed ? "var(--red)" : "var(--blue)"}">${isRed ? "RED" : "BLUE"} DESK</span>
+          ${paperclipSvg()}
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 32s10-16 26-16 26 16 26 16-10 16-26 16S6 32 6 32z" fill="none" stroke="#3A2A14" stroke-width="3"/><circle cx="32" cy="32" r="8" fill="#3A2A14"/><path d="M10 54L54 10" stroke="${isRed ? "#C23B3B" : "#2E5E9E"}" stroke-width="4" stroke-linecap="round"/></svg>
+          <div class="big-stamp" style="color:${isRed ? "var(--red)" : "var(--blue)"}">Eyes Only</div>
+          <h2>Pass the phone to the ${isRed ? "Red" : "Blue"} Spymaster</h2>
+          <p class="muted">All field operatives must look away. The secret key stays hidden until the Spymaster holds to peek.</p>
+          <button class="${isRed ? "btn-red" : "btn-blue"} full" id="btnUnlockGate" style="margin-top:14px">
+            I'm the ${isRed ? "Red" : "Blue"} Spymaster — Open Dossier
+          </button>
+        </div>
       </div>`;
     document.getElementById("btnUnlockGate").onclick = () => { gateForTeam = null; sfx.stamp(); render(); };
   }
@@ -882,37 +1084,21 @@
       const canSubmit = clueWordInput.trim().length > 0 && !errMsg;
 
       $app.innerHTML = `
-        <div class="score-strip">
-          <div class="team-box red ${isRedTurn ? "active" : ""}"><div class="small">RED LEFT</div><div class="team-count">${rem.red}</div></div>
-          <div class="vs-tag">TURN</div>
-          <div class="team-box blue ${!isRedTurn ? "active" : ""}"><div class="small">BLUE LEFT</div><div class="team-count">${rem.blue}</div></div>
-        </div>
+        ${tabsHtml(rem, isRedTurn, isRedTurn ? "Red clue" : "Blue clue")}
 
-        <div class="dossier-card">
+        <div class="dossier-card board-card">
           ${paperclipSvg()}
           <span class="stamp ${isRedTurn ? "" : "blue"}">${isRedTurn ? "Red" : "Blue"} Spymaster</span>
           ${!inGameRoom() ? `
             <p class="small muted" style="margin:4px 0 10px">Hold the button below to peek at the secret color key. Release to hide it immediately.</p>
             <button class="peek-hold full ${peeking ? "peeking" : ""}" id="btnHoldPeek" aria-pressed="${peeking}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
               ${peeking ? "KEY VISIBLE — RELEASE TO HIDE" : "HOLD TO PEEK AT SECRET KEY"}
-            </button>` : `<p class="small muted" style="margin:4px 0 10px">You are a <strong>${esc(v.team)} ${esc(v.role)}</strong>.</p>`}
+            </button>
+            <p class="small muted center" style="margin:6px 0 0">■ red · ◆ blue · ○ bystander · ☠ assassin</p>` : `<p class="small muted" style="margin:4px 0 10px">You are a <strong>${esc(v.team)} ${esc(v.role)}</strong>.</p>`}
 
-          <div class="grid-5x5" aria-label="Word grid">
-            ${grid.map(cell => {
-              let cls = "";
-              let mark = "";
-              if (cell.revealedAs) {
-                cls = "rev-" + cell.revealedAs;
-                mark = tileBadge(cell.revealedAs);
-              } else if (showKeyOnGrid && cell.key) {
-                cls = "key-" + cell.key;
-                mark = cell.key === "assassin" ? "☠" : cell.key.toUpperCase();
-              }
-              return `<div class="word-tile ${cls}">
-                <span>${esc(cell.word)}</span>
-                ${mark ? `<span class="tile-mark">${esc(mark)}</span>` : ""}
-              </div>`;
-            }).join("")}
+          <div class="grid-5x5" role="group" aria-label="Word grid">
+            ${grid.map((cell, idx) => tileHtml(cell, idx, { key: showKeyOnGrid })).join("")}
           </div>
 
           ${isMyClueTurn ? `
@@ -979,39 +1165,29 @@
       const showKey = inGameRoom() && v.role === "spymaster";
 
       $app.innerHTML = `
-        <div class="score-strip">
-          <div class="team-box red ${isRedTurn ? "active" : ""}"><div class="small">RED LEFT</div><div class="team-count">${rem.red}</div></div>
-          <div class="vs-tag">${isRedTurn ? "RED TURN" : "BLUE TURN"}</div>
-          <div class="team-box blue ${!isRedTurn ? "active" : ""}"><div class="small">BLUE LEFT</div><div class="team-count">${rem.blue}</div></div>
-        </div>
-
-        <div class="clue-banner">
+        <div class="clue-strip" aria-label="Clue ${esc(clue.word)}, ${esc(clue.count)}">
           <div>
             <span class="small muted">CLUE:</span>
-            <span class="clue-word">${esc(clue.word)}</span>
+            <span class="clue-word" id="clueTyped">${esc(clue.word)}</span>
             <span class="clue-num">${esc(clue.count)}</span>
           </div>
           <span class="small muted">Guesses left: <strong>${esc(v.guessesLeft)}</strong></span>
         </div>
 
-        <div class="dossier-card">
+        ${tabsHtml(rem, isRedTurn, isRedTurn ? "Red turn" : "Blue turn")}
+
+        <div class="dossier-card board-card">
           ${paperclipSvg()}
           <div class="grid-5x5" role="group" aria-label="Word grid">
-            ${grid.map((cell, idx) => {
-              const rev = cell.revealedAs;
-              let cls = rev ? ("rev-" + rev) : (showKey && cell.key ? ("key-" + cell.key) : "");
-              let mark = rev ? tileBadge(rev) : (showKey && cell.key ? (cell.key === "assassin" ? "☠" : cell.key.toUpperCase()) : "");
-              return `<button class="word-tile ${cls}" data-idx="${idx}" ${rev || !canGuess ? "disabled" : ""}>
-                <span>${esc(cell.word)}</span>
-                ${mark ? `<span class="tile-mark">${esc(mark)}</span>` : ""}
-              </button>`;
-            }).join("")}
+            ${grid.map((cell, idx) => tileHtml(cell, idx, { button: true, key: showKey, disabled: !canGuess })).join("")}
           </div>
           ${canGuess
             ? `<button class="btn-ghost full" id="btnEndTurn">End Turn Early</button>`
             : `<p class="center small muted" style="margin:8px 0 0">Waiting for ${isRedTurn ? "Red" : "Blue"} operatives to guess…</p>`}
         </div>`;
 
+      const revNow = grid.filter(c => c.revealedAs).length;
+      typeClue(String(clue.word || ""), [v.turnTeam, clue.word, clue.count, revNow - ((+clue.count === 0 ? 9 : +clue.count + 1) - (+v.guessesLeft || 0))].join(":"));
       if (canGuess) {
         $app.querySelectorAll(".word-tile[data-idx]").forEach(b => {
           b.onclick = () => {
@@ -1032,19 +1208,13 @@
       const winRed = v.winner === "red";
       const grid = v.grid || [];
       $app.innerHTML = `
-        <div class="dossier-card center">
+        <div class="dossier-card center board-card">
           ${paperclipSvg()}
           <span class="stamp ${winRed ? "" : "blue"}">Case Closed</span>
           <h1 style="color:${winRed ? "var(--red)" : "var(--blue)"}">${winRed ? "Red Agency Wins!" : "Blue Agency Wins!"}</h1>
-          <p class="small muted">Full key grid declassified below.</p>
+          <p class="small muted">Full key grid declassified below. Faded cards were never contacted.</p>
           <div class="grid-5x5">
-            ${grid.map(cell => {
-              const k = cell.revealedAs || cell.key || "bystander";
-              return `<div class="word-tile rev-${esc(k)}" style="opacity:${cell.revealedAs ? 1 : 0.72}">
-                <span>${esc(cell.word)}</span>
-                <span class="tile-mark">${esc(tileBadge(k))}</span>
-              </div>`;
-            }).join("")}
+            ${grid.map((cell, idx) => tileHtml(cell, idx, { all: true })).join("")}
           </div>
           ${inGameRoom() ? "" : `<button class="${winRed ? "btn-red" : "btn-blue"} full" id="btnPlayAgain">Open New Case</button>`}
         </div>`;
@@ -1056,12 +1226,22 @@
     }
   }
 
+  let lastKey = "";
   function render() {
     renderFixtureBar();
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
+    fitWords();
+    flipIdx = null;
+    showStamp();
+    showTerminated();
+    const key = (fixtureMode ? "fx" : "") + (v ? v.phase + ":" + (v.turnTeam || "") + ":" + (gateForTeam || "") + ":" + (v.clue ? v.clue.word : "") : "setup");
+    if (key !== lastKey) { const first = lastKey === ""; lastKey = key; KIT.enter($app); if (!first) window.scrollTo(0, 0); }
   }
+  let fitT = null;
+  window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitWords, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWords);
 
   // Sheets & Controls
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
@@ -1070,14 +1250,22 @@
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open")); });
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = !prefs.vibrate; applyMotionPref();
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off"; KIT.buzz(12);
+  };
   document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound;
+    prefs.sound = !prefs.sound; KIT.P.sound = prefs.sound;
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
   };
