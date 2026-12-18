@@ -24,7 +24,7 @@
     --radius: 16px;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; min-height: 100dvh; overflow-x: hidden; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; min-height: 100dvh; overflow-x: clip; }
   body {
     background:
       radial-gradient(circle at 18% 0%, rgba(255,210,63,.16), transparent 40%),
@@ -34,6 +34,119 @@
   }
   body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  .wrap { position: relative; z-index: 1; }
+
+  /* ===== the stage ===== */
+  .stage-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .stage-bg .wall {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px),
+      radial-gradient(70% 40% at 50% 36%, rgba(180,120,255,.16), transparent 70%),
+      linear-gradient(180deg, #170C28 0%, #1B102E 58%, #120A20 100%);
+  }
+  .stage-bg .spot {
+    position: absolute; top: -40px; width: 64vmax; height: 120vh;
+    background: linear-gradient(180deg, rgba(255,240,190,.32), rgba(255,210,63,.08) 60%, transparent 85%);
+    clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+    filter: blur(5px); transform-origin: 50% 0;
+  }
+  .stage-bg .spot.l { left: -34vmax; transform: rotate(-28deg); }
+  .stage-bg .spot.r { right: -34vmax; transform: rotate(28deg); background: linear-gradient(180deg, rgba(255,190,220,.28), rgba(255,77,141,.08) 60%, transparent 85%); }
+  .stage-bg .rig { position: absolute; top: 0; left: 0; right: 0; height: 14px; background: linear-gradient(#0B0614, #23143A); box-shadow: 0 2px 0 #3A2560; }
+  .stage-bg .lamp { position: absolute; top: 4px; width: 28px; height: 20px; border-radius: 4px 4px 12px 12px; background: #2C1B46; box-shadow: 0 8px 20px 4px rgba(255,230,160,.5); }
+  .stage-bg .lamp.l { left: 18px; transform: rotate(-30deg); }
+  .stage-bg .lamp.r { right: 18px; transform: rotate(30deg); }
+  .stage-bg .floor {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 30vh;
+    background:
+      radial-gradient(60% 50% at 50% 0%, rgba(255,210,63,.20), transparent 70%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 60px),
+      linear-gradient(180deg, #24153D, #0E0719);
+    border-top: 2px solid rgba(255,210,63,.35);
+  }
+  body.swing .stage-bg .spot.l { animation: swingL 1s cubic-bezier(.3,1.4,.5,1) both; }
+  body.swing .stage-bg .spot.r { animation: swingR 1s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes swingL { from { transform: rotate(-58deg); } to { transform: rotate(-28deg); } }
+  @keyframes swingR { from { transform: rotate(58deg); } to { transform: rotate(28deg); } }
+  .icon-btn svg { width: 22px; height: 22px; }
+
+  /* marquee: a ring of light bulbs */
+  .marquee { position: relative; margin: 14px 4px 22px; padding: 18px 14px 16px; border-radius: 20px; background: linear-gradient(180deg, #2E1C4C, #22143A); box-shadow: 0 0 0 3px #5A3A12, 0 0 0 6px #2A1A08, 0 18px 40px rgba(0,0,0,.5); }
+  .marquee::before, .marquee::after {
+    content: ""; position: absolute; inset: -6px; border-radius: 24px; padding: 6px; pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .marquee::before { background: radial-gradient(circle, #FFF3B0 0 2.4px, rgba(255,210,63,.55) 3.2px, transparent 4.6px) 0 0 / 16px 16px; animation: chase 1.2s steps(1) infinite; }
+  .marquee::after { background: radial-gradient(circle, #FFF3B0 0 2.4px, rgba(255,210,63,.55) 3.2px, transparent 4.6px) 8px 8px / 16px 16px; animation: chase 1.2s steps(1) infinite .6s; }
+  @keyframes chase { 0% { opacity: 1; } 50% { opacity: .25; } }
+  .reflect { height: 26px; margin: -18px 18px 10px; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(255,210,63,.22), transparent 70%); filter: blur(4px); }
+  .q-drop { animation: qDrop .6s cubic-bezier(.25,1.4,.5,1) both; }
+  @keyframes qDrop { from { opacity: 0; transform: translateY(-60px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+
+  /* bulb countdown */
+  .bulbs { display: flex; justify-content: space-between; gap: 2px; margin: 0 0 14px; padding: 6px 8px; border-radius: 99px; background: #120A20; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+  .bulb { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFF8D0, #FFD23F 55%, #C78A00); box-shadow: 0 0 8px rgba(255,210,63,.8); transition: background .25s ease, box-shadow .25s ease; flex: none; }
+  .bulb.off { background: #3A2A52; box-shadow: none; }
+  .bulbs.low .bulb:not(.off) { background: radial-gradient(circle at 40% 35%, #FFE0EC, #FF4D8D 55%, #A3124A); box-shadow: 0 0 9px rgba(255,77,141,.9); }
+
+  /* podium plates */
+  .plate {
+    position: relative; width: 100%; text-align: left; padding: 11px 12px 11px 10px; border-radius: 14px;
+    background: linear-gradient(180deg, #3A2560, #2A1A45 60%, #24163C); color: var(--ink);
+    border: 1.5px solid #6A4A9A; display: flex; align-items: center; gap: 12px; min-height: 58px;
+    box-shadow: 0 6px 0 #140B24, 0 10px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+    transition: transform .12s ease, box-shadow .12s ease, background .3s ease, border-color .3s ease;
+    margin-bottom: 6px;
+  }
+  button.plate:hover:not(:disabled) { border-color: var(--gold); }
+  button.plate:active:not(:disabled), .plate.pressed { transform: translateY(5px); box-shadow: 0 1px 0 #140B24, 0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12); }
+  .plate .badge { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; font-family: "Syne", sans-serif; font-weight: 800; color: #160C26; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 0 0 3px rgba(255,255,255,.12); }
+  .plate.pressed { border-color: var(--gold); background: linear-gradient(180deg, #5A3F1A, #3A2A12); }
+  .plate .avs { margin-left: auto; display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; max-width: 40%; }
+  .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #160C26; border: 2px solid #120A20; }
+  .plate.picked { border-color: var(--gold); box-shadow: 0 6px 0 #140B24, 0 0 18px rgba(255,210,63,.35); }
+  .flipper { perspective: 700px; }
+  .plate.correct { border-color: var(--mint); background: linear-gradient(180deg, #1E6B54, #134636); animation: flipIn .55s ease both; box-shadow: 0 6px 0 #0A2A20, 0 0 24px rgba(44,234,163,.45); }
+  .plate.correct .badge { background: var(--mint) !important; }
+  .plate.wrong { border-color: var(--magenta); background: linear-gradient(180deg, #6B1E3C, #461326); animation: shake .5s ease both; }
+  .plate.faded { opacity: .55; }
+  @keyframes flipIn { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+  @keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+  .lb-row .lb-gain { opacity: 0; transition: opacity .3s ease; display: inline-block; }
+  .scored .lb-row .lb-gain { opacity: 1; animation: gainPop .45s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes gainPop { from { transform: scale(.4); } to { transform: none; } }
+  .lb-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+
+  /* gate */
+  .gate-full { min-height: calc(100dvh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 8px 24px; }
+  .gate-full svg { width: min(220px, 60vw); height: auto; margin-bottom: 8px; filter: drop-shadow(0 12px 30px rgba(0,0,0,.6)); }
+  .gate-full .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .gate-full h2 { font-size: clamp(34px, 11vw, 52px); color: var(--gold); margin: 4px 0 8px; text-shadow: 0 0 30px rgba(255,210,63,.4); overflow-wrap: anywhere; }
+  .gate-full p { margin: 0 0 22px; max-width: 32ch; }
+  .gate-full button { max-width: 360px; }
+
+  /* podium finale */
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 6px; margin: 6px 0 16px; position: relative; }
+  .pod { text-align: center; min-width: 0; }
+  .pod .who { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+  .pod .pts { font-family: "Syne", sans-serif; font-weight: 800; color: var(--gold); font-size: 15px; }
+  .pod .step { margin-top: 6px; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, #4A2F78, #2A1A45); border: 1.5px solid #6A4A9A; border-bottom: 0; display: grid; place-items: center; font-family: "Syne", sans-serif; font-weight: 800; font-size: 28px; color: rgba(255,255,255,.7); }
+  .pod.p1 .step { height: 120px; background: linear-gradient(180deg, #FFE066, #C99A10); color: #3A2A00; border-color: #FFE58A; box-shadow: 0 0 40px rgba(255,210,63,.45); }
+  .pod.p2 .step { height: 84px; }
+  .pod.p3 .step { height: 60px; }
+  .pod .av { width: 44px; height: 44px; font-size: 18px; margin: 0 auto; }
+  .pod.p1 .av { width: 56px; height: 56px; font-size: 22px; box-shadow: 0 0 0 3px var(--gold), 0 0 30px rgba(255,210,63,.7); }
+  .pod .crown { font-size: 24px; color: var(--gold); line-height: 1; }
+  .podium-rise .pod .step { animation: rise .7s cubic-bezier(.3,1.3,.5,1) both; transform-origin: bottom; }
+  .podium-rise .pod.p2 .step { animation-delay: .2s; } .podium-rise .pod.p1 .step { animation-delay: .45s; }
+  @keyframes rise { from { transform: scaleY(0); } to { transform: none; } }
+
+  .screen-enter { animation: screenIn .35s ease both; }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+  body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 700; transition: transform .12s ease, opacity .15s ease; }
@@ -140,6 +253,7 @@
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
+<div class="stage-bg" aria-hidden="true"><div class="wall"></div><div class="spot l"></div><div class="spot r"></div><div class="floor"></div><div class="rig"></div><div class="lamp l"></div><div class="lamp r"></div></div>
 <div class="wrap">
   <header class="topbar">
     <a class="games-link" href="../../">← Games</a>
@@ -188,6 +302,10 @@
       <button class="btn-ghost" id="toggleSound">On</button>
     </div>
     <div class="pref-row">
+      <div><strong>Vibration</strong><div class="small muted">Buzz on lock-in and results</div></div>
+      <button class="btn-ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="pref-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Disable smooth timer transitions</div></div>
       <button class="btn-ghost" id="toggleMotion">Auto</button>
     </div>
@@ -203,6 +321,7 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/questions.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -222,14 +341,18 @@
     tech: { en: "Tech", zh: "科技发明" }
   };
 
-  let prefs = { sound: true, reducedMotion: false, lang: "both" };
+  let prefs = { sound: true, reducedMotion: false, lang: "both", vibrate: true };
   try {
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
-  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; }
   applyMotion();
+  const AVC = ["#FFD23F", "#2CEAA3", "#FF4D8D", "#5BC0EB", "#FF9F1C", "#B48CFF", "#FF8F6B", "#9BE15D"];
+  const REVEAL_KEY = "pg_quiz_reveal";
+  const initials = n => esc(String(n || "?").trim().slice(0, 1).toUpperCase());
+  const avatar = (i, nm) => `<span class="av" style="background:${AVC[i % 8]}" title="${esc(nm)}" aria-hidden="true">${initials(nm)}</span>`;
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -247,7 +370,10 @@
     } catch (e) {}
   }
   const sfx = {
-    lock: () => tone(587, 0.1, "triangle", 0.06),
+    lock: () => { KIT.tone(1318, .5, "sine", .07); KIT.tone(1760, .35, "sine", .03, .01); },
+    applause: () => { for (let i = 0; i < 14; i++) KIT.noise(.06 + Math.random() * .05, .05, 1500 + Math.random() * 2500, i * .07 + Math.random() * .05, "bandpass"); KIT.noise(1.1, .03, 2200, 0, "bandpass"); },
+    buzzer: () => { KIT.tone(110, .55, "sawtooth", .06); KIT.tone(116, .55, "square", .03); },
+    flip: () => KIT.tone(520, .12, "triangle", .05, 0, 880),
     reveal: () => { tone(440, 0.14, "sine", 0.06); setTimeout(() => tone(659, 0.2, "sine", 0.06), 90); },
     win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.07), i * 95)); }
   };
@@ -276,7 +402,7 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
   function saveLocal() { if (!game || inRoom()) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); localStorage.removeItem(SAVE_KEY); sessionStorage.removeItem(REVEAL_KEY); } catch (e) {} }
 
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
 
@@ -325,10 +451,15 @@
     const tick = () => {
       const elapsed = Date.now() - roundStartAt;
       const leftMs = Math.max(0, TIME_LIMIT_MS - elapsed);
-      const fill = document.getElementById("timerFill");
       const lbl = document.getElementById("timerSec");
-      if (fill) fill.style.width = ((leftMs / TIME_LIMIT_MS) * 100).toFixed(1) + "%";
+      const bulbs = document.getElementById("timerBulbs");
       if (lbl) lbl.textContent = (leftMs / 1000).toFixed(1) + "s";
+      if (bulbs) {
+        const on = Math.ceil(leftMs / 1000);
+        [...bulbs.children].forEach((b, i) => b.classList.toggle("off", i >= on));
+        bulbs.classList.toggle("low", on <= 5);
+        if (on !== bulbs._on) { if (bulbs._on != null && on < bulbs._on && on <= 5 && on > 0) KIT.tone(880, .05, "square", .03); bulbs._on = on; }
+      }
       if (leftMs <= 0) {
         stopTimer();
         // Host in room mode (or active player in local mode) triggers timeUp
@@ -415,10 +546,20 @@
     if (!inRoom() && v.phase === "question" && gateFor != null) {
       stopTimer();
       $app.innerHTML = `
-        <div class="panel" style="text-align:center;padding:28px 16px">
-          <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:0 0 6px">Pass the Phone To</p>
-          <h2 style="font-size:32px;color:var(--gold);margin-bottom:8px">${esc(pNames[gateFor])}</h2>
-          <p class="small muted" style="margin:0 0 20px">Question ${v.round} of ${v.totalRounds}. Get ready — the 15-second clock starts when you tap!</p>
+        <div class="gate-full">
+          <svg viewBox="0 0 220 200" aria-hidden="true">
+            <defs><linearGradient id="gcone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0BE" stop-opacity=".55"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></linearGradient></defs>
+            <polygon points="100,0 120,0 196,180 24,180" fill="url(#gcone)"/>
+            <ellipse cx="110" cy="182" rx="88" ry="12" fill="#FFD23F" opacity=".25"/>
+            <path d="M70 182 L80 118 H140 L150 182 Z" fill="#3A2560" stroke="#6A4A9A" stroke-width="3"/>
+            <rect x="74" y="110" width="72" height="12" rx="3" fill="#FFD23F"/>
+            <circle cx="110" cy="148" r="16" fill="${AVC[gateFor % 8]}"/><text x="110" y="155" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="20" fill="#160C26">${initials(pNames[gateFor])}</text>
+            <path d="M110 110 V70" stroke="#C2B3DC" stroke-width="4"/>
+            <rect x="100" y="44" width="20" height="30" rx="10" fill="#C2B3DC"/><path d="M103 52h14M103 58h14M103 64h14" stroke="#553B82" stroke-width="2"/>
+          </svg>
+          <p class="eyebrow">Pass the phone to</p>
+          <h2>${esc(pNames[gateFor])}</h2>
+          <p class="small muted">Question ${v.round} of ${v.totalRounds}. Get ready — the 15-second clock starts when you tap!</p>
           <button class="btn-primary full" id="btnUnlock">I'm ${esc(pNames[gateFor])} — Show Question</button>
         </div>`;
       document.getElementById("btnUnlock").onclick = () => {
@@ -438,16 +579,18 @@
       const stars = "★".repeat(q.difficulty || 1) + "☆".repeat(3 - (q.difficulty || 1));
 
       $app.innerHTML = `
-        <div class="panel">
-          <div class="timer-head">
-            <span class="cat-tag">${esc(catText)}</span>
-            <span class="diff-tag" aria-label="Difficulty ${q.difficulty} of 3">${stars}</span>
-            <span id="timerSec" style="color:var(--gold)">15.0s</span>
-          </div>
-          <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
-
+        <div class="timer-head">
+          <span class="cat-tag">${esc(catText)}</span>
+          <span class="diff-tag" aria-label="Difficulty ${q.difficulty} of 3">${stars}</span>
+          <span id="timerSec" style="color:var(--gold)">15.0s</span>
+        </div>
+        <div class="bulbs" id="timerBulbs" aria-hidden="true">${'<span class="bulb"></span>'.repeat(15)}</div>
+        <div class="marquee q-drop">
           ${showEn ? `<p class="q-en">${esc(q.en)}</p>` : ""}
-          ${showZh ? `<p class="q-zh">${esc(q.zh)}</p>` : ""}
+          ${showZh ? `<p class="q-zh" style="margin:0">${esc(q.zh)}</p>` : ""}
+        </div>
+        <div class="reflect" aria-hidden="true"></div>
+        <div>
 
           ${alreadyAnswered ? `
             <div style="text-align:center;padding:16px 8px">
@@ -456,8 +599,8 @@
             </div>` : `
             <div class="choices-grid">
               ${[0, 1, 2, 3].map(i => `
-                <button class="choice-btn" data-ch="${i}">
-                  <span class="choice-badge cb${i}">${LETTERS[i]}</span>
+                <button class="plate" data-ch="${i}">
+                  <span class="badge cb${i}">${LETTERS[i]}</span>
                   <span class="choice-txt">
                     ${showEn ? `<span>${esc(q.choicesEn[i])}</span>` : ""}
                     ${showZh ? `<span class="${showEn ? "choice-zh" : ""}">${esc(q.choicesZh[i])}</span>` : ""}
@@ -476,7 +619,10 @@
       $app.querySelectorAll("[data-ch]").forEach(b => {
         b.onclick = () => {
           const ms = Math.max(0, Math.min(TIME_LIMIT_MS, Date.now() - roundStartAt));
-          doAct(seat, { type: "answer", choice: +b.dataset.ch, ms });
+          stopTimer(); sfx.lock(); KIT.buzz(15);
+          b.classList.add("pressed");
+          $app.querySelectorAll("[data-ch]").forEach(x => { x.disabled = true; if (x !== b) x.classList.add("faded"); });
+          setTimeout(() => doAct(seat, { type: "answer", choice: +b.dataset.ch, ms }), KIT.reduced() ? 0 : 380);
         };
       });
       return;
@@ -492,31 +638,32 @@
         .sort((a, b) => b.score - a.score);
 
       $app.innerHTML = `
-        <div class="panel">
-          <div class="small muted" style="margin-bottom:6px">Round ${v.round} Reveal</div>
-          ${showEn ? `<p class="q-en" style="font-size:16px">${esc(q.en)}</p>` : ""}
-          ${showZh ? `<p class="q-zh" style="font-size:15px">${esc(q.zh)}</p>` : ""}
-          <div class="choices-grid" style="margin-top:10px">
-            ${[0, 1, 2, 3].map(i => {
-              const isAns = i === rev.answer;
-              const isMine = v.myChoice === i;
-              return `<div class="choice-btn ${isAns ? "correct" : (isMine ? "wrong" : "")}" style="cursor:default">
-                <span class="choice-badge cb${i}">${isAns ? "✓" : LETTERS[i]}</span>
-                <span class="choice-txt">
-                  ${showEn ? `<span>${esc(q.choicesEn[i])}</span>` : ""}
-                  ${showZh ? `<span class="${showEn ? "choice-zh" : ""}">${esc(q.choicesZh[i])}</span>` : ""}
-                </span>
-              </div>`;
-            }).join("")}
-          </div>
+        <div class="small muted" style="margin:4px 0 0;text-align:center;letter-spacing:.12em;text-transform:uppercase">Round ${v.round} Reveal</div>
+        <div class="marquee">
+          ${showEn ? `<p class="q-en" style="font-size:17px">${esc(q.en)}</p>` : ""}
+          ${showZh ? `<p class="q-zh" style="font-size:15px;margin:0">${esc(q.zh)}</p>` : ""}
+        </div>
+        <div class="reflect" aria-hidden="true"></div>
+        <div class="flipper" id="revealPlates" aria-live="polite">
+          ${[0, 1, 2, 3].map(i => {
+            const who = rev.picks.map((c, pi) => c === i ? pi : -1).filter(pi => pi >= 0);
+            return `<div class="plate ${who.length ? "picked" : ""}" data-i="${i}" data-picked="${who.length ? 1 : 0}">
+              <span class="badge cb${i}">${LETTERS[i]}</span>
+              <span class="choice-txt">
+                ${showEn ? `<span>${esc(q.choicesEn[i])}</span>` : ""}
+                ${showZh ? `<span class="${showEn ? "choice-zh" : ""}">${esc(q.choicesZh[i])}</span>` : ""}
+              </span>
+              <span class="avs">${who.map(pi => avatar(pi, pNames[pi])).join("")}</span>
+            </div>`;
+          }).join("")}
         </div>
 
-        <div class="panel">
+        <div class="panel" id="revealBoard" style="margin-top:12px">
           <h2 style="font-size:15px;color:var(--gold);margin-bottom:10px">Scoreboard</h2>
           ${order.map(r => `
             <div class="lb-row">
-              <span><strong>${esc(r.nm)}</strong>${r.gain > 0 ? `<span class="lb-gain">+${r.gain}</span>` : `<span class="small muted" style="margin-left:6px">${r.pick == null ? "(no answer)" : "×"}</span>`}</span>
-              <strong style="color:var(--gold)">${r.score}</strong>
+              <span class="lb-name">${avatar(r.i, r.nm)}<strong>${esc(r.nm)}</strong>${r.gain > 0 ? `<span class="lb-gain">+${r.gain}</span>` : `<span class="small muted">${r.pick == null ? "(no answer)" : "×"}</span>`}</span>
+              <strong style="color:var(--gold)" class="lb-pts" data-from="${r.score - r.gain}" data-to="${r.score}">${r.score}</strong>
             </div>`).join("")}
           ${canNext
             ? `<button class="btn-primary full" id="btnNext" style="margin-top:8px">${v.round >= v.totalRounds ? "Final Podium" : "Next Question"}</button>`
@@ -525,16 +672,27 @@
       `;
       const bn = document.getElementById("btnNext");
       if (bn) bn.onclick = () => doAct(0, { type: "next" });
+      runReveal(v, rev);
       return;
     }
 
     if (v.phase === "over") {
       const order = pNames.map((nm, i) => ({ i, nm, score: v.scores[i] || 0, win: (v.winners || []).includes(i) }))
         .sort((a, b) => b.score - a.score);
+      const pod = [order[1], order[0], order[2]];
       $app.innerHTML = `
         <div class="hero">
           <h1>Show Complete!</h1>
           <p>${v.winners.length === 1 ? esc(pNames[v.winners[0]]) + " takes the crown!" : v.winners.map(i => esc(pNames[i])).join(" & ") + " tie for first!"}</p>
+        </div>
+        <div class="podium podium-rise" id="podium">
+          ${pod.map((r, k) => r ? `<div class="pod p${[2, 1, 3][k]}">
+            ${k === 1 ? '<div class="crown" aria-hidden="true">♛</div>' : ""}
+            ${avatar(r.i, r.nm)}
+            <div class="who">${esc(r.nm)}</div>
+            <div class="pts" data-to="${r.score}">${r.score}</div>
+            <div class="step">${[2, 1, 3][k]}</div>
+          </div>` : "<div></div>").join("")}
         </div>
         <div class="panel">
           <h2 style="font-size:16px;color:var(--gold);margin-bottom:10px">Final Podium</h2>
@@ -546,15 +704,68 @@
           ${inRoom() ? "" : `<button class="btn-primary full" id="btnAgain" style="margin-top:10px">Play Another Show</button>`}
         </div>
       `;
+      const overKey = "over:" + v.scores.join(",");
+      let seenOver = ""; try { seenOver = sessionStorage.getItem(REVEAL_KEY) || ""; } catch (e) {}
+      if (seenOver !== overKey) {
+        try { sessionStorage.setItem(REVEAL_KEY, overKey); } catch (e) {}
+        $app.querySelectorAll(".pod .pts").forEach(el => KIT.countUp(el, 0, +el.dataset.to, 1200));
+        setTimeout(() => { const c = document.querySelector(".pod.p1 .av"); if (c) { const r = c.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top, AVC, { count: 140 }); } sfx.applause(); KIT.buzz([20, 40, 20]); }, KIT.reduced() ? 0 : 900);
+      } else document.getElementById("podium").classList.remove("podium-rise");
       const again = document.getElementById("btnAgain");
       if (again) again.onclick = () => { game.restart(); gateFor = 0; roundKey = ""; saveLocal(); render(); };
     }
   }
 
+  let revealTimers = [];
+  function runReveal(v, rev) {
+    revealTimers.forEach(clearTimeout); revealTimers = [];
+    const box = document.getElementById("revealPlates"), board = document.getElementById("revealBoard");
+    if (!box) return;
+    const key = "r:" + v.round + ":" + rev.picks.join(",") + ":" + v.scores.join(",");
+    let seen = ""; try { seen = sessionStorage.getItem(REVEAL_KEY) || ""; } catch (e) {}
+    const plates = [...box.querySelectorAll(".plate")];
+    const step2 = () => {
+      plates.forEach((el, i) => {
+        if (i === rev.answer) { el.classList.remove("picked"); el.classList.add("correct"); el.querySelector(".badge").textContent = "✓"; }
+      });
+    };
+    const step3 = () => { plates.forEach((el, i) => { if (i !== rev.answer) el.classList.add(el.dataset.picked === "1" ? "wrong" : "faded"); }); board.classList.add("scored"); };
+    if (seen === key || KIT.reduced()) {
+      step2(); step3();
+      try { sessionStorage.setItem(REVEAL_KEY, key); } catch (e) {}
+      return;
+    }
+    try { sessionStorage.setItem(REVEAL_KEY, key); } catch (e) {}
+    const anyRight = rev.picks.some(c => c === rev.answer), anyWrong = rev.picks.some(c => c != null && c !== rev.answer);
+    board.querySelectorAll(".lb-pts").forEach(el => { el.textContent = el.dataset.from; });
+    revealTimers.push(setTimeout(() => { step2(); sfx.flip(); }, 900));
+    revealTimers.push(setTimeout(() => {
+      step3();
+      if (anyWrong) sfx.buzzer();
+      if (anyRight) { setTimeout(sfx.applause, anyWrong ? 300 : 0); const c = plates[rev.answer].getBoundingClientRect(); KIT.burst(c.left + 24, c.top + c.height / 2, ["#2CEAA3", "#FFD23F", "#FAF6FF"], { count: 50 }); }
+      KIT.buzz(anyRight ? 20 : [40, 30, 40]);
+      board.querySelectorAll(".lb-pts").forEach(el => KIT.countUp(el, +el.dataset.from, +el.dataset.to, 900));
+    }, 1500));
+  }
+
+  let lastKey = "";
+  function afterRender(v) {
+    const key = !game ? "setup" : v.phase + ":" + v.round + ":" + (gateFor == null ? "" : "g" + gateFor);
+    if (key === lastKey) return;
+    const first = lastKey === "";
+    lastKey = key;
+    KIT.enter($app);
+    if (!first) window.scrollTo(0, 0);
+    if (game && v.phase === "question" && gateFor == null && !KIT.reduced()) {
+      document.body.classList.remove("swing"); void document.body.offsetWidth; document.body.classList.add("swing");
+    }
+  }
+
   function render() {
-    if (!game) { renderSetup(); return; }
+    if (!game) { renderSetup(); afterRender(null); return; }
     const v = inRoom() ? game.view() : game.view(gateFor != null ? gateFor : nextUnanswered(game.view(null)));
     renderView(v);
+    afterRender(v);
   }
 
   // Sheets
@@ -570,6 +781,7 @@
     paintLangBtns();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
     document.getElementById("btnRestart").style.display = inRoom() ? "none" : "";
     openSheet("settingsSheet");
   };
@@ -580,8 +792,14 @@
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open")); });
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = !prefs.vibrate; applyMotion(); savePrefs(); KIT.buzz(12);
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
+  };
   document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound; savePrefs();
+    prefs.sound = !prefs.sound; applyMotion(); savePrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
   };
   document.getElementById("toggleMotion").onclick = () => {
