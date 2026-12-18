@@ -432,6 +432,73 @@ textarea { min-height: 104px; resize: vertical; }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---- look refresh: comic page ---- */
+html, body { overflow-x: clip; }
+body {
+  background-image:
+    radial-gradient(rgba(229,56,59,.16) 2.6px, transparent 2.8px),
+    radial-gradient(rgba(26,26,26,.13) 1.2px, transparent 1.4px);
+  background-size: 22px 22px, 9px 9px;
+  background-position: 0 0, 4px 4px;
+}
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(255,217,61,.95) 100%), radial-gradient(60% 50% at 100% 100%, rgba(229,56,59,.18), transparent 70%); }
+.wrap { position: relative; z-index: 1; }
+.panel { border-width: 4px; border-radius: 4px; box-shadow: 6px 6px 0 var(--ink); }
+.wrap #app > .panel:nth-child(odd), .wrap #app > .prompt-box:nth-child(even) { transform: rotate(-.6deg); }
+.wrap #app > .panel:nth-child(even) { transform: rotate(.5deg); }
+/* splash gate */
+.gate { min-height: calc(100dvh - 112px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; position: relative; overflow: hidden; border-radius: 4px;
+  background: repeating-conic-gradient(from 0deg at 50% 46%, #FFFDF5 0 5deg, #FFE98A 5deg 10deg); transform: none !important; }
+.gate::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 46%, #FFFDF5 0 70px, transparent 200px); }
+.gate > * { position: relative; z-index: 1; }
+.splash-burst { width: min(92%, 340px); height: auto; filter: drop-shadow(5px 5px 0 #1A1A1A); }
+.splash-burst text { font-family: "Bangers", Impact, sans-serif; letter-spacing: 1.5px; }
+.gate-who { font-size: clamp(54px, 17vw, 86px); line-height: .95; color: var(--sec); -webkit-text-stroke: 2.5px var(--ink); text-shadow: 5px 5px 0 var(--ink); word-break: break-word; animation: zoomIn .45s cubic-bezier(.2,1.5,.4,1); }
+@keyframes zoomIn { from { transform: scale(.3) rotate(-10deg); opacity: 0; } }
+.gate p { background: var(--paper); border: 3px solid var(--ink); padding: 6px 12px; font-weight: 900; max-width: 30ch; }
+.gate .full { max-width: 360px; }
+/* prompt as a caption box over a speed-line panel */
+.prompt-box { background: none; border: 0; padding: 0; box-shadow: none; position: relative; }
+.prompt-box .prompt-label { position: relative; z-index: 2; display: inline-block; margin: 0 0 -4px 10px; background: var(--acc); border: 3px solid var(--ink); border-radius: 0; transform: rotate(-2deg); }
+.prompt-box .prompt-copy { position: relative; z-index: 1; display: block; background: var(--bg); color: var(--ink); border: 4px solid var(--ink); padding: 12px 14px; box-shadow: 5px 5px 0 var(--ink); font-size: clamp(18px, 5vw, 23px); }
+.speed { height: 54px; margin: -2px 6px 0; border: 4px solid var(--ink); border-top: 0; background: repeating-conic-gradient(from 150deg at 50% -60%, #1A1A1A 0 .8deg, #FFFDF5 .8deg 4.5deg); mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); -webkit-mask: linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%); }
+/* judging: bubbles round the prompt */
+.judge-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; align-items: end; margin-bottom: 12px; }
+.judge-stage .prompt-mid { grid-column: 1 / -1; margin: 2px 0 6px; }
+.judge-stage .prompt-mid .prompt-copy { font-size: clamp(16px, 4.4vw, 19px); padding: 9px 12px; }
+.judge-stage .speech-btn { padding: 10px 11px; font-size: 14.5px; line-height: 1.28; border-radius: 20px; min-height: 64px; text-align: center; transition: transform .2s, opacity .3s, filter .3s; }
+.judge-stage .speech-btn.solo { grid-column: 1 / -1; }
+.judge-stage .speech-btn.below { align-self: start; }
+.judge-stage .speech-btn.above::after { left: 50%; margin-left: -9px; }
+.judge-stage .speech-btn.below::after { top: -12px; bottom: auto; left: 50%; margin-left: -9px; border-left: 3px solid var(--ink); border-bottom: 0; border-top: 3px solid var(--ink); transform: skewX(30deg); }
+.judge-stage .speech-btn.selected { transform: scale(1.04) rotate(-1deg); z-index: 2; }
+.judge-stage .speech-btn .again { display: block; margin-top: 6px; font: 400 15px "Bangers", Impact, sans-serif; letter-spacing: .06em; color: var(--acc); }
+.judge-stage.picked .speech-btn:not(.win) { opacity: .25; filter: grayscale(1); transform: scale(.94); }
+.judge-stage .speech-btn.win { transform: scale(1.14); z-index: 5; background: var(--bg); box-shadow: 6px 6px 0 var(--acc); }
+.word-pop { position: fixed; z-index: 60; pointer-events: none; font: 400 30px "Bangers", Impact, sans-serif; letter-spacing: .05em; color: var(--paper); -webkit-text-stroke: 1.5px var(--ink); text-shadow: 3px 3px 0 var(--ink); }
+.pow-float { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 120px; z-index: 6; pointer-events: none; animation: powIn .4s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes powIn { from { transform: translateX(-50%) scale(0) rotate(-30deg); } }
+/* lock-in THWIP */
+.thwip { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 5; }
+.thwip svg { width: 82%; max-width: 300px; animation: powIn .35s cubic-bezier(.2,1.6,.4,1) both; filter: drop-shadow(4px 4px 0 #1A1A1A); }
+.panel.locking { position: relative; animation: lockPop .5s ease; }
+@keyframes lockPop { 30% { transform: scale(1.05) rotate(-1deg); } }
+/* comic cover */
+.cover { position: relative; background: var(--paper); border: 5px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); margin-bottom: 16px; overflow: hidden; }
+.cover-mast { display: flex; align-items: center; justify-content: space-between; background: var(--acc); border-bottom: 5px solid var(--ink); padding: 6px 12px; }
+.cover-mast h2 { font-size: clamp(30px, 10vw, 44px); color: var(--bg); -webkit-text-stroke: 1.5px var(--ink); text-shadow: 3px 3px 0 var(--ink); line-height: 1; }
+.cover-issue { background: var(--paper); border: 3px solid var(--ink); padding: 2px 8px; text-align: center; font: 400 14px/1.1 "Bangers", Impact, sans-serif; letter-spacing: .05em; transform: rotate(4deg); }
+.cover-art { position: relative; padding: 20px 14px 18px; text-align: center; background: repeating-conic-gradient(from 0deg at 50% 55%, #2F6FED 0 6deg, #4C86FF 6deg 12deg); }
+.cover-art .champ-tag { display: inline-block; background: var(--bg); border: 4px solid var(--ink); padding: 2px 14px; font: 400 22px "Bangers", Impact, sans-serif; letter-spacing: .08em; transform: rotate(-3deg); box-shadow: 4px 4px 0 var(--ink); }
+.cover-art .champ-name { margin: 10px 0 6px; font: 400 clamp(52px, 16vw, 80px)/.95 "Bangers", Impact, sans-serif; color: var(--bg); -webkit-text-stroke: 2.5px var(--ink); text-shadow: 6px 6px 0 var(--ink); letter-spacing: .03em; word-break: break-word; animation: zoomIn .55s cubic-bezier(.2,1.5,.4,1) .15s both; }
+.cover-art .winner-quote { background: var(--paper); text-align: left; margin: 10px auto 0; max-width: 34ch; border-radius: 18px; position: relative; }
+.cover-foot { display: flex; justify-content: space-between; padding: 6px 12px; font: 400 15px "Bangers", Impact, sans-serif; letter-spacing: .06em; border-top: 5px solid var(--ink); background: var(--bg); }
+.screen-enter { animation: panelIn .32s ease-out both; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(10px) rotate(-1deg); } }
+@keyframes fadein { from { opacity: 0; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -480,6 +547,10 @@ textarea { min-height: 104px; resize: vertical; }
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
+      <div><strong>Vibration</strong><div class="small muted">A buzz when you lock in and when a winner is crowned</div></div>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="set-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Disable bounce &amp; burst animations</div></div>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -495,6 +566,7 @@ textarea { min-height: 104px; resize: vertical; }
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__captionNoEngine=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -503,12 +575,33 @@ textarea { min-height: 104px; resize: vertical; }
   const PREF_KEY = "partygames.caption.prefs.v1";
   const PHASES = ["prompt", "writing", "judging", "roundResult", "over"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p) prefs = { ...prefs, ...p };
   } catch (e) {}
   if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
+  let lastScreen = "", animating = false;
+  const SFX_WORDS = ["BAM!", "ZAP!", "HA!", "WHAM!", "KAPOW!", "LOL!", "BOOM!"];
+  function wordConfetti(x, y, n) {
+    if (KIT.reduced()) return;
+    for (let i = 0; i < n; i++) {
+      const w = document.createElement("div"); w.className = "word-pop"; w.textContent = SFX_WORDS[i % SFX_WORDS.length];
+      w.style.left = x - 30 + "px"; w.style.top = y - 16 + "px"; w.style.color = ["#FFD93D", "#FFFDF5", "#E5383B", "#2F6FED"][i % 4];
+      document.body.appendChild(w);
+      const a = (i / n) * Math.PI * 2 + Math.random() * .5, d = 110 + Math.random() * 90;
+      w.animate([{ transform: "scale(.2) rotate(0)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 30}px) scale(1.1) rotate(${(Math.random() - .5) * 50}deg)`, opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(a) * d * 1.15}px,${Math.sin(a) * d + 60}px) scale(.9)`, opacity: 0 }], { duration: 1300, easing: "cubic-bezier(.2,.8,.4,1)" }).finished.then(() => w.remove(), () => w.remove());
+    }
+  }
+  function burstSvg(label, w, h, size) {
+    return `<svg viewBox="0 0 180 110" aria-hidden="true"><polygon points="90,4 108,28 140,12 134,42 174,44 146,66 168,94 128,86 116,108 90,88 64,108 52,86 12,94 34,66 6,44 46,42 40,12 72,28" fill="#FFD93D" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/><text x="90" y="${size > 30 ? 68 : 64}" text-anchor="middle" font-family="Bangers, Impact, sans-serif" font-size="${size || 34}" fill="#E5383B" stroke="#1A1A1A" stroke-width="1.2" letter-spacing="2">${label}</text></svg>`;
+  }
 
   const roomMode = new URLSearchParams(location.search).has("room");
   let names = ["Maya", "Devon", "Sora", "Liam"];
@@ -561,7 +654,8 @@ textarea { min-height: 104px; resize: vertical; }
       beep(523.25, 0.14, "square", 0.15, 0.08);
       beep(784, 0.28, "square", 0.16, 0.16);
     },
-    nextWhoosh() { beep(320, 0.12, "sine", 0.1, 0); beep(480, 0.1, "sine", 0.08, 0.06); }
+    nextWhoosh() { beep(320, 0.12, "sine", 0.1, 0); beep(480, 0.1, "sine", 0.08, 0.06); },
+    thwip() { KIT.noise(.18, .12, 900, 0, "bandpass", 3800); beep(880, 0.06, "triangle", 0.1, 0.12); }
   };
 
   function esc(s) {
@@ -577,7 +671,7 @@ textarea { min-height: 104px; resize: vertical; }
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
 
   function powBurstSvg(label) {
@@ -773,13 +867,13 @@ textarea { min-height: 104px; resize: vertical; }
     $pill.textContent = "Pass Phone";
     $app.innerHTML = `
       <div class="panel gate">
-        <div class="small" style="text-transform:uppercase;font-weight:900;color:var(--acc)">${esc(title)}</div>
+        <svg class="splash-burst" viewBox="0 0 340 130" role="img" aria-label="${esc(title)}"><polygon points="170,4 196,30 238,10 240,40 300,26 284,58 336,66 290,84 320,114 264,104 252,128 214,108 170,126 126,108 88,128 76,104 20,114 50,84 4,66 56,58 40,26 100,40 102,10 144,30" fill="#E5383B" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/><text x="170" y="78" text-anchor="middle" font-size="${title.length > 18 ? 28 : 34}" fill="#FFD93D" stroke="#1A1A1A" stroke-width="1.4">${esc(title.toUpperCase())}!</text></svg>
         <div class="gate-who">${esc(who)}</div>
         <p style="margin:0 0 18px">${esc(subtitle)}</p>
         <button class="full sec" id="btnUnlock">I'm ${esc(who)} — Show Screen</button>
       </div>`;
     document.getElementById("btnUnlock").onclick = () => {
-      sfx.pop();
+      sfx.pop(); KIT.buzz(10);
       gateFor = null;
       render();
     };
@@ -813,6 +907,7 @@ textarea { min-height: 104px; resize: vertical; }
         <div class="prompt-box">
           <span class="prompt-label">CAPTION THIS!</span>
           <div class="prompt-copy">${esc(v.prompt || "")}</div>
+          <div class="speed" aria-hidden="true"></div>
         </div>
         ${isJudge
           ? `<button class="full" id="btnBeginWriting">${room ? "Start Writing Round" : "Pass Phone to Writers"}</button>`
@@ -837,6 +932,7 @@ textarea { min-height: 104px; resize: vertical; }
         <div class="prompt-box">
           <span class="prompt-label">PROMPT · JUDGE: ${esc(pname(judgeIdx))}</span>
           <div class="prompt-copy">${esc(v.prompt || "")}</div>
+          <div class="speed" aria-hidden="true"></div>
         </div>
 
         ${myDone ? `
@@ -882,7 +978,14 @@ textarea { min-height: 104px; resize: vertical; }
         subBtn.onclick = () => {
           const txt = inp.value.trim();
           if (!txt) { showErr("Write a funny answer before locking it in!"); return; }
-          doAct(me, { type: "submit", text: txt });
+          if (animating) return;
+          const pan = subBtn.closest(".panel");
+          sfx.thwip(); KIT.buzz(15);
+          if (KIT.reduced() || !pan) { doAct(me, { type: "submit", text: txt }); return; }
+          animating = true; subBtn.disabled = true;
+          pan.classList.add("locking");
+          pan.insertAdjacentHTML("beforeend", `<div class="thwip">${burstSvg("THWIP!", 0, 0, 40)}</div>`);
+          setTimeout(() => { animating = false; doAct(me, { type: "submit", text: txt }); }, 620);
         };
       }
       return;
@@ -892,28 +995,43 @@ textarea { min-height: 104px; resize: vertical; }
       const answers = v.answers || [];
       $pill.textContent = "Judging";
 
+      // the bubbles sit round the prompt: half above it (tails down), half below (tails up)
+      const top = Math.ceil(answers.length / 2);
+      const bubble = (a, k, pos, solo) => `
+              <button type="button" class="speech-btn ${pos}${solo ? " solo" : ""} ${selectedAnswerId === a.id ? "selected" : ""}" data-aid="${esc(a.id)}" ${isJudge ? "" : "disabled"} aria-label="Caption ${k + 1}: ${esc(a.text)}${selectedAnswerId === a.id ? ". Tap again to crown it" : ""}">
+                “${esc(a.text)}”${selectedAnswerId === a.id ? `<span class="again">Tap again to crown!</span>` : ""}
+              </button>`;
+      const above = answers.slice(0, top), below = answers.slice(top);
       $app.innerHTML = `
-        <div class="prompt-box">
-          <span class="prompt-label">JUDGE ${esc(pname(judgeIdx))} PICKS!</span>
-          <div class="prompt-copy">${esc(v.prompt || "")}</div>
-        </div>
-        <div class="panel">
-          <h2>${isJudge ? "Tap the Funniest Speech Bubble" : "Judge Is Picking…"}</h2>
-          <p class="small muted" style="margin:0 0 12px">${isJudge ? "Read every caption aloud dramatically — authors stay secret until you pick!" : `Waiting for ${esc(pname(judgeIdx))} to crown the winning punchline!`}</p>
-          <div class="bubble-list">
-            ${answers.map(a => `
-              <button type="button" class="speech-btn ${selectedAnswerId === a.id ? "selected" : ""}" data-aid="${esc(a.id)}" ${isJudge ? "" : "disabled"}>
-                “${esc(a.text)}”
-              </button>`).join("")}
+        <div class="panel" style="padding:12px 12px 4px">
+          <h2 style="font-size:22px;margin-bottom:2px">${isJudge ? "Tap a bubble, tap again to crown it" : "Judge Is Picking…"}</h2>
+          <p class="small muted" style="margin:0 0 12px">${isJudge ? "Read them all out loud. Nobody knows who wrote what!" : `Waiting for ${esc(pname(judgeIdx))} to crown the winning punchline!`}</p>
+          <div class="judge-stage" id="judgeStage">
+            ${above.map((a, k) => bubble(a, k, "above", above.length % 2 && k === above.length - 1)).join("")}
+            <div class="prompt-box prompt-mid">
+              <span class="prompt-label">JUDGE ${esc(pname(judgeIdx))} PICKS!</span>
+              <div class="prompt-copy">${esc(v.prompt || "")}</div>
+            </div>
+            ${below.map((a, k) => bubble(a, top + k, "below", below.length % 2 && k === below.length - 1)).join("")}
           </div>
-          ${isJudge ? `<button class="full" id="btnPickWinner" ${selectedAnswerId == null ? "disabled" : ""}>Crown This Winner!</button>` : ""}
         </div>`;
 
       if (isJudge) {
         $app.querySelectorAll("[data-aid]").forEach(b => {
-          b.onclick = () => { sfx.pop(); selectedAnswerId = b.dataset.aid; render(); };
+          b.onclick = () => {
+            if (animating) return;
+            if (selectedAnswerId !== b.dataset.aid) { sfx.pop(); KIT.buzz(8); selectedAnswerId = b.dataset.aid; render(); const nb = $app.querySelector(`[data-aid="${CSS.escape(b.dataset.aid)}"]`); if (nb) nb.focus(); return; }
+            // second tap: the winner zooms forward with a POW, the rest fade back
+            const aid = b.dataset.aid;
+            sfx.winnerPow(); KIT.buzz([30, 40, 60]);
+            if (KIT.reduced()) { doAct(judgeIdx, { type: "pick", answerId: aid }); return; }
+            animating = true;
+            const st = document.getElementById("judgeStage"); st.classList.add("picked"); b.classList.add("win");
+            b.insertAdjacentHTML("beforeend", `<span class="pow-float">${burstSvg("POW!", 0, 0, 40)}</span>`);
+            const r = b.getBoundingClientRect(); wordConfetti(r.left + r.width / 2, r.top + r.height / 2, 7);
+            setTimeout(() => { animating = false; doAct(judgeIdx, { type: "pick", answerId: aid }); }, 1100);
+          };
         });
-        document.getElementById("btnPickWinner").onclick = () => doAct(judgeIdx, { type: "pick", answerId: selectedAnswerId });
       }
       return;
     }
@@ -927,7 +1045,27 @@ textarea { min-height: 104px; resize: vertical; }
       const topScore = ranked[0] ? ranked[0].s : 0;
       $pill.textContent = isOver ? "Champion!" : "Round Winner";
 
-      $app.innerHTML = `
+      const champ = isOver ? ranked[0] : null;
+      $app.innerHTML = isOver ? `
+        <div class="cover">
+          <div class="cover-mast"><h2>Caption Clash</h2><div class="cover-issue">ISSUE<br>#1</div></div>
+          <div class="cover-art">
+            <span class="champ-tag">CHAMPION!</span>
+            <div class="champ-name">${esc(pname(champ.i))}</div>
+            <div class="small" style="color:#fff;font-weight:900;text-shadow:1px 1px 0 #1A1A1A">${champ.s} point${champ.s === 1 ? "" : "s"} of pure comedy</div>
+            ${winAns ? `<div class="winner-quote">Last laugh: “${esc(winAns.text)}”<br><span class="small muted">by ${esc(winAuthor)}</span></div>` : ""}
+          </div>
+          <div class="cover-foot"><span>Collector's edition</span><span>${ranked.length} heroes</span></div>
+        </div>
+        <div class="panel">
+          <h2>Final Scoreboard</h2>
+          ${ranked.map((r, idx) => `
+            <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
+              <span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span class="score-pts">${r.s}</span>
+            </div>`).join("")}
+        </div>
+        ${room ? "" : `<button class="full sec" id="btnNext">Play Again!</button>`}` : `
         <div class="pow-stage">
           ${powBurstSvg(isOver ? "CHAMP!" : "POW!")}
           <div class="small" style="font-weight:900;text-transform:uppercase;color:var(--sec)">${isOver ? "Winning Punchline &amp; Match Victor" : "Round Winner (+1 Point)"}</div>
@@ -952,6 +1090,11 @@ textarea { min-height: 104px; resize: vertical; }
               : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong>${esc(pname(judgeIdx))}</strong> to start the next round…</p></div>`)}
       `;
 
+      const ck = v.phase + ":" + (v.round || 0) + ":" + v.pick;
+      if (ck !== celebrated) {
+        celebrated = ck;
+        if (isOver) setTimeout(() => { const n = $app.querySelector(".champ-name"); if (n) { const r = n.getBoundingClientRect(); wordConfetti(r.left + r.width / 2, r.top + r.height / 2, 10); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FFD93D", "#E5383B", "#2F6FED", "#FFFDF5"], { count: 40 }); } }, 450);
+      }
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
@@ -960,21 +1103,26 @@ textarea { min-height: 104px; resize: vertical; }
     }
   }
 
+  let celebrated = "";
   function render() {
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
+    const key = !v ? "setup" : v.phase + ":" + (gateFor != null ? "gate" + gateFor : "") + ":" + (v.phase === "writing" ? activeWriter : "") + (v.round || "");
     if (!v) renderSetup();
     else renderView(v);
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
   // Sheets & Prefs
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
@@ -985,13 +1133,19 @@ textarea { min-height: 104px; resize: vertical; }
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
+    syncPrefs(); KIT.buzz(20);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open")); });
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
     document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
   document.getElementById("btnRestart").onclick = () => {
     clearSave();
@@ -1009,7 +1163,12 @@ textarea { min-height: 104px; resize: vertical; }
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) { game = restored; names = restored.names.slice(); }
+        if (restored) {
+          game = restored; names = restored.names.slice();
+          const pub = game.view(null);
+          if (pub.phase === "writing") { const nw = findNextWriter(pub); activeWriter = nw != null ? nw : 0; gateFor = nw; }
+          else if (pub.phase === "judging") gateFor = pub.judge;
+        }
       }
     } catch (e) {}
   }

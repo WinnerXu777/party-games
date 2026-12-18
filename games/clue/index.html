@@ -24,22 +24,28 @@
   --shadow: 0 8px 20px rgba(60, 42, 30, 0.16);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: #B9895A; }
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: var(--bg);
+  /* cork: warm brown, granules light and dark, old pin holes, darker edges */
+  background-color: #C4955F;
   background-image:
-    radial-gradient(rgba(168, 122, 74, 0.14) 1px, transparent 1px),
-    radial-gradient(rgba(255, 122, 154, 0.08) 1.5px, transparent 1.5px),
-    linear-gradient(180deg, #F8E8CC 0%, var(--bg) 42%, #F5E4C3 100%);
-  background-size: 18px 18px, 28px 28px, 100% 100%;
-  background-position: 0 0, 9px 9px, 0 0;
+    radial-gradient(circle at 50% 50%, rgba(50, 28, 10, .55) 0 1.4px, transparent 2.2px),
+    radial-gradient(rgba(88, 52, 20, .42) 0.9px, transparent 1.4px),
+    radial-gradient(rgba(255, 226, 180, .30) 0.9px, transparent 1.4px),
+    radial-gradient(rgba(120, 72, 30, .30) 1.6px, transparent 2.2px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .06 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 50% 30%, #CFA06A, #B4824F 70%, #9C6B3C);
+  background-size: 137px 163px, 7px 9px, 11px 13px, 17px 15px, 180px 180px, 100% 100%;
+  background-position: 23px 41px, 0 0, 3px 5px, 8px 2px, 0 0, 0 0;
+  background-attachment: fixed;
   color: var(--ink);
   font: 400 18px/1.4 "Patrick Hand", cursive, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20; box-shadow: inset 0 0 0 6px #7C4F26, inset 0 0 0 8px #5E3A1B, inset 0 0 60px rgba(60, 30, 8, .45); }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
@@ -144,7 +150,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* Sticky Note Card */
 .note {
   position: relative;
-  background: var(--paper);
+  background-color: var(--paper);
   border: 2px solid var(--ink);
   border-radius: 4px 14px 4px 12px;
   padding: 20px 16px 16px;
@@ -163,16 +169,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border: 1px solid rgba(60, 42, 30, 0.18);
   pointer-events: none;
 }
-.note.yellow { background: var(--sec); }
-.note.pink { background: #FFD4DF; }
-.note.mint { background: var(--mint); }
+.note::after {             /* the curled bottom corner lifts off the cork */
+  content: ""; position: absolute; z-index: -1; right: 8px; bottom: 12px; width: 55%; height: 24px;
+  box-shadow: 0 14px 12px rgba(50, 26, 6, .5); transform: rotate(4deg) skewX(12deg);
+}
+.note { background-image: linear-gradient(135deg, transparent 0 calc(100% - 26px), rgba(60, 42, 30, .08) calc(100% - 26px)); box-shadow: 0 2px 2px rgba(50, 26, 6, .3), 0 10px 18px -8px rgba(50, 26, 6, .45); }
+#app > .note:nth-child(odd) { transform: rotate(-.6deg); }
+#app > .note:nth-child(even) { transform: rotate(.7deg); }
+.note.pinned::before { display: none; }
+.pin { position: absolute; top: -9px; left: 50%; z-index: 3; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #FFD0DB 0 2px, #FF7A9A 3px, #D9466B 9px, #8E1F3E 12px);
+  box-shadow: 3px 5px 4px rgba(40, 20, 5, .45), inset -2px -3px 4px rgba(80, 0, 20, .4); }
+.pin.mint { background: radial-gradient(circle at 35% 30%, #E8FFF4 0 2px, #6FD6A6 3px, #2F9E6C 9px, #1C5E40 12px); }
+.pin.yellow { background: radial-gradient(circle at 35% 30%, #FFF9D6 0 2px, #FFD84A 3px, #D9A514 9px, #8E6A08 12px); }
+.note.yellow { background-color: var(--sec); }
+.note.pink { background-color: #FFD4DF; }
+.note.mint { background-color: var(--mint); }
 .note h2 { font-size: 22px; margin-bottom: 8px; }
 .muted { color: var(--mut); }
 .small { font-size: 15px; }
 .center { text-align: center; }
 
 /* Hero */
-.hero { text-align: center; padding: 6px 4px 12px; }
+.hero { position: relative; text-align: center; padding: 18px 14px 16px; margin: 6px 4px 18px; background: var(--paper); background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(90, 140, 200, .25) 27px 28px); border-radius: 2px; transform: rotate(-1deg); box-shadow: 0 2px 2px rgba(50, 26, 6, .3), 0 12px 20px -8px rgba(50, 26, 6, .5); }
 .hero h1 {
   font-size: clamp(36px, 10vw, 52px);
   line-height: 1.05;
@@ -266,7 +285,7 @@ input[type="text"], select {
   padding: 18px 12px 14px;
   border: 2px solid var(--ink);
   border-radius: 3px 12px 4px 10px;
-  background: var(--sec);
+  background-color: var(--sec);
   color: var(--ink);
   display: flex;
   flex-direction: column;
@@ -276,24 +295,17 @@ input[type="text"], select {
   box-shadow: 3px 5px 10px rgba(60, 42, 30, 0.18);
   transition: transform 0.14s ease, opacity 0.14s ease;
 }
-.clue-sticky:nth-child(3n+2) { background: #FFD4DF; transform: rotate(1.2deg); }
-.clue-sticky:nth-child(3n+3) { background: var(--mint); transform: rotate(-1.3deg); }
-.clue-sticky:nth-child(3n+1) { background: var(--sec); transform: rotate(-0.8deg); }
-.clue-sticky.crossed {
-  opacity: 0.62;
-  background: #E7DFD1 !important;
-}
+.clue-sticky:nth-child(3n+2) { background-color: #FFD4DF; transform: rotate(1.2deg); }
+.clue-sticky:nth-child(3n+3) { background-color: var(--mint); transform: rotate(-1.3deg); }
+.clue-sticky:nth-child(3n+1) { background-color: var(--sec); transform: rotate(-0.8deg); }
+
 .clue-word {
   font-family: "Permanent Marker", cursive, sans-serif;
   font-size: 24px;
   line-height: 1.15;
   word-break: break-word;
 }
-.clue-sticky.crossed .clue-word {
-  text-decoration: line-through;
-  text-decoration-color: #D93855;
-  text-decoration-thickness: 4px;
-}
+
 .clue-author {
   font-size: 14px;
   color: var(--mut);
@@ -309,16 +321,60 @@ input[type="text"], select {
   text-transform: uppercase;
 }
 .pin-dot {
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--acc);
-  border: 1.5px solid var(--ink);
+  position: absolute; top: -7px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 35% 30%, #FFD0DB 0 1.5px, #FF7A9A 2.5px, #D9466B 7px, #8E1F3E 10px);
+  box-shadow: 2px 4px 3px rgba(40, 20, 5, .45);
 }
+.clue-sticky:nth-child(3n+3) .pin-dot { background: radial-gradient(circle at 35% 30%, #E8FFF4 0 1.5px, #6FD6A6 2.5px, #2F9E6C 7px, #1C5E40 10px); }
+.clue-sticky { border-width: 0; border-radius: 2px; box-shadow: 0 1px 1px rgba(50, 26, 6, .25), 0 10px 14px -6px rgba(50, 26, 6, .5); background-image: linear-gradient(180deg, rgba(0,0,0,.05), transparent 18%), linear-gradient(135deg, transparent 0 calc(100% - 20px), rgba(60, 42, 30, .1) calc(100% - 20px)); }
+button.clue-sticky { font: inherit; color: var(--ink); min-height: 104px; }
+.clue-sticky.drop { animation: stickDrop .5s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+@keyframes stickDrop { 0% { opacity: 0; transform: translateY(-60px) rotate(-12deg) scale(1.15); } 60% { opacity: 1; transform: translateY(0) rotate(3deg) scale(1); } 80% { transform: rotate(-2deg); } }
+
+/* duplicates sit together; a marker line draws across them, then they peel and sag */
+.dup-group { grid-column: 1 / -1; position: relative; padding: 10px 8px 8px; border: 2px dashed rgba(217, 56, 85, .55); border-radius: 10px; background: rgba(255, 248, 231, .35); }
+.dup-group .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
+.dup-why { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; font-size: 16px; font-weight: 700; color: #A3193A; }
+.dup-why .eq { font-family: "Permanent Marker", cursive; font-size: 18px; }
+.single-why { grid-column: 1 / -1; margin: -4px 0 0; font-size: 15px; font-weight: 700; color: #A3193A; text-align: center; }
+.strike { position: absolute; left: 4px; right: 4px; top: 50%; height: 40px; margin-top: -2px; pointer-events: none; z-index: 4; overflow: visible; }
+.strike path { fill: none; stroke: #D93855; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.strike.draw path { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: drawLine .55s ease-out forwards; animation-delay: var(--d, 0s); }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+.clue-sticky.crossed { opacity: .72; background-color: #E7DFD1 !important; transform-origin: 20% 0; transform: rotate(7deg) translateY(6px); }
+.clue-sticky.crossed.peel { animation: peel .7s cubic-bezier(.5,0,.3,1.4) both; animation-delay: var(--d, .5s); }
+@keyframes peel { from { opacity: 1; transform: rotate(0) translateY(0); background-color: inherit; } }
+.clue-sticky.crossed .clue-word { text-decoration: none; }
+.dup-group .clue-sticky.crossed .clue-word, .clue-sticky.crossed .clue-word { text-decoration: none; }
+.clue-sticky.crossed:not(.in-group) .clue-word { text-decoration: line-through; text-decoration-color: #D93855; text-decoration-thickness: 4px; }
+
+/* the mystery card flips over; correct gets a big tick, wrong a scribble */
+.flipcard { perspective: 900px; margin-bottom: 16px; }
+.flipcard .inner { position: relative; transform-style: preserve-3d; }
+.flipcard.go .inner { animation: flipOver .8s cubic-bezier(.3,.1,.2,1) both; }
+@keyframes flipOver { from { transform: rotateY(180deg); } }
+.flipcard .note { margin: 0; backface-visibility: hidden; }
+.flipcard .back { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-items: center; background-color: #FFD4DF; }
+.flipcard .back .q { font: 400 72px "Permanent Marker", cursive; color: var(--ink); opacity: .75; }
+.mark { position: absolute; pointer-events: none; z-index: 5; }
+.mark path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mark.tick { right: 6px; top: -18px; width: 90px; height: 80px; }
+.mark.tick path { stroke: #1F9D5B; stroke-width: 11; }
+.mark.scrib { left: 10%; right: 10%; bottom: 6px; height: 34px; }
+.mark.scrib path { stroke: #D93855; stroke-width: 5; }
+.mark.draw path { stroke-dasharray: 600; stroke-dashoffset: 600; animation: drawLine .5s ease-out forwards; animation-delay: .75s; }
+.big-num { font: 400 clamp(54px, 17vw, 74px)/1 "Permanent Marker", cursive; }
+.fly-note { position: fixed; z-index: 60; margin: 0 !important; pointer-events: none; }
+
+/* full-screen gate note */
+.note.gate { min-height: calc(100dvh - 130px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 34px 18px 22px; }
+.note.gate .gate-who { font-size: clamp(50px, 16vw, 80px); line-height: 1; margin: 10px 0 12px; word-break: break-word; transform: rotate(-2deg); }
+.note.gate .grow { flex: 1; min-height: 10px; }
+.note.gate .full { margin-top: auto; }
+.screen-enter { animation: screenIn .24s cubic-bezier(.2,.8,.2,1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 
 /* Status chips */
 .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
@@ -434,6 +490,10 @@ input[type="text"], select {
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
+      <div><strong>Vibration</strong><div class="small muted">A buzz when notes stick and on the guess</div></div>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="set-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Disable card flips &amp; transitions</div></div>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -449,6 +509,7 @@ input[type="text"], select {
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js"></script>
 <script src="./engine.js" onerror="window.__clueNoEngine=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -457,12 +518,17 @@ input[type="text"], select {
   const PREF_KEY = "partygames.clue.prefs.v1";
   const PHASES = ["pickGuesser", "writeClues", "review", "guess", "result", "over"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p) prefs = { ...prefs, ...p };
   } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
 
   const roomMode = new URLSearchParams(location.search).has("room");
   let names = ["Avery", "Ben", "Cleo", "Dante", "Emi"];
@@ -509,7 +575,11 @@ input[type="text"], select {
     noteStick() { noteTone(490, 0.08, "triangle", 0.14, 0); noteTone(660, 0.1, "sine", 0.12, 0.05); },
     crossOut() { noteTone(280, 0.09, "sawtooth", 0.1, 0); noteTone(210, 0.12, "sawtooth", 0.09, 0.06); },
     correctDing() { noteTone(523.25, 0.12, "triangle", 0.15, 0); noteTone(659.25, 0.12, "triangle", 0.15, 0.09); noteTone(784, 0.22, "sine", 0.16, 0.18); },
-    wrongThud() { noteTone(185, 0.22, "sawtooth", 0.13, 0); noteTone(130, 0.28, "triangle", 0.13, 0.12); }
+    wrongThud() { noteTone(185, 0.22, "sawtooth", 0.13, 0); noteTone(130, 0.28, "triangle", 0.13, 0.12); },
+    squeak(delay) { KIT.noise(0.32, 0.08, 4200, delay || 0, "bandpass", 1800); },
+    peel(delay) { KIT.noise(0.25, 0.06, 2600, delay || 0, "highpass", 900); },
+    pin() { KIT.noise(0.05, 0.12, 900, 0, "lowpass", 200); noteTone(1200, 0.04, "sine", 0.05, 0.01); },
+    flip() { KIT.noise(0.18, 0.08, 1800, 0, "bandpass", 500); }
   };
 
   function esc(s) {
@@ -525,7 +595,33 @@ input[type="text"], select {
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
+  }
+  const norm = w => (window.GameEngine && window.GameEngine._normWord) ? window.GameEngine._normWord(w) : String(w || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  /* group matching clues together so the reason for a cross-out is plain to see */
+  function groupClues(clues, word) {
+    const by = new Map(), order = [];
+    clues.forEach((c, i) => { const n = norm(c.text); if (!by.has(n)) { by.set(n, []); order.push(n); } by.get(n).push({ c, i }); });
+    const wn = word ? norm(word) : null;
+    const groups = order.map(n => {
+      const items = by.get(n);
+      const reason = items.length > 1 ? "dup" : (wn && n === wn && items[0].c.crossedOut ? "word" : (items[0].c.crossedOut ? "manual" : null));
+      return { n, items, reason };
+    });
+    return groups.filter(g => g.reason === "dup").concat(groups.filter(g => g.reason !== "dup"));
+  }
+  const STRIKE = '<svg class="strike" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 26 C40 6 70 34 110 16 S180 30 220 12 S280 26 296 14"/></svg>';
+  let boardKey = "", resultKey = "", lastScreen = "";
+  function flyNote(el) {
+    if (!el || KIT.reduced()) return;
+    const r = el.getBoundingClientRect();
+    const g = el.cloneNode(true);
+    g.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+    g.classList.add("fly-note");
+    g.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;`;
+    document.body.appendChild(g);
+    g.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-40px) rotate(-6deg) scale(.8)", opacity: 1, offset: .35 }, { transform: `translate(0, ${-r.top - r.height}px) rotate(10deg) scale(.4)`, opacity: .2 }], { duration: 520, easing: "cubic-bezier(.5,0,.6,1)" }).onfinish = () => g.remove();
+    setTimeout(() => g.remove(), 900);
   }
 
   function stickyClusterSvg() {
@@ -577,11 +673,26 @@ input[type="text"], select {
 
   function handleEvents(events) {
     (events || []).forEach(ev => {
-      if (ev.type === "clueIn") sfx.noteStick();
-      if (ev.type === "crossedOut") sfx.crossOut();
-      if (ev.type === "result") { if (ev.correct) sfx.correctDing(); else sfx.wrongThud(); }
+      if (ev.type === "clueIn") { sfx.noteStick(); KIT.buzz(12); }
+      if (ev.type === "crossedOut" && ev.reason === "manual") { sfx.squeak(); KIT.buzz(15); }
       if (ev.type === "gameOver") sfx.correctDing();
     });
+  }
+
+  /* whose turn it is on this phone: used after every move and after a refresh */
+  function syncGate() {
+    const nextPub = game.view(null);
+    if (nextPub.phase === "writeClues") {
+      const nw = findNextWriter(nextPub);
+      activeWriter = nw != null ? nw : firstNonGuesser(nextPub);
+      gateFor = nw;
+    } else if (nextPub.phase === "review") {
+      gateFor = firstNonGuesser(nextPub);
+    } else if (nextPub.phase === "guess") {
+      gateFor = nextPub.guesser;
+    } else {
+      gateFor = null;
+    }
   }
 
   function doAct(p, action) {
@@ -610,18 +721,7 @@ input[type="text"], select {
       const events = game.act(p, action);
       saveLocal();
       handleEvents(events);
-      const nextPub = game.view(null);
-      if (nextPub.phase === "writeClues") {
-        const nw = findNextWriter(nextPub);
-        activeWriter = nw != null ? nw : firstNonGuesser(nextPub);
-        gateFor = nw;
-      } else if (nextPub.phase === "review") {
-        gateFor = firstNonGuesser(nextPub);
-      } else if (nextPub.phase === "guess") {
-        gateFor = nextPub.guesser;
-      } else {
-        gateFor = null;
-      }
+      syncGate();
       render();
     } catch (e) {
       showErr(e && e.message ? e.message : "That move isn't allowed right now.");
@@ -738,14 +838,17 @@ input[type="text"], select {
     const who = names[playerIdx] || ("Player " + (playerIdx + 1));
     $pill.textContent = "Pass Phone";
     $app.innerHTML = `
-      <div class="note pink gate">
+      <div class="note pink gate pinned">
+        <span class="pin" aria-hidden="true"></span>
+        <div class="grow"></div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em">${esc(title)}</div>
         <div class="gate-who">${esc(who)}</div>
-        <p style="margin:0 0 18px">${esc(subtitle)}</p>
-        <button class="full" id="btnUnlock">I'm ${esc(who)} — Show My Note</button>
+        <p style="margin:0 0 18px;max-width:30ch">${esc(subtitle)}</p>
+        <div class="grow"></div>
+        <button class="full" id="btnUnlock">I'm ${esc(who)}: show my note</button>
       </div>`;
     document.getElementById("btnUnlock").onclick = () => {
-      sfx.noteStick();
+      sfx.pin(); KIT.buzz(10);
       gateFor = null;
       render();
     };
@@ -840,7 +943,8 @@ input[type="text"], select {
           <div class="mystery-word">${esc(v.word || "—")}</div>
         </div>
 
-        <div class="note yellow">
+        <div class="note yellow pinned" id="myNote">
+          <span class="pin" aria-hidden="true"></span>
           <h2>${esc(pname(me))}'s Sticky Note</h2>
           <label class="small muted" for="clueInp" style="display:block;margin-bottom:6px">Write ONE single word (no spaces or duplicates!)</label>
           <input type="text" id="clueInp" maxlength="28" placeholder="One word..." autocomplete="off">
@@ -869,7 +973,8 @@ input[type="text"], select {
         else if (!valid) { hint.textContent = "Must be ONE single word (remove spaces or punctuation)."; hint.classList.add("bad"); }
         else { hint.textContent = "Looks good — ready to stick!"; hint.classList.remove("bad"); }
       };
-      btn.onclick = () => doAct(me, { type: "clue", word: inp.value.trim() });
+      btn.onclick = () => { flyNote(document.getElementById("myNote")); doAct(me, { type: "clue", word: inp.value.trim() }); };
+      inp.onkeydown = e => { if (e.key === "Enter" && !btn.disabled) btn.click(); };
       return;
     }
 
@@ -883,6 +988,34 @@ input[type="text"], select {
         return;
       }
       const clues = v.clues || [];
+      const groups = groupClues(clues, v.word);
+      const bk = "review:" + round + ":" + clues.map(c => c.text).join("|");
+      const freshBoard = bk !== boardKey && !KIT.reduced();
+      boardKey = bk;
+      let k = 0, nStrike = 0;
+      const stickyBtn = (c, idx, inGroup) => `
+              <button type="button" class="clue-sticky ${c.crossedOut ? "crossed" : ""}${inGroup ? " in-group" : ""}${freshBoard ? " drop" : ""}${freshBoard && c.crossedOut ? " peel" : ""}" style="--i:${k++};--d:${(.9 + nStrike * .45).toFixed(2)}s" data-flag="${idx}" ${isReviewer ? "" : "disabled"} aria-label="${esc(c.text)}${c.crossedOut ? ", crossed out" : ""}">
+                <span class="pin-dot" aria-hidden="true"></span>
+                <span class="clue-word">${esc(c.text)}</span>
+                <span class="clue-author">${c.crossedOut ? "Crossed out" : (isReviewer ? "Tap to cross out" : "Kept")}</span>
+              </button>`;
+      const boardHtml = groups.map(g => {
+        if (g.reason === "dup") {
+          const allOut = g.items.every(it => it.c.crossedOut);
+          const html = `<div class="dup-group">
+              <p class="dup-why"><span class="eq">${g.items.map(it => esc(it.c.text)).join(" = ")}</span><span>the same clue ${g.items.length === 2 ? "twice" : g.items.length + " times"}, so ${allOut ? "they cancel out" : "they should cancel"}</span></p>
+              <div class="row2">${g.items.map(it => stickyBtn(it.c, it.i, true)).join("")}</div>
+              ${allOut ? STRIKE.replace('class="strike"', `class="strike${freshBoard ? " draw" : ""}" style="--d:${(.6 + nStrike * .45).toFixed(2)}s"`) : ""}
+            </div>`;
+          if (allOut) nStrike++;
+          return html;
+        }
+        const it = g.items[0];
+        const out = stickyBtn(it.c, it.i, false);
+        if (g.reason === "word") { nStrike++; return out + `<p class="single-why">“${esc(it.c.text)}” is the mystery word itself, so it is out.</p>`; }
+        return out;
+      }).join("");
+      if (freshBoard) { for (let j = 0; j < nStrike; j++) { sfx.squeak(.6 + j * .45); sfx.peel(.95 + j * .45); } }
       $app.innerHTML = `
         <div class="note pink center" style="padding:14px">
           <div class="small muted">Mystery Word (Hidden from ${esc(pname(guesserIdx))})</div>
@@ -891,16 +1024,8 @@ input[type="text"], select {
 
         <div class="note">
           <h2>Cross Out Duplicates</h2>
-          <p class="small muted" style="margin:0 0 8px">Tap any sticky note that matches another clue (or shares the same root word) to scribble it out.</p>
-          <div class="sticky-grid">
-            ${clues.map((c, idx) => `
-              <button type="button" class="clue-sticky ${c.crossedOut ? "crossed" : ""}" data-flag="${idx}" ${isReviewer ? "" : "disabled"}>
-                <span class="pin-dot" aria-hidden="true"></span>
-                ${c.crossedOut ? `<span class="cross-tag">CROSSED</span>` : ""}
-                <span class="clue-word">${esc(c.text)}</span>
-                <span class="clue-author">${c.crossedOut ? "Crossed out" : (isReviewer ? "Tap to cross out" : "Kept")}</span>
-              </button>`).join("")}
-          </div>
+          <p class="small muted" style="margin:0 0 8px">Matching clues are grouped and crossed out for you. Tap a note to cross out (or bring back) one the board missed, like run and running.</p>
+          <div class="sticky-grid">${boardHtml}</div>
           ${isReviewer
             ? `<button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button>`
             : `<p class="small muted center" style="margin:8px 0 0">Waiting for <strong>${esc(pname(reviewerIdx))}</strong> to confirm the board…</p>`}
@@ -918,14 +1043,17 @@ input[type="text"], select {
     if (phase === "guess") {
       const clues = (v.clues || []).filter(c => !c.crossedOut);
       const crossedCount = (v.clues || []).length - clues.length;
+      const gk = "guess:" + round + ":" + clues.map(c => c.text).join("|");
+      const guessFresh = gk !== boardKey && !KIT.reduced();
+      boardKey = gk;
       $app.innerHTML = `
         <div class="note yellow">
           <h2>${esc(pname(guesserIdx))}'s Guess</h2>
           <p class="small muted" style="margin:0">Here are the surviving clues (${crossedCount} duplicate${crossedCount === 1 ? "" : "s"} cancelled out):</p>
           <div class="sticky-grid">
             ${clues.length
-              ? clues.map(c => `
-                <div class="clue-sticky">
+              ? clues.map((c, i) => `
+                <div class="clue-sticky${guessFresh ? " drop" : ""}" style="--i:${i}">
                   <span class="pin-dot" aria-hidden="true"></span>
                   <span class="clue-word">${esc(c.text)}</span>
                 </div>`).join("")
@@ -950,6 +1078,7 @@ input[type="text"], select {
           if (!w) { showErr("Type a guess or tap Pass!"); return; }
           doAct(guesserIdx, { type: "guess", word: w });
         };
+        inp.onkeydown = e => { if (e.key === "Enter") document.getElementById("btnGuess").click(); };
         document.getElementById("btnPass").onclick = () => doAct(guesserIdx, { type: "pass" });
       }
       return;
@@ -960,18 +1089,32 @@ input[type="text"], select {
       const clues = v.clues || [];
       const badge = v.correct === true ? "✓ Nailed It! (+1 Card)" : (v.guess ? "✗ Missed! (-1 Extra Card)" : "— Passed (0 Change)");
 
+      const rk = "result:" + round + ":" + (v.word || "") + ":" + isOver;
+      const fresh = rk !== resultKey;
+      resultKey = rk;
+      const anim = fresh && !KIT.reduced();
+      const mark = v.correct === true
+        ? `<svg class="mark tick${anim ? " draw" : ""}" viewBox="0 0 90 80" aria-hidden="true"><path d="M10 44 L34 66 L82 10"/></svg>`
+        : (v.guess ? `<svg class="mark scrib${anim ? " draw" : ""}" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 L22 8 L30 28 L50 6 L58 28 L80 8 L88 28 L110 6 L118 28 L140 8 L148 28 L170 6 L178 26 L196 12"/></svg>` : "");
       $app.innerHTML = `
-        <div class="note ${v.correct ? "mint" : "pink"} center word-flip">
-          <div class="small muted">Mystery Word Revealed</div>
-          <div class="mystery-word">${esc(v.word || "—")}</div>
-          <p style="margin:4px 0 0;font-size:20px"><strong>${esc(badge)}</strong></p>
-          ${v.guess ? `<p class="small muted" style="margin:4px 0 0">${esc(pname(guesserIdx))} guessed: <strong>${esc(v.guess)}</strong></p>` : ""}
+        <div class="flipcard${anim ? " go" : ""}">
+          <div class="inner">
+            <div class="note ${v.correct ? "mint" : "pink"} center pinned" style="position:relative">
+              <span class="pin ${v.correct ? "mint" : ""}" aria-hidden="true"></span>
+              <div class="small muted">Mystery Word Revealed</div>
+              <div class="mystery-word">${esc(v.word || "—")}</div>
+              <p style="margin:4px 0 0;font-size:20px"><strong>${esc(badge)}</strong></p>
+              ${v.guess ? `<p class="small muted" style="margin:4px 0 0;position:relative">${esc(pname(guesserIdx))} guessed: <strong>${esc(v.guess)}</strong></p>` : ""}
+              ${mark}
+            </div>
+            <div class="note back" aria-hidden="true"><span class="q">?</span></div>
+          </div>
         </div>
 
         ${isOver ? `
           <div class="note yellow center">
             <h2>Final Co-op Score</h2>
-            <div class="mystery-word" style="font-size:48px">${score} / ${totalRounds}</div>
+            <div class="big-num"><span id="finalScore">${score}</span> / ${totalRounds}</div>
             <p style="font-size:20px;margin:4px 0 0">${esc(ratingLine(score, totalRounds))}</p>
           </div>` : `
           <div class="note yellow center">
@@ -983,7 +1126,7 @@ input[type="text"], select {
           <h2>Clue Authors</h2>
           <div class="sticky-grid">
             ${clues.map(c => `
-              <div class="clue-sticky ${c.crossedOut ? "crossed" : ""}">
+              <div class="clue-sticky ${c.crossedOut ? "crossed" : ""}" style="${c.crossedOut ? "transform:rotate(4deg)" : ""}">
                 <span class="pin-dot" aria-hidden="true"></span>
                 <span class="clue-word">${esc(c.text)}</span>
                 <span class="clue-author">${typeof c.by === "number" ? "by " + esc(pname(c.by)) : ""}</span>
@@ -998,6 +1141,18 @@ input[type="text"], select {
               : `<div class="note center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to draw the next card…</p></div>`)}
       `;
 
+      if (fresh) {
+        if (anim) sfx.flip();
+        setTimeout(() => {
+          if (v.correct === true) { sfx.correctDing(); KIT.buzz([30, 40, 60]); const t = $app.querySelector(".flipcard"); if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#FFE680", "#FF7A9A", "#BCEFD6", "#CBE6FF"], { count: 60 }); } }
+          else if (v.guess) { sfx.wrongThud(); KIT.buzz([60, 40, 60]); }
+        }, anim ? 760 : 0);
+        if (isOver) {
+          const fs = document.getElementById("finalScore");
+          if (fs) KIT.countUp(fs, 0, score, 900);
+          if (score / totalRounds >= 0.65) setTimeout(() => { const r = fs.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top, ["#FFE680", "#FF7A9A", "#BCEFD6", "#CBE6FF"], { count: 90 }); }, 1000);
+        }
+      }
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
@@ -1013,6 +1168,8 @@ input[type="text"], select {
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
+    const key = !v ? "setup" : v.phase + ":" + (v.round || 0) + ":" + gateFor + ":" + activeWriter;
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
   // Sheets & Prefs
@@ -1022,6 +1179,7 @@ input[type="text"], select {
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => closeSheet(b.dataset.close); });
@@ -1031,14 +1189,22 @@ input[type="text"], select {
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.noteStick();
+  };
+  document.getElementById("toggleVibrate").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
+    syncPrefs(); KIT.buzz(20);
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
-    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs();
   };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("btnRestart").onclick = () => {
     clearSave();
     game = null;
@@ -1055,7 +1221,7 @@ input[type="text"], select {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) { game = restored; names = restored.names.slice(); }
+        if (restored) { game = restored; names = restored.names.slice(); syncGate(); }
       }
     } catch (e) {}
   }

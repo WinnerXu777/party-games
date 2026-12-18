@@ -26,7 +26,7 @@
   --shadow: 0 14px 32px rgba(8, 3, 20, .55);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -38,7 +38,7 @@ body {
     var(--bg);
   color: var(--ink);
   font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .bangers {
   font-family: "Bangers", Impact, sans-serif;
@@ -486,13 +486,73 @@ input[type="text"]:focus, select:focus { border-color: var(--acc); }
 .muted { color: var(--mut); }
 .center { text-align: center; }
 
+
+/* ===== the studio set ===== */
+.studio-set { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.studio-set .window { position: absolute; left: 50%; top: 62px; width: min(980px, 140vw); height: 46vh; translate: -50% 0; border: 10px solid #0C061A; border-top-width: 6px; border-radius: 4px; box-shadow: 0 0 0 3px #2E1C59, 0 18px 40px rgba(0, 0, 0, .5); overflow: hidden; }
+.studio-set .window svg { width: 100%; height: 100%; display: block; }
+.studio-set .desk { position: absolute; left: -10%; right: -10%; bottom: -40px; height: 150px; border-radius: 50% 50% 0 0 / 60px 60px 0 0; background: linear-gradient(180deg, #3A2470, #1A0F33 40%, #0E0720); box-shadow: 0 -2px 0 #FF9F1C, 0 -14px 40px rgba(255, 159, 28, .18); }
+.studio-set .lamp { position: absolute; bottom: 60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 184, 77, .28), transparent 65%); }
+.studio-set .lamp.l { left: -60px; } .studio-set .lamp.r { right: -60px; background: radial-gradient(circle, rgba(255, 92, 119, .22), transparent 65%); }
+.wrap { position: relative; z-index: 1; }
+.card { background: linear-gradient(180deg, rgba(46, 28, 89, .9), rgba(36, 21, 71, .96)); backdrop-filter: blur(3px); }
+
+/* ON AIR sign */
+.on-air { border-radius: 6px; border: 2px solid #5A1020; background: #2A0A14; padding: 5px 12px; font-family: "Bangers", Impact, sans-serif; font-size: 16px; letter-spacing: .12em; font-weight: 400; }
+.on-air #phasePill { color: #FFD0D8; }
+.on-air.lit { background: linear-gradient(180deg, #E8314F, #B81A36); border-color: #FFB3C0; box-shadow: 0 0 14px rgba(255, 60, 90, .8), 0 0 34px rgba(255, 60, 90, .35); }
+.on-air.lit #phasePill { color: #FFF6E5; text-shadow: 0 0 8px rgba(255, 255, 255, .7); }
+.on-air.flick { animation: flickOn .9s steps(1, end) both; }
+@keyframes flickOn { 0% { filter: brightness(.3); } 12% { filter: brightness(1.1); } 20% { filter: brightness(.35); } 34% { filter: brightness(1); } 42% { filter: brightness(.5); } 55%, 100% { filter: none; } }
+
+/* the take on a studio screen */
+.take-stage { border-radius: 18px; border: 0; padding: 26px 18px 24px; background: radial-gradient(100% 90% at 50% 0%, #3B2A7A, #1A1040 70%); box-shadow: 0 0 0 8px #0C061A, 0 0 0 10px #49327E, 0 0 40px rgba(120, 90, 255, .3), var(--shadow); overflow: hidden; margin: 10px 6px 22px; }
+.take-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .045) 0 1px, transparent 1px 3px), radial-gradient(120% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, .45)); }
+.take-stage::before { content: ""; position: absolute; left: 50%; bottom: -26px; width: 60px; height: 14px; translate: -50% 0; background: #0C061A; border-radius: 0 0 8px 8px; }
+.take-stage > * { position: relative; z-index: 1; }
+.take-stage.tune .take-quote { animation: tuneIn .5s ease-out both; }
+@keyframes tuneIn { 0% { opacity: 0; transform: scaleY(.04); filter: brightness(3); } 40% { opacity: 1; transform: scaleY(1.05); } 100% { transform: none; filter: none; } }
+
+/* drawn stance icons */
+.st-ico { width: 24px; height: 24px; flex: 0 0 24px; display: block; }
+.stance-btn { gap: 4px; }
+.tag-mini { display: inline-flex; align-items: center; gap: 3px; }
+.tag-mini .st-ico { width: 14px; height: 14px; flex-basis: 14px; }
+
+/* the meter */
+.dial-box { position: relative; padding: 14px 10px 10px; margin-bottom: 16px; border-radius: 22px; background: radial-gradient(120% 90% at 50% 100%, #2E1C59, #170C30 70%); border: 2px solid var(--line); box-shadow: var(--shadow); }
+.dial { width: 100%; max-width: 380px; display: block; margin: 0 auto; overflow: visible; }
+.dial .zone { fill: none; stroke-width: 34; opacity: .38; transition: opacity .3s; }
+.dial .zone.win { opacity: 1; filter: url(#zglow); }
+.dial-box.flash .zone.win { animation: zFlash .9s ease-out 2; }
+@keyframes zFlash { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.dial .zl { font: 400 15px "Bangers", Impact, sans-serif; letter-spacing: .08em; fill: var(--ink); }
+.dial .tickm { stroke: rgba(255, 246, 229, .45); stroke-width: 2; }
+.dial .needle { transform-origin: 150px 150px; }
+.dial-call { text-align: center; font: 400 clamp(24px, 7vw, 32px)/1.1 "Bangers", Impact, sans-serif; letter-spacing: .06em; color: var(--acc); margin-top: 2px; min-height: 1.1em; }
+.dial-box .meter-legend { margin-top: 10px; }
+.p-row > div:last-child { flex-shrink: 0; }
+.pts-badge { white-space: nowrap; display: inline-block; }
+.pts-badge.pop { animation: ptsPop .45s cubic-bezier(.2, 1.6, .4, 1) var(--d, 0s) both; }
+@keyframes ptsPop { from { transform: scale(0) rotate(-12deg); opacity: 0; } }
+
+/* gate */
+.gate-full { min-height: calc(100dvh - 150px); display: flex; flex-direction: column; justify-content: center; }
+.gate-mic { width: 74px; height: 96px; margin: 0 auto 6px; display: block; filter: drop-shadow(0 0 16px rgba(255, 159, 28, .45)); }
+
+.screen-enter { animation: screenIn .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
   transition-duration: .01ms !important;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
 }
@@ -504,7 +564,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <header class="topbar">
   <a class="back" href="../../" aria-label="Back to Party Games">← Games</a>
   <div class="top-meta">
-    <span class="on-air"><span class="on-air-dot" aria-hidden="true"></span><span id="phasePill">ON AIR</span></span>
+    <span class="on-air" id="onAir"><span class="on-air-dot" aria-hidden="true"></span><span id="phasePill">ON AIR</span></span>
   </div>
   <div class="icon-row">
     <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
@@ -512,6 +572,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   </div>
 </header>
 
+<div class="studio-set" aria-hidden="true">
+  <div class="window" id="studioWindow"></div>
+  <div class="lamp l"></div><div class="lamp r"></div>
+  <div class="desk"></div>
+</div>
 <main class="wrap">
   <div class="err" id="errBox" role="alert"></div>
   <div id="fixBarMount"></div>
@@ -529,7 +594,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
       <li><strong style="color:var(--ink)">Read the Take:</strong> Announce the statement to the whole studio audience.</li>
       <li><strong style="color:var(--ink)">Lock In Two Picks:</strong> Pass the phone. Secretly choose your own stance (<em>Agree / Depends / Disagree</em>) AND predict which stance the <strong>room majority</strong> will pick.</li>
-      <li><strong style="color:var(--ink)">Meter Reveal:</strong> Watch the 3-way split meter light up!</li>
+      <li><strong style="color:var(--ink)">Meter Reveal:</strong> The needle swings to where the room landed and the majority zone lights up.</li>
     </ol>
     <p class="small muted">Scoring: Call the exact majority → <strong>+2 pts</strong>. Call a tied-top stance → <strong>+1 pt</strong>. Best room-reader wins the broadcast!</p>
   </div>
@@ -547,6 +612,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="toggle-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="toggle-row">
       <span>Reduce Motion</span>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -561,6 +630,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/takes.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -574,7 +644,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     { key: "disagree", label: "Disagree", emo: "❄️" }
   ];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
 
   let actx = null;
@@ -595,8 +665,45 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     chime: () => { tone(523, 0.12, "triangle", 0.08); setTimeout(() => tone(659, 0.18, "triangle", 0.08), 90); },
     lock: () => tone(380, 0.09, "square", 0.05),
     reveal: () => { [262, 330, 392, 523].forEach((f, i) => setTimeout(() => tone(f, 0.16, "sawtooth", 0.05), i * 80)); },
-    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); }
+    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); },
+    sweep: ms => KIT.tone(180, ms / 1000, "sawtooth", 0.035, 0, 760),
+    hit: () => { KIT.tone(784, 0.2, "triangle", 0.08); KIT.tone(1175, 0.3, "triangle", 0.06, 0.1); KIT.noise(0.25, 0.05, 2500, 0.05, "bandpass"); },
+    pop: () => KIT.tone(988, 0.08, "square", 0.04),
+    buzzOn: () => KIT.tone(120, 0.18, "sawtooth", 0.03)
   };
+  const ICON = {
+    agree: '<svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1 3.2 4.8 5.2 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.3 1-3.8 2.2-5 .2 1.6 1 2.6 2 3-.6-2.8-.2-5.6.6-8z" fill="#38D39F" stroke="#0E3B2C" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13c.9 1.1 2 1.9 2 3.6a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.6z" fill="#D9FFF0"/></svg>',
+    depends: '<svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 15.5A5.5 5 0 1 1 13 5.2a4.6 4.2 0 0 1 6.6 4.9A4 4 0 0 1 17 16.5H9z" fill="#FF9F1C" stroke="#4A2A00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="7" cy="19" r="1.8" fill="#FF9F1C" stroke="#4A2A00" stroke-width="1"/><circle cx="4" cy="22" r="1" fill="#FF9F1C"/><path d="M11 9.4a1.8 1.8 0 1 1 2.4 1.7c-.6.3-.9.7-.9 1.3" fill="none" stroke="#4A2A00" stroke-width="1.5" stroke-linecap="round"/><circle cx="12.5" cy="14" r=".9" fill="#4A2A00"/></svg>',
+    disagree: '<svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#FF5C77" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M3.6 10.6l3.1-.8-.6-3.2M20.4 13.4l-3.1.8.6 3.2M3.6 13.4l3.1.8-.6 3.2M20.4 10.6l-3.1-.8.6-3.2"/></g></svg>'
+  };
+  const MIC = '<svg class="gate-mic" viewBox="0 0 74 96" aria-hidden="true"><rect x="22" y="4" width="30" height="48" rx="15" fill="#2E1C59" stroke="#FF9F1C" stroke-width="3"/><g stroke="#FF9F1C" stroke-width="1.5" opacity=".6"><path d="M25 16h24M24 24h26M24 32h26M25 40h24"/></g><path d="M12 36a25 25 0 0 0 50 0" fill="none" stroke="#C6B6E0" stroke-width="4" stroke-linecap="round"/><path d="M37 61v20M22 88h30" stroke="#C6B6E0" stroke-width="4" stroke-linecap="round"/></svg>';
+  let lastScreen = null, revealShown = null, overShown = false;
+  function buildSkyline() {
+    const w = document.getElementById("studioWindow"); if (!w) return;
+    const rnd = KIT.seeded(1979);
+    let b = "", lights = "";
+    let x = 0;
+    while (x < 1000) {
+      const bw = 34 + rnd() * 60, bh = 70 + rnd() * 190;
+      b += `<rect x="${x.toFixed(0)}" y="${(400 - bh).toFixed(0)}" width="${bw.toFixed(0)}" height="${bh.toFixed(0)}"/>`;
+      for (let yy = 400 - bh + 10; yy < 392; yy += 14) for (let xx = x + 6; xx < x + bw - 8; xx += 11) if (rnd() < .3) lights += `<rect x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="5" height="7"/>`;
+      x += bw + 4 + rnd() * 10;
+    }
+    w.innerHTML = `<svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0626"/><stop offset=".7" stop-color="#2A1452"/><stop offset="1" stop-color="#5E2A5C"/></linearGradient></defs>
+      <rect width="1000" height="400" fill="url(#sky)"/>
+      <circle cx="790" cy="70" r="26" fill="#FFF1D0" opacity=".85"/><circle cx="780" cy="64" r="26" fill="#0E0729" opacity=".0"/>
+      <g fill="#FFF6E5" opacity=".7"><circle cx="120" cy="40" r="1.4"/><circle cx="300" cy="80" r="1.1"/><circle cx="460" cy="30" r="1.5"/><circle cx="640" cy="110" r="1"/><circle cx="900" cy="150" r="1.2"/><circle cx="220" cy="140" r="1"/></g>
+      <g fill="#120A2B">${b}</g><g fill="#FFC86B" opacity=".75">${lights}</g>
+      <g fill="none" stroke="#0C061A" stroke-width="10"><path d="M333 0v400M666 0v400M0 200h1000"/></g>
+    </svg>`;
+  }
+  function airFlicker() {
+    const a = document.getElementById("onAir"); if (!a) return;
+    a.classList.add("lit");
+    if (KIT.reduced()) return;
+    a.classList.remove("flick"); void a.offsetWidth; a.classList.add("flick"); sfx.buzzOn();
+  }
 
   const roomMode = new URLSearchParams(location.search).has("room");
   let game = null;
@@ -649,7 +756,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
 
   function playerNames(v) {
@@ -831,12 +938,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderGate(v, pNames) {
     $pill.textContent = `TAKE ${v.round}/${v.totalRounds}`;
     $app.innerHTML = `
-      <div class="card gate">
+      <div class="gate-full"><div class="card gate">
+        ${MIC}
         <span class="gate-tag">Pass the Mic</span>
         <h2>${esc(pNames[gateFor])}</h2>
         <p>Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly lock in their stance and majority prediction.</p>
         <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Step Up to the Mic</button>
-      </div>`;
+      </div></div>`;
     document.getElementById("btnReady").onclick = () => {
       gateFor = null;
       sfx.chime();
@@ -848,7 +956,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = `TAKE ${v.round}/${v.totalRounds}`;
     const canAdvance = !inGameRoom() || game.me === 0;
     $app.innerHTML = `
-      <div class="take-stage">
+      <div class="take-stage ${KIT.reduced() ? "" : "tune"}">
         <span class="pack-badge">${esc(v.pack || "Hot Take")}</span>
         <div class="take-quote">“${esc(v.take)}”</div>
       </div>
@@ -891,8 +999,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <p class="choice-label">1. Your Stance, ${esc(pNames[me])}</p>
         <div class="stance-row">
           ${STANCES.map(s => `
-            <button type="button" class="stance-btn ${s.key} ${selStance === s.key ? "selected" : ""}" data-stance="${s.key}">
-              <span class="emo" aria-hidden="true">${s.emo}</span>
+            <button type="button" class="stance-btn ${s.key} ${selStance === s.key ? "selected" : ""}" data-stance="${s.key}" aria-pressed="${selStance === s.key}">
+              ${ICON[s.key]}
               <span>${s.label}</span>
             </button>`).join("")}
         </div>
@@ -900,8 +1008,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <p class="choice-label">2. What Will the Room Majority Pick?</p>
         <div class="stance-row" style="margin-bottom:0">
           ${STANCES.map(s => `
-            <button type="button" class="stance-btn ${s.key} ${selPredict === s.key ? "selected" : ""}" data-predict="${s.key}">
-              <span class="emo" aria-hidden="true">${s.emo}</span>
+            <button type="button" class="stance-btn ${s.key} ${selPredict === s.key ? "selected" : ""}" data-predict="${s.key}" aria-pressed="${selPredict === s.key}">
+              ${ICON[s.key]}
               <span>${s.label}</span>
             </button>`).join("")}
         </div>
@@ -912,10 +1020,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </button>`;
 
     $app.querySelectorAll("[data-stance]").forEach(b => {
-      b.onclick = () => { selStance = b.dataset.stance; sfx.lock(); render(); };
+      b.onclick = () => { selStance = b.dataset.stance; sfx.lock(); KIT.buzz(6); render(); };
     });
     $app.querySelectorAll("[data-predict]").forEach(b => {
-      b.onclick = () => { selPredict = b.dataset.predict; sfx.lock(); render(); };
+      b.onclick = () => { selPredict = b.dataset.predict; sfx.lock(); KIT.buzz(6); render(); };
     });
     document.getElementById("btnLock").onclick = () => {
       if (!selStance || !selPredict) return;
@@ -937,32 +1045,41 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const picks = v.picks || [];
     const deltas = v.deltas || [];
     const canAdvance = !inGameRoom() || game.me === 0;
+    const arc = (a0, a1) => { const r = 112, p = a => [150 + r * Math.cos(a * Math.PI / 180), 150 - r * Math.sin(a * Math.PI / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+    /* needle: the room's average stance, kept inside the majority zone when there is one winner */
+    let pos = ((counts.depends || 0) * .5 + (counts.disagree || 0)) / total;
+    const ZONES = { agree: [0.02, 0.32], depends: [0.35, 0.65], disagree: [0.68, 0.98] };
+    if (maj.length === 1 && ZONES[maj[0]]) pos = Math.min(ZONES[maj[0]][1], Math.max(ZONES[maj[0]][0], pos));
+    const needleDeg = -90 + 180 * pos;
+    const rk = v.round + ":" + (fixtureMode ? "f" : "g");
+    const animNeedle = revealShown !== rk && !KIT.reduced();
+    const firstReveal = revealShown !== rk;
+    revealShown = rk;
 
     $app.innerHTML = `
       <div class="take-stage" style="padding:18px 14px">
         <div class="take-quote" style="font-size:clamp(21px,5.8vw,27px)">“${esc(v.take)}”</div>
-        <div class="majority-call">${esc(majText)}</div>
       </div>
 
-      <div class="meter-box">
-        <div class="split-bar" aria-label="Room stance split">
-          <div class="seg agree" data-w="${pctA}">${pctA >= 14 ? pctA + "%" : ""}</div>
-          <div class="seg depends" data-w="${pctM}">${pctM >= 14 ? pctM + "%" : ""}</div>
-          <div class="seg disagree" data-w="${pctD}">${pctD >= 14 ? pctD + "%" : ""}</div>
-        </div>
+      <div class="dial-box" id="dialBox">
+        <svg class="dial" viewBox="0 0 300 172" role="img" aria-label="Meter: ${counts.agree || 0} agree, ${counts.depends || 0} depends, ${counts.disagree || 0} disagree. ${esc(majText)}">
+          <defs><filter id="zglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <path class="zone ${maj.includes("agree") ? "win" : ""}" stroke="var(--agree)" d="${arc(180, 121)}"/>
+          <path class="zone ${maj.includes("depends") ? "win" : ""}" stroke="var(--depends)" d="${arc(119, 61)}"/>
+          <path class="zone ${maj.includes("disagree") ? "win" : ""}" stroke="var(--disagree)" d="${arc(59, 0)}"/>
+          ${[0, 30, 60, 90, 120, 150, 180].map(a => { const r1 = 96, r2 = 88, ra = a * Math.PI / 180; return `<line class="tickm" x1="${150 + r1 * Math.cos(ra)}" y1="${150 - r1 * Math.sin(ra)}" x2="${150 + r2 * Math.cos(ra)}" y2="${150 - r2 * Math.sin(ra)}"/>`; }).join("")}
+          ${[["agree", 150], ["depends", 90], ["disagree", 30]].map(([k, a]) => { const ra = a * Math.PI / 180; return `<g transform="translate(${(150 + 140 * Math.cos(ra) - 12).toFixed(1)} ${(150 - 140 * Math.sin(ra) - 12).toFixed(1)})">${ICON[k].replace('class="st-ico"', 'width="24" height="24"')}</g>`; }).join("")}
+          <g class="needle" id="needle" style="transform:rotate(${animNeedle ? -90 : needleDeg}deg)">
+            <path d="M146 150 L150 44 L154 150 Z" fill="#FFF6E5" stroke="#110924" stroke-width="1.5"/>
+          </g>
+          <circle cx="150" cy="150" r="13" fill="#FF9F1C" stroke="#110924" stroke-width="3"/><circle cx="150" cy="150" r="4" fill="#110924"/>
+        </svg>
+        <div class="dial-call" id="dialCall">${animNeedle ? "" : esc(majText)}</div>
         <div class="meter-legend">
-          <div class="leg-item ${maj.includes("agree") ? "win" : ""}">
-            <div class="leg-num" style="color:var(--agree)">${counts.agree || 0}</div>
-            <div class="leg-lbl">Agree</div>
-          </div>
-          <div class="leg-item ${maj.includes("depends") ? "win" : ""}">
-            <div class="leg-num" style="color:var(--depends)">${counts.depends || 0}</div>
-            <div class="leg-lbl">Depends</div>
-          </div>
-          <div class="leg-item ${maj.includes("disagree") ? "win" : ""}">
-            <div class="leg-num" style="color:var(--disagree)">${counts.disagree || 0}</div>
-            <div class="leg-lbl">Disagree</div>
-          </div>
+          ${STANCES.map(st => `<div class="leg-item ${maj.includes(st.key) ? "win" : ""}">
+            <div class="leg-num" style="color:var(--${st.key})"><span data-cu="${counts[st.key] || 0}">${animNeedle ? 0 : counts[st.key] || 0}</span></div>
+            <div class="leg-lbl">${st.label}</div>
+          </div>`).join("")}
         </div>
       </div>
 
@@ -976,12 +1093,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               <div>
                 <strong>${esc(n)}</strong>
                 <div class="small muted" style="margin-top:2px">
-                  Stance: <span class="tag-mini ${esc(pk.stance)}">${esc(stanceLabel(pk.stance))}</span>
-                  • Predicted: <span class="tag-mini ${esc(pk.predict)}">${esc(stanceLabel(pk.predict))}</span>
+                  Stance: <span class="tag-mini ${esc(pk.stance)}">${ICON[pk.stance] || ""}${esc(stanceLabel(pk.stance))}</span>
+                  • Predicted: <span class="tag-mini ${esc(pk.predict)}">${ICON[pk.predict] || ""}${esc(stanceLabel(pk.predict))}</span>
                 </div>
               </div>
               <div>
-                ${d > 0 ? `<span class="pts-badge">+${d} pt${d === 1 ? "" : "s"}</span>` : `<span class="pts-zero">+0</span>`}
+                ${d > 0 ? `<span class="pts-badge ${firstReveal && !KIT.reduced() ? "pop" : ""}" style="--d:${(animNeedle ? 1.9 : 0.1) + i * 0.12}s">+${d} pt${d === 1 ? "" : "s"}</span>` : `<span class="pts-zero">+0</span>`}
               </div>
             </div>`;
         }).join("")}
@@ -991,11 +1108,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ? `<button class="full" id="btnNext">${v.round >= v.totalRounds ? "Final Broadcast Standings" : "Next Hot Take"}</button>`
         : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[0])}</strong> to continue…</p></div>`}`;
 
-    requestAnimationFrame(() => {
-      $app.querySelectorAll(".seg").forEach(el => {
-        el.style.width = el.dataset.w + "%";
+    if (animNeedle) {
+      const nd = document.getElementById("needle"), box = document.getElementById("dialBox");
+      sfx.sweep(1500);
+      $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 1500));
+      KIT.tween(1600, k => {
+        const e = k < .85 ? KIT.ease.out(k / .85) * 1.06 : 1.06 - .06 * KIT.ease.out((k - .85) / .15);
+        const shake = k < .85 ? Math.sin(k * 60) * 2.2 * (1 - k) : 0;
+        if (nd) nd.style.transform = `rotate(${-90 + (needleDeg + 90) * e + shake}deg)`;
+      }, () => {
+        if (nd) nd.style.transform = `rotate(${needleDeg}deg)`;
+        const c = document.getElementById("dialCall"); if (c) c.textContent = majText;
+        if (box) box.classList.add("flash");
+        sfx.hit(); KIT.buzz([20, 30, 40]);
+        const z = box && box.querySelector(".zone.win");
+        if (z && maj.length === 1) { const r = z.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#38D39F", "#FF9F1C", "#FF5C77", "#FFF6E5"], { count: 60 }); }
+        const pops = $app.querySelectorAll(".pts-badge.pop"); pops.forEach((p, k2) => setTimeout(sfx.pop, 300 + k2 * 120));
       });
-    });
+    } else if (firstReveal) { sfx.hit(); }
     const btn = document.getElementById("btnNext");
     if (btn) btn.onclick = () => doAct(0, { type: "next" });
   }
@@ -1008,11 +1138,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const top = ranked[0] ? ranked[0].score : 0;
     const champs = ranked.filter(r => r.score === top).map(r => r.name).join(" & ");
 
+    const first = !overShown; overShown = true;
     $app.innerHTML = `
-      <div class="take-stage">
+      <div class="take-stage ${first && !KIT.reduced() ? "tune" : ""}">
         <span class="pack-badge">Studio Champion</span>
         <div class="take-quote" style="color:var(--acc);font-size:clamp(34px,9vw,46px)">${esc(champs)}</div>
-        <p class="muted" style="margin:6px 0 0">${top} room-reading point${top === 1 ? "" : "s"}!</p>
+        <p class="muted" style="margin:6px 0 0"><span data-cu="${top}">${top}</span> room-reading point${top === 1 ? "" : "s"}!</p>
       </div>
 
       <div class="card">
@@ -1020,14 +1151,21 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${ranked.map((r, idx) => `
           <div class="p-row">
             <strong>#${idx + 1} ${esc(r.name)}</strong>
-            <span class="pts-badge">${r.score} pts</span>
+            <span class="pts-badge"><span data-cu="${r.score}">${r.score}</span> pts</span>
           </div>`).join("")}
       </div>
 
       ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Start a New Broadcast</button>`}`;
+    if (first) {
+      $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
+      sfx.win(); KIT.buzz([30, 40, 60]);
+      KIT.noise(1.4, 0.05, 1800, 0.2, "bandpass", 900);
+      setTimeout(() => { const t = $app.querySelector(".take-stage"); if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FF9F1C", "#38D39F", "#FF5C77", "#FFF6E5"], { count: 110 }); } }, 300);
+    }
 
     const btnAgain = document.getElementById("btnPlayAgain");
     if (btnAgain) btnAgain.onclick = () => {
+      overShown = false;
       if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
       clearSave();
       game = null;
@@ -1041,19 +1179,35 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
-    if (!v) { renderSetup(); return; }
+    if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && v.phase === "lock") {
       renderGate(v, pNames);
+      afterRender("gate:" + v.round + ":" + gateFor);
       return;
     }
     if (v.phase === "take") renderTake(v, pNames);
     else if (v.phase === "lock") renderLock(v, pNames);
     else if (v.phase === "reveal") renderReveal(v, pNames);
     else renderOver(v, pNames);
+    afterRender(v.phase + ":" + v.round + ":" + (v.phase === "lock" ? (inGameRoom() ? game.me : v.turn) : ""));
+  }
+  function afterRender(key) {
+    const ph = key.split(":")[0];
+    if (ph !== "over") overShown = false;
+    if (key !== lastScreen) {
+      const prev = lastScreen && lastScreen.split(":")[0];
+      lastScreen = key; KIT.enter($app);
+      if (prev !== ph) window.scrollTo(0, 0);
+      if (ph === "take") airFlicker();
+      else if (ph === "setup") { const a = document.getElementById("onAir"); if (a) a.classList.remove("lit"); }
+      else { const a = document.getElementById("onAir"); if (a) a.classList.add("lit"); }
+    }
   }
 
   function applyPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "On" : "Auto";
@@ -1071,6 +1225,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   });
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
+  document.getElementById("toggleVibrate").onclick = () => { prefs.vibrate = prefs.vibrate === false; applyPrefs(); KIT.buzz(20); };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
+  buildSkyline();
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
     clearSave();
@@ -1086,7 +1246,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "hottake") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) game = PartyGames.restoreLocal(window.GameEngine, raw);
+      if (raw) {
+        game = PartyGames.restoreLocal(window.GameEngine, raw);
+        const pub = game.view(null);
+        if (pub.phase === "lock" && typeof pub.turn === "number") gateFor = pub.turn;
+      }
     } catch (e) {}
   }
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "hottake" && window.RoomShell &&

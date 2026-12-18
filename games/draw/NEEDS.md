@@ -1,0 +1,10 @@
+# Doodle Guess: notes from the look refresh
+
+## Where the doc and the code differ
+
+- **Canvas size.** The doc asks for a canvas that fills the width at about 50dvh tall. The board is fixed at 1000×750 by the engine (`BOARD_W`, `BOARD_H`), so it stays 4:3. At 390 px wide that is about 275 px tall (about a third of the screen). The page caps the board width at `52dvh × 4/3` so it never gets taller than about half the screen on wide displays. A taller board would need a new `BOARD_H` in the engine, and the saved strokes and fixtures would have to be rescaled.
+- **Tools in one row.** Eight colours, three sizes, Undo, Clear and Finish do not fit in one row at 360 px with 44 px touch targets. They sit in two rows on a wooden shelf right under the board: colours in the first row, sizes, Undo, Clear and Finish in the second. At 360 px each colour cell is about 43×44 px.
+
+## Requests for the engine (Claude)
+
+- **Turn deadline.** The turn timer lives only in the page. The page now keeps the turn's start time in `sessionStorage` (`partygames.draw.clock.v1`), so a refresh no longer resets the candle. Each player's phone in a room still runs its own clock. A `deadline` in the view would keep everyone in step.

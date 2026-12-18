@@ -26,7 +26,7 @@
   --shadow: 0 12px 32px rgba(0, 0, 0, .45);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg-deep); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -37,7 +37,7 @@ body {
     var(--bg);
   color: var(--ink);
   font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .marker {
   font-family: "Permanent Marker", cursive, sans-serif;
@@ -147,6 +147,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 /* Main container */
 .wrap {
+  position: relative;
+  z-index: 1;
   max-width: 540px;
   margin: 0 auto;
   padding: 16px 14px 48px;
@@ -570,17 +572,224 @@ label.fld {
   border-bottom: 1px solid rgba(43, 107, 120, .4);
 }
 
+
+/* ===== night street seen through a car window ===== */
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene .city { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46vh; min-height: 260px; }
+.scene .lamp-cone {
+  position: absolute; top: 0; left: 62%; width: 70vmin; height: 100%; transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255, 179, 71, .26), rgba(255, 179, 71, .05) 70%, transparent);
+  clip-path: polygon(46% 6%, 54% 6%, 100% 100%, 0 100%);
+  filter: blur(6px);
+}
+.scene .lamp-head { position: absolute; top: calc(6% - 10px); left: 62%; width: 46px; height: 12px; transform: translateX(-50%); border-radius: 12px 12px 4px 4px; background: #233F47; box-shadow: 0 6px 22px 6px rgba(255, 179, 71, .55); }
+.scene .lamp-head::after { content: ""; position: absolute; left: 50%; top: -60vh; width: 5px; height: 60vh; background: #1A333B; transform: translateX(-50%); }
+.scene .rain {
+  position: absolute; inset: -20% -20%;
+  background-image:
+    repeating-linear-gradient(104deg, transparent 0 14px, rgba(190, 230, 238, .10) 14px 15px, transparent 15px 41px),
+    repeating-linear-gradient(98deg, transparent 0 27px, rgba(190, 230, 238, .07) 27px 28px, transparent 28px 63px);
+  background-size: 120px 220px, 170px 300px;
+  animation: rainFall 1.1s linear infinite;
+}
+@keyframes rainFall { to { background-position: -30px 220px, -40px 300px; } }
+.scene .glass {
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 30% 30%, rgba(255, 233, 184, .22) 0 1.5px, rgba(160, 210, 220, .10) 2.5px, transparent 4px),
+    radial-gradient(circle at 60% 60%, rgba(255, 233, 184, .16) 0 1px, rgba(160, 210, 220, .08) 2px, transparent 3px);
+  background-size: 97px 113px, 61px 79px;
+  background-position: 0 0, 23px 41px;
+}
+.scene .vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 52%, rgba(3, 10, 13, .82) 100%); }
+.scene .frame { position: absolute; inset: 0; border: 10px solid #050E11; border-radius: 26px; box-shadow: inset 0 0 0 2px rgba(43, 107, 120, .35), inset 0 0 40px rgba(0, 0, 0, .6); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+/* ===== the line-up ===== */
+.lineup {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+  gap: 14px 4px;
+  padding: 14px 4px 8px;
+  margin: 10px 0 14px;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 15px, rgba(156, 194, 201, .13) 15px 16px),
+    linear-gradient(180deg, #0C232B, #0A1D24);
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+  isolation: isolate;
+}
+.lineup::before { content: ""; position: absolute; left: 0; right: 0; top: 47px; height: 2px; background: rgba(255, 179, 71, .18); z-index: -1; }
+.suspect {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-width: 0; min-height: 44px;
+  padding: 0 2px 4px;
+  background: none; border: 2px solid transparent; border-radius: 12px;
+  color: var(--ink); font-weight: 800;
+  transition: transform .18s ease;
+}
+button.suspect:hover:not(:disabled) { background: rgba(255, 179, 71, .08); }
+button.suspect:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+button.suspect:disabled { opacity: .5; }
+.suspect::before {
+  content: ""; position: absolute; left: 50%; top: -14px; width: 120%; height: 96px; transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255, 233, 184, .55), rgba(255, 179, 71, .12) 75%, transparent);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  opacity: 0; transition: opacity .2s ease; pointer-events: none; z-index: -1;
+}
+.suspect.sel::before, .suspect.lit::before { opacity: 1; }
+.sil { width: 100%; max-width: 58px; height: auto; display: block; overflow: visible; }
+.sil .f { fill: #1E5560; stroke: #2E7483; stroke-width: 2; transition: fill .6s ease, stroke .6s ease; }
+.suspect.sel .sil .f, .suspect.lit .sil .f { fill: var(--acc); stroke: var(--ink); }
+.suspect.caught .sil .f { fill: var(--c); stroke: var(--ink); }
+.suspect.dim .sil .f { fill: #143742; stroke: #1E5560; }
+.suspect .tag {
+  display: flex; align-items: center; gap: 3px; max-width: 100%;
+  padding: 2px 5px; border-radius: 4px;
+  background: #E9DDBF; color: #1A1408; font-size: 11.5px; line-height: 1.25; box-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.suspect .tag b { font-family: "Permanent Marker", cursive; font-weight: 400; color: #8A2B1E; }
+.suspect .tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.suspect.sel .tag { background: var(--acc); }
+.suspect .note { font-size: 11px; color: var(--mut); white-space: nowrap; }
+.suspect.sel .note { color: var(--acc); }
+.suspect .done-mark { position: absolute; top: 0; right: 4px; color: var(--ok); font-size: 14px; }
+.tally { height: 22px; display: flex; justify-content: center; opacity: 0; transition: opacity .3s ease; }
+.tally svg { height: 22px; width: auto; }
+.tally .stroke { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 22; stroke-dashoffset: 22; }
+.swept .tally { opacity: 1; }
+.swept .tally .stroke { animation: tallyDraw .25s ease forwards; animation-delay: calc(var(--d, 0) * 1ms); }
+.tally .zero { color: var(--mut); font-size: 12px; }
+@keyframes tallyDraw { to { stroke-dashoffset: 0; } }
+.beam {
+  position: absolute; top: 0; left: 0; width: 96px; height: 150px; z-index: 2; pointer-events: none;
+  background: radial-gradient(60% 40% at 50% 92%, rgba(255, 233, 184, .45), transparent 70%), linear-gradient(180deg, rgba(255, 233, 184, .55), rgba(255, 179, 71, .16) 80%, transparent);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen; opacity: 0;
+}
+.sweeping .beam { opacity: 1; }
+.swept .beam { opacity: 0; transition: opacity .4s ease; }
+
+/* ===== reveal stage ===== */
+.spotlight-stage .reveal-text { opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .45s ease; }
+.spotlight-stage.swept .reveal-text { opacity: 1; transform: none; }
+.spotlight-stage .lineup { margin: 12px 0 10px; }
+.siren { position: absolute; inset: 0; pointer-events: none; opacity: 0; border-radius: 18px; }
+.swept .siren.go { animation: sirenFlash .9s ease 1 both; }
+@keyframes sirenFlash { 0%, 100% { opacity: 0; box-shadow: none; } 20%, 60% { opacity: 1; box-shadow: inset 30px 0 60px -20px rgba(255, 90, 80, .7), inset -30px 0 60px -20px rgba(90, 160, 255, .0); } 40%, 80% { opacity: 1; box-shadow: inset -30px 0 60px -20px rgba(110, 170, 255, .7); } }
+.closed-stamp {
+  display: inline-block; margin: 6px 0 2px; padding: 4px 14px;
+  border: 3px solid var(--danger); border-radius: 8px; color: var(--danger);
+  font-family: "Permanent Marker", cursive; font-size: 22px; letter-spacing: .08em; transform: rotate(-6deg);
+  opacity: 0;
+}
+.swept .closed-stamp { animation: stampSlam .45s cubic-bezier(.2, 1.6, .4, 1) .2s both; }
+@keyframes stampSlam { 0% { opacity: 0; transform: rotate(-6deg) scale(2.2); } 100% { opacity: 1; transform: rotate(-6deg) scale(1); } }
+.score-row .score-pts { min-width: 2ch; text-align: right; }
+
+/* ===== case-file card with a flashlight ===== */
+.casefile {
+  position: relative;
+  margin: 18px 4px 16px;
+  padding: 26px 16px 16px;
+  border-radius: 4px 14px 14px 14px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(120, 90, 40, .16) 27px 28px),
+    linear-gradient(165deg, #E4CE98, #CDB278);
+  color: #2A1E0E;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(90, 60, 20, .25);
+  text-align: center;
+  user-select: none; -webkit-user-select: none;
+}
+.casefile .cf-tab {
+  position: absolute; left: 0; top: -18px; height: 20px; padding: 2px 14px 0;
+  border-radius: 8px 8px 0 0; background: #DCC38A; color: #5B4218;
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+}
+.casefile .clip { position: absolute; right: 22px; top: -20px; width: 26px; height: 62px; }
+.casefile .stamp {
+  display: inline-block; padding: 3px 10px; border: 2px solid #A3301F; border-radius: 6px; color: #A3301F;
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-3deg); margin-bottom: 10px;
+}
+.casefile .agent { font-size: 13px; color: #5B4218; margin: 0 0 10px; }
+.casefile .agent strong { color: #2A1E0E; }
+.cf-window {
+  position: relative; height: 128px; border-radius: 10px; overflow: hidden;
+  background: #F3E6C4; border: 2px dashed rgba(90, 60, 20, .45);
+  touch-action: none; cursor: pointer;
+  --x: 50%; --y: 50%;
+}
+.cf-window .secret-word { position: absolute; inset: 0; color: #22160A; font-size: clamp(30px, 9vw, 44px); }
+.cf-dark {
+  position: absolute; inset: 0; background: #071216;
+  -webkit-mask-image: radial-gradient(circle 0 at var(--x) var(--y), transparent 0, #000 0);
+  mask-image: radial-gradient(circle 0 at var(--x) var(--y), transparent 0, #000 0);
+  transition: opacity .25s ease;
+}
+.cf-dark .hint { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 6px; color: var(--mut); font-size: 13px; padding: 0 12px; }
+.cf-dark .hint svg { width: 34px; height: 34px; }
+.cf-window.lit .cf-dark {
+  -webkit-mask-image: radial-gradient(circle 78px at var(--x) var(--y), transparent 0 45%, #000 100%);
+  mask-image: radial-gradient(circle 78px at var(--x) var(--y), transparent 0 45%, #000 100%);
+}
+.cf-window.lit .cf-dark .hint { opacity: 0; }
+.cf-window.open .cf-dark { opacity: 0; }
+.cf-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle 80px at var(--x) var(--y), rgba(255, 200, 110, .35), transparent 70%); }
+.cf-window.lit .cf-glow { opacity: 1; }
+.casefile .peek-btn { margin-top: 12px; background: #2A1E0E; color: #FFE9B8; border-color: #2A1E0E; }
+.casefile .peek-btn:hover:not(:disabled) { background: #43301A; }
+.casefile .cf-foot { font-size: 12px; color: #5B4218; margin: 10px 0 0; }
+
+/* ===== full-screen gate: binoculars ===== */
+.gate-full {
+  min-height: calc(100dvh - 150px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 10px 6px 20px;
+}
+.binocs { width: min(300px, 86vw); height: auto; margin-bottom: 14px; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .6)); }
+.gate-full .eyebrow { margin: 0; text-transform: uppercase; letter-spacing: .14em; color: var(--acc); font-size: 13px; font-weight: 800; }
+.gate-full h2 { font-size: clamp(34px, 11vw, 52px); color: var(--ink); margin: 4px 0 8px; text-shadow: 0 4px 24px rgba(255, 179, 71, .35); overflow-wrap: anywhere; }
+.gate-full p.sub { color: var(--mut); margin: 0 0 22px; max-width: 32ch; }
+.gate-full button { max-width: 360px; }
+
+/* screen change */
+.screen-enter { animation: screenIn .38s ease both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+}
+body.reduced-motion .scene .rain { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+  .scene .rain { animation: none; }
 }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
 
+<div class="scene" aria-hidden="true">
+  <svg class="city" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice">
+    <path fill="#0B2129" d="M0 260V120h30V96h26v40h20V70h34v60h16V104h30v28h22V60h12V44h14v16h12v72h18V92h36v48h14V112h28v-20h22v168z"/>
+    <g fill="#FFB347" opacity=".55"><rect x="84" y="82" width="6" height="8"/><rect x="98" y="98" width="6" height="8"/><rect x="186" y="74" width="6" height="8"/><rect x="200" y="96" width="6" height="8"/><rect x="290" y="104" width="6" height="8"/><rect x="40" y="132" width="6" height="8"/><rect x="356" y="122" width="6" height="8"/></g>
+    <path fill="#081A20" d="M0 260v-70h50v-24h40v40h30v-50h46v84h28v-30h60v-24h34v54h40v-40h44v60h28v0z"/>
+    <rect y="236" width="400" height="24" fill="#06151A"/>
+    <path d="M0 246h400" stroke="#FFB347" stroke-opacity=".18" stroke-width="2" stroke-dasharray="20 18"/>
+  </svg>
+  <div class="lamp-cone"></div><div class="lamp-head"></div>
+  <div class="rain"></div><div class="glass"></div><div class="vignette"></div><div class="frame"></div>
+</div>
 <header class="topbar">
   <a class="back" href="../../" id="lnkBack">← Games</a>
   <div class="top-meta">
@@ -608,6 +817,7 @@ label.fld {
 <script src="./content/words.js"></script>
 <script src="./content/words-zh.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -616,7 +826,7 @@ label.fld {
   /* This page's own Chinese lines (the shared ones live in platform/lang.js). */
   PGLang.add({
     "← Games": "← 游戏", "Back to Party Games": "返回派对游戏", "How to play": "玩法", "Settings": "设置", "Odd One Out": "谁是异类",
-    "Stakeout": "蹲点", "How to Play": "玩法", "Game Settings": "游戏设置", "Sound Effects": "音效", "Reduce Motion": "减少动画",
+    "Stakeout": "蹲点", "How to Play": "玩法", "Game Settings": "游戏设置", "Sound Effects": "音效", "Vibration": "振动", "Reduce Motion": "减少动画",
     "On": "开", "Off": "关", "Auto": "自动", "Reduced": "已减少", "Restart / New Game": "重新开始 / 新游戏", "Language": "语言",
     "Everyone gets the same secret word — except <strong>one Odd One Out</strong>, who gets a closely related word and doesn't know they're odd.": "每个人拿到同一个秘密词语，只有<strong>一位“异类”</strong>拿到一个相近的词，而且他自己并不知道自己是异类。",
     "<strong style=\"color:var(--ink)\">Secret Deal:</strong> Pass the phone. Hold or tap to peek at your word, then hide it.": "<strong style=\"color:var(--ink)\">秘密发词：</strong>传手机。按住或点一下偷看自己的词，然后盖住。",
@@ -655,8 +865,16 @@ label.fld {
   const PHASES = ["deal", "clues", "discuss", "vote", "guess", "result", "over"];
   const PHASE_LABEL = { deal: "Deal", clues: "Clues", discuss: "Discuss", vote: "Vote", guess: "Guess", result: "Reveal", over: "End" };
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, reducedMotion: false, vibrate: true };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  function applyPrefs(save) {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    if (save) try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  applyPrefs(false);
+  const REVEAL_KEY = "pg_odd_reveal";
+  const SUS_COL = ["#FF8C24", "#5EE0A8", "#FF6B5A", "#8EC5FF", "#E7A6FF", "#FFE06B", "#7FE3E8", "#FF9AB0", "#B8E07A", "#FFC9A0"];
 
   // Web Audio lightweight SFX (no external audio files)
   let actx = null;
@@ -677,8 +895,76 @@ label.fld {
     tick: () => beep(660, 0.06, "sine", 0.05),
     vote: () => beep(420, 0.11, "triangle", 0.09),
     reveal: () => { beep(220, 0.25, "sawtooth", 0.07); setTimeout(() => beep(330, 0.3, "triangle", 0.09), 180); },
-    win: () => { [440, 554, 659].forEach((f, i) => setTimeout(() => beep(f, 0.18, "triangle", 0.09), i * 110)); }
+    win: () => { [440, 554, 659].forEach((f, i) => setTimeout(() => beep(f, 0.18, "triangle", 0.09), i * 110)); },
+    hop: () => KIT.tone(300, .05, "sine", .03),
+    siren: () => { KIT.tone(640, .32, "square", .035, 0, 900); KIT.tone(900, .32, "square", .035, .32, 640); KIT.tone(640, .32, "square", .035, .64, 900); KIT.noise(.18, .05, 1800, 0, "bandpass"); },
+    click: () => KIT.tone(1400, .03, "square", .025)
   };
+
+  /* ---- suspects ---- */
+  function suspectSvg(i) {
+    const dy = [0, 7, -3, 4, -6, 6, -2, 8, -5, 2][i % 10];
+    const kind = i % 5;
+    const acc = kind === 0 ? '<path class="f" d="M12,34 h36 l-3,-3 h-4 l-2,-12 c-4,-3 -14,-3 -18,0 l-2,12 h-4 z"/>'
+      : kind === 1 ? '<circle class="f" cx="30" cy="27" r="7"/>'
+      : kind === 2 ? '<path class="f" d="M16,40 c0,-12 28,-12 28,0 h8 c0,2 -2,3 -8,3 h-28 z"/>'
+      : kind === 4 ? '<path class="f" d="M16,46 c-2,14 -2,24 2,30 h24 c4,-6 4,-16 2,-30 c-4,-12 -24,-12 -28,0 z"/>' : "";
+    const body = kind === 3 ? '<path class="f" d="M6,104 C6,66 54,66 54,104 Z"/>' : '<path class="f" d="M10,104 C10,68 50,68 50,104 Z"/>';
+    return `<svg class="sil" viewBox="0 0 60 104" aria-hidden="true"><g transform="translate(0,${dy})">${kind === 4 ? acc : ""}${body}<circle class="f" cx="30" cy="50" r="13"/>${kind !== 4 ? acc : ""}</g></svg>`;
+  }
+  function tallySvg(c, base) {
+    if (!c) return '<span class="zero">—</span>';
+    let out = "", x = 2, k = 0;
+    for (let g = 0; g < Math.ceil(c / 5); g++) {
+      const inG = Math.min(5, c - g * 5);
+      for (let j = 0; j < Math.min(4, inG); j++) { out += `<line class="stroke" style="--d:${base + (k++) * 120}" x1="${x + j * 5}" y1="3" x2="${x + j * 5}" y2="19"/>`; }
+      if (inG === 5) out += `<line class="stroke" style="--d:${base + (k++) * 120}" x1="${x - 2}" y1="16" x2="${x + 17}" y2="6"/>`;
+      x += 26;
+    }
+    return `<svg viewBox="0 0 ${x} 22" aria-hidden="true">${out}</svg>`;
+  }
+  /* mode: "vote" (buttons), otherwise display only */
+  function lineupHtml(n, o) {
+    o = o || {};
+    const nm = i => names[i] || pnum(i + 1);
+    const cols = n <= 5 ? n : Math.ceil(n / 2);
+    let html = `<div class="lineup" style="--cols:${cols}" ${o.id ? `id="${o.id}"` : ""}><div class="beam" aria-hidden="true"></div>`;
+    for (let i = 0; i < n; i++) {
+      const cls = ["suspect"];
+      if (o.selected === i) cls.push("sel");
+      if (o.highlight === i) cls.push("lit");
+      if (o.done && o.done(i)) cls.push("dim");
+      const inner = `${suspectSvg(i)}<span class="tag"><b>${i + 1}</b><span>${esc(nm(i))}</span></span>`
+        + (o.done && o.done(i) ? '<span class="done-mark" aria-hidden="true">✓</span>' : "")
+        + (o.note ? `<span class="note">${o.note(i)}</span>` : "")
+        + (o.tallies ? `<span class="tally" aria-label="${o.tallies[i]}">${tallySvg(o.tallies[i], i * 90)}</span>` : "");
+      if (o.mode === "vote") {
+        const self = i === o.me;
+        html += `<button type="button" class="${cls.join(" ")}" data-target="${i}" aria-pressed="${o.selected === i}" ${self ? "disabled" : ""} aria-label="${esc(nm(i))}${self ? " (" + esc(T("You")) + ")" : ""}">${inner}</button>`;
+      } else {
+        html += `<div class="${cls.join(" ")}" data-idx="${i}" style="--c:${SUS_COL[i % 10]}">${inner}</div>`;
+      }
+    }
+    return html + "</div>";
+  }
+  function binocsSvg(i) {
+    return `<svg class="binocs" viewBox="0 0 300 170" aria-hidden="true">
+      <defs><clipPath id="bnc"><circle cx="92" cy="85" r="74"/><circle cx="208" cy="85" r="74"/></clipPath>
+      <radialGradient id="bnl" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#FFB347" stop-opacity=".55"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient></defs>
+      <g clip-path="url(#bnc)">
+        <rect width="300" height="170" fill="#0B2129"/>
+        <path d="M0 120h40v-40h30v40h160v-60h30v60h40v50H0z" fill="#081A20"/>
+        <polygon points="150,0 70,170 230,170" fill="url(#bnl)"/>
+        <g transform="translate(120,46)"><g transform="scale(1)">${suspectSvg(i).replace('class="sil"', 'width="60" height="104"').replace(/class="f"/g, 'fill="#FFB347" stroke="#FFE9B8" stroke-width="2"')}</g></g>
+        <path d="M150 40v90M105 85h90" stroke="#FFE9B8" stroke-opacity=".35" stroke-width="1.5"/>
+        <circle cx="150" cy="85" r="22" fill="none" stroke="#FFE9B8" stroke-opacity=".35" stroke-width="1.5"/>
+      </g>
+      <circle cx="92" cy="85" r="74" fill="none" stroke="#050E11" stroke-width="10"/>
+      <circle cx="208" cy="85" r="74" fill="none" stroke="#050E11" stroke-width="10"/>
+      <circle cx="92" cy="85" r="66" fill="none" stroke="#2B6B78" stroke-width="2" stroke-opacity=".6"/>
+      <circle cx="208" cy="85" r="66" fill="none" stroke="#2B6B78" stroke-width="2" stroke-opacity=".6"/>
+    </svg>`;
+  }
 
   // App state
   const roomMode = new URLSearchParams(location.search).has("room");
@@ -766,7 +1052,7 @@ label.fld {
   }
 
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); localStorage.removeItem(SAVE_KEY); sessionStorage.removeItem(REVEAL_KEY); } catch (e) {}
   }
 
   function currentPlayerIndex(v) {
@@ -955,16 +1241,11 @@ label.fld {
     const who = names[playerIdx] || pnum(playerIdx + 1);
     $pill.textContent = T("Pass the phone to");
     $app.innerHTML = `
-      <div class="card gate">
-        <div class="gate-cone" aria-hidden="true">
-          <svg width="56" height="56" viewBox="0 0 64 64">
-            <circle cx="32" cy="22" r="12" fill="#FFB347"/>
-            <path d="M12,54 C12,36 52,36 52,54 Z" fill="#FFB347"/>
-          </svg>
-        </div>
-        <p class="small" style="text-transform:uppercase;letter-spacing:.1em;color:var(--acc)">${T("Pass the phone to")}</p>
+      <div class="gate-full">
+        ${binocsSvg(playerIdx)}
+        <p class="eyebrow">${T("Pass the phone to")}</p>
         <h2>${esc(who)}</h2>
-        <p>${esc(subtitle)}</p>
+        <p class="sub">${esc(subtitle)}</p>
         <button class="full" id="btnUnlock">${esc(T("I'm {name} — Ready", { name: who }))}</button>
       </div>`;
     document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
@@ -1001,18 +1282,31 @@ label.fld {
       }
       const showWord = room ? true : wordVisible;
       $app.innerHTML = `
-        <div class="card">
-          <p class="small muted center" style="margin:0 0 8px">${T("Agent dossier for {name}", { name: `<strong style="color:var(--ink)">${esc(pname(me))}</strong>` })}</p>
-          <div class="dossier">
-            <div class="stamp">${T("Top Secret Word")}</div>
-            <div class="secret-word ${showWord ? "" : "hidden"}" id="secWord">${showWord ? esc(v.myWord || "???") : T("CLASSIFIED")}</div>
-            ${room ? "" : `<button class="peek-btn" id="btnPeek">${T(wordVisible ? "Hide Word" : "Hold or Tap to Reveal")}</button>`}
+        <div class="casefile">
+          <div class="cf-tab">${T("CLASSIFIED")} · ${String(v.round || 1).padStart(2, "0")}-${me + 1}</div>
+          <svg class="clip" viewBox="0 0 26 62" aria-hidden="true"><path d="M8 18V48a5 5 0 0 0 10 0V10a8 8 0 0 0-16 0v40a11 11 0 0 0 22 0V20" fill="none" stroke="#9FB3B8" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <div class="stamp">${T("Top Secret Word")}</div>
+          <p class="agent">${T("Agent dossier for {name}", { name: `<strong>${esc(pname(me))}</strong>` })}</p>
+          <div class="cf-window ${showWord ? "open" : ""}" id="cfWin">
+            <div class="secret-word" id="secWord">${esc(v.myWord || "???")}</div>
+            <div class="cf-glow"></div>
+            <div class="cf-dark"><div class="hint"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 14l10-6 3 5-10 6z" fill="#9CC2C9"/><path d="M19 13l9-5v14l-9-5z" fill="#FFB347" opacity=".8"/></svg>${T("Hold or Tap to Reveal")}</div></div>
           </div>
-          <p class="small muted center" style="margin:0 0 14px">${T("Memorize your word. You don't know if you match the group or if you're the Odd One!")}</p>
-          <button class="full" id="btnSeen">${T(room ? "Got It — I'm Ready" : "Got It — Hide & Pass")}</button>
-        </div>`;
+          ${room ? "" : `<button class="peek-btn full" id="btnPeek" aria-pressed="${wordVisible}">${T(wordVisible ? "Hide Word" : "Hold or Tap to Reveal")}</button>`}
+          <p class="cf-foot">${T("Memorize your word. You don't know if you match the group or if you're the Odd One!")}</p>
+        </div>
+        <button class="full" id="btnSeen">${T(room ? "Got It — I'm Ready" : "Got It — Hide & Pass")}</button>`;
       const btnPeek = document.getElementById("btnPeek");
-      if (btnPeek) btnPeek.onclick = () => { wordVisible = !wordVisible; render(); };
+      if (btnPeek) btnPeek.onclick = () => { wordVisible = !wordVisible; sfx.click(); render(); };
+      const win = document.getElementById("cfWin");
+      if (win && !room) {
+        let held = false, moved = false;
+        const at = e => { const r = win.getBoundingClientRect(); win.style.setProperty("--x", (e.clientX - r.left) + "px"); win.style.setProperty("--y", (e.clientY - r.top - 26) + "px"); };
+        win.addEventListener("pointerdown", e => { held = true; moved = false; try { win.setPointerCapture(e.pointerId); } catch (x) {} at(e); win.classList.add("lit"); sfx.click(); KIT.buzz(8); });
+        win.addEventListener("pointermove", e => { if (held) { moved = true; at(e); } });
+        const off = () => { held = false; win.classList.remove("lit"); };
+        win.addEventListener("pointerup", off); win.addEventListener("pointercancel", off); win.addEventListener("lostpointercapture", off);
+      }
       document.getElementById("btnSeen").onclick = () => doAct(me, { type: "seen" });
       return;
     }
@@ -1035,12 +1329,7 @@ label.fld {
             </svg>
             <div class="timer-num" id="timerNum">${T("{n}s", { n: dur })}</div>
           </div>
-          <div class="roster">
-            ${(v.scores || names).map((_, i) => `
-              <span class="suspect-chip ${i === turn ? "active" : i < turn ? "done" : ""}">
-                ${i < turn ? "✓" : i === turn ? "●" : "○"} ${esc(pname(i))}
-              </span>`).join("")}
-          </div>
+          ${lineupHtml((v.scores || names).length, { highlight: turn, done: i => i < turn })}
           ${myTurn
             ? `<button class="full" id="btnClueDone">${T("Clue Spoken — Next")}</button>`
             : `<p class="small muted" style="margin:8px 0 0">${T("Listening to <strong>{name}</strong>…", { name: esc(pname(turn)) })}</p>`}
@@ -1067,7 +1356,7 @@ label.fld {
             </svg>
             <div class="timer-num" id="timerNum">${T("{n}s", { n: dur })}</div>
           </div>
-          ${lineupSvg(-1)}
+          ${lineupHtml((v.scores || names).length, {})}
           ${canAdvance
             ? `<button class="full" id="btnStartVote" style="margin-top:10px">${T("Ready — Start Voting")}</button>`
             : `<p class="small muted" style="margin-top:10px">${T("Waiting for <strong>{name}</strong> to open voting…", { name: esc(pname(0)) })}</p>`}
@@ -1094,20 +1383,18 @@ label.fld {
         <div class="card">
           <h2>${T("Cast Your Vote")}</h2>
           <p class="small muted">${T("Voting as <strong style=\"color:var(--ink)\">{name}</strong>. Pick who you suspect is the Odd One Out (you cannot vote for yourself).", { name: esc(pname(me)) })}</p>
-          <div class="vote-grid">
-            ${Array.from({ length: count }, (_, i) => {
-              const isSelf = i === me;
-              return `<button class="vote-card ${selectedVote === i ? "selected" : ""}" data-target="${i}" ${isSelf ? "disabled" : ""}>
-                <span class="av">${esc(pname(i).slice(0, 2).toUpperCase())}</span>
-                <strong>${esc(pname(i))}</strong>
-                <span class="small muted">${T(isSelf ? "You" : (selectedVote === i ? "Suspect" : "Tap to pick"))}</span>
-              </button>`;
-            }).join("")}
-          </div>
+          ${lineupHtml(count, { mode: "vote", me, selected: selectedVote, note: i => esc(T(i === me ? "You" : (selectedVote === i ? "Suspect" : "Tap to pick"))) })}
           <button class="full" id="btnConfirmVote" ${selectedVote == null ? "disabled" : ""}>${T("Lock In Vote")}</button>
         </div>`;
-      $app.querySelectorAll(".vote-card[data-target]").forEach(b => {
-        b.onclick = () => { selectedVote = +b.dataset.target; render(); };
+      $app.querySelectorAll(".suspect[data-target]").forEach(b => {
+        b.onclick = () => {
+          const t = +b.dataset.target; selectedVote = t; sfx.click(); KIT.buzz(10);
+          $app.querySelectorAll(".suspect[data-target]").forEach(x => {
+            const on = +x.dataset.target === t; x.classList.toggle("sel", on); x.setAttribute("aria-pressed", on);
+            const n = x.querySelector(".note"); if (n && !x.disabled) n.textContent = T(on ? "Suspect" : "Tap to pick");
+          });
+          document.getElementById("btnConfirmVote").disabled = false;
+        };
       });
       document.getElementById("btnConfirmVote").onclick = () => doAct(me, { type: "vote", target: selectedVote });
       return;
@@ -1158,36 +1445,27 @@ label.fld {
       const topScore = sorted[0] ? sorted[0].s : 0;
 
       $app.innerHTML = `
-        <div class="spotlight-stage">
+        <div class="spotlight-stage" id="revealStage">
+          <div class="siren" aria-hidden="true"></div>
           <span class="pill">${T(isOver ? "Case Closed" : "Spotlight Reveal")}</span>
-          ${lineupSvg(typeof v.odd === "number" ? v.odd % 5 : 2)}
-          <div class="small muted">${T("The Odd One Out was")}</div>
-          <div class="odd-name">${esc(pname(v.odd))}</div>
-          <div class="word-reveal-box">
-            <span class="small muted">${T("Table word:")}</span>
-            <strong style="color:var(--ink);margin-left:6px">${esc(v.tableWord || "—")}</strong>
+          ${lineupHtml(scores.length || names.length, { id: "revealLineup", tallies: votes.length ? counts : null })}
+          <div class="reveal-text" aria-live="polite">
+            ${isOver ? `<div class="closed-stamp">${T("Case Closed")}</div>` : ""}
+            <div class="small muted">${T("The Odd One Out was")}</div>
+            <div class="odd-name">${esc(pname(v.odd))}</div>
+            <div class="word-reveal-box">
+              <span class="small muted">${T("Table word:")}</span>
+              <strong style="color:var(--ink);margin-left:6px">${esc(v.tableWord || "—")}</strong>
+            </div>
           </div>
         </div>
-
-        ${votes.length ? `
-          <div class="card">
-            <h2>${T("Vote Breakdown")}</h2>
-            ${scores.map((_, i) => `
-              <div class="tally-row">
-                <span class="tally-name">${esc(pname(i))}</span>
-                <div class="tally-bar-bg">
-                  <div class="tally-bar ${i === v.odd ? "is-odd" : ""}" style="width:${Math.round((counts[i] / maxV) * 100)}%"></div>
-                </div>
-                <span class="tally-cnt">${counts[i]}</span>
-              </div>`).join("")}
-          </div>` : ""}
 
         <div class="card">
           <h2>${T(isOver ? "Final standings" : "Scoreboard")}</h2>
           ${sorted.map((row, rank) => `
             <div class="score-row ${row.s === topScore && row.s > 0 ? "leader" : ""}">
               <span><strong>#${rank + 1}</strong> ${esc(pname(row.i))}</span>
-              <span class="score-pts">${row.s}</span>
+              <span class="score-pts" data-to="${row.s}">${row.s}</span>
             </div>`).join("")}
         </div>
 
@@ -1197,11 +1475,60 @@ label.fld {
               ? `<button class="full" id="btnNext">${T("Next Round")}</button>`
               : `<div class="card center"><p class="small muted" style="margin:0">${T("Waiting for <strong>{name}</strong> to deal the next round…", { name: esc(pname(0)) })}</p></div>`)}
       `;
+      runReveal(v, isOver);
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); gateFor = 0; render(); }
         else doAct(0, { type: "next" });
       };
+    }
+  }
+
+  let revealTimer = null;
+  function runReveal(v, isOver) {
+    if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+    const stage = document.getElementById("revealStage"), lu = document.getElementById("revealLineup");
+    if (!stage || !lu || typeof v.odd !== "number") return;
+    const key = (fixtureMode ? "fx" : "g") + ":" + (v.round || 1) + ":" + v.odd + ":" + (v.votes || []).join(",");
+    let seen = ""; try { seen = sessionStorage.getItem(REVEAL_KEY) || ""; } catch (e) {}
+    const sus = [...lu.querySelectorAll(".suspect")];
+    const oddEl = sus[v.odd];
+    const finish = (fresh) => {
+      stage.classList.remove("sweeping"); stage.classList.add("swept");
+      sus.forEach((el, i) => el.classList.toggle(i === v.odd ? "caught" : "dim", true));
+      if (oddEl) oddEl.classList.remove("dim");
+      try { sessionStorage.setItem(REVEAL_KEY, key); } catch (e) {}
+      if (!fresh) return;
+      stage.querySelector(".siren").classList.add("go");
+      sfx.siren(); KIT.buzz([30, 40, 30]);
+      if (oddEl) { const r = oddEl.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 3, ["#FFB347", "#FFE9B8", SUS_COL[v.odd % 10]], { count: 60 }); }
+      $app.querySelectorAll(".score-pts[data-to]").forEach(el => KIT.countUp(el, 0, +el.dataset.to, 900));
+    };
+    if (seen === key || KIT.reduced()) { finish(seen !== key); return; }
+    stage.classList.add("sweeping");
+    $app.querySelectorAll(".score-pts[data-to]").forEach(el => { el.textContent = "0"; });
+    const beam = lu.querySelector(".beam"), lr = lu.getBoundingClientRect();
+    const pts = sus.map(el => { const r = el.getBoundingClientRect(); return [r.left - lr.left + r.width / 2 - 48, r.top - lr.top - 18]; });
+    const path = pts.concat(pts.slice().reverse()).concat([pts[v.odd]]);
+    const hop = 1000 / Math.max(1, path.length - 1) * 1.6;
+    let last = -1;
+    KIT.tween(hop * (path.length - 1), k => {
+      const f = KIT.ease.out ? (k < .7 ? k / .7 * .82 : .82 + KIT.ease.out((k - .7) / .3) * .18) : k;
+      const pos = f * (path.length - 1), a = Math.min(path.length - 2, Math.floor(pos)), t = pos - a;
+      const x = path[a][0] + (path[a + 1][0] - path[a][0]) * t, y = path[a][1] + (path[a + 1][1] - path[a][1]) * t;
+      beam.style.transform = `translate(${x}px,${y}px)`;
+      if (a !== last) { last = a; sfx.hop(); }
+    }, () => { revealTimer = setTimeout(() => finish(true), 220); });
+  }
+
+  let lastKey = "";
+  function afterRender() {
+    const v = getActiveView();
+    const key = (fixtureMode ? "fx" : "") + (v ? v.phase + ":" + (v.round || 0) + ":" + (gateFor == null ? "" : "g" + gateFor) + ":" + (v.turn == null ? "" : v.turn) + ":" + (v.clueRound || 0) : "setup");
+    if (key !== lastKey) {
+      const first = lastKey === "";
+      lastKey = key; KIT.enter($app);
+      if (!first) window.scrollTo(0, 0);
     }
   }
 
@@ -1212,6 +1539,7 @@ label.fld {
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
+    afterRender();
   }
 
   // Sheets & Controls
@@ -1221,13 +1549,16 @@ label.fld {
   document.getElementById("btnSettings").onclick = () => { paintStatic(); openSheet("settingsSheet"); };
   document.getElementById("helpSheet").addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) closeSheet(c.dataset.close); });
   document.getElementById("settingsSheet").addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) closeSheet(c.dataset.close); });
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open")); });
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
   document.getElementById("settingsSheet").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.id === "toggleSound") { prefs.sound = !prefs.sound; b.textContent = T(prefs.sound ? "On" : "Off"); try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (x) {} }
-    else if (b.id === "toggleMotion") { prefs.reducedMotion = !prefs.reducedMotion; b.textContent = T(prefs.reducedMotion ? "Reduced" : "Auto"); try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (x) {} }
+    if (b.id === "toggleSound") { prefs.sound = !prefs.sound; b.textContent = T(prefs.sound ? "On" : "Off"); applyPrefs(true); sfx.click(); }
+    else if (b.id === "toggleVibrate") { prefs.vibrate = !prefs.vibrate; b.textContent = T(prefs.vibrate ? "On" : "Off"); applyPrefs(true); KIT.buzz(12); }
+    else if (b.id === "toggleMotion") { prefs.reducedMotion = !prefs.reducedMotion; b.textContent = T(prefs.reducedMotion ? "Reduced" : "Auto"); applyPrefs(true); }
     else if (b.id === "btnRestart") { clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; closeSheet("settingsSheet"); render(); }
   });
   /* text that does not change with the game: the top bar, the How to Play sheet and the Settings sheet */
@@ -1249,6 +1580,7 @@ label.fld {
       <div class="sheet-head"><h2 id="settingsTitle">${T("Game Settings")}</h2><button class="ghost" data-close="settingsSheet">${T("Close")}</button></div>
       <div class="toggle-row"><span>${T("Language")}</span><span id="langSw"></span></div>
       <div class="toggle-row"><span>${T("Sound Effects")}</span><button class="ghost" id="toggleSound">${T(prefs.sound ? "On" : "Off")}</button></div>
+      <div class="toggle-row"><span>${T("Vibration")}</span><button class="ghost" id="toggleVibrate">${T(prefs.vibrate ? "On" : "Off")}</button></div>
       <div class="toggle-row"><span>${T("Reduce Motion")}</span><button class="ghost" id="toggleMotion">${T(prefs.reducedMotion ? "Reduced" : "Auto")}</button></div>
       <div style="margin-top:16px;display:grid;gap:10px"><button class="danger full" id="btnRestart">${T("Restart / New Game")}</button></div>`;
     PGLang.mount(document.getElementById("langSw"));
@@ -1274,7 +1606,11 @@ label.fld {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) { game = restored; names = restored.names.slice(); }
+        if (restored) {
+          game = restored; names = restored.names.slice();
+          const pub = game.view(null);
+          if (pub.phase === "deal" || pub.phase === "vote" || pub.phase === "guess") gateFor = typeof pub.turn === "number" ? pub.turn : 0;
+        }
       }
     } catch (e) {}
   }

@@ -24,24 +24,27 @@
   --shadow: 0 8px 22px rgba(28, 25, 23, .14);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg); }
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
   background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(90% 50% at 50% 0%, rgba(255, 250, 240, .65), transparent 70%),
+    radial-gradient(140% 90% at 50% 120%, rgba(150, 110, 50, .16), transparent 60%),
     repeating-linear-gradient(0deg, rgba(28, 25, 23, .018) 0 1px, transparent 1px 4px),
     var(--bg);
   color: var(--ink);
   font: 500 16px/1.5 "Lora", Georgia, serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .serif {
   font-family: "Playfair Display", Georgia, serif;
   font-weight: 900;
   margin: 0;
   letter-spacing: -.01em;
+  text-shadow: .35px .3px 0 rgba(28, 25, 23, .38), -.25px 0 0 rgba(28, 25, 23, .18);
 }
 button, input, textarea, select { font-family: inherit; }
 button {
@@ -95,6 +98,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   text-decoration: none; font-weight: 700; font-size: 14px;
 }
 .back:hover { background: var(--sec); }
+.back { white-space: nowrap; flex-shrink: 0; }
+.topbar .pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pill {
   display: inline-flex; align-items: center;
   padding: 4px 12px; border: 1.5px solid var(--line);
@@ -246,9 +251,103 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px double var(--line); padding-bottom: 8px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 
+
+/* ===== the front page ===== */
+.card { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), var(--paper); }
+.nameplate { text-align: center; margin: 0 0 12px; }
+.np-top, .np-sub { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.np-top { border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.np-title { font: 900 clamp(27px, 8.4vw, 40px)/1.04 "Playfair Display", Georgia, serif; letter-spacing: -.015em; padding: 4px 0 3px; text-shadow: .5px .4px 0 rgba(28, 25, 23, .4), -.3px 0 0 rgba(28, 25, 23, .2); }
+.np-sub { border-top: 3px double var(--line); border-bottom: 1px solid var(--line); padding: 3px 0; font-weight: 700; color: var(--ink); }
+.np-sub span:nth-child(2) { color: var(--acc); }
+.lead { display: grid; grid-template-columns: 1fr 92px; gap: 12px; align-items: start; border-bottom: 1px solid var(--line); padding: 2px 0 12px; margin-bottom: 4px; }
+.kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.lead .hed { font: 900 clamp(21px, 5.8vw, 27px)/1.14 "Playfair Display", Georgia, serif; text-shadow: .35px .3px 0 rgba(28, 25, 23, .38); }
+.lead .dek { font-style: italic; font-size: 13px; color: var(--mut); margin-top: 6px; }
+.halftone { margin: 0; }
+.halftone .dots { aspect-ratio: 4 / 5; border: 1px solid var(--line); background:
+  radial-gradient(circle, rgba(28, 25, 23, .9) 0 1.5px, transparent 1.9px) 0 0 / 5px 5px,
+  radial-gradient(circle, rgba(28, 25, 23, .55) 0 1.1px, transparent 1.5px) 2.5px 2.5px / 5px 5px;
+  -webkit-mask: radial-gradient(55% 45% at var(--hx, 42%) var(--hy, 38%), #000 10%, rgba(0,0,0,.25) 65%, rgba(0,0,0,.7) 100%);
+  mask: radial-gradient(55% 45% at var(--hx, 42%) var(--hy, 38%), #000 10%, rgba(0,0,0,.25) 65%, rgba(0,0,0,.7) 100%); }
+.halftone figcaption { font-size: 10px; font-style: italic; color: var(--mut); line-height: 1.3; margin-top: 3px; }
+.front { display: grid; grid-template-columns: 1fr; column-gap: 20px; margin: 0 0 14px; }
+@media (min-width: 540px) { .front { grid-template-columns: 1fr 1fr; background: linear-gradient(var(--rule), var(--rule)) 50% 0 / 1px 100% no-repeat; } }
+button.story, div.story { position: relative; display: block; width: 100%; min-height: 44px; text-align: left; padding: 12px 6px 12px 2px; margin: 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); font: inherit; box-shadow: none; }
+button.story:hover:not(:disabled) { background: rgba(185, 28, 28, .05); }
+button.story:active:not(:disabled) { transform: none; }
+button.story:disabled { opacity: .5; }
+.story .lbl { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.story .hed { display: block; font: 900 19px/1.22 "Playfair Display", Georgia, serif; margin: 2px 0 3px; text-shadow: .3px .25px 0 rgba(28, 25, 23, .35); }
+.story .body { display: block; font-style: italic; font-size: 13px; line-height: 1.4; color: var(--mut); }
+button.story.selected::after { content: ""; position: absolute; inset: 0 -6px 2px -8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cpath d='M16 56C8 24 66 8 110 9s84 14 82 40-56 44-102 42S6 80 14 48c3-9 14-18 30-22' fill='none' stroke='%23B91C1C' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; pointer-events: none; animation: penIn .25s ease-out both; }
+@keyframes penIn { from { opacity: 0; transform: scale(1.06); } }
+.story .mine { display: inline-block; margin-left: 6px; font-size: 11px; font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); border: 1px solid var(--rule); padding: 0 5px; }
+
+/* the reveal: one headline at a time, stamped */
+.rv { min-height: 0; }
+.rv-story { padding-right: 96px !important; }
+.rv-story .who { display: block; font-size: 13px; margin-top: 5px; }
+.rv-story .who b { color: var(--ink); }
+.stampmark { position: absolute; right: 4px; top: 14px; padding: 2px 9px 1px; font: 900 21px/1.1 "Playfair Display", Georgia, serif; letter-spacing: .12em; border: 3px solid currentColor; border-radius: 5px; rotate: -8deg; opacity: .9; mix-blend-mode: multiply; box-shadow: inset 0 0 0 1.5px var(--paper), inset 0 0 0 3px currentColor; }
+.stampmark small { display: block; font: 700 9px/1.2 "Lora", serif; letter-spacing: .14em; text-align: center; }
+.stampmark.fake { color: #B91C1C; }
+.stampmark.true { color: #166534; }
+.rv-story.truth { background: rgba(22, 101, 52, .06); }
+.rv-story.truth .hed { font-size: 21px; }
+.rv-story.slam .stampmark { animation: slam .34s cubic-bezier(.3, 1.5, .5, 1) both; }
+.rv-story.slam { animation: rowIn .3s ease-out both, jolt .22s .28s ease-out; }
+@keyframes slam { from { transform: scale(1.45); opacity: 0; } 55% { opacity: .95; } to { transform: scale(1); } }
+@keyframes rowIn { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes jolt { 30% { transform: translate(1px, 2px); } 60% { transform: translate(-1px, -1px); } }
+.rv-controls { display: flex; gap: 8px; margin: 4px 0 14px; }
+.rv-controls .full { flex: 1; }
+.rv-left { font-size: 12px; color: var(--mut); text-align: center; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+.delta-tag { color: var(--acc); font-weight: 700; font-size: 13px; margin-left: 6px; }
+
+/* the telegram gate */
+.telegram { min-height: calc(100dvh - 150px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.envelope { position: relative; width: min(320px, 92%); aspect-ratio: 16 / 10; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(180deg, #EBDDBF, #E2D2B0); border: 1.5px solid #8A7556; border-radius: 4px; box-shadow: 0 12px 26px rgba(28, 25, 23, .25); overflow: hidden; }
+.envelope::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 50%; background: linear-gradient(180deg, #E5D5B4, #D8C59F); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transition: transform .35s ease; z-index: 1; filter: drop-shadow(0 2px 0 #8A7556); }
+.envelope::after { content: ""; position: absolute; inset: auto 0 0 0; height: 70%; background: linear-gradient(160deg, transparent 49.5%, rgba(138, 117, 86, .5) 50%, transparent 50.5%), linear-gradient(20deg, transparent 49.5%, rgba(138, 117, 86, .5) 50%, transparent 50.5%); }
+.envelope .addr { position: absolute; left: 0; right: 0; bottom: 7%; z-index: 2; }
+.envelope .addr .to { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+.envelope .addr .nm { font: 900 clamp(24px, 7vw, 32px)/1.1 "Playfair Display", Georgia, serif; color: var(--ink); text-shadow: .4px .3px 0 rgba(28, 25, 23, .4); padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.envelope .band { position: absolute; left: 0; right: 0; top: 10px; z-index: 0; font: 700 11px "Lora", serif; letter-spacing: .3em; color: #7A2A1A; text-transform: uppercase; }
+.envelope .seal { position: absolute; left: 50%; top: 50%; z-index: 3; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #D23A2E, #9E1A16 60%, #7A1210); box-shadow: 0 2px 4px rgba(0,0,0,.35), inset 0 0 0 4px rgba(0,0,0,.12); display: grid; place-items: center; color: #F6D7C8; font: 900 13px "Playfair Display", serif; letter-spacing: .06em; transition: transform .25s ease, opacity .25s ease; }
+.envelope.open::before { transform: rotateX(180deg) translateY(2px); }
+.envelope.open .seal { transform: scale(1.3) rotate(-20deg); opacity: 0; }
+.telegram .note { max-width: 320px; font-style: italic; color: var(--mut); margin: 0; }
+.telegram button { max-width: 320px; }
+
+/* filing a dispatch: typed slip into the outbox */
+.typed { font-family: "Courier New", Courier, monospace; font-size: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), #FFFDF6; background-image: repeating-linear-gradient(180deg, transparent 0 25px, rgba(185, 170, 146, .5) 25px 26px); line-height: 26px; padding-top: 6px; }
+.outbox { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.outbox .tray { width: 46px; height: 18px; border: 2px solid var(--line); border-top: 0; border-radius: 0 0 4px 4px; background: var(--sec); }
+.slip { position: fixed; z-index: 70; pointer-events: none; background: #FFFDF6; border: 1px solid var(--rule); box-shadow: 0 6px 14px rgba(28, 25, 23, .25); padding: 8px 10px; font: 14px/1.4 "Courier New", Courier, monospace; color: var(--ink); overflow: hidden; }
+
+/* special edition */
+.special { text-align: center; }
+.special.spin { animation: pressSpin 1.1s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes pressSpin { from { transform: rotate(-720deg) scale(.05); opacity: 0; } 30% { opacity: 1; } to { transform: rotate(0) scale(1); } }
+.special .extra { display: inline-block; background: var(--acc); color: #FAF6EE; font: 900 13px "Playfair Display", serif; letter-spacing: .3em; padding: 3px 12px 2px; margin: 4px 0 8px; }
+.special .banner-hed { font: 900 clamp(34px, 11vw, 54px)/1 "Playfair Display", Georgia, serif; text-transform: uppercase; letter-spacing: -.01em; text-shadow: .6px .5px 0 rgba(28, 25, 23, .45), -.4px 0 0 rgba(28, 25, 23, .2); overflow-wrap: anywhere; }
+.special .banner-dek { font-style: italic; color: var(--mut); margin: 8px auto 12px; max-width: 34ch; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; }
+.leader { display: flex; align-items: baseline; gap: 6px; padding: 8px 2px; border-bottom: 1px solid var(--rule); text-align: left; }
+.leader .nm { font-weight: 700; }
+.leader .dots { flex: 1; border-bottom: 2px dotted var(--rule); transform: translateY(-4px); }
+.leader b { font: 900 20px "Playfair Display", serif; }
+.leader.top .nm, .leader.top b { color: var(--acc); }
+
+.screen-enter { animation: screenIn .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
+@media (max-width: 379px) { .lead { grid-template-columns: 1fr 74px; } .rv-story { padding-right: 84px !important; } .stampmark { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -278,7 +377,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
       <li style="margin-bottom:8px"><strong style="color:var(--ink)">File a Fake:</strong> An obscure real fact or rare dictionary word arrives on the wire. Each reporter secretly writes a believable fake answer.</li>
       <li style="margin-bottom:8px"><strong style="color:var(--ink)">Spot the Truth:</strong> All fakes are shuffled with the real truth. Vote for the bulletin you think is genuine (no voting for your own!).</li>
       <li style="margin-bottom:8px"><strong style="color:var(--ink)">Score Points:</strong> +2 points for spotting the verified truth. +1 point for every rival reporter fooled by your fake.</li>
-      <li><strong style="color:var(--ink)">Front Page Glory:</strong> First reporter to hit the target score wins the edition.</li>
+      <li><strong style="color:var(--ink)">Front Page Glory:</strong> After the last edition, the reporter with the most points makes the special edition.</li>
     </ol>
   </div>
 </div>
@@ -293,6 +392,14 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
       <span>Pressroom SFX</span>
       <button class="ghost" id="btnToggleSfx">On</button>
     </div>
+    <div class="setting-row">
+      <span>Vibration</span>
+      <button class="ghost" id="btnToggleVib">On</button>
+    </div>
+    <div class="setting-row">
+      <span>Reduce Motion</span>
+      <button class="ghost" id="btnToggleMotion">Auto</button>
+    </div>
     <div class="setting-row" style="border-bottom:none">
       <span>Restart Edition</span>
       <button class="ghost" id="btnRestart">New Game</button>
@@ -305,6 +412,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -316,14 +424,27 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
   const $fixMount = document.getElementById("fixMount");
 
   let names = ["Clara", "Arthur", "Nadia", "Sam"];
-  let options = { targetScore: 15, category: "all" };
+  let options = { rounds: 6, category: "mixed" };
   let game = null;
   let fixtureMode = false;
   let fixturePhase = "write";
   let fixtureData = null;
   let gateFor = null;
   let selectedEntry = null;
-  let sfxOn = true;
+  const PREF_KEY = "pg_fakenews_prefs";
+  const REVEAL_KEY = "pg_fakenews_reveal";
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  let sfxOn = prefs.sound !== false;
+  function syncPrefs() {
+    prefs.sound = sfxOn;
+    KIT.P.sound = sfxOn; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  syncPrefs();
+  let revealStep = 0, revealRound = null, slamIdx = -1, overShown = false, lastScreen = null, filing = false;
+  const BODIES = ["Special to the Bureau.", "Sources close to the matter confirm.", "From our correspondent abroad.", "Experts were consulted at length.", "Readers may be surprised.", "Wire copy, unedited.", "Archive records suggest as much.", "Our fact desk has the details.", "Continued on page A6.", "As reported in late editions."];
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -340,8 +461,12 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
     } catch (e) {}
   }
   const sfx = {
-    clack: () => tone(920, 0.035, "square", 0.05),
-    stamp: () => { tone(160, 0.14, "triangle", 0.16); setTimeout(() => tone(420, 0.18, "sine", 0.1), 90); }
+    clack: () => { KIT.noise(0.03, 0.12, 3200 + Math.random() * 900, 0, "bandpass"); KIT.tone(140, 0.03, "square", 0.02); },
+    type: n => { for (let i = 0; i < n; i++) { const d = i * 0.055 + Math.random() * 0.02; KIT.noise(0.028, 0.11, 2800 + Math.random() * 1400, d, "bandpass"); KIT.tone(120, 0.025, "square", 0.018, d); } },
+    bell: d => KIT.tone(2350, 0.5, "sine", 0.06, d || 0),
+    stamp: () => { KIT.noise(0.09, 0.3, 260, 0, "lowpass", 80); KIT.tone(95, 0.16, "sine", 0.18); KIT.noise(0.05, 0.08, 1800, 0.01, "bandpass"); },
+    press: () => { KIT.noise(1.0, 0.07, 500, 0, "lowpass", 140); for (let i = 0; i < 8; i++) KIT.noise(0.04, 0.05, 1600, i * 0.11, "bandpass"); },
+    paper: () => KIT.noise(0.2, 0.06, 2400, 0, "bandpass", 700)
   };
 
   function esc(s) {
@@ -356,7 +481,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); sessionStorage.removeItem(REVEAL_KEY); } catch (e) {}
   }
 
   const roomMode = new URLSearchParams(location.search).has("room");
@@ -388,8 +513,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
       const events = game.act(p, action);
       saveLocal();
       (events || []).forEach(ev => {
-        if (ev.type === "submitted" || ev.type === "voted") sfx.clack();
-        if (ev.type === "revealed") sfx.stamp();
+        if (ev.type === "voted") { sfx.stamp(); KIT.buzz(15); }
       });
       const nextPub = game.view(null);
       selectedEntry = null;
@@ -463,20 +587,16 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
           <div>
             <label class="fld" for="optCat">Beat / Category</label>
             <select id="optCat">
-              <option value="all" ${options.category === "all" ? "selected" : ""}>All Beats (60)</option>
+              <option value="mixed" ${options.category === "mixed" ? "selected" : ""}>All Beats</option>
               <option value="words" ${options.category === "words" ? "selected" : ""}>Rare Words</option>
               <option value="history" ${options.category === "history" ? "selected" : ""}>Odd History</option>
               <option value="science" ${options.category === "science" ? "selected" : ""}>Science</option>
-              <option value="laws" ${options.category === "laws" ? "selected" : ""}>Strange Laws</option>
-              <option value="animals" ${options.category === "animals" ? "selected" : ""}>Animals</option>
             </select>
           </div>
           <div>
-            <label class="fld" for="optTarget">Target Score</label>
-            <select id="optTarget">
-              <option value="10" ${options.targetScore === 10 ? "selected" : ""}>10 pts (Quick)</option>
-              <option value="15" ${options.targetScore === 15 ? "selected" : ""}>15 pts (Standard)</option>
-              <option value="20" ${options.targetScore === 20 ? "selected" : ""}>20 pts (Sunday)</option>
+            <label class="fld" for="optRounds">Editions</label>
+            <select id="optRounds">
+              ${[4, 6, 8, 10].map(r => `<option value="${r}" ${options.rounds === r ? "selected" : ""}>${r} stories${r === 4 ? " (Quick)" : r === 6 ? " (Standard)" : r === 10 ? " (Sunday)" : ""}</option>`).join("")}
             </select>
           </div>
         </div>
@@ -492,7 +612,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
       inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Reporter " + (+inp.dataset.idx + 1)); };
     });
     document.getElementById("optCat").onchange = e => { options.category = e.target.value; };
-    document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+    document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
     const startBtn = document.getElementById("btnStart");
     if (startBtn) startBtn.onclick = () => {
       try {
@@ -508,13 +628,50 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
     const who = names[idx] || ("Reporter " + (idx + 1));
     $pill.textContent = "Pass Desk";
     $app.innerHTML = `
-      <div class="card gate">
-        <p class="small" style="text-transform:uppercase;letter-spacing:.14em;color:var(--mut);margin:0">Confidential Dispatch For</p>
-        <h2>${esc(who)}</h2>
-        <p class="muted">${esc(subtitle)}</p>
-        <button class="full" id="btnUnlock">I'm ${esc(who)} — Open Wire</button>
+      <div class="telegram">
+        <div class="envelope" id="envelope">
+          <div class="band">Telegram · Confidential</div>
+          <div class="seal" aria-hidden="true">FNB</div>
+          <div class="addr"><div class="to">Deliver by hand to</div><div class="nm">${esc(who)}</div></div>
+        </div>
+        <p class="note">${esc(subtitle)} Pass the phone so nobody else reads it.</p>
+        <button class="full" id="btnUnlock">I'm ${esc(who)}. Break the seal</button>
       </div>`;
-    document.getElementById("btnUnlock").onclick = () => { gateFor = null; sfx.clack(); render(); };
+    document.getElementById("btnUnlock").onclick = () => {
+      const env = document.getElementById("envelope");
+      sfx.paper(); KIT.buzz(10);
+      if (KIT.reduced() || !env) { gateFor = null; render(); return; }
+      env.classList.add("open");
+      setTimeout(() => { gateFor = null; render(); }, 380);
+    };
+  }
+
+  function nameplate(v, right) {
+    const total = v.rounds || (v.options && v.options.rounds) || 6;
+    return `<div class="nameplate">
+      <div class="np-top"><span>Vol. XLII · No. ${v.round || 1}</span><span>Price 2¢</span></div>
+      <div class="np-title">The Fake News Bureau</div>
+      <div class="np-sub"><span>Edition ${v.round || 1} of ${total}</span><span>${esc(right)}</span></div>
+    </div>`;
+  }
+  function lead(v, kicker, dek) {
+    const r = KIT.seeded((v.round || 1) * 97 + String(v.prompt && v.prompt.prompt || "").length)();
+    return `<div class="lead">
+      <div>
+        <div class="kicker">${esc(kicker)} · ${esc(v.prompt ? v.prompt.category : "news")}</div>
+        <div class="hed">${esc(v.prompt ? v.prompt.prompt : "")}</div>
+        ${dek ? `<div class="dek">${dek}</div>` : ""}
+      </div>
+      <figure class="halftone" aria-hidden="true"><div class="dots" style="--hx:${Math.round(30 + r * 40)}%;--hy:${Math.round(28 + r * 30)}%"></div><figcaption>Photo: Bureau archive</figcaption></figure>
+    </div>`;
+  }
+  function revealOrder(v) {
+    const ents = (v.entries || []).map((e, i) => Object.assign({ idx: i }, e));
+    const fakes = ents.filter(e => !e.isTruth).sort((a, b) => (a.voters || []).length - (b.voters || []).length || a.idx - b.idx);
+    return fakes.concat(ents.filter(e => e.isTruth));
+  }
+  function storeReveal() {
+    try { sessionStorage.setItem(REVEAL_KEY, JSON.stringify({ k: revealRound, n: revealStep })); } catch (e) {}
   }
 
   function renderView(v) {
@@ -526,43 +683,57 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
       return;
     }
 
-    $pill.textContent = `Edition #${v.round || 1} · ${v.phase}`;
+    $pill.textContent = `No. ${v.round || 1} · ${v.phase}`;
 
     if (v.phase === "write") {
       const me = typeof v.me === "number" ? v.me : (v.turn || 0);
       if (inGameRoom() && v.written && v.written[me]) {
         const waiting = (v.written || []).map((w, i) => (!w ? pname(i) : null)).filter(Boolean);
-        $app.innerHTML = `
-          <div class="wire-box">
-            <div class="wire-tag">Wire Dispatch · ${esc(v.prompt ? v.prompt.category : "news")}</div>
-            <div class="wire-prompt">${esc(v.prompt ? v.prompt.prompt : "")}</div>
-          </div>
+        $app.innerHTML = nameplate(v, "Late City") + lead(v, "Wire dispatch", "") + `
           <div class="card center" style="padding:22px 16px">
             <h2>Dispatch Filed!</h2>
             <p class="small muted">Waiting for ${esc(waiting.join(", ") || "the newsroom")}…</p>
           </div>`;
         return;
       }
-      $app.innerHTML = `
-        <div class="wire-box">
-          <div class="wire-tag">Wire Dispatch · ${esc(v.prompt ? v.prompt.category : "news")}</div>
-          <div class="wire-prompt">${esc(v.prompt ? v.prompt.prompt : "")}</div>
-        </div>
+      $app.innerHTML = nameplate(v, "Late City") + lead(v, "Wire dispatch", "The real answer is on file. Yours does not have to be.") + `
         <div class="card">
           <h2>${esc(pname(me))}'s Fake Headline</h2>
           <p class="small muted">Sound factual and authoritative! Every rival who votes for your bluff earns you +1 point.</p>
           <label class="fld" for="fakeTxt">Your Plausible Fake Answer</label>
-          <textarea id="fakeTxt" maxlength="140" placeholder="Type a believable definition or fact..."></textarea>
+          <textarea id="fakeTxt" class="typed" maxlength="140" placeholder="Type a believable definition or fact..."></textarea>
           <button class="full" id="btnFile" style="margin-top:12px">File Dispatch</button>
+          <div class="outbox" aria-hidden="true"><span class="tray" id="tray"></span>Outbox</div>
         </div>`;
       const ta = document.getElementById("fakeTxt");
+      let lastKey = 0;
+      ta.oninput = () => { const t = performance.now(); if (t - lastKey > 45) { lastKey = t; sfx.clack(); } };
       document.getElementById("btnFile").onclick = () => {
+        if (filing) return;
         const text = ta.value.trim();
         if (!fixtureMode && text.length < 3) {
           showErr("Write a short, convincing answer (at least 3 characters).");
           return;
         }
-        doAct(me, { type: "submit", text: text || "A brass pocket watch chain." });
+        const send = () => { filing = false; doAct(me, { type: "submit", text: text || "A brass pocket watch chain." }); };
+        sfx.type(5); sfx.bell(0.3); KIT.buzz(12);
+        const tray = document.getElementById("tray");
+        if (KIT.reduced() || !tray) { send(); return; }
+        filing = true;
+        const a = ta.getBoundingClientRect(), b = tray.getBoundingClientRect();
+        const slip = document.createElement("div");
+        slip.className = "slip"; slip.setAttribute("aria-hidden", "true");
+        slip.textContent = text;
+        Object.assign(slip.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+        document.body.appendChild(slip);
+        ta.style.visibility = "hidden";
+        const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top - (a.top + a.height / 2);
+        slip.animate([
+          { transform: "none" },
+          { transform: "translate(0, -10px) rotate(-1deg)", offset: .25 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.16, .2) rotate(4deg)`, opacity: .9 }
+        ], { duration: 620, easing: "cubic-bezier(.5, 0, .7, 1)", fill: "forwards" });
+        setTimeout(() => { slip.remove(); sfx.paper(); send(); }, 640);
       };
       return;
     }
@@ -571,84 +742,124 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
       const me = typeof v.me === "number" ? v.me : (v.turn || 0);
       if (inGameRoom() && v.voted && v.voted[me]) {
         const waiting = (v.voted || []).map((w, i) => (!w ? pname(i) : null)).filter(Boolean);
-        $app.innerHTML = `
-          <div class="wire-box">
-            <div class="wire-tag">Fact-Check Ballot · ${esc(v.prompt ? v.prompt.category : "news")}</div>
-            <div class="wire-prompt">${esc(v.prompt ? v.prompt.prompt : "")}</div>
-          </div>
+        $app.innerHTML = nameplate(v, "Fact-check") + lead(v, "Fact-check ballot", "") + `
           <div class="card center" style="padding:22px 16px">
             <h2>Ballot Stamped!</h2>
             <p class="small muted">Waiting for ${esc(waiting.join(", ") || "other reporters")}…</p>
           </div>`;
         return;
       }
-      $app.innerHTML = `
-        <div class="wire-box">
-          <div class="wire-tag">Fact-Check Ballot · ${esc(v.prompt ? v.prompt.category : "news")}</div>
-          <div class="wire-prompt">${esc(v.prompt ? v.prompt.prompt : "")}</div>
+      $app.innerHTML = nameplate(v, "Fact-check") + lead(v, "Fact-check ballot", `${esc(pname(me))}: circle the one story that is true. +2 if you are right.`) + `
+        <div class="front" role="group" aria-label="Stories">
+          ${(v.entries || []).map((en, idx) => `
+            <button class="story ${selectedEntry === en.id ? "selected" : ""}" data-entry="${esc(en.id)}" aria-pressed="${selectedEntry === en.id}" ${en.isMine ? "disabled" : ""}>
+              <span class="lbl">Story ${String.fromCharCode(65 + idx)}</span>
+              <span class="hed">${esc(en.text)}</span>
+              <span class="body">${en.isMine ? `Your own story<span class="mine">can't vote</span>` : BODIES[(idx + (v.round || 1) * 3) % BODIES.length]}</span>
+            </button>`).join("")}
         </div>
-        <div class="card">
-          <h2>${esc(pname(me))}: Pick The Truth</h2>
-          <p class="small muted">Only one bulletin is genuinely true (+2 pts). Your own fake is disabled.</p>
-          <div class="ballot">
-            ${(v.entries || []).map((en, idx) => `
-              <button class="bulletin ${selectedEntry === en.id ? "selected" : ""}" data-entry="${esc(en.id)}" ${en.isMine ? "disabled" : ""}>
-                <strong>${String.fromCharCode(65 + idx)}.</strong> ${esc(en.text)}
-                ${en.isMine ? `<div class="byline">(Your own fake — cannot vote)</div>` : ""}
-              </button>`).join("")}
-          </div>
-          <button class="full" id="btnVote" ${!selectedEntry && !fixtureMode ? "disabled" : ""}>Stamp Official Vote</button>
-        </div>`;
+        <button class="full" id="btnVote" ${!selectedEntry && !fixtureMode ? "disabled" : ""}>Stamp Official Vote</button>`;
       $app.querySelectorAll("[data-entry]").forEach(b => {
-        b.onclick = () => { selectedEntry = b.dataset.entry; sfx.clack(); render(); };
+        b.onclick = () => { selectedEntry = b.dataset.entry; KIT.noise(0.12, 0.05, 1500, 0, "bandpass", 600); KIT.buzz(6); render(); };
       });
       document.getElementById("btnVote").onclick = () => doAct(me, { type: "vote", entryId: selectedEntry || "e1" });
       return;
     }
 
-    if (v.phase === "reveal" || v.phase === "over") {
-      const isOver = v.phase === "over";
-      const ranked = (v.scores || []).map((s, i) => ({ i, s, d: (v.deltas && v.deltas[i]) || 0 })).sort((a, b) => b.s - a.s);
+    if (v.phase === "reveal") {
+      const order = revealOrder(v);
+      if (revealRound !== v.round) {
+        revealRound = v.round; revealStep = 1; slamIdx = 0;
+        try { const st = JSON.parse(sessionStorage.getItem(REVEAL_KEY) || "null"); if (st && st.k === v.round && !fixtureMode) { revealStep = Math.max(1, Math.min(order.length, st.n)); slamIdx = -1; } } catch (e) {}
+        storeReveal();
+        if (slamIdx === 0) { sfx.stamp(); KIT.buzz(15); }
+      }
+      const done = revealStep >= order.length;
+      const ranked = (v.scores || []).map((sc, i) => ({ i, s: sc, d: (v.deltas && v.deltas[i]) || 0 })).sort((a, b) => b.s - a.s);
       const canNext = !inGameRoom() || v.me === 0;
-      $app.innerHTML = `
-        <div class="wire-box">
-          <div class="wire-tag">${isOver ? "Final Edition" : "Truth Verified"}</div>
-          <div class="wire-prompt">${esc(v.prompt ? v.prompt.prompt : "")}</div>
+      const total = v.rounds || (v.options && v.options.rounds) || 6;
+      const last = (v.round || 1) >= total;
+      const shown = order.slice(0, revealStep);
+      $app.innerHTML = nameplate(v, "Fact-check") + lead(v, "The verdict", "") + `
+        <div class="rv" aria-live="polite">
+          ${shown.map((en, k) => {
+            const voters = (en.voters || []).map(pname);
+            const authors = (en.authors && en.authors.length ? en.authors : (en.author != null ? [en.author] : [])).map(pname);
+            const who = en.isTruth
+              ? `The real answer. ${voters.length ? `<b>${esc(voters.join(", "))}</b> spotted it, +2 each.` : "Nobody spotted it."}`
+              : `Filed by <b>${esc(authors.join(" & ") || "a reporter")}</b>. ${voters.length ? `Fooled <b>${esc(voters.join(", "))}</b>, +${voters.length}.` : "Fooled nobody."}`;
+            return `<div class="story rv-story ${en.isTruth ? "truth" : ""} ${k === slamIdx ? "slam" : ""}">
+              <span class="lbl">Story ${String.fromCharCode(65 + en.idx)}</span>
+              <span class="hed">${esc(en.text)}</span>
+              <span class="body who">${who}</span>
+              <span class="stampmark ${en.isTruth ? "true" : "fake"}" aria-label="${en.isTruth ? "True" : "Fake"}">${en.isTruth ? "TRUE<small>verified</small>" : "FAKE<small>retracted</small>"}</span>
+            </div>`;
+          }).join("")}
         </div>
-        <div class="card">
-          <h2>Front Page Breakdown</h2>
-          <div class="ballot">
-            ${(v.entries || []).map(en => {
-              const voters = (en.voters || []).map(pname).join(", ");
-              const by = en.isTruth ? "Genuine Fact" : "Fake by " + ((en.authors && en.authors.length ? en.authors : [en.author]).map(pname).join(" & "));
-              return `<div class="bulletin ${en.isTruth ? "truth" : ""}">
-                ${en.isTruth ? `<div class="stamp">VERIFIED TRUTH</div><br>` : ""}
-                <span>${esc(en.text)}</span>
-                <div class="byline">
-                  ${esc(by)}
-                  · ${voters ? "Picked by: " + esc(voters) : "No votes"}
-                </div>
-              </div>`;
-            }).join("")}
-          </div>
-        </div>
-        <div class="card">
-          <h2>${isOver ? "🏆 Chief Editor Wins" : "Newsroom Standings"}</h2>
-          <div style="margin-top:8px">
-            ${ranked.map((r, idx) => `
-              <div class="score-row ${idx === 0 ? "top" : ""}">
-                <span>${idx + 1}. ${esc(pname(r.i))}${!isOver && r.d > 0 ? `<span class="delta">+${r.d}</span>` : ""}</span>
-                <strong>${r.s} pts</strong>
-              </div>`).join("")}
-          </div>
-          ${isOver
-            ? (inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:12px">Start New Edition</button>`)
-            : (canNext ? `<button class="full" id="btnNext" style="margin-top:12px">Next Wire Story</button>` : `<p class="small muted center" style="margin-top:12px">Waiting for ${esc(pname(0))} to continue…</p>`)}
-        </div>`;
+        ${!done ? `
+          <div class="rv-left">${order.length - revealStep} ${order.length - revealStep === 1 ? "story" : "stories"} left${order.length - revealStep === 1 ? ": the truth" : ""}</div>
+          <div class="rv-controls">
+            <button class="full" id="btnStamp">Stamp the next story</button>
+            <button class="ghost" id="btnSkip">Skip</button>
+          </div>` : `
+          <div class="card">
+            <h2>Newsroom Standings</h2>
+            <div style="margin-top:8px">
+              ${ranked.map((r, idx) => `
+                <div class="score-row ${idx === 0 ? "top" : ""}">
+                  <span>${idx + 1}. ${esc(pname(r.i))}${r.d > 0 ? `<span class="delta-tag">+${r.d}</span>` : ""}</span>
+                  <strong><span data-from="${r.s - r.d}" data-to="${r.s}">${r.s}</span> pts</strong>
+                </div>`).join("")}
+            </div>
+            ${canNext ? `<button class="full" id="btnNext" style="margin-top:12px">${last ? "Print the Special Edition" : "Next Wire Story"}</button>` : `<p class="small muted center" style="margin-top:12px">Waiting for ${esc(pname(0))} to continue…</p>`}
+          </div>`}`;
+      if (done && slamIdx >= 0) $app.querySelectorAll("[data-to]").forEach(el => KIT.countUp(el, +el.dataset.from, +el.dataset.to, 700));
+      if (slamIdx >= 0) {
+        const el = $app.querySelectorAll(".rv-story")[slamIdx];
+        if (el && revealStep > 1) el.scrollIntoView({ block: "nearest", behavior: KIT.reduced() ? "auto" : "smooth" });
+      }
+      slamIdx = -1;
+      const st = document.getElementById("btnStamp");
+      if (st) st.onclick = () => { revealStep++; slamIdx = revealStep - 1; storeReveal(); sfx.stamp(); KIT.buzz(15); render(); };
+      const sk = document.getElementById("btnSkip");
+      if (sk) sk.onclick = () => { revealStep = order.length; slamIdx = order.length - 1; storeReveal(); sfx.stamp(); KIT.buzz(15); render(); };
       const nxt = document.getElementById("btnNext");
       if (nxt) nxt.onclick = () => doAct(0, { type: "next" });
+      return;
+    }
+
+    if (v.phase === "over") {
+      const ranked = (v.scores || []).map((sc, i) => ({ i, s: sc })).sort((a, b) => b.s - a.s);
+      const win = v.winner != null ? v.winner : ranked[0].i;
+      const spin = !overShown && !KIT.reduced();
+      const first = !overShown;
+      overShown = true;
+      const total = v.rounds || (v.options && v.options.rounds) || 6;
+      $app.innerHTML = `
+        <div class="card special${spin ? " spin" : ""}">
+          ${nameplate(v, "Special edition")}
+          <div class="extra">EXTRA! EXTRA!</div>
+          <h1 class="banner-hed">${esc(pname(win))} named chief editor</h1>
+          <div class="banner-dek">After ${total} stories and a newsroom full of fibs, ${esc(pname(win))} tops the masthead with ${(v.scores || [])[win] || 0} points.</div>
+          <div class="kicker" style="text-align:left;margin-top:6px">Circulation figures</div>
+          ${ranked.map((r, idx) => `
+            <div class="leader ${idx === 0 ? "top" : ""}">
+              <span class="nm">${idx + 1}. ${esc(pname(r.i))}</span><span class="dots"></span><b data-to="${r.s}">${r.s}</b>
+            </div>`).join("")}
+          ${inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:14px">Start New Edition</button>`}
+        </div>`;
+      if (first) {
+        sfx.press();
+        setTimeout(() => {
+          $app.querySelectorAll(".leader b[data-to]").forEach(b => KIT.countUp(b, 0, +b.dataset.to, 900));
+          const h = $app.querySelector(".banner-hed");
+          if (h) { const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#1C1917", "#F8F1E3", "#B91C1C", "#DDD0B8"], { count: 90 }); }
+          sfx.stamp(); KIT.buzz([20, 40, 30]);
+        }, spin ? 1050 : 60);
+      }
       const again = document.getElementById("btnAgain");
       if (again) again.onclick = () => {
+        overShown = false;
         if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
         clearSave(); game = null; render();
       };
@@ -660,13 +871,32 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
+    if (!v || v.phase !== "over") overShown = false;
+    const key = !v ? "setup" : v.phase + ":" + v.round + ":" + gateFor + ":" + (v.phase === "reveal" ? "" : v.turn);
+    if (key !== lastScreen) {
+      const toTop = lastScreen && v && lastScreen.split(":")[0] !== v.phase;
+      lastScreen = key; KIT.enter($app);
+      if (toTop || (v && gateFor != null)) window.scrollTo(0, 0);
+    }
   }
 
   document.getElementById("btnHelp").onclick = () => document.getElementById("helpSheet").classList.add("open");
   document.getElementById("btnSettings").onclick = () => document.getElementById("settingsSheet").classList.add("open");
   document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"); });
   document.querySelectorAll(".sheet-bg").forEach(bg => { bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); }; });
-  document.getElementById("btnToggleSfx").onclick = e => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? "On" : "Off"; if (sfxOn) sfx.clack(); };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  const syncSettingLabels = () => {
+    document.getElementById("btnToggleSfx").textContent = sfxOn ? "On" : "Off";
+    document.getElementById("btnToggleVib").textContent = prefs.vibrate !== false ? "On" : "Off";
+    document.getElementById("btnToggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+  };
+  syncSettingLabels();
+  document.getElementById("btnToggleSfx").onclick = () => { sfxOn = !sfxOn; syncPrefs(); syncSettingLabels(); if (sfxOn) sfx.clack(); };
+  document.getElementById("btnToggleVib").onclick = () => { prefs.vibrate = prefs.vibrate === false; syncPrefs(); syncSettingLabels(); KIT.buzz(20); };
+  document.getElementById("btnToggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; syncPrefs(); syncSettingLabels(); };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-bg.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("btnRestart").onclick = () => {
     document.getElementById("settingsSheet").classList.remove("open");
     if (inGameRoom()) return;
@@ -687,7 +917,11 @@ label.fld { display: block; font-size: 12px; font-weight: 700; text-transform: u
         const saved = localStorage.getItem(SAVE_KEY);
         if (saved) {
           const restored = PartyGames.loadLocal(window.GameEngine, saved);
-          if (restored) { game = restored; names = restored.names.slice(); }
+          if (restored) {
+            game = restored; names = restored.names.slice();
+            const pub = game.view(null);
+            if ((pub.phase === "write" || pub.phase === "vote") && typeof pub.turn === "number") gateFor = pub.turn;
+          }
         }
       } catch (e) {}
     }

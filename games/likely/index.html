@@ -25,20 +25,22 @@
   --polaroid-shadow: 0 12px 28px rgba(43, 33, 24, .16), 0 2px 6px rgba(43, 33, 24, .08);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg); }
 body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(rgba(43, 33, 24, .08) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .34 0 0 0 0 .22 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(90deg, transparent 38px, rgba(231, 111, 81, .28) 38px 39.5px, transparent 39.5px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(88, 129, 87, .13) 31px 32px),
     radial-gradient(75% 45% at 15% 0%, rgba(231, 111, 81, .09), transparent 70%),
     radial-gradient(70% 45% at 90% 95%, rgba(234, 219, 200, .75), transparent 70%);
-  background-size: 22px 22px, 100% 100%, 100% 100%;
+  background-size: 180px 180px, 100% 100%, 100% 32px, 100% 100%, 100% 100%;
   color: var(--ink);
   font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .marker {
   font-family: "Permanent Marker", cursive, sans-serif;
@@ -539,6 +541,77 @@ input[type="text"]:focus, select:focus { border-color: var(--acc); }
 .center { text-align: center; }
 
 /* Reduced motion */
+
+/* ===== scrapbook page ===== */
+.scrap-deco { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.washi { position: absolute; width: 120px; height: 26px; opacity: .8; border-left: 2px dotted rgba(255,255,255,.6); border-right: 2px dotted rgba(255,255,255,.6); }
+.washi.a { top: 70px; left: -26px; rotate: -38deg; background: repeating-linear-gradient(90deg, #E76F51 0 8px, #F4A88F 8px 16px); }
+.washi.b { bottom: 40px; right: -30px; rotate: -32deg; background: repeating-linear-gradient(45deg, #588157 0 6px, #9CBF9B 6px 12px); }
+.washi.c { bottom: 120px; left: -34px; rotate: 24deg; background: radial-gradient(circle, #FFFDF9 2px, transparent 2.5px) 0 0 / 10px 10px, #E9B44C; }
+.doodle { position: absolute; width: 60px; height: 60px; opacity: .45; }
+.doodle.s1 { top: 120px; right: 8px; } .doodle.s2 { bottom: 190px; right: 18px; width: 44px; } .doodle.s3 { top: 46%; left: 6px; width: 40px; }
+.wrap { position: relative; z-index: 1; }
+
+/* a torn paper strip taped across the top */
+.torn { position: relative; margin: 14px -4px 18px; padding: 16px 18px 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .34 0 0 0 0 .22 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"), #FFFDF5; text-align: center;
+  clip-path: polygon(0 6%, 3% 0, 7% 5%, 12% 1%, 17% 6%, 22% 0, 28% 5%, 33% 2%, 39% 6%, 45% 1%, 51% 5%, 57% 0, 62% 5%, 68% 1%, 74% 6%, 80% 2%, 86% 6%, 92% 0, 97% 5%, 100% 2%, 100% 95%, 96% 100%, 91% 95%, 85% 99%, 80% 94%, 74% 100%, 69% 95%, 63% 99%, 57% 94%, 51% 100%, 45% 95%, 39% 99%, 33% 94%, 27% 100%, 21% 95%, 15% 99%, 9% 94%, 4% 100%, 0 96%);
+  filter: drop-shadow(0 3px 2px rgba(43, 33, 24, .18)); rotate: -.8deg; }
+.torn-wrap { position: relative; }
+.torn-wrap::before, .torn-wrap::after { content: ""; position: absolute; top: 4px; z-index: 2; width: 70px; height: 24px; background: rgba(233, 180, 76, .72); border-left: 2px dotted rgba(255,255,255,.7); border-right: 2px dotted rgba(255,255,255,.7); }
+.torn-wrap::before { left: -10px; rotate: -24deg; } .torn-wrap::after { right: -10px; rotate: 20deg; background: rgba(231, 111, 81, .65); }
+.torn .prompt-text { font-size: clamp(20px, 5.6vw, 26px); }
+.torn .pack-tag { margin-bottom: 8px; }
+
+/* players as polaroids */
+.vote-grid { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; padding: 6px 4px; }
+@media (min-width: 440px) { .vote-grid { grid-template-columns: repeat(3, 1fr); } }
+button.pol, div.pol { position: relative; display: block; width: 100%; min-height: 44px; padding: 8px 8px 0; background: #FFFFFF; color: var(--ink); border: 0; border-radius: 3px; text-align: center;
+  box-shadow: 0 6px 14px rgba(43, 33, 24, .16), 0 1px 3px rgba(43, 33, 24, .14); rotate: var(--r, 0deg); transition: transform .22s cubic-bezier(.2, 1.4, .4, 1), rotate .22s ease, box-shadow .2s; }
+button.pol:hover:not(:disabled) { transform: translateY(-3px); background: #FFFFFF; }
+button.pol:disabled { opacity: .45; }
+button.pol.selected { rotate: 0deg; transform: translateY(-8px) scale(1.04); box-shadow: 0 16px 26px rgba(43, 33, 24, .26), 0 0 0 3px var(--acc); }
+.pol .tape { position: absolute; top: -11px; left: 50%; width: 64px; height: 22px; margin-left: -32px; rotate: -4deg; background: rgba(231, 111, 81, .72); border-left: 2px dotted rgba(255,255,255,.7); border-right: 2px dotted rgba(255,255,255,.7); opacity: 0; transform: scale(.6); transition: opacity .15s, transform .2s cubic-bezier(.2, 1.5, .4, 1); }
+button.pol.selected .tape { opacity: 1; transform: none; }
+.pol .photo { position: relative; aspect-ratio: 1; border-radius: 1px; overflow: hidden; background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--pc) 55%, #fff), var(--pc)); display: grid; place-items: center; transition: filter .8s ease; }
+.pol .photo svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 70%; }
+.pol .photo .ini { position: relative; z-index: 1; font: 400 clamp(26px, 8vw, 34px)/1 "Permanent Marker", cursive; color: #FFFDF9; text-shadow: 2px 2px 0 rgba(43, 33, 24, .35); margin-bottom: 26%; }
+.pol .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.28), transparent 40%); pointer-events: none; }
+.pol .cap { display: block; padding: 7px 2px 9px; font: 400 16px/1.15 "Permanent Marker", cursive; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pol .cap small { display: block; font: 800 11px/1.2 "Nunito", sans-serif; color: var(--mut); margin-top: 2px; white-space: normal; }
+
+/* the reveal */
+.reveal-grid .pol { --gray: 1; }
+.reveal-grid .pol .photo { filter: grayscale(var(--gray)) sepia(calc(var(--gray) * .35)) brightness(calc(1 + var(--gray) * .06)); }
+.reveal-grid .pol.win { --gray: 0; }
+.reveal-grid .pol.win.develop .photo { animation: develop .8s ease-out both; }
+@keyframes develop { from { filter: grayscale(1) sepia(.35) brightness(1.5) contrast(.6); } to { filter: none; } }
+.stickers { position: absolute; left: 6px; right: 6px; top: 6px; display: flex; flex-wrap: wrap; gap: 2px; z-index: 2; }
+.heart { width: 24px; height: 22px; filter: drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 2px 2px rgba(43, 33, 24, .3)); }
+.heart.drop { animation: heartDrop .38s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes heartDrop { from { transform: translateY(-40px) scale(1.5) rotate(-20deg); opacity: 0; } }
+.crown-sticker { position: absolute; z-index: 3; top: -22px; right: -12px; width: 58px; height: 44px; rotate: 14deg; filter: drop-shadow(0 2px 2px rgba(43, 33, 24, .35)); }
+.crown-sticker.slap { animation: slap .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes slap { from { transform: scale(2.2) rotate(-30deg); opacity: 0; } }
+.flash { position: fixed; inset: 0; z-index: 95; background: #fff; pointer-events: none; animation: flashOut .45s ease-out forwards; }
+@keyframes flashOut { from { opacity: .9; } to { opacity: 0; } }
+.call { text-align: center; margin: 4px 0 14px; min-height: 2.4em; }
+.call .crown-winner { display: block; }
+
+/* final collage */
+.collage { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 14px; padding: 18px 6px 6px; }
+@media (min-width: 480px) { .collage { grid-template-columns: repeat(3, 1fr); } }
+.collage .pol .pin { position: absolute; top: -8px; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 2px, var(--pc) 3px, color-mix(in srgb, var(--pc) 60%, #000)); box-shadow: 0 2px 3px rgba(43, 33, 24, .4); z-index: 3; }
+.collage .pol .cap small { font-style: italic; }
+.collage .pol.pinned { animation: pinIn .45s cubic-bezier(.2, 1.4, .4, 1) var(--d, 0s) both; }
+@keyframes pinIn { from { transform: translateY(-30px) rotate(-10deg) scale(1.1); opacity: 0; } }
+
+.gate-full { min-height: calc(100dvh - 150px); display: flex; flex-direction: column; justify-content: center; }
+.gate .pol { width: 140px; margin: 0 auto 16px; --r: -4deg; }
+
+.screen-enter { animation: screenIn .26s cubic-bezier(.2, .8, .2, 1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+@keyframes fadeOnly { from { opacity: 0; } }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .01ms !important;
   transition-duration: .01ms !important;
@@ -565,6 +638,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   </div>
 </header>
 
+<div class="scrap-deco" aria-hidden="true">
+  <span class="washi a"></span><span class="washi b"></span><span class="washi c"></span>
+  <svg class="doodle s1" viewBox="0 0 60 60"><path d="M30 6l6 16 17 1-13 11 5 17-15-9-15 9 5-17L7 23l17-1z" fill="none" stroke="#E76F51" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <svg class="doodle s2" viewBox="0 0 60 60"><path d="M30 52S6 37 6 21a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 31-24 31z" fill="none" stroke="#588157" stroke-width="3" stroke-linejoin="round"/></svg>
+  <svg class="doodle s3" viewBox="0 0 60 60"><path d="M30 30c0-4 6-4 6 0s-10 7-12 0 6-14 14-12 12 12 6 20-22 8-24-4" fill="none" stroke="#E9B44C" stroke-width="3" stroke-linecap="round"/></svg>
+</div>
 <main class="wrap">
   <div class="err" id="errBox" role="alert"></div>
   <div id="fixBarMount"></div>
@@ -582,7 +661,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
       <li><strong style="color:var(--ink)">Read the Prompt:</strong> Show the Polaroid card to the whole group.</li>
       <li><strong style="color:var(--ink)">Secret Vote:</strong> Pass the phone so each player secretly picks who fits the prompt best.</li>
-      <li><strong style="color:var(--ink)">Crown Reveal:</strong> Watch the bar chart rise! The player(s) with the most votes earn the <strong>Superlative Crown</strong> for their scrapbook.</li>
+      <li><strong style="color:var(--ink)">Crown Reveal:</strong> Votes land as heart stickers on each polaroid. The player(s) with the most votes earn the <strong>Superlative Crown</strong> for their scrapbook.</li>
       <li><strong style="color:var(--ink)">Score Points:</strong> Everyone who voted for a crowned winner earns <strong>+1 point</strong> for reading the room.</li>
     </ol>
   </div>
@@ -600,6 +679,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="toggle-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibrate">On</button>
+    </div>
+    <div class="toggle-row">
       <span>Reduce Motion</span>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -614,6 +697,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -622,7 +706,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.likely.prefs.v1";
   const PHASES = ["prompt", "vote", "reveal", "over"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
 
   // Lightweight Web Audio SFX
@@ -644,8 +728,25 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     shutter: () => { tone(920, 0.04, "square", 0.05); setTimeout(() => tone(520, 0.06, "triangle", 0.06), 45); },
     vote: () => tone(480, 0.09, "triangle", 0.08),
     reveal: () => { [330, 440, 554, 659].forEach((f, i) => setTimeout(() => tone(f, 0.16, "triangle", 0.08), i * 85)); },
-    crown: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 100)); }
+    crown: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 100)); },
+    camera: () => { KIT.noise(0.03, 0.2, 3000, 0, "highpass"); KIT.noise(0.05, 0.14, 1400, 0.07, "bandpass"); KIT.tone(160, 0.04, "square", 0.05, 0.07); KIT.noise(0.35, 0.03, 4000, 0.14, "highpass"); },
+    stick: k => { KIT.noise(0.05, 0.08, 1100, 0, "bandpass"); KIT.tone(620 + k * 70, 0.07, "triangle", 0.05); },
+    peel: () => KIT.noise(0.18, 0.05, 2600, 0, "bandpass", 900)
   };
+  const PCOL = ["#E76F51", "#588157", "#E9B44C", "#4E8098", "#9C5E8C", "#C9705B", "#7A9E4F", "#D08C3A", "#5D6FA3", "#B5577A", "#6B8F8A", "#A86B3C"];
+  let lastScreen = null, revealShown = null, overShown = false;
+  const HEART = '<svg class="heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21S1 14 1 7a5.5 5.5 0 0 1 11-1.8A5.5 5.5 0 0 1 23 7c0 7-11 14-11 14z" fill="#E76F51" stroke="#FFFDF9" stroke-width="1.6"/><path d="M6 6.5a2.5 2.5 0 0 1 2.5-2" fill="none" stroke="#FFFDF9" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></svg>';
+  function polaroid(name, i, opts) {
+    const o = opts || {};
+    const rot = ((KIT.seeded(i * 31 + 7)() - .5) * 7).toFixed(1);
+    const tag = o.button ? "button" : "div";
+    return `<${tag} ${o.button ? 'type="button"' : ""} class="pol ${o.cls || ""}" style="--pc:${PCOL[i % PCOL.length]};--r:${rot}deg${o.style ? ";" + o.style : ""}" ${o.attrs || ""}>
+      ${o.pin ? '<span class="pin" aria-hidden="true"></span>' : '<span class="tape" aria-hidden="true"></span>'}
+      ${o.top || ""}
+      <span class="photo" aria-hidden="true"><svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMax meet"><circle cx="50" cy="26" r="15" fill="rgba(255,253,249,.55)"/><path d="M18 70c0-20 14-30 32-30s32 10 32 30z" fill="rgba(255,253,249,.45)"/></svg><span class="ini">${esc(initials(name))}</span></span>
+      <span class="cap">${esc(name)}${o.sub ? `<small>${o.sub}</small>` : ""}</span>
+    </${tag}>`;
+  }
 
   // App state
   const roomMode = new URLSearchParams(location.search).has("room");
@@ -720,7 +821,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
 
   function playerNames(v) {
@@ -908,12 +1009,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderGate(v, pNames) {
     $pill.textContent = `Round ${v.round} / ${v.totalRounds}`;
     $app.innerHTML = `
-      <div class="card gate">
+      <div class="gate-full"><div class="card gate">
+        ${polaroid(pNames[gateFor], gateFor, {})}
         <span class="gate-tag">Pass the Phone</span>
         <h2>${esc(pNames[gateFor])}</h2>
         <p>Hand the phone to <strong>${esc(pNames[gateFor])}</strong> so they can cast their secret vote.</p>
         <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Ready to Vote</button>
-      </div>`;
+      </div></div>`;
     document.getElementById("btnReady").onclick = () => {
       gateFor = null;
       sfx.shutter();
@@ -925,13 +1027,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = `Round ${v.round} / ${v.totalRounds}`;
     const canAdvance = !inGameRoom() || game.me === 0;
     $app.innerHTML = `
-      <div class="polaroid">
-        <div class="polaroid-photo">
-          <span class="pack-tag">${esc(v.pack || "Superlative")}</span>
-          <div class="prompt-text">${esc(v.prompt)}</div>
-        </div>
-        <div class="polaroid-caption">Round ${v.round} of ${v.totalRounds} — Read it aloud!</div>
-      </div>
+      <div class="torn-wrap"><div class="torn">
+        <span class="pack-tag">${esc(v.pack || "Superlative")}</span>
+        <div class="prompt-text">${esc(v.prompt)}</div>
+        <div class="polaroid-caption" style="margin-top:8px">Round ${v.round} of ${v.totalRounds} — Read it aloud!</div>
+      </div></div>
+      <div class="vote-grid" aria-hidden="true">${pNames.map((n, i) => polaroid(n, i, {})).join("")}</div>
       <div class="card center">
         <p class="muted" style="margin:0 0 14px">Everyone think of your pick. No campaigning yet — votes are completely secret!</p>
         ${canAdvance
@@ -963,20 +1064,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     $app.innerHTML = `
       <div class="chips">${chips}</div>
-      <div class="polaroid tilt-r" style="margin-top:8px">
-        <div class="polaroid-photo" style="min-height:112px;padding:16px">
-          <div class="prompt-text" style="font-size:clamp(19px,5vw,24px)">${esc(v.prompt)}</div>
-        </div>
-        <div class="polaroid-caption">${esc(pNames[me])}'s secret ballot</div>
-      </div>
+      <div class="torn-wrap"><div class="torn">
+        <div class="prompt-text">${esc(v.prompt)}</div>
+        <div class="polaroid-caption" style="margin-top:6px">${esc(pNames[me])}'s secret ballot</div>
+      </div></div>
       <div class="vote-grid">
         ${pNames.map((n, i) => {
           const disabled = !v.allowSelfVote && i === me;
-          const sel = selectedVote === i ? "selected" : "";
-          return `<button type="button" class="vote-tile ${sel}" data-target="${i}" ${disabled ? "disabled" : ""}>
-            <span class="avatar-badge">${esc(initials(n))}</span>
-            <span class="vote-name">${esc(n)}</span>
-          </button>`;
+          return polaroid(n, i, { button: true, cls: selectedVote === i ? "selected" : "", attrs: `data-target="${i}" aria-pressed="${selectedVote === i}" aria-label="Vote for ${esc(n)}" ${disabled ? "disabled" : ""}`, sub: disabled ? "can't vote for yourself" : "" });
         }).join("")}
       </div>
       <button class="full" id="btnCast" ${selectedVote == null ? "disabled" : ""}>
@@ -986,7 +1081,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.querySelectorAll("[data-target]").forEach(btn => {
       btn.onclick = () => {
         selectedVote = Number(btn.dataset.target);
-        sfx.vote();
+        sfx.vote(); KIT.buzz(8);
         render();
       };
     });
@@ -1001,54 +1096,65 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const winners = v.winners || [];
     const winnerNames = winners.map(i => pNames[i]).join(" & ");
     const tally = v.tally || pNames.map(() => 0);
-    const maxVotes = Math.max(1, ...tally);
     const votes = v.votes || [];
     const deltas = v.deltas || [];
     const canAdvance = !inGameRoom() || game.me === 0;
-
-    const rows = pNames.map((n, i) => {
-      const count = tally[i] || 0;
-      const pct = Math.round((count / maxVotes) * 100);
-      const isWin = winners.includes(i);
-      const voters = votes.map((t, idx) => t === i ? pNames[idx] : null).filter(Boolean);
-      const delta = deltas[i] ? `<span class="delta-pill">+${deltas[i]} pt</span>` : "";
-      return `
-        <div class="bar-row">
-          <div class="bar-head">
-            <span>${isWin ? "👑 " : ""}${esc(n)}${delta}</span>
-            <span>${count} vote${count === 1 ? "" : "s"}</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill ${isWin ? "win" : ""}" data-pct="${pct}"></div>
-          </div>
-          ${voters.length ? `<div class="voters-line">Voted by: ${esc(voters.join(", "))}</div>` : ""}
-        </div>`;
-    }).join("");
+    const rk = v.round + ":" + (fixtureMode ? "f" : "g");
+    const anim = revealShown !== rk && !KIT.reduced();
+    const first = revealShown !== rk;
+    revealShown = rk;
+    const callHtml = `<span class="crown-winner">${esc(winnerNames || "Everyone")}</span><span class="small muted">${winners.length > 1 ? "Shared superlative crown!" : "Crowned by the room!"}</span>`;
 
     $app.innerHTML = `
-      <div class="crown-banner">
-        ${crownSvg()}
-        <div class="small muted" style="font-weight:800;margin-bottom:4px">${esc(v.prompt)}</div>
-        <div class="crown-winner">${esc(winnerNames || "Everyone")}</div>
-        <div class="small muted" style="margin-top:4px">${winners.length > 1 ? "Shared Superlative Crown!" : "Crowned by the room!"}</div>
-      </div>
-
-      <div class="card">
-        <h2>Vote Tally</h2>
-        <div class="bar-list">${rows}</div>
+      <div class="torn-wrap"><div class="torn">
+        <div class="prompt-text">${esc(v.prompt)}</div>
+      </div></div>
+      <div class="call" id="call" aria-live="polite">${anim ? `<span class="small muted">Counting the votes…</span>` : callHtml}</div>
+      <div class="vote-grid reveal-grid">
+        ${pNames.map((n, i) => {
+          const isWin = winners.includes(i);
+          const voters = votes.map((t, idx) => t === i ? pNames[idx] : null).filter(Boolean);
+          const hearts = anim ? "" : Array.from({ length: tally[i] || 0 }, () => HEART).join("");
+          return polaroid(n, i, {
+            cls: isWin && !anim ? "win" : "",
+            attrs: `id="rp${i}" aria-label="${esc(n)}: ${tally[i] || 0} vote${tally[i] === 1 ? "" : "s"}${isWin ? ", crowned" : ""}"`,
+            top: `<span class="stickers">${hearts}</span>${isWin && !anim ? crownSvg().replace('class="crown-svg"', 'class="crown-sticker"') : ""}`,
+            sub: `${tally[i] || 0} vote${tally[i] === 1 ? "" : "s"}${deltas[i] ? ` · <b style="color:var(--sage)">+${deltas[i]} pt</b>` : ""}${voters.length ? `<br>from ${esc(voters.join(", "))}` : ""}`
+          });
+        }).join("")}
       </div>
 
       ${canAdvance
         ? `<button class="full" id="btnNext">${v.round >= v.totalRounds ? "Open Final Scrapbook" : "Next Superlative"}</button>`
         : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[0])}</strong> to continue…</p></div>`}`;
 
-    requestAnimationFrame(() => {
-      $app.querySelectorAll(".bar-fill").forEach(el => {
-        el.style.width = el.dataset.pct + "%";
-      });
-    });
     const btn = document.getElementById("btnNext");
     if (btn) btn.onclick = () => doAct(0, { type: "next" });
+    if (first) sfx.camera();
+    if (!anim) return;
+    const fl = document.createElement("div"); fl.className = "flash"; fl.setAttribute("aria-hidden", "true"); document.body.appendChild(fl); setTimeout(() => fl.remove(), 500);
+    KIT.buzz(15);
+    const drops = votes.map((t, idx) => ({ t, idx })).filter(d => typeof d.t === "number" && d.t >= 0);
+    drops.forEach((d, k) => setTimeout(() => {
+      const box = document.querySelector(`#rp${d.t} .stickers`); if (!box) return;
+      box.insertAdjacentHTML("beforeend", HEART.replace('class="heart"', 'class="heart drop"'));
+      sfx.stick(k % 6); KIT.buzz(6);
+    }, 500 + k * 340));
+    const t0 = 500 + drops.length * 340 + 250;
+    setTimeout(() => {
+      winners.forEach(w => {
+        const el = document.getElementById("rp" + w); if (!el) return;
+        el.classList.add("win", "develop");
+        el.insertAdjacentHTML("beforeend", crownSvg().replace('class="crown-svg"', 'class="crown-sticker slap"'));
+      });
+      sfx.peel();
+    }, t0);
+    setTimeout(() => {
+      const c = document.getElementById("call"); if (c) c.innerHTML = callHtml;
+      sfx.crown(); KIT.buzz([20, 30, 50]);
+      const w = winners.length && document.getElementById("rp" + winners[0]);
+      if (w) { const r = w.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 20, ["#E76F51", "#E9B44C", "#588157", "#FFFDF9"], { count: 80 }); }
+    }, t0 + 800);
   }
 
   function renderOver(v, pNames) {
@@ -1059,6 +1165,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       .sort((a, b) => b.score - a.score || b.crowns.length - a.crowns.length);
     const topScore = ranked[0] ? ranked[0].score : 0;
     const champs = ranked.filter(r => r.score === topScore).map(r => r.name).join(" & ");
+    const first = !overShown; overShown = true;
 
     $app.innerHTML = `
       <div class="crown-banner">
@@ -1070,22 +1177,36 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       <div class="card">
         <h2>Superlative Scrapbook</h2>
+        <div class="collage">
+          ${pNames.map((n, i) => ({ n, i, c: crowns[i] || [] })).filter(x => x.c.length).map((x, k) => polaroid(x.n, x.i, {
+            pin: true, cls: first && !KIT.reduced() ? "pinned" : "", style: `--d:${(k * .12).toFixed(2)}s`,
+            sub: `${esc(x.c[0].replace(/^Most likely to /i, "…"))}${x.c.length > 1 ? ` <b>+${x.c.length - 1} more</b>` : ""}`
+          })).join("") || `<p class="small muted">No crowns this time — mysterious energy!</p>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Room Readers</h2>
         ${ranked.map(r => `
           <div class="scrap-item">
             <div class="scrap-head">
               <strong>${esc(r.name)}</strong>
-              <span class="scrap-score">${r.score} pts • ${r.crowns.length} 👑</span>
+              <span class="scrap-score"><span data-cu="${r.score}">${r.score}</span> pts • ${r.crowns.length} crown${r.crowns.length === 1 ? "" : "s"}</span>
             </div>
-            ${r.crowns.length
-              ? `<ul class="scrap-crowns">${r.crowns.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`
-              : `<div class="small muted">No crowns this time — mysterious energy!</div>`}
+            ${r.crowns.length ? `<ul class="scrap-crowns">${r.crowns.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
           </div>`).join("")}
       </div>
 
       ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Start a Fresh Scrapbook</button>`}`;
 
+    if (first) {
+      $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
+      sfx.camera(); setTimeout(sfx.crown, 300); KIT.buzz([30, 40, 60]);
+      setTimeout(() => { const b = $app.querySelector(".crown-banner"); if (b) { const r = b.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#E76F51", "#E9B44C", "#588157", "#FFFDF9"], { count: 100 }); } }, 250);
+    }
     const btnAgain = document.getElementById("btnPlayAgain");
     if (btnAgain) btnAgain.onclick = () => {
+      overShown = false;
       if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
       clearSave();
       game = null;
@@ -1099,20 +1220,29 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
-    if (!v) { renderSetup(); return; }
+    if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && v.phase === "vote") {
       renderGate(v, pNames);
+      afterRender("gate:" + v.round + ":" + gateFor);
       return;
     }
     if (v.phase === "prompt") renderPrompt(v, pNames);
     else if (v.phase === "vote") renderVote(v, pNames);
     else if (v.phase === "reveal") renderReveal(v, pNames);
     else renderOver(v, pNames);
+    afterRender(v.phase + ":" + v.round + ":" + (v.phase === "vote" ? (inGameRoom() ? game.me : v.turn) : ""));
+  }
+  function afterRender(key) {
+    const ph = key.split(":")[0];
+    if (ph !== "over") overShown = false;
+    if (key !== lastScreen) { const prev = lastScreen && lastScreen.split(":")[0]; lastScreen = key; KIT.enter($app); if (prev !== ph) window.scrollTo(0, 0); }
   }
 
   // Sheets & preferences
   function applyPrefs() {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.getElementById("toggleVibrate").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "On" : "Auto";
@@ -1130,6 +1260,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   });
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
+  document.getElementById("toggleVibrate").onclick = () => { prefs.vibrate = prefs.vibrate === false; applyPrefs(); KIT.buzz(20); };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
     clearSave();
@@ -1146,7 +1281,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "likely") {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) game = PartyGames.restoreLocal(window.GameEngine, raw);
+      if (raw) {
+        game = PartyGames.restoreLocal(window.GameEngine, raw);
+        const pub = game.view(null);
+        if (pub.phase === "vote" && typeof pub.turn === "number") gateFor = pub.turn;
+      }
     } catch (e) {}
   }
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "likely" && window.RoomShell &&
