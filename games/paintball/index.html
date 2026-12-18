@@ -21,41 +21,64 @@
     --lime: #84CC16;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 14px; min-height: 100dvh; overflow-x: hidden; user-select: none; -webkit-user-select: none; }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  html, body { margin: 0; padding: 0; color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 14px; min-height: 100dvh; overflow-x: clip; user-select: none; -webkit-user-select: none; }
+  body { background: linear-gradient(180deg, #1a1d30, var(--bg) 40%) fixed, var(--bg); }
 
   button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 12px; min-height: 44px; padding: 8px 12px; font-weight: 700; }
   button:focus-visible, a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
-  .wrap { max-width: 540px; margin: 0 auto; padding: 10px 12px 24px; }
-  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--yellow); text-decoration: none; font-weight: 700; }
-  .pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--yellow); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 8px 10px 14px; }
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .home-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 6px 12px; border-radius: 12px; background: var(--surface); border: 2px solid var(--yellow); color: var(--yellow); text-decoration: none; font-weight: 700; transform: rotate(-1.5deg); }
+  .home-link::before { content: "\2039"; font-size: 20px; line-height: 1; }
+  h1 { font-family: "Bungee", Impact, sans-serif; font-weight: 400; font-size: clamp(16px, 5vw, 22px); margin: 0; color: var(--yellow); flex: 1; min-width: 0; line-height: 1.05; text-shadow: 2px 2px 0 var(--pink); }
+  .clock { font-family: "Bungee", sans-serif; font-size: 15px; min-width: 58px; text-align: center; padding: 10px 8px; border-radius: 12px; background: var(--yellow); color: var(--yellow-ink); }
+  .clock.low { background: var(--pink); color: #fff; }
+  .gear { width: 44px; padding: 0; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); color: var(--yellow); }
+  .gear svg { width: 22px; height: 22px; }
 
-  h1 { font-family: "Bungee", Impact, sans-serif; font-size: 24px; margin: 0 0 2px; color: var(--yellow); letter-spacing: 0.02em; }
-  .hint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .schip { position: relative; min-width: 0; background: var(--surface); border-radius: 10px; padding: 5px 8px; display: flex; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 700; border: 2px solid var(--border); }
+  .schip span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .schip .pts { font-family: "Bungee", sans-serif; font-weight: 400; }
+  .schip.bump .pts { animation: bump .35s ease; }
+  @keyframes bump { 40% { transform: scale(1.4); } }
 
-  .net-bar { display: flex; gap: 6px; margin-bottom: 8px; }
-  .net-btn { flex: 1; font-size: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 6px; }
-  .net-btn.active { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow); }
+  .canvas-box { position: relative; height: 50dvh; min-height: 280px; border: 3px solid #0b0d15; border-radius: 16px; overflow: hidden; margin-bottom: 10px; background: #0C0F18; box-shadow: 0 0 0 2px var(--yellow), 0 10px 26px #0009; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 
-  .scores { display: flex; gap: 6px; margin-bottom: 8px; }
-  .schip { flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
-  .schip .pts { font-family: "JetBrains Mono", monospace; color: var(--yellow); }
-
-  .canvas-box { position: relative; border: 2px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 10px; background: #0C0F18; }
-  canvas { display: block; width: 100%; height: auto; touch-action: none; }
-
-  .overlay { position: absolute; inset: 0; background: rgba(12,15,24,.88); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; }
-  .overlay.show { display: flex; }
-  .overlay h2 { font-family: "Bungee", sans-serif; font-size: 24px; color: var(--yellow); margin: 0 0 8px; }
-  .btn-primary { background: var(--yellow); color: var(--yellow-ink); padding: 12px 22px; font-size: 15px; }
+  .overlay { position: absolute; inset: 0; background: rgba(12,15,24,.9); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; }
+  .overlay.show { display: flex; animation: fadeIn .4s ease both; }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .overlay h2 { font-family: "Bungee", sans-serif; font-weight: 400; font-size: clamp(24px, 8vw, 34px); color: var(--yellow); margin: 0 0 12px; text-shadow: 3px 3px 0 var(--pink); }
+  .ranks { list-style: none; margin: 0 0 16px; padding: 0; width: min(100%, 300px); }
+  .ranks li { display: flex; justify-content: space-between; padding: 8px 12px; margin-bottom: 6px; border-radius: 10px; background: var(--surface); border: 2px solid var(--border); font-weight: 700; animation: splatIn .4s cubic-bezier(.3,1.5,.5,1) both; }
+  .ranks li .pts { font-family: "Bungee", sans-serif; font-weight: 400; }
+  @keyframes splatIn { from { opacity: 0; transform: scale(.6) rotate(-4deg); } }
+  .btn-primary { background: var(--yellow); color: var(--yellow-ink); padding: 12px 22px; font-size: 15px; font-family: "Bungee", sans-serif; font-weight: 400; box-shadow: 3px 3px 0 var(--pink); }
 
   .ctrl-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .tgt-btn { background: var(--surface); border: 2px solid var(--border); color: var(--ink); font-size: 13px; min-height: 48px; }
-  .tgt-btn.peeking { border-color: var(--pink); background: rgba(244,63,94,.16); }
-  .duck-btn { width: 100%; min-height: 62px; font-size: 16px; background: var(--cyan); color: #042127; border: 2px solid #A5F3FC; }
-  .duck-btn.held { background: #155E75; color: #E0F2FE; }
+  .tgt-btn.peeking { background: color-mix(in srgb, var(--c) 22%, var(--surface)); border-color: var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 50%, transparent); }
+  .duck-btn { width: 100%; min-height: 62px; font-size: 16px; font-family: "Bungee", sans-serif; font-weight: 400; background: var(--cyan); color: #042127; border: 2px solid #A5F3FC; box-shadow: 0 4px 0 #0e7490; }
+  .duck-btn.held { background: #155E75; color: #E0F2FE; transform: translateY(3px); box-shadow: 0 1px 0 #0e7490; }
+  .duck-btn small { display: block; font: 600 11px Inter, sans-serif; opacity: .8; }
+
+  .sheet { position: fixed; inset: 0; z-index: 50; background: rgba(12,15,24,.75); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet[hidden] { display: none; }
+  .sheet .card { width: min(100%, 480px); background: var(--surface); border: 2px solid var(--yellow); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 16px 18px 22px; }
+  .sheet h2 { font-family: "Bungee", sans-serif; font-weight: 400; color: var(--yellow); margin: 0 0 8px; font-size: 22px; }
+  .sheet h3 { font-size: 12px; letter-spacing: .1em; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; }
+  .row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--border); }
+  .tog { min-width: 70px; background: var(--yellow); color: var(--yellow-ink); }
+  .tog[aria-pressed=false] { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .net-bar { display: flex; gap: 6px; }
+  .net-btn { flex: 1; font-size: 12px; background: #141827; border: 1px solid var(--border); color: var(--muted); padding: 6px; }
+  .net-btn.active { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow); }
+  .close { width: 100%; margin-top: 14px; background: var(--pink); color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -63,41 +86,51 @@
 <div class="wrap">
   <header class="topbar">
     <a class="home-link" href="../../">Games</a>
-    <span class="pill" id="clockPill">60s</span>
+    <h1>Paintball Peek</h1>
+    <span class="clock" id="clockPill" aria-label="Time left">60s</span>
+    <button type="button" class="gear" id="btnSettings" aria-label="Settings and network test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
   </header>
 
   <main>
-    <h1>Paintball Peek</h1>
-    <p class="hint">Hold <strong>DUCK &amp; RELOAD</strong> to dodge incoming paintballs; release to pop up and tap any peeking rival to shoot!</p>
-
-    <div class="net-bar" role="group" aria-label="Network preset">
-      <button type="button" class="net-btn" data-net="lan">LAN · 0ms</button>
-      <button type="button" class="net-btn active" data-net="wifi">Wi-Fi · 80ms</button>
-      <button type="button" class="net-btn" data-net="4g">Flaky 4G · 180ms</button>
-    </div>
-
     <div class="scores" id="scoreRow"></div>
 
     <div class="canvas-box">
-      <canvas id="cv" width="520" height="330" aria-label="Paintball Peek first-person arena"></canvas>
+      <canvas id="cv" aria-label="Paintball Peek arena: tap a rival who is popped up to shoot"></canvas>
       <div class="overlay" id="endOverlay">
         <h2 id="endTitle">Match Over!</h2>
-        <p id="endDesc" style="margin:0 0 14px;"></p>
+        <ol class="ranks" id="endDesc"></ol>
         <button type="button" id="btnRestart" class="btn-primary">Rematch</button>
       </div>
     </div>
 
     <div class="ctrl-row" id="targetBtns">
-      <button type="button" class="tgt-btn" data-seat="1">Shoot Cobalt</button>
-      <button type="button" class="tgt-btn" data-seat="2">Shoot Lime</button>
-      <button type="button" class="tgt-btn" data-seat="3">Shoot Coral</button>
+      <button type="button" class="tgt-btn" data-seat="1" style="--c:#38BDF8">Shoot Cobalt</button>
+      <button type="button" class="tgt-btn" data-seat="2" style="--c:#84CC16">Shoot Lime</button>
+      <button type="button" class="tgt-btn" data-seat="3" style="--c:#FB7185">Shoot Coral</button>
     </div>
-    <button type="button" class="duck-btn" id="btnDuck">HOLD TO DUCK &amp; RELOAD (Space)</button>
+    <button type="button" class="duck-btn" id="btnDuck">HOLD TO DUCK &amp; RELOAD<small>or hold Space · release to pop up, then tap a rival</small></button>
   </main>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <div class="row"><span>Sound</span><button type="button" class="tog" data-pref="sound">On</button></div>
+    <div class="row"><span>Vibration</span><button type="button" class="tog" data-pref="vibrate">On</button></div>
+    <div class="row"><span>Reduce motion</span><button type="button" class="tog" data-pref="reducedMotion">Off</button></div>
+    <h3>Network test (prototype)</h3>
+    <div class="net-bar" role="group" aria-label="Network preset">
+      <button type="button" class="net-btn" data-net="lan">LAN · 0ms</button>
+      <button type="button" class="net-btn active" data-net="wifi">Wi-Fi · 80ms</button>
+      <button type="button" class="net-btn" data-net="4g">Flaky 4G · 180ms</button>
+    </div>
+    <button type="button" class="close" id="btnClose">Close</button>
+  </div>
 </div>
 
 <script src="./sim.js"></script>
 <script src="./net-loop.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -108,23 +141,60 @@
   const ctx = cv.getContext("2d");
 
   const COLORS = ["#FACC15", "#38BDF8", "#84CC16", "#FB7185"];
-  const SLOTS = [
-    { x: 110, y: 182 }, // seat 1
-    { x: 260, y: 168 }, // seat 2
-    { x: 410, y: 182 }  // seat 3
-  ];
+  const SLOTS = [{ x: 0.2, y: 0.5 }, { x: 0.5, y: 0.46 }, { x: 0.8, y: 0.5 }]; // bale base centres, fractions
 
-  let session = null;
-  let simClockMs = 0;
-  let accumMs = 0;
-  let lastMs = performance.now();
-  let duckHeld = false;
-  let queuedFire = -1;
-  let coverRise = 0;
+  /* ---------- prefs + sheet ---------- */
+  const PKEY = "pg_paintball_prefs";
+  const prefs = { sound: true, vibrate: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PKEY) || "{}")); } catch (e) {}
+  function applyPrefs(save) {
+    KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    document.querySelectorAll("[data-pref]").forEach(b => { const on = !!prefs[b.dataset.pref]; b.setAttribute("aria-pressed", on); b.textContent = on ? "On" : "Off"; });
+    if (save) try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  applyPrefs(false);
+  const sheet = $("sheet");
+  const closeSheet = () => { sheet.hidden = true; $("btnSettings").focus(); };
+  $("btnSettings").onclick = () => { sheet.hidden = false; sheet.querySelector("button").focus(); };
+  $("btnClose").onclick = closeSheet;
+  sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
+  document.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => {
+    const k = b.dataset.pref; prefs[k] = !prefs[k]; applyPrefs(true);
+    if (k === "sound" && prefs.sound) KIT.tone(660, .06, "triangle", .05); if (k === "vibrate") KIT.buzz(15);
+  });
+
+  const sfx = {
+    shoot() { KIT.noise(.07, .14, 900, 0, "bandpass", 300); KIT.tone(220, .06, "square", .03, 0, 120); },
+    splat() { KIT.noise(.16, .18, 700, 0, "lowpass", 200); },
+    hit() { KIT.tone(988, .08, "square", .04); KIT.tone(1480, .12, "square", .04, .07); KIT.buzz(18); },
+    ouch() { KIT.noise(.25, .25, 500, 0, "lowpass", 120); KIT.tone(140, .3, "sawtooth", .06, 0, 70); KIT.buzz([50, 30, 50]); },
+    reload() { KIT.tone(1800, .02, "square", .025); KIT.noise(.03, .06, 3000, .02, "highpass"); },
+    tick() { KIT.tone(900, .04, "square", .03); },
+    end() { [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .3, "triangle", .06, i * .12)); KIT.buzz([30, 50, 30]); }
+  };
+
+  /* ---------- sharp canvas ---------- */
+  let W = 0, H = 0, K = 1;
+  function fit() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    K = Math.min(W / 420, H / 330) * 1.1;
+  }
+  new ResizeObserver(fit).observe(cv);
+  fit();
+
+  /* ---------- session + input ---------- */
+  let session = null, simClockMs = 0, accumMs = 0, lastMs = performance.now();
+  let duckHeld = false, queuedFire = -1, coverRise = 0;
+  let pop = [0, 0, 0, 0], decals = [], drops = [], visor = [], prevBalls = new Map(), prevStun = [], prevScore = [], prevAmmo = 6, ended = false, lastSec = 99, splatSeed = 1;
 
   function initSession(rttMs, jitterMs, lossPct) {
     session = Net.createSession({ players: 4, seat: 0, rttMs, jitterMs, lossPct });
     simClockMs = 0; accumMs = 0; queuedFire = -1;
+    decals = []; drops = []; visor = []; prevBalls = new Map(); prevStun = []; prevScore = []; ended = false; lastSec = 99;
     $("endOverlay").classList.remove("show");
   }
   initSession(80, 20, 0);
@@ -147,138 +217,135 @@
   btnDuck.addEventListener("pointerdown", e => { e.preventDefault(); setDuck(true); });
   window.addEventListener("pointerup", () => setDuck(false));
   window.addEventListener("pointercancel", () => setDuck(false));
-  window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); setDuck(true); } });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !sheet.hidden) { closeSheet(); return; }
+    if (!sheet.hidden) return;
+    if (e.code === "Space") { e.preventDefault(); setDuck(true); }
+    if (/^Digit[123]$/.test(e.code)) queuedFire = +e.code.slice(5);
+  });
   window.addEventListener("keyup", e => { if (e.code === "Space") setDuck(false); });
 
   $("targetBtns").addEventListener("pointerdown", e => {
     const b = e.target.closest("button[data-seat]");
     if (b) { e.preventDefault(); queuedFire = Number(b.dataset.seat); }
   });
-
-  // Also allow tapping directly on rivals in the canvas!
+  $("targetBtns").addEventListener("keydown", e => {
+    const b = e.target.closest("button[data-seat]");
+    if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); queuedFire = Number(b.dataset.seat); }
+  });
+  // tap a rival directly
   cv.addEventListener("pointerdown", e => {
     const rect = cv.getBoundingClientRect();
-    const cx = ((e.clientX - rect.left) / rect.width) * cv.width;
-    let best = 1, bestD = 999;
-    SLOTS.forEach((sl, idx) => {
-      const d = Math.abs(cx - sl.x);
-      if (d < bestD) { bestD = d; best = idx + 1; }
-    });
+    const fx = (e.clientX - rect.left) / rect.width;
+    let best = 1, bestD = 9;
+    SLOTS.forEach((sl, idx) => { const d = Math.abs(fx - sl.x); if (d < bestD) { bestD = d; best = idx + 1; } });
     queuedFire = best;
   });
 
+  /* ---------- drawing ---------- */
+  const slotPx = s => ({ x: SLOTS[s - 1].x * W, y: SLOTS[s - 1].y * H });
   function seatPos(seat) {
-    if (seat === 0) return { x: cv.width / 2, y: cv.height - 20 };
-    return SLOTS[seat - 1] || { x: 260, y: 170 };
+    if (seat === 0) return { x: W / 2, y: H - 30 * K };
+    const p = slotPx(seat); return { x: p.x, y: p.y - 46 * K };
   }
-
-  function drawArena(rs, dt) {
-    const me = rs.players[0];
-    const targetRise = (!me.peeking || me.stunT > 0) ? 1 : 0;
-    coverRise += (targetRise - coverRise) * Math.min(1, dt * 14);
-
-    // Perspective gym hall
-    ctx.fillStyle = "#181C2E";
-    ctx.fillRect(0, 0, cv.width, 165);
-    // Floor
-    ctx.fillStyle = "#232942";
-    ctx.fillRect(0, 165, cv.width, cv.height - 165);
-    // Perspective lane lines
-    ctx.strokeStyle = "#343E63";
-    ctx.lineWidth = 2;
-    [60, 190, 330, 460].forEach(bx => {
-      ctx.beginPath();
-      ctx.moveTo(cv.width / 2 + (bx - cv.width / 2) * 0.45, 165);
-      ctx.lineTo(bx, cv.height);
-      ctx.stroke();
-    });
-
-    // Rival bunkers & players (seats 1, 2, 3)
-    for (let s = 1; s < rs.players.length; s++) {
-      const pl = rs.players[s];
-      const sl = SLOTS[s - 1];
-      const col = COLORS[s];
-
-      // Player body when peeking
-      if (pl.peeking && pl.stunT <= 0) {
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.roundRect(sl.x - 18, sl.y - 48, 36, 46, 10);
-        ctx.fill();
-        // Goggles
-        ctx.fillStyle = "#0F172A";
-        ctx.fillRect(sl.x - 12, sl.y - 38, 24, 9);
-        ctx.fillStyle = "#E0F2FE";
-        ctx.fillRect(sl.x - 9, sl.y - 36, 7, 5);
-        ctx.fillRect(sl.x + 2, sl.y - 36, 7, 5);
-      }
-
-      // Bunker crate
-      ctx.fillStyle = "#2F3757";
-      ctx.strokeStyle = pl.peeking ? col : "#4B5680";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(sl.x - 42, sl.y - 6, 84, 48, 8);
-      ctx.fill();
-      ctx.stroke();
-
-      // Name & status
-      ctx.fillStyle = "#F8FAFC";
-      ctx.font = "700 12px JetBrains Mono, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(pl.stunT > 0 ? "SPLAT!" : pl.name, sl.x, sl.y + 22);
+  function blob(x, y, r, col, seed, alpha) {
+    const rnd = KIT.seeded(seed);
+    ctx.fillStyle = col; ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    for (let i = 0; i < 7; i++) { const a = rnd() * 7, d = r * (0.6 + rnd() * 0.6); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.25 + rnd() * 0.35), 0, 7); ctx.fill(); }
+    for (let i = 0; i < 5; i++) { const a = rnd() * 7, d = r * (1.3 + rnd() * 0.9); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * (0.08 + rnd() * 0.12), 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  function drawField(now, still) {
+    // dusk sky
+    let g = ctx.createLinearGradient(0, 0, 0, H * 0.42); g.addColorStop(0, "#1b1f3e"); g.addColorStop(0.6, "#5b2a58"); g.addColorStop(1, "#d9643f");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.42);
+    // tree line
+    ctx.fillStyle = "#14182a";
+    ctx.beginPath(); ctx.moveTo(0, H * 0.42);
+    for (let x = 0; x <= W; x += 18 * K) ctx.lineTo(x, H * (0.32 + 0.04 * Math.sin(x * 0.07) + 0.02 * Math.sin(x * 0.23)));
+    ctx.lineTo(W, H * 0.42); ctx.fill();
+    // netting fence
+    ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 14 * K) { ctx.beginPath(); ctx.moveTo(x, H * 0.2); ctx.lineTo(x + 7 * K, H * 0.42); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.moveTo(0, H * 0.2); ctx.lineTo(W, H * 0.2); ctx.stroke();
+    // field lights
+    [0.12, 0.88].forEach(f => { const x = W * f; ctx.fillStyle = "#2a2f48"; ctx.fillRect(x - 2, H * 0.06, 4, H * 0.36); ctx.fillStyle = "#fef3c7"; ctx.fillRect(x - 10 * K, H * 0.05, 20 * K, 6 * K);
+      const lg = ctx.createRadialGradient(x, H * 0.06, 0, x, H * 0.06, 60 * K); lg.addColorStop(0, "rgba(254,243,199,0.45)"); lg.addColorStop(1, "rgba(254,243,199,0)"); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x, H * 0.06, 60 * K, 0, 7); ctx.fill(); });
+    // turf with mowing stripes in perspective
+    g = ctx.createLinearGradient(0, H * 0.42, 0, H); g.addColorStop(0, "#1f4d2c"); g.addColorStop(1, "#2f7a3e");
+    ctx.fillStyle = g; ctx.fillRect(0, H * 0.42, W, H * 0.58);
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    for (let i = -6; i < 7; i += 2) { const x0 = W / 2 + i * W * 0.05, x1 = W / 2 + i * W * 0.22, x2 = W / 2 + (i + 1) * W * 0.22, x3 = W / 2 + (i + 1) * W * 0.05; ctx.beginPath(); ctx.moveTo(x0, H * 0.42); ctx.lineTo(x1, H); ctx.lineTo(x2, H); ctx.lineTo(x3, H * 0.42); ctx.fill(); }
+  }
+  function drawRival(s, pl, now, still) {
+    const p = slotPx(s), col = COLORS[s], up = pop[s], bw = 92 * K, bh = 44 * K;
+    // player body rising out from behind the bale
+    const hy = p.y - 8 * K - up * 40 * K;
+    {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(p.x - bw, 0, bw * 2, p.y + 2); ctx.clip();
+      // vest
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(p.x - 17 * K, hy + 12 * K, 34 * K, 40 * K, 10 * K); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(p.x - 17 * K, hy + 26 * K, 34 * K, 4 * K);
+      // round helmet + goggles
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, hy, 16 * K, Math.PI, 0); ctx.lineTo(p.x + 16 * K, hy + 8 * K); ctx.lineTo(p.x - 16 * K, hy + 8 * K); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.ellipse(p.x - 6 * K, hy - 8 * K, 5 * K, 3 * K, -0.5, 0, 7); ctx.fill();
+      ctx.fillStyle = "#0F172A"; ctx.beginPath(); ctx.roundRect(p.x - 14 * K, hy - 1 * K, 28 * K, 10 * K, 5 * K); ctx.fill();
+      ctx.fillStyle = pl.stunT > 0 ? "#fecdd3" : "#7dd3fc"; ctx.beginPath(); ctx.roundRect(p.x - 11 * K, hy + 1 * K, 9 * K, 6 * K, 3 * K); ctx.roundRect(p.x + 2 * K, hy + 1 * K, 9 * K, 6 * K, 3 * K); ctx.fill();
+      // splats on the player while stunned
+      decals.filter(d => d.on === "p" + s).forEach(d => blob(p.x + d.dx * K, hy + d.dy * K, d.r * K, d.col, d.seed, Math.min(1, pl.stunT * 2)));
+      ctx.restore();
     }
-
-    // Flying paintballs (grow smoothly as they approach you!)
-    rs.balls.forEach(b => {
-      const a = seatPos(b.from);
-      const z = seatPos(b.to);
-      const t = b.prog;
-      const x = a.x + (z.x - a.x) * t;
-      const arc = Math.sin(t * Math.PI) * 34;
-      const y = a.y + (z.y - a.y) * t - arc;
-      const r = b.to === 0 ? 5 + t * 18 : 14 - t * 8;
-      ctx.fillStyle = COLORS[b.from % COLORS.length];
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(4, r), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    });
-
-    // Foreground player barricade (rises when ducking!)
-    const barY = cv.height - 34 - coverRise * 98;
-    ctx.fillStyle = "#1E293B";
-    ctx.strokeStyle = "#38BDF8";
-    ctx.lineWidth = 3;
-    ctx.fillRect(0, barY, cv.width, cv.height - barY);
-    ctx.beginPath(); ctx.moveTo(0, barY); ctx.lineTo(cv.width, barY); ctx.stroke();
-
-    // Ammo pips on barricade
-    const ammoInt = Math.floor(me.ammo);
+    // hay bale
+    const bx = p.x - bw / 2, by = p.y - 2 * K;
+    const g = ctx.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, "#e9c46a"); g.addColorStop(1, "#b88a2e");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7 * K); ctx.fill();
+    ctx.strokeStyle = "rgba(120,80,20,0.55)"; ctx.lineWidth = 1;
+    const rnd = KIT.seeded(s * 99);
+    for (let i = 0; i < 26; i++) { const x = bx + rnd() * bw, y = by + rnd() * bh; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 12 * K, y + (rnd() - 0.3) * 5 * K); ctx.stroke(); }
+    ctx.fillStyle = "#6b4c1e"; ctx.fillRect(bx + bw * 0.28, by, 3 * K, bh); ctx.fillRect(bx + bw * 0.68, by, 3 * K, bh);
+    ctx.strokeStyle = pl.peeking && pl.stunT <= 0 ? col : "rgba(43,29,10,0.7)"; ctx.lineWidth = pl.peeking && pl.stunT <= 0 ? 3 : 1.5; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7 * K); ctx.stroke();
+    // splats that stay on the bale
+    ctx.save(); ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7 * K); ctx.clip();
+    decals.filter(d => d.on === "b" + s).forEach(d => blob(p.x + d.dx * K, by + d.dy * K, d.r * K, d.col, d.seed, 0.92));
+    ctx.restore();
+    // name tag
+    ctx.font = `700 ${Math.round(11 * K)}px JetBrains Mono, monospace`; ctx.textAlign = "center";
+    const label = pl.stunT > 0 ? "SPLAT!" : pl.name.toUpperCase();
+    const tw = ctx.measureText(label).width + 12 * K;
+    ctx.fillStyle = pl.stunT > 0 ? "#F43F5E" : "rgba(15,23,42,0.8)"; ctx.beginPath(); ctx.roundRect(p.x - tw / 2, by + bh + 4 * K, tw, 16 * K, 8 * K); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillText(label, p.x, by + bh + 16 * K);
+  }
+  function drawCover(me) {
+    const top = H - 34 * K - coverRise * (H * 0.32);
+    // plywood barricade
+    const g = ctx.createLinearGradient(0, top, 0, H); g.addColorStop(0, "#c08a52"); g.addColorStop(1, "#8a5a2e");
+    ctx.fillStyle = g; ctx.fillRect(0, top, W, H - top);
+    ctx.strokeStyle = "rgba(90,50,20,0.35)"; ctx.lineWidth = 1;
+    for (let y = top + 6; y < H; y += 7 * K) { ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(W * 0.3, y + 3, W * 0.6, y - 3, W, y + 1); ctx.stroke(); }
+    ctx.fillStyle = "#5a3517"; ctx.fillRect(0, top, W, 5 * K);
+    ctx.fillStyle = "#3b2410"; [0.06, 0.5, 0.94].forEach(f => { ctx.beginPath(); ctx.arc(W * f, top + 14 * K, 2.5 * K, 0, 7); ctx.fill(); });
+    ctx.save(); ctx.beginPath(); ctx.rect(0, top, W, H - top); ctx.clip();
+    decals.filter(d => d.on === "c").forEach(d => blob(d.fx * W, top + d.dy * K, d.r * K, d.col, d.seed, 0.95));
+    ctx.restore();
+    // ammo pods
+    const ammo = Math.floor(me.ammo);
     for (let i = 0; i < Sim.MAX_AMMO; i++) {
-      ctx.fillStyle = i < ammoInt ? "#FACC15" : "#334155";
-      ctx.beginPath();
-      ctx.arc(cv.width / 2 - 55 + i * 22, barY + 18, 6, 0, Math.PI * 2);
-      ctx.fill();
+      const x = W / 2 + (i - (Sim.MAX_AMMO - 1) / 2) * 22 * K, y = top + 22 * K;
+      ctx.fillStyle = i < ammo ? "#FACC15" : "rgba(30,20,10,0.55)"; ctx.strokeStyle = "#1c1502"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, 7 * K, 0, 7); ctx.fill(); ctx.stroke();
+      if (i < ammo) { ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.arc(x - 2 * K, y - 2 * K, 2 * K, 0, 7); ctx.fill(); }
     }
-
-    // Visor paint splatter when local player is hit
-    if (me.stunT > 0) {
-      ctx.fillStyle = "rgba(244,63,94,0.34)";
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = "#FFF1F2";
-      ctx.font = "700 26px Bungee, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("SPLATTED!", cv.width / 2, cv.height / 2);
-    }
+    ctx.fillStyle = "#1c1502"; ctx.font = `700 ${Math.round(10 * K)}px Inter, sans-serif`; ctx.textAlign = "center";
+    ctx.fillText(coverRise > 0.5 ? (me.ammo < Sim.MAX_AMMO ? "RELOADING" : "IN COVER") : "POPPED UP", W / 2, top + 42 * K);
   }
 
   function loop(now) {
     const dt = Math.min(0.05, (now - lastMs) / 1000);
     lastMs = now;
     accumMs += dt * 1000;
+    const still = KIT.reduced();
 
     while (accumMs >= 50) {
       accumMs -= 50;
@@ -291,24 +358,86 @@
     }
 
     const rs = session.getRenderState(simClockMs);
-    drawArena(rs, dt);
+    const me = rs.players[0];
+    const k = still ? 1 : Math.min(1, dt * 14);
+    coverRise += (((!me.peeking || me.stunT > 0) ? 1 : 0) - coverRise) * k;
+    for (let s = 1; s < rs.players.length; s++) pop[s] += (((rs.players[s].peeking && rs.players[s].stunT <= 0) ? 1 : 0.12) - pop[s]) * k;
 
-    $("clockPill").textContent = Math.ceil(rs.timeLeft) + "s";
-    $("scoreRow").innerHTML = rs.players.map((p, i) =>
-      `<div class="schip" style="border-color:${COLORS[i]}"><span>${p.name}</span><span class="pts">${p.score}</span></div>`
-    ).join("");
+    // ball arrivals → splats
+    const cur = new Map();
+    rs.balls.forEach(b => cur.set(b.id, b));
+    prevBalls.forEach((b, id) => {
+      if (cur.has(id)) return;
+      const tgt = rs.players[b.to], hitNow = tgt && tgt.stunT > 0 && !(prevStun[b.to] > 0), col = COLORS[b.from % 4], seed = splatSeed++;
+      const rnd = KIT.seeded(seed);
+      let at;
+      if (b.to === 0) {
+        if (hitNow) { for (let i = 0; i < 4; i++) visor.push({ x: [0.08, 0.92, 0.15, 0.85][i] * W + (rnd() - 0.5) * 30, y: [0.15, 0.2, 0.8, 0.75][i] * H, r: (26 + rnd() * 26) * K, col, seed: seed * 7 + i }); sfx.ouch(); }
+        else { decals.push({ on: "c", fx: 0.15 + rnd() * 0.7, dy: 10 + rnd() * 40, r: 7 + rnd() * 6, col, seed }); sfx.splat(); }
+        at = { x: W * (0.2 + rnd() * 0.6), y: H * 0.8 };
+      } else {
+        const p = slotPx(b.to);
+        if (hitNow) decals.push({ on: "p" + b.to, dx: (rnd() - 0.5) * 18, dy: 10 + rnd() * 16, r: 6 + rnd() * 3, col, seed });
+        else decals.push({ on: "b" + b.to, dx: (rnd() - 0.5) * 70, dy: 6 + rnd() * 30, r: 5 + rnd() * 4, col, seed });
+        const bale = decals.filter(d => d.on === "b" + b.to); if (bale.length > 14) decals.splice(decals.indexOf(bale[0]), 1);
+        at = { x: p.x + (rnd() - 0.5) * 30 * K, y: p.y - (hitNow ? 30 : 0) * K };
+        if (b.from === 0 && hitNow) sfx.hit(); else sfx.splat();
+      }
+      if (!still) for (let i = 0; i < 12; i++) { const a = rnd() * 7, sp = (60 + rnd() * 140) * K; drops.push({ x: at.x, y: at.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80 * K, t: 0, life: 0.6, col, r: (1.5 + rnd() * 2.5) * K }); }
+    });
+    prevBalls = cur;
+    // my shots and reload clicks
+    if (me.ammo < prevAmmo - 0.5 && !me.stunT) sfx.shoot();
+    if (Math.floor(me.ammo) > Math.floor(prevAmmo)) sfx.reload();
+    prevAmmo = me.ammo;
+    // clear player splats after the stun
+    for (let s = 1; s < rs.players.length; s++) if (rs.players[s].stunT <= 0) decals = decals.filter(d => d.on !== "p" + s);
+    if (me.stunT <= 0 && visor.length) visor.forEach(v => v.fade = (v.fade || 1) - dt * 2), visor = visor.filter(v => v.fade > 0);
+    prevStun = rs.players.map(p => p.stunT);
 
+    // draw
+    ctx.clearRect(0, 0, W, H);
+    drawField(now, still);
+    for (let s = 1; s < rs.players.length; s++) drawRival(s, rs.players[s], now, still);
+    rs.balls.forEach(b => {
+      const a = seatPos(b.from), z = seatPos(b.to), t = b.prog;
+      const x = a.x + (z.x - a.x) * t, y = a.y + (z.y - a.y) * t - Math.sin(t * Math.PI) * 40 * K;
+      const r = (b.to === 0 ? 5 + t * 20 : 12 - t * 7) * K, col = COLORS[b.from % 4];
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(x, a.y + (z.y - a.y) * t + 8 * K, r, r * 0.3, 0, 0, 7); ctx.fill();
+      const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, 0, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(0.35, col); g.addColorStop(1, col);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, Math.max(3, r), 0, 7); ctx.fill();
+    });
+    drawCover(me);
+    drops = drops.filter(d => (d.t += dt) < d.life);
+    drops.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 420 * K * dt; ctx.fillStyle = d.col; ctx.globalAlpha = 1 - d.t / d.life; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; });
+    // screen-edge splats when I am hit
+    visor.forEach(v => blob(v.x, v.y, v.r, v.col, v.seed, 0.9 * (v.fade == null ? 1 : v.fade)));
+    if (me.stunT > 0) {
+      ctx.fillStyle = "rgba(244,63,94,0.18)"; ctx.fillRect(0, 0, W, H);
+      ctx.font = `400 ${Math.round(30 * K)}px Bungee, sans-serif`; ctx.textAlign = "center";
+      ctx.lineWidth = 6; ctx.strokeStyle = "#0b0d15"; ctx.strokeText("SPLATTED!", W / 2, H * 0.3);
+      ctx.fillStyle = "#FFF1F2"; ctx.fillText("SPLATTED!", W / 2, H * 0.3);
+    }
+
+    // HUD
+    const sec = Math.ceil(rs.timeLeft), clock = $("clockPill");
+    if (clock.textContent !== sec + "s") { clock.textContent = sec + "s"; clock.classList.toggle("low", sec <= 10); if (sec <= 10 && sec > 0 && sec < lastSec) sfx.tick(); lastSec = sec; }
+    const row = $("scoreRow");
+    if (row.children.length !== rs.players.length) row.innerHTML = rs.players.map((p, i) => `<div class="schip" style="border-color:${COLORS[i]}"><span>${p.name}</span><span class="pts" style="color:${COLORS[i]}">0</span></div>`).join("");
+    rs.players.forEach((p, i) => { const c = row.children[i], pts = c.querySelector(".pts"); if (pts.textContent !== String(p.score)) { pts.textContent = p.score; if (!still) { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); } } });
+    prevScore = rs.players.map(p => p.score);
     document.querySelectorAll(".tgt-btn").forEach(btn => {
-      const s = Number(btn.dataset.seat);
-      const pl = rs.players[s];
+      const pl = rs.players[Number(btn.dataset.seat)];
       btn.classList.toggle("peeking", !!(pl && pl.peeking && pl.stunT <= 0));
     });
 
-    if (rs.status === "over") {
-      const sorted = rs.players.slice().sort((a, b) => b.score - a.score);
-      $("endTitle").textContent = sorted[0].name + " Wins!";
-      $("endDesc").textContent = sorted.map((p, i) => `#${i + 1} ${p.name}: ${p.score}`).join(" · ");
+    if (rs.status === "over" && !ended) {
+      ended = true;
+      const sorted = rs.players.map((p, i) => ({ ...p, i })).sort((a, b) => b.score - a.score);
+      $("endTitle").textContent = sorted[0].name + (sorted[0].name === "You" ? " Win!" : " Wins!");
+      $("endDesc").innerHTML = sorted.map((p, n) => `<li style="border-color:${COLORS[p.i]};animation-delay:${200 + n * 130}ms"><span>#${n + 1} ${p.name}</span><span class="pts" style="color:${COLORS[p.i]}">${p.score}</span></li>`).join("");
       $("endOverlay").classList.add("show");
+      sfx.end();
     }
 
     requestAnimationFrame(loop);
