@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lora:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
 <style>
-/* Thorn & Bloom — Theme: Gilded Botanical (#1C1427 bg, #F9EFE6 text, #c34756 rose, #35234A secondary) */
+/* Thorn & Bloom — Theme: Gilded Botanical (#1C1427 aubergine, #F9EFE6 ivory, #E05263 rose, #35234A plum, gilt) */
 :root {
   --bg: #1C1427;
   --bg-deep: #120C1A;
@@ -17,12 +17,18 @@
   --card: #261B36;
   --ink: #F9EFE6;
   --mut: #C6B6D4;
-  --acc: #c34756;
-  --acc-hi: #EE6E7E;
+  --acc: #c34756;      /* buttons: darker rose so ivory text keeps contrast */
+  --acc-hi: #D4566A;
+  --rose: #E05263;     /* the rose itself */
   --gold: #DFB56A;
+  --gold-hi: #F6DFA0;
+  --gold-lo: #8E6526;
+  --leaf: #3F7D5A;
+  --glow: #7EE2A8;
   --line: #52396F;
-  --ok: #6AD2A3;
   --shadow: 0 12px 30px rgba(0, 0, 0, .5);
+  --gilt: linear-gradient(135deg, #8E6526, #F6DFA0 22%, #C9973F 45%, #FBE7B2 62%, #8E6526 82%, #DFB56A);
+  --damask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='84'%3E%3Cg fill='none' stroke='%23F6DFA0' stroke-opacity='.075' stroke-width='1.1'%3E%3Cpath d='M32 6c-6 8-14 11-14 21s8 14 14 22c6-8 14-12 14-22S38 14 32 6z'/%3E%3Cpath d='M32 20c-3 4-6 6-6 9s3 6 6 10c3-4 6-6 6-10s-3-5-6-9z'/%3E%3Cpath d='M32 49v10M26 60c2-3 4-3 6-1 2-2 4-2 6 1'/%3E%3Cpath d='M0 44c7 4 9 11 9 16S7 72 0 78M64 44c-7 4-9 11-9 16s2 12 9 18'/%3E%3Ccircle cx='32' cy='72' r='2'/%3E%3Ccircle cx='0' cy='14' r='3'/%3E%3Ccircle cx='64' cy='14' r='3'/%3E%3C/g%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
@@ -38,157 +44,63 @@ body {
   font: 500 16px/1.45 "Lora", Georgia, serif;
   overflow-x: hidden;
 }
-h1, h2, h3, .fatface {
-  font-family: "Abril Fatface", Georgia, serif;
-  font-weight: 400;
-  margin: 0;
-  letter-spacing: .02em;
-}
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--damask) 0 0 / 64px 84px; opacity: .55; }
+h1, h2, h3, .fatface { font-family: "Abril Fatface", Georgia, serif; font-weight: 400; margin: 0; letter-spacing: .02em; }
 button, input, select { font-family: inherit; }
 button {
-  min-height: 44px;
-  padding: 10px 18px;
-  border-radius: 12px;
-  border: 1.5px solid transparent;
-  background: var(--acc);
-  color: #FFF9F5;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform .12s ease, background .15s ease;
+  min-height: 44px; padding: 10px 18px; border-radius: 12px;
+  border: 1.5px solid transparent; background: var(--acc); color: #FFF9F5;
+  font-weight: 700; font-size: 15px; cursor: pointer; touch-action: manipulation;
+  transition: transform .12s ease, background .15s ease, filter .15s ease;
 }
 button:hover:not(:disabled) { background: var(--acc-hi); }
 button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { opacity: .4; cursor: not-allowed; }
-button.ghost {
-  background: rgba(53, 35, 74, .75);
-  color: var(--ink);
-  border-color: var(--line);
-}
+button.ghost { background: rgba(53, 35, 74, .75); color: var(--ink); border-color: var(--line); }
 button.ghost:hover:not(:disabled) { background: var(--sec); }
-button.gold { background: var(--gold); color: #1C1427; }
+button.gold { background: var(--gilt); color: #2A1A10; border-color: rgba(255, 240, 200, .5); text-shadow: 0 1px 0 rgba(255, 245, 220, .5); }
+button.gold:hover:not(:disabled) { background: var(--gilt); filter: brightness(1.08); }
 button.full { width: 100%; font-size: 16px; padding: 13px 20px; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
-}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 10px 14px;
-  background: rgba(18, 12, 26, .92);
-  backdrop-filter: blur(8px);
+  padding: 8px 12px; background: rgba(18, 12, 26, .94); backdrop-filter: blur(8px);
   border-bottom: 1.5px solid rgba(223, 181, 106, .35);
 }
 .back {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; padding: 0 12px;
-  border-radius: 10px; border: 1.5px solid var(--line);
-  background: rgba(53, 35, 74, .6); color: var(--ink);
-  text-decoration: none; font-weight: 700; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  border-radius: 22px 6px 22px 6px; border: 1.5px solid rgba(223, 181, 106, .55);
+  background: rgba(53, 35, 74, .6); color: var(--gold-hi); text-decoration: none; font-weight: 700; font-size: 14px; font-style: italic;
 }
+.back svg { flex: none; }
 .pill {
-  display: inline-flex; align-items: center;
-  padding: 5px 12px; border-radius: 999px;
-  background: var(--sec); border: 1px solid rgba(223, 181, 106, .55);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 5px 12px; border-radius: 999px; background: var(--sec); border: 1px solid rgba(223, 181, 106, .55);
   color: var(--gold); font-size: 12px; font-weight: 700;
 }
 .icon-row { display: flex; gap: 6px; }
 .icon-btn {
-  min-width: 44px; min-height: 44px; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 10px; background: rgba(53, 35, 74, .6); border: 1.5px solid var(--line);
-  color: var(--ink); font-size: 18px;
+  min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: rgba(53, 35, 74, .6); border: 1.5px solid rgba(223, 181, 106, .45); color: var(--gold-hi); font-size: 18px;
 }
 
-main { max-width: 560px; margin: 0 auto; padding: 16px 14px 48px; }
-.hero { text-align: center; padding: 12px 6px 8px; }
-.hero h1 { font-size: clamp(32px, 8.5vw, 44px); color: var(--ink); }
-.hero h1 span { color: var(--acc); }
+main { max-width: 560px; margin: 0 auto; padding: 14px 12px 48px; }
+.hero { text-align: center; padding: 10px 6px 8px; }
+.hero-coins { display: flex; justify-content: center; gap: 14px; margin-bottom: 8px; }
+.hero-coins .coin { width: 70px; height: 70px; }
+.hero-coins .coin:first-child { transform: rotate(-8deg); }
+.hero-coins .coin:last-child { transform: rotate(8deg); }
+.hero h1 { font-size: clamp(34px, 9vw, 46px); color: var(--ink); text-shadow: 0 2px 0 #000; }
+.hero h1 span { color: var(--rose); }
 .hero p { color: var(--mut); margin: 8px auto 12px; max-width: 420px; font-style: italic; }
 
 .card {
-  background: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: var(--shadow);
-  margin-bottom: 14px;
+  position: relative; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+  padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
 }
-.gate { text-align: center; padding: 26px 18px; border-color: var(--gold); }
-.gate h2 { font-size: 30px; color: var(--acc); margin: 4px 0 8px; }
-
-/* Coaster Buttons */
-.coaster-row {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 14px 0;
-}
-.coaster-btn {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid var(--gold);
-  background: radial-gradient(circle at 35% 30%, #442C60, #231633);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .4);
-}
-.coaster-btn.rose { border-color: var(--acc); }
-.coaster-btn.skull { border-color: var(--gold); }
-
-/* Table Mats Grid */
-.mats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin: 10px 0;
-}
-.mat-card {
-  background: var(--bg-deep);
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
-  padding: 12px;
-  text-align: center;
-}
-.mat-card.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(223, 181, 106, .2); }
-.mat-card.out { opacity: .42; }
-.mat-card.flippable {
-  width: 100%;
-  cursor: pointer;
-  border: 2px solid var(--acc);
-  background: rgba(224, 82, 99, .14);
-  color: var(--ink);
-}
-.stack-dots { display: flex; justify-content: center; gap: 5px; margin: 8px 0 4px; flex-wrap: wrap; }
-.dot {
-  width: 24px; height: 24px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 13px; border: 1.5px solid var(--gold);
-  background: var(--sec);
-}
-.dot.rose { background: var(--acc); border-color: #FFF9F5; }
-.dot.skull { background: #1C1427; border-color: var(--gold); }
-
-.bid-stepper {
-  display: flex; align-items: center; justify-content: center; gap: 16px;
-  margin: 12px 0 14px;
-}
-.bid-num {
-  font-family: "Abril Fatface", Georgia, serif;
-  font-size: 40px; color: var(--gold); min-width: 56px; text-align: center;
-}
-
+.card h2 { font-size: 22px; }
 .small { font-size: 13px; }
 .muted { color: var(--mut); }
 .center { text-align: center; }
@@ -196,55 +108,242 @@ main { max-width: 560px; margin: 0 auto; padding: 16px 14px 48px; }
 .stepper b { font-family: "Abril Fatface", serif; font-size: 24px; min-width: 28px; text-align: center; color: var(--gold); }
 .name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .badge-num {
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--sec); border: 1px solid var(--gold); color: var(--gold);
+  width: 28px; height: 28px; border-radius: 50%; background: var(--sec); border: 1px solid var(--gold); color: var(--gold);
   font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 input[type="text"], select {
-  width: 100%; min-height: 44px; padding: 9px 12px;
-  border-radius: 10px; border: 1.5px solid var(--line);
+  width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line);
   background: var(--bg-deep); color: var(--ink); font-size: 16px;
 }
 label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .08em; }
+.eyebrow { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .16em; margin: 0 0 2px; }
 
 .err {
-  display: none; padding: 10px 14px; border-radius: 10px;
-  background: rgba(224, 82, 99, .2); border: 1.5px solid var(--acc); color: #FFD8DD;
-  font-size: 14px; font-weight: 700; margin-bottom: 12px;
+  display: none; padding: 10px 14px; border-radius: 10px; background: rgba(224, 82, 99, .2); border: 1.5px solid var(--acc);
+  color: #FFD8DD; font-size: 14px; font-weight: 700; margin-bottom: 12px;
 }
 .err.show { display: block; }
-.fixbar {
-  background: var(--bg-deep); border: 1.5px dashed var(--gold); border-radius: 12px;
-  padding: 10px 12px; margin-bottom: 14px;
-}
+.fixbar { background: var(--bg-deep); border: 1.5px dashed var(--gold); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
 .fixbar-title { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
 .fix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.fix-pills button { min-height: 36px; padding: 5px 12px; font-size: 13px; }
+.fix-pills button { min-height: 44px; padding: 5px 12px; font-size: 13px; }
 .fix-pills button.active { background: var(--gold); color: #1C1427; }
 
-.sheet-bg {
-  position: fixed; inset: 0; z-index: 40;
-  background: rgba(12, 8, 18, .8);
-  display: none; align-items: flex-end; justify-content: center; padding: 12px;
+/* ---- gilded coasters ---- */
+.coin { display: block; width: 52px; height: 52px; border-radius: 50%; }
+.coin svg { display: block; width: 100%; height: 100%; }
+
+/* ---- the parlour table: damask velvet, gilt edge, vines ---- */
+.parlour {
+  position: relative; margin: 0 0 14px; padding: 18px 12px 14px; border-radius: 22px;
+  border: 3px solid transparent;
+  background:
+    var(--damask) 0 0 / 64px 84px padding-box,
+    radial-gradient(120% 90% at 50% 0%, #4A2A57, #2C1838 55%, #1E1029) padding-box,
+    var(--gilt) border-box;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, .55), var(--shadow);
 }
+.parlour::before { content: ""; position: absolute; inset: 0; border-radius: 19px; pointer-events: none;
+  background: radial-gradient(90% 60% at 50% 45%, transparent 55%, rgba(10, 5, 14, .45)); }
+.parlour > .vine { position: absolute; width: 58px; height: 58px; pointer-events: none; z-index: 2; }
+.vine.tl { left: -6px; top: -6px; }
+.vine.tr { right: -6px; top: -6px; transform: scaleX(-1); }
+.vine.bl { left: -6px; bottom: -6px; transform: scaleY(-1); }
+.vine.br { right: -6px; bottom: -6px; transform: scale(-1, -1); }
+.parlour-head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 22px 10px 30px; }
+.parlour-head h3 { font-size: 16px; color: var(--gold-hi); }
+.parlour-head span { font-size: 12px; color: var(--mut); font-style: italic; }
+
+.mats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; --d: 50px; --l: 24px; }
+.mats.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; --d: 42px; --l: 20px; }
+.mat {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 6px 8px; border-radius: 16px; text-align: center; color: var(--ink); width: 100%; min-width: 0;
+  background: radial-gradient(70% 55% at 50% 38%, rgba(63, 125, 90, .28), rgba(18, 12, 26, .55) 70%);
+  border: 1.5px solid rgba(223, 181, 106, .28); font-weight: 500; font-size: 13px;
+  transition: opacity .5s ease, filter .5s ease, box-shadow .3s ease, border-color .3s ease;
+}
+button.mat { cursor: pointer; min-height: 44px; }
+button.mat:hover:not(:disabled) { background: radial-gradient(70% 55% at 50% 38%, rgba(224, 82, 99, .3), rgba(18, 12, 26, .55) 70%); }
+.mat.turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(223, 181, 106, .25), 0 0 18px rgba(223, 181, 106, .22); }
+.mat.flippable { border: 2px solid var(--rose); box-shadow: 0 0 0 3px rgba(224, 82, 99, .18), 0 0 20px rgba(224, 82, 99, .3); animation: beckon 1.8s ease-in-out infinite; }
+@keyframes beckon { 50% { box-shadow: 0 0 0 5px rgba(224, 82, 99, .1), 0 0 28px rgba(224, 82, 99, .45); } }
+.mat.passed { opacity: .5; filter: saturate(.4); }
+.mat.passed.fresh { animation: dimdown .6s ease both; }
+@keyframes dimdown { from { opacity: 1; filter: none; } to { opacity: .5; filter: saturate(.4); } }
+.mat.out { opacity: .35; filter: grayscale(.85); }
+.mat.won { border-color: var(--glow); box-shadow: 0 0 0 2px rgba(126, 226, 168, .35), 0 0 26px rgba(126, 226, 168, .45); }
+.mat.stung { border-color: var(--rose); box-shadow: 0 0 0 2px rgba(224, 82, 99, .35), 0 0 24px rgba(224, 82, 99, .4); }
+.cloth { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: calc(var(--d) + 26px); width: 100%; }
+.stack { position: relative; flex: none; width: calc(var(--d) + 4px); height: calc(var(--d) + 22px); }
+.stack .disc {
+  position: absolute; left: calc(var(--x, 0) * 1px + 1px); bottom: calc(var(--k) * 6px); width: var(--d); height: var(--d);
+  border-radius: 50%; box-shadow: 0 3px 0 #5E3F17, 0 5px 7px rgba(0, 0, 0, .55);
+}
+.stack .disc .coin { width: 100%; height: 100%; }
+.stack .disc.up { box-shadow: 0 3px 0 #5E3F17, 0 0 22px 4px rgba(126, 226, 168, .55); animation: coinin .9s cubic-bezier(.3, 1.3, .5, 1) .3s both; }
+.stack .empty-ring { position: absolute; left: 1px; bottom: 0; width: var(--d); height: var(--d); border-radius: 50%; border: 1.5px dashed rgba(223, 181, 106, .35); }
+.stack .count { position: absolute; right: -6px; top: 0; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: var(--bg-deep); border: 1px solid var(--gold); color: var(--gold-hi); font-size: 11px; font-weight: 700; line-height: 18px; }
+.laid { display: flex; flex-direction: column-reverse; flex-wrap: wrap-reverse; align-content: flex-start; gap: 2px; height: calc(var(--d) + 4px); }
+.laid .coin { width: var(--l); height: var(--l); box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.laid .coin.pop { animation: laidpop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes laidpop { from { transform: scale(0); } }
+.plate {
+  max-width: 100%; padding: 2px 10px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(246, 223, 160, .16), rgba(142, 101, 38, .18)); border: 1px solid rgba(223, 181, 106, .45);
+  font-family: "Abril Fatface", Georgia, serif; font-size: 14px; letter-spacing: .03em; color: var(--ink);
+}
+.meta { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; min-height: 16px; }
+.pts { display: inline-flex; gap: 2px; }
+.pts i { width: 13px; height: 13px; border-radius: 50%; border: 1px dashed rgba(223, 181, 106, .55); }
+.pts i.on { border: none; background: radial-gradient(circle at 40% 38%, #F28A98 0 22%, var(--rose) 23% 55%, #8E1F35 56% 70%, var(--gold) 71%); }
+.pips { display: inline-flex; gap: 2px; }
+.pips i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.pips i.gone { background: none; border: 1px solid rgba(223, 181, 106, .4); }
+.tag { font-size: 11px; font-weight: 700; color: var(--gold-hi); font-style: italic; min-height: 15px; line-height: 15px; }
+.tag.call { color: var(--rose); font-style: normal; text-transform: uppercase; letter-spacing: .08em; }
+.mat.won .tag { color: var(--glow); }
+.mat.stung .tag { color: #FF9AA8; }
+
+/* ---- the hand ---- */
+.hand { display: flex; justify-content: center; gap: 22px; margin: 14px 0 8px; }
+.coaster-btn {
+  position: relative; width: 104px; height: 104px; padding: 0; border-radius: 50%; background: none; border: none;
+  box-shadow: 0 5px 0 #5E3F17, 0 10px 18px rgba(0, 0, 0, .55); transition: transform .15s ease, box-shadow .15s ease;
+}
+.coaster-btn:hover:not(:disabled) { background: none; transform: translateY(-3px); box-shadow: 0 8px 0 #5E3F17, 0 14px 22px rgba(0, 0, 0, .55); }
+.coaster-btn .coin { width: 100%; height: 100%; }
+.coaster-btn .cnt { position: absolute; right: -6px; bottom: -2px; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 15px;
+  background: var(--bg-deep); border: 1.5px solid var(--gold); color: var(--gold-hi); font-size: 14px; line-height: 27px; }
+.coaster-btn .lbl { position: absolute; left: 0; right: 0; bottom: -26px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.hand + .mine, .hand-gap { margin-top: 32px; }
+.mine { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--mut); font-style: italic; }
+.mine .coin { width: 24px; height: 24px; }
+.or { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; color: var(--mut); font-size: 13px; font-style: italic; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(223, 181, 106, .5), transparent); }
+
+/* ---- the bid plaque ---- */
+.plaque-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 14px; }
+.arrow {
+  width: 52px; height: 52px; padding: 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4A2F63, #22152F);
+  border: 2px solid var(--gold); color: var(--gold-hi); display: inline-flex; align-items: center; justify-content: center;
+}
+.arrow:hover:not(:disabled) { background: radial-gradient(circle at 40% 35%, #5A3A76, #2A1A3A); }
+.plaque {
+  position: relative; width: 132px; padding: 8px 10px 10px; text-align: center; border-radius: 10px 10px 14px 14px;
+  background: var(--gilt); color: #3A2410; box-shadow: inset 0 0 0 2px rgba(255, 245, 220, .35), inset 0 -6px 12px rgba(94, 63, 23, .35), 0 6px 0 #5E3F17, 0 10px 18px rgba(0, 0, 0, .5);
+  perspective: 400px;
+}
+.plaque::before { content: ""; position: absolute; inset: 5px; border-radius: 6px 6px 10px 10px; border: 1px solid rgba(94, 63, 23, .55); pointer-events: none; }
+.plaque .pl-label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.plaque .pl-num { display: block; font-family: "Abril Fatface", Georgia, serif; font-size: 50px; line-height: 1.02;
+  color: #3A2410; text-shadow: 0 1px 0 rgba(255, 245, 220, .7), 0 -1px 0 rgba(60, 35, 10, .6); }
+.plaque .pl-of { display: block; font-size: 11px; font-style: italic; }
+.flipnum { animation: flipnum .42s ease both; transform-origin: 50% 50%; }
+@keyframes flipnum { 0% { transform: rotateX(90deg); opacity: .2; } 60% { transform: rotateX(-14deg); opacity: 1; } 100% { transform: none; } }
+.standing { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.standing .plaque { width: auto; min-width: 74px; padding: 5px 10px 7px; }
+.standing .pl-num { font-size: 32px; }
+.standing p { margin: 0; text-align: left; font-size: 14px; color: var(--mut); }
+.standing p b { color: var(--ink); }
+
+/* ---- the flip ---- */
+.slots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.slot { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed rgba(223, 181, 106, .55); display: inline-flex; }
+.slot .coin { width: 100%; height: 100%; }
+.slot.on { border: none; box-shadow: 0 0 10px rgba(126, 226, 168, .55); }
+.slot.on.pop { animation: slotpop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes slotpop { from { transform: scale(0) rotate(-90deg); } }
+.slot.thorn { border: none; box-shadow: 0 0 12px rgba(224, 82, 99, .7); }
+.flip-count { font-family: "Abril Fatface", serif; font-size: 15px; color: var(--gold-hi); }
+
+.flyer { position: fixed; z-index: 70; pointer-events: none; perspective: 700px; }
+.flyer .c3 { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.flyer .fc { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 4px 0 #5E3F17, 0 10px 20px rgba(0, 0, 0, .6); }
+.flyer .fc .coin { width: 100%; height: 100%; }
+.flyer .fc.front { transform: rotateY(180deg); }
+.flyer.bloom .fc.front { box-shadow: 0 0 0 3px rgba(126, 226, 168, .6), 0 0 34px 8px rgba(126, 226, 168, .55); }
+.flyer.prick .fc.front { box-shadow: 0 0 0 3px rgba(224, 82, 99, .7), 0 0 34px 10px rgba(224, 82, 99, .6); }
+.shroud { position: fixed; inset: 0; z-index: 65; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18vh;
+  background: radial-gradient(60% 45% at 50% 42%, rgba(120, 10, 30, .55), rgba(6, 2, 8, .88) 70%); animation: shroud 1.4s ease both; }
+@keyframes shroud { 0% { opacity: 0; } 18% { opacity: 1; } 34% { background-color: rgba(160, 20, 40, .3); } 100% { opacity: 1; } }
+.shroud b { font-family: "Abril Fatface", Georgia, serif; font-weight: 400; font-size: clamp(44px, 14vw, 72px); color: var(--rose);
+  text-shadow: 0 0 22px rgba(224, 82, 99, .7), 0 3px 0 #2A0710; animation: pricked .5s cubic-bezier(.3, 1.6, .5, 1) .15s both; }
+@keyframes pricked { from { transform: scale(2.2) rotate(-8deg); opacity: 0; } }
+.shake { animation: shake .45s ease; }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.lost { position: fixed; z-index: 70; pointer-events: none; font-family: "Abril Fatface", serif; font-size: 22px; color: #FF9AA8; text-shadow: 0 2px 0 #000; }
+
+/* ---- reveal + finale ---- */
+.reveal { text-align: center; padding-top: 20px; }
+.reveal.ok { border-color: rgba(126, 226, 168, .6); }
+.reveal.bad { border-color: var(--rose); }
+.big-coin { width: 118px; height: 118px; margin: 0 auto 10px; border-radius: 50%; perspective: 600px; }
+.big-coin .coin { width: 100%; height: 100%; box-shadow: 0 6px 0 #5E3F17, 0 14px 26px rgba(0, 0, 0, .6); }
+.reveal.ok .big-coin .coin { box-shadow: 0 6px 0 #5E3F17, 0 0 40px 8px rgba(126, 226, 168, .45); }
+.reveal.bad .big-coin .coin { box-shadow: 0 6px 0 #5E3F17, 0 0 40px 8px rgba(224, 82, 99, .5); }
+.big-coin .coin { animation: coinin .9s cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes coinin { from { transform: rotateY(180deg) scale(.6); opacity: 0; } 40% { opacity: 1; } }
+.reveal h2 { font-size: 32px; }
+.reveal.ok h2 { color: var(--glow); }
+.reveal.bad h2 { color: var(--rose); }
+.tally { display: inline-flex; align-items: center; gap: 10px; margin: 6px auto 14px; padding: 8px 14px; border-radius: 12px; background: rgba(18, 12, 26, .6); border: 1px solid rgba(223, 181, 106, .4); }
+.tally .pts i { width: 18px; height: 18px; }
+.wreath { width: 150px; height: 110px; margin: 0 auto; display: block; }
+.over-title { font-size: 34px; color: var(--gold-hi); text-shadow: 0 2px 0 #000; }
+.standings { list-style: none; padding: 0; margin: 14px 0; text-align: left; }
+.standings li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid rgba(82, 57, 111, .8); }
+.standings li:first-child { background: linear-gradient(90deg, rgba(223, 181, 106, .18), transparent); border-radius: 10px; }
+.standings .nm { flex: 1; font-family: "Abril Fatface", serif; font-size: 17px; }
+.standings .out { color: var(--mut); font-style: italic; font-size: 12px; }
+.petal { position: fixed; top: -30px; z-index: 80; pointer-events: none; width: 14px; height: 10px; border-radius: 80% 0 80% 0;
+  background: radial-gradient(circle at 30% 30%, #F7A7B2, var(--rose) 60%, #9B2740); animation: fall linear both; }
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
+
+/* ---- the gate ---- */
+.gate { text-align: center; padding: 26px 18px; border: 3px solid transparent;
+  background: radial-gradient(90% 70% at 50% 0%, #3B2550, #241733) padding-box, var(--gilt) border-box; }
+.gate .seal { width: 84px; height: 84px; margin: 0 auto 10px; }
+.gate .seal .coin { width: 100%; height: 100%; box-shadow: 0 5px 0 #5E3F17, 0 10px 18px rgba(0, 0, 0, .5); }
+.gate h2 { font-size: 32px; color: var(--rose); margin: 4px 0 8px; }
+.gate .last { font-size: 13px; color: var(--gold-hi); font-style: italic; margin: 0 0 12px; }
+
+/* ---- sheets ---- */
+.sheet-bg { position: fixed; inset: 0; z-index: 90; background: rgba(12, 8, 18, .8); display: none; align-items: flex-end; justify-content: center; padding: 12px; }
 .sheet-bg.open { display: flex; }
-.sheet {
-  width: 100%; max-width: 520px; max-height: 85dvh; overflow-y: auto;
-  background: var(--card); border: 1.5px solid var(--gold); border-radius: 18px;
-  padding: 20px; box-shadow: var(--shadow);
-}
-.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.sheet { width: 100%; max-width: 520px; max-height: 85dvh; overflow-y: auto; border-radius: 18px; padding: 20px; box-shadow: var(--shadow);
+  border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--gilt) border-box; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+.sheet-head h2 { font-size: 22px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.setting-row button { min-width: 74px; }
+
+.screen-enter { animation: enter .28s cubic-bezier(.2, .8, .3, 1) backwards; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadein { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="tbGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6DFA0"/><stop offset=".3" stop-color="#C9973F"/><stop offset=".55" stop-color="#FBE7B2"/><stop offset=".8" stop-color="#9C7330"/><stop offset="1" stop-color="#E9C77E"/>
+    </linearGradient>
+    <radialGradient id="tbFaceRose" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#5A2038"/><stop offset="1" stop-color="#2A0F1E"/></radialGradient>
+    <radialGradient id="tbFaceSkull" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#2A1D36"/><stop offset="1" stop-color="#0E0814"/></radialGradient>
+    <radialGradient id="tbFaceBack" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#4C3266"/><stop offset="1" stop-color="#25163A"/></radialGradient>
+  </defs>
+</svg>
 <header class="topbar">
-  <a class="back" href="../../">← Games</a>
+  <a class="back" href="../../"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="13" cy="8" r="1.6" fill="currentColor"/></svg>Games</a>
   <span class="pill" id="phasePill">Gilded Botanical</span>
   <div class="icon-row">
     <button class="icon-btn" id="btnHelp" aria-label="How to play" title="How to play">?</button>
@@ -265,10 +364,10 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       <button class="ghost" data-close="helpSheet">Close</button>
     </div>
     <ol style="padding-left:20px;margin:0;color:var(--mut)">
-      <li style="margin-bottom:8px"><strong style="color:var(--ink)">Your Coasters:</strong> Everyone holds 3 Roses 🌹 and 1 Skull 💀. Start each round by placing 1 coaster face down on your mat.</li>
+      <li style="margin-bottom:8px"><strong style="color:var(--ink)">Your Coasters:</strong> Everyone holds 3 Roses and 1 Skull. Start each round by placing 1 coaster face down on your mat.</li>
       <li style="margin-bottom:8px"><strong style="color:var(--ink)">Place or Bid:</strong> On your turn, either add another coaster face down to your stack OR open the bidding by naming how many coasters you can flip without hitting a Skull.</li>
       <li style="margin-bottom:8px"><strong style="color:var(--ink)">Raise or Pass:</strong> Once bidding starts, raise higher or pass. The highest bidder becomes the Challenger.</li>
-      <li><strong style="color:var(--ink)">Flip to Win:</strong> Flip your own stack first, then pick rivals' mats! Flip all Roses to earn 1 Point (2 wins!). Hit a Skull and lose 1 coaster forever.</li>
+      <li><strong style="color:var(--ink)">Flip to Win:</strong> Flip your own stack first, then pick rivals' mats! Flip all Roses to earn 1 Point. Hit a Skull and lose 1 coaster forever.</li>
     </ol>
   </div>
 </div>
@@ -279,14 +378,10 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       <h2 id="settingsTitle">Settings</h2>
       <button class="ghost" data-close="settingsSheet">Close</button>
     </div>
-    <div class="setting-row">
-      <span>Parlor SFX</span>
-      <button class="ghost" id="btnToggleSfx">On</button>
-    </div>
-    <div class="setting-row" style="border-bottom:none">
-      <span>Restart Parlor</span>
-      <button class="ghost" id="btnRestart">New Game</button>
-    </div>
+    <div class="setting-row"><span>Parlor sounds</span><button class="ghost" id="btnToggleSfx">On</button></div>
+    <div class="setting-row"><span>Vibration</span><button class="ghost" id="btnToggleVibe">On</button></div>
+    <div class="setting-row"><span>Reduce motion</span><button class="ghost" id="btnToggleMotion">Off</button></div>
+    <div class="setting-row" style="border-bottom:none"><span>Restart Parlor</span><button class="ghost" id="btnRestart">New Game</button></div>
   </div>
 </div>
 
@@ -294,11 +389,14 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
   const SAVE_KEY = "pg_skull_v1";
+  const PREF_KEY = "partygames.skull.prefs.v1";
   const PHASES = ["seed", "place", "bid", "flip", "result", "over"];
+  const PILL = { seed: "Seeding", place: "Placing", bid: "Bidding", flip: "The Flip", result: "Reveal", over: "Finale" };
   const $app = document.getElementById("app");
   const $pill = document.getElementById("phasePill");
   const $err = document.getElementById("errBox");
@@ -311,54 +409,99 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
   let fixturePhase = "seed";
   let fixtureData = null;
   let gateFor = null;
+  let lastNote = "";
   let draftBid = 1;
+  let busy = false;
+  let lastScreen = "";
+  let chain = Promise.resolve();
   const roomMode = new URLSearchParams(location.search).has("room");
   const inGameRoom = () => roomMode && game && game.isRoom;
-  let sfxOn = true;
 
-  let actx = null;
-  function tone(freq, dur, type, vol) {
-    if (!sfxOn) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type || "sine";
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(vol || 0.1, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
-      o.connect(g); g.connect(actx.destination);
-      o.start(); o.stop(actx.currentTime + dur);
-    } catch (e) {}
+  /* ---- prefs: sound, vibration, reduced motion ---- */
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+  function syncPrefs() {
+    KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    document.getElementById("btnToggleSfx").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("btnToggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
+    document.getElementById("btnToggleMotion").textContent = prefs.reducedMotion ? "On" : "Off";
   }
+  syncPrefs();
+  const RM = () => KIT.reduced();
+
+  const T = KIT.tone, N = KIT.noise;
   const sfx = {
-    thump: () => tone(190, 0.08, "triangle", 0.14),
-    rose: () => { tone(587, 0.12, "sine", 0.12); setTimeout(() => tone(880, 0.2, "sine", 0.1), 90); },
-    skull: () => { tone(165, 0.22, "sawtooth", 0.1); setTimeout(() => tone(123, 0.3, "sawtooth", 0.1), 130); }
+    thump: () => { N(.09, .2, 500, 0, "lowpass", 90); T(150, .1, "sine", .12); },
+    slide: () => N(.22, .05, 2400, 0, "bandpass", 700),
+    chime: () => { T(880, .18, "sine", .07); T(1320, .22, "sine", .05, .06); },
+    lift: () => T(330, .3, "sine", .05, 0, 520),
+    rose: () => { T(587, .2, "sine", .1); T(880, .28, "sine", .09, .09); T(1175, .4, "sine", .06, .18); },
+    skull: () => { T(170, .5, "sawtooth", .09, 0, 70); T(116, .6, "square", .05, .08, 60); N(.5, .18, 900, 0, "lowpass", 60); },
+    pass: () => T(260, .18, "triangle", .06, 0, 180),
+    victory: () => [523, 659, 784, 1047].forEach((f, i) => T(f, .5, "sine", .08, i * .12)),
+    gate: () => T(440, .12, "triangle", .06)
   };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const pname = i => names[i] || ("Player " + (i + 1));
   function showErr(msg) { $err.textContent = msg || ""; $err.classList.toggle("show", !!msg); }
   function saveLocal() { if (!game) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
-  function coasterSvg(kind) {
-    if (kind === "rose") {
-      return `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="20" fill="#c34756" stroke="#DFB56A" stroke-width="2"/>
-        <path d="M24,12 C30,12 34,18 30,24 C34,30 28,36 24,34 C20,36 14,30 18,24 C14,18 18,12 24,12 Z" fill="#F9EFE6" opacity=".9"/>
-        <circle cx="24" cy="24" r="5" fill="#B82D3E"/>
-      </svg>`;
+  /* ---- coaster art: gilded rim; painted rose, engraved skull, botanical back ---- */
+  const THORNS = (() => {
+    let d = "";
+    for (let k = 0; k < 12; k++) {
+      const a = k / 12 * Math.PI * 2, b = a + .12, r1 = 16.2, r2 = 13.4;
+      const p = (r, t) => (24 + Math.cos(t) * r).toFixed(1) + " " + (24 + Math.sin(t) * r).toFixed(1);
+      d += "M" + p(r1, a - .1) + "L" + p(r2, b) + "L" + p(r1, a + .2) + "Z";
     }
-    return `<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="24" r="20" fill="#231633" stroke="#DFB56A" stroke-width="2"/>
-      <path d="M16,22 C16,15 32,15 32,22 C32,26 29,29 29,33 L19,33 C19,29 16,26 16,22 Z" fill="#F9EFE6"/>
-      <circle cx="20.5" cy="23" r="2.3" fill="#1C1427"/>
-      <circle cx="27.5" cy="23" r="2.3" fill="#1C1427"/>
-      <path d="M22,30 L22,33 M26,30 L26,33" stroke="#1C1427" stroke-width="1.5"/>
-    </svg>`;
+    return d;
+  })();
+  const RIM = `<circle cx="24" cy="24" r="23.4" fill="url(#tbGold)"/><circle cx="24" cy="24" r="23.4" fill="none" stroke="#6B4A1C" stroke-width=".8"/>`;
+  const RIM_IN = `<circle cx="24" cy="24" r="18.6" fill="none" stroke="url(#tbGold)" stroke-width=".7" opacity=".85"/>`;
+  const FACE = {
+    rose: `<circle cx="24" cy="24" r="20" fill="url(#tbFaceRose)"/>${RIM_IN}
+      <path d="M15.5 29.5c-4 3.5-3 8 1.5 8.5 1-4-.2-6.6-1.5-8.5z" fill="#3F7D5A"/><path d="M32.5 29.5c4 3.5 3 8-1.5 8.5-1-4 .2-6.6 1.5-8.5z" fill="#3F7D5A"/>
+      <path d="M16 31.5c1.5 2.2 1.4 4.6 1 6.5M32 31.5c-1.5 2.2-1.4 4.6-1 6.5" stroke="#DFB56A" stroke-width=".5" fill="none"/>
+      <circle cx="24" cy="23.5" r="10.4" fill="#A8283F"/>
+      <path d="M14.4 22.6c1.3-6.8 5-9.8 9.6-9.8s8.3 3 9.6 9.8c-3-3-6-4.1-9.6-4.1s-6.6 1.1-9.6 4.1z" fill="#E05263"/>
+      <path d="M14.6 25c1.2 6.3 4.8 9 9.4 9s8.2-2.7 9.4-9c-2.6 3.6-5.6 5.1-9.4 5.1s-6.8-1.5-9.4-5.1z" fill="#C93C55"/>
+      <path d="M18.6 22.6c1.4-3.2 3.2-4.6 5.4-4.6s4.1 1.4 5.4 4.6c-1.3 3.1-3.2 4.6-5.4 4.6s-4-1.5-5.4-4.6z" fill="#F28A98"/>
+      <path d="M21.4 22.4c.9-1.6 1.7-2.2 2.6-2.2s1.8.6 2.6 2.2c-.8 1.6-1.7 2.2-2.6 2.2s-1.7-.6-2.6-2.2z" fill="#8E1F35"/>
+      <path d="M22.6 22.3c.6.8 1.6.9 2.5.1" stroke="#F7B8C1" stroke-width=".6" fill="none"/>`,
+    skull: `<circle cx="24" cy="24" r="20" fill="url(#tbFaceSkull)"/>${RIM_IN}
+      <path d="${THORNS}" fill="#2E5E44"/><circle cx="24" cy="24" r="15.4" fill="none" stroke="#3F7D5A" stroke-width="1.3"/>
+      <g fill="none" stroke="url(#tbGold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.6 22.6c0-5.3 3.3-8.3 7.4-8.3s7.4 3 7.4 8.3c0 3-1.3 4.6-2.8 5.7v3.4h-9.2v-3.4c-1.5-1.1-2.8-2.7-2.8-5.7z"/>
+        <path d="M21.2 31.7v-2.2M24 31.7v-2.2M26.8 31.7v-2.2"/>
+      </g>
+      <path d="M18.8 22.8c0-1.6 1.1-2.5 2.4-2.5s2.1.9 2.1 2.2c0 1.5-1.2 2.4-2.4 2.4-1.2 0-2.1-.8-2.1-2.1zM29.2 22.8c0-1.6-1.1-2.5-2.4-2.5s-2.1.9-2.1 2.2c0 1.5 1.2 2.4 2.4 2.4 1.2 0 2.1-.8 2.1-2.1z" fill="#F6DFA0"/>
+      <path d="M19.8 22.9a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0zM25.8 22.9a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0z" fill="#0E0814"/>
+      <path d="M24 25.6l-1.1 2h2.2z" fill="#F6DFA0"/>`,
+    back: `<circle cx="24" cy="24" r="20" fill="url(#tbFaceBack)"/>${RIM_IN}
+      <g fill="none" stroke="url(#tbGold)" stroke-width=".9" opacity=".85">
+        <circle cx="24" cy="24" r="3.4"/>
+        <path d="M24 20.4c-2.4-3.4-2.4-6.8 0-10 2.4 3.2 2.4 6.6 0 10zM24 27.6c-2.4 3.4-2.4 6.8 0 10 2.4-3.2 2.4-6.6 0-10zM20.4 24c-3.4-2.4-6.8-2.4-10 0 3.2 2.4 6.6 2.4 10 0zM27.6 24c3.4-2.4 6.8-2.4 10 0-3.2 2.4-6.6 2.4-10 0z"/>
+        <path d="M26.5 21.5c2-2.6 4.4-3.6 7.2-3.2-.4 2.8-2.5 4.6-5.4 5M21.5 26.5c-2 2.6-4.4 3.6-7.2 3.2.4-2.8 2.5-4.6 5.4-5M21.5 21.5c-2.6-2-3.6-4.4-3.2-7.2 2.8.4 4.6 2.5 5 5.4M26.5 26.5c2.6 2 3.6 4.4 3.2 7.2-2.8-.4-4.6-2.5-5-5.4" opacity=".6"/>
+      </g>
+      <circle cx="24" cy="24" r="1.4" fill="#E05263"/>`
+  };
+  function coin(kind, extra) {
+    return `<span class="coin ${kind} ${extra || ""}"><svg viewBox="0 0 48 48" aria-hidden="true">${RIM}${FACE[kind]}</svg></span>`;
   }
+  const VINE = `<svg class="vine VCLS" viewBox="0 0 58 58" aria-hidden="true"><g fill="none" stroke="#DFB56A" stroke-width="1.6" stroke-linecap="round">
+    <path d="M4 54C6 30 16 14 46 6"/><path d="M12 32c6-2 10 0 12 4M22 18c4-4 9-4 12-1M8 44c-3-4-2-8 2-10"/></g>
+    <path d="M12 32c4 3 9 3 12 4-3-5-8-7-12-4zM22 18c3 3 8 2 12-1-4-3-9-3-12 1zM8 44c3-1 4-5 2-10-4 3-5 7-2 10z" fill="#3F7D5A"/>
+    <circle cx="47" cy="6" r="4.2" fill="#E05263"/><path d="M45 5c1-1.6 3-1.6 4 0" stroke="#F7B8C1" stroke-width=".9" fill="none"/><circle cx="4.5" cy="53.5" r="2.4" fill="#DFB56A"/></svg>`;
+  const vines = () => ["tl", "tr", "bl", "br"].map(c => VINE.replace("VCLS", c)).join("");
+  const ARROW_UP = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 14 11 6l7 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ARROW_DN = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 8l7 8 7-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function getActiveView() {
     if (fixtureMode) return fixtureData;
@@ -372,14 +515,141 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
     return pub;
   }
 
-  function handleEvents(events) {
-    (events || []).forEach(ev => {
-      if (ev.type === "coasterPlaced" || ev.type === "bidMade") sfx.thump();
-      if (ev.type === "coasterFlipped") ev.card === "skull" ? sfx.skull() : sfx.rose();
+  /* ---- motion ---- */
+  function petalShape(c, p) { c.beginPath(); c.ellipse(0, 0, p.s * 1.2, p.s * .62, 0, 0, Math.PI * 2); c.fill(); }
+  function petals(x, y, n) { KIT.burst(x, y, ["#E05263", "#F28A98", "#B8304A", "#F6DFA0", "#C93C55"], { count: n || 70, shape: petalShape }); }
+  function petalRain(n) {
+    if (RM()) return;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span"); p.className = "petal"; p.setAttribute("aria-hidden", "true");
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.setProperty("--dx", ((Math.random() - .5) * 160) + "px");
+      p.style.setProperty("--r", ((Math.random() - .5) * 900) + "deg");
+      p.style.animationDuration = (3.2 + Math.random() * 3) + "s";
+      p.style.animationDelay = (Math.random() * 2.4) + "s";
+      const s = .7 + Math.random() * .8; p.style.width = (14 * s) + "px"; p.style.height = (10 * s) + "px";
+      document.body.appendChild(p); setTimeout(() => p.remove(), 9000);
+    }
+  }
+  function stackTop(i) {
+    const st = $app.querySelector(`[data-stack="${i}"]`); if (!st) return null;
+    const d = st.querySelectorAll(".disc:not(.up)"); return { st, top: d[d.length - 1] || null, n: d.length };
+  }
+  function makeFlyer(r, frontKind, startBack) {
+    const f = document.createElement("div"); f.className = "flyer"; f.setAttribute("aria-hidden", "true");
+    f.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    f.innerHTML = `<div class="c3"><div class="fc back">${coin("back")}</div><div class="fc front">${coin(frontKind)}</div></div>`;
+    document.body.appendChild(f); return f;
+  }
+  const clearFx = () => document.querySelectorAll(".flyer,.shroud,.lost").forEach(e => e.remove());
+
+  // placing: the coaster leaves the hand face up, turns over and lands on the stack
+  async function animPlace(p, card) {
+    const s = stackTop(p); if (!s || RM()) return;
+    const d = s.st.querySelector(".empty-ring, .disc").getBoundingClientRect().width;
+    const sr = s.st.getBoundingClientRect();
+    const to = { left: sr.left + 1, top: sr.bottom - d - s.n * 6, width: d, height: d };
+    const btn = card && document.getElementById(card === "rose" ? "btnPlaceRose" : "btnPlaceSkull");
+    const from = btn ? btn.getBoundingClientRect() : { left: to.left, top: to.top - 90, width: d, height: d };
+    const f = makeFlyer(to, card || "rose");
+    const c3 = f.firstChild, k = from.width / d;
+    sfx.slide();
+    const a = f.animate([
+      { transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${k})`, opacity: btn ? 1 : 0 },
+      { transform: `translate(${(from.left - to.left) / 2}px,${(from.top - to.top) / 2 - 40}px) scale(${(k + 1) / 2 + .15})`, opacity: 1, offset: .5 },
+      { transform: "translate(0,0) scale(1)", opacity: 1 }
+    ], { duration: 560, easing: "cubic-bezier(.4,0,.3,1)", fill: "forwards" });
+    c3.animate([{ transform: `rotateY(${btn ? 180 : 0}deg)` }, { transform: "rotateY(0deg)" }], { duration: 560, easing: "ease-in-out", fill: "forwards" });
+    await a.finished; sfx.thump(); KIT.buzz(12);
+    f.animate([{ transform: "translate(0,0) scale(1)" }, { transform: "translate(0,2px) scale(1.04,.94)" }, { transform: "translate(0,0) scale(1)" }], { duration: 140 });
+    await wait(150);
+  }
+
+  // flipping: the top coaster lifts, rises to the middle, turns in 3D and blooms or pricks
+  async function animFlip(t, card) {
+    const s = stackTop(t); if (!s || !s.top || RM()) return;
+    const r = s.top.getBoundingClientRect(); s.top.style.visibility = "hidden";
+    const f = makeFlyer(r, card), c3 = f.firstChild;
+    const scale = Math.min(2.8, 130 / r.width);
+    const cx = innerWidth / 2 - (r.left + r.width / 2), cy = innerHeight * .42 - (r.top + r.height / 2);
+    sfx.lift();
+    const dur = 1150;
+    f.animate([
+      { transform: "translate(0,0) scale(1)" },
+      { transform: "translate(0,-26px) scale(1.25)", offset: .16 },
+      { transform: `translate(${cx}px,${cy}px) scale(${scale})`, offset: .48 },
+      { transform: `translate(${cx}px,${cy}px) scale(${scale})` }
+    ], { duration: dur, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    const spin = c3.animate([
+      { transform: "rotateY(0deg)" }, { transform: "rotateY(0deg)", offset: .46 },
+      { transform: "rotateY(200deg)", offset: .84 }, { transform: "rotateY(180deg)" }
+    ], { duration: dur, easing: "ease-in-out", fill: "forwards" });
+    await spin.finished;
+    const mx = innerWidth / 2, my = innerHeight * .42;
+    if (card === "rose") {
+      f.classList.add("bloom"); sfx.rose(); KIT.buzz(18); petals(mx, my, 60);
+      await wait(650);
+    } else {
+      f.classList.add("prick"); sfx.skull(); KIT.buzz([50, 60, 110]);
+      const sh = document.createElement("div"); sh.className = "shroud"; sh.innerHTML = "<b>Pricked!</b>"; document.body.appendChild(sh);
+      f.firstChild.classList.add("shake"); document.querySelector("main").classList.add("shake");
+      await wait(1400);
+      document.querySelector("main").classList.remove("shake");
+    }
+    await f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }).finished;
+  }
+
+  // after a render: the newest slot fills, passed mats dim, the plaque turns, the reveal blooms
+  function animPost(events, v) {
+    if (!events || !events.length) return;
+    events.forEach(ev => {
+      if (ev.type === "bidMade") {
+        sfx.chime(); KIT.buzz(10);
+        const n = document.getElementById("standNum"); if (n && !RM()) n.classList.add("flipnum");
+      }
+      if (ev.type === "playerPassed") {
+        sfx.pass();
+        const m = $app.querySelector(`[data-mat="${ev.player}"]`); if (m) m.classList.add("fresh");
+      }
+      if (ev.type === "coasterFlipped" && !RM()) {
+        const slot = $app.querySelectorAll(".slot.on"); if (slot.length) slot[slot.length - 1].classList.add("pop");
+        const laid = $app.querySelectorAll(`[data-mat="${ev.target}"] .laid .coin`); if (laid.length) laid[laid.length - 1].classList.add("pop");
+      }
+      if (ev.type === "challengeResolved") {
+        const hc = $app.querySelector(".big-coin");
+        const r = hc && hc.getBoundingClientRect();
+        if (ev.succeeded) { sfx.victory(); KIT.buzz([20, 40, 20]); if (r) setTimeout(() => petals(r.left + r.width / 2, r.top + r.height / 2, 90), 380); }
+        else {
+          const m = $app.querySelector(`[data-mat="${ev.challenger}"]`);
+          if (m && !RM()) {
+            const mr = m.getBoundingClientRect(), l = document.createElement("div"); l.className = "lost"; l.textContent = "−1";
+            l.style.left = (mr.left + mr.width / 2 - 12) + "px"; l.style.top = (mr.top + 20) + "px"; document.body.appendChild(l);
+            l.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-46px)", opacity: 0 }], { duration: 1500, easing: "ease-out", fill: "forwards" }).finished.then(() => l.remove());
+          }
+        }
+      }
+      if (ev.type === "gameOver") { sfx.victory(); petalRain(46); }
     });
   }
 
+  async function animPre(events) {
+    for (const ev of events || []) {
+      if (ev.type === "coasterPlaced") await animPlace(ev.player, ev.card);
+      if (ev.type === "coasterFlipped") await animFlip(ev.target, ev.card);
+    }
+  }
+
+  function noteFor(events) {
+    let note = "";
+    (events || []).forEach(ev => {
+      if (ev.type === "coasterPlaced") note = `${pname(ev.player)} laid a coaster face down.`;
+      if (ev.type === "bidMade") note = `${pname(ev.player)} bid ${ev.amount}.`;
+    });
+    return note;
+  }
+
   function doAct(p, action) {
+    if (busy) return;
     showErr("");
     if (inGameRoom()) { game.act(game.me, action); return; }
     if (fixtureMode) {
@@ -388,22 +658,28 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
       return;
     }
+    let events;
     try {
-      const prevPhase = game.view(null).phase;
-      const events = game.act(p, action);
-      saveLocal();
-      handleEvents(events);
-      const nextPub = game.view(null);
-      if ((nextPub.phase === "seed" || nextPub.phase === "place") &&
-          (nextPub.phase !== prevPhase || nextPub.turn !== p)) {
-        gateFor = typeof nextPub.turn === "number" ? nextPub.turn : 0;
-      } else {
-        gateFor = null;
-      }
-      render();
+      events = game.act(p, action) || [];
     } catch (e) {
       showErr(e && e.message ? e.message : "That move isn't allowed right now.");
+      return;
     }
+    saveLocal();
+    // the card placed is only known to the page that placed it
+    events.forEach(ev => { if (ev.type === "coasterPlaced" && ev.player === p && action.card) ev.card = action.card; });
+    busy = true;
+    chain = chain.then(async () => {
+      try { await animPre(events); } catch (e) {}
+      const nextPub = game.view(null);
+      // every move in seed/place hands the turn on, so the next secret screen sits behind a gate
+      gateFor = (nextPub.phase === "seed" || nextPub.phase === "place") ? (typeof nextPub.turn === "number" ? nextPub.turn : 0) : null;
+      lastNote = noteFor(events);
+      render();
+      clearFx();
+      busy = false;
+      animPost(events, getActiveView());
+    });
   }
 
   async function loadFixture(phase) {
@@ -415,6 +691,8 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       gateFor = (phase === "seed" || phase === "place") ? fixtureData.me : null;
       draftBid = Math.min(fixtureData.totalCoasters || 1, (fixtureData.highestBid || 0) + 1);
       render();
+      if (phase === "result" && fixtureData.outcome) animPost([{ type: "challengeResolved", challenger: fixtureData.outcome.challenger, succeeded: fixtureData.outcome.succeeded }]);
+      if (phase === "over") animPost([{ type: "gameOver", winner: fixtureData.winner }]);
     } catch (e) {
       showErr("Could not load fixture ./fixtures/" + phase + ".json (serve over HTTP).");
     }
@@ -440,7 +718,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
     const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "skull";
     $app.innerHTML = `
       <div class="hero">
-        <div style="display:flex;justify-content:center;gap:12px;margin-bottom:6px">${coasterSvg("rose")}${coasterSvg("skull")}</div>
+        <div class="hero-coins">${coin("rose")}${coin("back")}${coin("skull")}</div>
         <h1>Thorn <span>&amp;</span> Bloom</h1>
         <p>Three roses, one skull, and a velvet table full of nerve. Dare you call the bluff?</p>
       </div>
@@ -460,14 +738,14 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       </div>
       <div class="card">
         <h2>Table Stakes</h2>
-        <label class="fld" for="optWins">Wins Needed</label>
+        <label class="fld" for="optWins" style="margin-top:8px">Wins Needed</label>
         <select id="optWins">
           <option value="2" ${options.targetWins === 2 ? "selected" : ""}>2 Rose Victories (Classic)</option>
           <option value="3" ${options.targetWins === 3 ? "selected" : ""}>3 Rose Victories (Long)</option>
         </select>
       </div>
       ${hasEngine
-        ? `<button class="full" id="btnStart">Deal Coasters</button>`
+        ? `<button class="full gold" id="btnStart">Deal Coasters</button>`
         : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from contract fixtures.</p>`}
     `;
@@ -481,7 +759,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
     if (startBtn) startBtn.onclick = () => {
       try {
         game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
-        saveLocal(); gateFor = 0; sfx.rose(); render();
+        saveLocal(); gateFor = 0; lastNote = ""; sfx.chime(); render();
       } catch (e) { showErr(e.message); }
     };
     const prevBtn = document.getElementById("btnPreview");
@@ -489,52 +767,105 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
   }
 
   function renderGate(idx, subtitle) {
-    const who = names[idx] || ("Player " + (idx + 1));
+    const who = pname(idx);
     $pill.textContent = "Pass Coasters";
     $app.innerHTML = `
       <div class="card gate">
-        <p class="small" style="text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin:0">Pass the phone to</p>
+        <div class="seal">${coin("back")}</div>
+        <p class="eyebrow">Pass the phone to</p>
         <h2>${esc(who)}</h2>
+        ${lastNote ? `<p class="last">${esc(lastNote)}</p>` : ""}
         <p class="muted">${esc(subtitle)}</p>
-        <button class="full" id="btnUnlock">I'm ${esc(who)} — View My Hand</button>
+        <button class="full gold" id="btnUnlock">I'm ${esc(who)}: show my coasters</button>
       </div>`;
-    document.getElementById("btnUnlock").onclick = () => { gateFor = null; sfx.thump(); render(); };
+    document.getElementById("btnUnlock").onclick = () => { if (busy) return; gateFor = null; sfx.gate(); render(); };
   }
 
-  function renderMats(v, interactiveFlip) {
-    const pname = i => names[i] || ("Player " + (i + 1));
+  function matsHtml(v, interactiveFlip) {
+    const n = (v.stacks || []).length;
+    const ph = v.phase;
     const challenger = v.highestBidder;
     const mustFlipOwn = interactiveFlip && challenger != null && v.stacks[challenger] && v.stacks[challenger].unflipped > 0;
-    return `
-      <div class="mats-grid">
-        ${(v.stacks || []).map((st, i) => {
-          const out = v.eliminated && v.eliminated[i];
-          const canFlip = interactiveFlip && !out && st.unflipped > 0 && (!mustFlipOwn || i === challenger);
-          const dots = [
-            ...(st.revealed || []).map(c => `<span class="dot ${c}">${c === "rose" ? "🌹" : "💀"}</span>`),
-            ...Array.from({ length: st.unflipped || 0 }, () => `<span class="dot">✦</span>`)
-          ].join("");
-          const inner = `
-            <div><strong>${esc(pname(i))}</strong> ${v.points && v.points[i] ? `<span style="color:var(--gold)">${"★".repeat(v.points[i])}</span>` : ""}</div>
-            <div class="small muted">${out ? "Eliminated" : `${st.count} on mat · ${(v.coastersLeft && v.coastersLeft[i]) || 0} total`}</div>
-            <div class="stack-dots">${dots || '<span class="small muted">Empty</span>'}</div>
-            ${canFlip ? `<div class="small" style="color:var(--gold);font-weight:700;margin-top:4px">${i === challenger ? "Tap to flip yours first" : "Tap to flip"}</div>` : ""}
-          `;
-          if (canFlip) return `<button class="mat-card flippable" data-flip="${i}">${inner}</button>`;
-          return `<div class="mat-card ${i === v.turn ? "active" : ""} ${out ? "out" : ""}">${inner}</div>`;
-        }).join("")}
+    const target = (v.options && v.options.targetWins) || options.targetWins || 2;
+    const out = v.outcome || null;
+    return `<div class="mats ${n >= 5 ? "c3" : ""}">${(v.stacks || []).map((st, i) => {
+      const gone = v.eliminated && v.eliminated[i];
+      const canFlip = interactiveFlip && !gone && st.unflipped > 0 && (!mustFlipOwn || i === challenger);
+      const passed = !gone && (ph === "bid" || ph === "flip") && v.passed && v.passed[i];
+      const isTurn = !gone && (ph === "place" || ph === "bid") && v.turn === i;
+      const won = out && out.succeeded && out.challenger === i && (ph === "result" || ph === "over");
+      const stung = out && !out.succeeded && (ph === "result" || ph === "over") && (out.challenger === i || out.hitSkullOwner === i);
+      const cls = ["mat", canFlip && "flippable", passed && "passed", isTurn && "turn", gone && "out", won && "won", stung && "stung"].filter(Boolean).join(" ");
+      const discs = Array.from({ length: st.unflipped || 0 }, (_, k) => `<span class="disc" style="--k:${k};--x:${k % 2 ? 3 : 0}">${coin("back")}</span>`).join("");
+      const laid = (st.revealed || []).map(c => coin(c)).join("");
+      const pts = Array.from({ length: target }, (_, k) => `<i class="${v.points && v.points[i] > k ? "on" : ""}"></i>`).join("");
+      const left = (v.coastersLeft && v.coastersLeft[i]) || 0;
+      const pips = Array.from({ length: 4 }, (_, k) => `<i class="${k < left ? "" : "gone"}"></i>`).join("");
+      let tag = "";
+      if (gone) tag = "Wilted";
+      else if (canFlip) tag = `<span class="call">${i === challenger ? "Flip yours" : "Flip"}</span>`;
+      else if (won) tag = "Rose victory";
+      else if (stung && out.challenger === i) tag = "Lost a coaster";
+      else if (stung) tag = "Their skull";
+      else if ((ph === "bid" || ph === "flip") && challenger === i) tag = `Bid ${v.highestBid}`;
+      else if (passed) tag = "Passed";
+      else if (isTurn) tag = ph === "bid" ? "Deciding" : "Their turn";
+      const label = `${pname(i)}: ${st.unflipped || 0} face down${(st.revealed || []).length ? ", " + st.revealed.join(" and ") + " shown" : ""}, ${(v.points && v.points[i]) || 0} of ${target} points, ${left} coasters owned`;
+      const inner = `
+        <div class="cloth">
+          <div class="stack" data-stack="${i}">${discs || (won ? `<span class="disc up" style="--k:0">${coin("rose")}</span>` : `<span class="empty-ring"></span>`)}${st.unflipped > 1 ? `<span class="count">${st.unflipped}</span>` : ""}</div>
+          ${laid ? `<div class="laid">${laid}</div>` : ""}
+        </div>
+        <div class="plate">${esc(pname(i))}</div>
+        <div class="meta"><span class="pts">${pts}</span><span class="pips">${pips}</span></div>
+        <div class="tag">${tag}</div>`;
+      if (canFlip) return `<button class="${cls}" data-mat="${i}" data-flip="${i}" aria-label="Flip the top coaster. ${esc(label)}">${inner}</button>`;
+      return `<div class="${cls}" data-mat="${i}" role="group" aria-label="${esc(label)}">${inner}</div>`;
+    }).join("")}</div>`;
+  }
+
+  function parlour(v, interactiveFlip, title) {
+    return `<section class="parlour">${vines()}
+      <div class="parlour-head"><h3>${esc(title || "The Table")}</h3><span>${v.totalCoasters || 0} coasters down</span></div>
+      ${matsHtml(v, interactiveFlip)}</section>`;
+  }
+
+  function plaqueHtml(max, label) {
+    return `<div class="plaque-row">
+        <button class="arrow" id="decBid" aria-label="Lower the bid">${ARROW_DN}</button>
+        <div class="plaque" aria-live="polite"><span class="pl-label">${esc(label)}</span><span class="pl-num" id="plNum">${draftBid}</span><span class="pl-of">of ${max} coasters</span></div>
+        <button class="arrow" id="incBid" aria-label="Raise the bid">${ARROW_UP}</button>
       </div>`;
+  }
+  function wirePlaque(min, max, btnId, btnText) {
+    const dec = document.getElementById("decBid"), inc = document.getElementById("incBid"), num = document.getElementById("plNum"), btn = document.getElementById(btnId);
+    const sync = () => {
+      num.textContent = draftBid; dec.disabled = draftBid <= min; inc.disabled = draftBid >= max;
+      if (btn) btn.textContent = btnText(draftBid);
+    };
+    const step = d => {
+      const nb = Math.max(min, Math.min(max, draftBid + d)); if (nb === draftBid) return;
+      draftBid = nb; sync(); T(d > 0 ? 700 : 560, .06, "triangle", .05);
+      if (!RM()) { num.classList.remove("flipnum"); void num.offsetWidth; num.classList.add("flipnum"); }
+    };
+    if (dec) dec.onclick = () => step(-1);
+    if (inc) inc.onclick = () => step(1);
+    sync();
   }
 
   function waitCard(title, text) {
     return `<div class="card center"><h2>${esc(title)}</h2><p class="small muted">${esc(text)}</p></div>`;
   }
 
+  function slotsHtml(v, bad) {
+    const need = v.flipsNeeded || 1, done = Math.max(0, (v.flipsDone || 0) - (bad ? 1 : 0)); // the skull counts as a flip
+    return `<div class="slots" role="img" aria-label="${done} of ${need} roses flipped">${Array.from({ length: need }, (_, k) =>
+      k < done ? `<span class="slot on">${coin("rose")}</span>` : (bad && k === done ? `<span class="slot thorn">${coin("skull")}</span>` : `<span class="slot"></span>`)).join("")}</div>`;
+  }
+
   function renderView(v) {
-    const pname = i => names[i] || ("Player " + (i + 1));
     const room = inGameRoom();
     const mine = room && typeof v.me === "number" ? v.me : null;
-    if (room && v.phase === "seed" && v.myHand == null && !(v.eliminated && v.eliminated[mine])) { /* fallthrough: placed already */ }
     if (!room && gateFor != null && (v.phase === "seed" || v.phase === "place")) {
       renderGate(gateFor, v.phase === "seed"
         ? "Secretly place your starting Rose or Skull coaster face down."
@@ -542,7 +873,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       return;
     }
 
-    $pill.textContent = `Round ${v.round || 1} · ${v.phase}`;
+    $pill.textContent = `R${v.round || 1} · ${PILL[v.phase] || v.phase}`;
     const me = typeof v.me === "number" ? v.me : (v.turn || 0);
 
     if (room && (v.phase === "seed" || v.phase === "place")) {
@@ -552,8 +883,7 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
         const msg = out ? "You are out of coasters. Watch the table."
           : placed ? "Your coaster is down. Waiting for the others to place theirs."
           : `Waiting for ${pname(v.turn)} to place a coaster or open the bid.`;
-        $app.innerHTML = waitCard(out ? "Eliminated" : placed ? "Coaster placed" : "Waiting for " + pname(v.turn), msg) +
-          `<div class="card"><h3 style="font-size:16px;color:var(--gold);margin-bottom:6px">Table Mats</h3>${renderMats(v, false)}</div>`;
+        $app.innerHTML = waitCard(out ? "Eliminated" : placed ? "Coaster placed" : "Waiting for " + pname(v.turn), msg) + parlour(v, false);
         return;
       }
     }
@@ -561,54 +891,49 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       const hand = v.myHand || [];
       const roses = hand.filter(c => c === "rose").length;
       const skulls = hand.filter(c => c === "skull").length;
+      const total = v.totalCoasters || 0;
       const minBid = Math.max(1, (v.highestBid || 0) + 1);
       if (draftBid < minBid) draftBid = minBid;
-      if (draftBid > (v.totalCoasters || 1)) draftBid = Math.max(1, v.totalCoasters || 1);
-
+      if (draftBid > Math.max(1, total)) draftBid = Math.max(1, total);
+      const myStack = v.myStack || [];
       $app.innerHTML = `
         <div class="card center">
-          <h2>${esc(room ? "Your move" : pname(me))}: ${v.phase === "seed" ? "Place Starting Coaster" : "Place or Open Bid"}</h2>
-          <p class="small muted">${v.phase === "seed" ? "Everyone seeds 1 coaster face down before bidding can begin." : `Choose a coaster to stack face down (${v.totalCoasters || 0} on table), or declare a bid.`}</p>
-          <div class="coaster-row">
-            ${roses > 0 ? `<button class="coaster-btn rose" id="btnPlaceRose">${coasterSvg("rose")}<span>Rose (${roses})</span></button>` : ""}
-            ${skulls > 0 ? `<button class="coaster-btn skull" id="btnPlaceSkull">${coasterSvg("skull")}<span>Skull (${skulls})</span></button>` : ""}
-          </div>
-          ${v.phase === "place" && (v.totalCoasters || 0) > 0 ? `
-            <div style="border-top:1px solid var(--line);padding-top:12px;margin-top:8px">
-              <div class="small muted">Or start the challenge bid (1 to ${v.totalCoasters}):</div>
-              <div class="bid-stepper">
-                <button class="ghost" id="decBid" aria-label="Decrease bid">−</button>
-                <span class="bid-num">${draftBid}</span>
-                <button class="ghost" id="incBid" aria-label="Increase bid">+</button>
-              </div>
-              <button class="gold full" id="btnOpenBid">Open Bid at ${draftBid}</button>
-            </div>` : ""}
+          <p class="eyebrow">${esc(room ? "Your move" : pname(me))}</p>
+          <h2>${v.phase === "seed" ? "Lay your first coaster" : "Lay a coaster or open the bid"}</h2>
+          <p class="small muted" style="margin:4px 0 0">${v.phase === "seed" ? "Everyone lays one coaster face down before bidding can begin." : "Tap a coaster to lay it face down on your stack."}</p>
+          ${roses || skulls ? `<div class="hand">
+            ${roses > 0 ? `<button class="coaster-btn" id="btnPlaceRose" aria-label="Lay a rose face down (${roses} in hand)">${coin("rose")}<span class="cnt">×${roses}</span><span class="lbl">Rose</span></button>` : ""}
+            ${skulls > 0 ? `<button class="coaster-btn" id="btnPlaceSkull" aria-label="Lay the skull face down">${coin("skull")}<span class="cnt">×${skulls}</span><span class="lbl">Skull</span></button>` : ""}
+          </div>` : `<p class="small muted">Your hand is empty: you must open the bidding.</p>`}
+          ${myStack.length ? `<div class="mine ${roses || skulls ? "" : "hand-gap"}">Your stack, only you see it: ${myStack.map(c => coin(c)).join("")}</div>` : (roses || skulls ? `<div class="hand-gap"></div>` : "")}
+          ${v.phase === "place" && total > 0 ? `
+            <div class="or">or open the bidding</div>
+            ${plaqueHtml(total, "Open bid")}
+            <button class="gold full" id="btnOpenBid">Open bid at ${draftBid}</button>` : ""}
         </div>
-        <div class="card">
-          <h3 style="font-size:16px;color:var(--gold);margin-bottom:6px">Table Mats</h3>
-          ${renderMats(v, false)}
-        </div>`;
+        ${parlour(v, false)}`;
       const bR = document.getElementById("btnPlaceRose");
       if (bR) bR.onclick = () => doAct(me, { type: "placeCoaster", card: "rose" });
       const bS = document.getElementById("btnPlaceSkull");
       if (bS) bS.onclick = () => doAct(me, { type: "placeCoaster", card: "skull" });
-      const dec = document.getElementById("decBid");
-      const inc = document.getElementById("incBid");
-      if (dec) dec.onclick = () => { if (draftBid > 1) { draftBid--; render(); } };
-      if (inc) inc.onclick = () => { if (draftBid < (v.totalCoasters || 1)) { draftBid++; render(); } };
+      if (document.getElementById("plNum")) wirePlaque(1, total, "btnOpenBid", b => `Open bid at ${b}`);
       const bOpen = document.getElementById("btnOpenBid");
       if (bOpen) bOpen.onclick = () => doAct(me, { type: "bid", amount: draftBid });
       return;
     }
 
+    const standing = () => `<div class="standing">
+        <div class="plaque"><span class="pl-label">Bid</span><span class="pl-num" id="standNum">${v.highestBid}</span></div>
+        <p>Standing bid<br>by <b>${esc(pname(v.highestBidder))}</b></p></div>`;
+
     if (v.phase === "bid" && room && v.turn !== mine) {
       $app.innerHTML = `
         <div class="card center">
-          <span class="pill">Current Bid: ${v.highestBid} by ${esc(pname(v.highestBidder))}</span>
-          <h2 style="margin-top:10px">Waiting for ${esc(pname(v.turn))}</h2>
+          ${standing()}
+          <h2>Waiting for ${esc(pname(v.turn))}</h2>
           <p class="small muted">${v.passed && v.passed[mine] ? "You passed this round." : "They will raise the bid or pass."}</p>
         </div>
-        <div class="card"><h3 style="font-size:16px;color:var(--gold);margin-bottom:6px">Table Mats (${v.totalCoasters} Coasters)</h3>${renderMats(v, false)}</div>`;
+        ${parlour(v, false)}`;
       return;
     }
     if (v.phase === "bid") {
@@ -618,27 +943,17 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       if (draftBid > maxBid) draftBid = maxBid;
       $app.innerHTML = `
         <div class="card center">
-          <span class="pill">Current Bid: ${v.highestBid} by ${esc(pname(v.highestBidder))}</span>
-          <h2 style="margin-top:10px">${esc(pname(v.turn))}'s Call</h2>
-          <p class="small muted">Raise the bid up to ${maxBid}, or pass and let ${esc(pname(v.highestBidder))} try to flip ${v.highestBid} roses.</p>
-          ${minBid <= maxBid ? `
-            <div class="bid-stepper">
-              <button class="ghost" id="decBid" aria-label="Decrease bid">−</button>
-              <span class="bid-num">${draftBid}</span>
-              <button class="ghost" id="incBid" aria-label="Increase bid">+</button>
-            </div>
-            <button class="gold full" id="btnRaise" style="margin-bottom:8px">Raise Bid to ${draftBid}</button>
-          ` : `<p class="small" style="color:var(--gold)">Maximum bid reached!</p>`}
+          ${standing()}
+          <p class="eyebrow">${esc(pname(v.turn))}'s call</p>
+          <h2>Raise or pass</h2>
+          <p class="small muted" style="margin:4px 0 0">Pass, and ${esc(pname(v.highestBidder))} may have to flip ${v.highestBid} rose${v.highestBid === 1 ? "" : "s"}.</p>
+          ${minBid <= maxBid ? `${plaqueHtml(maxBid, "Raise to")}
+            <button class="gold full" id="btnRaise" style="margin-bottom:8px">Raise to ${draftBid}</button>`
+            : `<p class="small" style="color:var(--gold)">Maximum bid reached!</p>`}
           <button class="ghost full" id="btnPass">Pass</button>
         </div>
-        <div class="card">
-          <h3 style="font-size:16px;color:var(--gold);margin-bottom:6px">Table Mats (${v.totalCoasters} Coasters)</h3>
-          ${renderMats(v, false)}
-        </div>`;
-      const dec = document.getElementById("decBid");
-      const inc = document.getElementById("incBid");
-      if (dec) dec.onclick = () => { if (draftBid > minBid) { draftBid--; render(); } };
-      if (inc) inc.onclick = () => { if (draftBid < maxBid) { draftBid++; render(); } };
+        ${parlour(v, false)}`;
+      if (minBid <= maxBid) wirePlaque(minBid, maxBid, "btnRaise", b => `Raise to ${b}`);
       const bRaise = document.getElementById("btnRaise");
       if (bRaise) bRaise.onclick = () => doAct(v.turn, { type: "bid", amount: draftBid });
       document.getElementById("btnPass").onclick = () => doAct(v.turn, { type: "pass" });
@@ -647,39 +962,72 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
 
     if (v.phase === "flip") {
       const chal = v.highestBidder != null ? v.highestBidder : v.turn;
+      const ownLeft = v.stacks[chal] && v.stacks[chal].unflipped > 0;
+      const canAct = !room || chal === mine;
       $app.innerHTML = `
         <div class="card center">
-          <span class="pill">Flipped ${v.flipsDone || 0} / ${v.flipsNeeded || 1} Roses</span>
-          <h2 style="margin-top:10px">${room ? (chal === mine ? "Your flip" : esc(pname(chal)) + " is flipping") : esc(pname(chal)) + " Must Flip!"}</h2>
-          <p class="small muted">${room && chal !== mine ? "Watch the mats." : "Flip your entire own stack first, then tap any rival mat to reveal their top coaster."}</p>
-          ${renderMats(v, !room || chal === mine)}
-        </div>`;
+          <p class="eyebrow">${room && chal === mine ? "Your flip" : esc(pname(chal)) + " flips"}</p>
+          <h2>${v.flipsDone || 0} of ${v.flipsNeeded || 1} roses</h2>
+          ${slotsHtml(v)}
+          <p class="small muted" style="margin:0">${!canAct ? "Watch the mats." : ownLeft ? "Your own stack comes first: tap it to flip the top coaster." : "Now tap a rival's mat to flip their top coaster."}</p>
+        </div>
+        ${parlour(v, canAct, "Choose a stack")}`;
       $app.querySelectorAll("[data-flip]").forEach(btn => {
         btn.onclick = () => doAct(chal, { type: "flip", targetPlayer: +btn.dataset.flip });
       });
       return;
     }
 
-    if (v.phase === "result" || v.phase === "over") {
-      const isOver = v.phase === "over";
+    if (v.phase === "result") {
       const out = v.outcome || { challenger: 0, succeeded: true };
+      const target = (v.options && v.options.targetWins) || options.targetWins || 2;
+      const ch = out.challenger, pts = (v.points && v.points[ch]) || 0, left = (v.coastersLeft && v.coastersLeft[ch]) || 0;
+      const waitOther = room && ch !== mine;
       $app.innerHTML = `
-        <div class="card center" style="border-color:${out.succeeded ? "var(--ok)" : "var(--acc)"}">
-          <div style="margin-bottom:8px">${coasterSvg(out.succeeded ? "rose" : "skull")}</div>
-          <h2>${isOver ? `🏆 ${esc(pname(v.winner != null ? v.winner : out.challenger))} Wins!` : (out.succeeded ? "All Roses! +1 Point" : "Hit a Skull!")}</h2>
-          <p class="muted" style="margin:6px 0 12px">
-            ${out.succeeded
-              ? `${esc(pname(out.challenger))} flipped ${v.flipsNeeded} roses without a scratch!`
-              : `${esc(pname(out.challenger))} hit ${out.hitSkullOwner != null ? esc(pname(out.hitSkullOwner)) + "'s" : "a"} skull and loses 1 coaster.`}
-          </p>
-          ${renderMats(v, false)}
-          ${isOver
-            ? (room ? "" : `<button class="full" id="btnAgain" style="margin-top:12px">Play Again</button>`)
-            : (room && out.challenger !== mine ? `<p class="small muted" style="margin-top:12px">Waiting for ${esc(pname(out.challenger))} to start the next round.</p>`
-              : `<button class="full" id="btnNext" style="margin-top:12px">Next Round</button>`)}
-        </div>`;
+        <div class="card reveal ${out.succeeded ? "ok" : "bad"}">
+          <div class="big-coin">${coin(out.succeeded ? "rose" : "skull")}</div>
+          <h2>${out.succeeded ? "All roses!" : "Pricked!"}</h2>
+          <p class="muted" style="margin:6px 0 8px">${out.succeeded
+            ? `${esc(pname(ch))} flipped ${v.flipsNeeded} rose${v.flipsNeeded === 1 ? "" : "s"} without a scratch.`
+            : `${esc(pname(ch))} hit ${out.hitSkullOwner === ch ? "their own" : out.hitSkullOwner != null ? esc(pname(out.hitSkullOwner)) + "'s" : "a"} skull and loses a coaster.`}</p>
+          ${slotsHtml(v, !out.succeeded)}
+          <div class="tally">${out.succeeded
+            ? `<span class="pts">${Array.from({ length: target }, (_, k) => `<i class="${pts > k ? "on" : ""}"></i>`).join("")}</span><span>${pts} of ${target} points</span>`
+            : `<span>${left ? `${left} coaster${left === 1 ? "" : "s"} left` : "Out of coasters"}</span>`}</div>
+          ${waitOther ? `<p class="small muted">Waiting for ${esc(pname(ch))} to start the next round.</p>` : `<button class="full gold" id="btnNext">Next round</button>`}
+        </div>
+        ${parlour(v, false, "Revealed")}`;
       const nxt = document.getElementById("btnNext");
-      if (nxt) nxt.onclick = () => doAct(out.challenger, { type: "next" });
+      if (nxt) nxt.onclick = () => doAct(ch, { type: "next" });
+      return;
+    }
+
+    if (v.phase === "over") {
+      const w = v.winner != null ? v.winner : (v.outcome ? v.outcome.challenger : 0);
+      const target = (v.options && v.options.targetWins) || options.targetWins || 2;
+      const order = v.stacks.map((_, i) => i).sort((a, b) => (i => i === w ? -1 : 0)(a) - (i => i === w ? -1 : 0)(b) || (v.points[b] - v.points[a]) || (v.coastersLeft[b] - v.coastersLeft[a]) || a - b);
+      $app.innerHTML = `
+        <div class="card center reveal ok">
+          <svg class="wreath" viewBox="0 0 150 110" aria-hidden="true">${(() => {
+            let lv = "";
+            for (let k = 0; k < 8; k++) { const a = (100 + k * 19) * Math.PI / 180, x = 75 + Math.cos(a) * 46, y = 54 + Math.sin(a) * 46, rot = (100 + k * 19) + 90;
+              lv += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8.5" ry="3.8" transform="rotate(${rot - 28} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+            return `<g fill="#3F7D5A">${lv}<g transform="translate(150 0) scale(-1 1)">${lv}</g></g>`;
+          })()}
+            <path d="M62 101c5-3 9-3 13 0 4-3 8-3 13 0" stroke="#DFB56A" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="40" cy="20" r="3.6" fill="#E05263"/><circle cx="110" cy="20" r="3.6" fill="#E05263"/>
+            <foreignObject x="37" y="16" width="76" height="76"><div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:76px">${coin("rose")}</div></foreignObject>
+          </svg>
+          <p class="eyebrow" style="margin-top:6px">The parlor bows to</p>
+          <h2 class="over-title">${esc(pname(w))}</h2>
+          <ol class="standings">${order.map(i => `<li>
+            <span class="nm">${esc(pname(i))}</span>
+            ${v.eliminated && v.eliminated[i] ? `<span class="out">wilted</span>` : ""}
+            <span class="pts">${Array.from({ length: target }, (_, k) => `<i class="${v.points[i] > k ? "on" : ""}"></i>`).join("")}</span>
+            <span class="pips">${Array.from({ length: 4 }, (_, k) => `<i class="${k < (v.coastersLeft[i] || 0) ? "" : "gone"}"></i>`).join("")}</span></li>`).join("")}</ol>
+          ${room ? "" : `<button class="full gold" id="btnAgain">Play again</button>`}
+        </div>
+        ${parlour(v, false, "Final table")}`;
       const again = document.getElementById("btnAgain");
       if (again) again.onclick = () => {
         if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
@@ -691,19 +1039,31 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
   function render() {
     renderFixtureBar();
     const v = getActiveView();
-    if (!v) renderSetup();
-    else renderView(v);
+    let key;
+    if (!v) { renderSetup(); key = "setup"; }
+    else {
+      renderView(v);
+      key = (!inGameRoom() && gateFor != null && (v.phase === "seed" || v.phase === "place")) ? "gate" + gateFor : v.phase + ":" + v.turn + ":" + v.round;
+    }
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
-  document.getElementById("btnHelp").onclick = () => document.getElementById("helpSheet").classList.add("open");
-  document.getElementById("btnSettings").onclick = () => document.getElementById("settingsSheet").classList.add("open");
+  /* ---- sheets and settings ---- */
+  const btnSettings = document.getElementById("btnSettings");
+  btnSettings.innerHTML = KIT.GEAR;
+  const openSheet = id => { const s = document.getElementById(id); s.classList.add("open"); const b = s.querySelector("button"); if (b) b.focus(); };
+  document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  btnSettings.onclick = () => openSheet("settingsSheet");
   document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"); });
   document.querySelectorAll(".sheet-bg").forEach(bg => { bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); }; });
-  document.getElementById("btnToggleSfx").onclick = e => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? "On" : "Off"; if (sfxOn) sfx.thump(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-bg.open").forEach(s => s.classList.remove("open")); });
+  document.getElementById("btnToggleSfx").onclick = () => { prefs.sound = !prefs.sound; savePrefs(); syncPrefs(); sfx.thump(); };
+  document.getElementById("btnToggleVibe").onclick = () => { prefs.vibrate = prefs.vibrate === false; savePrefs(); syncPrefs(); KIT.buzz(12); };
+  document.getElementById("btnToggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; savePrefs(); syncPrefs(); };
   document.getElementById("btnRestart").onclick = () => {
     document.getElementById("settingsSheet").classList.remove("open");
     if (inGameRoom()) { game.restart(); return; }
-    clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; render();
+    clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null; lastNote = ""; render();
   };
 
   if (typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "skull") {
@@ -711,12 +1071,24 @@ label.fld { display: block; font-size: 12px; font-weight: 700; color: var(--mut)
       const saved = roomMode ? null : localStorage.getItem(SAVE_KEY);
       if (saved) {
         const restored = PartyGames.restoreLocal(window.GameEngine, saved);
-        if (restored) { game = restored; names = restored.names.slice(); }
+        if (restored) {
+          game = restored; names = restored.names.slice();
+          // a refresh during a secret turn goes back to the pass-the-phone gate
+          const pub = game.view(null);
+          if (pub.phase === "seed" || pub.phase === "place") gateFor = typeof pub.turn === "number" ? pub.turn : 0;
+        }
       }
     } catch (e) {}
   }
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "skull" && window.RoomShell &&
-    RoomShell.boot("skull", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { handleEvents(ev); render(); }); render(); });
+    RoomShell.boot("skull", g => {
+      game = g; names = g.names.slice(); g.onError = showErr;
+      g.subscribe(ev => {
+        const evs = ev || [];
+        chain = chain.then(async () => { busy = true; try { await animPre(evs); } catch (e) {} render(); clearFx(); busy = false; animPost(evs, getActiveView()); });
+      });
+      render();
+    });
   if (!inRoom) render();
 })();
 </script>

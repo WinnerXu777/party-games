@@ -418,6 +418,113 @@ input[type="range"] {
 .muted { color: var(--mut); }
 .center { text-align: center; }
 
+/* ---- the saleroom: sunburst, curtains, gilt frames ---- */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(from 180deg at 50% -6%, rgba(212,175,55,.07) 0 3deg, transparent 3deg 9deg);
+  -webkit-mask: radial-gradient(120% 80% at 50% 0%, #000 30%, transparent 75%); mask: radial-gradient(120% 80% at 50% 0%, #000 30%, transparent 75%); }
+.drape { position: fixed; top: 0; bottom: 0; width: 12px; z-index: 5; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #3a1621 0 4px, #57202f 4px 7px, #2a0f18 7px 12px); box-shadow: 0 0 18px rgba(0,0,0,.7); }
+.drape::after { content: ""; position: absolute; bottom: 0; top: 0; width: 4px; background: repeating-linear-gradient(180deg, #D4AF37 0 3px, #8a6a1e 3px 6px); }
+.drape.l { left: 0; } .drape.l::after { right: -2px; }
+.drape.r { right: 0; } .drape.r::after { left: -2px; }
+@media (min-width: 700px) { .drape { width: 46px; } }
+.card { border: 1.5px solid transparent;
+  background: linear-gradient(180deg, rgba(34,41,61,.97), rgba(20,24,36,.99)) padding-box,
+    linear-gradient(135deg, #7a5d18, #F0CF65 22%, #9c7a23 45%, #F5E3A0 62%, #8a6a1e 80%, #E2BE4C) border-box; }
+.card::after { content: ""; position: absolute; inset: 2px; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M1 1h20M1 1v20M1 1l12 12M1 7a6 6 0 0 0 6-6M1 12a11 11 0 0 0 11-11' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3C/svg%3E") top left / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='scale(-1 1) translate(-22 0)'%3E%3Cpath d='M1 1h20M1 1v20M1 1l12 12M1 7a6 6 0 0 0 6-6M1 12a11 11 0 0 0 11-11' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") top right / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='scale(1 -1) translate(0 -22)'%3E%3Cpath d='M1 1h20M1 1v20M1 1l12 12M1 7a6 6 0 0 0 6-6M1 12a11 11 0 0 0 11-11' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") bottom left / 22px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='scale(-1 -1) translate(-22 -22)'%3E%3Cpath d='M1 1h20M1 1v20M1 1l12 12M1 7a6 6 0 0 0 6-6M1 12a11 11 0 0 0 11-11' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") bottom right / 22px no-repeat; opacity: .8; }
+.card > * { position: relative; z-index: 1; }
+
+/* the stage: spotlight, art, velvet plinth */
+.stage { position: relative; height: 196px; margin: 4px -6px 10px; overflow: hidden; border-radius: 6px;
+  background: radial-gradient(80% 60% at 50% 100%, rgba(60,22,33,.55), transparent 70%), linear-gradient(180deg, #0c0f18, #161b2a); }
+.stage .cone { position: absolute; left: 50%; top: -10px; width: 260px; height: 210px; transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255,236,180,.30), rgba(255,236,180,.06)); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(2px); }
+.stage .plinth { position: absolute; left: 50%; bottom: 0; width: 160px; height: 46px; transform: translateX(-50%); }
+.stage .art { position: absolute; left: 50%; bottom: 40px; width: 124px; height: 124px; transform: translateX(-50%); filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(212,175,55,.25)); }
+.stage .art svg { width: 100%; height: 100%; display: block; }
+.stage .curt { position: absolute; top: 0; bottom: 0; width: 51%; z-index: 4; background: repeating-linear-gradient(90deg, #3a1621 0 9px, #5d2232 9px 15px, #2a0f18 15px 22px); box-shadow: inset 0 -10px 0 #D4AF37; }
+.stage .curt.l { left: 0; transform-origin: left; } .stage .curt.r { right: 0; transform-origin: right; }
+.stage.unveil .curt.l { animation: curtL 1s .15s cubic-bezier(.6,.05,.3,1) forwards; }
+.stage.unveil .curt.r { animation: curtR 1s .15s cubic-bezier(.6,.05,.3,1) forwards; }
+.stage:not(.unveil) .curt { display: none; }
+@keyframes curtL { to { transform: translateX(-92%) scaleX(.5); } }
+@keyframes curtR { to { transform: translateX(92%) scaleX(.5); } }
+.stage.unveil .cone { animation: coneIn .8s .7s ease-out backwards; }
+@keyframes coneIn { from { opacity: 0; } }
+.stage.rattle .art { animation: rattle .5s 1.2s 2; }
+@keyframes rattle { 25% { transform: translateX(calc(-50% - 3px)) rotate(-3deg); } 75% { transform: translateX(calc(-50% + 3px)) rotate(3deg); } }
+.lid { transform-box: fill-box; transform-origin: 0% 100%; }
+.stage.popped .q { opacity: 0; transition: opacity .3s .2s; }
+.stage.popped .lid { animation: lidPop .6s var(--ld, 0ms) cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes lidPop { to { transform: translate(-6px, -14px) rotate(-38deg); } }
+.smoke { position: absolute; width: 40px; height: 40px; border-radius: 50%; pointer-events: none; z-index: 6;
+  background: radial-gradient(circle, rgba(126,107,242,.75), rgba(126,107,242,0) 70%); }
+.stage .val-tag { position: absolute; right: 10px; bottom: 10px; z-index: 5; font: 700 22px Cinzel, serif; color: var(--acc-hi); background: rgba(12,15,24,.85); border: 1px solid var(--line); padding: 2px 10px; border-radius: 3px; }
+.stage .val-tag.neg { color: var(--cursed); border-color: rgba(217,78,90,.6); }
+.stage .val-tag.mys { color: #CFC7FF; border-color: rgba(126,107,242,.6); }
+.stage .val-tag.pop { animation: valPop .5s var(--ld, 0ms) cubic-bezier(.3,1.6,.5,1) backwards; }
+@keyframes valPop { from { transform: scale(2.2); opacity: 0; } }
+.stage .lotno { position: absolute; left: 10px; top: 8px; z-index: 5; font: 700 11px Cinzel, serif; letter-spacing: .14em; color: var(--mut); }
+
+/* purses */
+.purse { display: inline-flex; align-items: center; gap: 4px; }
+.purse svg { display: block; }
+.purse > span { line-height: 1; align-self: center; }
+
+/* sealed bids */
+.envs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 40px 8px; margin: 40px 0 8px; }
+.env { position: relative; display: flex; flex-direction: column; align-items: center; transition: opacity .3s, filter .3s; }
+.env .paper { position: relative; width: 92px; height: 60px; perspective: 400px; }
+.env .body { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(180deg, #efe2c4, #d9c79f); box-shadow: 0 4px 10px rgba(0,0,0,.5); overflow: hidden; }
+.env .body::before, .env .body::after { content: ""; position: absolute; bottom: 0; width: 0; height: 0; border-bottom: 34px solid #e6d6b2; }
+.env .body::before { left: 0; border-right: 46px solid transparent; } .env .body::after { right: 0; border-left: 46px solid transparent; }
+.env .card-in { position: absolute; left: 8px; right: 8px; top: 6px; height: 46px; z-index: 0; background: #FFF8E6; border: 1px solid #c9b07a; border-radius: 2px; display: grid; place-items: center;
+  font: 700 22px Cinzel, serif; color: #141824; transition: transform .45s cubic-bezier(.3,1.4,.5,1); }
+.env .flap { position: absolute; left: 0; right: 0; top: 0; height: 34px; z-index: 3; transform-origin: top; transition: transform .35s ease-in;
+  clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(180deg, #e9dab8, #cdb98d); }
+.env .seal { position: absolute; left: 50%; top: 22px; width: 22px; height: 22px; margin-left: -11px; z-index: 4; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0626b, #8f1f2a 70%); box-shadow: 0 1px 2px rgba(0,0,0,.5); display: grid; place-items: center; font: 700 9px Cinzel, serif; color: #f3c9cc; transition: opacity .2s; }
+.env.open .flap { transform: rotateX(180deg); z-index: 1; }
+.env.open .seal { opacity: 0; }
+.env.open .card-in { transform: translateY(-30px); z-index: 2; }
+.env .who { margin-top: 6px; font: 700 12px Cinzel, serif; letter-spacing: .04em; text-align: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.env.win .card-in { background: linear-gradient(180deg, #FFF3C4, #F0CF65); box-shadow: 0 0 16px rgba(240,207,101,.8); }
+.env.cursed .card-in { background: #f1dde0; color: var(--cursed); box-shadow: 0 0 16px rgba(217,78,90,.7); }
+.env.lose { opacity: .62; }
+.gavel-stage { position: relative; }
+.gavel-swing { position: absolute; right: 18px; top: 112px; width: 96px; height: 74px; z-index: 7; transform-origin: 85% 80%; transform: rotate(-38deg); opacity: 0; }
+.gavel-swing.down { opacity: 1; animation: gavelDown .5s cubic-bezier(.6,0,.4,1) forwards; }
+@keyframes gavelDown { 0% { transform: rotate(-60deg); } 70% { transform: rotate(8deg); } 85% { transform: rotate(-4deg); } 100% { transform: rotate(0deg); } }
+.gavel-swing.rest { opacity: 1; transform: none; }
+.stamp { position: absolute; left: 50%; top: 196px; z-index: 8; transform: translate(-50%, -50%) rotate(-9deg); pointer-events: none;
+  font: 900 34px Cinzel, serif; letter-spacing: .12em; color: var(--acc-hi); padding: 2px 16px; border: 3px double var(--acc-hi); background: rgba(12,15,24,.78); text-shadow: 0 2px 0 #000; opacity: 0; white-space: nowrap; }
+.stamp.neg { color: #f08a93; border-color: #f08a93; }
+.stamp.show { opacity: 1; animation: stampIn .35s cubic-bezier(.3,1.5,.5,1); }
+@keyframes stampIn { from { transform: translate(-50%, -50%) rotate(-20deg) scale(2.4); opacity: 0; } }
+.shake3 { animation: shake3 .3s; }
+@keyframes shake3 { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
+.verdict { text-align: center; opacity: 0; transition: opacity .4s; }
+.verdict.show { opacity: 1; }
+.verdict h2 { font-size: 21px; margin: 6px 0 4px; color: var(--acc-hi); }
+.verdict.cursedv h2 { color: #f08a93; }
+.hide-until { visibility: hidden; }
+.coinfly { position: fixed; z-index: 70; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #FFF1B0, #D4AF37 55%, #8a6a1e); box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.ledger-row.struck { position: relative; opacity: .5; }
+.ledger-row.struck::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: var(--cursed); transform-origin: left; animation: strike .7s .6s ease-out backwards; }
+@keyframes strike { from { transform: scaleX(0); } }
+.crown { display: block; margin: 0 auto 4px; }
+.seal-fly { position: fixed; z-index: 70; pointer-events: none; }
+.screen-enter { animation: enter .24s cubic-bezier(.2,.8,.3,1) backwards; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadein { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
@@ -429,6 +536,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </head>
 <body>
 
+<div class="drape l" aria-hidden="true"></div><div class="drape r" aria-hidden="true"></div>
 <header class="topbar">
   <a class="back" href="../../" aria-label="Back to all games">← Games</a>
   <span class="pill" id="phasePill">Grand Saleroom</span>
@@ -473,6 +581,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
+      <div><strong>Vibration</strong><div class="small muted">A thump when the gavel falls</div></div>
+      <button class="ghost" id="toggleVibe">On</button>
+    </div>
+    <div class="set-row">
       <div><strong>Reduced Motion</strong><div class="small muted">Respects system setting by default</div></div>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -488,6 +600,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/lots.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -510,36 +623,29 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const inGameRoom = () => roomMode && game && game.isRoom;
   let bidRound = 0;
   let currentBid = 10;
-  let prefs = { sound: true, reducedMotion: false };
+  const PREF_KEY = "partygames.auction.prefs.v1";
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+  function syncPrefs() {
+    KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+  }
+  syncPrefs();
+  const RM = () => KIT.reduced();
+  const T = KIT.tone, N = KIT.noise;
+  let busy = false, lastScreen = "", seqTimers = [];
 
-  // Web Audio Art-Deco SFX
-  let audioCtx = null;
-  function ctx() {
-    if (!prefs.sound) return null;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    return audioCtx;
-  }
-  function tone(freq, dur, type, vol, delay) {
-    const c = ctx(); if (!c) return;
-    const t = c.currentTime + (delay || 0);
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = type || "triangle";
-    o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol || 0.14, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(c.destination);
-    o.start(t); o.stop(t + dur);
-  }
+  // saleroom sounds: coin, paper tear, drumroll, gavel crack, curse, fanfare
   const sfx = {
-    coin: () => { tone(1320, 0.08, "sine", 0.12, 0); tone(1760, 0.12, "sine", 0.1, 0.05); },
-    gavel: () => { tone(140, 0.12, "square", 0.2, 0); tone(95, 0.18, "triangle", 0.22, 0.12); },
-    curtain: () => { tone(330, 0.15, "triangle", 0.1, 0); tone(440, 0.18, "triangle", 0.11, 0.1); tone(554, 0.25, "triangle", 0.12, 0.2); },
-    curse: () => { tone(196, 0.28, "sawtooth", 0.12, 0); tone(138, 0.42, "sawtooth", 0.13, 0.18); },
-    fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.24, "triangle", 0.13, i * 0.09)); }
+    coin: (d) => { T(2100, .09, "sine", .05, d || 0); T(2800, .12, "sine", .035, (d || 0) + .04); },
+    paper: (d) => N(.12, .18, 2600, d || 0, "bandpass", 900),
+    tick: (d) => T(900, .05, "triangle", .04, d || 0),
+    drum: (d, len) => { for (let i = 0; i < (len || 10); i++) N(.05, .14, 400, (d || 0) + i * .06, "lowpass", 160); },
+    gavel: (d) => { N(.08, .5, 1800, d || 0, "lowpass", 300); T(110, .25, "sine", .18, d || 0, 60); T(420, .05, "square", .05, d || 0); },
+    curtain: (d) => { N(.9, .12, 1200, d || 0, "bandpass", 300); [330, 440, 554].forEach((f, i) => T(f, .3, "triangle", .05, (d || 0) + .6 + i * .1)); },
+    curse: (d) => { T(196, .5, "sawtooth", .05, d || 0, 120); N(.6, .12, 700, d || 0, "lowpass", 200); },
+    fanfare: (d) => { [523, 659, 784, 1046].forEach((f, i) => T(f, .3, "triangle", .07, (d || 0) + i * .1)); }
   };
 
   function esc(s) {
@@ -555,33 +661,56 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearLocal() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
 
-  function lotSvg(kind) {
-    if (kind === "cursed") {
-      return `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-        <polygon points="36,4 66,36 36,68 6,36" fill="none" stroke="#D94E5A" stroke-width="2" opacity=".5"/>
-        <path d="M24 22h24l-4 18a8 8 0 0 1-16 0z" fill="#242B3D" stroke="#D4AF37" stroke-width="2.5"/>
-        <rect x="33" y="42" width="6" height="12" fill="#D4AF37"/>
-        <rect x="24" y="54" width="24" height="5" rx="2" fill="#D4AF37"/>
-        <circle cx="36" cy="31" r="4.5" fill="#D94E5A"/>
-      </svg>`;
-    }
-    if (kind === "mystery") {
-      return `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-        <rect x="14" y="20" width="44" height="34" rx="4" fill="#242B3D" stroke="#D4AF37" stroke-width="2.5"/>
-        <line x1="14" y1="30" x2="58" y2="30" stroke="#D4AF37" stroke-width="2"/>
-        <rect x="22" y="20" width="4" height="34" fill="#D4AF37" opacity=".45"/>
-        <rect x="46" y="20" width="4" height="34" fill="#D4AF37" opacity=".45"/>
-        <text x="36" y="48" text-anchor="middle" fill="#CFC7FF" font-family="Cinzel,serif" font-weight="900" font-size="20">?</text>
-      </svg>`;
-    }
-    return `<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-      <polygon points="36,10 56,28 36,60 16,28" fill="#D4AF37" opacity=".2" stroke="#D4AF37" stroke-width="2.5"/>
-      <polygon points="36,10 46,28 36,60 26,28" fill="#F0CF65" opacity=".32"/>
-      <line x1="16" y1="28" x2="56" y2="28" stroke="#F5E9D3" stroke-width="1.5"/>
-    </svg>`;
+  // gold line art by what the lot is
+  function lotType(lot) {
+    const n = lot.name || "";
+    if (lot.kind === "mystery") return "crate";
+    if (lot.kind === "cursed") return /portrait|mirror/i.test(n) ? "frame" : "relic";
+    if (/diamond|emerald|ruby|sapphire|monocle|crystal/i.test(n)) return "jewel";
+    if (/clock|mechanical|phonograph|telescope|planetarium|accordion|pen/i.test(n)) return "mech";
+    if (/chariot|yacht|dirigible|zeppelin/i.test(n)) return "ship";
+    if (/bust|fountain|dalmatian/i.test(n)) return "bust";
+    return "goblet";
+  }
+  const G = 'fill="none" stroke="#D4AF37" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+  function lotArt(lot, uid) {
+    const t = lotType(lot);
+    const shine = `<defs><linearGradient id="lg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5E3A0"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8a6a1e"/></linearGradient></defs>`;
+    const S = `fill="none" stroke="url(#lg${uid})" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+    const art = {
+      crate: `<rect x="20" y="52" width="84" height="56" rx="3" ${S}/><path d="M20 70h84M20 90h84M40 52v56M84 52v56" ${G} opacity=".6"/><g class="lid"><rect x="16" y="40" width="92" height="14" rx="3" fill="#141824" ${S}/><path d="M30 47h64" ${G} opacity=".5"/></g><text class="q" x="62" y="86" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="22" fill="#CFC7FF">?</text>`,
+      relic: `<path d="M44 108h36M48 108l4-20h20l4 20" ${S}/><path d="M50 88c-14-6-18-22-10-34 6-9 4-18 4-22h36c0 4-2 13 4 22 8 12 4 28-10 34z" ${S}/><circle cx="54" cy="58" r="5" fill="#D94E5A"/><circle cx="70" cy="58" r="5" fill="#D94E5A"/><path d="M52 74q10 6 20 0" ${G}/><path d="M66 34l-4 12 6 6-5 10" fill="none" stroke="#D94E5A" stroke-width="1.6"/>`,
+      frame: `<rect x="22" y="18" width="80" height="92" rx="4" ${S}/><rect x="31" y="27" width="62" height="74" rx="30" ${G}/><circle cx="62" cy="54" r="11" ${G}/><path d="M42 98c4-18 36-18 40 0" ${G}/><path d="M55 52l3 2M66 52l3 2M57 62q5-3 10 0" fill="none" stroke="#D94E5A" stroke-width="1.6"/>`,
+      jewel: `<path d="M34 46h56l14 16-42 46-42-46z" ${S}/><path d="M20 62h84M48 46l-6 16 20 46 20-46-6-16" ${G} opacity=".7"/><path d="M62 18v12M40 26l6 9M84 26l-6 9" ${G}/>`,
+      mech: `<circle cx="56" cy="66" r="28" ${S}/><circle cx="56" cy="66" r="9" ${G}/>${Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return `<path d="M${56 + Math.cos(a) * 28} ${66 + Math.sin(a) * 28}L${56 + Math.cos(a) * 35} ${66 + Math.sin(a) * 35}" ${G}/>`; }).join("")}<circle cx="92" cy="36" r="13" ${G}/><circle cx="92" cy="36" r="4" fill="#D4AF37"/><path d="M56 66l12-12" ${G}/>`,
+      ship: `<ellipse cx="62" cy="52" rx="44" ry="18" ${S}/><path d="M22 52h80M30 44q32-8 64 0M30 60q32 8 64 0" ${G} opacity=".6"/><path d="M48 70l-4 16h36l-4-16" ${S}/><path d="M104 52l10-10v20z" ${G}/>`,
+      bust: `<path d="M38 108h48l-4-12H42z" ${S}/><path d="M44 96c-6-10 2-18 6-22-10-8-10-30 12-32 22 2 22 24 12 32 4 4 12 12 6 22" ${S}/><path d="M52 52q10-6 20 0" ${G} opacity=".6"/>`,
+      goblet: `<path d="M38 22h48c0 30-10 44-24 46-14-2-24-16-24-46z" ${S}/><path d="M62 68v26M44 104h36l-4-10H48z" ${S}/><path d="M44 34h36" ${G} opacity=".6"/><circle cx="54" cy="44" r="2" fill="#F5E3A0"/><circle cx="66" cy="52" r="1.6" fill="#F5E3A0"/><circle cx="70" cy="40" r="1.4" fill="#F5E3A0"/>`
+    }[t];
+    return `<svg viewBox="0 0 124 124" aria-hidden="true">${shine}${art}</svg>`;
+  }
+  const PLINTH = `<svg class="plinth" viewBox="0 0 160 46" aria-hidden="true"><defs><linearGradient id="vel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1c2a"/><stop offset="1" stop-color="#22101a"/></linearGradient></defs><ellipse cx="80" cy="8" rx="64" ry="8" fill="#5d2232" stroke="#D4AF37" stroke-width="1.5"/><path d="M16 8v30q64 14 128 0V8" fill="url(#vel)"/><path d="M16 30q64 14 128 0" fill="none" stroke="#D4AF37" stroke-width="1.5"/><path d="M16 8q64 16 128 0" fill="none" stroke="#D4AF37" stroke-width="1"/></svg>`;
+  let artUid = 0;
+  function stageHtml(lot, round, totalRounds, opts) {
+    opts = opts || {};
+    const v = opts.value !== undefined ? opts.value : lot.value;
+    const valClass = (v != null && v < 0) || lot.kind === "cursed" ? "neg" : v == null ? "mys" : "";
+    const valText = v == null ? "?" : (v > 0 ? "+" + v : String(v));
+    return `<div class="stage ${opts.cls || ""}">
+      <div class="cone"></div><span class="lotno">Lot ${round} of ${totalRounds}</span>
+      <div class="art">${lotArt(lot, ++artUid)}</div>${PLINTH}
+      <span class="val-tag ${valClass} ${opts.valCls || ""}" ${opts.valStyle || ""}>${valText}</span>
+      <div class="curt l"></div><div class="curt r"></div>
+    </div>`;
+  }
+  // a purse as a little coin stack
+  function purseHtml(coins, start) {
+    const k = Math.max(coins > 0 ? 1 : 0, Math.min(7, Math.ceil(coins / Math.max(1, start || 100) * 6)));
+    let g = ""; for (let i = 0; i < k; i++) { const y = 22 - i * 3; g += `<ellipse cx="8" cy="${y + 1}" rx="7" ry="2.6" fill="#7a5d18"/><ellipse cx="8" cy="${y}" rx="7" ry="2.6" fill="${i % 2 ? "#E2BE4C" : "#D4AF37"}" stroke="#8a6a1e" stroke-width=".6"/>`; }
+    return `<span class="purse"><svg width="16" height="26" viewBox="0 0 16 26" aria-hidden="true">${g}</svg><span>${coins}</span></span>`;
   }
 
   function gavelSvg() {
@@ -592,6 +721,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <rect x="40" y="28" width="6" height="24" rx="2" fill="#B68F2C"/>
       </g>
     </svg>`;
+  }
+
+  function renderLotCard(lot, round, totalRounds, opts) {
+    const kindLabel = lot.kind === "cursed" ? "Cursed Relic · Lowest Bid Takes It"
+      : lot.kind === "mystery" ? "Mystery Crate · Value Hidden"
+      : "Luxury Lot · Highest Bid Wins";
+    return `
+      <div class="pedestal">
+        <div class="kind-tag kind-${esc(lot.kind)}">${kindLabel}</div>
+        ${stageHtml(lot, round, totalRounds, opts)}
+        <div class="lot-name">${esc(lot.name)}</div>
+        <p class="lot-blurb">“${esc(lot.blurb)}”</p>
+      </div>`;
   }
 
   function getActiveView() {
@@ -609,40 +751,54 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function playSounds(events) {
     (events || []).forEach(ev => {
-      if (ev.type === "lotRevealed") sfx.curtain();
       if (ev.type === "bidLocked") sfx.coin();
-      if (ev.type === "gavelFall") { if (ev.status === "cursed") sfx.curse(); else sfx.gavel(); }
-      if (ev.type === "auctionOver") sfx.fanfare();
     });
   }
 
   function doAct(p, action) {
     showErr("");
+    if (busy) return;
     if (inGameRoom()) { game.act(game.me, action); return; }
     if (fixtureMode) {
-      if (action.type === "openBidding") { sfx.curtain(); loadFixture("bid"); }
-      else if (action.type === "bid") { sfx.coin(); loadFixture("gavel"); }
-      else if (action.type === "next") { sfx.gavel(); loadFixture(fixturePhase === "gavel" ? "over" : "reveal"); }
+      if (action.type === "openBidding") loadFixture("bid");
+      else if (action.type === "bid") { sealFly(() => loadFixture("gavel")); }
+      else if (action.type === "next") loadFixture(fixturePhase === "gavel" ? "over" : "reveal");
       return;
     }
     if (!game) return;
-    try {
-      const prevPhase = game.view(null).phase;
-      const events = game.act(p, action);
-      saveLocal();
-      playSounds(events);
-      const vNow = game.view(null);
-      if (vNow.phase === "bid") {
-        const nextP = (vNow.hasBid || []).findIndex(b => !b);
-        gateFor = nextP >= 0 ? nextP : null;
-        if (nextP >= 0) currentBid = Math.min(10, vNow.coins[nextP] || 0);
-      } else {
-        gateFor = null;
-      }
-      render();
-    } catch (e) {
-      showErr(e && e.message ? e.message : "That bid is not allowed right now.");
+    let events;
+    try { events = game.act(p, action); }
+    catch (e) { showErr(e && e.message ? e.message : "That bid is not allowed right now."); return; }
+    saveLocal();
+    playSounds(events);
+    const vNow = game.view(null);
+    if (vNow.phase === "bid") {
+      const nextP = (vNow.hasBid || []).findIndex(b => !b);
+      gateFor = nextP >= 0 ? nextP : null;
+      if (nextP >= 0) currentBid = Math.min(10, vNow.coins[nextP] || 0);
+    } else {
+      gateFor = null;
     }
+    if (action.type === "bid") sealFly(() => render(events));
+    else render(events);
+  }
+
+  // the bid card slides into an envelope and the wax seal stamps it shut
+  function sealFly(done) {
+    const amt = document.getElementById("bidAmt");
+    if (!amt || RM()) { done(); return; }
+    const r = amt.getBoundingClientRect();
+    const f = document.createElement("div"); f.className = "seal-fly";
+    f.innerHTML = `<div class="env"><div class="paper"><div class="body"></div><div class="card-in">${esc(amt.textContent)}</div><div class="flap" style="transform:rotateX(180deg)"></div><div class="seal" style="opacity:0">BA</div></div></div>`;
+    f.style.left = (r.left + r.width / 2 - 46) + "px"; f.style.top = (r.top + r.height / 2 - 20) + "px";
+    document.body.appendChild(f);
+    busy = true;
+    const flap = f.querySelector(".flap"), seal = f.querySelector(".seal"), card = f.querySelector(".card-in");
+    card.style.transform = "translateY(-30px)"; card.style.zIndex = 2;
+    requestAnimationFrame(() => { card.style.transform = "none"; card.style.zIndex = 0; sfx.paper(); });
+    setTimeout(() => { flap.style.transform = "none"; }, 280);
+    setTimeout(() => { seal.style.opacity = 1; seal.animate([{ transform: "scale(2)" }, { transform: "scale(1)" }], { duration: 220, easing: "cubic-bezier(.3,1.5,.5,1)" }); sfx.coin(); KIT.buzz(12); }, 600);
+    setTimeout(() => { f.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-120px) scale(.6)", opacity: 0 }], { duration: 380, easing: "ease-in", fill: "forwards" }).onfinish = () => { f.remove(); busy = false; done(); }; }, 860);
   }
 
   async function loadFixture(phase) {
@@ -651,13 +807,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try {
       const r = await fetch("./fixtures/" + phase + ".json");
       fixtureData = await r.json();
-      if (phase === "bid") {
+      if (phase === "bid" && !document.querySelector(".seal-fly")) {
         gateFor = fixtureData.me;
         currentBid = Math.min(15, (fixtureData.coins && fixtureData.coins[fixtureData.me]) || 10);
       } else {
         gateFor = null;
       }
-      render();
+      render(phase === "reveal" ? [{ type: "lotRevealed", kind: fixtureData.lot.kind }] : phase === "gavel" ? [{ type: "gavelFall", status: (fixtureData.outcome || {}).status }] : phase === "over" ? [{ type: "auctionOver" }] : null);
     } catch (e) {
       showErr("Could not load fixture ./fixtures/" + phase + ".json.");
     }
@@ -744,8 +900,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       try {
         game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
         saveLocal();
-        sfx.curtain();
-        render();
+        render([{ type: "lotRevealed", kind: game.view(null).lot.kind }]);
       } catch (e) { showErr(e.message); }
     };
     const prevBtn = document.getElementById("btnPreview");
@@ -755,53 +910,37 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderGate(playerIdx) {
     const who = names[playerIdx] || ("Bidder " + (playerIdx + 1));
     $pill.textContent = "Private Bid";
+    const paddle = `<svg width="64" height="80" viewBox="0 0 64 80" aria-hidden="true" style="display:block;margin:0 auto 8px"><ellipse cx="32" cy="28" rx="24" ry="24" fill="#242B3D" stroke="#D4AF37" stroke-width="2.4"/><text x="32" y="36" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="20" fill="#F0CF65">${playerIdx + 1}</text><rect x="28" y="50" width="8" height="28" rx="3" fill="#8a6a1e" stroke="#D4AF37" stroke-width="1.5"/></svg>`;
     $app.innerHTML = `
       <div class="card gate">
+        ${paddle}
         <p class="small deco" style="color:var(--acc-hi);letter-spacing:.12em">Pass the Paddle To</p>
         <h2>${esc(who)}</h2>
         <div class="deco-rule"><span class="deco-diamond"></span></div>
         <p>Keep your bid hidden from rival collectors.</p>
         <button class="full" id="btnUnlock">I'm ${esc(who)} — Enter My Bid</button>
       </div>`;
-    document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
+    document.getElementById("btnUnlock").onclick = () => { gateFor = null; KIT.buzz(12); render(); };
   }
 
-  function renderLotCard(lot, round, totalRounds) {
-    const kindLabel = lot.kind === "cursed" ? "Cursed Relic · Lowest Bid Takes It"
-      : lot.kind === "mystery" ? "Mystery Crate · Value Hidden"
-      : "Luxury Lot · Highest Bid Wins";
-    const valClass = lot.kind === "cursed" ? "neg" : lot.value == null ? "mys" : "";
-    const valText = lot.value == null ? "?" : (lot.value > 0 ? "+" + lot.value : String(lot.value));
-    return `
-      <div class="pedestal">
-        <div class="small deco muted" style="margin-bottom:6px">Lot ${round} of ${totalRounds}</div>
-        <div class="kind-tag kind-${esc(lot.kind)}">${kindLabel}</div>
-        <div>${lotSvg(lot.kind)}</div>
-        <div class="lot-name">${esc(lot.name)}</div>
-        <p class="lot-blurb">“${esc(lot.blurb)}”</p>
-        <div class="lot-val ${valClass}">
-          <span class="small muted">ESTATE VALUE</span>
-          <strong>${valText}</strong>
-        </div>
-      </div>`;
-  }
-
-  function renderView(v) {
+  function renderView(v, events) {
     const pCount = (v.coins || names).length;
+    const start = (game && game.view && game.view(null).options && game.view(null).options.startingCoins) || (v.options && v.options.startingCoins) || options.startingCoins || 100;
     const pname = i => (game ? game.names[i] : names[i]) || ("Bidder " + (i + 1));
 
     const room = inGameRoom();
     if (!room && v.phase === "bid" && gateFor != null) {
       renderGate(gateFor);
-      return;
+      return "gate";
     }
 
-    $pill.textContent = `Lot ${v.round || 1}/${v.totalRounds || 8} · ${v.phase}`;
+    $pill.textContent = v.phase === "over" ? "Finale" : `Lot ${v.round || 1} of ${v.totalRounds || 8}`;
 
     if (v.phase === "reveal") {
+      const fresh = !!(events && events.some(e => e.type === "lotRevealed"));
       $app.innerHTML = `
         <div class="card">
-          ${renderLotCard(v.lot, v.round, v.totalRounds)}
+          ${renderLotCard(v.lot, v.round, v.totalRounds, { cls: fresh && !RM() ? "unveil" + (v.lot.kind === "mystery" ? " rattle" : "") : "" })}
           <button class="full" id="btnOpenBid">Open Secret Bidding</button>
         </div>
         <div class="card">
@@ -811,12 +950,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               <span class="p-name">${esc(pname(i))}</span>
               <span class="p-meta">
                 <span class="est-pill">${v.estate[i]} pts</span>
-                <span class="coin-pill">◉ ${v.coins[i]}</span>
+                <span class="coin-pill">${purseHtml(v.coins[i], start)}</span>
               </span>
             </div>`).join("")}
         </div>`;
       document.getElementById("btnOpenBid").onclick = () => doAct(0, { type: "openBidding" });
-      return;
+      if (fresh) {
+        sfx.curtain();
+        if (v.lot.kind === "cursed") {
+          const st = $app.querySelector(".stage");
+          setTimeout(() => { if (st && st.isConnected) curseSmoke(st, 6); sfx.curse(); }, RM() ? 0 : 1100);
+        }
+      }
+      return "reveal";
     }
 
     if (v.phase === "bid") {
@@ -829,7 +975,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="purse-box"><span>Your sealed bid</span><span class="coin-pill" style="font-size:18px">◉ ${v.myBid}</span></div>
             <p class="small muted center" style="margin:12px 0 0">Waiting for ${waiting.map(pname).map(esc).join(", ")}…</p>
           </div>`;
-        return;
+        return "wait";
       }
       if (room && bidRound !== v.round) { bidRound = v.round; currentBid = Math.min(10, v.coins[me] || 0); }
       const purse = v.coins[me] || 0;
@@ -841,7 +987,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           ${renderLotCard(v.lot, v.round, v.totalRounds)}
           <div class="purse-box">
             <span><strong>${esc(pname(me))}</strong>'s Purse</span>
-            <span class="coin-pill" style="font-size:18px">◉ ${purse} Coins</span>
+            <span class="coin-pill" style="font-size:18px">${purseHtml(purse, start)} coins</span>
           </div>
           <div class="bid-readout">
             <div class="small deco muted">${v.lot.kind === "cursed" ? "Bid to Avoid the Curse" : "Your Secret Bid"}</div>
@@ -869,16 +1015,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         $rng.value = currentBid;
         $btn.textContent = `Seal Secret Bid (${currentBid} Coins)`;
       }
-      $rng.oninput = () => syncBid(+$rng.value);
+      $rng.oninput = () => { syncBid(+$rng.value); if (currentBid % 5 === 0) sfx.tick(); };
       $app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { sfx.coin(); syncBid(+b.dataset.set); });
       $app.querySelectorAll("[data-delta]").forEach(b => b.onclick = () => { sfx.coin(); syncBid(currentBid + +b.dataset.delta); });
       $btn.onclick = () => doAct(me, { type: "bid", amount: currentBid });
-      return;
+      return "bid";
     }
 
     if (v.phase === "gavel") {
       const out = v.outcome || {};
-      const isCurse = out.status === "cursed";
+      const isCurse = out.status === "cursed" || out.status === "fizzled";
       const headline = out.status === "sold"
         ? `Sold to ${pname(out.winner)}!`
         : out.status === "cursed"
@@ -886,43 +1032,59 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           : out.status === "fizzled"
             ? "Tie! The Curse Fizzled"
             : "Tied High Bid — No Sale!";
-      const sub = v.lot.kind === "mystery"
-        ? `Mystery Crate revealed: ${out.revealedValue >= 0 ? "+" : ""}${out.revealedValue} Estate Points!`
+      const sub = v.lot.kind === "mystery" && out.status === "sold"
+        ? `The crate held ${out.revealedValue >= 0 ? "+" : ""}${out.revealedValue} estate points. Paid ${out.paid[out.winner]} coins.`
         : out.status === "sold"
           ? `Paid ${out.paid[out.winner]} coins for +${out.revealedValue} estate points.`
           : out.status === "cursed"
             ? `Suffered ${out.revealedValue} estate points while rivals paid to stay safe.`
-            : "No lot changed hands this round.";
+            : out.status === "fizzled" ? "Nobody takes the relic, but every bid is still paid." : "No lot changed hands this round.";
+      const stampTxt = { sold: "Sold", cursed: "Cursed", fizzled: "Fizzled", no_sale: "No Sale" }[out.status] || "Sold";
+      // envelopes open from the safest bid to the decisive one
+      const order = Array.from({ length: pCount }, (_, i) => i).sort((a, b) => v.lot.kind === "cursed" ? v.bids[b] - v.bids[a] : v.bids[a] - v.bids[b]);
+      const fresh = !!(events && events.some(e => e.type === "gavelFall")) && !RM();
+      const roleOf = i => out.winner === i ? (out.status === "cursed" ? "cursed" : "win") : (out.status === "sold" ? "lose" : "");
 
       $app.innerHTML = `
-        <div class="outcome-banner ${isCurse ? "cursed" : ""}">
-          ${gavelSvg()}
-          <div class="pill">${esc(v.lot.name)}</div>
-          <h2>${esc(headline)}</h2>
-          <p class="small muted" style="margin:4px 0 0">${esc(sub)}</p>
+        <div class="card gavel-stage" id="gavelCard">
+          ${renderLotCard(v.lot, v.round, v.totalRounds, { value: fresh && v.lot.kind === "mystery" ? null : out.revealedValue, cls: !fresh && v.lot.kind === "mystery" ? "popped" : "" })}
+          <div class="gavel-swing ${fresh ? "" : "rest"}" aria-hidden="true">${gavelSvg()}</div>
+          <div class="stamp ${isCurse || out.status === "no_sale" ? "neg" : ""} ${fresh ? "" : "show"}">${stampTxt}</div>
+          <h2 style="text-align:center;margin:4px 0 8px">Sealed Bids</h2>
+          <div class="envs">${order.map(i => `
+            <div class="env ${fresh ? "" : "open " + roleOf(i)}" data-env="${i}">
+              <div class="paper"><div class="body"></div><div class="card-in">${fresh ? 0 : v.bids[i]}</div><div class="flap"></div><div class="seal">${i + 1}</div></div>
+              <div class="who">${esc(pname(i))}</div>
+            </div>`).join("")}</div>
+          <div class="verdict ${isCurse ? "cursedv" : ""} ${fresh ? "" : "show"}" id="verdict">
+            <h2>${esc(headline)}</h2>
+            <p class="small muted" style="margin:0">${esc(sub)}</p>
+          </div>
         </div>
 
-        <div class="card">
-          <h2>Bid Breakdown</h2>
+        <div class="card ${fresh ? "hide-until" : ""}" id="ledgerCard">
+          <h2>Ledger</h2>
           ${Array.from({ length: pCount }, (_, i) => {
             const isWin = out.winner === i && out.status === "sold";
             const isCursed = out.winner === i && out.status === "cursed";
-            return `<div class="ledger-row ${isWin ? "winner" : isCursed ? "elim" : ""}">
+            return `<div class="ledger-row ${isWin ? "winner" : isCursed ? "elim" : ""}" data-row="${i}">
               <div>
                 <div class="p-name">${esc(pname(i))}</div>
-                <div class="small muted">Bid: <strong>${v.bids[i]}</strong> · Paid: ${out.paid ? out.paid[i] : 0}</div>
+                <div class="small muted">Bid ${v.bids[i]} · Paid ${out.paid ? out.paid[i] : 0}</div>
               </div>
               <div class="p-meta">
-                <span class="est-pill">${v.estate[i]} pts</span>
-                <span class="coin-pill">◉ ${v.coins[i]}</span>
+                <span class="est-pill"><span data-est="${i}">${v.estate[i]}</span> pts</span>
+                <span class="coin-pill">${purseHtml(v.coins[i], start).replace(`<span>${v.coins[i]}</span>`, `<span data-coins="${i}">${v.coins[i]}</span>`)}</span>
               </div>
             </div>`;
           }).join("")}
         </div>
 
-        <button class="full" id="btnNext">${v.round >= v.totalRounds ? "Final Reckoning" : "Unveil Next Lot"}</button>`;
+        ${fresh ? `<button class="ghost full" id="btnSkip" style="margin-bottom:10px">Skip to the gavel</button>` : ""}
+        <button class="full ${fresh ? "hide-until" : ""}" id="btnNext">${v.round >= v.totalRounds ? "Final Reckoning" : "Unveil Next Lot"}</button>`;
       document.getElementById("btnNext").onclick = () => doAct(0, { type: "next" });
-      return;
+      if (fresh) runGavel(v, order, out, roleOf);
+      return "gavel";
     }
 
     if (v.phase === "over") {
@@ -937,6 +1099,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       $app.innerHTML = `
         <div class="outcome-banner">
+          <svg class="crown" width="54" height="34" viewBox="0 0 54 34" aria-hidden="true"><path d="M4 30h46L46 8 36 18 27 4 18 18 8 8z" fill="#D4AF37" stroke="#F5E3A0" stroke-width="1.5" stroke-linejoin="round"/><circle cx="27" cy="4" r="3" fill="#F0CF65"/><circle cx="8" cy="8" r="2.4" fill="#F0CF65"/><circle cx="46" cy="8" r="2.4" fill="#F0CF65"/></svg>
           <div class="pill">Auction Concluded</div>
           <h2>${esc(pname(v.winner))} Wins!</h2>
           <p class="small muted" style="margin:6px 0 0">
@@ -949,14 +1112,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="card">
           <h2>Final Estates &amp; Purses</h2>
           ${ranked.map((r, idx) => `
-            <div class="ledger-row ${r.i === v.winner ? "winner" : r.elim ? "elim" : ""}">
+            <div class="ledger-row ${r.i === v.winner ? "winner" : r.elim ? "elim struck" : ""}">
               <div>
                 <div class="p-name">${r.elim ? "✕ " : "#" + (idx + 1) + " "}${esc(pname(r.i))}</div>
                 <div class="small muted">${r.elim ? "Eliminated (fewest coins)" : (r.i === v.winner ? "Grand Collector" : "Survivor")}</div>
               </div>
               <div class="p-meta">
                 <span class="est-pill">${r.estate} pts</span>
-                <span class="coin-pill">◉ ${r.coins}</span>
+                <span class="coin-pill">${purseHtml(r.coins, start)}</span>
               </div>
             </div>`).join("")}
         </div>
@@ -964,34 +1127,128 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${room ? "" : `<button class="full" id="btnPlayAgain">Host Another Auction</button>`}`;
       const again = document.getElementById("btnPlayAgain");
       if (again) again.onclick = () => {
-        if (game) { game.restart(); saveLocal(); render(); }
+        if (game) { game.restart(); saveLocal(); render([{ type: "lotRevealed" }]); }
         else { fixtureMode = false; fixtureData = null; render(); }
       };
+      if (events && events.some(e => e.type === "auctionOver")) {
+        sfx.fanfare(.2); KIT.buzz([30, 50, 30, 50, 100]);
+        setTimeout(() => { const h = $app.querySelector(".outcome-banner h2"); if (!h) return; const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#D4AF37", "#F0CF65", "#F5E9D3", "#7E6BF2"], { count: 110 }); }, 250);
+        if ((v.eliminated || []).length) setTimeout(() => sfx.curse(), RM() ? 0 : 600);
+      }
+      return "over";
     }
   }
 
-  function render() {
+  function curseSmoke(host, n) {
+    if (RM()) return;
+    const r = host.getBoundingClientRect();
+    for (let i = 0; i < (n || 5); i++) {
+      const sm = document.createElement("div"); sm.className = "smoke";
+      sm.style.left = (r.width / 2 - 20 + (Math.random() - .5) * 40) + "px"; sm.style.top = (r.height / 2) + "px";
+      host.appendChild(sm);
+      sm.animate([{ transform: "scale(.4)", opacity: .9 }, { transform: `translate(${(Math.random() - .5) * 90}px, ${-40 - Math.random() * 50}px) scale(2.6)`, opacity: 0 }], { duration: 1100 + i * 90, easing: "ease-out", fill: "forwards" }).onfinish = () => sm.remove();
+    }
+  }
+  function coinsFly(fromEl, toEl, count, delay) {
+    if (!fromEl || !toEl || RM()) return;
+    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    const [x, y] = [a.left + a.width / 2, a.top + a.height / 2], [x2, y2] = [b.left + b.width / 2, b.top + b.height / 2];
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement("div"); c.className = "coinfly"; c.style.left = x + "px"; c.style.top = y + "px"; document.body.appendChild(c);
+      c.animate([{ transform: "none", opacity: 0 }, { transform: "none", opacity: 1, offset: .05 }, { transform: `translate(${(x2 - x) * .5}px, ${(y2 - y) * .5 - 50}px)`, offset: .5 }, { transform: `translate(${x2 - x}px, ${y2 - y}px) scale(.7)`, opacity: .9 }],
+        { duration: 600, delay: (delay || 0) + i * 70, easing: "cubic-bezier(.4,.1,.3,1)", fill: "both" }).onfinish = () => c.remove();
+      sfx.coin(((delay || 0) + i * 70 + 580) / 1000);
+    }
+  }
+
+  // the gavel sequence: envelopes open one by one, a drumroll, the gavel, the stamp, coins move
+  function runGavel(v, order, out, roleOf) {
+    seqTimers.forEach(clearTimeout); seqTimers = [];
+    const at = (ms, fn) => seqTimers.push(setTimeout(fn, ms));
+    const env = i => $app.querySelector(`[data-env="${i}"]`);
+    let t = 350;
+    order.forEach((i, k) => {
+      const last = k === order.length - 1;
+      if (last && order.length > 1) { at(t, () => sfx.drum(0, 14)); t += 900; }
+      at(t, () => {
+        const e = env(i); if (!e) return;
+        e.classList.add("open"); sfx.paper();
+        const ci = e.querySelector(".card-in");
+        KIT.countUp(ci, 0, v.bids[i], 380);
+        at(400, () => sfx.tick());
+      });
+      t += last ? 700 : 620;
+    });
+    const stage = $app.querySelector(".stage");
+    at(t, () => {
+      const sw = $app.querySelector(".gavel-swing"); if (sw) sw.classList.add("down");
+    });
+    t += 380;
+    at(t, () => {
+      sfx.gavel(); KIT.buzz([50]);
+      const card = document.getElementById("gavelCard"); if (card) { card.classList.add("shake3"); }
+      const st = $app.querySelector(".stamp"); if (st) st.classList.add("show");
+      order.forEach(i => { const e = env(i); const r = roleOf(i); if (e && r) e.classList.add(r); });
+      if (v.lot.kind === "mystery" && stage) {
+        stage.classList.add("popped");
+        const tag = stage.querySelector(".val-tag"), val = out.revealedValue;
+        at(380, () => { if (tag) { tag.textContent = (val > 0 ? "+" : "") + val; tag.className = "val-tag pop " + (val < 0 ? "neg" : ""); } sfx.fanfare(); });
+      }
+      if (out.status === "cursed" && out.winner != null) { const e = env(out.winner); if (e) curseSmoke(e, 5); sfx.curse(.1); }
+      if (out.status === "sold") sfx.fanfare(.25);
+    });
+    t += 700;
+    at(t, () => {
+      const vd = document.getElementById("verdict"); if (vd) vd.classList.add("show");
+      const lc = document.getElementById("ledgerCard"); if (lc) lc.classList.remove("hide-until");
+      const nb = document.getElementById("btnNext"); if (nb) nb.classList.remove("hide-until");
+      const sk = document.getElementById("btnSkip"); if (sk) sk.remove();
+      // coins leave the purses that paid, and counters roll from what they were
+      (out.paid || []).forEach((paid, i) => {
+        if (!paid) return;
+        const cel = $app.querySelector(`[data-coins="${i}"]`);
+        coinsFly(cel, $app.querySelector(".stage .art"), Math.min(6, 1 + Math.round(paid / 8)), 100);
+        if (cel) KIT.countUp(cel, v.coins[i] + paid, v.coins[i], 800);
+      });
+      if (out.winner != null && (out.status === "sold" || out.status === "cursed")) {
+        const eel = $app.querySelector(`[data-est="${out.winner}"]`);
+        if (eel) KIT.countUp(eel, v.estate[out.winner] - out.revealedValue, v.estate[out.winner], 900);
+      }
+    });
+    const skip = document.getElementById("btnSkip");
+    if (skip) skip.onclick = () => { seqTimers.forEach(clearTimeout); seqTimers = []; render(); };
+  }
+
+  function render(events) {
+    seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
     const v = getActiveView();
-    if (!v) renderSetup();
-    else renderView(v);
+    let screen;
+    if (!v) { renderSetup(); screen = "setup"; }
+    else screen = renderView(v, events) || v.phase;
+    if (screen !== lastScreen || (events && events.length)) KIT.enter($app);
+    lastScreen = screen;
   }
 
   // Sheets
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.getElementById("toggleVibe").onclick = e => { prefs.vibrate = prefs.vibrate === false; e.target.textContent = prefs.vibrate ? "On" : "Off"; savePrefs(); syncPrefs(); KIT.buzz(12); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-bg.open").forEach(x => x.classList.remove("open")); });
   document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
-  document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; e.target.textContent = prefs.sound ? "On" : "Off"; };
+  document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; e.target.textContent = prefs.sound ? "On" : "Off"; savePrefs(); syncPrefs(); sfx.coin(); };
   document.getElementById("toggleMotion").onclick = e => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    syncPrefs(); savePrefs();
     e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
   document.getElementById("btnRestart").onclick = () => {
@@ -1006,13 +1263,18 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const saved = localStorage.getItem(SAVE_KEY);
       if (saved) {
         const restored = PartyGames.restoreLocal(window.GameEngine, saved);
-        if (restored) { game = restored; names = restored.names.slice(); }
+        if (restored) {
+          game = restored; names = restored.names.slice();
+          // a refresh mid-bidding goes back behind the paddle gate
+          const v0 = restored.view(null);
+          if (v0 && v0.phase === "bid") { const nx = (v0.hasBid || []).findIndex(b => !b); if (nx >= 0) { gateFor = nx; currentBid = Math.min(10, v0.coins[nx] || 0); } }
+        }
       }
     } catch (e) {}
   }
 
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "auction" && window.RoomShell &&
-    RoomShell.boot("auction", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { playSounds(ev); render(); }); render(); });
+    RoomShell.boot("auction", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { playSounds(ev); render(ev); }); render(); });
   if (!inRoom) render();
 })();
 </script>

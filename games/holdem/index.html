@@ -444,6 +444,112 @@ select {
   border-bottom: 1px solid rgba(243, 238, 224, 0.16);
 }
 
+/* ---- the back room: oval table, leather rail, lamp ---- */
+body { background:
+    radial-gradient(60% 34% at 50% 18%, rgba(255, 196, 120, 0.20), transparent 70%),
+    radial-gradient(120% 90% at 50% 45%, var(--bg) 0%, var(--bg-deep) 100%); }
+.room { position: relative; margin: 0 auto 10px; }
+.lamp { position: absolute; left: 50%; top: -14px; width: 90px; height: 26px; margin-left: -45px; z-index: 3; pointer-events: none; }
+.oval {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 16px solid transparent;
+  background:
+    radial-gradient(55% 45% at 50% 42%, rgba(255, 214, 150, .26), transparent 75%) padding-box,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E") padding-box,
+    radial-gradient(100% 100% at 50% 45%, #339a75 0%, #2E8B6A 45%, #1C5B44 100%) padding-box,
+    radial-gradient(closest-side, #4a2b22 85%, #2a1712 100%) border-box;
+  box-shadow: 0 0 0 2px #0c0806, inset 0 0 0 2px rgba(244,201,93,.35), inset 0 12px 30px rgba(0,0,0,.45), 0 24px 44px rgba(0,0,0,.6);
+}
+.oval::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, transparent calc(100% - 16px), rgba(255,220,200,.18) calc(100% - 14px), transparent calc(100% - 10px)); }
+.center-stack { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; }
+.pot { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; }
+.pot svg { display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.pot-amt { font: 800 13px Nunito, sans-serif; color: var(--gold); background: rgba(16,16,30,.72); border: 1px solid rgba(244,201,93,.5); padding: 1px 10px; border-radius: 999px; white-space: nowrap; }
+.board { display: flex; gap: 4px; }
+.board .card, .board .card-slot { width: 40px; height: 57px; padding: 3px 4px; border-radius: 6px; }
+.board .card .card-rank { font-size: 12px; } .board .card .card-suit-sm { font-size: 10px; } .board .card .card-mid { font-size: 18px; }
+.board .card-slot { border: 1.5px dashed rgba(243,238,224,.25); background: rgba(16,16,30,.18); }
+.board .card.flipin { animation: boardFlip .5s var(--d, 0ms) cubic-bezier(.3,1.2,.5,1) backwards; }
+@keyframes boardFlip { 0% { transform: rotateY(90deg) translateY(-14px); box-shadow: none; } 100% { transform: none; } }
+.blinds-tag { font-size: 11px; color: rgba(243,238,224,.75); letter-spacing: .06em; text-transform: uppercase; }
+.plate {
+  position: absolute; width: 84px; transform: translate(-50%, -50%); z-index: 3; text-align: center;
+  padding: 5px 5px 6px; border-radius: 12px; background: linear-gradient(180deg, #2a2a46, #16162a); border: 1.5px solid rgba(243,238,224,.22);
+  box-shadow: 0 6px 14px rgba(0,0,0,.55); transition: border-color .2s, box-shadow .2s, opacity .2s;
+}
+.plate.active { border-color: var(--accent-hi); box-shadow: 0 0 0 2px rgba(228,87,46,.35), 0 0 20px rgba(228,87,46,.5); }
+.plate.folded { opacity: .5; }
+.plate.won { border-color: var(--gold); box-shadow: 0 0 22px rgba(244,201,93,.65); }
+.plate .pn { font-weight: 800; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plate .pc { font-weight: 800; font-size: 12px; color: var(--gold); }
+.plate .ps { font-size: 10.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; min-height: 14px; }
+.plate .ps.hot { color: #FFC3AE; }
+.plate .mini { position: absolute; top: -23px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; pointer-events: none; }
+.plate .mini span { width: 15px; height: 21px; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.plate .mini span:first-child { transform: rotate(-8deg); } .plate .mini span:last-child { transform: rotate(8deg); }
+.disc { position: absolute; z-index: 4; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 900 10px Nunito, sans-serif; transform: translate(-50%, -50%); box-shadow: 0 2px 4px rgba(0,0,0,.6), inset 0 -2px 0 rgba(0,0,0,.25); }
+.disc.d { background: radial-gradient(circle at 35% 30%, #fff, #e9e4d6); color: #1A1A2E; border: 2px solid #1A1A2E; }
+.disc.sb { background: #2a7bd8; color: #fff; border: 2px solid #0d2b52; }
+.disc.bb { background: var(--gold); color: #1A1A2E; border: 2px solid #6b5418; }
+.bet { position: absolute; z-index: 3; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.bet svg { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.bet span { font: 800 11px Nunito, sans-serif; color: var(--text); background: rgba(16,16,30,.7); padding: 0 6px; border-radius: 999px; margin-top: -1px; }
+.chip-fly { position: fixed; z-index: 70; pointer-events: none; transform: translate(-50%, -50%); }
+.cardfly { position: fixed; z-index: 70; width: 30px; height: 42px; margin: -21px 0 0 -15px; border-radius: 4px; overflow: hidden; pointer-events: none; box-shadow: 0 4px 8px rgba(0,0,0,.5); }
+.champ-stack { height: 84px; display: grid; place-items: end center; margin-bottom: 8px; }
+.champ-stack svg { transform: scale(2.4); transform-origin: 50% 100%; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
+.champ-stack.fresh svg { animation: towerUp .6s cubic-bezier(.3,1.4,.5,1) backwards; }
+@keyframes towerUp { from { transform: scale(2.4) translateY(14px); opacity: 0; } }
+.hand-stamp { position: absolute; left: 50%; top: calc(50% + 54px); z-index: 6; transform: translate(-50%, 0) rotate(-5deg); pointer-events: none; white-space: nowrap;
+  font: 400 26px "Abril Fatface", serif; color: var(--gold); padding: 2px 14px; border: 3px solid var(--gold); border-radius: 8px; background: rgba(16,16,30,.8); text-shadow: 0 2px 0 #000; box-shadow: 0 8px 20px rgba(0,0,0,.6); }
+.hand-stamp.fresh { animation: stampIn .45s .9s cubic-bezier(.3,1.5,.5,1) backwards; }
+@keyframes stampIn { from { opacity: 0; transform: translate(-50%, 0) rotate(-16deg) scale(2.2); } }
+.card.best-hi { animation: bestGlow 1.6s ease-in-out infinite alternate; }
+@keyframes bestGlow { from { box-shadow: 0 0 0 2px rgba(244,201,93,.55), 0 6px 16px rgba(0,0,0,.5); } to { box-shadow: 0 0 0 3px rgba(244,201,93,.9), 0 0 22px rgba(244,201,93,.7); } }
+
+/* hole cards: press and hold */
+.hole { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.hole-pair { display: flex; gap: 8px; perspective: 600px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; border-radius: 10px; }
+.hole-pair:focus-visible { outline: 3px solid var(--accent-hi); outline-offset: 4px; }
+.hc { position: relative; width: 66px; height: 94px; transform-style: preserve-3d; transition: transform .35s cubic-bezier(.3,1.2,.5,1); }
+.hc + .hc { transition-delay: .05s; }
+.hc .face, .hc .backf { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hc .face { transform: rotateY(180deg); }
+.hc .face .card { width: 66px; height: 94px; }
+.hc .face .card .card-rank { font-size: 17px; } .hc .face .card .card-mid { font-size: 28px; }
+.hc .backf .card { width: 66px; height: 94px; }
+.hole-pair.open .hc { transform: translateY(-10px) rotateY(180deg); }
+.hole-pair.open .hc:first-child { transform: translateY(-10px) rotateY(180deg) rotate(-4deg); }
+.hole-pair.open .hc:last-child { transform: translateY(-10px) rotateY(180deg) rotate(4deg); }
+.hole-tip { font-size: 12.5px; color: var(--dim); }
+
+/* sticky action bar */
+.actbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(34,34,59,.97), rgba(16,16,30,.99)); border-top: 1.5px solid rgba(228,87,46,.55); box-shadow: 0 -10px 26px rgba(0,0,0,.6); }
+.actbar-in { max-width: 560px; margin: 0 auto; }
+.actbar .acts { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; gap: 6px; }
+.actbar .acts button { min-height: 50px; padding: 8px 4px; font-size: 14px; }
+.actbar .who { text-align: center; font-size: 12px; color: var(--dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .08em; }
+.actbar .wait { text-align: center; padding: 12px 0; color: var(--dim); }
+.raise-drawer { padding: 4px 2px 10px; margin-bottom: 8px; border-bottom: 1px solid rgba(243,238,224,.14); }
+.raise-amt { text-align: center; font: 400 34px/1.1 "Abril Fatface", serif; color: var(--gold); }
+.raise-amt small { font: 700 12px Nunito, sans-serif; color: var(--dim); display: block; }
+.raise-drawer .quick-row { margin: 8px 0; }
+.raise-drawer .quick-row button { min-height: 44px; }
+.raise-drawer input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; margin: 0; }
+.raise-drawer input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--p, 0%), rgba(243,238,224,.18) var(--p, 0%)); }
+.raise-drawer input[type="range"]::-moz-range-track { height: 8px; border-radius: 99px; background: rgba(243,238,224,.18); }
+.raise-drawer input[type="range"]::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--accent); }
+.raise-drawer input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #F4C95D 40%, #b8892a); border: 3px solid #1A1A2E; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+.raise-drawer input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #F4C95D; border: 3px solid #1A1A2E; }
+body.has-bar .wrap { padding-bottom: 120px; }
+body.has-bar.raise-open .wrap { padding-bottom: 300px; }
+.screen-enter { animation: enter .24s cubic-bezier(.2,.8,.3,1) backwards; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadein { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -511,6 +617,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="setting-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibe">On</button>
+    </div>
+    <div class="setting-row">
       <span>Reduced Motion</span>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -524,6 +634,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -532,34 +643,51 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.holdem.prefs.v1";
   const PHASES = ["hand", "showdown", "handOver", "over"];
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
-
-  // Web Audio SFX (card_deal, chip_stack, check_tap, all_in_push, fold_swish, pot_win)
-  let actx = null;
-  function tone(f, d, type, vol, delay) {
-    if (!prefs.sound) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const t0 = actx.currentTime + (delay || 0);
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type || "triangle";
-      o.frequency.setValueAtTime(f, t0);
-      g.gain.setValueAtTime(vol || 0.08, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-      o.connect(g); g.connect(actx.destination);
-      o.start(t0); o.stop(t0 + d);
-    } catch (e) {}
+  function syncPrefs() {
+    KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
   }
+  syncPrefs();
+  const RM = () => KIT.reduced();
+  const T = KIT.tone, N = KIT.noise;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // back room sounds: card flick, chip clack, soft win ding
   const sfx = {
-    card_deal: () => { tone(340, 0.05, "sine", 0.06, 0); tone(440, 0.04, "triangle", 0.05, 0.04); },
-    chip_stack: () => { tone(1180, 0.04, "triangle", 0.06, 0); tone(1480, 0.04, "sine", 0.05, 0.03); },
-    check_tap: () => { tone(210, 0.05, "sine", 0.1, 0); tone(210, 0.05, "sine", 0.08, 0.08); },
-    all_in_push: () => { [260, 390, 520].forEach((f, i) => tone(f, 0.12, "triangle", 0.08, i * 0.05)); },
-    fold_swish: () => { tone(240, 0.09, "sine", 0.05, 0); tone(160, 0.1, "sine", 0.04, 0.05); },
-    pot_win: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.09)); }
+    flick: (d) => N(.05, .2, 4200, d || 0, "highpass", 1800),
+    card_deal: () => { for (let i = 0; i < 4; i++) sfx.flick(i * .09); },
+    clack: (d) => { T(2600 + Math.random() * 500, .025, "square", .03, d || 0); N(.04, .18, 5000, d || 0, "highpass", 2500); },
+    chip_stack: (d) => { for (let i = 0; i < 3; i++) sfx.clack((d || 0) + i * .05); },
+    check_tap: () => { N(.05, .35, 600, 0, "lowpass", 90); N(.05, .3, 600, .11, "lowpass", 90); },
+    all_in_push: () => { for (let i = 0; i < 8; i++) sfx.clack(i * .035); T(196, .3, "triangle", .06, .1); },
+    fold_swish: () => N(.18, .16, 1800, 0, "bandpass", 500),
+    sweep: () => N(.35, .18, 2600, 0, "bandpass", 700),
+    pot_win: () => { T(1046.5, .7, "sine", .07); T(1568, .5, "sine", .035, .01); for (let i = 0; i < 6; i++) sfx.clack(.15 + i * .05); },
+    win_big: () => { [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => T(f, .25, "triangle", .08, i * .1)); }
   };
+
+  // chips: stacks of discs in five colours
+  const DENOM = [[500, "#F4C95D", "#7a5c14"], [100, "#22223B", "#F3EEE0"], [25, "#2E8B6A", "#F3EEE0"], [5, "#E4572E", "#FFE3D6"], [1, "#F3EEE0", "#E4572E"]];
+  function chipsSvg(amount, maxCols) {
+    let left = Math.max(0, amount | 0); const cols = [];
+    DENOM.forEach(([v, c, e]) => { const k = Math.floor(left / v); if (k > 0) { cols.push([Math.min(k, 7), c, e]); left -= k * v; } });
+    const use = cols.slice(0, maxCols || 3);
+    if (!use.length) return "";
+    const w = use.length * 19 + 2, h = 7 * 3 + 10;
+    let g = "";
+    use.forEach(([k, c, e], ci) => {
+      const cx = 10 + ci * 19;
+      for (let i = 0; i < k; i++) {
+        const cy = h - 5 - i * 3;
+        g += `<ellipse cx="${cx}" cy="${cy + 1.4}" rx="8.5" ry="3.6" fill="rgba(0,0,0,.45)"/><ellipse cx="${cx}" cy="${cy}" rx="8.5" ry="3.6" fill="${c}"/><ellipse cx="${cx}" cy="${cy}" rx="8.5" ry="3.6" fill="none" stroke="${e}" stroke-width="1.6" stroke-dasharray="2.6 3.2"/>`;
+      }
+      const top = h - 5 - (k - 1) * 3;
+      g += `<ellipse cx="${cx}" cy="${top}" rx="5" ry="2" fill="none" stroke="${e}" stroke-width=".8" opacity=".8"/>`;
+    });
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${g}</svg>`;
+  }
 
   let game = null;
   let names = ["Rory", "Sasha", "Toby"];
@@ -574,6 +702,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let gateFor = null;
   let peekOpen = false;
   let raiseDraft = 0;
+  let raiseOpen = false;
+  let busy = false;
+  let pendingEvents = null;
+  let lastScreen = "";
+  const shownChips = {};
 
   const $app = document.getElementById("app");
   const $err = document.getElementById("errBox");
@@ -619,7 +752,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!game || inGameRoom()) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function getActiveView() {
     if (fixtureMode) return fixtureData;
@@ -632,41 +765,67 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function handleEvents(events) {
     (events || []).forEach(ev => {
-      if (ev.type === "dealt" || ev.type === "boardCards") sfx.card_deal();
+      if (ev.type === "dealt") sfx.card_deal();
+      else if (ev.type === "boardCards") (ev.cards || []).forEach((_, i) => sfx.flick(.15 + i * .14));
       else if (ev.type === "action") {
         if (ev.kind === "fold") sfx.fold_swish();
         else if (ev.kind === "check") sfx.check_tap();
         else if (ev.kind === "allin") sfx.all_in_push();
         else sfx.chip_stack();
-      } else if (ev.type === "potAwarded" || ev.type === "gameOver") sfx.pot_win();
+      } else if (ev.type === "potAwarded") sfx.pot_win();
+      else if (ev.type === "gameOver") sfx.win_big();
     });
+  }
+
+  const mid = r => [r.left + r.width / 2, r.top + r.height / 2];
+  function flyChips(fromRect, toRect, amount, dur, delay) {
+    if (!fromRect || !toRect || RM()) return;
+    const [x, y] = mid(fromRect), [x2, y2] = mid(toRect);
+    const f = document.createElement("div"); f.className = "chip-fly"; f.innerHTML = chipsSvg(amount, 2);
+    f.style.left = x + "px"; f.style.top = y + "px"; document.body.appendChild(f);
+    f.animate([{ transform: "translate(-50%,-50%)" }, { transform: `translate(calc(-50% + ${x2 - x}px), calc(-50% + ${y2 - y}px))` }],
+      { duration: dur || 380, delay: delay || 0, easing: "cubic-bezier(.4,.1,.3,1)", fill: "both" }).onfinish = () => f.remove();
+  }
+  // what the table looked like before this render: bet spots, pot, seat plates
+  function captureTable() {
+    const bets = {}, plates = {};
+    $app.querySelectorAll("[data-bet]").forEach(el => { bets[el.dataset.bet] = { r: el.getBoundingClientRect(), a: +el.dataset.amt }; });
+    $app.querySelectorAll("[data-plate]").forEach(el => { plates[el.dataset.plate] = el.getBoundingClientRect(); });
+    const pot = $app.querySelector(".pot");
+    return { bets, plates, pot: pot ? pot.getBoundingClientRect() : null };
   }
 
   function doAct(seat, action) {
     showErr("");
-    if (inGameRoom()) { game.act(game.me, action); return; }
+    if (busy) return;
+    if (inGameRoom()) { raiseOpen = false; game.act(game.me, action); return; }
     if (fixtureMode) {
       sfx.chip_stack();
       const idx = PHASES.indexOf(fixturePhase);
       loadFixture(PHASES[(idx + 1) % PHASES.length]);
       return;
     }
-    try {
-      const prev = game.view(null);
-      const events = game.act(seat, action);
-      saveLocal();
-      handleEvents(events);
-      const next = game.view(null);
-      peekOpen = false;
-      if (next.phase === "hand" && typeof next.turn === "number" && (next.phase !== prev.phase || next.turn !== seat)) {
-        gateFor = next.turn;
-      } else {
-        gateFor = null;
-      }
-      render();
-    } catch (e) {
-      showErr(e && e.message ? e.message : "That move is not allowed.");
+    let events;
+    const prev = game.view(null);
+    try { events = game.act(seat, action); }
+    catch (e) { showErr(e && e.message ? e.message : "That move is not allowed."); return; }
+    saveLocal();
+    handleEvents(events);
+    raiseOpen = false;
+    const next = game.view(null);
+    peekOpen = false;
+    const gate = next.phase === "hand" && typeof next.turn === "number" && (next.phase !== prev.phase || next.turn !== seat);
+    if (!gate) { gateFor = null; render(events); return; }
+    // before the phone is passed: my chips go out and, if the round ended, the bets sweep into the pot
+    const before = captureTable(), mine = events.find(e => e.type === "action" && e.player === seat);
+    const roundEnd = events.some(e => e.type === "boardCards" || e.type === "handStarted");
+    let t = 0;
+    if (!RM()) {
+      if (mine && mine.amount > 0) { flyChips(before.plates[seat], (before.bets[seat] || {}).r || before.pot, mine.amount, 300); t = 320; }
+      if (roundEnd && before.pot) { Object.values(before.bets).forEach(b => flyChips(b.r, before.pot, b.a, 380, t)); setTimeout(sfx.sweep, t); t += 420; }
     }
+    busy = true;
+    setTimeout(() => { busy = false; gateFor = next.turn; pendingEvents = events; render(); }, t);
   }
 
   async function loadFixture(phase) {
@@ -677,7 +836,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const r = await fetch("./fixtures/" + phase + ".json");
       fixtureData = await r.json();
       gateFor = null;
-      render();
+      render(phase === "hand" ? [{ type: "handStarted" }, { type: "dealt" }] : phase === "showdown" || phase === "handOver" ? (fixtureData.winners || []).map(w => ({ type: "potAwarded", player: w.player, amount: w.amount })).concat(phase === "showdown" ? [{ type: "showdown" }] : []) : phase === "over" ? [{ type: "gameOver" }] : null);
     } catch (e) {
       showErr("Could not load ./fixtures/" + phase + ".json");
     }
@@ -784,7 +943,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         peekOpen = false;
         const v0 = game.view(null);
         gateFor = v0.phase === "hand" && typeof v0.turn === "number" ? v0.turn : null;
-        sfx.card_deal();
+        pendingEvents = [{ type: "handStarted" }, { type: "dealt" }];
         render();
       };
     }
@@ -793,83 +952,178 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function renderGate(v, seat) {
     $pill.textContent = "Pass the Phone";
+    document.body.classList.remove("has-bar", "raise-open");
     $app.innerHTML = `
       <div class="panel center" style="padding:28px 18px">
+        <div style="display:inline-flex;gap:6px;margin-bottom:12px;transform:rotate(-4deg)">${renderCard(null, { lg: true })}${renderCard(null, { lg: true })}</div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Hand #${v.hand} · ${esc(v.round)}</div>
         <h2 style="font-size:28px;margin:8px 0">Pass to ${esc(pname(v, seat))}</h2>
         <p class="muted" style="margin:0 0 20px">Keep your two hole cards hidden from the rest of the table.</p>
         <button class="full" id="btnRevealGate">I'm ${esc(pname(v, seat))} — Take My Turn</button>
       </div>`;
-    document.getElementById("btnRevealGate").onclick = () => { gateFor = null; peekOpen = false; render(); };
+    document.getElementById("btnRevealGate").onclick = () => {
+      gateFor = null; peekOpen = false; KIT.buzz([20, 40, 20]);
+      const ev = pendingEvents; pendingEvents = null; render(ev);
+    };
   }
 
-  function renderFeltTable(v, winBestSet) {
+  // seats around the oval, the viewer at the bottom
+  function seatPos(n, viewSeat, W, H) {
+    const cx = W / 2, cy = H / 2, rx = W / 2 - 46, ry = H / 2 - 36;
+    return seat => {
+      const k = ((seat - viewSeat) % n + n) % n, th = Math.PI / 2 + k * 2 * Math.PI / n;
+      const c = Math.cos(th), sn = Math.sin(th);
+      const x = cx + rx * c, y = cy + ry * sn;
+      // bets sit toward the centre; side seats put them below the plate so the board stays clear
+      const side = Math.abs(sn) < .45;
+      const bx = side ? x - c * 8 : x - c * 22, by = side ? y + 46 : y - sn * 54;
+      const sx = Math.abs(c) < .3 ? 1 : -Math.sign(c);
+      return { x, y, bx, by, dx: x + sx * 46, dy: y - 30 };
+    };
+  }
+  function blindSeats(v) {
+    const n = v.chips.length, alive = i => (v.inHand && v.inHand[i]) || v.chips[i] > 0;
+    const live = []; for (let i = 0; i < n; i++) if (alive(i)) live.push(i);
+    if (live.length < 2) return {};
+    const after = (i) => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (alive(j)) return j; } return i; };
+    if (live.length === 2) return { sb: v.button, bb: after(v.button) };
+    const sb = after(v.button); return { sb, bb: after(sb) };
+  }
+
+  function renderTable(v, opts) {
+    opts = opts || {};
+    const n = v.chips.length;
+    const viewSeat = typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 0);
+    const W = Math.max(300, Math.min(520, ($app.clientWidth || 340)));
+    const H = Math.round(Math.max(330, Math.min(460, W * 1.04)));
+    const pos = seatPos(n, viewSeat, W, H);
+    const winBest = opts.winBest || new Set();
+    const bl = v.phase === "hand" ? blindSeats(v) : {};
     const boardSlots = [];
     for (let i = 0; i < 5; i++) {
       const c = v.board && v.board[i];
-      boardSlots.push(c ? renderCard(c, { hi: winBestSet && winBestSet.has(cardKey(c)) }) : `<div class="card-slot" aria-hidden="true"></div>`);
+      boardSlots.push(c ? renderCard(c, { hi: winBest.has(cardKey(c)) }).replace('class="card', `data-bi="${i}" class="card`) : `<div class="card-slot" aria-hidden="true"></div>`);
     }
-    const sideNote = v.sidePots && v.sidePots.length > 1
-      ? `<span class="blinds-pill">${v.sidePots.map((sp, idx) => (idx === 0 ? "Main " : "Side " + idx + " ") + sp.amount).join(" · ")}</span>`
-      : "";
-
-    return `
-      <div class="poker-table">
-        <div class="pot-banner">
-          <span class="pot-pill">Pot: ${v.pot} chips</span>
-          <span class="blinds-pill">Blinds ${v.blinds.small}/${v.blinds.big}</span>
-          ${sideNote}
-        </div>
-        <div class="board-row" aria-label="Community cards">${boardSlots.join("")}</div>
-        <div class="seats-grid">
-          ${v.chips.map((ch, i) => {
-            const isAct = v.phase === "hand" && v.turn === i;
-            const fld = v.folded && v.folded[i];
-            const ai = v.allIn && v.allIn[i];
-            const bet = (v.bets && v.bets[i]) || 0;
-            const out = !(v.inHand && v.inHand[i]) && ch === 0;
-            const wonRec = v.winners && v.winners.find(w => w.player === i);
-            return `<div class="seat ${isAct ? "active" : ""} ${fld || out ? "folded" : ""}">
-              <div class="seat-top">
-                <span class="seat-name">${esc(pname(v, i))}${v.me === i ? " (You)" : ""}</span>
-                ${v.button === i ? `<span class="d-btn" title="Dealer button">D</span>` : ""}
-              </div>
-              <div class="seat-chips">${ch} chips</div>
-              <div class="seat-meta">
-                ${wonRec ? `<span class="tag win">+${wonRec.amount}</span>`
-                  : out ? "Eliminated"
-                  : ai ? `<span class="tag">All-In${bet ? " · " + bet : ""}</span>`
-                  : fld ? "Folded"
-                  : bet > 0 ? ("Bet: " + bet) : "In hand"}
-              </div>
-            </div>`;
-          }).join("")}
-        </div>
-      </div>`;
+    const side = v.sidePots && v.sidePots.length > 1 && v.allIn && v.allIn.some(Boolean) ? v.sidePots.map((sp, idx) => (idx === 0 ? "Main " : "Side " + idx + " ") + sp.amount).join(" · ") : "";
+    let seatsHtml = "";
+    const betSum = (v.bets || []).reduce((a, b) => a + (b || 0), 0);
+    v.chips.forEach((ch, i) => {
+      const p = pos(i);
+      const isAct = v.phase === "hand" && v.turn === i;
+      const fld = v.folded && v.folded[i], ai = v.allIn && v.allIn[i];
+      const bet = (v.bets && v.bets[i]) || 0;
+      const out = !(v.inHand && v.inHand[i]) && ch === 0;
+      const wonRec = v.winners && v.winners.find(w => w.player === i);
+      const inHand = v.inHand && v.inHand[i] && !fld;
+      const shown = shownChips[i] != null && opts.rollChips ? shownChips[i] : ch;
+      const status = wonRec ? `<span class="ps hot">Won ${wonRec.amount}</span>` : out ? `<span class="ps">Out</span>` : ai ? `<span class="ps hot">All-in</span>` : fld ? `<span class="ps">Folded</span>` : `<span class="ps">${isAct ? "To act" : "&nbsp;"}</span>`;
+      seatsHtml += `<div class="plate ${isAct ? "active" : ""} ${fld || out ? "folded" : ""} ${wonRec ? "won" : ""}" data-plate="${i}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px">
+          ${inHand && i !== viewSeat && v.phase === "hand" ? `<div class="mini"><span>${cardBackSvg()}</span><span>${cardBackSvg()}</span></div>` : ""}
+          <div class="pn">${esc(pname(v, i))}${v.me === i && inGameRoom() ? " (you)" : ""}</div>
+          <div class="pc" data-chips="${i}">${shown}</div>
+          ${status}
+        </div>`;
+      if (bet > 0) seatsHtml += `<div class="bet" data-bet="${i}" data-amt="${bet}" style="left:${p.bx.toFixed(1)}px;top:${p.by.toFixed(1)}px">${chipsSvg(bet, 2)}<span>${bet}</span></div>`;
+      if (v.button === i) seatsHtml += `<div class="disc d" style="left:${p.dx.toFixed(1)}px;top:${p.dy.toFixed(1)}px" title="Dealer button">D</div>`;
+      else if (bl.sb === i) seatsHtml += `<div class="disc sb" style="left:${p.dx.toFixed(1)}px;top:${p.dy.toFixed(1)}px" title="Small blind">SB</div>`;
+      else if (bl.bb === i) seatsHtml += `<div class="disc bb" style="left:${p.dx.toFixed(1)}px;top:${p.dy.toFixed(1)}px" title="Big blind">BB</div>`;
+    });
+    return `<div class="room" style="width:${W}px;height:${H}px">
+      <svg class="lamp" viewBox="0 0 90 26" aria-hidden="true"><path d="M45 0v6" stroke="#3a3a55" stroke-width="2"/><path d="M18 22 Q45 0 72 22 Z" fill="#E4572E" stroke="#1A1A2E" stroke-width="2"/><ellipse cx="45" cy="22" rx="27" ry="4" fill="#FFE7B0"/></svg>
+      <div class="oval"></div>
+      <div class="center-stack">
+        <div class="pot" aria-label="Pot ${v.pot} chips">${v.pot - betSum > 0 ? chipsSvg(v.pot - betSum, 4) : ""}${v.pot > 0 ? `<span class="pot-amt">Pot ${v.pot}</span>` : ""}</div>
+        <div class="board" aria-label="Community cards">${boardSlots.join("")}</div>
+        <div class="blinds-tag" ${opts.stamp ? 'style="visibility:hidden"' : ""}>Blinds ${v.blinds.small}/${v.blinds.big}${side ? " · " + side : ""}</div>
+      </div>
+      ${seatsHtml}
+      ${opts.stamp ? `<div class="hand-stamp ${opts.fresh ? "fresh" : ""}">${esc(opts.stamp)}</div>` : ""}
+    </div>`;
   }
 
-  function renderHand(v) {
+  // motion that follows a render
+  function animateTable(v, events, before) {
+    if (!events || !events.length) return;
+    const reduced = RM();
+    const has = t => events.find(e => e.type === t);
+    const pot = $app.querySelector(".pot");
+    const potRect = pot ? pot.getBoundingClientRect() : null;
+    // round over: last bets sweep into the pot (positions from before the render)
+    if (before && before.pot && events.some(e => e.type === "boardCards" || e.type === "showdown" || e.type === "potAwarded" && Object.keys(before.bets).length)) {
+      Object.values(before.bets).forEach(b => flyChips(b.r, potRect || before.pot, b.a, 380));
+      if (Object.keys(before.bets).length && !reduced) sfx.sweep();
+    }
+    // someone bet: chips slide out from their plate
+    events.filter(e => e.type === "action" && e.amount > 0).forEach(e => {
+      const plate = $app.querySelector(`[data-plate="${e.player}"]`), bet = $app.querySelector(`[data-bet="${e.player}"]`);
+      if (plate && bet && !reduced) {
+        const pr = plate.getBoundingClientRect(), br = bet.getBoundingClientRect();
+        const [x, y] = mid(pr), [x2, y2] = mid(br);
+        bet.animate([{ transform: `translate(calc(-50% + ${x - x2}px), calc(-50% + ${y - y2}px)) scale(.7)`, opacity: .4 }, { transform: "translate(-50%,-50%)", opacity: 1 }], { duration: 340, easing: "cubic-bezier(.3,.7,.4,1)" });
+      }
+    });
+    // deal: backs fly from the dealer disc to each seat in turn
+    if (has("dealt") && !reduced) {
+      const d = $app.querySelector(".disc.d");
+      const from = d ? d.getBoundingClientRect() : potRect;
+      const plates = [...$app.querySelectorAll("[data-plate]")].filter(p => !p.classList.contains("folded"));
+      const order = plates.length;
+      for (let r = 0; r < 2; r++) plates.forEach((pl, i) => {
+        const [x, y] = mid(from), [x2, y2] = mid(pl.getBoundingClientRect());
+        const f = document.createElement("div"); f.className = "cardfly"; f.innerHTML = cardBackSvg();
+        f.style.left = x + "px"; f.style.top = y + "px"; document.body.appendChild(f);
+        const dl = (r * order + i) * 110;
+        f.animate([{ transform: "scale(.6) rotate(0)", opacity: 1 }, { transform: `translate(${x2 - x}px,${y2 - y - 18}px) rotate(${(i % 2 ? 1 : -1) * 12}deg)`, opacity: 1 }],
+          { duration: 300, delay: dl, easing: "cubic-bezier(.3,.6,.3,1)", fill: "both" }).onfinish = () => f.remove();
+        sfx.flick(dl / 1000);
+      });
+      const hp = $app.querySelector(".hole-pair");
+      if (hp) hp.animate([{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: plates.length * 220, fill: "backwards" });
+    }
+    // new board cards flip over one after another
+    const bc = has("boardCards");
+    if (bc) {
+      const start = (v.board || []).length - (bc.cards || []).length;
+      for (let i = start; i < (v.board || []).length; i++) {
+        const el = $app.querySelector(`[data-bi="${i}"]`);
+        if (el) { el.style.setProperty("--d", (250 + (i - start) * 140) + "ms"); el.classList.add("flipin"); }
+      }
+    }
+    // the pot slides to the winner and their stack rolls up
+    const awards = events.filter(e => e.type === "potAwarded");
+    if (awards.length) {
+      const startAt = reduced ? 0 : (bc ? 900 : 450);
+      const potSrc = before && before.pot ? before.pot : potRect;
+      awards.forEach(a => {
+        const pl = $app.querySelector(`[data-plate="${a.player}"]`), num = $app.querySelector(`[data-chips="${a.player}"]`);
+        if (pl) setTimeout(() => flyChips(potSrc, pl.getBoundingClientRect(), a.amount, 520), startAt);
+        if (num) { const to = v.chips[a.player], from = Math.max(0, to - a.amount); num.textContent = from; setTimeout(() => KIT.countUp(num, from, to, reduced ? 1 : 800), startAt + (reduced ? 0 : 480)); }
+      });
+      if (pot && !reduced) pot.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: startAt + 300, fill: "forwards" });
+    }
+  }
+
+  function renderHand(v, events) {
     $pill.textContent = `Hand ${v.hand} · ${String(v.round || "preflop").toUpperCase()}`;
     const actingSeat = inGameRoom() ? v.me : v.turn;
     const isMyTurn = inGameRoom() ? (v.turn === v.me && v.legal && v.legal.length > 0) : (typeof v.turn === "number" && v.legal && v.legal.length > 0);
-    const showHole = inGameRoom() || peekOpen;
+    const room = inGameRoom();
     const myCards = v.myCards || [];
+    const before = captureTable();
 
     const holeHtml = myCards.length ? `
-      <div class="panel">
-        <div class="hole-bar">
-          <div>
-            <div class="small muted" style="text-transform:uppercase;letter-spacing:0.1em">${esc(pname(v, v.me != null ? v.me : 0))}'s Cards</div>
-            <div class="small muted" style="margin-top:2px">${inGameRoom() ? "Visible only on your phone" : (showHole ? "Tap Hide before passing" : "Tap Peek to view your cards")}</div>
-          </div>
-          <div class="hole-cards">
-            ${showHole ? myCards.map(c => renderCard(c, { lg: true })).join("") : renderCard(null, { lg: true }) + renderCard(null, { lg: true })}
-          </div>
-          ${inGameRoom() ? "" : `<button class="ghost" id="btnPeek">${showHole ? "Hide" : "Peek"}</button>`}
+      <div class="panel hole">
+        <div style="min-width:0">
+          <div class="small" style="text-transform:uppercase;letter-spacing:0.1em;color:var(--gold)">${esc(pname(v, v.me != null ? v.me : 0))}'s cards</div>
+          <div class="hole-tip">${room ? "Only on your phone" : "Press and hold to peek"}</div>
+          ${room ? "" : `<button class="ghost" id="btnPeek" style="margin-top:8px;min-height:44px;padding:6px 14px">${peekOpen ? "Hide" : "Peek"}</button>`}
+        </div>
+        <div class="hole-pair ${room || peekOpen ? "open" : ""}" id="holePair" tabindex="0" role="button" aria-label="Your hole cards${room ? "" : ", press and hold to look"}">
+          ${myCards.map(c => `<div class="hc"><div class="backf">${renderCard(null, { lg: true })}</div><div class="face">${renderCard(c, { lg: true })}</div></div>`).join("")}
         </div>
       </div>` : "";
 
-    let actionHtml = "";
+    let barHtml = "";
     if (isMyTurn) {
       const leg = v.legal || [];
       const canRaise = leg.includes("raise");
@@ -881,82 +1135,87 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const toCall = v.toCall || 0;
       const halfPot = Math.max(minR, Math.min(maxR, myBet + toCall + Math.round((v.pot + toCall) / 2)));
       const fullPot = Math.max(minR, Math.min(maxR, myBet + toCall + v.pot + toCall));
-
-      actionHtml = `
-        <div class="panel">
-          <div class="small muted center" style="text-transform:uppercase;letter-spacing:0.1em">${esc(pname(v, v.turn))}'s Action${toCall > 0 ? " · " + toCall + " to call" : ""}</div>
-          <div class="act-row">
-            <button class="fold-btn" id="btnFold" ${leg.includes("fold") ? "" : "disabled"}>Fold</button>
-            ${leg.includes("check")
-              ? `<button class="felt-btn" id="btnCheck">Check</button>`
-              : `<button class="felt-btn" id="btnCall" ${leg.includes("call") ? "" : "disabled"}>Call ${toCall}</button>`}
-            <button id="btnAllIn" ${canAllIn ? "" : "disabled"}>All-In</button>
+      const pct = maxR > minR ? Math.round((raiseDraft - minR) / (maxR - minR) * 100) : 100;
+      barHtml = `<div class="actbar"><div class="actbar-in">
+        ${canRaise && raiseOpen ? `<div class="raise-drawer">
+          <div class="raise-amt"><span id="raiseReadout">${raiseDraft}</span><small>raise to (this round)</small></div>
+          <div class="quick-row">
+            <button class="ghost" data-q="${minR}">Min</button>
+            <button class="ghost" data-q="${halfPot}">½ Pot</button>
+            <button class="ghost" data-q="${fullPot}">Pot</button>
+            <button class="ghost" data-q="${maxR}">All-In</button>
           </div>
-          ${canRaise ? `
-            <div class="raise-box">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
-                <span class="small muted">Raise to (total this round)</span>
-                <strong style="color:var(--gold);font-size:18px" id="raiseReadout">${raiseDraft} chips</strong>
-              </div>
-              <input type="range" id="raiseSlider" min="${minR}" max="${maxR}" step="${Math.max(1, v.blinds.small)}" value="${raiseDraft}" aria-label="Raise amount">
-              <div class="quick-row">
-                <button class="ghost" data-q="${minR}">Min</button>
-                <button class="ghost" data-q="${halfPot}">½ Pot</button>
-                <button class="ghost" data-q="${fullPot}">Pot</button>
-                <button class="ghost" data-q="${maxR}">All-In</button>
-              </div>
-              <button class="full" id="btnRaise">Raise to ${raiseDraft}</button>
-            </div>` : ""}
-        </div>`;
+          <input type="range" id="raiseSlider" min="${minR}" max="${maxR}" step="${Math.max(1, v.blinds.small)}" value="${raiseDraft}" aria-label="Raise amount" style="--p:${pct}%">
+          <button class="full" id="btnRaise">Raise to ${raiseDraft}</button>
+        </div>` : ""}
+        <div class="who">${esc(pname(v, v.turn))} to act${toCall > 0 ? " · " + toCall + " to call" : ""}</div>
+        <div class="acts">
+          <button class="fold-btn" id="btnFold" ${leg.includes("fold") ? "" : "disabled"}>Fold</button>
+          ${leg.includes("check") ? `<button class="felt-btn" id="btnCheck">Check</button>` : `<button class="felt-btn" id="btnCall" ${leg.includes("call") ? "" : "disabled"}>Call ${toCall}</button>`}
+          <button class="ghost" id="btnRaiseOpen" aria-expanded="${raiseOpen}" ${canRaise ? "" : "disabled"}>${raiseOpen ? "Close" : "Raise"}</button>
+          <button id="btnAllIn" ${canAllIn ? "" : "disabled"}>All-In</button>
+        </div>
+      </div></div>`;
     } else {
       const who = typeof v.turn === "number" ? pname(v, v.turn) : "table";
-      actionHtml = `
-        <div class="panel center" style="padding:18px">
-          <p style="margin:0">Waiting for <strong>${esc(who)}</strong>…</p>
-        </div>`;
+      barHtml = `<div class="actbar"><div class="actbar-in"><div class="wait">Waiting for <strong>${esc(who)}</strong>…</div></div></div>`;
     }
 
-    $app.innerHTML = renderFeltTable(v, null) + holeHtml + actionHtml;
+    $app.innerHTML = renderTable(v, { rollChips: false }) + holeHtml + barHtml;
+    document.body.classList.add("has-bar");
+    document.body.classList.toggle("raise-open", !!(isMyTurn && raiseOpen));
 
+    // press and hold to peek, with the button as a fallback
+    const hp = document.getElementById("holePair");
+    if (hp && !room) {
+      const open = on => { hp.classList.toggle("open", on || peekOpen); if (on) { sfx.flick(); KIT.buzz(8); } };
+      hp.addEventListener("pointerdown", e => { e.preventDefault(); hp.setPointerCapture && hp.setPointerCapture(e.pointerId); open(true); });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => hp.addEventListener(t, () => open(false)));
+      hp.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); open(true); } });
+      hp.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") open(false); });
+      hp.addEventListener("contextmenu", e => e.preventDefault());
+    }
     const pk = document.getElementById("btnPeek");
-    if (pk) pk.onclick = () => { peekOpen = !peekOpen; render(); };
+    if (pk) pk.onclick = () => { peekOpen = !peekOpen; pk.textContent = peekOpen ? "Hide" : "Peek"; hp && hp.classList.toggle("open", peekOpen); sfx.flick(); };
     if (isMyTurn) {
-      const bFold = document.getElementById("btnFold");
-      const bCheck = document.getElementById("btnCheck");
-      const bCall = document.getElementById("btnCall");
-      const bAllIn = document.getElementById("btnAllIn");
-      if (bFold) bFold.onclick = () => doAct(actingSeat, { type: "fold" });
-      if (bCheck) bCheck.onclick = () => doAct(actingSeat, { type: "check" });
-      if (bCall) bCall.onclick = () => doAct(actingSeat, { type: "call" });
-      if (bAllIn && !bAllIn.disabled) bAllIn.onclick = () => doAct(actingSeat, { type: "allin" });
-
+      const on = (id, fn) => { const b = document.getElementById(id); if (b && !b.disabled) b.onclick = fn; };
+      on("btnFold", () => doAct(actingSeat, { type: "fold" }));
+      on("btnCheck", () => doAct(actingSeat, { type: "check" }));
+      on("btnCall", () => doAct(actingSeat, { type: "call" }));
+      on("btnAllIn", () => doAct(actingSeat, { type: "allin" }));
+      on("btnRaiseOpen", () => { raiseOpen = !raiseOpen; render(); const s = document.getElementById("raiseSlider"); s && s.focus({ preventScroll: true }); });
       const slider = document.getElementById("raiseSlider");
       const bRaise = document.getElementById("btnRaise");
       if (slider && bRaise) {
         const setR = val => {
           raiseDraft = Math.max(v.minRaise, Math.min(v.maxRaise, Math.round(val)));
           slider.value = raiseDraft;
-          document.getElementById("raiseReadout").textContent = raiseDraft + " chips";
-          bRaise.textContent = "Raise to " + raiseDraft;
+          slider.style.setProperty("--p", (v.maxRaise > v.minRaise ? (raiseDraft - v.minRaise) / (v.maxRaise - v.minRaise) * 100 : 100) + "%");
+          document.getElementById("raiseReadout").textContent = raiseDraft;
+          bRaise.textContent = raiseDraft >= v.maxRaise ? "All-In " + raiseDraft : "Raise to " + raiseDraft;
+          sfx.clack();
         };
         slider.oninput = () => setR(+slider.value);
         $app.querySelectorAll("[data-q]").forEach(q => q.onclick = () => setR(+q.dataset.q));
         bRaise.onclick = () => doAct(actingSeat, raiseDraft >= v.maxRaise ? { type: "allin" } : { type: "raise", to: raiseDraft });
       }
+      if (room && events && events.length && !events.some(e => e.type === "action" && e.player === v.me)) KIT.buzz([20, 40, 20]);
     }
+    animateTable(v, events, before);
   }
 
-  function renderShowdownOrOver(v) {
+  function renderShowdownOrOver(v, events) {
     const isShowdown = v.phase === "showdown";
-    $pill.textContent = isShowdown ? `Hand ${v.hand} · Showdown` : `Hand ${v.hand} · Result`;
+    $pill.textContent = isShowdown ? "Showdown" : "Pot Won";
+    document.body.classList.remove("has-bar", "raise-open");
+    const before = captureTable();
     const winBestSet = new Set();
-    if (v.showdown) {
-      v.showdown.filter(s => s.won).forEach(s => (s.best || []).forEach(c => winBestSet.add(cardKey(c))));
-    }
+    if (v.showdown) v.showdown.filter(s => s.won).forEach(s => (s.best || []).forEach(c => winBestSet.add(cardKey(c))));
     const leadSeat = (v.chips.some((c, i) => c > 0 || (v.inHand && v.inHand[i]))) ? v.button : 0;
     const canNext = !inGameRoom() || v.me === leadSeat;
-
     const winnersLine = (v.winners || []).map(w => `${esc(pname(v, w.player))} wins ${w.amount} chips`).join(" · ");
+    const top = v.showdown && v.showdown.find(r => r.won);
+    const fresh = !!(events && events.length);
 
     const sdHtml = v.showdown ? `
       <div class="panel">
@@ -978,22 +1237,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <p class="muted small" style="margin:4px 0 0">Everyone else folded.</p>
       </div>`;
 
-    $app.innerHTML = renderFeltTable(v, winBestSet) + sdHtml + `
+    $app.innerHTML = renderTable(v, { winBest: winBestSet, stamp: top ? top.handName : "", fresh }) + sdHtml + `
       <div class="panel center">
         ${canNext
           ? `<button class="full" id="btnNext">Deal Next Hand</button>`
           : `<p class="muted" style="margin:4px 0">Waiting for <strong>${esc(pname(v, leadSeat))}</strong> to deal the next hand…</p>`}
       </div>`;
-
     const nx = document.getElementById("btnNext");
     if (nx) nx.onclick = () => doAct(leadSeat, { type: "next" });
+    animateTable(v, events, before);
   }
 
-  function renderOver(v) {
+  function renderOver(v, events) {
     $pill.textContent = "Final Standings";
+    document.body.classList.remove("has-bar", "raise-open");
     const order = v.chips.map((c, i) => ({ i, c, name: pname(v, i) })).sort((a, b) => b.c - a.c);
     $app.innerHTML = `
       <div class="panel center" style="padding:24px 16px">
+        <div class="champ-stack" aria-hidden="true">${chipsSvg(order[0] ? order[0].c : 0, 5)}</div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Table Complete · ${v.hand} Hands</div>
         <h1 style="font-size:34px;color:var(--gold);margin:8px 0">${esc(pname(v, v.winner))} Wins!</h1>
         <p class="muted small" style="margin:0 0 18px">Play chips only — no real money.</p>
@@ -1001,34 +1262,56 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           ${order.map((row, idx) => `
             <div class="sd-card ${idx === 0 ? "winner" : ""}">
               <span><strong>#${idx + 1} ${esc(row.name)}</strong></span>
-              <span style="color:var(--gold);font-weight:800">${row.c} chips</span>
+              <span style="color:var(--gold);font-weight:800" ${idx === 0 ? 'id="winChips"' : ""}>${row.c} chips</span>
             </div>`).join("")}
         </div>
         ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Again</button>`}
       </div>`;
     const pa = document.getElementById("btnPlayAgain");
     if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; render(); };
+    if (events && events.some(e => e.type === "gameOver")) {
+      const cs = $app.querySelector(".champ-stack"); cs && cs.classList.add("fresh");
+      const wc = document.getElementById("winChips");
+      if (wc && order[0]) { const to = order[0].c; KIT.countUp({ set textContent(t) { wc.textContent = t + " chips"; } }, 0, to, RM() ? 1 : 900); }
+      setTimeout(() => {
+        const h = $app.querySelector("h1"); if (!h) return;
+        const r = h.getBoundingClientRect();
+        KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4C95D", "#E4572E", "#2E8B6A", "#F3EEE0"], { count: 130 });
+      }, 200);
+      KIT.buzz([30, 50, 30, 50, 100]);
+    }
   }
 
-  function render() {
+  function render(events) {
     renderFixtureBar();
     const v = getActiveView();
-    if (!v) { renderSetup(); return; }
-    if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "hand") {
-      renderGate(v, gateFor);
-      return;
-    }
-    if (v.phase === "hand") renderHand(v);
-    else if (v.phase === "showdown" || v.phase === "handOver") renderShowdownOrOver(v);
-    else if (v.phase === "over") renderOver(v);
-    else renderSetup();
+    let screen;
+    if (!v) { screen = "setup"; document.body.classList.remove("has-bar", "raise-open"); renderSetup(); }
+    else if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "hand") { screen = "gate"; renderGate(v, gateFor); }
+    else if (v.phase === "hand") { screen = "table"; renderHand(v, events); }
+    else if (v.phase === "showdown" || v.phase === "handOver") { screen = "table"; renderShowdownOrOver(v, events); }
+    else if (v.phase === "over") { screen = "over"; renderOver(v, events); }
+    else { screen = "setup"; renderSetup(); }
+    if (screen !== lastScreen) KIT.enter($app);
+    lastScreen = screen;
   }
+  let rsz = 0;
+  addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if ($app.querySelector(".room")) render(); }, 150); });
 
   // Sheets
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); KIT.buzz(12);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(x => x.classList.remove("open")); });
   document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
@@ -1039,10 +1322,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.chip_stack();
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    syncPrefs();
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
@@ -1058,7 +1342,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       game = g;
       names = g.names.slice();
       g.onError = showErr;
-      g.subscribe(ev => { handleEvents(ev); render(); });
+      g.subscribe(ev => { handleEvents(ev); render(ev); });
       render();
     });
 
@@ -1070,6 +1354,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           game = PartyGames.loadLocal(window.GameEngine, saved);
           const v0 = game.view(null);
           if (v0 && v0.names) names = v0.names.slice();
+          if (v0 && v0.phase === "hand" && typeof v0.turn === "number") gateFor = v0.turn;
         }
       } catch (e) { clearSave(); game = null; }
     }

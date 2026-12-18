@@ -34,8 +34,10 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   background:
-    radial-gradient(85% 48% at 50% 0%, rgba(232, 199, 122, 0.22), transparent 64%),
-    radial-gradient(120% 95% at 50% 45%, var(--baize) 0%, var(--baize-deep) 88%);
+    radial-gradient(70% 40% at 50% 0%, rgba(255, 214, 140, 0.20), transparent 70%),
+    radial-gradient(140% 100% at 50% 40%, transparent 55%, rgba(8, 1, 4, 0.75) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #2a0811, #1a050b);
   color: var(--cream);
   font: 500 16px/1.48 "Lora", Georgia, serif;
   overflow-x: hidden;
@@ -483,6 +485,106 @@ select {
   border-bottom: 1px solid rgba(232, 199, 122, 0.22);
 }
 
+/* ---- the card room table ---- */
+.seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.seat {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 6px;
+  border-radius: 12px; background: linear-gradient(180deg, rgba(62,15,29,.85), rgba(34,7,15,.9));
+  border: 1.5px solid rgba(232,199,122,.22); min-width: 0; transition: border-color .2s, box-shadow .2s;
+}
+.seat.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232,199,122,.18), 0 0 18px rgba(232,199,122,.28); }
+.seat.me .sname::after { content: " (you)"; color: var(--cream-dim); font-weight: 500; }
+.seat.win { border-color: var(--gold); background: linear-gradient(180deg, #6a4a1c, #3a2410); box-shadow: 0 0 26px rgba(232,199,122,.6); animation: seatGlow 1.6s ease-in-out infinite alternate; }
+@keyframes seatGlow { from { box-shadow: 0 0 14px rgba(232,199,122,.35); } to { box-shadow: 0 0 30px rgba(232,199,122,.75); } }
+.seat .sname { font-size: 12.5px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat .scount { font-size: 11.5px; color: var(--gold); line-height: 1.1; }
+.mini-fan { position: relative; width: 44px; height: 28px; }
+.mini-fan span { position: absolute; left: 50%; bottom: 0; width: 18px; height: 26px; margin-left: -9px; border-radius: 3px; transform-origin: 50% 100%; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.mini-fan span svg { width: 100%; height: 100%; display: block; }
+.seat-pop { position: absolute; top: -8px; right: 4px; font: 800 14px "Playfair Display", serif; color: #FFB3B3; text-shadow: 0 2px 0 #000; animation: seatPop 1.8s ease-out forwards; pointer-events: none; }
+@keyframes seatPop { 0% { opacity: 0; transform: translateY(6px) scale(.7); } 15% { opacity: 1; transform: scale(1.2); } 75% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-12px); } }
+
+.felt-oval {
+  position: relative; margin: 0 -2px 12px; padding: 22px 18px; min-height: 196px;
+  border-radius: 48% / 50%;
+  border: 12px solid transparent;
+  background:
+    radial-gradient(60% 55% at 50% 38%, rgba(255, 220, 150, .2), transparent 70%) padding-box,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E") padding-box,
+    radial-gradient(100% 100% at 50% 45%, #74213A 0%, #5B1A2B 50%, #3A0E1B 100%) padding-box,
+    linear-gradient(160deg, #8a4a3a 0%, #4a1a14 25%, #2a0c08 50%, #6a3020 75%, #2a0c08 100%) border-box;
+  box-shadow: 0 0 0 1px #120306, inset 0 0 0 2px rgba(232,199,122,.6), inset 0 0 0 5px rgba(34,7,15,.45), inset 0 10px 30px rgba(0,0,0,.55), 0 18px 34px rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+}
+.pile { position: relative; width: 70px; height: 100px; flex-shrink: 0; }
+.pile .pc { position: absolute; inset: 0; border-radius: 7px; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+.pile .pc svg { width: 100%; height: 100%; display: block; }
+.pile-empty { position: absolute; inset: 0; border-radius: 8px; border: 2px dashed rgba(232,199,122,.35); display: grid; place-items: center; color: var(--cream-dim); font-size: 12px; text-align: center; }
+.pile .pile-badge { z-index: 2; }
+.plaque {
+  min-width: 0; flex: 0 1 170px; text-align: center; padding: 8px 12px 9px; border-radius: 8px;
+  background: linear-gradient(180deg, #F3D995, #C9A04E 55%, #A47B2E); color: #2a1206;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.45);
+}
+.plaque .pl-lbl { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; opacity: .75; }
+.plaque .pl-big { font: 800 22px/1.15 "Playfair Display", Georgia, serif; }
+.plaque .pl-by { font-size: 12.5px; }
+.plaque.warn { background: linear-gradient(180deg, #F6B9A2, #D8724F 55%, #A6452A); }
+.felt-note { width: 100%; text-align: center; font-size: 13px; color: var(--gold); margin-top: -4px; }
+
+.hand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 2px 4px; }
+.hand-head h2 { font-size: 18px; color: var(--gold); margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand { position: relative; margin: 0 auto 6px; isolation: isolate; z-index: 0; }
+.hand .card-btn { position: absolute; width: 64px; height: 92px; min-height: 92px; transform-origin: 50% 110%;
+  transform: translateY(var(--lift, 0px)) rotate(var(--rot, 0deg)); transition: transform .18s cubic-bezier(.2,.8,.3,1.2), box-shadow .16s, border-color .16s; }
+.hand .card-btn:hover:not(:disabled) { --lift: -6px; transform: translateY(var(--lift)) rotate(var(--rot, 0deg)); }
+.hand .card-btn.selected { --lift: -14px; transform: translateY(var(--lift)) rotate(var(--rot, 0deg)); }
+.card-btn { background: radial-gradient(120% 90% at 30% 20%, #FFFDF6, #F6EEDC 70%, #EADDBF); border-color: #D9C9A8; box-shadow: -2px 2px 6px rgba(0,0,0,.35), 0 6px 12px rgba(0,0,0,.25); }
+.card-btn .card-face::before { content: ""; position: absolute; inset: 3px; border-radius: 6px; border: 1px solid rgba(181,140,62,.25); pointer-events: none; }
+.card-btn .card-rank { font-size: 15px; }
+.card-btn .card-center-suit { font-size: 28px; }
+
+/* sticky play bar */
+.playbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(62,15,29,.96), rgba(26,5,11,.98)); border-top: 1.5px solid rgba(232,199,122,.5);
+  box-shadow: 0 -10px 26px rgba(0,0,0,.55);
+}
+.playbar-in { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.rank-strip { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; scroll-snap-type: x proximity; }
+.rank-strip::-webkit-scrollbar { display: none; }
+.rank-strip .rank-btn { flex: 0 0 44px; scroll-snap-align: center; }
+.rank-lock { font-size: 13px; color: var(--cream-dim); text-align: center; }
+.rank-lock strong { color: var(--gold); }
+.playbar .action-pair button { min-height: 50px; }
+body.has-bar .wrap { padding-bottom: 170px; }
+
+/* reveal on the felt */
+.reveal-cards { display: flex; gap: 10px; justify-content: center; perspective: 900px; }
+.reveal-cards .flip-wrap { width: 64px; height: 92px; }
+.verdict {
+  position: absolute; left: 50%; top: 50%; z-index: 4; pointer-events: none; white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-8deg); font: 800 26px "Playfair Display", serif; letter-spacing: .06em; text-transform: uppercase;
+  padding: 4px 14px; border: 4px double currentColor; border-radius: 6px; background: rgba(26,5,11,.72);
+  text-shadow: 0 2px 0 #000; box-shadow: 0 8px 22px rgba(0,0,0,.55);
+}
+.verdict.lie { color: #FF7A86; }
+.verdict.honest { color: #8EE0AE; }
+.felt-oval.fresh .verdict { animation: verdictIn .4s var(--vd, 1s) cubic-bezier(.3,1.5,.5,1) backwards; }
+@keyframes verdictIn { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(2.4); } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
+.flyer { position: fixed; z-index: 70; width: 64px; height: 92px; margin: -46px 0 0 -32px; border-radius: 7px; overflow: hidden; pointer-events: none; box-shadow: 0 8px 16px rgba(0,0,0,.5); }
+.flyer svg { width: 100%; height: 100%; display: block; }
+.gate-fan { position: relative; width: 120px; height: 110px; margin: 0 auto 14px; }
+.gate-fan span { position: absolute; left: 50%; bottom: 0; width: 70px; height: 100px; margin-left: -35px; border-radius: 8px; overflow: hidden; transform-origin: 50% 100%; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.gate-fan span svg { width: 100%; height: 100%; display: block; }
+.champ-fan span { position: absolute; padding: 0; min-height: 0; border-width: 2px; border-style: solid; animation: champIn .5s cubic-bezier(.3,1.4,.5,1) backwards; }
+.champ-fan { filter: drop-shadow(0 0 22px rgba(232,199,122,.45)); }
+@keyframes champIn { from { opacity: 0; transform: translateY(30px) rotate(0); } }
+.screen-enter { animation: enter .24s cubic-bezier(.2,.8,.3,1) backwards; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadein { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .flip-wrap { transform: rotateY(180deg) !important; }
@@ -496,6 +598,13 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <pattern id="bluffLattice" width="10" height="10" patternUnits="userSpaceOnUse">
+    <path d="M5 0 L10 5 L5 10 L0 5 Z" fill="none" stroke="#E8C77A" stroke-width=".7" opacity=".38"/>
+    <circle cx="5" cy="5" r=".9" fill="#E8C77A" opacity=".45"/>
+  </pattern>
+  <g id="bluffCurl"><path d="M0 0 C 8 0 12 4 12 10 C 12 14 9 16 6.5 14.5 C 4.5 13 5.5 10 8 10.5" fill="none" stroke="#E8C77A" stroke-width="1.2" stroke-linecap="round"/><circle cx="0" cy="0" r="1.6" fill="#E8C77A"/></g>
+</defs></svg>
 
 <header class="topbar">
   <a class="back" href="../../" aria-label="Back to all games">← Games</a>
@@ -542,6 +651,10 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="setting-row">
+      <span>Vibration</span>
+      <button class="ghost" id="toggleVibe">On</button>
+    </div>
+    <div class="setting-row">
       <span>Reduced Motion</span>
       <button class="ghost" id="toggleMotion">Auto</button>
     </div>
@@ -555,6 +668,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -569,35 +683,27 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     J: "Jacks", Q: "Queens", K: "Kings"
   };
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
-
-  // Web Audio SFX (card_deal, card_slap, bluff_call_sting, pile_sweep, win_chime)
-  let actx = null;
-  function tone(f, d, type, vol, delay) {
-    if (!prefs.sound) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const t0 = actx.currentTime + (delay || 0);
-      const o = actx.createOscillator();
-      const g = actx.createGain();
-      o.type = type || "triangle";
-      o.frequency.setValueAtTime(f, t0);
-      g.gain.setValueAtTime(vol || 0.08, t0);
-      g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-      o.connect(g);
-      g.connect(actx.destination);
-      o.start(t0);
-      o.stop(t0 + d);
-    } catch (e) {}
+  function syncPrefs() {
+    KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
   }
+  syncPrefs();
+  const RM = () => KIT.reduced();
+  const T = KIT.tone, N = KIT.noise;
+
+  // card room sounds: flick, slap, sting, sweep, chime
   const sfx = {
-    card_deal: () => { tone(320, 0.06, "sine", 0.07, 0); tone(420, 0.05, "triangle", 0.05, 0.05); },
-    card_slap: () => { tone(165, 0.09, "triangle", 0.14, 0); tone(110, 0.08, "sine", 0.1, 0.03); },
-    bluff_call_sting: () => { tone(293.66, 0.18, "sawtooth", 0.08, 0); tone(277.18, 0.28, "sawtooth", 0.08, 0.16); },
-    pile_sweep: () => { [220, 196, 174, 146].forEach((f, i) => tone(f, 0.11, "triangle", 0.07, i * 0.06)); },
-    win_chime: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, 0.24, "triangle", 0.09, i * 0.11)); }
+    card_deal: () => { N(.05, .18, 3200, 0, "bandpass", 1800); N(.05, .14, 3000, .07, "bandpass", 1600); },
+    flick: (d) => { N(.07, .22, 4200, d || 0, "highpass", 1600); },
+    card_slap: (d) => { N(.09, .35, 1400, d || 0, "lowpass", 160); T(140, .08, "sine", .12, d || 0); },
+    bluff_call_sting: () => { T(293.66, .18, "sawtooth", .07); T(277.18, .3, "sawtooth", .07, .16); },
+    flip: (d) => { N(.05, .16, 5000, d || 0, "highpass", 2500); },
+    honest: (d) => { [523, 659, 784].forEach((f, i) => T(f, .16, "triangle", .07, (d || 0) + i * .07)); },
+    caught: (d) => { T(220, .35, "sawtooth", .08, d || 0, 110); N(.12, .3, 1800, d || 0, "lowpass", 200); },
+    pile_sweep: (d) => { N(.45, .25, 2400, d || 0, "bandpass", 500); },
+    win_chime: () => { [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => T(f, .26, "triangle", .085, i * .1)); }
   };
 
   let game = null;
@@ -648,17 +754,17 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
   }
 
   function cardBackSvg(width, height) {
+    const curl = (x, y, r) => `<use href="#bluffCurl" transform="translate(${x} ${y}) rotate(${r})"/>`;
     return `<svg viewBox="0 0 78 112" width="${width || 78}" height="${height || 112}" aria-hidden="true" style="display:block;width:100%;height:100%">
-      <defs>
-        <pattern id="bluffLattice" width="12" height="12" patternUnits="userSpaceOnUse">
-          <path d="M6 0 L12 6 L6 12 L0 6 Z" fill="none" stroke="#E8C77A" stroke-width="0.8" opacity="0.45"/>
-        </pattern>
-      </defs>
       <rect x="1" y="1" width="76" height="110" rx="8" fill="#3E0F1D" stroke="#E8C77A" stroke-width="2"/>
-      <rect x="6" y="6" width="66" height="100" rx="5" fill="#5B1A2B" stroke="#E8C77A" stroke-width="1"/>
+      <rect x="5.5" y="5.5" width="67" height="101" rx="5" fill="#5B1A2B" stroke="#E8C77A" stroke-width="1"/>
       <rect x="8" y="8" width="62" height="96" rx="4" fill="url(#bluffLattice)"/>
-      <circle cx="39" cy="56" r="14" fill="#3E0F1D" stroke="#E8C77A" stroke-width="1.5"/>
-      <path d="M39 46 L46 56 L39 66 L32 56 Z" fill="#E8C77A" opacity="0.9"/>
+      ${curl(10, 10, 0)}${curl(68, 10, 90)}${curl(68, 102, 180)}${curl(10, 102, 270)}
+      <ellipse cx="39" cy="56" rx="17" ry="22" fill="#3E0F1D" stroke="#E8C77A" stroke-width="1.4"/>
+      <ellipse cx="39" cy="56" rx="13" ry="18" fill="none" stroke="#E8C77A" stroke-width=".6" opacity=".6"/>
+      <path d="M39 42 C 44 50 44 62 39 70 C 34 62 34 50 39 42 Z" fill="#E8C77A" opacity=".92"/>
+      <path d="M27 56 C 33 52 45 52 51 56 C 45 60 33 60 27 56 Z" fill="#E8C77A" opacity=".55"/>
+      <circle cx="39" cy="56" r="2.4" fill="#3E0F1D"/>
     </svg>`;
   }
 
@@ -676,7 +782,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     if (!game) return;
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function syncRankDefault(v) {
     if (v && v.claim && v.claim.rank) {
@@ -700,32 +806,81 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     return pub;
   }
 
+  let busy = false;
+  let lastScreen = "";
+  let pendingEvents = null;
+
   function handleEvents(events) {
     (events || []).forEach(ev => {
-      if (ev.type === "played") sfx.card_slap();
-      if (ev.type === "bluffCalled") sfx.bluff_call_sting();
-      if (ev.type === "tookPile") sfx.pile_sweep();
+      if (ev.type === "played") { sfx.card_slap(); KIT.buzz(10); }
+      if (ev.type === "bluffCalled") { sfx.bluff_call_sting(); KIT.buzz([20, 40, 20]); }
       if (ev.type === "gameOver") sfx.win_chime();
     });
   }
 
+  // cards leave the hand face down and land on the pile
+  function flyToPile(fromEls, onDone) {
+    const pile = $app.querySelector(".pile");
+    if (!pile || RM() || !fromEls.length) { onDone && onDone(); return; }
+    const pr = pile.getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+    let last = 0;
+    fromEls.forEach((el, i) => {
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const f = document.createElement("div"); f.className = "flyer"; f.setAttribute("aria-hidden", "true");
+      f.innerHTML = cardBackSvg(64, 92); f.style.left = x + "px"; f.style.top = y + "px"; document.body.appendChild(f);
+      const rot = (Math.random() - .5) * 40, d = 380, dl = i * 70; last = Math.max(last, d + dl);
+      f.animate([
+        { transform: "translate(0,0) rotate(0) scale(1)" },
+        { transform: `translate(${(cx - x) * .55}px,${(cy - y) * .55 - 40}px) rotate(${rot * .6}deg) scale(1.05)`, offset: .5 },
+        { transform: `translate(${cx - x}px,${cy - y}px) rotate(${rot}deg) scale(1.08)` }
+      ], { duration: d, delay: dl, easing: "cubic-bezier(.4,.1,.3,1)", fill: "both" }).onfinish = () => setTimeout(() => f.remove(), 60);
+      el.style.visibility = "hidden";
+      sfx.flick(dl / 1000);
+    });
+    setTimeout(() => onDone && onDone(), last + 40);
+  }
+
+  // other seats' plays: backs fly from the seat to the pile
+  function flyFromSeat(player, count) {
+    const seat = $app.querySelector(`[data-seat="${player}"]`), pile = $app.querySelector(".pile");
+    if (!seat || !pile || RM()) return;
+    const a = seat.getBoundingClientRect(), b = pile.getBoundingClientRect();
+    const x = a.left + a.width / 2, y = a.top + a.height / 2, dx = b.left + b.width / 2 - x, dy = b.top + b.height / 2 - y;
+    const top = pile.querySelectorAll(".pc");
+    for (let i = 0; i < count; i++) {
+      const f = document.createElement("div"); f.className = "flyer"; f.innerHTML = cardBackSvg(64, 92);
+      f.style.left = x + "px"; f.style.top = y + "px"; document.body.appendChild(f);
+      f.animate([{ transform: "scale(.35)", opacity: .4 }, { transform: `translate(${dx}px,${dy}px) rotate(${(Math.random() - .5) * 30}deg) scale(1)`, opacity: 1 }],
+        { duration: 420, delay: i * 70, easing: "cubic-bezier(.4,.1,.3,1)", fill: "both" }).onfinish = () => f.remove();
+    }
+    top.forEach((c, k) => { if (k >= top.length - count) c.animate([{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: 1 }], { duration: 420 + count * 70 }); });
+  }
+
   function doAct(p, action) {
     showErr("");
-    if (inGameRoom()) { game.act(game.me, action); selectedIdx = []; return; }
+    if (busy) return;
+    if (inGameRoom()) {
+      if (action.type === "play") {
+        const els = [...$app.querySelectorAll(".hand .card-btn.selected")];
+        busy = true; flyToPile(els, () => { busy = false; });
+      }
+      game.act(game.me, action); selectedIdx = []; return;
+    }
     if (fixtureMode) {
-      if (action.type === "play") sfx.card_slap();
-      else if (action.type === "bluff") sfx.bluff_call_sting();
-      else sfx.card_deal();
-      const idx = PHASES.indexOf(fixturePhase);
-      loadFixture(PHASES[(idx + 1) % PHASES.length]);
+      const go = () => { const idx = PHASES.indexOf(fixturePhase); loadFixture(PHASES[(idx + 1) % PHASES.length]); };
+      if (action.type === "play") { flyToPile([...$app.querySelectorAll(".hand .card-btn.selected")], () => { sfx.card_slap(); go(); }); }
+      else { if (action.type === "bluff") sfx.bluff_call_sting(); else sfx.card_deal(); go(); }
       return;
     }
-    try {
-      const prev = game.view(null);
-      const events = game.act(p, action);
-      saveLocal();
+    let events;
+    const prev = game.view(null);
+    try { events = game.act(p, action); }
+    catch (e) { showErr(e && e.message ? e.message : "That move is not allowed."); return; }
+    saveLocal();
+    const next = game.view(null);
+    const finish = () => {
+      busy = false;
       handleEvents(events);
-      const next = game.view(null);
       selectedIdx = [];
       syncRankDefault(next);
       if (next.phase === "playing" && (next.phase !== prev.phase || next.turn !== p)) {
@@ -733,10 +888,12 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
       } else {
         gateFor = null;
       }
-      render();
-    } catch (e) {
-      showErr(e && e.message ? e.message : "That move is not allowed.");
-    }
+      render(events);
+    };
+    if (action.type === "play" && events.some(e => e.type === "played")) {
+      busy = true;
+      flyToPile([...$app.querySelectorAll(".hand .card-btn.selected")], finish);
+    } else finish();
   }
 
   async function loadFixture(phase) {
@@ -748,7 +905,8 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
       fixtureData = await r.json();
       syncRankDefault(fixtureData);
       gateFor = null;
-      render();
+      if (phase === "playing") selectedIdx = [0, 1];
+      render(phase === "reveal" ? [{ type: "bluffCalled" }, { type: "revealed" }, { type: "tookPile", player: fixtureData.lastReveal.taker, size: 10 }] : phase === "over" ? [{ type: "gameOver" }] : null);
     } catch (e) {
       showErr("Could not load ./fixtures/" + phase + ".json");
     }
@@ -775,15 +933,48 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     };
   }
 
-  function renderPlayersStrip(v) {
+  function miniFan(c) {
+    const k = Math.min(5, Math.max(0, Math.ceil(c / 3)));
+    return `<div class="mini-fan" aria-hidden="true">${Array.from({ length: k }, (_, i) => {
+      const t = k > 1 ? i / (k - 1) * 2 - 1 : 0;
+      return `<span style="transform:translateX(${t * 11}px) rotate(${t * 22}deg)">${cardBackSvg(18, 26)}</span>`;
+    }).join("")}</div>`;
+  }
+  function renderSeats(v, me, opts) {
+    opts = opts || {};
     const counts = v.handCounts || names.map(() => 0);
-    return `<div class="players-strip">
+    return `<div class="seats" role="list" aria-label="Seats">
       ${counts.map((c, i) => `
-        <div class="p-seat ${i === v.turn ? "active" : ""}">
-          <div class="pname">${esc(pname(i))}</div>
-          <div class="pcount">${c} ${c === 1 ? "card" : "cards"}</div>
+        <div class="seat ${i === v.turn && v.phase === "playing" ? "active" : ""} ${i === me ? "me" : ""} ${opts.win === i ? "win" : ""}" data-seat="${i}" role="listitem">
+          ${miniFan(c)}
+          <div class="sname">${esc(pname(i))}</div>
+          <div class="scount">${opts.win === i ? "★ Out of cards" : c + " " + (c === 1 ? "card" : "cards")}</div>
         </div>`).join("")}
     </div>`;
+  }
+  function pileHtml(n, extra) {
+    const shown = Math.min(n, 9);
+    const rnd = KIT.seeded(n * 7 + 3);
+    let h = "";
+    for (let i = 0; i < shown; i++) {
+      const r = (rnd() - .5) * 34, x = (rnd() - .5) * 14, y = (rnd() - .5) * 10;
+      h += `<div class="pc" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg)">${cardBackSvg(70, 100)}</div>`;
+    }
+    return `<div class="pile" aria-label="Center pile with ${n} cards" ${extra || ""}>${n ? h : `<div class="pile-empty">Empty<br>pile</div>`}<span class="pile-badge">${n}</span></div>`;
+  }
+  // overlapping fan, rows of cards with at least 44 px of each card showing
+  function handLayout(n, W) {
+    const cw = 64, ch = 92, minStep = 44;
+    const per = Math.max(1, Math.floor((W - cw) / minStep) + 1);
+    const rows = Math.max(1, Math.ceil(n / per)), perRow = Math.ceil(n / rows);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / perRow), k = i % perRow, m = Math.min(perRow, n - r * perRow);
+      const step = m > 1 ? Math.min(52, (W - cw) / (m - 1)) : 0, rowW = cw + step * (m - 1);
+      const t = m > 1 ? k / (m - 1) * 2 - 1 : 0, spread = Math.min(12, m * 1.7);
+      out.push({ x: (W - rowW) / 2 + k * step, y: 16 + r * 60 + t * t * 7, rot: t * spread });
+    }
+    return { pos: out, h: 16 + (rows - 1) * 60 + ch + 10 };
   }
 
   function renderSetup() {
@@ -865,7 +1056,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     $pill.textContent = "Pass Hand";
     $app.innerHTML = `
       <div class="wood-panel center" style="padding:30px 18px">
-        <div style="width:74px;height:106px;margin:0 auto 14px;border-radius:9px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,0.55)">${cardBackSvg(74, 106)}</div>
+        <div class="gate-fan" aria-hidden="true">${[-14, 0, 14].map(r => `<span style="transform:rotate(${r}deg)">${cardBackSvg(70, 100)}</span>`).join("")}</div>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:0 0 4px">Pass the phone to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin-bottom:8px">${esc(who)}</h2>
         <p class="muted" style="margin:0 0 22px">Your cards stay concealed until the phone is in your hands.</p>
@@ -874,14 +1065,17 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     document.getElementById("btnUnlock").onclick = () => { sfx.card_deal(); gateFor = null; render(); };
   }
 
-  function renderView(v) {
+  function renderView(v, events) {
+    events = events || [];
+    const has = t => events.find(e => e.type === t);
     const room = inGameRoom();
+    document.body.classList.remove("has-bar");
     if (!room && gateFor != null && v.phase === "playing") {
       renderGate(gateFor);
       return;
     }
 
-    $pill.textContent = v.phase === "reveal" ? "Challenge" : v.phase;
+    $pill.textContent = v.phase === "reveal" ? "Challenge" : v.phase === "over" ? "Champion" : "Playing";
 
     if (v.phase === "playing") {
       const me = room ? v.me : (typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0));
@@ -893,149 +1087,197 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
       const maxPlay = options.maxPlay || 4;
       const lockRank = !!(claim && !options.rankClimb);
       if (lockRank && claim.rank) chosenRank = String(claim.rank).toUpperCase();
+      const W = Math.max(240, Math.min(520, ($app.clientWidth || 330) - 22));
+      const lay = handLayout(hand.length, W);
+      const cr = claim ? String(claim.rank).toUpperCase() : "";
+      const climb = claim && options.rankClimb ? [cr, nextUp(cr)] : null;
+      if (climb && !climb.includes(chosenRank)) chosenRank = climb[0];
 
       $app.innerHTML = `
-        ${renderPlayersStrip(v)}
-        <div class="baize-table">
-          <div class="pile-stage">
-            <div class="pile-stack" aria-label="Center pile with ${pileSize} cards">
-              ${pileSize > 2 ? `<div class="stack-card" style="transform:translate(-4px,4px) rotate(-6deg);opacity:0.7">${cardBackSvg(78, 106)}</div>` : ""}
-              ${pileSize > 0 ? `<div class="stack-card" style="transform:translate(2px,-2px) rotate(3deg)">${cardBackSvg(78, 106)}</div>` : `<div class="stack-card" style="border:2px dashed rgba(232,199,122,0.35);display:grid;place-items:center;color:var(--cream-dim);font-size:12px">Empty</div>`}
-              <span class="pile-badge">${pileSize}</span>
-            </div>
-            <div class="claim-plaque">
-              <div class="small muted" style="text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Current Claim</div>
-              ${claim
-                ? `<div class="claim-big">${claim.count} × ${esc(RANK_NAMES[String(claim.rank).toUpperCase()] || claim.rank)}</div>
-                   <div class="small muted" style="margin-top:4px">played by <strong style="color:var(--gold)">${esc(pname(claim.by))}</strong></div>`
-                : `<div class="claim-big" style="font-size:20px">Fresh Table</div>
-                   <div class="small muted" style="margin-top:4px">Choose any rank to open the round</div>`}
-            </div>
+        ${renderSeats(v, room ? v.me : me)}
+        <div class="felt-oval">
+          ${pileHtml(pileSize)}
+          <div class="plaque ${claim && claim.lastCard ? "warn" : ""}">
+            ${claim
+              ? `<div class="pl-lbl">${claim.lastCard ? "Last card!" : "Claimed"}</div><div class="pl-big">${claim.count} × ${esc(RANK_NAMES[String(claim.rank).toUpperCase()] || claim.rank)}</div><div class="pl-by">by <strong>${esc(pname(claim.by))}</strong></div>`
+              : `<div class="pl-lbl">Fresh table</div><div class="pl-big">Any rank</div><div class="pl-by">open the round</div>`}
           </div>
+          ${claim && claim.lastCard && myTurn ? `<div class="felt-note">${esc(pname(claim.by))} played their last card. Call it, or they win.</div>` : ""}
+        </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <h2 style="margin:0">${room ? "Your hand" : esc(pname(me)) + "'s Hand"} (${hand.length})</h2>
-            <span class="small muted">${myTurn ? `Selected: <strong style="color:var(--gold)">${selectedIdx.length}/${maxPlay}</strong>` : `Waiting for <strong style="color:var(--gold)">${esc(pname(v.turn))}</strong>`}</span>
-          </div>
+        <div class="hand-head">
+          <h2>${room ? "Your hand" : esc(pname(me)) + "'s hand"} (${hand.length})</h2>
+          <span class="small muted" style="white-space:nowrap">${myTurn ? `Picked <strong style="color:var(--gold)">${selectedIdx.length}/${maxPlay}</strong>` : `Waiting for <strong style="color:var(--gold)">${esc(pname(v.turn))}</strong>`}</span>
+        </div>
+        <div class="hand" role="group" aria-label="Your cards" style="width:${W}px;height:${lay.h}px">
+          ${hand.map((c, idx) => {
+            const nc = normCard(c);
+            const sel = selectedIdx.includes(idx);
+            const p = lay.pos[idx];
+            return `<button class="card-btn ${isRedSuit(nc.suit) ? "red" : ""} ${sel ? "selected" : ""}" ${myTurn ? "" : "disabled"} data-card="${idx}" aria-pressed="${sel}" aria-label="${esc(nc.rank)} of ${esc(nc.suit)}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--rot:${p.rot.toFixed(1)}deg;z-index:${idx + 1}">
+              ${cardFaceInner(nc)}
+            </button>`;
+          }).join("")}
+        </div>
 
-          ${claim && claim.lastCard && myTurn ? `<p class="small" style="color:var(--gold);margin:8px 0 0"><strong>${esc(pname(claim.by))} played their last card.</strong> Call Bluff, or play on and they win.</p>` : ""}
-          <div class="hand-fan" role="group" aria-label="Your cards">
-            ${hand.map((c, idx) => {
-              const nc = normCard(c);
-              const sel = selectedIdx.includes(idx);
-              return `<button class="card-btn ${isRedSuit(nc.suit) ? "red" : ""} ${sel ? "selected" : ""}" ${myTurn ? "" : "disabled"} data-card="${idx}" aria-pressed="${sel}" aria-label="${esc(nc.rank)} of ${esc(nc.suit)}">
-                ${cardFaceInner(nc)}
-              </button>`;
-            }).join("")}
-          </div>
-
-          <div style="margin-top:14px">
-            <div class="small muted" style="margin-bottom:6px">
-              ${lockRank ? `Claiming rank locked to <strong style="color:var(--gold)">${esc(RANK_NAMES[chosenRank] || chosenRank)}</strong>` : "Rank to claim:"}
-            </div>
-            ${!lockRank ? `
-              <div class="rank-grid" role="group" aria-label="Choose rank to claim">
-                ${RANKS.map(r => `<button class="rank-btn ${chosenRank === r ? "active" : ""}" ${myTurn ? "" : "disabled"} data-rank="${r}">${r}</button>`).join("")}
-              </div>` : ""}
-          </div>
-
-          <div class="action-pair" style="margin-top:10px">
-            <button id="btnPlay" ${selectedIdx.length === 0 || !myTurn ? "disabled" : ""}>
-              Play ${selectedIdx.length || 1} × ${esc(chosenRank)}
-            </button>
+        <div class="playbar"><div class="playbar-in">
+          ${!myTurn ? `<div class="rank-lock">Waiting for <strong>${esc(pname(v.turn))}</strong> to play…</div>` :
+            lockRank ? `<div class="rank-lock">Claim must be <strong>${esc(RANK_NAMES[chosenRank] || chosenRank)}</strong>, or call the bluff</div>` :
+            `<div class="rank-strip" role="group" aria-label="Choose rank to claim">
+              ${(climb || ORDER).map(r => `<button class="rank-btn ${chosenRank === r ? "active" : ""}" data-rank="${r}" aria-pressed="${chosenRank === r}">${r}</button>`).join("")}
+            </div>`}
+          <div class="action-pair">
+            <button id="btnPlay" ${selectedIdx.length === 0 || !myTurn ? "disabled" : ""}>Play ${selectedIdx.length || 1} × ${esc(chosenRank)}</button>
             <button class="bluff-btn" id="btnBluff" ${!claim || !myTurn ? "disabled" : ""}>Call Bluff!</button>
           </div>
-        </div>`;
+        </div></div>`;
+      document.body.classList.add("has-bar");
 
       $app.querySelectorAll("[data-card]").forEach(btn => {
         btn.onclick = () => {
+          if (busy) return;
           const i = +btn.dataset.card;
           const pos = selectedIdx.indexOf(i);
-          if (pos >= 0) selectedIdx.splice(pos, 1);
-          else if (selectedIdx.length < maxPlay) selectedIdx.push(i);
+          if (pos >= 0) { selectedIdx.splice(pos, 1); T(520, .04, "triangle", .04); }
+          else if (selectedIdx.length < maxPlay) { selectedIdx.push(i); N(.04, .12, 4000, 0, "highpass", 2000); KIT.buzz(6); }
           else showErr("You can select at most " + maxPlay + " cards per play.");
           render();
+          const b = $app.querySelector(`[data-card="${i}"]`); b && b.focus({ preventScroll: true });
         };
       });
       $app.querySelectorAll("[data-rank]").forEach(btn => {
-        btn.onclick = () => { chosenRank = btn.dataset.rank; render(); };
+        btn.onclick = () => { if (busy) return; chosenRank = btn.dataset.rank; T(660, .04, "triangle", .04); render(); const b = $app.querySelector(`[data-rank="${chosenRank}"]`); b && b.focus({ preventScroll: true }); };
       });
+      const act = $app.querySelector(".rank-strip .active");
+      if (act) act.scrollIntoView({ block: "nearest", inline: "center" });
       document.getElementById("btnPlay").onclick = () => {
         doAct(me, { type: "play", cards: selectedIdx.slice().sort((a, b) => a - b), rank: chosenRank });
       };
       document.getElementById("btnBluff").onclick = () => doAct(me, { type: "bluff" });
+      const pl = has("played");
+      if (pl && room && pl.player !== v.me) flyFromSeat(pl.player, pl.count || 1);
       return;
     }
 
     if (v.phase === "reveal") {
       const rev = v.lastReveal || { cards: [], truthful: true, taker: 0 };
       const claimRank = v.claim ? String(v.claim.rank).toUpperCase() : "";
+      const took = has("tookPile");
+      const fresh = !!(has("revealed") || took);
+      const n = (rev.cards || []).length;
+      const flipEnd = n * 0.12 + 0.65;
       $app.innerHTML = `
-        ${renderPlayersStrip(v)}
-        <div class="wood-panel center">
-          <span class="pill">${rev.truthful ? "Honest Play" : "Bluff Exposed!"}</span>
-          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:10px 0 6px">
-            ${rev.truthful ? "Every Card Matched!" : "Caught in a Bluff!"}
-          </h2>
-          <p class="muted" style="margin:0">
-            Claimed <strong style="color:var(--gold)">${v.claim ? v.claim.count + " × " + esc(RANK_NAMES[claimRank] || claimRank) : "cards"}</strong>.
-            <strong style="color:var(--ivory)">${esc(pname(rev.taker))}</strong> sweeps the pile (${v.pileSize || 0} cards) and leads next.
-          </p>
-          <div class="reveal-row">
+        ${renderSeats(v, room ? v.me : -1)}
+        <div class="felt-oval ${fresh ? "fresh" : ""}" style="--vd:${flipEnd}s">
+          ${fresh && took && took.size > n ? pileHtml(took.size - n, 'id="sweepPile"') : ""}
+          <div class="reveal-cards">
             ${(rev.cards || []).map((c, idx) => {
               const nc = normCard(c);
               const match = claimRank ? nc.rank === claimRank : true;
               return `<div class="flip-wrap" style="animation-delay:${idx * 0.12}s">
-                <div class="flip-back">${cardBackSvg(78, 112)}</div>
+                <div class="flip-back">${cardBackSvg(64, 92)}</div>
                 <div class="flip-face ${isRedSuit(nc.suit) ? "red" : ""} ${match ? "match" : "mismatch"}">
                   ${cardFaceInner(nc)}
                 </div>
               </div>`;
             }).join("")}
           </div>
-          ${room && rev.taker !== v.me ? `<p class="small muted" style="margin-top:12px">Waiting for ${esc(pname(rev.taker))} to sweep the pile.</p>` : `<button class="full" id="btnNext">Sweep Pile &amp; Continue</button>`}
+          <div class="verdict ${rev.truthful ? "honest" : "lie"}">${rev.truthful ? "Honest" : "Bluff exposed"}</div>
+        </div>
+        <div class="wood-panel center">
+          <h2 style="font-size:clamp(22px,6.5vw,30px);color:var(--ivory);margin:0 0 6px">${rev.truthful ? "Every card matched" : "Caught in a bluff"}</h2>
+          <p class="muted" style="margin:0 0 14px">
+            Claimed <strong style="color:var(--gold)">${v.claim ? v.claim.count + " × " + esc(RANK_NAMES[claimRank] || claimRank) : "cards"}</strong>.
+            <strong style="color:var(--ivory)">${esc(pname(rev.taker))}</strong> takes the pile${took ? ` (${took.size} ${took.size === 1 ? "card" : "cards"})` : ""} and leads next.
+          </p>
+          ${room && rev.taker !== v.me ? `<p class="small muted" style="margin:0">Waiting for ${esc(pname(rev.taker))} to continue.</p>` : `<button class="full" id="btnNext">Pick Up &amp; Continue</button>`}
         </div>`;
       const nb = document.getElementById("btnNext");
       if (nb) nb.onclick = () => doAct(typeof v.turn === "number" ? v.turn : 0, { type: "next" });
+      if (fresh) {
+        const reduced = RM();
+        (rev.cards || []).forEach((_, i) => sfx.flip(reduced ? 0 : i * .12 + .3));
+        const vd = reduced ? 0 : flipEnd;
+        setTimeout(() => { rev.truthful ? sfx.honest() : sfx.caught(); KIT.buzz(rev.truthful ? 20 : [60, 40, 90]); }, vd * 1000);
+        // the pile and the revealed cards slide to whoever takes them
+        const seat = $app.querySelector(`[data-seat="${rev.taker}"]`);
+        const movers = [...$app.querySelectorAll("#sweepPile, .reveal-cards")];
+        const go = () => {
+          if (!seat) return;
+          const b = seat.getBoundingClientRect();
+          sfx.pile_sweep();
+          movers.forEach(m => {
+            const a = m.getBoundingClientRect();
+            const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+            if (reduced) { m.style.opacity = "0"; return; }
+            m.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }], { duration: 560, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" });
+          });
+          setTimeout(() => {
+            const pop = document.createElement("span"); pop.className = "seat-pop"; pop.textContent = "+" + (took ? took.size : "");
+            seat.appendChild(pop); setTimeout(() => pop.remove(), 1900);
+          }, reduced ? 0 : 540);
+        };
+        setTimeout(go, reduced ? 0 : (vd + 1.1) * 1000);
+      }
       return;
     }
 
     if (v.phase === "over") {
       const winIdx = typeof v.winner === "number" ? v.winner : 0;
-      const counts = v.handCounts || [];
       $app.innerHTML = `
-        <div class="wood-panel center" style="padding:26px 18px">
+        <div class="center" style="padding:8px 0 4px">
+          <div class="gate-fan champ-fan" aria-hidden="true">${[["A", "spades"], ["A", "hearts"], ["A", "diamonds"]].map(([r, su], i) => `<span class="card-btn ${isRedSuit(su) ? "red" : ""}" style="transform:rotate(${(i - 1) * 16}deg);animation-delay:${i * .12}s">${cardFaceInner({ rank: r, suit: su })}</span>`).join("")}</div>
           <span class="pill">Table Champion</span>
-          <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin:12px 0 6px">${esc(pname(winIdx))} Wins!</h2>
-          <p class="muted" style="margin:0 0 18px">Emptied their hand and outfoxed the entire card room.</p>
-          <div class="players-strip" style="margin-bottom:18px">
-            ${counts.map((c, i) => `
-              <div class="p-seat ${i === winIdx ? "active" : ""}">
-                <div class="pname">${esc(pname(i))}</div>
-                <div class="pcount">${c === 0 ? "★ Winner" : c + " left"}</div>
-              </div>`).join("")}
-          </div>
-          ${room ? "" : `<button class="full" id="btnAgain">Deal a New Table</button>`}
-        </div>`;
+          <h2 style="font-size:clamp(30px,9vw,42px);color:var(--ivory);margin:10px 0 4px;text-shadow:0 4px 18px rgba(0,0,0,.6)">${esc(pname(winIdx))} Wins!</h2>
+          <p class="muted" style="margin:0 0 16px">Emptied their hand and outfoxed the whole card room.</p>
+        </div>
+        ${renderSeats(v, -1, { win: winIdx })}
+        ${room ? "" : `<button class="full" id="btnAgain" style="margin-top:8px">Deal a New Table</button>`}`;
       const ag = document.getElementById("btnAgain");
       if (ag) ag.onclick = () => {
         if (game) { game.restart(); saveLocal(); sfx.card_deal(); gateFor = 0; render(); }
         else { fixtureMode = false; fixtureData = null; render(); }
       };
+      if (has("gameOver")) {
+        setTimeout(() => {
+          const s = $app.querySelector(".seat.win");
+          if (!s) return;
+          const r = s.getBoundingClientRect();
+          KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#E8C77A", "#F7E7C6", "#B02432", "#5B1A2B", "#F0D48E"], { count: 130 });
+        }, 250);
+        KIT.buzz([30, 50, 30, 50, 100]);
+      }
     }
   }
 
-  function render() {
+  const ORDER = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+  function nextUp(r) { return ORDER[(ORDER.indexOf(r) + 1) % ORDER.length]; }
+
+  function render(events) {
     renderFixtureBar();
     const v = getActiveView();
-    if (!v) renderSetup();
-    else renderView(v);
+    const screen = !v ? "setup" : (gateFor != null && v.phase === "playing" && !inGameRoom()) ? "gate" : v.phase;
+    if (!v) { document.body.classList.remove("has-bar"); renderSetup(); }
+    else renderView(v, events);
+    if (screen !== lastScreen && screen !== "playing") KIT.enter($app);
+    lastScreen = screen;
   }
+  let rsz = 0;
+  addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if ($app.querySelector(".hand")) render(); }, 120); });
 
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false;
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); KIT.buzz(12);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(x => x.classList.remove("open")); });
   document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
@@ -1047,10 +1289,11 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+    syncPrefs(); if (prefs.sound) sfx.card_slap();
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    syncPrefs();
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
@@ -1068,6 +1311,8 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
         if (restored) {
           game = restored;
           names = restored.names.slice();
+          const v0 = restored.view(null);
+          if (v0.phase === "playing") gateFor = typeof v0.turn === "number" ? v0.turn : 0;
           if (restored.config && restored.config.options) Object.assign(options, restored.config.options);
         }
       }
@@ -1075,7 +1320,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
   }
 
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "bluff" && window.RoomShell &&
-    RoomShell.boot("bluff", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { handleEvents(ev); const v = g.view(); if (v.options) Object.assign(options, v.options); syncRankDefault(v); render(); }); const v0 = g.view(); if (v0.options) Object.assign(options, v0.options); syncRankDefault(v0); render(); });
+    RoomShell.boot("bluff", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { handleEvents(ev); const v = g.view(); if (v.options) Object.assign(options, v.options); syncRankDefault(v); render(ev); }); const v0 = g.view(); if (v0.options) Object.assign(options, v0.options); syncRankDefault(v0); render(); });
   if (!inRoom) render();
 })();
 </script>
