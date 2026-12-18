@@ -57,12 +57,48 @@
     .boardwrap { width:min(calc(100dvh - 100px), 62vw); order:2; margin:0; }
     .side { order:1; }
   }
-  @media (prefers-reduced-motion:reduce) { .btn:active { transform:none; } }
+
+  /* ---- the tea-house table, the kaya board, slate and shell stones ---- */
+  .boardwrap { padding: 12px; border-radius: 20px; background: radial-gradient(120% 100% at 50% 30%, #2F4A3F, #1F322B 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 10px 30px rgba(0,0,0,.35); position: relative; }
+  svg#board {
+    border-radius: 6px;
+    background:
+      repeating-linear-gradient(91deg, rgba(120,72,20,.10) 0 1px, transparent 1px 5px, rgba(255,236,190,.07) 5px 6px, transparent 6px 13px),
+      repeating-radial-gradient(ellipse 160% 30% at 40% 130%, transparent 0 18px, rgba(140,88,30,.10) 18px 19px, transparent 19px 31px),
+      linear-gradient(135deg, #E6B86A, #D9A95B 45%, #C9954A);
+    box-shadow: inset 0 2px 0 rgba(255,240,205,.55), inset 0 -3px 0 rgba(110,66,18,.45), inset 2px 0 0 rgba(255,240,205,.25), inset -2px 0 0 rgba(110,66,18,.3), 0 4px 0 #8E5F25, 0 14px 26px rgba(0,0,0,.55);
+  }
+  svg#board:focus-visible { box-shadow: 0 0 0 3px var(--gold), 0 14px 26px rgba(0,0,0,.55); }
+  .st { transform-box: fill-box; transform-origin: center; }
+  .st.dropin { animation: dropin .3s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes dropin { from { transform: scale(1.18); opacity: .4; } }
+  .st.lift { animation: lift .5s ease both; }
+  @keyframes lift { to { transform: translate(-1px,-2px) scale(1.08); filter: drop-shadow(0 0 5px rgba(240,195,90,.95)); } }
+  .ring { animation: ringfade 1.2s ease-out forwards; }
+  @keyframes ringfade { from { opacity: .9; } to { opacity: 0; } }
+  .winbar { opacity: 0; animation: showbar .4s ease forwards; }
+  @keyframes showbar { to { opacity: 1; } }
+  .lens { position: fixed; z-index: 60; width: 128px; height: 128px; border-radius: 50%; overflow: hidden; pointer-events: none;
+    border: 3px solid #f3ecdc; box-shadow: 0 8px 22px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.2); background: #D9A95B; }
+  .lens svg { display: block; width: 100%; height: 100%; }
+  .gear { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg2); color: var(--ink); }
+  .kit-sheet { position: fixed; inset: 0; z-index: 80; background: rgba(10,16,14,.7); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+  .kit-sheet[hidden] { display: none !important; }
+  .kit-card { width: 100%; max-width: 480px; background: var(--bg2); border: 1.5px solid var(--line); border-radius: 18px; padding: 16px; }
+  .kit-card h2 { font-size: 22px; margin-bottom: 8px; }
+  .kit-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .kit-tog, .kit-close { min-height: 44px; min-width: 74px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-weight: 800; }
+  .kit-tog[aria-pressed="true"] { background: var(--gold); color: #2a1d05; border-color: var(--gold); }
+  .kit-close { width: 100%; margin-top: 12px; }
+  .chip:focus-visible, .gear:focus-visible, .btn:focus-visible, .seg button:focus-visible, .kit-tog:focus-visible, .kit-close:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .screen-enter { animation: enter .26s cubic-bezier(.2,.8,.3,1) backwards; }
+  @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion:reduce) { .btn:active { transform:none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <header class="top"><a class="chip" href="../../" aria-label="Back to all games">Games</a></header>
+  <header class="top"><a class="chip" href="../../" aria-label="Back to all games">← Games</a><button type="button" class="gear" id="btnGear" aria-label="Settings"></button></header>
 
   <section id="scrSetup">
     <h1 class="title">Gomoku<small>五子棋</small></h1>
@@ -108,6 +144,7 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -115,7 +152,17 @@
   const T = (s, v) => (window.PGLang ? PGLang.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m)));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const CELL = 30, PAD = 22;
-  let mode = "pass", st = null, room = null, size = 15, swap = false, pick = null, lastKey = "";
+  let mode = "pass", st = null, room = null, size = 15, swap = false, pick = null, lastKey = "", fx = null;
+  const SAVE_KEY = "pg_gomoku_save_v1";
+  KIT.load("pg_gomoku"); KIT.settings($("btnGear"));
+  $("btnGear").innerHTML = KIT.GEAR;
+  const RM = () => KIT.reduced();
+  const save = () => { if (mode !== "pass" || !st) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (e) {} };
+  const sfx = {
+    click: () => { KIT.noise(.035, .35, 3400, 0, "bandpass", 1800); KIT.tone(1250, .04, "square", .02); KIT.tone(300, .06, "triangle", .05); },
+    win: () => [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .4, "sine", .07, i * .12)),
+    swap: () => { KIT.tone(440, .12, "triangle", .06); KIT.tone(660, .16, "triangle", .06, .1); }
+  };
   const showErr = m => { $("errBox").textContent = m || ""; };
 
   /* ---------- setup ---------- */
@@ -124,7 +171,7 @@
   $("btnStart").onclick = () => {
     const nm = [$("n0").value.trim() || "Black", $("n1").value.trim() || "White"];
     st = E.newGame({ players: 2, names: nm, options: { size, swap } }, Math.random);
-    mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; pick = null; draw();
+    mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; pick = null; save(); KIT.enter($("scrPlay")); draw();
   };
 
   /* ---------- the board ---------- */
@@ -132,7 +179,7 @@
   function send(action) {
     showErr("");
     if (mode === "room") { room.act(room.me, action); return; }
-    try { st = E.act(st, st.turn, action).state; pick = null; draw(); } catch (e) { showErr(e.message); }
+    try { const r = E.act(st, st.turn, action); st = r.state; pick = null; save(); fx = r.events; draw(); } catch (e) { showErr(e.message); }
   }
   const mySeat = v => (mode === "room" ? v.me : v.turn);
   const canMove = v => v.phase !== "over" && v.turn != null && (mode === "pass" || v.me === v.turn);
@@ -146,27 +193,55 @@
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
       const o = v.board[r][c]; if (o === null) continue;
       const black = o === v.blackSeat, last = v.lastMove && v.lastMove.r === r && v.lastMove.c === c;
-      s += `<circle cx="${px(c) + 1}" cy="${px(r) + 1.6}" r="13.4" fill="rgba(0,0,0,.28)"/><circle cx="${px(c)}" cy="${px(r)}" r="13.4" fill="url(#${black ? "gb" : "gw"})"${black ? "" : ' stroke="#9d9a8c" stroke-width=".8"'}/>`;
-      if (last) s += `<circle cx="${px(c)}" cy="${px(r)}" r="4.2" fill="${black ? "#f0c35a" : "#c2451f"}"/>`;
+      const x = px(c), y = px(r);
+      s += `<g class="st" data-rc="${r},${c}"><circle cx="${x + 1.6}" cy="${y + 2.2}" r="13.6" fill="rgba(40,20,0,.35)"/><circle cx="${x}" cy="${y}" r="13.4" fill="url(#${black ? "gb" : "gw"})"${black ? "" : ' stroke="#8f8b7b" stroke-width=".9"'}/>` +
+        (black ? `<ellipse cx="${x - 4.4}" cy="${y - 5}" rx="4.6" ry="2.6" fill="rgba(255,255,255,.22)" transform="rotate(-30 ${x - 4.4} ${y - 5})"/>`
+               : `<g fill="none" stroke="rgba(150,145,125,.28)" stroke-width=".6"><path d="M${x - 11} ${y + 2}q11 -6 22 0"/><path d="M${x - 10} ${y + 6}q10 -5 20 0"/><path d="M${x - 8} ${y + 9.5}q8 -4 16 0"/><path d="M${x - 11} ${y - 2}q11 -6 22 0"/></g>`) +
+        `</g>`;
+      if (last) s += `<circle cx="${x}" cy="${y}" r="4.2" fill="${black ? "#f0c35a" : "#c2451f"}"/>` + (fx && fx.some(e => e.type === "placed") ? `<circle class="ring" cx="${x}" cy="${y}" r="17" fill="none" stroke="${black ? "#f0c35a" : "#c2451f"}" stroke-width="2"/>` : "");
     }
-    if (v.winLine) { const a = v.winLine[0], b = v.winLine[v.winLine.length - 1]; s += `<line x1="${px(a[1])}" y1="${px(a[0])}" x2="${px(b[1])}" y2="${px(b[0])}" stroke="#e2674f" stroke-width="4" stroke-linecap="round"/>`; v.winLine.forEach(q => { s += `<circle cx="${px(q[1])}" cy="${px(q[0])}" r="16" fill="none" stroke="#e2674f" stroke-width="2.2"/>`; }); }
+    if (v.winLine) { const a = v.winLine[0], b = v.winLine[v.winLine.length - 1]; s += `<g class="winbar" style="animation-delay:${fx && !RM() ? v.winLine.length * .16 + .2 : 0}s"><line x1="${px(a[1])}" y1="${px(a[0])}" x2="${px(b[1])}" y2="${px(b[0])}" stroke="#e2674f" stroke-width="4" stroke-linecap="round" opacity=".85"/>${v.winLine.map(q => `<circle cx="${px(q[1])}" cy="${px(q[0])}" r="16" fill="none" stroke="#e2674f" stroke-width="2.2"/>`).join("")}</g>`; }
     if (pick && v.board[pick[0]][pick[1]] === null) {
       const x = px(pick[1]), y = px(pick[0]), black = mySeat(v) === v.blackSeat;
-      s += `<circle cx="${x}" cy="${y}" r="13.4" fill="${black ? "#111" : "#fff"}" opacity=".55"/><circle cx="${x}" cy="${y}" r="16.5" fill="none" stroke="#c2451f" stroke-width="2" stroke-dasharray="4 3"/>`;
+      s += `<g stroke="#c2451f" stroke-width="1.6" opacity=".9"><line x1="${x - 24}" y1="${y}" x2="${x - 17}" y2="${y}"/><line x1="${x + 17}" y1="${y}" x2="${x + 24}" y2="${y}"/><line x1="${x}" y1="${y - 24}" x2="${x}" y2="${y - 17}"/><line x1="${x}" y1="${y + 17}" x2="${x}" y2="${y + 24}"/></g>` +
+        `<circle cx="${x}" cy="${y}" r="14.4" fill="${black ? "#111" : "#fff"}" opacity=".6"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#c2451f" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
-    const defs = `<defs><radialGradient id="gb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".6" stop-color="#151515"/><stop offset="1" stop-color="#050505"/></radialGradient><radialGradient id="gw" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3e1d6"/><stop offset="1" stop-color="#bfbcad"/></radialGradient></defs>`;
+    const defs = `<defs><radialGradient id="gb" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#5a5f63"/><stop offset=".45" stop-color="#25282b"/><stop offset="1" stop-color="#08090a"/></radialGradient><radialGradient id="gw" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f0eee5"/><stop offset=".9" stop-color="#cfccbf"/><stop offset="1" stop-color="#a9a698"/></radialGradient></defs>`;
     $("board").setAttribute("viewBox", `0 0 ${W} ${W}`); $("board").innerHTML = defs + s;
   }
   function crossing(ev) {
     const sv = $("board"), r = sv.getBoundingClientRect(), n = (+sv.getAttribute("viewBox").split(" ")[2] - PAD * 2) / CELL + 1, k = (r.width / (PAD * 2 + (n - 1) * CELL));
-    const x = (ev.clientX - r.left) / k, y = (ev.clientY - r.top) / k, c = Math.round((x - PAD) / CELL), rr = Math.round((y - PAD) / CELL);
-    return rr >= 0 && c >= 0 && rr < n && c < n ? [rr, c] : null;
+    const x = (ev.clientX - r.left) / k, y = (ev.clientY - r.top) / k;
+    // ignore taps more than half a cell outside the grid
+    const lo = PAD - CELL / 2, hi = PAD + (n - 1) * CELL + CELL / 2;
+    if (x < lo || y < lo || x > hi || y > hi) return null;
+    const c = Math.max(0, Math.min(n - 1, Math.round((x - PAD) / CELL))), rr = Math.max(0, Math.min(n - 1, Math.round((y - PAD) / CELL)));
+    return [rr, c];
   }
-  $("board").addEventListener("click", ev => {
+  function choose(ev) {
     const v = view(); if (!canMove(v)) return; const p = crossing(ev); if (!p) return;
     if (v.board[p[0]][p[1]] !== null) { showErr(T("That spot is taken. Pick an empty one.")); return; }
-    showErr(""); pick = p; draw();
-  });
+    showErr(""); if (!pick || pick[0] !== p[0] || pick[1] !== p[1]) KIT.tone(900, .03, "triangle", .025); pick = p; draw();
+  }
+  // magnifier: while a finger is down, a lens above it shows the crossing at 2x
+  let lens = null, lensOn = false;
+  function showLens(ev) {
+    const v = view(); if (!canMove(v)) return;
+    const sv = $("board"), r = sv.getBoundingClientRect(), W = +sv.getAttribute("viewBox").split(" ")[2], k = r.width / W, p = crossing(ev);
+    if (!lens) { lens = document.createElement("div"); lens.className = "lens"; lens.setAttribute("aria-hidden", "true"); document.body.appendChild(lens); }
+    const lx = Math.max(4, Math.min(innerWidth - 132, ev.clientX - 64)), ly = Math.max(4, ev.clientY - 170);
+    lens.style.left = lx + "px"; lens.style.top = ly + "px"; lens.hidden = false;
+    const cx = p ? PAD + p[1] * CELL : (ev.clientX - r.left) / k, cy = p ? PAD + p[0] * CELL : (ev.clientY - r.top) / k, span = 64 / (2 * k);
+    const taken = p && v.board[p[0]][p[1]] !== null;
+    lens.innerHTML = `<svg viewBox="${cx - span} ${cy - span} ${span * 2} ${span * 2}">${sv.innerHTML.replace(/id="g([bw])"/g, 'id="L$1"').replace(/url\(#g([bw])\)/g, "url(#L$1)")}` +
+      (p ? `<circle cx="${cx}" cy="${cy}" r="14.4" fill="${taken ? "none" : (mySeat(v) === v.blackSeat ? "#111" : "#fff")}" opacity=".55"/><g stroke="${taken ? "#888" : "#c2451f"}" stroke-width="1.4"><line x1="${cx - span}" y1="${cy}" x2="${cx - 16}" y2="${cy}"/><line x1="${cx + 16}" y1="${cy}" x2="${cx + span}" y2="${cy}"/><line x1="${cx}" y1="${cy - span}" x2="${cx}" y2="${cy - 16}"/><line x1="${cx}" y1="${cy + 16}" x2="${cx}" y2="${cy + span}"/></g>` : "") + `</svg>`;
+  }
+  const hideLens = () => { lensOn = false; if (lens) lens.hidden = true; };
+  $("board").addEventListener("pointerdown", ev => { if (ev.pointerType === "mouse") return; lensOn = true; showLens(ev); });
+  $("board").addEventListener("pointermove", ev => { if (lensOn) { ev.preventDefault(); showLens(ev); } });
+  $("board").addEventListener("pointerup", ev => { if (!lensOn) return; hideLens(); choose(ev); ev.preventDefault(); });
+  $("board").addEventListener("pointercancel", hideLens);
+  $("board").addEventListener("click", ev => { if (ev.pointerType && ev.pointerType !== "mouse" && ev.detail) return; choose(ev); });
   $("board").addEventListener("keydown", ev => {
     const v = view(); if (!canMove(v)) return;
     const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
@@ -179,11 +254,12 @@
     const v = view(), nm = i => esc(v.names[i]), colour = i => (i === v.blackSeat ? T("Black") : T("White"));
     const key = v.moveCount + ":" + v.phase + ":" + v.swapped; if (key !== lastKey) { lastKey = key; pick = null; showErr(""); }
     drawBoard(v);
+    playFx(v);
     const stEl = $("status"), acts = $("acts"); stEl.classList.remove("win"); acts.innerHTML = "";
     if (v.phase === "over") {
       stEl.classList.add("win");
       stEl.innerHTML = v.winner === "draw" ? esc(T("A draw. The board is full.")) : `<span class="dot ${v.winner === v.blackSeat ? "b" : "w"}"></span>${esc(T("{name} wins!", { name: v.names[v.winner] }))}`;
-      if (mode === "pass") { acts.innerHTML = `<button type="button" class="btn" id="btnAgain">${esc(T("Play again"))}</button>`; $("btnAgain").onclick = () => { $("scrPlay").hidden = true; $("scrSetup").hidden = false; }; }
+      if (mode === "pass") { acts.innerHTML = `<button type="button" class="btn" id="btnAgain">${esc(T("Play again"))}</button>`; $("btnAgain").onclick = () => { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} st = null; $("scrPlay").hidden = true; $("scrSetup").hidden = false; KIT.enter($("scrSetup")); }; }
       return;
     }
     const mine = canMove(v), who = v.turn;
@@ -194,12 +270,33 @@
     }
   }
 
+  // the placed stone drops in with a click, a won line lifts and glows stone by stone
+  function playFx(v) {
+    const evs = fx; fx = null; if (!evs) return;
+    const svg = $("board");
+    evs.forEach(e => {
+      if (e.type === "placed") { const g = svg.querySelector(`.st[data-rc="${e.r},${e.c}"]`); if (g && !RM()) g.classList.add("dropin"); sfx.click(); KIT.buzz(8); }
+      if (e.type === "swapped") { sfx.swap(); KIT.buzz([10, 30, 10]); }
+      if (e.type === "gameOver" && e.winLine) {
+        e.winLine.forEach((q, i) => setTimeout(() => { const g = svg.querySelector(`.st[data-rc="${q[0]},${q[1]}"]`); if (g) g.classList.add("lift"); KIT.tone(660 + i * 90, .14, "sine", .05); }, RM() ? 0 : 250 + i * 160));
+        setTimeout(() => { sfx.win(); KIT.buzz([20, 40, 60]); if (!RM()) { const r = svg.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#f0c35a", "#e2674f", "#f3ecdc", "#2a2d30"], { count: 110 }); } }, RM() ? 0 : 250 + e.winLine.length * 160);
+      }
+    });
+  }
+  let inRoom = false;
   if (window.RoomShell && typeof RoomShell.boot === "function") {
-    RoomShell.boot("gomoku", g => {
+    inRoom = !!RoomShell.boot("gomoku", g => {
       mode = "room"; room = g; $("scrSetup").hidden = true; $("scrPlay").hidden = false;
       g.onError = msg => showErr(msg);
-      g.subscribe(() => draw()); draw();
+      g.subscribe(ev => { fx = ev && ev.length ? ev : null; draw(); }); draw();
     });
+  }
+  // a refresh keeps the game on this phone
+  if (!inRoom && !new URLSearchParams(location.search).has("room")) {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) { const s0 = JSON.parse(raw); if (s0 && s0.board && !s0.over) { st = s0; mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; draw(); } }
+    } catch (e) {}
   }
 })();
 </script>

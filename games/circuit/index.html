@@ -187,64 +187,91 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hud-val { font: 400 18px/1.2 var(--display); color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .hud-val.lit { color: var(--accent); }
 
-/* 5x5 PCB Board */
+/* 5x5 PCB Board: solder mask, copper traces, vias, ICs with LEDs */
 .pcb-chassis {
   position: relative;
-  background: var(--bg-deep);
-  border: 2px solid rgba(82, 255, 154, 0.45);
-  border-radius: 16px;
-  padding: 14px;
+  background-color: #0E3A25;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(82,255,154,.07), transparent 50%),
+    radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px),
+    radial-gradient(rgba(0,0,0,.18) 1px, transparent 1.4px);
+  background-size: auto, 5px 5px, 7px 7px;
+  background-position: 0 0, 0 0, 2px 3px;
+  border: 2px solid #2E6B4E;
+  border-radius: 12px;
+  padding: 10px;
   margin-bottom: 12px;
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65), 0 0 20px rgba(82, 255, 154, 0.1);
+  box-shadow: inset 0 0 0 4px rgba(6,19,14,.35), inset 0 0 30px rgba(0,0,0,.5), 0 12px 26px rgba(0,0,0,.45);
 }
+.pcb-chassis::before, .pcb-chassis::after { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #C9A25A; background: #06130E; top: 5px; left: 5px; }
+.pcb-chassis::after { left: auto; right: 5px; top: auto; bottom: 5px; }
+.silk-title { display: flex; justify-content: space-between; font: 400 10px var(--display); color: rgba(216,243,220,.55); letter-spacing: .12em; margin: 0 14px 6px; }
 .pcb-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
+  gap: 0;
   position: relative;
 }
+.traces { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.traces .tr { stroke: #A8692F; stroke-width: .075; stroke-linecap: round; }
+.traces .tr-hi { stroke: #E2A35F; stroke-width: .025; stroke-linecap: round; opacity: .7; }
+.traces .via { fill: #06130E; stroke: #C9A25A; stroke-width: .03; }
+.traces .pulse { stroke: #B9FFD6; stroke-width: .09; stroke-dasharray: .18 .82; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 .06px #52FF9A); }
+.traces .pulse.go { opacity: 1; animation: current .2s linear forwards; }
+@keyframes current { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; opacity: .2; } }
 .pcb-node {
   appearance: none;
+  position: relative;
+  z-index: 1;
   width: 100%;
-  min-height: 54px;
+  min-height: 0;
   aspect-ratio: 1 / 1;
   padding: 0;
-  border-radius: 10px;
-  border: 2px solid #23533E;
-  background: radial-gradient(circle at 50% 45%, #163A2B, #0D241B);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
   display: grid;
   place-items: center;
   cursor: pointer;
+}
+.pcb-node:hover:not(:disabled), .pcb-node:active:not(:disabled) { background: transparent; box-shadow: none; }
+.pcb-node:active:not(:disabled) .ic { transform: scale(.95); }
+.pcb-node:disabled { cursor: default; opacity: 1; }
+.pcb-node:focus-visible { outline: 3px solid #FFF; outline-offset: -4px; }
+.ic {
   position: relative;
-  transition: transform 0.1s ease, background 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  width: 58%; height: 58%;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #2A2F2C, #111412 60%);
+  box-shadow: 0 2px 0 #050807, 0 4px 8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+  display: grid; place-items: center;
+  transition: transform .1s ease;
 }
-.pcb-node::before {
-  content: "";
-  width: 44%;
-  height: 44%;
-  border-radius: 4px;
-  border: 2px solid rgba(216, 243, 220, 0.18);
-  background: #0B1F17;
-  transition: background 0.16s ease, box-shadow 0.16s ease;
-}
-.pcb-node.on {
-  border-color: var(--accent);
-  background: radial-gradient(circle at 50% 45%, #247852, #144A32);
-  box-shadow: 0 0 16px rgba(82, 255, 154, 0.45), inset 0 0 10px rgba(82, 255, 154, 0.35);
-}
-.pcb-node.on::before {
-  background: var(--accent);
-  border-color: #D8F3DC;
-  box-shadow: 0 0 10px var(--accent);
-}
-.pcb-node:hover:not(:disabled) {
-  border-color: #D8F3DC;
-}
-.pcb-node:disabled {
-  cursor: default;
-  opacity: 0.9;
-}
+.ic::before { content: ""; position: absolute; left: 12%; right: 12%; top: -14%; bottom: -14%; z-index: -1;
+  background: repeating-linear-gradient(90deg, #C9CDC8 0 3px, transparent 3px 7px); border-radius: 1px; }
+.ic::after { content: ""; position: absolute; top: 12%; bottom: 12%; left: -14%; right: -14%; z-index: -1;
+  background: repeating-linear-gradient(180deg, #C9CDC8 0 3px, transparent 3px 7px); border-radius: 1px; }
+.ic .dot { position: absolute; top: 9%; left: 9%; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.22); }
+.led { width: 42%; height: 42%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3B4A42, #1A221E 70%); border: 1.5px solid #3D4D44; position: relative; transition: background .12s ease, box-shadow .12s ease; }
+.pcb-node.on .led { background: radial-gradient(circle at 40% 35%, #F2FFF7, #7DFFB5 35%, #28C46E 75%); border-color: #B9FFD6; box-shadow: 0 0 6px #52FF9A, 0 0 16px rgba(82,255,154,.75), 0 0 30px rgba(82,255,154,.35); }
+.pcb-node.on .ic { box-shadow: 0 2px 0 #050807, 0 4px 8px rgba(0,0,0,.5), 0 0 22px rgba(82,255,154,.28); }
+.silk { position: absolute; top: 3%; left: 6%; font: 400 7px var(--display); color: rgba(216,243,220,.42); letter-spacing: .08em; pointer-events: none; }
+.pcb-node.flick .led { animation: flick .22s steps(1) both; }
+@keyframes flick { 0% { filter: brightness(1.8); } 25% { filter: brightness(.4); } 50% { filter: brightness(1.6); } 75% { filter: brightness(.7); } 100% { filter: none; } }
+.pcb-node.wave .led { animation: powerDown .5s ease-out var(--wd) both; }
+@keyframes powerDown { 0% { background: radial-gradient(circle at 40% 35%, #F2FFF7, #7DFFB5 35%, #28C46E 75%); box-shadow: 0 0 6px #52FF9A, 0 0 22px rgba(82,255,154,.8); } 100% { box-shadow: none; } }
+.pcb-chassis.flash { animation: boardFlash .5s ease-out var(--fd) both; }
+@keyframes boardFlash { 0% { box-shadow: inset 0 0 0 4px rgba(6,19,14,.35), 0 0 0 rgba(82,255,154,0); } 30% { box-shadow: inset 0 0 60px rgba(82,255,154,.5), 0 0 30px rgba(82,255,154,.6); } 100% { box-shadow: inset 0 0 0 4px rgba(6,19,14,.35), inset 0 0 30px rgba(0,0,0,.5), 0 12px 26px rgba(0,0,0,.45); } }
+.star { display: inline-block; }
+.stamp .star { animation: starIn .38s cubic-bezier(.3,1.6,.5,1) var(--sd) both; }
+@keyframes starIn { from { opacity: 0; transform: scale(2.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
+.screen-enter { animation: rise .3s ease-out both; }
+.screen-enter:has(#btnStart), .screen-enter:has(#btnPreview) { animation-name: fadein; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.icon-btn svg { display: block; }
+.locked { font-size: 13px; }
 
 .act-row {
   display: grid;
@@ -339,11 +366,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <body>
 
 <header class="topbar">
-  <a class="games-link" href="../../">← Games</a>
+  <a class="games-link" href="../../"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M15 7H5M5 7l4-4M5 7l4 4" stroke="#52FF9A" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="2.5" cy="7" r="2" fill="none" stroke="#C9A25A" stroke-width="1.5"/></svg>Games</a>
   <span class="phase-tag" id="phasePill">PCB-05</span>
   <div class="icon-row">
     <button type="button" class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
-    <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings"></button>
   </div>
 </header>
 
@@ -385,6 +412,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     </div>
     <div class="set-row">
       <div>
+        <strong>Vibration</strong>
+        <div class="small soft">A short tick on each relay</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleVibe">On</button>
+    </div>
+    <div class="set-row">
+      <div>
         <strong>Reduced Motion</strong>
         <div class="small soft">Disable LED glow transitions</div>
       </div>
@@ -398,6 +432,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
 <script src="../../platform/transport.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script src="./look.js"></script>
 <script>
 (() => {
   "use strict";
@@ -406,60 +441,22 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const SAVE_KEY = "pg_save_circuit_v1";
   const PREF_KEY = "pg_prefs_circuit_v1";
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
+  syncPrefs();
 
-  let audioCtx = null;
-  function getCtx() {
-    if (!prefs.sound) return null;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    } catch (e) { return null; }
-  }
   const sfx = {
-    toggle(litCount) {
-      const ctx = getCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "square";
-      const f = Math.max(220, 620 - (litCount || 0) * 14);
-      osc.frequency.setValueAtTime(f, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(f * 0.65, ctx.currentTime + 0.06);
-      g.gain.setValueAtTime(0.06, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.07);
-    },
-    reset() {
-      const ctx = getCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(300, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(180, ctx.currentTime + 0.12);
-      g.gain.setValueAtTime(0.06, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.13);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.13);
-    },
-    clear() {
-      const ctx = getCtx(); if (!ctx) return;
-      [440, 554, 659, 880].forEach((f, i) => {
-        const osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.type = "triangle";
-        const t = ctx.currentTime + i * 0.075;
-        osc.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.1, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.25);
-      });
-    }
+    toggle(litCount) { KIT.noise(.025, .22, 3800, 0, "highpass"); KIT.tone(Math.max(160, 320 - (litCount || 0) * 6), .05, "square", .035, .012); KIT.buzz(6); },
+    reset() { KIT.tone(300, .13, "sawtooth", .05, 0, 180); KIT.buzz(10); },
+    clear() { KIT.tone(220, .5, "sawtooth", .05, 0, 55); [440, 554, 659, 880].forEach((f, i) => KIT.tone(f, .25, "triangle", .08, .75 + i * .075)); KIT.buzz([15, 40, 15, 40, 40]); },
+    star(i) { KIT.tone(880 + i * 220, .14, "triangle", .07); }
   };
+  let fx = null;
+  let busy = false;
 
   let options = { difficulty: "standard", level: 1 };
   let game = null;
@@ -489,7 +486,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
   function hasEngine() {
     return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
@@ -519,8 +516,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   let t0 = null;                                  // run clock: starts at the first tap, keeps running across levels in speedrun
+  /* a current pulse runs along the traces from the pressed chip to its neighbours, then the move lands */
   function doAct(action) {
+    if (busy) return;
+    if (action.type === "toggle" && !KIT.reduced()) {
+      const ps = $app.querySelectorAll(`.traces .pulse[data-from="${action.r},${action.c}"]`);
+      if (ps.length) {
+        busy = true;
+        ps.forEach(p => p.classList.add("go"));
+        sfx.toggle(0);
+        setTimeout(() => { busy = false; doActNow(action, true); }, 90);
+        return;
+      }
+    }
+    doActNow(action, false);
+  }
+  function doActNow(action, clicked) {
     clearErr();
+    fx = action.type === "toggle" ? { r: action.r, c: action.c, clicked } : null;
     if (fixtureMode) {
       if (!fixtureData) return;
       const v = fixtureData;
@@ -540,8 +553,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           v.solved = true;
           v.stars = v.moves <= v.par ? 3 : (v.moves <= v.par + 3 ? 2 : 1);
           v.bestMoves = v.bestMoves ? Math.min(v.bestMoves, v.moves) : v.moves;
+          fx.solved = true;
           sfx.clear();
-        } else {
+        } else if (!clicked) {
           sfx.toggle(v.litCount);
         }
         render();
@@ -574,9 +588,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function handleEvents(events) {
     if (!Array.isArray(events)) return;
     for (const ev of events) {
-      if (ev.type === "toggled") sfx.toggle(ev.litCount);
+      if (ev.type === "toggled" && !(fx && fx.clicked)) sfx.toggle(ev.litCount);
       if (ev.type === "reset") sfx.reset();
-      if (ev.type === "solved") sfx.clear();
+      if (ev.type === "solved") { sfx.clear(); if (fx) fx.solved = true; }
     }
   }
 
@@ -682,24 +696,27 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="card center" style="border-color:var(--accent)">
           <div class="small soft disp">ALL NODES DARK</div>
           <h2 style="font-size:26px;color:var(--accent);margin-top:4px">Circuit Cleared!</h2>
-          <div class="stars-row" aria-label="${v.stars || 3} of 3 stars">${"★".repeat(v.stars || 3)}${"☆".repeat(3 - (v.stars || 3))}</div>
+          <div class="stars-row ${fx && fx.solved && !KIT.reduced() ? "stamp" : ""}" aria-label="${v.stars || 3} of 3 stars">${[0, 1, 2].map(i => `<span class="star" style="--sd:${(fx && fx.solved ? waveEnd(v) : 0) + i * 260}ms">${i < (v.stars || 3) ? "★" : "☆"}</span>`).join("")}</div>
           <p class="small soft" style="margin:4px 0 14px">Cleared in <strong>${v.moves}</strong> moves (Par ${v.par}) • ${fmtTime(v.elapsedMs)}</p>
           <button type="button" class="full" id="btnNext">Next Circuit →</button>
         </div>
       ` : ""}
 
-      <div class="pcb-chassis">
+      <div class="pcb-chassis" id="chassis">
+        <div class="silk-title" aria-hidden="true"><span>CIRCUIT-OUT REV ${String(v.level || 1).padStart(2, "0")}</span><span>PCB-05</span></div>
         <div class="pcb-grid" role="grid" aria-label="5 by 5 Circuit Out grid">
-          ${(v.grid || []).map((row, r) => row.map((val, c) => `
-            <button type="button" class="pcb-node ${val ? "on" : ""}" data-r="${r}" data-c="${c}" ${isOver ? "disabled" : ""} aria-pressed="${val ? "true" : "false"}" aria-label="Node row ${r + 1} col ${c + 1}, ${val ? "on" : "off"}"></button>
-          `).join("")).join("")}
+          ${tracesSvg(v.grid || [])}
+          ${(v.grid || []).map((row, r) => row.map((val, c) => {
+            const near = fx && Math.abs(fx.r - r) + Math.abs(fx.c - c) <= 1 && !isOver;
+            return `<button type="button" class="pcb-node ${val ? "on" : ""} ${near && !KIT.reduced() ? "flick" : ""}" data-r="${r}" data-c="${c}" ${isOver ? "disabled" : ""} aria-pressed="${val ? "true" : "false"}" aria-label="Node row ${r + 1} col ${c + 1}, ${val ? "on" : "off"}"><span class="ic"><span class="dot"></span><span class="led"></span></span><span class="silk" aria-hidden="true">U${r * 5 + c + 1}</span></button>`;
+          }).join("")).join("")}
         </div>
       </div>
 
       ${!isOver ? `
         <div class="act-row">
           <button type="button" class="sec-btn" id="btnReset">↺ Reset Board</button>
-          <button type="button" class="sec-btn" id="btnSkip">Next Circuit →</button>
+          <button type="button" class="sec-btn locked" id="btnSkip" disabled aria-label="Next circuit unlocks when the board is dark">Next Circuit 🔒</button>
         </div>
       ` : ""}
     `;
@@ -709,12 +726,47 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
     const rBtn = document.getElementById("btnReset");
     if (rBtn) rBtn.onclick = () => doAct({ type: "reset" });
-    const nBtn = document.getElementById("btnNext") || document.getElementById("btnSkip");
+    const nBtn = document.getElementById("btnNext");
     if (nBtn) nBtn.onclick = () => doAct({ type: "next" });
+    // cleared: the LEDs power down in a wave from the last pressed chip, the board flashes, the stars stamp in
+    if (isOver && fx && fx.solved && !KIT.reduced()) {
+      const o = fx;
+      $app.querySelectorAll(".pcb-node").forEach(n => {
+        const d = Math.abs(+n.dataset.r - o.r) + Math.abs(+n.dataset.c - o.c);
+        n.style.setProperty("--wd", d * 70 + "ms"); n.classList.add("wave");
+      });
+      const ch = document.getElementById("chassis");
+      ch.style.setProperty("--fd", waveEnd(v) - 250 + "ms"); ch.classList.add("flash");
+      for (let i = 0; i < (v.stars || 3); i++) setTimeout(() => sfx.star(i), waveEnd(v) + i * 260 + 120);
+      setTimeout(() => { const r = ch.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 3, ["#52FF9A", "#D8F3DC", "#C9A25A"], { count: 70 }); }, waveEnd(v) + 200);
+    }
+    fx = null;
   }
 
+  function waveEnd(v) { const o = fx || { r: 2, c: 2 }; return (Math.max(o.r, 4 - o.r) + Math.max(o.c, 4 - o.c)) * 70 + 450; }
+
+  /* copper traces between orthogonal neighbours, with vias, and a pulse path for each direction */
+  function tracesSvg(grid) {
+    const N = grid.length || 5;
+    let t = "", pulses = "";
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      for (const [dr, dc] of [[0, 1], [1, 0]]) {
+        const r2 = r + dr, c2 = c + dc;
+        if (r2 >= N || c2 >= N) continue;
+        const x1 = c + .5, y1 = r + .5, x2 = c2 + .5, y2 = r2 + .5;
+        t += `<line class="tr" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="tr-hi" x1="${x1}" y1="${y1 - .012}" x2="${x2}" y2="${y2 - .012}"/>`;
+        t += `<circle class="via" cx="${(x1 + x2) / 2}" cy="${(y1 + y2) / 2}" r=".055"/>`;
+        pulses += `<line class="pulse" pathLength="1" data-from="${r},${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="pulse" pathLength="1" data-from="${r2},${c2}" x1="${x2}" y1="${y2}" x2="${x1}" y2="${y1}"/>`;
+      }
+    }
+    return `<svg class="traces" viewBox="0 0 ${N} ${N}" preserveAspectRatio="none" aria-hidden="true">${t}${pulses}</svg>`;
+  }
+
+  let lastScr = "";
   function render() {
     renderFixtureBar();
+    const scr = getActiveView() ? "game" : "setup";
+    if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
     const v = getActiveView();
     if (!v) renderSetup();
     else renderGame(v);
@@ -724,8 +776,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
@@ -733,14 +787,22 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12);
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound;
+    prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    syncPrefs();
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };

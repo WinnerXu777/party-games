@@ -19,8 +19,8 @@
   --accent-soft: rgba(217, 78, 59, 0.14);
   --sec: #E2DCD0;
   --paper: #FAF8F3;
-  --grid-fine: rgba(27, 38, 59, 0.06);
-  --grid-major: rgba(27, 38, 59, 0.12);
+  --grid-fine: rgba(58, 104, 168, 0.08);
+  --grid-major: rgba(58, 104, 168, 0.16);
   --display: "Oswald", "Impact", sans-serif;
   --body: "Nunito", system-ui, -apple-system, sans-serif;
 }
@@ -143,7 +143,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .wrap {
   max-width: 540px;
   margin: 0 auto;
-  padding: 14px 12px 48px;
+  padding: 12px 8px 48px;
 }
 
 /* Drafting Card */
@@ -262,46 +262,44 @@ label.fld { display: block; font: 600 13px var(--display); letter-spacing: 0.06e
   font-weight: 700;
 }
 
-/* 3x3 Macro Board */
+/* 3x3 Macro Board: a drafting sheet with navy ink sector lines */
+.sheet-paper {
+  position: relative;
+  background: var(--paper);
+  padding: 8px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 0 rgba(27,38,59,.08), 0 14px 26px -14px rgba(27,38,59,.55);
+  background-image:
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+.sheet-paper::before { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(27,38,59,.35); pointer-events: none; }
 .macro-frame {
+  position: relative;
   background: var(--ink);
-  padding: 6px;
-  border-radius: 4px;
-  box-shadow: 5px 5px 0 var(--sec);
-  margin-bottom: 14px;
+  padding: 3px;
+  border-radius: 1px;
 }
 .macro-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
+  gap: 3px;
 }
 .mini-board {
   position: relative;
   background: var(--paper);
-  padding: 3px;
+  padding: 2px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-  border: 2px solid transparent;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  gap: 1px;
+  transition: opacity .25s ease;
 }
-.mini-board.playable {
-  background: #FFFDF8;
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  animation: draftPulse 1.8s ease-in-out infinite;
-}
-.mini-board.win-highlight {
-  background: #FFF3F0;
-  border-color: var(--accent);
-}
-.mini-board.resolved {
-  background: var(--sec);
-}
-@keyframes draftPulse {
-  0%, 100% { box-shadow: inset 0 0 0 1px var(--accent); }
-  50% { box-shadow: inset 0 0 0 2.5px var(--accent); }
-}
+.mini-board.dim::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: rgba(236,232,222,.66); }
+.mini-board.dim .cell-btn { background: #EFECE3; border-color: rgba(27,38,59,.1); }
+.mini-board.target { box-shadow: inset 0 0 0 2.5px var(--accent); background: #FFFDF8; }
+.mini-board.target .cell-btn:not(:disabled) { background: #FFF; }
+.mini-board.win-highlight { background: #FFF3F0; }
 
 .cell-btn {
   appearance: none;
@@ -309,7 +307,7 @@ label.fld { display: block; font: 600 13px var(--display); letter-spacing: 0.06e
   width: 100%;
   aspect-ratio: 1 / 1;
   padding: 0;
-  border: 1px solid rgba(27, 38, 59, 0.24);
+  border: 1px solid rgba(27, 38, 59, 0.2);
   border-radius: 1px;
   background: var(--bg);
   color: var(--ink);
@@ -319,46 +317,61 @@ label.fld { display: block; font: 600 13px var(--display); letter-spacing: 0.06e
   cursor: pointer;
   position: relative;
 }
-.cell-btn:hover:not(:disabled) {
-  background: var(--accent-soft);
-}
-.cell-btn:disabled {
-  opacity: 1;
-  cursor: default;
-}
-.mini-board:not(.playable) .cell-btn {
-  background: #EFECE3;
-}
-.cell-btn.last-move {
-  background: #FDE5DE !important;
-  border-color: var(--accent);
-}
-.cell-btn svg {
-  width: 74%;
-  height: 74%;
-  display: block;
-}
+.cell-btn:hover:not(:disabled) { background: var(--accent-soft) !important; }
+.cell-btn:active:not(:disabled) { transform: none; }
+.cell-btn:disabled { opacity: 1; cursor: default; }
+.cell-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; z-index: 3; }
+.cell-btn.last-move { background: #FDE5DE !important; }
+.cell-btn svg { width: 80%; height: 80%; display: block; overflow: visible; }
+.ink { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.draw .ink { stroke-dasharray: 1; stroke-dashoffset: 1; animation: inkDraw .18s ease-out forwards; }
+.draw .ink.s2 { animation-delay: .1s; }
+.big.draw .ink { animation-duration: .42s; animation-delay: .3s; }
+.big.draw .ink.s2 { animation-delay: .55s; }
+@keyframes inkDraw { to { stroke-dashoffset: 0; } }
 
-/* Won mini-board overlay */
+/* Won mini-board overlay: a light hatch with the big stroke drawn over it */
 .mini-stamp {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(244, 241, 234, 0.78);
   pointer-events: none;
   z-index: 2;
 }
+.mini-stamp.sx { background: repeating-linear-gradient(-45deg, rgba(204,73,55,.28) 0 1.5px, rgba(250,248,243,.86) 1.5px 6px); }
+.mini-stamp.so { background: repeating-linear-gradient(45deg, rgba(27,38,59,.24) 0 1.5px, rgba(250,248,243,.86) 1.5px 6px); }
+.mini-stamp.fresh { animation: hatchIn .32s ease-out both; }
+@keyframes hatchIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .mini-stamp.draw-stamp {
-  background: rgba(226, 220, 208, 0.8);
+  background: repeating-linear-gradient(90deg, rgba(79,93,115,.18) 0 1px, rgba(226,220,208,.85) 1px 5px);
   font: 700 18px var(--display);
   color: var(--ink-soft);
   letter-spacing: 0.1em;
 }
-.mini-stamp svg {
-  width: 72%;
-  height: 72%;
-}
+.mini-stamp svg { width: 78%; height: 78%; overflow: visible; }
+.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+.send-arrow { animation: arrowLife 1.2s ease-out forwards; }
+.send-arrow path.shaft { stroke-dasharray: 1; stroke-dashoffset: 1; animation: inkDraw .3s ease-out forwards; }
+@keyframes arrowLife { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.ruler line.edge { stroke-dasharray: 1; stroke-dashoffset: 1; animation: inkDraw .6s ease-out .5s forwards; }
+.ruler.still line.edge { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+.ruler .ticks { opacity: 0; animation: fadeIn .3s ease-out 1.05s forwards; }
+.ruler.still .ticks { opacity: 1; animation: none; }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* Drawing title block */
+.title-block { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; border: 2px solid var(--ink); background: var(--paper); font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; }
+.title-block > div { padding: 4px 8px; border-right: 1px solid var(--ink); min-width: 0; }
+.title-block > div:last-child { border-right: 0; }
+.title-block .wide { grid-column: 1 / -1; border-right: 0; border-top: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 8px; }
+.title-block span { display: block; font-size: 9.5px; color: var(--ink-soft); }
+.title-block b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-block .wide span, .title-block .wide b { display: inline; }
+.screen-enter { animation: rise .3s ease-out both; }
+.screen-enter:has(#btnStart), .screen-enter:has(#btnPreview) { animation-name: fadeIn; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.icon-btn svg { display: block; }
 
 /* Legend & Spec Footer */
 .spec-bar {
@@ -429,11 +442,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <body>
 
 <header class="topbar">
-  <a class="games-link" href="../../">← Games</a>
+  <a class="games-link" href="../../"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14L14 2M2 14h5M2 14V9" stroke="#cc4937" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Games</a>
   <span class="phase-tag" id="phasePill">Drafting</span>
   <div class="icon-row">
     <button type="button" class="icon-btn" id="btnHelp" aria-label="How to play">?</button>
-    <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">⚙</button>
+    <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings"></button>
   </div>
 </header>
 
@@ -476,6 +489,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     </div>
     <div class="set-row">
       <div>
+        <strong>Vibration</strong>
+        <div class="small soft">A tick on each mark</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleVibe">On</button>
+    </div>
+    <div class="set-row">
+      <div>
         <strong>Reduced Motion</strong>
         <div class="small soft">Disable pulsing board highlights</div>
       </div>
@@ -491,6 +511,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script src="./look.js"></script>
 <script>
 (() => {
   "use strict";
@@ -499,74 +520,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const SAVE_KEY = "pg_save_ultgrid_v1";
   const PREF_KEY = "pg_prefs_ultgrid_v1";
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
+  syncPrefs();
 
-  // Procedural Web Audio SFX
-  let audioCtx = null;
-  function getCtx() {
-    if (!prefs.sound) return null;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    } catch (e) { return null; }
-  }
+  // pen and paper sounds
   const sfx = {
-    mark(player) {
-      const ctx = getCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "triangle";
-      const base = player === 0 ? 520 : 390;
-      osc.frequency.setValueAtTime(base, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(base * 1.18, ctx.currentTime + 0.08);
-      g.gain.setValueAtTime(0.09, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.09);
-    },
-    claim() {
-      const ctx = getCtx(); if (!ctx) return;
-      [440, 660].forEach((f, i) => {
-        const osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.07);
-        g.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.07);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.18);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.07);
-        osc.stop(ctx.currentTime + i * 0.07 + 0.18);
-      });
-    },
-    err() {
-      const ctx = getCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(170, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(125, ctx.currentTime + 0.16);
-      g.gain.setValueAtTime(0.08, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.18);
-    },
-    win() {
-      const ctx = getCtx(); if (!ctx) return;
-      [392, 494, 587, 784].forEach((f, i) => {
-        const osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.09);
-        g.gain.setValueAtTime(0.11, ctx.currentTime + i * 0.09);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.28);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.09);
-        osc.stop(ctx.currentTime + i * 0.09 + 0.28);
-      });
-    }
+    mark(player) { KIT.noise(.07, .16, player === 0 ? 3200 : 2600, 0, "bandpass", player === 0 ? 4200 : 2000); if (player === 0) KIT.noise(.06, .12, 3600, .1, "bandpass", 2800); KIT.buzz(6); },
+    claim() { KIT.noise(.3, .08, 2400, 0, "bandpass", 3600); KIT.tone(440, .16, "sine", .08, .3); KIT.tone(660, .2, "sine", .07, .38); KIT.buzz([10, 30, 12]); },
+    err() { KIT.tone(170, .18, "sawtooth", .06, 0, 125); },
+    win() { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .28, "triangle", .09, .5 + i * .09)); KIT.buzz([20, 40, 20, 40, 60]); }
   };
+  let fx = null;
+  let inRoom = false;
 
   let names = ["Architect X", "Drafter O"];
   let options = { freeChoiceOnWonBoard: true };
@@ -601,7 +571,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
   function hasEngine() {
     return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
@@ -612,17 +582,18 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     return null;
   }
 
-  function svgX(strokeW) {
+  // ink marks: slightly uneven strokes with round caps
+  function svgX(strokeW, cls) {
     const sw = strokeW || 11;
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">
-      <line x1="20" y1="20" x2="80" y2="80" stroke="#cc4937" stroke-width="${sw}" stroke-linecap="square"/>
-      <line x1="80" y1="20" x2="20" y2="80" stroke="#cc4937" stroke-width="${sw}" stroke-linecap="square"/>
+    return `<svg viewBox="0 0 100 100" aria-hidden="true" class="${cls || ""}">
+      <path class="ink s1" pathLength="1" d="M23 22 Q47 46 79 79" stroke="#cc4937" stroke-width="${sw}"/>
+      <path class="ink s2" pathLength="1" d="M78 23 Q55 44 21 78" stroke="#cc4937" stroke-width="${sw * .92}"/>
     </svg>`;
   }
-  function svgO(strokeW) {
+  function svgO(strokeW, cls) {
     const sw = strokeW || 10;
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="31" fill="none" stroke="#1B263B" stroke-width="${sw}"/>
+    return `<svg viewBox="0 0 100 100" aria-hidden="true" class="${cls || ""}">
+      <path class="ink s1" pathLength="1" d="M54 19 C72 19 83 33 82 51 C81 69 67 82 49 81 C31 80 18 67 19 49 C20 32 32 20 50 19" stroke="#1B263B" stroke-width="${sw}"/>
     </svg>`;
   }
 
@@ -655,6 +626,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       if (v.activeBoard !== null && v.activeBoard !== board) { sfx.err(); showErr("You must play in the highlighted mini-board."); return; }
       if (v.boards[board][cell] !== null) { sfx.err(); showErr("That cell is already occupied."); return; }
       const p = v.turn;
+      fx = { move: { board, cell, player: p }, won: null, over: false };
       v.boards[board][cell] = p;
       v.lastMove = { board, cell };
       v.moveCount = (v.moveCount || 0) + 1;
@@ -662,6 +634,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const subWin = checkLine(v.boards[board]);
       if (subWin) {
         v.macroBoard[board] = subWin.winner;
+        fx.won = board;
         sfx.claim();
       } else if (v.boards[board].every(x => x !== null)) {
         v.macroBoard[board] = "draw";
@@ -672,6 +645,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         v.winner = macroWin.winner;
         v.winLine = macroWin.line;
         v.activeBoard = null;
+        fx.over = true;
         sfx.win();
       } else if (v.macroBoard.every(x => x !== null)) {
         v.phase = "over";
@@ -685,9 +659,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
     if (!game) return;
-    const v = game.view(null);
+    const v = game.view(inRoom ? undefined : null);
     try {
-      const events = game.act(v.turn, { type: "play", board, cell });
+      const events = game.act(inRoom ? game.me : v.turn, { type: "play", board, cell });
       saveLocal();
       handleEvents(events);
       render();
@@ -698,11 +672,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function handleEvents(events) {
-    if (!Array.isArray(events)) return;
+    if (!Array.isArray(events) || !events.length) return;
+    fx = { move: null, won: null, over: false };
     for (const ev of events) {
-      if (ev.type === "move") sfx.mark(ev.player);
-      if (ev.type === "subBoardWon") sfx.claim();
-      if (ev.type === "gameOver") sfx.win();
+      if (ev.type === "move") { sfx.mark(ev.player); fx.move = { board: ev.board, cell: ev.cell, player: ev.player }; }
+      if (ev.type === "subBoardWon") { sfx.claim(); fx.won = ev.board; }
+      if (ev.type === "gameOver") { sfx.win(); fx.over = true; }
     }
   }
 
@@ -806,39 +781,49 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       ` : `
         <div class="turn-note">
           <span>${esc(pname(v.turn))}'s Turn (${v.turn === 0 ? "X" : "O"})</span>
-          <span style="color:var(--accent-deep)">${v.activeBoard != null ? "Sector: " + sectorNames[v.activeBoard] : "Free Choice!"}</span>
+          <span style="color:var(--accent-deep)">${v.activeBoard != null ? "Sector: " + sectorNames[v.activeBoard] : "Any open sector"}</span>
         </div>
       `}
 
-      <div class="macro-frame">
+      <div class="sheet-paper">
+      <div class="macro-frame" id="macroFrame">
         <div class="macro-grid" role="grid" aria-label="Ultimate Grid 9-board arena">
           ${(v.boards || []).map((mini, bIdx) => {
             const owner = v.macroBoard[bIdx];
             const isPlayable = !isOver && owner === null && (v.activeBoard === null || v.activeBoard === bIdx);
             const isWin = winSet.has(bIdx);
+            const dim = !isOver && !isPlayable;
+            const target = isPlayable && v.activeBoard === bIdx;
+            const fresh = fx && fx.won === bIdx;
             return `
-              <div class="mini-board ${isPlayable ? "playable" : ""} ${owner !== null ? "resolved" : ""} ${isWin ? "win-highlight" : ""}" aria-label="Sector ${bIdx + 1}">
+              <div class="mini-board ${isPlayable ? "playable" : ""} ${dim ? "dim" : ""} ${target ? "target" : ""} ${owner !== null ? "resolved" : ""} ${isWin ? "win-highlight" : ""}" data-sector="${bIdx}" aria-label="Sector ${bIdx + 1}${dim ? ", not open this turn" : ""}">
                 ${mini.map((cell, cIdx) => {
                   const isLast = v.lastMove && v.lastMove.board === bIdx && v.lastMove.cell === cIdx;
+                  const isNew = fx && fx.move && fx.move.board === bIdx && fx.move.cell === cIdx;
                   const canTap = isPlayable && cell === null;
                   return `<button type="button" class="cell-btn ${isLast ? "last-move" : ""}" data-b="${bIdx}" data-c="${cIdx}" ${canTap ? "" : "disabled"} aria-label="Sector ${bIdx + 1} cell ${cIdx + 1}${cell === 0 ? " X" : cell === 1 ? " O" : ""}">
-                    ${cell === 0 ? svgX(12) : cell === 1 ? svgO(11) : ""}
+                    ${cell === 0 ? svgX(12, isNew ? "draw" : "") : cell === 1 ? svgO(11, isNew ? "draw" : "") : ""}
                   </button>`;
                 }).join("")}
-                ${owner === 0 ? `<div class="mini-stamp">${svgX(10)}</div>` : ""}
-                ${owner === 1 ? `<div class="mini-stamp">${svgO(9)}</div>` : ""}
+                ${owner === 0 ? `<div class="mini-stamp sx ${fresh ? "fresh" : ""}">${svgX(9, "big" + (fresh ? " draw" : ""))}</div>` : ""}
+                ${owner === 1 ? `<div class="mini-stamp so ${fresh ? "fresh" : ""}">${svgO(8, "big" + (fresh ? " draw" : ""))}</div>` : ""}
                 ${owner === "draw" ? `<div class="mini-stamp draw-stamp">DRAW</div>` : ""}
               </div>`;
           }).join("")}
         </div>
       </div>
 
-      <div class="spec-bar">
-        <span>SHEET NO. UG-09</span>
-        <span>MOVES: ${v.moveCount || 0}</span>
-        <span>SCALE 3:3</span>
+      </div>
+
+      <div class="title-block" aria-label="Title block">
+        <div><span>Project</span><b>Ultimate Grid</b></div>
+        <div><span>Sheet</span><b>UG-09</b></div>
+        <div><span>Moves</span><b>${v.moveCount || 0}</b></div>
+        <div><span>Scale</span><b>3:3</b></div>
+        <div class="wide"><span>Drawn by <b>${esc(pname(0))}</b> (X) &amp; <b>${esc(pname(1))}</b> (O)</span><span>${isOver ? "Approved" : "In progress"}</span></div>
       </div>
     `;
+    drawOverlay(v);
 
     $app.querySelectorAll(".cell-btn[data-b]").forEach(btn => {
       btn.onclick = () => doPlay(+btn.dataset.b, +btn.dataset.c);
@@ -850,8 +835,56 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     };
   }
 
+  /* after a move: an ink arrow from the cell to the sector it sends the rival to; at the end, a ruler line through the winning sectors */
+  function drawOverlay(v) {
+    const frame = document.getElementById("macroFrame");
+    const f = fx; fx = null;
+    if (!frame) return;
+    const fr = frame.getBoundingClientRect();
+    const centre = el => { const r = el.getBoundingClientRect(); return [r.left - fr.left + r.width / 2, r.top - fr.top + r.height / 2]; };
+    let svg = "";
+    if (f && f.move && v.phase !== "over" && v.activeBoard != null) {
+      const cellEl = frame.querySelector(`.cell-btn[data-b="${f.move.board}"][data-c="${f.move.cell}"]`);
+      const secEl = frame.querySelector(`.mini-board[data-sector="${v.activeBoard}"]`);
+      if (cellEl && secEl) {
+        const [x1, y1] = centre(cellEl); let [x2, y2] = centre(secEl);
+        const col = f.move.player === 0 ? "#cc4937" : "#1B263B";
+        if (Math.hypot(x2 - x1, y2 - y1) < 8) {
+          svg += `<g class="send-arrow"><circle cx="${x1}" cy="${y1}" r="${fr.width / 7}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="6 5"/></g>`;
+        } else {
+          const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+          x2 -= ux * 16; y2 -= uy * 16;
+          const mx = (x1 + x2) / 2 - uy * d * .18, my = (y1 + y2) / 2 + ux * d * .18;
+          const ang = Math.atan2(y2 - my, x2 - mx), a1 = ang + 2.6, a2 = ang - 2.6;
+          svg += `<g class="send-arrow"><path class="shaft" pathLength="1" d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#FAF8F3" stroke-width="7" stroke-linecap="round"/><path class="shaft" pathLength="1" d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/><path d="M${x2 + Math.cos(a1) * 13} ${y2 + Math.sin(a1) * 13}L${x2} ${y2}L${x2 + Math.cos(a2) * 13} ${y2 + Math.sin(a2) * 13}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+        }
+      }
+    }
+    if (v.phase === "over" && Array.isArray(v.winLine) && v.winLine.length === 3) {
+      const a = frame.querySelector(`.mini-board[data-sector="${v.winLine[0]}"]`), b = frame.querySelector(`.mini-board[data-sector="${v.winLine[2]}"]`);
+      if (a && b) {
+        let [x1, y1] = centre(a), [x2, y2] = centre(b);
+        const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d, ext = fr.width * .13;
+        x1 -= ux * ext; y1 -= uy * ext; x2 += ux * ext; y2 += uy * ext;
+        const col = v.winner === 0 ? "#cc4937" : "#1B263B";
+        let ticks = "";
+        const L = Math.hypot(x2 - x1, y2 - y1);
+        for (let t = 0; t <= L; t += 12) { const px = x1 + ux * t, py = y1 + uy * t, k = (t / 12) % 5 === 0 ? 7 : 4; ticks += `<line x1="${px - uy * 4}" y1="${py + ux * 4}" x2="${px - uy * (4 + k)}" y2="${py + ux * (4 + k)}" stroke="#1B263B" stroke-width="1"/>`; }
+        svg += `<g class="ruler ${f && f.over && !KIT.reduced() ? "" : "still"}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(250,248,243,.9)" stroke-width="11" stroke-linecap="round" opacity=".85"/><line class="edge" pathLength="1" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><g class="ticks">${ticks}</g></g>`;
+        if (f && f.over) setTimeout(() => { const r = frame.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, v.winner === 0 ? ["#cc4937", "#F4F1EA", "#1B263B"] : ["#1B263B", "#F4F1EA", "#cc4937"], { count: 90 }); }, 1100);
+      }
+    }
+    if (!svg) return;
+    frame.insertAdjacentHTML("beforeend", `<svg class="overlay" viewBox="0 0 ${fr.width} ${fr.height}" aria-hidden="true">${svg}</svg>`);
+    const arrow = frame.querySelector(".send-arrow");
+    if (arrow) setTimeout(() => { const g = arrow.closest("svg"); if (g && !g.querySelector(".ruler")) g.remove(); else arrow.remove(); }, 1250);
+  }
+
+  let lastScr = "";
   function render() {
     renderFixtureBar();
+    const scr = getActiveView() ? "game" : "setup";
+    if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
     const v = getActiveView();
     if (!v) renderSetup();
     else renderGame(v);
@@ -861,8 +894,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
   document.getElementById("btnSettings").onclick = () => {
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
   };
@@ -870,14 +905,22 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12);
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
+  });
   document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound;
+    prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("toggleMotion").onclick = () => {
     prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    syncPrefs();
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
@@ -902,7 +945,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   // room play (friends and computers on their own phones): the room supplies the game and the shell adds the room bar
-  const inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { if (typeof handleEvents === "function") handleEvents(ev); render(); }); render(); });
+  inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { if (typeof handleEvents === "function") handleEvents(ev); render(); }); render(); });
   if (!inRoom) render();
 })();
 </script>

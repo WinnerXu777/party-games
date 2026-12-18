@@ -271,6 +271,37 @@ label.fld { display: block; font: 700 13px var(--display); color: var(--soft); m
   filter: drop-shadow(0 0 5px rgba(242, 204, 143, 0.75));
 }
 
+/* ---- zellige: carved plaster frame, glazed tiles, grout ---- */
+.board-shell {
+  position: relative; padding: 12px 8px; border-radius: 18px; border: 3px solid transparent;
+  background:
+    linear-gradient(#0E2233, #0E2233) padding-box,
+    repeating-linear-gradient(45deg, #E9DCC0 0 5px, #D6C39F 5px 7px, #F3E9D2 7px 12px, #C8B48D 12px 14px) border-box;
+  box-shadow: 0 0 0 3px #B79E73, 0 0 0 6px #F0E4CA, 0 0 0 7px #9C845C, 0 12px 28px rgba(0,0,0,.5), inset 0 0 30px rgba(0,0,0,.55);
+  margin: 10px -2px 14px;
+  padding: 8px 2px;
+}
+.hex-svg { max-height: 74dvh; margin: 0 auto; }
+.hex-cell.empty:hover .tile, .hex-cell.empty:focus-visible .tile, .hex-cell.near .tile { fill: url(#gHover); }
+.hex-cell:focus { outline: none; }
+.hex-cell.empty:focus-visible .grout { stroke: var(--gold); stroke-width: 2.4; }
+.hex-cell .tile { transition: fill .12s ease; }
+.hex-win polygon { filter: none; }
+.hex-cell.lit .tile { filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 229, 143, .95)); }
+.hex-cell.lit .grout { stroke: #FFE58F; stroke-width: 2.6; }
+.hex-cell.dropin { animation: dropin .42s cubic-bezier(.3, 1.5, .5, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes dropin { from { transform: scale(1.35); opacity: .2; } 60% { opacity: 1; } }
+.hex-cell.flipin { animation: flipin .7s ease both; transform-box: fill-box; transform-origin: center; }
+@keyframes flipin { 0% { transform: scaleX(1); } 45% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+.edge-tag { font: 700 10px var(--display); letter-spacing: .14em; text-transform: uppercase; }
+.toast { position: fixed; left: 50%; top: 30%; z-index: 70; transform: translate(-50%, 0); padding: 12px 20px; border-radius: 14px; pointer-events: none;
+  background: #F2CC8F; color: #132A3E; font: 700 18px var(--display); box-shadow: 0 10px 28px rgba(0,0,0,.5); animation: toast 1.6s ease both; }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.9); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.screen-enter { animation: enter .26s cubic-bezier(.2,.8,.3,1) backwards; }
+.screen-enter:has(#btnStart) { animation-name: fadein; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fadein { from { opacity: 0; } }
+
 .legend-row {
   display: flex;
   justify-content: space-between;
@@ -395,8 +426,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     </div>
     <div class="set-row">
       <div>
+        <strong>Vibration</strong>
+        <div class="small soft">A light tap as a tile is set</div>
+      </div>
+      <button type="button" class="sec-btn" id="toggleVibe">On</button>
+    </div>
+    <div class="set-row">
+      <div>
         <strong>Reduced Motion</strong>
-        <div class="small soft">Disable tile hover transitions</div>
+        <div class="small soft">Tiles appear without drops or the chain run</div>
       </div>
       <button type="button" class="sec-btn" id="toggleMotion">Auto</button>
     </div>
@@ -410,6 +448,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script src="./look.js"></script>
 <script>
 (() => {
   "use strict";
@@ -418,12 +457,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const SAVE_KEY = "pg_save_hex_v1";
   const PREF_KEY = "pg_prefs_hex_v1";
 
-  let prefs = { sound: true, reducedMotion: false };
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
-  if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
+  function syncPrefs() { KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false; document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
+  syncPrefs();
+  const RM = () => KIT.reduced();
+  let fx = null;   // what to animate after the next render
 
   let audioCtx = null;
   function getCtx() {
@@ -520,7 +562,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {}
   }
   function clearSave() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {}
   }
   function hasEngine() {
     return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
@@ -600,7 +642,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         v.swapped = true;
         v.phase = "playing";
         v.turn = 0;
-        sfx.swap();
+        fx = { swapped: true };
         render();
         return;
       }
@@ -613,13 +655,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         v.moveCount = (v.moveCount || 0) + 1;
         v.canSwap = false;
         v.phase = "playing";
-        sfx.clink(p);
+        fx = { placed: [r, c], player: p };
         const wp = findWinPath(v.board, p);
         if (wp) {
           v.phase = "over";
           v.winner = p;
           v.winPath = wp;
-          sfx.win();
+          fx.win = true;
         } else {
           v.turn = 1 - p;
         }
@@ -630,7 +672,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!game) return;
     const v = game.view(null);
     try {
-      const events = game.act(v.turn, action);
+      const events = game.act(game.isRoom ? game.me : v.turn, action);
+      if (game.isRoom) return;
       saveLocal();
       handleEvents(events);
       render();
@@ -642,78 +685,106 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function handleEvents(events) {
     if (!Array.isArray(events)) return;
+    fx = {};
     for (const ev of events) {
-      if (ev.type === "placed") sfx.clink(ev.player);
-      if (ev.type === "swapped") sfx.swap();
-      if (ev.type === "gameOver") sfx.win();
+      if (ev.type === "placed") { fx.placed = [ev.r, ev.c]; fx.player = ev.player; }
+      if (ev.type === "swapped") fx.swapped = true;
+      if (ev.type === "gameOver") fx.win = true;
+    }
+  }
+  // after a render: the new tile drops in with a tink, a swap flips the tile, the winning chain lights edge to edge
+  function playFx() {
+    const f = fx; fx = null; if (!f) return;
+    const cell = (r, c) => $app.querySelector(`.hex-cell[data-r="${r}"][data-c="${c}"]`);
+    if (f.placed) {
+      const el = cell(f.placed[0], f.placed[1]); if (el && !RM()) el.classList.add("dropin");
+      KIT.tone(f.player === 0 ? 1480 : 1760, .16, "sine", .07); KIT.tone(f.player === 0 ? 2960 : 3520, .1, "sine", .025, .01); KIT.noise(.04, .12, 5000, 0, "highpass", 3000); KIT.buzz(8);
+    }
+    if (f.swapped) {
+      sfx.swap(); KIT.buzz([10, 40, 10]);
+      const v = getActiveView(), lm = v && v.lastMove; const el = lm && cell(lm.r, lm.c); if (el && !RM()) el.classList.add("flipin");
+      const t = document.createElement("div"); t.className = "toast"; t.textContent = "Swapped! The first tile changes hands."; t.setAttribute("role", "status"); document.body.appendChild(t); setTimeout(() => t.remove(), 1800);
+    }
+    if (f.win) {
+      const v = getActiveView(), path = (v && v.winPath) || [];
+      const fin = () => { sfx.win(); KIT.buzz([20, 40, 20, 40, 60]); const svg = $app.querySelector(".hex-svg").getBoundingClientRect(); KIT.burst(svg.left + svg.width / 2, svg.top + svg.height / 2, v.winner === 0 ? ["#E07A5F", "#F2CC8F", "#FDF6E3", "#B8583F"] : ["#FDF6E3", "#F2CC8F", "#E07A5F", "#C9BDA0"], { count: 130 }); };
+      if (RM()) { path.forEach(([r, c]) => { const e = cell(r, c); if (e) e.classList.add("lit"); }); fin(); return; }
+      path.forEach(([r, c], k) => setTimeout(() => { const e = cell(r, c); if (e) e.classList.add("lit"); KIT.tone(880 + k * 40, .12, "sine", .04); }, 300 + k * 110));
+      setTimeout(fin, 300 + path.length * 110 + 120);
     }
   }
 
+  // The rhombus is turned 60° so its long diagonal runs down the phone: the hexes get as wide as the screen allows.
+  const R = 19, HW = Math.sqrt(3) * R, HH = 1.5 * R, COS = Math.cos(Math.PI / 3), SIN = Math.sin(Math.PI / 3);
+  const rot = (x, y) => ({ x: x * COS - y * SIN, y: x * SIN + y * COS });
+  const centerOf = (r, c) => rot(c * HW + r * HW / 2, r * HH);
+  function vert(r, c, i, rad) { const x0 = c * HW + r * HW / 2, y0 = r * HH, a = (Math.PI / 180) * (60 * i - 30); return rot(x0 + rad * Math.cos(a), y0 + rad * Math.sin(a)); }
+  const pts = arr => arr.map(q => q.x.toFixed(1) + "," + q.y.toFixed(1)).join(" ");
+  const hexPts = (r, c, rad) => pts([0, 1, 2, 3, 4, 5].map(i => vert(r, c, i, rad)));
+  function star(x, y, k) {
+    const a = [];
+    for (let i = 0; i < 16; i++) { const rr = i % 2 ? k * .45 : k, t = Math.PI * i / 8 + Math.PI / 8; a.push({ x: x + rr * Math.cos(t), y: y + rr * Math.sin(t) }); }
+    return pts(a);
+  }
   function buildHexBoardSVG(v) {
     const N = v.size || 9;
-    const R = 19;
-    const W = Math.sqrt(3) * R;
-    const H = 1.5 * R;
-    const padX = 28;
-    const padY = 26;
-
-    function center(r, c) {
-      return {
-        x: padX + c * W + r * (W / 2),
-        y: padY + r * H
-      };
-    }
-    function hexPoints(cx, cy, rad) {
-      const pts = [];
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI / 180) * (60 * i - 30);
-        pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
-      }
-      return pts.join(" ");
-    }
-
-    const topL = center(0, 0);
-    const topR = center(0, N - 1);
-    const botL = center(N - 1, 0);
-    const botR = center(N - 1, N - 1);
-
-    const viewW = Math.ceil(botR.x + padX + 8);
-    const viewH = Math.ceil(botR.y + padY + 8);
-
     const winSet = new Set((v.winPath || []).map(([r, c]) => r + "," + c));
     const isOver = v.phase === "over";
-
+    let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;          // bounds over every vertex, so nothing is clipped
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) for (let i = 0; i < 6; i++) { const q = vert(r, c, i, R); minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y); }
+    const pad = R * 1.05;
+    const vb = [minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2].map(n => n.toFixed(1)).join(" ");
+    // edge borders follow the zig-zag of the outer hexes: rows belong to terracotta, columns to ivory
+    const top = [], bot = [], left = [], right = [];
+    for (let c = 0; c < N; c++) { top.push(vert(0, c, 4, R), vert(0, c, 5, R)); bot.push(vert(N - 1, c, 3, R), vert(N - 1, c, 2, R)); }
+    top.push(vert(0, N - 1, 0, R)); bot.push(vert(N - 1, N - 1, 1, R));
+    for (let r = 0; r < N; r++) { left.push(vert(r, 0, 4, R), vert(r, 0, 3, R)); right.push(vert(r, N - 1, 5, R), vert(r, N - 1, 0, R)); }
+    left.push(vert(N - 1, 0, 2, R)); right.push(vert(N - 1, N - 1, 1, R));
+    const mid = centerOf((N - 1) / 2, (N - 1) / 2);
+    function tag(list, text, color) {
+      const a = list[0], b = list[list.length - 1], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      let ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      const dx = mx - mid.x, dy = my - mid.y, d = Math.hypot(dx, dy), off = R * .85;
+      const x = mx + dx / d * off, y = my + dy / d * off;
+      return `<text class="edge-tag" x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${color}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${text}</text>`;
+    }
+    const edges = `
+      <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <polyline points="${pts(top)}" stroke="#E07A5F" stroke-width="8"/><polyline points="${pts(bot)}" stroke="#E07A5F" stroke-width="8"/>
+        <polyline points="${pts(left)}" stroke="#FDF6E3" stroke-width="8"/><polyline points="${pts(right)}" stroke="#FDF6E3" stroke-width="8"/>
+      </g>
+      ${tag(top, "Terracotta", "#F0A08A")}${tag(bot, "Terracotta", "#F0A08A")}${tag(left, "Ivory", "#FDF6E3")}${tag(right, "Ivory", "#FDF6E3")}`;
     let cells = "";
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
-        const val = v.board[r][c];
-        const { x, y } = center(r, c);
+        const val = v.board[r][c], { x, y } = centerOf(r, c);
         const isLast = v.lastMove && v.lastMove.r === r && v.lastMove.c === c;
         const isWin = winSet.has(r + "," + c);
-        const fill = val === 0 ? "#E07A5F" : val === 1 ? "#FDF6E3" : "#1F4361";
-        const stroke = isLast ? "#F2CC8F" : (val === 0 ? "#B8583F" : val === 1 ? "#C9BDA0" : "#2D5B80");
-        const sw = isLast ? 2.4 : 1.2;
+        const fill = val === 0 ? "url(#gTerra)" : val === 1 ? "url(#gIvory)" : "url(#gBlue)";
         const cls = "hex-cell " + (val === null && !isOver ? "empty" : "filled") + (isWin ? " hex-win" : "");
-        const starColor = val === 0 ? "rgba(253,246,227,0.45)" : "rgba(19,42,62,0.28)";
+        const hx = (x - R * .3).toFixed(1), hy = (y - R * .42).toFixed(1);
+        const motif = val === null
+          ? `<polygon points="${star(x, y, R * .44)}" fill="none" stroke="rgba(170,210,240,.16)" stroke-width="1"/>`
+          : `<polygon points="${star(x, y, R * .52)}" fill="${val === 0 ? "rgba(253,246,227,.5)" : "rgba(19,42,62,.4)"}"/>
+             <polygon points="${star(x, y, R * .24)}" fill="${val === 0 ? "#B8583F" : "#E07A5F"}"/>
+             <ellipse cx="${hx}" cy="${hy}" rx="${(R * .34).toFixed(1)}" ry="${(R * .15).toFixed(1)}" fill="rgba(255,255,255,.5)" transform="rotate(-30 ${hx} ${hy})"/>`;
         cells += `
-          <g class="${cls}" data-r="${r}" data-c="${c}" role="button" tabindex="${val === null && !isOver ? "0" : "-1"}" aria-label="Row ${r + 1} Col ${c + 1}${val === 0 ? " Terracotta" : val === 1 ? " Ivory" : " empty"}">
-            <polygon points="${hexPoints(x, y, R - 1.2)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
-            ${val !== null ? `<polygon points="${hexPoints(x, y, R * 0.42)}" fill="none" stroke="${starColor}" stroke-width="1.2"/>` : ""}
-            ${isLast ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${val === 0 ? "#FDF6E3" : "#E07A5F"}"/>` : ""}
+          <g class="${cls}" data-r="${r}" data-c="${c}" ${val === null && !isOver ? `role="button" tabindex="0"` : `tabindex="-1"`} aria-label="Row ${r + 1}, column ${c + 1}${val === 0 ? ", terracotta" : val === 1 ? ", ivory" : ", empty"}">
+            <polygon class="grout" points="${hexPts(r, c, R - .2)}" fill="#D8E2E8" fill-opacity=".12" stroke="${isLast ? "#F2CC8F" : "rgba(220,232,240,.2)"}" stroke-width="${isLast ? 2.4 : .8}"/>
+            <polygon class="tile" points="${hexPts(r, c, R - 1.7)}" fill="${fill}"/>
+            ${motif}
+            ${isLast ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${val === 0 ? "#FDF6E3" : "#E07A5F"}"/>` : ""}
           </g>`;
       }
     }
-
-    // Colored opposite edge bars
-    const edgeBars = `
-      <line x1="${(topL.x - 10).toFixed(1)}" y1="${(topL.y - R - 4).toFixed(1)}" x2="${(topR.x + 12).toFixed(1)}" y2="${(topR.y - R - 4).toFixed(1)}" stroke="#E07A5F" stroke-width="6" stroke-linecap="round"/>
-      <line x1="${(botL.x - 12).toFixed(1)}" y1="${(botL.y + R + 4).toFixed(1)}" x2="${(botR.x + 10).toFixed(1)}" y2="${(botR.y + R + 4).toFixed(1)}" stroke="#E07A5F" stroke-width="6" stroke-linecap="round"/>
-      <line x1="${(topL.x - R - 3).toFixed(1)}" y1="${(topL.y - 6).toFixed(1)}" x2="${(botL.x - R - 3).toFixed(1)}" y2="${(botL.y + 8).toFixed(1)}" stroke="#FDF6E3" stroke-width="6" stroke-linecap="round"/>
-      <line x1="${(topR.x + R + 3).toFixed(1)}" y1="${(topR.y - 8).toFixed(1)}" x2="${(botR.x + R + 3).toFixed(1)}" y2="${(botR.y + 6).toFixed(1)}" stroke="#FDF6E3" stroke-width="6" stroke-linecap="round"/>
-    `;
-
-    return `<svg class="hex-svg" viewBox="0 0 ${viewW} ${viewH}" aria-label="9 by 9 Hex Chain board">
-      ${edgeBars}
+    return `<svg class="hex-svg" viewBox="${vb}" aria-label="${N} by ${N} Hex Chain board">
+      <defs>
+        <radialGradient id="gBlue" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#2C5C82"/><stop offset=".65" stop-color="#1D4466"/><stop offset="1" stop-color="#15334F"/></radialGradient>
+        <radialGradient id="gHover" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4581AE"/><stop offset="1" stop-color="#28557C"/></radialGradient>
+        <radialGradient id="gTerra" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#F4A188"/><stop offset=".55" stop-color="#E07A5F"/><stop offset="1" stop-color="#A9513A"/></radialGradient>
+        <radialGradient id="gIvory" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFFDF5"/><stop offset=".55" stop-color="#F6ECD3"/><stop offset="1" stop-color="#CDBF9E"/></radialGradient>
+      </defs>
+      ${edges}
       ${cells}
     </svg>`;
   }
@@ -752,6 +823,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <input type="text" id="p0Name" maxlength="18" value="${esc(names[0])}">
         <label class="fld" for="p1Name">Player 2 — Cream Ivory (Left ↔ Right)</label>
         <input type="text" id="p1Name" maxlength="18" value="${esc(names[1])}">
+        <label class="fld" for="optSize">Board</label>
+        <select id="optSize">
+          <option value="7" ${options.size === 7 ? "selected" : ""}>7 × 7 courtyard (bigger tiles, quick)</option>
+          <option value="9" ${options.size === 9 ? "selected" : ""}>9 × 9 courtyard (classic)</option>
+          <option value="11" ${options.size === 11 ? "selected" : ""}>11 × 11 courtyard (long)</option>
+        </select>
       </div>
 
       ${engineReady
@@ -762,6 +839,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     document.getElementById("p0Name").oninput = e => { names[0] = e.target.value.trim() || "Terracotta"; };
     document.getElementById("p1Name").oninput = e => { names[1] = e.target.value.trim() || "Ivory"; };
+    document.getElementById("optSize").onchange = e => { options.size = +e.target.value; };
 
     const sb = document.getElementById("btnStart");
     if (sb) sb.onclick = () => {
@@ -788,7 +866,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </svg>
           <div class="p-info">
             <div class="p-name">${esc(pname(0))}</div>
-            <div class="p-dir">TOP ↔ BOTTOM</div>
+            <div class="p-dir">Terracotta edges</div>
           </div>
         </div>
         <div class="p-card ${!isOver && v.turn === 1 ? "active-1" : ""}">
@@ -797,7 +875,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </svg>
           <div class="p-info">
             <div class="p-name">${esc(pname(1))}</div>
-            <div class="p-dir">LEFT ↔ RIGHT</div>
+            <div class="p-dir">Ivory edges</div>
           </div>
         </div>
       </div>
@@ -823,39 +901,64 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="legend-row">
-        <span>9×9 Zellige Grid</span>
+        <span>${isOver ? "" : "Tap near a hex to set a tile"}</span>
         <span>${isOver ? "Chain Highlighted" : esc(pname(v.turn)) + "'s Turn"}</span>
       </div>
     `;
 
     $app.querySelectorAll(".hex-cell.empty").forEach(el => {
-      const fire = () => doAct({ type: "place", r: +el.dataset.r, c: +el.dataset.c });
-      el.addEventListener("click", fire);
-      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doAct({ type: "place", r: +el.dataset.r, c: +el.dataset.c }); } });
     });
+    // tap tolerance: a tap picks the nearest empty hex centre within one radius
+    const svg = $app.querySelector(".hex-svg");
+    if (svg && !isOver) {
+      const nearest = e => {
+        const ctm = svg.getScreenCTM(); if (!ctm) return null;
+        const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+        let best = null, bd = R * 1.05;
+        for (let r = 0; r < v.size; r++) for (let c = 0; c < v.size; c++) {
+          if (v.board[r][c] !== null) continue; const m = centerOf(r, c), d = Math.hypot(m.x - q.x, m.y - q.y);
+          if (d < bd) { bd = d; best = [r, c]; }
+        }
+        return best;
+      };
+      svg.addEventListener("click", e => { const b = nearest(e); if (b) doAct({ type: "place", r: b[0], c: b[1] }); });
+    }
+    playFx();
 
     const sw = document.getElementById("btnSwap");
     if (sw) sw.onclick = () => doAct({ type: "swap" });
 
     const rm = document.getElementById("btnRematch");
     if (rm) rm.onclick = () => {
-      if (game) { game.restart(); saveLocal(); render(); }
+      if (game) { game.restart(); if (!game.isRoom) saveLocal(); render(); }
       else loadFixture("opening");
     };
   }
 
+  let lastScreen = "";
   function render() {
     renderFixtureBar();
     const v = getActiveView();
     if (!v) renderSetup();
     else renderGame(v);
+    const key = v ? (v.phase === "over" ? "over" : "play") : "setup";
+    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
 
   // Sheets & Settings
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
   function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
   document.getElementById("btnHelp").onclick = () => openSheet("helpSheet");
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(x => x.classList.remove("open")); });
+  document.getElementById("toggleVibe").onclick = () => {
+    prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12);
+    document.getElementById("toggleVibe").textContent = prefs.vibrate ? "On" : "Off";
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  };
   document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("toggleVibe").textContent = prefs.vibrate !== false ? "On" : "Off";
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     openSheet("settingsSheet");
@@ -865,13 +968,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
   document.getElementById("toggleSound").onclick = () => {
-    prefs.sound = !prefs.sound;
+    prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
   document.getElementById("toggleMotion").onclick = () => {
-    prefs.reducedMotion = !prefs.reducedMotion;
-    document.body.classList.toggle("reduced-motion", prefs.reducedMotion);
+    prefs.reducedMotion = !prefs.reducedMotion; syncPrefs();
     document.getElementById("toggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   };
