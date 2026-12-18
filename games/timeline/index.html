@@ -25,7 +25,7 @@
   --shadow: 0 10px 28px rgba(0, 0, 0, .48);
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg-deep); }
 body {
   margin: 0;
   min-height: 100vh;
@@ -36,7 +36,7 @@ body {
     var(--bg);
   color: var(--ink);
   font: 600 16px/1.45 "Nunito", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 h1, h2, h3, .engraved {
   font-family: "Cinzel", Georgia, serif;
@@ -103,7 +103,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--ink); font-size: 18px;
 }
 
-main { max-width: 560px; margin: 0 auto; padding: 16px 14px 48px; }
+main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 16px 14px 48px; }
 .hero { text-align: center; padding: 14px 6px 8px; }
 .hero h1 { font-size: clamp(28px, 8vw, 38px); color: var(--acc); }
 .hero p { color: var(--mut); margin: 8px auto 12px; max-width: 420px; }
@@ -240,13 +240,115 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
 
+
+/* ===== museum wall ===== */
+.museum { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(40% 30% at 20% 8%, rgba(255, 226, 170, .10), transparent 70%),
+    radial-gradient(40% 30% at 80% 8%, rgba(255, 226, 170, .10), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.0) 0 118px, rgba(0,0,0,.22) 118px 120px, rgba(255,255,255,.025) 120px 122px),
+    linear-gradient(180deg, #2A2426 0%, #231F20 60%, #1A1617 100%); }
+.museum .rail-pic { position: absolute; left: 0; right: 0; top: 86px; height: 5px; background: linear-gradient(180deg, #E6BA73, #8A6630); box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.museum .wains { position: absolute; left: 0; right: 0; bottom: 0; height: 32vh; background:
+    repeating-linear-gradient(90deg, transparent 0 14px, rgba(0,0,0,.35) 14px 16px, rgba(255,255,255,.04) 16px 18px, transparent 18px 150px, rgba(0,0,0,.35) 150px 152px),
+    linear-gradient(180deg, #2F2223, #1C1414); border-top: 6px solid #3D2E2A; box-shadow: inset 0 6px 0 rgba(230,186,115,.18); }
+.museum .wains::before { content: ""; position: absolute; left: 0; right: 0; top: 18px; bottom: 18px; background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(230,186,115,.10) 22px 23px, transparent 23px 142px, rgba(230,186,115,.10) 142px 143px, transparent 143px 152px); }
+.icon-btn svg { width: 22px; height: 22px; }
+
+/* ===== placards ===== */
+.placard {
+  position: relative; display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 10px 12px; border-radius: 4px;
+  background: linear-gradient(170deg, #FBF4E4, #EEE2C6);
+  color: #2A2224;
+  border: 3px solid #B8893F;
+  box-shadow: 0 0 0 2px #5C4420, inset 0 0 0 1px rgba(255,255,255,.7), 0 8px 18px rgba(0,0,0,.45);
+}
+.placard .ico { width: 30px; height: 30px; flex: none; color: #8A6630; }
+.placard .ttl { font-family: "Cinzel", Georgia, serif; font-weight: 800; font-size: 15px; line-height: 1.25; }
+.placard .cat { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #7A6A58; }
+.placard.big { flex-direction: column; text-align: center; padding: 18px 16px 16px; gap: 6px; border-width: 4px; }
+.placard.big .ico { width: 40px; height: 40px; }
+.placard.big .ttl { font-size: clamp(18px, 5.2vw, 22px); }
+.placard.big .hint { font-size: 12px; color: #7A6A58; margin-top: 4px; }
+.drag-card { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.drag-card:focus-visible { outline: 3px solid var(--acc); outline-offset: 4px; }
+.drag-card.lifted { opacity: .35; }
+.drag-ghost { position: fixed; z-index: 70; pointer-events: none; width: min(320px, 82vw); transform: translate(-50%, -60%) rotate(-3deg) scale(.86); box-shadow: 0 20px 40px rgba(0,0,0,.6); }
+.hang { position: relative; margin: 18px auto 16px; max-width: 420px; }
+.hang::before, .hang::after { content: ""; position: absolute; top: -20px; width: 2px; height: 22px; background: linear-gradient(#E6BA73, #8A6630); }
+.hang::before { left: 30%; transform: rotate(14deg); } .hang::after { right: 30%; transform: rotate(-14deg); }
+
+/* ===== brass timeline ===== */
+.tl { position: relative; padding: 6px 0 6px 74px; margin: 10px 0; }
+.tl::before { content: ""; position: absolute; left: 30px; top: 0; bottom: 0; width: 8px; border-radius: 4px; background: linear-gradient(90deg, #6E5026, #E6BA73 45%, #8A6630); box-shadow: 0 0 10px rgba(212,163,89,.25); }
+.exhibit { position: relative; margin: 6px 0; }
+.exhibit .knob { position: absolute; left: -51px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE3A8, #B8893F 60%, #6E5026); box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.exhibit .yr { position: absolute; left: -74px; top: 50%; transform: translateY(-50%); width: 40px; text-align: right; font-family: "Cinzel", serif; font-weight: 800; font-size: 12px; color: var(--acc); display: none; }
+.exhibit .placard { padding: 8px 10px; }
+.exhibit .placard .ico { width: 24px; height: 24px; }
+.exhibit .placard .ttl { font-size: 13.5px; }
+.exhibit .plate { margin-left: auto; flex: none; padding: 3px 8px; border-radius: 3px; background: linear-gradient(180deg, #E6BA73, #A87A34); color: #2A1E0E; font-family: "Cinzel", serif; font-weight: 800; font-size: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+.gap { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 2px 0; padding: 4px 10px; border-radius: 8px; border: 1.5px dashed rgba(212,163,89,.55); background: rgba(212,163,89,.07); color: var(--acc); font-size: 12px; font-weight: 800; letter-spacing: .04em; transition: min-height .18s ease, background .18s ease, border-color .18s ease; position: relative; }
+.gap::before { content: ""; position: absolute; left: -48px; width: 16px; height: 16px; border-radius: 50%; border: 2px dashed rgba(212,163,89,.6); }
+.gap:hover:not(:disabled) { background: rgba(212,163,89,.18); }
+.gap.open { min-height: 84px; background: rgba(212,163,89,.22); border-color: var(--acc-hi); border-style: solid; color: var(--ink); }
+.tl.dragging .gap { border-color: rgba(212,163,89,.85); }
+.newcomer .placard { box-shadow: 0 0 0 2px #5C4420, 0 0 0 6px rgba(212,163,89,.0), 0 8px 18px rgba(0,0,0,.45); }
+.newcomer.ok .placard { box-shadow: 0 0 0 2px #2E6B4B, 0 0 26px 6px rgba(106,210,157,.55); border-color: var(--ok); }
+.newcomer.bad .placard { border-color: var(--danger); box-shadow: 0 0 0 2px #6B2E2E, 0 0 22px 4px rgba(230,106,106,.5); }
+.newcomer.shake .placard { animation: shake .5s ease both; }
+.newcomer.slide { transition: transform .9s cubic-bezier(.4,0,.2,1); }
+.newcomer.drop { animation: dropIn .5s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-9px) rotate(-1deg); } 40% { transform: translateX(8px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes dropIn { from { transform: translateY(-24px) scale(1.06); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* split-flap year */
+.flaps { display: inline-flex; gap: 2px; margin-left: auto; flex: none; perspective: 200px; }
+.flap { position: relative; width: 15px; height: 22px; border-radius: 3px; background: linear-gradient(180deg, #2A2224 50%, #1A1517 50%); color: #F6EFE2; font-family: "Cinzel", serif; font-weight: 800; font-size: 14px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(0,0,0,.6); }
+.flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.7); }
+.flap.go { animation: flapFlip .32s ease both; }
+@keyframes flapFlip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+.placard.big .flaps { margin: 6px auto 0; }
+.placard.big .flap { width: 26px; height: 38px; font-size: 24px; }
+
+.verdict { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: 0; transform: scale(.7); transition: opacity .3s ease, transform .3s cubic-bezier(.2,1.6,.4,1); }
+.verdict.show { opacity: 1; transform: none; }
+.verdict.ok { background: rgba(106,210,157,.18); color: var(--ok); border: 1px solid var(--ok); }
+.verdict.bad { background: rgba(230,106,106,.18); color: var(--danger); border: 1px solid var(--danger); }
+
+/* hearts */
+.heart { display: inline-block; width: 13px; height: 12px; color: var(--danger); }
+.heart svg { width: 13px; height: 12px; display: block; }
+.heart.crack { animation: crackFade 1.2s ease 1s both; }
+.heart.crack .crk { stroke-dasharray: 20; stroke-dashoffset: 20; animation: crkDraw .35s ease 1s forwards; }
+@keyframes crkDraw { to { stroke-dashoffset: 0; } }
+@keyframes crackFade { 0%, 40% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(8px) rotate(25deg) scale(.6); } }
+.curator { min-height: 32px; }
+
+/* finale */
+.plaque { position: relative; margin: 8px auto 14px; max-width: 380px; padding: 18px 16px 16px; border-radius: 6px; text-align: center; background: linear-gradient(170deg, #F0CC82, #B8893F 55%, #8A6630); color: #2A1E0E; box-shadow: 0 0 0 3px #5C4420, inset 0 2px 0 rgba(255,255,255,.5), 0 14px 30px rgba(0,0,0,.55); }
+.plaque::before, .plaque::after { content: ""; position: absolute; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF0C8, #6E5026); }
+.plaque::before { left: 10px; } .plaque::after { right: 10px; }
+.plaque .eng { font-family: "Cinzel", serif; font-weight: 800; font-size: clamp(24px, 8vw, 34px); color: #3A2A10; text-shadow: 0 1px 0 rgba(255,240,200,.6), 0 -1px 0 rgba(0,0,0,.25); letter-spacing: .06em; overflow-wrap: anywhere; }
+.plaque .sub { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5C4420; }
+.scroller { max-height: 360px; overflow-y: auto; border-radius: 10px; -webkit-mask: linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask: linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+
+.screen-enter { animation: screenIn .35s ease both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fadeOnly { from { opacity: 0; } to { opacity: 1; } }
+body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
+body.reduced-motion .heart.crack { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .heart.crack { display: none; }
 }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
 <body>
+<div class="museum" aria-hidden="true"><div class="rail-pic"></div><div class="wains"></div></div>
 <header class="topbar">
   <a class="back" href="../../">← Games</a>
   <span class="pill" id="phasePill">Museum Archive</span>
@@ -270,7 +372,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     </div>
     <ol style="padding-left:20px;margin:0;color:var(--mut)">
       <li style="margin-bottom:8px"><strong style="color:var(--ink)">Inspect the Artifact:</strong> On your turn, an invention, movie, or historical event appears with its year hidden.</li>
-      <li style="margin-bottom:8px"><strong style="color:var(--ink)">Place in Order:</strong> Tap the chronological slot on the shared timeline where you think it belongs — before, between, or after the revealed exhibits.</li>
+      <li style="margin-bottom:8px"><strong style="color:var(--ink)">Place in Order:</strong> Drag the card onto the timeline, or tap the slot on the shared timeline where you think it belongs — before, between, or after the revealed exhibits.</li>
       <li style="margin-bottom:8px"><strong style="color:var(--ink)">Score or Lose a Life:</strong> Correct placement earns +1 point. Wrong placement costs 1 life (♥), and the card slides into its true year.</li>
       <li><strong style="color:var(--ink)">Win the Archive:</strong> Last curator standing, or first to hit the target score, wins!</li>
     </ol>
@@ -287,6 +389,14 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       <span>Sound Effects</span>
       <button class="ghost" id="btnToggleSfx">On</button>
     </div>
+    <div class="setting-row">
+      <span>Vibration</span>
+      <button class="ghost" id="btnToggleVib">On</button>
+    </div>
+    <div class="setting-row">
+      <span>Reduce Motion</span>
+      <button class="ghost" id="btnToggleMotion">Auto</button>
+    </div>
     <div class="setting-row" style="border-bottom:none">
       <span>Restart Archive</span>
       <button class="ghost" id="btnRestart">New Game</button>
@@ -299,6 +409,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/events.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
@@ -315,7 +426,17 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
   let fixtureMode = false;
   let fixturePhase = "place";
   let fixtureData = null;
-  let sfxOn = true;
+  const PREF_KEY = "pg_timeline_prefs_v1";
+  const SEQ_KEY = "pg_timeline_seq";
+  let prefs = { sound: true, vibrate: true, reducedMotion: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  let sfxOn = prefs.sound;
+  function applyPrefs(save) {
+    sfxOn = prefs.sound; KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
+    document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
+    if (save) try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  applyPrefs(false);
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -334,15 +455,30 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
   const sfx = {
     click: () => tone(620, 0.05, "triangle", 0.08),
     ok: () => { tone(523, 0.12, "sine", 0.12); setTimeout(() => tone(784, 0.22, "sine", 0.12), 100); },
-    bad: () => { tone(220, 0.18, "sawtooth", 0.08); setTimeout(() => tone(165, 0.24, "sawtooth", 0.08), 120); }
+    bad: () => { tone(220, 0.18, "sawtooth", 0.08); setTimeout(() => tone(165, 0.24, "sawtooth", 0.08), 120); },
+    flap: d => KIT.noise(.025, .09, 2600, d || 0, "highpass"),
+    lift: () => KIT.tone(380, .08, "triangle", .05, 0, 560),
+    slide: () => KIT.noise(.7, .05, 600, 0, "bandpass", 1600),
+    crack: () => { KIT.noise(.05, .14, 3200, 0, "highpass"); KIT.tone(180, .2, "triangle", .06, .02, 90); }
   };
+
+  const ICONS = {
+    inventions: '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M14 2h4l1 4 3 1.3 3.6-2.2 2.8 2.8-2.2 3.6L27.5 14l4 1v4l-4 1-1.3 3 2.2 3.6-2.8 2.8-3.6-2.2-3 1.3-1 4h-4l-1-4-3-1.3-3.6 2.2-2.8-2.8 2.2-3.6L4.5 20l-4-1v-4l4-1 1.3-3-2.2-3.6 2.8-2.8 3.6 2.2L13 6z"/><circle cx="16" cy="17" r="5" fill="#FBF4E4"/></svg>',
+    movies: '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="2" fill="currentColor"/><g fill="#FBF4E4"><rect x="5" y="8" width="3" height="3"/><rect x="5" y="14.5" width="3" height="3"/><rect x="5" y="21" width="3" height="3"/><rect x="24" y="8" width="3" height="3"/><rect x="24" y="14.5" width="3" height="3"/><rect x="24" y="21" width="3" height="3"/><rect x="10" y="9" width="12" height="6"/><rect x="10" y="17" width="12" height="6"/></g></svg>',
+    history: '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M8 5h17a3 3 0 0 1 0 6h-2v14a3 3 0 0 1-3 3H6a3 3 0 0 1 0-6h2z"/><path d="M11 12h9M11 16h9M11 20h6" stroke="#FBF4E4" stroke-width="1.6"/></svg>',
+    science: '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M12 3h8v2h-1v8l7.5 12.5A2.3 2.3 0 0 1 24.5 29h-17a2.3 2.3 0 0 1-2-3.5L13 13V5h-1z"/><path d="M9 22h14" stroke="#FBF4E4" stroke-width="1.6"/><circle cx="14" cy="25" r="1.4" fill="#FBF4E4"/><circle cx="19" cy="24" r="1" fill="#FBF4E4"/></svg>',
+    culture: '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M4 5c5 2 11 2 16 0v9c0 6-3.5 10-8 10s-8-4-8-10z"/><path fill="#FBF4E4" d="M8 11c1-1 3-1 4 0M14 11c1-1 3-1 4 0"/><path d="M8.5 16c2 2.5 5 2.5 7 0" stroke="#FBF4E4" stroke-width="1.6" fill="none"/><path fill="currentColor" opacity=".7" d="M18 12c4 1 8 0 10-1v8c0 5-3 9-7 9-1.5 0-3-.6-4-1.6 3-2 4-6 4-9z"/></svg>'
+  };
+  const icon = c => ICONS[c] || ICONS.history;
+  const heartSvg = crack => `<svg viewBox="0 0 24 22" aria-hidden="true"><path fill="currentColor" d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 4.1a5.6 5.6 0 0 1 9.4 7.5z"/>${crack ? '<path class="crk" d="M12 5l-2 5 3 2-2 4 1 4" stroke="#231F20" stroke-width="1.8" fill="none"/>' : ""}</svg>`;
+  const flapsHtml = (year, hidden) => `<span class="flaps" aria-label="${hidden ? "year hidden" : year}">${String(year).padStart(4, " ").split("").map(ch => `<span class="flap" data-d="${esc(ch.trim())}">${hidden ? "?" : esc(ch.trim())}</span>`).join("")}</span>`;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   }
   function showErr(msg) { $err.textContent = msg || ""; $err.classList.toggle("show", !!msg); }
   function saveLocal() { if (!game) return; try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); localStorage.removeItem(SAVE_KEY); sessionStorage.removeItem(SEQ_KEY); } catch (e) {} }
 
   function hourglassSvg() {
     return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="margin:6px auto;display:block">
@@ -357,7 +493,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
-    return game.view(null);
+    return game.isRoom ? game.view() : game.view(null);
   }
 
   function doAct(p, action) {
@@ -449,6 +585,12 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
               <option value="12" ${options.targetScore === 12 ? "selected" : ""}>12 Exhibits</option>
             </select>
           </div>
+          <div style="grid-column:1 / -1">
+            <label class="fld" for="optCat">Collection</label>
+            <select id="optCat">
+              ${[["all", "Whole Museum"], ["inventions", "Inventions"], ["movies", "Movies"], ["history", "History"], ["science", "Science"], ["culture", "Culture"]].map(([k, l]) => `<option value="${k}" ${options.category === k ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+          </div>
         </div>
       </div>
       ${hasEngine
@@ -463,6 +605,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     });
     document.getElementById("optLives").onchange = e => { options.lives = +e.target.value; };
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+    document.getElementById("optCat").onchange = e => { options.category = e.target.value; };
     const startBtn = document.getElementById("btnStart");
     if (startBtn) startBtn.onclick = () => {
       try {
@@ -474,46 +617,58 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     if (prevBtn) prevBtn.onclick = () => loadFixture("place");
   }
 
-  function renderView(v) {
+  function exhibitHtml(ev, idx, extra, yearHtml) {
+    return `<div class="exhibit ${extra || ""}" data-i="${idx}">
+      <span class="knob" aria-hidden="true"></span>
+      <div class="placard">${icon(ev.category)}<div style="min-width:0"><div class="ttl">${esc(ev.title)}</div><div class="cat">${esc(ev.category)}</div></div>${yearHtml || `<span class="plate">${ev.year}</span>`}</div>
+    </div>`;
+  }
+  function rosterHtml(v, crackFor) {
     const pname = i => names[i] || ("Curator " + (i + 1));
-    $pill.textContent = `Turn ${v.round || 1} · ${v.phase}`;
-    const rosterHtml = `
-      <div class="roster">
-        ${(v.scores || []).map((sc, i) => `
-          <span class="curator ${i === v.turn && v.phase !== "over" ? "active" : ""} ${v.eliminated && v.eliminated[i] ? "out" : ""}">
-            <strong>${esc(pname(i))}</strong>
-            <span>${sc}★</span>
-            <span style="color:var(--danger)">${"♥".repeat(Math.max(0, (v.lives && v.lives[i]) || 0))}</span>
-          </span>`).join("")}
-      </div>`;
+    return `<div class="roster">
+      ${(v.scores || []).map((sc, i) => {
+        const lives = Math.max(0, (v.lives && v.lives[i]) || 0);
+        return `<span class="curator ${i === v.turn && v.phase !== "over" ? "active" : ""} ${v.eliminated && v.eliminated[i] ? "out" : ""}" aria-label="${esc(pname(i))}: ${sc} points, ${lives} lives">
+          <strong>${esc(pname(i))}</strong>
+          <span>${sc}★</span>
+          <span aria-hidden="true">${Array.from({ length: lives }, () => `<span class="heart">${heartSvg(false)}</span>`).join("")}${crackFor === i ? `<span class="heart crack">${heartSvg(true)}</span>` : ""}</span>
+        </span>`;
+      }).join("")}
+    </div>`;
+  }
+
+  let seqTimers = [];
+  function clearSeq() { seqTimers.forEach(clearTimeout); seqTimers = []; }
+
+  function renderView(v) {
+    clearSeq();
+    const pname = i => names[i] || ("Curator " + (i + 1));
+    const room = !!(game && game.isRoom);
+    $pill.textContent = v.phase === "over" ? "Archive closed" : `Turn ${v.round || 1} · ${v.phase === "place" ? "Place" : "Result"}`;
 
     if (v.phase === "place") {
       const tl = v.timeline || [];
+      const canAct = fixtureMode || !room || v.me === v.turn;
+      const ac = v.activeCard || { title: "", category: "history" };
       $app.innerHTML = `
-        ${rosterHtml}
-        <div class="artifact-card">
-          <span class="cat-tag">${esc(v.activeCard ? v.activeCard.category : "exhibit")}</span>
-          <div class="artifact-title">${esc(v.activeCard ? v.activeCard.title : "")}</div>
-          <p class="small muted" style="margin:6px 0 0"><strong style="color:var(--acc)">${esc(pname(v.turn))}</strong>, tap where this belongs on the timeline:</p>
-        </div>
-        <div class="card">
-          <div class="rail">
-            <button class="slot-btn" data-slot="0">+ Place Before ${tl[0] ? tl[0].year : "Start"}</button>
-            ${tl.map((ev, idx) => `
-              <div class="tl-item">
-                <div>
-                  <div><strong>${esc(ev.title)}</strong></div>
-                  <div class="small muted">${esc(ev.category)}</div>
-                </div>
-                <span class="year-plaque">${ev.year}</span>
-              </div>
-              <button class="slot-btn" data-slot="${idx + 1}">+ Place ${tl[idx + 1] ? `Between ${ev.year} &amp; ${tl[idx + 1].year}` : `After ${ev.year}`}</button>
-            `).join("")}
+        ${rosterHtml(v)}
+        <div class="hang">
+          <div class="placard big ${canAct ? "drag-card" : ""}" id="activeCard" ${canAct ? 'tabindex="0" role="button" aria-label="New exhibit: ' + esc(ac.title) + '. Drag onto the timeline, or tap a gap below."' : ""}>
+            ${icon(ac.category)}
+            <div class="cat">${esc(ac.category)}</div>
+            <div class="ttl">${esc(ac.title)}</div>
+            ${flapsHtml("0000", true)}
+            <div class="hint">${canAct ? `<strong style="color:#8A6630">${esc(pname(v.turn))}</strong>, drag this card onto the timeline — or tap a gap.` : `Waiting for <strong>${esc(pname(v.turn))}</strong> to place it…`}</div>
           </div>
+        </div>
+        <div class="tl" id="tl">
+          ${canAct ? `<button class="gap" data-slot="0">Before ${tl[0] ? tl[0].year : "everything"}</button>` : ""}
+          ${tl.map((ev, idx) => exhibitHtml(ev, idx) + (canAct ? `<button class="gap" data-slot="${idx + 1}">${tl[idx + 1] ? `Between ${ev.year} &amp; ${tl[idx + 1].year}` : `After ${ev.year}`}</button>` : "")).join("")}
         </div>`;
-      $app.querySelectorAll("[data-slot]").forEach(btn => {
-        btn.onclick = () => doAct(v.turn, { type: "place", slot: +btn.dataset.slot });
-      });
+      if (!canAct) return;
+      const place = slot => { sfx.click(); KIT.buzz(12); doAct(v.turn, { type: "place", slot }); };
+      $app.querySelectorAll("[data-slot]").forEach(btn => { btn.onclick = () => place(+btn.dataset.slot); });
+      setupDrag(place);
       return;
     }
 
@@ -521,30 +676,29 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       const isOver = v.phase === "over";
       const lp = v.lastPlacement || {};
       const tl = v.timeline || [];
+      const ac = v.activeCard || lp.card || { title: "", year: "", category: "history" };
+      const key = (fixtureMode ? "fx" : "g") + ":" + (v.round || 0) + ":" + (lp.player != null ? lp.player : "") + ":" + tl.length;
+      let seen = ""; try { seen = sessionStorage.getItem(SEQ_KEY) || ""; } catch (e) {}
+      const fresh = seen !== key && !KIT.reduced();
+      try { sessionStorage.setItem(SEQ_KEY, key); } catch (e) {}
+      const cs = lp.correctSlot;
+      const winnerName = esc(pname(v.winner != null ? v.winner : 0));
       $app.innerHTML = `
-        ${rosterHtml}
-        <div class="artifact-card" style="border-color:${lp.correct ? "var(--ok)" : "var(--danger)"}">
-          <span class="cat-tag">${isOver ? "Archive Complete" : (lp.correct ? "Exact Chronology! +1 ★" : "Out of Order! −1 ♥")}</span>
-          <div class="artifact-title">${esc(v.activeCard ? v.activeCard.title : "")}</div>
-          <div class="engraved" style="font-size:34px;color:var(--acc);margin-top:4px">${v.activeCard ? v.activeCard.year : ""}</div>
-          ${isOver ? `<p style="margin:8px 0 0;color:var(--ok);font-weight:800">🏆 ${esc(pname(v.winner != null ? v.winner : 0))} wins the Archive!</p>` : ""}
+        ${rosterHtml(v, fresh && lp.correct === false ? lp.player : null)}
+        ${isOver ? `<div class="plaque" id="plaque"><div class="sub">Curator of the Year</div><div class="eng">${winnerName}</div><div class="sub">${(v.scores || [])[v.winner || 0] || 0} exhibits placed</div></div>` : ""}
+        <div class="center" style="margin:4px 0 6px">
+          <span class="verdict ${lp.correct ? "ok" : "bad"} ${fresh ? "" : "show"}" id="verdict">${lp.correct ? "Exact chronology · +1 ★" : "Out of order · −1 ♥"}</span>
         </div>
-        <div class="card">
-          <h2>Updated Timeline (${tl.length} Exhibits)</h2>
-          <div class="rail">
-            ${tl.map((ev, idx) => `
-              <div class="tl-item ${idx === lp.correctSlot ? (lp.correct ? "highlight-ok" : "highlight-bad") : ""}">
-                <div>
-                  <div><strong>${esc(ev.title)}</strong></div>
-                  <div class="small muted">${esc(ev.category)}</div>
-                </div>
-                <span class="year-plaque">${ev.year}</span>
-              </div>`).join("")}
+        <div class="${isOver ? "card scroller" : ""}" id="tlWrap" style="${isOver ? "padding:6px 12px" : ""}">
+          <div class="tl" id="tl">
+            ${dispOrder(tl, cs, fresh && !lp.correct ? lp.chosenSlot : null).map(idx => idx === cs
+              ? exhibitHtml(tl[idx], idx, "newcomer" + (fresh ? "" : (lp.correct ? " ok" : " bad")), flapsHtml(tl[idx].year, fresh))
+              : exhibitHtml(tl[idx], idx)).join("")}
           </div>
-          ${isOver
-            ? `<button class="full" id="btnAgain">Start New Archive</button>`
-            : `<button class="full" id="btnNext">Next Curator</button>`}
-        </div>`;
+        </div>
+        ${isOver
+          ? `<button class="full" id="btnAgain">Start New Archive</button>`
+          : ((!room || v.me === v.turn || fixtureMode) ? `<button class="full" id="btnNext">Next Curator</button>` : `<p class="small muted center">Waiting for ${esc(pname(v.turn))}…</p>`)}`;
       const nxt = document.getElementById("btnNext");
       if (nxt) nxt.onclick = () => doAct(v.turn, { type: "next" });
       const again = document.getElementById("btnAgain");
@@ -552,21 +706,148 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
         if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
         clearSave(); game = null; render();
       };
+      const nc = $app.querySelector(".newcomer");
+      if (fresh && nc) runSequence(nc, lp, tl);
+      if (isOver) runFinale(fresh);
+      else if (nc && !fresh) requestAnimationFrame(() => nc.scrollIntoView({ block: "nearest" }));
     }
   }
 
+  /* order to show the timeline in: true order, or with the new card where the player put it (moved later) */
+  function dispOrder(tl, cs, chosen) {
+    const idx = tl.map((_, i) => i);
+    if (typeof chosen !== "number" || typeof cs !== "number" || chosen === cs) return idx;
+    const rest = idx.filter(i => i !== cs);
+    rest.splice(Math.max(0, Math.min(rest.length, chosen)), 0, cs);
+    return rest;
+  }
+  function runSequence(nc, lp, tl) {
+    const cs = lp.correctSlot;
+    const tlEl = document.getElementById("tl");
+    const misplaced = [...tlEl.querySelectorAll(".exhibit")].indexOf(nc) !== cs;
+    const delta = misplaced;
+    if (!misplaced) nc.classList.add("drop");
+    nc.style.position = "relative"; nc.style.zIndex = "3";
+    requestAnimationFrame(() => nc.scrollIntoView({ block: "center", behavior: "smooth" }));
+    const flaps = [...nc.querySelectorAll(".flap")];
+    flaps.forEach((f, i) => {
+      seqTimers.push(setTimeout(() => { f.classList.add("go"); setTimeout(() => { f.textContent = f.dataset.d; }, 160); sfx.flap(); }, 500 + i * 170));
+    });
+    const tVer = 500 + flaps.length * 170 + 300;
+    seqTimers.push(setTimeout(() => {
+      document.getElementById("verdict").classList.add("show");
+      if (lp.correct) {
+        nc.classList.add("ok"); sfx.ok(); KIT.buzz(20);
+        const r = nc.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#D4A359", "#E6BA73", "#6AD29D", "#F6EFE2"], { count: 50 });
+      } else {
+        nc.classList.add("bad", "shake"); sfx.bad(); sfx.crack(); KIT.buzz([40, 40, 60]);
+      }
+    }, tVer));
+    if (delta) {
+      seqTimers.push(setTimeout(() => {
+        /* FLIP: move the card to its true place in the DOM, then animate every exhibit from where it was */
+        nc.classList.remove("shake");
+        const els = [...tlEl.querySelectorAll(".exhibit")];
+        const before = new Map(els.map(el => [el, el.getBoundingClientRect().top]));
+        const sorted = els.slice().sort((a, b) => +a.dataset.i - +b.dataset.i);
+        sorted.forEach(el => tlEl.appendChild(el));
+        els.forEach(el => { const d = before.get(el) - el.getBoundingClientRect().top; if (d) { el.style.transition = "none"; el.style.transform = `translateY(${d}px)`; } });
+        void tlEl.offsetHeight;
+        els.forEach(el => { if (el.style.transform) { el.style.transition = "transform .9s cubic-bezier(.4,0,.2,1)"; el.style.transform = "translateY(0)"; } });
+        sfx.slide();
+        seqTimers.push(setTimeout(() => { els.forEach(el => { el.style.transition = ""; el.style.transform = ""; }); nc.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 1000));
+      }, tVer + 800));
+    }
+  }
+
+  function runFinale(fresh) {
+    const wrap = document.getElementById("tlWrap");
+    if (!wrap) return;
+    if (!fresh) return;
+    sfx.ok();
+    seqTimers.push(setTimeout(() => {
+      const pl = document.getElementById("plaque");
+      if (pl) { const r = pl.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#D4A359", "#F0CC82", "#F6EFE2"], { count: 120 }); }
+      const max = wrap.scrollHeight - wrap.clientHeight;
+      if (max > 0) { wrap.scrollTop = 0; KIT.tween(Math.min(9000, 900 + max * 12), k => { wrap.scrollTop = max * k; }); }
+    }, 2600));
+  }
+
+  function setupDrag(place) {
+    const card = document.getElementById("activeCard"), tlEl = document.getElementById("tl");
+    if (!card || !tlEl) return;
+    let ghost = null, over = null, sy = 0, sx = 0, moved = false, scrollRaf = null, lastY = 0;
+    const gaps = () => [...tlEl.querySelectorAll(".gap")];
+    const pick = y => {
+      let best = null, bd = 1e9;
+      gaps().forEach(g => { const r = g.getBoundingClientRect(); const d = Math.abs(y - (r.top + r.height / 2)); if (d < bd) { bd = d; best = g; } });
+      return best;
+    };
+    const setOver = g => { if (g === over) return; if (over) over.classList.remove("open"); over = g; if (over) { over.classList.add("open"); sfx.click(); KIT.buzz(6); } };
+    const autoScroll = () => {
+      const edge = 70, h = innerHeight;
+      const v = lastY < edge ? -(edge - lastY) / 4 : lastY > h - edge ? (lastY - (h - edge)) / 4 : 0;
+      if (v) { window.scrollBy(0, v); setOver(pick(lastY)); }
+      scrollRaf = requestAnimationFrame(autoScroll);
+    };
+    card.addEventListener("pointerdown", e => {
+      if (e.button > 0) return;
+      sx = e.clientX; sy = e.clientY; moved = false;
+      try { card.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    card.addEventListener("pointermove", e => {
+      if (!card.hasPointerCapture || !card.hasPointerCapture(e.pointerId)) return;
+      if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return;
+      if (!moved) {
+        moved = true; sfx.lift(); KIT.buzz(10);
+        ghost = card.cloneNode(true); ghost.removeAttribute("id"); ghost.classList.add("drag-ghost"); ghost.classList.remove("drag-card");
+        document.body.appendChild(ghost); card.classList.add("lifted"); tlEl.classList.add("dragging");
+        scrollRaf = requestAnimationFrame(autoScroll);
+      }
+      lastY = e.clientY;
+      ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px";
+      setOver(pick(e.clientY));
+    });
+    const end = e => {
+      if (scrollRaf) cancelAnimationFrame(scrollRaf); scrollRaf = null;
+      if (!moved) return;
+      moved = false;
+      const target = over;
+      if (ghost) ghost.remove(); ghost = null;
+      card.classList.remove("lifted"); tlEl.classList.remove("dragging");
+      if (target && e.type === "pointerup") { const r = target.getBoundingClientRect(); if (Math.abs(e.clientY - (r.top + r.height / 2)) < 140) { place(+target.dataset.slot); return; } }
+      setOver(null);
+    };
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const g = tlEl.querySelector(".gap"); if (g) g.focus(); } });
+  }
+
+  let lastKey = "";
   function render() {
     renderFixtureBar();
     const v = getActiveView();
     if (!v) renderSetup();
     else renderView(v);
+    const key = (fixtureMode ? "fx" : "") + (v ? v.phase + ":" + v.round : "setup");
+    if (key !== lastKey) { const first = lastKey === ""; lastKey = key; KIT.enter($app); if (!first && !(v && (v.phase === "result" || v.phase === "over"))) window.scrollTo(0, 0); }
   }
 
   document.getElementById("btnHelp").onclick = () => document.getElementById("helpSheet").classList.add("open");
-  document.getElementById("btnSettings").onclick = () => document.getElementById("settingsSheet").classList.add("open");
+  document.getElementById("btnSettings").onclick = () => {
+    document.getElementById("btnToggleSfx").textContent = prefs.sound ? "On" : "Off";
+    document.getElementById("btnToggleVib").textContent = prefs.vibrate ? "On" : "Off";
+    document.getElementById("btnToggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
+    document.getElementById("btnRestart").parentElement.style.display = game && game.isRoom ? "none" : "";
+    document.getElementById("settingsSheet").classList.add("open");
+  };
+  document.getElementById("btnSettings").innerHTML = KIT.GEAR;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-bg.open").forEach(el => el.classList.remove("open")); });
+  document.getElementById("btnToggleVib").onclick = e => { prefs.vibrate = !prefs.vibrate; applyPrefs(true); e.target.textContent = prefs.vibrate ? "On" : "Off"; KIT.buzz(12); };
+  document.getElementById("btnToggleMotion").onclick = e => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto"; };
   document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"); });
   document.querySelectorAll(".sheet-bg").forEach(bg => { bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); }; });
-  document.getElementById("btnToggleSfx").onclick = e => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? "On" : "Off"; if (sfxOn) sfx.click(); };
+  document.getElementById("btnToggleSfx").onclick = e => { prefs.sound = !prefs.sound; applyPrefs(true); e.target.textContent = prefs.sound ? "On" : "Off"; if (sfxOn) sfx.click(); };
   document.getElementById("btnRestart").onclick = () => {
     document.getElementById("settingsSheet").classList.remove("open");
     clearSave(); game = null; fixtureMode = false; fixtureData = null; render();
