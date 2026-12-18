@@ -139,17 +139,87 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .pl{flex:1;min-width:0}.pl small{color:var(--mut);display:block;line-height:1.1}
 .seat button{min-height:36px;padding:4px 12px;font-size:13px}
 .or{color:var(--mut);text-align:center;margin:10px 0 0;font-size:15px}
+
+/* ---- look refresh: lacquer panels, lantern glow, shoji wipe ---- */
+html,body{overflow-x:clip}
+.bgl{position:fixed;inset:0;z-index:0;pointer-events:none;background:#1B1215 center/cover no-repeat;opacity:0;transition:opacity .8s}
+.bgl.on{opacity:1}
+.bgl::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1B1215d9,#1B1215f0 45%,#1B1215fa),radial-gradient(90% 50% at 85% 0,#D9A44122,transparent 70%)}
+#app{position:relative;z-index:1}
+.card{background:radial-gradient(circle at 100% 0,#F0B85A26,transparent 42%),linear-gradient(160deg,#3a1c1f,#24151a 55%,#1a1013);border:1px solid #D9A44166;box-shadow:inset 0 0 0 3px #1B1215,inset 0 0 0 4px #D9A44126,0 10px 26px #0009}
+.card h2{display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:16px;height:2px;background:var(--gold);box-shadow:0 4px 0 #D9A44166}
+.back{background:#1B1215cc;border-color:#D9A44188;color:var(--gold)}
+.back::before{content:"\2039";margin-right:6px;font-size:18px;line-height:1}
+.setup .back{margin-right:auto}
+.shead{display:flex;align-items:center;gap:8px}
+.gear{width:44px;height:44px;padding:0;display:grid;place-items:center;background:#1B1215cc;border:1px solid #D9A44188;color:var(--gold)}
+.gear svg{width:22px;height:22px}
+.hero{position:relative;margin:12px 0 12px;border-radius:16px;overflow:hidden;border:1px solid #D9A44188;box-shadow:inset 0 0 0 4px #1B121599,0 12px 30px #000a;aspect-ratio:16/10;background:linear-gradient(160deg,#3a1c1f,#1a1013)}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 12px;background:linear-gradient(transparent,#1B1215ee 55%)}
+.hero h1{font-size:clamp(44px,13vw,68px);line-height:1;margin:0;color:#F4EBD9;text-shadow:0 2px 0 #000,0 0 18px #D9A44155}
+.hero .sub{margin:2px 0 0}
+.lantern{position:absolute;top:10px;right:14px;width:26px;height:36px;border-radius:12px 12px 14px 14px;background:radial-gradient(circle at 50% 45%,#FFE3A0,#E0662F 60%,#8a1c18);box-shadow:0 0 22px 8px #F0B85A55;animation:sway 4s ease-in-out infinite;transform-origin:50% -12px}
+.lantern::before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:12px;background:#D9A441;margin-left:-1px}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.choices{display:grid;gap:12px;margin:0 0 14px}
+.choice{display:flex;align-items:center;gap:14px;text-align:left;width:100%;min-height:92px;padding:14px 16px;border-radius:16px;color:var(--ink);text-decoration:none;font:inherit;letter-spacing:0;background:radial-gradient(circle at 100% 0,#F0B85A2e,transparent 45%),linear-gradient(160deg,#41201f,#24151a 60%);border:1px solid #D9A44199;box-shadow:inset 0 0 0 3px #1B1215,inset 0 0 0 4px #D9A44133,0 10px 24px #0009;transition:transform .15s,box-shadow .15s}
+.choice:hover:not([aria-disabled=true]){transform:translateY(-2px);box-shadow:inset 0 0 0 3px #1B1215,inset 0 0 0 4px #D9A44166,0 14px 30px #000b,0 0 24px #D9A44133}
+.choice[aria-disabled=true]{opacity:.7;cursor:default}
+.choice .ci{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#1B1215;border:1px solid #D9A44199;color:var(--gold)}
+.choice .ci svg{width:30px;height:30px}
+.choice b{display:block;font:700 20px/1.15 "Noto Serif SC",serif;color:var(--gold)}
+.choice b i{font:italic 400 17px "Crimson Pro",serif;color:var(--ink);margin-left:6px}
+.choice small{display:block;color:var(--mut);font-size:15px;line-height:1.25;margin-top:3px}
+.backpick{margin:0 0 12px}
+.tok.face{width:44px;height:44px;border:2px solid #D9A441aa;box-shadow:0 0 0 2px #1B1215}
+.tok img{object-position:50% 14%}
+.top .tok{width:30px;height:30px;border:2px solid #D9A441aa}
+.chip .tok{width:28px;height:28px}
+.gate{position:relative}
+.gate .big{width:132px;height:132px;border:3px solid var(--gold);box-shadow:0 0 0 6px #1B1215,0 0 0 7px #D9A44166,0 0 40px #F0B85A44}
+.gate .big img{object-fit:cover;object-position:50% 14%}
+.gate h2{color:var(--ink);text-shadow:0 0 18px #D9A44144}
+.top{background:linear-gradient(180deg,#2a1517ee,#1B1215e6);border-bottom:1px solid #D9A44155}
+.boardwrap{border-color:#D9A44166;box-shadow:inset 0 0 0 3px #1B1215,0 10px 24px #0008}
+.panel .status{color:var(--ink)}
+.dice.tumble .die{animation:tumble .55s cubic-bezier(.3,1.4,.5,1) both}
+.dice.tumble .die:nth-child(2){animation-delay:.08s}
+@keyframes tumble{0%{transform:translateY(-26px) rotate(-200deg) scale(.6);opacity:0}70%{transform:translateY(2px) rotate(8deg)}100%{transform:none;opacity:1}}
+.cardfile.flip .pcard{animation:flipIn .6s cubic-bezier(.3,1.3,.5,1) both;backface-visibility:hidden}
+@keyframes flipIn{0%{transform:perspective(600px) rotateY(-100deg) translateY(-10px);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+.seal{display:inline-block;margin:4px 0 8px;padding:4px 12px;border:3px solid var(--vel);border-radius:8px;color:#E5646E;font:400 26px/1.1 "Ma Shan Zheng",serif;transform:rotate(-6deg);background:#3a121044}
+.seal.slam{animation:slam .45s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes slam{0%{transform:rotate(-6deg) scale(2.2);opacity:0}65%{transform:rotate(-6deg) scale(.93);opacity:1}100%{transform:rotate(-6deg);opacity:1}}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px dashed var(--line)}
+.setrow button{min-width:76px}
+.setrow button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid #8A5E52}
+.shoji{position:fixed;inset:0;z-index:45;pointer-events:none;display:flex}
+.shoji i{flex:1;background:repeating-linear-gradient(0deg,#5b3a22 0 3px,transparent 3px 46px),repeating-linear-gradient(90deg,#5b3a22 0 3px,transparent 3px 46px),linear-gradient(#efe3c8,#dccaa5);border:6px solid #3b2414;box-shadow:inset 0 0 40px #b8955e66;animation:shojiL .6s .12s cubic-bezier(.6,0,.3,1) both}
+.shoji i+i{animation-name:shojiR}
+@keyframes shojiL{to{transform:translateX(-102%)}}
+@keyframes shojiR{to{transform:translateX(102%)}}
+.noeng{max-width:520px;margin:20vh auto 0;padding:24px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.shoji{display:none}}
+body.reduced-motion *,body.reduced-motion *::before,body.reduced-motion *::after{animation:none!important;transition:none!important}
+body.reduced-motion .shoji{display:none}
 </style>
 </head>
 <body>
+<div class="bgl" id="bgl" aria-hidden="true"></div>
 <div id="app"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../platform/config.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="./engine.js"></script>
+<script src="./look.js"></script>
 <script>
 "use strict";
+if (!window.GameEngine) {
+  document.getElementById("app").innerHTML = '<main class="card noeng"><h1 class="brush" style="font-size:48px">子夜深宅</h1><p>The case files are not here yet: the rules engine did not load. Refresh the page, or go back to the games.</p><p><a class="back" href="../../">Games</a></p></main>';
+} else {
 /* The frontend never decides a rule: everything shown comes from game.view(p), every move goes through game.act(p, action). */
 const E = GameEngine, PG = PartyGames, KEY = "party-games.manor.v1", D = E.data;
 const $ = (s, r) => (r || document).querySelector(s);
@@ -161,7 +231,7 @@ const zh = o => `<span class="zh">${esc(o.name)}</span><small class="en">${esc(o
 const zhLine = o => `${esc(o.name)} <i>${esc(o.en)}</i>`;
 const darkInk = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return .299 * r + .587 * g + .114 * b > 150; };
 const TYPE_LABEL = { suspect: "嫌疑人 Suspect", weapon: "凶器 Weapon", room: "地点 Place" };
-function token(id) { const s = SUS(id), a = art("pawn_" + id + ".png"); return `<span class="tok" style="background:${s.color};color:${darkInk(s.color) ? "#2A1215" : "#fff"}">${a ? `<img src="${a}" alt="">` : esc(s.glyph)}</span>`; }
+function token(id, cls) { const s = SUS(id), a = art("portrait_" + id + ".png") || art("pawn_" + id + ".png"); return `<span class="tok ${cls || ""}" style="background:${s.color};color:${darkInk(s.color) ? "#2A1215" : "#fff"}">${a ? `<img src="${a}" alt="">` : esc(s.glyph)}</span>`; }
 const ASSET = "../../assets/games/manor/generated/";
 let AVAIL = new Set();
 let game = null;
@@ -171,7 +241,51 @@ let nbs = [];
 let online = null;                 // {room, server, snap, live} while playing over the network
 let serverBase;                    // undefined = checking, null = no room server, string = base url
 const RKEY = "party-games.manor.notes.v1";   // my notebook for the current room; the room itself is remembered by the shared lobby session
-ui.busy = ""; ui.hold = false;
+ui.busy = ""; ui.hold = false; ui.pick = "";
+const PKEY = "party-games.manor.prefs.v1";
+let prefs = { sound: true, vibrate: true, reducedMotion: false };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem(PKEY) || "{}")); } catch (e) {}
+function applyPrefs(save) { KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); if (save) try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} }
+applyPrefs(false);
+const sfx = {
+  gong() { KIT.tone(98, 2.4, "sine", 0.2, 0, 92); KIT.tone(196, 1.7, "sine", 0.07); KIT.tone(147, 1.9, "triangle", 0.05); KIT.noise(0.12, 0.14, 280, 0, "lowpass"); KIT.buzz(30); },
+  steps(n) { for (let i = 0; i < Math.min(n || 3, 5); i++) { KIT.noise(0.06, 0.12, 650, i * 0.2, "lowpass"); KIT.tone(78, 0.07, "sine", 0.07, i * 0.2); } },
+  dice() { for (let i = 0; i < 5; i++) KIT.noise(0.03, 0.12, 1800 + i * 300, i * 0.06, "bandpass"); KIT.buzz(12); },
+  bell() { KIT.tone(1318, 1.3, "sine", 0.08); KIT.tone(1975, 0.9, "sine", 0.035, 0.01); KIT.tone(2637, 0.5, "sine", 0.02, 0.02); KIT.buzz([20, 50, 20]); },
+  paper() { KIT.noise(0.16, 0.05, 2600, 0, "highpass"); },
+  chime() { KIT.tone(880, 0.5, "sine", 0.06); KIT.tone(1320, 0.5, "sine", 0.04, 0.09); },
+  tap() { KIT.tone(1400, 0.02, "square", 0.02); }
+};
+function sfxEvents(events) {
+  (events || []).forEach(ev => {
+    if (ev.type === "rolled") sfx.dice();
+    else if (ev.type === "moved") sfx.steps(ev.steps || 3);
+    else if (ev.type === "suggested") sfx.paper();
+    else if (ev.type === "disproved") sfx.chime();
+    else if (ev.type === "accused") { sfx.bell(); if (ev.correct) setTimeout(sfx.gong, 500); }
+  });
+}
+const SEQ = "pg_manor_seq";
+function seqOnce(k) { let m = {}; try { m = JSON.parse(sessionStorage.getItem(SEQ) || "{}"); } catch (e) {} if (m[k]) return false; m[k] = 1; try { sessionStorage.setItem(SEQ, JSON.stringify(m)); } catch (e) {} return !KIT.reduced(); }
+let lastScreen = "";
+function shoji() {
+  if (KIT.reduced()) return;
+  const d = document.createElement("div"); d.className = "shoji"; d.setAttribute("aria-hidden", "true"); d.innerHTML = "<i></i><i></i>";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 900);
+}
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
+function settingsHtml() {
+  const row = (k, label, on) => `<div class="setrow"><span>${label}</span><button type="button" data-pref="${k}" aria-pressed="${on}">${on ? "On" : "Off"}</button></div>`;
+  return row("sound", "Sound 声音", prefs.sound) + row("vibrate", "Vibration 振动", prefs.vibrate) + row("reducedMotion", "Reduce motion 减少动画", !!prefs.reducedMotion);
+}
+function bindSettings(sheet) {
+  sheet.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => {
+    const k = b.dataset.pref; prefs[k] = !prefs[k]; applyPrefs(true);
+    b.setAttribute("aria-pressed", prefs[k]); b.textContent = prefs[k] ? "On" : "Off";
+    if (k === "sound" && prefs.sound) sfx.tap(); if (k === "vibrate") KIT.buzz(15);
+  });
+}
+function settingsDialog() { openModal(`<h2>Settings 设置</h2>${settingsHtml()}<div class="row"><button data-a="close">Close</button></div>`, s => { bindSettings(s); $("[data-a=close]", s).onclick = closeModal; }); }
 
 /* ---------- storage ---------- */
 function persist() { if (online) return persistRoom(); try { localStorage.setItem(KEY, JSON.stringify({ save: game && !game.isOver() ? game.save() : null, ui: { mode: ui.mode, viewer: ui.viewer, gateFor: ui.gateFor, gateNote: ui.gateNote, showReveal: ui.showReveal }, nbs, setup })); } catch (e) {} }
@@ -186,6 +300,7 @@ if (saved && saved.setup) setup = Object.assign(setup, saved.setup);
 async function loadArt() {
   if (!/^https?:$/.test(location.protocol)) return;
   try { const r = await fetch(ASSET + "available.json", { cache: "no-cache" }); if (r.ok) AVAIL = new Set((await r.json()).files || []); } catch (e) {}
+  const bg = art("bg.png"), l = $("#bgl"); if (bg && l) { l.style.backgroundImage = `url("${bg}")`; l.classList.add("on"); }
 }
 const art = f => AVAIL.has(f) ? ASSET + f : null;
 
@@ -203,7 +318,7 @@ function openModal(html, bind, closable = true) {
   m.innerHTML = `<div class="scrim" role="presentation"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
   const sc = $(".scrim", m);
   if (closable) { sc.addEventListener("click", e => { if (e.target === sc) closeModal(); }); document.onkeydown = e => { if (e.key === "Escape") closeModal(); }; }
-  const f = $(".sheet button, .sheet [tabindex]", m); if (f) f.focus();
+  const f = $(".sheet button, .sheet [tabindex]", m); if (f) f.focus({ preventScroll: true });
   if (bind) bind($(".sheet", m));
 }
 function closeModal() { $("#modal").innerHTML = ""; document.onkeydown = null; }
@@ -221,19 +336,29 @@ function render() {
     if (bw) { if (ui.center || !keep) centerOnPawn(); else { bw.scrollLeft = keep.l; bw.scrollTop = keep.t; } }
     ui.center = false;
   }
-  const f = $("#app [data-autofocus]"); if (f && !$("#modal .sheet")) f.focus();
+  const f = $("#app [data-autofocus]"); if (f && !$("#modal .sheet")) f.focus({ preventScroll: true });
+  const key = ui.mode === "gate" ? "gate:" + ui.gateFor : ui.mode === "play" ? "play:" + ui.viewer : ui.mode;
+  if (lastScreen && key !== lastScreen) shoji();
+  lastScreen = key;
+  if (ui.mode === "over") overSeq();
+  ui.rolled = false;
 }
 
 function renderSetup() {
   const n = setup.n;
-  const seats = Array.from({ length: n }, (_, i) => { const s = D.SUSPECTS[i]; return `<div class="seat">${token(s.id)}<label style="flex:1;display:block"><small>${esc(s.name)} ${esc(s.en)}</small><input data-name="${i}" maxlength="16" value="${esc(setup.names[i])}" placeholder="Detective ${i + 1}" autocomplete="off"></label></div>`; }).join("");
+  const seats = Array.from({ length: n }, (_, i) => { const s = D.SUSPECTS[i]; return `<div class="seat">${token(s.id, "face")}<label style="flex:1;display:block"><small>${esc(s.name)} ${esc(s.en)}</small><input data-name="${i}" maxlength="16" value="${esc(setup.names[i])}" placeholder="Detective ${i + 1}" autocomplete="off"></label></div>`; }).join("");
   const resume = saved && saved.save ? `<div class="card"><h2>A case is open</h2><p>Pick up where you left off.</p><div class="row" style="justify-content:flex-start"><button data-a="resume">Resume game</button><button class="ghost" data-a="discard">Discard it</button></div></div>` : "";
-  return `<main class="setup">
-    <a class="back" href="../../">Games</a>
-    <h1 class="brush">子夜深宅</h1><p class="sub">Midnight Manor</p>
-    <p class="tag">A murder at midnight in a lantern-lit garden mansion. The house is rebuilt every game. Pass the phone, question your friends, and name who did it, with what, and where.</p>
-    ${resume}
-    ${onlineCard()}
+  const ext = art("manor_exterior.png");
+  const head = `<div class="shead"><a class="back" href="../../">Games</a><button type="button" class="gear" data-a="settings" aria-label="Settings">${GEAR}</button></div>
+    <div class="hero">${ext ? `<img src="${ext}" alt="">` : ""}<span class="lantern" aria-hidden="true"></span><div class="cap"><h1 class="brush">子夜深宅</h1><p class="sub">Midnight Manor</p></div></div>
+    <p class="tag">A murder at midnight in a lantern-lit garden mansion. The house is rebuilt every game. Question your friends and name who did it, with what, and where.</p>`;
+  if (ui.pick !== "local") return `<main class="setup">${head}${resume}
+    <div class="choices">${onlineChoice()}
+      <button type="button" class="choice" data-a="pick-local"><span class="ci"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="3" width="12" height="22" rx="2.5"/><path d="M14 21h4M4 17c2 4 5 6 9 7M28 13c-2-4-5-6-9-7"/></svg></span><span><b>同机轮流<i>Pass the phone</i></b><small>2 to 6 detectives share one phone. It asks who is looking before every private screen.</small></span></button>
+    </div>
+    <div class="row" style="justify-content:flex-start"><button class="ghost" data-a="help">How to play</button></div></main>`;
+  return `<main class="setup">${head}
+    <button type="button" class="ghost backpick" data-a="unpick">&lsaquo; Other ways to play</button>
     <div class="card"><h2>Pass the phone 同机轮流</h2>
       <div class="stepper"><button class="ghost" data-a="less" aria-label="Fewer detectives" ${n <= 2 ? "disabled" : ""}>&minus;</button><b aria-live="polite">${n}</b><button class="ghost" data-a="more" aria-label="More detectives" ${n >= 6 ? "disabled" : ""}>+</button><span>detectives, one phone</span></div>
       ${seats}
@@ -244,8 +369,8 @@ function renderSetup() {
 }
 
 function renderGate() {
-  const p = game.view(null).players[ui.gateFor], s = SUS(p.suspectId), a = art("pawn_" + s.id + ".png");
-  return `<main class="gate"><div class="big" style="background:${s.color};color:${darkInk(s.color) ? "#2A1215" : "#fff"}">${a ? `<img src="${a}" alt="">` : esc(s.glyph)}</div>
+  const p = game.view(null).players[ui.gateFor], s = SUS(p.suspectId), a = art("portrait_" + s.id + ".png") || art("pawn_" + s.id + ".png");
+  return `<main class="gate"><span class="lantern" aria-hidden="true" style="top:18px;right:22px"></span><div class="big" style="background:${s.color};color:${darkInk(s.color) ? "#2A1215" : "#fff"}">${a ? `<img src="${a}" alt="">` : esc(s.glyph)}</div>
     <p>Pass the phone to</p><h2>${esc(p.name)}</h2><p>${esc(s.name)} ${esc(s.en)}</p>${ui.gateNote ? `<p>${esc(ui.gateNote)}</p>` : ""}
     <button data-a="go" data-autofocus>I'm ${esc(p.name)}, show my screen</button></main>`;
 }
@@ -270,7 +395,7 @@ function renderPlay() {
       <div class="boardwrap" id="bw" tabindex="0" aria-label="Mansion board">${boardSVG(V)}</div></section>
     <section class="panel">
       ${online && !online.live ? '<div class="warn" role="status" style="margin:0 0 10px">Connection lost. Reconnecting…</div>' : ""}
-      <p class="status">${esc(V.message)}${V.dice.length ? `<span class="dice" aria-label="Rolled ${V.roll}">${V.dice.map(dieFace).join("")}</span>` : ""}</p>
+      <p class="status">${esc(V.message)}${V.dice.length ? `<span class="dice ${ui.rolled ? "tumble" : ""}" aria-label="Rolled ${V.roll}">${V.dice.map(dieFace).join("")}</span>` : ""}</p>
       ${reveal}
       <div class="actions">
         ${T.has("roll") ? `<button data-a="roll" data-autofocus>掷骰 Roll the ${setupDiceLabel()}</button>` : ""}
@@ -287,6 +412,13 @@ function renderPlay() {
       <p class="hint">${inRoom ? "You are in the " + zhLine(ROM(inRoom)) + "." : "You are in the hallways."} Other detectives: ${V.players.filter(p => p.index !== V.me).map(p => esc(p.name) + (p.eliminated ? " (out)" : "") + (online && online.snap.players[p.index].bot ? " (computer)" : online && !online.snap.players[p.index].connected ? " (offline)" : "") + ", " + p.handSize + " cards").join("; ")}.</p>
     </section></main>`;
 }
+function overSeq() {
+  const V = game.view(null), k = "over:" + JSON.stringify(V.solution) + ":" + V.log.length;
+  if (!seqOnce(k)) return;
+  const cf = $("#casefile"), seal = $("#seal");
+  if (cf) { cf.classList.add("flip"); cf.querySelectorAll(".pcard").forEach((c, i) => { c.style.animationDelay = (500 + i * 450) + "ms"; setTimeout(sfx.paper, 500 + i * 450); }); }
+  if (seal) { seal.classList.add("slam"); seal.style.animationDelay = "1900ms"; setTimeout(() => { sfx.gong(); }, 1950); }
+}
 function setupDiceLabel() { return game.config.options && Number(game.config.options.dice) === 2 ? "dice" : "die"; }
 
 function renderDisprove(V) {
@@ -301,9 +433,10 @@ function renderOver() {
   const V = game.view(null), sol = V.solution, w = V.winner != null ? V.players[V.winner].name : null;
   const cards = [{ type: "suspect", id: sol.suspect, name: cardName(sol.suspect) }, { type: "weapon", id: sol.weapon, name: cardName(sol.weapon) }, { type: "room", id: sol.room, name: cardName(sol.room) }];
   return `<main class="setup"><a class="back" href="../../">Games</a>
-    <h1 style="font-size:clamp(30px,8vw,44px)">${w ? esc(w) + " solved it" : "The culprit walks free"}</h1>
-    <p class="tag">${esc(V.message)}</p>
-    <div class="card"><h2>The case file</h2><div class="cardfile">${cards.map(c => cardEl(c)).join("")}</div>
+    <div style="text-align:center;margin-top:14px"><span class="seal" id="seal">${w ? "结案" : "悬案"}</span></div>
+    <h1 style="font-size:clamp(30px,8vw,44px);text-align:center">${w ? esc(w) + " solved it" : "The culprit walks free"}</h1>
+    <p class="tag" style="text-align:center;margin-left:auto;margin-right:auto">${esc(V.message)}</p>
+    <div class="card"><h2>The case file</h2><div class="cardfile" id="casefile">${cards.map(c => cardEl(c)).join("")}</div>
       <p style="text-align:center">It was <b>${esc(cardName(sol.suspect))}</b> with the <b>${esc(cardName(sol.weapon))}</b> in the <b>${esc(cardName(sol.room))}</b>.</p></div>
     ${online
       ? `<div class="row" style="justify-content:flex-start">${online.snap.you === online.snap.host ? '<button data-a="rematch" data-autofocus>Back to the lobby</button>' : '<p class="hint" style="margin:0">Waiting for the host to take everyone back to the lobby.</p>'}<button class="ghost" data-a="leave">Leave room</button></div>`
@@ -385,7 +518,7 @@ function continueFlow() {
 }
 function act(action) {
   if (online) { online.room.act(action).catch(e => toast(e.message)); return; }
-  try { const ev = game.act(ui.viewer, action); afterAct(ev); }
+  try { const ev = game.act(ui.viewer, action); if (action.type === "roll") ui.rolled = true; sfxEvents(ev); afterAct(ev); }
   catch (e) { toast(e.message); }
 }
 function nbOf(v) { return nbs[v] || (nbs[v] = {}); }
@@ -415,6 +548,7 @@ function accuseDialog() {
     "<b>This ends the game for you if you are wrong.</b> You will keep your cards, but you cannot move or guess again.", true, "Accuse", s => act({ type: "accuse", suspect: s.s, weapon: s.w, room: s.r }));
 }
 function notebookDialog() {
+  sfx.paper();
   const V = game.view(ui.viewer), mine = new Set(V.hand.map(c => c.id)), nb = nbOf(ui.viewer);
   const groups = [["Suspects", D.SUSPECTS], ["Weapons", D.WEAPONS], ["Rooms", D.ROOMS]];
   const MARK = { x: "✕", q: "?", y: "✓" };
@@ -432,6 +566,7 @@ function notebookDialog() {
 function logDialog() { const V = game.view(null); openModal(`<h2>The story so far</h2><ul class="logrow">${V.log.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("")}</ul><div class="row"><button data-a="close">Close</button></div>`, s => { $("[data-a=close]", s).onclick = closeModal; }); }
 function helpDialog() {
   openModal(`<h2>How to play</h2>
+  <h3>SETTINGS 设置</h3>${settingsHtml()}
   <p>One suspect, one weapon and one room are sealed in the case file. Everything else is dealt to the detectives. Work out the three hidden cards before anyone else does.</p>
   <h3>On your turn</h3>
   <p><b>Roll</b>, then walk that many squares through the hallways, or step through a door into a room. Other detectives block hallway squares. If you start your turn in a corner room, you can take the <b>secret tunnel</b> to the opposite corner instead of rolling.</p>
@@ -439,7 +574,7 @@ function helpDialog() {
   <p>Once you are sure, <b>accuse</b>: suspect, weapon and room. If you are right, you win. If you are wrong, you are out, but you still show cards when asked.</p>
   ${online ? `<h3>Playing online</h3><p>Each phone shows only its own cards. When it is not your turn, the screen says who the game is waiting on. If someone goes offline for a while, the game makes a default move for them (it passes, or shows their first matching card), so nobody is stuck.</p>`
     : `<h3>Passing the phone</h3><p>The phone asks who it is going to before every private screen. Only look when it is your turn to.</p>`}
-  <div class="row">${online ? '<button class="ghost" data-a="leavegame">Leave room</button>' : ""}<button data-a="close">Got it</button></div>`, s => { $("[data-a=close]", s).onclick = closeModal; const lg = $("[data-a=leavegame]", s); if (lg) lg.onclick = () => { closeModal(); confirmLeave(); }; });
+  <div class="row">${online ? '<button class="ghost" data-a="leavegame">Leave room</button>' : ""}<button data-a="close">Got it</button></div>`, s => { bindSettings(s); $("[data-a=close]", s).onclick = closeModal; const lg = $("[data-a=leavegame]", s); if (lg) lg.onclick = () => { closeModal(); confirmLeave(); }; });
 }
 function revealDialog(V) {
   const nb = nbOf(ui.viewer); if (!nb[V.reveal.card.id]) nb[V.reveal.card.id] = "x";
@@ -448,13 +583,13 @@ function revealDialog(V) {
 }
 
 /* ---------- online rooms ---------- */
-function onlineCard() {
-  const head = `<h2>Play with friends online 线上对局</h2>`;
+function onlineChoice() {
   const s = PG.loadSession();
-  if (serverBase === undefined) return `<div class="card">${head}<p class="hint" style="margin:0">Looking for the game server…</p></div>`;
-  if (!serverBase) return `<div class="card">${head}<p class="hint" style="margin:0">Online rooms need the game server, and this site is not connected to one yet. Passing the phone works everywhere.</p></div>`;
-  return `<div class="card">${head}<p class="hint">Each friend plays on their own phone. Make a room in the lobby, share the code, then pick Midnight Manor.</p>
-    <div class="row"><a class="back" style="background:var(--gold);color:var(--pink);border-color:var(--gold)" href="${LOBBY}${s ? "?room=" + s.code : ""}">${s ? "Back to your room " + esc(s.code) : "Open the lobby"}</a></div></div>`;
+  const icon = '<span class="ci"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 2v4M11 6h10M9 10c0-2 3-4 7-4s7 2 7 4v12c0 2-3 4-7 4s-7-2-7-4z"/><path d="M9 16h14M16 26v4"/></svg></span>';
+  const title = '<b>线上对局<i>Play with friends online</i></b>';
+  if (serverBase === undefined) return `<div class="choice" aria-disabled="true">${icon}<span>${title}<small>Looking for the game server…</small></span></div>`;
+  if (!serverBase) return `<div class="choice" aria-disabled="true">${icon}<span>${title}<small>Online rooms need the game server, and this site is not connected to one yet. Passing the phone works everywhere.</small></span></div>`;
+  return `<a class="choice" href="${LOBBY}${s ? "?room=" + s.code : ""}">${icon}<span>${title}<small>${s ? "Back to your room " + esc(s.code) + "." : "Each friend on their own phone: make a room in the lobby, share the code, pick Midnight Manor."}</small></span></a>`;
 }
 const LOBBY = "../../lobby/";
 function onlineWaiting(V) {
@@ -511,6 +646,7 @@ function onSnap(S, events, first) {
   const V = S.view, fresh = ui.mode !== "play" && ui.mode !== "over";
   if (fresh) { ui.center = true; closeModal(); window.scrollTo(0, 0); }
   if (first && V.reveal) { const nb = nbOf(S.you); if (!nb[V.reveal.card.id]) nb[V.reveal.card.id] = "x"; }
+  if (!first) { sfxEvents(events); if (events.some(e => e.type === "rolled")) ui.rolled = true; }
   if (!first) events.forEach(ev => {
     if (ev.type === "left") toast(S.players[ev.seat].name + " left the game.");
     if (ev.type === "autoplayed") toast(S.players[ev.seat].name + " was offline, so the game moved on.");
@@ -542,7 +678,10 @@ document.addEventListener("click", e => {
   switch (a.dataset.a) {
     case "less": setup.n = Math.max(2, setup.n - 1); render(); break;
     case "more": setup.n = Math.min(6, setup.n + 1); render(); break;
-    case "start": persist(); startGame(); break;
+    case "start": persist(); sfx.gong(); startGame(); break;
+    case "pick-local": ui.pick = "local"; sfx.tap(); render(); window.scrollTo(0, 0); break;
+    case "unpick": ui.pick = ""; render(); window.scrollTo(0, 0); break;
+    case "settings": settingsDialog(); break;
     case "resume": { const g = saved && PG.restoreLocal(E, saved.save); if (!g) { toast("That game could not be restored."); break; } game = g; nbs = saved.nbs || []; Object.assign(ui, saved.ui); ui.mode = "gate"; ui.gateFor = game.view(null).pending ? game.view(null).pending.disprover : game.view(null).turn; ui.gateNote = "Welcome back."; render(); break; }
     case "discard": saved = null; try { localStorage.removeItem(KEY); } catch (x) {} render(); break;
     case "help": helpDialog(); break;
@@ -560,8 +699,8 @@ document.addEventListener("click", e => {
     case "zin": ui.zoom = Math.min(3, ui.zoom + .4); render(); break;
     case "zout": ui.zoom = Math.max(1, ui.zoom - .4); render(); break;
     case "find": centerOnPawn(); break;
-    case "again": { const names = game.names.slice(); game = PG.createLocal(E, { players: names.length, names, options: { dice: setup.dice } }); nbs = names.map(() => ({})); toGate(0, ""); break; }
-    case "newsetup": ui.mode = "setup"; game = null; saved = null; try { localStorage.removeItem(KEY); } catch (x) {} render(); break;
+    case "again": { sfx.gong(); const names = game.names.slice(); game = PG.createLocal(E, { players: names.length, names, options: { dice: setup.dice } }); nbs = names.map(() => ({})); toGate(0, ""); break; }
+    case "newsetup": ui.mode = "setup"; ui.pick = "local"; game = null; saved = null; try { localStorage.removeItem(KEY); } catch (x) {} render(); break;
   }
 });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("rect[data-move]")) { e.preventDefault(); act({ type: "move", to: e.target.dataset.move }); } });
@@ -573,6 +712,7 @@ document.addEventListener("change", e => { if (e.target.matches("[data-dice]")) 
 loadArt().then(render);
 render();
 bootOnline();
+}
 </script>
 </body>
 </html>
