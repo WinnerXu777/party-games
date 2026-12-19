@@ -36,9 +36,9 @@ test("wrong answer locks player out for lockoutSeconds; tick clears lockout; val
   assert.throws(() => E.act(s, 0, { type: "submit", expr: "8/(3-8/3)" }), /locked out/);
 
   // 3 ticks of 1000ms clear lockout
-  s = E.act(s, 1, { type: "tick", ms: 1000 }).state;
-  s = E.act(s, 1, { type: "tick", ms: 1000 }).state;
-  s = E.act(s, 1, { type: "tick", ms: 1000 }).state;
+  s = E.act(s, null, { type: "tick", ms: 1000 }).state;
+  s = E.act(s, null, { type: "tick", ms: 1000 }).state;
+  s = E.act(s, null, { type: "tick", ms: 1000 }).state;
   assert.strictEqual(E.view(s, 0).lockedOut[0], false);
 
   // Valid fraction expression wins round
@@ -46,6 +46,26 @@ test("wrong answer locks player out for lockoutSeconds; tick clears lockout; val
   assert.strictEqual(r.state.phase, "roundOver");
   assert.strictEqual(r.state.winner, 0);
   assert.deepStrictEqual(r.state.scores, [1, 0]);
+});
+
+test("room clock: 3 s countdown, then a 1 s heartbeat; only the clock moves time or ends the round", () => {
+  let s = E.newGame({ players: 2 }, mulberry(9));
+  assert.deepStrictEqual(E.deadline(s), { key: "r1:count", ms: 3000, action: { type: "timeUp" } });
+  assert.throws(() => E.act(s, 1, { type: "timeUp" }), /host/);
+  s = E.act(s, null, { type: "timeUp" }).state;
+  assert.strictEqual(s.phase, "playing");
+  const d0 = E.deadline(s); assert.strictEqual(d0.ms, 1000); assert.strictEqual(d0.action.type, "tick");
+  assert.strictEqual(E.act(s, 0, { type: "tick", ms: 5000 }).state.elapsed, 0, "a player's tick only waits");
+  assert.throws(() => E.act(s, 0, { type: "timeUp" }), /clock/);
+  s = E.act(s, 1, { type: "submit", expr: "1+1+1+1" }).state;
+  assert.deepStrictEqual(E.view(s, 0).lockLeft, [0, 3]);
+  s = E.act(s, null, d0.action).state;
+  assert.notStrictEqual(E.deadline(s).key, d0.key, "each heartbeat is a new key, so the server re-arms it");
+  assert.deepStrictEqual(E.view(s, 0).lockLeft, [0, 2]);
+  s = E.act(s, null, E.deadline(s).action).state; s = E.act(s, null, E.deadline(s).action).state;
+  assert.deepStrictEqual(E.view(s, 0).lockedOut, [false, false], "the lockout clears on clock ticks alone");
+  for (let i = 0; i < 80 && s.phase === "playing"; i++) s = E.act(s, null, E.deadline(s).action).state;
+  assert.strictEqual(s.phase, "roundOver"); assert.strictEqual(E.deadline(s), null);
 });
 
 test("computer players: hard solves faster and beats medium and easy", () => {
@@ -57,10 +77,9 @@ test("computer players: hard solves faster and beats medium and easy", () => {
     const seatLvl = i => levels[(i + rot) % 3];
     const mem = [{}, {}, {}];
     let s = E.newGame({ players: 3, options: { targetWins: 5 } }, rng);
-    for (let step = 0; step < 600 && !E.isOver(s); step++) {
-      const w = E.waitingOn(s);
-      const p = w[step % w.length];
-      s = E.act(s, p, E.botDecide(E.view(s, p), seatLvl(p), mem[p], rng), rng).state;
+    for (let step = 0; step < 600 && !E.isOver(s); step++) {        // each second: every waiting bot moves once, then the clock plays its action as seat null
+      for (const p of E.waitingOn(s)) { if (E.isOver(s) || !E.waitingOn(s).includes(p)) continue; s = E.act(s, p, E.botDecide(E.view(s, p), seatLvl(p), mem[p], rng), rng).state; }
+      const d = E.deadline(s); if (d && !E.isOver(s)) s = E.act(s, null, d.action, rng).state;
     }
     if (E.isOver(s)) wins[seatLvl(E.view(s, null).winner)]++;
   }

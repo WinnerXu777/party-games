@@ -131,6 +131,7 @@ function act(state, p, a, rng) {
     if (s.solved[p] || s.passed[p]) throw new Error("You are already done this turn. 这轮你已完成。");
     s.passed[p] = true; if (!open(s).length) endTurn(s, events); return { state: s, events };
   }
+  if (a.type === "timeUp" && p === null && s.phase === "draw") { endTurn(s, events); return { state: s, events }; }   // the room server's clock ran out (deadline below)
   // the rest are the drawer's
   if (p !== s.drawer) throw new Error("Only " + s.names[s.drawer] + " draws. 只有画的人可以操作。");
   if (a.type === "stroke") {
@@ -156,8 +157,15 @@ function autoplay(s, p) {
   return { type: "pass" };
 }
 
+/* The room server's clock (docs/game-contract.md): each drawing turn lasts options.seconds, then { type: "timeUp" } plays as seat null.
+   Pass-the-phone play times the turn on the page and the drawer's phone sends timeUp. */
+function deadline(s) {
+  if (s.phase !== "draw") return null;
+  return { key: "turn" + s.turn, ms: s.options.seconds * 1000, action: { type: "timeUp" } };
+}
+
 const GameEngine = {
-  id: "draw", minPlayers: 3, maxPlayers: 10,
+  id: "draw", deadline, minPlayers: 3, maxPlayers: 10,
   newGame, view, actions, act, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.scores;                                         // higher is better

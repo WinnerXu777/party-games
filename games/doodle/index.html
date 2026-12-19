@@ -854,6 +854,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function stopTimer() {
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   }
+  /* Seconds left in this step. In a room the server's clock is the truth for every phone, and a re-render (someone else submitting)
+     no longer restarts it; the phone submits at zero, a little before the server fills in for anyone left (clockGraceMs). */
+  function stepSeconds(v) {
+    const ms = inGameRoom() && game.clockLeft ? game.clockLeft() : null;
+    if (ms != null) return Math.max(0, Math.ceil((ms - (v.clockGraceMs || 0)) / 1000));
+    return Math.ceil(v.deadline);
+  }
   function startTimer(seconds, onExpire) {
     stopTimer();
     if (seconds == null || seconds <= 0) { timeLeft = null; return; }
@@ -1188,7 +1195,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="coil" aria-hidden="true"></div>
         <div class="timer-row">
           <h2>Write a Starter Phrase</h2>
-          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${stepSeconds(v)}s</span></span>` : ""}
         </div>
         <p class="small soft" style="margin-top:0">Artist: <strong>${esc(pname(activePlayer))}</strong> — invent something silly for the next player to draw!</p>
         <label class="fld" for="phraseInp">Your secret phrase</label>
@@ -1226,7 +1233,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       doAct(activePlayer, { type: "submitText", text: txt });
     };
     document.getElementById("btnSubmitPhrase").onclick = submit;
-    if (v.deadline != null) startTimer(v.deadline, submit);
+    if (v.deadline != null) startTimer(stepSeconds(v), submit);
   }
 
   function renderDraw(v) {
@@ -1238,7 +1245,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="prompt-strip prompt-row">
           <div><div class="lbl">Draw this</div>
           <div class="txt">"${esc(v.input || "A surprise doodle")}"</div></div>
-          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${stepSeconds(v)}s</span></span>` : ""}
         </div>
         <div class="canvas-frame">
           <canvas id="drawCanvas" aria-label="Drawing pad"></canvas>
@@ -1336,7 +1343,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       doAct(activePlayer, { type: "submitDrawing", strokes: strokes.slice() });
     };
     document.getElementById("btnSubmitDraw").onclick = submit;
-    if (v.deadline != null) startTimer(v.deadline, submit);
+    if (v.deadline != null) startTimer(stepSeconds(v), submit);
   }
 
   function renderDescribe(v) {
@@ -1346,7 +1353,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="coil" aria-hidden="true"></div>
         <div class="timer-row">
           <h2>What Is This?</h2>
-          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${Math.ceil(v.deadline)}s</span></span>` : ""}
+          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${stepSeconds(v)}s</span></span>` : ""}
         </div>
         <div class="canvas-frame readonly">
           <canvas id="viewCanvas" aria-label="Previous player's drawing"></canvas>
@@ -1365,7 +1372,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       doAct(activePlayer, { type: "submitText", text: inp.value.trim() || "Something mysterious" });
     };
     document.getElementById("btnSubmitDesc").onclick = submit;
-    if (v.deadline != null) startTimer(v.deadline, submit);
+    if (v.deadline != null) startTimer(stepSeconds(v), submit);
   }
 
   function renderWaiting(v) {
