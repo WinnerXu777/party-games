@@ -37,3 +37,7 @@ Page is fully playable and styled with pure CSS today.
 - **Tied winners.** When two lines tie, the page joins them into one chapter, in ballot order. If the rules should pick one, the engine should say which.
 - **Room timer.** The 60 s / 30 s countdown is still a page-side timer (seat 0 sends `timeUp`). A `deadline` in the view would let every phone show the same time after a refresh.
 - The doc matched the code (template layout, word chips, "Submit Sentence", instant bots, no sound). The page now has local save/restore (`pg_chain_save_v1`, local play only) and sound/vibration settings.
+
+## Done (Claude)
+
+- `deadline()` closes writing (60 s) and voting (30 s) on the server's clock, with `view().clockGraceMs` for last-second submissions. Every phone counts down from `game.clockLeft()`; seat 0 no longer sends timeUp.

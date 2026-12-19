@@ -941,17 +941,6 @@
           </div>`).join("")}
       </div>
 
-      <div class="card">
-        <h2>Operation Directives</h2>
-        <div class="opt-row">
-          <div>
-            <strong>Commander Assassin Twist</strong>
-            <div class="small muted">If Loyals win 3 missions, Saboteurs get 1 shot to name the Commander</div>
-          </div>
-          <button class="${options.assassinTwist ? "btn-accent" : ""}" id="optTwist">${options.assassinTwist ? "On" : "Off"}</button>
-        </div>
-      </div>
-
       ${ready
         ? `<button class="btn-accent full" id="btnStart">Launch Operation</button>`
         : `<button class="btn-accent full" id="btnPreview">Preview Briefing Screens (Fixture Mode)</button>
@@ -963,7 +952,6 @@
     $app.querySelectorAll("input[data-idx]").forEach(inp => {
       inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Agent " + (+inp.dataset.idx + 1)); };
     });
-    document.getElementById("optTwist").onclick = () => { options.assassinTwist = !options.assassinTwist; render(); };
 
     const st = document.getElementById("btnStart");
     if (st) st.onclick = () => {

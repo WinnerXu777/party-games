@@ -82,4 +82,10 @@ test("computer players: harder levels win more often than easy ones", () => {
   const r = table(["easy", "medium", "hard"], 450); console.log("    wins easy/medium/hard:", r.wins.easy, r.wins.medium, r.wins.hard, "of", r.done);
   assert(r.done > 400); assert(r.wins.hard > r.wins.medium && r.wins.hard > r.wins.easy, "hard should win most"); assert(r.wins.medium > r.wins.easy, "medium should beat easy");
 });
+test("the coaster a challenger loses is shown only to that challenger", () => {
+  const s = Object.assign(E.newGame({ players: 3 }, () => 0.3), { phase: "result", outcome: { challenger: 1, succeeded: false, hitSkullOwner: 2, lost: "rose" } });
+  assert.strictEqual(E.view(s, 1).outcome.lost, "rose");
+  assert.strictEqual("lost" in E.view(s, 0).outcome, false); assert.strictEqual("lost" in E.view(s, null).outcome, false);
+  assert.strictEqual(E.view(s, 0).outcome.hitSkullOwner, 2);
+});
 console.log(n + " tests passed");

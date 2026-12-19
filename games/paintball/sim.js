@@ -123,8 +123,10 @@
     const p = state.players[seat];
     if (!p || p.stunT > 0 || state.status !== "play") return { duck: true, fire: -1 };
 
-    // Duck if incoming paintball is >55% of the way to us
-    const danger = state.balls.some(b => b.to === seat && b.prog > 0.52);
+    // Duck from an incoming paintball only if this bot spots it: about 55% of balls, each at its own reaction point
+    // (fixed per ball and seat, so a replay agrees). A well-timed shot lands the rest of the time.
+    const spot = id => { let h = (id * 2654435761 + seat * 40503) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+    const danger = state.balls.some(b => { if (b.to !== seat) return false; const r = spot(b.id); return r < 0.55 && b.prog > 0.45 + r * 0.6; });
     if (danger || p.ammo < 1) return { duck: true, fire: -1 };
 
     // Find peeking rivals

@@ -10,3 +10,7 @@
 
 - **Room mode: the lockout never clears.** In a room the host's phone still runs the old page-only countdown and sends `timeUp` at 0. Nothing in a room sends `tick`, so a player who answers wrong stays locked out until the round ends. Either the server could send `tick` (`autoplay` already returns it for `playing`), or the engine could time lockouts from the clock. I did not change room behaviour from the page.
 - `view.lockoutMs` (or the seconds left) would let the ring show the real time left after a refresh. Right now a refresh during a lockout shows the buzzer locked but with an empty ring.
+
+## Done (Claude)
+
+- The room lockout now clears: the engine exports `deadline()` (3 s countdown, then a 1 s heartbeat played by the server as seat null), only the clock moves time, and `view().lockLeft` gives the seconds of lockout left per seat. The host's phone no longer ends the round itself.

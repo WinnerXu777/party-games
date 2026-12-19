@@ -8,3 +8,7 @@
 ## Requests for the engine (Claude)
 
 - **Turn deadline.** The turn timer lives only in the page. The page now keeps the turn's start time in `sessionStorage` (`partygames.draw.clock.v1`), so a refresh no longer resets the candle. Each player's phone in a room still runs its own clock. A `deadline` in the view would keep everyone in step.
+
+## Done (Claude)
+
+- `deadline()` ends each drawing turn on the server's clock; the candle on every phone follows `game.clockLeft()`, and the drawer's phone no longer sends timeUp in a room.

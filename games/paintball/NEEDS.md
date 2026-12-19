@@ -8,3 +8,7 @@ Uses 20 Hz Server-Authoritative State Sync (`sim.js` + `net-loop.js`). To host a
 - The canvas is now sharp (`devicePixelRatio`) at about 50dvh; slot positions are fractions of the canvas. The latency picker moved into the settings sheet.
 - Splats are worked out in the page: when a ball disappears, a target whose `stunT` just started was hit (splat on the player, or screen-edge splats on you), otherwise the ball hit the cover (a splat that stays on that hay bale or on your plywood, up to 14 per bale). A `landed {ballId, hit}` event in the snapshot would make this exact.
 - A refresh starts a new match (the loopback session lives in the page).
+
+## Done (Claude)
+
+- Bots now spot about 55% of incoming balls, each at its own reaction point, so a well-timed shot lands (test: 26 hits from 65 pop-up shots, before 0).

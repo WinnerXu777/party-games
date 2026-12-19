@@ -6,3 +6,7 @@
 - **Timers restart on every render.** `view().deadline` is the full time for the step, not the time left. In local play each player sees one render, so it works. In a room, every other player's submit re-renders the page and restarts the countdown. Please send a real `endsAt` or seconds-left value.
 - **Stroke replay.** The reveal replays each drawing from the stored points (there is no timing data), over about 0.5–2.2 s.
 - The doc matched the code (canvas already used `devicePixelRatio`).
+
+## Done (Claude)
+
+- `deadline()` closes each step on the server's clock (draw or write time + `view().clockGraceMs`); anyone who has not submitted gets a placeholder. The page counts down from `game.clockLeft()`, so another player's submit no longer restarts it.

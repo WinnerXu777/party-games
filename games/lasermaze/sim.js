@@ -14,6 +14,7 @@
   const RADIUS = 0.26;
   const FIRE_CD = 0.45;
   const RESPAWN_SEC = 2.0;
+  const SHIELD_SEC = 2;                 // a fresh respawn cannot be tagged for 2 s, until it fires (snapshot: spawnT)
 
   const MAP = [
     "##########",
@@ -67,7 +68,7 @@
         id: i,
         name: (config && config.names && config.names[i]) || defaults[i] || ("Player " + (i + 1)),
         x: sp.x, y: sp.y, a: sp.a,
-        fireCd: 0, flashT: 0, respawnT: 0,
+        fireCd: 0, flashT: 0, respawnT: 0, spawnT: 0,
         score: 0, tagsTaken: 0
       });
     }
@@ -111,17 +112,23 @@
       const p = state.players[i];
       if (p.respawnT > 0) {
         p.respawnT = Math.max(0, round3(p.respawnT - stepDt));
-        if (p.respawnT <= 0) {
-          const sp = SPAWNS[(i + state.tick) % SPAWNS.length];
-          p.x = sp.x; p.y = sp.y; p.a = sp.a;
+        if (p.respawnT <= 0) {                                         // come back at the spawn point farthest from everyone still in play, shielded
+          const others = state.players.filter(o => o.id !== i && o.respawnT <= 0);
+          let sp = SPAWNS[(i + state.tick) % SPAWNS.length], far = -1;
+          for (let k = 0; k < SPAWNS.length; k++) {
+            const c = SPAWNS[(i + state.tick + k) % SPAWNS.length], d = others.length ? Math.min(...others.map(o => Math.hypot(o.x - c.x, o.y - c.y))) : 0;
+            if (d > far + 1e-9) { far = d; sp = c; }
+          }
+          p.x = sp.x; p.y = sp.y; p.a = sp.a; p.spawnT = SHIELD_SEC;
         }
         continue;
       }
+      if (p.spawnT > 0) p.spawnT = Math.max(0, round3(p.spawnT - stepDt));
       const prevFlash = p.flashT;
       const inp = (inputsBySeat && inputsBySeat[i]) || { fwd: 0, turn: 0, fire: 0 };
       const nextP = predictPlayer(p, inp, stepDt);
       state.players[i] = nextP;
-      if (prevFlash <= 0 && nextP.flashT > 0) fired.push(i);
+      if (prevFlash <= 0 && nextP.flashT > 0) { fired.push(i); nextP.spawnT = 0; }   // firing drops the spawn shield
     }
 
     // Generous horizontal laser-cone hit check (+/- 0.20 rad ~ 11.5 deg) with LOS wall check
@@ -132,7 +139,7 @@
       for (let j = 0; j < state.players.length; j++) {
         if (j === s) continue;
         const tgt = state.players[j];
-        if (tgt.respawnT > 0) continue;
+        if (tgt.respawnT > 0 || tgt.spawnT > 0) continue;
         const dx = tgt.x - shooter.x, dy = tgt.y - shooter.y;
         const dist = Math.hypot(dx, dy);
         if (dist > 8.5) continue;
@@ -161,7 +168,7 @@
     // Seek nearest active opponent
     let best = null, bestD = 99;
     for (let i = 0; i < state.players.length; i++) {
-      if (i === seat || state.players[i].respawnT > 0) continue;
+      if (i === seat || state.players[i].respawnT > 0 || state.players[i].spawnT > 0) continue;
       const d = Math.hypot(state.players[i].x - p.x, state.players[i].y - p.y);
       if (d < bestD) { bestD = d; best = state.players[i]; }
     }

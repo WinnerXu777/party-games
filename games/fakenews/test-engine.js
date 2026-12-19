@@ -48,4 +48,11 @@ function makeRng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1
   assert.ok(E.isOver(st));
   console.log("ok  full 4-round bot game finishes cleanly in", steps, "steps");
 }
+// Laws and Animals can be chosen as categories on their own
+for (const cat of ["laws", "animals"]) {
+  const st = E.newGame({ players: 3, options: { category: cat, rounds: 4 } }, makeRng(5));
+  assert.strictEqual(st.options.category, cat);
+  assert.strictEqual(E.view(st, 0).prompt.category, cat);
+}
+console.log("ok  laws and animals are categories of their own");
 console.log("ALL OK");

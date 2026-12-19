@@ -37,4 +37,17 @@ const Net = require("./net-loop.js");
   console.log(`lasermaze flaky-4G ok: dropped=${rs.stats.dropped}, recon=${rs.stats.recon}, finalDrift=${drift.toFixed(4)}`);
   assert(drift < 0.05, `Expected convergence, drift=${drift}`);
 }
+// 3. Spawn shield: nobody is tagged in the 2 s after coming back, and the shield shows in the snapshot
+{
+  const w = Sim.createWorld({ players: 4 }); let early = 0, tags = 0, sinceBack = 99, shieldSeen = false;
+  for (let t = 0; t < 1200 && w.status !== "over"; t++) {
+    const before = w.players[0].tagsTaken, wasOut = w.players[0].respawnT > 0;
+    Sim.stepWorld(w, [{ fwd: 0, turn: 0, fire: 0 }].concat([1, 2, 3].map(b => Sim.botInput(w, b))), Sim.DT);
+    if (wasOut && w.players[0].respawnT <= 0) sinceBack = 0; else sinceBack += Sim.DT;
+    if (Sim.makeSnapshot(w).players[0].spawnT > 0) shieldSeen = true;
+    if (w.players[0].tagsTaken > before) { tags++; if (sinceBack < 2) early++; }
+  }
+  console.log(`lasermaze spawn shield: ${tags} tags on a player standing still, ${early} within 2 s of respawning`);
+  assert.strictEqual(early, 0, "no tag inside the spawn shield"); assert(shieldSeen, "spawnT is in the snapshot");
+}
 console.log("lasermaze tests ok");
