@@ -37,4 +37,19 @@ function makeRng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1
   assert.strictEqual(E.view(st, 0).chains.length, 4);
   console.log("ok  full 4-player chain + storybook reveal completes in", steps, "steps");
 }
+// Room clock: a step ends on the server's clock (seat null), filling in for anyone who has not submitted
+{
+  const rng = makeRng(8);
+  let st = E.newGame({ players: 4, options: { writeSeconds: 30 } }, rng);
+  const d = E.deadline(st);
+  assert.deepStrictEqual(d, { key: "step0", ms: 33000, action: { type: "timeUp" } });
+  assert.strictEqual(E.view(st, 0).clockGraceMs, 3000);
+  st = E.act(st, 1, { type: "submitText", text: "A whale in a hat" }, rng).state;
+  assert.throws(() => E.act(st, 2, { type: "timeUp" }, rng), /clock/);
+  const r = E.act(st, null, d.action, rng); st = r.state;
+  assert.strictEqual(r.events.filter(e => e.timedOut).length, 3, "three players filled in");
+  assert.strictEqual(st.round, 1); assert.notStrictEqual(E.deadline(st).key, d.key, "the next step gets a new clock");
+  assert(st.chains.every(c => c.length === 1), "every chain got exactly one link");
+  console.log("ok  room clock fills in missing steps as seat null");
+}
 console.log("ALL OK");

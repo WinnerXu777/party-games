@@ -895,6 +895,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       sentHint2 = v.hintLevel >= 2;
       sentTimeUp = false;
     }
+    const srv = inGameRoom() && game.clockLeft ? game.clockLeft() : null;   // in a room the server's clock is the truth for every phone
+    if (srv != null) clockStartMs = Date.now() - ((v.seconds || 90) * 1000 - srv);
   }
   function syncClock(v) {
     if (!v || v.phase !== "draw" || fixtureMode) {
@@ -928,7 +930,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
           } else if (!sentHint2 && cur.hintLevel < 2 && elapsed >= total * 0.7) {
             sentHint2 = true;
             doAct(cur.drawer, { type: "hint" });
-          } else if (!sentTimeUp && elapsed >= total) {
+          } else if (!sentTimeUp && elapsed >= total && !inGameRoom()) {   // in a room the server ends the turn
             sentTimeUp = true;
             doAct(cur.drawer, { type: "timeUp" });
           }

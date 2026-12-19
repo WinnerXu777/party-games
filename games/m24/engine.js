@@ -185,6 +185,7 @@ function view(s, p) {
     numbers: s.numbers.slice(),
     scores: s.scores.slice(),
     lockedOut: s.lockoutMs.map(ms => ms > 0),
+    lockLeft: s.lockoutMs.map(ms => Math.ceil(ms / 1000)),
     buzzed: s.buzzed,
     winner: s.winner,
     solution: (s.phase === "roundOver" || s.phase === "over") ? s.solution : null,
@@ -206,7 +207,7 @@ function waitingOn(s) {
 
 function actions(s, p) {
   if (s.phase === "over") return [];
-  if (s.phase === "countdown") return p === 0 ? [{ type: "timeUp" }] : [];
+  if (s.phase === "countdown") return p === 0 || p === null ? [{ type: "timeUp" }] : [];
   if (s.phase === "roundOver") return p === 0 ? [{ type: "next" }] : [];
   if (s.phase === "playing") {
     if (!Number.isInteger(p) || p < 0 || p >= s.n) return [];
@@ -215,7 +216,6 @@ function actions(s, p) {
       out.push({ type: "submit", expr: s.sampleSolution });
       if (s.buzzed === null) out.push({ type: "buzz" });
     }
-    if (p === 0) out.push({ type: "timeUp" });
     return out;
   }
   return [];
@@ -228,6 +228,7 @@ function act(s, p, a, rng) {
 
   if (a.type === "timeUp") {
     if (s.phase === "countdown") {
+      if (p !== null && p !== 0) throw new Error("Only the host can start the round early.");
       const ns = Object.assign({}, s, {
         phase: "playing",
         elapsed: 0,
@@ -238,6 +239,7 @@ function act(s, p, a, rng) {
       return { state: ns, events: [{ type: "roundStarted" }] };
     }
     if (s.phase === "playing") {
+      if (p !== null) throw new Error("The round ends when the clock runs out.");
       const ns = Object.assign({}, s, {
         phase: "roundOver",
         winner: null,
@@ -251,7 +253,7 @@ function act(s, p, a, rng) {
   }
 
   if (a.type === "tick") {
-    if (s.phase !== "playing") return { state: Object.assign({}, s), events: [] };
+    if (s.phase !== "playing" || p !== null) return { state: Object.assign({}, s), events: [] };   // only the clock (seat null) moves time; a bot's tick just waits
     const ms = Math.max(100, Math.min(5000, Number(a.ms) || 1000));
     const elapsed = s.elapsed + ms;
     const lockoutMs = s.lockoutMs.map(l => Math.max(0, l - ms));
@@ -358,8 +360,8 @@ function autoplay(s, p) {
    - hard: ~2.0–3.5s
    - medium: ~5.0–7.5s
    - easy: ~9.0–13.0s
-   Before their delay elapses, bots send `{ type: "tick", ms: 1000 }` so the clock advances
-   cleanly without using Date.now() inside the engine. */
+   Before their delay elapses, bots send `{ type: "tick" }`, which only waits: time moves on the clock's
+   own ticks (seat null), so bots never speed up the round. */
 const SOLVE_MS = { hard: [1800, 3200], medium: [4500, 7200], easy: [8500, 12500] };
 
 function botDecide(v, level, mem, rng) {
@@ -383,8 +385,18 @@ function botDecide(v, level, mem, rng) {
   return null;
 }
 
+/* The room server's clock (docs/game-contract.md, deadline): 3 s before the cards drop, then a 1 s heartbeat
+   that plays { type: "tick" } as seat null, which runs the 70 s round, the 40 s hint and every lockout.
+   Pass-the-phone play does the same from the page with game.act(null, ...). */
+function deadline(s) {
+  if (s.phase === "countdown") return { key: "r" + s.round + ":count", ms: 3000, action: { type: "timeUp" } };
+  if (s.phase === "playing") return { key: "r" + s.round + ":t" + s.elapsed, ms: 1000, action: { type: "tick", ms: 1000 } };
+  return null;
+}
+
 const GameEngine = {
   id: "m24",
+  deadline,
   minPlayers: 2,
   maxPlayers: 12,
   newGame,

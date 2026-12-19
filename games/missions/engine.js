@@ -308,7 +308,7 @@ const GameEngine = {
     const win = s.roles.map((r, i) => ((r === "saboteur") === (s.winner === "saboteurs")) ? i : -1).filter(i => i >= 0), lose = s.roles.map((_, i) => i).filter(i => !win.includes(i));
     return lose.length && win.length ? [win, lose] : [s.roles.map((_, i) => i)];
   },
-  waitingOn, autoplay, onlineOptions: ["assassinTwist"],
+  waitingOn, autoplay, onlineOptions: [],   // assassinTwist is stored but not played yet (no Commander role): not offered until it is
   botLevels: ["easy", "medium", "hard"], botDecide, botObserve
 };
 root.GameEngine = GameEngine;

@@ -124,6 +124,7 @@ function act(state, p, a, rng) {
   }
 
   if (s.phase === "acting") {
+    if (p === null && a.type === "timeUp") p = s.actor;              // the room server's clock ran out (deadline below)
     if (p !== s.actor) throw new Error("Only " + s.names[s.actor] + " controls the acting phone.");
     if (a.type === "correct" || a.type === "got") {
       const donePrompt = s.currentPrompt.prompt;
@@ -184,8 +185,15 @@ function autoplay(s) {
   return { type: "timeUp" };
 }
 
+/* The room server's clock (docs/game-contract.md): each acting turn lasts turnSeconds, then { type: "timeUp" } plays as seat null.
+   Every phone in the room counts down from the same server time; pass-the-phone play times the turn on the actor's phone. */
+function deadline(s) {
+  if (s.phase !== "acting") return null;
+  return { key: "turn" + s.turnIndex, ms: s.options.turnSeconds * 1000, action: { type: "timeUp" } };
+}
+
 const GameEngine = {
-  id: "char", minPlayers: 4, maxPlayers: 20,
+  id: "char", deadline, minPlayers: 4, maxPlayers: 20,
   newGame, view, actions, act, isOver: s => s.phase === "over",
   series: false,
   waitingOn, autoplay, onlineOptions: ["teams", "turnSeconds", "rounds", "skips"]

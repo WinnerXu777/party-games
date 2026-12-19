@@ -35,7 +35,7 @@ function view(s, p) {
     if (s.phase === "seed" || s.phase === "place") v.myHand = s.hand[p].slice();
     v.myStack = s.stack[p].slice();                                        // what I put down, bottom to top (mine to know)
   }
-  if (s.outcome) v.outcome = clone(s.outcome);
+  if (s.outcome) { v.outcome = clone(s.outcome); if (p !== s.outcome.challenger) delete v.outcome.lost; }   // which coaster a challenger lost stays secret, as at the table
   if (s.phase === "over") v.winner = s.winner;
   return v;
 }

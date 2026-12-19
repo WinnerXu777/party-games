@@ -69,4 +69,13 @@ test("autoplay always makes progress for an absent player; room bar does not see
   let s = fresh(); for (let i = 0; i < 60 && !E.isOver(s); i++) { const w = E.waitingOn(s); s = E.act(s, w[w.length - 1], E.autoplay(s, w[w.length - 1]), mulberry(i)).state; }
   assert(E.isOver(s)); assert.strictEqual("turn" in E.view(s, 0), false); assert.strictEqual(E.botDecide, undefined);
 });
+test("room clock: the drawing turn ends on the server's clock (seat null)", () => {
+  let s = fresh(4, { seconds: 60 });
+  assert.strictEqual(E.deadline(s), null, "no clock while the drawer picks");
+  s = E.act(s, s.drawer, { type: "pick", index: 0 }).state;
+  const d = E.deadline(s); assert.strictEqual(d.ms, 60000); assert.deepStrictEqual(d.action, { type: "timeUp" });
+  assert.throws(() => E.act(s, (s.drawer + 1) % 4, { type: "timeUp" }), /draws/);
+  s = E.act(s, null, d.action).state;
+  assert.strictEqual(s.phase, "reveal"); assert.strictEqual(E.deadline(s), null);
+});
 console.log(n + " tests passed");

@@ -12,3 +12,7 @@
 - The mission result shows cards in a page-side shuffled order (seeded by the mission), because the view only has
   `failVotes`. That is enough. An engine-shuffled `missionCards` array would let every phone in a room show the same order.
 - The view has no reveal counter. The page builds its "play once" keys from the mission number, rejections, crew and votes.
+
+## Done (Claude)
+
+- The Commander Assassin Twist was offered but not played. The switch is gone from setup and from room options until the role and the assassin phase exist (a possible feature: one Loyal secretly knows the Saboteurs, and after 3 Loyal wins the Saboteurs get one guess at who).

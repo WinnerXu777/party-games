@@ -10,3 +10,7 @@
 
 - The reveal order (fakes first, from fewest fooled to most, then the truth) and how many stories have been stamped are kept per round in `sessionStorage` (`pg_fakenews_reveal`), so a refresh mid-reveal keeps the stamped stories. In a room each phone steps through the reveal on its own. Only player 1 can go to the next round, as before.
 - A refresh during writing or voting now shows the telegram gate for the player whose turn it is, instead of opening their screen.
+
+## Done (Claude)
+
+- Laws and Animals are categories of their own (engine and setup).

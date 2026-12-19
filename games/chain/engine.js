@@ -232,7 +232,8 @@
   function act(state, p, action) {
     if (state.phase === "over") throw new Error("The story is already over.");
     if (!action || typeof action.type !== "string") throw new Error("Choose a valid action.");
-    if (!Number.isInteger(p) || p < 0 || p >= state.n) throw new Error("Unknown player.");
+    const clockTick = p === null && action && action.type === "timeUp";            // the room server's clock (deadline below)
+    if (!clockTick && (!Number.isInteger(p) || p < 0 || p >= state.n)) throw new Error("Unknown player.");
 
     const s = {
       ...state,
@@ -346,6 +347,7 @@
       totalRounds: state.totalRounds,
       round: state.round,
       phase: state.phase,
+      clockGraceMs: GRACE_MS,
       words: state.roundWords[state.round].slice(),
       submitted: state.submitted.slice(),
       voted: state.voted.slice(),
@@ -425,12 +427,22 @@
     return { type: "next" };
   }
 
+  /* The room server's clock (docs/game-contract.md): writing lasts 60 s and voting 30 s, plus GRACE_MS so a last-second
+     submission from a phone that counts down to the shown time still arrives; then { type: "timeUp" } closes the phase. */
+  const GRACE_MS = 2000;
+  function deadline(state) {
+    if (state.phase === "write") return { key: "r" + state.round + ":write", ms: 60000 + GRACE_MS, action: { type: "timeUp" } };
+    if (state.phase === "vote") return { key: "r" + state.round + ":vote", ms: 30000 + GRACE_MS, action: { type: "timeUp" } };
+    return null;
+  }
+
   function autoplay(state, p, rng) {
     return botDecide(view(state, p), "medium", {}, rng);
   }
 
   return {
     id: "chain",
+    deadline,
     minPlayers: 3,
     maxPlayers: 8,
     TEMPLATES_COUNT: TEMPLATES.length,

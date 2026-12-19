@@ -46,4 +46,19 @@ function makeRng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1
   assert.ok(E.isOver(st));
   console.log("ok  full game finishes cleanly in", steps, "steps");
 }
+// Room clock: the acting turn ends on the server's clock (seat null); nothing else is timed
+{
+  const rng = makeRng(31);
+  let st = E.newGame({ players: 4, options: { turnSeconds: 45 } }, rng);
+  assert.strictEqual(E.deadline(st), null, "no clock before acting");
+  st = E.act(st, 0, { type: "next" }, rng).state;
+  st = E.act(st, st.actor, { type: "start" }, rng).state;
+  const d = E.deadline(st);
+  assert.deepStrictEqual(d, { key: "turn0", ms: 45000, action: { type: "timeUp" } });
+  const other = (st.actor + 1) % st.n;
+  assert.throws(() => E.act(st, other, { type: "timeUp" }, rng), /controls the acting phone/);
+  st = E.act(st, null, d.action, rng).state;
+  assert.strictEqual(st.phase, "turnResult"); assert.strictEqual(E.deadline(st), null);
+  console.log("ok  room clock ends the acting turn as seat null");
+}
 console.log("ALL OK");

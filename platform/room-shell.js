@@ -133,7 +133,8 @@
 
   /* a createLocal-shaped object backed by the room */
   function adapter(r) {
-    const subs = new Set();
+    const subs = new Set(), stamps = new WeakMap();                        // when each snapshot arrived, to count the clock down from it
+    stamps.set(r.snapshot, Date.now()); r.subscribe(snap => stamps.set(snap, Date.now()));
     const api = {
       isRoom: true, room: r,
       get me() { return r.me; },
@@ -142,6 +143,10 @@
       view: () => r.view(),
       actions: () => (r.view() && r.view().canAct) || [],
       isOver: () => r.snapshot.status === "over",
+      /* Milliseconds left on the server's round clock right now (engine deadline(), docs/game-contract.md), or null when nothing is timed.
+         Every phone counts down from the same server time, and a refresh picks the clock up where it is. */
+      clockLeft: () => { const c = r.snapshot && r.snapshot.clock; if (!c || r.snapshot.status !== "playing") return null; return Math.max(0, c.msLeft - (Date.now() - (stamps.get(r.snapshot) || Date.now()))); },
+      clockKey: () => (r.snapshot && r.snapshot.clock && r.snapshot.clock.key) || null,
       act(p, action) { r.act(action).catch(e => api.onError(e.message)); return []; },
       onError: toast,
       subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },

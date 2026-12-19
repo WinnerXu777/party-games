@@ -82,6 +82,7 @@ function view(s, p) {
     me: mine ? p : null, names: s.names.slice(), options: clone(s.options),
     task, input, submitted: s.submitted.slice(), reveal,
     deadline: task === "draw" ? s.options.drawSeconds : s.options.writeSeconds,
+    clockGraceMs: GRACE_MS,
     crowns: s.crowns.slice()
   };
   if (s.phase === "over") {
@@ -126,6 +127,17 @@ function act(state, p, a) {
   const s = clone(state), events = [];
 
   if (s.phase === "write" || s.phase === "round") {
+    if (a.type === "timeUp") {                                       // the room server's clock (seat null): fill in for everyone still drawing or writing
+      if (p !== null) throw new Error("The step ends when the clock runs out.");
+      for (let q = 0; q < s.n; q++) if (!s.submitted[q]) {
+        const auto = autoplay(s, q), owner = chainOwnerFor(s, q);
+        s.chains[owner].push(auto.type === "submitDrawing" ? { by: q, kind: "drawing", data: [] } : { by: q, kind: "text", data: auto.text });
+        s.submitted[q] = true;
+        events.push({ type: "submitted", player: q, timedOut: true });
+      }
+      advanceIfAllSubmitted(s, events);
+      return { state: s, events };
+    }
     if (p == null || p < 0 || p >= s.n) throw new Error("Unknown player.");
     if (s.submitted[p]) throw new Error("You have already submitted this step.");
     const task = taskForRound(s.round);
@@ -194,8 +206,18 @@ function autoplay(s, p) {
   return { type: "submitText", text: pick };
 }
 
+/* The room server's clock (docs/game-contract.md): each step lasts its draw or write time plus GRACE_MS, then { type: "timeUp" }
+   plays as seat null and fills in for anyone who has not submitted. Phones count down to the step time without the grace and
+   submit what they have at zero, so the grace lets that last submission arrive before the clock fills in. */
+const GRACE_MS = 3000;
+function deadline(s) {
+  if (s.phase !== "write" && s.phase !== "round") return null;
+  const sec = taskForRound(s.round) === "draw" ? s.options.drawSeconds : s.options.writeSeconds;
+  return { key: "step" + s.round, ms: sec * 1000 + GRACE_MS, action: { type: "timeUp" } };
+}
+
 const GameEngine = {
-  id: "doodle", minPlayers: 4, maxPlayers: 10,
+  id: "doodle", deadline, minPlayers: 4, maxPlayers: 10,
   newGame, view, actions, act, isOver: s => s.phase === "over",
   series: false,
   waitingOn, autoplay, onlineOptions: ["drawSeconds", "writeSeconds", "promptSeed"]

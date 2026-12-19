@@ -8,3 +8,7 @@ Uses 20 Hz Server-Authoritative State Sync (`sim.js` + `net-loop.js`). Ready to 
 - The canvas is now sharp (`devicePixelRatio`) at about 55dvh, with the ray count scaled to the width. The latency picker moved into the settings sheet.
 - Tags are detected in the page from `respawnT` and score changes. A `tagged {by, target}` event in the snapshot would let the page show who tagged you.
 - A refresh starts a new match (the loopback session lives in the page).
+
+## Done (Claude)
+
+- Respawns come back at the spawn point farthest from the other players with a 2 s shield (`spawnT` in the snapshot; firing drops it). The page could draw a blinking outline while `spawnT > 0`.

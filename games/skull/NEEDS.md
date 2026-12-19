@@ -14,3 +14,7 @@ What the page does now, and where the doc and code differ:
 - **Refresh:** a refresh in `seed` or `place` returns to the pass-the-phone gate for whoever is up, so nobody's hand is shown to the wrong person.
 - **Settings:** sound, vibration and reduce motion are saved under `partygames.skull.prefs.v1`.
 - **Optional engine request:** `outcome.lost` ("rose"/"skull") is public in `view()`. In the table game the lost coaster stays secret; consider sending it only to the challenger. The page does not show it.
+
+## Done (Claude)
+
+- `view().outcome.lost` is now sent only to the challenger.

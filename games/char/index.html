@@ -597,6 +597,8 @@ label.fld {
 .mini-scores { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0 14px; }
 .mini-scores span { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--gold-dim); background: rgba(45,7,13,.6); font-size: 13px; font-weight: 700; color: var(--mut); }
 .mini-scores span.up { border-color: var(--gold); color: var(--cream); }
+.mini-scores #timerNum { font-variant-numeric: tabular-nums; }
+.mini-scores #timerNum.urgent { color: #FF8E82; }
 .mini-scores b { font: 400 16px "Abril Fatface", Georgia, serif; color: var(--cream); margin-left: 4px; }
 
 /* curtains that open and close over the whole screen */
@@ -838,6 +840,8 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
   function turnKey(v) { return fixtureMode ? "fixture:" + fixturePhase : (v.actor + ":" + v.turnsLeft + ":" + (v.scores || []).length); }
   function secondsFor(v, fallback) {
     const k = turnKey(v);
+    const srv = inGameRoom() && game.clockLeft ? game.clockLeft() : null;   // in a room the server's clock is the truth, for every phone
+    if (srv != null && v.phase === "acting") clock = { key: k, endsAt: Date.now() + srv, total: (v.options && v.options.turnSeconds) || options.turnSeconds || 60 };
     if (!clock || clock.key !== k) {
       clock = { key: k, endsAt: Date.now() + fallback * 1000, total: Math.max(fallback, (v.options && v.options.turnSeconds) || options.turnSeconds || 60) };
       try { localStorage.setItem(CLOCK_KEY, JSON.stringify(clock)); } catch (e) {}
@@ -1160,7 +1164,7 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
       }
     }
     paint(false);
-    const end = () => { stopTimer(); if (!fixtureMode) doAct(actorIdx, { type: "timeUp" }); else sfx.timerEndBuzzer(); };
+    const end = () => { stopTimer(); if (inGameRoom()) return; if (!fixtureMode) doAct(actorIdx, { type: "timeUp" }); else sfx.timerEndBuzzer(); };   // in a room the server ends the turn
     if (remainingSec <= 0) { setTimeout(end, 50); return; }
     timerHandle = setInterval(() => {
       remainingSec = fixtureMode ? remainingSec - 1 : Math.max(0, Math.ceil((clock.endsAt - Date.now()) / 1000));
@@ -1252,10 +1256,11 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
             <div class="kick">${esc(tname(teamIdx))} on stage</div>
             <div class="actor-spotlight">${esc(pname(actorIdx))}</div>
             <p class="muted small" style="margin:0 0 14px">Watch and shout your guesses. Only the actor's phone shows the prompt.</p>
-            <div class="mini-scores"><span class="up">This turn<b>+${v.turnScore || 0}</b></span><span>Skips left<b>${v.skipsLeft ?? 0}</b></span></div>
+            <div class="mini-scores"><span class="up">This turn<b>+${v.turnScore || 0}</b></span><span>Time left<b id="timerNum" role="timer" class="${sec <= 10 ? "urgent" : ""}">${sec}</b></span><span>Skips left<b>${v.skipsLeft ?? 0}</b></span></div>
             <div class="grow"></div>
             ${floor}
           </section>`;
+        startActingTimer(sec, actorIdx, (clock && clock.total) || full);
         return;
       }
 

@@ -820,8 +820,7 @@ html, body { overflow-x: clip; }
       const before = game.view(null);
       if (before.phase !== "playing") { stopTicks(); return; }
       let events;
-      try { events = game.act(0, { type: "tick", ms: 1000 }); } catch (e) { stopTicks(); return; }
-      lockLeft = lockLeft.map(x => Math.max(0, (x || 0) - 1));
+      try { events = game.act(null, { type: "tick", ms: 1000 }); } catch (e) { stopTicks(); return; }   // the clock's own tick (docs/game-contract.md, deadline)
       saveLocal();
       const v = game.view(null);
       (events || []).forEach(ev => { if (ev.type === "hint") { hintPair = ev.pair; KIT.tone(880, .1, "sine", .05); render(); } });
@@ -833,6 +832,7 @@ html, body { overflow-x: clip; }
     }, 1000);
   }
   function updateLockRings(v) {
+    if (v.lockLeft) lockLeft = v.lockLeft.slice();
     document.querySelectorAll(".buzz[data-buzz]").forEach(b => {
       const i = +b.dataset.buzz, ring = b.querySelector(".bz-ring"), st = b.querySelector(".bz-state");
       if (!v.lockedOut[i]) return;
@@ -1050,7 +1050,7 @@ html, body { overflow-x: clip; }
       </div>`;
     const btn = document.getElementById("btnSkipCd");
     if (btn) btn.onclick = () => { stopTimer(); doAct(0, { type: "timeUp" }); };
-    if (canStart) startTimer(startSec, () => doAct(0, { type: "timeUp" }), true);
+    if (canStart) startTimer(startSec, inGameRoom() ? null : () => doAct(0, { type: "timeUp" }), true);   // in a room the server's clock drops the cards
   }
 
   function buzzerHtml(i, sc, state, still) {
@@ -1080,6 +1080,7 @@ html, body { overflow-x: clip; }
   }
 
   function renderPlaying(v) {
+    if (v.lockLeft) lockLeft = v.lockLeft.slice();
     $pill.textContent = "Round " + (v.round || 1);
     const nums = v.numbers || [8, 3, 8, 3];
     const scores = v.scores || names.map(() => 0);
@@ -1185,7 +1186,7 @@ html, body { overflow-x: clip; }
     });
 
     if (room) {
-      if (v.deadline != null && game.me === 0) startTimer(v.deadline, () => doAct(game.me, { type: "timeUp" }), false);
+      stopTimer();                                            // the server's clock ticks every second and ends the round; each tick re-renders the stopwatch
     } else if (fixtureMode) {
       if (v.deadline != null) startTimer(v.deadline, () => doAct(0, { type: "timeUp" }), false);
     } else if (gateFor == null) {
@@ -1341,7 +1342,20 @@ html, body { overflow-x: clip; }
       game = g;
       names = g.names.slice();
       g.onError = showErr;
-      g.subscribe(ev => { handleEvents(ev); render(); });
+      let lastSig = null;
+      const sig = v => JSON.stringify([v.phase, v.round, v.scores, v.buzzed, v.lockedOut, v.winner, v.numbers]);
+      g.subscribe(ev => {
+        handleEvents(ev);
+        const v = game.view(), sg = sig(v);
+        if (!(ev && ev.length) && sg === lastSig && v.phase === "playing" && !fixtureMode) {
+          const tv = document.getElementById("timerVal"); if (tv) tv.textContent = v.deadline + "s";
+          const sw = document.getElementById("stopwatch"); if (sw) sw.classList.toggle("urgent", v.deadline <= 10);
+          if (v.deadline > 0 && v.deadline <= 10) sfx.tick();
+          updateLockRings(v);
+          return;
+        }
+        lastSig = sg; render();
+      });
       render();
     });
   if (!inRoom) render();

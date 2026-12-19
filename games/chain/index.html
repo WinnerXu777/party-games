@@ -872,15 +872,15 @@
   function startRoomTimer(v) {
     stopTimer();
     if (v.phase !== "write" && v.phase !== "vote") return;
-    timerSec = v.phase === "write" ? 60 : 30;
+    /* the server's clock (engine deadline) is the truth for every phone and survives a refresh; the server closes the phase itself */
+    const left = () => { const ms = room.clockLeft ? room.clockLeft() : null; return ms == null ? null : Math.max(0, Math.ceil((ms - (v.clockGraceMs || 0)) / 1000)); };
+    timerSec = left() ?? (v.phase === "write" ? 60 : 30);
+    const paint = () => { const lbl = $("timerLbl"); if (lbl) lbl.textContent = timerSec > 0 ? timerSec + "s left" : "Time up!"; };
+    paint();
     phaseTimer = setInterval(() => {
-      timerSec--;
-      const lbl = $("timerLbl");
-      if (lbl) lbl.textContent = timerSec > 0 ? timerSec + "s left" : "Time up!";
-      if (timerSec <= 0) {
-        stopTimer();
-        if (v.seat === 0) room.act({ type: "timeUp" });
-      }
+      const l = left(); timerSec = l != null ? l : timerSec - 1;
+      paint();
+      if (timerSec <= 0) stopTimer();
     }, 1000);
   }
 
@@ -966,7 +966,7 @@
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("chain", function (g) {
       mode = "room";
-      room = { act: function (a) { return g.act(g.me, a); } };
+      room = { act: function (a) { return g.act(g.me, a); }, clockLeft: function () { return g.clockLeft ? g.clockLeft() : null; } };
       g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
       onUpdate(v => renderRoom(v));

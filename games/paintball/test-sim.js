@@ -36,4 +36,20 @@ const Net = require("./net-loop.js");
   assert.strictEqual(rs.status, "over");
   console.log(`paintball 60s flaky-4G ok: scores=${rs.players.map(p => p.score).join(",")}, drops=${rs.stats.dropped}`);
 }
+// 3. Bots dodge some paintballs but not all: a well-timed shot can land
+{
+  let seed = 11; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const w = Sim.createWorld({ players: 4 }); let shots = 0;
+  for (let t = 0; t < 1200 && w.status !== "over"; t++) {
+    const peeking = w.players.filter(o => o.id !== 0 && o.peeking && o.stunT <= 0);
+    // a player who stays behind cover and pops up for a moment to shoot every 0.8 s
+    const me = w.players[0], up = t % 16 < 3, fire = t % 16 === 2 && peeking.length && me.ammo >= 1 && me.fireCd <= 0 && me.stunT <= 0 ? peeking[t % peeking.length].id : -1;
+    if (fire >= 0) shots++;
+    Sim.stepWorld(w, [{ duck: !up, fire }].concat([1, 2, 3].map(b => Sim.botInput(w, b, rng))), Sim.DT);
+  }
+  const mine = w.players[0].score;
+  console.log(`paintball bots: ${mine} hits from ${shots} shots`);
+  assert(mine > 0, "a player must be able to hit a bot");
+  assert(mine < shots, "bots still dodge some shots");
+}
 console.log("paintball tests ok");

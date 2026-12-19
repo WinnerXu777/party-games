@@ -79,4 +79,13 @@ assert(E.TEMPLATES_COUNT >= 15, "Must have at least 15 bot templates");
   assert.strictEqual(E.ranking(s).flat().length, 5);
 }
 
+// Room clock: writing then voting close on the server's clock, with a grace for last-second submissions
+{
+  const s0 = E.newGame({ players: 3 }, () => 0.42);
+  const d = E.deadline(s0);
+  assert.deepStrictEqual(d, { key: "r0:write", ms: 62000, action: { type: "timeUp" } });
+  const s1 = E.act(s0, null, d.action).state;
+  assert.notStrictEqual(s1.phase, "write");
+  assert(E.deadline(s1) === null || E.deadline(s1).key !== d.key);
+}
 console.log("chain tests ok");

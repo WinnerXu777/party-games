@@ -40,7 +40,7 @@ function newGame(config, rng) {
   const n = Math.max(3, Math.min(10, config.players | 0 || 4));
   const o = Object.assign({ rounds: 6, category: "mixed" }, config.options);
   const rounds = [4, 6, 8, 10].includes(+o.rounds) ? +o.rounds : 6;
-  const category = ["mixed", "words", "history", "science"].includes(o.category) ? o.category : "mixed";
+  const category = ["mixed", "words", "history", "science", "laws", "animals"].includes(o.category) ? o.category : "mixed";
   const names = (config.names || []).slice(0, n);
   while (names.length < n) names.push("Player " + (names.length + 1));
   const base = { n, names, options: { rounds, category }, round: 0, scores: Array(n).fill(0), used: [], winner: null };
