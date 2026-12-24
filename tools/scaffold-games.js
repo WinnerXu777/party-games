@@ -582,7 +582,7 @@ const G = [
 },
 {
   id: "minigolf", name: "Putt Garden", min: 1, max: 6, modes: ["pass", "room"],
-  pitch: "Nine tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
+  pitch: "Eighteen tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
   theme: {name: "Putt garden", bg: "#D9F2C2", ink: "#1F3D2B", accent: "#FF7A3D", extra: "#4AA3DF", display: "Baloo 2", body: "Nunito", vibe: "A sunny crazy-golf garden: bright grass greens, painted wooden walls in candy colours, a striped windmill and a little pond, round cheerful lettering."},
   rules: [
     "Nine holes, each a small top-down course in a 100 by 160 unit space. Each has a tee, a cup, walls the ball bounces off, and some have sand (slows the ball a lot), water (the ball returns to where it was hit from, plus one penalty stroke), round bumpers (bounce away fast) and a moving windmill blade (optional later).",
@@ -836,7 +836,8 @@ function main() {
     potato: [{key: "rounds", label: "Rounds", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 7, label: "7 (long)"}]}, {key: "dares", label: "Dares", choices: [{v: false, label: "Off"}, {v: true, label: "On"}]}],
     blackjack: [{key: "rounds", label: "Rounds", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}]}],
     holdem: [{key: "maxHands", label: "Length", choices: [{v: 0, label: "Until one player is left"}, {v: 10, label: "10 hands (quick)"}, {v: 20, label: "20 hands"}]}],
-    minigolf: [{key: "holes", label: "Holes", choices: [{v: 9, label: "9"}, {v: 3, label: "3 (quick)"}, {v: 6, label: "6"}]}],
+    minigolf: [{key: "holes", label: "Holes", choices: [{v: 9, label: "9 holes"}, {v: 3, label: "3 holes (quick)"}, {v: 6, label: "6 holes"}, {v: 18, label: "18 holes (both places)"}]},
+      {key: "course", label: "Course", unless: {holes: 18}, choices: [{v: "garden", label: "Garden"}, {v: "fair", label: "Night Fair"}, {v: "both", label: "Both: day into night"}]}],
     deepsea: [{key: "dives", label: "Dives", choices: [{v: 3, label: "3"}, {v: 2, label: "2 (quick)"}]}],
     fakenews: [{key: "rounds", label: "Rounds", choices: [{v: 6, label: "6"}, {v: 4, label: "4 (quick)"}, {v: 10, label: "10 (long)"}]}, {key: "category", label: "Stories about", choices: [{v: "mixed", label: "Everything"}, {v: "words", label: "Rare words"}, {v: "history", label: "Odd history"}, {v: "science", label: "Science"}, {v: "laws", label: "Strange laws"}, {v: "animals", label: "Wild animals"}]}],
     fib: [{key: "rotations", label: "Turns each", choices: [{v: 1, label: "1 turn each (quick)"}, {v: 2, label: "2 turns each"}]}],

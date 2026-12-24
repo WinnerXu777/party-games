@@ -187,8 +187,9 @@ const isQuick = g => !!g.quick && Object.entries(g.quick.set).every(([k, v]) => 
 const hasQuick = g => !!g.quick && Object.entries(g.quick.set).some(([k, v]) => { const o = (g.roomOptions || []).find(x => x.key === k); return o && String(optDef(g, o)) !== String(v); });      // a quick choice that differs from the usual one
 const minutesOf = g => (isQuick(g) && hasQuick(g) ? g.quick.minutes : allDefault(g) ? g.minutes : 0);                  // 0: the host has set something else, so no guess
 function setQuick(g, on) { const mine = opts[g.id] = opts[g.id] || {}; Object.entries(g.quick.set).forEach(([k, v]) => { if (on) mine[k] = v; else delete mine[k]; }); }
+const optsOf = g => (g.roomOptions || []).filter(o => !Object.entries(o.unless || {}).some(([k, v]) => { const x = g.roomOptions.find(y => y.key === k); return x && String(choiceOf(g, x)) === String(v); }));   // a choice another one has already settled is not shown
 function summary(g) {
-  return (g.roomOptions || []).map(o => { const c = o.choices.find(x => String(x.v) === String(choiceOf(g, o))) || o.choices[0]; return T(o.label) + ": " + T(c.label).replace(/\s*[(（](quick|long|快|长)[)）]/g, ""); }).join(" · ");
+  return optsOf(g).map(o => { const c = o.choices.find(x => String(x.v) === String(choiceOf(g, o))) || o.choices[0]; return T(o.label) + ": " + T(c.label).replace(/\s*[(（](quick|long|快|长)[)）]/g, ""); }).join(" · ");
 }
 const capOf = g => (g.min === g.max ? T("{n} players", { n: g.min }) : T("{a} to {b} players", { a: g.min, b: g.max }));
 const inRoomMode = x => x.status === "playable" && shown(x) && (x.modes || []).includes("room") && S.available.includes(x.id);
@@ -339,7 +340,7 @@ function paintSheet(fresh) {
   const at = document.activeElement && d.contains(document.activeElement) ? document.activeElement.dataset.opt : null;
   if (sheet.kind === "opts") {
     d.innerHTML = `<h2>${esc(T("Options for {game}", { game: nm(g) }))}</h2>${hasQuick(g) ? `<button type="button" class="chip" style="width:100%;margin-bottom:8px" data-a="quick" aria-pressed="${isQuick(g)}">${T("Quick game · about {m} min", { m: g.quick.minutes })}</button>` : ""}
-      ${g.roomOptions.map(o => `<label class="f">${esc(T(o.label))}<select class="fld" style="margin-bottom:10px" data-opt="${esc(o.key)}">${o.choices.map(c => `<option value="${esc(c.v)}" ${String(choiceOf(g, o)) === String(c.v) ? "selected" : ""}>${esc(T(c.label))}</option>`).join("")}</select></label>`).join("")}<button class="btn" data-a="close">${T("Done")}</button>`;
+      ${optsOf(g).map(o => `<label class="f">${esc(T(o.label))}<select class="fld" style="margin-bottom:10px" data-opt="${esc(o.key)}">${o.choices.map(c => `<option value="${esc(c.v)}" ${String(choiceOf(g, o)) === String(c.v) ? "selected" : ""}>${esc(T(c.label))}</option>`).join("")}</select></label>`).join("")}<button class="btn" data-a="close">${T("Done")}</button>`;
     if (!host) return closeSheet();
   } else if (sheet.kind === "bot") {
     const chosen = S.gameId ? meta(S.gameId) : null;

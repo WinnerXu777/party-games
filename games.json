@@ -1160,7 +1160,7 @@
       "status": "playable",
       "path": "games/minigolf/",
       "brief": "games/minigolf/BRIEF.md",
-      "pitch": "Nine tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
+      "pitch": "Eighteen tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
       "modes": [
         "pass",
         "room"
@@ -1172,15 +1172,40 @@
           "choices": [
             {
               "v": 9,
-              "label": "9"
+              "label": "9 holes"
             },
             {
               "v": 3,
-              "label": "3 (quick)"
+              "label": "3 holes (quick)"
             },
             {
               "v": 6,
-              "label": "6"
+              "label": "6 holes"
+            },
+            {
+              "v": 18,
+              "label": "18 holes (both places)"
+            }
+          ]
+        },
+        {
+          "key": "course",
+          "label": "Course",
+          "unless": {
+            "holes": 18
+          },
+          "choices": [
+            {
+              "v": "garden",
+              "label": "Garden"
+            },
+            {
+              "v": "fair",
+              "label": "Night Fair"
+            },
+            {
+              "v": "both",
+              "label": "Both: day into night"
             }
           ]
         }
@@ -1205,7 +1230,7 @@
       "one": true,
       "content": "any",
       "nameZh": "推杆花园",
-      "pitchZh": "九个迷你球洞，有围墙、沙坑、水池和弹跳器。轮流瞄准推杆，杆数最少者获胜。"
+      "pitchZh": "十八个迷你球洞，有围墙、沙坑、水池和弹跳器。轮流瞄准推杆，杆数最少者获胜。"
     },
     {
       "id": "draw",
