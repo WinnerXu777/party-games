@@ -584,6 +584,12 @@
       transition: none !important;
     }
   }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(30,39,49,.96) 45%); --fin-accent: #E9E2D0; --fin-on-accent: #1E2731; --fin-card: #2a3645; --fin-line: #4d5f74; --fin-paper: #1E2731; }
+  .pg-act button.full { width: 100%; }
+  .pg-act .choice-pair { margin: 0; }
+  .pg-act .choice-big { min-height: 76px; }
+  #end:empty { display: none; }
+  @media (max-height: 760px) { .card { padding-top: 12px; padding-bottom: 12px; margin-bottom: 10px; } .gate-full .envelope { width: 140px; } .dossier-box { margin-top: 8px; margin-bottom: 8px; } .outcome-cards { margin: 8px 0; } .stamp-slot { min-height: 44px; } .ops-map { max-height: 76px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -608,6 +614,7 @@
     <div id="fixBarMount"></div>
     <div id="opsMount"></div>
     <div id="app"></div>
+  <div id="end"></div>
   </main>
 
   <!-- How to Play Sheet -->
@@ -657,6 +664,8 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -965,8 +974,8 @@
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.14em">Pass the Phone to</div>
         <h1><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</h1>
         <p class="muted" style="margin:0 0 20px;max-width:32ch">${esc(subtitle)}</p>
-        <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Verify Clearance</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Verify Clearance</button></div>`;
     document.getElementById("btnUnlock").onclick = () => { gateFor = null; sfx.stamp(); render(); };
   }
 
@@ -984,13 +993,20 @@
     const pNames = (v.names && v.names.length) ? v.names : names;
     const pNameOf = i => pNames[i] || ("Agent " + (i + 1));
 
+    const watching = inGameRoom() && (game.me == null || game.watching);
+    if (watching && (v.phase === "roleReveal" || v.phase === "vote")) {
+      $pill.textContent = v.phase === "vote" ? "Crew Vote" : "Role Dossier";
+      $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp">Observer</span><h2>${v.phase === "vote" ? "The Crew Is Being Voted On" : "Dossiers Are Being Handed Out"}</h2><p class="small muted">${v.phase === "vote" ? (v.crew || []).map(pNameOf).map(esc).join(", ") + " would go on the mission." : "Each agent is reading a secret role."}</p></div>`;
+      return;
+    }
+
     if (v.phase === "roleReveal") {
       const me = typeof v.me === "number" ? v.me : 0;
       const isSab = v.myRole === "saboteur";
       $pill.textContent = "Role Dossier";
       if (inGameRoom() && v.seen && v.seen[me]) {
         const still = pNames.filter((_, i) => !v.seen[i]);
-        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp ok">Clearance Confirmed</span><h2>Waiting for Agents</h2><p class="small muted">Waiting for ${esc(still.join(", ") || "everyone")} to review their dossiers…</p></div>`;
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp ok">Clearance Confirmed</span><h2>Dossier Read</h2><p class="small muted">Still reading: ${esc(still.join(", ") || "everyone")}.</p></div>`;
         return;
       }
       $app.innerHTML = `
@@ -1017,11 +1033,9 @@
             ` : `<p class="small muted" style="margin:12px 0 0">Tap below to peel off the redaction tape.</p>`}
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px">
-            ${inGameRoom() ? "" : `<button class="btn-ghost full" id="btnUnredact">${dossierUnredacted ? "Re-Redact Dossier" : "Lift Redaction Bar"}</button>`}
-            <button class="btn-primary full" id="btnSeen">${inGameRoom() ? "Ready for Briefing" : "Memorized — Redact & Pass"}</button>
-          </div>
-        </div>`;
+          ${inGameRoom() ? "" : `<button class="btn-ghost full" id="btnUnredact">${dossierUnredacted ? "Re-Redact Dossier" : "Lift Redaction Bar"}</button>`}
+        </div>
+        <div class="pg-act"><button class="btn-primary full" id="btnSeen">${inGameRoom() ? "Ready for Briefing" : "Memorized — Redact & Pass"}</button></div>`;
       const un = document.getElementById("btnUnredact");
       if (un) un.onclick = () => {
         dossierUnredacted = !dossierUnredacted;
@@ -1051,7 +1065,7 @@
       const twoFails = v.failsNeeded >= 2;
       $pill.textContent = "Mission " + (v.missionNo || 1) + " · Crew";
       if (inGameRoom() && v.me !== leader) {
-        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp">Mission #${v.missionNo || 1}</span><h2>Waiting for ${esc(pNameOf(leader))}</h2><p class="small muted">${esc(pNameOf(leader))} is selecting ${need} operatives${twoFails ? " (requires 2 sabotages to fail)" : ""}…</p></div>`;
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp">Mission #${v.missionNo || 1}</span><h2>${esc(pNameOf(leader))} Leads</h2><p class="small muted">${esc(pNameOf(leader))} is selecting ${need} operatives${twoFails ? " (requires 2 sabotages to fail)" : ""}…</p></div>`;
         return;
       }
       $app.innerHTML = `
@@ -1068,10 +1082,8 @@
               </button>`;
             }).join("")}
           </div>
-          <button class="btn-accent full" id="btnPropose" ${selectedCrew.length !== need ? "disabled" : ""}>
-            Propose Crew (${selectedCrew.length}/${need})
-          </button>
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="btn-accent full" id="btnPropose" ${selectedCrew.length !== need ? "disabled" : ""}>Propose Crew (${selectedCrew.length}/${need})</button></div>`;
       $app.querySelectorAll(".agent-btn[data-idx]").forEach(b => {
         b.onclick = () => {
           const idx = +b.dataset.idx;
@@ -1091,7 +1103,7 @@
       $pill.textContent = "Crew Vote";
       if (inGameRoom() && v.voted && v.voted[me]) {
         const still = pNames.filter((_, i) => !v.voted[i]);
-        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp ok">Ballot Sealed</span><h2>Vote Submitted</h2><p class="small muted">Waiting for ${esc(still.join(", ") || "everyone")}…</p></div>`;
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp ok">Ballot Sealed</span><h2>Vote Submitted</h2><p class="small muted">Still voting: ${esc(still.join(", ") || "everyone")}.</p></div>`;
         return;
       }
       $app.innerHTML = `
@@ -1106,7 +1118,8 @@
               ${crew.map(i => `<pg-face i="${i}"></pg-face>${esc(pNameOf(i))}`).join(" · ") || "—"}
             </div>
           </div>
-          <div class="choice-pair">
+        </div>
+        <div class="pg-act"><div class="choice-pair">
             <button class="btn-ok choice-big" id="btnApprove">
               <span>✓ Approve</span>
               <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Send this crew</span>
@@ -1115,8 +1128,7 @@
               <span>✕ Reject</span>
               <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Pass leadership</span>
             </button>
-          </div>
-        </div>`;
+          </div></div>`;
       document.getElementById("btnApprove").onclick = () => doAct(me, { type: "vote", approve: true });
       document.getElementById("btnReject").onclick = () => doAct(me, { type: "vote", approve: false });
       return;
@@ -1128,7 +1140,6 @@
       const noCount = votes.length - yesCount;
       const approved = yesCount > noCount;
       const leader = typeof v.leader === "number" ? v.leader : 0;
-      const canNext = !inGameRoom() || v.me === leader;
       $pill.textContent = "Vote Board";
       const vFresh = seqOnce("vr:" + (v.missionNo || 1) + ":" + (v.rejections || 0) + ":" + (v.crew || []).join(",") + ":" + votes.map(Number).join(""));
       $app.innerHTML = `
@@ -1145,12 +1156,10 @@
                 <span class="v-badge ${yes ? "yes" : "no"}">${yes ? "APPROVE" : "REJECT"}</span>
               </div>`).join("")}
           </div>
-          ${canNext
-            ? `<button class="btn-primary full" id="btnNext">${approved ? "Begin Secret Mission" : "Next Leader"}</button>`
-            : `<p class="small muted">Waiting for ${esc(pNameOf(leader))} to continue…</p>`}
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="btn-primary full" id="btnNext" data-pg-next>${approved ? "Begin Secret Mission" : "Next Leader"}</button></div>`;
       const nx = document.getElementById("btnNext");
-      if (nx) nx.onclick = () => doAct(leader, { type: "next" });
+      if (nx) nx.onclick = () => doAct(inGameRoom() ? game.me : leader, { type: "next" });
       if (vFresh) {
         votes.forEach((yes, i) => later(250 + i * 260, () => {
           const c = $app.querySelector(`.vote-cell[data-v="${i}"]`); if (!c) return;
@@ -1174,7 +1183,7 @@
       const alreadyPlayed = crewPos >= 0 && v.missionPlayedBy && v.missionPlayedBy[crewPos];
       $pill.textContent = "Mission #" + (v.missionNo || 1);
       if (inGameRoom() && (crewPos < 0 || alreadyPlayed)) {
-        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp">In the Field</span><h2>${crewPos < 0 ? "Mission in Progress" : "Order Submitted"}</h2><p class="small muted">Waiting for the active crew (${crew.map(pNameOf).map(esc).join(", ")}) to finish Mission #${v.missionNo || 1}…</p></div>`;
+        $app.innerHTML = `<div class="card center" style="padding:24px 16px"><span class="stamp">In the Field</span><h2>${crewPos < 0 ? "Mission in Progress" : "Order Submitted"}</h2><p class="small muted">The crew (${crew.map(pNameOf).map(esc).join(", ")}) is carrying out Mission #${v.missionNo || 1}.</p></div>`;
         return;
       }
       $app.innerHTML = `
@@ -1183,7 +1192,8 @@
           <h2>Mission #${v.missionNo || 1} Action</h2>
           <p class="small muted">Operative: <strong style="color:var(--ink)"><pg-face i="${me}"></pg-face>${esc(pNameOf(me))}</strong>. Your choice is shuffled anonymously.</p>
           ${isLoyal ? `<p class="small" style="color:var(--ok)">As a Loyal Agent, you must play Mission Success.</p>` : ""}
-          <div class="choice-pair">
+        </div>
+        <div class="pg-act"><div class="choice-pair">
             <button class="btn-ok choice-big" id="btnSuccess">
               <span>★ Success</span>
               <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Complete objective</span>
@@ -1192,15 +1202,16 @@
               <span>✕ Sabotage</span>
               <span class="small" style="font-family:var(--font-body);text-transform:none;opacity:0.9">Compromise mission</span>
             </button>
-          </div>
-        </div>`;
+          </div></div>`;
       document.getElementById("btnSuccess").onclick = () => doAct(me, { type: "mission", success: true });
       const sabBtn = document.getElementById("btnSabotage");
       if (sabBtn && !sabBtn.disabled) sabBtn.onclick = () => doAct(me, { type: "mission", success: false });
       return;
     }
 
-    if (v.phase === "missionResult") {
+    const lastKey_ = (v.missionResults || []).join(",") + ":" + v.failVotes;
+    const deciding = v.phase === "over" && v.winReason === "missions" && cardsShown !== lastKey_;
+    if (v.phase === "missionResult" || deciding) {
       const crewCount = (v.crew && v.crew.length) ? v.crew.length : (v.crewSize || 3);
       const fails = typeof v.failVotes === "number" ? v.failVotes : 0;
       const successes = Math.max(0, crewCount - fails);
@@ -1209,7 +1220,6 @@
         : (fails > 0 ? "fail" : "success");
       const ok = lastRes === "success";
       const leader = typeof v.leader === "number" ? v.leader : 0;
-      const canNext = !inGameRoom() || v.me === leader;
       const cards = [
         ...Array.from({ length: successes }, () => "ok"),
         ...Array.from({ length: fails }, () => "fail")
@@ -1233,12 +1243,10 @@
                 </div>
               </div>`).join("")}
           </div>
-          ${canNext
-            ? `<button class="btn-primary full" id="btnNext">Proceed to Next Briefing</button>`
-            : `<p class="small muted">Waiting for ${esc(pNameOf(leader))} to continue…</p>`}
-        </div>`;
+        </div>
+        ${deciding ? "" : `<div class="pg-act"><button class="btn-primary full" id="btnNext" data-pg-next>Proceed to Next Briefing</button></div>`}`;
       const nx = document.getElementById("btnNext");
-      if (nx) nx.onclick = () => doAct(leader, { type: "next" });
+      if (nx) nx.onclick = () => doAct(inGameRoom() ? game.me : leader, { type: "next" });
       if (mFresh) {
         const mapEl = () => $opsMount.querySelector(".ops-map");
         if (mapEl()) mapEl().outerHTML = mapSvg(results.slice(0, -1), results.length, false);
@@ -1259,7 +1267,8 @@
         if (n > 1) { later(400, () => swap(0, n - 1)); later(1000, () => swap(1 % n, Math.max(0, n - 2) === 1 % n ? 0 : Math.max(0, n - 2))); }
         const t0 = n > 1 ? 1700 : 400;
         later(t0 - 10, () => {
-          [...$app.querySelectorAll(".out-card")].forEach((el, k) => later(k * 700, () => {
+          const all = [...$app.querySelectorAll(".out-card")];
+          all.forEach((el, k) => later(k * 700 + (k === all.length - 1 && k > 0 ? 1400 : 0), () => {      // a long breath before the last card
             el.classList.add("flip"); el.setAttribute("aria-label", el.classList.contains("ok") ? "Success" : "Sabotage");
             if (el.classList.contains("fail")) {
               sfx.fail(); KIT.buzz([80, 40, 80]); el.classList.add("flash");
@@ -1267,14 +1276,15 @@
             } else { sfx.card(); KIT.buzz(10); }
           }));
         });
-        later(t0 + n * 700 + 300, () => {
+        later(t0 + n * 700 + 300 + (n > 1 ? 1400 : 0), () => {
           const st = document.getElementById("mStamp"); if (!st) return;
           st.innerHTML = `<span class="big-stamp slam ${ok ? "ok" : ""}">${ok ? "Mission Succeeded" : "Mission Sabotaged"}</span>`;
           $app.querySelector(".result-head").classList.remove("wait");
           sfx.stamp(); if (ok) sfx.success(); else sfx.alarm();
           if (mapEl()) mapEl().outerHTML = mapSvg(results, v.missionNo, false);
         });
-      }
+        if (deciding) later(t0 + n * 700 + 3300, () => { cardsShown = lastKey_; render(); });
+      } else if (deciding) { cardsShown = lastKey_; later(2500, render); }
       return;
     }
 
@@ -1302,19 +1312,28 @@
                 </div>`).join("")}
             </div>
           </div>` : ""}
-        ${inGameRoom() ? "" : `<button class="btn-accent full" id="btnPlayAgain">Start New Operation</button>`}`;
-      const pa = document.getElementById("btnPlayAgain");
-      if (pa) pa.onclick = () => {
-        if (game) { clearSave(); game = null; gateFor = null; render(); }
-        else { fixtureMode = false; fixtureData = null; render(); }
-      };
+        `;
+      ending(v);
     }
+  }
+
+  /* the shared ending under the unredacted roster */
+  let cardsShown = "";
+  function ending(v) {
+    const end = document.getElementById("end"), roles = v.rolesRevealed || [];
+    PGFinish.show(end, {
+      game, score: i => roles[i] === "saboteur" ? "Saboteur" : "Loyal",
+      again: () => { PGFinish.hide(); document.getElementById("btnRestart").click(); },
+      setup: undefined
+    });
   }
 
   let lastKey = "";
   function render() {
     seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
+    const endBox = document.getElementById("end"), pv = getActiveView();
+    if (!pv || pv.phase !== "over") { PGFinish.hide(); endBox.textContent = ""; cardsShown = ""; }
     const v = getActiveView(); PGMusic.at(v, v && { secret: ["roleReveal", "vote", "mission"], reveal: ["voteResult", "missionResult"], key: v.missionNo + "." + v.rejections, tense: v.rejections >= 3 || v.missionResults.length >= 4 });
     if (!v) {
       renderSetup();
