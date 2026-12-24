@@ -19,12 +19,12 @@ test("sim.js and engine.js stay deterministic: no clocks, no Math.random, no fun
   }
 });
 
-test("a course depends only on its seed and is fair: every row can be passed by a lane change or a jump", () => {
+test("a course depends only on its seed and is fair: every row can be passed by a lane change, a jump or a slide", () => {
   assert.strictEqual(J(S.makeCourse(42)), J(S.makeCourse(42)));
   assert.notStrictEqual(J(S.makeCourse(42)), J(S.makeCourse(43)));
   for (let seed = 1; seed <= 120; seed++) {
     const c = S.makeCourse(seed * 7919), rows = {};
-    c.items.forEach((it, i) => { assert(it.b > it.a && it.lane >= 0 && it.lane <= 2, "bad item"); if (i) assert(it.a >= c.items[i - 1].a, "items sorted"); (rows[it.a] = rows[it.a] || []).push(it); });
+    c.items.forEach((it, i) => { assert(it.b > it.a && ["rock", "gap", "pillar", "beam"].includes(it.k), "bad item"); if (i) assert(it.a >= c.items[i - 1].a, "items sorted"); if (it.lane >= 0 && it.lane <= 2) (rows[it.a] = rows[it.a] || []).push(it); else assert(it.k !== "pillar" && c.sides.some(p => p.lane === it.lane && it.a > p.a + 8 && it.b < p.b - 2), "a side path holds only things to jump or slide under, clear of both ends"); });
     Object.values(rows).forEach(r => { const pillars = new Set(r.filter(x => x.k === "pillar").map(x => x.lane)); assert(pillars.size < 3, "a row of three pillars cannot be passed"); assert(r.length <= 3); });
     c.picks.forEach((p, i) => { if (i) assert(p.z >= c.picks[i - 1].z, "picks sorted"); });
   }
@@ -54,6 +54,31 @@ test("physics: a jump clears a stone and a chasm, and standing still in a lane w
     S.step(r2, c2, jump ? 3 : 0);
   }
   assert.strictEqual(r2.lives, 3, "both obstacles were jumped"); assert.strictEqual(r2.end, 1, "time ran out, not the light");
+});
+
+const clear = items => ({ items, picks: [], sides: [], zones: [] });
+test("a slide goes under a low beam and nothing else does; pressed in the air it drops you down first; a jump ends it", () => {
+  const beam = clear([{ k: "beam", lane: 1, a: 10, b: 10.8 }]);
+  const go = when => { const r = S.startRun(600); let done = false; while (r.z < 14 && !r.end) { const c = when(r, done); if (c) done = true; S.step(r, beam, c); } return r; };
+  assert.strictEqual(go((r, d) => (!d && r.z > 7.5 ? 4 : 0)).lives, 3, "slid under"); assert.strictEqual(go(() => 0).lives, 2, "ran into it"); assert.strictEqual(go((r, d) => (!d && r.z > 7.5 ? 3 : 0)).lives, 2, "a jump hits it");
+  const r = S.startRun(600), c = clear([]); S.step(r, c, 4); assert.strictEqual(r.slide, S.SLIDE - 1); S.step(r, c, 3); assert(r.slide === 0 && r.y > 0, "a jump ends the slide");
+  for (let i = 0; i < 10; i++) S.step(r, c, 0); assert(r.y > 0.8); let n = 0; S.step(r, c, 4); while (r.y > 0) { S.step(r, c, 0); n++; } assert(n < 12 && r.slide > 25, "down at once, and sliding");
+});
+
+test("side paths: entered from the outer lane only at the mouth, left again only there or at the end, and they join the outer lane", () => {
+  const c = { items: [], picks: [], zones: [], sides: [{ a: 20, b: 50, lane: 3 }] }, at = z => { const r = S.startRun(3600); r.z = z; r.lane = 2; return r; };
+  let r = at(10); S.press(r, 2, c); assert.strictEqual(r.lane, 2, "no side path yet"); r = at(22); S.press(r, 2, c); assert.strictEqual(r.lane, 3); S.press(r, 2, c); assert.strictEqual(r.lane, 3);
+  S.press(r, 1, c); assert.strictEqual(r.lane, 2, "still possible to step back"); S.press(r, 2, c); r.z = 35; S.press(r, 1, c); assert.strictEqual(r.lane, 3, "the wall is in the way");
+  while (r.z < 50) S.step(r, c, 0); S.step(r, c, 0); assert.strictEqual(r.lane, 2, "joined again"); r = at(35); S.press(r, 2, c); assert.strictEqual(r.lane, 2, "too late to step in"); r = at(22); r.lane = 0; S.press(r, 1, c); assert.strictEqual(r.lane, 0, "it is on the other side");
+  let sides = 0, inside = 0, outside = 0;
+  for (let seed = 1; seed <= 100; seed++) { const k = S.makeCourse(seed * 101); k.sides.filter(p => p.b < 800).forEach(p => { sides++; assert(p.b - p.a > 15 && p.b - p.a < 80, "length " + (p.b - p.a)); inside += k.picks.filter(q => q.lane === p.lane && q.z >= p.a && q.z <= p.b).length / (p.b - p.a); outside += k.picks.filter(q => q.lane >= 0 && q.lane < 3 && q.z >= p.a && q.z <= p.b).length / (p.b - p.a);
+    assert(!k.items.some(it => it.lane >= 0 && it.lane < 3 && ((it.a < p.a + 0.5 && it.b > p.a - 0.5) || (it.a < p.b + 3 && it.b > p.b - 0.5))), "both ends are clear"); }); }
+  assert(sides > 300, "several in a run: " + sides); assert(inside > outside * 1.2, "more embers than on the path: " + inside / sides + " against " + outside / sides);
+});
+
+test("the path runs through all four places in a minute, and the seed decides their order", () => {
+  const orders = new Set(); for (let seed = 1; seed <= 40; seed++) { const z = S.makeCourse(seed).zones; assert.strictEqual(z[0].k, "cave"); assert.strictEqual(new Set(z.slice(0, 4).map(q => q.k)).size, 4); orders.add(z.map(q => q.k).join()); }
+  assert.strictEqual(orders.size, 6); const r = S.botRun(S.makeCourse(3), "hard", mulberry(1), 3600).run; assert(r.z > S.makeCourse(3).zones[3].z + 50, "a minute reaches the fourth place");
 });
 
 test("scoring: distance + embers + lights kept (only when the run lasted to the end)", () => {
@@ -97,8 +122,8 @@ test("a lost or repeated message is harmless; a gap in the moves is refused with
 });
 
 test("nobody runs ahead of the race clock; the server stamps t and the engine clamps to it", () => {
-  const s = allReady(game(1, 60), 1);
-  const a = E.act(s, 0, { type: "tick", from: 0, upTo: 3600, log: [], t: 10000 }).state;
+  const s = allReady(game(1, 60), 1), run = play(s, 0, "hard").log;
+  const a = E.act(s, 0, { type: "tick", from: 0, upTo: 3600, log: run, t: 10000 }).state;
   assert.strictEqual(a.runs[0].f, 600 + 45, "10 s elapsed: 600 frames plus 0.75 s of slack");
   const b = E.act(s, 0, { type: "tick", from: 0, upTo: 3600, log: [], t: -3000 }).state;
   assert.strictEqual(b.runs[0].f, 0, "before the start nothing moves");

@@ -11,7 +11,9 @@ A lamplighter runs through a cave at night for one minute, three lanes wide. Dod
 
 - The cave is made from a seed the server picks when the race starts. It is the same for every runner, so the race is fair and no positions need to travel between phones.
 - You run forward by yourself, faster as time passes (7.5 m/s rising to a 14 m/s cap). You only choose a lane (left, middle, right) and when to jump.
-- **Stones** (low): jump over them. **Pillars** (tall): you must change lane. **Chasms**: jump across, or take a lane without one. Each row of the cave can be passed with a lane change or a jump.
+- **Stones** (low): jump over them. **Pillars** (tall): you must change lane. **Chasms**: jump across, or take a lane without one. **Low beams**: slide under (0.57 s; pressed in the air it drops you to the ground first), or change lane. Each row can be passed with a lane change, a jump or a slide.
+- The path runs through **four places**: the cave first, then a crystal hall, an underground river and a temple in an order the seed picks, changing about every 15 seconds (by distance, so everyone sees the same course). Each place makes its own obstacle twice as likely: stones, pillars, chasms, beams.
+- **Side paths** (`course.sides`, lane -1 on the left or 3 on the right): one lane thick with embers, with something to jump or slide under every few metres. You can step in from the outer lane in the first 7 m and must then stay until it joins again.
 - A hit or a fall costs one of your 3 lights, slows you for a moment and shields you for 1.3 s. With no light left your run ends where you stand.
 - **Embers** are worth 4 points each; the floating ones over stones and chasms need a jump. **Oil** adds a light (or 3 embers if you are already at 3).
 - Score = metres run + 4 per ember + 60 per light still burning when time is up (only if you were still running at the end). Equal scores share a place.
@@ -37,12 +39,12 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 
 - Setup (pass-the-phone): 1 to 6 runners with names, run length, How to play
 - "Pass the phone to <name>" gate, then a 3-2-1-Go countdown over the cave
-- The run: canvas cave in perspective (3 lanes, parallax cave walls, stones, pillars, chasms, embers, oil), HUD with score, embers, 3 lanterns and a time bar, controls (swipe or tap, three big buttons), the lantern light shrinks as lights go out
+- The run: canvas cave in perspective (3 lanes, parallax cave walls, stones, pillars, chasms, embers, oil), HUD with score, embers, 3 lanterns and a time bar, controls (swipe or tap, four big buttons), the lantern light shrinks as lights go out
 - Between runners: that runner's score and the pass screen
 - Final standings
 - Room only: "Getting ready" list while phones load, the live standings strip during the run, "Waiting for the others" after your run ends, then the same final standings
 
-Controls: swipe left or right (or the arrow buttons) to change lane; tap, swipe up, or the JUMP button to jump; keyboard arrows and space. Touch targets are at least 44 px (the pad buttons are 64 px high). `prefers-reduced-motion` switches off shake, sparks, bobbing and lane easing. Sound is off until the player switches it on.
+Controls: swipe left or right (or the arrow buttons) to change lane; tap, swipe up, or the JUMP button to jump; swipe down or the SLIDE button to slide; keyboard arrows and space. Touch targets are at least 44 px (the pad buttons are at least 52 px high). `prefers-reduced-motion` switches off shake, sparks, bobbing and lane easing. Sound is off until the player switches it on.
 
 ## Engine contract
 
@@ -68,7 +70,7 @@ Phases: ready → running → over. There is no `turn` key on purpose: everyone 
 Actions accepted by `act(state, p, action)`:
 
 - `{ type:'ready' }` the page has loaded (room pages send it by themselves)
-- `{ type:'tick', from, upTo, log }` progress: `log` is the list of `[frame, code]` inputs (1 left, 2 right, 3 jump) from frame `from` up to frame `upTo`. The engine replays them through `sim.js`; a phone never sends a score.
+- `{ type:'tick', from, upTo, log }` progress: `log` is the list of `[frame, code]` inputs (1 left, 2 right, 3 jump, 4 slide) from frame `from` up to frame `upTo`. The engine replays them through `sim.js`; a phone never sends a score.
 - `{ type:'end' }` only the server's race clock (seat `null`) may send it
 
 Events: `started`, `progress {seat}`, `finished {seat, score, dnf}`, `over`.
