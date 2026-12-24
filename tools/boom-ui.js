@@ -29,7 +29,7 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
       if (await p.locator('#results:not([hidden])').count()) break;
       if (await p.locator('#gate:not([hidden])').count()) {
         await p.click('#btnGo'); await p.waitForSelector('#ctlAim:not([hidden])');
-        if (!shot) { shot = true; await noSide(p, 'aim'); await bigTargets(p, 'aim'); await p.keyboard.press('ArrowRight'); await p.screenshot({ path: SP + '/boom_' + mode + '_aim.png' }); }
+        if (!shot) { shot = true; await noSide(p, 'aim'); await bigTargets(p, 'aim'); await p.keyboard.press('ArrowRight'); assert.strictEqual(await p.locator('#segW button').count(), 5); { const x0 = await p.evaluate(() => __boom.sel.drive), b = await p.locator('#drR').boundingBox(); await p.mouse.move(b.x + 20, b.y + 20); await p.mouse.down(); await sleep(260); await p.mouse.up(); const l = await p.evaluate(() => __boom.sel.drive); if (l === x0) { await p.locator('#drL').dispatchEvent('pointerdown'); await p.locator('#drL').dispatchEvent('pointerup'); } assert(await p.evaluate(() => __boom.sel.drive) !== x0, 'the tank can drive'); } await p.setViewportSize({ width: 360, height: 740 }); await sleep(150); await noSide(p, 'aim at 360'); await bigTargets(p, 'aim at 360'); await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: SP + '/boom_' + mode + '_aim.png' }); }
         await aimAndFire(p, shots++);
         if (shots === 2 && mode === 'turns') { await p.waitForFunction(() => __boom.animating, null, { timeout: 4000 }); await p.screenshot({ path: SP + '/boom_flight.png' }); }
       } else await sleep(100);

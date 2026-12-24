@@ -66,18 +66,18 @@ t("a shell that leaves the side of the field is a miss with no impact", () => {
 console.log("engine");
 const E = require("./engine.js"), Series = require("../../server/series.js");
 const deepFreeze = o => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(deepFreeze); } return o; };
-const F = (angle, power, weapon) => ({ type: "fire", angle, power, weapon: weapon || "shell" });
-const fresh = (n, seed, mode) => E.newGame({ players: n, names: [], options: mode ? { mode } : {} }, mulberry(seed || 1));
+const F = (angle, power, weapon, drive) => { const a = { type: "fire", angle, power, weapon: weapon || "shell" }; if (drive) a.drive = drive; return a; };
+const fresh = (n, seed, mode, land) => E.newGame({ players: n, names: [], options: mode ? { mode } : {}, land }, mulberry(seed || 1));
 function playOut(s, choose) { for (let i = 0; i < 600 && !E.isOver(s); i++) { const w = E.waitingOn(s); assert(w.length, "stuck"); s = E.act(s, w[0], choose(s, w[0])).state; } assert(E.isOver(s), "did not finish"); return s; }
 const playAuto = s => playOut(s, (st, p) => E.autoplay(st, p));
-const playRandom = (s, rng) => playOut(s, (st, p) => F(Math.floor(rng() * 181), 10 + Math.floor(rng() * 91), st.tanks[p].boulders > 0 && rng() < 0.3 ? "boulder" : "shell"));
+const playRandom = (s, rng) => playOut(s, (st, p) => F(Math.floor(rng() * 181), 10 + Math.floor(rng() * 91), (() => { const h = Sim.LIMITED.filter(w => st.tanks[p].ammo[w] > 0); return h.length && rng() < 0.4 ? h[Math.floor(rng() * h.length)] : "shell"; })(), Math.floor(rng() * 21) - 10));
 const withTank = (s, i, patch) => { s = JSON.parse(J(s)); Object.assign(s.tanks[i], patch); return s; };
 
 t("interface and options", () => {
   assert.strictEqual(E.id, "boomhill"); assert.strictEqual(E.minPlayers, 2); assert.strictEqual(E.maxPlayers, 8); assert.deepStrictEqual(E.onlineOptions, ["mode"]);
   ["newGame", "view", "actions", "act", "isOver", "waitingOn", "autoplay", "ranking"].forEach(k => assert.strictEqual(typeof E[k], "function", k));
   assert.strictEqual(fresh(3).mode, "turns"); assert.strictEqual(fresh(3, 1, "volley").mode, "volley"); assert.strictEqual(E.newGame({ players: 3, options: { mode: "dance" } }, mulberry(1)).mode, "turns");
-  const s = fresh(4); assert(s.tanks.every(t => t.hp === 100 && t.alive && t.boulders === 3)); assert.strictEqual(J(JSON.parse(J(s))), J(s));
+  const s = fresh(4); assert(s.tanks.every(t => t.hp === 100 && t.alive && t.ammo.boulder === 3 && t.ammo.split === 1 && t.ammo.digger === 1 && t.ammo.bounce === 1)); assert.strictEqual(J(JSON.parse(J(s))), J(s));
 });
 t("turns: only the tank whose turn it is may fire, and the turn passes on", () => {
   let s = fresh(3, 2); assert.deepStrictEqual(E.waitingOn(s), [0]); assert.throws(() => E.act(s, 1, F(45, 60)), /not your turn/i);
@@ -94,21 +94,21 @@ t("turns: a destroyed tank is skipped, cannot fire, and its death is recorded", 
 });
 t("volley: aims are hidden until the last tank fires, then everything resolves together", () => {
   let s = fresh(3, 4, "volley"); assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2]); s = E.act(s, 1, F(70, 80, "boulder")).state;
-  assert.deepStrictEqual(E.view(s, 1).mine, { angle: 70, power: 80, weapon: "boulder" });
+  assert.deepStrictEqual(E.view(s, 1).mine, { angle: 70, power: 80, weapon: "boulder", drive: 0 });
   for (const who of [0, 2, null]) { const v = E.view(s, who); assert(!v.mine); const txt = J(v); assert(!txt.includes('"power"') && !txt.includes('"angle"'), "aim leaked to " + who); assert.deepStrictEqual(v.planned, [false, true, false]); assert(!("turn" in v)); }
   s = E.act(s, 0, F(60, 70)).state; const r = E.act(s, 2, F(120, 70)); s = r.state;
-  assert.strictEqual(s.last.shots.length, 3); assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2]); assert.strictEqual(E.view(s, 0).step, 1); assert.strictEqual(s.tanks[1].boulders, 2);
+  assert.strictEqual(s.last.shots.length, 3); assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2]); assert.strictEqual(E.view(s, 0).step, 1); assert.strictEqual(s.tanks[1].ammo.boulder, 2);
 });
 t("validation: bad angle, power, weapon, empty boulder rack, wrong type, twice in a volley, wrong seat", () => {
-  const s = deepFreeze(fresh(3, 2)), bad = [F(181, 50), F(-1, 50), F(45.5, 50), F(45, 9), F(45, 101), F(45, "50"), F(45, 50, "nuke"), { type: "plan" }, null, { type: "fire", angle: 45, power: 50 }];
+  const s = deepFreeze(fresh(3, 2)), bad = [F(181, 50), F(-1, 50), F(45.5, 50), F(45, 9), F(45, 101), F(45, "50"), F(45, 50, "nuke"), F(45, 50, "shell", 11), F(45, 50, "shell", 1.5), { type: "plan" }, null, { type: "fire", angle: 45, power: 50 }];
   for (const a of bad) assert.throws(() => E.act(s, 0, a), e => e instanceof Error && e.message.length > 8, J(a));
   assert.throws(() => E.act(s, 9, F(45, 50)), /seat/); assert.throws(() => E.act(s, -1, F(45, 50)), /seat/);
-  const empty = deepFreeze(withTank(fresh(3, 2), 0, { boulders: 0 })); assert.throws(() => E.act(empty, 0, F(45, 50, "boulder")), /boulder/i);
+  const empty = deepFreeze(withTank(fresh(3, 2), 0, { ammo: { boulder: 0, split: 0, digger: 0, bounce: 0 } })); assert.throws(() => E.act(empty, 0, F(45, 50, "boulder")), /boulder/i);
   const v = deepFreeze(E.act(fresh(3, 2, "volley"), 0, F(45, 50)).state); assert.throws(() => E.act(v, 0, F(46, 50)), /already/i);
 });
 t("boulders run out after three, shells never do", () => {
   let s = fresh(2, 5); s = withTank(s, 0, { hp: 100 }); for (let i = 0; i < 3; i++) { s = E.act(s, 0, F(45, 60, "boulder")).state; s = E.act(s, 1, F(135, 60)).state; if (E.isOver(s)) break; }
-  if (!E.isOver(s)) { assert.strictEqual(s.tanks[0].boulders, 0); assert.throws(() => E.act(s, 0, F(45, 60, "boulder")), /boulder/i); assert(E.act(s, 0, F(45, 60)).state); }
+  if (!E.isOver(s)) { assert.strictEqual(s.tanks[0].ammo.boulder, 0); assert.throws(() => E.act(s, 0, F(45, 60, "boulder")), /boulder/i); assert(E.act(s, 0, F(45, 60)).state); }
 });
 t("autoplay is a legal move for whoever is waited on, and autoplay alone finishes games in both modes", () => {
   for (const mode of ["turns", "volley"]) for (let n = 2; n <= 8; n += 2) { const s = playAuto(fresh(n, n, mode)); assert(E.isOver(s)); assert(Series.validRanking(E.ranking(s), n)); }
@@ -138,9 +138,44 @@ t("act never mutates the state it is given, and the same seed plays the same gam
 });
 t("view is plain JSON, shows the wind and terrain, never future winds, and ranks when over", () => {
   const s = playRandom(fresh(3, 2), mulberry(2));
-  for (const who of [null, 0, 1, 2]) { const v = E.view(s, who); assert.strictEqual(J(JSON.parse(J(v))), J(v)); assert(!J(v).includes("winds")); assert.strictEqual(v.terrain.length, 160); }
+  for (const who of [null, 0, 1, 2]) { const v = E.view(s, who); assert.strictEqual(J(JSON.parse(J(v))), J(v)); assert(!J(v).includes("winds") && !J(v).includes("drops")); assert.strictEqual(v.terrain.length, 160); }
   assert(E.view(s, null).ranking); assert(!("turn" in E.view(s, null)));
-  const f = E.view(fresh(3, 2), 0); assert(Number.isInteger(f.wind) && Math.abs(f.wind) <= 5 && f.tanks.length === 3 && f.tanks[0].y >= 20);
+  const f = E.view(fresh(3, 2), 0); assert(Number.isInteger(f.wind) && Math.abs(f.wind) <= 5 && f.tanks.length === 3 && f.tanks[0].y >= 5);
+});
+t("landscapes: five kinds, all in range, tanks start dry and apart, and the seed picks", () => {
+  const seen = {};
+  for (let seed = 1; seed <= 60; seed++) { const s = fresh(8, seed); seen[s.kind] = 1; assert(s.terrain.every(h => Number.isInteger(h) && h >= 5 && h <= 95)); s.hi.forEach((h, x) => assert(h === 0 ? s.lo[x] === 0 : h - s.lo[x] >= 5 && h < 95)); const v = E.view(s, 0); assert(v.tanks.every(q => !q.wet)); const xs = s.tanks.map(q => q.x).sort((a, b) => a - b); for (let i = 1; i < 8; i++) assert(xs[i] - xs[i - 1] >= 8, s.kind + " " + xs); s.tanks.forEach(q => assert.strictEqual(q.y, s.hi[q.x] || s.terrain[q.x])); }
+  assert.deepStrictEqual(Object.keys(seen).sort(), Sim.KINDS.slice().sort());
+});
+t("a bridge can be shot away: a tank on it drops into the canyon, and a cut piece falls", () => {
+  const s = fresh(3, 5, "turns", "canyon"), mid = 80; assert(s.hi[mid] > 40 && s.terrain[mid] < 25);
+  const tk = [Object.assign(tank(20), { y: s.terrain[20] }), Object.assign(tank(mid), { y: s.hi[mid] })]; let hit = null;
+  for (let p = 40; p <= 100 && !hit; p++) for (let a = 30; a <= 75 && !hit; a++) { const r = Sim.volley(s.terrain, tk, [{ seat: 0, angle: a, power: p, weapon: "boulder" }], 0, s); if (r.damage[1] > 40) hit = r; }
+  assert(hit, "the bridge can be hit"); assert.strictEqual(hit.hi[mid], 0, "a hole in the bridge"); assert.strictEqual(hit.ys[1], hit.terrain[mid]); assert(hit.hi[s.ends[0]] > 0, "the end still stands");
+});
+t("a crater beside the lake fills with water, and a tank under water loses 10 every time it fires", () => {
+  const s = fresh(2, 3, "turns", "lake"), w0 = Sim.flood(s.terrain, s.water, s.lake); assert(w0[60] && w0[100] && !w0[80] && !w0[30]);
+  const g = s.terrain.slice(); for (let x = 40; x < 56; x++) g[x] = Math.min(g[x], 25); const w1 = Sim.flood(g, s.water, s.lake); assert(w1[45], "the hole beside the lake is flooded"); const h = s.terrain.slice(); for (let x = 20; x < 30; x++) h[x] = 20; assert(!Sim.flood(h, s.water, s.lake)[25], "a hole on its own stays dry");
+  let q = withTank(s, 0, { x: 60, y: s.terrain[60] }); assert(E.view(q, 0).tanks[0].wet); q = E.act(q, 0, F(90, 10)).state; assert.deepStrictEqual(q.last.soaked, [{ seat: 0, dmg: 10 }]);
+});
+t("driving: up to ten columns, not up a cliff, not into another tank, over the bridge, and the shot starts from there", () => {
+  const land = { g: flat(), hi: Array(160).fill(0), lo: Array(160).fill(0) }; let p = Sim.drive(land, 50, 40, 10, []); assert.deepStrictEqual(p[p.length - 1], [60, 40]); p = Sim.drive(land, 50, 40, -10, [[36, 40]]); assert.strictEqual(p[p.length - 1][0], 45);
+  land.g[55] = 60; p = Sim.drive(land, 50, 40, 10, []); assert.strictEqual(p[p.length - 1][0], 54); land.g[55] = 10; p = Sim.drive(land, 50, 40, 5, []); assert.deepStrictEqual(p[p.length - 1], [55, 10]);
+  const c = fresh(2, 5, "turns", "canyon"), e = c.ends[0]; p = Sim.drive({ g: c.terrain, hi: c.hi, lo: c.lo }, e - 4, c.terrain[e - 4], 10, []); assert.strictEqual(p[p.length - 1][0], e + 6); assert.strictEqual(p[p.length - 1][1], c.hi[e + 6], "it drives onto the bridge");
+  let s = fresh(2, 2, "turns", "lake"); const x = s.tanks[0].x, dir = x < 80 ? -4 : 4; s = E.act(s, 0, F(90, 30, "shell", dir)).state; assert.strictEqual(s.tanks[0].x, x + dir); assert.strictEqual(s.last.drives[0].seat, 0); assert.strictEqual(s.last.shots[0].path[0][0], x + dir);
+});
+t("the special weapons: a splitting shell opens into three, a digger goes off inside the hill, a bouncing bomb skips twice", () => {
+  const T = flat(), tk = [tank(20), tank(150)], go = (w, a, p) => Sim.volley(T, tk, [{ seat: 0, angle: a, power: p, weapon: w }], 0);
+  const sp = go("split", 45, 80); assert.strictEqual(sp.shots.length, 4); assert.strictEqual(sp.shots[0].impact, null); assert(sp.shots[0].burst); const xs = sp.shots.slice(1).map(q => q.impact[0]); assert(xs[0] < xs[1] - 5 && xs[1] < xs[2] - 5, xs.join()); sp.shots.slice(1).forEach(q => { assert(q.kid && q.start === sp.shots[0].path.length - 1); });
+  const di = go("digger", 60, 80), sh = go("shell", 60, 80); assert(di.shots[0].impact[1] < 34, "deep: " + di.shots[0].impact[1]); assert(sh.shots[0].impact[1] >= 38); assert(di.shots[0].drill > 3);
+  const bo = go("bounce", 45, 60), s2 = go("shell", 45, 60); assert.strictEqual(bo.shots[0].marks.length, 2); assert(bo.shots[0].impact[0] > s2.shots[0].impact[0] + 15, "it lands farther on");
+});
+t("supply crates: one every other round, opened by driving to it or by shooting it", () => {
+  let s = fresh(2, 4, "volley", "hills"); const far = st => { for (const i of [0, 1]) st = E.act(st, i, F(st.tanks[i].x < 80 ? 180 : 0, 10)).state; return st; }; s.tanks.forEach(q => { q.hp = 100; });
+  s = far(s); assert.strictEqual(s.crates.length, 0); if (!E.isOver(s)) s = far(s); if (E.isOver(s)) return; assert.strictEqual(s.crates.length, 1); assert(s.last.drop); assert.deepStrictEqual(Object.keys(E.view(s, 0).crates[0]), ["x", "y"], "what is in a crate is a surprise"); assert(!J(E.view(s, 0).last.crates).includes("loot"));
+  const c = s.crates[0]; let q = JSON.parse(J(s)); q.crates[0].loot = "digger"; q.terrain = flat(); q.crates[0].x = 80; q.crates[0].y = 40; q.tanks[0].x = 70; q.tanks[1].x = 150; q.tanks.forEach(k => { k.y = 40; k.hp = 100; });
+  let d = E.act(q, 0, F(90, 30, "shell", 6)).state; d = E.act(d, 1, F(0, 10)).state; assert.strictEqual(d.tanks[0].ammo.digger, 2); assert.strictEqual(d.last.opened[0].how, "drive");
+  q.crates[0].loot = "repair"; q.tanks[1].hp = 50; let found = null; for (let p = 30; p <= 100 && !found; p++) { let e = E.act(q, 0, F(180, 10)).state; e = E.act(e, 1, F(130, p)).state; if (e.last.opened.some(o => o.how === "shot" && o.seat === 1)) found = e; } assert(found, "a shell opens the crate for the tank that fired it"); assert(found.tanks[1].hp >= 70); void c;
 });
 t("every bot level fires legal shots in both modes", () => {
   assert.deepStrictEqual(E.botLevels, ["easy", "medium", "hard"]);

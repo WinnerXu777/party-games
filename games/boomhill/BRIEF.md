@@ -9,8 +9,11 @@ Little tanks on a hill. Pick an angle and power, fire, and watch the ground chan
 
 ## Rules (what the engine and the simulation implement)
 
-- The hill is 160 columns wide with integer ground heights from 20 to 80, made from the seed. Tanks start spread along the hill (which seat gets which spot is shuffled by the seed). A tank always sits on the ground at its column, so craters under it lower it. Everyone has 100 hit points.
-- **Firing:** whole-degree angle from 0 to 180 (0 right, 90 up, 180 left), power 10 to 100, and a weapon: the **shell** (crater radius 9, up to 45 damage, unlimited) or the **boulder** (radius 15, up to 70 damage, 3 per tank per game).
+- The field is 160 columns wide with whole ground heights, made from the seed. The seed also picks one of five **landscapes**: dusk hills, twin peaks, a canyon with a bridge, floating islands, and a lake. Bridges and islands are a second layer (`hi`, `lo`): a tank stands on it, a shot can cut it, and a piece of bridge that is no longer joined to a side falls. Tanks start spread along the hill (which seat gets which spot is shuffled by the seed). A tank always sits on the ground at its column, so craters under it lower it. Everyone has 100 hit points.
+- **Driving:** before it fires a tank may drive up to 10 columns (`drive`, -10 to 10). A step up of more than 3, another tank within 9 columns or the edge stops it. In Volley mode the tanks drive in seat order, then all shells fly.
+- **Water:** in the lake landscape every column below the water line that is joined to the lake is under water, so craters beside it fill up. A tank under water loses 10 each time it fires.
+- **Supply crates:** every other round one comes down on a parachute (at most 3 on the field). Drive to within 5 columns of it, or hit it, to get one more of a limited weapon or 25 health. What is inside is not in the view.
+- **Firing:** whole-degree angle from 0 to 180 (0 right, 90 up, 180 left), power 10 to 100, and a weapon: the **shell** (crater radius 9, up to 45 damage, unlimited) the **boulder** (radius 15, up to 70 damage, 3 per tank per game), or one of three special weapons, one each at the start: the **splitter** (`split`) opens into three small shells at the top of its flight (radius 7, up to 34 each), the **digger** drills on through the ground for 16 steps and goes off inside or under a tank (radius 12, up to 60), the **bouncer** (`bounce`) skips off the ground twice before it goes off (radius 10, up to 55).
 - **Flight:** the shell leaves the barrel 5 above the tank at speed 0.023 times the power, gravity pulls it down, and the public **wind** (-5 to 5) pushes it sideways all the way. It explodes when it touches the ground or a tank (the shooter's own tank only after 10 steps), and is a miss if it leaves the sides or the bottom.
 - **Explosion:** every tank within the blast radius plus 4 takes damage that falls off with distance (a direct hit is nearly the maximum, and shooting yourself hurts). Then the ground loses the part of each column inside the blast circle.
 - **Turns:** alive tanks fire in seat order, one shot each turn; the wind changes after every shot. **Volley:** all alive tanks aim in secret and fire; when the last has fired, every shell flies at the same time (craters change the ground for later shells in the same volley), then the wind changes.
@@ -18,7 +21,7 @@ Little tanks on a hill. Pick an angle and power, fire, and watch the ground chan
 
 ## Theme: Dusk diorama
 
-A toy battlefield at sunset: layered paper hills in purple and green, a peach sky, chunky stencil lettering, little tanks in bright colours.
+Each landscape has its own sky and soil (`lands.js`). A toy battlefield at sunset: layered paper hills in purple and green, a peach sky, chunky stencil lettering, little tanks in bright colours.
 
 | | |
 |---|---|
@@ -34,7 +37,7 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 ## Screens
 
 - Setup (pass-the-phone): 2 to 8 players with names, Turns or Volley, How to play
-- "Pass the phone to <name>" gate, then the aim screen: the hill with every tank, the wind, an angle slider, a power slider, the weapon, Fire (dragging on the canvas also aims)
+- "Pass the phone to <name>" gate, then the aim screen: the hill with every tank, the wind, an angle slider, a power slider, the five weapons with what is left of each, two Drive buttons, Fire (dragging on the canvas also aims)
 - The shot: shells fly along their paths, explosions flash, damage numbers pop, the ground then changes
 - Final standings
 - Room: a waiting line ("Waiting for Bo to fire", "Locked in") and a spectator view for destroyed tanks
@@ -49,17 +52,19 @@ Config passed to `newGame`: `{ players: 2..8, names, options: { mode: 'turns' | 
 
 ```
 { phase, mode, step, cap, me, names, w: 160, terrain: [160 ints],
-  tanks: [{ seat, x, y, hp, alive, boulders }],       // y is the ground height under the tank
+  kind, hi: [160 ints], lo: [160 ints], ends, water, lake, crates: [{ x, y }],       // hi/lo: top and underside of a bridge or island, 0 where there is none
+  tanks: [{ seat, x, y, hp, alive, wet, ammo: { boulder, split, digger, bounce } }],       // y is the height the tank stands at
   wind,                                               // -5..5, this shot's wind
   turn,                                               // Turns mode only: whose turn it is
-  planned: [bool], mine: { angle, power, weapon } | null,   // Volley mode: who has fired, and your own aim
-  last?: { n, wind, before: [160 ints], shots: [{ seat, weapon, angle, power, path: [[x, y]], impact: [x, y] | null, radius, hits: [{ seat, dmg }] }] },
+  planned: [bool], mine: { angle, power, weapon, drive } | null,   // Volley mode: who has fired, and your own aim
+  last?: { n, wind, before, beforeHi, beforeLo, crates, drives: [{ seat, path }], from: [[x, y]] (tanks when they fire), opened: [{ seat, x, y, loot, how }], soaked: [{ seat, dmg }], drop?: { x, y },
+    shots: [{ seat, weapon, angle, power, start, path: [[x, y]], impact: [x, y] | null, radius, hits: [{ seat, dmg }], kid?, burst?, drill?, marks? }] },
   winner?, ranking? }
 ```
 
 `last.n` goes up by one for every shot (Turns) or volley; a page animates `last` when `n` changes, drawing `before` while shells fly and `terrain` afterwards. `y` is measured upward from the bottom of the field.
 
-Actions: `{ type: 'fire', angle: 0..180, power: 10..100, weapon: 'shell' | 'boulder' }`. Events: `locked {seat}` (Volley), `shots {n, wind, shots}`, `over {winner}`.
+Actions: `{ type: 'fire', angle: 0..180, power: 10..100, weapon: 'shell' | 'boulder' | 'split' | 'digger' | 'bounce', drive?: -10..10 }`. Events: `locked {seat}` (Volley), `shots {n, wind, shots}`, `crate {seat, loot}`, `over {winner}`.
 
 Hidden information: every aim in Volley mode until the volley is fired; future winds.
 
