@@ -5,7 +5,7 @@
 "use strict";
 
 const clone = o => JSON.parse(JSON.stringify(o)), rnd = rng => (rng || Math.random)();
-const DECOYS = { none: [0, 0], few: [0, 1], normal: [1, 2], lots: [2, 3] }, LOOKS = [["#FFB800", "WAIT!"], ["#FF2E63", "FAKE!"], ["#B388FF", "NOT YET!"], ["#FFB800", "GOTCHA!"], ["#FF2E63", "STEADY..."]];
+const DECOYS = { none: [0, 0], few: [0, 1], normal: [1, 2], lots: [2, 3] }, LOOKS = [["#FFB800", "WAIT!"], ["#FF2E63", "FAKE!"], ["#B388FF", "NOT YET!"], ["#FFB800", "GOTCHA!"], ["#FF2E63", "STEADY..."], ["#C6FF1A", "ALMOST!"], ["#00E5C8", "NOPE!"]];
 const MIN_FIRST = 700, GAP = 500, TAIL = 600, SIGNAL_MIN = 2200, SIGNAL_MAX = 6500, MAX_REACTION = 5000;
 
 function newGame(config, rng) {

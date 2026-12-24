@@ -472,11 +472,22 @@ const ASSET_BASE = "../../assets/generated/";
     const c = center(p), d = document.createElement("div"); d.className = "puff";
     d.style.left = c.x - S * .2 + "px"; d.style.top = c.y - S * .2 + "px"; $("#board").appendChild(d); setTimeout(() => d.remove(), 650);
   }
+  // the camera: lean in on the camel that is about to run, then pull back
+  function zoomTo(e) {
+    const b = $("#board");
+    if (!e || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+    b.parentElement.style.overflow = "hidden";
+    b.style.transition = "transform .35s ease";
+    b.style.transformOrigin = `${e._x + e.offsetWidth / 2}px ${e._y + e.offsetHeight / 2}px`;
+    b.style.transform = "scale(1.45)";
+    return () => { b.style.transform = ""; setTimeout(() => { b.parentElement.style.overflow = ""; }, 400); };
+  }
   async function animateMove(ev) {
     const target = {};
     ev.cells.forEach((st, c) => st.forEach((cam, l) => target[cam] = {c, l}));
     const stack = ev.stack, n = ev.path.length, lv0 = stack.map(i => camEls[i]._lvl || 0);
     stack.forEach(i => camEls[i].classList.add("running"));
+    const unzoom = zoomTo(camEls[stack[0]]);
     if (ev.reason === "roll") sfx.grunt();
     for (let j = 0; j < n; j++) {
       const last = j === n - 1, cell = ev.path[j];
@@ -489,6 +500,7 @@ const ASSET_BASE = "../../assets/generated/";
       sfx.hoof(j);
     }
     stack.forEach(i => camEls[i].classList.remove("running"));
+    unzoom();
     await Promise.all(camEls.map((e, i) => {                       // camels that got pushed up or down glide into place
       if (stack.includes(i)) return null;
       const t = target[i]; return t ? glideTo(e, slot(t.c, t.l), heading(i, t.c), T(220)) : null;

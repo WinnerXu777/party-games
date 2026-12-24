@@ -411,6 +411,7 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .001ms !important; transition-duration: .001ms !important;
 }
+.twist { margin: 8px 0; padding: 8px 10px; border: 1.5px dashed currentColor; border-radius: 10px; font-size: 13.5px; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -827,6 +828,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (prevBtn) prevBtn.onclick = () => loadFixture("turn");
   }
 
+  const TWIST_TEXT = {
+    blind: ["Blind round", "The dial is hidden from the start."],
+    backwards: ["Backwards round", "It counts down. Stop it on zero."],
+    double: ["Double speed", "The dial runs twice as fast. Stop on the dial's time."],
+    split: ["Two targets", "Tap once at the first time, then stop at the target."]
+  };
+  const twistHtml = v => TWIST_TEXT[v.twist]
+    ? `<p class="twist"><strong>${TWIST_TEXT[v.twist][0]}${v.twist === "split" ? " · first " + fmtSec(v.splitMs) : ""}</strong><br>${TWIST_TEXT[v.twist][1]}</p>` : "";
+
   function renderView(v) {
     const pCount = (v.scores || names).length;
     const pname = i => (game ? game.names[i] : names[i]) || ("Player " + (i + 1));
@@ -837,7 +847,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       resetStopwatch();
       const active = v.turn || 0;
       $app.innerHTML = `
-        <div class="card center">
+        <div class="card center pass-full">
           <div class="small swiss muted">Pass the Phone To</div>
           <h2 style="font-size:32px;margin:4px 0 12px">${esc(pname(active))}</h2>
           <div class="target-box">
@@ -847,6 +857,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>
             <div class="target-num">${fmtSec(v.targetMs)}</div>
           </div>
+          ${twistHtml(v)}
           <div class="roster">
             ${Array.from({ length: pCount }, (_, i) => `
               <span class="r-chip ${i === active ? "active" : (v.done && v.done[i]) ? "done" : ""}">
@@ -869,7 +880,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (v.phase === "turn") {
       const active = v.turn || 0;
       const targetMs = v.targetMs || 7000;
-      const fadeMs = v.fadeAfterMs || 2000;
+      const fadeMs = v.twist === "blind" ? 0 : v.fadeAfterMs || 2000;
+      const rate = v.twist === "double" ? 2 : 1;                                       // dial milliseconds per real millisecond
+      const face = ms => (v.twist === "backwards" ? targetMs - ms : ms);
+      let firstMs = null;
 
       $app.innerHTML = `
         <div class="card center">
@@ -881,6 +895,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="target-num">${fmtSec(targetMs)}</div>
           </div>
 
+          ${twistHtml(v)}
           <div class="chrono-wrap" id="swWrap">
             <div class="dial-sun"></div>
             ${chronoSvg(targetMs)}
@@ -905,9 +920,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       // the hand and readout sink behind fog on the glass over the last 0.6 s before the fade
       function updateDial(elapsedMs, forceVisible) {
-        const deg = ((elapsedMs / 1000) % 60) * 6;
+        const shownMs = face(elapsedMs);
+        const deg = ((shownMs / 1000) % 60) * 6;
         $hand.setAttribute("transform", `rotate(${deg.toFixed(2)} 120 120)`);
-        $read.textContent = fmtSec(elapsedMs);
+        $read.textContent = (shownMs < 0 ? "-" : "") + fmtSec(Math.abs(shownMs));
         let fog = 0;
         if (!forceVisible) fog = elapsedMs >= fadeMs ? 1 : Math.max(0, 1 - (fadeMs - elapsedMs) / 600);
         $wrap.style.setProperty("--fog", fog.toFixed(3));
@@ -916,7 +932,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       function tickLoop(now) {
         if (swState !== "running") return;
-        swElapsedMs = now - swStartPerf;
+        swElapsedMs = (now - swStartPerf) * rate;
         const tenth = Math.floor(swElapsedMs / 100);
         if (tenth > lastTenth && swElapsedMs < fadeMs) {
           lastTenth = tenth;
@@ -935,15 +951,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           lastTenth = -1;
           $wrap.classList.remove("clearing");
           $resArea.innerHTML = "";
-          $pusher.textContent = "STOP CLOCK";
+          $pusher.textContent = v.twist === "split" ? "MARK FIRST TIME" : "STOP CLOCK";
           $pusher.classList.add("stop-mode");
           swRaf = requestAnimationFrame(tickLoop);
+        } else if (swState === "running" && v.twist === "split" && firstMs == null) {
+          firstMs = Math.max(10, Math.round((performance.now() - swStartPerf) * rate));
+          sfx.pusher(); press(); KIT.buzz(10);
+          $pusher.textContent = "STOP CLOCK";
         } else if (swState === "running") {
           swState = "stopped";
           if (swRaf) cancelAnimationFrame(swRaf);
-          swElapsedMs = Math.max(10, Math.round(performance.now() - swStartPerf));
+          swElapsedMs = Math.max(10, Math.round((performance.now() - swStartPerf) * rate));
           const delta = swElapsedMs - targetMs;
-          const absDelta = Math.abs(delta);
+          const absDelta = Math.abs(delta) + (v.twist === "split" ? Math.abs(firstMs - v.splitMs) : 0);
           const bull = absDelta <= 100;
           press(); KIT.buzz(10);
           if (bull) { sfx.stop(); setTimeout(sfx.bullseye, 120); } else sfx.stop();
@@ -969,6 +989,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           const retryBtn = document.getElementById("btnRetryLocal");
           if (retryBtn) retryBtn.onclick = () => {
             resetStopwatch();
+            firstMs = null;
             updateDial(0, true);
             document.getElementById("swMarks").innerHTML = "";
             $resArea.innerHTML = "";
@@ -976,7 +997,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             $pusher.textContent = "START CLOCK";
             $pusher.classList.remove("stop-mode");
           };
-          document.getElementById("btnLockTime").onclick = () => doAct(active, { type: "stop", elapsedMs: swElapsedMs });
+          document.getElementById("btnLockTime").onclick = () => doAct(active, { type: "stop", elapsedMs: swElapsedMs, firstMs });
         }
       };
       return;

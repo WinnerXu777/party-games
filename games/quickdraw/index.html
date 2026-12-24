@@ -360,6 +360,8 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .001ms !important; transition-duration: .001ms !important;
 }
+/* The pads fill the screen: the phone lies flat in the middle of the table. */
+.arena { min-height: max(480px, calc(100dvh - 92px)); }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -389,7 +391,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ul>
       <li><strong>Set the Phone Flat:</strong> Put the phone in the middle of the table so each player can reach their corner pad.</li>
       <li><strong>Arm the Laser:</strong> Tap <strong>ARM LASER</strong> in the center. Watch closely!</li>
-      <li><strong>Ignore Decoys:</strong> Amber, pink, or violet fake-out flashes will try to bait you. Do <em>not</em> tap on decoys!</li>
+      <li><strong>Ignore Decoys:</strong> Amber, pink, violet and nearly-green fake-out flashes will try to bait you. Do <em>not</em> tap on decoys!</li>
       <li><strong>Strike on TRUE GREEN:</strong> The instant the center laser flashes <strong>EMERALD GREEN</strong>, tap your corner pad first to score <strong>+1</strong>!</li>
       <li><strong>False Start:</strong> Tap before green and you lose <strong>1 point</strong>. First to the target score wins!</li>
     </ul>
@@ -403,7 +405,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" data-close="settingsSheet">Close</button>
     </div>
     <div class="set-row">
-      <div><strong>Laser SFX</strong><div class="small muted">Charge hum, decoy blips &amp; green laser burst</div></div>
+      <div><strong>Laser SFX</strong><div class="small muted">Charge hum, fake signals &amp; green laser burst</div></div>
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
@@ -482,6 +484,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const sfx = {
     arm: () => beep(220, 480, 0.22, "triangle", 0.15),
     decoy: () => beep(640, 380, 0.12, "square", 0.12),
+    fakeGreen: () => { beep(830, 1480, 0.12, "sine", 0.22); },
     green: () => { beep(880, 1760, 0.14, "sine", 0.24); beep(1320, 2640, 0.18, "triangle", 0.16); },
     hit: () => { beep(523, 1046, 0.12, "triangle", 0.2); },
     falseStart: () => { beep(190, 95, 0.32, "sawtooth", 0.22); },
@@ -797,20 +800,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
         (v.decoys || []).forEach(d => {
           const tOn = setTimeout(() => {
-            sfx.decoy();
+            if (d.atMs % 2) sfx.decoy(); else sfx.fakeGreen();   // some fakes sound almost like the real signal
             $arena.style.setProperty("--decoy-c", d.color || "#FFB800");
             $core.style.setProperty("--decoy-c", d.color || "#FFB800");
             $arena.classList.add("is-decoy");
             $core.classList.remove("decoy"); void $core.offsetWidth;
             $core.classList.add("decoy");
-            $title.textContent = d.label || "FAKE!";
-            $sub.textContent = "DECOY — DON'T TAP";
           }, d.atMs);
           const tOff = setTimeout(() => {
             $arena.classList.remove("is-decoy");
             $core.classList.remove("decoy");
-            $title.textContent = "HOLD...";
-            $sub.textContent = "WAIT FOR GREEN";
           }, d.atMs + 340);
           duelTimers.push(tOn, tOff);
         });

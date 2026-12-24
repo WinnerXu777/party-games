@@ -185,6 +185,9 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+/* Larger dials that use the empty lower part of the screen. */
+.num-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.num-btn { font-size: 36px; max-width: 120px; width: 100%; justify-self: center; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -202,7 +205,7 @@
     <!-- Setup Screen -->
     <section id="scrSetup" class="screen active">
       <h1 class="logo">Lonely Number</h1>
-      <p class="subtitle" style="text-align:center">Pick a secret whole number from 1 to N. The lowest number nobody else picked wins 3 points.</p>
+      <p class="subtitle" style="text-align:center">Pick a secret whole number from 1 to N. The lowest number nobody else picked wins 3 points. Every third round, the highest one wins instead.</p>
 
       <div class="card">
         <div class="row">
@@ -444,7 +447,7 @@
       const isWin = num === rev.winningNumber;
       const isClash = who.length > 1;
       const tag = isWin
-        ? `<span class="tally-tag win">Lowest unique +3</span>`
+        ? `<span class="tally-tag win">${rev.round % 3 === 0 ? "Highest" : "Lowest"} unique +3</span>`
         : isClash
           ? `<span class="tally-tag clash">Clash ×${who.length}</span>`
           : `<span class="tally-tag high">Unique</span>`;
@@ -587,7 +590,7 @@
     }
     area.innerHTML = `<div class="card">
       <h2>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
-      <p class="subtitle" style="margin-bottom:4px;">Lowest unique number wins 3 points.</p>
+      <p class="subtitle" style="margin-bottom:4px;">${v.rule === "high" ? "<strong>Twist round: the HIGHEST unique number wins 3 points.</strong>" : "Lowest unique number wins 3 points."}</p>
       <div class="num-grid" id="numGrid">${btns}</div>
       <button type="button" id="btnLock" class="btn-teal" ${selected === null ? "disabled" : ""}>${selected === null ? "Tap a number" : "Lock in " + selected}</button>
     </div>`;

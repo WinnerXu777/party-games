@@ -1055,7 +1055,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     const who = pname(playerIdx);
     $pill.textContent = "Pass Hand";
     $app.innerHTML = `
-      <div class="wood-panel center" style="padding:30px 18px">
+      <div class="wood-panel center pass-full" style="padding:30px 18px">
         <div class="gate-fan" aria-hidden="true">${[-14, 0, 14].map(r => `<span style="transform:rotate(${r}deg)">${cardBackSvg(70, 100)}</span>`).join("")}</div>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:0 0 4px">Pass the phone to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin-bottom:8px">${esc(who)}</h2>

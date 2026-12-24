@@ -724,7 +724,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     if (!el) return;
     const r = el.getBoundingClientRect(), dock = document.getElementById("dock");
     const free = innerHeight - (dock ? dock.getBoundingClientRect().height : 0) - 60;
-    if (r.top < 70 || r.bottom > free) window.scrollTo({ top: Math.max(0, scrollY + r.top - free / 2), behavior: KIT.reduced() ? "auto" : "smooth" });
+    if (r.top < 70 || r.bottom > free * .6) window.scrollTo({ top: Math.max(0, scrollY + r.top - free * .35), behavior: KIT.reduced() ? "auto" : "smooth" });
   }
 
   async function play(prev, v, events) {

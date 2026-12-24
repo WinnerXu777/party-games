@@ -57,6 +57,11 @@
     return state.master.slice(0, START_LEN + state.round);
   }
 
+  // Echo Chamber bends the rule so it is not Beat Echo again: normal, then the pads swap places, then echo it backwards.
+  const RULES = ["", "swap", "reverse"];
+  const ruleFor = round => RULES[round % RULES.length];
+  function answerFor(state) { const p = currentPattern(state); return ruleFor(state.round) === "reverse" ? p.reverse() : p; }
+
   function deadline(state) {
     if (state.phase === "echo") {
       const len = START_LEN + state.round;
@@ -111,7 +116,7 @@
     if (state.phase === "reveal") return p === 0 ? [{ type: "next" }] : [];
     if (state.phase === "echo") {
       if (!Number.isInteger(p) || p < 0 || p >= state.n || !state.alive[p] || state.submitted[p]) return [];
-      const pat = currentPattern(state);
+      const pat = answerFor(state);
       const wrong = pat.slice();
       wrong[0] = (wrong[0] + 1) % 4;
       return [
@@ -151,7 +156,7 @@
       if (!s.alive[p]) throw new Error("You have been eliminated.");
       if (s.submitted[p]) throw new Error("You already echoed this round.");
       if (!Array.isArray(action.seq)) throw new Error("Provide a sequence of pad taps.");
-      const pat = currentPattern(s);
+      const pat = answerFor(s);
       let ok = action.seq.length === pat.length;
       if (ok) {
         for (let i = 0; i < pat.length; i++) {
@@ -210,6 +215,8 @@
       round: state.round,
       phase: state.phase,
       pattern: currentPattern(state),
+      rule: ruleFor(state.round),
+      answer: answerFor(state),
       alive: state.alive.slice(),
       submitted: state.submitted.slice(),
       myAlive: isSeat ? state.alive[p] : false,
@@ -251,7 +258,7 @@
     if (v.phase === "reveal") return { type: "next" };
     const lv = level === "easy" || level === "hard" ? level : "medium";
     const errRate = lv === "hard" ? 0.02 : lv === "medium" ? 0.09 : 0.22;
-    const seq = v.pattern.map(pad => rand() < errRate ? (pad + 1 + Math.floor(rand() * 3)) % 4 : pad);
+    const seq = v.answer.map(pad => rand() < errRate ? (pad + 1 + Math.floor(rand() * 3)) % 4 : pad);
     return { type: "echo", seq };
   }
 

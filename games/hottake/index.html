@@ -556,6 +556,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     transition-duration: .01ms !important;
   }
 }
+.mini-meter { display: block; width: 150px; margin: 8px auto 0; fill: none; stroke-width: 9; stroke-linecap: round; }
+.mini-meter circle { fill: #F5A524; stroke: none; }
+.mini-meter .nd { stroke: #fff; stroke-width: 3.5; transform-origin: 60px 60px; transform: rotate(var(--a)); }
+@media (prefers-reduced-motion: no-preference) { .mini-meter .nd { animation: miniSway 2.6s ease-in-out infinite alternate; } }
+@keyframes miniSway { from { transform: rotate(calc(var(--a) - 18deg)); } to { transform: rotate(calc(var(--a) + 18deg)); } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -877,7 +882,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>`).join("")}
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Broadcast Options</h2>
         <div class="opt-grid">
           <div>
@@ -935,6 +940,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (btnPrev) btnPrev.onclick = () => { sfx.chime(); loadFixture("take"); };
   }
 
+  // a small meter on the voting screens, so the needle stays in the room between the opening and the reveal
+  const miniMeter = frac => `<svg class="mini-meter" viewBox="0 0 120 68" aria-hidden="true"><path d="M10 60A50 50 0 0 1 35 17" stroke="#2DD4A0" /><path d="M39 15A50 50 0 0 1 81 15" stroke="#F5A524" /><path d="M85 17A50 50 0 0 1 110 60" stroke="#FF5C7A" /><line class="nd" x1="60" y1="60" x2="60" y2="20" style="--a:${Math.round(-70 + 140 * frac)}deg"/><circle cx="60" cy="60" r="6"/></svg>`;
+
   function renderGate(v, pNames) {
     $pill.textContent = `TAKE ${v.round}/${v.totalRounds}`;
     $app.innerHTML = `
@@ -959,6 +967,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="take-stage ${KIT.reduced() ? "" : "tune"}">
         <span class="pack-badge">${esc(v.pack || "Hot Take")}</span>
         <div class="take-quote">“${esc(v.take)}”</div>
+        ${miniMeter(0.5)}
       </div>
       <div class="card center">
         <p class="muted" style="margin:0 0 14px">Don't give away your answer yet! Everyone will secretly pick their stance AND guess the room majority.</p>
@@ -990,6 +999,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     $app.innerHTML = `
+      ${miniMeter((v.locked || []).filter(Boolean).length / Math.max(1, pNames.length))}
       <div class="chips">${chips}</div>
       <div class="take-stage" style="padding:18px 14px">
         <div class="take-quote" style="font-size:clamp(22px,6vw,29px)">“${esc(v.take)}”</div>
@@ -1264,5 +1274,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

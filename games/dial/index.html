@@ -804,7 +804,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           </div>`).join("")}
       </div>
 
-      <div class="radio-card">
+      <div class="radio-card" data-sheet>
         <h2>Station Settings</h2>
         <div class="opt-grid">
           <div>
@@ -943,6 +943,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
       $app.innerHTML = `
         <div class="radio-card">
           <h2>Give Your Clue</h2>
+          ${renderDialSvg({ showTarget: false, target: null, dial: 50, interactive: false, shutter: "closed" })}
           <p class="small muted">Psychic <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong> — type a short clue or say it out loud to the team.</p>
           ${polesHtml}
           <label class="fld" for="clueInp">Clue phrase (optional if spoken)</label>
@@ -1102,5 +1103,6 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

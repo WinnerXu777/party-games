@@ -427,7 +427,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const $fixMount = document.getElementById("fixMount");
 
   let names = ["Zoe", "Devon", "Mika", "Toby"];
-  let options = { lives: 1, startLength: 1, bpm: 120 };
+  let options = { lives: 2, startLength: 1, bpm: 120 };   // two lives, so one slip on the first beat is not the end
   const roomMode = new URLSearchParams(location.search).has("room");
   const inGameRoom = () => roomMode && game && game.isRoom;
   let game = null;
@@ -600,6 +600,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     playbackTimers.push(tid);
   }
 
+  // a quiet backing under the replay that thickens as the chain grows: bass, then hats, then a second bass hit
+  function groove(i, len, stepMs) {
+    const c = getCtx(); if (!c) return;
+    const t = c.currentTime, root = [55, 55, 73.4, 65.4][Math.floor(i / 2) % 4];
+    const bass = (at, hz, vol) => { const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.value = hz; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22); o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.23); };
+    bass(t, root, 0.11);
+    if (len >= 4) { const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), at = t + stepMs / 2000; n.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = 7000; g.gain.setValueAtTime(0.07, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.05); n.connect(f); f.connect(g); g.connect(c.destination); n.start(at); n.stop(at + 0.06); }
+    if (len >= 7) bass(t + stepMs * 0.75 / 1000, root * 2, 0.07);
+  }
+
   function playSequence(seq, bpm, onDone) {
     stopPlayback();
     isPlayingBack = true;
@@ -612,6 +622,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         leds.forEach(l => l.classList.remove("playing"));
         if (leds[i]) leds[i].classList.add("playing");
         playPadSound(padIdx);
+        groove(i, seq.length, stepMs);
         flashPad(padIdx, Math.min(260, stepMs - 60));
       }, i * stepMs + 100);
       playbackTimers.push(tid);
@@ -783,7 +794,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>`).join("")}
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Machine Setup</h2>
         <div class="opt-grid">
           <div>
@@ -1030,5 +1041,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

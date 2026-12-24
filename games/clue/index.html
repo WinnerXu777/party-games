@@ -799,7 +799,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           </div>`).join("")}
       </div>
 
-      <div class="note mint">
+      <div class="note mint" data-sheet>
         <h2>Deck Options</h2>
         <label class="small" for="optRounds" style="display:block;margin-bottom:4px">Number of Cards</label>
         <select id="optRounds">
@@ -1237,5 +1237,6 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

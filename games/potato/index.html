@@ -407,6 +407,11 @@ body.shake .wrap { animation: bigShake .55s linear; }
     transition-duration: 0.001ms !important;
   }
 }
+/* The burning screen: a big bomb and a pass button that fills what is left. */
+.burning-card { min-height: calc(100dvh - 110px); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.burning-card .bomb-stage svg { width: min(72vw, 270px); height: auto; }
+.burning-card .pass-mega { flex: 1; min-height: 120px; margin-top: 10px; }
+.bomb-twist { margin: 0 0 8px; padding: 6px 12px; border-radius: 8px; background: #FFDD33; color: #1a1200; font-weight: 800; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -799,7 +804,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
           </div>`).join("")}
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Fuse Options</h2>
         <div class="opt-grid">
           <div>
@@ -819,7 +824,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
           </div>
         </div>
         <label class="fld" style="margin-top:12px">Prompt Categories</label>
-        <div class="cat-chips">
+        <div class="cat-chips" data-sum-chips="categories">
           ${cats.map(c => `<button type="button" class="cat-chip ${options.categories.includes(c) ? "on" : ""}" data-cat="${c}">${c[0].toUpperCase() + c.slice(1)}</button>`).join("")}
         </div>
       </div>
@@ -873,7 +878,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
 
     if (v.phase === "ready") {
       $app.innerHTML = `
-        <div class="card center">
+        <div class="card center pass-full">
           <div class="bomb-stage">${bombSvg(false, 150)}</div>
           <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em">${inGameRoom() ? "Starting Holder" : "Hand the Phone to"}</div>
           <h2 style="font-size:34px;color:var(--ink);margin:4px 0 8px">${esc(pname(holderIdx))}</h2>
@@ -889,11 +894,12 @@ body.shake .wrap { animation: bigShake .55s linear; }
 
     if (v.phase === "burning") {
       $app.innerHTML = `
-        <div class="card center">
+        <div class="card center burning-card">
           <span class="holder-tag">Holding: ${esc(pname(holderIdx))} · Passes: ${v.passes || 0}</span>
           <div class="bomb-stage ${justPassed && !KIT.reduced() ? "land" : ""}" id="bombStage">
             ${bombSvg(true)}
           </div>
+          ${v.twist ? `<p class="bomb-twist">${{ reverse: "REVERSE BOMB: the direction has flipped", double: "DOUBLE BOMB: give TWO answers", whisper: "WHISPER BOMB: whisper your answer" }[v.twist]}</p>` : ""}
           <div class="prompt-banner ${justPassed ? "slap" : ""}">
             <div class="txt">${esc(v.prompt || "Name something fast!")}</div>
           </div>
@@ -905,6 +911,9 @@ body.shake .wrap { animation: bigShake .55s linear; }
       const bp = document.getElementById("btnPass");
       if (justPassed) setTimeout(sfx.thud, KIT.reduced() ? 0 : 330);
       justPassed = false;
+      // the whole card passes the bomb: people play this in a hurry
+      const card = $app.querySelector(".burning-card");
+      if (bp && card) card.onclick = e => { if (!bp.contains(e.target)) bp.click(); };
       if (bp) bp.onclick = () => {
         if (bp.disabled) return;
         bp.disabled = true;
@@ -1056,5 +1065,6 @@ body.shake .wrap { animation: bigShake .55s linear; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

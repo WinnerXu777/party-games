@@ -22,11 +22,16 @@ function newGame(config, rng) {
   const by = k => shuffle(pool.filter(l => l.kind === k), rng), lux = by("luxury"), cur = by("cursed"), mys = by("mystery");
   const nc = Math.round(rounds / 4), nm = Math.round(rounds / 4), nl = rounds - nc - nm;
   const lots = shuffle([].concat(lux.slice(0, nl), cur.slice(0, nc), mys.slice(0, nm)), rng).map(l => ({ name: l.name, kind: l.kind, value: l.value, blurb: l.blurb }));
+  // the Midnight Lot breaks up the run: in a full-length sale one mystery crate counts double and comes up halfway
+  if (rounds >= 6) {
+    const i = lots.findIndex(l => l.kind === "mystery");
+    if (i >= 0) { const g = lots.splice(i, 1)[0]; g.value *= 2; g.grand = true; lots.splice(Math.floor(rounds / 2), 0, g); }
+  }
   return { n, names, options: { startingCoins: coins, rounds }, lots, coins: Array(n).fill(coins), collections: Array.from({ length: n }, () => []), round: 1, phase: "reveal", bids: Array(n).fill(null), outcome: null, eliminated: [], winner: null };
 }
 
 const auctioneer = s => (s.round - 1) % s.n;
-function lotView(s, hide) { const l = s.lots[s.round - 1]; return { name: l.name, kind: l.kind, blurb: l.blurb, value: l.kind === "mystery" && hide ? null : l.value }; }
+function lotView(s, hide) { const l = s.lots[s.round - 1]; return { name: l.name, kind: l.kind, grand: !!l.grand, blurb: l.blurb, value: l.kind === "mystery" && hide ? null : l.value }; }
 
 function view(s, p) {
   const seat = p != null && p >= 0 && p < s.n ? p : null, hide = s.phase === "reveal" || s.phase === "bid";
@@ -125,7 +130,7 @@ function botDecide(v, level, mem, rng) {
   const ret = amount => ({ type: "bid", amount: Math.max(0, Math.min(c, Math.round(amount))) });
   if (level === "easy") {
     if (lot.kind === "cursed") return ret(r() < 0.45 ? 0 : r() * 4);
-    return ret(r() * Math.min(c, (lot.value == null ? MYSTERY_EV : lot.value) * 1.1));
+    return ret(r() * Math.min(c, (lot.value == null ? MYSTERY_EV * (lot.grand ? 2 : 1) : lot.value) * 1.1));
   }
   const T = TUNE[level] || TUNE.medium;
   if (lot.kind === "cursed") {
@@ -136,7 +141,7 @@ function botDecide(v, level, mem, rng) {
     }
     return ret(r() < 0.85 ? 0 : 1 + r() * 2);
   }
-  const value = lot.value == null ? MYSTERY_EV : lot.value;
+  const value = lot.value == null ? MYSTERY_EV * (lot.grand ? 2 : 1) : lot.value;
   if (value <= 0) return ret(0);
   let share = T.share;
   if (level === "hard" && mem && mem.ratios && mem.ratios.length >= 2) { const avg = mem.ratios.reduce((a, b) => a + b, 0) / mem.ratios.length; share = Math.max(0.35, Math.min(0.9, avg * 1.12 + 0.04)); }

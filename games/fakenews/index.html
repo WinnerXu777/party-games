@@ -407,6 +407,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   </div>
 </div>
 
+<script src="../../platform/save-picture.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
@@ -848,6 +849,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="leader ${idx === 0 ? "top" : ""}">
               <span class="nm">${idx + 1}. ${esc(pname(r.i))}</span><span class="dots"></span><b data-to="${r.s}">${r.s}</b>
             </div>`).join("")}
+          <button class="full ghost" id="btnSavePage" style="margin-top:14px">Save the front page</button>
           ${inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:14px">Start New Edition</button>`}
         </div>`;
       if (first) {
@@ -859,6 +861,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           sfx.stamp(); KIT.buzz([20, 40, 30]);
         }, spin ? 1050 : 60);
       }
+      document.getElementById("btnSavePage").onclick = () => PartyPicture.save({
+        file: "fake-news-front-page", title: "EXTRA! EXTRA!",
+        blocks: [{ head: "After " + total + " stories", body: pname(win) + " named chief editor" }, ...ranked.map((r, idx) => ({ body: (idx + 1) + ". " + pname(r.i) + "  ·  " + r.s + " points" }))]
+      });
       const again = document.getElementById("btnAgain");
       if (again) again.onclick = () => {
         overShown = false;

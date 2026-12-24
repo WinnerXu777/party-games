@@ -1095,12 +1095,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>`).join("")}
       </div>
 
-      <div class="sketch-card">
+      <div class="sketch-card" data-sheet>
         <h2>Sketchbook Rules</h2>
         <div class="opt-grid">
           <div>
             <label class="fld" for="optDraw">Draw Time</label>
-            <select id="optDraw">
+            <select id="optDraw" data-sum="Draw">
               <option value="45" ${options.drawSeconds === 45 ? "selected" : ""}>45 sec</option>
               <option value="60" ${options.drawSeconds === 60 ? "selected" : ""}>60 sec</option>
               <option value="90" ${options.drawSeconds === 90 ? "selected" : ""}>90 sec</option>
@@ -1108,7 +1108,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>
           <div>
             <label class="fld" for="optWrite">Write Time</label>
-            <select id="optWrite">
+            <select id="optWrite" data-sum="Write">
               <option value="30" ${options.writeSeconds === 30 ? "selected" : ""}>30 sec</option>
               <option value="40" ${options.writeSeconds === 40 ? "selected" : ""}>40 sec</option>
               <option value="60" ${options.writeSeconds === 60 ? "selected" : ""}>60 sec</option>
@@ -1642,5 +1642,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

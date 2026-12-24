@@ -813,7 +813,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderGate(playerIdx, phase) {
     $pill.textContent = "SECURITY GATE";
     $app.innerHTML = `
-      <div class="bp-card center" style="padding:28px 16px">
+      <div class="bp-card center pass-full" style="padding:28px 16px">
         ${compassSvg()}
         <p class="small dim" style="margin:10px 0 4px">CLASSIFIED BLUEPRINT — PASS DEVICE TO</p>
         <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ok);margin-bottom:10px">${esc(pname(playerIdx))}</h2>

@@ -245,6 +245,7 @@
   .kit-tog { min-width: 64px; background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
   .kit-tog[aria-pressed="true"] { background: var(--burgundy); border-color: var(--burgundy); color: var(--burgundy-ink); }
   .kit-close { width: 100%; margin-top: 14px; background: transparent; border: 1.5px solid var(--burgundy); color: var(--burgundy); font: 700 16px "Playfair Display", Georgia, serif; }
+.btn-picture { width: 100%; min-height: 48px; margin-top: 12px; font: inherit; font-weight: 700; border: 2px solid currentColor; border-radius: 8px; background: transparent; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -310,6 +311,7 @@
   </main>
 </div>
 
+<script src="../../platform/save-picture.js"></script>
 <script src="./content/words.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -567,8 +569,11 @@
         <section class="toc"><h3>Contents</h3>${rows}</section>
       </article>
       <article class="page book-full"><h3>The whole tale</h3>${book}</article>
+      ${story.length ? '<button type="button" class="btn-picture" id="btnSaveBook">Save the book as a picture</button>' : ""}
     </div>`;
     $("btnAgain").style.display = mode === "room" ? "none" : "block";
+    const saveBtn = $("btnSaveBook");
+    if (saveBtn) saveBtn.onclick = () => PartyPicture.save({ file: "once-upon-a-chain", title: "Once Upon a Chain", blocks: story.map(c => ({ head: "Chapter " + roman(c.round), body: c.text || "(no line won this chapter)" })) });
 
     const key = "over:" + story.length + ":" + v.scores.join(",");
     const celebrate = () => {

@@ -76,7 +76,8 @@
 
     const racks = shuffle(loadRacks(), rand).slice(0, totalRounds).map(r => ({
       letters: shuffle(r.letters, rand),
-      rackKey: r.letters.slice().sort().join("")
+      rackKey: r.letters.slice().sort().join(""),
+      gold: r.letters[Math.floor(rand() * r.letters.length)]     // words that use this letter score double
     }));
 
     return {
@@ -116,7 +117,8 @@
     for (let i = 0; i < s.n; i++) {
       const items = s.found[i].map(w => {
         const unique = counts[w] === 1;
-        const pts = unique ? wordPoints(w) : 0;
+        const gold = (s.racks[s.round].gold || "").toLowerCase();
+        const pts = unique ? wordPoints(w) * (gold && w.includes(gold) ? 2 : 1) : 0;
         gained[i] += pts;
         return { word: w, unique, pts };
       });
@@ -261,6 +263,7 @@
       round: state.round,
       phase: state.phase,
       letters: state.racks[state.round].letters.slice(),
+      gold: state.racks[state.round].gold,
       wordCounts: state.found.map(arr => arr.length),
       done: state.done.slice(),
       myWords: isSeat ? state.found[p].slice() : [],

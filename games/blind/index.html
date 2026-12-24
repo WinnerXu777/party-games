@@ -621,6 +621,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+/* The sky stays put while the hands scroll under it. */
+html, body { overflow-x: clip; }
+.sky { position: sticky; top: 62px; z-index: 6; background: var(--bg, #0b1030); }
+@media (max-height: 700px) { .sky { position: relative; top: 0; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -1178,7 +1182,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const pub = game && !fixtureMode ? game.view(null) : fixtureData;
     const last = pub && pub.log && pub.log.length ? pub.log[pub.log.length - 1] : "";
     $app.innerHTML = `
-      <div class="sky-panel center" style="padding:30px 18px">
+      <div class="sky-panel center pass-full" style="padding:30px 18px">
         ${lanternSvg(76)}
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:10px 0 4px">Pass the phone to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--text);margin-bottom:8px">${esc(who)}</h2>

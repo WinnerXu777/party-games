@@ -463,7 +463,7 @@
   }
   function renderGuessCard(area, v, seat, onGuess, local) {
     const q = v.question, span = q.max - q.min;
-    const step = span > 5000 ? 10 : 1, mid = Math.round((q.min + q.max) / 2 / step) * step;
+    const step = span > 5000 ? 10 : 1, mid = Math.random() < 0.5 ? q.min : q.max;   // the slider starts at one end, so leaving it alone is never a good guess
     area.innerHTML = `<div class="board">
       <div class="clock" aria-live="off"><span class="lbl">CLOCK</span><span id="clockDm">${dm("20", { r: 3.4, label: "20 seconds" })}</span></div>
       <div class="bulbbar" id="bulbBar" aria-hidden="true">${"<i></i>".repeat(20)}</div>

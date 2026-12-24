@@ -6,7 +6,7 @@
 
 const clone = o => JSON.parse(JSON.stringify(o));
 const rnd = rng => (rng || Math.random)();
-const MAX_STROKES = 150, MAX_POINTS = 400, MAX_GUESSES = 8, BOARD_W = 1000, BOARD_H = 750;
+const MAX_STROKES = 150, MAX_POINTS = 400, MAX_GUESSES = 8, BOARD_W = 1000, BOARD_H = 1000;
 const COLORS = /^#[0-9a-fA-F]{6}$/;
 const POINTS_BY_ORDER = [5, 3, 2], LATER_POINTS = 1, DRAWER_PER_GUESS = 2;
 

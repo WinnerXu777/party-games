@@ -198,7 +198,7 @@
 
     <section id="scrSetup" class="screen active">
       <h1>Echo Chamber</h1>
-      <p class="subtitle">Watch the glowing 4-pad pattern and tap it back in order before time runs out. Each round adds one more step.</p>
+      <p class="subtitle">Watch the glowing 4-pad pattern and tap it back in order before time runs out. Each round adds one more step. Watch for the twists: pads that swap places, and rounds you echo backwards.</p>
 
       <div class="card">
         <div class="row">
@@ -475,13 +475,25 @@
   function setHub(big, small) { const b = $("hubBig"), sm = $("hubSmall"); if (b) b.textContent = big; if (sm) sm.textContent = small; }
   function lockPads(on) { document.querySelectorAll(".pad-g").forEach(g => { g.classList.toggle("locked", on); g.setAttribute("aria-disabled", on ? "true" : "false"); }); }
 
-  let curPat = null, curSubmit = null, inputDone = false;
+  let curPat = null, curSubmit = null, inputDone = false, curRule = "";
+  // swap round: after the replay, neighbouring pads trade places; follow the colour, not the spot
+  function swapPads(on) {
+    const mid = i => (PAD_ARC[i][0] + PAD_ARC[i][1]) / 2;
+    document.querySelectorAll(".pad-g").forEach(g => {
+      const i = +g.dataset.p, turn = on ? mid(i ^ 1) - mid(i) : 0, t = g.querySelector(".lbl");
+      g.style.transition = KIT.reduced() ? "" : "transform .5s ease";
+      g.style.transform = turn ? `rotate(${turn}deg)` : "";
+      t.style.transformOrigin = `${t.getAttribute("x")}px ${t.getAttribute("y")}px`;
+      t.style.transform = turn ? `rotate(${-turn}deg)` : "";
+    });
+  }
   function playPattern(pat, timeMs, replay) {
     playbackTimers.forEach(t => clearTimeout(t)); playbackTimers = [];
     if (!replay) stopTimer();
     isPlayingBack = true;
     const ring = $("timerRing"); if (ring && !replay) { ring.setAttribute("stroke-dashoffset", "0"); ring.classList.remove("low"); }
-    setStatus("Listen. Watch the pattern…");
+    swapPads(false);
+    setStatus(curRule === "reverse" ? "Backwards round: watch, then echo it in reverse." : curRule === "swap" ? "Swap round: the pads will trade places." : "Listen. Watch the pattern…");
     setHub(String(pat.length), "WATCH");
     lockPads(true);
     pat.forEach((pad, idx) => {
@@ -491,7 +503,8 @@
       isPlayingBack = false;
       lockPads(false);
       setHub("0", "OF " + pat.length);
-      setStatus(`Your turn: echo ${pat.length} pads in order`);
+      if (curRule === "swap") swapPads(true);
+      setStatus(curRule === "reverse" ? `Your turn: echo ${pat.length} pads BACKWARDS` : curRule === "swap" ? `Swapped! Echo ${pat.length} pads by colour` : `Your turn: echo ${pat.length} pads in order`);
       KIT.tone(220, .12, "triangle", .06);
       if (replay && timerRaf) return;   // a replay doesn't buy more time: the clock kept running
       startTimer(timeMs, () => {
@@ -545,10 +558,11 @@
 
   function renderEchoCard(area, v, seat, onSubmit) {
     const pat = v.pattern;
+    curRule = v.rule || "";
     const playKey = v.round + ":" + seat;
     const fresh = lastPlayedKey !== playKey;
     if (fresh) { entered = []; inputDone = false; }
-    curPat = pat; curSubmit = onSubmit;
+    curPat = v.answer || pat; curSubmit = onSubmit;
     area.innerHTML = `<div class="echo-head">
         <h2>${escapeHtml(v.names[seat])}</h2>
         <span class="pill">Round ${v.round + 1}/${v.maxRounds}</span>
@@ -573,6 +587,7 @@
       playPattern(pat, timeMs);
     } else {
       lockPads(isPlayingBack || inputDone);
+      if (!isPlayingBack && curRule === "swap") swapPads(true);
       if (!isPlayingBack) setHub(String(entered.length), "OF " + pat.length);
     }
   }
