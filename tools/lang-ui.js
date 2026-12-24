@@ -48,11 +48,11 @@ const english = t => (t.match(/[A-Za-z]{4,}/g) || []).filter(w => w !== w.toUppe
   assert.strictEqual(await a.locator('select[data-opt="lang"]').inputValue(), 'zh', 'the Words option starts on the host language');
   await a.click('[data-a="start"]'); await a.waitForSelector('#rs-bar', { timeout: 8000 });
   await a.waitForSelector('#app .card, #app .casefile', { timeout: 8000 });
-  assert(/[一-鿿]/.test(await a.locator('#rs-bar').innerText()), 'the room bar is in Chinese');
+  assert(/[一-鿿]/.test(await a.locator('#rs-bar').innerText()), 'the room pill is in Chinese');
   const word = await a.locator('#secWord').innerText(); assert(CJK.test(word), 'the secret word is Chinese: ' + word);
   assert(await wide(a), 'no sideways scroll in the room');
   console.log('B, C ok: lobby and a Chinese room (' + word + ')');
-  a.once('dialog', d => d.accept()); await a.click('#rs-bar [data-rs="leave"]'); await new Promise(r => setTimeout(r, 1500));
+  a.once('dialog', d => d.accept()); await a.click('#rs-pill'); await a.click('#rs-panel [data-rs="leave"]'); await new Promise(r => setTimeout(r, 1500));
 
   /* D: pass the phone */
   await a.goto(B + '/games/odd/'); await a.waitForSelector('#btnStart');
