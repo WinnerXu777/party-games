@@ -792,6 +792,7 @@ function main() {
       modes: /own phones/.test(b) ? ["pass", "room"] : ["pass"], theme: {bg: col("Background") || "#222", ink: col("Text") || "#fff", accent: col("Accent") || "#ccc"}});
   }
   /* a game is playable when its page and its rules engine both exist, and it is a room game when its page follows the room (platform/room-shell.js) */
+  const ON_OFF = [{v: true, label: "On"}, {v: false, label: "Off"}];
   const ROOM_OPTIONS = {
     bank: [{key: "target", label: "Target score", choices: [{v: 3000, label: "3,000"}, {v: 2000, label: "2,000 (quick)"}, {v: 5000, label: "5,000 (long)"}]}],
     fence: [{key: "size", label: "Meadow size", choices: [{v: 5, label: "5 by 5"}, {v: 4, label: "4 by 4 (quick)"}, {v: 6, label: "6 by 6 (long)"}]}],
@@ -819,8 +820,56 @@ function main() {
     skidway: [{key: "twist", label: "Steering twist", choices: [{v: "twist", label: "Surprise flips (left and right swap now and then)"}, {v: "off", label: "Off (normal steering)"}, {v: "backwards", label: "Always reversed"}]}, {key: "length", label: "Race limit", choices: [{v: 90, label: "90 seconds"}, {v: 60, label: "60 seconds (quick)"}, {v: 120, label: "120 seconds (long)"}]}],
     pennant: [{key: "length", label: "Race length", choices: [{v: 45, label: "45 seconds"}, {v: 60, label: "60 seconds"}, {v: 30, label: "30 seconds (quick)"}]}],
     blind: [{key: "hintTokens", label: "Hint tokens", choices: [{v: 8, label: "8 (classic)"}, {v: 6, label: "6 (harder)"}, {v: 4, label: "4 (hard)"}]}, {key: "fuses", label: "Fuses", choices: [{v: 3, label: "3 (classic)"}, {v: 2, label: "2 (risky)"}]}],
-    timeline: [{key: "lives", label: "Lives each", choices: [{v: 2, label: "2 (hard)"}, {v: 3, label: "3"}, {v: 4, label: "4 (relaxed)"}]}, {key: "targetScore", label: "Points to win", choices: [{v: 6, label: "6"}, {v: 8, label: "8"}, {v: 12, label: "12"}]}]
+    timeline: [{key: "lives", label: "Lives each", choices: [{v: 2, label: "2 (hard)"}, {v: 3, label: "3"}, {v: 4, label: "4 (relaxed)"}]}, {key: "targetScore", label: "Points to win", choices: [{v: 6, label: "6"}, {v: 8, label: "8"}, {v: 12, label: "12"}]}],
+    /* In the lists below the first choice is what a room plays when the host changes nothing, and it matches what the game did before the list existed. */
+    wolf: [{key: "seer", label: "Seer", choices: ON_OFF}, {key: "doctor", label: "Doctor", choices: ON_OFF}, {key: "revealRoleOnDeath", label: "Show the role of whoever is out", choices: ON_OFF}],
+    m24: [{key: "targetWins", label: "Wins needed", choices: [{v: 7, label: "7"}, {v: 5, label: "5 (quick)"}, {v: 10, label: "10 (long)"}]}],
+    dice: [{key: "startDice", label: "Dice each", choices: [{v: 5, label: "5 dice"}, {v: 3, label: "3 dice (quick)"}]}, {key: "onesWild", label: "Ones are wild", choices: ON_OFF}],
+    char: [{key: "turnSeconds", label: "Each turn lasts", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds"}, {v: 90, label: "90 seconds"}]}, {key: "rounds", label: "Rounds", choices: [{v: 2, label: "2"}, {v: 1, label: "1 (quick)"}, {v: 3, label: "3 (long)"}]}],
+    doodle: [{key: "drawSeconds", label: "Drawing time", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds (quick)"}, {v: 90, label: "90 seconds"}]}],
+    caption: [{key: "targetScore", label: "Points to win", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 7, label: "7 (long)"}]}, {key: "packs", label: "Prompt packs", choices: [{v: ["everyday", "work", "school"], label: "All packs"}, {v: ["everyday"], label: "Everyday"}, {v: ["work"], label: "Work"}, {v: ["school"], label: "School"}]}],
+    dial: [{key: "mode", label: "How we play", choices: [{v: "team", label: "Two teams"}, {v: "coop", label: "All together"}]}, {key: "targetScore", label: "Points to win", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}, {v: 15, label: "15 (long)"}]}],
+    clue: [{key: "rounds", label: "Rounds", choices: [{v: 13, label: "13"}, {v: 7, label: "7 (quick)"}]}],
+    bluff: [{key: "rankClimb", label: "Claim the next rank up", choices: [{v: false, label: "Off"}, {v: true, label: "On"}]}],
+    eights: [{key: "targetScore", label: "Points to win", choices: [{v: 100, label: "100"}, {v: 1, label: "One round (quick)"}, {v: 50, label: "50"}]}, {key: "houseCards", label: "House cards (+2, skip, reverse)", choices: ON_OFF}],
+    fleet: [{key: "salvo", label: "Salvo (a shot for each ship afloat)", choices: [{v: false, label: "Off"}, {v: true, label: "On (quick)"}]}],
+    potato: [{key: "rounds", label: "Rounds", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 7, label: "7 (long)"}]}, {key: "dares", label: "Dares", choices: [{v: false, label: "Off"}, {v: true, label: "On"}]}],
+    blackjack: [{key: "rounds", label: "Rounds", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}]}],
+    holdem: [{key: "maxHands", label: "Length", choices: [{v: 0, label: "Until one player is left"}, {v: 10, label: "10 hands (quick)"}, {v: 20, label: "20 hands"}]}],
+    minigolf: [{key: "holes", label: "Holes", choices: [{v: 9, label: "9"}, {v: 3, label: "3 (quick)"}, {v: 6, label: "6"}]}],
+    deepsea: [{key: "dives", label: "Dives", choices: [{v: 3, label: "3"}, {v: 2, label: "2 (quick)"}]}],
+    fakenews: [{key: "rounds", label: "Rounds", choices: [{v: 6, label: "6"}, {v: 4, label: "4 (quick)"}, {v: 10, label: "10 (long)"}]}, {key: "category", label: "Stories about", choices: [{v: "mixed", label: "Everything"}, {v: "words", label: "Rare words"}, {v: "history", label: "Odd history"}, {v: "science", label: "Science"}, {v: "laws", label: "Strange laws"}, {v: "animals", label: "Wild animals"}]}],
+    fib: [{key: "rotations", label: "Turns each", choices: [{v: 1, label: "1 turn each (quick)"}, {v: 2, label: "2 turns each"}]}],
+    hottake: [{key: "rounds", label: "Rounds", choices: [{v: 8, label: "8"}, {v: 6, label: "6 (quick)"}, {v: 12, label: "12 (long)"}]}, {key: "pack", label: "Topics", choices: [{v: "all", label: "All topics"}, {v: "food", label: "Food"}, {v: "daily", label: "Daily life"}, {v: "pop", label: "Pop culture"}, {v: "tech", label: "Tech"}, {v: "social", label: "Social"}]}],
+    likely: [{key: "rounds", label: "Rounds", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}, {v: 15, label: "15 (long)"}]}, {key: "pack", label: "Prompt packs", choices: [{v: "all", label: "All packs"}, {v: "everyday", label: "Everyday"}, {v: "adventure", label: "Adventure"}, {v: "quirky", label: "Quirky"}, {v: "party", label: "Party"}, {v: "wholesome", label: "Wholesome"}, {v: "chaotic", label: "Chaotic"}]}],
+    hex: [{key: "size", label: "Board size", choices: [{v: 9, label: "9 by 9"}, {v: 7, label: "7 by 7 (quick)"}, {v: 11, label: "11 by 11 (long)"}]}],
+    mancala: [{key: "stonesPerPit", label: "Stones in each pit", choices: [{v: 4, label: "4"}, {v: 5, label: "5 (long)"}]}],
+    skull: [{key: "targetWins", label: "Wins needed", choices: [{v: 2, label: "2"}, {v: 1, label: "1 (quick)"}, {v: 3, label: "3 (long)"}]}],
+    wager: [{key: "rounds", label: "Rounds", choices: [{v: 7, label: "7"}, {v: 5, label: "5 (quick)"}, {v: 10, label: "10 (long)"}]}]
   };
+  /* What the home page shelves and the lobby tiles show. Each row: minutes at the usual settings, moods, the quick settings and how long they take.
+     The minutes are estimates, not measurements. Moods: laugh, think, fast, bluff, draw, table (cards and boards). */
+  const INFO = {
+    derby: [15, "table bluff"], c24: [5, "think"], manor3d: [5, ""], manor: [30, "think table bluff", {dice: 2}, 20],
+    odd: [12, "laugh bluff"], wolf: [20, "bluff laugh"], m24: [8, "think fast", {targetWins: 5}, 6], dice: [15, "bluff table", {startDice: 3}, 8],
+    spies: [15, "think bluff"], char: [15, "laugh", {rounds: 1}, 8], doodle: [15, "draw laugh", {drawSeconds: 45}, 10], caption: [12, "laugh", {targetScore: 3}, 7],
+    dial: [15, "think laugh", {targetScore: 5}, 8], clue: [15, "think", {rounds: 7}, 8], bluff: [10, "bluff table"], eights: [15, "table", {targetScore: 1}, 5],
+    blind: [15, "think table"], missions: [20, "bluff"], fleet: [12, "think table", {salvo: true}, 8], potato: [8, "laugh fast", {rounds: 3}, 5],
+    blackjack: [12, "table", {rounds: 5}, 6], holdem: [30, "table bluff", {maxHands: 10}, 12], minigolf: [15, "fast", {holes: 3}, 5], draw: [12, "draw fast", {rounds: 1}, 6],
+    auction: [10, "think bluff", {rounds: 6}, 8], ballpark: [6, "think laugh", {rounds: 5}, 6], bank: [10, "table", {target: 2000}, 7], beat: [6, "fast", {lives: 1}, 4],
+    boomhill: [8, "fast", {mode: "volley"}, 6], breeze: [6, "fast", {rounds: 3}, 4], brolly: [3, "fast", {length: 30}, 2], bumpisland: [8, "fast laugh", {each: 1}, 6],
+    chain: [10, "laugh", {rounds: 3}, 6], circuit: [5, "think"], claim: [10, "think table"], clock: [6, "fast", {targetScore: 3}, 4],
+    deepsea: [10, "table", {dives: 2}, 7], drop: [5, "think table"], echo: [5, "think fast", {maxRounds: 6}, 4], fakenews: [12, "laugh bluff", {rounds: 4}, 8],
+    fence: [8, "think table", {size: 4}, 5], fib: [12, "bluff laugh", {rotations: 1}, 12], glowpath: [3, "fast", {length: 30}, 2], gomoku: [10, "think table", {size: 13}, 8],
+    hex: [10, "think table", {size: 7}, 6], hottake: [10, "laugh", {rounds: 6}, 7], ladder: [5, "think"], lantern: [15, "think bluff"],
+    likely: [10, "laugh", {rounds: 5}, 5], lonely: [6, "think bluff", {rounds: 5}, 4], mancala: [8, "think table"], muse: [20, "laugh think", {laps: 1}, 20],
+    pennant: [3, "fast", {length: 30}, 2], quickdraw: [3, "fast"], quiz: [6, "think", {rounds: 5}, 3], ridgeleap: [3, "fast", {length: 30}, 2],
+    scramble: [8, "think", {rounds: 3}, 8], skidway: [4, "fast", {length: 60}, 3], skull: [12, "bluff table", {targetWins: 1}, 6], timeline: [12, "think", {targetScore: 6}, 8],
+    ultgrid: [10, "think table"], wager: [12, "think bluff", {rounds: 5}, 9]
+  };
+  /* The six to try first, and the games that work well with one phone on the table (the others play best with a phone each). */
+  const START = ["bumpisland", "minigolf", "caption", "quiz", "doodle", "dice"];
+  const ONE_PHONE = new Set(["c24", "manor3d", "circuit", "ladder", "quickdraw", "char", "potato", "gomoku", "hex", "drop", "ultgrid", "mancala", "fence", "claim", "bank", "echo", "beat", "clock", "m24", "minigolf", "bumpisland"]);
   registry.forEach(r => {
     if (PLAYABLE.some(p => p.id === r.id)) return;                       // hand-built entries keep their own settings
     const dir = path.join(ROOT, "games", r.id), page = path.join(dir, "index.html");
@@ -845,6 +894,14 @@ function main() {
     gomoku: {pitch: "Take turns putting stones on the board. The first to line up five in a row wins.", bg: "#1C2623", ink: "#F3ECDC", accent: "#F0C35A"},
     echo: {pitch: "Watch the glowing pattern, then echo it back before the clock runs out. Every round adds a step.", bg: "#0D0F1A", ink: "#F8FAFC", accent: "#06B6D4"}};
   registry.forEach(r => { const m = META[r.id]; if (m) { if (!r.pitch) r.pitch = m.pitch; if (m.accent) r.theme.accent = m.accent; if (m.bg) r.theme.bg = m.bg; if (m.ink) r.theme.ink = m.ink; } if (r.id === "drop") r.theme.accent = "#FF5A5F"; if (r.id === "potato") r.theme.bg = "#C45222"; });   // the home page draws white text on this; the art palette keeps the brighter orange
+  registry.forEach(r => {
+    const i = INFO[r.id]; delete r.start; delete r.one; delete r.quick; delete r.noBots;
+    if (i) { r.minutes = i[0]; r.mood = i[1] ? i[1].split(" ") : []; if (i[2]) r.quick = {set: i[2], minutes: i[3]}; }
+    if (START.includes(r.id)) r.start = START.indexOf(r.id) + 1;
+    if (ONE_PHONE.has(r.id) || !(r.modes || []).includes("room")) r.one = true;
+    const f = path.join(ROOT, r.path, "engine.js");                       // the lobby says so before a host adds computers to a game that has none
+    if ((r.modes || []).includes("room") && fs.existsSync(f) && !require(f).botDecide) r.noBots = true;
+  });
   const ZH = require("./zh-games.js");
   registry.forEach(r => { const z = ZH[r.id]; r.content = (z && z.content) || "any"; if (z) { r.nameZh = z.name; r.pitchZh = z.pitch; if (z.hideInZh) r.hideInZh = true; } });
   const f = path.join(ROOT, "games.json");
