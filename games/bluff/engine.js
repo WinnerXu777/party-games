@@ -88,59 +88,70 @@ function autoplay(s, p) {
 /* ---------------- computer players ----------------
    A bot knows its own hand, how many cards everyone holds, the claim and the pile size. It reasons with the four copies of every rank:
    a claim that needs more copies than the bot cannot see is a certain lie; otherwise it estimates how likely the claimant really held that many.
-   medium calls when the claim looks less than 35% likely; hard also weighs the size of the pile and remembers who has been caught lying. */
-const HONEST = [0.1, 0.05, 0.05, 0.05];                 // how often a claim of 1, 2, 3, 4 cards is honest even when luck would not explain it: players hold what they claim
+   Computers that all bluff and call at the same even rate keep every hand at the same size, and the game never ends. So each one gets habits of its own when the
+   game starts (`habits`): how readily it calls, how many cards it dares to slip into a lie, how much it holds a grudge, and how quickly it loses patience. An impatient
+   computer calls less and lies bigger as the game goes on. Medium and hard ones also plan their way out: they get rid of the other cards first and keep the rank
+   that is being claimed for the last, honest play. It is also a mistake to call a lie "certain" too early: rounds then end after two plays and nobody ever gets rid of cards. Hard remembers who has been caught lying and does not risk a big pile on a doubtful call. */
+/* How likely the last claim is true. Whoever holds the rank plays it honestly, so the question is whether they held that many. A claim is a certain lie only when it needs
+   more copies than this bot can miss from its own hand. When the claims of a round add up to more than four, somebody lied, but it may well have been somebody earlier. */
 function chanceTrue(v, hand, mem, level) {
-  const c = v.claim, mine = hand.filter(x => x.rank === c.rank).length, need = c.count;
-  const earlier = v.options.rankClimb ? 0 : Math.max(0, v.pileSize - need);          // cards already claimed as this rank earlier in the round: they use up copies
-  const free = Math.max(0, Math.round((4 - mine - earlier * 0.7) * 100) / 100);
-  if (need > free) return 0.02;
-  const unseen = 52 - hand.length, h = v.handCounts[c.by] + c.count;           // they held their remaining cards plus what they just played
-  let hyper = 0; const choose = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const fr = Math.floor(free); for (let k = need; k <= fr; k++) hyper += choose(fr, k) * choose(unseen - fr, h - k) / choose(unseen, h);
-  let honest = v.pileSize === need ? 0.8 : HONEST[Math.min(3, need - 1)];       // whoever opens a round usually plays what they hold
-  if (level === "hard" && mem && mem.seen && mem.seen[c.by] >= 2) honest = Math.max(0.05, Math.min(0.9, honest * 2 * (mem.seen[c.by] - mem.lies[c.by] + 1) / (mem.seen[c.by] + 2)));
-  return hyper + (1 - hyper) * honest;
+  const c = v.claim, need = c.count, free = 4 - hand.filter(x => x.rank === c.rank).length; if (need > free) return 0;
+  const earlier = v.options.rankClimb ? 0 : Math.max(0, v.pileSize - need), left = Math.max(0, free - earlier * 0.5), unseen = 52 - hand.length, h = v.handCounts[c.by] + need;
+  const choose = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
+  const atLeast = f => { let q = 0; for (let k = need; k <= f; k++) q += choose(f, k) * choose(unseen - f, h - k) / choose(unseen, h); return q; };
+  const lo = Math.floor(left), hyper = atLeast(lo) + (atLeast(lo + 1) - atLeast(lo)) * (left - lo), prior = v.pileSize === need ? 0.7 : 0.08;     // whoever opens a round usually plays what they hold
+  let p = hyper + (1 - hyper) * prior;
+  if (level === "hard" && mem && mem.seen && mem.seen[c.by] >= 2) p *= 0.6 + 0.8 * (mem.seen[c.by] - (mem.lies[c.by] || 0) + 1) / (mem.seen[c.by] + 2);
+  return Math.max(0.01, Math.min(0.97, p));
 }
-const TUNE = { easy: { rate: 0.3, slip: 0.2 }, medium: { rate: 0.6, slip: 0.1 }, hard: { rate: 0.6, slip: 0.05, pileW: 0.004, pileMax: 0.2, bluffK: 1 } };
+/* rate: how often a doubtful claim is called; slip: chance of a random sensible move; plan: chance of seeing the way out with the last few cards */
+const TUNE = { easy: { rate: 0.3, sure: 0.3, slip: 0.2, plan: 0.25, threat: 0 }, medium: { rate: 0.13, sure: 0.6, slip: 0.05, plan: 0.75, threat: 0.3 }, hard: { rate: 0.1, sure: 0.9, slip: 0.01, plan: 1, threat: 0.6 } };
+function habits(mem, rng) {
+  return mem.habits || (mem.habits = { call: 0.35 + rnd(rng) * 0.95, dare: 0.15 + rnd(rng) * 0.6, grudge: rnd(rng), haste: 0.4 + rnd(rng) * 0.6, moves: 0 });
+}
 function botObserve(v, events, level, mem) {
   mem.lies = mem.lies || {}; mem.seen = mem.seen || {};
-  (events || []).forEach(e => { if (e.type === "revealed" && v.claim) { const by = v.claim.by; mem.seen[by] = (mem.seen[by] || 0) + 1; if (!e.truthful) mem.lies[by] = (mem.lies[by] || 0) + 1; } });
+  (events || []).forEach(e => { if (e.type === "revealed" && v.claim) { const by = v.claim.by; mem.seen[by] = (mem.seen[by] || 0) + 1; if (!e.truthful) mem.lies[by] = (mem.lies[by] || 0) + 1; else if (v.lastReveal && v.lastReveal.taker === v.me) mem.stung = by; } });
 }
 function botDecide(v, level, mem, rng) {
-  const hand = v.hand || [], pick = a => a[Math.floor(rnd(rng) * a.length)], maxPlay = v.options.maxPlay;
+  const hand = v.hand || [], T = TUNE[level] || TUNE.medium;
   if (v.phase === "reveal") return { type: "next" };
-  mem = mem || {}; const c = v.claim;
-  if (rnd(rng) < TUNE[level].slip) {                                                     // a slip: a random sensible move; it also breaks endless cycles of the same cards
-    if (c && !c.lastCard && rnd(rng) < 0.5) return { type: "bluff" };
-    const mine = c ? hand.filter(x => x.rank === c.rank) : [];
-    return c && mine.length && rnd(rng) < 0.5 ? { type: "play", cards: [hand.indexOf(mine[0])], rank: c.rank } : makePlay(v, hand, "easy", rng);
-  }
-  if (c) {
-    if (c.lastCard) return level === "easy" && rnd(rng) < 0.2 ? makePlay(v, hand, level, rng) : { type: "bluff" };
-    const pt = chanceTrue(v, hand, mem, level);
-    if (pt <= 0.02) return { type: "bluff" };
-    let rate = TUNE[level].rate;                                                                   // call with probability (1 - chance it is true) x rate, so bluffs sometimes survive and cards drain
-    if (level === "hard") rate += Math.min(TUNE.hard.pileMax, v.pileSize * TUNE.hard.pileW);        // a big pile is worth more to whoever wins the call
+  mem = mem || {}; const c = v.claim, h = habits(mem, rng); h.moves++;
+  const bored = Math.min(1, h.moves / 60) * h.haste;                                              // 0 at the start, up to 1 for an impatient one after a long game
+  /* the last card is always worth a call; only an easy one, or one that is thoroughly tired of a very long game, lets it go */
+  if (c && c.lastCard) return rnd(rng) < (level === "easy" ? 0.2 : Math.max(0, Math.min(0.4, (h.moves - 100) / 250)) * h.haste) ? makePlay(v, hand, level, mem, rng) : { type: "bluff" };
+  if (c && rnd(rng) >= T.slip) {
+    const pt = chanceTrue(v, hand, mem, level); if (pt === 0 && rnd(rng) < T.sure * (1 - 0.7 * bored)) return { type: "bluff" };
+    const few = v.handCounts[c.by]; let rate = T.rate * h.call * (1 - 0.6 * bored);
+    if (mem.stung === c.by) rate *= 1 + h.grudge * 0.6;                                             // this one made me take a pile
+    if (few <= 3) rate = Math.max(rate, T.threat * (1 - 0.5 * bored) * (4 - few) / 3);                                  // about to win
+    if (level === "hard" && hand.length <= 4 && pt > 0.25) rate *= 0.4;                             // nearly out myself: no doubtful calls
     if (rnd(rng) < (1 - pt) * rate) return { type: "bluff" };
-  }
-  return makePlay(v, hand, level, rng);
+  } else if (c && rnd(rng) < 0.3 * (1 - bored)) return { type: "bluff" };
+  return makePlay(v, hand, level, mem, rng);
 }
-function makePlay(v, hand, level, rng) {
-  const pick = a => a[Math.floor(rnd(rng) * a.length)], maxPlay = v.options.maxPlay, c = v.claim;
+function makePlay(v, hand, level, mem, rng) {
+  const pick = a => a[Math.floor(rnd(rng) * a.length)], maxPlay = v.options.maxPlay, c = v.claim, h = habits(mem, rng), T = TUNE[level] || TUNE.medium, bored = Math.min(1, h.moves / 60) * h.haste;
   const byRank = {}; hand.forEach((x, i) => (byRank[x.rank] = byRank[x.rank] || []).push(i));
-  const allowed = c ? (v.options.rankClimb ? [c.rank, nextRank(c.rank)] : [c.rank]) : RANKS.slice();
-  const holds = allowed.filter(r => byRank[r]);
+  const allowed = c ? (v.options.rankClimb ? [c.rank, nextRank(c.rank)] : [c.rank]) : RANKS.slice(), holds = allowed.filter(r => byRank[r]).sort((x, y) => byRank[y].length - byRank[x].length);
+  const rare = without => hand.map((x, i) => i).filter(i => hand[i].rank !== without).sort((a, b) => byRank[hand[a].rank].length - byRank[hand[b].rank].length || a - b);   // single cards first: they are the hardest to get rid of honestly
+  const size = () => { let k = 1; while (k < Math.min(maxPlay, hand.length) && rnd(rng) < h.dare * (k > 1 ? 0.3 : 0.7)) k++; return k; };       // how many cards go into a lie: mostly one, since a big claim is easy to see through
+  /* the way out: everything is this rank, or the rest can go now and this rank last */
+  if (holds.length && rnd(rng) < T.plan) {
+    const r = holds[0], rest = rare(r), mine = byRank[r]; if (!rest.length) return { type: "play", cards: mine.slice(0, maxPlay), rank: r };
+    if (mine.length > 1) return { type: "play", cards: mine.slice(1, 1 + maxPlay), rank: r };
+    return { type: "play", cards: rest.slice(0, Math.min(size(), Math.max(1, rest.length))), rank: r };
+  }
   if (level === "easy") {
     if (holds.length && rnd(rng) < 0.7) { const r = pick(holds); return { type: "play", cards: byRank[r].slice(0, maxPlay), rank: r }; }
     return { type: "play", cards: [Math.floor(rnd(rng) * hand.length)], rank: pick(allowed) };
   }
-  if (holds.length) { const r = holds.sort((x, y) => byRank[y].length - byRank[x].length)[0]; return { type: "play", cards: byRank[r].slice(0, maxPlay), rank: r }; }
-  // bluff: dump the cards we hold the most of elsewhere (they are the least useful), one or two at a time; hard bluffs small to look believable
-  const rank = c ? c.rank : allowed[0], order = hand.map((x, i) => i).sort((a, b) => byRank[hand[b].rank].length - byRank[hand[a].rank].length || RANKS.indexOf(hand[a].rank) - RANKS.indexOf(hand[b].rank));
-  const k = level === "hard" ? Math.min(TUNE.hard.bluffK, hand.length) : Math.min(maxPlay, 1 + (rnd(rng) < 0.4 ? 1 : 0), hand.length);
-  const r = c && v.options.rankClimb ? pick(allowed) : rank;
-  return { type: "play", cards: order.slice(0, k), rank: r };
+  if (holds.length) {                                                                              // honest, and a daring one slips a card of something else in with it
+    const r = holds[0], cards = byRank[r].slice(0, maxPlay), rest = rare(r);
+    if (cards.length < Math.min(3, maxPlay) && rest.length && rnd(rng) < (h.dare + bored) * 0.3) cards.push(rest[0]);
+    return { type: "play", cards, rank: r };
+  }
+  const k = size(); return { type: "play", cards: rare(null).slice(0, k), rank: c ? pick(allowed) : hand[0].rank };
 }
 
 const GameEngine = {
@@ -155,7 +166,7 @@ const GameEngine = {
     return out.filter(g => g.length);
   },
   waitingOn, autoplay, onlineOptions: ["rankClimb", "maxPlay"],
-  botLevels: ["easy", "medium", "hard"], botDecide, botObserve, TUNE
+  botLevels: ["easy", "medium", "hard"], botDecide, botObserve, TUNE, habits
 };
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;

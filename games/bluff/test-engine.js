@@ -65,4 +65,16 @@ test("computer players: games finish, and a harder bot wins a bigger share again
   assert(easy.done > 200 && med.done > 200 && hard.done > 200, "games should finish");
   assert(hard.share > med.share + 0.1 && med.share > easy.share, "hard > medium > easy");
 });
+test("computer players: tables of one level finish long before 1,500 decisions, whatever the options, and no two computers have the same habits", () => {
+  for (const [level, players, options] of [["easy", 4, {}], ["medium", 4, {}], ["hard", 4, {}], ["medium", 3, {}], ["hard", 8, {}], ["hard", 4, { rankClimb: true }], ["medium", 4, { maxPlay: 1 }]]) {
+    let longest = 0;
+    for (let g = 0; g < 30; g++) {
+      const rng = mulberry(900 + g), mem = Array.from({ length: players }, () => ({})); let st = E.newGame({ players, options }, rng), k = 0;
+      while (!E.isOver(st) && k < 1500) { k++; const p = E.waitingOn(st)[0], r = E.act(st, p, E.botDecide(E.view(st, p), level, mem[p], rng), rng); for (let q = 0; q < players; q++) E.botObserve(E.view(r.state, q), r.events, level, mem[q]); st = r.state; }
+      assert(E.isOver(st), level + " with " + players + " players: game " + g + " still going"); longest = Math.max(longest, k);
+      assert(mem.every((m, i) => mem.every((o, j) => i === j || !m.habits || !o.habits || m.habits.call !== o.habits.call)));
+    }
+    console.log("    " + level + ", " + players + " players " + JSON.stringify(options) + ": longest game " + longest + " decisions");
+  }
+});
 console.log(n + " tests passed");
