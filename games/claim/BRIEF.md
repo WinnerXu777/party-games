@@ -10,17 +10,24 @@ Claim tiles, wall off pockets of territory, and out-grow your neighbours.
 
 ## Rules
 
-1. **Board size:** Determined by player count (`5x5` for 2 players, `6x6` for 3–4 players, `7x7` for 5–6 players). Option `size` may override to `"small"` (`5x5`) or `"large"` (`7x7`).
-2. **Claiming:** On your first turn, claim any empty tile on the board. On every later turn, claim one empty tile orthogonally adjacent (up, down, left, right) to any tile you already own.
-3. **Enclosing rule:** Immediately after you claim a tile, every orthogonally connected region of empty tiles is checked. If an empty region touches at least one of your tiles, touches **zero** opponent tiles (only your tiles and/or the board edge), and is smaller than half the board (`size < floor(totalTiles / 2)`), you immediately claim every empty tile in that region as your enclosed territory.
-4. **End of game:** If a player has no legal adjacent empty tiles, their turn is skipped. When the board is full or no player can move, the game ends. Most tiles owned (including enclosed tiles) wins. Ties stay tied.
+1. **Land:** Option `land`: `"surprise"` (default, picks one), `"open"` (a square), `"island"`, `"river"` (valley with bridges), `"crescent"` or `"twins"` (two islands with bridges). Each shape has a small (2 players), medium (3–4) and large (5–6) version; option `size` may override to `"small"` or `"large"`. Open country is `5x5`, `6x6` or `7x7`.
+2. **Ground:** Option `ground`: `"mixed"` (default) scatters special tiles, `"plain"` leaves them out.
+   - **Gold** counts 2 points.
+   - **Forest** takes two turns: the first clears the trees, and then anyone beside the tile can claim it.
+   - **Mountains and water** cannot be claimed and count as walls. Mountains never cut the land in two.
+   - **Bridges** are ordinary tiles worth 1 point.
+3. **Claiming:** Your first stake goes on open ground (not gold, forest or a bridge). On every later turn, pick one empty tile orthogonally adjacent to any tile you already own.
+4. **Enclosing rule:** Immediately after you claim a tile, every orthogonally connected region of empty tiles is checked. If an empty region touches at least one of your tiles, touches **zero** opponent tiles, and is smaller than half the claimable land, you immediately claim every tile in it, trees and gold included.
+5. **End of game:** If a player has no legal adjacent empty tiles, their turn is skipped. When the board is full or no player can move, the game ends. Most points wins. Ties stay tied.
 
 ## Engine contract
 
 - **Shape:** A (turn-based).
 - **Actions:** `{ type: "claim", r, c }`.
-- **`ranking(state)`:** Sorted by tiles owned (including enclosed) descending, ties grouped, every seat once, no mutation.
-- **`onlineOptions`:** `["size"]` (`"auto"`, `"small"`, `"large"`).
+- **`ranking(state)`:** Sorted by `scores` descending, ties grouped, every seat once, no mutation.
+- **`onlineOptions`:** `["size", "land", "ground"]`.
+- **View:** `land`, `rows`, `cols`, `terrain` (one `TERRAIN` value per tile), `board` (-2 water or mountain, -1 empty, else the seat), `enclosed`, `counts` (tiles), `scores` (points), `lastMove { player, r, c, cleared, points, enclosedCells }`, `legal`.
+- **Events:** `claimed { player, r, c, enclosed, points }`, `cleared { player, r, c }`, `over { winners }`.
 - **Bots:** `easy` (random legal), `medium` (greedy by tiles gained), `hard` (1-move enclosure lookahead + blocks leader, < 200 ms per move).
 
 ## Look & Feel

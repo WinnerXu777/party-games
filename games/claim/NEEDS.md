@@ -6,7 +6,7 @@
 - **title:** `Claimstake`
 - **players:** 2–6
 - **modes:** pass-the-phone, room, bots (`easy`, `medium`, `hard`)
-- **onlineOptions:** `["size"]` (values: `"auto"`, `"small"`, `"large"`; default `"auto"`)
+- **onlineOptions:** `["size", "land", "ground"]` (values in `BRIEF.md`)
 - **pitch:** Claim adjacent tiles and wall off pockets of empty land to capture them. Most tiles owned wins.
 
 ## `tools/room-play.js` MOVES entry
@@ -25,5 +25,5 @@ Page is fully playable and styled with pure CSS today.
 ## Look refresh notes (2026-12-17)
 
 - The doc says the board was "about 140 px wide"; the code drew fixed 46 px tiles (230–322 px). The board now fills the width (`min(100%, 60dvh, 520px)`).
-- The page had no save; it now keeps pass-and-play games in localStorage (`pg_claim_save_v1`). An engine `serialize`/`restore` pair would let the room shell and the page share one format.
+- The page had no save; it now keeps pass-and-play games in localStorage (`pg_claim_save_v2`). An engine `serialize`/`restore` pair would let the room shell and the page share one format.
 - A player with no legal move is skipped by the engine without an event; a `skipped` event would let the page say so.
