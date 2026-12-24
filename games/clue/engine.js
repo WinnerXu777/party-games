@@ -16,6 +16,12 @@ const FALLBACK_CLUES = [
   "Bright", "Shadow", "Motion", "Timber", "Velvet", "Spark", "Horizon", "Signal",
   "Canyon", "Drift", "Marble", "Copper", "Breeze", "Lantern", "Summit", "Harbor"
 ];
+/* the computer players' clue words for each mystery word (content/words.json) */
+const cluesFor = word => {
+  const own = WORD_DATA.clues && WORD_DATA.clues[word];
+  const list = (own && own.length ? own : FALLBACK_CLUES).filter(c => normWord(c) !== normWord(word));
+  return list.length ? list : FALLBACK_CLUES;
+};
 
 function shuffle(arr, rng) {
   const a = arr.slice();
@@ -36,11 +42,12 @@ function normWord(w) {
   return s;
 }
 
-function buildDeck(rng) {
+function buildDeck(rng, avoid) {
   const list = Array.isArray(WORD_DATA.words) && WORD_DATA.words.length
     ? WORD_DATA.words
     : ["Lighthouse", "Compass", "Volcano", "Anchor", "Hammock", "Umbrella", "Telescope", "Cactus"];
-  return shuffle(list, rng);
+  const skip = new Set(avoid || []), fresh = list.filter((_, i) => !skip.has(i));
+  return shuffle(fresh.length >= 30 ? fresh : list, rng);
 }
 
 function firstNonGuesser(n, guesser) {
@@ -54,7 +61,7 @@ function newGame(config, rng) {
   const names = Array.from({ length: n }, (_, i) => (rawNames[i] && String(rawNames[i]).trim()) || ("Player " + (i + 1)));
   const o = Object.assign({ rounds: 13, wordPack: "general" }, config && config.options);
   const totalRounds = Math.max(1, Math.min(20, Number(o.rounds) || 13));
-  const deck = buildDeck(rng);
+  const deck = buildDeck(rng, config && config.options && config.options.avoid);
   const word = deck.pop();
 
   return {
@@ -72,7 +79,8 @@ function newGame(config, rng) {
     clues: [],
     guess: null,
     correct: null,
-    score: 0
+    score: 0,
+    history: []
   };
 }
 
@@ -124,7 +132,7 @@ function actions(s, p) {
   if (s.phase === "pickGuesser") return p === s.guesser ? [{ type: "seen" }] : [];
   if (s.phase === "writeClues") {
     if (!Number.isInteger(p) || p < 0 || p >= s.n || p === s.guesser || s.submissions[p] !== null) return [];
-    return [{ type: "clue", word: FALLBACK_CLUES[(s.round + p) % FALLBACK_CLUES.length] }];
+    return [{ type: "clue", word: cluesFor(s.word)[(s.round + p) % cluesFor(s.word).length] }];
   }
   if (s.phase === "review") {
     if (p !== firstNonGuesser(s.n, s.guesser)) return [];
@@ -214,7 +222,7 @@ function act(s, p, a, rng) {
     // Wrong guess costs 1 extra card from the deck
     const cardsLeft = correct ? s.cardsLeft : Math.max(0, s.cardsLeft - 1);
     return {
-      state: Object.assign({}, s, { phase: "result", guess: raw, correct, score, cardsLeft }),
+      state: Object.assign({}, s, { phase: "result", guess: raw, correct, score, cardsLeft, history: record(s, raw, correct) }),
       events: [{ type: "guessMade", word: raw }, { type: "result", correct }]
     };
   }
@@ -223,7 +231,7 @@ function act(s, p, a, rng) {
     if (s.phase !== "guess") throw new Error("You can only pass during the guess phase.");
     if (p !== s.guesser) throw new Error("Only the guesser may pass.");
     return {
-      state: Object.assign({}, s, { phase: "result", guess: null, correct: false }),
+      state: Object.assign({}, s, { phase: "result", guess: null, correct: false, history: record(s, null, false) }),
       events: [{ type: "result", correct: false }]
     };
   }
@@ -261,12 +269,34 @@ function autoplay(s, p) {
   if (s.phase === "over") return null;
   if (s.phase === "pickGuesser") return { type: "seen" };
   if (s.phase === "writeClues" && p !== s.guesser && s.submissions[p] === null) {
-    return { type: "clue", word: FALLBACK_CLUES[(s.round + p) % FALLBACK_CLUES.length] };
+    return { type: "clue", word: cluesFor(s.word)[(s.round + p) % cluesFor(s.word).length] };
   }
   if (s.phase === "review") return { type: "confirmReview" };
   if (s.phase === "guess") return { type: "pass" };
   if (s.phase === "result") return { type: "next" };
   return null;
+}
+
+const record = (s, guess, correct) => (s.history || []).concat([{ round: s.round, word: s.word, guesser: s.guesser, clues: s.clues, guess, correct }]);
+
+function autoNext(s) {
+  return s.phase === "result" ? { key: "r" + s.round, seat: s.guesser, action: { type: "next" }, after: 2600 } : null;
+}
+
+function used(s) {
+  const at = new Map((WORD_DATA.words || []).map((w, i) => [w, i]));
+  return (s.history || []).map(r => r.word).concat(s.word).map(w => at.get(w)).filter((i, k, a) => i != null && a.indexOf(i) === k);
+}
+
+function awards(s) {
+  const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const mine = (i, fn) => h.reduce((t, r) => t + r.clues.filter(c => c.by === i && fn(c, r)).length, 0);
+  top(seats.map(i => h.filter(r => r.guesser === i && r.correct).length), 1, "Mind reader", "Guessed {n} words right");
+  top(seats.map(i => mine(i, (c, r) => !c.crossedOut && r.correct)), 1, "Signal flare", "{n} clues led to the answer");
+  top(seats.map(i => mine(i, c => !c.crossedOut)), 2, "One of a kind", "Kept {n} clues on the board");
+  top(seats.map(i => mine(i, c => c.crossedOut)), 1, "Great minds", "Cancelled out {n} times");
+  return out;
 }
 
 /* ---------------- computer players ----------------
@@ -286,23 +316,25 @@ function botDecide(v, level, mem, rng) {
   if (v.phase === "review") return { type: "confirmReview" };
   if (v.phase === "result") return { type: "next" };
   if (v.phase === "writeClues") {
-    const h = hashWord(v.word);
-    const me = typeof v.me === "number" ? v.me : 0;
-    let idx;
-    if (level === "easy") idx = h % FALLBACK_CLUES.length; // often clashes with other bots
-    else if (level === "medium") idx = (h + Math.floor(rng() * 4)) % FALLBACK_CLUES.length;
-    else idx = (h + me + 1) % FALLBACK_CLUES.length; // hard avoids obvious clashes
-    let w = FALLBACK_CLUES[idx];
-    if (normWord(w) === normWord(v.word)) w = FALLBACK_CLUES[(idx + 3) % FALLBACK_CLUES.length];
-    return { type: "clue", word: w };
+    const list = cluesFor(v.word), me = typeof v.me === "number" ? v.me : 0;
+    /* easy players reach for the obvious words and often clash; hard ones spread out by seat */
+    const idx = level === "easy" ? Math.floor(rng() * Math.min(3, list.length)) : level === "medium" ? Math.floor(rng() * list.length) : (hashWord(v.word) + me) % list.length;
+    return { type: "clue", word: list[idx] };
   }
   if (v.phase === "guess") {
-    const alive = (v.clues || []).filter(c => !c.crossedOut);
+    const alive = (v.clues || []).filter(c => !c.crossedOut).map(c => normWord(c.text));
     if (!alive.length) return { type: "pass" };
-    const words = Array.isArray(WORD_DATA.words) && WORD_DATA.words.length ? WORD_DATA.words : ["Lighthouse"];
-    if (level === "easy" && rng() < 0.3) return { type: "pass" };
-    const pick = words[Math.floor(rng() * words.length)];
-    return { type: "guess", word: pick };
+    let best = [], top = 0;
+    for (const w of WORD_DATA.words || []) {
+      const own = (WORD_DATA.clues && WORD_DATA.clues[w] || []).map(normWord);
+      const hits = alive.filter(c => own.includes(c)).length;
+      if (hits > top) { top = hits; best = [w]; } else if (hits === top && hits) best.push(w);
+    }
+    const skill = level === "easy" ? 0.45 : level === "medium" ? 0.7 : 0.92;
+    if (best.length && rng() < skill) return { type: "guess", word: best[Math.floor(rng() * best.length)] };
+    if (!best.length || rng() < 0.5) return { type: "pass" };
+    const words = WORD_DATA.words;
+    return { type: "guess", word: words[Math.floor(rng() * words.length)] };
   }
   return null;
 }
@@ -320,6 +352,9 @@ const GameEngine = {
   waitingOn,
   autoplay,
   onlineOptions: ["rounds"],
+  autoNext,
+  used,
+  awards,
   botLevels: ["easy", "medium", "hard"],
   botDecide,
   _normWord: normWord

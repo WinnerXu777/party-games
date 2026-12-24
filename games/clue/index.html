@@ -441,6 +441,13 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     transition-duration: 0.001ms !important;
   }
 }
+.pg-act .btn-row { display: flex; gap: 10px; }
+.pg-act .btn-row > * { flex: 1 1 0; min-width: 0; margin: 0; }
+.pg-act button.full { width: 100%; }
+.pg-act .ghost { background: #FFF8E7; }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(60,42,30,.85) 45%); --fin-accent: #FFE680; --fin-on-accent: #3C2A1E; --fin-card: #FFF8E7; --fin-line: #c9b48f; --fin-paper: #FFF8E7; }
+#end:empty { display: none; }
+@media (max-height: 760px) { .mystery-word { font-size: 34px; } .note { margin-bottom: 10px; } .gate .pg-gate { width: 72px; height: 72px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -458,6 +465,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   <div id="errBanner" class="err-banner" role="alert"></div>
   <div id="fixMount"></div>
   <div id="app"></div>
+  <div id="end"></div>
 </main>
 
 <!-- How to Play Sheet -->
@@ -511,6 +519,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 <script src="./engine.js" onerror="window.__clueNoEngine=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -834,8 +844,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
         <pg-face class="pg-gate" i="${playerIdx}"></pg-face><div class="gate-who">${esc(who)}</div>
         <p style="margin:0 0 18px;max-width:30ch">${esc(subtitle)}</p>
         <div class="grow"></div>
-        <button class="full" id="btnUnlock">I'm ${esc(who)}: show my note</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button class="full" id="btnUnlock">I'm ${esc(who)}: show my note</button></div>`;
     document.getElementById("btnUnlock").onclick = () => {
       sfx.pin(); KIT.buzz(10);
       gateFor = null;
@@ -875,10 +885,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <div class="small muted">Round ${round} Guesser</div>
           <h2 style="font-size:34px;margin:4px 0"><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</h2>
           <p style="font-size:21px;margin:10px 0 16px"><strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}, get ready!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
-          ${isGuesser
-            ? `<button class="full" id="btnGuesserReady">${room ? "I'm Ready — Start Round" : esc(pname(guesserIdx)) + " Is Looking Away"}</button>`
-            : `<p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to confirm…</p>`}
-        </div>`;
+        </div>
+        ${isGuesser ? `<div class="pg-act"><button class="full" id="btnGuesserReady">${room ? "I'm Ready — Start Round" : esc(pname(guesserIdx)) + " Is Looking Away"}</button></div>` : ""}`;
       const btn = document.getElementById("btnGuesserReady");
       if (btn) btn.onclick = () => doAct(guesserIdx, { type: "seen" });
       return;
@@ -887,11 +895,11 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     if (phase === "writeClues") {
       const me = room ? game.me : activeWriter;
       const submitted = v.submitted || [];
-      if (room && me === guesserIdx) {
+      if (room && (me === guesserIdx || me == null)) {
         $app.innerHTML = `
           <div class="note yellow center">
-            <h2>You Are the Guesser!</h2>
-            <p class="muted">Everyone else is writing secret one-word clues for your mystery word…</p>
+            <h2>${me == null ? "Clues Are Being Written" : "You Are the Guesser!"}</h2>
+            <p class="muted">${me == null ? "Everyone but the guesser is writing one secret word." : "Everyone else is writing secret one-word clues for your mystery word…"}</p>
           </div>
           <div class="note">
             <h2 style="font-size:18px">Board Progress</h2>
@@ -912,7 +920,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           </div>
           <div class="note yellow center">
             <h2>Clue Pinned!</h2>
-            <p class="muted">Waiting for the other writers to stick their clues…</p>
+            <p class="muted">The other writers are still sticking theirs.</p>
           </div>
           <div class="note">
             <h2 style="font-size:18px">Board Progress</h2>
@@ -938,8 +946,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <label class="small muted" for="clueInp" style="display:block;margin-bottom:6px">Write ONE single word (no spaces or duplicates!)</label>
           <input type="text" id="clueInp" maxlength="28" placeholder="One word..." autocomplete="off">
           <div class="val-hint muted" id="valHint">Single word only — letters &amp; numbers, no spaces.</div>
-          <button class="full" id="btnSubmitClue" disabled>Stick Clue to Board</button>
         </div>
+        <div class="pg-act"><button class="full" id="btnSubmitClue" disabled>Stick Clue to Board</button></div>
 
         <div class="note">
           <h2 style="font-size:18px">Board Progress</h2>
@@ -968,7 +976,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     }
 
     if (phase === "review") {
-      if (room && game.me === guesserIdx) {
+      if (room && (game.me === guesserIdx || game.me == null)) {
         $app.innerHTML = `
           <div class="note yellow center">
             <h2>Checking for Duplicate Clues…</h2>
@@ -1015,10 +1023,10 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <h2>Cross Out Duplicates</h2>
           <p class="small muted" style="margin:0 0 8px">Matching clues are grouped and crossed out for you. Tap a note to cross out (or bring back) one the board missed, like run and running.</p>
           <div class="sticky-grid">${boardHtml}</div>
-          ${isReviewer
-            ? `<button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button>`
-            : `<p class="small muted center" style="margin:8px 0 0">Waiting for <strong><pg-face i="${reviewerIdx}"></pg-face>${esc(pname(reviewerIdx))}</strong> to confirm the board…</p>`}
-        </div>`;
+          ${isReviewer ? "" : `<p class="small muted center" style="margin:8px 0 0"><strong><pg-face i="${reviewerIdx}"></pg-face>${esc(pname(reviewerIdx))}</strong> is checking the board.</p>`}
+        </div>
+        ${isReviewer ? `<div class="pg-act"><button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button></div>` : ""}`;
+      if (freshBoard) burstDuplicates();
 
       if (isReviewer) {
         $app.querySelectorAll("[data-flag]").forEach(b => {
@@ -1051,14 +1059,11 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           ${isGuesser ? `
             <label class="small" for="guessInp" style="display:block;margin-bottom:6px">Your one guess:</label>
             <input type="text" id="guessInp" placeholder="Type the mystery word..." autocomplete="off" style="margin-bottom:12px">
-            <div class="btn-row">
-              <button id="btnGuess">Guess Word</button>
-              <button class="ghost" id="btnPass">Pass (Safe)</button>
-            </div>
           ` : `
-            <p class="muted center" style="margin:10px 0 0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to guess…</p>
+            <p class="muted center" style="margin:10px 0 0"><strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> is thinking.</p>
           `}
-        </div>`;
+        </div>
+        ${isGuesser ? `<div class="pg-act"><div class="btn-row"><button id="btnGuess">Guess Word</button><button class="ghost" id="btnPass">Pass (Safe)</button></div></div>` : ""}`;
 
       if (isGuesser) {
         const inp = document.getElementById("guessInp");
@@ -1100,12 +1105,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           </div>
         </div>
 
-        ${isOver ? `
-          <div class="note yellow center">
-            <h2>Final Co-op Score</h2>
-            <div class="big-num"><span id="finalScore">${score}</span> / ${totalRounds}</div>
-            <p style="font-size:20px;margin:4px 0 0">${esc(ratingLine(score, totalRounds))}</p>
-          </div>` : `
+        ${isOver ? "" : `
           <div class="note yellow center">
             <div class="small muted">Cooperative Score</div>
             <div class="mystery-word" style="font-size:34px;padding:2px">${score} / ${totalRounds}</div>
@@ -1123,11 +1123,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           </div>
         </div>
 
-        ${isOver
-          ? (room ? "" : `<button class="full" id="btnNext">Play Again</button>`)
-          : (isGuesser
-              ? `<button class="full" id="btnNext">Next Mystery Card →</button>`
-              : `<div class="note center"><p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to draw the next card…</p></div>`)}
+        ${isOver ? "" : `<div class="pg-act"><button class="full" id="btnNext" data-pg-next>Next Mystery Card →</button></div>`}
       `;
 
       if (fresh) {
@@ -1136,18 +1132,40 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           if (v.correct === true) { sfx.correctDing(); KIT.buzz([30, 40, 60]); const t = $app.querySelector(".flipcard"); if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#FFE680", "#FF7A9A", "#BCEFD6", "#CBE6FF"], { count: 60 }); } }
           else if (v.guess) { sfx.wrongThud(); KIT.buzz([60, 40, 60]); }
         }, anim ? 760 : 0);
-        if (isOver) {
-          const fs = document.getElementById("finalScore");
-          if (fs) KIT.countUp(fs, 0, score, 900);
-          if (score / totalRounds >= 0.65) setTimeout(() => { const r = fs.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top, ["#FFE680", "#FF7A9A", "#BCEFD6", "#CBE6FF"], { count: 90 }); }, 1000);
-        }
       }
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => {
-        if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
-        else doAct(guesserIdx, { type: "next" });
+        doAct(room ? game.me : guesserIdx, { type: "next" });
       };
     }
+  }
+
+  /* cancelled clues fly into each other and burst, then settle back crossed out so they can still be tapped */
+  function burstDuplicates() {
+    $app.querySelectorAll(".dup-group").forEach((g, k) => {
+      const notes = [...g.querySelectorAll(".clue-sticky.crossed")];
+      if (notes.length < 2) return;
+      setTimeout(() => {
+        if (!g.isConnected) return;
+        const box = g.querySelector(".row2").getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+        notes.forEach(n => { const r = n.getBoundingClientRect(); const dx = cx - r.left - r.width / 2, dy = cy - r.top - r.height / 2;
+          n.animate([{ translate: "0 0", scale: 1, opacity: 1 }, { translate: `${dx}px ${dy}px`, scale: 1.1, opacity: 1, offset: .4 }, { translate: `${dx}px ${dy}px`, scale: .1, opacity: 0, offset: .55 }, { translate: "0 0", scale: .6, opacity: 0, offset: .7 }, { translate: "0 0", scale: 1, opacity: .72 }], { duration: 1100, easing: "ease-in" }); });
+        setTimeout(() => { KIT.burst(cx, cy, ["#FFE680", "#FF7A9A", "#BCEFD6", "#D93855"], { count: 40 }); KIT.buzz(30); }, 480);
+      }, 900 + k * 500);
+    });
+  }
+
+  /* the shared ending: everybody on one block, the co-op score underneath */
+  function ending(v) {
+    const end = document.getElementById("end");
+    if (!v || v.phase !== "over" || fixtureMode) { PGFinish.hide(); end.textContent = ""; return; }
+    const score = v.score || 0, total = v.totalRounds || options.rounds, local = !inGameRoom();
+    PGFinish.show(end, {
+      game, together: { won: score / total >= 0.5, line: score + " of " + total + " words" }, title: "Final Co-op Score",
+      again: () => { PGFinish.hide(); game.restart(); saveLocal(); gateFor = null; render(); },
+      setup: local ? () => { document.getElementById("btnRestart").click(); } : undefined,
+      details: `<p>${esc(ratingLine(score, total))}</p>`
+    });
   }
 
   function render() {
@@ -1157,6 +1175,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     const v = getActiveView(); PGMusic.at(v, { secret: ["writeClues", "review"], reveal: ["result"] });
     if (!v) renderSetup();
     else renderView(v);
+    ending(v);
     const key = !v ? "setup" : v.phase + ":" + (v.round || 0) + ":" + gateFor + ":" + activeWriter;
     if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }
