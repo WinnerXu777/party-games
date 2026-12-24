@@ -76,6 +76,9 @@ body.on-course .err { top: 124px; } body.on-course #fixBarMount { bottom: 0; }
 .map-btn { position: absolute; right: 8px; bottom: calc(8px + var(--bar-under, 0px)); min-height: 44px; padding: 6px 12px; font-size: 13px; border-color: rgba(245, 252, 235, .5); background: rgba(31, 61, 43, .9); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
 .map-btn:active:not(:disabled) { box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 .map-btn[hidden] { display: none; }
+.horn-btn { position: absolute; left: 50%; bottom: calc(10px + var(--bar-under, 0px)); transform: translateX(-50%); min-height: 48px; padding: 8px 22px; white-space: nowrap; z-index: 2; }
+.horn-btn[hidden] { display: none; }
+.lbl-late { --lc: #6B4A2B; margin-left: 6px; }
 .garden:has(.map-btn:not([hidden])) .over-foot { right: 110px; }
 
 .turn-toast {

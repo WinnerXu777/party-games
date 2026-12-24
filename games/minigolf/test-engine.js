@@ -31,7 +31,7 @@ t("a slow putt on target drops in; a fast one skips over", () => {
   const c = C({}), slow = E.simulate(c, [50, 40], 270, 40), fast = E.simulate(c, [50, 40], 270, 100);
   assert.strictEqual(slow.result, "holed"); assert.notStrictEqual(fast.result, "holed");
 });
-function game(n, holes) { return E.newGame({ players: n, names: ["A", "B", "C", "D", "E", "F"].slice(0, n), options: { holes } }); }
+function game(n, holes) { return E.newGame({ players: n, names: ["A", "B", "C", "D", "E", "F"].slice(0, n), options: { holes, play: "turns" } }); }
 t("first shot goes in seat order, then the ball farthest from the cup", () => {
   let s = game(3, 3); assert.strictEqual(s.turn, 0);
   s = E.act(s, 0, { type: "putt", angle: 270, power: 40 }).state; assert.strictEqual(s.turn, 1);
@@ -87,7 +87,7 @@ t("bot levels rank by strokes (hard < easy)", () => {
 /* ---------- outlines, slopes, mills ---------- */
 const inPoly = (x, y, p) => { let h = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) h = !h; } return h; };
 const segDist = (p, w) => { const ex = w[2] - w[0], ey = w[3] - w[1], t = Math.max(0, Math.min(1, ((p[0] - w[0]) * ex + (p[1] - w[1]) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(p[0] - w[0] - t * ex, p[1] - w[1] - t * ey); };
-const onHole = (h, n) => { const x = E.newGame({ players: n || 1, options: { holes: 18 } }); x.hole = h; x.balls = x.balls.map(() => course.holes[h].tee.slice()); return x; };
+const onHole = (h, n) => { const x = E.newGame({ players: n || 1, options: { holes: 18, play: "turns" } }); x.hole = h; x.balls = x.balls.map(() => course.holes[h].tee.slice()); return x; };
 const mills = course.holes.map((c, h) => h).filter(h => course.holes[h].mills);
 t("every hole has its own outline, with the tee and a clear cup inside it", () => {
   assert.strictEqual(new Set(course.holes.map(c => JSON.stringify(c.outline))).size, 18);
@@ -198,5 +198,34 @@ t("awards name the longest putt, most bounces and wettest ball", () => {
   assert.deepStrictEqual(E.awards(s), [{ seat: 0, title: "Longest putt", detail: "Holed it from {n} m away", vars: { n: "8.0" } }, { seat: 1, title: "Most bounces", detail: "Bounced {n} times on the way round", vars: { n: 7 } }, { seat: 0, title: "Wettest ball", detail: "Went into the water {n} times", vars: { n: 3 } },
     { seat: 0, title: "Steady hands", detail: "Par or better on every hole", vars: {} }, { seat: 1, title: "Never gave up", detail: "Took {n} strokes on {hole} and played on", vars: { n: 8, hole: "Bank Shot Corner" } }]);
   delete s.stats; assert.deepStrictEqual(E.awards(s), [], "an older saved game");
+});
+const room = (n, holes) => E.newGame({ players: n, names: ["A", "B", "C", "D", "E", "F"].slice(0, n), options: { holes: holes || 3 } }, mul(3)), soft = { type: "putt", angle: 270, power: 6 };
+const sink = (x, p) => { let g = 0; while (!x.done[p] && g++ < 20) x = E.act(x, p, E.botDecide(E.view(x, p), "hard", {}, null)).state; return x; };
+t("in a room everybody may putt at any time, and nobody waits for a turn", () => {
+  let s = room(3); assert.strictEqual(s.options.play, "together"); assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2]); assert(!("turn" in E.view(s, 0)));
+  s = E.act(s, 2, soft).state; s = E.act(s, 2, soft).state; s = E.act(s, 0, soft).state; assert.deepStrictEqual(s.strokes, [1, 0, 2]);
+  assert.deepStrictEqual(E.waitingOn(s), [1, 2, 0], "whoever has waited longest is named first");
+  const v = E.view(s, 1); assert.deepStrictEqual(v.shots.map(x => x && x.n), [3, null, 2]); assert.strictEqual(v.lastShot, undefined); assert.strictEqual(v.trails, undefined);
+  assert.strictEqual(E.newGame({ players: 1, options: {} }).options.play, "turns"); assert(E.actions(s, 0).length && !E.actions(s, null).length); assert.throws(() => E.act(s, null, soft), /Only players/);
+});
+t("together: a putt goes exactly as it would have gone alone, whatever the others do", () => {
+  let a = room(2), b = room(2); a = E.act(a, 0, soft).state; b = E.act(E.act(b, 1, { type: "putt", angle: 200, power: 90 }).state, 0, soft).state; assert.deepStrictEqual(a.shots[0].path, b.shots[0].path); assert.deepStrictEqual(a.balls[0], b.balls[0]);
+});
+t("together: the hole ends when all are in, with everybody's way round, and those who are in may honk once", () => {
+  let s = room(3); assert.throws(() => E.act(s, 0, { type: "horn" }), /ball is in/); s = sink(s, 1); assert(s.holed[1]); assert.deepStrictEqual(s.inOrder, [1]); assert.throws(() => E.act(s, 1, soft), /done/); assert.deepStrictEqual(E.actions(s, 1), []);
+  s = E.act(s, 1, { type: "horn" }).state; assert.strictEqual(E.view(s, 0).horn, 1); assert.throws(() => E.act(s, 1, { type: "horn" }), /already/);
+  s = sink(sink(s, 0), 2); assert.strictEqual(s.phase, "holeOver"); const v = E.view(s, 0); assert.deepStrictEqual(v.trails.map(l => l.length > 0), [true, true, true]); assert.deepStrictEqual(v.scorecard.map(r => r[0]), s.strokes); assert.strictEqual(s.stats[1].first, 1);
+  assert(E.autoNext(s).after > 4000, "time to roll out and to draw the lines"); s = E.act(s, 0, { type: "next" }).state; assert.strictEqual(s.phase, "aim"); assert.deepStrictEqual(s.shots, [null, null, null]); assert.strictEqual(s.horn, null);
+});
+t("together: the clock ends a hole, and waiting for it never pays", () => {
+  let s = room(3); const d = E.deadline(s); assert.strictEqual(d.ms, 60000); assert.strictEqual(E.deadline(game(2, 3)), null); s = sink(s, 0); for (let i = 0; i < 4; i++) s = E.act(s, 1, { type: "putt", angle: 90, power: 3 }).state;
+  assert.strictEqual(E.deadline(s).key, d.key, "a putt does not restart the clock"); assert.throws(() => E.act(s, 1, d.action), /clock/);
+  s = E.act(s, null, d.action).state; const par = E.view(s, 0).course.par; assert.strictEqual(s.phase, "holeOver"); assert.deepStrictEqual(s.late, [false, true, true]); assert.strictEqual(s.scorecard[1][0], Math.max(5, par + 2)); assert.strictEqual(s.scorecard[2][0], par + 2); assert.strictEqual(E.deadline(s), null);
+  s = E.act(s, 0, { type: "next" }).state; assert.notStrictEqual(E.deadline(s).key, d.key); s.strokes[1] = 7; assert.strictEqual(E.act(s, null, E.deadline(s).action).state.scorecard[1][1], 8);
+});
+t("together: everybody meets the mills and drawbridges by their own strokes", () => {
+  for (const [h, c] of course.holes.entries()) { if (!c.mills && !c.decks) continue; let x = E.newGame({ players: 2, options: { holes: 18 } }); x.hole = h; x.balls = x.balls.map(() => c.tee.slice()); x = E.act(x, 0, { type: "putt", angle: 270, power: 5 }).state;
+    if (c.mills) { const m = c.mills[0]; assert.strictEqual(E.courseOf(E.view(x, 0)).mills[0].angle, (m.start + m.step) % 360); assert.strictEqual(E.courseOf(E.view(x, 1)).mills[0].angle, m.start); assert.strictEqual(E.courseOf(E.view(x, null)).mills[0].angle, m.start); }
+    if (c.decks) { const d = c.decks[0]; assert.strictEqual(E.courseOf(E.view(x, 0)).decks[0].down, d.cycle[1]); assert.strictEqual(E.courseOf(E.view(x, 1)).decks[0].down, d.cycle[0]); } }
 });
 console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

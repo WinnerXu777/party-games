@@ -113,6 +113,7 @@ function createCourse(opts) {
      Camera: the point shown in the middle of that free part, in course units, and a zoom (1 = a one-screen hole fits). It eases toward camTarget() every frame. */
   let world = { x: -M, y: -M, w: W + 2 * M, h: H + 2 * M, z: 1 }, cam = { x: W / 2, y: H / 2, z: 1 }, camHole = null, introT0 = null, overview = false, lastNow = 0;
   let decks = { shown: [], from: [], to: [], t0: -1e9 }, flagShake = -1e9;
+  let ghosts = new Map(), way = null, hurry = false;      // everybody at once: the other players' balls, the lines drawn when the hole ends, and the last ten seconds
   let mills = { shown: [], from: [], to: [], t0: -1e9 };
 
   /* R1: backing store by devicePixelRatio, redrawn when the CSS size changes */
@@ -143,7 +144,7 @@ function createCourse(opts) {
     return { x: mid(t.x, world.x + v.half, world.x + world.w - v.half), y: mid(t.y, world.y + v.up, world.y + world.h - v.down), z };
   }
   function restCam() {                  // the player who is up: a one-screen hole whole; on a long hole their ball in the lower third, with the way to the cup in front of it
-    const c = view.course, h = c.h || H, w = c.w || W; if (overview || world.z >= 1 - 1e-6) return held({ x: w / 2, y: h / 2, z: overview ? 0 : 1 });
+    const c = view.course, h = c.h || H, w = c.w || W, whole = overview || (view.together && typeof view.turn !== "number"); if (whole || world.z >= 1 - 1e-6) return held({ x: w / 2, y: h / 2, z: whole ? 0 : 1 });
     const b = (typeof view.turn === "number" && view.balls[view.turn]) || (view.lastShot && c.cup) || c.tee, free = (size.h - pad.top - pad.bottom) / size.k;
     return held({ x: w / 2, y: clamp(b[1] + clamp((c.cup[1] - b[1]) * 2, -free * .2, free * .2), free / 2 - M, h + M - free / 2), z: 1 });
   }
@@ -478,7 +479,7 @@ function createCourse(opts) {
     // cloth: three-point sine wave
     const t = red ? 0 : now / 1000, A = .75;
     const w1 = Math.sin(t * 5.2) * A, w2 = Math.sin(t * 5.2 - 1.3) * A * 1.3, w3 = Math.sin(t * 5.2 - 2.4) * A;
-    ctx.fillStyle = easy ? "#FFD84D" : "#FF7A3D"; ctx.beginPath(); ctx.moveTo(cx, top);
+    ctx.fillStyle = easy ? "#FFD84D" : hurry ? (red ? "#D8202B" : Math.floor(now / 280) % 2 ? "#FFFFFF" : "#D8202B") : "#FF7A3D"; ctx.beginPath(); ctx.moveTo(cx, top);
     ctx.quadraticCurveTo(cx + 4.5, top + .6 + w1, cx + 9.2, top + 3.2 + w2);
     ctx.quadraticCurveTo(cx + 4.5, top + 5.6 + w3, cx, top + 6.4); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(cx, top); ctx.quadraticCurveTo(cx + 4.5, top + .6 + w1, cx + 9.2, top + 3.2 + w2); ctx.quadraticCurveTo(cx + 4.5, top + 2 + w1, cx, top + 2.2); ctx.fill();
@@ -540,7 +541,7 @@ function createCourse(opts) {
 
   function draw(nowIn) {
     if (!view || !view.course || size.w < 2) return;
-    const now = nowIn || performance.now(), c = view.course, colors = o.colors;
+    const now = nowIn || performance.now(), c = view.course, colors = (view.names || view.balls || []).map((_, i) => o.who(i).color);
     buildStatic(); moveCam(now);
     const v = seen(cam.z);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = "high"; ctx.drawImage(stat, (cam.x - v.half - world.x) * ss, (cam.y - v.up - world.y) * ss, v.half * 2 * ss, (v.up + v.down) * ss, 0, 0, cv.width, cv.height);
@@ -551,15 +552,17 @@ function createCourse(opts) {
     (c.decks || []).forEach((d, i) => F.deck(ctx, d, decks.to.length ? deckAt(i, now) : d.down, planks));
     if (grooves.length) { ctx.strokeStyle = "rgba(150,108,40,.38)"; ctx.lineWidth = .9; ctx.lineCap = "round"; ctx.lineJoin = "round"; grooves.forEach(g => { if (g.length < 2) return; ctx.beginPath(); ctx.moveTo(g[0][0], g[0][1]); g.forEach(p => ctx.lineTo(p[0], p[1])); ctx.stroke(); }); ctx.lineCap = "butt"; }
     (c.bumpers || []).forEach(b => drawBumper(b, now));
-    const sp = shot && shot.player;
-    (view.balls || []).forEach((b, i) => {
-      if (!b || i === sp) return;
+    const sp = shot && shot.player, mine = view.together ? view.me : null, soft = mine != null ? { alpha: .62, scale: .86 } : {};      // your own ball stands out; the others are small and a little see-through
+    if (way) drawWays(now);
+    ghosts.forEach((g, i) => { if (!g.gone && !way) drawBall(g.x, g.y, o.who(i), { alpha: (soft.alpha || 1) * g.alpha, scale: (soft.scale || 1) * g.scale, roll: g.roll, dir: g.dir }); });
+    (view.balls || []).map((b, i) => [b, i]).sort((a, b) => (a[1] === mine) - (b[1] === mine)).forEach(([b, i]) => {
+      if (!b || i === sp || ghosts.has(i) || way) return;
       if (view.done && view.done[i]) return;                          // holed balls live on the scorecard chip, not on the course
       if (i === view.turn && !shot && aim && !o.reduced()) {        // breathing ring on the active ball
         const br = 3.1 + .5 * Math.sin(now / 420); ctx.strokeStyle = colors[i]; ctx.globalAlpha = .75; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(b[0], b[1], br, 0, 6.3); ctx.stroke();
         ctx.globalAlpha = .14; ctx.fillStyle = colors[i]; ctx.fill(); ctx.globalAlpha = 1;
       } else if (i === view.turn && !shot && o.reduced()) { ctx.strokeStyle = colors[i]; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(b[0], b[1], 3.3, 0, 6.3); ctx.stroke(); }
-      drawBall(b[0], b[1], o.who(i), {});
+      drawBall(b[0], b[1], o.who(i), i === mine ? {} : soft);
     });
     if (shot) drawBall(shot.x, shot.y, o.who(shot.player), { scale: shot.scale, alpha: shot.alpha, dark: shot.dark, roll: shot.roll, dir: shot.dir, hop: shot.hop, noShadow: shot.scale < .99 });
     drawMills(c, now); if (c.cup2) drawFlag(c, now, true); drawFlag(c, now);
@@ -579,9 +582,11 @@ function createCourse(opts) {
   function loop(now) {
     raf = 0; if (!mounted) return;
     if (shot && shot.step) shot.step(now);
+    if (ghosts.size) stepGhosts(now);
+    if (way) stepWays(now);
     draw(now);
     const ambient = !o.reduced() && !document.hidden;
-    if (mounted && (ambient || shot || fx.length)) raf = requestAnimationFrame(loop);
+    if (mounted && (ambient || shot || way || busy() || fx.length)) raf = requestAnimationFrame(loop);
   }
   function kick() { if (!raf && mounted) raf = requestAnimationFrame(loop); }
 
@@ -668,6 +673,61 @@ function createCourse(opts) {
       kick();
     });
   }
+
+  /* ---------- everybody at once ----------
+     Your own putt is played by play(). The other balls roll at the same time, each from its own queue, without moving the camera. */
+  const busy = i => (i == null ? [...ghosts.values()].some(g => g.cur || g.q.length) : !!(ghosts.get(i) && (ghosts.get(i).cur || ghosts.get(i).q.length)));
+  function ghost(i, ls, v) {
+    let g = ghosts.get(i); if (!g) ghosts.set(i, g = { x: ls.path[0][0], y: ls.path[0][1], alpha: 1, scale: 1, roll: 0, dir: 0, q: [], cur: null, gone: false });
+    g.q.push({ ls, v, path: rides(ls, v.course), pipes: (ls.bounces || []).filter(h => h.kind === "pipe").map(h => h.i), end: v.balls[i] }); if (g.q.length > 3) g.q.splice(0, g.q.length - 3);      // back from another app: only the newest
+    kick();
+  }
+  function stepGhosts(now) {
+    ghosts.forEach((g, i) => {
+      if (!g.cur) { if (!g.q.length) return; g.cur = g.q.shift(); g.f = 0; g.t = now; g.fade = 0; g.gone = false; g.alpha = g.scale = 1; }
+      const s = g.cur, ls = s.ls, n = s.path.length, dt = Math.min(100, now - g.t); g.t = now;
+      if (!o.reduced() && g.f < n - 1) {
+        const was = g.f, into = s.pipes.find(k => was >= k - 1 && was < k);                       // under the ground for a moment
+        g.f = into != null ? Math.min(into, was + dt / 520) : Math.min(n - 1, was + dt / 1000 * (ls.dt ? 1 / ls.dt : PTS_PER_SEC) * SPEED * (1 + .7 * g.q.length));
+        const mouth = into == null && s.pipes.find(k => was < k - 1 && g.f > k - 1); if (mouth) g.f = mouth - 1;
+        const a = Math.floor(g.f), b = Math.min(n - 1, a + 1), x = lerp(s.path[a][0], s.path[b][0], g.f - a), y = lerp(s.path[a][1], s.path[b][1], g.f - a), d = Math.hypot(x - g.x, y - g.y);
+        if (d > .01) g.dir = Math.atan2(y - g.y, x - g.x) + Math.PI / 2; g.roll += d; g.x = x; g.y = y; g.alpha = into != null ? 0 : 1; return;
+      }
+      if (!o.reduced() && ls.result !== "rolled" && g.fade < 280) {      // into the cup, into the pond, or picked up
+        g.fade += dt; const k = clamp(g.fade / 280, 0, 1); if (ls.result === "holed") { g.x = s.path[n - 1][0]; g.y = s.path[n - 1][1]; } g.scale = 1 - .45 * k; g.alpha = 1 - k; return;
+      }
+      g.cur = null; g.alpha = g.scale = 1; g.gone = !s.end || ls.result === "out"; if (s.end) { g.x = s.end[0]; g.y = s.end[1]; }
+      if (ls.result === "holed") { flagPop = now; const e = s.path[n - 1]; fx.push({ kind: "ring", x: e[0], y: e[1], r: (view.course.cupRadius || 3.2) * .86, t0: now, dur: 500 }); }
+      o.onGhost && o.onGhost(i, ls);
+    });
+  }
+  /* the end of a hole: everybody's way from the tee to the cup, drawn at the same time in their own colours */
+  const WAY_MS = 2300, WAY_HOLD = 800;
+  function ways(v) {
+    setView(v); overview = false; introT0 = null; ghosts.clear();
+    return new Promise(resolve => {
+      way = { t0: 0, resolve, seats: (v.trails || []).map((lines, i) => ({ i, lines, n: lines.reduce((a, l) => a + l.length - 1, 0) })).filter(w => w.n > 0) };
+      if (!way.seats.length) endWays(); else kick();
+    });
+  }
+  function endWays() { const w = way; way = null; draw(); if (w) w.resolve(); }
+  function stepWays(now) { if (!way.t0) way.t0 = now; if (now - way.t0 > (o.reduced() ? 1900 : WAY_MS + WAY_HOLD)) endWays(); }
+  function drawWays(now) {
+    const k = o.reduced() ? 1 : way.t0 ? clamp((now - way.t0) / WAY_MS, 0, 1) : 0, all = way.seats.length; ctx.lineCap = ctx.lineJoin = "round"; const heads = [];
+    way.seats.forEach((w, at) => {
+      let left = w.n * k, head = null; const off = (at - (all - 1) / 2) * .7, p = q => [q[0] + off, q[1] + off]; ctx.beginPath();      // side by side, so that nobody's line hides another
+      for (const l of w.lines) {
+        if (left <= 0 && head) break; const whole = Math.min(l.length - 1, Math.floor(left)); let q = p(l[0]); ctx.moveTo(q[0], q[1]);
+        for (let j = 1; j <= whole; j++) { q = p(l[j]); ctx.lineTo(q[0], q[1]); }
+        if (whole < l.length - 1) { const a = p(l[whole]), b = p(l[whole + 1]), fr = clamp(left - whole, 0, 1); q = [lerp(a[0], b[0], fr), lerp(a[1], b[1], fr)]; ctx.lineTo(q[0], q[1]); }
+        head = q; left -= l.length - 1;
+      }
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = o.who(w.i).color; ctx.lineWidth = 1.15; ctx.stroke(); heads.push([head, w]);
+    });
+    ctx.lineCap = "butt"; ctx.lineJoin = "miter"; heads.forEach(([q, w]) => drawBall(q[0], q[1], o.who(w.i), { scale: .9, roll: w.n * k * 1.6, dark: 0 }));
+  }
+  cv.addEventListener("pointerdown", () => { if (way && way.t0 && performance.now() - way.t0 > 500) endWays(); });      // a tap moves on
+
   function addTag(x, y, text, color, bg, dur) { fx.push({ kind: "tag", x, y, text, color, bg, t0: performance.now(), dur: dur || 1300 }); kick(); }
 
   /* ---------- public ---------- */
@@ -675,9 +735,10 @@ function createCourse(opts) {
     if (v && grooveHole !== v.hole) { grooves = []; grooveHole = v.hole; }
     view = v; const c = v.course, id = v.hole + "|" + c.name, fresh = id !== camHole;
     if (fresh) {
-      camHole = id; world = worldOf(c); overview = false; fx = []; cam = restCam(); lastNow = performance.now(); cv.setAttribute("aria-label", "Hole " + v.hole + ", " + c.name + ", par " + c.par);
-      introT0 = !o.reduced() && v.phase === "aim" && !v.lastShot && v.strokes.every(n => !n) ? performance.now() : null;
+      camHole = id; world = worldOf(c); overview = false; fx = []; ghosts.clear(); hurry = false; cam = restCam(); lastNow = performance.now(); cv.setAttribute("aria-label", "Hole " + v.hole + ", " + c.name + ", par " + c.par);
+      introT0 = !o.reduced() && v.phase === "aim" && !v.lastShot && (v.together && v.me != null ? !v.strokes[v.me] : v.strokes.every(n => !n)) ? performance.now() : null;
     }
+    ghosts.forEach((g, i) => { if (!g.cur && !g.q.length) ghosts.delete(i); });      // this view is newer than where that ball came to rest
     if (!shot) { aimMills((c.mills || []).map(m => m.angle), fresh); aimDecks((c.decks || []).map(d => d.down), fresh); }
     draw(); kick();
   }
@@ -686,7 +747,7 @@ function createCourse(opts) {
   function unmount() { mounted = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (cv.parentNode) cv.parentNode.removeChild(cv); }
   document.addEventListener("visibilitychange", () => kick());
   window.addEventListener("resize", () => fitBacking());
-  return { canvas: cv, fit, mount, unmount, skipIntro: () => { introT0 = null; }, get long() { return !!view && (view.course.h || H) > H; }, get overview() { return overview; }, setOverview: on => { overview = !!on; introT0 = null; draw(); kick(); }, get unitPx() { return size.k; }, setView, setAim, play, toCourse, toClient, redraw: () => { draw(); kick(); }, addTag, get playing() { return !!shot; } };
+  return { canvas: cv, fit, mount, unmount, skipIntro: () => { introT0 = null; }, get long() { return !!view && (view.course.h || H) > H; }, get overview() { return overview; }, setOverview: on => { overview = !!on; introT0 = null; draw(); kick(); }, get unitPx() { return size.k; }, setView, setAim, play, ghost, busy, ways, setHurry: on => { hurry = on; }, toCourse, toClient, redraw: () => { draw(); kick(); }, addTag, get playing() { return !!shot; } };
 }
 
 root.PuttLook = { createCourse, burst, tween, countUp, ease, MAX_PULL: 30 };

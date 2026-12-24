@@ -122,7 +122,12 @@ function simulate(course, from, angleDeg, power) {
   return { path, end, result, bounces, hits, cup: inCup, rolled };
 }
 
-/* ---------- game flow ---------- */
+/* ---------- game flow ----------
+   options.play: "turns"     one ball at a time, the farthest from the cup next. For one phone that goes round, and for a single player.
+                 "together"  (what a room gets when nobody says otherwise) everybody putts whenever they are ready; balls never touch. Each hole has HOLE_MS: a putt made in time
+                             counts to its end, and whoever is not in by then gets one stroke more than they took, and never less than LATE_OVER over par, so that waiting
+                             never pays. The view has shots[seat] (the last putt of each player on this hole, n counts up) instead of turn and lastShot. */
+const HOLE_MS = 60000, LATE_OVER = 2;
 /* Which holes a round visits. Each garden runs from easy to hard. A short round takes one or two holes from every third of a garden, so it differs from time to time
    and still gets harder; "both" plays the garden by day first and the fair by night after it. */
 const PLACES = ["garden", "fair"];
@@ -139,13 +144,16 @@ function roundOf(count, place, rng) {
 function newGame(config, rng) {
   const n = Math.max(1, Math.min(6, config.players | 0 || 1)), o = Object.assign({ holes: 9, course: "garden" }, config.options);
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
-  const want = [3, 6, 9, 18].includes(+o.holes) ? +o.holes : 9, course = want === 18 ? "both" : PLACES.concat("both").includes(o.course) ? o.course : "garden", list = roundOf(want, course, rng);
-  const s = { n, names, options: { holes: list.length, course }, list, hole: 0, scorecard: Array.from({ length: n }, () => []), winner: null, lastShot: null, stats: Array.from({ length: n }, () => ({ longest: 0, bounces: 0, splashes: 0, aces: 0 })) };
+  const want = [3, 6, 9, 18].includes(+o.holes) ? +o.holes : 9, course = want === 18 ? "both" : PLACES.concat("both").includes(o.course) ? o.course : "garden", list = roundOf(want, course, rng), play = n > 1 && o.play !== "turns" ? "together" : "turns";
+  const s = { n, names, options: { holes: list.length, course, play }, list, putts: 0, hole: 0, scorecard: Array.from({ length: n }, () => []), winner: null, lastShot: null, stats: Array.from({ length: n }, () => ({ longest: 0, bounces: 0, splashes: 0, aces: 0, first: 0 })) };
   return startHole(s, 0);
 }
+const together = s => s.options.play === "together";
 function startHole(s, idx) {
   const c = allCourses()[s.list[idx]], t = Object.assign({}, s, { hole: idx, phase: "aim" });
-  t.balls = Array.from({ length: s.n }, () => c.tee.slice()); t.strokes = Array(s.n).fill(0); t.done = Array(s.n).fill(false); t.lastShot = null; t.turn = 0; return t;
+  t.balls = Array.from({ length: s.n }, () => c.tee.slice()); t.strokes = Array(s.n).fill(0); t.done = Array(s.n).fill(false); t.lastShot = null; t.turn = 0;
+  if (together(s)) { t.shots = Array(s.n).fill(null); t.trails = Array.from({ length: s.n }, () => []); t.inOrder = []; t.late = Array(s.n).fill(false); t.horn = null; t.holed = Array(s.n).fill(false); }
+  return t;
 }
 const holeOf = s => allCourses()[s.list[s.hole]];
 /* the hole as player p meets it: every mill and drawbridge has moved one step for each stroke p has taken here, so all players get the same sequence */
@@ -182,31 +190,39 @@ function nextPlayer(s, from) {                                           // the 
   return best;
 }
 
+/* the course as the player whose view this is meets it now */
+function courseOf(v) {
+  if (!v.myMills) return v.course;
+  return Object.assign({}, v.course, { mills: v.course.mills.map((m, i) => Object.assign({}, m, { angle: v.myMills[i] })), decks: v.course.decks.map((d, i) => Object.assign({}, d, v.myDecks[i])) });
+}
 function view(s, p) {
-  const c = courseFor(s, s.turn), cs = allCourses();
+  const all = together(s), c = courseFor(s, all ? null : s.turn), cs = allCourses();
   const v = {
-    id: "minigolf", phase: s.phase, hole: s.hole + 1, holes: s.options.holes, me: p, turn: s.phase === "aim" ? s.turn : null, names: s.names.slice(), options: clone(s.options),
+    id: "minigolf", phase: s.phase, hole: s.hole + 1, holes: s.options.holes, me: p, turn: s.phase === "aim" && !all ? s.turn : null, names: s.names.slice(), options: clone(s.options),
     course: { name: c.name, place: c.place || "garden", no: s.list[s.hole], scene: c.scene || "plain", w: c.w || W, h: c.h || H, par: c.par, tee: c.tee.slice(), cup: c.cup.slice(), cupRadius: c.cupRadius || 3.2, ballRadius: BALL_R, walls: clone(c.walls || []), sand: clone(c.sand || []), water: clone(c.water || []), bumpers: clone(c.bumpers || []),
       outline: clone(outlineOf(c)), slopes: clone(c.slopes || []), bridges: clone(c.bridges || []), ice: clone(c.ice || []), pipes: clone(c.pipes || []), loops: clone(c.loops || []), decks: (c.decks || []).map(d => ({ area: d.area.slice(), down: d.down, next: d.next })), drums: !!c.drums,
       mills: (c.mills || []).map(m => ({ kind: m.kind, at: m.at.slice(), len: m.len, blades: m.blades, step: m.step, angle: m.angle })) },
-    balls: s.balls.map((b, i) => (s.done[i] && s.strokesHoled && s.strokesHoled[i] ? null : b.slice())), strokes: s.strokes.slice(), done: s.done.slice(),
+    balls: s.balls.map((b, i) => (s.done[i] && s.holed && s.holed[i] ? null : b.slice())), strokes: s.strokes.slice(), done: s.done.slice(),
     scorecard: clone(s.scorecard), pars: s.list.map(i => cs[i].par), totals: s.scorecard.map(r => r.reduce((a, b) => a + b, 0))
   };
-  v.balls = s.balls.map((b, i) => (s.done[i] && s.holed && s.holed[i] ? null : b.slice()));
   if (c.cup2) v.course.cup2 = clone(c.cup2);
   if (s.lastShot) v.lastShot = clone(s.lastShot);
+  if (all && p != null && (c.mills || c.decks)) {                         // everybody meets the mills and drawbridges by their own strokes: see courseOf(view)
+    const own = courseFor(s, p); v.myMills = own.mills.map(m => m.angle); v.myDecks = own.decks.map(d => ({ down: d.down, next: d.next }));
+  }
+  if (all) { v.shots = clone(s.shots); v.inOrder = s.inOrder.slice(); v.late = s.late.slice(); v.horn = s.horn; if (s.phase === "holeOver") v.trails = clone(s.trails); if (v.turn == null) delete v.turn; }
   if (s.phase === "over") { v.winner = s.winner; v.awards = awards(s); }
   return v;
 }
 
-/* one line each for the ending: [{ seat, title, detail }]. Two players level both get it; three or more, nobody does. 10 course units are drawn as one metre. */
-/* Small prizes that were truly earned, best first; the shared ending gives each player at most one, so everybody who earned any is listed */
+/* Small prizes that were truly earned, best first; the shared ending gives each player at most one, so everybody who earned any is listed. 10 course units are drawn as one metre. */
 function awards(s) {
   const st = s.stats, out = [], cs = allCourses(), pars = s.list.map(i => cs[i].par), one = (seat, title, detail, vars) => out.push({ seat, title, detail, vars: vars || {} }); if (!st) return out;
   const top = (list, least, title, detail) => { const m = Math.max(...list); if (m >= least) list.forEach((x, i) => { if (x === m) one(i, title, typeof detail === "function" ? detail(m) : detail, { n: title === "Longest putt" ? (m / 10).toFixed(1) : m }); }); };
   top(st.map(x => x.aces), 1, "Hole in one", m => m === 1 ? "Straight in with the first putt" : "Straight in with the first putt, {n} times");
   top(st.map(x => x.longest), 20, "Longest putt", "Holed it from {n} m away");
   const under = s.scorecard.map(r => r.filter((x, h) => x < pars[h]).length); top(under, 2, "Birdie hunter", "Under par on {n} holes");
+  top(st.map(x => x.first || 0), 2, "Quick off the tee", "First in the hole {n} times");
   top(st.map(x => x.bounces), 3, "Most bounces", "Bounced {n} times on the way round");
   top(st.map(x => x.splashes), 1, "Wettest ball", m => m === 1 ? "One trip into the water" : "Went into the water {n} times");
   s.scorecard.forEach((r, i) => { if (r.length > 2 && r.every((x, h) => x <= pars[h])) one(i, "Steady hands", "Par or better on every hole"); });
@@ -214,11 +230,15 @@ function awards(s) {
   return out;
 }
 /* rooms: the hole's scorecard moves on by itself once everybody has seen it */
-function autoNext(s) { return s.phase === "holeOver" ? { key: "hole" + s.hole, seat: s.turn, action: { type: "next" }, after: 1500 } : null; }
+function autoNext(s) { return s.phase === "holeOver" ? { key: "hole" + s.hole, seat: s.turn, action: { type: "next" }, after: 1500 + (together(s) ? SHOW_MS + rollMs(s) : 0) } : null; }
+/* together: the last putt still has to roll out on every phone, and then everybody's way round is drawn at once */
+const SHOW_MS = 3600, rollMs = s => Math.min(7000, Math.max(0, ...s.shots.filter(x => x && x.last).map(x => x.path.length * 1000 * x.dt)) + 1200);
+/* the clock of a hole that everybody plays at once */
+function deadline(s) { return s.phase === "aim" && together(s) ? { key: "hole" + s.hole, ms: HOLE_MS, action: { type: "timeUp" } } : null; }
 
 function actions(s, p) {
   if (s.phase === "holeOver") return p === s.turn ? [{ type: "next" }] : [];
-  if (s.phase !== "aim" || p !== s.turn) return [];
+  if (s.phase !== "aim" || p == null || (together(s) ? s.done[p] : p !== s.turn)) return [];
   const c = courseFor(s, p), t = waypoint(c, s.balls[p]), ang = Math.atan2(t[1] - s.balls[p][1], t[0] - s.balls[p][0]) * 180 / Math.PI;
   return [{ type: "putt", angle: r2((ang + 360) % 360), power: 50 }, { type: "putt", angle: r2((ang + 360 + 20) % 360), power: 30 }, { type: "putt", angle: r2((ang + 360 - 20) % 360), power: 70 }];
 }
@@ -232,7 +252,18 @@ function act(state, p, a) {
     if (s.hole + 1 >= s.options.holes) { const tot = s.scorecard.map(r => r.reduce((x, y) => x + y, 0)), best = Math.min(...tot); s.winner = tot.indexOf(best); s.phase = "over"; events.push({ type: "gameOver", winner: s.winner, tie: tot.filter(t => t === best).length > 1 }); return { state: s, events }; }
     return { state: startHole(s, s.hole + 1), events };
   }
-  if (p !== s.turn) throw new Error("It is " + s.names[s.turn] + "'s turn.");
+  if (a.type === "timeUp") {                                               // the clock of the hole, never a player
+    if (p !== null || !together(s)) throw new Error("Only the clock can end the hole.");
+    s.done.forEach((d, i) => { if (!d) { s.strokes[i] = Math.min(MAX_STROKES, Math.max(s.strokes[i] + 1, holeOf(s).par + LATE_OVER)); s.done[i] = s.late[i] = true; } });
+    events.push({ type: "timeUp", late: s.late.map((x, i) => (x ? i : -1)).filter(i => i >= 0) }); finishHole(s, 0, events); return { state: s, events };
+  }
+  if (!Number.isInteger(p) || p < 0 || p >= s.n) throw new Error("Only players can putt.");
+  if (a.type === "horn") {                                                 // together: one honk a hole, for somebody who is in while others still play
+    if (!together(s) || !s.holed[p]) throw new Error("The horn is for players whose ball is in.");
+    if (s.horn !== null) throw new Error("The horn has already been blown on this hole.");
+    s.horn = p; events.push({ type: "horn", player: p }); return { state: s, events };
+  }
+  if (together(s) ? s.done[p] : p !== s.turn) throw new Error(together(s) ? "You are done with this hole." : "It is " + s.names[s.turn] + "'s turn.");
   if (a.type !== "putt") throw new Error("Choose a move.");
   const angle = +a.angle, power = +a.power;
   if (!isFinite(angle) || !isFinite(power)) throw new Error("Aim first: set a direction and power.");
@@ -248,17 +279,33 @@ function act(state, p, a) {
   s.balls[p] = sim.end;
   if (result === "holed") { s.done[p] = true; s.holed = s.holed || Array(s.n).fill(false); s.holed[p] = true; events.push({ type: "holed", player: p, strokes: s.strokes[p] }); }
   else if (s.strokes[p] >= MAX_STROKES) { s.strokes[p] = MAX_STROKES; s.done[p] = true; result = "out"; }
-  s.lastShot = { player: p, path: sim.path, dt: DT * SAMPLE_EVERY, bounces: sim.hits, result: result === "out" ? "out" : result, strokes: s.strokes[p] };
-  if (extra) s.lastShot.extra = extra;                                      // went in the easy cup
-  if (c.mills && c.mills.length) s.lastShot.mills = c.mills.map(m => m.angle);   // where the blades and bridges stood during this putt
-  if (c.decks && c.decks.length) s.lastShot.decks = c.decks.map(d => d.down);
-  if (s.done.every(Boolean)) {
-    s.phase = "holeOver"; s.turn = p; s.holed = null; s.scorecard.forEach((row, i) => row.push(s.strokes[i])); events.push({ type: "holeOver", hole: s.hole + 1 });
-  } else { s.turn = nextPlayer(s, p); s.balls[s.turn] = clearOfMills(courseFor(s, s.turn), s.balls[s.turn]); }
+  const shot = { player: p, path: sim.path, dt: DT * SAMPLE_EVERY, bounces: sim.hits, result, strokes: s.strokes[p] };
+  if (extra) shot.extra = extra;                                            // went in the easy cup
+  if (c.mills && c.mills.length) shot.mills = c.mills.map(m => m.angle);    // where the blades and bridges stood during this putt
+  if (c.decks && c.decks.length) shot.decks = c.decks.map(d => d.down);
+  if (together(s)) {
+    shot.n = ++s.putts; s.shots[p] = shot; s.trails[p].push(...trailOf(sim));
+    if (result === "holed") { s.inOrder.push(p); if (s.inOrder.length === 1) st.first = (st.first || 0) + 1; }
+    if (!s.done[p]) s.balls[p] = clearOfMills(courseFor(s, p), s.balls[p]);
+  } else s.lastShot = shot;
+  if (s.done.every(Boolean)) finishHole(s, p, events);
+  else if (!together(s)) { s.turn = nextPlayer(s, p); s.balls[s.turn] = clearOfMills(courseFor(s, s.turn), s.balls[s.turn]); }
   return { state: s, events };
 }
 
-function waitingOn(s) { return s.phase === "over" ? [] : [s.turn]; }
+function finishHole(s, p, events) {
+  if (together(s)) s.shots.forEach(x => { if (x) x.last = x.n === s.putts; }); else s.holed = null;
+  s.phase = "holeOver"; s.turn = p; s.scorecard.forEach((row, i) => row.push(s.strokes[i])); events.push({ type: "holeOver", hole: s.hole + 1 });
+}
+/* a putt as lines to draw at the end of the hole: every other point, and a new line where a pipe takes the ball somewhere else */
+function trailOf(sim) {
+  const out = [], cuts = sim.hits.filter(h => h.kind === "pipe").map(h => h.i).concat(sim.path.length); let from = 0;
+  cuts.forEach(to => { const part = sim.path.slice(from, to); out.push(part.filter((q, i) => i % 2 === 0 || i === part.length - 1)); from = to; });
+  return out.filter(l => l.length > 1);
+}
+function waitingOn(s) { return s.phase === "over" ? [] : s.phase === "aim" && together(s) ? s.done.map((d, i) => (d ? -1 : i)).filter(i => i >= 0).sort((a, b) => lastPutt(s, a) - lastPutt(s, b)) : [s.turn]; }
+/* whoever has waited longest is named first, so computer players take turns instead of one of them running ahead */
+const lastPutt = (s, i) => (s.shots[i] ? s.shots[i].n : 0);
 function autoplay(s, p) { return s.phase === "holeOver" ? { type: "next" } : actions(s, p)[0]; }
 
 /* ---------------- computer players ----------------
@@ -308,7 +355,7 @@ function waypoint(course, from) {                                        // the 
 }
 function botDecide(v, level, mem, rng) {
   if (v.phase === "holeOver") return { type: "next" };
-  const r = rng || Math.random, c = v.course, from = v.balls[v.me];
+  const r = rng || Math.random, c = courseOf(v), from = v.balls[v.me];
   if (level === "easy") { const to = waypoint(c, from), d0 = Math.hypot(to[0] - from[0], to[1] - from[1]), ang = Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI + (r() - 0.5) * 16, pw = Math.min(100, Math.max(10, Math.sqrt(2 * DECEL * (d0 + 4)) / SPEED_PER_POWER * (0.8 + r() * 0.4))); return { type: "putt", angle: r2(((ang % 360) + 360) % 360), power: r2(pw) }; }
   const m = mapFor(c), nAng = level === "hard" ? 120 : 48, powers = level === "hard" ? [12, 22, 32, 42, 52, 62, 72, 82, 92, 100] : [20, 40, 60, 80, 100];
   const rate = (sim, pw) => sim.result === "holed" ? (sim.cup ? -500 : -1000) + pw * 0.05 : sim.result === "water" ? 400 :
@@ -330,14 +377,14 @@ function botDecide(v, level, mem, rng) {
 
 const GameEngine = {
   id: "minigolf", minPlayers: 1, maxPlayers: 6,
-  newGame, view, actions, act, awards, autoNext, isOver: s => s.phase === "over",
+  newGame, view, actions, act, awards, autoNext, deadline, courseOf, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.scorecard.map(r => -r.reduce((a, b) => a + b, 0));                                         // higher is better
     const out = [];
     val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
     return out.filter(g => g.length);
   },
-  waitingOn, autoplay, onlineOptions: ["holes", "course"],
+  waitingOn, autoplay, onlineOptions: ["holes", "course", "play"],
   botLevels: ["easy", "medium", "hard"], botDecide, simulate
 };
 root.GameEngine = GameEngine;

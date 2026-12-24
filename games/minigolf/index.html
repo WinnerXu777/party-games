@@ -346,7 +346,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <li><strong>At the Night Fair:</strong> A <strong>pipe</strong> swallows the ball and rolls it out at the other end. A <strong>drawbridge</strong> with green lamps is down, with red lamps it is up; it changes with each stroke you take. <strong>Ice</strong> hardly slows a ball at all. The <strong>loop</strong> needs a fast ball, or it rolls back. A <strong>yellow flag</strong> marks the easy cup, which costs one stroke more.</li>
       <li><strong>Long holes:</strong> The last hole of each place is longer than the screen. Tap <strong>Whole hole</strong> to see all of it.</li>
       <li><strong>Cup Speed:</strong> Aim gently near the cup—a ball moving too fast will skip right over it.</li>
-      <li><strong>Turn Order &amp; Scoring:</strong> The player farthest from the cup putts next. Maximum 8 strokes per hole. Fewest total strokes wins!</li>
+      <li><strong>In a room:</strong> Everybody putts at the same time, each on their own phone; balls never touch. A hole lasts 60 seconds, and the flag blinks for the last ten. A putt made in time counts to its end. If you are not in by then, the hole scores one stroke more than you took, and at least two over par.</li>
+      <li><strong>On one phone:</strong> Take turns. The player farthest from the cup putts next.</li>
+      <li><strong>Scoring:</strong> Maximum 8 strokes per hole. Fewest total strokes wins!</li>
     </ul>
   </div>
 </div>
@@ -440,6 +442,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     drum: n => { const f = 262 * [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3][n % 5] * Math.pow(2, Math.min(2, Math.floor(n / 5))); tone(f, .34, "triangle", .11); tone(f * 2, .16, "sine", .05); tone(f / 2, .09, "sine", .09, 0, f / 4); },   // each drum hit in a putt is one note higher
     pipeIn: () => tone(520, .3, "sine", .08, 0, 130), pipeOut: () => tone(160, .22, "sine", .09, 0, 620),
     loop: () => { tone(260, .32, "triangle", .06, 0, 780); tone(780, .3, "triangle", .06, .32, 330); }, loopBack: () => tone(300, .5, "triangle", .06, 0, 140),
+    plopFar: () => { tone(300, .1, "sine", .05, 0, 150); tone(660, .16, "triangle", .035, .1); },
+    horn: () => [[0, .15], [.2, .15], [.4, .6]].forEach(([at, d]) => { tone(233, d, "sawtooth", .07, at); tone(294, d, "sawtooth", .055, at); tone(117, d, "square", .03, at); }),
     pick: () => { tone(330, 0.12, "triangle", 0.06, 0, 220); }
   };
 
@@ -490,7 +494,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     },
     onSplash: () => { sfx.splash(); buzz([30, 40, 30]); },
     onOut: () => { sfx.pick(); },
-    onMill: () => { sfx.mill_turn(); }
+    onMill: () => { sfx.mill_turn(); }, onGhost
   });
 
   function showErr(msg) {
@@ -520,9 +524,46 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function getActiveView() {
     if (fixtureMode) return fixtureData;
     if (!game) return null;
-    if (inGameRoom()) return game.view();
+    if (inGameRoom()) return local(game.view());
     return game.view(0);
   }
+
+  /* ---------- everybody at once (rooms) ----------
+     The engine names no turn. On this phone the course then belongs to its owner: `turn` is my own seat for as long as I am still playing, and `lastShot` is my own last putt.
+     The other balls roll as see-through ghosts, whatever I am doing. */
+  let ghostHole = 0, seenN = [], shown = [], myRoll = false, sentAt = -1, sentTimer = 0, waysHole = 0, hornHeard = false, rushed = 0;
+  function local(v) {
+    if (!v || !Array.isArray(v.shots)) return v;
+    const me = v.me, up = v.phase === "aim" && me != null && !v.done[me];
+    return Object.assign({}, v, { together: true, course: GameEngine.courseOf(v), turn: up ? me : null, lastShot: me != null && v.shots[me] || undefined });
+  }
+  function collect(v) {                  // new putts of the others start to roll
+    const first = !ghostHole, restart = v.phase === "aim" && v.shots.every(x => !x) && seenN.some(Boolean);
+    if (v.hole !== ghostHole || restart) {
+      if (playing) return;               // still showing the end of the hole before
+      ghostHole = v.hole; seenN = v.shots.map(x => (first && x ? x.n : 0)); shown = []; hornHeard = first && v.horn !== null; sentAt = -1; rushed = 0;
+    }
+    if (v.phase !== "aim" && v.phase !== "holeOver") return;
+    v.shots.forEach((x, i) => { if (!x || x.n <= (seenN[i] || 0)) return; seenN[i] = x.n; if (i !== v.me && !(v.phase === "holeOver" && screenKey !== "aim:" + v.hole)) course.ghost(i, x, v); });
+    if (v.horn !== null && !hornHeard) {
+      hornHeard = true; sfx.horn(); buzz([60, 40, 160]); const c = v.course.cup;
+      if (screenKey === "aim:" + v.hole) { course.addTag(c[0], c[1] + 8, "Honk!", null, null, 1500); showToast(v.horn === v.me ? "You blew the horn!" : pname(v, v.horn) + " blows the horn!"); }
+    }
+  }
+  function chipView(v) {                 // a number changes when that ball has stopped, not when the putt was made
+    v.names.forEach((_, i) => { if (!shown[i] || !(i === v.me ? myRoll : course.busy(i))) shown[i] = { strokes: v.strokes[i], done: v.done[i], ball: v.balls[i] }; });
+    return Object.assign({}, v, { strokes: shown.map(x => x.strokes), done: shown.map(x => x.done), balls: shown.map(x => x.ball) });
+  }
+  function onGhost(i, ls) {
+    const v = getActiveView(); if (!v || !v.together || screenKey !== "aim:" + v.hole) return;
+    if (ls.result === "holed") { sfx.plopFar(); showToast(ls.strokes === 1 ? pname(v, i) + ": hole in one!" : pname(v, i) + " is in with " + ls.strokes); }
+    if (playing) paintChips(chipView(v)); else render();
+  }
+  setInterval(() => {                    // the last ten seconds of a hole
+    const ms = inGameRoom() && screenKey && screenKey.startsWith("aim") && game.clockLeft ? game.clockLeft() : null, on = ms != null && ms > 0 && ms <= 10000; course.setHurry(on);
+    if (!on) return; const v = getActiveView(), left = Math.ceil(ms / 1000); if (!v || v.phase !== "aim" || typeof v.turn !== "number" || rushed === left) return;
+    if (!rushed) { showToast("10 seconds left!"); buzz(30); } rushed = left; if (left <= 5) PGMusic.sfx.tick();
+  }, 200);
 
   function handleEvents(events) {
     // Shot sounds are timed to the playback on the course (bounces, splash, cup), not to the moment the action is sent.
@@ -649,6 +690,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     c.classList.toggle("fair", v.course.place === "fair"); c.classList.add("show"); setTimeout(() => c.classList.remove("show"), isReducedMotion() ? 1600 : 1300);
   }
 
+  function paintChips(hv) {              // a ✓ pops in when a ball drops
+    const chips = document.getElementById("chips");
+    chips.innerHTML = chipsHtml(hv);
+    if (prevDone && !isReducedMotion()) hv.done.forEach((d, i) => { if (d && !prevDone[i]) { const c = chips.querySelector(`[data-seat="${i}"]`); c && c.classList.add("pop"); } });
+    prevDone = hv.done.slice();
+  }
+
   function renderAim(v, hv, isPlaying) {
     hv = hv || v;
     $pill.textContent = `Hole ${hv.hole} / ${hv.holes} · Par ${hv.course.par}`;
@@ -670,6 +718,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="aim-err" id="aimErr" role="alert"></div>
             <div class="aim-hint" id="aimHint" hidden></div>
           </div>
+          <button type="button" class="horn-btn" id="btnHorn" hidden>Blow the horn</button>
           <button type="button" class="map-btn" id="btnMap" aria-pressed="false" hidden>Whole hole</button>
         </div>
         <div class="sr" id="lastNote" aria-live="polite"></div>
@@ -683,17 +732,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       bindAimInput(garden);
       const map = document.getElementById("btnMap");
       map.onclick = () => { course.setOverview(!course.overview); syncMap(); };
+      document.getElementById("btnHorn").onclick = e => { e.currentTarget.hidden = true; doAct(game.me, { type: "horn" }); };
       layoutCourse();
       if (!isPlaying && !v.lastShot) showCard(v);
     }
 
     document.getElementById("holeName").textContent = `Hole ${hv.hole}, ${hv.course.name || "Garden"}, par ${hv.course.par}`;
 
-    // chips: a ✓ pops in when a ball drops
-    const chips = document.getElementById("chips");
-    chips.innerHTML = chipsHtml(hv);
-    if (prevDone && !isReducedMotion()) hv.done.forEach((d, i) => { if (d && !prevDone[i]) { const c = chips.querySelector(`[data-seat="${i}"]`); c && c.classList.add("pop"); } });
-    prevDone = hv.done.slice();
+    paintChips(v.together ? chipView(v) : hv);
+    document.getElementById("btnHorn").hidden = !(v.together && v.phase === "aim" && !isPlaying && v.horn === null && v.me != null && v.done[v.me] && !v.balls[v.me]);
 
     // last shot note (only once the ball has stopped)
     const ls = !isPlaying && v.lastShot;
@@ -744,7 +791,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
     layoutCourse();
 
-    aimCtx = isMyTurn ? { v, seat: actingSeat } : null;
+    aimCtx = isMyTurn && !(v.together && sentAt === lastN(v)) ? { v, seat: actingSeat } : null;       // a putt that is on its way to the server: no second one from the old spot
     course.setView(v);
     syncMap(isPlaying);
     syncAim();
@@ -753,7 +800,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function syncMap(isPlaying) {
     const map = document.getElementById("btnMap"); if (!map) return;
-    map.hidden = !course.long || !!isPlaying; map.setAttribute("aria-pressed", String(course.overview)); map.textContent = course.overview ? "Back to ball" : "Whole hole";
+    map.hidden = !course.long || !!isPlaying || !!(aimCtx == null && lastAimView && lastAimView.together && typeof lastAimView.turn !== "number"); map.setAttribute("aria-pressed", String(course.overview)); map.textContent = course.overview ? "Back to ball" : "Whole hole";
   }
   function syncAim() {
     const hint = document.getElementById("aimHint");
@@ -773,10 +820,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
   }
 
+  const lastN = v => (v.lastShot ? v.lastShot.n : 0);
   function putt() {
-    if (!aimCtx) return; hasPutted = true;
-    doAct(aimCtx.seat, { type: "putt", angle: Math.round(((aimAngle % 360) + 360) % 360 * 10) / 10, power: Math.round(aimPower) });
+    if (!aimCtx) return; hasPutted = true; const { v, seat } = aimCtx;
+    if (v.together) { sentAt = lastN(v); aimCtx = null; clearTimeout(sentTimer); sentTimer = setTimeout(unsend, 4000); }
+    doAct(seat, { type: "putt", angle: Math.round(((aimAngle % 360) + 360) % 360 * 10) / 10, power: Math.round(aimPower) });
   }
+
+  const unsend = () => { if (sentAt < 0) return; sentAt = -1; render(); };      // it never arrived: aim again
 
   /* R10: drag anywhere on the course, pull past the edge, release to putt */
   function bindAimInput(garden) {
@@ -827,13 +878,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   /* play a new shot on the course, then hand over */
   function startPlayback(v) {
-    playing = true; drag = null;
+    playing = myRoll = true; drag = null;
     const hv = lastAimView && lastAimView.hole === v.hole ? lastAimView : v;
     renderAim(v, hv, true);
     sfx.putt_tap(aimPower / 100);
     const ls = v.lastShot, end = ls.path[ls.path.length - 1], cups = [hv.course.cup].concat(hv.course.cup2 ? [hv.course.cup2.at] : []);
     course.play(v).then(() => {
-      playing = false; justPlayed = v.lastShot;
+      playing = myRoll = false; justPlayed = v.lastShot;
       if (ls.result !== "holed" && ls.result !== "water" && cups.some(c => Math.hypot(end[0] - c[0], end[1] - c[1]) < 7)) sfx.ooh();       // so close
       render();
     });
@@ -891,7 +942,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         const cleanNames = names.map((n, i) => (n || "").trim() || ("Player " + (i + 1)));
         names = cleanNames; hasPutted = false;
         seenSig = null; lastAimKey = ""; lastAimView = null; justPlayed = null;
-        game = PartyGames.createLocal(window.GameEngine, { players: cleanNames.length, names: cleanNames, options });
+        game = PartyGames.createLocal(window.GameEngine, { players: cleanNames.length, names: cleanNames, options: Object.assign({ play: "turns" }, options) });      // one phone goes round
         saveLocal();
         render();
       };
@@ -931,7 +982,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             const st = v.scorecard[i][h], lb = parLabel(st, v.course.par), tot = v.totals[i];
             return `<div class="sc-card" style="--pc:${col(i)};--d:${k * 70}ms">
               <pg-face i="${i}" mood="${st <= v.course.par ? "cheer" : st > v.course.par + 2 ? "sulk" : "calm"}" style="--pgf:40px"></pg-face>
-              <div style="min-width:0"><div class="nm">${esc(v.names[i])}</div><span class="par-lbl lbl-${lb.cls}">${lb.text.replace("!", "")}</span></div>
+              <div style="min-width:0"><div class="nm">${esc(v.names[i])}</div><span class="par-lbl lbl-${lb.cls}">${lb.text.replace("!", "")}</span>${v.late && v.late[i] ? `<span class="par-lbl lbl-late">Out of time</span>` : ""}</div>
               <div class="st">${st}<small>stroke${st === 1 ? "" : "s"}</small></div>
               <div class="tot">Total<b data-from="${tot - st}" data-to="${tot}">${tot - st}</b></div>
             </div>`;
@@ -967,16 +1018,22 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const v = getActiveView();
     if (!v) { renderSetup(); return; }
     PGMusic.scene({ tense: v.phase !== "over" && v.hole === v.holes && v.holes > 1, reveal: v.phase === "holeOver" && v.hole });
+    if (v.together) collect(v);
     if (playing) return;                                  // the shot finishes first, then renders the latest view
     const sig = shotSig(v);
     if (seenSig === undefined) seenSig = sig;             // a restored or joined game: do not replay the old shot
     if (sig && sig !== seenSig && v.course && (v.phase === "aim" || v.phase === "holeOver")) { seenSig = sig; startPlayback(v); return; }
+    if (v.phase === "holeOver" && v.together && waysHole !== v.hole && screenKey === "aim:" + v.hole) {      // the last balls roll out, then everybody's way round at once
+      drag = null; lastAimView = v; renderAim(v, v, false); if (course.busy()) return;
+      waysHole = v.hole; playing = true; showToast(v.late.some(Boolean) ? "Time is up!" : "Everybody at once");
+      course.ways(v).then(() => { playing = false; render(); }); return;
+    }
     if (v.phase === "aim") {
+      waysHole = 0; lastAimView = v;
       renderAim(v, v, false);
-      lastAimView = v;
       if (justPlayed) {
         const me = inGameRoom() && v.turn === v.me;
-        if (typeof v.turn === "number") showToast(me ? "Your turn!" : (v.turn === justPlayed.player ? pname(v, v.turn) + " again" : pname(v, v.turn) + "'s turn"));
+        if (typeof v.turn === "number" && !v.together) showToast(me ? "Your turn!" : (v.turn === justPlayed.player ? pname(v, v.turn) + " again" : pname(v, v.turn) + "'s turn"));
         justPlayed = null;
       }
     } else {
@@ -1019,7 +1076,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     RoomShell.boot("minigolf", g => {
       game = g;
       names = g.names.slice();
-      g.onError = msg => (document.getElementById("garden") ? nope(msg) : showErr(msg));
+      g.onError = msg => { unsend(); (document.getElementById("garden") ? nope(msg) : showErr(msg)); };
       g.subscribe(ev => { handleEvents(ev); render(); });
       render();
     });
