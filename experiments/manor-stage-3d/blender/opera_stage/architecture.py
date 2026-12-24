@@ -285,6 +285,7 @@ def paving(coll):
         for i in range(n): c = p0 + (p1 - p0) * (i + 0.5) / n; b.add(rbox(L / n - 0.010, 0.34, 0.40, 0.022, 2, "x"), "granite", T(c[0], c[1], -0.185 + r.normal(0, 0.002)), Rz(a))
     for sx in (-1, 1): kerb((sx * 10.88, -11.95), (sx * 10.88, 0.75)); kerb((sx * 10.88, 2.85), (sx * 10.88, 12.45))
     kerb((-11, -11.9), (-1.95, -11.9)); kerb((1.95, -11.9), (11, -11.9)); kerb((-11, 12.4), (11, 12.4))
+    for sx in (-1, 1): b.add(rbox(1.94, 0.118, 0.30, 0.012, 2, "x"), "granite", T(sx * 0.975, -11.786, -0.150))       # threshold stones under the gate
     for k in range(10):                                             # approach path south of the gate
         y = -12.05 - k * 0.42
         for i, x in enumerate(np.linspace(-1.55, 1.55, 4) + (0.26 if k % 2 else -0.26)): b.add(rbox(1.015, 0.405, 0.14, 0.012, 2, "x"), "paver", T(np.clip(x, -1.45, 1.45), y, -0.07 + r.normal(0, 0.004)), Ry(r.normal(0, 0.004)))
