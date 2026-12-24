@@ -129,7 +129,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 </header>
 
 <section class="screen" id="setup">
-  <div class="hero"><div class="big">Keep dry, catch coins</div><p class="lead">Hail, flowerpots and coins fall onto a rooftop ledge. Slide your umbrella under the coins and out of the way of everything else. Everyone gets the same weather. Highest score wins.</p></div>
+  <div class="hero"><div class="big">Keep dry, catch coins</div><p class="lead">Run across the rooftops while hail, flowerpots and coins fall. Slide your umbrella under the coins and out of the way of everything else, through drizzle, storm and rainbow. Everyone gets the same weather. Highest score wins.</p></div>
   <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many runners" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Race length<select id="selLen"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select></label>
     <p class="note" style="margin:8px 0 0">One phone, taking turns: each player gets the same weather. Want to race at the same time on separate phones? Open the room lobby from the home page.</p></div>
@@ -174,8 +174,11 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <ul><li><b>Drag anywhere</b> to slide your umbrella along the ledge (it follows your finger, not exactly as fast). Keyboard: arrow keys.</li>
     <li><b>Hail</b> is small and fast. <b>Flowerpots</b> are big and slow, two columns wide. Both cost you one of your <b>3 raincoats</b>. With none left your run ends.</li>
     <li><b>Coins</b> fall too: catch them with the umbrella for 3 points each.</li>
+    <li>A <b>kitten on a balloon</b> floats down now and then. Catch it for <b>15 points</b>.</li>
+    <li>In the <b>storm</b>, gusts push your umbrella to one side. A yellow sign shows which way a second before. Slide the other way to stay put.</li>
+    <li>At the end the <b>rainbow</b> comes out: no more pots, and half the hail turns into coins.</li>
     <li><b>Tap</b> (or press the big button, or the space bar) to <b>open the umbrella for one second</b>: it blocks everything and scoops coins from wider. It needs 5 seconds to recharge.</li>
-    <li>Score = seconds survived + 3 per coin + 40 for every raincoat left when time is up. Everyone gets the same weather.</li></ul></div>
+    <li>Score = seconds survived + 3 per coin + 15 per kitten + 40 for every raincoat left when time is up. Everyone gets the same weather.</li></ul></div>
   <button class="btn" id="btnHowBack">Back</button>
 </section>
 <div id="toast" role="status" hidden></div>
@@ -186,6 +189,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./weather.js"></script>
 <script>
 "use strict";
 const Sim = BrollySim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -226,9 +230,11 @@ function loop() {
       if (wantK != null && wantK !== sentK && run.f - lastMoveF >= 3) { pending.push(Sim.CODE.MOVE + wantK); sentK = wantK; lastMoveF = run.f; }       // at most one slide message every 3 frames
       for (const code of pending) { const was = run.sh; Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); }
       pending = [];
-      const b = { c: run.coins, l: run.lives, bl: run.blocked };
+      const b = { c: run.coins, l: run.lives, bl: run.blocked, k: run.cats, w: Sim.weatherAt(run.f, run.len || run.max) };
       Sim.tick(run, course);
       if (run.coins > b.c) { onCoin(run.u); pops.push({ t: 0, txt: "+" + Sim.COIN_POINTS, c: "#B8861A", x: run.u, small: true }); }
+      if (run.cats > b.k) { onCoin(run.u); sfxL.kitten(); KIT.buzz([10, 30, 10, 30, 20]); pops.push({ t: 0, txt: "Kitten! +" + Sim.KITTEN_POINTS, c: "#B8861A", x: Math.max(1.4, Math.min(5.6, run.u)), small: true }); }
+      { const w = Sim.weatherAt(run.f, run.len || run.max); if (w !== b.w) { sfxL.weather(w); pops.push({ t: -30, txt: w === 2 ? "Rainbow! Hail turns to coins" : "Here comes the storm", c: "#fff", x: 3.5, small: true, y: H * .3 }); } }
       if (run.lives < b.l) { onHit(run.u); pops.push({ t: 0, txt: run.end === 2 ? "Soaked!" : "Ouch!", c: "#C2372A", x: run.u }); }
       if (run.blocked > b.bl) onBlock(run.u);
     }
@@ -339,7 +345,7 @@ function finishLocal(r, log) {
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": soaked!" : ": time!");
-  $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.f / 60) + " s, " + r.coins + " coins, " + r.lives + (r.lives === 1 ? " raincoat" : " raincoats") + " left";
+  $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.f / 60) + " s, " + r.coins + " coins, " + (r.cats ? r.cats + (r.cats === 1 ? " kitten, " : " kittens, ") : "") + r.lives + (r.lives === 1 ? " raincoat" : " raincoats") + " left";
   saveLocal(turn + 1);
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
   setTimeout(() => { if (screenId === "play") show("between"); }, 700);
@@ -349,7 +355,7 @@ function showResults(v, isRoom, series) {
   show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "Weather survived" : "Final standings";
   const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the day." : "Your score: " + v.scores[0];
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.secs} s, ${r.coins} coins, ${r.out ? "soaked" : r.dnf ? "did not finish" : r.lives + " raincoats left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.secs} s, ${r.coins} coins, ${r.cats ? r.cats + (r.cats === 1 ? " kitten, " : " kittens, ") : ""}${r.out ? "soaked" : r.dnf ? "did not finish" : r.lives + " raincoats left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
