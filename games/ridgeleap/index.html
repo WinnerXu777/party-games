@@ -170,6 +170,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <ul><li>Your hopper <b>runs by itself</b>. <b>Press and hold anywhere</b> (or the big button, or the space bar) to hop: a quick tap is a small hop, <b>holding longer hops higher and farther</b>, up to a quarter of a second of push.</li>
     <li>Cross the <b>gaps</b> and land on the next island. Hop early for small gaps and just before the edge for wide ones. Tall steps need a longer hold.</li>
     <li>While you push, a <b>ring</b> around your hopper fills up and dots show <b>where you will land</b> if you let go now (the faint ring is a full push). Land between the <b>two little flags</b>, in the lighter middle of an island, for a <b>perfect landing</b>: it builds a streak worth more each time. Grab <b>stars</b>: the ones over the gaps need a bigger hop.</li>
+    <li><b>Grey islands with arrows sink</b> once you land on them, so hop on soon. <b>Mushrooms</b> throw you to the next island by themselves.</li>
+    <li>Fly through a <b>wind ring</b> and <b>hold</b>: the wind carries you along a row of stars, faster than you can run. Let go above an island to drop.</li>
     <li>Falling in a gap, or hitting an island's side, costs one of your <b>3 feathers</b> and sets you back on the last island. With none left your run ends.</li>
     <li>Score = metres + 5 per star + streak bonus + 40 for every feather left when time is up. The sky is the same for everyone.</li>
     <li>Sound and vibration are in the settings (the gear, top right).</li></ul></div>
@@ -183,6 +185,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./world.js"></script>
 <script>
 "use strict";
 const Sim = LeapSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -222,14 +225,15 @@ function loop() {
     for (; n > 0 && !run.end; n--) {
       for (const code of pending) { const was = run.on; Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); if (code === 1 && was >= 0 && run.on < 0) onHop(); else if (code === 2 && run.on < 0) onRelease(); }
       pending = [];
-      const b = { s: run.stars, fe: run.feathers, pf: run.perfects, on: run.on, bonus: run.bonus, last: run.last, x: run.x, y: run.y };
+      const b = { s: run.stars, fe: run.feathers, pf: run.perfects, on: run.on, bonus: run.bonus, last: run.last, x: run.x, y: run.y, bn: run.bounces, rd: run.rides };
       Sim.tick(run, course);
       if (run.stars > b.s) onStar();
+      if (run.rides > b.rd) { sfxL.ring(); KIT.buzz([8, 20, 8, 20, 8]); look.pred = look.full = null; chargeStop(); }
       if (run.feathers < b.fe) onFall(b);
       else {
         const landed = (b.on < 0 && run.on >= 0) || run.last !== b.last;
         if (landed) onLand(b, run.perfects > b.pf, run.last !== b.last);
-        if (run.on < 0 && (b.on >= 0 || landed) && run.vy > 0) onHop();                 // a press just before landing hops again at once
+        if (run.bounces > b.bn) onBounce(); else if (run.on < 0 && (b.on >= 0 || landed) && run.vy > 0) onHop();                 // a press just before landing hops again at once
       }
     }
     if (run.end) chargeStop();
@@ -246,6 +250,7 @@ function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(St
 /* ---------------- what happens on a hop, a release, a star, a landing and a fall ---------------- */
 const P_NOW = () => performance.now();
 function onHop() { look.hopT = P_NOW(); look.pred = look.full = null; squash = -1; sfxL.jump(); if (run.held) chargeStart(); }
+function onBounce() { look.hopT = P_NOW(); look.bounceT = P_NOW(); look.bounceI = run.last; look.pred = look.full = null; squash = -1; sfxL.boing(); KIT.buzz(16); }
 function onRelease() { chargeStop(); look.relT = P_NOW(); look.holdV = (Sim.HOLD_MAX - run.hl) / Sim.HOLD_MAX; look.pred = predictLanding(run, course, false); look.predT = look.relT; }
 function onStar() {
   sfxL.star(); KIT.buzz(5);
@@ -259,7 +264,7 @@ function onFall(b) {
   pops.push({ t0: now, txt: run.end === 2 ? "Out of feathers" : "Whoosh! Back you go", c: "#FF7A8A", small: run.end !== 2 });
 }
 function onLand(b, perfect, fresh) {
-  const now = P_NOW(), top = course.isl[run.on >= 0 ? run.on : run.last].top; squash = 1; look.landT = now; look.pred = look.full = null; chargeStop();
+  const now = P_NOW(), top = topNow(run.on >= 0 ? run.on : run.last); squash = 1; look.landT = now; look.pred = look.full = null; chargeStop();
   if (!reduced) for (let i = 0; i < 6; i++) { const d = i < 3 ? -1 : 1; look.dust.push({ x: run.x + d * .15, y: top + .05, vx: d * (1.2 + Math.random() * 1.4), vy: .6 + Math.random() * .8, t0: now, life: 380, c: "rgba(255,239,214,.75)", r: 3 + Math.random() * 2, g: 2.5 }); }
   if (perfect) {
     const n = Math.min(run.streak, Sim.STREAK_CAP); look.landQ = 1; sfxL.perfect(run.streak); KIT.buzz([12, 40, 12]);
@@ -285,23 +290,26 @@ let myCol = "#FF8A5B";
 
 function draw(now) {
   if (!run || screenId !== "play") return;
-  const pn = performance.now(), t = pn / 1000, k = reduced ? 1 : 0.12, prog = Math.min(1, run.f / run.max);
+  const pn = performance.now(), t = pn / 1000, k = reduced ? 1 : 0.12;
   camX += (run.x - camX) * (reduced ? 1 : 0.5);
   const cur = course.isl[run.on >= 0 ? run.on : Math.max(0, run.last)];
-  camTop += ((cur ? cur.top : 0) + (run.on < 0 ? Math.max(0, run.y * 0.3) : 0) - camTop) * k;
+  camTop += ((cur ? cur0Top() : 0) + (run.on < 0 ? Math.max(0, run.y * 0.3) : 0) - camTop) * k;
   g.save();
   if (shake > 0) { g.translate(Math.sin(t * 90) * 5 * shake, Math.cos(t * 70) * 4 * shake); shake = Math.max(0, shake - 0.06); }
-  drawSky(t, prog);
+  drawSky(t);
   // islands
   const isl = course.isl, left = run.x - W * SHOW_X / PPM - 3, right = run.x + W * (1 - SHOW_X) / PPM + 3;
   let i0 = Math.max(0, run.ci - 2); while (i0 > 0 && isl[i0].x + isl[i0].w > left) i0--;
-  for (let i = i0; i < isl.length && isl[i].x < right; i++) { if (isl[i].x + isl[i].w < left) continue; drawIsland(isl[i], i, t); }
+  for (let i = i0; i < isl.length && isl[i].x < right; i++) { if (isl[i].x + isl[i].w < left) continue; if (isl[i].k === Sim.SHROOM) drawShroom(isl[i], i, t); else { drawDecor(isl[i], i, t); drawIsland(isl[i], i, t); } }
+  const rings = course.winds.filter(w => w.x + 16 > left && w.x < right); for (const w of rings) drawRing(w, t, false);
   // stars
   const st = course.stars; let s0 = Math.max(0, run.si - 3); while (s0 > 0 && st[s0].x > left) s0--;
   for (let i = s0; i < st.length && st[i].x < right; i++) { if (run.tk.indexOf(i) >= 0 || st[i].x < left) continue; drawStar(wx(st[i].x), wy(st[i].y) + (reduced ? 0 : Math.sin(t * 3 + i) * 2.5), 0.32 * PPM + 3, t + i); }
   drawGuide(pn);
   drawGhost(pn);
   drawHopper(t, pn);
+  for (const w of rings) drawRing(w, t, true);
+  drawRide(t);
   drawParts(pn);
   drawFrontClouds(t);
   drawPops(pn);
@@ -309,46 +317,12 @@ function draw(now) {
   if (flash > 0) { g.fillStyle = "rgba(255,90,110," + (flash * 0.3) + ")"; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - 0.05); }
 }
 function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-/* the sky brightens and the sun climbs as the run goes on; far islands and three cloud layers slide by at their own pace (still under reduced motion) */
-function drawSky(t, prog) {
-  const sky = g.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, mix("#241A44", "#4E3A80", prog)); sky.addColorStop(0.42, mix("#6E4583", "#A2678E", prog)); sky.addColorStop(0.72, mix("#E98276", "#FF9C80", prog)); sky.addColorStop(1, mix("#FFC197", "#FFE3B8", prog));
-  g.fillStyle = sky; g.fillRect(-10, -10, W + 20, H + 20);
-  const night = Math.max(0, 1 - prog * 1.6);
-  if (night > 0) for (let i = 0; i < 34; i++) { const x = hash(i * 3 + 1) * W, y = hash(i * 5 + 2) * H * 0.4, tw = reduced ? .7 : .5 + .5 * Math.sin(t * (1 + hash(i) * 2) + i); g.fillStyle = "rgba(255,246,230," + (night * tw * (1 - y / (H * .45))).toFixed(3) + ")"; g.fillRect(x, y, 1.6, 1.6); }
-  const sunX = W * 0.78, sunY = H * (0.76 - 0.36 * prog), sr = Math.max(18, W * 0.075);
-  const sunG = g.createRadialGradient(sunX, sunY, sr * .6, sunX, sunY, W * 0.55); sunG.addColorStop(0, "rgba(255,236,176,.75)"); sunG.addColorStop(0.25, "rgba(255,196,130,.32)"); sunG.addColorStop(1, "rgba(255,160,110,0)"); g.fillStyle = sunG; g.fillRect(0, 0, W, H);
-  const disc = g.createRadialGradient(sunX - sr * .3, sunY - sr * .3, 2, sunX, sunY, sr); disc.addColorStop(0, "#FFF8DC"); disc.addColorStop(1, "#FFC77E"); g.fillStyle = disc; g.beginPath(); g.arc(sunX, sunY, sr, 0, 6.3); g.fill();
-  const pan = par => reduced ? 0 : camX * PPM * par;
-  // far island silhouettes with little trees
-  for (let i = 0; i < 5; i++) {
-    const span = W + 320, x = (((i * 197 + hash(i + 70) * 140) - pan(0.06)) % span + span) % span - 160, y = H * (0.44 + 0.1 * hash(i + 90)), w = 70 + hash(i + 33) * 80, d = 26 + hash(i + 8) * 30;
-    g.fillStyle = mix("#4A2F6A", "#8E5A8A", 0.25 + prog * .35); g.globalAlpha = .55;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.quadraticCurveTo(x + w * .8, y + d * .6, x + w * .45, y + d); g.quadraticCurveTo(x + w * .2, y + d * .5, x, y); g.fill();
-    for (let k2 = 0; k2 < 3; k2++) { const tx = x + w * (.2 + .3 * k2 + .1 * hash(i * 9 + k2)), th = 8 + hash(i * 4 + k2) * 9; g.beginPath(); g.moveTo(tx - 4, y + 1); g.lineTo(tx, y - th); g.lineTo(tx + 4, y + 1); g.fill(); }
-    g.globalAlpha = 1;
-  }
-  // three cloud layers: far, middle and near, each moving at its own pace
-  const layers = [[0.03, 5, 0.07, 0.22, 0.55, 0.26], [0.1, 4, 0.2, 0.42, 0.85, 0.38], [0.2, 3, 0.52, 0.7, 1.15, 0.5]];
-  layers.forEach(([par, n, y0, y1, sc, al], L) => {
-    for (let i = 0; i < n; i++) {
-      const span = W + 260, drift = reduced ? 0 : t * (4 + L * 3), x = (((i * (W + 260) / n + hash(i + L * 20) * 90) - pan(par) - drift) % span + span) % span - 130, y = H * (y0 + (y1 - y0) * hash(i * 7 + L));
-      cloud(x, y, sc * (0.8 + 0.4 * hash(i + L * 9)), al, prog);
-    }
-  });
-}
-function cloud(x, y, s, a, prog) {
-  const P = [[0, 0, 1], [.75, -.4, .85], [1.5, -.05, .95], [-.75, .1, .7], [2.2, .2, .6]], r = 13 * s;
-  g.fillStyle = "rgba(170,100,150," + (a * .55).toFixed(3) + ")"; g.beginPath(); for (const [dx, dy, k] of P) { g.moveTo(x + dx * r + k * r, y + dy * r + 4); g.arc(x + dx * r, y + dy * r + 4, k * r, 0, 6.3); } g.fill();
-  g.fillStyle = "rgba(255,236,226," + a.toFixed(3) + ")"; g.beginPath(); for (const [dx, dy, k] of P) { g.moveTo(x + dx * r + k * r, y + dy * r); g.arc(x + dx * r, y + dy * r, k * r, 0, 6.3); } g.fill();
-  g.fillStyle = "rgba(255,214,170," + (a * .7).toFixed(3) + ")"; g.beginPath(); g.arc(x + 1.5 * r + .3 * r, y - .3 * r, .55 * r, 0, 6.3); g.fill();      // the sunlit side
-}
 function drawFrontClouds(t) {
   const span = W + 300, pan = reduced ? 0 : camX * PPM * 0.65;
-  for (let i = 0; i < 4; i++) { const x = (((i * span / 4 + hash(i + 300) * 60) - pan) % span + span) % span - 150; cloud(x, H * (0.93 + 0.05 * hash(i + 301)), 1.8 + hash(i + 302) * .6, .5, 0); }
+  for (let i = 0; i < 4; i++) { const x = (((i * span / 4 + hash(i + 300) * 60) - pan) % span + span) % span - 150; cloud(x, H * (0.93 + 0.05 * hash(i + 301)), 1.8 + hash(i + 302) * .6, .5); }
 }
 function drawIsland(it, i, t) {
-  const x0 = wx(it.x), x1 = wx(it.x + it.w), y = wy(it.top), w = x1 - x0, depth = Math.min(3.4, 1.3 + it.w * 0.22) * PPM * (0.85 + 0.3 * hash(i * 3 + 1));
+  const x0 = wx(it.x), x1 = wx(it.x + it.w), y = wy(topNow(i)), w = x1 - x0, G4 = it.k ? ["#8E7A9E", "#B7A3C4", "#D6C8DE", "#F4ECF7", "#7C688C"] : landOf(it.x), depth = Math.min(3.4, 1.3 + it.w * 0.22) * PPM * (0.85 + 0.3 * hash(i * 3 + 1));
   const n = Math.max(5, Math.round(it.w * 1.3)), tip = 0.3 + 0.35 * hash(i * 7 + 2), under = [];
   for (let j = 0; j <= n; j++) { const u = j / n, e = u < tip ? Math.sin(Math.PI / 2 * u / tip) : Math.cos(Math.PI / 2 * (u - tip) / (1 - tip)); under.push([x0 + u * w + (j && j < n ? (hash(i * 31 + j) - .5) * 6 : 0), y + 5 + Math.pow(Math.max(0, e), .8) * depth * (j && j < n ? .72 + .28 * hash(i * 17 + j) : 0)]); }
   const shape = () => { g.beginPath(); g.moveTo(x0 - 2, y + 2); for (const [px, py] of under) g.lineTo(px, py); g.lineTo(x1 + 2, y + 2); g.closePath(); };
@@ -364,7 +338,7 @@ function drawIsland(it, i, t) {
   for (let k2 = 0; k2 < Math.min(6, n); k2++) { const px = x0 + w * hash(i * 23 + k2), py = y + 10 + depth * .35 * hash(i * 29 + k2); g.fillStyle = "rgba(255,220,200,.12)"; g.beginPath(); g.ellipse(px, py, 4 + hash(k2 + i) * 5, 2, 0, 0, 6.3); g.fill(); }
   g.restore();
   // a little waterfall off some islands
-  if (it.w > 4.5 && hash(i * 13 + 5) < 0.4) {
+  if (!it.k && it.w > 4.5 && hash(i * 13 + 5) < 0.4) {
     const fx0 = x0 + w * (0.12 + 0.18 * hash(i * 19)), fall = depth * 1.25 + 26, fw = 6;
     const wg = g.createLinearGradient(0, y, 0, y + fall); wg.addColorStop(0, "rgba(200,245,255,.85)"); wg.addColorStop(.75, "rgba(200,245,255,.45)"); wg.addColorStop(1, "rgba(200,245,255,0)");
     g.fillStyle = wg; g.fillRect(fx0 - fw / 2, y, fw, fall);
@@ -372,18 +346,19 @@ function drawIsland(it, i, t) {
     g.fillStyle = "rgba(230,250,255,.25)"; g.beginPath(); g.ellipse(fx0, y + fall * .8, 10, 5, 0, 0, 6.3); g.fill();
   }
   // grass cap with a drippy lip, tufts and flowers
-  g.fillStyle = "#56BFAE"; for (let x = x0 + 3; x < x1 - 2; x += 9) { g.beginPath(); g.arc(x + 3, y + 6, 3.4 + hash(Math.round(x * 3) + i) * 1.6, 0, Math.PI); g.fill(); }
-  g.fillStyle = "#7BD8C8"; roundRect(x0 - 3, y - 6, w + 6, 12, 6); g.fill();
-  g.fillStyle = "#A8EBDD"; roundRect(x0 + 1, y - 6, Math.max(4, w - 2), 4, 2); g.fill();
+  g.fillStyle = G4[0]; for (let x = x0 + 3; x < x1 - 2; x += 9) { g.beginPath(); g.arc(x + 3, y + 6, 3.4 + hash(Math.round(x * 3) + i) * 1.6, 0, Math.PI); g.fill(); }
+  g.fillStyle = G4[1]; roundRect(x0 - 3, y - 6, w + 6, 12, 6); g.fill();
+  g.fillStyle = G4[2]; roundRect(x0 + 1, y - 6, Math.max(4, w - 2), 4, 2); g.fill();
   // the perfect zone: the lighter middle half, between two little flags
   const zl = x0 + w * .25, zr = x0 + w * .75;
-  g.fillStyle = "#DDFBF3"; roundRect(zl, y - 6, zr - zl, 5, 2.5); g.fill();
+  g.fillStyle = G4[3]; roundRect(zl, y - 6, zr - zl, 5, 2.5); g.fill();
   g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(zl, y + 3, zr - zl, 1.5);
   const fl = (fx, dir) => { const ph = reduced ? 0 : Math.sin(t * 6 + fx * .05) * .25, h = Math.max(12, .52 * PPM); g.strokeStyle = "#5B3A55"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(fx, y - 4); g.lineTo(fx, y - 4 - h); g.stroke();
     g.fillStyle = "#FF8A5B"; g.beginPath(); g.moveTo(fx, y - 4 - h); g.quadraticCurveTo(fx + dir * 6, y - 4 - h + 2 + ph * 6, fx + dir * 11, y - 4 - h + 4 + ph * 4); g.lineTo(fx, y - 4 - h + 8); g.closePath(); g.fill(); };
   fl(zl, 1); fl(zr, -1);
   for (let k2 = 0; k2 < Math.max(2, Math.round(it.w * .9)); k2++) { const tx = x0 + w * (0.05 + 0.9 * hash(i * 37 + k2)); if (Math.abs(tx - zl) < 5 || Math.abs(tx - zr) < 5) continue; const sw = reduced ? 0 : Math.sin(t * 2 + tx * .1) * 1.2;
-    g.strokeStyle = "#3FA896"; g.lineWidth = 1.5; g.beginPath(); for (const d of [-3, 0, 3]) { g.moveTo(tx + d * .6, y - 5); g.lineTo(tx + d + sw, y - 10 - Math.abs(d) * -0.5); } g.stroke(); }
+    g.strokeStyle = G4[4]; g.lineWidth = 1.5; g.beginPath(); for (const d of [-3, 0, 3]) { g.moveTo(tx + d * .6, y - 5); g.lineTo(tx + d + sw, y - 10 - Math.abs(d) * -0.5); } g.stroke(); }
+  if (it.k) { sinkMarks(it, i, x0, x1, y, t); return; }
   for (let k2 = 0; k2 < 4; k2++) { const fx0 = x0 + w * (0.08 + 0.84 * hash(i * 5 + k2)); g.fillStyle = k2 % 2 ? "#FFD166" : "#FF8A5B"; g.beginPath(); g.arc(fx0, y - 7, 2.2, 0, 6.3); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(fx0, y - 7, .8, 0, 6.3); g.fill(); }
 }
 function drawStar(x, y, r, t) {
@@ -398,8 +373,9 @@ function drawStar(x, y, r, t) {
 /* the hold meter and the landing guide: while the finger pushes, dots show where the hop comes down if you let go now and a faint ring
    shows a full push; after you let go the landing mark stays until you land. Kept under reduced motion. */
 function drawGuide(pn) {
-  const air = run.on < 0, charging = air && run.held && run.hl > 0 && run.stun === 0;
-  if (charging) { look.pred = predictLanding(run, course, false); look.full = predictLanding(run, course, true); look.predT = pn; }
+  const air = run.on < 0, riding = Sim.gliding(run), charging = (air && run.held && run.hl > 0 && run.stun === 0) || riding;
+  if (riding) { look.pred = predictLanding(run, course, false, true); look.full = null; look.predT = pn; }
+  else if (charging) { look.pred = predictLanding(run, course, false); look.full = predictLanding(run, course, true); look.predT = pn; }
   if (!air || !look.pred) return;
   const age = pn - look.predT, a = charging ? 1 : Math.max(0, 1 - Math.max(0, age - 500) / 400); if (a <= 0) return;
   g.globalAlpha = a;
@@ -458,7 +434,7 @@ function drawHopper(t, pn) {
   let hv = charging ? (Sim.HOLD_MAX - run.hl) / Sim.HOLD_MAX : air && run.held && run.hl === 0 ? 1 : air && since < 450 ? look.holdV : -1;
   if (charging || (air && run.held && run.hl === 0) || (air && since < 450)) look.ringV = hv;
   const btn = $("#bHop"), cval = hv >= 0 && air ? hv.toFixed(2) : "0"; if (btn.style.getPropertyValue("--c") !== cval) btn.style.setProperty("--c", cval);
-  if (hv >= 0 && air) {
+  if (hv >= 0 && air && !(run.ride > 0)) {
     const cx = px, cy = gy - 0.6 * s, R = 0.95 * s, a = charging || run.held ? 1 : Math.max(0, 1 - since / 450);
     g.globalAlpha = a; g.lineCap = "round";
     g.strokeStyle = "rgba(40,20,60,.35)"; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, R, 0, 6.3); g.stroke();
@@ -494,7 +470,7 @@ function drawPops(pn) {
     g.restore();
   }
 }
-const cur0Top = () => { const i = course.isl[run.on >= 0 ? run.on : Math.max(0, run.last)]; return i ? i.top : 0; };
+const cur0Top = () => { const i = course.isl[run.on >= 0 ? run.on : Math.max(0, run.last)]; return i ? topNow(run.on >= 0 ? run.on : Math.max(0, run.last)) : 0; };
 
 let lastHud = "";
 function hud() {
@@ -576,7 +552,7 @@ function finishLocal(r, log) {
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": out of feathers" : ": time!");
-  KIT.countUp($("#btwNum"), 0, me.score, KIT.reduced() ? 1 : 700); $("#btwDetail").textContent = Math.floor(r.best) + " m, " + r.stars + " stars, " + r.perfects + " perfect landings, " + r.feathers + (r.feathers === 1 ? " feather" : " feathers") + " left";
+  KIT.countUp($("#btwNum"), 0, me.score, KIT.reduced() ? 1 : 700); $("#btwDetail").textContent = Math.floor(r.best) + " m, " + r.stars + " stars, " + r.perfects + " perfect landings, " + (r.rides ? r.rides + (r.rides === 1 ? " wind ride, " : " wind rides, ") : "") + r.feathers + (r.feathers === 1 ? " feather" : " feathers") + " left";
   saveLocal(turn + 1);
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
   setTimeout(() => { if (screenId === "play") show("between"); }, 700);

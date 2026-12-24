@@ -68,6 +68,8 @@ const KIT = (() => {
 const sfxL = {
   jump: () => KIT.tone(300, .14, "triangle", .07, 0, 620),
   star: () => { KIT.tone(988, .08, "sine", .06, 0, 1480); KIT.tone(1976, .12, "sine", .025, .05); },
+  boing: () => { KIT.tone(180, .32, "triangle", .1, 0, 720); KIT.tone(360, .22, "sine", .05, .05, 1100); },
+  ring: () => { KIT.noise(.7, .12, 700, 0, "bandpass", 3200); [659, 880, 1175].forEach((f, i) => KIT.tone(f, .24, "sine", .045, i * .07)); },
   land: () => KIT.noise(.07, .07, 700, 0, "lowpass", 140),
   perfect: n => { const b = 660 * (1 + Math.min(4, n - 1) * .06); [1, 1.25, 1.5].forEach((m, i) => KIT.tone(b * m, .16, "triangle", .06, i * .06)); },
   edge: () => { KIT.tone(220, .12, "triangle", .06, 0, 180); KIT.tone(196, .12, "triangle", .05, .1, 160); },
@@ -92,18 +94,18 @@ function chargeStop() {
 }
 /* Where does this hop come down if the finger lets go now (hold = false), or keeps pushing to the end (hold = true)?
    A copy of the run goes through the real simulation; nothing here changes the run. */
-function predictLanding(r, c, hold) {
-  const t = JSON.parse(JSON.stringify(r)); t.max = 1e9; if (!hold) t.held = 0;
+function predictLanding(r, c, hold, drop) {
+  const t = JSON.parse(JSON.stringify(r)); t.max = 1e9; if (!hold) t.held = 0; if (drop) t.ride = 0;
   const pts = [], fe = t.feathers; let px = t.x, py = t.y;
   for (let k = 0; k < 160; k++) {
     px = t.x; py = t.y; LeapSim.tick(t, c);
     if (t.feathers < fe || t.end) return { x: px, y: py, ok: false, pts };
     if (k % 3 === 0) pts.push([t.x, t.y]);
-    if (t.on >= 0) { const i = c.isl[t.on], f = (t.x - i.x) / i.w; return { x: t.x, y: t.y, ok: true, perfect: t.on !== r.last && f >= .25 && f <= .75, same: t.on === r.last, pts }; }
+    if (t.on >= 0 || t.last !== r.last) { const i = c.isl[t.last], f = (t.x - i.x) / i.w; return { x: t.x, y: LeapSim.topOf(t, c, t.last), ok: true, perfect: t.last !== r.last && f >= .25 && f <= .75, same: t.last === r.last, pts }; }
   }
   return null;
 }
-const look = { hopT: -1e9, landT: -1e9, landQ: 0, relT: -1e9, pred: null, full: null, fallT: -1e9, ghost: null, dust: [], rings: [], blinkAt: 0, wasStun: false, streak: 0 };
+const look = { hopT: -1e9, landT: -1e9, landQ: 0, relT: -1e9, pred: null, full: null, fallT: -1e9, ghost: null, dust: [], rings: [], blinkAt: 0, bounceT: -1e9, bounceI: -1, wasStun: false, streak: 0 };
 const STAR_SVG = (s = 18) => `<svg width="${s}" height="${s}" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11 3.2-4.4 10.5-3.4 5.2 1.7 6.5 8.9 0 5.5-6.5 8.9-5.2 1.7-10.5-3.4-3.2-4.4Z" fill="#FFD166" stroke="#B8761C" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2-6 0-9" stroke="#FFF3C4" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const FEATHER_SVG = on => `<svg width="16" height="26" viewBox="0 0 16 26" aria-hidden="true"><path d="M8 25C7 18 3 15 3 9 3 4 6 1 9 1c3 2 4 6 3 10-1 5-3 8-4 14Z" fill="${on ? "#FF8A5B" : "#5d4a7e"}" stroke="${on ? "#B8512B" : "#4a3a68"}" stroke-width="1.4"/><path d="M8 25C8 18 8.5 10 9 3" stroke="${on ? "#FFD7C2" : "#6f5c92"}" stroke-width="1.2" fill="none" stroke-linecap="round"/>${on ? '<path d="M8.6 9 12 7M8.4 13 11.5 11.5M8.2 17 4.5 15" stroke="#FFB08E" stroke-width="1" stroke-linecap="round"/>' : ""}</svg>`;
 function hopperSvg(size, col) {

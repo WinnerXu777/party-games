@@ -14,15 +14,18 @@ A little hopper runs by itself across floating sky islands at dawn. One thumb, o
 - **The hop:** finger down on an island hops at once (a tap rises about 0.5 m and flies about 2.3 m at the start speed). Keeping the finger down pushes for up to 15 more frames (a quarter of a second): the full hold rises 1.3 m and flies about 4 m at the start speed, 6 m at full speed. A press just before landing (6 frames) hops on landing.
 - **Gaps** are between 1.2 m and 72% of what a full hold clears. Some islands are up to 0.9 m higher or 1.2 m lower than the last one. Running off an island's end, landing short, or hitting the side of a higher island is a **fall**.
 - A fall costs one of your 3 feathers, puts you back on the island you last landed on (1.2 m from its left end), and leaves you dazed for 0.6 s. With no feather left your run ends.
+- **Sinking islands** (`k: 1`, grey with arrows) start to go down a moment after you land and stop one metre lower. The next island is always lower and the gap allows for it.
+- **Mushrooms** (`k: 2`, 3 m wide) throw you up by themselves, far enough to reach the next island from anywhere on the cap.
+- **Wind rings** (`course.winds`), one every 70 to 130 m over a gap: after flying through one you have 80 frames in which holding the finger glides along a line of five stars, 35% faster than running. Letting go drops you.
 - **Perfect landing:** land on a new island in its middle half. It builds a streak: each perfect landing is worth 3 points times the streak length (at most 5). Any other landing, or a fall, resets the streak.
 - **Stars** (5 points each) float above gaps (higher the wider the gap) and sit in short rows on some islands. Each star counts once.
 - Score = metres reached + 5 per star + streak points + 40 per feather left when time is up (only if you were still hopping at the end). Equal scores share a place.
 - Race length is the host's choice: 30, 45 or 60 seconds (`options.length`, 5 to 90 allowed by the engine).
 - Pass-the-phone: each hopper takes a turn on the same sky and the scores are compared at the end. Room: everyone hops together; a countdown ends at the same instant on every phone.
 
-## Theme: Sky islands at dawn
+## Theme: Sky islands from dawn to night
 
-Violet night fading to a coral and peach horizon, mint-grass islands with plum rock underneath, a gold sun. Round friendly lettering (Baloo 2), warm body text (Nunito).
+The sky follows the distance: dawn, day (120 m), dusk (260 m), night (350 m), and dawn again at 600 m. The islands change with it: mint with blossom, meadow with palms, autumn, moonlight with crystals. `world.js` draws the sky, the special islands and the rings. The page itself keeps the dawn colours: violet night fading to a coral and peach horizon, mint-grass islands with plum rock underneath, a gold sun. Round friendly lettering (Baloo 2), warm body text (Nunito).
 
 | | |
 |---|---|

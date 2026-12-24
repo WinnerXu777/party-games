@@ -29,7 +29,7 @@ const botScript = (level, seed) => `(${BOT(level, seed).toString().replace('__LV
     await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
     for (let t = 0; t < 2; t++) {
       await p.click('#btnGo'); await p.waitForSelector('#play:not([hidden])'); await p.waitForFunction(() => __pennant.run && __pennant.run.f > 20, null, { timeout: 8000 });
-      await noSide(p, 'play'); await bigTargets(p, 'play');
+      await noSide(p, 'play'); await bigTargets(p, 'play'); await p.setViewportSize({ width: 360, height: 740 }); await sleep(150); await noSide(p, 'play at 360'); await p.setViewportSize({ width: 390, height: 844 });
       if (t === 0) {                                                                                             // real taps: the button, the track, and the space bar
         for (const how of ['button', 'track', 'space']) {
           await p.waitForFunction(() => { const r = __pennant.run, b = __pennant.course.beats[r.next]; return r.f >= b - 2 && r.f <= b; }, null, { polling: 4, timeout: 5000 });
