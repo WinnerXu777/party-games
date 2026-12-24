@@ -93,6 +93,7 @@ function view(s, p) {
     turn: (s.phase === "ready" || s.phase === "burning") ? s.holder : 0,
     prompt: s.prompt,
     passes: s.passes,
+    twist: s.twist || "",
     spark: computeSpark(s),
     penalty: s.penalty.slice(),
     round: s.round,
@@ -137,7 +138,7 @@ function act(s, p, a, rng) {
   if (a.type === "start") {
     if (s.phase !== "ready") throw new Error("The fuse is already burning.");
     if (p !== s.holder) throw new Error("Only the player holding the bomb can light the fuse.");
-    const ns = Object.assign({}, s, { phase: "burning", elapsedMs: 0, passes: 0 });
+    const ns = Object.assign({}, s, { phase: "burning", elapsedMs: 0, passes: 0, dir: 1, twist: "" });
     return { state: ns, events: [{ type: "fuseLit" }] };
   }
 
@@ -177,10 +178,17 @@ function act(s, p, a, rng) {
   if (a.type === "pass") {
     if (s.phase !== "burning") throw new Error("Light the fuse before passing.");
     if (p !== s.holder) throw new Error("Only the current holder can pass the bomb.");
-    const nextHolder = (s.holder + 1) % s.n;
+    const n = s.n;
+    // now and then the next bomb is special: the direction flips, two answers are needed, or it must be whispered
+    const roll = s.passes >= 2 ? rng() : 1;
+    const twist = roll < 0.07 ? "reverse" : roll < 0.14 ? "double" : roll < 0.2 ? "whisper" : "";
+    const dir = (s.dir || 1) * (twist === "reverse" ? -1 : 1);
+    const nextHolder = (s.holder + dir + n) % n;
     const drawn = drawPrompt(s, rng);
     const ns = Object.assign({}, s, {
       holder: nextHolder,
+      dir,
+      twist,
       passes: s.passes + 1,
       prompt: drawn.prompt,
       promptDeck: drawn.deck

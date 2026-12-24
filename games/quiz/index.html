@@ -249,6 +249,7 @@
   }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.kind-banner { margin: 4px 0 8px; padding: 8px 12px; border: 2px dashed currentColor; border-radius: 10px; font-weight: 800; font-size: 14px; text-align: center; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -578,7 +579,11 @@
       const catText = lang === "zh" ? cat.zh : (lang === "en" ? cat.en : cat.en + " · " + cat.zh);
       const stars = "★".repeat(q.difficulty || 1) + "☆".repeat(3 - (q.difficulty || 1));
 
+      const kindText = { fastest: ["Fastest finger: only the quickest right answer scores (1500).", "抢答题：只有最快答对的人得分（1500）。"], steal: ["Steal round: a right answer takes 250 from the leader.", "偷分题：答对即可从领先者处拿走 250 分。"] }[v.kind];
+      const kindHtml = kindText ? `<p class="kind-banner">${lang === "zh" ? kindText[1] : lang === "en" ? kindText[0] : kindText[0] + "<br>" + kindText[1]}</p>` : "";
+
       $app.innerHTML = `
+        ${kindHtml}
         <div class="timer-head">
           <span class="cat-tag">${esc(catText)}</span>
           <span class="diff-tag" aria-label="Difficulty ${q.difficulty} of 3">${stars}</span>

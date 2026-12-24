@@ -622,6 +622,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     transition-duration: .01ms !important;
   }
 }
+/* Three columns, so five players fit without scrolling. */
+.vote-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
