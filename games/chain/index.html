@@ -247,6 +247,13 @@
   .kit-tog[aria-pressed="true"] { background: var(--burgundy); border-color: var(--burgundy); color: var(--burgundy-ink); }
   .kit-close { width: 100%; margin-top: 14px; background: transparent; border: 1.5px solid var(--burgundy); color: var(--burgundy); font: 700 16px "Playfair Display", Georgia, serif; }
 .btn-picture { width: 100%; min-height: 48px; margin-top: 12px; font: inherit; font-weight: 700; border: 2px solid currentColor; border-radius: 8px; background: transparent; }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(30,14,20,.94) 45%); --fin-accent: #D9B25C; --fin-on-accent: #2a1a08; --fin-card: #3a2030; --fin-line: #6b4a5a; --fin-paper: #241219; }
+.tale .story-line { display: flex; gap: 10px; align-items: flex-start; }
+.tale .story-line.wait { visibility: hidden; }
+.tale .story-line.go { animation: pg-fade .6s both; }
+.tale pg-face { flex: none; width: 34px; height: 34px; font-size: 26px; }
+.tale small { display: block; opacity: .7; }
+@media (max-height: 760px) { .story-input { min-height: 68px; } .score-chip { min-height: 0; padding-top: 3px; padding-bottom: 3px; } .gate svg { height: 70px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -300,7 +307,7 @@
     <section id="scrOver" class="screen">
       <h1 class="sr-only">Story Complete</h1>
       <div id="overCard"></div>
-      <button type="button" id="btnAgain" class="btn-primary">Write Another Book</button>
+      <div id="end"></div>
     </section>
   </main>
 </div>
@@ -310,6 +317,8 @@
 <script src="./engine.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
@@ -498,6 +507,7 @@
   });
 
   function renderScores(v) {
+    PGFinish.hide();
     PGMusic.at(v, { secret: ["write", "vote"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
@@ -520,86 +530,41 @@
     $("topPill").textContent = `Chapter ${roman(v.round + 1)} of ${roman(v.totalRounds)} · ${what}`;
   }
 
-  /* ---- the end ---- */
+  /* ---- the end: the tale is read back one line at a time, then the shared podium ---- */
+  let taleTimers = [], roomGame = null;
   function renderOver(v) {
     PGMusic.at(v);
     stopTimer();
     showScreen("scrOver");
     $("topPill").textContent = "The End";
-    const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
-    const rk = [];
-    for (const s of seats) {
-      if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
-      else rk.push([s]);
-    }
-    const story = currentStory();
-    const top = rk[0] || [];
-    const rows = rk.map((group, idx) => group.map(seat => `<div class="rank-row${idx === 0 ? " first" : ""}">
-        <span class="rank-place">${roman(idx + 1)}.</span>
-        <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>${idx === 0 ? '<span class="ribbon">Laureate</span>' : ""}
-        <span class="dots" aria-hidden="true"></span>
-        <span class="rank-pts" data-to="${v.scores[seat]}">${v.scores[seat]}</span>
-      </div>`).join("")).join("");
-    const book = story.length
-      ? story.map((c, i) => `<p class="story-line"><span class="ch">Chapter ${roman(c.round)}</span>${i === 0 ? dropText(c.text) : c.text ? escapeHtml(c.text) : "<em>(no line won this chapter)</em>"}</p>`).join("")
-      : `<p class="story-line sealed">The pages of this book were written in another room.</p>`;
-    $("overCard").innerHTML = `<div class="over-stack">
-      <article class="page">
-        <p class="kicker">Here the story ends</p>
-        <h2 class="end-title">The End</h2>
-        <div class="rule" aria-hidden="true">❦</div>
-        <p class="laureate">${top.length > 1 ? "Shared laurels for " : "Laureate of the tale: "}<b>${top.map(s => escapeHtml(v.names[s])).join(" & ")}</b></p>
-        <section class="toc"><h3>Contents</h3>${rows}</section>
-      </article>
-      <article class="page book-full"><h3>The whole tale</h3>${book}</article>
-      ${story.length ? '<button type="button" class="btn-picture" id="btnSaveBook">Save the book as a picture</button>' : ""}
-    </div>`;
-    $("btnAgain").style.display = mode === "room" ? "none" : "block";
-    const saveBtn = $("btnSaveBook");
-    if (saveBtn) saveBtn.onclick = () => PartyPicture.save({ file: "once-upon-a-chain", title: "Once Upon a Chain", blocks: story.map(c => ({ head: "Chapter " + roman(c.round), body: c.text || "(no line won this chapter)" })) });
-
-    const key = "over:" + story.length + ":" + v.scores.join(",");
-    const celebrate = () => {
-      sfx.fanfare(); KIT.buzz([30, 50, 30, 50, 80]);
-      $("overCard").querySelectorAll(".rank-pts").forEach(el => KIT.countUp(el, 0, Number(el.dataset.to), 900));
-      const t = $("overCard").querySelector(".end-title");
-      if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#D9B25C", "#F2D48A", "#7A1F3D", "#FAF4E8", "#1E3A34"], { count: 70 }); }
-    };
-    if (key === flippedKey) return;
-    flippedKey = key;
-    window.scrollTo(0, 0);
-    KIT.enter($("overCard"));
-    if (KIT.reduced() || !story.length) { celebrate(); return; }
-    flipThrough(story, celebrate);
+    const lines = (v.story || []).reduce((a, c) => a.concat(c.lines.map(l => ({ round: c.round, author: l.author, text: l.text }))), []);
+    const key = "over:" + v.scores.join(",") + ":" + lines.length;
+    if (key !== flippedKey) {
+      flippedKey = key;
+      window.scrollTo(0, 0);
+      taleTimers.forEach(clearTimeout); taleTimers = [];
+      const still = KIT.reduced();
+      $("overCard").innerHTML = `<article class="page tale"><h3>The whole tale</h3>${lines.map(l => `<p class="story-line${still ? "" : " wait"}"><pg-face i="${l.author}"></pg-face><span>${escapeHtml(l.text)}<small>${escapeHtml(v.names[l.author])}, chapter ${roman(l.round)}</small></span></p>`).join("") || `<p class="story-line sealed">Every page was left blank.</p>`}</article>
+        ${lines.length ? '<button type="button" class="btn-picture" id="btnSaveBook">Save the book as a picture</button>' : ""}`;
+      const rows = [...$("overCard").querySelectorAll(".story-line.wait")];
+      rows.forEach((r, i) => taleTimers.push(setTimeout(() => { r.classList.remove("wait"); r.classList.add("go"); sfx.turn(); }, 300 + i * 1300)));
+      $("end").hidden = !!rows.length;
+      const podium = () => { $("end").hidden = false; finish(v); };
+      if (rows.length) taleTimers.push(setTimeout(podium, 600 + rows.length * 1300)); else podium();
+      const saveBtn = $("btnSaveBook");
+      if (saveBtn) saveBtn.onclick = () => PartyPicture.save({ file: "once-upon-a-chain", title: "Once Upon a Chain", blocks: lines.map(l => ({ head: "Chapter " + roman(l.round) + " · " + v.names[l.author], body: l.text })) });
+    } else if (!$("end").hidden) finish(v);
   }
-
-  /* pages flip through every chapter before the standings */
-  function flipThrough(story, done) {
-    const fb = document.createElement("div");
-    fb.className = "flipbook";
-    fb.setAttribute("role", "dialog");
-    fb.setAttribute("aria-label", "The finished book");
-    const pages = story.map((c, i) => `<article class="page fb-page" style="z-index:${story.length - i}">
-        ${chapterHead(c.round, story.length, "")}
-        <div class="rule" aria-hidden="true">❧</div>
-        <p class="story-line">${dropText(c.text)}</p>
-      </article>`).join("");
-    fb.innerHTML = `<div class="fb-stack">${pages}<article class="page fb-page" style="z-index:0;display:grid;place-items:center;"><h2 class="end-title">The End</h2></article></div><button type="button" class="fb-skip">Skip</button>`;
-    document.body.appendChild(fb);
-    let finished = false, timers = [];
-    const finish = () => {
-      if (finished) return; finished = true;
-      timers.forEach(clearTimeout);
-      fb.classList.add("out");
-      setTimeout(() => fb.remove(), 400);
-      done();
-    };
-    fb.querySelector(".fb-skip").addEventListener("click", finish);
-    fb.querySelector(".fb-skip").focus();
-    const els = fb.querySelectorAll(".fb-page");
-    const step = Math.max(420, Math.min(900, 4200 / story.length));
-    story.forEach((c, i) => timers.push(setTimeout(() => { els[i].classList.add("turn"); sfx.turn(); }, 700 + i * step)));
-    timers.push(setTimeout(finish, 700 + story.length * step + 700));
+  function finish(v) {
+    const local = mode !== "room";
+    const order = v.scores.map((_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]), groups = [];
+    order.forEach(i => { const g = groups[groups.length - 1]; if (g && v.scores[g[0]] === v.scores[i]) g.push(i); else groups.push([i]); });
+    PGFinish.show($("end"), {
+      game: local ? null : roomGame, ranking: local ? groups : undefined, awards: local ? E.awards(state) : undefined,
+      score: i => v.scores[i] + " pts",
+      again: () => { PGFinish.hide(); $("btnStart").click(); },
+      setup: () => { PGFinish.hide(); state = null; clearSave(); lastScreenKey = ""; showScreen("scrSetup"); renderSetup(); }
+    });
   }
 
   /* ---- writing ---- */
@@ -620,7 +585,7 @@
         <span id="charCount">${draftText.length}/140</span>
         <span id="timerLbl">${mode === "room" && timerSec > 0 ? timerSec + "s left" : ""}</span>
       </div>
-      <button type="button" id="btnSubmitLine" class="btn-primary">Turn the Page</button>`);
+      `) + `<div class="pg-act"><button type="button" id="btnSubmitLine" class="btn-primary">Turn the Page</button></div>`;
 
     const ta = $("txtLine");
     function syncPills() {
@@ -716,9 +681,7 @@
       <div class="rule" aria-hidden="true">❦</div>
       ${printed}
       ${others.length || miss ? `<div class="others"><p class="kicker">Also written</p>${otherRows}${miss}</div>` : ""}
-      <div style="margin-top:14px">${canNext
-        ? `<button type="button" id="btnNextRound" class="btn-forest">${last ? "Close the Book" : "Turn to Chapter " + roman(rev.round + 1)}</button>`
-        : `<p class="subtitle" style="text-align:center;margin-top:10px;font-style:italic">Waiting for ${escapeHtml(v.names[0])} to turn the page…</p>`}</div>`);
+      `) + `<div class="pg-act"><button type="button" id="btnNextRound" class="btn-forest" data-pg-next>${last ? "Close the Book" : "Turn to Chapter " + roman(rev.round + 1)}</button></div>`;
     if (animate) { setTimeout(sfx.bell, Math.min(1600, [...text].length * 30)); KIT.buzz(18); }
     const nb = $("btnNextRound");
     if (nb) nb.addEventListener("click", () => turnPage(onNext));
@@ -737,9 +700,8 @@
       <p class="kicker">Pass the book to</p>
       <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(name)}</div>
       <p class="subtitle" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:16px">${line}</p>
-      <div class="spacer"></div>
-      <button type="button" id="btnReady" class="btn-primary">${btnLabel}</button>
-    </article>`;
+    </article>
+    <div class="pg-act"><button type="button" id="btnReady" class="btn-primary">${btnLabel}</button></div>`;
   }
 
   // --- Local Mode ---
@@ -847,15 +809,6 @@
     renderLocal();
   });
 
-  $("btnAgain").addEventListener("click", () => {
-    state = null;
-    clearSave();
-    lastScreenKey = "";
-    showScreen("scrSetup");
-    KIT.enter($("scrSetup"));
-    renderSetup();
-  });
-
   // --- Room Mode ---
   function startRoomTimer(v) {
     stopTimer();
@@ -894,7 +847,7 @@
     if (v.phase === "reveal") {
       stopTimer();
       enterIfNew("reveal:" + v.round);
-      renderRevealCard(area, v, v.seat === 0, () => room.act({ type: "next" }));
+      renderRevealCard(area, v, true, () => room.act({ type: "next" }));
       return;
     }
 
@@ -907,9 +860,8 @@
     if (v.phase === "write") {
       if (v.mySubmitted) {
         enterIfNew("sent:" + pk);
-        const rem = v.submitted.filter(x => !x).length;
         area.innerHTML = waitPage(v, `<p class="kicker">Your line is in</p><p class="ballot-quote">${escapeHtml(v.mySubmission)}</p>`,
-          `<p class="subtitle" style="font-style:italic">Waiting for ${rem} more storyteller${rem === 1 ? "" : "s"}…</p>`);
+          "");
         return;
       }
       enterIfNew("write:" + pk);
@@ -923,7 +875,7 @@
       const canVote = v.ballot.some(b => !b.isMine);
       if (v.myVoted || !canVote) {
         enterIfNew("voted:" + pk);
-        area.innerHTML = waitPage(v, `<p class="kicker">${v.myVoted ? "Vote cast" : "Waiting for votes"}</p>`, `<p class="subtitle" style="font-style:italic">The reading begins once everyone has voted.</p>`);
+        area.innerHTML = waitPage(v, `<p class="kicker">${v.myVoted ? "Vote cast" : "Votes are coming in"}</p>`, `<p class="subtitle" style="font-style:italic">The reading begins once everyone has voted.</p>`);
         return;
       }
       enterIfNew("vote:" + pk);
@@ -953,7 +905,7 @@
 
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("chain", function (g) {
-      mode = "room";
+      mode = "room"; roomGame = g;
       room = { act: function (a) { return g.act(g.me, a); }, clockLeft: function () { return g.clockLeft ? g.clockLeft() : null; } };
       g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };

@@ -81,7 +81,8 @@
     const reqRounds = config && config.options ? Number(config.options.rounds) : 5;
     const totalRounds = VALID_ROUNDS.includes(reqRounds) ? reqRounds : 5;
 
-    const bank = shuffle(loadWords(), rand);
+    const words = loadWords(), skip = new Set((config && config.options && config.options.avoid) || []), fresh = words.filter((_, i) => !skip.has(i));
+    const bank = shuffle(fresh.length >= 60 ? fresh : words, rand);
     const roundWords = [];
     const roundOrders = [];
     for (let r = 0; r < totalRounds; r++) {
@@ -369,6 +370,7 @@
         : null,
       winners: state.winners.slice(),
       winner,
+      story: state.phase === "over" ? state.history.map(r => ({ round: r.round, lines: r.entries.filter(x => x.isWinner).map(x => ({ author: x.author, text: x.text })) })) : null,
       strings: STRINGS
     };
   }
@@ -391,6 +393,28 @@
       }
     }
     return groups;
+  }
+
+  function autoNext(state) {
+    return state.phase === "reveal" ? { key: "r" + state.round, seat: 0, action: { type: "next" }, after: 2600 } : null;
+  }
+
+  function used(state) {
+    const at = new Map(loadWords().map((w, i) => [w, i]));
+    return state.roundWords.slice(0, state.round + 1).reduce((a, x) => a.concat(x), []).map(w => at.get(w)).filter(i => i != null);
+  }
+
+  function awards(state) {
+    const out = [], h = state.history, seats = Array.from({ length: state.n }, (_, i) => i);
+    if (!h.length) return out;
+    const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+    const mine = i => h.map(r => r.entries.find(x => x.author === i)).filter(Boolean);
+    top(seats.map(i => mine(i).filter(x => x.isWinner).length), 1, "Laureate", "Wrote {n} lines of the tale");
+    top(seats.map(i => mine(i).reduce((t, x) => t + x.votes, 0)), 2, "Readers' favourite", "Collected {n} votes");
+    top(seats.map(i => Math.max(0, ...mine(i).map(x => x.text.length))), 60, "Long-winded", "One sentence ran to {n} letters");
+    top(seats.map(i => h.filter(r => r.missing.includes(i)).length), 1, "Writer's block", "Left {n} pages blank");
+    seats.forEach(i => { const m = mine(i); if (m.length >= 3 && m.every(x => !x.isWinner)) out.push({ seat: i, title: "Cult classic", detail: "Wrote every time, ahead of their time", vars: {} }); });
+    return out;
   }
 
   function botDecide(v, level, mem, rng) {
@@ -454,6 +478,9 @@
     waitingOn,
     ranking,
     onlineOptions: ["rounds"],
+    autoNext,
+    awards,
+    used,
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide
