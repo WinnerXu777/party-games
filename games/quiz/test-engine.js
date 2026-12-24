@@ -13,8 +13,10 @@ function mulberry32(seed) {
   };
 }
 
-// 1. Validate 200-question bilingual bank
-assert.strictEqual(Q.length, 200, "must have 200 questions");
+// 1. Validate the bilingual bank
+assert.ok(Q.length >= 200, "must have at least 200 questions");
+assert.strictEqual(new Set(Q.map(q => q.id)).size, Q.length, "question ids must be unique");
+assert.strictEqual(new Set(Q.map(q => q.en)).size, Q.length, "no question twice");
 const cats = {};
 Q.forEach((q, idx) => {
   assert.ok(q.en && q.zh, "missing en/zh at " + idx);
@@ -92,8 +94,8 @@ assert.deepStrictEqual(E.ranking(tiedQ), [[1], [0, 2], [3]], "equal quiz points 
   seen.forEach((c, i) => assert.ok(c > total * 0.18 && c < total * 0.32, "answer position " + "ABCD"[i] + " came up " + c + " of " + total + " times (should be about a quarter)"));
   console.log("ok  answer positions shuffled per game: " + seen.join("/"));
 }
-console.log("ok  200 bilingual questions, answer privacy, duplicate rejection, speed scoring, timeUp, ranking");
-console.log(`    bot accuracy (200q): easy=${pct("easy")}%  medium=${pct("medium")}%  hard=${pct("hard")}%`);
+console.log("ok  " + Q.length + " bilingual questions, answer privacy, duplicate rejection, speed scoring, timeUp, ranking");
+console.log(`    bot accuracy: easy=${pct("easy")}%  medium=${pct("medium")}%  hard=${pct("hard")}%`);
 assert.ok(pct("easy") >= 35 && pct("easy") <= 58, "easy accuracy out of range");
 assert.ok(pct("medium") >= 60 && pct("medium") <= 80, "medium accuracy out of range");
 assert.ok(pct("hard") >= 80 && pct("hard") <= 96, "hard accuracy out of range");

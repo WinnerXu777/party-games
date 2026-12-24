@@ -529,7 +529,7 @@
   },
   {
     "prompt": "In Denmark, what must a driver legally check before starting a parked car?",
-    "truth": "That nobody \u2014 especially a child \u2014 is hiding underneath the vehicle.",
+    "truth": "That nobody — especially a child — is hiding underneath the vehicle.",
     "category": "laws",
     "decoys": [
       "Tiny quartz crystals inside the cells vibrate whenever the air cools.",
@@ -921,6 +921,611 @@
       "Elastic collagen rings coil tightly and release like clock springs.",
       "Trace amounts of phosphorus glow faintly under moonlight.",
       "Tiny quartz crystals inside the cells vibrate whenever the air cools."
+    ]
+  },
+  {
+    "prompt": "What is 'ACHLUOPHOBIA' the fear of?",
+    "truth": "Darkness.",
+    "category": "words",
+    "decoys": [
+      "Moustaches.",
+      "Sneezing.",
+      "Paper.",
+      "Echoes."
+    ]
+  },
+  {
+    "prompt": "What is 'APIPHOBIA' the fear of?",
+    "truth": "Bees.",
+    "category": "words",
+    "decoys": [
+      "Moustaches.",
+      "Knees.",
+      "Cheese.",
+      "Sneezing."
+    ]
+  },
+  {
+    "prompt": "What is 'ASTRAPHOBIA' the fear of?",
+    "truth": "Thunder and lightning.",
+    "category": "words",
+    "decoys": [
+      "Echoes.",
+      "Clocks.",
+      "The Moon.",
+      "Cheese."
+    ]
+  },
+  {
+    "prompt": "What is 'ATYCHIPHOBIA' the fear of?",
+    "truth": "Failure.",
+    "category": "words",
+    "decoys": [
+      "Clocks.",
+      "Echoes.",
+      "Knees.",
+      "The Moon."
+    ]
+  },
+  {
+    "prompt": "What is 'BIBLIOPHOBIA' the fear of?",
+    "truth": "Books.",
+    "category": "words",
+    "decoys": [
+      "The colour yellow.",
+      "Fridays.",
+      "Echoes.",
+      "Hats."
+    ]
+  },
+  {
+    "prompt": "What is 'CACOPHOBIA' the fear of?",
+    "truth": "Ugliness.",
+    "category": "words",
+    "decoys": [
+      "Cheese.",
+      "Paper.",
+      "Vegetables.",
+      "Puppets."
+    ]
+  },
+  {
+    "prompt": "What is 'CHIONOPHOBIA' the fear of?",
+    "truth": "Snow.",
+    "category": "words",
+    "decoys": [
+      "Long words.",
+      "Cheese.",
+      "The colour yellow.",
+      "Paper."
+    ]
+  },
+  {
+    "prompt": "What is 'CHROMOPHOBIA' the fear of?",
+    "truth": "Colours.",
+    "category": "words",
+    "decoys": [
+      "Fridays.",
+      "Vegetables.",
+      "Peanut butter.",
+      "Staircases."
+    ]
+  },
+  {
+    "prompt": "What is 'COULROPHOBIA' the fear of?",
+    "truth": "Clowns.",
+    "category": "words",
+    "decoys": [
+      "Hats.",
+      "Ducks watching you.",
+      "Vegetables.",
+      "Wooden spoons."
+    ]
+  },
+  {
+    "prompt": "What is 'CYNOPHOBIA' the fear of?",
+    "truth": "Dogs.",
+    "category": "words",
+    "decoys": [
+      "Feathers.",
+      "Mirrors.",
+      "Garden gnomes.",
+      "The Moon."
+    ]
+  },
+  {
+    "prompt": "What is 'DENDROPHOBIA' the fear of?",
+    "truth": "Trees.",
+    "category": "words",
+    "decoys": [
+      "Sneezing.",
+      "Peanut butter.",
+      "Echoes.",
+      "Wooden spoons."
+    ]
+  },
+  {
+    "prompt": "What is 'EMETOPHOBIA' the fear of?",
+    "truth": "Vomiting.",
+    "category": "words",
+    "decoys": [
+      "Feathers.",
+      "Garden gnomes.",
+      "Long words.",
+      "Mirrors."
+    ]
+  },
+  {
+    "prompt": "What is 'ENOCHLOPHOBIA' the fear of?",
+    "truth": "Crowds.",
+    "category": "words",
+    "decoys": [
+      "Mirrors.",
+      "Hats.",
+      "Clocks.",
+      "Fridays."
+    ]
+  },
+  {
+    "prompt": "What is 'GAMOPHOBIA' the fear of?",
+    "truth": "Marriage.",
+    "category": "words",
+    "decoys": [
+      "Bridges.",
+      "Ducks watching you.",
+      "Wooden spoons.",
+      "Balloons."
+    ]
+  },
+  {
+    "prompt": "What is 'GELOTOPHOBIA' the fear of?",
+    "truth": "Being laughed at.",
+    "category": "words",
+    "decoys": [
+      "Sneezing.",
+      "Peanut butter.",
+      "The colour yellow.",
+      "Bananas."
+    ]
+  },
+  {
+    "prompt": "What is 'GLOSSOPHOBIA' the fear of?",
+    "truth": "Public speaking.",
+    "category": "words",
+    "decoys": [
+      "Paper.",
+      "Bananas.",
+      "Balloons.",
+      "Clocks."
+    ]
+  },
+  {
+    "prompt": "What is 'HAPHEPHOBIA' the fear of?",
+    "truth": "Being touched.",
+    "category": "words",
+    "decoys": [
+      "Mirrors.",
+      "Balloons.",
+      "Moustaches.",
+      "Wooden spoons."
+    ]
+  },
+  {
+    "prompt": "What is 'HELIOPHOBIA' the fear of?",
+    "truth": "Sunlight.",
+    "category": "words",
+    "decoys": [
+      "Garden gnomes.",
+      "Moustaches.",
+      "Cheese.",
+      "Peanut butter."
+    ]
+  },
+  {
+    "prompt": "What is 'HIPPOPHOBIA' the fear of?",
+    "truth": "Horses.",
+    "category": "words",
+    "decoys": [
+      "Open umbrellas.",
+      "Bananas.",
+      "Cheese.",
+      "Garden gnomes."
+    ]
+  },
+  {
+    "prompt": "What is 'HODOPHOBIA' the fear of?",
+    "truth": "Travel.",
+    "category": "words",
+    "decoys": [
+      "Belly buttons.",
+      "Cheese.",
+      "Bananas.",
+      "Wooden spoons."
+    ]
+  },
+  {
+    "prompt": "What is 'HYPNOPHOBIA' the fear of?",
+    "truth": "Sleep.",
+    "category": "words",
+    "decoys": [
+      "Moustaches.",
+      "Peanut butter.",
+      "Sneezing.",
+      "Bridges."
+    ]
+  },
+  {
+    "prompt": "What is 'ICHTHYOPHOBIA' the fear of?",
+    "truth": "Fish.",
+    "category": "words",
+    "decoys": [
+      "Belly buttons.",
+      "Puppets.",
+      "Peanut butter.",
+      "Mirrors."
+    ]
+  },
+  {
+    "prompt": "What is 'KINESIOPHOBIA' the fear of?",
+    "truth": "Movement.",
+    "category": "words",
+    "decoys": [
+      "Sneezing.",
+      "The colour yellow.",
+      "Moustaches.",
+      "Bananas."
+    ]
+  },
+  {
+    "prompt": "What is 'MUSOPHOBIA' the fear of?",
+    "truth": "Mice.",
+    "category": "words",
+    "decoys": [
+      "Peanut butter.",
+      "Garden gnomes.",
+      "Balloons.",
+      "Bridges."
+    ]
+  },
+  {
+    "prompt": "What is 'MYSOPHOBIA' the fear of?",
+    "truth": "Germs and dirt.",
+    "category": "words",
+    "decoys": [
+      "Sneezing.",
+      "The colour yellow.",
+      "Fridays.",
+      "Long words."
+    ]
+  },
+  {
+    "prompt": "What is 'NEOPHOBIA' the fear of?",
+    "truth": "Anything new.",
+    "category": "words",
+    "decoys": [
+      "Vegetables.",
+      "Peanut butter.",
+      "Puppets.",
+      "Moustaches."
+    ]
+  },
+  {
+    "prompt": "What is 'NOMOPHOBIA' the fear of?",
+    "truth": "Being without your mobile phone.",
+    "category": "words",
+    "decoys": [
+      "Ducks watching you.",
+      "Soap.",
+      "Fridays.",
+      "Feathers."
+    ]
+  },
+  {
+    "prompt": "What is 'NOSOCOMEPHOBIA' the fear of?",
+    "truth": "Hospitals.",
+    "category": "words",
+    "decoys": [
+      "Bridges.",
+      "Cheese.",
+      "Buttons.",
+      "Sneezing."
+    ]
+  },
+  {
+    "prompt": "What is 'OPHIDIOPHOBIA' the fear of?",
+    "truth": "Snakes.",
+    "category": "words",
+    "decoys": [
+      "Staircases.",
+      "Garden gnomes.",
+      "Fridays.",
+      "Open umbrellas."
+    ]
+  },
+  {
+    "prompt": "What is 'ORNITHOPHOBIA' the fear of?",
+    "truth": "Birds.",
+    "category": "words",
+    "decoys": [
+      "Staircases.",
+      "Echoes.",
+      "Bridges.",
+      "Cheese."
+    ]
+  },
+  {
+    "prompt": "What is 'PYROPHOBIA' the fear of?",
+    "truth": "Fire.",
+    "category": "words",
+    "decoys": [
+      "Mirrors.",
+      "Puppets.",
+      "Hats.",
+      "Vegetables."
+    ]
+  },
+  {
+    "prompt": "What is 'SIDERODROMOPHOBIA' the fear of?",
+    "truth": "Trains.",
+    "category": "words",
+    "decoys": [
+      "Balloons.",
+      "Staircases.",
+      "Bananas.",
+      "The colour yellow."
+    ]
+  },
+  {
+    "prompt": "What is 'TECHNOPHOBIA' the fear of?",
+    "truth": "Advanced technology.",
+    "category": "words",
+    "decoys": [
+      "Garden gnomes.",
+      "Clocks.",
+      "Wooden spoons.",
+      "Peanut butter."
+    ]
+  },
+  {
+    "prompt": "What is 'TETRAPHOBIA' the fear of?",
+    "truth": "The number 4.",
+    "category": "words",
+    "decoys": [
+      "Belly buttons.",
+      "Wooden spoons.",
+      "Ducks watching you.",
+      "Garden gnomes."
+    ]
+  },
+  {
+    "prompt": "What is 'THALASSOPHOBIA' the fear of?",
+    "truth": "The sea.",
+    "category": "words",
+    "decoys": [
+      "Bridges.",
+      "Fridays.",
+      "Mirrors.",
+      "The colour yellow."
+    ]
+  },
+  {
+    "prompt": "What is 'TRISKAIDEKAPHOBIA' the fear of?",
+    "truth": "The number 13.",
+    "category": "words",
+    "decoys": [
+      "Belly buttons.",
+      "Puppets.",
+      "Clocks.",
+      "Buttons."
+    ]
+  },
+  {
+    "prompt": "What is 'TRYPANOPHOBIA' the fear of?",
+    "truth": "Needles.",
+    "category": "words",
+    "decoys": [
+      "Paper.",
+      "Cheese.",
+      "Balloons.",
+      "Belly buttons."
+    ]
+  },
+  {
+    "prompt": "What is 'TRYPOPHOBIA' the fear of?",
+    "truth": "Clusters of small holes.",
+    "category": "words",
+    "decoys": [
+      "Soap.",
+      "Belly buttons.",
+      "Buttons.",
+      "Puppets."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of cats?",
+    "truth": "A clowder.",
+    "category": "animals",
+    "decoys": [
+      "A fidget.",
+      "A snuggle.",
+      "A tangle.",
+      "A bustle."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of foxes?",
+    "truth": "A skulk.",
+    "category": "animals",
+    "decoys": [
+      "A tangle.",
+      "A rumpus.",
+      "A wobble.",
+      "A clatter."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of bears?",
+    "truth": "A sleuth.",
+    "category": "animals",
+    "decoys": [
+      "A grumble.",
+      "A shuffle.",
+      "A tangle.",
+      "A wobble."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of crows?",
+    "truth": "A murder.",
+    "category": "animals",
+    "decoys": [
+      "A bustle.",
+      "A rumpus.",
+      "A shuffle.",
+      "A waddle."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of owls?",
+    "truth": "A parliament.",
+    "category": "animals",
+    "decoys": [
+      "A tangle.",
+      "A grumble.",
+      "A bustle.",
+      "A wobble."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of lions?",
+    "truth": "A pride.",
+    "category": "animals",
+    "decoys": [
+      "A muddle.",
+      "A rumpus.",
+      "A fidget.",
+      "A clatter."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of rabbits?",
+    "truth": "A warren.",
+    "category": "animals",
+    "decoys": [
+      "A muddle.",
+      "A waddle.",
+      "A shuffle.",
+      "A tangle."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of dolphins?",
+    "truth": "A pod.",
+    "category": "animals",
+    "decoys": [
+      "A grumble.",
+      "A wobble.",
+      "A clatter.",
+      "A waddle."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of geese on the ground?",
+    "truth": "A gaggle.",
+    "category": "animals",
+    "decoys": [
+      "A huddle.",
+      "A grumble.",
+      "A waddle.",
+      "A rumpus."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of geese in flight?",
+    "truth": "A skein.",
+    "category": "animals",
+    "decoys": [
+      "A rumpus.",
+      "A tangle.",
+      "A huddle.",
+      "A grumble."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of ducks on water?",
+    "truth": "A raft.",
+    "category": "animals",
+    "decoys": [
+      "A clatter.",
+      "A wobble.",
+      "A grumble.",
+      "A huddle."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of kangaroos?",
+    "truth": "A mob.",
+    "category": "animals",
+    "decoys": [
+      "A muddle.",
+      "A snuggle.",
+      "A shuffle.",
+      "A grumble."
+    ]
+  },
+  {
+    "prompt": "What is the name for a group of monkeys?",
+    "truth": "A troop.",
+    "category": "animals",
+    "decoys": [
+      "A rumpus.",
+      "A wobble.",
+      "A tangle.",
+      "A clatter."
+    ]
+  },
+  {
+    "prompt": "What is the young of a deer called?",
+    "truth": "A fawn.",
+    "category": "animals",
+    "decoys": [
+      "A flapper.",
+      "A dumpling.",
+      "A pipkin.",
+      "A tuftling."
+    ]
+  },
+  {
+    "prompt": "What is the young of a goose called?",
+    "truth": "A gosling.",
+    "category": "animals",
+    "decoys": [
+      "A puggle.",
+      "A nibling.",
+      "A pipkin.",
+      "A sprat."
+    ]
+  },
+  {
+    "prompt": "What is the young of an owl called?",
+    "truth": "An owlet.",
+    "category": "animals",
+    "decoys": [
+      "A nibling.",
+      "A pipkin.",
+      "A dumpling.",
+      "A sprat."
+    ]
+  },
+  {
+    "prompt": "What is the young of a kangaroo called?",
+    "truth": "A joey.",
+    "category": "animals",
+    "decoys": [
+      "A sprat.",
+      "A pipkin.",
+      "A dumpling.",
+      "A tuftling."
     ]
   }
 ]

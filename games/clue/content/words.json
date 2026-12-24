@@ -1,304 +1,2706 @@
 {
-  "words": [
-    "Lighthouse",
-    "Compass",
-    "Volcano",
-    "Anchor",
-    "Hammock",
-    "Umbrella",
-    "Telescope",
-    "Cactus",
-    "Glacier",
-    "Lantern",
-    "Parachute",
-    "Kangaroo",
-    "Origami",
-    "Carousel",
-    "Tornado",
-    "Submarine",
-    "Pyramid",
-    "Accordion",
-    "Flamingo",
-    "Snowflake",
-    "Boomerang",
-    "Chameleon",
-    "Cinnamon",
-    "Labyrinth",
-    "Trampoline",
-    "Waterfall",
-    "Scarecrow",
-    "Dandelion",
-    "Avalanche",
-    "Tambourine",
-    "Squirrel",
-    "Windmill",
-    "Periscope",
-    "Jellyfish",
-    "Backpack",
-    "Fireplace",
-    "Honeycomb",
-    "Pendulum",
-    "Bungalow",
-    "Firefly",
-    "Marmalade",
-    "Monocle",
-    "Kerosene",
-    "Albatross",
-    "Casserole",
-    "Gondola",
-    "Porcupine",
-    "Saxophone",
-    "Treadmill",
-    "Blueberry",
-    "Catapult",
-    "Sunflower",
-    "Marigold",
-    "Croissant",
-    "Lollipop",
-    "Spaghetti",
-    "Pineapple",
-    "Avocado",
-    "Artichoke",
-    "Pistachio",
-    "Pretzel",
-    "Pancake",
-    "Muffin",
-    "Cantaloupe",
-    "Broccoli",
-    "Pomegranate",
-    "Tangerine",
-    "Hazelnut",
-    "Raspberry",
-    "Dumpling",
-    "Tiramisu",
-    "Guacamole",
-    "Oatmeal",
-    "Popcorn",
-    "Waffle",
-    "Chestnut",
-    "Cranberry",
-    "Nectarine",
-    "Asparagus",
-    "Watermelon",
-    "Strawberry",
-    "Blackberry",
-    "Cauliflower",
-    "Cucumber",
-    "Eggplant",
-    "Jalapeno",
-    "Mushroom",
-    "Papaya",
-    "Pumpkin",
-    "Radish",
-    "Spinach",
-    "Turnip",
-    "Zucchini",
-    "Apricot",
-    "Coconut",
-    "Grapefruit",
-    "Astronaut",
-    "Architect",
-    "Librarian",
-    "Blacksmith",
-    "Beekeeper",
-    "Detective",
-    "Magician",
-    "Carpenter",
-    "Conductor",
-    "Gardener",
-    "Lifeguard",
-    "Mechanic",
-    "Sculptor",
-    "Tailor",
-    "Watchmaker",
-    "Acrobat",
-    "Captain",
-    "Chef",
-    "Dentist",
-    "Explorer",
-    "Farmer",
-    "Inventor",
-    "Juggler",
-    "Knight",
-    "Monarch",
-    "Navigator",
-    "Painter",
-    "Pharmacist",
-    "Pilot",
-    "Pirate",
-    "Plumber",
-    "Potter",
-    "Ranger",
-    "Sailor",
-    "Shepherd",
-    "Surgeon",
-    "Teacher",
-    "Violinist",
-    "Weaver",
-    "Wizard",
-    "Aquarium",
-    "Bakery",
-    "Barn",
-    "Bridge",
-    "Canyon",
-    "Castle",
-    "Cavern",
-    "Circus",
-    "Courtyard",
-    "Desert",
-    "Dock",
-    "Factory",
-    "Forest",
-    "Fountain",
-    "Gallery",
-    "Garden",
-    "Greenhouse",
-    "Harbor",
-    "Hospital",
-    "Island",
-    "Jungle",
-    "Kitchen",
-    "Library",
-    "Market",
-    "Meadow",
-    "Museum",
-    "Observatory",
-    "Orchard",
-    "Palace",
-    "Pavilion",
-    "Peninsula",
-    "Plaza",
-    "Quarry",
-    "Reef",
-    "Sanctuary",
-    "Savanna",
-    "Shipyard",
-    "Stadium",
-    "Station",
-    "Subway",
-    "Theater",
-    "Tower",
-    "Tundra",
-    "Tunnel",
-    "Valley",
-    "Village",
-    "Vineyard",
-    "Warehouse",
-    "Almanac",
-    "Anvil",
-    "Apron",
-    "Arrow",
-    "Atlas",
-    "Badge",
-    "Balloon",
-    "Bandana",
-    "Barrel",
-    "Basket",
-    "Baton",
-    "Bell",
-    "Bellows",
-    "Bench",
-    "Bicycle",
-    "Binoculars",
-    "Blanket",
-    "Bobbin",
-    "Bookend",
-    "Bottle",
-    "Bracelet",
-    "Broom",
-    "Bucket",
-    "Buckle",
-    "Button",
-    "Cabinet",
-    "Candle",
-    "Canoe",
-    "Canvas",
-    "Carpet",
-    "Chalk",
-    "Chandelier",
-    "Chisel",
-    "Clock",
-    "Clover",
-    "Coaster",
-    "Cobweb",
-    "Collar",
-    "Comb",
-    "Corkscrew",
-    "Cradle",
-    "Crayon",
-    "Crown",
-    "Crutch",
-    "Crystal",
-    "Curtain",
-    "Cushion",
-    "Cymbal",
-    "Dagger",
-    "Dice",
-    "Diadem",
-    "Domino",
-    "Doorknob",
-    "Drawer",
-    "Drum",
-    "Easel",
-    "Envelope",
-    "Feather",
-    "Fiddle",
-    "Filter",
-    "Flask",
-    "Flute",
-    "Funnel",
-    "Gavel",
-    "Geyser",
-    "Goblet",
-    "Goggles",
-    "Granite",
-    "Gravel",
-    "Guitar",
-    "Hammer",
-    "Harpoon",
-    "Helmet",
-    "Hinge",
-    "Horn",
-    "Hourglass",
-    "Icicle",
-    "Inkwell",
-    "Jigsaw",
-    "Journal",
-    "Kayak",
-    "Kettle",
-    "Keyhole",
-    "Kiln",
-    "Kimono",
-    "Kite",
-    "Knapsack",
-    "Ladder",
-    "Lasso",
-    "Locket",
-    "Loom",
-    "Magnet",
-    "Mallet",
-    "Mandolin",
-    "Marble",
-    "Mask",
-    "Matchbox",
-    "Medal",
-    "Megaphone",
-    "Metronome",
-    "Microscope",
-    "Mirror",
-    "Mitten",
-    "Mosaic",
-    "Napkin",
-    "Necklace",
-    "Needle",
-    "Notebook",
-    "Oar",
-    "Oboe",
-    "Opal",
-    "Organ",
-    "Paddle",
-    "Padlock",
-    "Palette",
-    "Parasol"
+ "words": [
+  "Lighthouse",
+  "Compass",
+  "Volcano",
+  "Anchor",
+  "Hammock",
+  "Umbrella",
+  "Telescope",
+  "Cactus",
+  "Glacier",
+  "Lantern",
+  "Parachute",
+  "Kangaroo",
+  "Origami",
+  "Carousel",
+  "Tornado",
+  "Submarine",
+  "Pyramid",
+  "Accordion",
+  "Flamingo",
+  "Snowflake",
+  "Boomerang",
+  "Chameleon",
+  "Cinnamon",
+  "Labyrinth",
+  "Trampoline",
+  "Waterfall",
+  "Scarecrow",
+  "Dandelion",
+  "Avalanche",
+  "Tambourine",
+  "Squirrel",
+  "Windmill",
+  "Periscope",
+  "Jellyfish",
+  "Backpack",
+  "Fireplace",
+  "Honeycomb",
+  "Pendulum",
+  "Bungalow",
+  "Firefly",
+  "Marmalade",
+  "Monocle",
+  "Kerosene",
+  "Albatross",
+  "Casserole",
+  "Gondola",
+  "Porcupine",
+  "Saxophone",
+  "Treadmill",
+  "Blueberry",
+  "Catapult",
+  "Sunflower",
+  "Marigold",
+  "Croissant",
+  "Lollipop",
+  "Spaghetti",
+  "Pineapple",
+  "Avocado",
+  "Artichoke",
+  "Pistachio",
+  "Pretzel",
+  "Pancake",
+  "Muffin",
+  "Cantaloupe",
+  "Broccoli",
+  "Pomegranate",
+  "Tangerine",
+  "Hazelnut",
+  "Raspberry",
+  "Dumpling",
+  "Tiramisu",
+  "Guacamole",
+  "Oatmeal",
+  "Popcorn",
+  "Waffle",
+  "Chestnut",
+  "Cranberry",
+  "Nectarine",
+  "Asparagus",
+  "Watermelon",
+  "Strawberry",
+  "Blackberry",
+  "Cauliflower",
+  "Cucumber",
+  "Eggplant",
+  "Jalapeno",
+  "Mushroom",
+  "Papaya",
+  "Pumpkin",
+  "Radish",
+  "Spinach",
+  "Turnip",
+  "Zucchini",
+  "Apricot",
+  "Coconut",
+  "Grapefruit",
+  "Astronaut",
+  "Architect",
+  "Librarian",
+  "Blacksmith",
+  "Beekeeper",
+  "Detective",
+  "Magician",
+  "Carpenter",
+  "Conductor",
+  "Gardener",
+  "Lifeguard",
+  "Mechanic",
+  "Sculptor",
+  "Tailor",
+  "Watchmaker",
+  "Acrobat",
+  "Captain",
+  "Chef",
+  "Dentist",
+  "Explorer",
+  "Farmer",
+  "Inventor",
+  "Juggler",
+  "Knight",
+  "Monarch",
+  "Navigator",
+  "Painter",
+  "Pharmacist",
+  "Pilot",
+  "Pirate",
+  "Plumber",
+  "Potter",
+  "Ranger",
+  "Sailor",
+  "Shepherd",
+  "Surgeon",
+  "Teacher",
+  "Violinist",
+  "Weaver",
+  "Wizard",
+  "Aquarium",
+  "Bakery",
+  "Barn",
+  "Bridge",
+  "Canyon",
+  "Castle",
+  "Cavern",
+  "Circus",
+  "Courtyard",
+  "Desert",
+  "Dock",
+  "Factory",
+  "Forest",
+  "Fountain",
+  "Gallery",
+  "Garden",
+  "Greenhouse",
+  "Harbor",
+  "Hospital",
+  "Island",
+  "Jungle",
+  "Kitchen",
+  "Library",
+  "Market",
+  "Meadow",
+  "Museum",
+  "Observatory",
+  "Orchard",
+  "Palace",
+  "Pavilion",
+  "Peninsula",
+  "Plaza",
+  "Quarry",
+  "Reef",
+  "Sanctuary",
+  "Savanna",
+  "Shipyard",
+  "Stadium",
+  "Station",
+  "Subway",
+  "Theater",
+  "Tower",
+  "Tundra",
+  "Tunnel",
+  "Valley",
+  "Village",
+  "Vineyard",
+  "Warehouse",
+  "Almanac",
+  "Anvil",
+  "Apron",
+  "Arrow",
+  "Atlas",
+  "Badge",
+  "Balloon",
+  "Bandana",
+  "Barrel",
+  "Basket",
+  "Baton",
+  "Bell",
+  "Bellows",
+  "Bench",
+  "Bicycle",
+  "Binoculars",
+  "Blanket",
+  "Bobbin",
+  "Bookend",
+  "Bottle",
+  "Bracelet",
+  "Broom",
+  "Bucket",
+  "Buckle",
+  "Button",
+  "Cabinet",
+  "Candle",
+  "Canoe",
+  "Canvas",
+  "Carpet",
+  "Chalk",
+  "Chandelier",
+  "Chisel",
+  "Clock",
+  "Clover",
+  "Coaster",
+  "Cobweb",
+  "Collar",
+  "Comb",
+  "Corkscrew",
+  "Cradle",
+  "Crayon",
+  "Crown",
+  "Crutch",
+  "Crystal",
+  "Curtain",
+  "Cushion",
+  "Cymbal",
+  "Dagger",
+  "Dice",
+  "Diadem",
+  "Domino",
+  "Doorknob",
+  "Drawer",
+  "Drum",
+  "Easel",
+  "Envelope",
+  "Feather",
+  "Fiddle",
+  "Filter",
+  "Flask",
+  "Flute",
+  "Funnel",
+  "Gavel",
+  "Geyser",
+  "Goblet",
+  "Goggles",
+  "Granite",
+  "Gravel",
+  "Guitar",
+  "Hammer",
+  "Harpoon",
+  "Helmet",
+  "Hinge",
+  "Horn",
+  "Hourglass",
+  "Icicle",
+  "Inkwell",
+  "Jigsaw",
+  "Journal",
+  "Kayak",
+  "Kettle",
+  "Keyhole",
+  "Kiln",
+  "Kimono",
+  "Kite",
+  "Knapsack",
+  "Ladder",
+  "Lasso",
+  "Locket",
+  "Loom",
+  "Magnet",
+  "Mallet",
+  "Mandolin",
+  "Marble",
+  "Mask",
+  "Matchbox",
+  "Medal",
+  "Megaphone",
+  "Metronome",
+  "Microscope",
+  "Mirror",
+  "Mitten",
+  "Mosaic",
+  "Napkin",
+  "Necklace",
+  "Needle",
+  "Notebook",
+  "Oar",
+  "Oboe",
+  "Opal",
+  "Organ",
+  "Paddle",
+  "Padlock",
+  "Palette",
+  "Parasol"
+ ],
+ "clues": {
+  "Lighthouse": [
+   "beacon",
+   "coast",
+   "keeper",
+   "beam",
+   "rocks",
+   "ships"
+  ],
+  "Compass": [
+   "north",
+   "needle",
+   "navigate",
+   "direction",
+   "magnetic",
+   "bearing"
+  ],
+  "Volcano": [
+   "lava",
+   "eruption",
+   "magma",
+   "crater",
+   "ash",
+   "mountain"
+  ],
+  "Anchor": [
+   "chain",
+   "ship",
+   "moor",
+   "heavy",
+   "seabed",
+   "tattoo"
+  ],
+  "Hammock": [
+   "swing",
+   "nap",
+   "trees",
+   "sling",
+   "siesta",
+   "hanging"
+  ],
+  "Umbrella": [
+   "rain",
+   "canopy",
+   "spokes",
+   "shelter",
+   "drizzle",
+   "handle"
+  ],
+  "Telescope": [
+   "stars",
+   "lens",
+   "astronomy",
+   "zoom",
+   "observe",
+   "Galileo"
+  ],
+  "Cactus": [
+   "desert",
+   "spines",
+   "prickly",
+   "succulent",
+   "arid",
+   "spiky"
+  ],
+  "Glacier": [
+   "ice",
+   "crevasse",
+   "slow",
+   "frozen",
+   "melt",
+   "iceberg"
+  ],
+  "Lantern": [
+   "light",
+   "paper",
+   "glow",
+   "handle",
+   "wick",
+   "camping"
+  ],
+  "Parachute": [
+   "skydive",
+   "canopy",
+   "jump",
+   "ripcord",
+   "descent",
+   "freefall"
+  ],
+  "Kangaroo": [
+   "pouch",
+   "hop",
+   "Australia",
+   "joey",
+   "marsupial",
+   "outback"
+  ],
+  "Origami": [
+   "fold",
+   "paper",
+   "crane",
+   "Japan",
+   "creases",
+   "art"
+  ],
+  "Carousel": [
+   "horses",
+   "spin",
+   "fairground",
+   "ride",
+   "merry",
+   "organ"
+  ],
+  "Tornado": [
+   "twister",
+   "funnel",
+   "wind",
+   "vortex",
+   "storm",
+   "Kansas"
+  ],
+  "Submarine": [
+   "underwater",
+   "periscope",
+   "dive",
+   "navy",
+   "torpedo",
+   "sonar"
+  ],
+  "Pyramid": [
+   "Egypt",
+   "pharaoh",
+   "triangle",
+   "tomb",
+   "Giza",
+   "ancient"
+  ],
+  "Accordion": [
+   "squeeze",
+   "bellows",
+   "polka",
+   "keys",
+   "squeezebox",
+   "music"
+  ],
+  "Flamingo": [
+   "pink",
+   "wading",
+   "bird",
+   "leg",
+   "lagoon",
+   "feathers"
+  ],
+  "Snowflake": [
+   "winter",
+   "crystal",
+   "unique",
+   "flurry",
+   "frost",
+   "delicate"
+  ],
+  "Boomerang": [
+   "return",
+   "throw",
+   "Australia",
+   "curved",
+   "wood",
+   "hunting"
+  ],
+  "Chameleon": [
+   "camouflage",
+   "lizard",
+   "colors",
+   "reptile",
+   "tongue",
+   "changing"
+  ],
+  "Cinnamon": [
+   "spice",
+   "bark",
+   "roll",
+   "sweet",
+   "brown",
+   "aroma"
+  ],
+  "Labyrinth": [
+   "maze",
+   "Minotaur",
+   "corridors",
+   "lost",
+   "puzzle",
+   "paths"
+  ],
+  "Trampoline": [
+   "bounce",
+   "jump",
+   "springs",
+   "mat",
+   "flip",
+   "somersault"
+  ],
+  "Waterfall": [
+   "cascade",
+   "cliff",
+   "plunge",
+   "mist",
+   "Niagara",
+   "spray"
+  ],
+  "Scarecrow": [
+   "straw",
+   "field",
+   "birds",
+   "farm",
+   "Oz",
+   "stuffed"
+  ],
+  "Dandelion": [
+   "weed",
+   "wish",
+   "puff",
+   "yellow",
+   "seeds",
+   "lawn"
+  ],
+  "Avalanche": [
+   "snow",
+   "slide",
+   "mountain",
+   "buried",
+   "rumble",
+   "skiers"
+  ],
+  "Tambourine": [
+   "jingle",
+   "shake",
+   "percussion",
+   "rhythm",
+   "cymbals",
+   "hand"
+  ],
+  "Squirrel": [
+   "acorn",
+   "nuts",
+   "bushy",
+   "tree",
+   "rodent",
+   "hoard"
+  ],
+  "Windmill": [
+   "blades",
+   "Holland",
+   "grain",
+   "breeze",
+   "turbine",
+   "sails"
+  ],
+  "Periscope": [
+   "submarine",
+   "mirrors",
+   "view",
+   "peek",
+   "tube",
+   "spy"
+  ],
+  "Jellyfish": [
+   "sting",
+   "tentacles",
+   "ocean",
+   "drift",
+   "translucent",
+   "blob"
+  ],
+  "Backpack": [
+   "straps",
+   "school",
+   "hiking",
+   "bag",
+   "zipper",
+   "carry"
+  ],
+  "Fireplace": [
+   "hearth",
+   "chimney",
+   "logs",
+   "mantel",
+   "warmth",
+   "flames"
+  ],
+  "Honeycomb": [
+   "bees",
+   "hexagon",
+   "wax",
+   "hive",
+   "sweet",
+   "cells"
+  ],
+  "Pendulum": [
+   "swing",
+   "clock",
+   "weight",
+   "oscillate",
+   "Foucault",
+   "grandfather"
+  ],
+  "Bungalow": [
+   "cottage",
+   "house",
+   "storey",
+   "porch",
+   "cozy",
+   "single"
+  ],
+  "Firefly": [
+   "glow",
+   "bug",
+   "summer",
+   "jar",
+   "lightning",
+   "flicker"
+  ],
+  "Marmalade": [
+   "orange",
+   "jam",
+   "toast",
+   "preserve",
+   "Paddington",
+   "citrus"
+  ],
+  "Monocle": [
+   "eyeglass",
+   "single",
+   "lens",
+   "gentleman",
+   "chain",
+   "posh"
+  ],
+  "Kerosene": [
+   "fuel",
+   "lamp",
+   "paraffin",
+   "oil",
+   "heater",
+   "jet"
+  ],
+  "Albatross": [
+   "seabird",
+   "wingspan",
+   "ocean",
+   "glide",
+   "mariner",
+   "burden"
+  ],
+  "Casserole": [
+   "oven",
+   "dish",
+   "bake",
+   "stew",
+   "potluck",
+   "hotdish"
+  ],
+  "Gondola": [
+   "Venice",
+   "canal",
+   "boat",
+   "paddle",
+   "cable",
+   "gondolier"
+  ],
+  "Porcupine": [
+   "quills",
+   "spikes",
+   "rodent",
+   "prickly",
+   "needles",
+   "bristles"
+  ],
+  "Saxophone": [
+   "jazz",
+   "reed",
+   "brass",
+   "blow",
+   "solo",
+   "Adolphe"
+  ],
+  "Treadmill": [
+   "gym",
+   "running",
+   "belt",
+   "cardio",
+   "walking",
+   "exercise"
+  ],
+  "Blueberry": [
+   "muffin",
+   "pie",
+   "fruit",
+   "bush",
+   "antioxidant",
+   "indigo"
+  ],
+  "Catapult": [
+   "launch",
+   "siege",
+   "sling",
+   "medieval",
+   "fling",
+   "boulder"
+  ],
+  "Sunflower": [
+   "seeds",
+   "yellow",
+   "tall",
+   "petals",
+   "summer",
+   "Ukraine"
+  ],
+  "Marigold": [
+   "orange",
+   "blossom",
+   "garden",
+   "yellow",
+   "petals",
+   "annual"
+  ],
+  "Croissant": [
+   "French",
+   "flaky",
+   "buttery",
+   "crescent",
+   "pastry",
+   "breakfast"
+  ],
+  "Lollipop": [
+   "candy",
+   "stick",
+   "lick",
+   "sucker",
+   "sweet",
+   "child"
+  ],
+  "Spaghetti": [
+   "pasta",
+   "noodles",
+   "Italian",
+   "meatballs",
+   "twirl",
+   "sauce"
+  ],
+  "Pineapple": [
+   "tropical",
+   "Hawaii",
+   "spiky",
+   "yellow",
+   "fruit",
+   "juicy"
+  ],
+  "Avocado": [
+   "guacamole",
+   "green",
+   "pit",
+   "toast",
+   "creamy",
+   "ripe"
+  ],
+  "Artichoke": [
+   "heart",
+   "leaves",
+   "thistle",
+   "vegetable",
+   "dip",
+   "globe"
+  ],
+  "Pistachio": [
+   "nut",
+   "green",
+   "shell",
+   "salted",
+   "gelato",
+   "cracked"
+  ],
+  "Pretzel": [
+   "twist",
+   "salty",
+   "knot",
+   "German",
+   "dough",
+   "snack"
+  ],
+  "Pancake": [
+   "flip",
+   "syrup",
+   "breakfast",
+   "batter",
+   "stack",
+   "griddle"
+  ],
+  "Muffin": [
+   "cupcake",
+   "bake",
+   "bakery",
+   "tin",
+   "breakfast",
+   "crumb"
+  ],
+  "Cantaloupe": [
+   "melon",
+   "orange",
+   "rind",
+   "summer",
+   "juicy",
+   "seeds"
+  ],
+  "Broccoli": [
+   "green",
+   "florets",
+   "vegetable",
+   "tree",
+   "steamed",
+   "healthy"
+  ],
+  "Pomegranate": [
+   "seeds",
+   "red",
+   "Persephone",
+   "ruby",
+   "juice",
+   "fruit"
+  ],
+  "Tangerine": [
+   "citrus",
+   "peel",
+   "orange",
+   "mandarin",
+   "segments",
+   "fruit"
+  ],
+  "Hazelnut": [
+   "nutella",
+   "shell",
+   "filbert",
+   "brown",
+   "spread",
+   "praline"
+  ],
+  "Raspberry": [
+   "red",
+   "bush",
+   "fruit",
+   "jam",
+   "tart",
+   "seeds"
+  ],
+  "Dumpling": [
+   "wrapper",
+   "steamed",
+   "filling",
+   "dough",
+   "broth",
+   "potsticker"
+  ],
+  "Tiramisu": [
+   "Italian",
+   "coffee",
+   "mascarpone",
+   "dessert",
+   "cocoa",
+   "ladyfingers"
+  ],
+  "Guacamole": [
+   "dip",
+   "avocado",
+   "nachos",
+   "lime",
+   "green",
+   "mash"
+  ],
+  "Oatmeal": [
+   "porridge",
+   "breakfast",
+   "bowl",
+   "grain",
+   "warm",
+   "cereal"
+  ],
+  "Popcorn": [
+   "kernels",
+   "movie",
+   "butter",
+   "microwave",
+   "pop",
+   "cinema"
+  ],
+  "Waffle": [
+   "grid",
+   "syrup",
+   "iron",
+   "breakfast",
+   "crispy",
+   "batter"
+  ],
+  "Chestnut": [
+   "roasted",
+   "fireplace",
+   "brown",
+   "autumn",
+   "conker",
+   "horse"
+  ],
+  "Cranberry": [
+   "sauce",
+   "Thanksgiving",
+   "bog",
+   "tart",
+   "juice",
+   "red"
+  ],
+  "Nectarine": [
+   "peach",
+   "smooth",
+   "stone",
+   "fruit",
+   "summer",
+   "juicy"
+  ],
+  "Asparagus": [
+   "spears",
+   "green",
+   "stalk",
+   "spring",
+   "hollandaise",
+   "tips"
+  ],
+  "Watermelon": [
+   "summer",
+   "seeds",
+   "rind",
+   "picnic",
+   "juicy",
+   "pink"
+  ],
+  "Strawberry": [
+   "red",
+   "shortcake",
+   "seeds",
+   "jam",
+   "field",
+   "summer"
+  ],
+  "Blackberry": [
+   "bramble",
+   "thorns",
+   "dark",
+   "fruit",
+   "jam",
+   "picking"
+  ],
+  "Cauliflower": [
+   "white",
+   "florets",
+   "vegetable",
+   "cabbage",
+   "roast",
+   "head"
+  ],
+  "Cucumber": [
+   "pickle",
+   "green",
+   "salad",
+   "cool",
+   "slices",
+   "crisp"
+  ],
+  "Eggplant": [
+   "aubergine",
+   "purple",
+   "vegetable",
+   "parmesan",
+   "glossy",
+   "nightshade"
+  ],
+  "Jalapeno": [
+   "spicy",
+   "pepper",
+   "green",
+   "Mexican",
+   "heat",
+   "nachos"
+  ],
+  "Mushroom": [
+   "fungus",
+   "spores",
+   "toadstool",
+   "cap",
+   "forest",
+   "truffle"
+  ],
+  "Papaya": [
+   "tropical",
+   "orange",
+   "seeds",
+   "enzyme",
+   "fruit",
+   "smoothie"
+  ],
+  "Pumpkin": [
+   "Halloween",
+   "carve",
+   "orange",
+   "pie",
+   "lantern",
+   "patch"
+  ],
+  "Radish": [
+   "crunchy",
+   "red",
+   "root",
+   "peppery",
+   "salad",
+   "crisp"
+  ],
+  "Spinach": [
+   "Popeye",
+   "greens",
+   "leafy",
+   "iron",
+   "salad",
+   "leaves"
+  ],
+  "Turnip": [
+   "root",
+   "purple",
+   "white",
+   "stew",
+   "vegetable",
+   "bulb"
+  ],
+  "Zucchini": [
+   "courgette",
+   "green",
+   "squash",
+   "noodles",
+   "bread",
+   "summer"
+  ],
+  "Apricot": [
+   "orange",
+   "stone",
+   "fruit",
+   "fuzzy",
+   "dried",
+   "jam"
+  ],
+  "Coconut": [
+   "palm",
+   "milk",
+   "husk",
+   "tropical",
+   "shell",
+   "macaroon"
+  ],
+  "Grapefruit": [
+   "citrus",
+   "bitter",
+   "pink",
+   "breakfast",
+   "sour",
+   "tart"
+  ],
+  "Astronaut": [
+   "space",
+   "rocket",
+   "NASA",
+   "helmet",
+   "orbit",
+   "spacewalk"
+  ],
+  "Architect": [
+   "blueprint",
+   "design",
+   "buildings",
+   "plans",
+   "draw",
+   "drafting"
+  ],
+  "Librarian": [
+   "books",
+   "shush",
+   "shelves",
+   "catalog",
+   "quiet",
+   "stamp"
+  ],
+  "Blacksmith": [
+   "forge",
+   "anvil",
+   "iron",
+   "hammer",
+   "horseshoe",
+   "smithy"
+  ],
+  "Beekeeper": [
+   "hive",
+   "honey",
+   "smoker",
+   "veil",
+   "apiary",
+   "stings"
+  ],
+  "Detective": [
+   "clues",
+   "mystery",
+   "sleuth",
+   "case",
+   "Sherlock",
+   "magnifier"
+  ],
+  "Magician": [
+   "wand",
+   "trick",
+   "rabbit",
+   "illusion",
+   "hat",
+   "cape"
+  ],
+  "Carpenter": [
+   "wood",
+   "saw",
+   "nails",
+   "builder",
+   "furniture",
+   "hammer"
+  ],
+  "Conductor": [
+   "orchestra",
+   "baton",
+   "train",
+   "tickets",
+   "maestro",
+   "podium"
+  ],
+  "Gardener": [
+   "soil",
+   "plants",
+   "prune",
+   "flowers",
+   "trowel",
+   "watering"
+  ],
+  "Lifeguard": [
+   "pool",
+   "beach",
+   "rescue",
+   "whistle",
+   "swimmers",
+   "tower"
+  ],
+  "Mechanic": [
+   "engine",
+   "garage",
+   "wrench",
+   "repair",
+   "grease",
+   "oil"
+  ],
+  "Sculptor": [
+   "statue",
+   "chisel",
+   "clay",
+   "marble",
+   "carve",
+   "artist"
+  ],
+  "Tailor": [
+   "suit",
+   "stitch",
+   "measure",
+   "fabric",
+   "alterations",
+   "thimble"
+  ],
+  "Watchmaker": [
+   "gears",
+   "tiny",
+   "repair",
+   "timepiece",
+   "loupe",
+   "springs"
+  ],
+  "Acrobat": [
+   "tumble",
+   "circus",
+   "flip",
+   "balance",
+   "trapeze",
+   "agile"
+  ],
+  "Captain": [
+   "ship",
+   "leader",
+   "command",
+   "bridge",
+   "skipper",
+   "hat"
+  ],
+  "Chef": [
+   "cook",
+   "kitchen",
+   "apron",
+   "recipe",
+   "toque",
+   "restaurant"
+  ],
+  "Dentist": [
+   "teeth",
+   "drill",
+   "cavity",
+   "floss",
+   "molar",
+   "braces"
+  ],
+  "Explorer": [
+   "discover",
+   "expedition",
+   "map",
+   "unknown",
+   "adventure",
+   "compass"
+  ],
+  "Farmer": [
+   "crops",
+   "tractor",
+   "barn",
+   "harvest",
+   "field",
+   "plow"
+  ],
+  "Inventor": [
+   "gadget",
+   "patent",
+   "idea",
+   "Edison",
+   "create",
+   "workshop"
+  ],
+  "Juggler": [
+   "balls",
+   "toss",
+   "catch",
+   "clubs",
+   "circus",
+   "performer"
+  ],
+  "Knight": [
+   "armor",
+   "sword",
+   "shield",
+   "chivalry",
+   "chess",
+   "lance"
+  ],
+  "Monarch": [
+   "king",
+   "queen",
+   "crown",
+   "throne",
+   "butterfly",
+   "reign"
+  ],
+  "Navigator": [
+   "charts",
+   "course",
+   "map",
+   "sextant",
+   "guide",
+   "stars"
+  ],
+  "Painter": [
+   "brush",
+   "canvas",
+   "artist",
+   "easel",
+   "colors",
+   "palette"
+  ],
+  "Pharmacist": [
+   "pills",
+   "prescription",
+   "drugstore",
+   "medicine",
+   "counter",
+   "chemist"
+  ],
+  "Pilot": [
+   "cockpit",
+   "airplane",
+   "fly",
+   "wings",
+   "captain",
+   "runway"
+  ],
+  "Pirate": [
+   "treasure",
+   "parrot",
+   "eyepatch",
+   "plunder",
+   "ship",
+   "galleon"
+  ],
+  "Plumber": [
+   "pipes",
+   "leak",
+   "wrench",
+   "drain",
+   "toilet",
+   "plunger"
+  ],
+  "Potter": [
+   "clay",
+   "wheel",
+   "kiln",
+   "vase",
+   "ceramics",
+   "glaze"
+  ],
+  "Ranger": [
+   "park",
+   "forest",
+   "patrol",
+   "hat",
+   "wilderness",
+   "trees"
+  ],
+  "Sailor": [
+   "navy",
+   "sea",
+   "deck",
+   "knots",
+   "mariner",
+   "ship"
+  ],
+  "Shepherd": [
+   "sheep",
+   "flock",
+   "crook",
+   "pasture",
+   "graze",
+   "lambs"
+  ],
+  "Surgeon": [
+   "scalpel",
+   "operation",
+   "hospital",
+   "stitches",
+   "incision",
+   "mask"
+  ],
+  "Teacher": [
+   "classroom",
+   "lessons",
+   "school",
+   "students",
+   "chalk",
+   "homework"
+  ],
+  "Violinist": [
+   "bow",
+   "strings",
+   "orchestra",
+   "fiddle",
+   "solo",
+   "music"
+  ],
+  "Weaver": [
+   "loom",
+   "threads",
+   "fabric",
+   "yarn",
+   "basket",
+   "cloth"
+  ],
+  "Wizard": [
+   "magic",
+   "spell",
+   "wand",
+   "sorcerer",
+   "beard",
+   "potion"
+  ],
+  "Aquarium": [
+   "fish",
+   "tank",
+   "glass",
+   "coral",
+   "bubbles",
+   "exhibit"
+  ],
+  "Bakery": [
+   "bread",
+   "oven",
+   "cakes",
+   "dough",
+   "pastries",
+   "flour"
+  ],
+  "Barn": [
+   "hay",
+   "farm",
+   "cows",
+   "red",
+   "loft",
+   "stable"
+  ],
+  "Bridge": [
+   "river",
+   "span",
+   "cross",
+   "arch",
+   "cards",
+   "suspension"
+  ],
+  "Canyon": [
+   "gorge",
+   "cliffs",
+   "deep",
+   "echo",
+   "river",
+   "Grand"
+  ],
+  "Castle": [
+   "moat",
+   "knights",
+   "fortress",
+   "turret",
+   "royal",
+   "drawbridge"
+  ],
+  "Cavern": [
+   "echo",
+   "stalactite",
+   "underground",
+   "dark",
+   "bats",
+   "spelunking"
+  ],
+  "Circus": [
+   "clowns",
+   "tent",
+   "acrobats",
+   "elephants",
+   "ringmaster",
+   "juggler"
+  ],
+  "Courtyard": [
+   "enclosed",
+   "patio",
+   "atrium",
+   "walls",
+   "fountain",
+   "cloister"
+  ],
+  "Desert": [
+   "sand",
+   "dunes",
+   "camel",
+   "dry",
+   "oasis",
+   "Sahara"
+  ],
+  "Dock": [
+   "pier",
+   "boats",
+   "wharf",
+   "loading",
+   "moor",
+   "ships"
+  ],
+  "Factory": [
+   "assembly",
+   "machines",
+   "smokestack",
+   "workers",
+   "manufacture",
+   "industry"
+  ],
+  "Forest": [
+   "trees",
+   "woods",
+   "pine",
+   "wildlife",
+   "canopy",
+   "timber"
+  ],
+  "Fountain": [
+   "water",
+   "spray",
+   "coins",
+   "wishes",
+   "jet",
+   "plaza"
+  ],
+  "Gallery": [
+   "art",
+   "paintings",
+   "exhibit",
+   "frames",
+   "curator",
+   "museum"
+  ],
+  "Garden": [
+   "flowers",
+   "soil",
+   "plants",
+   "backyard",
+   "bloom",
+   "vegetables"
+  ],
+  "Greenhouse": [
+   "glass",
+   "plants",
+   "warmth",
+   "seedlings",
+   "gas",
+   "nursery"
+  ],
+  "Harbor": [
+   "port",
+   "boats",
+   "shelter",
+   "marina",
+   "docks",
+   "anchor"
+  ],
+  "Hospital": [
+   "doctors",
+   "nurses",
+   "patients",
+   "ward",
+   "ambulance",
+   "surgery"
+  ],
+  "Island": [
+   "ocean",
+   "palm",
+   "isolated",
+   "shore",
+   "castaway",
+   "beach"
+  ],
+  "Jungle": [
+   "vines",
+   "monkeys",
+   "tropical",
+   "dense",
+   "Tarzan",
+   "rainforest"
+  ],
+  "Kitchen": [
+   "stove",
+   "fridge",
+   "cooking",
+   "sink",
+   "pantry",
+   "oven"
+  ],
+  "Library": [
+   "books",
+   "quiet",
+   "borrow",
+   "shelves",
+   "reading",
+   "membership"
+  ],
+  "Market": [
+   "stalls",
+   "vendors",
+   "shopping",
+   "produce",
+   "bazaar",
+   "prices"
+  ],
+  "Meadow": [
+   "grass",
+   "wildflowers",
+   "field",
+   "pasture",
+   "bees",
+   "grazing"
+  ],
+  "Museum": [
+   "exhibits",
+   "history",
+   "artifacts",
+   "fossils",
+   "relics",
+   "curator"
+  ],
+  "Observatory": [
+   "telescope",
+   "dome",
+   "astronomy",
+   "stars",
+   "mountaintop",
+   "planets"
+  ],
+  "Orchard": [
+   "apples",
+   "trees",
+   "fruit",
+   "picking",
+   "rows",
+   "harvest"
+  ],
+  "Palace": [
+   "royal",
+   "king",
+   "grand",
+   "throne",
+   "Versailles",
+   "luxury"
+  ],
+  "Pavilion": [
+   "gazebo",
+   "exhibition",
+   "shelter",
+   "tent",
+   "bandstand",
+   "park"
+  ],
+  "Peninsula": [
+   "land",
+   "water",
+   "surrounded",
+   "Florida",
+   "Iberia",
+   "coast"
+  ],
+  "Plaza": [
+   "square",
+   "town",
+   "shops",
+   "fountain",
+   "public",
+   "piazza"
+  ],
+  "Quarry": [
+   "stone",
+   "mine",
+   "rocks",
+   "excavate",
+   "gravel",
+   "blasting"
+  ],
+  "Reef": [
+   "coral",
+   "fish",
+   "shallow",
+   "snorkel",
+   "barrier",
+   "turtles"
+  ],
+  "Sanctuary": [
+   "refuge",
+   "haven",
+   "safe",
+   "wildlife",
+   "church",
+   "shelter"
+  ],
+  "Savanna": [
+   "grassland",
+   "Africa",
+   "lions",
+   "acacia",
+   "safari",
+   "zebra"
+  ],
+  "Shipyard": [
+   "build",
+   "vessels",
+   "hull",
+   "crane",
+   "repair",
+   "welding"
+  ],
+  "Stadium": [
+   "arena",
+   "crowd",
+   "sports",
+   "seats",
+   "floodlights",
+   "match"
+  ],
+  "Station": [
+   "train",
+   "platform",
+   "police",
+   "stop",
+   "terminal",
+   "departures"
+  ],
+  "Subway": [
+   "metro",
+   "underground",
+   "train",
+   "tracks",
+   "sandwich",
+   "commute"
+  ],
+  "Theater": [
+   "stage",
+   "actors",
+   "curtain",
+   "play",
+   "audience",
+   "drama"
+  ],
+  "Tower": [
+   "tall",
+   "spire",
+   "Eiffel",
+   "Pisa",
+   "height",
+   "lookout"
+  ],
+  "Tundra": [
+   "arctic",
+   "frozen",
+   "permafrost",
+   "moss",
+   "barren",
+   "reindeer"
+  ],
+  "Tunnel": [
+   "underground",
+   "passage",
+   "dark",
+   "mountain",
+   "dig",
+   "train"
+  ],
+  "Valley": [
+   "between",
+   "hills",
+   "low",
+   "river",
+   "dale",
+   "lowland"
+  ],
+  "Village": [
+   "small",
+   "rural",
+   "hamlet",
+   "cottages",
+   "community",
+   "countryside"
+  ],
+  "Vineyard": [
+   "grapes",
+   "wine",
+   "vines",
+   "harvest",
+   "rows",
+   "winery"
+  ],
+  "Warehouse": [
+   "storage",
+   "boxes",
+   "forklift",
+   "pallets",
+   "inventory",
+   "depot"
+  ],
+  "Almanac": [
+   "yearly",
+   "calendar",
+   "weather",
+   "predictions",
+   "facts",
+   "farmers"
+  ],
+  "Anvil": [
+   "blacksmith",
+   "iron",
+   "heavy",
+   "forge",
+   "hammer",
+   "metal"
+  ],
+  "Apron": [
+   "kitchen",
+   "tie",
+   "stains",
+   "pocket",
+   "chef",
+   "cooking"
+  ],
+  "Arrow": [
+   "bow",
+   "archer",
+   "quiver",
+   "point",
+   "feather",
+   "target"
+  ],
+  "Atlas": [
+   "maps",
+   "geography",
+   "world",
+   "globe",
+   "titan",
+   "shoulders"
+  ],
+  "Badge": [
+   "pin",
+   "sheriff",
+   "emblem",
+   "police",
+   "ID",
+   "star"
+  ],
+  "Balloon": [
+   "helium",
+   "party",
+   "inflate",
+   "float",
+   "string",
+   "pop"
+  ],
+  "Bandana": [
+   "kerchief",
+   "cowboy",
+   "head",
+   "cloth",
+   "paisley",
+   "neck"
+  ],
+  "Barrel": [
+   "keg",
+   "oak",
+   "cask",
+   "wine",
+   "roll",
+   "hoops"
+  ],
+  "Basket": [
+   "woven",
+   "wicker",
+   "carry",
+   "picnic",
+   "hoop",
+   "handle"
+  ],
+  "Baton": [
+   "relay",
+   "conductor",
+   "stick",
+   "twirl",
+   "police",
+   "runner"
+  ],
+  "Bell": [
+   "ring",
+   "chime",
+   "church",
+   "clang",
+   "jingle",
+   "tower"
+  ],
+  "Bellows": [
+   "air",
+   "fire",
+   "blow",
+   "accordion",
+   "pump",
+   "forge"
+  ],
+  "Bench": [
+   "seat",
+   "park",
+   "sit",
+   "wooden",
+   "judge",
+   "bleachers"
+  ],
+  "Bicycle": [
+   "pedals",
+   "wheels",
+   "ride",
+   "chain",
+   "helmet",
+   "handlebars"
+  ],
+  "Binoculars": [
+   "birdwatching",
+   "lenses",
+   "distance",
+   "twin",
+   "zoom",
+   "magnify"
+  ],
+  "Blanket": [
+   "warm",
+   "bed",
+   "cover",
+   "wool",
+   "cozy",
+   "quilt"
+  ],
+  "Bobbin": [
+   "thread",
+   "sewing",
+   "spool",
+   "spindle",
+   "wind",
+   "reel"
+  ],
+  "Bookend": [
+   "shelf",
+   "support",
+   "pair",
+   "upright",
+   "holder",
+   "library"
+  ],
+  "Bottle": [
+   "cork",
+   "glass",
+   "cap",
+   "drink",
+   "message",
+   "liquid"
+  ],
+  "Bracelet": [
+   "wrist",
+   "jewelry",
+   "bangle",
+   "charm",
+   "chain",
+   "beads"
+  ],
+  "Broom": [
+   "sweep",
+   "bristles",
+   "witch",
+   "dust",
+   "floor",
+   "handle"
+  ],
+  "Bucket": [
+   "pail",
+   "water",
+   "mop",
+   "handle",
+   "list",
+   "spade"
+  ],
+  "Buckle": [
+   "belt",
+   "clasp",
+   "strap",
+   "fasten",
+   "shoe",
+   "metal"
+  ],
+  "Button": [
+   "press",
+   "shirt",
+   "sew",
+   "click",
+   "fasten",
+   "hole"
+  ],
+  "Cabinet": [
+   "cupboard",
+   "drawers",
+   "storage",
+   "doors",
+   "ministers",
+   "kitchen"
+  ],
+  "Candle": [
+   "wax",
+   "wick",
+   "flame",
+   "light",
+   "birthday",
+   "scented"
+  ],
+  "Canoe": [
+   "paddle",
+   "river",
+   "boat",
+   "camping",
+   "rapids",
+   "oars"
+  ],
+  "Canvas": [
+   "painting",
+   "fabric",
+   "sails",
+   "easel",
+   "tent",
+   "cloth"
+  ],
+  "Carpet": [
+   "rug",
+   "floor",
+   "woven",
+   "magic",
+   "vacuum",
+   "soft"
+  ],
+  "Chalk": [
+   "blackboard",
+   "white",
+   "dust",
+   "sidewalk",
+   "draw",
+   "eraser"
+  ],
+  "Chandelier": [
+   "ceiling",
+   "crystal",
+   "lights",
+   "ballroom",
+   "hanging",
+   "glittering"
+  ],
+  "Chisel": [
+   "carve",
+   "sharp",
+   "sculptor",
+   "wood",
+   "hammer",
+   "tool"
+  ],
+  "Clock": [
+   "time",
+   "hands",
+   "tick",
+   "alarm",
+   "hours",
+   "wall"
+  ],
+  "Clover": [
+   "luck",
+   "leaf",
+   "four",
+   "Irish",
+   "green",
+   "meadow"
+  ],
+  "Coaster": [
+   "drink",
+   "mat",
+   "cup",
+   "table",
+   "roller",
+   "ring"
+  ],
+  "Cobweb": [
+   "spider",
+   "dusty",
+   "attic",
+   "silk",
+   "corner",
+   "sticky"
+  ],
+  "Collar": [
+   "neck",
+   "shirt",
+   "dog",
+   "leash",
+   "starch",
+   "tag"
+  ],
+  "Comb": [
+   "hair",
+   "teeth",
+   "brush",
+   "groom",
+   "rooster",
+   "detangle"
+  ],
+  "Corkscrew": [
+   "wine",
+   "opener",
+   "spiral",
+   "twist",
+   "bottle",
+   "sommelier"
+  ],
+  "Cradle": [
+   "baby",
+   "rock",
+   "crib",
+   "lullaby",
+   "infant",
+   "bassinet"
+  ],
+  "Crayon": [
+   "wax",
+   "coloring",
+   "kids",
+   "draw",
+   "box",
+   "Crayola"
+  ],
+  "Crown": [
+   "royal",
+   "jewels",
+   "king",
+   "head",
+   "coronation",
+   "regal"
+  ],
+  "Crutch": [
+   "injury",
+   "walking",
+   "support",
+   "cast",
+   "limp",
+   "armpit"
+  ],
+  "Crystal": [
+   "clear",
+   "quartz",
+   "gem",
+   "glass",
+   "ball",
+   "sparkle"
+  ],
+  "Curtain": [
+   "window",
+   "drapes",
+   "stage",
+   "fabric",
+   "close",
+   "shower"
+  ],
+  "Cushion": [
+   "pillow",
+   "sofa",
+   "soft",
+   "padding",
+   "seat",
+   "comfort"
+  ],
+  "Cymbal": [
+   "crash",
+   "drums",
+   "percussion",
+   "brass",
+   "clang",
+   "clash"
+  ],
+  "Dagger": [
+   "knife",
+   "blade",
+   "stab",
+   "short",
+   "assassin",
+   "hilt"
+  ],
+  "Dice": [
+   "roll",
+   "cubes",
+   "dots",
+   "gamble",
+   "sixes",
+   "board"
+  ],
+  "Diadem": [
+   "tiara",
+   "crown",
+   "jewels",
+   "headband",
+   "royal",
+   "princess"
+  ],
+  "Domino": [
+   "tiles",
+   "dots",
+   "topple",
+   "row",
+   "chain",
+   "pizza"
+  ],
+  "Doorknob": [
+   "handle",
+   "turn",
+   "brass",
+   "twist",
+   "entry",
+   "round"
+  ],
+  "Drawer": [
+   "slide",
+   "desk",
+   "socks",
+   "storage",
+   "pull",
+   "dresser"
+  ],
+  "Drum": [
+   "beat",
+   "sticks",
+   "percussion",
+   "rhythm",
+   "snare",
+   "kit"
+  ],
+  "Easel": [
+   "stand",
+   "painting",
+   "canvas",
+   "artist",
+   "tripod",
+   "display"
+  ],
+  "Envelope": [
+   "letter",
+   "stamp",
+   "seal",
+   "mail",
+   "address",
+   "paper"
+  ],
+  "Feather": [
+   "bird",
+   "light",
+   "quill",
+   "plume",
+   "tickle",
+   "pillow"
+  ],
+  "Fiddle": [
+   "violin",
+   "bow",
+   "strings",
+   "folk",
+   "tinker",
+   "hoedown"
+  ],
+  "Filter": [
+   "coffee",
+   "strain",
+   "purify",
+   "sieve",
+   "screen",
+   "clean"
+  ],
+  "Flask": [
+   "hip",
+   "bottle",
+   "thermos",
+   "laboratory",
+   "liquid",
+   "vacuum"
+  ],
+  "Flute": [
+   "woodwind",
+   "blow",
+   "silver",
+   "melody",
+   "champagne",
+   "music"
+  ],
+  "Funnel": [
+   "pour",
+   "cone",
+   "narrow",
+   "spout",
+   "tornado",
+   "kitchen"
+  ],
+  "Gavel": [
+   "judge",
+   "auction",
+   "bang",
+   "court",
+   "order",
+   "verdict"
+  ],
+  "Geyser": [
+   "hot",
+   "spring",
+   "eruption",
+   "Yellowstone",
+   "steam",
+   "Iceland"
+  ],
+  "Goblet": [
+   "chalice",
+   "cup",
+   "wine",
+   "stem",
+   "feast",
+   "medieval"
+  ],
+  "Goggles": [
+   "swimming",
+   "eyes",
+   "protection",
+   "ski",
+   "lab",
+   "strap"
+  ],
+  "Granite": [
+   "rock",
+   "countertop",
+   "hard",
+   "speckled",
+   "stone",
+   "kitchen"
+  ],
+  "Gravel": [
+   "pebbles",
+   "driveway",
+   "crunch",
+   "stones",
+   "path",
+   "grit"
+  ],
+  "Guitar": [
+   "strings",
+   "chords",
+   "strum",
+   "acoustic",
+   "band",
+   "frets"
+  ],
+  "Hammer": [
+   "nail",
+   "pound",
+   "tool",
+   "claw",
+   "Thor",
+   "carpenter"
+  ],
+  "Harpoon": [
+   "whale",
+   "spear",
+   "fishing",
+   "barb",
+   "rope",
+   "hunting"
+  ],
+  "Helmet": [
+   "head",
+   "protect",
+   "bike",
+   "hard",
+   "visor",
+   "football"
+  ],
+  "Hinge": [
+   "door",
+   "swing",
+   "joint",
+   "pivot",
+   "squeak",
+   "rusty"
+  ],
+  "Horn": [
+   "blow",
+   "rhino",
+   "car",
+   "brass",
+   "trumpet",
+   "honk"
+  ],
+  "Hourglass": [
+   "sand",
+   "timer",
+   "flip",
+   "bulbs",
+   "minutes",
+   "grains"
+  ],
+  "Icicle": [
+   "frozen",
+   "drip",
+   "winter",
+   "hanging",
+   "sharp",
+   "roof"
+  ],
+  "Inkwell": [
+   "quill",
+   "pen",
+   "desk",
+   "dip",
+   "bottle",
+   "feather"
+  ],
+  "Jigsaw": [
+   "table",
+   "pieces",
+   "saw",
+   "interlock",
+   "picture",
+   "puzzle"
+  ],
+  "Journal": [
+   "diary",
+   "entries",
+   "write",
+   "notebook",
+   "magazine",
+   "private"
+  ],
+  "Kayak": [
+   "paddle",
+   "river",
+   "boat",
+   "rapids",
+   "palindrome",
+   "water"
+  ],
+  "Kettle": [
+   "boil",
+   "water",
+   "tea",
+   "whistle",
+   "steam",
+   "pot"
+  ],
+  "Keyhole": [
+   "lock",
+   "peek",
+   "door",
+   "key",
+   "opening",
+   "spy"
+  ],
+  "Kiln": [
+   "pottery",
+   "fire",
+   "oven",
+   "bake",
+   "ceramics",
+   "heat"
+  ],
+  "Kimono": [
+   "Japan",
+   "robe",
+   "silk",
+   "sash",
+   "traditional",
+   "garment"
+  ],
+  "Kite": [
+   "fly",
+   "string",
+   "wind",
+   "tail",
+   "diamond",
+   "breeze"
+  ],
+  "Knapsack": [
+   "rucksack",
+   "hiker",
+   "carry",
+   "bag",
+   "straps",
+   "camping"
+  ],
+  "Ladder": [
+   "climb",
+   "rungs",
+   "steps",
+   "roof",
+   "firefighter",
+   "lean"
+  ],
+  "Lasso": [
+   "rope",
+   "cowboy",
+   "loop",
+   "rodeo",
+   "catch",
+   "lariat"
+  ],
+  "Locket": [
+   "necklace",
+   "photo",
+   "heart",
+   "keepsake",
+   "pendant",
+   "chain"
+  ],
+  "Loom": [
+   "weaving",
+   "threads",
+   "fabric",
+   "shuttle",
+   "cloth",
+   "tapestry"
+  ],
+  "Magnet": [
+   "attract",
+   "poles",
+   "iron",
+   "fridge",
+   "pull",
+   "metal"
+  ],
+  "Mallet": [
+   "hammer",
+   "croquet",
+   "wooden",
+   "strike",
+   "xylophone",
+   "polo"
+  ],
+  "Mandolin": [
+   "strings",
+   "pluck",
+   "folk",
+   "instrument",
+   "slicer",
+   "music"
+  ],
+  "Marble": [
+   "glass",
+   "stone",
+   "statue",
+   "roll",
+   "swirl",
+   "column"
+  ],
+  "Mask": [
+   "face",
+   "disguise",
+   "party",
+   "Halloween",
+   "carnival",
+   "costume"
+  ],
+  "Matchbox": [
+   "strike",
+   "sticks",
+   "fire",
+   "tiny",
+   "cars",
+   "light"
+  ],
+  "Medal": [
+   "gold",
+   "winner",
+   "ribbon",
+   "award",
+   "Olympics",
+   "bronze"
+  ],
+  "Megaphone": [
+   "loud",
+   "shout",
+   "cheer",
+   "amplify",
+   "director",
+   "rally"
+  ],
+  "Metronome": [
+   "tempo",
+   "tick",
+   "beat",
+   "music",
+   "practice",
+   "rhythm"
+  ],
+  "Microscope": [
+   "magnify",
+   "slides",
+   "lab",
+   "cells",
+   "lens",
+   "bacteria"
+  ],
+  "Mirror": [
+   "reflection",
+   "glass",
+   "vanity",
+   "image",
+   "shiny",
+   "looking"
+  ],
+  "Mitten": [
+   "hand",
+   "warm",
+   "thumb",
+   "wool",
+   "knit",
+   "winter"
+  ],
+  "Mosaic": [
+   "tiles",
+   "pieces",
+   "art",
+   "pattern",
+   "fragments",
+   "Roman"
+  ],
+  "Napkin": [
+   "wipe",
+   "table",
+   "serviette",
+   "fold",
+   "lap",
+   "cloth"
+  ],
+  "Necklace": [
+   "pearls",
+   "jewelry",
+   "clasp",
+   "chain",
+   "pendant",
+   "beads"
+  ],
+  "Needle": [
+   "thread",
+   "sew",
+   "sharp",
+   "eye",
+   "pine",
+   "stitch"
+  ],
+  "Notebook": [
+   "pages",
+   "write",
+   "school",
+   "lined",
+   "laptop",
+   "spiral"
+  ],
+  "Oar": [
+   "row",
+   "boat",
+   "paddle",
+   "water",
+   "crew",
+   "blade"
+  ],
+  "Oboe": [
+   "woodwind",
+   "reed",
+   "orchestra",
+   "tuning",
+   "double",
+   "music"
+  ],
+  "Opal": [
+   "gem",
+   "iridescent",
+   "October",
+   "birthstone",
+   "Australia",
+   "stone"
+  ],
+  "Organ": [
+   "pipes",
+   "church",
+   "keyboard",
+   "heart",
+   "liver",
+   "donor"
+  ],
+  "Paddle": [
+   "oar",
+   "canoe",
+   "rowing",
+   "pingpong",
+   "dog",
+   "water"
+  ],
+  "Padlock": [
+   "key",
+   "secure",
+   "locker",
+   "shackle",
+   "combination",
+   "gate"
+  ],
+  "Palette": [
+   "colors",
+   "paint",
+   "artist",
+   "mixing",
+   "board",
+   "thumb"
+  ],
+  "Parasol": [
+   "sunshade",
+   "umbrella",
+   "beach",
+   "shade",
+   "lace",
+   "sun"
   ]
+ }
 }
