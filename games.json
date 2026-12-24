@@ -1007,6 +1007,48 @@
         "ink": "#12385B",
         "accent": "#FF7A59"
       },
+      "roomOptions": [
+        {
+          "key": "each",
+          "label": "Characters each",
+          "choices": [
+            {
+              "v": 1,
+              "label": "1"
+            },
+            {
+              "v": 2,
+              "label": "2 (up to 4 players)"
+            },
+            {
+              "v": 3,
+              "label": "3 (2 players only)"
+            }
+          ]
+        },
+        {
+          "key": "map",
+          "label": "Island",
+          "choices": [
+            {
+              "v": "surprise",
+              "label": "Surprise"
+            },
+            {
+              "v": "round",
+              "label": "Round floe"
+            },
+            {
+              "v": "long",
+              "label": "Long floe"
+            },
+            {
+              "v": "pinball",
+              "label": "Pinball ice"
+            }
+          ]
+        }
+      ],
       "content": "any",
       "nameZh": "碰碰冰岛",
       "pitchZh": "小企鹅在一块圆形浮冰上滑来滑去，浮冰一圈一圈融化。大家秘密选择推的方向，同时出手，谁留到最后谁赢。"
