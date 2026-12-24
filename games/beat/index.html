@@ -333,6 +333,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
+<style>
+  :root { --pg-act-bg: linear-gradient(transparent, var(--bg, #14101f) 45%); --fin-accent: var(--acc, #FFB800); --fin-on-accent: #1d1604; }
+  .pg-act button.full { margin: 0; width: 100%; }
+  .ghostline { text-align: center; margin: 8px 0 0; font-weight: 700; }
+  #end:empty { display: none; }
+  @media (max-height: 760px) { .chassis { padding-top: 8px; padding-bottom: 8px; margin-bottom: 8px; } .chassis-top { margin-bottom: 8px; } .roster { margin-bottom: 6px; } .synth-pad { min-height: 0 !important; height: 86px; } }
+</style>
 </head>
 <body>
 
@@ -349,6 +356,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   <div id="fixMount"></div>
   <div class="err" id="errBox" role="alert"></div>
   <div id="app"></div>
+  <div id="end"></div>
 </main>
 
 <div class="sheet-bg" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -397,6 +405,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -862,6 +872,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (v.phase === "listen" || v.phase === "echo") {
       const isEcho = v.phase === "echo";
+      // out of the jam: tap along for yourself on your own phone
+      const ghost = room && v.me != null && !!(v.eliminated && v.eliminated[v.me]);
       const prog = v.progress || 0;
       const extending = isEcho && prog >= seq.length;
       const lcdSub = isEcho
@@ -886,22 +898,39 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>
           ${!isEcho ? `<button class="ghost" id="btnReplay" style="width:100%;margin:-4px 0 12px">▶ Play the beat</button>` : ""}
 
-          ${padGridHtml(!isEcho || !mine)}
+          ${padGridHtml(ghost ? v.ghostDone : !isEcho || !mine)}
         </div>
 
-        ${!mine
+        ${ghost
+          ? `<p class="ghostline" id="ghostLine" role="status">${v.ghostDone ? "Still got it!" : "You're out, so tap along: " + seq.length + " pads for “still got it”."}${v.still && v.still[v.me] ? " (" + v.still[v.me] + " so far)" : ""}</p>`
+          : !mine
           ? `<p class="small muted center"><pg-face i="${active}"></pg-face>${esc(pname(active))} is ${isEcho ? "echoing the beat…" : "listening…"} You can press Play to hear it too.</p>`
           : !isEcho
-          ? `<button class="full" id="btnStartEcho">I Heard It — Echo &amp; Extend!</button>`
+          ? `<div class="pg-act"><button class="full" id="btnStartEcho">I Heard It — Echo &amp; Extend!</button></div>`
           : `<p class="small muted center">${extending ? "Awesome! Tap any of the 6 pads to add a new beat for the next player." : "Tap the pads in the exact order you heard."}</p>`}
       `;
 
+      if (ghost && !v.ghostDone) {
+        const beat = v.round + ":" + seq.join("");
+        if (myRow.beat !== beat) myRow = { beat, taps: [] };
+        const line = document.getElementById("ghostLine");
+        $app.querySelectorAll(".synth-pad").forEach(btn => {
+          btn.onclick = () => {
+            const padId = +btn.dataset.pad;
+            KIT.buzz(8); flashPad(padId, 160);
+            if (padId !== seq[myRow.taps.length]) { myRow.taps = []; line.textContent = "Not that one. Start the row again."; return; }
+            myRow.taps.push(padId);
+            line.textContent = `${myRow.taps.length} of ${seq.length}`;
+            if (myRow.taps.length === seq.length) doAct(v.me, { type: "ghost", seq: myRow.taps });
+          };
+        });
+      }
       if (!isEcho) {
         const rep = document.getElementById("btnReplay");
         rep.onclick = () => playSequence(seq, v.bpm);
         const se = document.getElementById("btnStartEcho");
         if (se) se.onclick = () => { stopPlayback(); doAct(active, { type: "startEcho" }); };
-      } else if (mine) {
+      } else if (mine && !ghost) {
         $app.querySelectorAll(".synth-pad").forEach(btn => {
           btn.onclick = () => {
             if (busy) return;
@@ -939,48 +968,31 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>
           </div>
 
-          <button class="full" id="btnContinue">Keep the Beat Going</button>
-        </div>`;
-      document.getElementById("btnContinue").onclick = () => doAct(0, { type: "continue" });
+        </div>
+        <div class="pg-act"><button class="full" id="btnContinue" data-pg-next>Keep the Beat Going</button></div>`;
+      document.getElementById("btnContinue").onclick = () => doAct(room ? game.me : 0, { type: "continue" });
       return;
     }
 
     if (v.phase === "over") {
-      if (lastKey !== "over") setTimeout(() => { const h = $app.querySelector("h2"); if (!h) return; const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, PADS.map(p => p.color), { count: 120 }); playExtendChime(); }, 120);
-      $app.innerHTML = `
-        <div class="card center">
-          <span class="pill">Synth Champion</span>
-          <h2 style="font-size:30px;margin:10px 0 4px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
-          <p class="small muted">Longest beat chain: <strong style="color:var(--acc)">${v.longestChain || seq.length} steps</strong></p>
-        </div>
-
-        <div class="chassis">
-          <div class="chassis-top">
-            <div class="lcd">
-              <div class="lcd-label">WINNING GROOVE · ${seq.length} STEPS</div>
-              <div class="lcd-row"><div class="lcd-main">PRESS PLAY</div>${waveSvg}</div>
-              <div class="stepbar">${seq.map((_, i) => `<i class="done" data-step="${i}"></i>`).join("")}</div>
-            </div>
-            ${sideKit}
-          </div>
-          <button class="ghost" id="btnPlayWin" style="width:100%;margin:-4px 0 12px">▶ Play the winning beat</button>
-          ${padGridHtml(true)}
-        </div>
-
-        ${room ? "" : `<button class="full" id="btnPlayAgain">New Synth Session</button>`}`;
-      document.getElementById("btnPlayWin").onclick = () => playSequence(seq, v.bpm);
-      const again = document.getElementById("btnPlayAgain");
-      if (again) again.onclick = () => {
-        stopPlayback();
-        if (game) { game.restart(); saveLocal(); render(); }
-        else { fixtureMode = false; fixtureData = null; render(); }
-      };
+      $app.innerHTML = fixtureMode ? "" : `<button class="ghost" id="btnPlayWin" style="width:100%;margin-bottom:8px">▶ Play the winning beat</button>`;
+      const win = document.getElementById("btnPlayWin");
+      // the replay is heard only: the pads are off the screen by now
+      if (win) win.onclick = () => playSequence(seq, v.bpm);
+      const end = document.getElementById("end");
+      if (!fixtureMode) PGFinish.show(end, {
+        game, title: "Longest beat: " + (v.longestChain || seq.length) + " steps", score: i => (v.winner === i ? "Winner" : v.still && v.still[i] ? "Still got it × " + v.still[i] : "Out"),
+        again: () => { stopPlayback(); PGFinish.hide(); end.textContent = ""; game.restart(); saveLocal(); render(); },
+        setup: () => { PGFinish.hide(); end.textContent = ""; document.getElementById("btnRestart").click(); }
+      });
     }
   }
 
+  let myRow = { beat: "", taps: [] };
   function render() {
     renderFixtureBar();
     const v = getActiveView();
+    if (!v || v.phase !== "over") { PGFinish.hide(); document.getElementById("end").textContent = ""; }
     const key = v ? (v.phase === "over" ? "over" : v.phase + (v.sequence || []).length + ":" + v.turn) : "setup";
     if (!v) renderSetup();
     else renderView(v);
@@ -1027,7 +1039,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "beat" && window.RoomShell &&
     RoomShell.boot("beat", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => {
-      if (!showFx(ev)) { render(); (ev || []).forEach(e => { if (e.player !== g.me && e.type === "padHit") { playPadSound(e.pad); flashPad(e.pad, 160); } }); } }); render(); });
+      if (!showFx(ev)) { render(); (ev || []).forEach(e => { const me = g.view(); if (e.player !== g.me && e.type === "padHit" && !(me && me.eliminated && me.eliminated[g.me])) { playPadSound(e.pad); flashPad(e.pad, 160); } }); } }); render(); });
   if (!inRoom) render();
 })();
 </script>
