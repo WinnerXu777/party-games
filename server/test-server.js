@@ -1,6 +1,7 @@
 "use strict";
 /* Room server tests: node server/test-server.js */
 process.env.BOT_DELAY_MS = "0";
+process.env.NEXT_MS = "250"; process.env.NEXT_WAIT_MS = "400";      // the ring round a Next button fills in a quarter of a second
 process.env.OFFER_MS = "1500";                         // a vote on the next game closes after 1.5 s in tests (long enough that a slow machine does not close it mid-test) (20 s for real)                       // computer players answer at once in tests
 const http = require("http"), assert = require("assert");
 const { server, rooms, hits } = require("./server.js");
@@ -90,7 +91,8 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     const all = JSON.stringify(sa.events) + JSON.stringify(sb.events);
     assert(!/"solution":\{/.test(all.replace(/"solution":null/g, "")));
     assert(!/"seed"/.test(all)); assert.strictEqual(sa.last.options.evil, undefined); assert.strictEqual(sa.last.options.dice, 2);
-    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/join", { name: "Late" })).status, 400);
+    const late = await call("POST", "/api/rooms/" + code + "/join", { name: "Late" }); assert.strictEqual(late.status, 200); assert.strictEqual(late.body.watching, true, "someone who comes late watches"); assert.strictEqual(late.body.seat, null);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/leave", { token: late.body.token })).status, 200);
   });
   await test("wrong player cannot move; right player can; events broadcast", async () => {
     const bad = await call("POST", "/api/rooms/" + code + "/act", { token: B.token, action: { type: "roll" } });
@@ -115,13 +117,13 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     await until(sa, s => s.view.turn === 0);
     assert.strictEqual((await call("POST", "/api/rooms/" + code + "/skip", { token: B.token })).status, 403);
   });
-  await test("accuse ends the game, rematch returns to lobby", async () => {
+  await test("accuse ends the game, and the host takes the room back to the lobby", async () => {
     const room = rooms.get(code), sol = room.state.solution;
     const r = await call("POST", "/api/rooms/" + code + "/act", { token: A.token, action: { type: "accuse", suspect: sol.suspect, weapon: sol.weapon, room: sol.room } });
     assert.strictEqual(r.status, 200);
     const st = await until(sa, s => s.status === "over"); assert(st.view.solution && st.view.winner === 0);
-    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/rematch", { token: B.token })).status, 403);
-    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/rematch", { token: A.token })).status, 200);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/lobby", { token: B.token })).status, 403);
+    assert.strictEqual((await call("POST", "/api/rooms/" + code + "/lobby", { token: A.token })).status, 200);
     await until(sa, s => s.status === "lobby");
   });
   await test("lobby leave/kick keep the host valid", async () => {
@@ -242,6 +244,28 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual(r.status, 200, JSON.stringify(r.body)); return seat;
   };
   const view = (R, who) => new Promise((res, rej) => stream(R.code, R.T[who].token).then(s => until(s, x => true).then(x => { s.close(); res(x); }, rej), rej));
+  /* ---------- the request limit: a whole party shares one address, so a player with a seat is counted by their token ---------- */
+  await test("limit: 8 players on one address, a move a second each for a minute, are never refused", async () => {
+    const R = await mkRoom(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]); hits.clear();
+    let refused = 0;
+    for (let sec = 0; sec < 60; sec++) for (const who of R.T) if ((await call("POST", "/api/rooms/" + R.code + "/act", { token: who.token, action: { type: "x" } })).status === 429) refused++;
+    assert.strictEqual(refused, 0);
+    assert.strictEqual(hits.size, 0, "players' moves are not counted against the address");
+  });
+  await test("limit: one phone is stopped after 240 requests a minute and the others are not", async () => {
+    const R = await mkRoom(["Hal", "Gus"]), act = w => call("POST", "/api/rooms/" + R.code + "/act", { token: R.T[w].token, action: { type: "x" } });
+    let first = 0; for (let i = 1; i <= 241 && !first; i++) if ((await act(0)).status === 429) first = i;
+    assert.strictEqual(first, 241); assert.notStrictEqual((await act(1)).status, 429);
+  });
+  await test("limit: making and joining rooms and bad tokens are counted per address, 60 a minute", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); hits.clear();
+    const kinds = [() => call("POST", "/api/rooms", { name: "A" }), () => call("POST", "/api/rooms/" + R.code + "/join", { name: "B", token: R.T[0].token }), () => call("POST", "/api/rooms/" + R.code + "/act", { token: "nope" })];
+    for (let i = 0; i < 60; i++) assert.notStrictEqual((await kinds[i % 3]()).status, 429, "request " + (i + 1));
+    for (const k of kinds) assert.strictEqual((await k()).status, 429);
+    assert.strictEqual((await call("GET", "/api/health")).status, 200, "the health check is never refused");
+    assert.notStrictEqual((await call("POST", "/api/rooms/" + R.code + "/act", { token: R.T[0].token, action: { type: "x" } })).status, 429, "a seated player carries on");
+    hits.clear();
+  });
   await test("series: only the host sets it up, and bad settings are refused in plain words", async () => {
     const R = await mkRoom(["Hal", "Gus"]);
     assert.strictEqual((await setSeries(R, 1, SERIES)).status, 403);
@@ -259,7 +283,7 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
       const v = await view(R, 0); assert.strictEqual(v.series.played, g); assert.strictEqual(v.series.done, g === 3);
       assert.strictEqual(v.series.last.gameId, "manor"); assert.strictEqual(v.series.last.places.length, 2);
       assert.deepStrictEqual(v.series.last.places.filter(p => p.place === 1).map(p => p.seat), [w]); assert.strictEqual(v.series.scores.reduce((a, b) => a + b, 0), 3 * g);
-      assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token })).status, 200);
+      assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/lobby", { token: R.T[0].token })).status, 200);
       if (g < 3) { const l = await view(R, 0); assert.strictEqual(l.status, "lobby"); assert.strictEqual(l.gameId, "manor"); const bad = await setSeries(R, 0, SERIES); assert.strictEqual(bad.status, 400); assert(/already/i.test(bad.body.error)); }
     }
     assert.strictEqual((await view(R, 0)).series.done, true);
@@ -267,7 +291,7 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
   await test("series: a guest who leaves between games drops off the table; the others keep their points", async () => {
     const R = await mkRoom(["Hal", "Gus", "Xan"]); await setSeries(R, 0, Object.assign({}, SERIES, { total: 2 }));
     await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); await finish(R);
-    await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token });
+    await call("POST", "/api/rooms/" + R.code + "/lobby", { token: R.T[0].token });
     const before = await view(R, 0); assert.strictEqual(before.series.scores.reduce((a, b) => a + b, 0), 6);   // 3 + 2 + 1
     await call("POST", "/api/rooms/" + R.code + "/leave", { token: R.T[1].token });             // Gus leaves: seats shift
     const after = await view(R, 0); assert.strictEqual(after.players.length, 2); assert.deepStrictEqual(after.series.scores, [before.series.scores[0], before.series.scores[2]]);
@@ -275,7 +299,7 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
   await test("series: when the host leaves mid-series, the next host keeps the same table", async () => {
     const R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, SERIES);
     await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); await finish(R);
-    await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token });
+    await call("POST", "/api/rooms/" + R.code + "/lobby", { token: R.T[0].token });
     await call("POST", "/api/rooms/" + R.code + "/leave", { token: R.T[0].token });
     const v = await view(R, 1); assert.strictEqual(v.host, v.you); assert.strictEqual(v.series.total, 3); assert.strictEqual(v.series.played, 1);
   });
@@ -285,7 +309,7 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     const room = rooms.get(R.code); room.engine = Object.assign({}, room.engine, { ranking() { throw new Error("boom"); } });
     await finish(R);
     const v = await view(R, 0); assert.strictEqual(v.status, "over"); assert.strictEqual(v.series.played, 0);
-    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token })).status, 200);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/lobby", { token: R.T[0].token })).status, 200);
     assert.strictEqual((await view(R, 0)).status, "lobby");
   });
 
@@ -297,7 +321,7 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     await call("POST", "/api/rooms/" + R.code + "/leave", { token: R.T[0].token });
     const mid = await view(R, 1); assert.notStrictEqual(mid.host, 0, "the host seat moved to someone who is still here"); assert.strictEqual(mid.host, 1);
     await finish(R);
-    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[1].token })).status, 200);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/lobby", { token: R.T[1].token })).status, 200);
     const v = await view(R, 1); assert.strictEqual(v.series.played, 1); assert.strictEqual(v.players.length, 2);
   });
   await test("series: a change in who is in the lobby picks a game that still fits, and says so when none does", async () => {
@@ -324,7 +348,7 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
   await test("series: after the last game, starting another game does not attach it to the finished series", async () => {
     const R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, Object.assign({}, SERIES, { total: 1 }));
     await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token }); await finish(R);
-    await call("POST", "/api/rooms/" + R.code + "/rematch", { token: R.T[0].token });
+    await call("POST", "/api/rooms/" + R.code + "/lobby", { token: R.T[0].token });
     assert.strictEqual((await view(R, 0)).series.done, true);
     assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/start", { token: R.T[0].token })).status, 200);
     assert.strictEqual((await view(R, 0)).series, null);
@@ -426,6 +450,99 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
   await test("skip vote: not once the game is over", async () => {
     const R = await mkRoom(["Hal", "Gus"]); await post(R, 0, "select", { gameId: "manor" }); await post(R, 0, "start"); await finish(R);
     assert.strictEqual((await post(R, 0, "skipvote")).status, 400);
+  });
+
+  /* ---------- who the table waits for, rounds that move on, the ending, playing again, watching, stickers (server/table.js) ---------- */
+  const lonelyRoom = async names => { const R = await mkRoom(names); await post(R, 0, "select", { gameId: "lonely" }); assert.strictEqual((await post(R, 0, "start", { options: { rounds: 5 } })).status, 200); return R; };
+  const lock = (R, who, n) => post(R, who, "act", { action: { type: "lock", n } });
+  const lives = async R => { const ss = []; for (const t of R.T) ss.push(await stream(R.code, t.token)); for (const s of ss) await until(s, () => true); return ss; };
+  const shut = ss => ss.forEach(s => s.close());
+  const got = (s, ev) => s.events.filter(e => e.event === ev).map(e => e.data);
+  const plainNext = { id: "nexttest", minPlayers: 1, maxPlayers: 4, newGame: () => ({ round: 0 }), view: (s, p) => ({ round: s.round, seat: p }), actions: () => [], waitingOn: () => [0], isOver: s => s.round >= 9,
+    act(s, p, a) { if (a.type !== "next") throw new Error("Not a move."); return { state: { round: s.round + 1 }, events: [] }; }, autoNext: s => ({ key: "r" + s.round, seat: 0, action: { type: "next" } }) };
+  const nextTestRoom = async names => { const R = await mkRoom(names); rooms.get(R.code).engine = plainNext; const ss = await lives(R); await post(R, 0, "start"); await until(ss[0], x => x.status === "playing"); return { R, ss }; };
+
+  await test("waiting: the snapshot lists the seats that still have to choose, and shrinks as they do", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]); let v = await view(R, 1); assert.deepStrictEqual(v.waiting, [0, 1, 2]);
+    await lock(R, 1, 2); v = await view(R, 0); assert.deepStrictEqual(v.waiting, [0, 2]);
+  });
+  await test("waiting: left out while it would give a secret away (night in Werewolf, a mission in Operation Redact, or the engine's own hideWaiting)", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]), room = rooms.get(R.code), lonely = room.engine, real = room.state;
+    const as = async (id, state) => { room.engine = Object.assign({}, lonely, { id, view: () => ({}) }); room.state = Object.assign({}, real, state); return (await view(R, 0)).waiting; };
+    assert.strictEqual(await as("wolf", { phase: "night" }), null); assert.strictEqual(await as("missions", { phase: "mission" }), null); assert.notStrictEqual(await as("wolf", { phase: "day" }), null);
+    room.engine = Object.assign({}, lonely, { hideWaiting: () => true }); assert.strictEqual((await view(R, 0)).waiting, null);
+    room.engine = Object.assign({}, lonely, { waitingOn() { throw new Error("boom"); } }); assert.strictEqual((await view(R, 0)).waiting, null, "a hook that throws does not break the room");
+  });
+  await test("nudge: only the host, only somebody the table waits for, and not again within five seconds; it reaches that phone alone", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]), ss = await lives(R);
+    assert.strictEqual((await post(R, 1, "nudge", { seat: 2 })).status, 403); assert.strictEqual((await post(R, 0, "nudge", { seat: 2 })).status, 200); assert.strictEqual((await post(R, 0, "nudge", { seat: 2 })).status, 400);
+    await lock(R, 1, 2); assert.strictEqual((await post(R, 0, "nudge", { seat: 1 })).status, 400); await wait(40);
+    assert.deepStrictEqual(ss.map(s => got(s, "nudge").length), [0, 0, 1]); assert.strictEqual(got(ss[2], "nudge")[0].from, "Hal"); shut(ss);
+  });
+  await test("next: the round moves on by itself when the ring is full", async () => {
+    const { R, ss } = await nextTestRoom(["Hal", "Gus"]); const x = ss[1].last.next; assert(x && x.key === "r0" && x.ms === 250 && x.need === 2 && x.taps === 0 && x.canWait, JSON.stringify(x)); assert.deepStrictEqual(ss[1].last.waiting, [], "nobody holds the round up");
+    await until(ss[1], s => s.view.round === 1); shut(ss); await post(R, 0, "leave"); await post(R, 1, "leave");
+  });
+  await test("next: it moves on at once when everybody here has tapped, through /next or through the game's own action", async () => {
+    const { R, ss } = await nextTestRoom(["Hal", "Gus"]); const key = ss[0].last.next.key;
+    await post(R, 0, "next"); let v = await until(ss[0], s => s.next && s.next.taps === 1); assert.strictEqual(v.view.round, 0); assert.strictEqual(v.next.mine, true);
+    await post(R, 1, "act", { action: { type: "next" } }); v = await until(ss[0], s => s.view.round === 1); assert.notStrictEqual(v.next.key, key);
+    assert.strictEqual((await post(R, 1, "next", { key })).status, 200); assert.strictEqual(rooms.get(R.code).next.taps.size, 0, "a late tap for the round that is gone does not count for the new one"); shut(ss);
+  });
+  await test("next: Wait stops the ring, once per person and round; the tap on Next starts it again; a phone that goes away is not waited for", async () => {
+    const { R, ss } = await nextTestRoom(["Hal", "Gus"]);
+    assert.strictEqual((await post(R, 1, "next", { wait: true })).status, 200); await wait(350); assert.strictEqual(ss[0].last.view.round, 0, "still there after the ring would have filled"); assert.strictEqual(ss[0].last.next.held, true); assert.strictEqual(ss[1].last.next.canWait, false);
+    assert.strictEqual((await post(R, 1, "next", { wait: true })).status, 400); await post(R, 0, "next"); assert.strictEqual(ss[0].last.view.round, 0);
+    ss[1].close(); await until(ss[0], s => s.view.round >= 1); shut(ss);
+  });
+  await test("next: an action that throws does not spin or stall the room", async () => {
+    const R = await mkRoom(["Hal"]); rooms.get(R.code).engine = Object.assign({}, plainNext, { act() { throw new Error("boom"); } }); await post(R, 0, "start"); await wait(350);
+    assert.strictEqual((await view(R, 0)).status, "playing"); assert.strictEqual((await call("GET", "/api/health")).status, 200);
+  });
+  const overNow = async R => { const room = rooms.get(R.code); const s = room.state; s.phase = "reveal"; s.round = s.totalRounds - 1; s.scores = [6, 3, 3]; s.lastReveal = { round: s.totalRounds, picks: [1, 2, 2], winningNumber: 1, winner: 0, gained: [3, 0, 0] }; s.history = [s.lastReveal]; room.next = null; await post(R, 0, "act", { action: { type: "next" } }); const v = await view(R, 0); assert.strictEqual(v.status, "over"); return v; };
+  await test("ending: the snapshot carries the places and the awards, and shows which guests are in for another", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]); assert.strictEqual((await post(R, 1, "ready")).status, 400, "not during the game"); let v = await overNow(R);
+    assert.deepStrictEqual(v.result.ranking, [[0], [1, 2]]); assert(Array.isArray(v.result.awards)); assert.deepStrictEqual(v.ready, []);
+    await post(R, 1, "ready"); v = await view(R, 0); assert.deepStrictEqual(v.ready, [1]); await post(R, 1, "ready", { off: true }); assert.deepStrictEqual((await view(R, 0)).ready, []);
+  });
+  await test("play again: only the host, only when it is over; same game, same options, everybody still there, and a new game number", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]), first = (await view(R, 0)).game; assert.strictEqual((await post(R, 0, "rematch")).status, 400); await overNow(R);
+    assert.strictEqual((await post(R, 1, "rematch")).status, 403); assert.strictEqual((await post(R, 0, "rematch")).status, 200);
+    const v = await view(R, 1); assert.strictEqual(v.status, "playing"); assert.strictEqual(v.gameId, "lonely"); assert.strictEqual(v.view.totalRounds, 5); assert.deepStrictEqual(v.view.scores, [0, 0, 0]); assert.strictEqual(v.you, 1); assert.notStrictEqual(v.game, first); assert.strictEqual(v.result, null);
+  });
+  await test("play again: refused with a plain sentence when too few people are left", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]); await overNow(R); await post(R, 2, "leave"); const r = await post(R, 0, "rematch"); assert.strictEqual(r.status, 400); assert(/3/.test(r.body.error), r.body.error);
+  });
+  await test("play again is not for the middle of a series", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); await setSeries(R, 0, SERIES); await post(R, 0, "start"); await finish(R); assert.strictEqual((await post(R, 0, "rematch")).status, 400);
+  });
+  await test("watching: a late guest sees the table and no hand, cannot act or vote, and has a seat in the next game", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]); await lock(R, 0, 4);
+    const W = (await call("POST", "/api/rooms/" + R.code + "/join", { name: "Wes", look: { animal: "fox", color: "#EE4F3C" } })).body; assert.strictEqual(W.watching, true);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/join", { name: "wes" })).status, 400, "names stay unique");
+    const s = await stream(R.code, W.token), v = await until(s, () => true); assert.strictEqual(v.watching, true); assert.strictEqual(v.you, null); assert.strictEqual(v.view.myPick, null); assert.strictEqual(v.view.seat, null); assert.deepStrictEqual(v.watchers.map(w => w.name), ["Wes"]); assert(!JSON.stringify(v).includes(W.token));
+    for (const what of ["act", "skipvote", "next", "ready", "start", "rematch", "lobby"]) { const r = await call("POST", "/api/rooms/" + R.code + "/" + what, { token: W.token, action: { type: "lock", n: 1 } }); assert.strictEqual(r.status, 403, what); assert(/watching/i.test(r.body.error)); }
+    await overNow(R); await post(R, 0, "rematch"); const w = await until(s, x => x.status === "playing" && !x.watching); assert.strictEqual(w.you, 3); assert.strictEqual(w.players[3].name, "Wes"); assert.deepStrictEqual(w.watchers, []); s.close();
+  });
+  await test("watching: seated too when the room goes back to the lobby; twelve at most; leaving takes you off the list", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]), W = []; hits.clear();
+    for (let i = 0; i < 12; i++) { const r = await call("POST", "/api/rooms/" + R.code + "/join", { name: "W" + i }); assert.strictEqual(r.status, 200); W.push(r.body); }
+    const full = await call("POST", "/api/rooms/" + R.code + "/join", { name: "W12" }); assert.strictEqual(full.status, 400); assert(/full/i.test(full.body.error)); hits.clear();
+    await call("POST", "/api/rooms/" + R.code + "/leave", { token: W[0].token }); assert.strictEqual((await view(R, 0)).watchers.length, 11);
+    await overNow(R); await post(R, 0, "lobby"); const v = await view(R, 0); assert.strictEqual(v.players.length, 8); assert.strictEqual(v.players[3].name, "W1", "first come, first seated"); assert.strictEqual(v.watchers.length, 6);
+  });
+  await test("stickers: reach players and watchers, unknown ones are refused, and a second one within a second simply vanishes", async () => {
+    const R = await lonelyRoom(["Hal", "Gus", "Cy"]), W = (await call("POST", "/api/rooms/" + R.code + "/join", { name: "Wes" })).body, ss = await lives(R), sw = await stream(R.code, W.token); await until(sw, () => true);
+    assert.strictEqual((await post(R, 1, "react", { kind: "<img>" })).status, 400); assert.strictEqual((await post(R, 1, "react", { kind: "clap" })).status, 200); assert.strictEqual((await post(R, 1, "react", { kind: "heart" })).body.dropped, true);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/react", { token: W.token, kind: "wow" })).status, 200); await wait(40);
+    for (const s of ss.concat(sw)) assert.deepStrictEqual(got(s, "react").map(d => [d.name, d.kind, d.seat]), [["Gus", "clap", 1], ["Wes", "wow", null]]); shut(ss); sw.close();
+  });
+  await test("questions seen before: only whole numbers are kept, only for a game that reports them, and the list never leaves the server", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); const E = Object.assign({}, plainNext, { newGame(c) { E.got = c.options; return { round: 8 }; }, used: () => [4, 5] }); rooms.get(R.code).engine = E;
+    await post(R, 0, "start", { options: { avoid: [1, 2, 2, "3", -1, 1.5, null, "<b>"] } }); assert(E.got.avoid.includes(1) && E.got.avoid.includes(2)); assert(E.got.avoid.every(Number.isInteger)); assert.strictEqual(new Set(E.got.avoid).size, E.got.avoid.length);
+    let v = await view(R, 1); assert(!("avoid" in (v.options || {}))); await wait(350); v = await view(R, 0); assert.strictEqual(v.status, "over"); assert.deepStrictEqual(v.result.used, [4, 5]);
+    await post(R, 0, "rematch"); assert(E.got.avoid.includes(4) && E.got.avoid.includes(1), "a second game leaves out the first one's questions as well");
+    const Q = await lonelyRoom(["Hal", "Gus", "Cy"]); assert.strictEqual(rooms.get(Q.code).options.avoid, undefined);
   });
 
   sa.close(); sb.close();

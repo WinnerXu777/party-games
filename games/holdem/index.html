@@ -448,7 +448,7 @@ select {
 body { background:
     radial-gradient(60% 34% at 50% 18%, rgba(255, 196, 120, 0.20), transparent 70%),
     radial-gradient(120% 90% at 50% 45%, var(--bg) 0%, var(--bg-deep) 100%); }
-.room { position: relative; margin: 0 auto 10px; }
+.room { position: relative; margin: 14px auto 10px; }
 .lamp { position: absolute; left: 50%; top: -14px; width: 90px; height: 26px; margin-left: -45px; z-index: 3; pointer-events: none; }
 .oval {
   position: absolute; inset: 0; border-radius: 50%;
@@ -462,7 +462,7 @@ body { background:
 }
 .oval::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, transparent calc(100% - 16px), rgba(255,220,200,.18) calc(100% - 14px), transparent calc(100% - 10px)); }
-.center-stack { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; }
+.center-stack { position: absolute; left: 50%; top: calc(50% - 72px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; }
 .pot { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; }
 .pot svg { display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
 .pot-amt { font: 800 13px Nunito, sans-serif; color: var(--gold); background: rgba(16,16,30,.72); border: 1px solid rgba(244,201,93,.5); padding: 1px 10px; border-radius: 999px; white-space: nowrap; }
@@ -961,18 +961,20 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     };
   }
 
-  // seats around the oval, the viewer at the bottom
+  // seats around the oval, the viewer at the bottom. The five shared cards own a band across the middle (see .center-stack),
+  // so seats sit in rows clear of it: along the top, just above the cards, and below them.
+  const SEATS = { 2: ["B", "T"], 3: ["B", "LM", "RM"], 4: ["B", "LM", "T", "RM"], 5: ["B", "LL", "TL", "TR", "RL"], 6: ["B", "LL", "LM", "T", "RM", "RL"],
+    7: ["B", "LL", "LM", "TL", "TR", "RM", "RL"], 8: ["B", "LL", "LM", "TL", "T", "TR", "RM", "RL"] };
   function seatPos(n, viewSeat, W, H) {
-    const cx = W / 2, cy = H / 2, rx = W / 2 - 46, ry = H / 2 - 36;
+    const cx = W / 2, cy = H / 2, top = 38, mid = cy - 54, low = cy + 110;
     return seat => {
-      const k = ((seat - viewSeat) % n + n) % n, th = Math.PI / 2 + k * 2 * Math.PI / n;
-      const c = Math.cos(th), sn = Math.sin(th);
-      const x = cx + rx * c, y = cy + ry * sn;
-      // bets sit toward the centre; side seats put them below the plate so the board stays clear
-      const side = Math.abs(sn) < .45;
-      const bx = side ? x - c * 8 : x - c * 22, by = side ? y + 46 : y - sn * 54;
-      const sx = Math.abs(c) < .3 ? 1 : -Math.sign(c);
-      return { x, y, bx, by, dx: x + sx * 46, dy: y - 30 };
+      const spot = SEATS[n][((seat - viewSeat) % n + n) % n];
+      const x = spot === "B" || spot === "T" ? cx : spot[0] === "L" || spot === "TL" ? 44 : W - 44;
+      const y = spot === "B" ? H - 38 : spot[0] === "T" ? top : spot[1] === "M" ? mid : low;
+      const sx = x > cx ? -1 : 1;                                   // towards the middle of the table
+      // bets sit between the seat and the middle: beside the side seats, under the top one, over your own
+      const bx = x === cx ? x : x + sx * 64, by = spot === "B" ? y - 56 : spot === "T" ? y + 54 : spot[1] === "M" ? y + 10 : y;
+      return { x, y, bx, by, dx: x + sx * 44, dy: y - 32 };
     };
   }
   function blindSeats(v) {
@@ -989,7 +991,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const n = v.chips.length;
     const viewSeat = typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 0);
     const W = Math.max(300, Math.min(520, ($app.clientWidth || 340)));
-    const H = Math.round(Math.max(330, Math.min(460, W * 1.04)));
+    const H = Math.round(Math.max(384, Math.min(460, W * 1.04)));
     const pos = seatPos(n, viewSeat, W, H);
     const winBest = opts.winBest || new Set();
     const bl = v.phase === "hand" ? blindSeats(v) : {};
