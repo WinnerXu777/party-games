@@ -34,7 +34,7 @@
   button:disabled { opacity: .45; cursor: not-allowed; }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 
-  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 96px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 12px; }
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .home-link { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--brass); text-decoration: none; font-weight: 700; font-size: 14px; }
   .round-pill { font-family: "JetBrains Mono", monospace; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
@@ -94,12 +94,7 @@
   .handover { text-align: center; padding: 26px 16px; }
   .handover .big-name { font-family: "Fraunces", Georgia, serif; font-size: 28px; color: var(--brass); margin: 8px 0 10px; }
 
-  .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--bg-deep); margin-bottom: 8px; border: 1px solid var(--border); }
-  .rank-row.first { border-color: var(--brass); background: rgba(229,169,59,.12); }
-  .rank-place { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--brass); width: 36px; }
-  .rank-name { flex: 1; font-weight: 700; }
-  .rank-pts { font-family: "JetBrains Mono", monospace; font-weight: 700; }
-
+  :root { --fin-accent: #E5A93B; --fin-on-accent: #1A1405; --fin-block: #273044; --fin-card: #1D2332; --fin-line: #3B4660; --fin-paper: #141821; --pg-act-bg: linear-gradient(transparent, #11151e 45%); }
 
   /* ===== the vault ===== */
   .vault { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
@@ -161,7 +156,7 @@
   @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } }
 
   /* gate: vault door */
-  .gatefull { min-height: calc(100dvh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; }
+  .gatefull { min-height: calc(100dvh - 160px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; }
   .door { width: min(230px, 62vw); aspect-ratio: 1; margin-bottom: 16px; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
   .door .wheel { transform-origin: 100px 100px; transform-box: view-box; transition: transform .45s cubic-bezier(.5,0,.3,1); }
   .door.spin .wheel { transform: rotate(150deg); }
@@ -189,6 +184,15 @@
 /* Larger dials that use the empty lower part of the screen. */
 .num-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .num-btn { font-size: 36px; max-width: 120px; width: 100%; justify-self: center; }
+.score-chip { flex: 1 1 40%; min-width: 0; padding: 5px 10px; min-height: 36px; font-size: 14px; }
+.score-chip.locked::after { content: "✓"; color: var(--teal); font-weight: 700; order: 1; }
+/* a phone with the browser's bars showing: every dial stays above the pinned button */
+@media (max-height: 760px) {
+  .wrap { padding-top: 6px; } .topbar { margin-bottom: 8px; } .card { padding: 12px; } .scores-strip { margin-bottom: 8px; }
+  .num-grid { grid-template-columns: repeat(4, 1fr); gap: 8px 10px; margin: 8px 0 4px; }
+  .num-btn { min-height: 0; max-width: 78px; font-size: 27px; }
+  .slot { min-height: 104px; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -236,9 +240,7 @@
 
     <!-- Game Over Screen -->
     <section id="scrOver" class="screen">
-      <h1 class="logo">Final Standings</h1>
-      <div id="overCard" class="card"></div>
-      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+      <div id="end"></div>
     </section>
   </main>
 </div>
@@ -259,6 +261,7 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -267,7 +270,7 @@
   const $ = id => document.getElementById(id);
 
   let mode = "local"; // "local" | "room"
-  let room = null;
+  let room = null, roomGame = null;
   let state = null;
   let cfgCount = 4;
   let cfgRounds = 8;
@@ -294,8 +297,7 @@
     clash: () => { KIT.noise(.25, .1, 600, 0, "bandpass", 300); KIT.tone(140, .25, "sawtooth", .04); KIT.buzz([40, 30, 40]); },
     clunk: () => { KIT.noise(.18, .2, 180, 0, "lowpass"); KIT.tone(70, .4, "triangle", .1); KIT.tone(523, .3, "triangle", .04, .25); KIT.tone(784, .4, "triangle", .04, .38); KIT.buzz(50); },
     none: () => { KIT.tone(300, .25, "triangle", .04, 0, 200); },
-    door: () => { KIT.noise(.4, .06, 500, 0, "lowpass"); KIT.tone(90, .3, "triangle", .06, .1); },
-    win: () => PGMusic.sfx.win()
+    door: () => { KIT.noise(.4, .06, 500, 0, "lowpass"); KIT.tone(90, .3, "triangle", .06, .1); }
   };
   function seqOnce(k) {
     let seen = ""; try { seen = sessionStorage.getItem(SEQ_KEY) || ""; } catch (e) {}
@@ -307,7 +309,7 @@
   let timers = [];
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   let lastKey = "";
-  function enterIf(key) { timers.forEach(clearTimeout); timers = []; if (key !== lastKey) { const first = lastKey === ""; lastKey = key; KIT.enter($("playArea")); KIT.enter($("overCard")); if (!first) window.scrollTo(0, 0); } }
+  function enterIf(key) { timers.forEach(clearTimeout); timers = []; if (key !== lastKey) { const first = lastKey === ""; lastKey = key; KIT.enter($("playArea")); if (!first) window.scrollTo(0, 0); } }
   const ini = nm => escapeHtml(String(nm).trim().charAt(0).toUpperCase() || "?");
   const doorSvg = () => `<svg class="door" id="door" viewBox="0 0 200 200" aria-hidden="true">
     <circle cx="100" cy="100" r="96" fill="#2b3346" stroke="#6b7186" stroke-width="4"/>
@@ -371,7 +373,7 @@
     for (let i = 0; i < v.n; i++) {
       const div = document.createElement("div");
       div.className = "score-chip" + (v.locked[i] ? " locked" : "");
-      div.innerHTML = `<span class="coin" aria-hidden="true">${ini(v.names[i])}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      div.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       if (v.locked[i]) div.title = "Locked in";
       strip.appendChild(div);
     }
@@ -448,21 +450,8 @@
     showScreen("scrOver");
     enterIf("over");
     $("roundPill").textContent = "Complete";
-    const card = $("overCard");
-    card.innerHTML = "";
-    rk.forEach((group, idx) => {
-      const place = idx + 1;
-      group.forEach(seat => {
-        const row = document.createElement("div");
-        row.className = "rank-row" + (idx === 0 ? " first" : "");
-        row.innerHTML = `<span class="rank-place">#${place}</span>
-          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
-          <span class="rank-pts">${v.scores[seat]} pts</span>`;
-        card.appendChild(row);
-      });
-    });
-    $("btnAgain").style.display = mode === "room" ? "none" : "block";
-    if (seqOnce("over:" + v.scores.join(","))) { sfx.win(); later(250, () => { const f = card.querySelector(".rank-row.first"); if (f) { const b = f.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top, ["#E5A93B", "#f6d68a", "#2DD4BF", "#F6F1E3"]); } }); }
+    PGFinish.show($("end"), { game: roomGame, ranking: rk, awards: mode === "room" ? null : E.awards(state), score: seat => v.scores[seat] + (v.scores[seat] === 1 ? " point" : " points"),
+      again: startLocal, setup: () => { clearSave(); lastKey = ""; state = null; showScreen("scrSetup"); renderSetup(); } });
   }
 
   // --- Local Mode ---
@@ -506,8 +495,8 @@
     if (state.phase === "reveal") {
       enterIf("rev" + vAll.round);
       const fresh = seqOnce("rev:" + vAll.round + ":" + vAll.lastReveal.picks.join(","));
-      area.innerHTML = `<div class="card"><h2>Round ${vAll.round + 1}: the vault opens</h2>${renderRevealHtml(vAll, fresh)}
-        <button type="button" id="btnNextRound" class="btn-primary" style="margin-top:12px;">${vAll.round + 1 >= vAll.totalRounds ? "See Final Standings" : "Next Round"}</button></div>`;
+      area.innerHTML = `<div class="card"><h2>Round ${vAll.round + 1}: the vault opens</h2>${renderRevealHtml(vAll, fresh)}</div>
+        <div class="pg-act"><button type="button" id="btnNextRound" class="btn-primary">${vAll.round + 1 >= vAll.totalRounds ? "See Final Standings" : "Next Round"}</button></div>`;
       if (fresh) animateReveal(area, vAll, vAll.lastReveal);
       $("btnNextRound").addEventListener("click", () => {
         state = E.act(state, 0, { type: "next" }, Math.random).state;
@@ -539,8 +528,8 @@
         <div class="subtitle" style="margin:0">Pass the phone to</div>
         <pg-face class="pg-gate" i="${humanSeat}"></pg-face><div class="big-name">${escapeHtml(vAll.names[humanSeat])}</div>
         <p class="subtitle">Keep your number secret from everyone else.</p>
-        <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vAll.names[humanSeat])}</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vAll.names[humanSeat])}</button></div>`;
       $("btnReady").addEventListener("click", () => {
         if (KIT.reduced()) { localHandoverDone = true; renderLocal(); return; }
         $("door").classList.add("spin"); sfx.door(); $("btnReady").disabled = true;
@@ -575,8 +564,8 @@
       <h2><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
       <p class="subtitle" style="margin-bottom:4px;">${v.rule === "high" ? "<strong>Twist round: the HIGHEST unique number wins 3 points.</strong>" : "Lowest unique number wins 3 points."}</p>
       <div class="num-grid" id="numGrid">${btns}</div>
-      <button type="button" id="btnLock" class="btn-teal" ${selected === null ? "disabled" : ""}>${selected === null ? "Tap a number" : "Lock in " + selected}</button>
-    </div>`;
+    </div>
+    <div class="pg-act"><button type="button" id="btnLock" class="btn-teal" ${selected === null ? "disabled" : ""}>${selected === null ? "Tap a number" : "Lock in " + selected}</button></div>`;
     $("numGrid").addEventListener("click", e => {
       const b = e.target.closest("button[data-n]");
       if (!b) return;
@@ -592,7 +581,9 @@
     });
   }
 
-  $("btnStart").addEventListener("click", () => {
+  $("btnStart").addEventListener("click", startLocal);
+  function startLocal() {
+    lastKey = "";
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
     botMem = Array.from({ length: cfgCount }, () => ({}));
     PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
@@ -602,14 +593,7 @@
     draftPick = null;
     runLocalBots();
     renderLocal();
-  });
-
-  $("btnAgain").addEventListener("click", () => {
-    clearSave(); lastKey = "";
-    state = null;
-    showScreen("scrSetup");
-    renderSetup();
-  });
+  }
 
   // --- Room Mode ---
   function renderRoom(v) {
@@ -637,16 +621,11 @@
     }
 
     if (v.phase === "reveal") {
-      const isHostSeat = v.seat === 0;
       enterIf("rev" + v.round);
       const fresh = seqOnce("rev:" + v.round + ":" + v.lastReveal.picks.join(","));
       area.innerHTML = `<div class="card"><h2>Round ${v.round + 1}: the vault opens</h2>${renderRevealHtml(v, fresh)}
-        ${isHostSeat
-          ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:12px;">${v.round + 1 >= v.totalRounds ? "Finish Game" : "Next Round"}</button>`
-          : `<p class="subtitle" style="text-align:center;margin-top:12px;">Waiting for ${escapeHtml(v.names[0])} to continue…</p>`}
-      </div>`;
-      const btn = $("btnNextRound");
-      if (btn) btn.addEventListener("click", () => room.act({ type: "next" }));
+      </div>
+      <div class="pg-act"><button type="button" class="btn-primary" id="btnNextRound" data-pg-next>${v.round + 1 >= v.totalRounds ? "See Final Standings" : "Next Round"}</button></div>`;      // the room shell presses it: see autoNext in engine.js
       if (fresh) animateReveal(area, v, v.lastReveal);
       return;
     }
@@ -663,13 +642,13 @@
     }
 
     if (v.seat === null) {
-      area.innerHTML = `<div class="card"><p class="subtitle">Spectating round ${v.round + 1}.</p></div>`;
+      const done = v.locked.filter(Boolean).length;
+      area.innerHTML = `<div class="card handover"><div class="subtitle">${v.rule === "high" ? "Twist round: the highest unique number wins" : "The lowest unique number wins"}</div><div class="big-name">${done} of ${v.n}</div><p class="subtitle">have locked in a number</p></div>`;
       return;
     }
 
     renderPickCard(area, v, v.seat, (n) => {
-      draftPick = n;
-      room.act({ type: "pick", n });
+      draftPick = n;                                                       // stays on this phone until it is locked in
     }, (n) => {
       room.act({ type: "lock", n });
     });
@@ -704,7 +683,7 @@
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("lonely", function (g) {
       mode = "room";
-      room = { act: function (a) { return g.act(g.me, a); } };
+      room = { act: function (a) { return g.act(g.me, a); } }; roomGame = g;
       g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
       onUpdate(v => renderRoom(v));

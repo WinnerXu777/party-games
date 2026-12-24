@@ -134,6 +134,7 @@
       finalRound: false,
       finalTriggeredBy: null,
       finalTurnsLeft: 0,
+      stats: names.map(() => ({ best: 0, lost: 0, worst: 0, busts: 0, turns: 0, hot: 0, brave: 0 })),      // for the awards: biggest bank, points lost to busts, the worst single loss, hot trays, points kept safe on a roll of one or two dice
       lastEvent: names[0] + " steps up to the vault.",
       winner: null,
       winners: []
@@ -190,7 +191,7 @@
     if (!action || typeof action.type !== "string") throw new Error("Choose a valid move.");
 
     const s = JSON.parse(JSON.stringify(state));
-    const events = [];
+    const events = [], me = (s.stats || [])[p] || {};                     // a game saved before the awards existed has no stats
 
     if (action.type === "roll") {
       if (s.phase !== "ready" && s.phase !== "choice") {
@@ -202,6 +203,7 @@
       const opts = validKeepOptions(tray);
       if (opts.length === 0) {
         const lost = s.turnPoints;
+        me.busts++; me.turns++; me.lost += lost; me.worst = Math.max(me.worst, lost);
         s.turnPoints = 0;
         s.phase = "busted";
         s.lastEvent = s.names[p] + " rolled a bust" + (lost > 0 ? " and lost " + lost + " unbanked points!" : "!");
@@ -209,6 +211,7 @@
         events.push({ type: "busted", player: p, lost });
       } else {
         s.phase = "picking";
+        if (count <= 2) me.brave = Math.max(me.brave, s.turnPoints);
         s.lastEvent = s.names[p] + " rolled " + count + " " + (count === 1 ? "die" : "dice") + ". Pick scoring dice to keep.";
         events.push({ type: "rolled", player: p, tray: tray.slice(), busted: false });
       }
@@ -242,6 +245,7 @@
       const remaining = s.tray.length - unique.length;
       const hotTray = remaining === 0;
       s.diceLeft = hotTray ? 6 : remaining;
+      if (hotTray) me.hot++;
       s.tray = [];
       s.phase = "choice";
       s.lastEvent = s.names[p] + " locked +" + scored.score + " (" + s.turnPoints + " in haul)" +
@@ -262,6 +266,7 @@
       if (s.turnPoints <= 0) throw new Error("You have no points to bank.");
       const gained = s.turnPoints;
       s.scores[p] += gained;
+      me.turns++; me.best = Math.max(me.best, gained);
       const total = s.scores[p];
       let triggered = false;
       if (!s.finalRound && total >= s.target) {
@@ -290,7 +295,7 @@
     return {
       id: "bank",
       phase: state.phase,
-      me: typeof p === "number" ? p : state.turn,
+      me: typeof p === "number" ? p : null,
       turn: state.turn,
       names: state.names.slice(),
       target: state.target,
@@ -405,6 +410,24 @@
     return groups;
   }
 
+  /* A bust: everybody has the same Next button, and it presses itself (docs/game-contract.md, "Room extras"). */
+  function autoNext(state) {
+    return state.phase === "busted" ? { key: "bust" + state.turn + ":" + state.scores.join(), seat: state.turn, action: { type: "next" }, after: 1600 } : null;
+  }
+
+  /* Small prizes for the ending, best first. */
+  function awards(state) {
+    const st = state.stats, out = []; if (!st) return out;
+    const top = (key, least, title, detail) => { const m = Math.max(...st.map(x => x[key])); if (m >= least) st.forEach((x, i) => { if (x[key] === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+    top("best", 600, "Biggest haul", "Banked {n} in one turn");
+    top("worst", 400, "It hurt to watch", "Lost {n} points in one bust");
+    top("brave", 300, "Nerves of steel", "Risked {n} points on one or two dice, and got away with it");
+    top("hot", 2, "Hot hands", "Cleared all six dice {n} times");
+    st.forEach((x, i) => { if (!x.busts && x.turns > 2) out.push({ seat: i, title: "Safe hands", detail: "Never went bust", vars: {} }); });
+    top("busts", 3, "One roll too many", "Went bust {n} times");
+    return out;
+  }
+
   function autoplay(state, p, rng) {
     return botDecide(view(state, p), "medium", {}, rng);
   }
@@ -419,6 +442,8 @@
     view,
     isOver,
     waitingOn,
+    autoNext,
+    awards,
     ranking,
     onlineOptions: ["target"],
     autoplay,
