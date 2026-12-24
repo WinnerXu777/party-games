@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Putt Garden — Crazy Golf</title>
-<meta name="description" content="Nine sunny mini-golf holes with walls, sand, water, and bumpers. Aim, putt, and finish with the fewest strokes.">
+<meta name="description" content="Nine sunny mini-golf holes with slopes, sand, water, bumpers and a windmill. Aim, putt, and finish with the fewest strokes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -341,6 +341,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ul>
       <li><strong>Aim &amp; Putt:</strong> Touch anywhere on the course and pull back like a slingshot; the ball goes the other way. Release to putt. Slide back to where you started to cancel. <strong>Fine tune</strong> under the course has Angle and Power sliders, and the arrow keys work when the course has focus.</li>
       <li><strong>Hazards:</strong> Painted walls bounce your ball, <strong>sand bunkers</strong> slow it down quickly, <strong>water ponds</strong> return the ball to where you hit it (+1 penalty stroke), and round <strong>bumpers</strong> launch it away fast!</li>
+      <li><strong>Slopes:</strong> The arrows on darker grass show which way the ground pushes your ball. Aim a little uphill of your target.</li>
+      <li><strong>Windmill &amp; gate:</strong> They stand still while you putt, then turn one step for each stroke you have taken on the hole. If the way is blocked, a short putt first may open it.</li>
+      <li><strong>Long hole:</strong> The last hole is longer than the screen. Tap <strong>Whole hole</strong> to see all of it.</li>
       <li><strong>Cup Speed:</strong> Aim gently near the cup—a ball moving too fast will skip right over it.</li>
       <li><strong>Turn Order &amp; Scoring:</strong> The player farthest from the cup putts next. Maximum 8 strokes per hole. Fewest total strokes wins!</li>
     </ul>
@@ -382,7 +385,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 (function () {
   "use strict";
 
-  const SAVE_KEY = "partygames.minigolf.save.v1";
+  const SAVE_KEY = "partygames.minigolf.save.v2";
   const PREF_KEY = "partygames.minigolf.prefs.v1";
   const PHASES = ["aim", "holeOver", "over"];
   const BALL_COLORS = ["#FF595E", "#1982C4", "#FFCA3A", "#6A4C93", "#FF7A3D", "#2EC4B6"];
@@ -440,6 +443,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     plop: () => { tone(320, 0.12, "sine", 0.12, 0, 90); },
     cup_drop: () => { tone(523.25, 0.1, "triangle", 0.09, 0); tone(659.25, 0.14, "triangle", 0.09, 0.09); tone(783.99, 0.2, "triangle", 0.09, 0.18); },
     hole_cheer: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, 0.2, "triangle", 0.08, i * 0.09)); },
+    mill_turn: () => { [0, 0.16, 0.34].forEach((d, i) => tone(190 - i * 18, 0.05, "triangle", 0.045, d)); },
     pick: () => { tone(330, 0.12, "triangle", 0.06, 0, 220); }
   };
 
@@ -450,7 +454,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let fixturePhase = "aim";
   let fixtureData = null;
 
-  const roomMode = new URLSearchParams(location.search).has("room");
+  const query = new URLSearchParams(location.search), roomMode = query.has("room"), devMode = query.get("dev") === "1";   // ?dev=1 shows the fixture preview
   const inGameRoom = () => roomMode && game && game.isRoom;
 
   let aimAngle = 270; // straight up
@@ -485,7 +489,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       showBanner(v);
     },
     onSplash: () => { sfx.splash(); buzz([30, 40, 30]); },
-    onOut: () => { sfx.pick(); }
+    onOut: () => { sfx.pick(); },
+    onMill: () => { sfx.mill_turn(); }
   });
 
   function showErr(msg) {
@@ -599,7 +604,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const short = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
     const avail = (g.parentElement.clientWidth || innerWidth) - 12;
     const vh = (window.visualViewport ? window.visualViewport.height : innerHeight) - (document.getElementById("rs-bar") ? 62 : 0);   // leave room for the room bar
-    if (short) course.fit(Math.min(avail, innerWidth * 0.46), vh - 76);
+    if (short) course.fit(Math.min(avail, innerWidth * 0.46), vh - 98);
     else course.fit(avail, Math.min(innerWidth * 0.92 * 1.6, vh * 0.64));
   }
   window.addEventListener("resize", layoutCourse);
@@ -640,7 +645,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <section class="aim-screen">
         <div class="hole-bar">
           <h2 id="holeName"></h2>
-          <span class="par-badge" id="parBadge"></span>
           <span class="stroke-count" id="strokeCount"></span>
         </div>
         <div class="players-row" id="chips" aria-live="polite"></div>
@@ -648,6 +652,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="turn-toast" id="turnToast" role="status"></div>
           <div class="hole-banner" id="holeBanner" aria-live="polite"></div>
           <div class="aim-hint" id="aimHint" hidden></div>
+          <button type="button" class="map-btn" id="btnMap" aria-pressed="false" hidden>Whole hole</button>
         </div>
         <div class="aim-foot">
           <div class="aim-err" id="aimErr" role="alert"></div>
@@ -661,13 +666,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       course.mount(garden);
       garden.insertBefore(course.canvas, garden.firstChild);
       bindAimInput(garden);
+      const map = document.getElementById("btnMap");
+      map.onclick = () => { course.setOverview(!course.overview); syncMap(); };
       layoutCourse();
     }
 
     // header: hole, par, stroke counter for the player who is up
     const up = typeof hv.turn === "number" ? hv.turn : (hv.lastShot ? hv.lastShot.player : 0);
     document.getElementById("holeName").innerHTML = `<span class="hn">${hv.hole}</span> · ${esc(hv.course.name || "Garden")}`;
-    document.getElementById("parBadge").textContent = "Par " + hv.course.par;
     document.getElementById("strokeCount").innerHTML = isPlaying ? `Rolling…` : `${esc(pname(hv, up))} · stroke <b>${(hv.strokes[up] || 0) + 1}</b>`;
 
     // chips: a ✓ pops in when a ball drops
@@ -728,11 +734,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     aimCtx = isMyTurn ? { v, seat: actingSeat } : null;
-    course.setView(isPlaying ? v : v);
+    course.setView(v);
+    syncMap(isPlaying);
     syncAim();
     garden.classList.toggle("can-aim", !!aimCtx);
   }
 
+  function syncMap(isPlaying) {
+    const map = document.getElementById("btnMap"); if (!map) return;
+    map.hidden = !course.long || !!isPlaying; map.setAttribute("aria-pressed", String(course.overview)); map.textContent = course.overview ? "Back to ball" : "Whole hole";
+    document.getElementById("aimHint").classList.toggle("away", course.long && course.overview);
+  }
   function syncAim() {
     const hint = document.getElementById("aimHint");
     if (!aimCtx) { course.setAim(null); if (hint) hint.hidden = true; return; }
@@ -759,7 +771,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   /* R10: drag anywhere on the course, pull past the edge, release to putt */
   function bindAimInput(garden) {
     const update = e => {
-      const cur = course.toCourse(e.clientX, e.clientY), dx = drag.start[0] - cur[0], dy = drag.start[1] - cur[1];
+      const dx = (drag.sx - e.clientX) / course.unitPx, dy = (drag.sy - e.clientY) / course.unitPx;   // the same pull gives the same power at any zoom
       const len = Math.hypot(dx, dy), pxLen = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy);
       drag.len = len; if (pxLen > 12) drag.moved = true;
       const pw = Math.round(Math.min(len, L.MAX_PULL) / L.MAX_PULL * 100);
@@ -770,7 +782,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     garden.addEventListener("pointerdown", e => {
       if (!aimCtx || course.playing || drag || (e.pointerType === "mouse" && e.button !== 0)) return;
       if (e.target.closest && e.target.closest("button, a, input, summary")) return;
-      e.preventDefault();
+      e.preventDefault(); course.skipIntro();
       try { garden.setPointerCapture(e.pointerId); } catch (er) {}
       const start = course.toCourse(e.clientX, e.clientY);
       drag = { id: e.pointerId, start, len: 0, cancel: true, moved: false, sx: e.clientX, sy: e.clientY, was: [aimAngle, aimPower] };
@@ -822,7 +834,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.firstElementChild.innerHTML = `
       <div class="center" style="margin-bottom:14px">
         <h1 style="font-size:clamp(34px,10vw,48px);color:var(--ink)">Putt Garden</h1>
-        <p class="muted" style="margin:6px auto 0;max-width:36ch">Nine sunny crazy-golf holes with walls, sand, ponds, and bumpers. Fewest strokes wins!</p>
+        <p class="muted" style="margin:6px auto 0;max-width:36ch">Nine sunny crazy-golf holes, each with its own shape: slopes, ponds, a windmill and a gazebo finale. Fewest strokes wins!</p>
       </div>
 
       <div class="panel">
@@ -850,7 +862,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       <div style="display:flex;flex-direction:column;gap:10px">
         ${hasEngine ? `<button class="full" id="btnStart">Tee Off!</button>` : ""}
-        <button class="ghost full" id="btnPreview">Preview Fixtures</button>
+        ${devMode ? `<button class="ghost full" id="btnPreview">Preview Fixtures</button>` : ""}
       </div>`;
 
     document.getElementById("decP").onclick = () => { if (names.length > 1) { names.pop(); buzz(8); renderSetup(); } };
@@ -875,7 +887,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         render();
       };
     }
-    document.getElementById("btnPreview").onclick = () => loadFixture("aim");
+    const preview = document.getElementById("btnPreview"); if (preview) preview.onclick = () => loadFixture("aim");
   }
 
   function renderScorecardTable(v) {
