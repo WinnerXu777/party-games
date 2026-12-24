@@ -197,5 +197,15 @@ test("computers: the arcade settings are declared, and the game has the three co
   assert.deepStrictEqual(E.onlineOptions, ["length"]); assert.strictEqual(E.id, "pennant");
 });
 
+test("the band's tune is written from the race's own beat list: one bar of notes for every four beats, always the same for the same course", () => {
+  const B = require("./band.js");
+  for (let seed = 1; seed <= 40; seed++) {
+    const c = S.makeCourse(seed * 77), n = B.compose(c); assert.strictEqual(n.length, c.beats.length); assert.strictEqual(J(n), J(B.compose(c)));
+    n.forEach((l, k) => { assert(l.some(q => q.i === 1) && l.some(q => q.i === 2), "tuba and trombones on every beat"); l.forEach(q => { assert(q.at === 0 || q.at === 0.5); assert(q.s >= -36 && q.s <= 40, "in range: " + q.s); assert(q.len > 0 && q.len <= 2); }); if (c.hurdle[k]) assert(l.some(q => q.i === 5), "cymbals on a hurdle"); });
+    assert(n.filter(l => l.some(q => q.i === 3)).length > n.length * 0.6, "a tune on most beats");
+  }
+  assert.notStrictEqual(J(B.compose(S.makeCourse(1))), J(B.compose(S.makeCourse(2)))); assert.deepStrictEqual([0, 9, 10, 25, 50, 500].map(B.level), [0, 0, 1, 2, 5, 5]);
+});
+
 console.log(passed + " passed");
 if (process.exitCode) console.error("FAILED");

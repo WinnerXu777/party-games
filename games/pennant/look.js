@@ -1,7 +1,7 @@
 /* ---- mechanism kit (sound, haptics, tweens, burst): copied per game, the look is the game's own ---- */
 "use strict";
 const KIT = (() => {
-  const P = { sound: true, vibrate: true };
+  const P = { sound: true, music: true, vibrate: true };
   let key = "kit";
   function load(k) { key = k; try { Object.assign(P, JSON.parse(localStorage.getItem(k + ".prefs") || "{}")); } catch (e) {} return P; }
   function save() { try { localStorage.setItem(key + ".prefs", JSON.stringify(P)); } catch (e) {} }
@@ -47,6 +47,7 @@ const KIT = (() => {
     const sh = document.createElement("div"); sh.className = "kit-sheet"; sh.hidden = true;
     sh.innerHTML = '<div class="kit-card" role="dialog" aria-modal="true" aria-label="Settings"><h2>Settings</h2>' +
       '<div class="kit-row"><span>Sound</span><button type="button" class="kit-tog" data-k="sound"></button></div>' +
+      '<div class="kit-row"><span>Music</span><button type="button" class="kit-tog" data-k="music"></button></div>' +
       '<div class="kit-row"><span>Vibration</span><button type="button" class="kit-tog" data-k="vibrate"></button></div>' +
       '<button type="button" class="kit-close">Close</button></div>';
     document.body.appendChild(sh);
@@ -68,7 +69,7 @@ const KIT = (() => {
 const sfxL = {
   beat: () => { KIT.tone(110, .16, "sine", .2, 0, 50); KIT.noise(.05, .08, 900, 0, "lowpass", 200); },
   hurdle: () => { KIT.tone(220, .1, "triangle", .12, 0, 110); KIT.tone(1600, .03, "square", .04); },
-  perfect: () => KIT.tone(1320, .07, "sine", .05, 0, 1760),
+  perfect: () => KIT.tone(1320, .06, "sine", .03, 0, 1760),
   clip: () => { KIT.noise(.25, .18, 1400, 0, "lowpass", 100); KIT.tone(120, .26, "sawtooth", .06, 0, 60); },
   go: () => { KIT.tone(2200, .25, "square", .03); KIT.tone(2400, .25, "square", .03, .06); },
   tick: () => KIT.tone(440, .08, "square", .035),
