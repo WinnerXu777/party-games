@@ -43,9 +43,6 @@ small.en{display:block;font:italic 400 13px/1.15 "Crimson Pro",serif;opacity:.8;
 .stepper{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .stepper b{font:800 30px "Noto Serif SC";min-width:1.4em;text-align:center}
 .stepper button{width:44px;padding:0;font-size:22px}
-.seat{display:flex;align-items:center;gap:10px;margin:8px 0}
-.seat input{flex:1;min-width:0;font:400 18px "Crimson Pro",serif;color:var(--ink);background:#1B1215;border:1px solid #8A5E52;border-radius:10px;padding:9px 12px;min-height:44px}
-.seat small{color:var(--mut);display:block;line-height:1.1}
 select{font:400 18px "Crimson Pro",serif;color:var(--ink);background:#1B1215;border:1px solid #8A5E52;border-radius:10px;padding:8px 10px;min-height:44px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
@@ -137,7 +134,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .join{display:flex;gap:10px;align-items:stretch;margin-top:12px}.join .fld{flex:1;min-width:0}
 .dot{width:10px;height:10px;border-radius:50%;background:#6b5a55;flex:none}.dot.on{background:#7BD389}
 .pl{flex:1;min-width:0}.pl small{color:var(--mut);display:block;line-height:1.1}
-.seat button{min-height:36px;padding:4px 12px;font-size:13px}
 .or{color:var(--mut);text-align:center;margin:10px 0 0;font-size:15px}
 
 /* ---- look refresh: lacquer panels, lantern glow, shoji wipe ---- */
@@ -213,6 +209,8 @@ body.reduced-motion .shoji{display:none}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../platform/config.js"></script>
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -236,7 +234,7 @@ const ASSET = "../../assets/games/manor/generated/";
 let AVAIL = new Set();
 let game = null;
 let ui = { mode: "setup", viewer: 0, gateFor: 0, gateNote: "", showReveal: false, zoom: innerWidth < 700 ? 1.8 : 1, center: true };
-let setup = { n: 4, names: ["", "", "", "", "", ""], dice: 1 };
+let setup = { dice: 1 };
 let nbs = [];
 let online = null;                 // {room, server, snap, live} while playing over the network
 let serverBase;                    // undefined = checking, null = no room server, string = base url
@@ -246,9 +244,10 @@ const PKEY = "party-games.manor.prefs.v1";
 let prefs = { sound: true, vibrate: true, reducedMotion: false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PKEY) || "{}")); } catch (e) {}
 function applyPrefs(save) { KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); if (save) try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} }
+PGMusic.join("manor", { prefs: [prefs, KIT.P], effects: ["gong"] });
 applyPrefs(false);
 const sfx = {
-  gong() { KIT.tone(98, 2.4, "sine", 0.2, 0, 92); KIT.tone(196, 1.7, "sine", 0.07); KIT.tone(147, 1.9, "triangle", 0.05); KIT.noise(0.12, 0.14, 280, 0, "lowpass"); KIT.buzz(30); },
+  gong() { PGMusic.sfx.gong(); KIT.buzz(30); },
   steps(n) { for (let i = 0; i < Math.min(n || 3, 5); i++) { KIT.noise(0.06, 0.12, 650, i * 0.2, "lowpass"); KIT.tone(78, 0.07, "sine", 0.07, i * 0.2); } },
   dice() { for (let i = 0; i < 5; i++) KIT.noise(0.03, 0.12, 1800 + i * 300, i * 0.06, "bandpass"); KIT.buzz(12); },
   bell() { KIT.tone(1318, 1.3, "sine", 0.08); KIT.tone(1975, 0.9, "sine", 0.035, 0.01); KIT.tone(2637, 0.5, "sine", 0.02, 0.02); KIT.buzz([20, 50, 20]); },
@@ -276,7 +275,7 @@ function shoji() {
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
 function settingsHtml() {
   const row = (k, label, on) => `<div class="setrow"><span>${label}</span><button type="button" data-pref="${k}" aria-pressed="${on}">${on ? "On" : "Off"}</button></div>`;
-  return row("sound", "Sound 声音", prefs.sound) + row("vibrate", "Vibration 振动", prefs.vibrate) + row("reducedMotion", "Reduce motion 减少动画", !!prefs.reducedMotion);
+  return row("sound", "Sound 声音", prefs.sound) + row("music", "Music 音乐", prefs.music) + row("vibrate", "Vibration 振动", prefs.vibrate) + row("reducedMotion", "Reduce motion 减少动画", !!prefs.reducedMotion);
 }
 function bindSettings(sheet) {
   sheet.querySelectorAll("[data-pref]").forEach(b => b.onclick = () => {
@@ -331,6 +330,10 @@ function render() {
   else if (ui.mode === "gate") app.innerHTML = renderGate();
   else if (ui.mode === "over") app.innerHTML = renderOver();
   else app.innerHTML = renderPlay();
+  const who = $("[data-crew]"); if (who) crew = PGCrew.picker(who, { min: 2, max: 6, seats: 4 });
+  /* the guqin: silent while the phone is handed over and while one player reads their own cards; low on the case file; tense once somebody has accused wrongly */
+  const pub = game && ui.mode !== "setup" ? game.view(null) : null;
+  PGMusic.scene({ quiet: !online && (ui.mode === "gate" || (ui.mode === "play" && !!pub.pending)), tense: !!pub && !pub.over && pub.players.some(p => p.eliminated), reveal: ui.mode === "over" && "over" });
   if (ui.mode === "play") {
     const bw = $("#bw");
     if (bw) { if (ui.center || !keep) centerOnPawn(); else { bw.scrollLeft = keep.l; bw.scrollTop = keep.t; } }
@@ -344,9 +347,8 @@ function render() {
   ui.rolled = false;
 }
 
+let crew = null;
 function renderSetup() {
-  const n = setup.n;
-  const seats = Array.from({ length: n }, (_, i) => { const s = D.SUSPECTS[i]; return `<div class="seat">${token(s.id, "face")}<label style="flex:1;display:block"><small>${esc(s.name)} ${esc(s.en)}</small><input data-name="${i}" maxlength="16" value="${esc(setup.names[i])}" placeholder="Detective ${i + 1}" autocomplete="off"></label></div>`; }).join("");
   const resume = saved && saved.save ? `<div class="card"><h2>A case is open</h2><p>Pick up where you left off.</p><div class="row" style="justify-content:flex-start"><button data-a="resume">Resume game</button><button class="ghost" data-a="discard">Discard it</button></div></div>` : "";
   const ext = art("manor_exterior.png");
   const head = `<div class="shead"><a class="back" href="../../">Games</a><button type="button" class="gear" data-a="settings" aria-label="Settings">${GEAR}</button></div>
@@ -360,8 +362,7 @@ function renderSetup() {
   return `<main class="setup">${head}
     <button type="button" class="ghost backpick" data-a="unpick">&lsaquo; Other ways to play</button>
     <div class="card"><h2>Pass the phone 同机轮流</h2>
-      <div class="stepper"><button class="ghost" data-a="less" aria-label="Fewer detectives" ${n <= 2 ? "disabled" : ""}>&minus;</button><b aria-live="polite">${n}</b><button class="ghost" data-a="more" aria-label="More detectives" ${n >= 6 ? "disabled" : ""}>+</button><span>detectives, one phone</span></div>
-      ${seats}
+      <div data-crew></div>
     </div>
     <div class="card"><h2>Movement</h2><label>Dice per turn <select data-dice><option value="1" ${setup.dice === 1 ? "selected" : ""}>One die (slower, more tunnels)</option><option value="2" ${setup.dice === 2 ? "selected" : ""}>Two dice (faster)</option></select></label></div>
     <div class="row" style="justify-content:flex-start"><button data-a="start" data-autofocus>Open the case</button><button class="ghost" data-a="help">How to play</button></div>
@@ -371,7 +372,7 @@ function renderSetup() {
 function renderGate() {
   const p = game.view(null).players[ui.gateFor], s = SUS(p.suspectId), a = art("portrait_" + s.id + ".png") || art("pawn_" + s.id + ".png");
   return `<main class="gate"><span class="lantern" aria-hidden="true" style="top:18px;right:22px"></span><div class="big" style="background:${s.color};color:${darkInk(s.color) ? "#2A1215" : "#fff"}">${a ? `<img src="${a}" alt="">` : esc(s.glyph)}</div>
-    <p>Pass the phone to</p><h2>${esc(p.name)}</h2><p>${esc(s.name)} ${esc(s.en)}</p>${ui.gateNote ? `<p>${esc(ui.gateNote)}</p>` : ""}
+    <p>Pass the phone to</p><h2><pg-face i="${ui.gateFor}"></pg-face>${esc(p.name)}</h2><p>${esc(s.name)} ${esc(s.en)}</p>${ui.gateNote ? `<p>${esc(ui.gateNote)}</p>` : ""}
     <button data-a="go" data-autofocus>I'm ${esc(p.name)}, show my screen</button></main>`;
 }
 
@@ -388,7 +389,7 @@ function renderPlay() {
   const rooms = V.reachable.filter(d => d.kind === "room");
   const hand = V.hand.slice().sort((a, b) => ["suspect", "weapon", "room"].indexOf(a.type) - ["suspect", "weapon", "room"].indexOf(b.type));
   const inRoom = V.players[V.me].position.type === "room" ? V.players[V.me].position.roomId : null;
-  const reveal = V.reveal ? `<div class="banner" role="status"><b>${esc(V.players[V.reveal.by].name)} showed you</b><span>${esc(cardName(V.reveal.card.id))}</span></div>` : "";
+  const reveal = V.reveal ? `<div class="banner" role="status"><b><pg-face i="${V.reveal.by}"></pg-face>${esc(V.players[V.reveal.by].name)} showed you</b><span>${esc(cardName(V.reveal.card.id))}</span></div>` : "";
   const hintMove = V.phase === "move" && V.reachable.length ? `<p class="hint">Tap a glowing square on the board${rooms.length ? ", or choose a room:" : "."}</p>` : "";
   return `${topbar(V)}<main class="stage">
     <section class="boardcol"><div class="zoombar"><button class="ghost" data-a="zout" aria-label="Zoom out">&minus;</button><button class="ghost" data-a="zin" aria-label="Zoom in">+</button><button class="ghost" data-a="find">Find my pawn</button></div>
@@ -409,7 +410,7 @@ function renderPlay() {
       ${rooms.length ? `<div class="chips">${rooms.map(r => `<button data-move="${r.key}">Enter ${zhLine(ROM(r.roomId))} (${r.steps === 0 ? "here" : r.steps + (r.steps === 1 ? " step" : " steps")})</button>`).join("")}</div>` : ""}
       <h3 style="font-size:13px;letter-spacing:.1em;color:var(--mut);margin:14px 0 6px">YOUR CARDS (${hand.length})</h3>
       <div class="hand">${hand.map(c => cardEl(c)).join("")}</div>
-      <p class="hint">${inRoom ? "You are in the " + zhLine(ROM(inRoom)) + "." : "You are in the hallways."} Other detectives: ${V.players.filter(p => p.index !== V.me).map(p => esc(p.name) + (p.eliminated ? " (out)" : "") + (online && online.snap.players[p.index].bot ? " (computer)" : online && !online.snap.players[p.index].connected ? " (offline)" : "") + ", " + p.handSize + " cards").join("; ")}.</p>
+      <p class="hint">${inRoom ? "You are in the " + zhLine(ROM(inRoom)) + "." : "You are in the hallways."} Other detectives: ${V.players.filter(p => p.index !== V.me).map(p => `<pg-face i="${p.index}"></pg-face>` + esc(p.name) + (p.eliminated ? " (out)" : "") + (online && online.snap.players[p.index].bot ? " (computer)" : online && !online.snap.players[p.index].connected ? " (offline)" : "") + ", " + p.handSize + " cards").join("; ")}.</p>
     </section></main>`;
 }
 function overSeq() {
@@ -434,7 +435,7 @@ function renderOver() {
   const cards = [{ type: "suspect", id: sol.suspect, name: cardName(sol.suspect) }, { type: "weapon", id: sol.weapon, name: cardName(sol.weapon) }, { type: "room", id: sol.room, name: cardName(sol.room) }];
   return `<main class="setup"><a class="back" href="../../">Games</a>
     <div style="text-align:center;margin-top:14px"><span class="seal" id="seal">${w ? "结案" : "悬案"}</span></div>
-    <h1 style="font-size:clamp(30px,8vw,44px);text-align:center">${w ? esc(w) + " solved it" : "The culprit walks free"}</h1>
+    <h1 style="font-size:clamp(30px,8vw,44px);text-align:center">${w ? `<pg-face i="${V.winner}" mood="cheer"></pg-face>` + esc(w) + " solved it" : "The culprit walks free"}</h1>
     <p class="tag" style="text-align:center;margin-left:auto;margin-right:auto">${esc(V.message)}</p>
     <div class="card"><h2>The case file</h2><div class="cardfile" id="casefile">${cards.map(c => cardEl(c)).join("")}</div>
       <p style="text-align:center">It was <b>${esc(cardName(sol.suspect))}</b> with the <b>${esc(cardName(sol.weapon))}</b> in the <b>${esc(cardName(sol.room))}</b>.</p></div>
@@ -488,7 +489,7 @@ function centerOnPawn() {
 
 /* ---------- flow ---------- */
 function startGame() {
-  const n = setup.n, names = Array.from({ length: n }, (_, i) => (setup.names[i] || "").trim() || "Detective " + (i + 1));
+  const names = crew.players.map(p => p.name), n = names.length;
   game = PG.createLocal(E, { players: n, names, options: { dice: setup.dice } });
   nbs = Array.from({ length: n }, () => ({}));
   toGate(0, "");
@@ -578,7 +579,7 @@ function helpDialog() {
 }
 function revealDialog(V) {
   const nb = nbOf(ui.viewer); if (!nb[V.reveal.card.id]) nb[V.reveal.card.id] = "x";
-  openModal(`<div class="result"><h2>${esc(V.players[V.reveal.by].name)} showed you</h2><div class="cardfile">${cardEl(V.reveal.card)}</div><p>That card is not in the case file. Your notebook has been updated.</p><div class="row" style="justify-content:center"><button data-a="close">Got it</button></div></div>`, s => { $("[data-a=close]", s).onclick = closeModal; });
+  openModal(`<div class="result"><h2><pg-face i="${V.reveal.by}"></pg-face>${esc(V.players[V.reveal.by].name)} showed you</h2><div class="cardfile">${cardEl(V.reveal.card)}</div><p>That card is not in the case file. Your notebook has been updated.</p><div class="row" style="justify-content:center"><button data-a="close">Got it</button></div></div>`, s => { $("[data-a=close]", s).onclick = closeModal; });
   persist();
 }
 
@@ -598,7 +599,7 @@ function onlineWaiting(V) {
   if (w === V.me) return V.pending || V.phase !== "start" ? "" : '<p class="hint"><b>Your turn.</b></p>';
   const S = online.snap, who = S.players[w], off = !who.connected;
   const last = V.log.length ? `<br><small class="en">${esc(V.log[V.log.length - 1])}</small>` : "";
-  return `<p class="hint">Waiting for <b>${esc(who.name)}</b>${off ? " (offline)" : ""}…${last}</p>` +
+  return `<p class="hint">Waiting for <pg-face i="${w}"></pg-face><b>${esc(who.name)}</b>${off ? " (offline)" : ""}…${last}</p>` +
     (off && S.you === S.host ? `<div class="row" style="margin:0 0 10px"><button class="ghost" data-a="skip">Skip ${esc(who.name)} now</button></div>` : "");
 }
 function goLobby(code) { if (online) online.room.close(); location.replace(LOBBY + "?room=" + encodeURIComponent(code)); }
@@ -606,6 +607,8 @@ function attach(room, server, keepNbs) {
   online = { room, server, snap: null, live: true };
   game = { view: () => online.room.view(), get config() { return { options: online.snap.options || {} }; }, get names() { return online.snap.players.map(p => p.name); }, isOver: () => online.snap.status === "over" };
   nbs = keepNbs || [];
+  const seat = () => PGCrew.seat(PGCrew.forRoom(room.snapshot.players));
+  seat(); PGMusic.room({ room }); room.subscribe(seat);
   room.subscribe(onSnap);
   room.onConnection(v => { if (online && online.room === room) { online.live = v; if (ui.mode === "play") render(); } });
   room.onClose(msg => { if (online && online.room === room) { toast(msg); dropRoom(); } });
@@ -614,6 +617,7 @@ function attach(room, server, keepNbs) {
 }
 function dropRoom() {
   if (online) online.room.close();
+  PGMusic.room(null);
   online = null; game = null; nbs = []; ui.mode = "setup"; ui.hold = false; ui.busy = ""; setup.joinCode = "";
   PG.clearSession(); try { localStorage.removeItem(RKEY); history.replaceState(null, "", location.pathname); } catch (e) {}
   closeModal(); render(); window.scrollTo(0, 0);
@@ -676,8 +680,6 @@ document.addEventListener("click", e => {
   const cd = e.target.closest("[data-card]"); if (cd && ui.mode === "play") return act({ type: "disprove", card: cd.dataset.card });
   const a = e.target.closest("[data-a]"); if (!a || $("#modal").contains(a)) return;
   switch (a.dataset.a) {
-    case "less": setup.n = Math.max(2, setup.n - 1); render(); break;
-    case "more": setup.n = Math.min(6, setup.n + 1); render(); break;
     case "start": persist(); sfx.gong(); startGame(); break;
     case "pick-local": ui.pick = "local"; sfx.tap(); render(); window.scrollTo(0, 0); break;
     case "unpick": ui.pick = ""; render(); window.scrollTo(0, 0); break;
@@ -704,9 +706,6 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("rect[data-move]")) { e.preventDefault(); act({ type: "move", to: e.target.dataset.move }); } });
-document.addEventListener("input", e => {
-  if (e.target.dataset.name != null) setup.names[+e.target.dataset.name] = e.target.value;
-});
 document.addEventListener("change", e => { if (e.target.matches("[data-dice]")) setup.dice = +e.target.value; });
 
 loadArt().then(render);

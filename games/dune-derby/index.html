@@ -34,9 +34,7 @@
   .parade .pc{width:62px; height:38px; display:grid; place-items:center}
   .parade .pc svg,.parade .pc img{width:100%; height:auto}
   .parade .sep{width:100%; height:0}
-  .stepper{display:flex; align-items:center; gap:14px; background:var(--card); border-radius:999px; padding:6px}
-  .stepper button{width:44px; height:44px; border-radius:50%; border:0; background:var(--card2); font-size:24px; font-weight:800}
-  .stepper b{min-width:150px; font-size:18px}
+  .who{width:min(100%,420px); background:var(--card); border-radius:18px; padding:12px}
   .btn{border:0; border-radius:16px; padding:14px 22px; font-weight:800; font-size:17px; background:var(--card2); color:var(--cream)}
   .btn:hover{filter:brightness(1.15)}
   .btn:disabled{opacity:.45; cursor:default; filter:none}
@@ -105,6 +103,7 @@
   .tilemark .tm:has(img){background:none; box-shadow:none}
   .tilemark b{position:absolute; bottom:calc(var(--s)*-.04); font:400 calc(var(--s)*.17) "Lilita One"; background:rgba(43,26,18,.9); border-radius:8px; padding:0 6px}
   .tilemark.oasis b{color:#9df3a8}.tilemark.sand b{color:#ffb4a0}
+  .tilemark i pg-face{--pgf:100%; margin:0}
   .tilemark i{position:absolute; top:calc(var(--s)*.02); right:calc(var(--s)*.1); font-style:normal; font-size:calc(var(--s)*.15); background:#fff; color:#2b1a12; border-radius:50%; width:calc(var(--s)*.26); height:calc(var(--s)*.26); display:grid; place-items:center}
 
   .bigdie{position:absolute; left:50%; top:50%; width:calc(var(--s)*1.5); height:calc(var(--s)*1.5); margin:calc(var(--s)*-.75) 0 0 calc(var(--s)*-.75); border-radius:calc(var(--s)*.34); display:grid; place-items:center; color:#fff; font:400 calc(var(--s)*.95) "Lilita One"; text-shadow:0 3px 0 rgba(0,0,0,.35); box-shadow:0 10px 0 rgba(0,0,0,.25), inset 0 0 0 5px rgba(255,255,255,.55); z-index:100; animation:diepop .6s cubic-bezier(.2,1.4,.4,1) both}
@@ -125,7 +124,8 @@
   .pl{flex:none; min-width:96px; background:var(--card); border-radius:14px; padding:8px 10px; border:2px solid transparent; position:relative}
   .pl.on{border-color:var(--gold); background:var(--card2)}
   .pl .top{display:flex; align-items:center; gap:6px; font-weight:800; font-size:14px}
-  .pl .sym{width:22px; height:22px; border-radius:50%; background:#fff; color:#2b1a12; display:grid; place-items:center; font-size:12px}
+  .pl .top pg-face{--pgf:24px}
+  .pl .nm{max-width:92px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .pl .coin{margin-top:2px; font:400 18px "Lilita One"; color:var(--gold)}
   .pl .chips{display:flex; gap:4px; margin-top:4px; min-height:16px; flex-wrap:wrap}
   .pl .chips i{font:800 11px Nunito; font-style:normal; border-radius:5px; padding:1px 6px; color:#fff}
@@ -133,7 +133,7 @@
 
   .actions{padding:4px 12px 14px; display:flex; flex-direction:column; gap:10px; margin-top:auto; position:relative}
   .turn{display:flex; align-items:center; gap:8px; font:400 20px "Lilita One"}
-  .turn .sym{width:28px; height:28px; border-radius:50%; background:#fff; color:#2b1a12; display:grid; place-items:center; font-size:15px; font-family:Nunito; font-weight:800}
+  .turn pg-face{--pgf:30px}
   .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
   .grid3 .btn{padding:10px 4px; font-size:14.5px; line-height:1.15}
   .grid3 .btn small{display:block; font-weight:700; font-size:10.5px; opacity:.8; margin-top:3px}
@@ -262,7 +262,7 @@
     <div class="parade" id="parade"></div>
     <p class="tag">Five camels race round the loop. Two rogue camels run the wrong way. Bet, trap, and pass the phone.</p>
     <a class="linkish" id="roomLink" href="../../lobby/" style="display:block;text-align:center;margin:0 auto 12px">Friends on their own phones? Make a room</a>
-    <div class="stepper"><button id="minus" aria-label="Fewer players">−</button><b id="pcount">3 players</b><button id="plus" aria-label="More players">+</button></div>
+    <div class="who" id="who"></div>
     <button class="btn primary wide" id="start">Start the race</button>
     <button class="btn wide" id="demo">Watch a demo race</button>
     <button class="linkish" id="howSetup">How to play</button>
@@ -290,6 +290,8 @@
 
 <script src="../../platform/config.js"></script>
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -307,13 +309,13 @@ const ASSET_BASE = "../../assets/generated/";
   const RING = [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]];
   const HEAD = [0,0,0,0,0, 90,90,90, 180,180,180,180,180, 270,270,270];      // direction of travel (degrees) on spaces 1..16
   const ARROW = {0: "➤", 90: "➤", 180: "➤", 270: "➤"};
-  const SYM = ["★", "♦", "♣", "♠", "●", "▲"];
+  const face = i => `<pg-face i="${i}"></pg-face>`;        // the player's animal (platform/crew.js)
   const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const T = ms => RM ? 1 : ms;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const $ = s => document.querySelector(s);
 
-  let G = null, busy = false, demo = false, nPlayers = 3, placing = null, AVAIL = new Set(), S = 60;
+  let G = null, busy = false, demo = false, crew = null, placing = null, AVAIL = new Set(), S = 60;
   const PG = window.PartyGames, LOBBY = "../../lobby/";
   let online = null;                       // { room, live, q: [{view, events, first}], draining } while playing in a room
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -323,15 +325,16 @@ const ASSET_BASE = "../../assets/generated/";
   const SAVE = "dd-save-v1";
   let rolled = {};                          // die -> value rolled this leg (shown on the sand dice)
   KIT.load("dd");
+  PGMusic.join("derby", { prefs: [KIT.P], effects: ["win", "coin"] });
   $("#setBtn").innerHTML = KIT.GEAR;
-  KIT.settings($("#setBtn"));
+  KIT.settings($("#setBtn")); PGMusic.addRow($(".kit-card"));
   if (RM) document.body.classList.add("rm");
   const sfx = {
     hoof(i) { KIT.noise(.05, .07, 180 + (i % 2) * 60, 0, "lowpass"); KIT.tone(70 + (i % 2) * 12, .06, "sine", .08); },
     grunt() { KIT.tone(110, .32, "sawtooth", .045, 0, 70); KIT.noise(.25, .025, 400, 0, "bandpass"); },
     rattle() { for (let k = 0; k < 6; k++) KIT.noise(.035, .07, 2200 + (k % 3) * 600, k * .055, "bandpass"); KIT.tone(160, .08, "square", .03, .34); },
-    coin(d = 0) { KIT.tone(1320, .07, "triangle", .06, d); KIT.tone(1760, .12, "triangle", .05, d + .06); },
-    fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, k) => KIT.tone(f, k > 3 ? .3 : .16, "square", .05, k * .13)); },
+    coin(d = 0) { PGMusic.after(d, "coin"); },
+    fanfare() { PGMusic.sfx.win(); },
     tile() { KIT.tone(392, .1, "triangle", .06); KIT.tone(523, .14, "triangle", .06, .08); }
   };
   function saveLocal() {
@@ -571,7 +574,7 @@ const ASSET_BASE = "../../assets/generated/";
     if (ev.final && !ev.results.length) return Promise.resolve();
     if (demo) { toast(`Leg ${ev.leg} complete`, 1200); return sleep(T(900)); }
     const rows = ev.results.length
-      ? ev.results.map(r => `<tr><td>${SYM[r.player]} ${nm(r.player)} · ${CAMELS[r.camel].name} (${r.value})</td><td class="${r.delta > 0 ? "pos" : "neg"}">${r.delta > 0 ? "+" : ""}${r.delta}</td></tr>`).join("")
+      ? ev.results.map(r => `<tr><td>${face(r.player)} ${nm(r.player)} · ${CAMELS[r.camel].name} (${r.value})</td><td class="${r.delta > 0 ? "pos" : "neg"}">${r.delta > 0 ? "+" : ""}${r.delta}</td></tr>`).join("")
       : `<tr><td>Nobody placed a leg bet this leg.</td><td></td></tr>`;
     KIT.buzz([20, 40, 20]);
     [659, 784, 988].forEach((f, k) => KIT.tone(f, .18, "triangle", .06, k * .12));
@@ -591,15 +594,15 @@ const ASSET_BASE = "../../assets/generated/";
     }
     const order = ev.coins.map((c, i) => ({i, c})).sort((a, b) => b.c - a.c), best = order[0].c;
     const bets = ev.bets.length
-      ? ev.bets.map(b => `<tr><td>${SYM[b.player]} ${nm(b.player)} · ${b.kind === "winner" ? "Winner" : "Last"}: ${CAMELS[b.camel].name}</td><td class="${b.delta > 0 ? "pos" : "neg"}">${b.delta > 0 ? "+" : ""}${b.delta}</td></tr>`).join("")
+      ? ev.bets.map(b => `<tr><td>${face(b.player)} ${nm(b.player)} · ${b.kind === "winner" ? "Winner" : "Last"}: ${CAMELS[b.camel].name}</td><td class="${b.delta > 0 ? "pos" : "neg"}">${b.delta > 0 ? "+" : ""}${b.delta}</td></tr>`).join("")
       : `<tr><td>No secret bets were placed.</td><td></td></tr>`;
-    const stand = order.map((o, k) => `<tr><td>${o.c === best ? "🏆" : k + 1 + "."} ${SYM[o.i]} ${nm(o.i)}</td><td>🪙 ${o.c}</td></tr>`).join("");
+    const stand = order.map((o, k) => `<tr><td>${o.c === best ? "🏆" : k + 1 + "."} ${face(o.i)} ${nm(o.i)}</td><td>🪙 ${o.c}</td></tr>`).join("");
     const s = scrim(`<p class="winner disp">🏁 ${CAMELS[ev.winner].name} wins!</p><p class="sub">${CAMELS[ev.loser].name} finished last.</p>${rankRow(ev.ranking)}
       <h2 style="font-size:19px">Secret bets revealed</h2><table class="res">${bets}</table>
       <h2 style="font-size:19px">Final coins</h2><table class="res">${stand}</table>
       ${online ? endButtons() : `<button class="btn primary wide" style="max-width:none" id="again">Play again</button><button class="btn wide" style="max-width:none;margin-top:8px" id="home">Back to start</button>`}`);
     if (online) return wireEnd(s);
-    s.querySelector("#again").onclick = () => { s.remove(); startGame(G.n); }; s.querySelector("#home").onclick = () => { s.remove(); toSetup(); };
+    s.querySelector("#again").onclick = () => { s.remove(); startGame(G.names); }; s.querySelector("#home").onclick = () => { s.remove(); toSetup(); };
   }
   /* room: after the race the host takes everyone back to the lobby; the others wait and may leave */
   function amHost() { return online && online.room.snapshot && online.room.snapshot.host === online.room.me; }
@@ -645,7 +648,7 @@ const ASSET_BASE = "../../assets/generated/";
       const [c, r] = RING[t.cell - 1], m = document.createElement("div");
       m.className = "tilemark " + (t.side > 0 ? "oasis" : "sand"); m.style.left = `calc(var(--s)*${c})`; m.style.top = `calc(var(--s)*${r})`;
       const art = t.side > 0 ? "tiles/oasis.png" : "tiles/quicksand.png";
-      m.innerHTML = `<div class="tm">${has(art) ? `<img alt="" src="${url(art)}">` : (t.side > 0 ? "🌴" : "🌀")}</div><b>${t.side > 0 ? "+1" : "−1"}</b><i>${SYM[owner]}</i>`;
+      m.innerHTML = `<div class="tm">${has(art) ? `<img alt="" src="${url(art)}">` : (t.side > 0 ? "🌴" : "🌀")}</div><b>${t.side > 0 ? "+1" : "−1"}</b><i>${face(owner)}</i>`;
       L.appendChild(m);
     });
   }
@@ -655,7 +658,7 @@ const ASSET_BASE = "../../assets/generated/";
       const tile = G.tiles[i] ? `<em>${G.tiles[i].side > 0 ? "🌴" : "🌀"}@${G.tiles[i].cell}</em>` : "";
       const secret = G.winnerBets.filter(b => b.p === i).length + G.loserBets.filter(b => b.p === i).length;
       const sec = Array.from({length: Math.min(secret, 6)}, () => `<i class="secret" title="Secret race bet">?</i>`).join("");
-      return `<div class="pl ${i === G.turn && !G.over ? "on" : ""}" data-i="${i}"><div class="top"><span class="sym">${SYM[i]}</span>${online ? nm(i) + (i === online.room.me ? " (you)" : "") : "P" + (i + 1)}</div><div class="coin">🪙 ${c}</div><div class="chips">${chips}${sec}${tile}</div></div>`;
+      return `<div class="pl ${i === G.turn && !G.over ? "on" : ""}" data-i="${i}"><div class="top">${face(i)}<span class="nm">${nm(i)}${online && i === online.room.me ? " (you)" : ""}</span></div><div class="coin">🪙 ${c}</div><div class="chips">${chips}${sec}${tile}</div></div>`;
     }).join("");
     const on = $(".pl.on"); if (on) on.scrollIntoView({inline: "nearest", block: "nearest"});
   }
@@ -670,13 +673,13 @@ const ASSET_BASE = "../../assets/generated/";
     const peekBtn = `<div class="peek"><button class="btn" id="peekBtn" style="width:100%;padding:10px">👁 Hold to peek at my secret bets</button></div>`;
     if (!mine) {
       const sp = online.room.snapshot && online.room.snapshot.players[p], away = sp && !sp.bot && !sp.connected;
-      a.innerHTML = `${warn}<div class="turn"><span class="sym">${SYM[p]}</span> Waiting for ${nm(p)}${sp && sp.bot ? " (computer)" : away ? " (offline)" : ""}… <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
+      a.innerHTML = `${warn}<div class="turn">${face(p)} Waiting for ${nm(p)}${sp && sp.bot ? " (computer)" : away ? " (offline)" : ""}… <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
         ${away && amHost() ? `<button class="btn" id="skipBtn">Skip ${nm(p)}</button>` : ""}${peekBtn}`;
       const sk = $("#skipBtn"); if (sk) sk.onclick = () => online.room.skip().catch(e => toast(e.message));
       wirePeek(p); return;
     }
     a.innerHTML = `${warn}
-      <div class="turn"><span class="sym">${SYM[p]}</span> ${online ? "Your turn" : nm(p) + "'s turn"} <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
+      <div class="turn">${face(p)} ${online ? "Your turn" : nm(p) + "'s turn"} <span style="margin-left:auto;color:var(--gold)">🪙 ${G.coins[p]}</span></div>
       <button class="btn primary" id="rollBtn" ${d}><svg class="pyrbtn" viewBox="0 0 30 26"><path d="M15 2 L28 24 H2Z" fill="#f2b35d" stroke="#8a4a14" stroke-width="2" stroke-linejoin="round"/><path d="M15 2 L15 24" stroke="#8a4a14" stroke-width="1.5"/></svg>Roll the pyramid <small style="margin:0">+1 🪙</small></button>
       <div class="grid3">
         <button class="btn" id="legBtn" ${d}>Leg bet<small>who leads now</small></button>
@@ -715,14 +718,17 @@ const ASSET_BASE = "../../assets/generated/";
       el.animate([{transform: `translateX(${dx}px)`}, {transform: "none"}], {duration: 420, easing: "cubic-bezier(.3,1.3,.5,1)"});
     });
   }
-  function refresh() { layout(G.cells); renderTiles(); renderPlayers(); renderActions(); renderDice(); renderStandings(); saveLocal(); }
+  /* the caravan tune: tense on the last stretch, low while the end of the race is shown, quiet while someone picks a secret race bet */
+  const music = () => PGMusic.scene({quiet: !online && !!$(".scrim .seg [data-k]"), tense: !!G && !G.over && G.cells.some((st, c) => c >= 13 && st.some(cam => cam < RACERS)), reveal: !!G && G.over && "end"});
+  new MutationObserver(music).observe(document.body, {childList: true});       // the bet sheets are added to and taken from the body
+  function refresh() { music(); layout(G.cells); renderTiles(); renderPlayers(); renderActions(); renderDice(); renderStandings(); saveLocal(); }
 
   async function perform(fn) {
     if (busy || G.over) return;
     busy = true; closeScrims(); renderActions();
     try { const r = fn(G); await play(r.events); G = r.g; } catch (e) { toast(e.message); }
     busy = false; refresh();
-    if (!G.over && !demo) { const p = G.turn; setTimeout(() => toast(`Pass the phone to ${SYM[p]} ${nm(p)}`, 1300), 200); }
+    if (!G.over && !demo) { const p = G.turn; setTimeout(() => toast(`Pass the phone to ${nm(p)}`, 1300), 200); }
   }
   /* one entry point for every move: pass-the-phone runs the rules here, a room sends it to the server and the answer comes back as a snapshot */
   function go(a) {
@@ -785,9 +791,9 @@ const ASSET_BASE = "../../assets/generated/";
   /* ---------- flow ---------- */
   function showGameScreen() { $("#setup").classList.add("hidden"); $("#game").classList.remove("hidden"); }
   function toSetup() { try { if (!online) localStorage.setItem(SAVE, ""); } catch (e) {} demo = false; busy = false; closeScrims(); endPlacing(); $("#game").classList.add("hidden"); $("#setup").classList.remove("hidden"); }
-  function startGame(n) {
-    demo = false; busy = false; closeScrims(); nPlayers = n;
-    G = Engine.newGame(n); rolled = {}; showGameScreen(); buildBoard();
+  function startGame(names) {
+    demo = false; busy = false; closeScrims();
+    G = Engine.newGame(names.length); G.names = names; PGCrew.seat(names); rolled = {}; showGameScreen(); buildBoard();
     refresh();
     CAMELS.forEach((_, i) => {          // camels drop onto the track one by one
       const e = camEls[i];
@@ -809,9 +815,8 @@ const ASSET_BASE = "../../assets/generated/";
   /* ---------- setup screen ---------- */
   function paintParade() { $("#parade").innerHTML = CAMELS.map((_, i) => `<div class="pc">${camelInner(i)}</div>`).join(""); }
   paintParade();
-  const setN = n => { nPlayers = Math.max(2, Math.min(6, n)); $("#pcount").textContent = nPlayers + " players"; };
-  $("#minus").onclick = () => setN(nPlayers - 1); $("#plus").onclick = () => setN(nPlayers + 1);
-  $("#start").onclick = () => startGame(nPlayers); $("#demo").onclick = startDemo;
+  crew = PGCrew.picker($("#who"), { min: 2, max: 6, seats: 3 });
+  $("#start").onclick = () => startGame(crew.players.map(p => p.name)); $("#demo").onclick = startDemo;
   $("#howSetup").onclick = openHow; $("#helpBtn").onclick = openHow;
   $("#quitBtn").onclick = () => { if (online) return confirmLeave(); const s = scrim(`<h2>Leave this race?</h2><p class="note">The current race will be lost.</p><button class="btn primary wide" style="max-width:none" id="yes">Leave</button><button class="btn wide" style="max-width:none;margin-top:8px" id="no">Keep racing</button>`); s.querySelector("#yes").onclick = toSetup; s.querySelector("#no").onclick = () => s.remove(); };
   window.addEventListener("resize", () => { if (!G || $("#game").classList.contains("hidden")) return; sizeBoard(); layout(G.cells); });
@@ -862,6 +867,8 @@ const ASSET_BASE = "../../assets/generated/";
     online = {room, live: true, q: [], draining: false};
     room.onConnection(v => { if (online && online.room === room) { online.live = v; if (G && !online.draining) renderActions(); } });
     room.onClose(msg => { if (online && online.room === room) { toast(msg || "The room closed."); PG.clearSession(); online = null; setTimeout(() => location.replace(LOBBY), 1200); } });
+    const seat = () => PGCrew.seat(PGCrew.forRoom(room.snapshot.players));
+    seat(); PGMusic.room({room}); room.subscribe(seat);
     room.subscribe(onSnap);
     onSnap(room.snapshot, [], true);
   }
@@ -871,7 +878,7 @@ const ASSET_BASE = "../../assets/generated/";
   if (!new URLSearchParams(location.search).get("room")) {
     try {
       const sv = JSON.parse(localStorage.getItem(SAVE) || "null");
-      if (sv && sv.G && !sv.G.over) { G = sv.G; rolled = sv.rolled || {}; nPlayers = G.n; showGameScreen(); buildBoard(); refresh(); }
+      if (sv && sv.G && !sv.G.over) { G = sv.G; rolled = sv.rolled || {}; if (G.names) PGCrew.seat(G.names); showGameScreen(); buildBoard(); refresh(); }
     } catch (e) {}
   }
 

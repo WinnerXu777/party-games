@@ -194,6 +194,7 @@
   <div class="keys">Pick a card, an operator, then another card. Keys: <kbd>1</kbd> to <kbd>4</kbd> pick a card, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> operators, <kbd>Backspace</kbd> undo, <kbd>Enter</kbd> new puzzle</div>
 </main>
 
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (() => {
@@ -257,8 +258,9 @@
 
   // ---------- sound: pencil and paper ----------
   KIT.load('calc24');
+  PGMusic.join('c24', { prefs: [KIT.P] });
   $('btnSettings').innerHTML = KIT.GEAR;
-  KIT.settings($('btnSettings'));
+  KIT.settings($('btnSettings')); PGMusic.addRow(document.querySelector('.kit-card'));
   const scratch = (d = 0) => KIT.noise(.06, .05, 3200, d, 'bandpass');
   const paper = () => { KIT.noise(.22, .06, 700, 0, 'bandpass', 2400); };
   const crumple = () => { for (let i = 0; i < 4; i++) KIT.noise(.05, .06, 1500 + i * 500, i * .05, 'bandpass'); };
