@@ -565,7 +565,7 @@ h1 .en, h2 .en { display: inline; font-size: 13px; margin-left: 6px; font-weight
 
 /* gate, over */
 .gate-panel { min-height: calc(100dvh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.gate-lan { margin-bottom: 8px; }
+.gate-lan { margin-bottom: 8px; display: flex; justify-content: center; }
 .gate-lan .lan-svg { transform-origin: 50% 0; animation: sway 3s ease-in-out infinite alternate; }
 .winner-lan { display: flex; justify-content: center; margin: -4px 0 6px; }
 .winner-lan .lan-svg { transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite alternate; filter: drop-shadow(0 0 16px rgba(255, 170, 70, .9)); }
@@ -590,7 +590,60 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   transition-duration: 0.01ms !important;
 }
 body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-motion .flame-in, body.reduced-motion .timer-lantern svg { animation: none !important; }
-.feed-fold summary { min-height: 32px; cursor: pointer; }
+
+/* ===== one screen: the board takes what the rows around it leave (fitBoard), the buttons are pinned ===== */
+:root { --pg-act-bg: linear-gradient(transparent, rgba(46, 24, 52, .94) 36%); --fin-accent: #D7263D; --fin-on-accent: #FFFDF7; --fin-block: #FFF1D2; --fin-on-block: #3B1F1A; --fin-card: #FFF7DF; --fin-line: rgba(140, 94, 31, .5); --fin-paper: #FFE9B0; }
+body .pg-act { bottom: var(--kb, 0px); }                     /* --kb: the keyboard's height */
+.over-panel { color: var(--ink); }
+body.draw-open .topbar, body.draw-open .garland { display: none; }
+body.draw-open .wrap { padding: 8px 10px 0; }
+.draw-page { display: flex; flex-direction: column; gap: 6px; }
+.draw-page > * { margin: 0 auto !important; width: 100%; }
+.draw-page .turn-ribbon { padding: 4px 10px; border-width: 2px; min-height: 58px; }
+.draw-page .turn-ribbon .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.draw-page .brush { font-size: 28px; line-height: 1.15; color: var(--red-deep); }
+.draw-page .brush.long { font-size: 21px; }
+.draw-page .hint-slots { flex-wrap: nowrap !important; margin-top: 2px !important; }
+.draw-page .char-slot { width: 32px !important; height: 32px !important; font-size: 19px !important; border-radius: 8px; }
+.draw-page .timer-lantern svg { width: 36px; height: 47px; }
+.draw-page .board-frame { width: 200px; padding: 6px; }
+.draw-page .tool-tray { border-top: 2px solid #3E270D; border-radius: 12px; padding: 0 4px; }
+.draw-page .view-row { padding: 4px 6px !important; }
+.ticker { min-height: 34px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 247, 223, .94); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.ticker > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticker.correct { background: #D9F3EF; color: var(--jade-deep); font-weight: 700; }
+.ticker.close { background: #FFE9AE; }
+.ticker.nudge { animation: nudge .35s ease-out; }
+@keyframes nudge { 30% { transform: translateX(-5px); } 65% { transform: translateX(4px); } }
+.ticker .left { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--ink-dim); }
+.pg-act.tools > button { min-height: 52px; }
+.pg-act button.tool { width: 52px; padding: 0; display: grid; place-items: center; background: #FFF1D2; color: var(--ink); border-color: var(--wood); }
+.pg-act button.tool i { display: block; border-radius: 50%; }
+.pg-act button.armed { background: var(--red); color: #fff; width: auto; padding: 0 10px; font-size: 14px; }
+.guess-row { display: flex; gap: 8px; flex: 1 1 100%; min-width: 0; }
+.guess-row input { flex: 1 1 0; width: 0; min-width: 0; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--wood); background: #FFFDF7; color: var(--ink); font-size: 17px; }
+.guess-row button { min-height: 52px; padding: 0 14px; white-space: nowrap; }
+.below { margin-top: 12px; }
+.feed-title { font-weight: 700; margin-bottom: 4px; }
+body.kb .draw-page .ticker, body.kb .below { display: none; }
+body.kb .draw-page .turn-ribbon { min-height: 0; }
+.word-log { width: 100%; border-collapse: collapse; font-size: 14px; }
+.word-log td { padding: 6px 4px; border-bottom: 1px solid rgba(59, 31, 26, .15); text-align: left; }
+.reveal-panel .board-frame { width: min(100%, 44dvh); }
+@media (max-height: 760px) {
+  body:not(:has(#btnStart)) .garland { display: none; }
+  body:not(:has(#btnStart)) .wrap { padding-top: 10px; }
+  .stall { margin-top: 28px; }
+  .choice-btn { padding: 9px 14px; }
+  .choice-word { font-size: 25px; }
+  .score-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .s-pill { white-space: nowrap; flex: 0 0 auto; }
+  .reveal-panel { padding: 10px; }
+  .reveal-panel .banner { margin: 0 auto 8px; }
+  .reveal-panel .banner .word { font-size: 34px; }
+  .reveal-panel .board-frame { width: min(100%, 31dvh); margin: 6px auto; }
+  .reveal-panel .feed-item { padding: 3px 10px; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -678,12 +731,14 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/seen.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js" onerror="window.__NO_WORDS=true"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -729,7 +784,6 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
     wrong_buzz: () => { tone(190, 0.12, "sawtooth", 0.06, 0); },
     hint_pop: () => { tone(520, 0.08, "sine", 0.07, 0); },
     turn_gong: () => { tone(240, 0.35, "triangle", 0.1, 0); tone(360, 0.3, "sine", 0.06, 0.04); },
-    win_drum: () => { [392, 523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.22, "triangle", 0.08, i * 0.09)); },
     firecracker: () => {
       for (let i = 0; i < 10; i++) {
         const d = i * 0.055 + Math.random() * 0.03;
@@ -781,7 +835,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       el.style.left = x + "px"; el.style.top = y + "px";
       document.body.appendChild(el);
       KIT.burst(x, y, ["#D7263D", "#B5172B", "#E8432F", "#F2C14E", "#D7263D"], { count: 80 });
-      setTimeout(() => el.remove(), still ? 1500 : 3100);
+      setTimeout(() => el.remove(), still ? 900 : 3100);
     }, 30);
   }
 
@@ -799,7 +853,6 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
   let localGuessSeat = null; // in pass-the-phone draw phase: null = drawer view, number = guesser view (hides secret word!)
   let penColor = PALETTE[0];
   let penWidth = SIZES[1].w;
-  let liveStroke = null;
 
   // Countdown clock per turnNo
   let clockTurnNo = null;
@@ -810,7 +863,6 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
   let sentTimeUp = false;
   let lastTickLeft = null;
   let revealShown = null;
-  let overShown = false;
   let lastScreen = null;
 
   const $app = document.getElementById("app");
@@ -851,7 +903,6 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       if (ev.type === "guessed") { if (ev.correct) { sfx.guess_ding(); floatLantern(ev.player); } else { sfx.wrong_buzz(); KIT.buzz(8); } }
       else if (ev.type === "hint") sfx.hint_pop();
       else if (ev.type === "turnOver") sfx.turn_gong();
-      else if (ev.type === "gameOver") sfx.win_drum();
     });
   }
 
@@ -970,33 +1021,141 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
     document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; render(); };
   }
 
-  let feedOpen = false;                       // the drawer may open the guess list; it stays as they left it
-  function drawStrokesOnCanvas(canvas, strokes, extraStroke) {
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, 1000, 1000);
-    ctx.fillStyle = "#FFFDF7";
-    ctx.fillRect(0, 0, 1000, 1000);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    const list = extraStroke ? strokes.concat([extraStroke]) : strokes;
-    list.forEach(st => {
-      if (!st || !st.points || !st.points.length) return;
-      ctx.strokeStyle = st.color || "#222222";
-      ctx.fillStyle = st.color || "#222222";
-      ctx.lineWidth = st.width || 8;
-      if (st.points.length === 1) {
-        ctx.beginPath();
-        ctx.arc(st.points[0][0], st.points[0][1], (st.width || 8) / 2, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(st.points[0][0], st.points[0][1]);
-        for (let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i][0], st.points[i][1]);
-        ctx.stroke();
+  /* ---- the board: lines are only ever added to, so the canvas gets the new points and nothing else ---- */
+  const PAPER = "#FFFDF7";
+  const boards = new WeakMap();
+  function boardOf(canvas) {
+    if (boards.has(canvas)) return boards.get(canvas);
+    const ctx = canvas.getContext("2d"), key = (l, i) => (l.id != null ? l.id : "n" + i) + l.color + l.width;
+    let drawn = [], goal = [], speed = 0, last = 0, carry = 0, running = false;
+    function wipe() { ctx.fillStyle = PAPER; ctx.fillRect(0, 0, 1000, 1000); ctx.lineCap = ctx.lineJoin = "round"; drawn = []; }
+    function part(l, from, to) {                                               // the points from..to of one line
+      const c = l.color === "#ffffff" ? PAPER : l.color || "#222222", q = l.points; ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = l.width || 8; ctx.beginPath();
+      if (from === 0) { ctx.arc(q[0][0], q[0][1], (l.width || 8) / 2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); }
+      if (to < 2) return;
+      ctx.moveTo(...q[Math.max(0, from - 1)]); for (let i = Math.max(1, from); i < to; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.stroke();
+    }
+    function advance(points) {                                                 // draws that many more points; false when nothing is left
+      for (let i = 0; i < goal.length; i++) {
+        const l = goal[i]; if (!drawn[i]) drawn[i] = { key: key(l, i), n: 0 };
+        const left = l.points.length - drawn[i].n; if (left <= 0) continue;
+        const k = Math.min(left, points); if (k <= 0) return true;
+        part(l, drawn[i].n, drawn[i].n + k); drawn[i].n += k; points -= k; if (k < left) return true;
       }
+      return false;
+    }
+    function step(now) {
+      if (!canvas.isConnected) { running = false; return; }
+      carry += speed * Math.min(100, now - last); last = now; const k = Math.floor(carry); carry -= k;
+      if (k ? advance(k) : true) requestAnimationFrame(step); else running = false;
+    }
+    wipe();
+    const b = { set(lines, ms) {
+      const fits = drawn.every((d, i) => lines[i] && key(lines[i], i) === d.key && lines[i].points.length >= d.n);
+      if (!fits) { wipe(); ms = 0; }
+      goal = lines; const left = lines.reduce((a, l, i) => a + l.points.length - (drawn[i] ? drawn[i].n : 0), 0);
+      if (!left) return;
+      if (!ms || KIT.reduced()) { advance(1e9); return; }
+      speed = left / ms; if (!running) { running = true; carry = 1; last = performance.now(); requestAnimationFrame(step); }
+    } };
+    boards.set(canvas, b); return b;
+  }
+  /* view().strokes as points; a line that did not change is not unpacked again */
+  const unpacked = new Map();
+  function linesOf(v) {
+    return (v.strokes || []).map((l, i) => {
+      if (l.points) return l;
+      const k = l.id != null ? l.id : i, had = unpacked.get(k); if (had && had.p === l.p && had.color === l.color) return had;
+      const x = { id: l.id, color: l.color, width: l.width, p: l.p, points: window.GameEngine.unpack(l.p) }; unpacked.set(k, x); return x;
     });
   }
+
+  /* ---- the drawer's own lines. They are the truth on this phone; the others get them in pieces, one message every 350 ms at most ---- */
+  const SEND_EVERY = 350, PIECE = 400;
+  const pen = { turn: null, lines: [], ops: [], next: 1, down: false, busy: false, lastSent: 0, timer: null };
+  function thin(pts, eps) {                                                    // drops the points that a straight line replaces
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]]; keep[0] = keep[pts.length - 1] = 1;
+    while (stack.length) {
+      const [a, b] = stack.pop(), dx = pts[b][0] - pts[a][0], dy = pts[b][1] - pts[a][1], len = Math.hypot(dx, dy); let far = 0, at = -1;
+      for (let i = a + 1; i < b; i++) { const px = pts[i][0] - pts[a][0], py = pts[i][1] - pts[a][1], d = len ? Math.abs(px * dy - py * dx) / len : Math.hypot(px, py); if (d > far) { far = d; at = i; } }
+      if (far > eps) { keep[at] = 1; stack.push([a, at], [at, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+  function penSync(v) {                                                        // a new turn, a reload, or nothing of ours on the way: take the server's drawing
+    const turn = v.turnNo + ":" + v.drawer;
+    if (pen.turn === turn && (pen.down || pen.busy || pen.ops.length || Date.now() - pen.lastSent < 1500)) return;
+    if (pen.turn !== turn) { pen.ops = []; pen.down = false; clearTimeout(pen.timer); pen.timer = null; }
+    pen.turn = turn; pen.next = Math.max(v.nextLine || 1, pen.next && pen.turn === turn ? pen.next : 1);
+    pen.lines = linesOf(v).map(l => ({ id: l.id, color: l.color, width: l.width, points: l.points, from: l.points.length, at: l.points.length }));
+  }
+  function penMessage() {                                                      // the next message: pieces of one or more lines, or one undo or clear
+    while (pen.ops.length && pen.ops[0].line && !fresh(pen.ops[0].line) && !(pen.down && pen.ops[0].line === pen.lines[pen.lines.length - 1])) pen.ops.shift();
+    const op = pen.ops[0]; if (!op) return null;
+    if (!op.line) return { action: op, done: () => { pen.ops.shift(); } };
+    const lines = [], marks = []; let room = 2400;
+    for (const { line } of pen.ops) {
+      if (!line || lines.length >= 30 || room <= 0) break;
+      const to = Math.min(line.points.length, line.from + Math.min(PIECE - 1, room)); if (to <= line.from) continue;
+      const start = Math.max(0, line.from - 1), part = thin(line.points.slice(start, to), 1.2), add = line.from ? part.slice(1) : part;
+      lines.push({ id: line.id, at: line.at, color: line.color, width: line.width, p: window.GameEngine.pack(add) }); marks.push([line, to, line.at + add.length]); room -= add.length;
+    }
+    return lines.length ? { action: { type: "stroke", lines }, done: () => marks.forEach(([l, from, at]) => { l.from = from; l.at = at; }) } : null;
+  }
+  const fresh = l => l.points.length > l.from;
+  function penSend() {                                                         // resolves when everything has arrived
+    clearTimeout(pen.timer); pen.timer = null; if (pen.busy || !game) return;
+    const m = penMessage(); if (!m) return;
+    const again = () => { if (pen.ops.length && !pen.timer) pen.timer = setTimeout(penSend, Math.max(0, SEND_EVERY - (Date.now() - pen.lastSent))); }, turn = pen.turn;
+    if (!inGameRoom()) {
+      const seat = game.view(null).drawer;
+      try { for (let x = m; x; x = penMessage()) { game.act(seat, x.action); x.done(); } saveLocal(); } catch (e) { pen.ops = []; showErr(e.message); penSync(game.view(seat)); }
+      return;
+    }
+    pen.busy = true; pen.lastSent = Date.now();
+    game.room.act(m.action).then(() => { pen.busy = false; if (turn !== pen.turn) return; m.done(); showErr(""); again(); }, e => {
+      pen.busy = false; if (turn !== pen.turn) return;
+      if (/reach the game server|said no|Too many|slow/i.test(e.message)) { pen.lastSent = Date.now() + 900; showErr(e.message); again(); return; }   // every message may be sent twice
+      pen.ops = []; pen.lastSent = 0; const v = game.view(); if (v.phase === "draw") { showErr(e.message); penSync(v); render(); }
+    });
+  }
+  async function penFinish(seat) {                                             // Finish: the last piece goes first
+    if (!inGameRoom()) { penSend(); doAct(seat, { type: "timeUp" }); return; }
+    clearTimeout(pen.timer); pen.timer = null; const turn = pen.turn;
+    for (let k = 0; k < 20 && turn === pen.turn && (pen.busy || pen.ops.length); k++) { if (!pen.busy) { const m = penMessage(); if (!m) break; pen.busy = true; try { await game.room.act(m.action); m.done(); } catch (e) { pen.ops = []; } pen.busy = false; } else await new Promise(r => setTimeout(r, 60)); }
+    if (turn !== pen.turn) return;
+    try { await game.room.act({ type: "timeUp" }); } catch (e) { showErr(e.message); const b = document.getElementById("btnEndTurn"); if (b) b.disabled = false; }
+  }
+  function penQueue(op) { pen.ops.push(op); if (!pen.timer && !pen.busy) pen.timer = setTimeout(penSend, inGameRoom() ? Math.max(0, SEND_EVERY - (Date.now() - pen.lastSent)) : 0); }
+  function penLine(point) {
+    if (pen.lines.length >= 150) { showErr("画板满了，请撤销或清除。The board is full. Undo or clear."); return false; }
+    const line = { id: pen.next++, color: penColor, width: penWidth, points: [point], from: 0, at: 0 };
+    pen.lines.push(line); return line;
+  }
+  function penUndo() {
+    const l = pen.lines.pop(); if (!l) return; pen.down = false;
+    const i = pen.ops.findIndex(o => o.line === l);
+    if (l.at === 0 && !pen.busy) { if (i >= 0) pen.ops.splice(i, 1); }          // nobody has seen it yet
+    else { if (i >= 0) pen.ops.splice(i, 1); penQueue({ type: "undo", id: l.id }); }
+  }
+  function penClear() { if (!pen.lines.length) return; pen.lines = []; pen.down = false; pen.ops = pen.ops.filter(o => !o.line); penQueue({ type: "clear" }); }
+
+  /* the board takes all the height that the other rows leave */
+  let refit = null;
+  function fitBoard() {
+    const page = $app.querySelector(".draw-page"), frame = page && page.querySelector(".board-frame"); if (!frame) { refit = null; return; }
+    refit = fitBoard; const row = $app.querySelector(".pg-act"), vv = window.visualViewport, high = vv ? Math.min(innerHeight, vv.height) : innerHeight;
+    frame.style.width = "40px"; const rest = page.getBoundingClientRect().bottom + scrollY - frame.offsetHeight, h = high - rest - (row ? row.offsetHeight : 8) - 4;
+    frame.style.width = Math.round(Math.max(140, Math.min(page.clientWidth, h))) + "px";
+  }
+  function keyboard() {                                                        // the guess row sits on top of the phone's keyboard
+    const vv = window.visualViewport, kb = vv && Math.abs(vv.scale - 1) < .05 ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0, open = kb > 120 && !!document.getElementById("guessInput");
+    document.documentElement.style.setProperty("--kb", open ? kb + "px" : "0px"); document.body.classList.toggle("kb", open); if (refit) refit();
+  }
+  addEventListener("resize", keyboard);
+  if (window.visualViewport) { visualViewport.addEventListener("resize", keyboard); visualViewport.addEventListener("scroll", keyboard); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (refit) refit(); });
 
   function renderSetup() {
     stopClock();
@@ -1083,7 +1242,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       ${v.scores.map((sc, i) => {
         const isD = i === v.drawer;
         const isS = v.solved && v.solved[i];
-        return `<span class="s-pill ${isD ? "drawer" : isS ? "solved" : ""}">${isD ? "🎨 " : isS ? "✓ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(v, i))} · ${sc}分</span>`;
+        return `<span class="s-pill ${isD ? "drawer" : isS ? "solved" : ""}">${isD ? "🎨 " : isS ? "✓ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(v, i))} · ${sc}</span>`;
       }).join("")}
     </div>`;
   }
@@ -1098,8 +1257,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       $app.innerHTML = renderScoreStrip(v) + `
         <div class="card-panel stall center" style="padding:28px 16px">
           <div class="gate-lan">${lanternSvg(44, false)}</div>
-          <h2 style="font-size:26px">等待 ${esc(pname(v, v.drawer))} 选词…</h2>
-          <p class="muted small">Waiting for ${esc(pname(v, v.drawer))} to choose a word…</p>
+          <h2 style="font-size:26px"><pg-face i="${v.drawer}"></pg-face> ${esc(pname(v, v.drawer))} 正在选词…</h2>
+          <p class="muted small">${esc(pname(v, v.drawer))} is choosing what to draw. The first correct guess earns the most: 5, 3, 2, 1.</p>
         </div>`;
       return;
     }
@@ -1125,88 +1284,24 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
     });
   }
 
+  /* The drawing screen is built once per turn and player. After that only what changed is redrawn, so a half-typed guess and a line in progress survive every update. */
+  let drawKey = null, rowKey = null, tickKey = null;
   function renderDraw(v) {
     $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 作画`;
-    const isDrawer = inGameRoom() ? (v.me === v.drawer) : (localGuessSeat == null);
+    const room = inGameRoom(), isDrawer = room || fixtureMode ? v.me === v.drawer : localGuessSeat == null, seat = isDrawer ? v.drawer : room || fixtureMode ? v.me : localGuessSeat;
     if (!fixtureMode) ensureClock(v);
-    const total = v.seconds || 90;
-    const elapsed = clockTurnNo === v.turnNo ? (Date.now() - clockStartMs) / 1000 : 0;
-    const left = Math.max(0, Math.ceil(total - elapsed));
-    const burn = Math.max(0, Math.min(1, (total - elapsed) / total));
-
-    const hintHtml = (v.hint || []).map(ch => `<div class="char-slot ${ch ? "" : "blank"}">${ch ? esc(ch) : "？"}</div>`).join("");
-
-    let localToggle = "";
-    if (!inGameRoom() && !fixtureMode) {
-      const guessers = v.names.map((_, i) => i).filter(i => i !== v.drawer && !(v.solved && v.solved[i]) && !(v.passed && v.passed[i]));
-      localToggle = `
-        <div class="card-panel view-row">
-          <div class="views" role="group" aria-label="同机模式切换视角 Pass-the-phone view">
-            <button class="${localGuessSeat == null ? "" : "ghost"} small" id="btnViewDrawer">🎨 ${esc(pname(v, v.drawer))}</button>
-            ${guessers.map(g => `<button class="${localGuessSeat === g ? "jade" : "ghost"} small" data-gseat="${g}">猜：${esc(pname(v, g))}</button>`).join("")}
-          </div>
-        </div>`;
-    }
-
-    const headerBanner = isDrawer
-      ? `<div>
-          <div class="small muted">题目 Secret Word (${esc(v.category || "")} · ${DIFF_ZH[v.difficulty] || ""})</div>
-          <div class="brush" style="font-size:30px;color:var(--red-deep)">${esc(v.word || "")}</div>
-        </div>`
-      : `<div>
-          <div class="small muted"><pg-face i="${v.drawer}"></pg-face>${esc(pname(v, v.drawer))} 正在画 · ${esc(v.category || "")} (${v.wordLength || 0} 字)</div>
-          <div class="hint-slots">${hintHtml}</div>
-        </div>`;
-
-    const hasStrokes = !!(v.strokes && v.strokes.length);
-    const drawerTools = isDrawer ? `
-      <div class="tool-tray">
-        <div class="palette" role="group" aria-label="画笔颜色 Brush colours">
-          ${PALETTE.map(c => `<button class="swatch ${penColor === c ? "active" : ""}" data-col="${c}" aria-pressed="${penColor === c}" aria-label="颜色 ${COLOR_NAMES[c] || c}"><i style="background:${c}"></i></button>`).join("")}
-        </div>
-        <div class="tool-row">
-          <div class="size-row">
-            ${SIZES.map(s => `<button class="ghost size-btn ${penWidth === s.w ? "active" : ""}" data-sz="${s.w}" aria-pressed="${penWidth === s.w}" aria-label="画笔大小 ${s.label} ${s.en}"><span style="width:${Math.min(22, s.w + 4)}px;height:${Math.min(22, s.w + 4)}px;border-radius:50%;display:block"></span></button>`).join("")}
-          </div>
-          <button class="ghost icon-tool" id="btnUndo" aria-label="撤销 Undo" title="撤销 Undo" ${hasStrokes ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 7A8.5 8.5 0 1 1 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-          <button class="ghost icon-tool" id="btnClear" aria-label="清空 Clear" title="清空 Clear" ${hasStrokes ? "" : "disabled"}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button class="jade finish" id="btnEndTurn">完成 <span class="en">Finish</span></button>
-        </div>
-      </div>` : "";
-
-    const activeGuesser = inGameRoom() ? v.me : localGuessSeat;
-    const alreadyDone = activeGuesser != null && ((v.solved && v.solved[activeGuesser]) || (v.passed && v.passed[activeGuesser]));
-    const guessBox = !isDrawer ? `
-      <div class="card-panel" style="padding:12px">
-        ${alreadyDone
-          ? `<div class="center" style="color:var(--jade-deep);font-weight:700">
-              ${v.solved && v.solved[activeGuesser] ? ("✓ 你猜对了！答案是「" + esc(v.word || "") + "」") : "已放弃本轮，等待其他人…"}
-              <span class="en">${v.solved && v.solved[activeGuesser] ? "Correct! Waiting for others…" : "Passed. Waiting for others…"}</span>
-            </div>`
-          : `<form class="guess-form" id="guessForm">
-              <input type="text" id="guessInput" autocomplete="off" maxlength="30" placeholder="输入中文猜词… Type Chinese guess" aria-label="输入猜词">
-              <button type="submit" class="jade" id="btnGuessSend">猜 <span class="en">Send</span></button>
-              <button type="button" class="ghost" id="btnPass">放弃 <span class="en">Pass</span></button>
-            </form>
-            <div class="small muted" style="margin-top:6px">剩余次数 Guesses left: ${v.guessesLeft != null ? v.guessesLeft : 8}</div>`}
-      </div>` : "";
-
-    const feedHtml = `
-      <details class="card-panel feed-fold" style="padding:12px" ${isDrawer && !feedOpen ? "" : "open"}>
-        <summary class="small muted" style="font-weight:700">猜词记录 Guess Feed (${(v.guesses || []).length})</summary>
-        <div class="feed">
-          ${!(v.guesses && v.guesses.length)
-            ? `<div class="small muted center" style="padding:8px">还没有猜词记录 · No guesses yet</div>`
-            : v.guesses.slice().reverse().map(g => {
-                if (g.correct) return `<div class="feed-item correct"><span>🎉 <pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))} 猜对了！</span><span class="small">Correct!</span></details>`;
-                return `<div class="feed-item ${g.close ? "close" : ""}"><span><strong><pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))}：</strong>${esc(g.text || "")}</span>${g.close ? `<span class="small" style="color:var(--red-deep);font-weight:800">很接近 Close!</span>` : ""}</div>`;
-              }).join("")}
-        </div>
-      </div>`;
-
-    $app.innerHTML = renderScoreStrip(v) + localToggle + `
+    if (isDrawer) penSync(v);
+    const key = [v.turnNo, v.drawer, seat, isDrawer, fixtureMode].join("|"), old = document.getElementById("drawCanvas");
+    if (drawKey !== key || !old) { drawKey = key; rowKey = tickKey = null; buildDraw(v, isDrawer, !room && !fixtureMode); }
+    patchDraw(v, isDrawer, seat); syncClock(v);
+  }
+  function buildDraw(v, isDrawer, local) {
+    const total = v.seconds || 90, elapsed = clockTurnNo === v.turnNo ? (Date.now() - clockStartMs) / 1000 : 0, left = Math.max(0, Math.ceil(total - elapsed)), burn = Math.max(0, Math.min(1, (total - elapsed) / total));
+    $app.innerHTML = `
+      <div class="draw-page">
+      ${local ? `<div class="card-panel view-row"><div class="views" id="views" role="group" aria-label="同机模式切换视角 Pass-the-phone view"></div></div>` : ""}
       <div class="turn-ribbon">
-        ${headerBanner}
+        <div id="ribbon"></div>
         <div class="timer-lantern${left <= 10 ? " low" : ""}" id="timerLantern" style="--burn:${burn.toFixed(3)}" role="timer" aria-label="剩余时间 ${left} 秒 · ${left} seconds left">
           <span class="timer-num" id="timerNum">${left}</span>
           <svg viewBox="0 0 52 68" aria-hidden="true" focusable="false">
@@ -1221,151 +1316,148 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
           </svg>
         </div>
       </div>
-      <div class="board-frame"${isDrawer ? ' style="border-radius:16px 16px 0 0;margin-bottom:0"' : ' style="margin-bottom:12px"'}>
-        <div class="board-inner">
-          <canvas id="drawCanvas" width="1000" height="1000" class="${isDrawer ? "" : "readonly"}" aria-label="${isDrawer ? "画板 Drawing board" : "画作 The drawing"}"></canvas>
-        </div>
+      <div class="board-frame"><div class="board-inner">
+        <canvas id="drawCanvas" width="1000" height="1000" class="${isDrawer ? "" : "readonly"}" aria-label="${isDrawer ? "画板 Drawing board" : "画作 The drawing"}"></canvas>
+      </div></div>
+      ${isDrawer ? `<div class="tool-tray"><div class="palette" role="group" aria-label="画笔颜色 Brush colours">
+        ${PALETTE.map(c => `<button class="swatch ${penColor === c ? "active" : ""}" data-col="${c}" aria-pressed="${penColor === c}" aria-label="颜色 ${COLOR_NAMES[c] || c}"><i style="background:${c}"></i></button>`).join("")}
+      </div></div>` : ""}
+      <div class="ticker" id="ticker"></div>
       </div>
-      ${drawerTools}${guessBox}${feedHtml}`;
-
-    const fold = $app.querySelector(".feed-fold"); if (fold) fold.ontoggle = () => { if (isDrawer) feedOpen = fold.open; };
-    const canvas = document.getElementById("drawCanvas");
-    drawStrokesOnCanvas(canvas, v.strokes || [], liveStroke);
-
-    if (isDrawer) {
-      let drawing = false;
-      let pts = [];
-      const toPt = e => {
-        const r = canvas.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) * (1000 / r.width))));
-        const y = Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) * (1000 / r.height))));
-        return [x, y];
-      };
-      canvas.onpointerdown = e => {
-        e.preventDefault();
-        canvas.setPointerCapture(e.pointerId);
-        drawing = true;
-        pts = [toPt(e)];
-        liveStroke = { color: penColor, width: penWidth, points: pts };
-        drawStrokesOnCanvas(canvas, v.strokes || [], liveStroke);
-      };
-      canvas.onpointermove = e => {
-        if (!drawing) return;
-        const p = toPt(e);
-        const last = pts[pts.length - 1];
-        const dist = Math.hypot(p[0] - last[0], p[1] - last[1]);
-        if (dist >= 18 && pts.length < 398) {
-          pts.push(p);
-          drawStrokesOnCanvas(canvas, v.strokes || [], liveStroke);
-        }
-      };
-      const finishStroke = () => {
-        if (!drawing) return;
-        drawing = false;
-        const toSend = pts.slice();
-        liveStroke = null;
-        if (toSend.length) doAct(v.drawer, { type: "stroke", color: penColor, width: penWidth, points: toSend });
-      };
-      canvas.onpointerup = finishStroke;
-      canvas.onpointercancel = finishStroke;
-
-      $app.querySelectorAll("[data-col]").forEach(b => b.onclick = () => { penColor = b.dataset.col; KIT.tone(520 + PALETTE.indexOf(penColor) * 40, .05, "triangle", .05); KIT.buzz(5); render(); });
-      $app.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { penWidth = +b.dataset.sz; KIT.buzz(5); render(); });
-      document.getElementById("btnUndo").onclick = () => doAct(v.drawer, { type: "undo" });
-      document.getElementById("btnClear").onclick = () => doAct(v.drawer, { type: "clear" });
-      document.getElementById("btnEndTurn").onclick = () => doAct(v.drawer, { type: "timeUp" });
-    } else {
-      const form = document.getElementById("guessForm");
-      if (form) {
-        form.onsubmit = e => {
-          e.preventDefault();
-          const inp = document.getElementById("guessInput");
-          const txt = inp ? inp.value.trim() : "";
-          if (!txt) return;
-          doAct(activeGuesser, { type: "guess", text: txt });
-        };
-      }
-      const passBtn = document.getElementById("btnPass");
-      if (passBtn) passBtn.onclick = () => doAct(activeGuesser, { type: "pass" });
+      <div class="below"><div id="strip"></div><div class="card-panel" style="padding:12px"><div class="small muted feed-title">猜词记录 Guesses</div><div class="feed" id="feed"></div></div></div>
+      <div id="rowMount"></div>`;
+    if (isDrawer) wirePen(document.getElementById("drawCanvas"));
+  }
+  function wirePen(canvas) {
+    const toPt = e => { const r = canvas.getBoundingClientRect(), f = (x, a, w) => Math.max(0, Math.min(1000, Math.round((x - a) * 1000 / w))); return [f(e.clientX, r.left, r.width), f(e.clientY, r.top, r.height)]; };
+    const board = boardOf(canvas); let line = null, finger = null;
+    const begin = pt => { const l = penLine(pt); if (!l) return; line = l; pen.ops.push({ line }); };
+    canvas.onpointerdown = e => {
+      e.preventDefault(); if (finger != null) return;                          // a second finger or a resting palm does not draw
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      showErr(""); begin(toPt(e)); if (!line) return;
+      finger = e.pointerId; pen.down = true; board.set(pen.lines, 0); penTools(); if (inGameRoom() && !pen.timer && !pen.busy) pen.timer = setTimeout(penSend, 120);
+    };
+    canvas.onpointermove = e => {
+      if (e.pointerId !== finger || !line || !pen.down) return;
+      (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(x => {
+        const p = toPt(x), last = line.points[line.points.length - 1]; if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 4) return;
+        if (line.points.length >= 1190) { begin(last); if (!line) return; }     // a very long line goes on as a new one
+        line.points.push(p);
+      });
+      board.set(pen.lines, 0); if (inGameRoom() && !pen.timer && !pen.busy) pen.timer = setTimeout(penSend, Math.max(0, SEND_EVERY - (Date.now() - pen.lastSent)));
+    };
+    const up = e => { if (e.pointerId !== finger) return; finger = null; line = null; pen.down = false; if (inGameRoom()) { if (!pen.timer && !pen.busy) pen.timer = setTimeout(penSend, Math.max(0, SEND_EVERY - (Date.now() - pen.lastSent))); } else penSend(); };
+    canvas.onpointerup = canvas.onpointercancel = up;
+    $app.querySelectorAll("[data-col]").forEach(b => b.onclick = () => {
+      penColor = b.dataset.col; KIT.tone(520 + PALETTE.indexOf(penColor) * 40, .05, "triangle", .05); KIT.buzz(5);
+      $app.querySelectorAll("[data-col]").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on); }); penTools();
+    });
+  }
+  function penTools() {                                                        // which of the drawer's buttons can be used
+    const u = document.getElementById("btnUndo"), c = document.getElementById("btnClear"), d = document.querySelector("#btnSize i"); if (!u) return;
+    u.disabled = c.disabled = !pen.lines.length; const px = Math.min(28, penWidth + 4); d.style.cssText = `width:${px}px;height:${px}px;background:${penColor};${penColor === "#ffffff" ? "border:2px solid #8C5E1F" : ""}`;
+  }
+  function patchDraw(v, isDrawer, seat) {
+    const set = (id, html) => { const el = document.getElementById(id); if (el && el._html !== html) { el._html = html; el.innerHTML = html; return true; } return false; };
+    const word = v.word || "", long = Array.from(word).length > 5 ? " long" : "", solved = !isDrawer && seat != null && v.solved[seat], passed = !isDrawer && seat != null && v.passed[seat], out = !isDrawer && seat != null && v.guessesLeft === 0;
+    set("ribbon", isDrawer ? `<div class="small muted">你来画 Draw this · ${esc(v.category || "")}</div><div class="brush${long}">${esc(word)}</div>`
+      : `<div class="small muted"><pg-face i="${v.drawer}"></pg-face>${esc(pname(v, v.drawer))} 正在画 · ${esc(v.category || "")}，${v.wordLength || 0} 字</div>
+        ${word ? `<div class="brush${long}">${esc(word)}</div>` : `<div class="hint-slots">${(v.hint || []).map(ch => `<div class="char-slot ${ch ? "" : "blank"}">${ch ? esc(ch) : "？"}</div>`).join("")}</div>`}`);
+    if (set("views", `<button class="${isDrawer ? "" : "ghost"} small" data-gseat="">🎨 ${esc(pname(v, v.drawer))}</button>` + v.names.map((_, i) => i).filter(i => i !== v.drawer && !v.solved[i] && !v.passed[i]).map(g => `<button class="${localGuessSeat === g ? "jade" : "ghost"} small" data-gseat="${g}">猜：${esc(pname(v, g))}</button>`).join("")))
+      document.querySelectorAll("#views [data-gseat]").forEach(b => b.onclick = () => { penSend(); localGuessSeat = b.dataset.gseat === "" ? null : +b.dataset.gseat; render(); });
+    set("strip", renderScoreStrip(v));
+    const list = v.guesses || [], g = list[list.length - 1], left = !isDrawer && seat != null && !solved && !passed ? `<span class="left">还可猜 ${v.guessesLeft} 次 · ${v.guessesLeft} left</span>` : "";
+    set("feed", list.length ? list.slice().reverse().map(x => x.correct ? `<div class="feed-item correct"><span><pg-face i="${x.player}"></pg-face>${esc(pname(v, x.player))} 猜对了！</span><span class="small">Correct!</span></div>`
+      : `<div class="feed-item ${x.close ? "close" : ""}"><span><strong><pg-face i="${x.player}"></pg-face>${esc(pname(v, x.player))}：</strong>${esc(x.text || "")}</span>${x.close ? `<span class="small" style="color:var(--red-deep);font-weight:800">很接近 Close!</span>` : ""}</div>`).join("")
+      : `<div class="small muted center" style="padding:8px">还没有人猜 · No guesses yet</div>`);
+    if (set("ticker", `<span>${!g ? (isDrawer ? "不能写字、字母或数字。No letters or numbers." : "看画猜词 · Watch the line and guess") : g.correct ? `<pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))} 猜对了！Correct!` : `<pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))}：<b>${esc(g.text || "")}</b>${g.close ? " · 很接近 Close!" : ""}`}</span>${left}`)) {
+      const t = document.getElementById("ticker"), k = list.length; t.className = "ticker" + (g && g.correct ? " correct" : g && g.close ? " close" : ""); if (tickKey != null && k > tickKey) { void t.offsetWidth; t.classList.add("nudge"); } tickKey = k;
     }
-
-    const vd = document.getElementById("btnViewDrawer");
-    if (vd) vd.onclick = () => { localGuessSeat = null; render(); };
-    $app.querySelectorAll("[data-gseat]").forEach(b => b.onclick = () => { localGuessSeat = +b.dataset.gseat; render(); });
-    syncClock(v);
+    const state = isDrawer ? "draw" : seat == null ? "watch" : solved ? "solved" : passed ? "passed" : out ? "out" : "guess";
+    if (rowKey !== state) { rowKey = state; buildRow(v, state, seat); }
+    if (isDrawer) penTools();
+    fitBoard();
+    const canvas = document.getElementById("drawCanvas");
+    boardOf(canvas).set(isDrawer && !fixtureMode ? pen.lines : linesOf(v), isDrawer ? 0 : 380);
+  }
+  function buildRow(v, state, seat) {
+    const m = document.getElementById("rowMount"), note = t => `<div class="pg-act"><p class="pg-act-note">${t}</p></div>`;
+    if (state === "watch") { m.innerHTML = ""; return; }
+    if (state === "solved") { m.innerHTML = note("✓ 你猜对了！You got it. Tell nobody!"); return; }
+    if (state === "passed") { m.innerHTML = note("你放弃了这一轮。You passed this turn."); return; }
+    if (state === "out") { m.innerHTML = note("猜测次数已用完。All your guesses are used."); return; }
+    if (state === "guess") {
+      m.innerHTML = `<div class="pg-act"><form class="guess-row" id="guessForm"><input type="text" id="guessInput" autocomplete="off" autocapitalize="off" enterkeyhint="send" maxlength="30" placeholder="输入中文猜词" aria-label="输入猜词 Type your guess in Chinese">
+        <button type="submit" class="jade" id="btnGuessSend">猜 <span class="en">Guess</span></button><button type="button" class="ghost" id="btnPass">放弃 <span class="en">Pass</span></button></form></div>`;
+      document.getElementById("guessForm").onsubmit = e => {
+        e.preventDefault(); const inp = document.getElementById("guessInput"), txt = inp.value.trim(); if (!txt) { inp.focus(); return; }
+        inp.value = ""; inp.focus({ preventScroll: true });
+        if (inGameRoom()) { showErr(""); game.room.act({ type: "guess", text: txt }).catch(x => { showErr(x.message); if (inp.isConnected && !inp.value) inp.value = txt; }); } else doAct(seat, { type: "guess", text: txt });
+      };
+      document.getElementById("btnPass").onclick = () => doAct(seat, { type: "pass" });
+      return;
+    }
+    m.innerHTML = `<div class="pg-act tools">
+      <button type="button" class="tool pg-side" id="btnSize"><i></i></button>
+      <button type="button" class="tool pg-side" id="btnUndo" aria-label="撤销 Undo" title="撤销 Undo"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 7A8.5 8.5 0 1 1 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button type="button" class="tool pg-side" id="btnClear"></button>
+      <button type="button" class="jade" id="btnEndTurn">完成 <span class="en">Finish</span></button></div>`;
+    const size = document.getElementById("btnSize"), clear = document.getElementById("btnClear"), named = () => size.setAttribute("aria-label", "画笔大小 Brush size: " + (SIZES.find(x => x.w === penWidth) || SIZES[1]).en); named();
+    const bin = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    let armed = null; const disarm = () => { clearTimeout(armed); armed = null; clear.classList.remove("armed"); clear.innerHTML = bin; clear.setAttribute("aria-label", "清空 Clear the board"); }; disarm();
+    const repaint = () => { boardOf(document.getElementById("drawCanvas")).set(pen.lines, 0); penTools(); };
+    size.onclick = () => { penWidth = SIZES[(SIZES.findIndex(x => x.w === penWidth) + 1) % SIZES.length].w; KIT.buzz(5); named(); penTools(); };
+    document.getElementById("btnUndo").onclick = () => { disarm(); penUndo(); repaint(); };
+    clear.onclick = () => { if (!armed) { clear.classList.add("armed"); clear.textContent = "清空？Clear?"; clear.removeAttribute("aria-label"); armed = setTimeout(disarm, 2500); return; } disarm(); penClear(); repaint(); };
+    document.getElementById("btnEndTurn").onclick = e => { e.currentTarget.disabled = true; penFinish(v.drawer); };
   }
 
   function renderReveal(v) {
     stopClock();
     $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 揭晓`;
-    const canNext = !inGameRoom() || v.me === v.drawer;
+    const canNext = v.me != null || !inGameRoom(), newOne = revealShown !== v.turnNo;
     const unfurl = revealShown !== v.turnNo && !KIT.reduced();
     if (revealShown !== v.turnNo && !fixtureMode) { sfx.unroll(); KIT.buzz(14); }
     revealShown = v.turnNo;
     $app.innerHTML = renderScoreStrip(v) + `
-      <div class="card-panel stall center">
+      <div class="card-panel stall center reveal-panel">
         <div class="small muted">本轮答案 <span class="en" style="display:inline">Answer</span></div>
         <div class="banner${unfurl ? " unfurl" : ""}" role="img" aria-label="答案 ${esc(v.word || "")}">
           <span class="rod l"></span>
           <div class="cloth"><span class="cat">${esc(v.category || "")}</span><div class="word">${Array.from(v.word || "").map((ch, i) => `<span style="--i:${i}">${esc(ch)}</span>`).join("")}</div></div>
           <span class="rod r"></span>
         </div>
-        <div class="board-frame" style="max-width:340px;margin:10px auto">
+        <div class="board-frame">
           <div class="board-inner"><canvas id="revealCanvas" width="1000" height="1000" class="readonly"></canvas></div>
         </div>
-        <div style="text-align:left;margin:12px 0">
+        <div style="text-align:left;margin:8px 0 0">
           ${(v.results || []).map(r => `
             <div class="feed-item ${r.points > 0 ? "correct" : ""}" style="margin-bottom:6px">
-              <span><strong><pg-face i="${r.player}"></pg-face>${esc(pname(v, r.player))}</strong> ${r.drawer ? "🎨 画手 Drawer" : ("第 " + r.order + " 名猜中")}</span>
-              <span>+${r.points} 分</span>
+              <span><strong><pg-face i="${r.player}"></pg-face>${esc(pname(v, r.player))}</strong> ${r.drawer ? "🎨 画手 Drawer" : ("第 " + r.order + " 名猜中 " + (["1st", "2nd", "3rd"][r.order - 1] || r.order + "th"))}</span>
+              <span>+${r.points}</span>
             </div>`).join("")}
         </div>
-        ${canNext
-          ? `<button class="full" id="btnNext">${v.turnNo >= v.totalTurns ? "查看总排名 See Final Scores" : "下一轮 Next Turn"}</button>`
-          : `<p class="muted small">等待 ${esc(pname(v, v.drawer))} 进入下一轮…</p>`}
-      </div>`;
-    drawStrokesOnCanvas(document.getElementById("revealCanvas"), v.strokes || [], null);
+      </div>
+      ${canNext ? `<div class="pg-act"><button data-pg-next id="btnNext">${v.turnNo >= v.totalTurns ? "最终排名 Final scores" : "下一轮 Next turn"}</button></div>` : ""}`;
+    boardOf(document.getElementById("revealCanvas")).set(linesOf(v), newOne ? 1300 : 0);      // the drawing draws itself once more
     const nx = document.getElementById("btnNext");
     if (nx) nx.onclick = () => doAct(v.drawer, { type: "next" });
   }
 
   function renderOver(v) {
-    stopClock();
-    $pill.textContent = "最终排名 Final";
-    const order = v.scores.map((sc, i) => ({ i, sc, name: pname(v, i) })).sort((a, b) => b.sc - a.sc);
-    const firstShow = !overShown;
-    overShown = true;
-    $app.innerHTML = `
-      <div class="card-panel stall center" style="padding:20px 16px 24px">
-        <div class="winner-lan">${lanternSvg(70, true)}</div>
-        <div class="small muted">游戏结束 <span class="en" style="display:inline">Game Over</span></div>
-        <h1 style="font-size:38px;color:var(--red-deep);margin:4px 0"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v, v.winner))} 获胜！</h1>
-        <div class="small muted" style="margin-bottom:16px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v, v.winner))} wins the night market!</div>
-        <div style="text-align:left;margin-bottom:18px">
-          ${order.map((row, idx) => `
-            <div class="rank-row ${idx === 0 ? "first" : ""}">
-              <span class="rk">${idx + 1}</span>
-              <span class="nm">${esc(row.name)}</span>
-              <span><b data-to="${row.sc}">${row.sc}</b> 分</span>
-            </div>`).join("")}
-        </div>
-        ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">再来一局 <span class="en">Play Again</span></button>`}
-      </div>`;
-    const pa = document.getElementById("btnPlayAgain");
-    if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; overShown = false; render(); };
-    if (firstShow) {
-      $app.querySelectorAll(".rank-row b[data-to]").forEach(b => KIT.countUp(b, 0, +b.dataset.to, 900));
-      setTimeout(() => {
-        const l = $app.querySelector(".winner-lan");
-        if (l) { const r = l.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#D7263D", "#F2C14E", "#E8432F", "#FFE9B0"], { count: 110 }); }
-      }, 250);
-      KIT.buzz([30, 40, 60]);
-    }
+    stopClock(); $pill.textContent = "最终排名 Final";
+    if (!document.getElementById("end")) $app.innerHTML = `<div class="card-panel over-panel" id="end"></div>`;
+    const pts = seat => v.scores[seat] + " 分", log = v.log || [];
+    PGFinish.show(document.getElementById("end"), { game, title: "夜市收摊 · The market closes", score: pts, ranking: fixtureMode ? v.scores.map((x, i) => i).sort((a, b) => v.scores[b] - v.scores[a]).map(i => [i]) : undefined,
+      setup: () => { clearSave(); PGFinish.hide(); game = null; fixtureMode = false; render(); }, again: () => { game.restart(); saveLocal(); gateFor = game.view(null).drawer; localGuessSeat = null; render(); },
+      details: log.length ? `<table class="word-log"><tbody>${log.map(t => `<tr><td><pg-face i="${t.drawer}"></pg-face>${esc(pname(v, t.drawer))}</td><td><b>${esc(t.word)}</b></td><td>${t.solved.length ? t.solved.map(p => `<pg-face i="${p}"></pg-face>`).join("") : "没人猜中 Nobody"}</td></tr>`).join("")}</tbody></table>` : "" });
   }
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView(); PGMusic.at(v, v && { secret: ["pick"], reveal: ["reveal"], key: v.turnNo, tense: v.turnNo === v.totalTurns });
+    const v = getActiveView(); document.body.classList.toggle("draw-open", !!v && v.phase === "draw"); PGMusic.at(v, v && { secret: ["pick"], reveal: ["reveal"], key: v.turnNo, tense: v.turnNo === v.totalTurns });
+    if (!v || v.phase !== "over") PGFinish.hide();
     if (!v) { renderSetup(); afterRender("setup"); return; }
     if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "pick") {
       renderGate(v, gateFor);
@@ -1377,7 +1469,6 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
     else if (v.phase === "reveal") renderReveal(v);
     else if (v.phase === "over") renderOver(v);
     else renderSetup();
-    if (v.phase !== "over") overShown = false;
     afterRender(v.phase + ":" + v.turnNo + ":" + localGuessSeat + ":" + fixtureMode);
   }
   function labelButtons(root) {

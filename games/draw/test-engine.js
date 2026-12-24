@@ -25,7 +25,7 @@ test("guessers see the length and category but never the word; the drawer sees t
 test("the drawer's strokes reach every phone; strokes are checked and clamped; undo and clear work", () => {
   let s = drawing(); const stroke = { type: "stroke", color: "#D7263D", width: 8, points: [[10, 10], [2000, 1900], [30.4, 40.6]] };
   assert.throws(() => E.act(s, 1, stroke), /draws/); s = E.act(s, 0, stroke).state;
-  assert.deepStrictEqual(E.view(s, 2).strokes, [{ color: "#d7263d", width: 8, points: [[10, 10], [1000, 1000], [30, 41]] }]);
+  assert.deepStrictEqual(E.view(s, 2).strokes.map(l => ({ color: l.color, width: l.width, points: E.unpack(l.p) })), [{ color: "#d7263d", width: 8, points: [[10, 10], [1000, 1000], [30, 41]] }]);
   assert.throws(() => E.act(s, 0, { type: "stroke", color: "red", width: 8, points: [] }), /something/); assert.throws(() => E.act(s, 0, { type: "stroke", points: Array(401).fill([1, 1]) }), /too long/);
   assert.throws(() => E.act(s, 0, { type: "stroke", points: [["a", 1]] }), /Bad/); assert.strictEqual(E.act(s, 0, { type: "stroke", color: "javascript:1", points: [[1, 1]] }).state.strokes[1].color, "#222222");
   s = E.act(s, 0, { type: "undo" }).state; assert.strictEqual(s.strokes.length, 0); assert.throws(() => E.act(s, 0, { type: "undo" }), /Nothing/);
@@ -77,5 +77,27 @@ test("room clock: the drawing turn ends on the server's clock (seat null)", () =
   assert.throws(() => E.act(s, (s.drawer + 1) % 4, { type: "timeUp" }), /draws/);
   s = E.act(s, null, d.action).state;
   assert.strictEqual(s.phase, "reveal"); assert.strictEqual(E.deadline(s), null);
+});
+test("a line grows in pieces: sent twice or late does no harm, several lines fit in one message", () => {
+  let s = drawing(); const P = (a, b) => E.pack(Array.from({ length: b - a }, (_, i) => [a + i, 500])), line = (id, at, p) => ({ type: "stroke", id, at, color: "#222222", width: 8, p });
+  assert.strictEqual(E.view(s, 0).nextLine, 1); assert.strictEqual("nextLine" in E.view(s, 1), false);
+  s = E.act(s, 0, line(1, 0, P(0, 10))).state; s = E.act(s, 0, line(1, 10, P(10, 20))).state; s = E.act(s, 0, line(1, 10, P(10, 20))).state;
+  assert.strictEqual(E.view(s, 1).strokes.length, 1); assert.deepStrictEqual(E.unpack(E.view(s, 1).strokes[0].p).map(q => q[0]), Array.from({ length: 20 }, (_, i) => i));
+  assert.throws(() => E.act(s, 0, line(1, 25, P(0, 2))), /finished/); assert.throws(() => E.act(s, 0, line(4, 3, P(0, 2))), /finished/); assert.throws(() => E.act(s, 0, line(2, 0, "A!AA")), /Bad/); assert.throws(() => E.act(s, 1, line(2, 0, P(0, 2))), /draws/);
+  s = E.act(s, 0, { type: "stroke", lines: [line(1, 20, P(20, 22)), line(2, 0, P(0, 3)), line(3, 0, P(5, 6))] }).state; assert.deepStrictEqual(s.strokes.map(l => l.points.length), [22, 3, 1]);
+  s = E.act(s, 0, { type: "undo" }).state; assert.throws(() => E.act(s, 0, line(3, 1, P(1, 2))), /finished/); assert.strictEqual(E.view(s, 0).nextLine, 4);
+  s = E.act(s, 0, { type: "undo", id: 3 }).state; assert.strictEqual(s.strokes.length, 2, "line 3 is already gone: nothing happens");
+  assert.throws(() => E.act(s, 0, { type: "stroke", lines: [] }), /something/); for (let k = 0; k < 2; k++) s = E.act(s, 0, line(4, k * 400, P(0, 400))).state; s = E.act(s, 0, line(4, 800, P(0, 400))).state; assert.throws(() => E.act(s, 0, line(4, 1200, P(0, 1))), /too long/);
+});
+test("the next turn starts by itself, words seen before stay away, awards name real things", () => {
+  const words = require("./content/words.json").words, avoid = words.map((_, i) => i).filter(i => i % 10); let s = fresh(3, { rounds: 1, avoid }); assert.strictEqual(E.autoNext(s), null);
+  for (let t = 0; t < 3; t++) {
+    assert(E.view(s, s.drawer).choices.every(c => words.findIndex(w => w.w === c.word) % 10 === 0), "only words this phone has not had");
+    s = E.act(s, s.drawer, { type: "pick", index: 0 }).state; s = E.act(s, s.drawer, { type: "stroke", points: [[1, 1], [5, 5]] }).state;
+    [1, 2].forEach(k => { s = E.act(s, (s.drawer + k) % 3, { type: "guess", text: s.word.word }).state; });
+    const x = E.autoNext(s); assert.strictEqual(x.key, "turn" + (t + 1)); s = E.act(s, x.seat, x.action, mulberry(t)).state;
+  }
+  assert.strictEqual(E.used(s).length, 3); assert(E.used(s).every(i => i % 10 === 0)); const a = E.awards(s); assert(a.some(x => x.title === "Clear as day") && a.some(x => x.title === "Less is more") && a.some(x => x.title === "Quickest eye"));
+  const all = fresh(3, { avoid: words.map((_, i) => i) }); assert.strictEqual(E.view(all, 0).choices.length, 3, "everything seen: start over");
 });
 console.log(n + " tests passed");

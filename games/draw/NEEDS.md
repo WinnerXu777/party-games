@@ -12,3 +12,10 @@
 ## Done (Claude)
 
 - `deadline()` ends each drawing turn on the server's clock; the candle on every phone follows `game.clockLeft()`, and the drawer's phone no longer sends timeUp in a room.
+
+## Round ten (Claude)
+
+- **The line grows while it is drawn.** The drawer's phone sends `{ type: "stroke", lines: [{ id, at, color, width, p }] }` at most once every 350 ms. `id` is the line's number, `at` the number of points the server already has, `p` the new points packed with `GameEngine.pack` (four letters a point). A piece that arrives twice does no harm. `view().strokes` uses the same packed form; the older `{ color, width, points }` action still works.
+- **The drawing screen is built once a turn** (`buildDraw`) and then only patched (`patchDraw`), so a half-typed guess and a line in progress survive every update. The canvas only gets the new points.
+- The board is a square of 1000 × 1000, and `fitBoard()` gives it the height that the other rows leave, also above the phone's keyboard.
+- The next turn starts by itself (`autoNext`), and words that were used in earlier games stay away (`used`, `options.avoid`: positions in content/words.json, so add new words at the end).
