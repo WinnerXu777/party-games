@@ -414,6 +414,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -430,6 +432,7 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("bank", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -607,16 +610,8 @@
         <p>Roll six brass dice, lock scoring combinations, and bank your haul before a bust wipes the tray.</p>
       </div>
       <div class="panel">
-        <div class="panel-head"><h2>Players (${names.length})</h2></div>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove player" ${names.length <= 2 ? "disabled" : ""}>−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add player" ${names.length >= 6 ? "disabled" : ""}>+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <div class="panel-head"><h2>Players</h2></div>
+        <div data-crew></div>
       </div>
       <div class="panel">
         <div class="panel-head"><h2>Target Vault</h2></div>
@@ -628,11 +623,7 @@
       ${ENG() ? "" : `<div class="panel"><div class="panel-head"><h2>Preview</h2></div><button class="btn-ghost full" id="btnPreview">Preview fixtures</button></div>`}
       <button class="btn-primary full" id="btnStart">Open the Vault</button>
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 6) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 6, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     $app.querySelectorAll("[data-target]").forEach(b => b.onclick = () => {
       options.target = +b.dataset.target;
       $app.querySelectorAll("[data-target]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -1010,6 +1001,7 @@
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(s => s.classList.remove("open")); });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; savePrefs(); syncPrefs(); syncLabels(); if (prefs.sound) sfx.lock(); };
   document.getElementById("toggleVibe").onclick = () => { prefs.vibrate = prefs.vibrate === false; savePrefs(); syncPrefs(); syncLabels(); KIT.buzz(14); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; savePrefs(); syncPrefs(); syncLabels(); };

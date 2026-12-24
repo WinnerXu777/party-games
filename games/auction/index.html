@@ -608,6 +608,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/lots.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -634,6 +636,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.auction.prefs.v1";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("auction", { prefs: [prefs, KIT.P] });
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
@@ -854,18 +857,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Bidders (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove bidder">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add bidder">+</button>
-          <span class="small muted">3 to 8 bidders</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="20" value="${esc(n)}" data-idx="${i}" aria-label="Bidder ${i + 1} name">
-          </div>`).join("")}
+        <h2>Bidders</h2>
+        <div data-crew></div>
       </div>
 
       <div class="card" data-sheet>
@@ -896,11 +889,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every auction phase using the contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Bidder " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Bidder " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optCoins").onchange = e => { options.startingCoins = +e.target.value; };
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
 
@@ -1254,6 +1243,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; e.target.textContent = prefs.sound ? "On" : "Off"; savePrefs(); syncPrefs(); sfx.coin(); };
   document.getElementById("toggleMotion").onclick = e => {
     prefs.reducedMotion = !prefs.reducedMotion;

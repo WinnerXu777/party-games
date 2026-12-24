@@ -424,6 +424,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -448,6 +450,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.quickdraw.prefs";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("quickdraw", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -646,18 +649,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Duelists (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">2 to 4 players (same screen)</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num" style="color:${ZONE_COLORS[i]}">${i + 1}</span>
-            <input type="text" maxlength="16" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Duelists</h2>
+        <div data-crew></div>
       </div>
 
       <div class="card">
@@ -688,11 +681,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — run a live reflex duel right now in Fixture Preview Mode!</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 4) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 4, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
     document.getElementById("optDecoys").onchange = e => { options.decoys = e.target.value; };
 
@@ -944,6 +933,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; syncPrefs(); e.target.textContent = prefs.sound ? "On" : "Off"; };
   document.getElementById("toggleVibrate").onclick = e => { prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12); e.target.textContent = prefs.vibrate ? "On" : "Off"; };
   document.getElementById("toggleMotion").onclick = e => {

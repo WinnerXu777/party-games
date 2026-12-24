@@ -320,6 +320,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./content/questions.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -347,6 +349,7 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("quiz", { prefs: [prefs, KIT.P] });
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; }
   applyMotion();
@@ -482,16 +485,8 @@
         <p>Fast bilingual trivia across 8 categories. Answer accurately and beat the 15-second studio clock!</p>
       </div>
       <div class="panel">
-        <h2 style="font-size:16px;color:var(--gold);margin-bottom:6px">Contestants (${names.length})</h2>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2 style="font-size:16px;color:var(--gold);margin-bottom:6px">Contestants</h2>
+        <div data-crew></div>
       </div>
       <div class="panel">
         <h2 style="font-size:16px;color:var(--gold);margin-bottom:10px">Show Options</h2>
@@ -514,11 +509,7 @@
       </div>
       <button class="btn-primary full" id="btnStart">Start the Show</button>
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
     $app.querySelectorAll("[data-setup-lang]").forEach(b => {
       b.onclick = () => { prefs.lang = b.dataset.setupLang; options.lang = prefs.lang; savePrefs(); render(); };
@@ -803,6 +794,7 @@
     prefs.vibrate = !prefs.vibrate; applyMotion(); savePrefs(); KIT.buzz(12);
     document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
   };
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; applyMotion(); savePrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

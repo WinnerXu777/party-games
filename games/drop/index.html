@@ -272,6 +272,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -286,6 +288,7 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("drop", { prefs: [prefs, KIT.P] });
   function applyMotion() {
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
     if (window.KIT) { KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false; }
@@ -474,14 +477,8 @@
       </div>
       <div class="panel">
         <h2 style="font-size:16px;margin-bottom:10px;color:var(--cyan)">Players</h2>
-        <div class="name-row">
-          <span class="disc-dot" style="--dc:var(--p0)"></span>
-          <input type="text" maxlength="18" value="${esc(names[0])}" data-idx="0" aria-label="Player 1 name">
-        </div>
-        <div class="name-row">
-          <span class="disc-dot" style="--dc:var(--p1)"></span>
-          <input type="text" maxlength="18" value="${esc(names[1])}" data-idx="1" aria-label="Player 2 name">
-        </div>
+        <div data-crew></div>
+        <p class="small muted" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0"><b>1</b><span class="disc-dot" style="--dc:var(--p0)"></span> drops first <b style="margin-left:8px">2</b><span class="disc-dot" style="--dc:var(--p1)"></span></p>
       </div>
       <div class="panel">
         <h2 style="font-size:16px;margin-bottom:8px;color:var(--cyan)">Match Mode</h2>
@@ -492,9 +489,7 @@
       </div>
       <button class="btn-primary full" id="btnStart">Start Match</button>
     `;
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 2, seats: 2, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optSp").onchange = e => { options.specials = e.target.value === "on"; };
     document.getElementById("btnStart").onclick = () => {
       try {
@@ -622,6 +617,7 @@
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; applyMotion();
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}

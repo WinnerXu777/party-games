@@ -697,6 +697,8 @@ html, body { overflow-x: clip; }
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -723,6 +725,7 @@ html, body { overflow-x: clip; }
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("blind", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -1110,16 +1113,8 @@ html, body { overflow-x: clip; }
       </div>
 
       <div class="sky-panel">
-        <h2>Pyrotechnics Crew (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Pyrotechnics Crew</h2>
+        <div data-crew></div>
       </div>
 
       <div class="sky-panel">
@@ -1148,11 +1143,7 @@ html, body { overflow-x: clip; }
            <p class="small muted center" style="margin-top:8px"><code>engine.js</code> is not wired yet — preview every phase from fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 5) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 5, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optHints").onchange = e => { options.hintTokens = +e.target.value; };
     document.getElementById("optFuses").onchange = e => { options.fuses = +e.target.value; };
 
@@ -1360,6 +1351,7 @@ html, body { overflow-x: clip; }
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
 
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

@@ -460,19 +460,15 @@ function createCourse(opts) {
     ctx.fillStyle = "rgba(120,30,0,.25)"; ctx.beginPath(); ctx.moveTo(cx, top + 4.4); ctx.quadraticCurveTo(cx + 4.5, top + 4.6 + w3, cx + 9.2, top + 3.2 + w2); ctx.quadraticCurveTo(cx + 4.5, top + 5.6 + w3, cx, top + 6.4); ctx.fill();
     ctx.fillStyle = "#FFD84D"; ctx.beginPath(); ctx.arc(cx, top - .3, .55, 0, 6.3); ctx.fill();
   }
-  function drawBall(x, y, color, s) {
+  function drawBall(x, y, who, s) {
     s = s || {}; const sc = s.scale == null ? 1 : s.scale, r = BALL_VIS * sc, a = s.alpha == null ? 1 : s.alpha;
     if (a <= 0) return;
     ctx.save(); ctx.globalAlpha = a;
     if (!s.noShadow) { const h = s.hop || 0; ctx.fillStyle = "rgba(10,35,15," + (.3 - h * .03) + ")"; ctx.beginPath(); ctx.ellipse(x + (.6 + h * .75) * sc, y + (.8 + h) * sc, r, r * .92, 0, 0, 6.3); ctx.fill(); y -= h * .55; }
     const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, "#FFFFFF"); g.addColorStop(.62, "#EEF2EE"); g.addColorStop(1, "#B3BFB6");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill();
-    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.clip();
-    const dir = s.dir || -.35, off = Math.sin((s.roll || 0) / BALL_VIS) * r * .55, th = r * .5 * (1 - Math.abs(off) / r * .5);
-    ctx.translate(x, y); ctx.rotate(dir); ctx.fillStyle = color; ctx.fillRect(off - th / 2, -r, th, r * 2); ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(off + th / 2 - th * .25, -r, th * .25, r * 2);
-    ctx.restore();
-    ctx.fillStyle = "rgba(60,80,65,.12)"; [[.35, .3], [-.25, .45], [.5, -.15], [-.1, -.05]].forEach(d => { ctx.beginPath(); ctx.arc(x + d[0] * r, y + d[1] * r, r * .09, 0, 6.3); ctx.fill(); });
-    ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(x - r * .42, y - r * .46, r * .24, 0, 6.3); ctx.fill();
+    PGCrew.ball(ctx, who, x, y, r, { angle: (s.roll || 0) / BALL_VIS * (Math.cos(s.dir || 0) < 0 ? -1 : 1), mood: s.dark ? "cheer" : "calm" });      // the player's animal is printed on the ball and turns as it rolls
+    ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(x - r * .5, y - r * .6, r * .16, 0, 6.3); ctx.fill();
     ctx.strokeStyle = "rgba(31,61,43,.5)"; ctx.lineWidth = .22; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.stroke();
     if (s.dark) { ctx.fillStyle = "rgba(5,20,10," + s.dark + ")"; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); }
     ctx.restore();
@@ -533,9 +529,9 @@ function createCourse(opts) {
         const br = 3.1 + .5 * Math.sin(now / 420); ctx.strokeStyle = colors[i]; ctx.globalAlpha = .75; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(b[0], b[1], br, 0, 6.3); ctx.stroke();
         ctx.globalAlpha = .14; ctx.fillStyle = colors[i]; ctx.fill(); ctx.globalAlpha = 1;
       } else if (i === view.turn && !shot && o.reduced()) { ctx.strokeStyle = colors[i]; ctx.lineWidth = .45; ctx.beginPath(); ctx.arc(b[0], b[1], 3.3, 0, 6.3); ctx.stroke(); }
-      drawBall(b[0], b[1], colors[i], {});
+      drawBall(b[0], b[1], o.who(i), {});
     });
-    if (shot) drawBall(shot.x, shot.y, colors[shot.player], { scale: shot.scale, alpha: shot.alpha, dark: shot.dark, roll: shot.roll, dir: shot.dir, hop: shot.hop, noShadow: shot.scale < .99 });
+    if (shot) drawBall(shot.x, shot.y, o.who(shot.player), { scale: shot.scale, alpha: shot.alpha, dark: shot.dark, roll: shot.roll, dir: shot.dir, hop: shot.hop, noShadow: shot.scale < .99 });
     drawMills(c, now); drawFlag(c, now);
     if (aim && !shot && aim.ball && introT0 == null) drawAim(now);
     drawFx(now); drawPointer(c);

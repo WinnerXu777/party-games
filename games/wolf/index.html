@@ -775,6 +775,8 @@
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -789,6 +791,7 @@
     const savedPrefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (savedPrefs && typeof savedPrefs === "object") prefs = { ...prefs, ...savedPrefs };
   } catch (e) {}
+  PGMusic.join("wolf", { prefs: [prefs, KIT.P] });
 
   function applyMotionPref() {
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -1195,18 +1198,8 @@
       </section>
 
       <div class="card">
-        <h2>Villagers (${names.length})</h2>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove villager">−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add villager">+</button>
-          <span class="small muted">6 to 15 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="20" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Villagers</h2>
+        <div data-crew></div>
       </div>
 
       <div class="card" data-sheet>
@@ -1240,11 +1233,7 @@
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not loaded yet — explore all phases with contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 6) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 15) { names.push("Villager " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Villager " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 6, max: 15, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optWolves").onchange = e => { options.wolves = e.target.value === "auto" ? "auto" : +e.target.value; };
     document.getElementById("optSeer").onclick = () => { options.seer = !options.seer; render(); };
     document.getElementById("optDoctor").onclick = () => { options.doctor = !options.doctor; render(); };
@@ -1612,6 +1601,7 @@
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     const tv = document.getElementById("toggleVibrate"); tv.textContent = prefs.vibrate ? "On" : "Off"; tv.classList.toggle("on", prefs.vibrate); KIT.buzz(12);
   };
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; KIT.P.sound = prefs.sound;
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}

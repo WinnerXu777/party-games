@@ -195,8 +195,7 @@
     <p class="sub">One of you tells a tale about a secret picture. The rest slip in a picture that fits. Find the storyteller's, but don't make it too easy.</p>
     <div class="card">
       <b>Players</b>
-      <div class="stepper"><button type="button" id="decP" aria-label="Fewer players">−</button><b id="lblCount">4</b><button type="button" id="incP" aria-label="More players">+</button></div>
-      <div class="names" id="namesGrid"></div>
+      <div id="who"></div>
     </div>
     <div class="card">
       <b>Turns as Storyteller</b>
@@ -231,6 +230,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -271,6 +272,7 @@
   const SAVE_KEY = "pg_muse_save_v1", PREF_KEY = "pg_muse_prefs_v1", SEQ_KEY = "pg_muse_seq";
   const isRoomUrl = new URLSearchParams(location.search).has("room");
   let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
+  PGMusic.join("muse", { prefs: [prefs, KIT.P] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -298,18 +300,13 @@
 
   /* ---------- setup ---------- */
   function drawSetup() {
-    $("lblCount").textContent = names.length;
-    $("namesGrid").innerHTML = names.map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="16" aria-label="Player ${i + 1} name">`).join("");
-    $("decP").disabled = names.length <= 3; $("incP").disabled = names.length >= 8;
     document.querySelectorAll("#lapSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.l === laps)));
   }
-  $("decP").onclick = () => { if (names.length > 3) { names.pop(); drawSetup(); } };
-  $("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); drawSetup(); } };
-  $("namesGrid").addEventListener("input", e => { if (e.target.dataset.i != null) names[+e.target.dataset.i] = e.target.value; });
+  PGCrew.picker($("who"), { min: 3, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
   document.querySelectorAll("#lapSeg button").forEach(b => { b.onclick = () => { laps = +b.dataset.l; drawSetup(); }; });
   $("btnStart").onclick = () => {
     const nm = names.map((n, i) => String(n).trim() || "Player " + (i + 1));
-    st = E.newGame({ players: nm.length, names: nm, options: { laps } }, Math.random);
+    PGCrew.seat(nm); st = E.newGame({ players: nm.length, names: nm, options: { laps } }, Math.random);
     mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; $("roundPill").hidden = false;
     try { sessionStorage.removeItem(SEQ_KEY); } catch (e) {}
     saveLocal(); advance();
@@ -446,6 +443,7 @@
   $("btnSettings").onclick = openSet; $("btnCloseSet").onclick = closeSet;
   $("settingsSheet").addEventListener("click", e => { if (e.target.id === "settingsSheet") closeSet(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeSet(); });
+  PGMusic.addSwitch($("togSound"));
   $("togSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(true); };
   $("togVibe").onclick = () => { prefs.vibrate = !prefs.vibrate; applyPrefs(true); KIT.buzz(12); };
   $("togMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); };

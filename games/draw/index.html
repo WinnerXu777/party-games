@@ -682,6 +682,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js" onerror="window.__NO_WORDS=true"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -698,6 +700,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("draw", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -1008,16 +1011,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       </div>
 
       <div class="card-panel">
-        <h2>玩家人数 Players (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="减少玩家 Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="增加玩家 Add player">+</button>
-        </div>
-        ${names.map((nm, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="16" value="${esc(nm)}" data-pidx="${i}" aria-label="玩家 ${i + 1} 名字" placeholder="玩家 ${i + 1}">
-          </div>`).join("")}
+        <h2>玩家人数 Players</h2>
+        <div data-crew></div>
       </div>
 
       <div class="card-panel" data-sheet>
@@ -1051,15 +1046,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
         ${!hasEngine || /[?&]dev=1\b/.test(location.search) ? `<button class="ghost full" id="btnPreview">预览界面 <span class="en">Preview Fixtures</span></button>` : ""}
       </div>`;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => {
-      if (names.length < 10) {
-        const pool = ["小雨", "阿哲", "林琳", "浩然", "思琪", "子墨", "佳宁", "明宇", "欣怡", "嘉豪"];
-        names.push(pool[names.length] || ("玩家" + (names.length + 1)));
-        render();
-      }
-    };
-    $app.querySelectorAll("[data-pidx]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.pidx] = inp.value; }; });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
     document.getElementById("optSecs").onchange = e => { options.seconds = +e.target.value; };
     document.getElementById("optDiff").onchange = e => { options.difficulty = e.target.value; };
@@ -1419,6 +1406,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "开 On" : "关 Off";

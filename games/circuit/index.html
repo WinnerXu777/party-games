@@ -435,6 +435,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
 <script>
@@ -450,6 +452,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
+  PGMusic.join("circuit", { prefs: [prefs, KIT.P] });
   function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   syncPrefs();
 
@@ -821,6 +824,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

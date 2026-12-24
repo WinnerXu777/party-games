@@ -680,6 +680,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -697,6 +699,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("eights", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -728,7 +731,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let game = null;
   let names = ["Peggy", "Buddy", "Ruby", "Jukebox Bot"];
-  let bots = [false, false, false, true];
+  let bots = [false, true, true, true], seated = [];
   let options = { houseCards: true, drawUntilPlayable: true, targetScore: 100 };
   let fixtureMode = false;
   let fixturePhase = "playing";
@@ -1051,17 +1054,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="diner-card">
-        <h2>Diner Booths (${names.length} Players)</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="seat-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-            <button class="bot-toggle ${bots[i] ? "" : "chrome"}" data-bot="${i}" aria-pressed="${!!bots[i]}">${bots[i] ? "🤖 Bot" : "Human"}</button>
-          </div>`).join("")}
+        <h2>Diner Booths</h2>
+        <div data-crew></div>
+        <div id="seatRows"></div>
       </div>
 
       <div class="diner-card" data-sheet>
@@ -1096,22 +1091,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px"><code>engine.js</code> is not wired yet — preview every phase from fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); bots.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 6) { names.push("Player " + (names.length + 1)); bots.push(false); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
-    $app.querySelectorAll("[data-bot]").forEach(btn => {
-      btn.onclick = () => {
-        const i = +btn.dataset.bot;
-        if (i === 0 && bots.filter(b => !b).length <= 1 && !bots[0]) {
-          showErr("Keep at least one human player at the table.");
-          return;
-        }
-        bots[i] = !bots[i];
-        render();
-      };
-    });
+    const seatRows = () => {                              // under the faces: who is a person, and who is a computer
+      names = seated.map(s => s.name); bots = seated.map(s => s.bot !== "human");
+      document.getElementById("seatRows").innerHTML = seated.map((s, i) => `<div class="seat-row"><span class="seat-nm">${i + 1}. ${esc(s.name)}</span><button class="bot-toggle ${bots[i] ? "" : "chrome"}" data-bot="${i}" aria-pressed="${bots[i]}" aria-label="${esc(s.name)}: ${bots[i] ? "computer" : "person"}">${bots[i] ? "Computer" : "Person"}</button></div>`).join("");
+      $app.querySelectorAll("[data-bot]").forEach(btn => btn.onclick = () => {
+        const s = seated[+btn.dataset.bot];
+        if (s.bot === "human" && seated.filter(x => x.bot === "human").length <= 1) return showErr("Keep at least one human player at the table.");
+        showErr(""); s.bot = s.bot === "human" ? "medium" : "human"; seatRows(); const again = $app.querySelector(`[data-bot="${btn.dataset.bot}"]`); again && again.focus();
+      });
+    };
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 6, seats: names.length, onChange: c => { seated = PGCrew.controls(c.players, seated); if (!seated.some(s => s.bot === "human")) seated[0].bot = "human"; seatRows(); } });
     document.getElementById("optHouse").onchange = e => { options.houseCards = e.target.value === "1"; };
     document.getElementById("optDraw").onchange = e => { options.drawUntilPlayable = e.target.value === "1"; };
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
@@ -1415,6 +1404,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
 
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

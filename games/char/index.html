@@ -719,6 +719,8 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__charNoEngine=true"></script>
 <script src="./look.js"></script>
@@ -736,6 +738,7 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p) prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("char", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -1039,19 +1042,10 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
       </div>
 
       <div class="playbill">
-        <h2>Cast &amp; Teams (${names.length})</h2>
+        <h2>Cast &amp; Teams</h2>
         <div class="ornament-divider">Programme</div>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">4 to 20 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="team-tag">T${(i % options.teams) + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <div data-crew></div>
+        <p class="small muted" id="teamList" style="margin:6px 0 0"></p>
       </div>
 
       <div class="playbill">
@@ -1104,11 +1098,8 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
              <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview all 5 phases with contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 4) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 20) { names.push("Actor " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Actor " + (+inp.dataset.idx + 1)); };
-    });
+    const showTeams = () => { document.getElementById("teamList").innerHTML = Array.from({ length: options.teams }, (_, t) => `<strong>${esc(TEAM_NAMES[t])}</strong>: ${names.filter((_, i) => i % options.teams === t).map(esc).join(", ") || "nobody yet"}`).join("<br>"); };
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 4, max: 20, seats: names.length, onChange: c => { names = c.players.map(p => p.name); showTeams(); } });
     document.getElementById("optTeams").onchange = e => { options.teams = +e.target.value; render(); };
     document.getElementById("optSec").onchange = e => { options.turnSeconds = +e.target.value; };
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
@@ -1418,6 +1409,7 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

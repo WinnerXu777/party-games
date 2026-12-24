@@ -699,6 +699,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -710,6 +712,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("likely", { prefs: [prefs, KIT.P] });
 
   // Lightweight Web Audio SFX
   let actx = null;
@@ -927,18 +930,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Players (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">3 to 12 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Players</h2>
+        <div data-crew></div>
       </div>
 
       <div class="card" data-sheet>
@@ -980,11 +973,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase using the contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 12) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[Number(inp.dataset.idx)] = inp.value; };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 12, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optPack").onchange = e => { options.pack = e.target.value; };
     document.getElementById("optRounds").onchange = e => { options.rounds = Number(e.target.value); };
     document.getElementById("optSelf").onchange = e => { options.allowSelfVote = e.target.value === "true"; };
@@ -1260,6 +1249,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(bg => {
     bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
   document.getElementById("toggleVibrate").onclick = () => { prefs.vibrate = prefs.vibrate === false; applyPrefs(); KIT.buzz(20); };

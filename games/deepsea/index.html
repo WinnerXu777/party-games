@@ -354,6 +354,8 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -375,7 +377,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
   let fixturePhase = "choose";
   let fixtureData = null;
   let wantTurnBack = false;
-  const prefs = KIT.load("pg_deepsea");
+  const prefs = KIT.load("pg_deepsea"); PGMusic.join("deepsea", { prefs: prefs });
   function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
   syncPrefs();
   let busy = false;
@@ -472,18 +474,8 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
         <p>One submarine, 25 shared O₂, and a trench full of sunken relics. How deep dare you push your luck?</p>
       </div>
       <div class="card">
-        <h2>Dive Crew (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove diver">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add diver">+</button>
-          <span class="small muted">2 to 6 divers</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Diver ${i + 1} name">
-          </div>`).join("")}
+        <h2>Dive Crew</h2>
+        <div data-crew></div>
       </div>
       <div class="card">
         <h2>Expedition Options</h2>
@@ -499,11 +491,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
         : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from contract fixtures.</p>`}
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); sfx.bubble(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 6) { names.push("Diver " + (names.length + 1)); sfx.bubble(); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Diver " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 6, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optDives").onchange = e => { options.dives = +e.target.value; };
     const startBtn = document.getElementById("btnStart");
     if (startBtn) startBtn.onclick = () => {
@@ -833,6 +821,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-bg.open").forEach(el => el.classList.remove("open")); });
   document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"); });
   document.querySelectorAll(".sheet-bg").forEach(bg => { bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); }; });
+  PGMusic.addSwitch(document.getElementById("btnToggleSfx"));
   document.getElementById("btnToggleSfx").onclick = () => { prefs.sound = prefs.sound === false; KIT.save(); syncSetBtns(); if (prefs.sound) sfx.bubble(); };
   document.getElementById("btnRestart").onclick = () => {
     document.getElementById("settingsSheet").classList.remove("open");

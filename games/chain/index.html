@@ -111,6 +111,7 @@
   .seg button { min-width: 48px; background: transparent; border: 1.5px solid var(--border); color: var(--muted); font: 700 16px "Playfair Display", Georgia, serif; border-radius: 4px; }
   .seg button.active { background: var(--burgundy); color: var(--burgundy-ink); border-color: var(--burgundy); box-shadow: inset 0 0 0 2px var(--burgundy), inset 0 0 0 3px rgba(217,178,92,.7); }
 
+  .name-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .names-grid { display: grid; gap: 6px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row .no { width: 22px; font: italic 700 14px "Playfair Display", Georgia, serif; color: var(--gilt-2); text-align: right; }
@@ -274,14 +275,6 @@
 
         <div class="section-h">The edition</div>
         <div class="row">
-          <span class="label">Storytellers</span>
-          <div class="stepper">
-            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
-            <span id="lblCount">4</span>
-            <button type="button" id="btnMore" aria-label="More players">+</button>
-          </div>
-        </div>
-        <div class="row">
           <span class="label">Chapters</span>
           <div class="seg" id="roundSeg">
             <button type="button" data-r="3">3</button>
@@ -291,6 +284,7 @@
         </div>
 
         <div class="section-h">By</div>
+        <div id="who"></div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -314,6 +308,8 @@
 <script src="../../platform/save-picture.js"></script>
 <script src="./content/words.js"></script>
 <script src="./engine.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
@@ -332,12 +328,7 @@
   let state = null;
   let cfgCount = 4;
   let cfgRounds = 5;
-  let cfgSeats = [
-    { name: "Player 1", bot: "human" },
-    { name: "Quill", bot: "hard" },
-    { name: "Fable", bot: "medium" },
-    { name: "Ink", bot: "easy" }
-  ];
+  let cfgSeats = [];
   let localTurnSeat = null;
   let localHandoverDone = false;
   let draftText = "";
@@ -350,9 +341,10 @@
   let lastScreenKey = "";
   let lastDone = {};
 
-  KIT.load("pg_chain");
+  KIT.load("pg_chain"); PGMusic.join("chain", { prefs: KIT.P });
   $("btnSettings").innerHTML = KIT.GEAR;
   KIT.settings($("btnSettings"));
+  PGMusic.addRow(document.querySelector(".kit-card"));
 
   /* ---- sound: paper, quill, a small bell ---- */
   const sfx = {
@@ -468,14 +460,8 @@
   function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function renderSetup() {
-    $("lblCount").textContent = String(cfgCount);
-    $("btnLess").disabled = cfgCount <= E.minPlayers;
-    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    cfgSeats = PGCrew.controls(who.players, cfgSeats); cfgCount = cfgSeats.length;
     $("topPill").textContent = `${cfgCount} storytellers · ${cfgRounds} chapters`;
-    while (cfgSeats.length < cfgCount) {
-      const idx = cfgSeats.length + 1;
-      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
-    }
     const grid = $("namesGrid");
     grid.innerHTML = "";
     for (let i = 0; i < cfgCount; i++) {
@@ -483,12 +469,8 @@
       row.className = "name-row";
       const no = document.createElement("span");
       no.className = "no"; no.textContent = roman(i + 1); no.setAttribute("aria-hidden", "true");
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.maxLength = 18;
-      inp.value = cfgSeats[i].name;
-      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
-      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const inp = document.createElement("span");
+      inp.className = "nm"; inp.textContent = cfgSeats[i].name;
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
       [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
@@ -505,8 +487,7 @@
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; sfx.quill(); KIT.buzz(8); renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; sfx.quill(); KIT.buzz(8); renderSetup(); } });
+  let who = null; who = PGCrew.picker($("who"), { min: E.minPlayers, max: E.maxPlayers, seats: cfgCount, onChange: () => { if (who) renderSetup(); } });   // who sits where; each seat below says if a person or a computer plays it
   $("roundSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
     if (!b) return;
@@ -854,7 +835,7 @@
 
   $("btnStart").addEventListener("click", () => {
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
-    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
     localTurnSeat = null;
     localHandoverDone = false;
     draftText = "";
@@ -957,7 +938,7 @@
       if (raw) {
         const s = JSON.parse(raw);
         if (s && s.state && s.state.phase && s.state.phase !== "over") {
-          state = s.state;
+          state = s.state; PGCrew.seat(state.names);
           cfgSeats = s.cfgSeats || cfgSeats; cfgCount = s.cfgCount || cfgCount; cfgRounds = s.cfgRounds || cfgRounds;
           renderSetup();
           renderLocal();

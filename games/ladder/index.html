@@ -514,6 +514,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./content/puzzles.js"></script>
 <script src="./content/words4.js"></script>
 <script src="./look.js"></script>
@@ -531,6 +533,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
+  PGMusic.join("ladder", { prefs: [prefs, KIT.P] });
   if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
   function syncKit() { KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; }
   syncKit();
@@ -949,6 +952,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

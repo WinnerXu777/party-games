@@ -202,6 +202,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -218,6 +220,7 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("fence", { prefs: [prefs, KIT.P] });
   function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   applyMotion();
 
@@ -286,17 +289,8 @@
         <p>Connect wooden posts across the meadow. Close the fourth side of a field to claim it and go again.</p>
       </div>
       <div class="panel">
-        <h2 style="font-size:17px;margin-bottom:6px">Surveyors (${names.length})</h2>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="sc-dot" style="background:${COLORS[i]}"></span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2 style="font-size:17px;margin-bottom:6px">Surveyors</h2>
+        <div data-crew></div>
       </div>
       <div class="panel">
         <h2 style="font-size:17px;margin-bottom:8px">Meadow Size</h2>
@@ -308,11 +302,7 @@
       </div>
       <button class="btn-primary full" id="btnStart">Start Surveying</button>
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 4) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 4, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optSize").onchange = e => { options.size = +e.target.value; };
     document.getElementById("btnStart").onclick = () => {
       try {
@@ -570,6 +560,7 @@
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     applyMotion();

@@ -411,6 +411,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
@@ -436,6 +438,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const REVEAL_KEY = "pg_fakenews_reveal";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("fakenews", { prefs: [prefs, KIT.P] });
   let sfxOn = prefs.sound !== false;
   function syncPrefs() {
     prefs.sound = sfxOn;
@@ -569,18 +572,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <p>Write a plausible lie, hide it beside the obscure truth, and fool the whole newsroom.</p>
       </div>
       <div class="card">
-        <h2>Newsroom Staff (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove reporter">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add reporter">+</button>
-          <span class="small muted">3 to 10 reporters</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Reporter ${i + 1} name">
-          </div>`).join("")}
+        <h2>Newsroom Staff</h2>
+        <div data-crew></div>
       </div>
       <div class="card">
         <h2>Editorial Desk</h2>
@@ -609,11 +602,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from contract fixtures.</p>`}
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); sfx.clack(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Reporter " + (names.length + 1)); sfx.clack(); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Reporter " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optCat").onchange = e => { options.category = e.target.value; };
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
     const startBtn = document.getElementById("btnStart");
@@ -899,6 +888,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     document.getElementById("btnToggleMotion").textContent = prefs.reducedMotion ? "Reduced" : "Auto";
   };
   syncSettingLabels();
+  PGMusic.addSwitch(document.getElementById("btnToggleSfx"));
   document.getElementById("btnToggleSfx").onclick = () => { sfxOn = !sfxOn; syncPrefs(); syncSettingLabels(); if (sfxOn) sfx.clack(); };
   document.getElementById("btnToggleVib").onclick = () => { prefs.vibrate = prefs.vibrate === false; syncPrefs(); syncSettingLabels(); KIT.buzz(20); };
   document.getElementById("btnToggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; syncPrefs(); syncSettingLabels(); };

@@ -648,6 +648,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/phrases.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (() => {
@@ -694,6 +696,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
+  PGMusic.join("doodle", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -1082,17 +1085,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="sketch-card">
-        <h2>Artists (${names.length})</h2>
-        <div class="stepper">
-          <button class="paper-btn" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="paper-btn" id="incP" aria-label="Add player">+</button>
-          <span class="small soft">4 to 10 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Artists</h2>
+        <div data-crew></div>
       </div>
 
       <div class="sketch-card" data-sheet>
@@ -1130,11 +1124,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not loaded yet — click through every phase fixture.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 4) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 4, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optDraw").onchange = e => { options.drawSeconds = +e.target.value; };
     document.getElementById("optWrite").onchange = e => { options.writeSeconds = +e.target.value; };
     document.getElementById("optSeed").onchange = e => { options.promptSeed = e.target.value; };
@@ -1577,6 +1567,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

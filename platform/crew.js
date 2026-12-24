@@ -283,6 +283,8 @@ pg-face{display:inline-block;width:var(--pgf,1.7em);height:var(--pgf,1.7em);vert
     table = has.length && typeof has[0] === "object" ? has.slice() : pure.forRoom(has.map(n => ({ name: String(n), look: shownCast.find(same(n)) || me.list().find(same(n)) || null })));
     document.querySelectorAll("pg-face").forEach(f => f.paint && f.paint()); return table;
   }
+  /* games where a seat can be a computer: [{ id, name, bot }] for the picked players. People picked by name play themselves; the others keep the level they had, medium at first, and seat 1 is a person. */
+  const controls = (players, before) => players.map((p, i) => { const b = before || [], old = p.id ? b.find(x => x.id === p.id) : b[i] && !b[i].id ? b[i] : null; return { id: p.id, name: p.name, bot: old ? old.bot : p.id || !i ? "human" : "medium" }; });
   const at = i => table[i] || pure.forRoom([{ name: "Player " + (i + 1), look: null }])[0];
   if (root.customElements && !customElements.get("pg-face")) customElements.define("pg-face", class extends HTMLElement {
     static get observedAttributes() { return ["i", "mood"]; }
@@ -293,5 +295,5 @@ pg-face{display:inline-block;width:var(--pgf,1.7em);height:var(--pgf,1.7em);vert
       this.setAttribute("aria-hidden", "true"); this.innerHTML = w ? svg(w, { mood: this.getAttribute("mood") || "calm" }) : "";
     }
   });
-  root.PGCrew = Object.assign(pure, { crew: me, list: me.list, picker, edit, seat, at });
+  root.PGCrew = Object.assign(pure, { crew: me, list: me.list, picker, edit, seat, at, controls });
 })(typeof window !== "undefined" ? window : globalThis);
