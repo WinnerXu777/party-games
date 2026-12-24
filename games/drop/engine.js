@@ -407,15 +407,16 @@
     if (lv === "medium") {
       // 2-ply search on normal + specials at root
       const moves = orderedMoves(v.board, v.specials, p, true);
-      let bestMove = moves[0];
+      let equals = [moves[0]];                    // equally good moves: pick one of them, or two computers play the same game every time
       let bestVal = -Infinity;
       for (let i = 0; i < moves.length; i++) {
         const m = moves[i];
         const res = applyDrop(v.board, v.specials, p, m.col, m.kind);
         if (!res) continue;
         const val = alphabeta(res.board, res.specials, 2, -Infinity, Infinity, opp, p, 99);
-        if (val > bestVal) { bestVal = val; bestMove = m; }
+        if (val > bestVal) { bestVal = val; equals = [m]; } else if (val === bestVal) equals.push(m);
       }
+      const bestMove = equals[Math.floor(rand() * equals.length)];
       return { type: "drop", col: bestMove.col, kind: bestMove.kind };
     }
 

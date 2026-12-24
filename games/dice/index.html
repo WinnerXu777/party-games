@@ -906,6 +906,10 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 
   let revealPlayed = "", revealRun = 0;
   function renderView(v) {
+    if (game && game.watching && (v.phase === "rolling" || v.phase === "bidding")) {
+      $app.innerHTML = `<div class="screen-play">${renderPlayersStrip(v)}<div class="felt-card table center">${v.bid ? bidTile(v, "Bid on the table") : cupSvg(110)}<h2>${v.phase === "rolling" ? "Everybody is peeking under their cup" : esc(names[v.turn] || "Player " + (v.turn + 1)) + " to bid or call"}</h2><p class="small muted">You are watching. The dice stay hidden until somebody calls.</p></div></div>`;
+      return;
+    }
     const pname = i => names[i] || ("Player " + (i + 1));
     const room = !!(game && game.isRoom);                 // own phone: no pass-the-phone gates, and only act on your own turn
     if (room) gateFor = null;
@@ -974,7 +978,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
             </div>
             <p class="why ${ok ? "" : "bad"}" id="why">${ok ? (v.bid ? "Beats " + v.bid.qty + " × " + v.bid.face + "s" : "Any bid opens the round") : esc(whyNot(v, bidQty, bidFace))}</p>
           </div>
-          <div class="action-pair">
+          <div class="pg-act">
             <button id="btnBid" aria-disabled="${!ok}">Bid ${bidQty} × ${bidFace}s</button>
             <button class="liar" id="btnLiar" ${!v.bid ? "disabled" : ""}>Call Liar!</button>
           </div>

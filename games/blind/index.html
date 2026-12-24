@@ -1194,6 +1194,11 @@ html, body { overflow-x: clip; }
 
     $pill.textContent = v.phase === "lastRound" ? "Last Round" : "The Show";
 
+    if (game && game.watching && v.phase !== "over") {
+      $app.innerHTML = `${skyHtml(v)}<div class="sky-panel center" style="padding:20px 16px"><span class="pill">You are watching</span><h2 style="margin:10px 0 6px">${esc(pname(v.turn))} is choosing</h2><p class="muted" style="margin:0">The team is building one show together. You join the next one.</p></div>`;
+      return "watch";
+    }
+
     if (v.phase === "playing" || v.phase === "lastRound") {
       const me = room ? v.me : (typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0));
       const myTurn = !room || v.turn === v.me;

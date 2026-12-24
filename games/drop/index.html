@@ -505,7 +505,8 @@
   function renderView(v) {
     PGMusic.at(v);
     const pNames = v.names || names;
-    const isMyTurn = v.phase === "playing" && (!inRoom() || v.turn === v.me);
+    const watching = !!(game && game.watching);
+    const isMyTurn = v.phase === "playing" && !watching && (!inRoom() || v.turn === v.me);
     const activeSeat = v.turn;
     const mySp = v.specials[activeSeat] || { anvil: 0, shift: 0 };
     if (selectedKind === "anvil" && mySp.anvil <= 0) selectedKind = "normal";
@@ -525,7 +526,7 @@
             <div class="p-card ${v.phase === "playing" && v.turn === i ? ("active" + i) : ""}">
               <div class="p-head">
                 <span class="disc-dot" style="--dc:var(--p${i})"></span>
-                <span><pg-face i="${i}"></pg-face>${esc(pNames[i])}${inRoom() && i === v.me ? " (You)" : ""}</span>
+                <span><pg-face i="${i}"></pg-face>${esc(pNames[i])}${inRoom() && !watching && i === v.me ? " (You)" : ""}</span>
               </div>
               <div class="sp-tags">
                 <span class="sp-tag ${v.specials[i].anvil > 0 ? "ready" : ""}">Anvil: ${v.specials[i].anvil}</span>

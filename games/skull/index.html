@@ -854,6 +854,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderView(v) {
+    if (game && game.watching && v.phase !== "over" && v.phase !== "result") {
+      const head = v.phase === "seed" ? "Everybody is laying a first coaster" : v.phase === "flip" ? esc(pname(v.turn)) + " is turning coasters over" : esc(pname(v.turn)) + " is thinking";
+      $app.innerHTML = `<div class="card center"><p class="eyebrow">You are watching</p><h2>${head}</h2>${v.highestBid ? `<p class="muted">Highest bid: ${v.highestBid} by ${esc(pname(v.highestBidder))}</p>` : ""}</div>${parlour(v, false, "The table")}`;
+      return;
+    }
     const room = inGameRoom();
     const mine = room && typeof v.me === "number" ? v.me : null;
     if (!room && gateFor != null && (v.phase === "seed" || v.phase === "place")) {
