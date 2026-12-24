@@ -6,6 +6,7 @@
      D. Odd One Out passing one phone: setup and the first screens in Chinese, no sideways scroll.
    PORT=8791 BOT_DELAY_MS=100 node server/server.js &   NODE_PATH=$(npm root -g) node tools/lang-ui.js
    The server allows 120 requests a minute per address: leave a minute between runs of this and the other room checks. */
+const openRoomPanel = async p => { if (!(await p.locator('#rs-panel:not([hidden])').count())) await p.click('#rs-pill'); };   // leave, scores and the skip vote live behind the room pill
 const { chromium } = require('playwright'), assert = require('assert');
 const B = process.env.BASE || 'http://localhost:8791';
 const CJK = /[一-鿿]/, wide = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
@@ -53,7 +54,7 @@ const english = t => (t.match(/[A-Za-z]{4,}/g) || []).filter(w => w !== w.toUppe
   const word = await a.locator('#secWord').innerText(); assert(CJK.test(word), 'the secret word is Chinese: ' + word);
   assert(await wide(a), 'no sideways scroll in the room');
   console.log('B, C ok: lobby and a Chinese room (' + word + ')');
-  a.once('dialog', d => d.accept()); await a.click('#rs-bar [data-rs="leave"]'); await new Promise(r => setTimeout(r, 1500));
+  a.once('dialog', d => d.accept()); await openRoomPanel(a); await a.click('#rs-panel [data-rs="leave"]'); await new Promise(r => setTimeout(r, 1500));
 
   /* D: pass the phone */
   await a.goto(B + '/games/odd/'); await a.waitForSelector('#btnStart');
