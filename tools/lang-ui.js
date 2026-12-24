@@ -36,17 +36,18 @@ const english = t => (t.match(/[A-Za-z]{4,}/g) || []).filter(w => w !== w.toUppe
   /* B and C: lobby and a room of Odd One Out */
   await a.goto(B + '/lobby/'); await a.waitForSelector('[data-a="create"]');
   assert(CJK.test(await a.locator('[data-a="create"]').innerText()), 'the lobby is in Chinese (the choice carried over)');
-  await a.fill('[data-name]', 'Hal'); await a.click('[data-a="create"]'); await a.waitForSelector('[data-a="addbot"]');
-  for (let i = 0; i < 2; i++) { await a.click('[data-a="addbot"]'); await a.waitForFunction(n => document.querySelectorAll('.who').length >= n, i + 2); }
+  await a.fill('[data-name]', 'Hal'); await a.click('[data-a="create"]'); await a.waitForSelector('[data-a="botmenu"]');
+  for (let i = 0; i < 2; i++) { await a.click('[data-a="botmenu"]'); await a.click('[data-a="addbot"][data-level="easy"]'); await a.waitForFunction(n => document.querySelectorAll('.who').length >= n, i + 2); }
   const cardsL = await a.locator('.gc').allInnerTexts();
   assert(!cardsL.some(t => /Word Ladder|单词天梯/.test(t)), 'the lobby does not offer Word Ladder in Chinese');
+  await a.click('[data-a="tab"][data-v="series"]'); await a.click('[data-a="sr-mix"][data-v="own"]');
   assert(await a.locator('#series-panel').count(), 'the series panel is there');
   const pool = await a.locator('.pool').innerText(); assert(!/Word Ladder|单词天梯/.test(pool), 'the series list leaves Word Ladder out');
   const lobbyLeft = english((await a.locator('#app').innerText()).replace(/Hal|Pixel|Biscuit|Comet|Plus/g, '')); assert(lobbyLeft.length === 0, 'English left in the lobby: ' + lobbyLeft.join(', '));
   assert(await wide(a), 'no sideways scroll in the Chinese lobby');
-  await a.click('.gc[data-id="odd"]'); await a.waitForSelector('select[data-opt="lang"]');
+  await a.click('[data-a="tab"][data-v="one"]'); await a.click('.gc[data-id="odd"]'); await a.click('[data-a="opts"]'); await a.waitForSelector('select[data-opt="lang"]');
   assert.strictEqual(await a.locator('select[data-opt="lang"]').inputValue(), 'zh', 'the Words option starts on the host language');
-  await a.click('[data-a="start"]'); await a.waitForSelector('#rs-bar', { timeout: 8000 });
+  await a.click('#sheet [data-a="close"]'); await a.click('[data-a="start"]'); await a.waitForSelector('#rs-bar', { timeout: 8000 });
   await a.waitForSelector('#app .card, #app .casefile', { timeout: 8000 });
   assert(/[一-鿿]/.test(await a.locator('#rs-bar').innerText()), 'the room bar is in Chinese');
   const word = await a.locator('#secWord').innerText(); assert(CJK.test(word), 'the secret word is Chinese: ' + word);

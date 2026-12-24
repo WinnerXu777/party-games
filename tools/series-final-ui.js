@@ -19,7 +19,7 @@ const asHost = (p, body) => p.evaluate(async b => { const r = await PartyGames.r
 
   /* A: a one-game series is over after game 1, so its sheet is the final table */
   const ca = await br.newContext({ viewport: { width: 360, height: 740 } }), a = watch(await ca.newPage());
-  await a.goto(B + '/lobby/'); await a.fill('[data-name]', 'Hal'); await a.click('[data-a="create"]'); await a.waitForSelector('[data-a="addbot"]'); await a.click('[data-a="addbot"]'); await a.waitForSelector('#series-panel'); await a.waitForTimeout(800);
+  await a.goto(B + '/lobby/'); await a.fill('[data-name]', 'Hal'); await a.click('[data-a="create"]'); await a.waitForSelector('[data-a="botmenu"]'); await a.click('[data-a="botmenu"]'); await a.click('[data-a="addbot"][data-level="easy"]'); await a.waitForSelector('[data-a="tab"]'); await a.waitForTimeout(800);
   await asHost(a, { total: 1, pool: ['hex'], order: 'random' }); await a.waitForSelector('#series-table');
   await a.click('[data-a="start"]'); await a.waitForSelector('#rs-bar');
   assert(await play([a]), 'the game ended');
