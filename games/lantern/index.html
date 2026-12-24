@@ -267,7 +267,7 @@
     </section>
 
     <section id="scrOver" class="screen">
-      <h1>Final Standings</h1>
+      <h1 hidden>Final Standings</h1>
       <div id="overCard" class="card"></div>
       <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
     </section>
@@ -658,7 +658,7 @@
       else rk.push([s]);
     }
     $("btnAgain").style.display = "none";
-    PGFinish.show($("overCard"), { game: mode === "room" ? room.g : null, ranking: rk, awards: E.awards ? E.awards(state || {}) : null, score: i => v.scores[i] + " pts",
+    PGFinish.show($("overCard"), { game: mode === "room" ? room.g : null, ranking: rk, awards: state && E.awards ? E.awards(state) : null, score: i => v.scores[i] + " pts",
       setup: () => $("btnAgain").click(), again: () => { $("btnAgain").click(); $("btnStart").click(); } });
     if (fresh) sfx.bell();
   }
