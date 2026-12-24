@@ -604,7 +604,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const short = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
     const avail = (g.parentElement.clientWidth || innerWidth) - 12;
     const vh = (window.visualViewport ? window.visualViewport.height : innerHeight) - (document.getElementById("rs-bar") ? 62 : 0);   // leave room for the room bar
-    if (short) course.fit(Math.min(avail, innerWidth * 0.46), vh - 76);
+    if (short) course.fit(Math.min(avail, innerWidth * 0.46), vh - 98);
     else course.fit(avail, Math.min(innerWidth * 0.92 * 1.6, vh * 0.64));
   }
   window.addEventListener("resize", layoutCourse);

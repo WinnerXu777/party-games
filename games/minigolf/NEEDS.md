@@ -11,3 +11,11 @@ Written during the look refinement (branch `look/minigolf`). None of these block
 1. `lastShot.dt` (seconds per path point, 1/30) is in the view and the brief is fixed; `look.js` reads it.
 2. `lastShot.bounces: [{ i, kind, n? }]` is in the view; `look.js` uses it and keeps the sharp-turn guess as a fallback.
 3. `PartyGames.loadLocal` is now an alias of `restoreLocal` in `platform/transport.js`, so every page that calls it restores again.
+
+## Round nine (branch `ag/round-nine-minigolf`): new holes
+
+Nothing here blocks the page. These files are outside `games/minigolf/`, so they were left alone.
+
+1. **Brief** (`tools/scaffold-games.js`): every hole now has its own `outline` and may have its own height (`course.h`, 260 on hole 9). `course` in the view also carries `scene`, `outline: [[x,y]]`, `slopes: [{ area, push:[ax,ay] }]`, `bridges: [[x,y,w,h]]` (drawing only) and `mills: [{ kind:'windmill'|'gate', at, len, blades, step, angle }]`. `sand`, `water` and a slope's `area` are a rectangle or a list of corner points. `lastShot.mills` lists the blade angles during that putt. A mill turns one step for each stroke of the player who is up, so everyone meets the same sequence.
+2. **`tools/look-check.js` with `FIXTURES=1`** presses the "Preview Fixtures" button, which now needs `?dev=1` in the address.
+3. **`tools/landscape-ui.js`** waits for a visible `#btnPutt`, but that button sits inside the folded "Fine tune" row. It fails the same way on `main`; `#fineTune summary` would be the right selector.
