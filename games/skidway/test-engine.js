@@ -290,6 +290,10 @@ test("view: runners are public (position, heading, lap), `mine` is only your own
   assert(!("vx" in v0.runners[0]), "a rival's speed vector is not public (positions are enough)");
 });
 
+test("view: a car that points almost all the way round still has a heading the other phones can draw", () => {
+  const s = game(2, 60, 4); s.runs[1].h = S.N - 0.02; const h = E.view(s, 0).runners[1].h;
+  assert(Number.isFinite(S.dirOf(h, 0)) && Number.isFinite(S.dirOf(h, 1)), "heading " + h + " is off the end of the direction table");
+});
 test("computers: the arcade settings are declared, and the game has the three computer levels", () => {
   assert.deepStrictEqual(E.botLevels, ["easy", "medium", "hard"]); assert.strictEqual(E.arcade.fps, 60); assert(E.arcade.tickMs <= 1000);
   assert.deepStrictEqual(E.onlineOptions, ["length", "twist"]); assert.strictEqual(E.id, "skidway");

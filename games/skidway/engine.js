@@ -33,7 +33,7 @@ function runner(s, i) {
   const r = s.runs[i];
   const c = courseOf(s);
   return { seat: i, name: s.names[i], secs: Math.floor(r.f / Sim.FPS), score: finalScore(s, i), lap: Math.min(Sim.LAPS, Math.floor(Math.max(0, r.s) / c.total) + 1), frac: Math.round((Math.max(0, r.s) % c.total) / c.total * 1000) / 1000, s: Math.round(r.s * 10) / 10,
-    x: Math.round(r.x * 10) / 10, y: Math.round(r.y * 10) / 10, h: Math.round(r.h * 10) / 10, fin: r.fin, f: r.f, done: s.done[i], dnf: s.dnf[i] };
+    x: Math.round(r.x * 10) / 10, y: Math.round(r.y * 10) / 10, h: Math.round(r.h * 10) / 10 % Sim.N, fin: r.fin, f: r.f, done: s.done[i], dnf: s.dnf[i] };
 }
 
 function ranking(s) {                    // best score first; equal scores share a place
