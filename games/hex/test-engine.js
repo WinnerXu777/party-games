@@ -54,4 +54,13 @@ test("strength: hard beats easy and medium; medium beats easy", () => {
   console.log(`      hard v easy ${he}, medium v easy ${me}, hard v medium ${hm}`);
   assert(he >= 0.9 && me >= 0.7 && hm >= 0.6);
 });
+test("the swap: a computer takes a strong first tile, leaves a weak one, and opens evenly itself, so both seats win about as often", () => {
+  const { mulberry } = require("../../tools/lib/strength.js"), first = (size, r, c) => E.view(E.act(E.newGame({ options: { size } }), 0, pl(r, c)).state, 1);
+  for (const size of [7, 9, 11]) { const m = (size - 1) / 2; assert.strictEqual(E.botDecide(first(size, m, m), "hard", {}, mulberry(1)).type, "swap", "middle of " + size); assert.strictEqual(E.botDecide(first(size, 0, 0), "hard", {}, mulberry(1)).type, "place", "corner of " + size); }
+  for (const [level, games] of [["medium", 400], ["easy", 200], ["hard", 40]]) {
+    let w = 0, swaps = 0;
+    for (let g = 0; g < games; g++) { const rng = mulberry(4000 + g), mem = [{}, {}]; let st = E.newGame({}, rng); while (!E.isOver(st)) { const p = st.turn; st = E.act(st, p, E.botDecide(E.view(st, p), level, mem[p], rng)).state; } if (st.winner === 0) w++; if (st.swapped) swaps++; }
+    console.log(`      ${level} v ${level}: the first player wins ${(100 * w / games).toFixed(0)}% of ${games}, swapped in ${(100 * swaps / games).toFixed(0)}%`); assert(Math.abs(w / games - .5) < (games < 100 ? .25 : .13), level);
+  }
+});
 console.log("\n" + n + " tests passed");
