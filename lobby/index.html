@@ -130,6 +130,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../platform/lang.js"></script>
 <script src="../platform/config.js"></script>
+<script src="../platform/seen.js"></script>
 <script src="../platform/transport.js"></script>
 <script src="../platform/crew.js"></script>
 <script src="tiles.js"></script>
@@ -149,7 +150,7 @@ const myLook = () => { const m = PGCrew.crew.mine() || draft || (draft = PGCrew.
 function keepMe(n) { const c = PGCrew.crew, m = c.mine(); if (m) { if (m.name !== PGCrew.tidy(n)) c.update(m.id, { name: n }); } else { const same = c.list().find(x => x.name === PGCrew.tidy(n)), x = same || c.add(Object.assign({ name: n }, myLook())); if (x) c.setMine(x.id); } }
 function chooseFace() {
   const c = PGCrew.crew, m = c.mine(), inRoom = !!S;
-  if (!m && inRoom) keepMe(S.players[S.you].name);
+  if (!m && inRoom && S.players[S.you]) keepMe(S.players[S.you].name);
   PGCrew.edit((c.mine() || {}).id || null, r => { if (!r) { paint(); return; } c.setMine(r.id); if (!inRoom) form.name = r.name; else if (room) guard(room.look({ animal: r.animal, color: r.color })); paint(); }, { name: form.name, lookOnly: inRoom });
 }
 const NKEY = "party-games.name";
@@ -220,11 +221,12 @@ function people(host) {
     if (host) return `<button type="button" class="who" data-a="person" data-seat="${i}">${inner}</button>`;
     return `<div class="who">${inner}</div>`;
   }).join("");
-  return `<h2 class="sec">${T("People ({n} of {max})", { n: S.players.length, max: S.roomMax })}</h2><div class="people">${rows}${host && !full ? `<button type="button" class="addface" data-a="botmenu"><i aria-hidden="true">+</i><span class="nm">${T("Computer")}</span></button>` : ""}</div>`;
+  return `<h2 class="sec">${T("People ({n} of {max})", { n: S.players.length, max: S.roomMax })}</h2><div class="people">${rows}${host && !full ? `<button type="button" class="addface" data-a="botmenu"><i aria-hidden="true">+</i><span class="nm">${T("Computer")}</span></button>` : ""}</div>${(S.watchers || []).length ? `<p class="hint watchers">${esc(T("Watching: {names}", { names: S.watchers.map(w => w.name).join(", ") }))}</p>` : ""}`;
 }
 /* ---- the pinned bar ---- */
 function status(host, g) {
   const n = S.players.length, se = S.series, active = !!se && !se.done, hostName = S.players[S.host].name;
+  if (S.you == null) return { text: T("The table is full, so you are watching. A free seat is yours after the next game.") };   // a guest left over when the chairs ran out
   if (S.offer) return { text: T("Vote for the next game. {voted} of {of} have voted.", { voted: S.offer.voted, of: S.offer.of }) };
   if (!S.gameId) return { text: active && host ? T(S.players.some(p => p.bot) ? "No game in your list fits {n} players with computers. Pick one below (it will not give series points unless it is in your list), or end the series to change the list." : "No game in your list fits {n} players. Pick one below (it will not give series points unless it is in your list), or end the series to change the list.", { n }) : host ? T("Pick a game to start.") : T("Waiting for {name} to pick a game.", { name: hostName }) };
   if (n < S.minPlayers) return { text: T("{game} needs at least {min} players. Waiting for {more} more.", { game: nm(g), min: S.minPlayers, more: S.minPlayers - n }) };
@@ -274,7 +276,7 @@ function offerPanel(host) {                                          // three ca
   const o = S.offer, left = Math.max(0, Math.ceil((o.msLeft - (Date.now() - S._at)) / 1000));
   const cards = o.ids.map(id => {
     const x = meta(id) || { id, name: id, min: 2, max: 8 }, on = o.mine === id, n = o.votes[id] || 0;
-    return `<button class="gc" role="radio" aria-checked="${on}" data-a="vote" data-id="${esc(id)}">
+    return `<button class="gc" role="radio" aria-checked="${on}" ${S.you == null ? "disabled " : ""}data-a="vote" data-id="${esc(id)}">
       <span class="votes ${on ? "on" : ""}" aria-label="${esc(T("{n} votes", { n }))}">${n}</span>${PGTiles.art(x, "../")}<b>${esc(nm(x))}</b><small>${esc(capOf(x) + (PGLang.englishOnly(x) ? " · " + T("English words only") : ""))}</small><span class="pitch">${esc(PGLang.gamePitch(x))}</span></button>`; }).join("");
   return `<div class="panel" id="offer"><h2>${T("Vote for the next game")}</h2>
     <div class="offer" role="radiogroup" aria-label="${esc(T("Three games to vote on"))}">${cards}</div>
@@ -335,7 +337,7 @@ function paintSheet(fresh) {
   if (sheet.kind === "try") {                                       // drawn once: a redraw would start the scene again
     if (!fresh) return;
     d.innerHTML = `<p class="word">${esc(T(PGTry.word(g.id)))}</p><p class="hint" style="text-align:center">${esc(T(PGTry.how(g.id)))}</p><canvas tabindex="0" aria-label="${esc(T("Practice"))}"></canvas><button class="btn" data-a="close">${T("Ready")}</button>`;
-    stopTry = PGTry.start($("canvas", d), g.id, PGCrew.forRoom(S.players)[S.you]); return;
+    stopTry = PGTry.start($("canvas", d), g.id, PGCrew.forRoom(S.players)[S.you] || myLook()); return;
   }
   const at = document.activeElement && d.contains(document.activeElement) ? document.activeElement.dataset.opt : null;
   if (sheet.kind === "opts") {
