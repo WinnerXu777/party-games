@@ -607,7 +607,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       if (!barWatch && window.ResizeObserver) { barWatch = new ResizeObserver(() => { barSpace(); layoutCourse(); }); barWatch.observe(bar); }
       const b = bar.getBoundingClientRect(); if (b.height) b.top + b.height / 2 > innerHeight / 2 ? under = Math.max(0, innerHeight - b.top) : over = Math.max(0, b.bottom - head);
     }
-    document.body.style.setProperty("--over", over + "px"); document.body.style.setProperty("--under", under + "px"); return { over, under, head };
+    document.body.style.setProperty("--bar-over", over + "px"); document.body.style.setProperty("--bar-under", under + "px"); return { over, under, head };
   }
   function layoutCourse() {
     const g = document.getElementById("garden"); if (!g) return;

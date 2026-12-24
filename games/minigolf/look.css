@@ -33,7 +33,7 @@ body.on-course .err { top: 124px; } body.on-course #fixBarMount { bottom: 0; }
 .course-canvas { display: block; touch-action: none; outline: none; }
 .garden:has(.course-canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 6px var(--blue-deep); }
 
-.over-top { position: absolute; left: 0; right: 0; top: calc(6px + var(--over, 0px)); padding: 0 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; pointer-events: none; }
+.over-top { position: absolute; left: 0; right: 0; top: calc(6px + var(--bar-over, 0px)); padding: 0 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; pointer-events: none; }
 .players-row { margin: 0; gap: 4px; flex-wrap: nowrap; }
 /* a face with the strokes on this hole at its corner; the player who is up stands out in their own colour */
 .p-chip {
@@ -65,7 +65,7 @@ body.on-course .err { top: 124px; } body.on-course #fixBarMount { bottom: 0; }
 @keyframes nope { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .nope { animation: nope .32s; }
 
-.over-foot { position: absolute; left: 0; right: 0; bottom: calc(5px + var(--under, 0px)); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.over-foot { position: absolute; left: 0; right: 0; bottom: calc(5px + var(--bar-under, 0px)); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
 .aim-hint {
   max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 13px; border-radius: 999px; background: rgba(20, 40, 28, .84); color: #F5FCEB; font-size: 13px; font-weight: 800;
   box-shadow: 0 3px 10px rgba(0, 0, 0, .25); transition: opacity .2s, background .2s; font-variant-numeric: tabular-nums;
@@ -73,13 +73,13 @@ body.on-course .err { top: 124px; } body.on-course #fixBarMount { bottom: 0; }
 .aim-hint[hidden] { display: block; opacity: 0; }
 .aim-hint.cancel { background: rgba(125, 38, 8, .9); }
 
-.map-btn { position: absolute; right: 8px; bottom: calc(8px + var(--under, 0px)); min-height: 44px; padding: 6px 12px; font-size: 13px; border-color: rgba(245, 252, 235, .5); background: rgba(31, 61, 43, .9); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+.map-btn { position: absolute; right: 8px; bottom: calc(8px + var(--bar-under, 0px)); min-height: 44px; padding: 6px 12px; font-size: 13px; border-color: rgba(245, 252, 235, .5); background: rgba(31, 61, 43, .9); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
 .map-btn:active:not(:disabled) { box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 .map-btn[hidden] { display: none; }
 .garden:has(.map-btn:not([hidden])) .over-foot { right: 110px; }
 
 .turn-toast {
-  position: absolute; left: 50%; top: calc(62px + var(--over, 0px)); transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  position: absolute; left: 50%; top: calc(62px + var(--bar-over, 0px)); transform: translateX(-50%); pointer-events: none; white-space: nowrap;
   padding: 7px 16px; border-radius: 999px; background: var(--card); color: var(--ink); border: 2px solid var(--orange);
   font: 800 16px/1.2 "Baloo 2", sans-serif; box-shadow: 0 6px 16px rgba(0, 0, 0, .22); opacity: 0;
 }
@@ -105,7 +105,7 @@ body.on-course .err { top: 124px; } body.on-course #fixBarMount { bottom: 0; }
 .finetune summary::-webkit-details-marker { display: none; }
 .finetune[open] summary { background: var(--orange-deep); }
 .finetune summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.finetune .ft-body { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(6px + var(--under, 0px)); width: min(520px, calc(100% - 12px)); padding: 8px 14px 12px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 8px 26px rgba(0, 0, 0, .35); z-index: 2; cursor: default; }
+.finetune .ft-body { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(6px + var(--bar-under, 0px)); width: min(520px, calc(100% - 12px)); padding: 8px 14px 12px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 8px 26px rgba(0, 0, 0, .35); z-index: 2; cursor: default; }
 .finetune .ctrl-grid { margin-bottom: 4px; }
 .finetune .ctrl-box input[type="range"] { height: 44px; }
 .finetune.disabled { opacity: .5; pointer-events: none; }
@@ -130,7 +130,7 @@ button { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease
 .hole-over .sub { text-align: center; margin: 2px 0 12px; }
 /* the way on stays on screen however many players there are */
 .hole-over { padding-bottom: 84px; }
-#holeNext { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); width: min(536px, calc(100% - 24px)); bottom: calc(10px + var(--under, 0px) + env(safe-area-inset-bottom)); }
+#holeNext { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); width: min(536px, calc(100% - 24px)); bottom: calc(10px + var(--bar-under, 0px) + env(safe-area-inset-bottom)); }
 #holeNext p { margin: 0; padding: 10px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
 .sc-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .sc-card {
@@ -192,7 +192,7 @@ body.reduced-motion .turn-toast.show { animation: none !important; opacity: 1; }
 @media (orientation: landscape) and (max-height: 520px) {
   .players-row { display: grid; grid-template-columns: repeat(3, 44px); gap: 8px; }
   .over-top { padding: 0 12px; }
-  .over-foot { left: 10px; right: auto; align-items: flex-start; max-width: 36vw; bottom: calc(8px + var(--under, 0px)); }
+  .over-foot { left: 10px; right: auto; align-items: flex-start; max-width: 36vw; bottom: calc(8px + var(--bar-under, 0px)); }
   .garden:has(.map-btn:not([hidden])) .over-foot { right: auto; }
   .aim-hint { max-width: 100%; white-space: normal; border-radius: 14px; }
   .map-btn { bottom: 8px; }
