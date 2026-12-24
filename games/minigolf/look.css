@@ -61,7 +61,13 @@ body { background: var(--noise), radial-gradient(85% 45% at 50% 0%, rgba(255, 25
   box-shadow: 0 4px 12px rgba(0, 0, 0, .2); transition: opacity .2s, background .2s; font-variant-numeric: tabular-nums;
 }
 .aim-hint[hidden] { display: block; opacity: 0; }
+.aim-hint.away { opacity: 0; }                 /* the whole-hole picture is small: keep the tee clear */
 .aim-hint.cancel { background: rgba(125, 38, 8, .85); }
+
+.map-btn { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 6px 12px; font-size: 13px; border-color: rgba(245, 252, 235, .5); background: rgba(31, 61, 43, .86); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+.map-btn:active:not(:disabled) { box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.map-btn[hidden] { display: none; }
+.garden:has(.map-btn:not([hidden])) .aim-hint { left: 12px; transform: none; bottom: 18px; }
 
 .turn-toast {
   position: absolute; left: 50%; top: 16px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
