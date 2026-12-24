@@ -500,6 +500,24 @@
               "label": "90 seconds"
             }
           ]
+        },
+        {
+          "key": "mode",
+          "label": "How we play",
+          "choices": [
+            {
+              "v": "normal",
+              "label": "Normal"
+            },
+            {
+              "v": "secret",
+              "label": "Secret: you can't see your own lines"
+            },
+            {
+              "v": "copycat",
+              "label": "Copycat: draw from memory"
+            }
+          ]
         }
       ],
       "theme": {
@@ -1294,6 +1312,24 @@
             {
               "v": 120,
               "label": "120 seconds (relaxed)"
+            }
+          ]
+        },
+        {
+          "key": "difficulty",
+          "label": "Difficulty",
+          "choices": [
+            {
+              "v": "mixed",
+              "label": "Mixed words"
+            },
+            {
+              "v": "easy",
+              "label": "Easy words"
+            },
+            {
+              "v": "hard",
+              "label": "Hard words"
             }
           ]
         }

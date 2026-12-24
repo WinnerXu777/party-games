@@ -610,7 +610,7 @@ const G = [
 },
 {
   id: "draw", name: "涂鸦猜词 Doodle Guess", min: 3, max: 10, modes: ["pass", "room"],
-  roomOptions: [{key: "rounds", label: "Turns each", choices: [{v: 1, label: "1 turn each (quick)"}, {v: 2, label: "2 turns each"}, {v: 3, label: "3 turns each (long)"}]}, {key: "seconds", label: "Drawing time", choices: [{v: 60, label: "60 seconds"}, {v: 90, label: "90 seconds"}, {v: 120, label: "120 seconds (relaxed)"}]}],
+  roomOptions: [{key: "rounds", label: "Turns each", choices: [{v: 1, label: "1 turn each (quick)"}, {v: 2, label: "2 turns each"}, {v: 3, label: "3 turns each (long)"}]}, {key: "seconds", label: "Drawing time", choices: [{v: 60, label: "60 seconds"}, {v: 90, label: "90 seconds"}, {v: 120, label: "120 seconds (relaxed)"}]}, {key: "difficulty", label: "Difficulty", choices: [{v: "mixed", label: "Mixed words"}, {v: "easy", label: "Easy words"}, {v: "hard", label: "Hard words"}]}],
   coverTitle: "the Chinese title 涂鸦猜词 in large cheerful hand-drawn characters with the small English subtitle \"Doodle Guess\" beneath it, both spelled exactly",
   pitch: "一个人画，大家猜。Draw the secret Chinese word on your phone while your friends race to guess it. Words from food and animals to idioms.",
   theme: {name: "Night market lanterns", bg: "#FFE9B0", ink: "#3B1F1A", accent: "#D7263D", extra: "#1B7F79", display: "ZCOOL KuaiLe", body: "Noto Sans SC", vibe: "A cheerful night-market stall: warm lantern-yellow paper, red paper lanterns on strings, jade-green accents, a chalky drawing board in a bamboo frame, rounded playful Chinese lettering."},
@@ -827,7 +827,7 @@ function main() {
     m24: [{key: "targetWins", label: "Wins needed", choices: [{v: 7, label: "7"}, {v: 5, label: "5 (quick)"}, {v: 10, label: "10 (long)"}]}],
     dice: [{key: "startDice", label: "Dice each", choices: [{v: 5, label: "5 dice"}, {v: 3, label: "3 dice (quick)"}]}, {key: "onesWild", label: "Ones are wild", choices: ON_OFF}],
     char: [{key: "turnSeconds", label: "Each turn lasts", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds"}, {v: 90, label: "90 seconds"}]}, {key: "rounds", label: "Rounds", choices: [{v: 2, label: "2"}, {v: 1, label: "1 (quick)"}, {v: 3, label: "3 (long)"}]}],
-    doodle: [{key: "drawSeconds", label: "Drawing time", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds (quick)"}, {v: 90, label: "90 seconds"}]}],
+    doodle: [{key: "drawSeconds", label: "Drawing time", choices: [{v: 60, label: "60 seconds"}, {v: 45, label: "45 seconds (quick)"}, {v: 90, label: "90 seconds"}]}, {key: "mode", label: "How we play", choices: [{v: "normal", label: "Normal"}, {v: "secret", label: "Secret: you can't see your own lines"}, {v: "copycat", label: "Copycat: draw from memory"}]}],
     caption: [{key: "targetScore", label: "Points to win", choices: [{v: 5, label: "5"}, {v: 3, label: "3 (quick)"}, {v: 7, label: "7 (long)"}]}, {key: "packs", label: "Prompt packs", choices: [{v: ["everyday", "work", "school"], label: "All packs"}, {v: ["everyday"], label: "Everyday"}, {v: ["work"], label: "Work"}, {v: ["school"], label: "School"}]}],
     dial: [{key: "mode", label: "How we play", choices: [{v: "team", label: "Two teams"}, {v: "coop", label: "All together"}]}, {key: "targetScore", label: "Points to win", choices: [{v: 10, label: "10"}, {v: 5, label: "5 (quick)"}, {v: 15, label: "15 (long)"}]}],
     clue: [{key: "rounds", label: "Rounds", choices: [{v: 13, label: "13"}, {v: 7, label: "7 (quick)"}]}],
