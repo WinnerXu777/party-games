@@ -202,6 +202,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -218,13 +220,14 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("fence", { prefs: [prefs, KIT.P], effects: ["win"] });
   function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   applyMotion();
 
   const sfx = {
     place: () => { KIT.noise(.05, .28, 650, 0, "bandpass"); KIT.tone(210, .08, "triangle", .1, 0, 140); KIT.buzz(8); },
     claim: () => { KIT.tone(523, .14, "sine", .07, .1); KIT.tone(659, .18, "sine", .06, .18); KIT.tone(784, .22, "sine", .05, .28); KIT.buzz([10, 30, 14]); },
-    win: () => { [440, 554, 659, 880].forEach((f, i) => KIT.tone(f, .22, "triangle", .08, .5 + i * .1)); KIT.buzz([20, 40, 20, 40, 60]); }
+    win: () => { PGMusic.after(.5, "win"); KIT.buzz([20, 40, 20, 40, 60]); }
   };
   let fx = null;
   let fixtureView = null;
@@ -286,17 +289,8 @@
         <p>Connect wooden posts across the meadow. Close the fourth side of a field to claim it and go again.</p>
       </div>
       <div class="panel">
-        <h2 style="font-size:17px;margin-bottom:6px">Surveyors (${names.length})</h2>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="sc-dot" style="background:${COLORS[i]}"></span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2 style="font-size:17px;margin-bottom:6px">Surveyors</h2>
+        <div data-crew></div>
       </div>
       <div class="panel">
         <h2 style="font-size:17px;margin-bottom:8px">Meadow Size</h2>
@@ -308,11 +302,7 @@
       </div>
       <button class="btn-primary full" id="btnStart">Start Surveying</button>
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 4) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 4, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optSize").onchange = e => { options.size = +e.target.value; };
     document.getElementById("btnStart").onclick = () => {
       try {
@@ -477,6 +467,7 @@
   }
 
   function renderView(v) {
+    PGMusic.at(v, { tense: v.remainingBoxes <= 4 });
     const pNames = v.names || names;
     const isMyTurn = v.phase === "playing" && (!inRoom() || v.turn === v.me);
     const activeName = pNames[v.turn] || ("Player " + (v.turn + 1));
@@ -495,7 +486,7 @@
             <div class="sc-card ${v.phase === "playing" && i === v.turn ? "active" : ""}">
               ${v.phase === "playing" && i === v.turn && v.lastMove && v.lastMove.player === i && v.lastMove.claimed && v.lastMove.claimed.length ? `<span class="again-badge">Go again</span>` : ""}
               <span class="sc-dot" style="background:${COLORS[i % 4]}"></span>
-              <span class="sc-name">${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
+              <span class="sc-name"><pg-face i="${i}"></pg-face>${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
               <span class="sc-num" style="color:${COLORS[i % 4]}">${v.scores[i] || 0}</span>
             </div>`).join("")}
         </div>
@@ -539,7 +530,7 @@
     const scr = fixtureView ? "play" : game ? "play" : "setup";
     if (scr !== lastScreen) { lastScreen = scr; KIT.enter($app); }
     if (fixtureView) { renderView(fixtureView); return; }
-    if (!game) { renderSetup(); return; }
+    if (!game) { PGMusic.at(null); renderSetup(); return; }
     const v = inRoom() ? game.view() : game.view(null);
     renderView(v);
   }
@@ -570,6 +561,7 @@
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     applyMotion();

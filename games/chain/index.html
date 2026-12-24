@@ -111,6 +111,7 @@
   .seg button { min-width: 48px; background: transparent; border: 1.5px solid var(--border); color: var(--muted); font: 700 16px "Playfair Display", Georgia, serif; border-radius: 4px; }
   .seg button.active { background: var(--burgundy); color: var(--burgundy-ink); border-color: var(--burgundy); box-shadow: inset 0 0 0 2px var(--burgundy), inset 0 0 0 3px rgba(217,178,92,.7); }
 
+  .name-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .names-grid { display: grid; gap: 6px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row .no { width: 22px; font: italic 700 14px "Playfair Display", Georgia, serif; color: var(--gilt-2); text-align: right; }
@@ -245,6 +246,7 @@
   .kit-tog { min-width: 64px; background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
   .kit-tog[aria-pressed="true"] { background: var(--burgundy); border-color: var(--burgundy); color: var(--burgundy-ink); }
   .kit-close { width: 100%; margin-top: 14px; background: transparent; border: 1.5px solid var(--burgundy); color: var(--burgundy); font: 700 16px "Playfair Display", Georgia, serif; }
+.btn-picture { width: 100%; min-height: 48px; margin-top: 12px; font: inherit; font-weight: 700; border: 2px solid currentColor; border-radius: 8px; background: transparent; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -273,14 +275,6 @@
 
         <div class="section-h">The edition</div>
         <div class="row">
-          <span class="label">Storytellers</span>
-          <div class="stepper">
-            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
-            <span id="lblCount">4</span>
-            <button type="button" id="btnMore" aria-label="More players">+</button>
-          </div>
-        </div>
-        <div class="row">
           <span class="label">Chapters</span>
           <div class="seg" id="roundSeg">
             <button type="button" data-r="3">3</button>
@@ -290,6 +284,7 @@
         </div>
 
         <div class="section-h">By</div>
+        <div id="who"></div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -310,8 +305,11 @@
   </main>
 </div>
 
+<script src="../../platform/save-picture.js"></script>
 <script src="./content/words.js"></script>
 <script src="./engine.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
@@ -330,12 +328,7 @@
   let state = null;
   let cfgCount = 4;
   let cfgRounds = 5;
-  let cfgSeats = [
-    { name: "Player 1", bot: "human" },
-    { name: "Quill", bot: "hard" },
-    { name: "Fable", bot: "medium" },
-    { name: "Ink", bot: "easy" }
-  ];
+  let cfgSeats = [];
   let localTurnSeat = null;
   let localHandoverDone = false;
   let draftText = "";
@@ -348,9 +341,10 @@
   let lastScreenKey = "";
   let lastDone = {};
 
-  KIT.load("pg_chain");
+  KIT.load("pg_chain"); PGMusic.join("chain", { prefs: KIT.P });
   $("btnSettings").innerHTML = KIT.GEAR;
   KIT.settings($("btnSettings"));
+  PGMusic.addRow(document.querySelector(".kit-card"));
 
   /* ---- sound: paper, quill, a small bell ---- */
   const sfx = {
@@ -466,14 +460,8 @@
   function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
 
   function renderSetup() {
-    $("lblCount").textContent = String(cfgCount);
-    $("btnLess").disabled = cfgCount <= E.minPlayers;
-    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    cfgSeats = PGCrew.controls(who.players, cfgSeats); cfgCount = cfgSeats.length;
     $("topPill").textContent = `${cfgCount} storytellers · ${cfgRounds} chapters`;
-    while (cfgSeats.length < cfgCount) {
-      const idx = cfgSeats.length + 1;
-      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
-    }
     const grid = $("namesGrid");
     grid.innerHTML = "";
     for (let i = 0; i < cfgCount; i++) {
@@ -481,12 +469,8 @@
       row.className = "name-row";
       const no = document.createElement("span");
       no.className = "no"; no.textContent = roman(i + 1); no.setAttribute("aria-hidden", "true");
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.maxLength = 18;
-      inp.value = cfgSeats[i].name;
-      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
-      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const inp = document.createElement("span");
+      inp.className = "nm"; inp.textContent = cfgSeats[i].name;
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
       [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
@@ -503,8 +487,7 @@
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; sfx.quill(); KIT.buzz(8); renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; sfx.quill(); KIT.buzz(8); renderSetup(); } });
+  let who = null; who = PGCrew.picker($("who"), { min: E.minPlayers, max: E.maxPlayers, seats: cfgCount, onChange: () => { if (who) renderSetup(); } });   // who sits where; each seat below says if a person or a computer plays it
   $("roundSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
     if (!b) return;
@@ -515,6 +498,7 @@
   });
 
   function renderScores(v) {
+    PGMusic.at(v, { secret: ["write", "vote"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
     const now = {};
@@ -524,7 +508,7 @@
       const chip = document.createElement("div");
       chip.className = "score-chip" + (done ? " done" : "");
       chip.setAttribute("aria-label", `${v.names[i]}: ${v.scores[i]} points${done ? ", done" : ""}`);
-      chip.innerHTML = `<span class="nm">${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.innerHTML = `<span class="nm"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       if (done && lastDone[i] === false) chip.classList.add("fresh");
       strip.appendChild(chip);
     }
@@ -538,6 +522,7 @@
 
   /* ---- the end ---- */
   function renderOver(v) {
+    PGMusic.at(v);
     stopTimer();
     showScreen("scrOver");
     $("topPill").textContent = "The End";
@@ -551,7 +536,7 @@
     const top = rk[0] || [];
     const rows = rk.map((group, idx) => group.map(seat => `<div class="rank-row${idx === 0 ? " first" : ""}">
         <span class="rank-place">${roman(idx + 1)}.</span>
-        <span class="rank-name">${escapeHtml(v.names[seat])}</span>${idx === 0 ? '<span class="ribbon">Laureate</span>' : ""}
+        <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>${idx === 0 ? '<span class="ribbon">Laureate</span>' : ""}
         <span class="dots" aria-hidden="true"></span>
         <span class="rank-pts" data-to="${v.scores[seat]}">${v.scores[seat]}</span>
       </div>`).join("")).join("");
@@ -567,8 +552,11 @@
         <section class="toc"><h3>Contents</h3>${rows}</section>
       </article>
       <article class="page book-full"><h3>The whole tale</h3>${book}</article>
+      ${story.length ? '<button type="button" class="btn-picture" id="btnSaveBook">Save the book as a picture</button>' : ""}
     </div>`;
     $("btnAgain").style.display = mode === "room" ? "none" : "block";
+    const saveBtn = $("btnSaveBook");
+    if (saveBtn) saveBtn.onclick = () => PartyPicture.save({ file: "once-upon-a-chain", title: "Once Upon a Chain", blocks: story.map(c => ({ head: "Chapter " + roman(c.round), body: c.text || "(no line won this chapter)" })) });
 
     const key = "over:" + story.length + ":" + v.scores.join(",");
     const celebrate = () => {
@@ -624,7 +612,7 @@
 
     area.innerHTML = spread(v, storyPage(v, v.round), `
       ${chapterHead(v.round + 1, v.totalRounds)}
-      <p class="kicker" style="margin-top:8px">${escapeHtml(v.names[seat])}, write the next line</p>
+      <p class="kicker" style="margin-top:8px"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}, write the next line</p>
       <div class="word-row" id="wordRow" aria-label="This chapter's words">${pills}</div>
       <label class="sr-only" for="txtLine">Your sentence</label>
       <textarea id="txtLine" class="story-input" maxlength="140" placeholder="…and then">${escapeHtml(draftText)}</textarea>
@@ -686,7 +674,7 @@
 
     area.innerHTML = spread(v, storyPage(v, v.round), `
       ${chapterHead(v.round + 1, v.totalRounds, "which line comes next?")}
-      <p class="kicker" style="margin-top:8px">${escapeHtml(v.names[seat])} votes · ${v.words.map(escapeHtml).join(" · ")}</p>
+      <p class="kicker" style="margin-top:8px"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])} votes · ${v.words.map(escapeHtml).join(" · ")}</p>
       <div class="rule" aria-hidden="true">❦</div>
       ${cards}`);
 
@@ -718,9 +706,9 @@
     }
     const otherRows = others.map(e => `<div class="ballot-card">
         <div class="ballot-quote">${escapeHtml(e.text)}</div>
-        <div class="ballot-foot"><span>— ${escapeHtml(v.names[e.author])}</span><span class="badge">${e.votes} vote${e.votes === 1 ? "" : "s"}</span>${e.points ? `<span class="pts-tag">+${e.points}</span>` : ""}</div>
+        <div class="ballot-foot"><span>— <pg-face i="${e.author}"></pg-face>${escapeHtml(v.names[e.author])}</span><span class="badge">${e.votes} vote${e.votes === 1 ? "" : "s"}</span>${e.points ? `<span class="pts-tag">+${e.points}</span>` : ""}</div>
       </div>`).join('<div class="orn" aria-hidden="true">·</div>');
-    const miss = rev.missing.map(s => `<div class="ballot-foot" style="margin-top:4px"><em>${escapeHtml(v.names[s])} left the page blank</em></div>`).join("");
+    const miss = rev.missing.map(s => `<div class="ballot-foot" style="margin-top:4px"><em><pg-face i="${s}"></pg-face>${escapeHtml(v.names[s])} left the page blank</em></div>`).join("");
     const last = v.round + 1 >= v.totalRounds;
 
     area.innerHTML = spread(v, storyPage(v, rev.round - 1), `
@@ -736,7 +724,7 @@
     if (nb) nb.addEventListener("click", () => turnPage(onNext));
   }
 
-  function gatePage(name, line, btnLabel) {
+  function gatePage(seat, name, line, btnLabel) {
     return `<article class="page gate">
       <svg viewBox="0 0 120 96" aria-hidden="true">
         <path d="M14 20h86a6 6 0 0 1 6 6v58a6 6 0 0 1-6 6H14z" fill="#5C1630"/>
@@ -747,7 +735,7 @@
         <path d="M80 84v12l5-4 5 4V84z" fill="#1E3A34"/>
       </svg>
       <p class="kicker">Pass the book to</p>
-      <div class="big-name">${escapeHtml(name)}</div>
+      <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(name)}</div>
       <p class="subtitle" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:16px">${line}</p>
       <div class="spacer"></div>
       <button type="button" id="btnReady" class="btn-primary">${btnLabel}</button>
@@ -812,7 +800,7 @@
     const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
     if (humanCount > 1 && !localHandoverDone) {
       enterIfNew("gate:" + localTurnSeat + ":" + vPub.round);
-      area.innerHTML = gatePage(vPub.names[seat], state.phase === "write" ? `Chapter ${roman(vPub.round + 1)} needs your line.` : `Choose the line for Chapter ${roman(vPub.round + 1)}.`, `I am ${escapeHtml(vPub.names[seat])}`);
+      area.innerHTML = gatePage(seat, vPub.names[seat], state.phase === "write" ? `Chapter ${roman(vPub.round + 1)} needs your line.` : `Choose the line for Chapter ${roman(vPub.round + 1)}.`, `I am ${escapeHtml(vPub.names[seat])}`);
       $("btnReady").addEventListener("click", () => { sfx.turn(); KIT.buzz(10); localHandoverDone = true; renderLocal(); });
       return;
     }
@@ -849,7 +837,7 @@
 
   $("btnStart").addEventListener("click", () => {
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
-    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
     localTurnSeat = null;
     localHandoverDone = false;
     draftText = "";
@@ -952,7 +940,7 @@
       if (raw) {
         const s = JSON.parse(raw);
         if (s && s.state && s.state.phase && s.state.phase !== "over") {
-          state = s.state;
+          state = s.state; PGCrew.seat(state.names);
           cfgSeats = s.cfgSeats || cfgSeats; cfgCount = s.cfgCount || cfgCount; cfgRounds = s.cfgRounds || cfgRounds;
           renderSetup();
           renderLocal();

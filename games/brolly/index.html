@@ -46,6 +46,7 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 #bar{height:6px;margin:0 12px;border-radius:3px;background:rgba(29,53,87,.15);overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#44a6c6,var(--coral))}
 #strip{display:flex;gap:5px;flex-wrap:wrap;padding:6px 12px 0;min-height:30px}
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;background:rgba(255,255,255,.75);font-size:12px;font-weight:800;border:1.5px solid transparent;white-space:nowrap}
+.under{position:relative;display:inline-block}.under svg{position:absolute;left:14%;top:0}.under .pgc-svg{left:23%;top:auto;bottom:0}
 .pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px}
 .pill.me{border-color:var(--coral);background:#fff}.pill.dead{opacity:.55}
 #cv{flex:1 1 auto;min-height:0;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -125,12 +126,12 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Brolly Dash</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
-  <div class="hero"><div class="big">Keep dry, catch coins</div><p class="lead">Hail, flowerpots and coins fall onto a rooftop ledge. Slide your umbrella under the coins and out of the way of everything else. Everyone gets the same weather. Highest score wins.</p></div>
-  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many runners" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="hero"><div class="big">Keep dry, catch coins</div><p class="lead">Run across the rooftops while hail, flowerpots and coins fall. Slide your umbrella under the coins and out of the way of everything else, through drizzle, storm and rainbow. Everyone gets the same weather. Highest score wins.</p></div>
+  <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Race length<select id="selLen"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select></label>
     <p class="note" style="margin:8px 0 0">One phone, taking turns: each player gets the same weather. Want to race at the same time on separate phones? Open the room lobby from the home page.</p></div>
   <button class="btn" id="btnStart">Start</button>
@@ -174,8 +175,11 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <ul><li><b>Drag anywhere</b> to slide your umbrella along the ledge (it follows your finger, not exactly as fast). Keyboard: arrow keys.</li>
     <li><b>Hail</b> is small and fast. <b>Flowerpots</b> are big and slow, two columns wide. Both cost you one of your <b>3 raincoats</b>. With none left your run ends.</li>
     <li><b>Coins</b> fall too: catch them with the umbrella for 3 points each.</li>
+    <li>A <b>kitten on a balloon</b> floats down now and then. Catch it for <b>15 points</b>.</li>
+    <li>In the <b>storm</b>, gusts push your umbrella to one side. A yellow sign shows which way a second before. Slide the other way to stay put.</li>
+    <li>At the end the <b>rainbow</b> comes out: no more pots, and half the hail turns into coins.</li>
     <li><b>Tap</b> (or press the big button, or the space bar) to <b>open the umbrella for one second</b>: it blocks everything and scoops coins from wider. It needs 5 seconds to recharge.</li>
-    <li>Score = seconds survived + 3 per coin + 40 for every raincoat left when time is up. Everyone gets the same weather.</li></ul></div>
+    <li>Score = seconds survived + 3 per coin + 15 per kitten + 40 for every raincoat left when time is up. Everyone gets the same weather.</li></ul></div>
   <button class="btn" id="btnHowBack">Back</button>
 </section>
 <div id="toast" role="status" hidden></div>
@@ -183,25 +187,28 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/arcade-client.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./weather.js"></script>
 <script>
 "use strict";
 const Sim = BrollySim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const roomMode = new URLSearchParams(location.search).has("room");
-const COLORS = ["#E76F51", "#2A9D8F", "#C99A1E", "#7B5EA7", "#4F9D3A", "#D1558F", "#3E7CB1", "#8A6D3B"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("brolly.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("brolly.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
 
-function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } if (changed && id !== "play") KIT.enter($("#" + id)); }
+function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } if (id !== "play") PGMusic.scene(); if (changed && id !== "play") KIT.enter($("#" + id)); }
 let screenId = "setup";
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 
 /* ---------------- sound and vibration: remembered in the settings sheet (look.js) ---------------- */
-KIT.load("brolly.v1");
+KIT.load("brolly.v1"); PGMusic.join("brolly", { prefs: KIT.P, effects: ["win", "coin"] });
 const sfx = { go: () => sfxL.go(), tick: () => sfxL.tick() };
 
 /* ---------------- the run: one local sim, driven by a clock ---------------- */
@@ -226,9 +233,11 @@ function loop() {
       if (wantK != null && wantK !== sentK && run.f - lastMoveF >= 3) { pending.push(Sim.CODE.MOVE + wantK); sentK = wantK; lastMoveF = run.f; }       // at most one slide message every 3 frames
       for (const code of pending) { const was = run.sh; Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); }
       pending = [];
-      const b = { c: run.coins, l: run.lives, bl: run.blocked };
+      const b = { c: run.coins, l: run.lives, bl: run.blocked, k: run.cats, w: Sim.weatherAt(run.f, run.len || run.max) };
       Sim.tick(run, course);
       if (run.coins > b.c) { onCoin(run.u); pops.push({ t: 0, txt: "+" + Sim.COIN_POINTS, c: "#B8861A", x: run.u, small: true }); }
+      if (run.cats > b.k) { onCoin(run.u); sfxL.kitten(); KIT.buzz([10, 30, 10, 30, 20]); pops.push({ t: 0, txt: "Kitten! +" + Sim.KITTEN_POINTS, c: "#B8861A", x: Math.max(1.4, Math.min(5.6, run.u)), small: true }); }
+      { const w = Sim.weatherAt(run.f, run.len || run.max); if (w !== b.w) { sfxL.weather(w); pops.push({ t: -30, txt: w === 2 ? "Rainbow! Hail turns to coins" : "Here comes the storm", c: "#fff", x: 3.5, small: true, y: H * .3 }); } }
       if (run.lives < b.l) { onHit(run.u); pops.push({ t: 0, txt: run.end === 2 ? "Soaked!" : "Ouch!", c: "#C2372A", x: run.u }); }
       if (run.blocked > b.bl) onBlock(run.u);
     }
@@ -236,6 +245,7 @@ function loop() {
     if (ac && ac.started) ac.report(run.f);
     if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__brollyLast = { score: Sim.score(run), f: run.f, coins: run.coins, lives: run.lives, hits: run.hits }; cb(run, runLog); }
   } else if (countdownTo) updateCount(now);
+  PGMusic.scene({ tense: started && !!run && !run.end && run.max - run.f < 15 * Sim.FPS });          // the last 15 seconds
   draw(now); hud();
 }
 function showCount(txt) { const c = $("#count"); if (txt == null) { c.hidden = true; return; } c.hidden = false; if (c.textContent !== txt) { c.textContent = txt; if (txt !== "Go") sfx.tick(); } }
@@ -288,26 +298,23 @@ function renderStrip() {
   const el = $("#strip"); if (!strip.live) { el.hidden = true; return; } el.hidden = false;
   const rs = strip.runners.map(r => Object.assign({}, r)); if (run && strip.me != null && rs[strip.me]) { rs[strip.me].score = Sim.score(run); rs[strip.me].out = run.end === 2; }
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b style="background:${COLORS[i % 8]}">${k + 1}</b>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
 }
 
 /* ---------------- pass the phone: runners take turns on the same cave ---------------- */
-let local = null, lp = { n: 2, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo"]), len: store.get("len", 60) }, turn = 0, resultsShown = false;
+let local = null, lp = { n: 2, names: [], len: store.get("len", 60) }, turn = 0, resultsShown = false;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join("");
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
   const dev = +new URLSearchParams(location.search).get("len");                  // ?len=10 : short runs for testing
   if (dev >= 5 && dev <= 90 && !$("#selLen option[value='" + dev + "']")) { const o = document.createElement("option"); o.value = dev; o.textContent = dev + " seconds (test)"; $("#selLen").prepend(o); lp.len = dev; }
   $("#selLen").value = String(lp.len);
-  drawNames();
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Player ${i + 1}<input type="text" maxlength="12" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
-$("#names").addEventListener("input", e => { const i = +e.target.dataset.i; lp.names[i] = e.target.value; });
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); let howBack = "setup";
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
-  lp.len = +$("#selLen").value; store.set("names", lp.names); store.set("len", lp.len);
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Player " + (i + 1));
+  lp.len = +$("#selLen").value; store.set("len", lp.len);
+  const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
   course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate();
@@ -326,7 +333,7 @@ function restoreLocal() {
 }
 function gate() {
   const names = local.names;
-  $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = runnerSvg(130); $("#gateInfo").textContent = lp.n > 1 ? "Player " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the weather is the same for all." : "A solo run: beat your own best.";
+  $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = runnerSvg(150, PGCrew.at(turn)); $("#gateInfo").textContent = lp.n > 1 ? "Player " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the weather is the same for all." : "A solo run: beat your own best.";
   show("gate"); $("#btnGo").focus();
 }
 $("#btnGo").addEventListener("click", () => {
@@ -339,7 +346,7 @@ function finishLocal(r, log) {
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": soaked!" : ": time!");
-  $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.f / 60) + " s, " + r.coins + " coins, " + r.lives + (r.lives === 1 ? " raincoat" : " raincoats") + " left";
+  $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.f / 60) + " s, " + r.coins + " coins, " + (r.cats ? r.cats + (r.cats === 1 ? " kitten, " : " kittens, ") : "") + r.lives + (r.lives === 1 ? " raincoat" : " raincoats") + " left";
   saveLocal(turn + 1);
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
   setTimeout(() => { if (screenId === "play") show("between"); }, 700);
@@ -349,11 +356,11 @@ function showResults(v, isRoom, series) {
   show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "Weather survived" : "Final standings";
   const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the day." : "Your score: " + v.scores[0];
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.secs} s, ${r.coins} coins, ${r.out ? "soaked" : r.dnf ? "did not finish" : r.lives + " raincoats left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.secs} s, ${r.coins} coins, ${r.cats ? r.cats + (r.cats === 1 ? " kitten, " : " kittens, ") : ""}${r.out ? "soaked" : r.dnf ? "did not finish" : r.lives + " raincoats left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s">${runnerSvg(p2 === 1 ? 86 : 66)}<div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${COIN_SVG.replace(/width="24" height="24"/, 'width="14" height="14"')} ${r.coins}</small></div></div>`; }).join("");
+    return `<div class="pod p${p2}" style="--d:${d}s">${runnerSvg(p2 === 1 ? 96 : 76, PGCrew.at(s2))}<div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${COIN_SVG.replace(/width="24" height="24"/, 'width="14" height="14"')} ${r.coins}</small></div></div>`; }).join("");
   if (!isRoom) clearSave();
   sfxL.fanfare();
   if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#7FC8E8", "#CFE8F5", "#F4A261", "#E76F51", "#FFFFFF"]); }, 650);
@@ -365,7 +372,7 @@ $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("
 let ac = null, theRoom = null, raceKey = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl" style="color:${COLORS[i % 8]}">●</span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
 }
 function onRoomSnap(snap) {
   const v = snap.view; if (!v) return;
@@ -409,9 +416,9 @@ if (roomMode && window.RoomShell && GameEngine.id === "brolly") {
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 $("#hCoinIco").innerHTML = COIN_SVG;
 if (roomMode) $("#waitTitle").textContent = "Joining the room";
 window.__brolly = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; } };

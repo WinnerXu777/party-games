@@ -775,6 +775,8 @@
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -789,6 +791,7 @@
     const savedPrefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (savedPrefs && typeof savedPrefs === "object") prefs = { ...prefs, ...savedPrefs };
   } catch (e) {}
+  PGMusic.join("wolf", { prefs: [prefs, KIT.P], effects: ["gong", "heartbeat"] });
 
   function applyMotionPref() {
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -815,12 +818,12 @@
   }
   const sfx = {
     chime: () => { tone(523.25, 0.35, "sine", 0.06); setTimeout(() => tone(659.25, 0.45, "sine", 0.05), 140); },
-    howl: () => { tone(240, 0.55, "triangle", 0.08, 390); setTimeout(() => tone(390, 0.7, "sine", 0.06, 210), 480); setTimeout(() => tone(420, 1.1, "sine", 0.05, 300), 1150); KIT.noise(1.8, .015, 400, 0, "lowpass"); },
+    howl: () => { tone(240, 0.55, "triangle", 0.08, 390); setTimeout(() => tone(390, 0.7, "sine", 0.06, 210), 480); setTimeout(() => tone(420, 1.1, "sine", 0.05, 300), 1150); PGMusic.after(2.4, "owl"); },
     flip: () => { KIT.noise(.08, .06, 2600, 0, "bandpass", 900); },
     tick: () => KIT.tone(900, .04, "triangle", .04),
     dawn: () => { [392, 493.88, 587.33, 783.99].forEach((f, i) => setTimeout(() => tone(f, 0.28, "triangle", 0.06), i * 110)); },
-    drum: () => tone(110, 0.16, "triangle", 0.12, 62),
-    sting: () => { tone(196, 0.35, "sawtooth", 0.06, 146); },
+    drum: () => PGMusic.sfx.heartbeat(),
+    sting: () => PGMusic.sfx.gong(),
     win: () => { [440, 554.37, 659.25, 880].forEach((f, i) => setTimeout(() => tone(f, 0.25, "triangle", 0.07), i * 115)); }
   };
 
@@ -1003,7 +1006,7 @@
       const allowed = o.pick && isAlive && (!o.allowed || o.allowed(i));
       const cls = ["house", isAlive ? "" : "dark", o.sel === i ? "sel" : "", o.going === i ? "going" : "", o.voted && o.voted[i] ? "voted" : ""].join(" ");
       const status = o.status ? o.status(i, isAlive) : (isAlive ? "" : "Fallen");
-      const inner = `${houseSvg(i)}<span class="hn">${esc(pname(i))}</span><span class="hs">${esc(status)}</span>`;
+      const inner = `${houseSvg(i)}<span class="hn"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span><span class="hs">${esc(status)}</span>`;
       return o.pick
         ? `<button class="${cls}" data-t="${i}" ${allowed ? "" : "disabled"} aria-pressed="${o.sel === i}" aria-label="${esc(pname(i))}${status ? ", " + esc(status) : ""}">${inner}</button>`
         : `<div class="${cls}" data-h="${i}" role="img" aria-label="${esc(pname(i))}${status ? ", " + esc(status) : ""}">${inner}</div>`;
@@ -1195,25 +1198,15 @@
       </section>
 
       <div class="card">
-        <h2>Villagers (${names.length})</h2>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove villager">−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add villager">+</button>
-          <span class="small muted">6 to 15 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="20" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Villagers</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Night Rules</h2>
         <div class="opt-row">
           <label for="optWolves"><strong>Werewolves</strong></label>
-          <select id="optWolves" style="width:auto;min-width:130px">
+          <select id="optWolves" data-sum="Wolves" style="width:auto;min-width:130px">
             <option value="auto" ${options.wolves === "auto" ? "selected" : ""}>Auto (~1/4)</option>
             <option value="1" ${options.wolves === 1 ? "selected" : ""}>1 Wolf</option>
             <option value="2" ${options.wolves === 2 ? "selected" : ""}>2 Wolves</option>
@@ -1222,15 +1215,15 @@
         </div>
         <div class="opt-row">
           <div><strong>Seer</strong><div class="small muted">Peeks at one player's team each night</div></div>
-          <button class="btn-secondary toggle-pill ${options.seer ? "on" : ""}" id="optSeer">${options.seer ? "On" : "Off"}</button>
+          <button class="btn-secondary toggle-pill ${options.seer ? "on" : ""}" id="optSeer" data-sum-toggle="Seer">${options.seer ? "On" : "Off"}</button>
         </div>
         <div class="opt-row">
           <div><strong>Doctor</strong><div class="small muted">Protects one player each night</div></div>
-          <button class="btn-secondary toggle-pill ${options.doctor ? "on" : ""}" id="optDoctor">${options.doctor ? "On" : "Off"}</button>
+          <button class="btn-secondary toggle-pill ${options.doctor ? "on" : ""}" id="optDoctor" data-sum-toggle="Doctor">${options.doctor ? "On" : "Off"}</button>
         </div>
         <div class="opt-row">
           <div><strong>Reveal Role on Death</strong><div class="small muted">Show role when voted out</div></div>
-          <button class="btn-secondary toggle-pill ${options.revealRoleOnDeath ? "on" : ""}" id="optReveal">${options.revealRoleOnDeath ? "On" : "Off"}</button>
+          <button class="btn-secondary toggle-pill ${options.revealRoleOnDeath ? "on" : ""}" id="optReveal" data-sum-toggle="Reveal roles">${options.revealRoleOnDeath ? "On" : "Off"}</button>
         </div>
       </div>
 
@@ -1240,11 +1233,7 @@
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not loaded yet — explore all phases with contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 6) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 15) { names.push("Villager " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Villager " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 6, max: 15, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optWolves").onchange = e => { options.wolves = e.target.value === "auto" ? "auto" : +e.target.value; };
     document.getElementById("optSeer").onclick = () => { options.seer = !options.seer; render(); };
     document.getElementById("optDoctor").onclick = () => { options.doctor = !options.doctor; render(); };
@@ -1275,7 +1264,7 @@
           <g transform="translate(58,78)">${houseSvg(playerIdx).replace('<svg viewBox="0 0 56 50" aria-hidden="true">', '').replace('</svg>', '')}</g>
         </svg>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(title)}</div>
-        <div class="gate-name">${esc(pname(playerIdx))}</div>
+        <div class="gate-name"><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</div>
         <p class="muted" style="margin:0 0 20px;max-width:32ch">${esc(subtitle)}</p>
         <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Continue</button>
       </div>`;
@@ -1309,7 +1298,7 @@
             <h2>Waiting for the Village</h2>
             <p class="muted small">You have memorized your role. Waiting for everyone else to get ready…</p>
             <div class="roster-list">
-              ${seenArr.map((ok, i) => `<span class="chip ${ok ? "voted" : ""}">${ok ? "✓" : "○"} ${esc(pname(i))}</span>`).join("")}
+              ${seenArr.map((ok, i) => `<span class="chip ${ok ? "voted" : ""}">${ok ? "✓" : "○"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`).join("")}
             </div>
           </div>`;
         return;
@@ -1319,7 +1308,7 @@
         ? `<div class="pack-box" style="margin-top:4px;font-size:.78rem"><strong>Pack:</strong> ${v.myTeammates.map(i => esc(pname(i))).join(", ")}</div>` : "";
       $app.innerHTML = `
         <div class="center">
-          <p class="small muted" style="margin:0">Role Card for <strong style="color:var(--moon)">${esc(pname(me))}</strong></p>
+          <p class="small muted" style="margin:0">Role Card for <strong style="color:var(--moon)"><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong></p>
           ${tarotHtml(v.myRole, showFace, "", pack)}
           <div style="display:flex;flex-direction:column;gap:10px">
             ${inGameRoom() ? "" : `<button class="btn-secondary full" id="btnToggleCard" aria-pressed="${roleCardOpen}">${roleCardOpen ? "Hide Role Card" : "Tap to Reveal Role"}</button>`}
@@ -1380,7 +1369,7 @@
             <div class="vision-box">
               <div class="small muted">Seer's Vision</div>
               <strong style="font-size:1.08rem;color:var(--moon)">
-                ${esc(pname(n.seerResult.player))} is ${n.seerResult.isWolf ? "a WEREWOLF" : "INNOCENT"}
+                <pg-face i="${n.seerResult.player}"></pg-face>${esc(pname(n.seerResult.player))} is ${n.seerResult.isWolf ? "a WEREWOLF" : "INNOCENT"}
               </strong>
             </div>` : ""}
           ${housesHtml(alive, { pick: true, sel: selectedTarget, allowed: i => opts.has(i), status: (i, ok) => !ok ? "Fallen" : opts.has(i) ? (i === me ? "You" : "") : "—" })}
@@ -1469,7 +1458,7 @@
             <p class="small muted">${!alive[me] ? "You have fallen. Waiting for the surviving villagers to cast their votes…" : "Your ballot is in. Waiting for the rest of the village…"}</p>
             ${votedArr.length ? `
               <div class="roster-list">
-                ${votedArr.map((done, i) => alive[i] ? `<span class="chip ${done ? "voted" : ""}">${done ? "✓" : "○"} ${esc(pname(i))}</span>` : "").join("")}
+                ${votedArr.map((done, i) => alive[i] ? `<span class="chip ${done ? "voted" : ""}">${done ? "✓" : "○"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>` : "").join("")}
               </div>` : ""}
           </div>`;
         return;
@@ -1477,7 +1466,7 @@
       $app.innerHTML = `
         <div class="card">
           <h2>Cast Your Ballot</h2>
-          <p class="small muted">Voting as <strong style="color:var(--moon)">${esc(pname(me))}</strong>. Choose who should be exiled from the village.</p>
+          <p class="small muted">Voting as <strong style="color:var(--moon)"><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong>. Choose who should be exiled from the village.</p>
           ${housesHtml(alive, { pick: true, sel: selectedTarget, voted: votedArr, allowed: i => i !== me, status: (i, ok) => !ok ? "Fallen" : i === me ? "You" : votedArr[i] ? "✓ voted" : "" })}
           <button class="btn-primary full" id="btnCastVote" ${selectedTarget == null ? "disabled" : ""}>Seal Ballot</button>
         </div>`;
@@ -1501,7 +1490,7 @@
           <h2>Ballot Tally</h2>
           ${alive.map((_, i) => `
             <div class="tally-row" data-row="${i}">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(pname(i))}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
               <div class="tally-track"><div class="tally-fill ${i === vr.eliminated ? "elim" : ""}" data-w="${Math.round((counts[i] / maxC) * 100)}" style="width:${vrFresh ? 0 : Math.round((counts[i] / maxC) * 100)}%"></div></div>
               <strong style="text-align:right" class="tcnt">${vrFresh ? 0 : counts[i]}</strong>
             </div>`).join("")}
@@ -1509,7 +1498,7 @@
         <div class="card center" id="verdict" style="${vrFresh ? "opacity:0" : ""};transition:opacity .5s ease">
           <h2>The Village Has Spoken</h2>
           ${vr.eliminated != null ? `
-            <p style="font-size:1.15rem;color:var(--moon);margin:0"><strong>${esc(pname(vr.eliminated))}</strong> was exiled from the village.</p>
+            <p style="font-size:1.15rem;color:var(--moon);margin:0"><strong><pg-face i="${vr.eliminated}"></pg-face>${esc(pname(vr.eliminated))}</strong> was exiled from the village.</p>
             ${vr.role ? tarotHtml(vr.role, !vrFresh, "exile-card") : ""}
           ` : `
             <p style="font-size:1.05rem;color:var(--amber)">The vote ended in a tie — nobody was eliminated.</p>
@@ -1550,7 +1539,7 @@
           <h2>All Roles Revealed</h2>
           ${roles.map((r, i) => `
             <div class="reveal-row">
-              <span><strong>${esc(pname(i))}</strong> <span class="small muted">${alive[i] ? "" : "(Fallen)"}</span></span>
+              <span><strong><pg-face i="${i}"></pg-face>${esc(pname(i))}</strong> <span class="small muted">${alive[i] ? "" : "(Fallen)"}</span></span>
               <span class="role-tag ${esc(r)}">${esc(roleInfo(r).label)}</span>
             </div>`).join("")}
         </div>
@@ -1570,7 +1559,7 @@
   function render() {
     seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["roleReveal", "night"], reveal: ["dawn", "voteResult"], key: v.day, tense: v.phase === "vote" });
     if (!v) renderSetup();
     else renderView(v);
     const ph = v ? v.phase : "setup";
@@ -1612,6 +1601,7 @@
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     const tv = document.getElementById("toggleVibrate"); tv.textContent = prefs.vibrate ? "On" : "Off"; tv.classList.toggle("on", prefs.vibrate); KIT.buzz(12);
   };
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; KIT.P.sound = prefs.sound;
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
@@ -1685,5 +1675,6 @@
   }
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

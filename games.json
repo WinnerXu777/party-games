@@ -913,7 +913,7 @@
       "status": "playable",
       "path": "games/breeze/",
       "brief": "games/breeze/BRIEF.md",
-      "pitch": "A windy archery range. Everyone secretly picks where to aim, the wind is shown to all, and every arrow lands at the same moment. Read the wind, cancel it, and hit the middle.",
+      "pitch": "A windy archery meadow. Draw the bow, read the wind from the flag, and let go in the still moment between two breaths. Everyone shoots in secret, and every arrow lands at once.",
       "modes": [
         "pass",
         "room"
@@ -945,7 +945,7 @@
       ],
       "content": "any",
       "nameZh": "靶心微风",
-      "pitchZh": "有风的射箭场。大家秘密选瞄准点，风向对所有人公开，所有箭同时落下。读懂风，修正瞄准。"
+      "pitchZh": "有风的射箭场。拉开弓，看旗子和草判断风向，在两次呼吸之间最稳的一刻放箭。大家秘密射击，所有箭同时落下。"
     },
     {
       "id": "brolly",
@@ -1007,6 +1007,48 @@
         "ink": "#12385B",
         "accent": "#FF7A59"
       },
+      "roomOptions": [
+        {
+          "key": "each",
+          "label": "Characters each",
+          "choices": [
+            {
+              "v": 1,
+              "label": "1"
+            },
+            {
+              "v": 2,
+              "label": "2 (up to 4 players)"
+            },
+            {
+              "v": 3,
+              "label": "3 (2 players only)"
+            }
+          ]
+        },
+        {
+          "key": "map",
+          "label": "Island",
+          "choices": [
+            {
+              "v": "surprise",
+              "label": "Surprise"
+            },
+            {
+              "v": "round",
+              "label": "Round floe"
+            },
+            {
+              "v": "long",
+              "label": "Long floe"
+            },
+            {
+              "v": "pinball",
+              "label": "Pinball ice"
+            }
+          ]
+        }
+      ],
       "content": "any",
       "nameZh": "碰碰冰岛",
       "pitchZh": "小企鹅在一块圆形浮冰上滑来滑去，浮冰一圈一圈融化。大家秘密选择推的方向，同时出手，谁留到最后谁赢。"
@@ -1096,6 +1138,50 @@
       },
       "roomOptions": [
         {
+          "key": "land",
+          "label": "Land",
+          "choices": [
+            {
+              "v": "surprise",
+              "label": "Surprise"
+            },
+            {
+              "v": "open",
+              "label": "Open country"
+            },
+            {
+              "v": "island",
+              "label": "Island"
+            },
+            {
+              "v": "river",
+              "label": "River valley"
+            },
+            {
+              "v": "crescent",
+              "label": "Crescent"
+            },
+            {
+              "v": "twins",
+              "label": "Two islands"
+            }
+          ]
+        },
+        {
+          "key": "ground",
+          "label": "Ground",
+          "choices": [
+            {
+              "v": "mixed",
+              "label": "Mixed (gold, forest and mountains)"
+            },
+            {
+              "v": "plain",
+              "label": "Plain"
+            }
+          ]
+        },
+        {
           "key": "size",
           "label": "Board size",
           "choices": [
@@ -1105,11 +1191,11 @@
             },
             {
               "v": "small",
-              "label": "Small (5 by 5)"
+              "label": "Small"
             },
             {
               "v": "large",
-              "label": "Large (7 by 7)"
+              "label": "Large"
             }
           ]
         }
@@ -1577,6 +1663,34 @@
         "ink": "#DCE8E6",
         "accent": "#F4B942"
       },
+      "roomOptions": [
+        {
+          "key": "map",
+          "label": "Map",
+          "choices": [
+            {
+              "v": "surprise",
+              "label": "Surprise"
+            },
+            {
+              "v": "village",
+              "label": "Village"
+            },
+            {
+              "v": "harbour",
+              "label": "Harbour (ferry)"
+            },
+            {
+              "v": "hill",
+              "label": "Hill Town (one-way stairs)"
+            },
+            {
+              "v": "market",
+              "label": "Night Market (crowds hide footprints)"
+            }
+          ]
+        }
+      ],
       "content": "any",
       "nameZh": "提灯追踪",
       "pitchZh": "你们中有一个躲起来的小偷，在十六盏灯之间溜走；其他人靠脚印和声响追捕。每个人都会当一次小偷。"

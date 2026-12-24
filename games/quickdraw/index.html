@@ -360,6 +360,8 @@ label.fld { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .001ms !important; transition-duration: .001ms !important;
 }
+/* The pads fill the screen: the phone lies flat in the middle of the table. */
+.arena { min-height: max(480px, calc(100dvh - 92px)); }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -389,7 +391,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ul>
       <li><strong>Set the Phone Flat:</strong> Put the phone in the middle of the table so each player can reach their corner pad.</li>
       <li><strong>Arm the Laser:</strong> Tap <strong>ARM LASER</strong> in the center. Watch closely!</li>
-      <li><strong>Ignore Decoys:</strong> Amber, pink, or violet fake-out flashes will try to bait you. Do <em>not</em> tap on decoys!</li>
+      <li><strong>Ignore Decoys:</strong> Amber, pink, violet and nearly-green fake-out flashes will try to bait you. Do <em>not</em> tap on decoys!</li>
       <li><strong>Strike on TRUE GREEN:</strong> The instant the center laser flashes <strong>EMERALD GREEN</strong>, tap your corner pad first to score <strong>+1</strong>!</li>
       <li><strong>False Start:</strong> Tap before green and you lose <strong>1 point</strong>. First to the target score wins!</li>
     </ul>
@@ -403,7 +405,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" data-close="settingsSheet">Close</button>
     </div>
     <div class="set-row">
-      <div><strong>Laser SFX</strong><div class="small muted">Charge hum, decoy blips &amp; green laser burst</div></div>
+      <div><strong>Laser SFX</strong><div class="small muted">Charge hum, fake signals &amp; green laser burst</div></div>
       <button class="ghost" id="toggleSound">On</button>
     </div>
     <div class="set-row">
@@ -422,6 +424,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -446,6 +450,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.quickdraw.prefs";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("quickdraw", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -482,6 +487,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const sfx = {
     arm: () => beep(220, 480, 0.22, "triangle", 0.15),
     decoy: () => beep(640, 380, 0.12, "square", 0.12),
+    fakeGreen: () => { beep(830, 1480, 0.12, "sine", 0.22); },
     green: () => { beep(880, 1760, 0.14, "sine", 0.24); beep(1320, 2640, 0.18, "triangle", 0.16); },
     hit: () => { beep(523, 1046, 0.12, "triangle", 0.2); },
     falseStart: () => { beep(190, 95, 0.32, "sawtooth", 0.22); },
@@ -643,18 +649,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Duelists (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">2 to 4 players (same screen)</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num" style="color:${ZONE_COLORS[i]}">${i + 1}</span>
-            <input type="text" maxlength="16" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Duelists</h2>
+        <div data-crew></div>
       </div>
 
       <div class="card">
@@ -685,11 +681,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — run a live reflex duel right now in Fixture Preview Mode!</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 4) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 4, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
     document.getElementById("optDecoys").onchange = e => { options.decoys = e.target.value; };
 
@@ -797,20 +789,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
         (v.decoys || []).forEach(d => {
           const tOn = setTimeout(() => {
-            sfx.decoy();
+            if (d.atMs % 2) sfx.decoy(); else sfx.fakeGreen();   // some fakes sound almost like the real signal
             $arena.style.setProperty("--decoy-c", d.color || "#FFB800");
             $core.style.setProperty("--decoy-c", d.color || "#FFB800");
             $arena.classList.add("is-decoy");
             $core.classList.remove("decoy"); void $core.offsetWidth;
             $core.classList.add("decoy");
-            $title.textContent = d.label || "FAKE!";
-            $sub.textContent = "DECOY — DON'T TAP";
           }, d.atMs);
           const tOff = setTimeout(() => {
             $arena.classList.remove("is-decoy");
             $core.classList.remove("decoy");
-            $title.textContent = "HOLD...";
-            $sub.textContent = "WAIT FOR GREEN";
           }, d.atMs + 340);
           duelTimers.push(tOn, tOff);
         });
@@ -862,7 +850,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           zone: i => ({ disabled: true, state: i === res.player ? (isFalse ? "early" : "won" + (fresh ? " pop" : "")) : "quiet", ms: res.reactionMs, hint: "" }),
           core: `<div class="laser-core ${isFalse ? "" : "green"}" id="laserCore" style="${isFalse ? "" : "transform:none"}">
               <div class="core-title">${isFalse ? "FLINCH!" : "HIT!"}</div>
-              <div class="core-sub">${esc(pname(res.player))}</div>
+              <div class="core-sub"><pg-face i="${res.player}"></pg-face>${esc(pname(res.player))}</div>
             </div>`
         })}
         <div class="card center" style="border-color:${isFalse ? "var(--acc)" : "var(--green)"};${isOver ? "" : "margin-top:14px"}">
@@ -878,7 +866,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </h2>
           <p class="small muted" style="margin:0">
             ${isOver ? "" : !isFalse && res.reactionMs != null ? `Reaction time: <strong style="color:var(--ink)">${res.reactionMs} ms</strong>` : "Tapped before the true green laser fired."}
-            ${isOver && v.fastestDraw ? `Fastest draw: <strong style="color:var(--green)">${esc(pname(v.fastestDraw.player))} (${v.fastestDraw.reactionMs} ms)</strong>` : ""}
+            ${isOver && v.fastestDraw ? `Fastest draw: <strong style="color:var(--green)"><pg-face i="${v.fastestDraw.player}"></pg-face>${esc(pname(v.fastestDraw.player))} (${v.fastestDraw.reactionMs} ms)</strong>` : ""}
           </p>
         </div>
 
@@ -888,7 +876,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="score-row ${idx === 0 && r.s > 0 ? "win" : ""}">
               <span style="display:flex;align-items:center;gap:8px">
                 <span class="badge-num" style="color:${ZONE_COLORS[r.i % 4]}">#${idx + 1}</span>
-                <strong>${esc(pname(r.i))}</strong>
+                <strong><pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</strong>
               </span>
               <span class="neon-font" style="font-size:20px;color:${ZONE_COLORS[r.i % 4]}">${r.s}</span>
             </div>`).join("")}
@@ -945,6 +933,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; syncPrefs(); e.target.textContent = prefs.sound ? "On" : "Off"; };
   document.getElementById("toggleVibrate").onclick = e => { prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12); e.target.textContent = prefs.vibrate ? "On" : "Off"; };
   document.getElementById("toggleMotion").onclick = e => {

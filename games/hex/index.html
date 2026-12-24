@@ -447,6 +447,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
 <script>
@@ -462,6 +464,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
+  PGMusic.join("hex", { prefs: [prefs, KIT.P] });
   function syncPrefs() { KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false; document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
   syncPrefs();
   const RM = () => KIT.reduced();
@@ -477,18 +480,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) { return null; }
   }
   const sfx = {
-    clink(p) {
-      const ctx = getCtx(); if (!ctx) return;
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = "sine";
-      const f = p === 0 ? 640 : 780;
-      osc.frequency.setValueAtTime(f, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(f * 0.72, ctx.currentTime + 0.08);
-      g.gain.setValueAtTime(0.1, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.09);
-    },
+    clink: () => PGMusic.sfx.stone(),
     swap() {
       const ctx = getCtx(); if (!ctx) return;
       [520, 680].forEach((f, i) => {
@@ -819,10 +811,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       <div class="card">
         <h2>Artisans</h2>
-        <label class="fld" for="p0Name">Player 1 — Terracotta (Top ↔ Bottom)</label>
-        <input type="text" id="p0Name" maxlength="18" value="${esc(names[0])}">
-        <label class="fld" for="p1Name">Player 2 — Cream Ivory (Left ↔ Right)</label>
-        <input type="text" id="p1Name" maxlength="18" value="${esc(names[1])}">
+        <div data-crew></div>
+        <p class="small soft" style="margin:0 0 10px">Player 1 lays terracotta, top to bottom. Player 2 lays cream ivory, left to right.</p>
         <label class="fld" for="optSize">Board</label>
         <select id="optSize">
           <option value="7" ${options.size === 7 ? "selected" : ""}>7 × 7 courtyard (bigger tiles, quick)</option>
@@ -837,8 +827,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — interactive preview loads from fixtures.</p>`}
     `;
 
-    document.getElementById("p0Name").oninput = e => { names[0] = e.target.value.trim() || "Terracotta"; };
-    document.getElementById("p1Name").oninput = e => { names[1] = e.target.value.trim() || "Ivory"; };
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 2, seats: 2, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optSize").onchange = e => { options.size = +e.target.value; };
 
     const sb = document.getElementById("btnStart");
@@ -865,7 +854,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#E07A5F" stroke="#F2CC8F" stroke-width="2"/>
           </svg>
           <div class="p-info">
-            <div class="p-name">${esc(pname(0))}</div>
+            <div class="p-name"><pg-face i="${0}"></pg-face>${esc(pname(0))}</div>
             <div class="p-dir">Terracotta edges</div>
           </div>
         </div>
@@ -874,7 +863,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#FDF6E3" stroke="#F2CC8F" stroke-width="2"/>
           </svg>
           <div class="p-info">
-            <div class="p-name">${esc(pname(1))}</div>
+            <div class="p-name"><pg-face i="${1}"></pg-face>${esc(pname(1))}</div>
             <div class="p-dir">Ivory edges</div>
           </div>
         </div>
@@ -882,7 +871,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       ${v.canSwap && !isOver ? `
         <div class="swap-banner">
-          <p><strong>Pie Rule Active:</strong> ${esc(pname(1))} may place a new tile or swap and claim the opening tile.</p>
+          <p><strong>Pie Rule Active:</strong> <pg-face i="${1}"></pg-face>${esc(pname(1))} may place a new tile or swap and claim the opening tile.</p>
           <button type="button" class="cream-btn" id="btnSwap">Swap Tile ⇄</button>
         </div>
       ` : ""}
@@ -890,7 +879,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       ${isOver ? `
         <div class="card center" style="border-color:var(--gold)">
           <div class="small soft disp">Unbroken Chain</div>
-          <h2 style="font-size:28px;color:var(--text);margin:4px 0 8px">${esc(pname(v.winner))} Wins!</h2>
+          <h2 style="font-size:28px;color:var(--text);margin:4px 0 8px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
           <p class="small soft" style="margin:0 0 12px">Bridge forged in ${v.moveCount || 0} moves.</p>
           <button type="button" class="full" id="btnRematch">Play Again</button>
         </div>
@@ -939,7 +928,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let lastScreen = "";
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v);
     if (!v) renderSetup();
     else renderGame(v);
     const key = v ? (v.phase === "over" ? "over" : "play") : "setup";
@@ -967,6 +956,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

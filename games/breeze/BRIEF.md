@@ -3,18 +3,24 @@
 > Second game of the "secret plan, shared resolve" family (first: Bump Island). Design: `docs/superpowers/specs/2026-12-15-bullseye-breeze-design.md`; family notes: `docs/arcade-contract.md` section 10. Ordinary turn contract, no server clock. If something is missing or wrong, write it in `games/breeze/NEEDS.md`.
 
 **Players:** 2 to 8   **Modes:** pass the phone, own phones (room code, everyone aims at the same time)
-**Owner split:** Claude wrote `engine.js`, `sim.js`, the tests and a complete working `index.html` with procedural art (canvas shapes, no image files needed).
+**Owner split:** Claude wrote `engine.js`, `sim.js`, the tests and a complete working `index.html` with procedural art (`look.js`: sounds, arrows, name flags, podium; `range.js`: the meadow, the wind flag and grass, the five targets, the bow). No image files needed.
 
-A windy archery range. Everyone secretly picks where to aim, the wind is shown to all, and every arrow lands at the same moment. Read the wind, cancel it, and hit the middle.
+A windy archery meadow. Draw the bow, read the wind from the flag, and let go in the still moment between two breaths. Everyone shoots in secret, and every arrow lands at once.
 
 ## Rules (what the engine and the simulation implement)
 
-- 5 rounds by default (the host may pick 3 or 7; the engine accepts 1 to 9). Each round the range (20, 30 or 40 m) and the wind (sideways `wx` from -6 to 6 levels, up/down `wy` from -2 to 2) are shown to everyone before aiming.
-- You secretly choose an **aim point** (whole numbers x and y from -60 to 60, the target is centred on 0, 0, y grows downward) and a **style**: steady or bold.
-- Where the arrow lands = aim point + wind push + drop + wobble. **Wind push:** each level pushes 1 unit per 10 m of range (30 m, level 3 = 9 units) sideways, and `wy` the same way up/down (positive `wy` pushes down). **Drop:** every arrow falls range / 5 units (so aim high). **Wobble:** a small hidden shake of -5 to 5 in each direction, doubled for a bold shot. Everything is whole numbers.
-- Points by distance from the middle: within 4 units 10 points, within 8 units 8, within 14 units 6, within 22 units 4, within 32 units 2, within 44 units 1 (the edge of the target), otherwise 0. A bold shot scores one and a half times, rounded down (so 15, 12, 9, 6, 3, 1, 0).
-- **Aiming (page only, the engine is unchanged):** slide a finger anywhere on the range to move the crosshair by the same distance, or tap to jump it. **Shaky hands:** the crosshair sways around the spot you steer to (3 units steady, 6 bold; off with reduced motion or `?noshake`), and Lock in sends the crosshair's position at that instant. `tools/breeze-aim.js` tests this.
-- Everyone's aims and landings stay public after each round, so players can learn how the wind behaves. Highest total after the last round wins; equal totals share the place (and the Series points).
+- 5 rounds by default (the host may pick 3 or 7; the engine accepts 1 to 9). Each round has a range (20, 30 or 40 m), a sideways wind `wx` from -6 to 6, and a target.
+- **A different target each round.** The first is always the still straw target; the other kinds follow in a dealt order, never the same twice in a row.
+  - `ring`: a still straw target. Rings at 4, 8, 14, 22, 32 and 44 units are worth 10, 8, 6, 4, 2 and 1. `size` (tenths) scales it: a far target is smaller.
+  - `swing`: a smaller ring target that swings 25 units each way in 4.4 seconds. `cart`: one that rolls from side to side in 8 seconds. The arrow needs range x 0.4 ticks to get there, so both must be led.
+  - `balloons`: three at 20, 30 and 40 m, worth 4, 7 and 10. The further ones are smaller and the wind pushes the arrow more on the way.
+  - `apple`: 10 within 5 units of the middle, 7 to its edge (8 units), 3 for the barrel.
+- **The shot is timed.** The player draws the bow and holds it at a point (x, y); breathing moves the sight away from that point. Breathing in lifts it 13 units, breathing out lowers it, and then it is still for 0.9 seconds of a 3.2 second breath. The hands tremble, less in the still moment. After 5 seconds the arms get tired and the sway grows to double at 10 seconds, when the arrow leaves by itself.
+- **Landing** = sight + wind + shake - target. The wind pushes `wx` x range / 10 units sideways. The shake is hidden and small: -2 to 2 each way.
+- **Bold** breathes exactly twice as fast (half the still moment) and scores one and a half times, rounded down.
+- **The screen never writes the wind down.** The flag (hanging = none, level = strongest), the leaning grass, the clouds, the petals and the sound of the gusts show it. The range stands on a small sign beside the target.
+- Everyone's aims and landings are public after each round. Highest total after the last round wins; equal totals share the place (and the Series points).
+- **The same result on the phone and the server.** Time is counted in ticks, 30 a second. The page draws the sight and the targets with `sim.js` and sends the tick of the release (`at`, since the round appeared, modulo 2640) and how long the string was held (`held`, 0 to 300); the engine works the shot out again from those numbers. With reduced motion the page runs the same ticks at half speed.
 
 ## Theme: Sunny archery lawn
 
@@ -34,12 +40,12 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 ## Screens
 
 - Setup (pass-the-phone): 2 to 8 players with names, number of rounds, How to play
-- "Pass the phone to <name>" gate, then that player's aim screen: the target, the wind and range, a crosshair to drag, nudge buttons, Steady / Bold, Lock in
-- The reveal: every aim appears, the arrows drift with the wind to where they land, points pop up; a small scoreboard and Next
+- "Pass the phone to <name>" gate, then that player's range: the target, the flag, the bow with its sight ring (the outer ring fills with the breath and turns gold in the still moment), Steady / Bold, the Arms bar, four arrow buttons, and one button that says Draw, then Let go. Slide anywhere to steer; the keyboard works too (arrows, Space or Enter)
+- The reveal: every aim appears, the camera flies after the arrows and moves in on the target, points pop up; a small scoreboard and Next
 - Final standings
-- Room only: the aim screen shows who has locked in
+- Room only: after your shot the screen shows who is still aiming
 
-Touch targets are at least 44 px; `prefers-reduced-motion` skips the drift and shows the landings at once.
+Touch targets are at least 44 px; `prefers-reduced-motion` keeps the camera still, shows the landings at once, stops the clouds, petals and grass, and halves the speed of the sway and of the targets. The player picker is a 4 x 2 grid.
 
 ## Engine contract
 
@@ -49,14 +55,14 @@ Config passed to `newGame`: `{ players: 2..8, names, options: { rounds: 5 } }`. 
 
 ```
 { phase, round, rounds, me, names, totals: [],
-  range, wx, wy,                        // only in `plan`: this round's range and wind
+  range, wx, target: { kind, size, ph, flip }, breath,   // only in `plan`: this round, and where in the breath you start (your seat only)
   planned: [bool],                      // plan: who has locked in; reveal: who has tapped Next
-  mine: { x, y, style } | null,         // your own plan, plan phase only
-  history: [ { round, range, wx, wy, shots: [{ seat, x, y, style, lx, ly, pts }] } ],   // every finished round, public
+  mine: { x, y, style, at, held } | null,         // your own plan, plan phase only
+  history: [ { round, range, wx, kind, size, ph, flip, shots: [{ seat, style, ax, ay, lx, ly, pts, hit, still, popped? }] } ],   // public; ax, ay = aim and lx, ly = landing, measured from the middle of the target; popped = range of the balloon
   last?: the most recent history entry, ranking? (over only) }
 ```
 
-Actions: `{ type: 'plan', x, y, style: 'steady'|'bold' }` and `{ type: 'next' }`. Events: `locked {seat}`, `shots {round, shots}`, `round {round}`, `over`.
+Actions: `{ type: 'plan', x, y, style: 'steady'|'bold', at?, held? }` (x and y up to 60 either way, kept to one decimal; without `at` and `held` the shot leaves in the first still moment) and `{ type: 'next' }`. Events: `locked {seat}`, `shots {round, shots}`, `round {round}`, `over`.
 
 Hidden information: every plan until the arrows land; the wobbles and future winds, always.
 

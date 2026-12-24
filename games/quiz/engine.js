@@ -75,6 +75,10 @@
     return 500 + Math.round(500 * (1 - clamped / TIME_LIMIT_MS));
   }
 
+  // every few questions the scoring changes: only the fastest right answer counts, or right answers steal from the leader
+  const roundKind = i => (i % 6 === 2 ? "fastest" : i % 6 === 5 ? "steal" : "");
+  const STEAL = 250;
+
   function resolveRound(s, events) {
     const q = s.deck[s.round];
     const picks = new Array(s.n).fill(null);
@@ -88,6 +92,20 @@
         const pts = computePoints(a.choice === q.answer, a.ms);
         gained[i] = pts;
         s.scores[i] += pts;
+      }
+    }
+    const kind = roundKind(s.round);
+    if (kind === "fastest") {
+      let first = -1;
+      for (let i = 0; i < s.n; i++) if (gained[i] > 0 && (first < 0 || times[i] < times[first])) first = i;
+      for (let i = 0; i < s.n; i++) { const pts = i === first ? 1500 : 0; s.scores[i] += pts - gained[i]; gained[i] = pts; }
+    } else if (kind === "steal") {
+      const before = s.scores.map((x, i) => x - gained[i]), top = Math.max(...before);
+      const leader = top > 0 ? before.indexOf(top) : -1;
+      for (let i = 0; i < s.n; i++) {
+        if (leader < 0 || i === leader || gained[i] <= 0) continue;
+        const take = Math.min(STEAL, s.scores[leader]);
+        s.scores[leader] -= take; s.scores[i] += take; gained[leader] -= take; gained[i] += take;
       }
     }
     s.lastReveal = { answer: q.answer, picks, times, gained };
@@ -207,6 +225,7 @@
       lang: state.lang,
       scores: state.scores.slice(),
       question: publicQ,
+      kind: roundKind(state.round),
       answered: state.answers.map(a => a !== null),
       myChoice: (seat != null && state.answers[seat] != null) ? state.answers[seat].choice : null,
       winner: state.winner,

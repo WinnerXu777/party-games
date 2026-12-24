@@ -17,7 +17,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;flex:0 0 auto}
-.top h1{font-size:24px;flex:1;text-align:center;color:var(--coral);text-shadow:0 2px 0 #fff}
+.top h1{font-size:clamp(19px,5.9vw,24px);flex:1;text-align:center;color:var(--coral);text-shadow:0 2px 0 #fff}
 .chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-weight:700}
 .screen{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;max-width:520px;width:100%;margin:0 auto}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px}
@@ -100,6 +100,13 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
   #status{grid-column:2;grid-row:1;min-height:0;padding:2px 4px 4px;font-size:15px}
   #ctl{grid-column:2;grid-row:2;overflow-y:auto;min-height:0;padding:4px 4px 8px;gap:6px;align-content:start}
 }
+/* the aiming panel: what the breath does, how tired the arms are, and one big button that draws the bow and lets go */
+#status{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}#status small{font-weight:600;font-size:13px;opacity:.85}
+.arms{height:12px;border-radius:999px;background:rgba(59,42,26,.12);overflow:hidden;border:2px solid var(--line)}
+.arms i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#E8573E,#FFC93C 40%,#2F9E5A)}
+.armrow{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:12px;font-weight:700}
+#btnLock.drawn{background:var(--blue);box-shadow:0 5px 0 #a93621}
+#btnLock.still{background:#FFC93C;color:#3B2A1A;box-shadow:0 5px 0 #c98f00}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -107,14 +114,14 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Bullseye Breeze</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
-  <div class="hero"><div class="big">Read the wind</div><p class="lead">Everyone secretly aims at the same target. The wind pushes every arrow, and all of them land at once. Closest to the middle scores.</p></div>
-  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many players" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="hero"><div class="big">Hold your breath</div><p class="lead">Draw the bow, read the wind from the flag, and let go in the still moment between two breaths. Everyone shoots in secret, then all the arrows land at once.</p></div>
+  <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Rounds<select id="selRounds" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px;background:#fff"><option value="3">3 rounds (quick)</option><option value="5" selected>5 rounds</option><option value="7">7 rounds (long)</option></select></label></div>
-  <p class="note" style="margin:0">One phone, passed around: each player aims in secret. Want everyone on their own phone? Open the room lobby from the home page.</p>
+  <p class="note" style="margin:0">One phone, passed around: each player shoots in secret. Want everyone on their own phone? Open the room lobby from the home page.</p>
   <button class="btn" id="btnStart">Start</button>
   <button class="btn alt" id="btnHow">How to play</button>
 </section>
@@ -126,12 +133,13 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 
 <section id="play" hidden>
   <div id="status" role="status" aria-live="polite"></div>
-  <canvas id="cv" tabindex="0" aria-label="The archery range. Slide to steer the shaky crosshair, tap to jump it, or use the arrow buttons. Lock in takes the crosshair where it is."></canvas>
+  <canvas id="cv" tabindex="0" aria-label="The archery range. Draw the bow, slide to move the sight or use the arrow buttons, and let go when the sight is still. The flag shows the wind."></canvas>
   <div id="ctl">
     <div id="ctlPlan" hidden>
-      <div class="aimrow"><div id="aimInfo"></div><div class="seg" id="segS" role="group" aria-label="Shot style"><button data-s="steady">Steady</button><button data-s="bold" aria-label="Bold: scores times 1.5, shakier">Bold &times;1.5</button></div></div>
-      <div class="lockrow"><div class="nudge"><button id="nL" aria-label="Aim one unit left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(0deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nR" aria-label="Aim one unit right"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nU" aria-label="Aim one unit up"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(90deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nD" aria-label="Aim one unit down"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(270deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      <button class="btn" id="btnLock">Lock in</button></div>
+      <div class="aimrow"><div id="aimInfo"></div><div class="seg" id="segS" role="group" aria-label="Shot style"><button data-s="steady">Steady</button><button data-s="bold" aria-label="Bold: scores times 1.5, breathes twice as fast">Bold &times;1.5</button></div></div>
+      <div class="armrow"><span>Arms</span><div class="arms" role="img" aria-label="How long your arms can still hold the bow"><i id="arms"></i></div></div>
+      <div class="lockrow"><div class="nudge"><button id="nL" aria-label="Move the sight left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(0deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nR" aria-label="Move the sight right"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nU" aria-label="Move the sight up"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(90deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="nD" aria-label="Move the sight down"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(270deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <button class="btn" id="btnLock">Draw</button></div>
     </div>
     <div id="ctlNext" hidden><ul id="board"></ul><button class="btn" id="btnNext">Next round</button></div>
   </div>
@@ -150,10 +158,12 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 
 <section class="screen" id="how" hidden>
   <div class="card help"><h2>How to play</h2>
-    <ul><li>Everyone <b>secretly picks an aim point</b> on the target and a style, then taps Lock in. Slide a finger anywhere on the range to steer the crosshair, tap to jump it to a spot, or use the arrow buttons. <b>Your hands shake</b>: the crosshair sways (bold sways twice as much), and Lock in takes it wherever it is at that moment.</li>
-    <li>The wind and the range are shown. <b>Each wind level pushes 1 unit per 10 m</b> (30 m, level 3 pushes 9 units). Arrows also <b>drop range / 5 units</b>, so aim high. Aim the opposite way to cancel it.</li>
-    <li>Every arrow also gets a small <b>hidden wobble</b> (up to 5 units each way). A <b>bold</b> shot doubles the wobble but scores one and a half times.</li>
-    <li>Rings are worth 10, 8, 6, 4, 2 and 1. Past arrows stay on the target so you can learn the wind. Most points wins.</li></ul></div>
+    <ul><li>Tap <b>Draw</b> to pull the string. Slide a finger anywhere on the range to move the sight, or use the arrow buttons. Tap <b>Let go</b> to shoot.</li>
+    <li><b>The archer breathes.</b> Breathing in lifts the sight, breathing out lowers it, and then it is <b>still for a moment</b>: the ring round the sight turns gold. That is the time to let go.</li>
+    <li>Do not wait too long. After 5 seconds the arms get tired and the sight sways more, and after 10 seconds the arrow leaves by itself.</li>
+    <li><b>The wind</b> pushes every arrow sideways. Nobody tells you how much: look at the flag and the grass. The higher the flag flies, the stronger the wind, and the further the target, the more it pushes. Aim against it.</li>
+    <li><b>Every round has a new target.</b> Straw target: 10, 8, 6, 4, 2 or 1. The swinging target and the rolling cart do not wait, so aim where they will be. Balloons: 4 for the near one, 7 for the middle one, 10 for the far one. Apple: 10 in the middle, 7 at the edge, and 3 for the barrel.</li>
+    <li><b>Bold</b> scores one and a half times, but you breathe twice as fast. Most points wins.</li></ul></div>
   <button class="btn" id="btnHowBack">Back</button>
 </section>
 <div id="toast" role="status" hidden></div>
@@ -161,15 +171,18 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./range.js"></script>
 <script>
 "use strict";
 const Sim = BreezeSim, E = GameEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const roomMode = new URLSearchParams(location.search).has("room");
 const SPEED = Math.max(1, Math.min(8, +new URLSearchParams(location.search).get("speed") || 1));       // ?speed=4 : faster animations for testing
-const COLORS = ["#E8573E", "#2F7DDB", "#F2A900", "#8E5BE6", "#F25BA6", "#12A59B", "#6B8E23", "#9A6A3A"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("breeze.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("breeze.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -179,173 +192,194 @@ let screenId = "setup";
 function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") resize(); if (changed && id !== "play") KIT.enter($("#" + id)); }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 const setStatus = html => { $("#status").innerHTML = html; };
-const windText = v => { const a = (n, l, r) => n < 0 ? l.repeat(Math.min(6, -n)) : n > 0 ? r.repeat(Math.min(6, n)) : ""; return "Wind " + (v.wx ? a(v.wx, "&#9664;", "&#9654;") + " " + Math.abs(v.wx) : "calm") + (v.wy ? " &middot; " + a(v.wy, "&#9650;", "&#9660;") + " " + Math.abs(v.wy) : "") + " &middot; Range " + v.range + " m"; };
+const KIND = { ring: ["Straw target", "The middle scores 10."], swing: ["Swinging target", "Aim where it will be."], balloons: ["Three balloons", "Small and far scores more."], apple: ["Apple on a barrel", "Apple up to 10, barrel 3."], cart: ["Rolling cart", "Aim ahead of it."] };
+const windWord = w => w ? "Wind to the " + (w < 0 ? "left" : "right") + "." : "No wind.";
 
 /* ---------------- the scene ---------------- */
-const scene = { marks: [], names: [], past: [], cross: null, aims: [], pops: [], flashes: [], trail: [], wind: null, shake: null };
-KIT.load("breeze.v1");
+const scene = { round: null, no: 1, clock: 0, marks: [], names: [], cross: null, breath: null, aims: [], pops: [], flashes: [], popped: [], shake: null, loose: null, bowUp: 0 }, cam = { x: 0, y: 0, z: 1 };
+KIT.load("breeze.v1"); PGMusic.join("breeze", { prefs: KIT.P, effects: ["win", "thud", "ooh", "heartbeat"] });
 const cv = $("#cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, S = 1, CX = 0, CY = 0;
 function resize() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); if (!r.width) return;
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  W = r.width; H = r.height; S = Math.min(W * .47 / 47, (H - 10) / 2 / 50); CX = W / 2; CY = H / 2 + Math.min(16, Math.max(0, H / 2 - 50 * S));   // the target fills the width
+  W = r.width; H = r.height; S = Math.min(W / 124, H / 158); CX = W / 2; CY = H * (H > W ? .46 : .5);
 }
 addEventListener("resize", resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
-const px = x => CX + x * S, py = y => CY + y * S;
-const RING_COLORS = [["#F7F1DE", 44], ["#E8573E", 32], ["#F7F1DE", 22], ["#2F9E5A", 14], ["#F7F1DE", 8], ["#FFC93C", 4]];
+const px = x => CX + (x - cam.x) * S * cam.z, py = y => CY + (y - cam.y) * S * cam.z;
 
 function paint(now) {
   requestAnimationFrame(paint);
   if (screenId !== "play" || !W) return;
-  tickAim(); paintScene(performance.now());
+  tickAim(); ambience(); paintScene(performance.now());
 }
 requestAnimationFrame(paint);
 
-/* ---------------- reveal: aims appear, arrows drift with the wind, points pop ---------------- */
+/* birds, and gusts that are louder in a stronger wind */
+let ambAt = 0;
+function ambience() { const n = performance.now(); if (n < ambAt || document.hidden) return; ambAt = n + 2600 + Math.random() * 2400; if (scene.round && scene.round.wx) sfx.gust(Math.abs(scene.round.wx)); if (Math.random() < .5) sfx.bird(); }
+
+/* ---------------- reveal: the aims appear, the camera flies after the arrows, the points pop ---------------- */
 let animating = false, shownRound = 0, animToken = 0;
-const isBull = s => s.lx * s.lx + s.ly * s.ly <= 16;
+const isBull = s => s.pts >= 10;
+const roundOf = o => o.target ? Object.assign({ range: o.range, wx: o.wx }, o.target) : { kind: o.kind, range: o.range, wx: o.wx, size: o.size, ph: o.ph, flip: o.flip };
+/* how close the camera can go so that every arrow stays in the picture */
+const closeUp = last => KIT.clamp(Math.min(54 / Math.max(27, ...last.shots.map(s => Math.abs(s.lx) + 10)), 62 / Math.max(31, ...last.shots.map(s => Math.abs(s.ly) + 12))), 1, last.kind === "apple" ? 1.7 : last.kind === "balloons" ? 1.15 : 1.5);
+function follow(z) { const T = targetNow(), k = z > 1 ? 1 : 0; cam.z = z; cam.x = T.x * k; cam.y = T.y * k; }
+const poppedBy = last => last.shots.filter(s => s.popped).map(s => s.popped);
 function playShots(last, names, done) {
-  animating = true; const token = ++animToken, t0 = performance.now(), red = reduced || KIT.reduced();
-  scene.names = names; scene.cross = null; scene.marks = []; scene.aims = []; scene.past = []; scene.pops = [];
-  scene.wind = { wx: last.wx, wy: last.wy, range: last.range };
-  const A = (red ? 300 : 800) / SPEED, F = (red ? 0 : 450) / SPEED, P = (red ? 900 : 1400) / SPEED;
-  const aims = line => last.shots.map(s => ({ seat: s.seat, x: s.x, y: s.y, lx: s.lx, ly: s.ly, line }));
+  animating = true; PGMusic.scene({ reveal: "shots" + last.round }); const token = ++animToken, t0 = performance.now(), red = reduced || KIT.reduced(), Z = red ? 1 : closeUp(last);
+  Object.assign(scene, { round: roundOf(last), no: last.round, names, cross: null, marks: [], aims: [], pops: [], popped: [], loose: null, clock: 0 });
+  const A = (red ? 700 : 1100) / SPEED, F = (red ? 0 : 1250) / SPEED, P = (red ? 1100 : 1700) / SPEED, first = Sim.targetAt(scene.round, 0);
+  const aims = line => last.shots.map(s => ({ seat: s.seat, x: s.ax, y: s.ay, lx: s.lx, ly: s.ly, line }));
   let landed = false, whooshed = false;
   function land(now) {
-    landed = true; scene.shake = { t: now }; scene.aims = aims(true);
+    landed = true; scene.shake = { t: now }; scene.aims = aims(true); scene.popped = poppedBy(last);
     scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, qt: red ? null : now, lt: now + (red ? 0 : 750 / SPEED), label: names[s.seat].slice(0, 8) + " +" + s.pts }));
-    last.shots.forEach((s, i) => { sfx.thunk(i * .03); scene.pops.push({ x: px(s.lx), y: py(s.ly) - 30, t: now, text: "+" + s.pts, gold: isBull(s) }); });
-    if (last.shots.some(isBull)) {
-      scene.flashes.push({ t: now }); sfx.ooh(); KIT.buzz([20, 40, 20, 40, 70]);
-      const r = cv.getBoundingClientRect(); KIT.burst(r.left + CX, r.top + CY, ["#FFC93C", "#E8573E", "#2F9E5A", "#FFFFFF"], { count: 70 });
+    last.shots.forEach((s, i) => { (s.hit === "balloon" ? sfx.pop : s.hit === "apple" ? sfx.crunch : s.hit ? sfx.thunk : sfx.grass)(i * .05, s.pts / 10); scene.pops.push({ x: s.lx, y: s.ly, t: now, text: "+" + s.pts, gold: isBull(s) }); });
+    const best = last.shots.filter(isBull);
+    if (best.length) {
+      best.forEach(s => scene.flashes.push({ t: now, x: s.lx, y: s.ly })); sfx.ooh(); KIT.buzz([20, 40, 20, 40, 70]);
+      const r = cv.getBoundingClientRect(), T = targetNow(); KIT.burst(r.left + px(T.x + best[0].lx), r.top + py(T.y + best[0].ly), ["#FFC93C", "#E8573E", "#2F9E5A", "#FFFFFF"], { count: 70 });
     } else KIT.buzz(14);
   }
   function tick(now) {
     if (token !== animToken) return; const t = Math.max(0, now - t0);
-    if (t < A) { scene.aims = last.shots.map(s => ({ seat: s.seat, x: s.x, y: s.y, label: names[s.seat].slice(0, 8) })); setStatus("Everyone's aim, revealed!"); }
+    if (!landed && !red) scene.clock = Math.min(t, A + F) * SPEED / 1000 * Sim.HZ;
+    if (t < A) { follow(1); cam.x = cam.y = 0; scene.aims = last.shots.map(s => ({ seat: s.seat, x: s.ax, y: s.ay, label: names[s.seat].slice(0, 8) })); setStatus("This is where everyone aimed"); }
     else if (t < A + F) {
-      if (!whooshed) { whooshed = true; sfx.whoosh(); scene.aims = aims(false); }
-      const k = (t - A) / F, e = KIT.ease.out(k);
-      scene.marks = last.shots.map((s, i) => {
-        const ex = px(s.x + (s.lx - s.x) * k * k), ey = py(s.y + (s.ly - s.y) * k * k), sx0 = KIT.clamp(px(s.x) + (i - (last.shots.length - 1) / 2) * 24, 20, W - 20), sy0 = H + 40;
-        return { seat: s.seat, x: s.lx, y: s.ly, sx: sx0 + (ex - sx0) * e, sy: sy0 + (ey - sy0) * e, sc: 1.6 - .6 * e };
+      if (!whooshed) { whooshed = true; sfx.twang(); sfx.whoosh(1.1 / SPEED); scene.aims = aims(false); }
+      const k = (t - A) / F, e = KIT.ease.inOut(k), fly = KIT.ease.out(k), T = targetNow(); cam.z = 1 + (Z - 1) * e; cam.x = T.x * e; cam.y = T.y * e;
+      scene.marks = last.shots.map((s, i) => {                       // from the archers' line up over the grass, then the wind carries them
+        const ex = px(T.x + s.ax + (s.lx - s.ax) * k * k), ey = py(T.y + s.ay + (s.ly - s.ay) * k * k), x0 = W / 2 + (i - (last.shots.length - 1) / 2) * W / (last.shots.length + 1), y0 = H + 60;
+        return { seat: s.seat, x: s.lx, y: s.ly, sx: x0 + (ex - x0) * fly, sy: y0 + (ey - y0) * fly - Math.sin(k * Math.PI) * 26, sc: 2.6 - 1.6 * fly };
       });
-      setStatus("The wind carries the arrows...");
-    } else if (t < A + F + P) { if (!landed) land(now); setStatus("Round " + last.round + " results"); }
+      setStatus("The wind carries the arrows");
+    } else if (t < A + F + P) { if (!landed) { follow(Z); land(now); } setStatus("Round " + last.round + "<small>" + windWord(last.wx) + "</small>"); }
     else { animating = false; done(); return; }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 }
 
-/* ---------------- aiming ---------------- */
-const sel = { x: 0, y: 0, bx: 0, by: 0, style: "steady", seat: 0, active: false, round: 0 };
+/* ---------------- aiming: draw, breathe, steer, let go ----------------
+   The sight is hold point + sway, worked out by sim.js from the time the string has been held, so the shot that is sent is the picture that was seen.
+   With "reduce motion" everything runs at half speed: the same sway and the same targets, only slower. */
+const sel = { x: 0, y: 26, style: "steady", seat: 0, key: "", active: false, drawn: false, sent: false, t0: 0, drawAt: 0, held: 0, ph: 0 };
 const clampAim = v => Math.max(-Sim.AIM_MAX, Math.min(Sim.AIM_MAX, v));
-/* Shaky hands: the crosshair sways around the spot you steer it to (bold shakes twice as much), and Lock in takes it wherever it is at that moment.
-   ?noshake and "reduce motion" switch the sway off. */
-const SHAKE = { steady: 3, bold: 6 }, NOSHAKE = new URLSearchParams(location.search).has("noshake");
-const shakePh = [0, 1, 2, 3].map(() => Math.random() * 6.283);
-function sway(t) {
-  if (reduced || NOSHAKE) return [0, 0];
-  const A = SHAKE[sel.style] || 3, s = t / 1000, p = shakePh;
-  return [A * (0.6 * Math.sin(1.7 * s + p[0]) + 0.4 * Math.sin(2.9 * s + p[1]) + 0.25 * Math.sin(0.6 * s + p[2])), A * (0.6 * Math.sin(1.3 * s + p[3]) + 0.4 * Math.sin(3.3 * s + p[0] * 1.7) + 0.25 * Math.sin(0.7 * s + p[1]))];
-}
-let infoAt = "";
+const rate = () => Sim.HZ * (reduced || KIT.reduced() ? .5 : 1) / 1000;
+let frozen = null;                                                    // tests stop the clock here: { at, held }
+const heldNow = () => frozen ? frozen.held : sel.drawn ? Math.min(Sim.HOLD_MAX, (performance.now() - sel.drawAt) * rate()) : 0;
+const atNow = () => frozen ? frozen.at : (performance.now() - sel.t0) * rate();
+const WORDS = { in: "Breathing in", out: "Breathing out", still: "Still. Let go now!" };
+let infoAt = "", partAt = "", beatAt = 0;
 function tickAim() {
   if (!sel.active) return;
-  const w = sway(performance.now()), fx = clampAim(sel.bx + w[0]), fy = clampAim(sel.by + w[1]);
-  sel.x = Math.round(fx); sel.y = Math.round(fy); scene.cross = { x: fx, y: fy, seat: sel.seat };
-  const t = "Aim " + sel.x + ", " + sel.y + " (" + (sel.style === "bold" ? "bold" : "steady") + ")"; if (t !== infoAt) { infoAt = t; $("#aimInfo").textContent = t; }
+  sel.held = heldNow(); scene.clock = atNow(); const b = scene.breath = Sim.breath(sel.held, sel.ph, sel.style), s = Sim.sway(sel.held, sel.ph, sel.style);
+  scene.cross = sel.drawn ? { x: sel.x + s.x, y: sel.y + s.y } : { x: sel.x, y: sel.y }; const wide = H > W * 1.15 && !(reduced || KIT.reduced()), z = sel.drawn && wide ? 1.1 : 1; cam.z += (z - cam.z) * .08; cam.x = cam.y = 0;
+  const t = sel.drawn ? WORDS[b.part] : "Read the flag first"; if (t !== infoAt) { infoAt = t; $("#aimInfo").textContent = t; }
+  $("#btnLock").classList.toggle("still", sel.drawn && b.part === "still"); $("#arms").style.transform = "scaleX(" + (1 - sel.held / Sim.HOLD_MAX).toFixed(3) + ")";
+  if (!sel.drawn) return;
+  if (b.part !== partAt) { partAt = b.part; if (b.part === "still") { sfx.still(); KIT.buzz(8); } else (b.part === "in" ? sfx.breathIn : sfx.breathOut)(sel.style === "bold" ? 1.5 : 1); }
+  if (sel.held > Sim.TIRED && performance.now() > beatAt) { beatAt = performance.now() + 1050 - (sel.held - Sim.TIRED) * 3; sfx.heart(); }
+  if (sel.held >= Sim.HOLD_MAX) loose();                              // the arms give up
 }
 function updateSel() {
-  $$("#segS button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === sel.style));
-  if (!sel.active) scene.cross = null; else tickAim();
+  $$("#segS button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.s === sel.style); b.disabled = sel.drawn; });
+  const l = $("#btnLock"); l.textContent = sel.drawn ? "Let go" : "Draw"; l.classList.toggle("drawn", sel.drawn); $$(".nudge button").forEach(b => { b.disabled = !sel.drawn; });
+  if (!sel.active) scene.cross = null;
 }
-/* slide anywhere on the range to move the crosshair by the same distance (so your finger does not hide it); a plain tap jumps it to that spot */
+/* slide anywhere on the range: the sight moves by the same distance, so your finger does not hide it */
 let drag = null;
-cv.addEventListener("pointerdown", e => { if (!sel.active) return; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, bx: sel.bx, by: sel.by, moved: false }; });
-cv.addEventListener("pointermove", e => {
-  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
-  sel.bx = clampAim(drag.bx + dx / S); sel.by = clampAim(drag.by + dy / S); updateSel();
+cv.addEventListener("pointerdown", e => { if (!sel.drawn) return; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, bx: sel.x, by: sel.y }; });
+cv.addEventListener("pointermove", e => { if (!drag || !sel.drawn) return; const z = S * cam.z; sel.x = clampAim(drag.bx + (e.clientX - drag.x) / z); sel.y = clampAim(drag.by + (e.clientY - drag.y) / z); });
+["pointerup", "pointercancel"].forEach(n => cv.addEventListener(n, () => { drag = null; }));
+const nudge = (dx, dy) => { if (!sel.drawn) return; sel.x = clampAim(sel.x + dx); sel.y = clampAim(sel.y + dy); };
+[["#nL", -2, 0], ["#nR", 2, 0], ["#nU", 0, -2], ["#nD", 0, 2]].forEach(([id, dx, dy]) => {      // hold an arrow button to keep moving
+  const b = $(id); let timer = 0; const stop = () => { clearInterval(timer); timer = 0; };
+  b.addEventListener("pointerdown", () => { stop(); let n = 0; timer = setInterval(() => { if (++n > 3) nudge(dx, dy); }, 70); }); ["pointerup", "pointercancel", "pointerleave"].forEach(n => b.addEventListener(n, stop)); b.addEventListener("click", () => nudge(dx, dy));
 });
-cv.addEventListener("pointerup", e => {
-  if (drag && !drag.moved && sel.active) { const r = cv.getBoundingClientRect(); sel.bx = clampAim((e.clientX - r.left - CX) / S); sel.by = clampAim((e.clientY - r.top - CY) / S); updateSel(); }
-  drag = null;
-});
-cv.addEventListener("pointercancel", () => { drag = null; });
-const nudge = (dx, dy) => { if (!sel.active) return; sel.bx = clampAim(sel.bx + dx); sel.by = clampAim(sel.by + dy); updateSel(); };
-$("#nL").addEventListener("click", () => nudge(-1, 0)); $("#nR").addEventListener("click", () => nudge(1, 0)); $("#nU").addEventListener("click", () => nudge(0, -1)); $("#nD").addEventListener("click", () => nudge(0, 1));
-$("#segS").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) { sel.style = b.dataset.s; updateSel(); } });
+$("#segS").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b && !sel.drawn) { sel.style = b.dataset.s; updateSel(); } });
 addEventListener("keydown", e => {
-  if (screenId !== "play" || !sel.active) return; const step = e.shiftKey ? 5 : 1;
+  if (screenId !== "play" || !sel.active || e.target.closest("button,input,select")) return; const step = e.shiftKey ? 6 : 2;
   if (e.key === "ArrowLeft") nudge(-step, 0); else if (e.key === "ArrowRight") nudge(step, 0); else if (e.key === "ArrowUp") nudge(0, -step); else if (e.key === "ArrowDown") nudge(0, step);
-  else if (e.key === "Enter" && document.activeElement === cv) lock(); else return; e.preventDefault();
+  else if ((e.key === "Enter" || e.key === " ") && !e.repeat) { if (sel.drawn) loose(); else drawBowNow(); } else return; e.preventDefault();
 });
+function drawBowNow() { if (!sel.active || sel.drawn) return; sel.drawn = true; sel.drawAt = performance.now(); partAt = ""; beatAt = 0; drag = null; sfx.creak(); KIT.buzz(6); updateSel(); cv.focus({ preventScroll: true }); }
+function loose() {
+  if (!sel.active || !sel.drawn) return; tickAim2(); const a = { type: "plan", x: Sim.tenth(sel.x), y: Sim.tenth(sel.y), style: sel.style, at: Math.round(scene.clock) % Sim.CLOCK, held: Math.round(sel.held) }, red = reduced || KIT.reduced(), ms = (red ? 0 : 520) / SPEED;
+  const s = Sim.sway(a.held, sel.ph, a.style); if (ms) scene.loose = { t: performance.now(), ms, x: a.x + s.x, y: a.y + s.y, seat: sel.seat };
+  sel.active = false; sel.drawn = false; sel.sent = true; $("#btnLock").disabled = true; $("#btnLock").classList.remove("still"); sfx.twang(); sfx.whoosh(.4); KIT.buzz(18);
+  if (theRoom || !ms) doAct(a); else setTimeout(() => doAct(a), ms);       // on one phone, watch the arrow leave before the phone is passed on
+}
+function tickAim2() { sel.held = heldNow(); scene.clock = atNow(); }
+/* the button draws on a full tap and lets go the instant it is touched */
+$("#btnLock").addEventListener("pointerdown", e => { if (sel.drawn) { e.preventDefault(); loose(); } });
+$("#btnLock").addEventListener("click", () => { if (!sel.active) return; if (sel.drawn) loose(); else drawBowNow(); });
 
 /* ---------------- one place that shows a view, for both pass-the-phone and room ---------------- */
 let doAct = null;
-function pastFor(v) { return (v.history || []).flatMap(h => h.shots.filter(s => v.me == null || s.seat === v.me)); }
-function sceneFrom(v) {
-  scene.names = v.names; scene.marks = []; scene.aims = []; scene.past = pastFor(v); scene.cross = null;
-  scene.wind = v.range ? { wx: v.wx, wy: v.wy, range: v.range } : v.last ? { wx: v.last.wx, wy: v.last.wy, range: v.last.range } : null;
-}
-function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; }
+let theRoom = null;
+function sceneFrom(v) { Object.assign(scene, { names: v.names, marks: [], aims: [], popped: [], cross: null }); if (v.phase === "plan" && v.target) { scene.round = roundOf(v); scene.no = v.round; } }
+/* the music: silent while the phone is passed and an arrow is aimed in secret (everyone aims at once in a room, so it plays on there), tense in the last round, low while the arrows fly */
+const mood = (v, secret, reveal) => PGMusic.at(v, { secret: secret ? [v.phase] : [], tense: v.phase !== "over" && v.round === v.rounds, reveal: reveal ? [v.phase] : [] });
+function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; if (which !== "plan") sel.drawn = false; }
 function showPlan(v) {
-  show("play"); sceneFrom(v); controls("plan");
-  if (sel.round !== v.round || sel.seat !== v.me) { sel.x = 0; sel.y = 0; sel.bx = 0; sel.by = 0; sel.style = "steady"; sel.round = v.round; sel.seat = v.me; }
-  $("#btnLock").disabled = false; updateSel();
-  setStatus("Round " + v.round + " of " + v.rounds + ". " + windText(v) + ".<br>Slide anywhere to steer. The circle shows your shake.");
+  const key = v.round + ":" + v.me; if (sel.sent && sel.key === key) return showWaitingPlan(v);
+  show("play"); mood(v, true); sceneFrom(v);
+  if (sel.key !== key) Object.assign(sel, { key, seat: v.me, sent: false, drawn: false, x: v.breath % 41 - 20, y: 30 - v.breath % 9, style: "steady", ph: v.breath, t0: performance.now() });      // the bow starts low and a little to one side
+  controls("plan"); $("#btnLock").disabled = false; updateSel(); const k = KIND[v.target.kind];
+  setStatus("Round " + v.round + " of " + v.rounds + ": " + k[0] + "<small>" + k[1] + " The flag shows the wind.</small>");
 }
-function lock() { if (!sel.active) return; tickAim(); $("#btnLock").disabled = true; sfx.twang(); KIT.buzz(10); doAct({ type: "plan", x: sel.x, y: sel.y, style: sel.style }); }
-$("#btnLock").addEventListener("click", lock);
 function showWaitingPlan(v) {
-  show("play"); sceneFrom(v); controls("none");
-  const w = v.planned.map((p, i) => p ? -1 : i).filter(i => i >= 0);
-  setStatus("Locked in. " + (w.length ? "Waiting for " + w.map(i => esc(v.names[i])).join(" and ") + "." : ""));
+  show("play"); const l = scene.loose; sceneFrom(v); scene.loose = l; controls("none"); cam.x = cam.y = 0; cam.z = 1;
+  const w = v.planned.map((p, i) => p || i === v.me ? -1 : i).filter(i => i >= 0);
+  setStatus("Your arrow is on its way" + (w.length ? "<small>Waiting for " + w.map(i => esc(v.names[i])).join(" and ") + ".</small>" : ""));
 }
 let recapCounted = 0;
-function bestShot(v, seat) { let b = null; (v.history || []).forEach(h => h.shots.forEach(s => { if (s.seat === seat && (!b || s.pts > b.pts || (s.pts === b.pts && s.lx * s.lx + s.ly * s.ly < b.lx * b.lx + b.ly * b.ly))) b = s; })); return b; }
+function bestShot(v, seat) { let b = null; (v.history || []).forEach(h => h.shots.forEach(s => { if (s.seat === seat && (!b || s.pts > b.pts)) b = Object.assign({ kind: h.kind, size: h.size }, s); })); return b; }
+/* one sentence that helps for the next round */
+function stillWord(last, v) { const n = last.shots.filter(s => s.still).length; if (v.me != null) { const m = last.shots[v.me]; return m.still ? "You let go in the still moment." : "You let go while breathing."; } return n === last.shots.length ? "All arrows left in the still moment." : n ? n + " of " + last.shots.length + " arrows left in the still moment." : "No arrow left in the still moment."; }
 function showRecap(v, isRoom) {
-  show("play"); sceneFrom(v); controls("none"); const last = v.last;
-  scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, label: v.names[s.seat].slice(0, 8) + " +" + s.pts })); scene.past = [];
-  scene.aims = last.shots.map(s => ({ seat: s.seat, x: s.x, y: s.y, lx: s.lx, ly: s.ly, line: true }));
+  show("play"); mood(v); sceneFrom(v); controls("none"); const last = v.last;
+  if (scene.no !== last.round || !scene.round) scene.clock = 0; scene.round = roundOf(last); scene.no = last.round; scene.popped = poppedBy(last); follow(reduced || KIT.reduced() ? 1 : closeUp(last));
+  scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, label: v.names[s.seat].slice(0, 8) + " +" + s.pts }));
+  scene.aims = last.shots.map(s => ({ seat: s.seat, x: s.ax, y: s.ay, lx: s.lx, ly: s.ly, line: true }));
   const rows = last.shots.slice().sort((a, b) => b.pts - a.pts || v.totals[b.seat] - v.totals[a.seat] || a.seat - b.seat);
-  $("#board").innerHTML = rows.map((s, i) => `<li style="--d:${i * 60}ms"><span style="color:${COLORS[s.seat % 8]}">&#9679;</span> <span><b>${esc(v.names[s.seat])}</b></span><span><span class="gain">+${s.pts}</span> &middot; <span class="tot" data-to="${v.totals[s.seat]}" data-from="${v.totals[s.seat] - s.pts}">${v.totals[s.seat]}</span></span></li>`).join("");
+  $("#board").innerHTML = rows.map((s, i) => `<li style="--d:${i * 60}ms"><span><pg-face i="${s.seat}"${i ? "" : ' mood="cheer"'}></pg-face></span> <span><b>${esc(v.names[s.seat])}</b></span><span><span class="gain">+${s.pts}</span> &middot; <span class="tot" data-to="${v.totals[s.seat]}" data-from="${v.totals[s.seat] - s.pts}">${v.totals[s.seat]}</span></span></li>`).join("");
   if (recapCounted !== last.round) { recapCounted = last.round; $$("#board .tot").forEach(el => KIT.countUp(el, +el.dataset.from, +el.dataset.to, 700)); }
   const waiting = v.planned.map((p, i) => p ? -1 : i).filter(i => i >= 0);
-  if (!isRoom || (v.me != null && !v.planned[v.me])) { controls("next"); setStatus("Round " + last.round + " results. " + windText(Object.assign({ range: last.range, wx: last.wx, wy: last.wy }))); }
+  if (!isRoom || (v.me != null && !v.planned[v.me])) { controls("next"); setStatus("Round " + last.round + ": " + KIND[last.kind][0] + "<small>" + windWord(last.wx) + " " + stillWord(last, v) + "</small>"); }
   else { setStatus("Waiting for " + waiting.map(i => esc(v.names[i])).join(" and ") + "."); }
 }
 function showResults(v, isRoom) {
-  controls("none"); show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
+  controls("none"); show("results"); PGMusic.scene(); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "The range is closed" : "Final standings";
   $("#resSub").textContent = order[0].length > 1 ? "A tie at the top: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins with " + v.totals[order[0][0]] + " points!";
-  $("#resList").innerHTML = order.flat().map(s => `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b></span><span><b>${v.totals[s]}</b> <span class="sub">points</span></span></li>`).join("");
+  $("#resList").innerHTML = order.flat().map(s => `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b></span><span><b>${v.totals[s]}</b> <span class="sub">points</span></span></li>`).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p, d]) => { const s = top[i], b = bestShot(v, s);
-    return `<div class="pod p${p}" style="--d:${d}s">${targetSvg(p === 1 ? 84 : 66, b ? [b.lx, b.ly] : null, COLORS[s % 8])}<div class="nm">${esc(v.names[s])}</div><div class="blk">${place[s]}<small>${v.totals[s]} pts</small></div></div>`; }).join("");
+    return `<div class="pod p${p}" style="--d:${d}s">${PGCrew.svg(PGCrew.at(s), { size: p === 1 ? 62 : 48, mood: "cheer" })}${targetSvg(p === 1 ? 60 : 48, b && b.pts ? b : null, hue(s))}<div class="nm">${esc(v.names[s])}</div><div class="blk">${place[s]}<small>${v.totals[s]} pts</small></div></div>`; }).join("");
   if (!isRoom) clearSave();
   if (!(reduced || KIT.reduced())) setTimeout(() => { if (screenId !== "results") return; sfx.fanfare(); const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 40, ["#FFC93C", "#E8573E", "#2F9E5A", "#2F7DDB", "#fff"]); }, 650);
   else sfx.fanfare();
 }
 
 /* ---------------- pass the phone ---------------- */
-let local = null, lp = { n: 3, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo", "Gus", "Hal"]), rounds: store.get("rounds", 5) }, qi = 0;
+let local = null, lp = { n: 3, names: [], rounds: store.get("rounds", 5) }, qi = 0;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join(""); $("#selRounds").value = String(lp.rounds); drawNames();
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
+  $("#selRounds").value = String(lp.rounds);
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Player ${i + 1}<input type="text" maxlength="10" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
-$("#names").addEventListener("input", e => { lp.names[+e.target.dataset.i] = e.target.value; });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
-const SAVE = "breeze.v1.save";
+const SAVE = "breeze.v2.save";
 function saveLocal() { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), qi })); } catch (e) {} }
 function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} }
-function localAct(a) { try { local.act(qi, a); } catch (err) { toast(err.message); $("#btnLock").disabled = false; return; } afterLock(); }
+function localAct(a) { try { local.act(qi, a); } catch (err) { refused(err); return; } afterLock(); }
+function refused(err) { toast(err.message); sel.sent = false; if (local) showPlan(local.view(qi)); else if (theRoom && theRoom.snapshot.view.phase === "plan" && !theRoom.snapshot.view.mine) showPlan(theRoom.snapshot.view); }
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
@@ -356,14 +390,14 @@ function restoreLocal() {
   } catch (e) { clearSave(); return false; }
 }
 function newLocal() {
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Player " + (i + 1));
+  const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(E, { players: lp.n, names, options: { rounds: lp.rounds } });
-  doAct = localAct; recapCounted = 0;
+  doAct = localAct; recapCounted = 0; sel.key = "";
   startRound();
 }
-$("#btnStart").addEventListener("click", () => { lp.rounds = +$("#selRounds").value; store.set("names", lp.names); store.set("rounds", lp.rounds); newLocal(); });
+$("#btnStart").addEventListener("click", () => { lp.rounds = +$("#selRounds").value; store.set("rounds", lp.rounds); newLocal(); });
 function startRound() { qi = 0; saveLocal(); gate(); }
-function gate() { const v = local.view(null); $("#gateWho").textContent = v.names[qi]; $("#gateWho").style.color = COLORS[qi % 8]; $("#gateArt").innerHTML = targetSvg(132, null); $("#gateInfo").textContent = "Round " + v.round + " of " + v.rounds + ". Player " + (qi + 1) + " of " + lp.n + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
+function gate() { const v = local.view(null); mood(v, true); $("#gateWho").textContent = v.names[qi]; $("#gateArt").innerHTML = PGCrew.svg(PGCrew.at(qi), { size: 132 }); $("#gateInfo").textContent = "Round " + v.round + " of " + v.rounds + ". Player " + (qi + 1) + " of " + lp.n + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
 $("#btnGo").addEventListener("click", () => showPlan(local.view(qi)));
 function afterLock() {
   qi++; saveLocal(); if (qi < lp.n) { gate(); return; }
@@ -378,7 +412,6 @@ $("#btnAgain").addEventListener("click", () => { newLocal(); });
 $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
 
 /* ---------------- room: everyone aims at the same time on their own phone ---------------- */
-let theRoom = null;
 function route(v) {
   if (!v) return;
   if (v.last && v.last.round !== shownRound && (v.phase === "reveal" || v.phase === "over")) {
@@ -390,14 +423,14 @@ function route(v) {
 function onRoomSnap(snap) { if (!snap.view || animating) return; route(snap.view); }
 if (roomMode && window.RoomShell) {
   RoomShell.boot("breeze", g => {
-    theRoom = g.room; doAct = a => { theRoom.act(a).catch(err => { toast(err.message); $("#btnLock").disabled = false; }); };
+    theRoom = g.room; doAct = a => { theRoom.act(a).catch(refused); };
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 2, max: 8, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (!roomMode && !restoreLocal()) show("setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
-window.__breeze = { sway, get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
+window.__breeze = { freeze(at, held) { frozen = at == null ? null : { at, held }; }, get cam() { return cam; }, get S() { return S * cam.z; }, get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
 </script>
 </body>
 </html>

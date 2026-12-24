@@ -75,34 +75,21 @@ const sfxL = {
   finalLap: () => [784, 988, 1175, 1568].forEach((f, i) => KIT.tone(f, .14, "square", .035, i * .07)),
   bump: () => { KIT.noise(.3, .2, 900, 0, "lowpass", 90); KIT.tone(140, .24, "sawtooth", .07, 0, 60); },
   offroad: () => KIT.noise(.25, .12, 500, 0, "lowpass", 120),
+  jump: () => PGMusic.sfx.jump(),
+  land: () => { KIT.noise(.22, .2, 700, 0, "lowpass", 90); KIT.tone(110, .16, "sine", .1, 0, 55); },
+  boost: () => { KIT.tone(180, .4, "sawtooth", .06, 0, 900); KIT.noise(.35, .09, 900, 0, "bandpass", 3200); },
+  cut: () => { KIT.tone(988, .1, "triangle", .06); KIT.tone(1319, .16, "triangle", .06, .08); },
   hb: () => KIT.noise(.18, .08, 3000, 0, "highpass", 1200),
   fin: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .24, "triangle", .07, i * .1)); },
-  fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .26, "triangle", .07, i * .12)); KIT.tone(1318, .5, "sine", .04, .5); }
+  fanfare: () => PGMusic.sfx.win()
 };
 /* the engine hum follows the speed and a hiss follows the sideways slide; both live only while a race is on screen */
-const motor = { a: null, o: null, og: null, n: null, ng: null, nf: null };
-function motorStart() {
-  motorStop(); const a = KIT.audio(); if (!a) return;
-  try {
-    const o = a.createOscillator(), lp = a.createBiquadFilter(), og = a.createGain(); o.type = "sawtooth"; o.frequency.value = 55; lp.type = "lowpass"; lp.frequency.value = 420; og.gain.value = .0001;
-    o.connect(lp); lp.connect(og); og.connect(a.destination); o.start();
-    const len = a.sampleRate, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const n = a.createBufferSource(), nf = a.createBiquadFilter(), ng = a.createGain(); n.buffer = buf; n.loop = true; nf.type = "bandpass"; nf.frequency.value = 2600; nf.Q.value = .8; ng.gain.value = .0001;
-    n.connect(nf); nf.connect(ng); ng.connect(a.destination); n.start();
-    Object.assign(motor, { a, o, og, n, ng, nf });
-  } catch (e) {}
-}
-function motorSet(spd, slip, on) {
-  if (!motor.o) return; const t = motor.a.currentTime;
-  try { motor.o.frequency.setTargetAtTime(48 + spd * 150, t, .08); motor.og.gain.setTargetAtTime(on ? .018 + spd * .03 : .0001, t, .1);
-    motor.ng.gain.setTargetAtTime(on ? Math.min(.09, Math.max(0, slip - .08) * .35) : .0001, t, .06); motor.nf.frequency.setTargetAtTime(1800 + slip * 3000, t, .1); } catch (e) {}
-}
-function motorStop() {
-  if (!motor.o) return; const t = motor.a.currentTime;
-  try { motor.og.gain.setTargetAtTime(.0001, t, .05); motor.ng.gain.setTargetAtTime(.0001, t, .05); motor.o.stop(t + .3); motor.n.stop(t + .3); } catch (e) {}
-  motor.o = motor.n = null;
-}
-function carSvg(size, col, glow) {
+let motor = null;
+function motorStart() { motorStop(); motor = { hum: PGMusic.sfx.engine(), tyres: PGMusic.sfx.scrape() }; }
+function motorSet(spd, slip, on) { if (motor) { motor.hum.set(on ? .12 + spd * .88 : 0); motor.tyres.set(on ? KIT.clamp((slip - .08) * 2.4, 0, 1) : 0); } }
+function motorStop() { if (motor) { motor.hum.stop(); motor.tyres.stop(); motor = null; } }
+function carSvg(size, who, glow) {                           // seen from above, the driver in the cockpit
+  const col = who.color;
   const c2 = KIT.shade(col, -.35);
   return `<svg width="${size * .6}" height="${size}" viewBox="-15 -26 30 50" aria-hidden="true">
   ${glow ? `<path d="M-9-22-20-60H20L9-22Z" fill="url(#cone${size})" opacity=".9"/><defs><linearGradient id="cone${size}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF7B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFF7B0" stop-opacity="0"/></linearGradient></defs>` : ""}
@@ -112,6 +99,7 @@ function carSvg(size, col, glow) {
   <path d="M-6-20Q0-23 6-20L5-12H-5Z" fill="${c2}" opacity=".6"/>
   <path d="M-7-9Q0-12 7-9L6 5Q0 7-6 5Z" fill="#0E1233" stroke="#05071a" stroke-width="1.2"/><path d="M-5-8Q0-10 3-8" stroke="rgba(160,220,255,.7)" stroke-width="1.4" fill="none"/>
   <rect x="-1.5" y="-20" width="3" height="40" fill="rgba(255,255,255,.35)"/>
+  ${PGCrew.svg(who, { size: 26, mood: "cheer" }).replace("<svg", '<svg x="-13" y="-14"')}
   <rect x="-9" y="-22" width="5" height="2.6" rx="1" fill="#FFF7B0"/><rect x="4" y="-22" width="5" height="2.6" rx="1" fill="#FFF7B0"/>
   <rect x="-9" y="18.5" width="5" height="2.4" rx="1" fill="#FF3B6B"/><rect x="4" y="18.5" width="5" height="2.4" rx="1" fill="#FF3B6B"/></svg>`;
 }

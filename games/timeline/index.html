@@ -344,6 +344,12 @@ body.reduced-motion .heart.crack { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .heart.crack { display: none; }
 }
+/* Shorter placards, so more of the line fits on a phone. */
+.exhibit { margin: 3px 0; }
+.exhibit .placard { padding: 4px 8px; }
+.exhibit .placard .ico { width: 20px; height: 20px; }
+.exhibit .placard .ttl { font-size: 12.5px; line-height: 1.2; }
+.gap { margin: 1px 0; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -409,6 +415,8 @@ body.reduced-motion .heart.crack { display: none; }
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/events.js"></script>
 <script src="./engine.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -430,6 +438,7 @@ body.reduced-motion .heart.crack { display: none; }
   const SEQ_KEY = "pg_timeline_seq";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("timeline", { prefs: [prefs, KIT.P] });
   let sfxOn = prefs.sound;
   function applyPrefs(save) {
     sfxOn = prefs.sound; KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
@@ -553,20 +562,10 @@ body.reduced-motion .heart.crack { display: none; }
         <p>Place inventions, movies, and historic milestones in chronological order before your museum passes run out.</p>
       </div>
       <div class="card">
-        <h2>Curators (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">2 to 8 curators</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Curator ${i + 1} name">
-          </div>`).join("")}
+        <h2>Curators</h2>
+        <div data-crew></div>
       </div>
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Exhibition Rules</h2>
         <div class="opt-grid">
           <div>
@@ -598,11 +597,7 @@ body.reduced-motion .heart.crack { display: none; }
         : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from contract fixtures.</p>`}
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); sfx.click(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Curator " + (names.length + 1)); sfx.click(); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Curator " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optLives").onchange = e => { options.lives = +e.target.value; };
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
     document.getElementById("optCat").onchange = e => { options.category = e.target.value; };
@@ -629,7 +624,7 @@ body.reduced-motion .heart.crack { display: none; }
       ${(v.scores || []).map((sc, i) => {
         const lives = Math.max(0, (v.lives && v.lives[i]) || 0);
         return `<span class="curator ${i === v.turn && v.phase !== "over" ? "active" : ""} ${v.eliminated && v.eliminated[i] ? "out" : ""}" aria-label="${esc(pname(i))}: ${sc} points, ${lives} lives">
-          <strong>${esc(pname(i))}</strong>
+          <strong><pg-face i="${i}"></pg-face>${esc(pname(i))}</strong>
           <span>${sc}★</span>
           <span aria-hidden="true">${Array.from({ length: lives }, () => `<span class="heart">${heartSvg(false)}</span>`).join("")}${crackFor === i ? `<span class="heart crack">${heartSvg(true)}</span>` : ""}</span>
         </span>`;
@@ -658,7 +653,7 @@ body.reduced-motion .heart.crack { display: none; }
             <div class="cat">${esc(ac.category)}</div>
             <div class="ttl">${esc(ac.title)}</div>
             ${flapsHtml("0000", true)}
-            <div class="hint">${canAct ? `<strong style="color:#8A6630">${esc(pname(v.turn))}</strong>, drag this card onto the timeline — or tap a gap.` : `Waiting for <strong>${esc(pname(v.turn))}</strong> to place it…`}</div>
+            <div class="hint">${canAct ? `<strong style="color:#8A6630"><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}</strong>, drag this card onto the timeline — or tap a gap.` : `Waiting for <strong><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}</strong> to place it…`}</div>
           </div>
         </div>
         <div class="tl" id="tl">
@@ -826,7 +821,7 @@ body.reduced-motion .heart.crack { display: none; }
   let lastKey = "";
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["result"], tense: v.lives.some((n, i) => n === 1 && !v.eliminated[i]) || v.scores.some(n => n === v.options.targetScore - 1) });
     if (!v) renderSetup();
     else renderView(v);
     const key = (fixtureMode ? "fx" : "") + (v ? v.phase + ":" + v.round : "setup");
@@ -847,6 +842,7 @@ body.reduced-motion .heart.crack { display: none; }
   document.getElementById("btnToggleMotion").onclick = e => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); e.target.textContent = prefs.reducedMotion ? "Reduced" : "Auto"; };
   document.querySelectorAll("[data-close]").forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"); });
   document.querySelectorAll(".sheet-bg").forEach(bg => { bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); }; });
+  PGMusic.addSwitch(document.getElementById("btnToggleSfx"));
   document.getElementById("btnToggleSfx").onclick = e => { prefs.sound = !prefs.sound; applyPrefs(true); e.target.textContent = prefs.sound ? "On" : "Off"; if (sfxOn) sfx.click(); };
   document.getElementById("btnRestart").onclick = () => {
     document.getElementById("settingsSheet").classList.remove("open");
@@ -868,5 +864,6 @@ body.reduced-motion .heart.crack { display: none; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

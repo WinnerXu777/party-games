@@ -44,6 +44,8 @@
   .who{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--rail)}
   .who:first-of-type{border-top:0}
   .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 17px var(--body)}
+  .av.face{width:44px;height:44px;border-radius:0;background:none}.av.face svg{width:44px;height:44px}
+  .me-row{display:flex;gap:12px;align-items:flex-end}.me-row label{flex:1;min-width:0}.me-face{flex:none;width:64px;height:64px;padding:2px;border:1px solid #C9D0DB;border-radius:18px;background:#fff}.me-face svg{width:100%;height:100%;display:block}
   .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
   .nm small{font-weight:500;color:var(--ink-soft);margin-left:6px}
   .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#B8C0CC}.dot.on{background:var(--ok)}
@@ -100,6 +102,7 @@
 <script src="../platform/lang.js"></script>
 <script src="../platform/config.js"></script>
 <script src="../platform/transport.js"></script>
+<script src="../platform/crew.js"></script>
 <script>
 "use strict";
 const PG = PartyGames, $ = (s, r) => (r || document).querySelector(s);
@@ -107,7 +110,15 @@ const T = (s, v) => PGLang.t(s, v), nm = g => PGLang.gameName(g);
 const shown = g => PGLang.visible(g) || (S && S.gameId === g.id);          // a game the site language cannot play (a word ladder in Chinese) is not offered
 const optDef = (g, o) => o.def !== undefined ? o.def : o.key === "lang" && o.choices.some(c => c.v === PGLang.get()) ? PGLang.get() : o.choices[0].v;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const SEAT = ["#D63B3B", "#C98A12", "#2F8F6B", "#2B5BD7", "#8A4FBF", "#D9708C", "#2B8FA8", "#5B6579"];
+let draft = null;                                  // the character shown before this phone has one of its own
+const myLook = () => { const m = PGCrew.crew.mine() || draft || (draft = PGCrew.crew.suggest()); return { animal: m.animal, color: m.color }; };
+/* this phone's own person in the crew, made or renamed to match the name typed here */
+function keepMe(n) { const c = PGCrew.crew, m = c.mine(); if (m) { if (m.name !== PGCrew.tidy(n)) c.update(m.id, { name: n }); } else { const same = c.list().find(x => x.name === PGCrew.tidy(n)), x = same || c.add(Object.assign({ name: n }, myLook())); if (x) c.setMine(x.id); } }
+function chooseFace() {
+  const c = PGCrew.crew, m = c.mine(), inRoom = !!S;
+  if (!m && inRoom) keepMe(S.players[S.you].name);
+  PGCrew.edit((c.mine() || {}).id || null, r => { if (!r) { paint(); return; } c.setMine(r.id); if (!inRoom) form.name = r.name; else if (room) guard(room.look({ animal: r.animal, color: r.color })); paint(); }, { name: form.name, lookOnly: inRoom });
+}
 const NKEY = "party-games.name";
 let REG = [], server, room = null, S = null, live = true, busy = "", demo = false, waking = false;
 const form = { name: "", code: (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4) };
@@ -129,7 +140,7 @@ function screen() {
   if (busy) return `<h1>${T("Play together")}</h1><p class="lede" role="status">${esc(T(busy))}</p>`;
   return `<h1>${T("Play together")}</h1>
   <p class="lede">${T("Everyone plays on their own phone. One person makes a room and shares the four-letter code. Then the host picks the game.")}</p>
-  <div class="panel"><label class="f">${T("Your name")}<input class="fld" data-name maxlength="16" value="${esc(form.name)}" placeholder="${esc(T("What should friends call you?"))}" autocomplete="nickname"></label>
+  <div class="panel"><div class="me-row"><button type="button" class="me-face" data-a="face" aria-label="${esc(T("Choose your character"))}">${PGCrew.svg(myLook(), { size: 60 })}</button><label class="f">${T("Your name")}<input class="fld" data-name maxlength="16" value="${esc(form.name)}" placeholder="${esc(T("What should friends call you?"))}" autocomplete="nickname"></label></div>
     <div class="row" style="margin-top:14px"><button class="btn" data-a="create">${T("Make a room")}</button></div>
     <p class="or">${T("or join a friend's room")}</p>
     <div class="join"><input class="fld code" data-code maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="${esc(T("Room code"))}" placeholder="${esc(T("CODE"))}" value="${esc(form.code)}"><button class="btn" data-a="join">${T("Join")}</button></div></div>`;
@@ -144,9 +155,10 @@ function botBar(host, n, g) {
 function roomScreen() {
   const host = S.you === S.host, n = S.players.length, g = S.gameId ? meta(S.gameId) : null;
   const se = S.series, active = !!se && !se.done;
-  const people = S.players.map((p, i) => `<div class="who"><span class="av" style="background:${SEAT[i % SEAT.length]}" aria-hidden="true">${esc([...p.name][0] || "?").toUpperCase()}</span>
+  const crew = PGCrew.forRoom(S.players), people = S.players.map((p, i) => `<div class="who"><span class="av face" aria-hidden="true">${PGCrew.svg(crew[i], { size: 44 })}</span>
     <span class="nm">${esc(p.name)}${i === S.you ? "<small>" + T("you") + "</small>" : ""}${i === S.host ? "<small>" + T("host") + "</small>" : ""}${p.bot ? "<small>" + esc(T("computer, {level}", { level: T(p.bot[0].toUpperCase() + p.bot.slice(1)) })) + "</small>" : ""}</span>
     ${p.bot ? "" : `<span class="dot ${p.connected ? "on" : ""}" role="img" aria-label="${T(p.connected ? "online" : "offline")}"></span>`}
+    ${i === S.you ? `<button class="btn ghost small" data-a="face" aria-label="${esc(T("Choose your character"))}">${T("Change")}</button>` : ""}
     ${host && i !== S.you ? `<button class="btn ghost small" data-a="kick" data-seat="${i}" aria-label="${esc(T("Remove {name}", { name: p.name }))}">${T("Remove")}</button>` : ""}</div>`).join("");
   const cards = REG.filter(x => x.status === "playable" && shown(x)).map(x => {
     const can = S.available.includes(x.id) && (x.modes || []).includes("room"), sel = S.gameId === x.id, t = x.theme || {};
@@ -255,7 +267,7 @@ async function enter(p) {
   busy = "Connecting…"; paint();
   try { attach(await p); } catch (e) { busy = ""; paint(); toast(e.message); }
 }
-function name() { const n = (form.name || "").trim() || T("Player"); try { localStorage.setItem(NKEY, n); } catch (e) {} return n; }
+function name() { const n = (form.name || "").trim() || T("Player"); try { localStorage.setItem(NKEY, n); } catch (e) {} keepMe(n); return n; }
 function startDemo() {
   demo = true;
   const st = { code: "K7QM", gameId: null, status: "lobby", you: 0, host: 0, minPlayers: null, maxPlayers: null, roomMax: 8, available: ["manor"], options: {},
@@ -265,6 +277,7 @@ function startDemo() {
     start() { toast("This is a sample lobby, so nothing starts."); return Promise.resolve(); },
     kick(seat) { st.players.splice(seat, 1); paint(); return Promise.resolve(); },
     addBot(level) { st.players.push({ seat: st.players.length, name: ["Pixel", "Biscuit", "Comet"][st.players.length % 3], connected: true, left: false, bot: level }); paint(); return Promise.resolve(); },
+    look(l) { st.players[0].look = l; paint(); return Promise.resolve(); },
     leave() { drop(); return Promise.resolve(); } };
   room = fake; S = st; paint();
 }
@@ -273,8 +286,9 @@ function startDemo() {
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-a]"); if (!a) return;
   switch (a.dataset.a) {
-    case "create": enter(PG.createRoom({ server, name: name() })); break;
-    case "join": if (!/^[A-Z0-9]{4}$/.test(form.code)) { toast("Type the four-letter room code from your friend."); break; } enter(PG.joinRoom({ server, code: form.code, name: name() })); break;
+    case "create": enter(PG.createRoom({ server, name: name(), look: myLook() })); break;
+    case "face": chooseFace(); break;
+    case "join": if (!/^[A-Z0-9]{4}$/.test(form.code)) { toast("Type the four-letter room code from your friend."); break; } enter(PG.joinRoom({ server, code: form.code, name: name(), look: myLook() })); break;
     case "recheck": server = undefined; paint(); PG.detectServer().then(b => { server = b; paint(); }); break;
     case "demo": startDemo(); break;
     case "pick": if (S.you !== S.host) break; if (a.getAttribute("aria-disabled") === "true") { if (!S.available.includes(a.dataset.id)) toast("That game is pass-the-phone only for now."); break; } guard(room.select(a.dataset.id)); break;

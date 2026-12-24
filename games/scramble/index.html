@@ -54,6 +54,7 @@
   .seg button { flex: 1; min-width: 60px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--muted); font-size: 14px; }
   .seg button.active { background: var(--terra); color: var(--terra-ink); border-color: var(--terra); }
 
+  .name-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .names-grid { display: grid; gap: 8px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1.5px solid var(--border); font-size: 14px; }
@@ -123,11 +124,11 @@
   .stick.shake { animation: shakeX .4s ease both; }
   @keyframes shakeX { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 
-  .case { --tw: min(46px, calc((min(100vw, 520px) - 12px - 16px - 6 * 5px) / 7)); position: relative; left: 50%; translate: -50% 0; width: min(100vw - 12px, 500px); padding: 10px 8px 14px; margin: 10px 0 6px;
+  .case { --tw: min(44px, calc((min(100vw, 520px) - 56px - 16px - 6 * 5px) / 7)); position: relative; left: 50%; translate: -50% 0; width: min(100vw - 12px, 500px); padding: 10px 8px 14px; margin: 10px 0 6px;
     border-radius: 8px; background: linear-gradient(180deg, #6e4a2b, #5a3b21); box-shadow: inset 0 0 0 3px #3e2814, inset 0 4px 10px rgba(0,0,0,.45), 0 4px 10px rgba(60,40,20,.25); }
   .case .row7 { display: grid; grid-template-columns: repeat(7, var(--tw)); justify-content: center; gap: 5px; }
   .case .cell { width: var(--tw); height: calc(var(--tw) * 1.12 + 7px); border-radius: 4px; background: rgba(0,0,0,.25); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); display: flex; align-items: flex-start; justify-content: center; }
-  .stick { --tw: min(46px, calc((min(100vw, 520px) - 12px - 16px - 6 * 5px) / 7)); position: relative; left: 50%; translate: -50% 0; width: min(100vw - 12px, 500px); padding: 10px 8px 14px; border-radius: 8px;
+  .stick { --tw: min(46px, calc((min(100vw, 520px) - 12px - 16px - 6 * 5px) / 7)); position: relative; left: 50%; translate: -50% 0; width: min(100%, 500px); padding: 10px 6px 14px; border-radius: 8px;
     background: linear-gradient(180deg, #c8ccd2, #9fa5ad); box-shadow: inset 0 0 0 2px #7d838b, inset 0 3px 6px rgba(255,255,255,.4), 0 3px 8px rgba(40,40,40,.2); }
   .stick .row7 { display: grid; grid-template-columns: repeat(7, var(--tw)); justify-content: center; gap: 5px; min-height: calc(var(--tw) * 1.12 + 7px); }
   .stick .slotc { width: var(--tw); height: calc(var(--tw) * 1.12); border-radius: 4px; border: 1.5px dashed rgba(60,60,60,.35); }
@@ -180,6 +181,8 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+.case .type.gold, .stick .type.gold { background: linear-gradient(180deg, #FFE08A, #D9A11E); color: #3A2600; }
+.goldnote { margin: 2px 0 6px; text-align: center; font-size: 13px; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -200,14 +203,6 @@
 
       <div class="card">
         <div class="row">
-          <span class="label">Players</span>
-          <div class="stepper">
-            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
-            <span id="lblCount">4</span>
-            <button type="button" id="btnMore" aria-label="More players">+</button>
-          </div>
-        </div>
-        <div class="row">
           <span class="label">Rounds</span>
           <div class="seg" id="roundSeg">
             <button type="button" data-r="3" class="active">3</button>
@@ -218,6 +213,7 @@
 
       <div class="card">
         <h2>Wordsmiths</h2>
+        <div id="who"></div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -252,6 +248,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -264,12 +262,7 @@
   let state = null;
   let cfgCount = 4;
   let cfgRounds = 3;
-  let cfgSeats = [
-    { name: "Player 1", bot: "human" },
-    { name: "Lex", bot: "hard" },
-    { name: "Quill", bot: "medium" },
-    { name: "Pip", bot: "easy" }
-  ];
+  let cfgSeats = [];
   let usedIdx = [];
   let localTurnSeat = null;
   let localHandoverDone = false;
@@ -279,6 +272,7 @@
   const SAVE_KEY = "pg_scramble_save_v1", PREF_KEY = "pg_scramble_prefs_v1", SEQ_KEY = "pg_scramble_seq";
   const isRoomUrl = new URLSearchParams(location.search).has("room");
   let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
+  PGMusic.join("scramble", { prefs: [prefs, KIT.P] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -336,23 +330,15 @@
   }
 
   function renderSetup() {
-    $("lblCount").textContent = String(cfgCount);
-    $("btnLess").disabled = cfgCount <= E.minPlayers;
-    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    cfgSeats = PGCrew.controls(who.players, cfgSeats); cfgCount = cfgSeats.length;
     $("topPill").textContent = `${cfgCount}p · ${cfgRounds} rounds`;
-    while (cfgSeats.length < cfgCount) {
-      const idx = cfgSeats.length + 1;
-      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
-    }
     const grid = $("namesGrid");
     grid.innerHTML = "";
     for (let i = 0; i < cfgCount; i++) {
       const row = document.createElement("div");
       row.className = "name-row";
-      const inp = document.createElement("input");
-      inp.type = "text"; inp.maxLength = 18; inp.value = cfgSeats[i].name;
-      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
-      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const inp = document.createElement("span");
+      inp.className = "nm"; inp.textContent = cfgSeats[i].name;
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
       [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
@@ -367,8 +353,7 @@
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  let who = null; who = PGCrew.picker($("who"), { min: E.minPlayers, max: E.maxPlayers, seats: cfgCount, onChange: () => { if (who) renderSetup(); } });   // who sits where; each seat below says if a person or a computer plays it
   $("roundSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
     if (!b) return;
@@ -378,17 +363,19 @@
   });
 
   function renderScores(v) {
+    PGMusic.at(v, { reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
     for (let i = 0; i < v.n; i++) {
       const chip = document.createElement("div");
       chip.className = "score-chip" + (v.done[i] ? " done" : "");
-      chip.innerHTML = `<span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.innerHTML = `<span><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       strip.appendChild(chip);
     }
   }
 
   function renderOver(v) {
+    PGMusic.at(v);
     stopLocalTimer();
     showScreen("scrOver");
     enterIf("over");
@@ -406,7 +393,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -420,9 +407,10 @@
     if (orderKey !== ok) { orderKey = ok; order = v.letters.map((_, i) => i); }
     area.innerHTML = `<div class="card">
       <div class="row" style="margin-bottom:4px;">
-        <h2 style="margin:0;">${escapeHtml(v.names[seat])}</h2>
+        <h2 style="margin:0;"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</h2>
         <span class="clockstamp" id="localClock" aria-live="off">${mode === "local" ? localSec : "45"}</span>
       </div>
+      <p class="goldnote">Words with a gold <strong>${escapeHtml(String(v.gold || "").toUpperCase())}</strong> score double.</p>
       <div class="stick" id="stick" aria-label="Your word"><div class="row7" id="stickRow"></div></div>
       <div class="inline-err" id="wordErr" role="alert"></div>
       <div class="case" aria-label="Letter tiles: tap or swipe across them"><div class="row7" id="caseRow"></div></div>
@@ -438,9 +426,9 @@
     const caseRow = $("caseRow"), stickRow = $("stickRow");
     const word = () => usedIdx.map(i => v.letters[i]).join("");
     function paint(flyIdx, fromRect) {
-      caseRow.innerHTML = order.map(i => `<div class="cell"><button type="button" class="type ${usedIdx.includes(i) ? "sock" : ""}" data-idx="${i}" ${usedIdx.includes(i) ? 'tabindex="-1" aria-hidden="true"' : ""} aria-label="${escapeHtml(v.letters[i])}">${escapeHtml(v.letters[i])}</button></div>`).join("");
+      caseRow.innerHTML = order.map(i => `<div class="cell"><button type="button" class="type ${usedIdx.includes(i) ? "sock" : ""} ${v.letters[i] === v.gold ? "gold" : ""}" data-idx="${i}" ${usedIdx.includes(i) ? 'tabindex="-1" aria-hidden="true"' : ""} aria-label="${escapeHtml(v.letters[i])}">${escapeHtml(v.letters[i])}</button></div>`).join("");
       stickRow.innerHTML = Array.from({ length: 7 }, (_, k) => usedIdx[k] != null
-        ? `<button type="button" class="type" data-k="${k}" aria-label="Remove ${escapeHtml(v.letters[usedIdx[k]])}">${escapeHtml(v.letters[usedIdx[k]])}</button>`
+        ? `<button type="button" class="type ${v.letters[usedIdx[k]] === v.gold ? "gold" : ""}" data-k="${k}" aria-label="Remove ${escapeHtml(v.letters[usedIdx[k]])}">${escapeHtml(v.letters[usedIdx[k]])}</button>`
         : `<span class="slotc"></span>`).join("");
       $("btnAddWord").disabled = usedIdx.length < 3;
       if (flyIdx != null && fromRect && !KIT.reduced()) {
@@ -508,7 +496,7 @@
         ? items.map(it => `<div class="proof ${it.unique ? "uniq" : "dup"} ${fresh ? "wait" : ""}" data-pts="${it.unique ? it.pts : 0}">${escapeHtml(it.word)}<small>${it.unique ? "+" + it.pts : "shared"}</small>${it.unique ? "" : `<span class="strike ${fresh ? "wait" : ""}"></span>`}</div>`).join("")
         : `<span class="subtitle" style="margin:0;">No words</span>`;
       return `<div class="reveal-block" data-p="${i}">
-        <div class="reveal-head"><span>${escapeHtml(v.names[i])}</span><span class="pts" data-to="${rev.gained[i]}">+${fresh ? 0 : rev.gained[i]}</span></div>
+        <div class="reveal-head"><span><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts" data-to="${rev.gained[i]}">+${fresh ? 0 : rev.gained[i]}</span></div>
         <div class="proofs" style="margin-top:0;">${chips}</div>
       </div>`;
     }).join("");
@@ -613,7 +601,7 @@
       area.innerHTML = `<div class="gatefull"><div class="poster">
         <div class="kick">NOW SETTING TYPE</div>
         <div class="rule"></div>
-        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <div class="rule"></div>
         <p class="subtitle" style="margin:10px 0 16px">Pass the phone over. You have 45 seconds on this rack.</p>
         <button type="button" id="btnReady" class="btn-primary">Start ${escapeHtml(vPub.names[seat])}'s Turn</button>
@@ -640,7 +628,7 @@
 
   $("btnStart").addEventListener("click", () => {
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
-    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
     try { sessionStorage.removeItem(SEQ_KEY); } catch (e) {}
     localTurnSeat = null; localHandoverDone = false; usedIdx = [];
     runLocalBots(); renderLocal();
@@ -654,6 +642,7 @@
   $("btnCloseSet").onclick = closeSet;
   $("settingsSheet").addEventListener("click", e => { if (e.target.id === "settingsSheet") closeSet(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeSet(); });
+  PGMusic.addSwitch($("togSound"));
   $("togSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(true); };
   $("togVibe").onclick = () => { prefs.vibrate = !prefs.vibrate; applyPrefs(true); KIT.buzz(12); };
   $("togMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); };
@@ -664,7 +653,7 @@
   if (!isRoomUrl) {
     try {
       const raw = localStorage.getItem(SAVE_KEY), sv = raw && JSON.parse(raw);
-      if (sv && sv.state && sv.state.phase) { state = sv.state; cfgCount = state.n; if (Array.isArray(sv.cfgSeats)) cfgSeats = sv.cfgSeats; renderLocal(); }
+      if (sv && sv.state && sv.state.phase) { state = sv.state; PGCrew.seat(state.names); cfgCount = state.n; if (Array.isArray(sv.cfgSeats)) cfgSeats = sv.cfgSeats; renderLocal(); }
     } catch (e) { state = null; }
   }
 

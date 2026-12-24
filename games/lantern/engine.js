@@ -1,4 +1,4 @@
-/* Lantern Hunt — hidden-movement chase engine with rotating Thief & 3-level bots */
+/* Lantern Hunt — hidden-movement chase engine with rotating Thief, four maps & 3-level bots */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -8,74 +8,103 @@
 
   const MAX_TURNS = 8;
 
-  // 16-node village map (4x4 with cross-lanes so there are loops and no dead ends)
-  const NODES = [
-    { id: "n00", name: "North Gate", x: 14, y: 12 },
-    { id: "n01", name: "Bell Tower", x: 38, y: 10 },
-    { id: "n02", name: "Old Mill",   x: 64, y: 12 },
-    { id: "n03", name: "Watch Spire",x: 88, y: 14 },
-
-    { id: "n04", name: "West Arch",  x: 12, y: 37 },
-    { id: "n05", name: "Market",     x: 37, y: 36 },
-    { id: "n06", name: "Town Well",  x: 63, y: 37 },
-    { id: "n07", name: "East Kiln",  x: 88, y: 38 },
-
-    { id: "n08", name: "Lantern Row",x: 13, y: 63 },
-    { id: "n09", name: "Square",     x: 38, y: 62 },
-    { id: "n10", name: "Stone Arch", x: 63, y: 63 },
-    { id: "n11", name: "Bakery Yard",x: 87, y: 64 },
-
-    { id: "n12", name: "West Pier",  x: 15, y: 88 },
-    { id: "n13", name: "Footbridge", x: 39, y: 89 },
-    { id: "n14", name: "Canal Dock", x: 64, y: 88 },
-    { id: "n15", name: "River Keep", x: 86, y: 87 }
-  ];
-
-  const EDGES = [
-    // Horizontal
-    ["n00","n01"],["n01","n02"],["n02","n03"],
-    ["n04","n05"],["n05","n06"],["n06","n07"],
-    ["n08","n09"],["n09","n10"],["n10","n11"],
-    ["n12","n13"],["n13","n14"],["n14","n15"],
-    // Vertical
-    ["n00","n04"],["n04","n08"],["n08","n12"],
-    ["n01","n05"],["n05","n09"],["n09","n13"],
-    ["n02","n06"],["n06","n10"],["n10","n14"],
-    ["n03","n07"],["n07","n11"],["n11","n15"],
-    // A few diagonal shortcuts to give the Thief fair escape routes
-    ["n00","n05"],["n03","n06"],["n08","n13"],["n11","n14"],["n05","n10"],["n06","n09"]
-  ];
-
-  const NODE_IDS = NODES.map(n => n.id);
-  const NODE_INDEX = {};
-  NODES.forEach((n, i) => { NODE_INDEX[n.id] = i; });
-
-  const ADJ = {};
-  NODE_IDS.forEach(id => { ADJ[id] = []; });
-  EDGES.forEach(([a, b]) => {
-    ADJ[a].push(b);
-    ADJ[b].push(a);
-  });
-
-  // Precompute all-pairs shortest path distances
-  const DIST = {};
-  NODE_IDS.forEach(src => {
-    const d = {};
-    d[src] = 0;
-    const q = [src];
-    for (let i = 0; i < q.length; i++) {
-      const u = q[i];
-      const nbrs = ADJ[u];
-      for (let j = 0; j < nbrs.length; j++) {
-        const v = nbrs[j];
-        if (d[v] === undefined) {
-          d[v] = d[u] + 1;
-          q.push(v);
-        }
-      }
+  /* Every map has 16 posts, so a round is the same length everywhere. An edge is a street both ways, except:
+       stairs: [top, bottom]  can only be taken downhill (hill town)
+       ferry:  [dock, dock]   crosses on even turns only (harbour)
+       crowds: how many posts fill with people each round; leaving one of them leaves no footprints (night market) */
+  const VALID_MAPS = ["surprise", "village", "harbour", "hill", "market"];
+  const FERRY_EVERY = 2;
+  const nodes = list => list.map(([name, x, y], i) => ({ id: "n" + String(i).padStart(2, "0"), name, x, y }));
+  const pairs = text => text.trim().split(/\s+/).map(e => e.split("-").map(i => "n" + i.padStart(2, "0")));
+  const MAPS = {
+    village: {
+      name: "Village", note: "Streets and shortcuts, no surprises.",
+      nodes: nodes([
+        ["North Gate", 14, 12], ["Bell Tower", 38, 10], ["Old Mill", 64, 12], ["Watch Spire", 88, 14],
+        ["West Arch", 12, 37], ["Market", 37, 36], ["Town Well", 63, 37], ["East Kiln", 88, 38],
+        ["Lantern Row", 13, 63], ["Square", 38, 62], ["Stone Arch", 63, 63], ["Bakery Yard", 87, 64],
+        ["West Pier", 15, 88], ["Footbridge", 39, 89], ["Canal Dock", 64, 88], ["River Keep", 86, 87]
+      ]),
+      edges: pairs(`0-1 1-2 2-3  4-5 5-6 6-7  8-9 9-10 10-11  12-13 13-14 14-15
+        0-4 4-8 8-12  1-5 5-9 9-13  2-6 6-10 10-14  3-7 7-11 11-15
+        0-5 3-6 8-13 11-14 5-10 6-9`)
+    },
+    harbour: {
+      name: "Harbour", note: "The ferry crosses on even turns. Sound does not carry over the water.",
+      nodes: nodes([
+        ["Customs", 11, 12], ["Rope Walk", 36, 10], ["Fish Hall", 64, 10], ["Signal Hill", 89, 12],
+        ["Sail Loft", 10, 37], ["West Quay", 31, 35], ["East Quay", 69, 35], ["Cooperage", 90, 37],
+        ["Net Yard", 10, 62], ["West Ferry", 31, 61], ["East Ferry", 69, 61], ["Tar House", 90, 62],
+        ["Old Inn", 11, 88], ["Breakwater", 32, 87], ["Boat Shed", 68, 87], ["Lighthouse", 89, 88]
+      ]),
+      edges: pairs(`0-1 1-2 2-3  4-5 6-7  8-9 10-11  12-13 14-15
+        0-4 4-8 8-12  1-5 5-9 9-13  2-6 6-10 10-14  3-7 7-11 11-15
+        0-5 3-6 5-8 6-11 8-13 11-14`),
+      ferry: ["n09", "n10"]
+    },
+    hill: {
+      name: "Hill Town", note: "Stairs only go down. Take a lane to climb.",
+      nodes: nodes([
+        ["Chapel", 35, 11], ["Beacon", 66, 11],
+        ["Goat Gate", 17, 30], ["High Court", 50, 32], ["Vineyard", 84, 30],
+        ["Well Yard", 10, 51], ["Smithy", 37, 52], ["Baker", 64, 52], ["East Wall", 90, 51],
+        ["Olive Press", 11, 71], ["Fountain", 37, 72], ["Tannery", 64, 72], ["Stables", 89, 71],
+        ["Low Gate", 23, 90], ["Bridge", 50, 91], ["Mill Pond", 78, 90]
+      ]),
+      edges: pairs(`0-1  2-3 3-4  5-6 6-7 7-8  9-10 10-11 11-12  13-14 14-15
+        0-2 1-4  2-5 4-8  5-9 8-12  9-13 12-15  6-10`),
+      stairs: pairs("0-3 1-3 3-6 3-7 2-6 4-7 7-11 6-9 7-12 10-13 11-14 10-14 11-15")
+    },
+    market: {
+      name: "Night Market", note: "No footprints are left in a crowd. The crowds move every round.",
+      nodes: nodes([
+        ["Drum Stage", 50, 51],
+        ["Tea Stall", 50, 29], ["Silk Stall", 73, 44], ["Noodle Bar", 64, 70], ["Puppet Tent", 36, 70], ["Spice Stall", 27, 44],
+        ["Moon Gate", 36, 11], ["Paper Row", 64, 11], ["Kite Seller", 86, 25], ["Candle Row", 91, 50], ["Fortune Tent", 84, 73],
+        ["Fish Pond", 64, 91], ["Low Steps", 36, 91], ["Mask Maker", 16, 73], ["Cider Cart", 9, 50], ["Toy Cart", 14, 25]
+      ]),
+      edges: pairs(`0-1 0-2 0-3 0-4 0-5  1-2 2-3 3-4 4-5 5-1
+        6-7 8-9 9-10 11-12 12-13 14-15 15-6
+        1-6 1-7 1-15  2-7 2-8 2-9 2-10  3-10 3-11 3-12  4-12 4-13  5-13 5-14 5-15`),
+      crowds: 4
     }
-    DIST[src] = d;
+  };
+  const NODE_IDS = MAPS.village.nodes.map(n => n.id);
+
+  // for each map: adj[from] = posts one move away (the ferry counts), step[from][to] = moves needed, hear[a][b] = steps that sound travels
+  Object.keys(MAPS).forEach(key => {
+    const m = MAPS[key];
+    m.stairs = m.stairs || []; m.ferry = m.ferry || null; m.crowds = m.crowds || 0;
+    const adj = {}, sound = {};
+    NODE_IDS.forEach(id => { adj[id] = []; sound[id] = []; });
+    const link = (g, a, b) => { if (!g[a].includes(b)) g[a].push(b); };
+    m.edges.forEach(([a, b]) => { link(adj, a, b); link(adj, b, a); link(sound, a, b); link(sound, b, a); });
+    m.stairs.forEach(([a, b]) => { link(adj, a, b); link(sound, a, b); link(sound, b, a); });
+    if (m.ferry) { link(adj, m.ferry[0], m.ferry[1]); link(adj, m.ferry[1], m.ferry[0]); }
+    m.adj = adj;
+    m.step = distances(adj);
+    m.hear = distances(sound);
   });
+
+  function distances(graph) {
+    const all = {};
+    NODE_IDS.forEach(src => {
+      const d = { [src]: 0 }, q = [src];
+      for (let i = 0; i < q.length; i++) graph[q[i]].forEach(v => { if (d[v] === undefined) { d[v] = d[q[i]] + 1; q.push(v); } });
+      all[src] = d;
+    });
+    return all;
+  }
+
+  const mapOf = key => MAPS[key] || MAPS.village;
+  const ferrySails = (key, turn) => !!mapOf(key).ferry && turn % FERRY_EVERY === 0;
+
+  // the posts someone standing on `pos` can move to on this turn
+  function movesFrom(key, pos, turn) {
+    const m = mapOf(key), f = m.ferry;
+    if (!f || !f.includes(pos) || ferrySails(key, turn)) return m.adj[pos].slice();
+    return m.adj[pos].filter(to => !f.includes(to) || m.edges.some(e => e.includes(pos) && e.includes(to)));
+  }
 
   const STRINGS = {
     title: "Lantern Hunt",
@@ -85,13 +114,14 @@
     escaped: "The Thief slipped away into the night!"
   };
 
-  function setupRound(n, roundIdx, rng) {
+  function setupRound(n, roundIdx, rng, map) {
     const rand = typeof rng === "function" ? rng : Math.random;
     const thief = roundIdx % n;
     const thiefPos = NODE_IDS[Math.floor(rand() * NODE_IDS.length)];
 
-    // Place hunters at distinct nodes at distance >= 2 from thief
-    const farNodes = NODE_IDS.filter(id => DIST[thiefPos][id] >= 2);
+    // Place hunters at distinct nodes at distance >= 2 from thief (by foot, by ferry and by ear)
+    const m = mapOf(map);
+    const farNodes = NODE_IDS.filter(id => m.hear[thiefPos][id] >= 2 && m.step[id][thiefPos] >= 2);
     const pool = farNodes.slice();
     const hunterPos = {};
     for (let i = 0; i < n; i++) {
@@ -100,8 +130,15 @@
       hunterPos[i] = pool.splice(pickIdx, 1)[0];
     }
 
+    // Night market: people gather at different posts every round
+    const crowd = [];
+    const posts = m.crowds ? NODE_IDS.slice() : [];
+    while (crowd.length < m.crowds) crowd.push(posts.splice(Math.floor(rand() * posts.length), 1)[0]);
+    crowd.sort();
+
     return {
       round: roundIdx,
+      crowd,
       thief,
       thiefPos,
       hunterPos,
@@ -134,11 +171,18 @@
       const nm = rawNames[i] && String(rawNames[i]).trim();
       names.push(nm || ("Player " + (i + 1)));
     }
-    const r0 = setupRound(n, 0, rng);
+    const asked = config && config.options ? String(config.options.map || "surprise") : "surprise";
+    const mapOpt = VALID_MAPS.includes(asked) ? asked : "surprise";
+    const rand = typeof rng === "function" ? rng : Math.random;
+    // one map for the whole game, so everyone plays Thief on the same streets
+    const keys = Object.keys(MAPS);
+    const map = mapOpt === "surprise" ? keys[Math.floor(rand() * keys.length)] : mapOpt;
+    const r0 = setupRound(n, 0, rng, map);
     return {
       n,
       names,
-      options: {},
+      options: { map: mapOpt },
+      map,
       totalRounds: n,
       scores: new Array(n).fill(0),
       history: [],
@@ -178,10 +222,10 @@
     if (state.phase === "roundOver") return p === 0 ? [{ type: "next" }] : [];
     if (p !== activeSeat(state)) return [];
     if (p === state.thief) {
-      return ADJ[state.thiefPos].map(to => ({ type: "move", to }));
+      return movesFrom(state.map, state.thiefPos, state.turn).map(to => ({ type: "move", to }));
     }
     const cur = state.hunterPos[p];
-    return [cur].concat(ADJ[cur]).map(to => ({ type: "move", to }));
+    return [cur].concat(movesFrom(state.map, cur, state.turn)).map(to => ({ type: "move", to }));
   }
 
   function finishRound(s, caught, catcherSeat, turnsSurvived, events) {
@@ -228,7 +272,7 @@
         s.phase = "over";
         events.push({ type: "over", winners: s.winners.slice() });
       } else {
-        const nr = setupRound(s.n, s.round + 1, rng);
+        const nr = setupRound(s.n, s.round + 1, rng, s.map);
         Object.assign(s, nr);
         events.push({ type: "round", round: s.round + 1, thief: s.thief });
       }
@@ -238,11 +282,11 @@
     if (action.type !== "move") throw new Error("Unknown action: " + action.type);
     if (s.phase !== "play") throw new Error("Round is not active.");
     const to = String(action.to || "");
-    if (NODE_INDEX[to] === undefined) throw new Error("Unknown lantern post.");
+    if (!NODE_IDS.includes(to)) throw new Error("Unknown lantern post.");
 
     if (p === s.thief) {
-      if (!ADJ[s.thiefPos].includes(to)) throw new Error("Move to a connected lantern post.");
-      s.trail.push({ node: s.thiefPos, turn: s.turn });
+      if (!movesFrom(s.map, s.thiefPos, s.turn).includes(to)) throw new Error(whyNot(s, s.thiefPos, to));
+      if (!s.crowd.includes(s.thiefPos)) s.trail.push({ node: s.thiefPos, turn: s.turn });
       s.thiefPos = to;
       events.push({ type: "thiefMoved", turn: s.turn });
 
@@ -265,9 +309,7 @@
 
     // Hunter move
     const cur = s.hunterPos[p];
-    if (to !== cur && !ADJ[cur].includes(to)) {
-      throw new Error("Move to a connected post or stay on your post.");
-    }
+    if (to !== cur && !movesFrom(s.map, cur, s.turn).includes(to)) throw new Error(whyNot(s, cur, to));
     s.hunterPos[p] = to;
     events.push({ type: "hunterMoved", player: p, to });
 
@@ -288,6 +330,13 @@
       }
     }
     return { state: s, events };
+  }
+
+  function whyNot(s, from, to) {
+    const m = mapOf(s.map);
+    if (m.adj[from].includes(to)) return "The ferry only crosses on even turns.";
+    if (m.stairs.some(([top, foot]) => top === to && foot === from)) return "Those stairs only go down.";
+    return "Move to a connected lantern post.";
   }
 
   function view(state, p) {
@@ -314,7 +363,7 @@
     const noise = {};
     for (let i = 0; i < state.n; i++) {
       if (i === state.thief) continue;
-      noise[i] = DIST[state.hunterPos[i]][state.thiefPos] <= 2;
+      noise[i] = mapOf(state.map).hear[state.hunterPos[i]][state.thiefPos] <= 2;
     }
 
     const winner = state.phase === "over"
@@ -325,6 +374,9 @@
       n: state.n,
       names: state.names.slice(),
       options: { ...state.options },
+      map: state.map,
+      crowd: state.crowd.slice(),
+      ferrySails: ferrySails(state.map, state.turn),
       totalRounds: state.totalRounds,
       maxTurns: MAX_TURNS,
       round: state.round,
@@ -373,9 +425,11 @@
     if (v.phase === "roundOver") return { type: "next" };
     const me = v.seat !== null ? v.seat : v.activeSeat;
     const lv = level === "easy" || level === "hard" ? level : "medium";
+    const m = mapOf(v.map);
+    const STEP = m.step;
 
     if (me === v.thief) {
-      const nbrs = ADJ[v.thiefPos];
+      const nbrs = movesFrom(v.map, v.thiefPos, v.turnNo);
       if (lv === "easy") {
         return { type: "move", to: nbrs[Math.floor(rand() * nbrs.length)] };
       }
@@ -387,7 +441,7 @@
         let minD = 99;
         let sumD = 0;
         for (let j = 0; j < hPositions.length; j++) {
-          const d = DIST[cand][hPositions[j]];
+          const d = STEP[hPositions[j]][cand];
           if (d < minD) minD = d;
           sumD += d;
         }
@@ -397,7 +451,7 @@
         } else {
           // Hard Thief: maximize safety + connectivity + avoid stepping back onto fresh footprint
           const onFootprint = v.footprints.some(f => f.node === cand) ? 1 : 0;
-          const deg = ADJ[cand].length;
+          const deg = m.adj[cand].length;
           const sc = (minD === 0 ? -1000 : minD * 12) + sumD * 0.9 + deg * 0.8 - onFootprint * 1.2 + rand() * 1.1;
           if (sc > bestScore) { bestScore = sc; bestNode = cand; }
         }
@@ -407,7 +461,8 @@
 
     // Hunter bot
     const cur = v.hunterPos[me];
-    const moves = [cur].concat(ADJ[cur]);
+    const near = movesFrom(v.map, cur, v.turnNo);
+    const moves = [cur].concat(near);
     if (lv === "easy") {
       return { type: "move", to: moves[Math.floor(rand() * moves.length)] };
     }
@@ -415,14 +470,13 @@
     const newestFp = v.footprints.length ? v.footprints[0].node : null;
     if (lv === "medium") {
       if (!newestFp) {
-        const nonStay = ADJ[cur];
-        return { type: "move", to: nonStay[Math.floor(rand() * nonStay.length)] };
+        return { type: "move", to: near[Math.floor(rand() * near.length)] };
       }
       let bestNode = moves[0];
       let bestScore = -1e9;
       for (let i = 0; i < moves.length; i++) {
         const cand = moves[i];
-        const sc = -DIST[cand][newestFp] * 3 + rand() * 0.6;
+        const sc = -STEP[cand][newestFp] * 3 + rand() * 0.6;
         if (sc > bestScore) { bestScore = sc; bestNode = cand; }
       }
       return { type: "move", to: bestNode };
@@ -441,18 +495,18 @@
       for (let j = 0; j < hunterEntries.length; j++) {
         const seat = Number(hunterEntries[j][0]);
         const pos = hunterEntries[j][1];
-        const within2 = DIST[pos][id] <= 2;
+        const within2 = m.hear[pos][id] <= 2;
         if (within2 !== !!v.noise[seat]) return false;
       }
       // If we have a recent footprint, Thief is within age+1 steps of it
       if (v.footprints.length > 0) {
         const fp0 = v.footprints[0];
-        if (DIST[fp0.node][id] > fp0.age + 1) return false;
+        if (STEP[fp0.node][id] > fp0.age + 1) return false;
       }
       return true;
     });
 
-    const targets = candidates.length ? candidates : (newestFp ? ADJ[newestFp] : NODE_IDS);
+    const targets = candidates.length ? candidates : (newestFp ? m.adj[newestFp] : NODE_IDS);
     let bestNode = moves[0];
     let bestScore = -1e9;
     for (let i = 0; i < moves.length; i++) {
@@ -460,7 +514,7 @@
       let sumD = 0;
       let hitBonus = 0;
       for (let t = 0; t < targets.length; t++) {
-        const d = DIST[cand][targets[t]];
+        const d = STEP[cand][targets[t]];
         sumD += d;
         if (d === 0) hitBonus += 6;
       }
@@ -480,7 +534,8 @@
     id: "lantern",
     minPlayers: 3,
     maxPlayers: 6,
-    MAP: { nodes: NODES, edges: EDGES, adj: ADJ },
+    MAPS,
+    movesFrom,
     newGame,
     actions,
     act,
@@ -488,7 +543,7 @@
     isOver,
     waitingOn,
     ranking,
-    onlineOptions: [],
+    onlineOptions: ["map"],
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide

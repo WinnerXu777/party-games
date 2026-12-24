@@ -67,7 +67,7 @@ for (let n = 3; n <= 8; n++) {
   const rounds = [
     [1, 2, 1, 2], // none
     [4, 1, 2, 2], // seat 1 (1)
-    [4, 1, 3, 3], // seat 1 (1)
+    [4, 1, 3, 3], // round 3 is a twist round, highest unique wins: seat 0 (4)
     [1, 5, 2, 5], // seat 0 (1)
     [5, 5, 1, 4]  // seat 2 (1)
   ];
@@ -76,9 +76,9 @@ for (let n = 3; n <= 8; n++) {
     s = E.act(s, 0, { type: "next" }).state;
   }
   assert.strictEqual(E.isOver(s), true);
-  assert.deepStrictEqual(s.scores, [3, 6, 3, 0]);
+  assert.deepStrictEqual(s.scores, [6, 3, 3, 0]);
   const r = E.ranking(s);
-  assert.deepStrictEqual(r, [[1], [0, 2], [3]]);
+  assert.deepStrictEqual(r, [[0], [1, 2], [3]]);
 }
 
 // 4. Full game always ends via autoplay

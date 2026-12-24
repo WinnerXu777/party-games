@@ -47,7 +47,7 @@ const english = t => (t.match(/[A-Za-z]{4,}/g) || []).filter(w => w !== w.toUppe
   await a.click('.gc[data-id="odd"]'); await a.waitForSelector('select[data-opt="lang"]');
   assert.strictEqual(await a.locator('select[data-opt="lang"]').inputValue(), 'zh', 'the Words option starts on the host language');
   await a.click('[data-a="start"]'); await a.waitForSelector('#rs-bar', { timeout: 8000 });
-  await a.waitForSelector('#app .card, #app .dossier', { timeout: 8000 });
+  await a.waitForSelector('#app .card, #app .casefile', { timeout: 8000 });
   assert(/[一-鿿]/.test(await a.locator('#rs-bar').innerText()), 'the room bar is in Chinese');
   const word = await a.locator('#secWord').innerText(); assert(CJK.test(word), 'the secret word is Chinese: ' + word);
   assert(await wide(a), 'no sideways scroll in the room');

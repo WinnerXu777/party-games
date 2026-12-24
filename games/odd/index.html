@@ -257,12 +257,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--acc);
 }
 .stepper button { width: 44px; padding: 0; font-size: 22px; }
-.name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
 .badge-num {
   width: 30px;
   height: 30px;
@@ -641,11 +635,9 @@ button.suspect:disabled { opacity: .5; }
   opacity: 0; transition: opacity .2s ease; pointer-events: none; z-index: -1;
 }
 .suspect.sel::before, .suspect.lit::before { opacity: 1; }
-.sil { width: 100%; max-width: 58px; height: auto; display: block; overflow: visible; }
-.sil .f { fill: #1E5560; stroke: #2E7483; stroke-width: 2; transition: fill .6s ease, stroke .6s ease; }
-.suspect.sel .sil .f, .suspect.lit .sil .f { fill: var(--acc); stroke: var(--ink); }
-.suspect.caught .sil .f { fill: var(--c); stroke: var(--ink); }
-.suspect.dim .sil .f { fill: #143742; stroke: #1E5560; }
+.suspect .pgc-svg { width: 100%; max-width: 62px; height: auto; display: block; filter: brightness(.42) saturate(.55); transition: filter .6s ease; }
+.suspect.sel .pgc-svg, .suspect.lit .pgc-svg, .suspect.caught .pgc-svg { filter: none; }
+.suspect.dim .pgc-svg { filter: brightness(.3) saturate(.4); }
 .suspect .tag {
   display: flex; align-items: center; gap: 3px; max-width: 100%;
   padding: 2px 5px; border-radius: 4px;
@@ -816,6 +808,8 @@ body.reduced-motion .scene .rain { animation: none; }
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js"></script>
 <script src="./content/words-zh.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -867,6 +861,7 @@ body.reduced-motion .scene .rain { animation: none; }
 
   let prefs = { sound: true, reducedMotion: false, vibrate: true };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("odd", { prefs: [prefs, KIT.P], effects: ["win"] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -874,7 +869,6 @@ body.reduced-motion .scene .rain { animation: none; }
   }
   applyPrefs(false);
   const REVEAL_KEY = "pg_odd_reveal";
-  const SUS_COL = ["#FF8C24", "#5EE0A8", "#FF6B5A", "#8EC5FF", "#E7A6FF", "#FFE06B", "#7FE3E8", "#FF9AB0", "#B8E07A", "#FFC9A0"];
 
   // Web Audio lightweight SFX (no external audio files)
   let actx = null;
@@ -895,23 +889,15 @@ body.reduced-motion .scene .rain { animation: none; }
     tick: () => beep(660, 0.06, "sine", 0.05),
     vote: () => beep(420, 0.11, "triangle", 0.09),
     reveal: () => { beep(220, 0.25, "sawtooth", 0.07); setTimeout(() => beep(330, 0.3, "triangle", 0.09), 180); },
-    win: () => { [440, 554, 659].forEach((f, i) => setTimeout(() => beep(f, 0.18, "triangle", 0.09), i * 110)); },
+    win: () => PGMusic.sfx.win(),
     hop: () => KIT.tone(300, .05, "sine", .03),
     siren: () => { KIT.tone(640, .32, "square", .035, 0, 900); KIT.tone(900, .32, "square", .035, .32, 640); KIT.tone(640, .32, "square", .035, .64, 900); KIT.noise(.18, .05, 1800, 0, "bandpass"); },
     click: () => KIT.tone(1400, .03, "square", .025)
   };
 
   /* ---- suspects ---- */
-  function suspectSvg(i) {
-    const dy = [0, 7, -3, 4, -6, 6, -2, 8, -5, 2][i % 10];
-    const kind = i % 5;
-    const acc = kind === 0 ? '<path class="f" d="M12,34 h36 l-3,-3 h-4 l-2,-12 c-4,-3 -14,-3 -18,0 l-2,12 h-4 z"/>'
-      : kind === 1 ? '<circle class="f" cx="30" cy="27" r="7"/>'
-      : kind === 2 ? '<path class="f" d="M16,40 c0,-12 28,-12 28,0 h8 c0,2 -2,3 -8,3 h-28 z"/>'
-      : kind === 4 ? '<path class="f" d="M16,46 c-2,14 -2,24 2,30 h24 c4,-6 4,-16 2,-30 c-4,-12 -24,-12 -28,0 z"/>' : "";
-    const body = kind === 3 ? '<path class="f" d="M6,104 C6,66 54,66 54,104 Z"/>' : '<path class="f" d="M10,104 C10,68 50,68 50,104 Z"/>';
-    return `<svg class="sil" viewBox="0 0 60 104" aria-hidden="true"><g transform="translate(0,${dy})">${kind === 4 ? acc : ""}${body}<circle class="f" cx="30" cy="50" r="13"/>${kind !== 4 ? acc : ""}</g></svg>`;
-  }
+  /* each suspect is that player's animal, in the dark until the light falls on it (CSS below: .suspect .pgc-svg) */
+  const suspectSvg = i => PGCrew.figureSvg(PGCrew.at(i), { size: 104 });
   function tallySvg(c, base) {
     if (!c) return '<span class="zero">—</span>';
     let out = "", x = 2, k = 0;
@@ -942,7 +928,7 @@ body.reduced-motion .scene .rain { animation: none; }
         const self = i === o.me;
         html += `<button type="button" class="${cls.join(" ")}" data-target="${i}" aria-pressed="${o.selected === i}" ${self ? "disabled" : ""} aria-label="${esc(nm(i))}${self ? " (" + esc(T("You")) + ")" : ""}">${inner}</button>`;
       } else {
-        html += `<div class="${cls.join(" ")}" data-idx="${i}" style="--c:${SUS_COL[i % 10]}">${inner}</div>`;
+        html += `<div class="${cls.join(" ")}" data-idx="${i}">${inner}</div>`;
       }
     }
     return html + "</div>";
@@ -954,10 +940,10 @@ body.reduced-motion .scene .rain { animation: none; }
       <g clip-path="url(#bnc)">
         <rect width="300" height="170" fill="#0B2129"/>
         <path d="M0 120h40v-40h30v40h160v-60h30v60h40v50H0z" fill="#081A20"/>
-        <polygon points="150,0 70,170 230,170" fill="url(#bnl)"/>
-        <g transform="translate(120,46)"><g transform="scale(1)">${suspectSvg(i).replace('class="sil"', 'width="60" height="104"').replace(/class="f"/g, 'fill="#FFB347" stroke="#FFE9B8" stroke-width="2"')}</g></g>
+        <g transform="translate(58,0)"><polygon points="150,0 70,170 230,170" fill="url(#bnl)"/>
+        <g transform="translate(120,46)"><g transform="scale(1)">${PGCrew.figureSvg(PGCrew.at(i), { size: 100 })}</g></g>
         <path d="M150 40v90M105 85h90" stroke="#FFE9B8" stroke-opacity=".35" stroke-width="1.5"/>
-        <circle cx="150" cy="85" r="22" fill="none" stroke="#FFE9B8" stroke-opacity=".35" stroke-width="1.5"/>
+        <circle cx="150" cy="85" r="22" fill="none" stroke="#FFE9B8" stroke-opacity=".35" stroke-width="1.5"/></g>
       </g>
       <circle cx="92" cy="85" r="74" fill="none" stroke="#050E11" stroke-width="10"/>
       <circle cx="208" cy="85" r="74" fill="none" stroke="#050E11" stroke-width="10"/>
@@ -970,8 +956,7 @@ body.reduced-motion .scene .rain { animation: none; }
   const roomMode = new URLSearchParams(location.search).has("room");
   let game = null;              // PartyGames transport instance when engine.js exists
   const inGameRoom = () => roomMode && game && game.isRoom;
-  const NAMES = { en: ["Maya", "Leo", "Sam", "Nora", "Kai"], zh: ["小雅", "阿杰", "小宇", "诗雨", "阿凯"] };
-  let names = NAMES[PGLang.get()].slice();
+  let names = Array.from({ length: 5 }, (_, i) => T("Player {n}", { n: i + 1 }));
   let options = { wordPack: "food", targetScore: 10, clueRounds: 2, lang: PGLang.get() };
   let wordPacks = null;
   let fixtureMode = false;
@@ -1001,15 +986,12 @@ body.reduced-motion .scene .rain { animation: none; }
   }
 
   function lineupSvg(highlightIdx) {
-    const spots = [50, 115, 180, 245, 310];
+    const spots = [50, 115, 180, 245, 310], cast = PGCrew.forNames(["A", "B", "C", "D", "E"]);
     const figs = spots.map((x, i) => {
       const hi = i === highlightIdx;
-      const fill = hi ? "#FFB347" : "#1E5560";
-      const stroke = hi ? "#FFE9B8" : "#2B6B78";
-      return `<g transform="translate(${x},68)">
+      return `<g transform="translate(${x},68)" ${hi ? "" : 'opacity=".45"'}>
         ${hi ? `<polygon points="0,-68 -44,44 44,44" fill="url(#cone)" opacity="0.55"/>` : ""}
-        <circle cx="0" cy="-14" r="13" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
-        <path d="M-20,26 C-20,4 20,4 20,26 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+        ${PGCrew.figureSvg(cast[i], { size: 82 }).replace("<svg", '<svg x="-28" y="-52"')}
       </g>`;
     }).join("");
     return `<svg class="lineup-svg" viewBox="0 0 360 112" aria-hidden="true">
@@ -1161,21 +1143,11 @@ body.reduced-motion .scene .rain { animation: none; }
       </div>
 
       <div class="card">
-        <h2>${T("Suspects ({n})", { n: names.length })}</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="${esc(T("Remove player"))}">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="${esc(T("Add player"))}">+</button>
-          <span class="small muted">${T("3 to 10 players")}</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="${esc(T("Player {n} name", { n: i + 1 }))}">
-          </div>`).join("")}
+        <h2 data-count>${T("Suspects ({n})", { n: names.length })}</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>${T("Case Options")}</h2>
         <div class="opt-grid">
           <div>
@@ -1214,11 +1186,7 @@ body.reduced-motion .scene .rain { animation: none; }
            <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase using the contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push(pnum(names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.addEventListener("input", () => { names[+inp.dataset.idx] = inp.value.trim() || pnum(+inp.dataset.idx + 1); });
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); $app.querySelector("[data-count]").textContent = T("Suspects ({n})", { n: names.length }); } });
     document.getElementById("optPack").onchange = e => { options.wordPack = e.target.value; };
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
     document.getElementById("optLang").onchange = e => { options.lang = e.target.value; };
@@ -1320,7 +1288,7 @@ body.reduced-motion .scene .rain { animation: none; }
         <div class="card center">
           <span class="pill">${T("Clue Round {n}", { n: v.clueRound || 1 })}</span>
           <p class="muted small" style="margin:10px 0 2px">${T("Now speaking (say ONE word out loud)")}</p>
-          <div class="speaker-name">${esc(pname(turn))}</div>
+          <div class="speaker-name"><pg-face i="${turn}"></pg-face>${esc(pname(turn))}</div>
           <div class="timer-ring">
             <svg width="136" height="136" viewBox="0 0 136 136">
               <circle cx="68" cy="68" r="56" fill="none" stroke="#1E5560" stroke-width="10"/>
@@ -1452,7 +1420,7 @@ body.reduced-motion .scene .rain { animation: none; }
           <div class="reveal-text" aria-live="polite">
             ${isOver ? `<div class="closed-stamp">${T("Case Closed")}</div>` : ""}
             <div class="small muted">${T("The Odd One Out was")}</div>
-            <div class="odd-name">${esc(pname(v.odd))}</div>
+            <div class="odd-name"><pg-face i="${v.odd}"></pg-face>${esc(pname(v.odd))}</div>
             <div class="word-reveal-box">
               <span class="small muted">${T("Table word:")}</span>
               <strong style="color:var(--ink);margin-left:6px">${esc(v.tableWord || "—")}</strong>
@@ -1464,7 +1432,7 @@ body.reduced-motion .scene .rain { animation: none; }
           <h2>${T(isOver ? "Final standings" : "Scoreboard")}</h2>
           ${sorted.map((row, rank) => `
             <div class="score-row ${row.s === topScore && row.s > 0 ? "leader" : ""}">
-              <span><strong>#${rank + 1}</strong> ${esc(pname(row.i))}</span>
+              <span><strong>#${rank + 1}</strong> <pg-face i="${row.i}"></pg-face>${esc(pname(row.i))}</span>
               <span class="score-pts" data-to="${row.s}">${row.s}</span>
             </div>`).join("")}
         </div>
@@ -1501,7 +1469,7 @@ body.reduced-motion .scene .rain { animation: none; }
       if (!fresh) return;
       stage.querySelector(".siren").classList.add("go");
       sfx.siren(); KIT.buzz([30, 40, 30]);
-      if (oddEl) { const r = oddEl.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 3, ["#FFB347", "#FFE9B8", SUS_COL[v.odd % 10]], { count: 60 }); }
+      if (oddEl) { const r = oddEl.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 3, ["#FFB347", "#FFE9B8", PGCrew.at(v.odd).color], { count: 60 }); }
       $app.querySelectorAll(".score-pts[data-to]").forEach(el => KIT.countUp(el, 0, +el.dataset.to, 900));
     };
     if (seen === key || KIT.reduced()) { finish(seen !== key); return; }
@@ -1537,6 +1505,7 @@ body.reduced-motion .scene .rain { animation: none; }
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView();
+    PGMusic.at(v, v && { secret: ["deal", "vote", "guess"], reveal: ["result"], tense: v.phase === "discuss" || (v.scores || []).some(n => n >= options.targetScore - 3) });
     if (!v) renderSetup();
     else renderView(v);
     afterRender();
@@ -1583,6 +1552,7 @@ body.reduced-motion .scene .rain { animation: none; }
       <div class="toggle-row"><span>${T("Vibration")}</span><button class="ghost" id="toggleVibrate">${T(prefs.vibrate ? "On" : "Off")}</button></div>
       <div class="toggle-row"><span>${T("Reduce Motion")}</span><button class="ghost" id="toggleMotion">${T(prefs.reducedMotion ? "Reduced" : "Auto")}</button></div>
       <div style="margin-top:16px;display:grid;gap:10px"><button class="danger full" id="btnRestart">${T("Restart / New Game")}</button></div>`;
+    PGMusic.addSwitch(document.getElementById("toggleSound"));
     PGLang.mount(document.getElementById("langSw"));
     const rb = document.getElementById("btnRestart"); if (rb) rb.style.display = inGameRoom() ? "none" : "";
   }
@@ -1590,8 +1560,6 @@ body.reduced-motion .scene .rain { animation: none; }
   PGLang.onChange((l, was) => {
     if (!game && !fixtureMode) {
       options.lang = l;
-      const other = NAMES[l === "zh" ? "en" : "zh"];
-      names = names.map((n, i) => n === other[i] ? NAMES[l][i] : /^(Player|玩家) \d+$/.test(n) ? pnum(+n.match(/\d+/)[0]) : n);   // names left as the defaults follow the language
     }
     paintStatic(); render();
   });
@@ -1626,5 +1594,6 @@ body.reduced-motion .scene .rain { animation: none; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

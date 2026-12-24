@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party games sound check</title>
+<meta name="claude:search" content="A listening page for the music and sound effects of a party-games site. A band of cartoon animals bobs on a coloured stage while one of 15 tunes plays; each tune has a calm and a tense version, and a button shows how it dips for a reveal. Below are the sound effects by game and a tap-to-pick list of players who join the band.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Hear every tune and effect of platform/music.js and try platform/crew.js.   python3 -m http.server 8000   then open /tools/listen.html -->
+<style>
+:root{color-scheme:light;--g:#2379AB;--d:#17506F;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#241B2E;font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.now{font-family:Grandstander,Figtree,system-ui,sans-serif;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #241B2E;outline-offset:3px}
+.in{max-width:1080px;margin:0 auto;padding:0 18px}
+.stage{background:var(--g);color:var(--on);transition:background .35s}.stage .in{padding-top:18px;padding-bottom:18px}
+.stage h1{font-size:18px;font-weight:700}.now{font-size:clamp(34px,8vw,52px);font-weight:800;margin-top:10px}.for{margin:4px 0 0;min-height:3em;max-width:60ch}
+canvas{display:block;width:100%;height:clamp(150px,30vw,300px)}
+.ctl{position:sticky;top:0;z-index:5;background:var(--d);color:#fff;transition:background .35s}.ctl .in{display:flex;flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}
+.ctl button{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid rgba(255,255,255,.6);background:transparent;font-weight:700}.ctl button[aria-pressed=true]{background:#fff;color:#241B2E;border-color:#fff}.ctl :focus-visible{outline-color:#fff}
+.seg{display:flex;flex:1 1 200px}.seg button{flex:1}.ctl .seg button:first-child{border-radius:14px 0 0 14px;border-right:0}.ctl .seg button:last-child{border-radius:0 14px 14px 0}
+@media(max-width:480px){.ctl .in{gap:8px;flex-wrap:nowrap}.ctl button{padding:0 9px;font-size:15px;white-space:nowrap}.seg{flex:1 1 auto}}
+section{padding:34px 0 8px}h2{font-size:28px;font-weight:800}section p{margin:6px 0 16px;max-width:64ch}
+.tunes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:10px}
+.tunes button{display:grid;grid-template-columns:52px 1fr;gap:0 14px;align-items:center;text-align:left;padding:10px 14px 10px 10px;border:0;border-radius:18px;background:var(--c);color:var(--t);min-height:76px}
+.tunes button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px #241B2E}.tunes svg{grid-row:1/3;width:52px;height:52px}.tunes b{font:700 19px/1.15 Grandstander,Figtree,sans-serif;align-self:end}.tunes span{font-size:14px;line-height:1.3;align-self:start}
+.fx{columns:2 330px;column-gap:36px}.fx div{break-inside:avoid;padding-bottom:20px}h3{font-size:18px;font-weight:700;margin-bottom:8px}.fx ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.fx button{min-height:44px;padding:0 15px;border:2px solid #241B2E;border-radius:14px;background:#fff;font-weight:500}.fx button:active{background:#241B2E;color:#fff}
+#crew{max-width:560px;--pgc-accent:#241B2E}footer{padding:26px 0 48px}
+@media (prefers-reduced-motion:reduce){.stage,.ctl{transition:none}}
+</style>
+</head>
+<body>
+<header class="stage"><div class="in"><h1>Party games sound check</h1><div class="now" id="now" role="status">Tap a tune to start the band</div><p class="for" id="for">Turn your sound on, and check that the phone is not on silent.</p><canvas id="cv" aria-hidden="true"></canvas></div></header>
+<div class="ctl"><div class="in"><div class="seg" role="group" aria-label="Layer"><button id="calm" type="button" aria-pressed="true">Calm</button><button id="tense" type="button" aria-pressed="false">Last round</button></div><button id="duck" type="button">Reveal dip</button><button id="stop" type="button">Stop</button></div></div>
+<main class="in">
+<section><h2>Tunes</h2><p>Calm plays for most of a game. Last round adds the tense layer on top of the same tune. Reveal dip is how the music drops for two seconds while a result is shown.</p><div class="tunes" id="tunes"></div>
+<p style="margin-top:16px">No tune during play, so that music does not give away the timing or hide the cues: Hot Potato Prompts, Stop the Clock, Quick Draw Duel, Beat Echo, Echo Chamber. 3D Manor keeps its own sound.</p></section>
+<section><h2>Sound effects</h2><p>These replace or strengthen the ones in each game. They play over the music.</p><div class="fx" id="fx"></div></section>
+<section><h2>Characters</h2><p>This is the player list every game will share. Add a few people and tap them: they take over the band.</p><div id="crew"></div></section>
+<footer>Everything here is made in code by the same files the games will use. Nothing on the live site has changed yet.</footer>
+</main>
+<script src="../platform/music.js"></script>
+<script src="../platform/crew.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), M = window.PGMusic, C = window.PGCrew, X = M.sfx, col = C.COLORS.map(c => c.hex);
+/* tune, ground, darker ground, text, the games that use it, the band */
+const TUNES = [
+  ["ice", "#2379AB", "#17567B", "#fff", "Bump Island", "penguin rabbit fox duck panda"],
+  ["garden", "#357D44", "#235C31", "#fff", "Putt Garden", "rabbit duck pig frog dog"],
+  ["neon", "#C2187E", "#6E0D55", "#fff", "Skidway", "cat fox owl panda lion"],
+  ["band", "#F2B632", "#8A5A00", "#241B2E", "Pennant Dash. In a race the band follows your footsteps", "elephant lion dog pig duck"],
+  ["cave", "#0F7F86", "#064A50", "#fff", "Glowpath, Deep Sea Greed", "frog owl cat rabbit fox"],
+  ["ridge", "#7CC4F2", "#22658F", "#12283A", "Ridge Leap", "duck owl rabbit penguin cat"],
+  ["rain", "#4E63A8", "#2B3A72", "#fff", "Brolly Dash", "frog cat duck elephant penguin"],
+  ["march", "#6B7030", "#474B1B", "#fff", "Boomhill", "pig elephant dog lion frog"],
+  ["folk", "#E98A5B", "#8A4120", "#241B2E", "Bullseye Breeze", "fox owl dog rabbit lion"],
+  ["caravan", "#B9541B", "#84370C", "#fff", "Dune Derby", "lion fox elephant cat duck"],
+  ["lounge", "#8C2F45", "#551527", "#fff", "Twenty-One, Hold'em Night, Bluff Cards, Liar's Dice, Crazy Eights Plus, Blind Hand, Bank or Bust, Ballpark Wager", "cat owl lion fox penguin"],
+  ["still", "#CFE3D4", "#3E6A4C", "#1E3325", "Gomoku, Hex Chain, Pebble Pit, Claimstake, Calculate 24, Muse and eight more quiet games", "panda owl elephant rabbit frog"],
+  ["night", "#3B2E63", "#1F1640", "#fff", "Werewolf Night, Lantern Hunt, Odd One Out, Thorn & Bloom, Operation Redact", "owl fox cat rabbit pig"],
+  ["guqin", "#A32A22", "#5E120D", "#fff", "Midnight Manor", "panda lion rabbit owl cat"],
+  ["show", "#FFD23F", "#8F4A00", "#241B2E", "Hot Take Meter, Know It All, Caption Clash, Blind Auction, Make 24 Race and twelve more talking and quiz games", "dog pig duck lion frog"]
+];
+const wait = (f, s) => setTimeout(f, s * 1000);
+const sweep = (make, sec, shape) => () => { const h = make(), t0 = performance.now(), id = setInterval(() => { const x = (performance.now() - t0) / sec / 1000; if (x >= 1) { clearInterval(id); h.stop(); } else h.set(shape(x)); }, 30); };
+const steps = on => () => { for (let i = 0; i < 6; i++) wait(() => X.step(on, i % 2), i * .19); };
+const FX = {
+  "Bump Island": [["Soft bump", () => X.boing(.1)], ["Medium bump", () => X.boing(.5)], ["Hard bump", () => X.boing(1)], ["Ice creak", () => X.creak()], ["Ice crack", () => X.crack()], ["Splash", () => X.splash(.8)]],
+  "Putt Garden": [["Gentle putt", () => X.putt(.2)], ["Firm putt", () => X.putt(1)], ["Ball rolling", sweep(X.roll, 2.4, x => 1 - x)], ["In the cup", () => X.cup()], ["Crowd: ooh", () => X.ooh()], ["Crowd: cheer", () => X.cheer(1)]],
+  "Skidway": [["Engine", sweep(X.engine, 3.6, x => x < .6 ? x / .6 : .25 + (1 - x))], ["Ice scrape", sweep(X.scrape, 1.6, x => Math.sin(x * 3.14))]],
+  "Pennant Dash": [["Drum", () => X.drum()], ["Accent", () => X.drum(true)], ["Small crowd", () => X.cheer(.2)], ["Fanfare", () => X.win()]],
+  "Running games": [["Grass", steps("grass")], ["Stone", steps("stone")], ["Snow", steps("snow")], ["Puddles", steps("puddle")], ["Jump and land", () => { X.jump(); wait(() => X.land(.7), .45); }], ["Coin streak", () => { for (let i = 1; i < 9; i++) wait(() => X.coin(i), i * .17); }]],
+  "Boomhill": [["Shell falling", () => { X.whistle(1.5); wait(() => X.blast(.8), 1.5); }], ["Small blast", () => X.blast(.2)], ["Big blast", () => X.blast(1)]],
+  "Bullseye Breeze": [["Draw and shoot", () => { sweep(X.bow, 1.3, x => x)(); wait(() => X.arrow(), 1.35); wait(() => X.thud(1), 1.8); }], ["Outer ring", () => X.thud(.1)]],
+  "Cards, dice and stones": [["Card", () => X.card()], ["Chips", () => X.chips(5)], ["Dice in a cup", () => X.dice()], ["Stone on wood", () => X.stone()], ["Pebble", () => X.pebble()]],
+  "Night games": [["Owl", () => X.owl()], ["Gong", () => X.gong()], ["Heartbeat", () => { X.heartbeat(); wait(() => X.heartbeat(), .95); }]],
+  "Shows and timers": [["Drum roll", () => X.drumroll(1.6)], ["Applause", () => X.applause()], ["Hammer", () => X.hammer()], ["Clock", () => { for (let i = 0; i < 4; i++) wait(() => X.tick(i % 2), i * .5); }], ["Charge hum", sweep(X.hum, 2, x => x)], ["Buzzer", () => X.buzzer()], ["Right", () => X.good()], ["Wrong", () => X.bad()]]
+};
+let cur = null, tense = false, picked = [], cheerT = 0;
+const ICON = on => `<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#fff"/>${on ? '<path d="M18 17h6v18h-6zM28 17h6v18h-6z" fill="#241B2E"/>' : '<path d="M20 15.5L38 26 20 36.5z" fill="#241B2E"/>'}</svg>`;
+function paint() {
+  $("#tunes").innerHTML = TUNES.map(t => `<button type="button" data-t="${t[0]}" aria-pressed="${cur === t}" style="--c:${t[1]};--t:${t[3]}">${ICON(cur === t)}<b>${M.TRACKS[t[0]].name}</b><span>${t[4]}</span></button>`).join("");
+  $("#calm").setAttribute("aria-pressed", !tense); $("#tense").setAttribute("aria-pressed", tense);
+  $("#now").textContent = cur ? M.TRACKS[cur[0]].name : "Tap a tune to start the band"; $("#for").textContent = cur ? cur[4] + "." : "Turn your sound on, and check that the phone is not on silent.";
+  if (cur) { const s = document.documentElement.style; s.setProperty("--g", cur[1]); s.setProperty("--d", cur[2]); s.setProperty("--on", cur[3]); }
+}
+function play(t) { cur = t; if (t) { M.play(t[0]); M.tense(tense); } else M.stop(); paint(); }
+$("#tunes").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; const t = TUNES.find(x => x[0] === b.dataset.t); play(cur === t ? null : t); $(`[data-t="${t[0]}"]`).focus({ preventScroll: true }); });
+$("#calm").onclick = () => { tense = false; M.tense(false); paint(); }; $("#tense").onclick = () => { tense = true; M.tense(true); paint(); };
+$("#duck").onclick = () => { M.duck(2000); cheerT = performance.now() + 2000; }; $("#stop").onclick = () => play(null);
+const list = []; $("#fx").innerHTML = Object.entries(FX).map(([g, l]) => `<div><h3>${g}</h3><ul>${l.map(x => `<li><button type="button" data-f="${list.push(x[1]) - 1}">${x[0]}</button></li>`).join("")}</ul></div>`).join("");
+$("#fx").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) list[+b.dataset.f](); });
+C.picker($("#crew"), { min: 1, max: 5, onChange: v => { picked = v.players; } });
+
+/* the band */
+const cv = $("#cv"), ctx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)");
+function frame() {
+  requestAnimationFrame(frame); const r = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (!W || cv.getBoundingClientRect().bottom < 0) return;
+  if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, W, H);
+  const t = cur || TUNES[0], band = picked.length ? picked : t[5].split(" ").map((animal, i) => ({ animal, color: col[(TUNES.indexOf(t) * 5 + i * 5 + 2) % 12] })), n = band.length, b = still.matches ? null : M.beat(), h = Math.min(H * .86, W / n * 1.45), gap = Math.min(W / n, h * .82), floor = H - 14;
+  ctx.fillStyle = t[2]; ctx.beginPath(); ctx.ellipse(W / 2, floor - 2, Math.min(W * .56, gap * n * .62), 16, 0, 0, 7); ctx.fill();
+  band.forEach((w, i) => {
+    const x = W / 2 + (i - (n - 1) / 2) * gap; let up = 0, pose = "stand", ph = 0, mood = performance.now() < cheerT ? "cheer" : tense && cur ? "sweat" : "calm";
+    if (b != null) { const k = b + (i % 2 ? 1 : 0), f = k % 2; up = f < 1 ? Math.sin(f * Math.PI) * h * (tense ? .11 : .06) : 0; if (Math.floor(b / 8) % n === i && b % 8 > 6) { pose = "jump"; mood = tense ? mood : "cheer"; up += Math.sin((b % 8 - 6) / 2 * Math.PI) * h * .1; } }
+    C.figure(ctx, w, x, floor - up, h, { pose, phase: ph, mood, blink: b != null && (b + i * 3.3) % 13 < .3 });
+  });
+}
+paint(); frame();
+}
+</script>
+</body>
+</html>

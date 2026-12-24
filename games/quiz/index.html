@@ -249,6 +249,7 @@
   }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.kind-banner { margin: 4px 0 8px; padding: 8px 12px; border: 2px dashed currentColor; border-radius: 10px; font-weight: 800; font-size: 14px; text-align: center; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -319,6 +320,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./content/questions.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -346,13 +349,14 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("quiz", { prefs: [prefs, KIT.P], effects: ["applause"] });
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; }
   applyMotion();
   const AVC = ["#FFD23F", "#2CEAA3", "#FF4D8D", "#5BC0EB", "#FF9F1C", "#B48CFF", "#FF8F6B", "#9BE15D"];
   const REVEAL_KEY = "pg_quiz_reveal";
   const initials = n => esc(String(n || "?").trim().slice(0, 1).toUpperCase());
-  const avatar = (i, nm) => `<span class="av" style="background:${AVC[i % 8]}" title="${esc(nm)}" aria-hidden="true">${initials(nm)}</span>`;
+  const avatar = (i, nm) => `<span class="av" style="background:${AVC[i % 8]}" title="${esc(nm)}" aria-hidden="true"><pg-face i="${i}" style="--pgf:92%;margin:0"></pg-face></span>`;
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -371,8 +375,8 @@
   }
   const sfx = {
     lock: () => { KIT.tone(1318, .5, "sine", .07); KIT.tone(1760, .35, "sine", .03, .01); },
-    applause: () => { for (let i = 0; i < 14; i++) KIT.noise(.06 + Math.random() * .05, .05, 1500 + Math.random() * 2500, i * .07 + Math.random() * .05, "bandpass"); KIT.noise(1.1, .03, 2200, 0, "bandpass"); },
-    buzzer: () => { KIT.tone(110, .55, "sawtooth", .06); KIT.tone(116, .55, "square", .03); },
+    applause: () => PGMusic.sfx.applause(),
+    buzzer: () => PGMusic.sfx.buzzer(),
     flip: () => KIT.tone(520, .12, "triangle", .05, 0, 880),
     reveal: () => { tone(440, 0.14, "sine", 0.06); setTimeout(() => tone(659, 0.2, "sine", 0.06), 90); },
     win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.07), i * 95)); }
@@ -481,16 +485,8 @@
         <p>Fast bilingual trivia across 8 categories. Answer accurately and beat the 15-second studio clock!</p>
       </div>
       <div class="panel">
-        <h2 style="font-size:16px;color:var(--gold);margin-bottom:6px">Contestants (${names.length})</h2>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2 style="font-size:16px;color:var(--gold);margin-bottom:6px">Contestants</h2>
+        <div data-crew></div>
       </div>
       <div class="panel">
         <h2 style="font-size:16px;color:var(--gold);margin-bottom:10px">Show Options</h2>
@@ -513,11 +509,7 @@
       </div>
       <button class="btn-primary full" id="btnStart">Start the Show</button>
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
     $app.querySelectorAll("[data-setup-lang]").forEach(b => {
       b.onclick = () => { prefs.lang = b.dataset.setupLang; options.lang = prefs.lang; savePrefs(); render(); };
@@ -536,6 +528,7 @@
   }
 
   function renderView(v) {
+    PGMusic.at(v, { reveal: ["reveal"] });
     const pNames = v.names || names;
     const lang = prefs.lang || v.lang || "both";
     const showEn = lang === "en" || lang === "both";
@@ -558,7 +551,7 @@
             <rect x="100" y="44" width="20" height="30" rx="10" fill="#C2B3DC"/><path d="M103 52h14M103 58h14M103 64h14" stroke="#553B82" stroke-width="2"/>
           </svg>
           <p class="eyebrow">Pass the phone to</p>
-          <h2>${esc(pNames[gateFor])}</h2>
+          <pg-face class="pg-gate" i="${gateFor}"></pg-face><h2>${esc(pNames[gateFor])}</h2>
           <p class="small muted">Question ${v.round} of ${v.totalRounds}. Get ready — the 15-second clock starts when you tap!</p>
           <button class="btn-primary full" id="btnUnlock">I'm ${esc(pNames[gateFor])} — Show Question</button>
         </div>`;
@@ -578,7 +571,11 @@
       const catText = lang === "zh" ? cat.zh : (lang === "en" ? cat.en : cat.en + " · " + cat.zh);
       const stars = "★".repeat(q.difficulty || 1) + "☆".repeat(3 - (q.difficulty || 1));
 
+      const kindText = { fastest: ["Fastest finger: only the quickest right answer scores (1500).", "抢答题：只有最快答对的人得分（1500）。"], steal: ["Steal round: a right answer takes 250 from the leader.", "偷分题：答对即可从领先者处拿走 250 分。"] }[v.kind];
+      const kindHtml = kindText ? `<p class="kind-banner">${lang === "zh" ? kindText[1] : lang === "en" ? kindText[0] : kindText[0] + "<br>" + kindText[1]}</p>` : "";
+
       $app.innerHTML = `
+        ${kindHtml}
         <div class="timer-head">
           <span class="cat-tag">${esc(catText)}</span>
           <span class="diff-tag" aria-label="Difficulty ${q.difficulty} of 3">${stars}</span>
@@ -609,7 +606,7 @@
             </div>`}
 
           <div class="chips" aria-label="Answered status">
-            ${pNames.map((nm, i) => `<span class="chip ${v.answered[i] ? "done" : ""}">${v.answered[i] ? "✓" : "…"} ${esc(nm)}</span>`).join("")}
+            ${pNames.map((nm, i) => `<span class="chip ${v.answered[i] ? "done" : ""}">${v.answered[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(nm)}</span>`).join("")}
           </div>
         </div>
       `;
@@ -762,7 +759,7 @@
   }
 
   function render() {
-    if (!game) { renderSetup(); afterRender(null); return; }
+    if (!game) { PGMusic.at(null); renderSetup(); afterRender(null); return; }
     const v = inRoom() ? game.view() : game.view(gateFor != null ? gateFor : nextUnanswered(game.view(null)));
     renderView(v);
     afterRender(v);
@@ -798,6 +795,7 @@
     prefs.vibrate = !prefs.vibrate; applyMotion(); savePrefs(); KIT.buzz(12);
     document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off";
   };
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; applyMotion(); savePrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

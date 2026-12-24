@@ -360,6 +360,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation: none !important;
   transition: none !important;
 }
+.practice { text-align: center; }
+.practice-grid { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; justify-content: center; }
+.practice-grid button { width: 64px; height: 64px; padding: 0; border-radius: 12px; border: 2px solid #2f6b4f; background: #143628; }
+.practice-grid button.lit { background: #52FF9A; border-color: #D8F3DC; box-shadow: 0 0 14px rgba(82, 255, 154, .6); }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -431,6 +435,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
 <script>
@@ -446,6 +452,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
+  PGMusic.join("circuit", { prefs: [prefs, KIT.P] });
   function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   syncPrefs();
 
@@ -609,6 +616,21 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (ex) ex.onclick = () => { fixtureMode = false; fixtureData = null; render(); };
   }
 
+  // a 3 x 3 practice board on the setup screen, outside the real game
+  let practice = null;
+  const pressPractice = i => [i, i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].forEach(n => { if (n >= 0 && n < 9) practice[n] = !practice[n]; });
+  function drawPractice() {
+    const g = document.getElementById("practice"); if (!g) return;
+    if (!practice) { practice = Array(9).fill(false); [1, 6].forEach(pressPractice); }
+    g.innerHTML = practice.map((on, i) => `<button type="button" class="${on ? "lit" : ""}" data-p="${i}" aria-label="Practice chip ${i + 1}" aria-pressed="${on}"></button>`).join("");
+    g.querySelectorAll("button").forEach(b => b.onclick = () => {
+      const i = +b.dataset.p; pressPractice(i);
+      const clear = !practice.some(Boolean);
+      document.getElementById("practiceTip").textContent = clear ? "All dark. You've got it!" : "Each tap flips the chip and its neighbours.";
+      if (clear) { practice = null; setTimeout(drawPractice, 1200); g.querySelectorAll("button").forEach(x => x.classList.remove("lit")); return; }
+      drawPractice(); g.querySelector(`[data-p="${i}"]`).focus();
+    });
+  }
   function renderSetup() {
     $pill.textContent = "Standby";
     const engineReady = hasEngine();
@@ -625,6 +647,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </svg>
         <h1 style="font-size:clamp(30px,9vw,42px);line-height:1.05">Circuit <span style="color:var(--accent)">Out</span></h1>
         <p class="soft small" style="margin:6px auto 0;max-width:36ch">Tap any microchip node to toggle it and its neighbors. Power down the entire 5×5 board.</p>
+      </div>
+
+      <div class="card practice">
+        <h2>Try it</h2>
+        <p class="small soft" id="practiceTip">Tap a chip. Can you turn all nine off?</p>
+        <div class="practice-grid" id="practice"></div>
       </div>
 
       <div class="card">
@@ -651,6 +679,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
     `;
 
+    drawPractice();
     $app.querySelectorAll("[data-diff]").forEach(btn => {
       btn.onclick = () => { options.difficulty = btn.dataset.diff; render(); };
     });
@@ -767,7 +796,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const scr = getActiveView() ? "game" : "setup";
     if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v);
     if (!v) renderSetup();
     else renderGame(v);
   }
@@ -795,6 +824,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

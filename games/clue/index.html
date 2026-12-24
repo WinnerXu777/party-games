@@ -509,6 +509,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js"></script>
 <script src="./engine.js" onerror="window.__clueNoEngine=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -523,6 +525,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p) prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("clue", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -785,21 +788,11 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
       </div>
 
       <div class="note yellow">
-        <h2>Players (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">3 to 8 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="pin-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Players</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="note mint">
+      <div class="note mint" data-sheet>
         <h2>Deck Options</h2>
         <label class="small" for="optRounds" style="display:block;margin-bottom:4px">Number of Cards</label>
         <select id="optRounds">
@@ -814,11 +807,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview all 6 contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
 
     const startBtn = document.getElementById("btnStart");
@@ -842,7 +831,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
         <span class="pin" aria-hidden="true"></span>
         <div class="grow"></div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em">${esc(title)}</div>
-        <div class="gate-who">${esc(who)}</div>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><div class="gate-who">${esc(who)}</div>
         <p style="margin:0 0 18px;max-width:30ch">${esc(subtitle)}</p>
         <div class="grow"></div>
         <button class="full" id="btnUnlock">I'm ${esc(who)}: show my note</button>
@@ -884,11 +873,11 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
         <div class="note yellow center">
           ${stickyClusterSvg()}
           <div class="small muted">Round ${round} Guesser</div>
-          <h2 style="font-size:34px;margin:4px 0">${esc(pname(guesserIdx))}</h2>
-          <p style="font-size:21px;margin:10px 0 16px"><strong>${esc(pname(guesserIdx))}, get ready!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
+          <h2 style="font-size:34px;margin:4px 0"><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</h2>
+          <p style="font-size:21px;margin:10px 0 16px"><strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}, get ready!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
           ${isGuesser
             ? `<button class="full" id="btnGuesserReady">${room ? "I'm Ready — Start Round" : esc(pname(guesserIdx)) + " Is Looking Away"}</button>`
-            : `<p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to confirm…</p>`}
+            : `<p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to confirm…</p>`}
         </div>`;
       const btn = document.getElementById("btnGuesserReady");
       if (btn) btn.onclick = () => doAct(guesserIdx, { type: "seen" });
@@ -908,8 +897,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
             <h2 style="font-size:18px">Board Progress</h2>
             <div class="chip-row">
               ${names.map((_, i) => {
-                if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
-                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+                if (i === guesserIdx) return `<span class="chip guesser">👀 <pg-face i="${i}"></pg-face>${esc(pname(i))} (Guesser)</span>`;
+                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
               }).join("")}
             </div>
           </div>`;
@@ -929,8 +918,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
             <h2 style="font-size:18px">Board Progress</h2>
             <div class="chip-row">
               ${names.map((_, i) => {
-                if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
-                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+                if (i === guesserIdx) return `<span class="chip guesser">👀 <pg-face i="${i}"></pg-face>${esc(pname(i))} (Guesser)</span>`;
+                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
               }).join("")}
             </div>
           </div>`;
@@ -945,7 +934,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 
         <div class="note yellow pinned" id="myNote">
           <span class="pin" aria-hidden="true"></span>
-          <h2>${esc(pname(me))}'s Sticky Note</h2>
+          <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Sticky Note</h2>
           <label class="small muted" for="clueInp" style="display:block;margin-bottom:6px">Write ONE single word (no spaces or duplicates!)</label>
           <input type="text" id="clueInp" maxlength="28" placeholder="One word..." autocomplete="off">
           <div class="val-hint muted" id="valHint">Single word only — letters &amp; numbers, no spaces.</div>
@@ -956,8 +945,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <h2 style="font-size:18px">Board Progress</h2>
           <div class="chip-row">
             ${names.map((_, i) => {
-              if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
-              return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+              if (i === guesserIdx) return `<span class="chip guesser">👀 <pg-face i="${i}"></pg-face>${esc(pname(i))} (Guesser)</span>`;
+              return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
             }).join("")}
           </div>
         </div>`;
@@ -1028,7 +1017,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <div class="sticky-grid">${boardHtml}</div>
           ${isReviewer
             ? `<button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button>`
-            : `<p class="small muted center" style="margin:8px 0 0">Waiting for <strong>${esc(pname(reviewerIdx))}</strong> to confirm the board…</p>`}
+            : `<p class="small muted center" style="margin:8px 0 0">Waiting for <strong><pg-face i="${reviewerIdx}"></pg-face>${esc(pname(reviewerIdx))}</strong> to confirm the board…</p>`}
         </div>`;
 
       if (isReviewer) {
@@ -1048,7 +1037,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
       boardKey = gk;
       $app.innerHTML = `
         <div class="note yellow">
-          <h2>${esc(pname(guesserIdx))}'s Guess</h2>
+          <h2><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}'s Guess</h2>
           <p class="small muted" style="margin:0">Here are the surviving clues (${crossedCount} duplicate${crossedCount === 1 ? "" : "s"} cancelled out):</p>
           <div class="sticky-grid">
             ${clues.length
@@ -1067,7 +1056,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
               <button class="ghost" id="btnPass">Pass (Safe)</button>
             </div>
           ` : `
-            <p class="muted center" style="margin:10px 0 0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to guess…</p>
+            <p class="muted center" style="margin:10px 0 0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to guess…</p>
           `}
         </div>`;
 
@@ -1104,7 +1093,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
               <div class="small muted">Mystery Word Revealed</div>
               <div class="mystery-word">${esc(v.word || "—")}</div>
               <p style="margin:4px 0 0;font-size:20px"><strong>${esc(badge)}</strong></p>
-              ${v.guess ? `<p class="small muted" style="margin:4px 0 0;position:relative">${esc(pname(guesserIdx))} guessed: <strong>${esc(v.guess)}</strong></p>` : ""}
+              ${v.guess ? `<p class="small muted" style="margin:4px 0 0;position:relative"><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))} guessed: <strong>${esc(v.guess)}</strong></p>` : ""}
               ${mark}
             </div>
             <div class="note back" aria-hidden="true"><span class="q">?</span></div>
@@ -1138,7 +1127,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           ? (room ? "" : `<button class="full" id="btnNext">Play Again</button>`)
           : (isGuesser
               ? `<button class="full" id="btnNext">Next Mystery Card →</button>`
-              : `<div class="note center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to draw the next card…</p></div>`)}
+              : `<div class="note center"><p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to draw the next card…</p></div>`)}
       `;
 
       if (fresh) {
@@ -1165,7 +1154,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["writeClues", "review"], reveal: ["result"] });
     if (!v) renderSetup();
     else renderView(v);
     const key = !v ? "setup" : v.phase + ":" + (v.round || 0) + ":" + gateFor + ":" + activeWriter;
@@ -1186,6 +1175,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
@@ -1237,5 +1227,6 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

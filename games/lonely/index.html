@@ -56,6 +56,7 @@
   .seg button { flex: 1; min-width: 60px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 14px; }
   .seg button.active { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
 
+  .name-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .names-grid { display: grid; gap: 8px; margin-top: 8px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); color: var(--ink); font-size: 14px; }
@@ -185,6 +186,9 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+/* Larger dials that use the empty lower part of the screen. */
+.num-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.num-btn { font-size: 36px; max-width: 120px; width: 100%; justify-self: center; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -202,17 +206,9 @@
     <!-- Setup Screen -->
     <section id="scrSetup" class="screen active">
       <h1 class="logo">Lonely Number</h1>
-      <p class="subtitle" style="text-align:center">Pick a secret whole number from 1 to N. The lowest number nobody else picked wins 3 points.</p>
+      <p class="subtitle" style="text-align:center">Pick a secret whole number from 1 to N. The lowest number nobody else picked wins 3 points. Every third round, the highest one wins instead.</p>
 
       <div class="card">
-        <div class="row">
-          <span class="label">Players</span>
-          <div class="stepper">
-            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
-            <span id="lblCount">4</span>
-            <button type="button" id="btnMore" aria-label="More players">+</button>
-          </div>
-        </div>
         <div class="row">
           <span class="label">Rounds</span>
           <div class="seg" id="roundSeg">
@@ -225,6 +221,7 @@
 
       <div class="card">
         <h2>Seats</h2>
+        <div id="who"></div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -260,6 +257,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -272,12 +271,7 @@
   let state = null;
   let cfgCount = 4;
   let cfgRounds = 8;
-  let cfgSeats = [
-    { name: "Player 1", bot: "human" },
-    { name: "Player 2", bot: "human" },
-    { name: "Comet", bot: "medium" },
-    { name: "Pixel", bot: "hard" }
-  ];
+  let cfgSeats = [];
   let botMem = [];
   let localTurnSeat = null;
   let localHandoverDone = false;
@@ -286,6 +280,7 @@
   const SAVE_KEY = "pg_lonely_save_v1", PREF_KEY = "pg_lonely_prefs_v1", SEQ_KEY = "pg_lonely_seq";
   const isRoomUrl = new URLSearchParams(location.search).has("room");
   let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
+  PGMusic.join("lonely", { prefs: [prefs, KIT.P], effects: ["win", "coin"] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -295,12 +290,12 @@
   const sfx = {
     click: () => { KIT.noise(.03, .12, 3200, 0, "bandpass"); KIT.tone(1800, .02, "square", .02); KIT.buzz(8); },
     lock: () => { KIT.noise(.05, .14, 1800, 0, "bandpass"); KIT.tone(220, .1, "triangle", .07, .04); KIT.buzz(16); },
-    coin: () => { KIT.tone(1500 + Math.random() * 400, .12, "sine", .04); KIT.tone(2600, .05, "sine", .02, .02); KIT.buzz(6); },
+    coin: () => { PGMusic.sfx.coin(1); KIT.buzz(6); },
     clash: () => { KIT.noise(.25, .1, 600, 0, "bandpass", 300); KIT.tone(140, .25, "sawtooth", .04); KIT.buzz([40, 30, 40]); },
     clunk: () => { KIT.noise(.18, .2, 180, 0, "lowpass"); KIT.tone(70, .4, "triangle", .1); KIT.tone(523, .3, "triangle", .04, .25); KIT.tone(784, .4, "triangle", .04, .38); KIT.buzz(50); },
     none: () => { KIT.tone(300, .25, "triangle", .04, 0, 200); },
     door: () => { KIT.noise(.4, .06, 500, 0, "lowpass"); KIT.tone(90, .3, "triangle", .06, .1); },
-    win: () => { [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .4, "triangle", .05, i * .12)); }
+    win: () => PGMusic.sfx.win()
   };
   function seqOnce(k) {
     let seen = ""; try { seen = sessionStorage.getItem(SEQ_KEY) || ""; } catch (e) {}
@@ -336,25 +331,15 @@
   }
 
   function renderSetup() {
-    $("lblCount").textContent = String(cfgCount);
-    $("btnLess").disabled = cfgCount <= E.minPlayers;
-    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    cfgSeats = PGCrew.controls(who.players, cfgSeats); cfgCount = cfgSeats.length;
     $("roundPill").textContent = `1–${cfgCount + 3} · ${cfgRounds} rounds`;
-    while (cfgSeats.length < cfgCount) {
-      const idx = cfgSeats.length + 1;
-      cfgSeats.push({ name: "Player " + idx, bot: idx > 2 ? "medium" : "human" });
-    }
     const grid = $("namesGrid");
     grid.innerHTML = "";
     for (let i = 0; i < cfgCount; i++) {
       const row = document.createElement("div");
       row.className = "name-row";
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.maxLength = 18;
-      inp.value = cfgSeats[i].name;
-      inp.setAttribute("aria-label", "Seat " + (i + 1) + " name");
-      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const inp = document.createElement("span");
+      inp.className = "nm"; inp.textContent = cfgSeats[i].name;
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Seat " + (i + 1) + " control");
       [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
@@ -370,8 +355,7 @@
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  let who = null; who = PGCrew.picker($("who"), { min: E.minPlayers, max: E.maxPlayers, seats: cfgCount, onChange: () => { if (who) renderSetup(); } });   // who sits where; each seat below says if a person or a computer plays it
   $("roundSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
     if (!b) return;
@@ -381,12 +365,13 @@
   });
 
   function renderScores(v) {
+    PGMusic.at(v, { secret: ["pick"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
     for (let i = 0; i < v.n; i++) {
       const div = document.createElement("div");
       div.className = "score-chip" + (v.locked[i] ? " locked" : "");
-      div.innerHTML = `<span class="coin" aria-hidden="true">${ini(v.names[i])}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      div.innerHTML = `<span class="coin" aria-hidden="true">${ini(v.names[i])}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       if (v.locked[i]) div.title = "Locked in";
       strip.appendChild(div);
     }
@@ -436,7 +421,7 @@
     }
     const nums = Object.keys(counts).map(Number).sort((a, b) => a - b);
     let banner = rev.winningNumber !== null
-      ? `<div class="banner win ${fresh ? "wait" : ""}">${escapeHtml(v.names[rev.winner])} won +3 pts with #${rev.winningNumber}!</div>`
+      ? `<div class="banner win ${fresh ? "wait" : ""}"><pg-face i="${rev.winner}"></pg-face>${escapeHtml(v.names[rev.winner])} won +3 pts with #${rev.winningNumber}!</div>`
       : `<div class="banner none ${fresh ? "wait" : ""}">No unique number — nobody scores this round.</div>`;
 
     let rows = nums.map(num => {
@@ -444,7 +429,7 @@
       const isWin = num === rev.winningNumber;
       const isClash = who.length > 1;
       const tag = isWin
-        ? `<span class="tally-tag win">Lowest unique +3</span>`
+        ? `<span class="tally-tag win">${rev.round % 3 === 0 ? "Highest" : "Lowest"} unique +3</span>`
         : isClash
           ? `<span class="tally-tag clash">Clash ×${who.length}</span>`
           : `<span class="tally-tag high">Unique</span>`;
@@ -459,6 +444,7 @@
   }
 
   function renderOver(v, rk) {
+    PGMusic.at(v);
     showScreen("scrOver");
     enterIf("over");
     $("roundPill").textContent = "Complete";
@@ -470,7 +456,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${place}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -551,7 +537,7 @@
       enterIf("gate" + vAll.round + ":" + humanSeat);
       area.innerHTML = `<div class="gatefull">${doorSvg()}
         <div class="subtitle" style="margin:0">Pass the phone to</div>
-        <div class="big-name">${escapeHtml(vAll.names[humanSeat])}</div>
+        <pg-face class="pg-gate" i="${humanSeat}"></pg-face><div class="big-name">${escapeHtml(vAll.names[humanSeat])}</div>
         <p class="subtitle">Keep your number secret from everyone else.</p>
         <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vAll.names[humanSeat])}</button>
       </div>`;
@@ -586,8 +572,8 @@
       btns += `<button type="button" class="num-btn${selected === n ? " selected" : ""}" data-n="${n}" aria-pressed="${selected === n}">${n}</button>`;
     }
     area.innerHTML = `<div class="card">
-      <h2>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
-      <p class="subtitle" style="margin-bottom:4px;">Lowest unique number wins 3 points.</p>
+      <h2><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
+      <p class="subtitle" style="margin-bottom:4px;">${v.rule === "high" ? "<strong>Twist round: the HIGHEST unique number wins 3 points.</strong>" : "Lowest unique number wins 3 points."}</p>
       <div class="num-grid" id="numGrid">${btns}</div>
       <button type="button" id="btnLock" class="btn-teal" ${selected === null ? "disabled" : ""}>${selected === null ? "Tap a number" : "Lock in " + selected}</button>
     </div>`;
@@ -609,7 +595,7 @@
   $("btnStart").addEventListener("click", () => {
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
     botMem = Array.from({ length: cfgCount }, () => ({}));
-    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
     try { sessionStorage.removeItem(SEQ_KEY); } catch (e) {}
     localTurnSeat = null;
     localHandoverDone = false;
@@ -695,6 +681,7 @@
   $("btnCloseSet").onclick = closeSet;
   $("settingsSheet").addEventListener("click", e => { if (e.target.id === "settingsSheet") closeSet(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeSet(); });
+  PGMusic.addSwitch($("togSound"));
   $("togSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(true); };
   $("togVibe").onclick = () => { prefs.vibrate = !prefs.vibrate; applyPrefs(true); KIT.buzz(12); };
   $("togMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); };
@@ -706,7 +693,7 @@
     try {
       const raw = localStorage.getItem(SAVE_KEY), sv = raw && JSON.parse(raw);
       if (sv && sv.state && sv.state.phase) {
-        state = sv.state; cfgCount = state.n;
+        state = sv.state; PGCrew.seat(state.names); cfgCount = state.n;
         if (Array.isArray(sv.cfgSeats)) cfgSeats = sv.cfgSeats;
         botMem = Array.isArray(sv.botMem) ? sv.botMem : Array.from({ length: state.n }, () => ({}));
         renderLocal();

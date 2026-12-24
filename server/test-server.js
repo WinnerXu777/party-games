@@ -69,6 +69,13 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual(sb.last.you, 1); assert.strictEqual(sb.last.view, null);
     assert.strictEqual(sa.last.players[0].name, "Annb");   // < and > are stripped
   });
+  await test("a player's animal and colour reach everyone; bad ones are ignored; only your own, only in the lobby", async () => {
+    const fox = { animal: "fox", color: "#EE4F3C" }, R = (await call("POST", "/api/rooms", { gameId: "manor", name: "Ann", look: Object.assign({ evil: "<b>" }, fox) })).body, J = (await call("POST", "/api/rooms/" + R.code + "/join", { name: "Bo", look: { animal: "<img>", color: "red" } })).body, s = await stream(R.code, J.token);
+    await until(s, x => x.players.length === 2); assert.deepStrictEqual(s.last.players.map(p => p.look), [fox, null]);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/look", { token: J.token, look: { animal: "owl", color: "#22A56C" } })).status, 200); await until(s, x => x.players[1].look); assert.deepStrictEqual(s.last.players.map(p => p.look && p.look.animal), ["fox", "owl"]);
+    assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/look", { token: J.token, look: { animal: "dragon" } })).status, 400); assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/look", { token: "nope", look: fox })).status, 403);
+    await call("POST", "/api/rooms/" + R.code + "/start", { token: R.token, options: {} }); assert.strictEqual((await call("POST", "/api/rooms/" + R.code + "/look", { token: J.token, look: fox })).status, 400); s.close();
+  });
   await test("only host starts; needs 2 players", async () => {
     assert.strictEqual((await call("POST", "/api/rooms/" + code + "/start", { token: B.token })).status, 403);
     const solo = (await call("POST", "/api/rooms", { gameId: "manor", name: "Solo" })).body;

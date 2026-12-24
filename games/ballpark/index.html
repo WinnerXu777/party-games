@@ -56,6 +56,7 @@
   .seg button { flex: 1; min-width: 60px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 14px; }
   .seg button.active { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
 
+  .name-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .names-grid { display: grid; gap: 8px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); font-size: 14px; }
@@ -229,14 +230,6 @@
 
       <div class="card">
         <div class="row">
-          <span class="label">Players</span>
-          <div class="stepper">
-            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
-            <span id="lblCount">4</span>
-            <button type="button" id="btnMore" aria-label="More players">+</button>
-          </div>
-        </div>
-        <div class="row">
           <span class="label">Rounds</span>
           <div class="seg" id="roundSeg">
             <button type="button" data-r="5" class="active">5</button>
@@ -248,6 +241,7 @@
 
       <div class="card">
         <h2>Players</h2>
+        <div id="who"></div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -282,6 +276,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -294,17 +290,13 @@
   let state = null;
   let cfgCount = 4;
   let cfgRounds = 5;
-  let cfgSeats = [
-    { name: "Player 1", bot: "human" },
-    { name: "Gauge", bot: "hard" },
-    { name: "Dial", bot: "medium" },
-    { name: "Pin", bot: "easy" }
-  ];
+  let cfgSeats = [];
   let localTurnSeat = null;
   let localHandoverDone = false;
   const SAVE_KEY = "pg_ballpark_save_v1", PREF_KEY = "pg_ballpark_prefs_v1", SEQ_KEY = "pg_ballpark_seq";
   const isRoomUrl = new URLSearchParams(location.search).has("room");
   let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
+  PGMusic.join("ballpark", { prefs: [prefs, KIT.P], effects: ["cheer", "win"] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -318,9 +310,9 @@
     pin: () => { KIT.tone(900, .05, "sine", .04); KIT.buzz(6); },
     whistle: () => KIT.tone(700, .7, "sine", .04, 0, 1500),
     thud: () => { KIT.noise(.12, .14, 300, 0, "lowpass"); KIT.buzz(30); },
-    crowd: () => { KIT.noise(1.6, .05, 900, 0, "bandpass", 1400); KIT.noise(1.2, .03, 2200, .2, "bandpass"); [392, 523, 659, 784].forEach((f, i) => KIT.tone(f, .22, "square", .025, .3 + i * .14)); },
-    organ: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => KIT.tone(f, .2, "square", .03, i * .15)); },
-    buzzer: () => { KIT.tone(150, .5, "sawtooth", .05); KIT.buzz([80, 40, 80]); }
+    crowd: () => PGMusic.sfx.cheer(.8),
+    organ: () => PGMusic.sfx.win(),
+    buzzer: () => { PGMusic.sfx.buzzer(); KIT.buzz([80, 40, 80]); }
   };
   function seqOnce(k) {
     let seen = ""; try { seen = sessionStorage.getItem(SEQ_KEY) || ""; } catch (e) {}
@@ -363,23 +355,15 @@
   }
 
   function renderSetup() {
-    $("lblCount").textContent = String(cfgCount);
-    $("btnLess").disabled = cfgCount <= E.minPlayers;
-    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    cfgSeats = PGCrew.controls(who.players, cfgSeats); cfgCount = cfgSeats.length;
     $("topPill").textContent = `${cfgCount}p · ${cfgRounds} rounds`;
-    while (cfgSeats.length < cfgCount) {
-      const idx = cfgSeats.length + 1;
-      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
-    }
     const grid = $("namesGrid");
     grid.innerHTML = "";
     for (let i = 0; i < cfgCount; i++) {
       const row = document.createElement("div");
       row.className = "name-row";
-      const inp = document.createElement("input");
-      inp.type = "text"; inp.maxLength = 18; inp.value = cfgSeats[i].name;
-      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
-      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const inp = document.createElement("span");
+      inp.className = "nm"; inp.textContent = cfgSeats[i].name;
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
       [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
@@ -394,8 +378,7 @@
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  let who = null; who = PGCrew.picker($("who"), { min: E.minPlayers, max: E.maxPlayers, seats: cfgCount, onChange: () => { if (who) renderSetup(); } });   // who sits where; each seat below says if a person or a computer plays it
   $("roundSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
     if (!b) return;
@@ -405,10 +388,11 @@
   });
 
   function renderScores(v, holdFlip) {
+    PGMusic.at(v, { secret: ["guess"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     const old = prevScores && prevScores.length === v.n ? prevScores : null;
     const shown = holdFlip && old ? old : v.scores;
-    strip.innerHTML = v.names.map((nm, i) => `<div class="sb-row ${v.answered && v.answered[i] && v.phase === "guess" ? "done" : ""}" data-i="${i}"><span class="lamp" title="${v.answered && v.answered[i] ? "Locked in" : ""}"></span><span class="nm">${escapeHtml(nm)}</span>${flipHtml(shown[i])}</div>`).join("");
+    strip.innerHTML = v.names.map((nm, i) => `<div class="sb-row ${v.answered && v.answered[i] && v.phase === "guess" ? "done" : ""}" data-i="${i}"><span class="lamp" title="${v.answered && v.answered[i] ? "Locked in" : ""}"></span><span class="nm"><pg-face i="${i}"></pg-face>${escapeHtml(nm)}</span>${flipHtml(shown[i])}</div>`).join("");
     if (!holdFlip) prevScores = v.scores.slice();
   }
   function flipScores(v) {
@@ -423,6 +407,7 @@
   }
 
   function renderOver(v) {
+    PGMusic.at(v);
     clearTimers();
     showScreen("scrOver");
     enterIf("over");
@@ -440,7 +425,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -463,7 +448,7 @@
   }
   function renderGuessCard(area, v, seat, onGuess, local) {
     const q = v.question, span = q.max - q.min;
-    const step = span > 5000 ? 10 : 1, mid = Math.round((q.min + q.max) / 2 / step) * step;
+    const step = span > 5000 ? 10 : 1, mid = Math.random() < 0.5 ? q.min : q.max;   // the slider starts at one end, so leaving it alone is never a good guess
     area.innerHTML = `<div class="board">
       <div class="clock" aria-live="off"><span class="lbl">CLOCK</span><span id="clockDm">${dm("20", { r: 3.4, label: "20 seconds" })}</span></div>
       <div class="bulbbar" id="bulbBar" aria-hidden="true">${"<i></i>".repeat(20)}</div>
@@ -554,7 +539,7 @@
       const g = rev.guesses[i];
       const diff = g === null ? "—" : (g === rev.answer ? "BULLSEYE!" : (g > rev.answer ? "+" : "−") + Math.abs(g - rev.answer).toLocaleString());
       return `<div class="guess-row${rev.gained[i] >= 3 ? " best" : ""} ${fresh ? "wait" : ""}">
-        <span><strong>${escapeHtml(v.names[i])}</strong></span>
+        <span><strong><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</strong></span>
         <span class="guess-val">${g === null ? "(no guess)" : g.toLocaleString()} (${diff})</span>
         <span class="guess-val" style="color:var(--gold)">+${rev.gained[i]}</span>
       </div>`;
@@ -639,7 +624,7 @@
       enterIf("gate" + vPub.round + ":" + seat);
       area.innerHTML = `<div class="gatefull"><div class="board">
         <div class="now">NOW BATTING</div>
-        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <p class="subtitle">Pass the phone over. The 20-second clock starts when you tap.</p>
         <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vPub.names[seat])}</button>
       </div></div>`;
@@ -659,7 +644,7 @@
 
   $("btnStart").addEventListener("click", () => {
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
-    state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
+    PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { rounds: cfgRounds } }, Math.random);
     localTurnSeat = null; localHandoverDone = false; prevScores = null;
     try { sessionStorage.removeItem(SEQ_KEY); } catch (e) {}
     runLocalBots(); renderLocal();
@@ -684,6 +669,7 @@
   $("btnCloseSet").onclick = closeSet;
   $("settingsSheet").addEventListener("click", e => { if (e.target.id === "settingsSheet") closeSet(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeSet(); });
+  PGMusic.addSwitch($("togSound"));
   $("togSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(true); };
   $("togVibe").onclick = () => { prefs.vibrate = !prefs.vibrate; applyPrefs(true); KIT.buzz(12); };
   $("togMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); };
@@ -694,7 +680,7 @@
   if (!isRoomUrl) {
     try {
       const raw = localStorage.getItem(SAVE_KEY), sv = raw && JSON.parse(raw);
-      if (sv && sv.state && sv.state.phase) { state = sv.state; if (Array.isArray(sv.cfgSeats)) { cfgSeats = sv.cfgSeats; cfgCount = state.n; } prevScores = state.scores.slice(); renderLocal(); }
+      if (sv && sv.state && sv.state.phase) { state = sv.state; PGCrew.seat(state.names); if (Array.isArray(sv.cfgSeats)) { cfgSeats = sv.cfgSeats; cfgCount = state.n; } prevScores = state.scores.slice(); renderLocal(); }
     } catch (e) { state = null; }
   }
 

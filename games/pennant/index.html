@@ -106,12 +106,12 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Pennant Dash</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
   <div class="hero"><div class="big">Run to the beat</div><p class="lead">Sports day! The drum sets the pace and your runner follows your thumb. Tap exactly on the beat to sprint, and tap on the beat at every hurdle to jump it. Furthest runner wins.</p></div>
-  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many runners" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Race length<select id="selLen"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select></label>
     <p class="note" style="margin:8px 0 0">One phone, taking turns: each runner gets the same drum and the same hurdles. Want to race at the same moment on separate phones? Open the room lobby from the home page.</p></div>
   <button class="btn" id="btnStart">Start</button>
@@ -154,8 +154,9 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <ul><li>You see the track from behind your runner. <b>White lines</b> and <b>hurdles</b> run toward your runner's feet. That is the drum: <b>tap when a line reaches the yellow bar</b>. Tap anywhere, the big button, or press the space bar.</li>
     <li><b>Perfect</b> (within a twelfth of a second) speeds you up. <b>Good</b> (within a sixth) keeps the pace but not the speed. Too early, too late or tapping all the time slows you down.</li>
     <li>On a <b>hurdle</b> your tap is the jump. Miss a hurdle and you clip it: you lose most of your speed for half a second.</li>
+    <li>The <b>brass band</b> plays to the same drum. Every <b>ten perfect taps</b> bring in another instrument and a bigger crowd. Miss a beat and only the drums are left.</li>
     <li>The drum <b>changes tempo</b> a few times in a race. Watch the lines, not your memory.</li>
-    <li>Score = metres run, plus 5 for every fifth perfect in a row. Sound is only decoration (switch it off with the gear button): the lines and the ring at your feet are the real beat, so a phone with a slow speaker loses nothing.</li></ul></div>
+    <li>Score = metres run, plus 5 for every fifth perfect in a row. Sound is only decoration (switch the music or all sound off with the gear button): the lines and the ring at your feet are the real beat, so a phone with a slow speaker loses nothing.</li></ul></div>
   <button class="btn" id="btnHowBack">Back</button>
 </section>
 <div id="toast" role="status" hidden></div>
@@ -163,24 +164,28 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/arcade-client.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./band.js"></script>
 <script>
 "use strict";
 const Sim = PennantSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search), roomMode = qs.has("room");
-const COLORS = ["#F2C14E", "#6EC6FF", "#FF8FB1", "#9BE564", "#C39BFF", "#FFA45C", "#5EE6C8", "#F5F5F5"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("pennant.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("pennant.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
 let screenId = "setup";
-function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (changed && id !== "play") KIT.enter($("#" + id)); document.body.classList.toggle("racing", id === "play"); if (id === "play") resize(); }
+function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (changed) { if (id === "play") PGMusic.stop(); else if (!PGMusic.state().track) PGMusic.use("pennant"); }          // on the track, the marching band in band.js plays instead: it grows with every ten perfect taps
+  if (changed && id !== "play") KIT.enter($("#" + id)); document.body.classList.toggle("racing", id === "play"); if (id === "play") resize(); }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 
 /* ---------------- sound: decoration only, switched in the settings sheet. The real beat is what is drawn. ---------------- */
-KIT.load("pennant.v1");
+KIT.load("pennant.v1"); PGMusic.join("pennant", { prefs: KIT.P, effects: ["win", "drum", "coin"] });
 const sfx = sfxL;
 
 /* ---------------- the run: one local sim, driven by a clock ---------------- */
@@ -190,7 +195,7 @@ const rivals = { runners: null, names: [], me: null, live: false };
 
 function startRun(c, frames, origin, resumeRun, mySlot, onEnd) {
   course = c; slot = mySlot; run = resumeRun ? JSON.parse(JSON.stringify(resumeRun)) : Sim.startRun(frames); runLog = []; pending = []; runOrigin = origin; onRunEnd = onEnd; started = false;
-  beatHeard = run.next; flash = shake = 0; $("#bTap").classList.remove("on");
+  beatHeard = run.next; band.start(c, run.next); flash = shake = 0; $("#bTap").classList.remove("on");
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 /* A tap is stamped with the frame it really happened in (from the event's own timestamp), not with the frame the page happens to be drawing when it
@@ -210,10 +215,11 @@ function loop() {
     if (due - run.f > 20) runOrigin += (due - run.f - 20) * FRAME_MS;
     for (; n > 0 && !run.end; n--) {
       if (pending.length > 1) pending.sort((a, b) => a - b);
-      while (pending.length && pending[0] <= run.f) { pending.shift(); Sim.press(run, course, Sim.CODE.TAP); runLog.push([run.f, Sim.CODE.TAP]); if (ac) ac.press(run.f, Sim.CODE.TAP); if (run.hitK === 2) { sfx.perfect(); KIT.buzz(6); sparkle(W / 2, GND); } }
-      const cl = run.clip; Sim.tick(run, course); if (run.clip > cl) { sfx.clip(); KIT.buzz([40, 30, 40]); shake = reduced || KIT.reduced() ? 0 : 1; }
-      while (beatHeard < course.beats.length && course.beats[beatHeard] <= run.f) { if (course.beats[beatHeard] === run.f) { (course.hurdle[beatHeard] ? sfx.hurdle : sfx.beat)(); flash = 1; } beatHeard++; }
+      while (pending.length && pending[0] <= run.f) { pending.shift(); Sim.press(run, course, Sim.CODE.TAP); runLog.push([run.f, Sim.CODE.TAP]); if (ac) ac.press(run.f, Sim.CODE.TAP); if (run.hitK === 2) { band.perfect(); sfx.perfect(); KIT.buzz(6); sparkle(W / 2, GND); } }
+      const cl = run.clip, ms = run.miss; Sim.tick(run, course); if (run.miss > ms) band.miss(); if (run.clip > cl) { sfx.clip(); KIT.buzz([40, 30, 40]); shake = reduced || KIT.reduced() ? 0 : 1; }
+      while (beatHeard < course.beats.length && course.beats[beatHeard] <= run.f) { if (course.beats[beatHeard] === run.f) flash = 1; beatHeard++; }
     }
+    if (!run.end) band.feed(course, runOrigin, now, FRAME_MS, run.max);
     showCount(run.f < 36 ? "Go" : null);
     if (ac && ac.started) ac.report(run.f);
     if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__pennantLast = { score: Sim.score(run), f: run.f, dist: run.dist, perfect: run.perfect }; cb(run, runLog); }
@@ -248,20 +254,12 @@ function hurdleAt(d, alpha) {
   g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(W / 2 - half, by, half * 2, bh * .25);
   g.globalAlpha = 1;
 }
-function runner(x, y, S, col, air, hurt, phase) {          // a sprinter seen from behind; S is its height in pixels
+function runner(x, y, S, who, air, hurt, phase) {          // the player's animal seen from behind, its number on its back; S is its height in pixels
   g.save(); g.translate(x, y - air); if (hurt) g.rotate(hurt * 0.25);
   g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(0, air + 1, S * 0.3, S * 0.06, 0, 0, 6.3); g.fill();
-  const up = air > 1, stride = up ? 0.9 : phase, lw = S * 0.11;
-  g.lineCap = "round"; g.strokeStyle = "#FFD9B0"; g.lineWidth = lw;                                                      // legs
-  g.beginPath(); g.moveTo(-S * 0.09, -S * 0.42); g.lineTo(-S * 0.09 - stride * S * 0.1, -S * (up ? 0.12 : 0.02 + (stride > 0 ? 0.1 : 0))); g.stroke();
-  g.beginPath(); g.moveTo(S * 0.09, -S * 0.42); g.lineTo(S * 0.09 + stride * S * 0.1, -S * (up ? 0.2 : 0.02 + (stride < 0 ? 0.1 : 0))); g.stroke();
-  g.fillStyle = col; roundRect(-S * 0.2, -S * 0.78, S * 0.4, S * 0.4, S * 0.1); g.fill(); g.lineWidth = 2; g.strokeStyle = "rgba(0,0,0,.45)"; g.stroke();            // shirt
-  g.fillStyle = "#222"; g.font = "800 " + Math.round(S * 0.2) + "px Mulish, sans-serif"; g.textAlign = "center"; g.fillText(String(slot + 1), 0, -S * 0.5);
-  g.strokeStyle = "#FFD9B0"; g.lineWidth = lw * 0.85;                                                                    // arms
-  g.beginPath(); g.moveTo(-S * 0.22, -S * 0.72); g.lineTo(-S * 0.3, -S * (up ? 0.95 : 0.56 - (stride > 0 ? 0.12 : 0))); g.stroke();
-  g.beginPath(); g.moveTo(S * 0.22, -S * 0.72); g.lineTo(S * 0.3, -S * (up ? 0.95 : 0.56 - (stride < 0 ? 0.12 : 0))); g.stroke();
-  g.fillStyle = "#3A1A08"; g.beginPath(); g.arc(0, -S * 0.88, S * 0.13, 0, 6.3); g.fill();                                // hair seen from behind
-  g.fillStyle = col; g.fillRect(-S * 0.13, -S * 0.9, S * 0.26, S * 0.04);                                                // headband
+  const k = S / 172; PGCrew.figure(g, who, 0, 0, S, { behind: true, pose: air > 1 ? "jump" : "run", phase });
+  g.fillStyle = "#FFF8E1"; roundRect(-15 * k, -62 * k, 30 * k, 27 * k, 5 * k); g.fill(); g.lineWidth = Math.max(1.5, 2.5 * k); g.strokeStyle = "rgba(0,0,0,.45)"; g.stroke();
+  g.fillStyle = "#222"; g.font = "800 " + Math.round(23 * k) + "px Mulish, sans-serif"; g.textAlign = "center"; g.fillText(String(slot + 1), 0, -40 * k);
   g.restore();
 }
 function draw(now) {
@@ -278,10 +276,11 @@ function draw(now) {
     g.fillStyle = c; g.beginPath(); g.arc(x + sw, HOR - 12 - h * 0.4, h * 0.5, 0, 6.3); g.arc(x + sw - h * .3, HOR - 8 - h * 0.3, h * 0.32, 0, 6.3); g.arc(x + sw + h * .32, HOR - 9 - h * 0.35, h * 0.3, 0, 6.3); g.fill();
     g.fillStyle = "rgba(255,240,200,.3)"; g.beginPath(); g.arc(x + sw - h * .15, HOR - 16 - h * 0.55, h * 0.18, 0, 6.3); g.fill(); }
   drawLeaves(now, W, HOR);
-  for (let i = 0; i < W / 7; i++) { const cx = i * 7 + 3, hop = reduced ? 0 : Math.max(0, Math.sin(t * 6 + i * 1.3)) * 1.5; g.fillStyle = ["#4a3b52", "#5a4632", "#3e4d5c", "#6a3d33"][i % 4]; g.beginPath(); g.arc(cx, HOR - 6 - hop, 2.6, 0, 6.3); g.fill(); g.fillRect(cx - 2.5, HOR - 4 - hop, 5, 4 + hop); }
+  const kb = Math.max(0, run.next - (course.beats[run.next] > f ? 1 : 0)), bob = run.end ? now / 300 : f < course.beats[0] ? 0 : kb + Math.min(1, (f - course.beats[kb]) / course.bp[kb]), pn0 = performance.now();
+  band.stands(g, W, HOR, pn0, bob);
   g.fillStyle = "#EDE2C4"; g.fillRect(0, HOR - 2, W, 2.5); for (let x = 0; x < W; x += 14) g.fillRect(x, HOR - 6, 1.5, 6);
   // field and track
-  g.fillStyle = "#3F8A4A"; g.fillRect(-10, HOR, W + 20, H - HOR + 10);
+  g.fillStyle = "#3F8A4A"; g.fillRect(-10, HOR, W + 20, H - HOR + 10); for (let i = 0; i < 26; i++) { const D = Math.floor(run.dist / 5) * 5 + i * 5, d0 = (D - run.dist) / 40; if (!((D / 5) & 1) || d0 > 3) continue; const y0 = yAt(Math.max(-.12, d0)), y1 = yAt(Math.max(-.12, d0 + 5 / 40)); g.fillStyle = "rgba(255,255,220,.07)"; g.fillRect(-10, y1, W + 20, y0 - y1); }
   const dd = run.dist, farHalf = W * 0.018, botY = H + 4, botHalf = halfAtY(botY);
   g.fillStyle = "#C8553D"; g.beginPath(); g.moveTo(W / 2 - farHalf, HOR); g.lineTo(W / 2 + farHalf, HOR); g.lineTo(W / 2 + botHalf, botY); g.lineTo(W / 2 - botHalf, botY); g.closePath(); g.fill();
   for (let i = 0; i < 14; i++) {                                                          // darker bands every 12 m: they stream past at the runner's real speed
@@ -305,6 +304,7 @@ function draw(now) {
       for (let k = 1; k < 6; k++) { const u = k / 6, px = a + (c2 - a) * u, py = b + (d2 - b) * u + 3 * s, w = 9 * (s + sn) / 2 + 2, fl = reduced ? 0 : Math.sin(t * 7 + k * 1.3 + i) * w * .25; g.fillStyle = FLAGS[(k + i) % 6]; g.beginPath(); g.moveTo(px - w * 0.5, py); g.lineTo(px + w * 0.5, py); g.lineTo(px + fl, py + w * 1.2); g.closePath(); g.fill(); }
     }
   }
+  band.fans(g, W, dd, bob, yAt, Z, halfAtY, H); band.draw(g, W, HOR, H, pn0, bob);
   // the drum: a chalk line for every beat, a hurdle on the hurdle beats, all running toward the runner's feet
   const lo = Math.max(0, run.next - 2);
   for (let k = Math.min(course.beats.length - 1, run.next + 12); k >= lo; k--) {
@@ -326,9 +326,9 @@ function draw(now) {
   const gh = halfAtY(GND); g.fillStyle = "rgba(242,193,78," + (0.4 + flash * 0.45) + ")"; g.fillRect(W / 2 - gh, GND - 5, gh * 2, 10); g.strokeStyle = "#F2C14E"; g.lineWidth = 3; g.strokeRect(W / 2 - gh, GND - 5, gh * 2, 10); flash = Math.max(0, flash - 0.12);
   // the runner
   const since = f - run.jump, air = since >= 0 && since < 24 ? 4 * (since / 24) * (1 - since / 24) * H * 0.16 : 0, hurt = f - run.clipF < 30 && !reduced ? ((f - run.clipF) % 8 < 4 ? 1 : -1) : 0;
-  runner(W / 2, GND + 6, H * 0.26, COLORS[slot % 8], air, hurt, reduced ? -.8 : [-.8, -.2, .8, .2][Math.floor(run.dist * 1.7) % 4]);
+  runner(W / 2, GND + 6, H * 0.29, PGCrew.at(slot), air, hurt, reduced ? .25 : run.dist * .42 % 1);
   // the finish tape: it comes toward the runner in the last second, and breaks at the end
-  { const left = run.max - f, pnow = performance.now(); if (run.end && !look.endT) { look.endT = pnow; sfx.ribbon(); } if (!run.end) look.endT = 0;
+  { const left = run.max - f, pnow = performance.now(); if (run.end && !look.endT) { look.endT = pnow; sfx.ribbon(); band.finale(); } if (!run.end) look.endT = 0;
     if (left < LOOK && !run.end) { const d = left / LOOK, y = yAt(d), hh = halfAtY(y); g.strokeStyle = "#E4572E"; g.lineWidth = Math.max(2, 6 / Z(d)); g.beginPath(); g.moveTo(W / 2 - hh * 1.1, y - H * .12 / Z(d)); g.lineTo(W / 2 + hh * 1.1, y - H * .12 / Z(d)); g.stroke(); }
     else if (look.endT) { const k = Math.min(1, (pnow - look.endT) / 800), y = GND - H * .12, hh = halfAtY(GND); g.strokeStyle = "#E4572E"; g.lineWidth = 6; g.lineCap = "round";
       for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(W / 2 + sd * hh * 1.1, y); g.quadraticCurveTo(W / 2 + sd * hh * (.6 + k * .2), y + k * 40, W / 2 + sd * hh * (.05 + k * .5), y + (reduced ? 30 : k * 70 + Math.sin(pnow / 60) * 6 * (1 - k))); g.stroke(); } } }
@@ -370,7 +370,7 @@ function renderStrip() {
   const el = $("#strip"), rs = (rivals.runners || []).map(r => Object.assign({}, r)); if (!rs.length) { el.hidden = true; return; } el.hidden = false;
   if (run && rivals.me != null && rs[rivals.me]) rs[rivals.me].score = Sim.score(run);
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === rivals.me ? " me" : ""}"><b style="background:${COLORS[i % 8]}">${k + 1}</b>${esc(rivals.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.innerHTML = order.map((i, k) => `<span class="pill${i === rivals.me ? " me" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(rivals.names[i] || "")} ${rs[i].score}</span>`).join("");
   if (rs.length > 1 && rivals.me != null) $("#hPos").innerHTML = "<b>" + ord(order.indexOf(rivals.me) + 1) + "</b> of " + rs.length + " &nbsp;";
 }
 
@@ -381,22 +381,20 @@ $("#bTap").addEventListener("pointerdown", e => { e.preventDefault(); $("#bTap")
 addEventListener("keydown", e => { if (screenId === "play" && (e.key === " " || e.key === "Enter" || e.key === "ArrowUp") && !e.repeat) { e.preventDefault(); tapEvent(e); } });
 
 /* ---------------- pass the phone: drivers take turns on the same track ---------------- */
-let local = null, lp = { n: 2, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo"]), len: store.get("len", 45) }, turn = 0;
+let local = null, lp = { n: 2, names: [], len: store.get("len", 45) }, turn = 0;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join("");
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
   const dev = +qs.get("len");                                                    // ?len=30 : short races for testing
   if (dev >= 10 && dev <= 90 && !$("#selLen option[value='" + dev + "']")) { const o = document.createElement("option"); o.value = dev; o.textContent = dev + " seconds (test)"; $("#selLen").prepend(o); lp.len = dev; }
-  $("#selLen").value = String(lp.len); drawNames();
+  $("#selLen").value = String(lp.len);
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Runner ${i + 1}<input type="text" maxlength="12" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
-$("#names").addEventListener("input", e => { const i = +e.target.dataset.i; lp.names[i] = e.target.value; });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); });
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
-  lp.len = +$("#selLen").value; store.set("names", lp.names); store.set("len", lp.len);
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Runner " + (i + 1));
+  lp.len = +$("#selLen").value; store.set("len", lp.len);
+  const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
   turn = 0; saveLocal(0); gate();
@@ -415,7 +413,7 @@ function restoreLocal() {
 }
 function courseOfView(v) { return Sim.makeCourse(v.seed); }
 function gate() {
-  $("#gateWho").textContent = local.names[turn]; $("#gateArt").innerHTML = runnerSvg(130, COLORS[turn % 8]).replace(">1</text>", ">" + (turn + 1) + "</text>"); $("#gateInfo").textContent = (lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". " : "A solo run: beat your own best. ") + "Same drum and hurdles for everyone. Tap when the lines reach your feet.";
+  $("#gateWho").textContent = local.names[turn]; $("#gateArt").innerHTML = PGCrew.figureSvg(PGCrew.at(turn), { size: 150, pose: "run", phase: .2, mood: "cheer" }); $("#gateInfo").textContent = (lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". " : "A solo run: beat your own best. ") + "Same drum and hurdles for everyone. Tap when the lines reach your feet.";
   show("gate"); $("#btnGo").focus();
 }
 $("#btnGo").addEventListener("click", () => {
@@ -438,11 +436,11 @@ function showResults(v, isRoom) {
   show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "Finish line" : "Final standings";
   const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the win." : "Your score: " + v.scores[0];
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.dist} m, ${r.perfect} perfect${r.clip ? ", " + r.clip + " clipped" : ""}${r.dnf ? " (did not finish)" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.dist} m, ${r.perfect} perfect${r.clip ? ", " + r.clip + " clipped" : ""}${r.dnf ? " (did not finish)" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s"><span class="md">${MEDAL(place[s2], p2 === 1 ? 46 : 36)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${r.dist} m</small></div></div>`; }).join("");
+    return `<div class="pod p${p2}" style="--d:${d}s">${PGCrew.figureSvg(PGCrew.at(s2), { size: p2 === 1 ? 84 : 68, pose: p2 === 1 ? "jump" : "stand", mood: "cheer" })}<span class="md">${MEDAL(place[s2], p2 === 1 ? 34 : 28)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${r.dist} m</small></div></div>`; }).join("");
   if (!isRoom) clearSave();
   sfx.fanfare();
   if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#D9672B", "#E39A2D", "#B3472E", "#C9A227", "#FFF8E1"], { shape: (c, p) => { c.beginPath(); c.ellipse(0, 0, p.s, p.s * .5, 0, 0, 6.3); c.fill(); } }); }, 650);
@@ -454,7 +452,7 @@ $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("
 let theRoom = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl" style="color:${COLORS[i % 8]}">●</span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? "done" : "running")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? "done" : "running")}</span></li>`).join("");
 }
 function takeRunners(rs) { rivals.runners = rs; rivals.v = (rivals.v || 0) + 1; }           // everyone's last verified score, for the standings pills
 function onRoomSnap(snap) {
@@ -499,9 +497,9 @@ if (roomMode && window.RoomShell && GameEngine.id === "pennant") {
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 if (roomMode) $("#waitTitle").textContent = "Joining the room";
 window.__pennant = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, tap: tapAt, get ac() { return ac; }, get rivals() { return rivals; }, get log() { return runLog; } };
 </script>

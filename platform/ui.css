@@ -16,3 +16,56 @@ body:has(#btnStart) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0p
 
 /* the − and + player-count buttons: at least a thumb wide */
 #decP, #incP { min-width: 44px; min-height: 44px; }
+
+/* Setup options as a bottom sheet (platform/setup-sheet.js). Only cards marked data-sheet are affected, and only once the script runs. */
+.setup-shade { display: none; }
+.has-setup-sheet [data-sheet] { display: none !important; }
+.setup-sheet-open [data-sheet] {
+  display: block !important;
+  position: fixed !important;
+  left: max(8px, calc(50% - 280px)); right: max(8px, calc(50% - 280px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)); top: auto;
+  width: auto !important; max-height: 78vh; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 !important; transform: none !important; animation: none !important;
+  z-index: 1001;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, .55);
+}
+.setup-sheet-open .setup-shade { display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, .6); }
+.setup-done {
+  display: none;
+  width: 100%; min-height: 48px; margin-top: 16px;
+  font: inherit; font-weight: 800; color: #fff; background: #1d1f27; border: 2px solid rgba(255, 255, 255, .55); border-radius: 12px;
+}
+.setup-sheet-open .setup-done { display: block; }
+.setup-summary {
+  position: fixed; z-index: 40;
+  left: max(16px, calc(50% - 280px)); right: max(16px, calc(50% - 280px));
+  bottom: calc(20px + var(--start-h, 52px) + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 44px; margin: 0; padding: 6px 14px;
+  font: inherit; font-size: 13px; line-height: 1.25; text-align: left;
+  color: #fff; background: rgba(18, 18, 24, .94); border: 1px solid rgba(255, 255, 255, .28); border-radius: 12px;
+}
+.setup-summary[hidden] { display: none; }
+.setup-summary span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.setup-summary b { flex: none; text-decoration: underline; }
+html.has-setup-sheet body:has(#btnStart) { padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+.setup-sheet-open .setup-summary, .setup-sheet-open #btnStart { visibility: hidden; }
+
+/* Pass-the-phone screens fill the whole screen, so the last player's cards or clue are not left half visible around a small card. */
+.pass-full {
+  box-sizing: border-box; min-height: calc(100dvh - 170px);
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+}
+
+/* Four players: score chips sit 2 x 2, so nobody is stranded alone on a second row. */
+.scores-strip:has(> :nth-child(4):last-child), .players-strip:has(> :nth-child(4):last-child) {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Error messages float over the page, so it does not jump down when one appears. */
+#errBox.show, #errBanner.show {
+  position: fixed; left: max(12px, calc(50% - 260px)); right: max(12px, calc(50% - 260px));
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 95; margin: 0; pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}

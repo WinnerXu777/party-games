@@ -573,8 +573,7 @@ button.pol.selected { rotate: 0deg; transform: translateY(-8px) scale(1.04); box
 .pol .tape { position: absolute; top: -11px; left: 50%; width: 64px; height: 22px; margin-left: -32px; rotate: -4deg; background: rgba(231, 111, 81, .72); border-left: 2px dotted rgba(255,255,255,.7); border-right: 2px dotted rgba(255,255,255,.7); opacity: 0; transform: scale(.6); transition: opacity .15s, transform .2s cubic-bezier(.2, 1.5, .4, 1); }
 button.pol.selected .tape { opacity: 1; transform: none; }
 .pol .photo { position: relative; aspect-ratio: 1; border-radius: 1px; overflow: hidden; background: radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--pc) 55%, #fff), var(--pc)); display: grid; place-items: center; transition: filter .8s ease; }
-.pol .photo svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 70%; }
-.pol .photo .ini { position: relative; z-index: 1; font: 400 clamp(26px, 8vw, 34px)/1 "Permanent Marker", cursive; color: #FFFDF9; text-shadow: 2px 2px 0 rgba(43, 33, 24, .35); margin-bottom: 26%; }
+.pol .photo pg-face { width: 84%; height: 84%; margin: 8% 0 0; }
 .pol .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.28), transparent 40%); pointer-events: none; }
 .pol .cap { display: block; padding: 7px 2px 9px; font: 400 16px/1.15 "Permanent Marker", cursive; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pol .cap small { display: block; font: 800 11px/1.2 "Nunito", sans-serif; color: var(--mut); margin-top: 2px; white-space: normal; }
@@ -622,6 +621,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     transition-duration: .01ms !important;
   }
 }
+/* Three columns, so five players fit without scrolling. */
+.vote-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -697,6 +698,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -708,6 +711,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("likely", { prefs: [prefs, KIT.P], effects: ["applause"] });
 
   // Lightweight Web Audio SFX
   let actx = null;
@@ -728,7 +732,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     shutter: () => { tone(920, 0.04, "square", 0.05); setTimeout(() => tone(520, 0.06, "triangle", 0.06), 45); },
     vote: () => tone(480, 0.09, "triangle", 0.08),
     reveal: () => { [330, 440, 554, 659].forEach((f, i) => setTimeout(() => tone(f, 0.16, "triangle", 0.08), i * 85)); },
-    crown: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 100)); },
+    crown: () => PGMusic.sfx.applause(),
     camera: () => { KIT.noise(0.03, 0.2, 3000, 0, "highpass"); KIT.noise(0.05, 0.14, 1400, 0.07, "bandpass"); KIT.tone(160, 0.04, "square", 0.05, 0.07); KIT.noise(0.35, 0.03, 4000, 0.14, "highpass"); },
     stick: k => { KIT.noise(0.05, 0.08, 1100, 0, "bandpass"); KIT.tone(620 + k * 70, 0.07, "triangle", 0.05); },
     peel: () => KIT.noise(0.18, 0.05, 2600, 0, "bandpass", 900)
@@ -743,7 +747,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     return `<${tag} ${o.button ? 'type="button"' : ""} class="pol ${o.cls || ""}" style="--pc:${PCOL[i % PCOL.length]};--r:${rot}deg${o.style ? ";" + o.style : ""}" ${o.attrs || ""}>
       ${o.pin ? '<span class="pin" aria-hidden="true"></span>' : '<span class="tape" aria-hidden="true"></span>'}
       ${o.top || ""}
-      <span class="photo" aria-hidden="true"><svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMax meet"><circle cx="50" cy="26" r="15" fill="rgba(255,253,249,.55)"/><path d="M18 70c0-20 14-30 32-30s32 10 32 30z" fill="rgba(255,253,249,.45)"/></svg><span class="ini">${esc(initials(name))}</span></span>
+      <span class="photo" aria-hidden="true"><pg-face i="${i}" ${o.mood ? `mood="${o.mood}"` : ""}></pg-face></span>
       <span class="cap">${esc(name)}${o.sub ? `<small>${o.sub}</small>` : ""}</span>
     </${tag}>`;
   }
@@ -925,21 +929,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Players (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">3 to 12 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Players</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Scrapbook Options</h2>
         <div class="opt-grid">
           <div>
@@ -964,7 +958,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>
           <div>
             <label class="fld" for="optSelf">Self-Voting</label>
-            <select id="optSelf">
+            <select id="optSelf" data-sum="Self-voting">
               <option value="true" ${options.allowSelfVote ? "selected" : ""}>Allowed</option>
               <option value="false" ${!options.allowSelfVote ? "selected" : ""}>Not Allowed</option>
             </select>
@@ -978,11 +972,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase using the contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 12) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[Number(inp.dataset.idx)] = inp.value; };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 12, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optPack").onchange = e => { options.pack = e.target.value; };
     document.getElementById("optRounds").onchange = e => { options.rounds = Number(e.target.value); };
     document.getElementById("optSelf").onchange = e => { options.allowSelfVote = e.target.value === "true"; };
@@ -1012,7 +1002,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="gate-full"><div class="card gate">
         ${polaroid(pNames[gateFor], gateFor, {})}
         <span class="gate-tag">Pass the Phone</span>
-        <h2>${esc(pNames[gateFor])}</h2>
+        <pg-face class="pg-gate" i="${gateFor}"></pg-face><h2>${esc(pNames[gateFor])}</h2>
         <p>Hand the phone to <strong>${esc(pNames[gateFor])}</strong> so they can cast their secret vote.</p>
         <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Ready to Vote</button>
       </div></div>`;
@@ -1048,7 +1038,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = `Vote • ${pNames[me]}`;
     const chips = pNames.map((n, i) => {
       const cls = v.voted && v.voted[i] ? "done" : (i === me ? "cur" : "");
-      return `<span class="chip ${cls}">${esc(n)}${v.voted && v.voted[i] ? " ✓" : ""}</span>`;
+      return `<span class="chip ${cls}"><pg-face i="${i}"></pg-face>${esc(n)}${v.voted && v.voted[i] ? " ✓" : ""}</span>`;
     }).join("");
 
     if (inGameRoom() && v.voted && v.voted[me]) {
@@ -1219,7 +1209,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["vote"], reveal: ["reveal"] });
     if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && v.phase === "vote") {
@@ -1258,6 +1248,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(bg => {
     bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
   document.getElementById("toggleVibrate").onclick = () => { prefs.vibrate = prefs.vibrate === false; applyPrefs(); KIT.buzz(20); };
@@ -1299,5 +1290,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

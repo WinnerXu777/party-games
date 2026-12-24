@@ -25,7 +25,7 @@ test("a course depends only on its seed and is fair: gaps are crossable, islands
   for (let seed = 1; seed <= 150; seed++) {
     const c = S.makeCourse(seed * 7919);
     c.isl.forEach((it, i) => {
-      assert(it.w >= 3.4 + S.speedAt(it.x) * 0.45 - 0.11 || i === 0 || i === c.isl.length - 1, "island long enough to take off again: " + J(it));
+      assert(it.k === 2 ? it.w === 3 : it.w >= 3.4 + S.speedAt(it.x) * 0.45 - 0.11 || i === 0 || i === c.isl.length - 1, "island long enough to take off again: " + J(it));
       assert(it.top >= -2.6 && it.top <= 2.6, "heights stay in range");
       if (i) {
         const p = c.isl[i - 1], gap = it.x - (p.x + p.w), dh = it.top - p.top;
@@ -41,6 +41,26 @@ test("a course depends only on its seed and is fair: gaps are crossable, islands
 test("hard computer players run the whole course without falling much, and never lose all their feathers", () => {
   let falls = 0; for (let i = 0; i < 60; i++) { const r = S.botRun(S.makeCourse(500 + i), "hard", mulberry(i + 1), 5400).run; assert.notStrictEqual(r.end, 2, "a hard run ended out of feathers on seed " + (500 + i)); assert(r.best > 500, "a hard run covers more than 500 m"); falls += r.falls; }
   assert(falls <= 6, "hard bots fell " + falls + " times in 60 runs");
+});
+
+test("sinking islands go down one metre after you land and the next island can still be reached; mushrooms throw you to the next island by themselves", () => {
+  let sinkers = 0, shrooms = 0, rings = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const c = S.makeCourse(seed * 31);
+    for (let i = 1; i < c.isl.length - 1; i++) { const a = c.isl[i], b = c.isl[i + 1], gap = b.x - a.x - a.w, v = S.speedAt(a.x + a.w);
+      if (a.k === 1) { sinkers++; assert(b.top < a.top && gap <= 0.72 * S.flight(v, S.HOLD_MAX, b.top - a.top + S.SINK) + 0.11, "reachable from the sunk island"); }
+      if (a.k === 2) { shrooms++; assert(!c.isl[i - 1].k && !b.k, "between plain islands");
+        for (const at of [0.05, 0.5, 0.95]) { const r = S.startRun(5400); r.x = a.x + a.w * at; r.y = a.top + 0.01; r.vy = -1; r.on = -1; r.last = i - 1; r.ci = i; while (!r.falls && r.last < i + 1 && r.f < 200) S.tick(r, c); assert.strictEqual(r.last, i + 1, "seed " + seed * 31 + " island " + i + " at " + at); assert.strictEqual(r.falls, 0); } } }
+    rings += c.winds.length; c.winds.forEach(w => assert(w.lane >= w.y - 0.6));
+  }
+  assert(sinkers > 300 && shrooms > 300 && rings > 200, [sinkers, shrooms, rings].join());
+  const c = { isl: [{ x: -10, w: 11, top: 0 }, { x: 2.5, w: 60, top: 0, k: 1 }], stars: [] }, r = S.startRun(900); S.advance(r, c, [[2, 1], [14, 2]], 60); assert.strictEqual(r.last, 1); const y = r.y; S.advance(r, c, [], 200); assert(y > -0.3 && Math.abs(r.y + 1) < 1e-9, "it stops one metre down: " + r.y);
+});
+
+test("a wind ring carries you while you hold, faster than running, and lets you drop when you let go", () => {
+  const c = { isl: [{ x: -10, w: 12, top: 0 }, { x: 5, w: 90, top: 0 }], stars: [], winds: [{ x: 3.4, y: 1.5, lane: 2 }] }, go = up => { const r = S.startRun(900), log = [[14, 1]]; if (up) log.push([up, 2]); S.advance(r, c, log, 80); return r; };
+  const held = go(0), dropped = go(40); assert.strictEqual(held.rides, 1); assert(held.on < 0 && Math.abs(held.y - 2) < 0.15, "on the glide line: " + held.y); assert.strictEqual(dropped.on, 1); assert(held.x > dropped.x + 1);
+  S.advance(held, c, [], 200); assert.strictEqual(held.on, 1, "the wind runs out by itself"); assert.strictEqual(held.falls, 0);
 });
 
 test("a run is a pure function of the course and the inputs", () => {

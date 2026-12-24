@@ -5,7 +5,7 @@
    moment on both. A page plays by feeding the computer-player controller from sim.js into the page's own input(), so the run is really played
    by the page; its final score must equal the score the server computed by replaying the moves. Screenshots go to the OS temp folder.
    The server allows 120 requests a minute per address (the race calls have their own budget), so leave a pause between runs. */
-const { chromium } = require('playwright'), assert = require('assert');
+const { chromium } = require('playwright'), assert = require('assert'), { people } = require('./lib/players.js');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), LEN = 10, sleep = ms => new Promise(r => setTimeout(r, ms));
 const post = async (path, body) => { const r = await fetch(B + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(path + ': ' + j.error); return j; };
 const BOT = level => () => { const S = BrollySim, mem = { wait: 0 }, rng = S.mulberry32(7); let lf = -1; setInterval(() => { const r = window.__brolly && __brolly.run; if (!r || r.end || r.f === lf) return; lf = r.f; const c = S.decide(r, __brolly.course, LEVEL, mem, rng); if (c) __brolly.input(c); }, 8); };
@@ -13,7 +13,7 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
 (async () => {
   const br = await chromium.launch(), errs = [];
   const mk = async (name, extra) => {
-    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage();
+    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage(); await people(ctx, ['Ann', 'Bo']);
     p.on('pageerror', e => errs.push(name + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && !/status of|fonts|ERR_|favicon|png|404/.test(m.text())) errs.push(name + ': ' + m.text()); });
     if (extra) await extra(ctx, p); return { ctx, p };
   };
@@ -28,7 +28,7 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
     await p.screenshot({ path: SP + '/brolly_gate.png' });
     for (let t = 0; t < 2; t++) {
       await p.click('#btnGo'); await p.waitForSelector('#play:not([hidden])'); await p.waitForFunction(() => __brolly.run && __brolly.run.f > 30, null, { timeout: 8000 });
-      await noSide(p, 'play'); await bigTargets(p, 'play'); if (t === 0) { await p.screenshot({ path: SP + '/brolly_play.png' }); await p.keyboard.press('Space'); }
+      await noSide(p, 'play'); await bigTargets(p, 'play'); await p.setViewportSize({ width: 360, height: 740 }); await sleep(150); await noSide(p, 'play at 360'); await p.setViewportSize({ width: 390, height: 844 }); if (t === 0) { await p.screenshot({ path: SP + '/brolly_play.png' }); await p.keyboard.press('Space'); }
       await p.evaluate(botScript(t === 0 ? 'hard' : 'easy'));
       await p.waitForSelector('#between:not([hidden])', { timeout: 20000 }); await noSide(p, 'between');
       const s = +(/(\d+) points/.exec(await p.innerText('#btwScore')) || [])[1]; assert(s > 0, 'a score is shown for runner ' + (t + 1));

@@ -510,6 +510,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
 <script>
@@ -525,6 +527,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
+  PGMusic.join("ultgrid", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   syncPrefs();
 
@@ -533,7 +536,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     mark(player) { KIT.noise(.07, .16, player === 0 ? 3200 : 2600, 0, "bandpass", player === 0 ? 4200 : 2000); if (player === 0) KIT.noise(.06, .12, 3600, .1, "bandpass", 2800); KIT.buzz(6); },
     claim() { KIT.noise(.3, .08, 2400, 0, "bandpass", 3600); KIT.tone(440, .16, "sine", .08, .3); KIT.tone(660, .2, "sine", .07, .38); KIT.buzz([10, 30, 12]); },
     err() { KIT.tone(170, .18, "sawtooth", .06, 0, 125); },
-    win() { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .28, "triangle", .09, .5 + i * .09)); KIT.buzz([20, 40, 20, 40, 60]); }
+    win: () => { PGMusic.after(.5, "win"); KIT.buzz([20, 40, 20, 40, 60]); }
   };
   let fx = null;
   let inRoom = false;
@@ -713,10 +716,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       <div class="card">
         <h2>Drafters</h2>
-        <label class="fld" for="p0Name">Player 1 — Drafting Red (X)</label>
-        <input type="text" id="p0Name" maxlength="18" value="${esc(names[0])}">
-        <label class="fld" for="p1Name">Player 2 — Navy Ink (O)</label>
-        <input type="text" id="p1Name" maxlength="18" value="${esc(names[1])}">
+        <div data-crew></div>
+        <p class="small soft" style="margin:0 0 10px">Player 1 draws a red X. Player 2 draws a navy O.</p>
       </div>
 
       ${engineReady
@@ -725,8 +726,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small soft center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — interactive preview loads from fixtures.</p>`}
     `;
 
-    document.getElementById("p0Name").oninput = e => { names[0] = e.target.value.trim() || "Architect X"; };
-    document.getElementById("p1Name").oninput = e => { names[1] = e.target.value.trim() || "Drafter O"; };
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 2, seats: 2, onChange: c => { names = c.players.map(p => p.name); } });
 
     const sb = document.getElementById("btnStart");
     if (sb) sb.onclick = () => {
@@ -756,14 +756,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="p-card ${!isOver && v.turn === 0 ? "active-x" : ""}">
           <div class="p-mark mx">X</div>
           <div class="p-info">
-            <div class="p-name">${esc(pname(0))}</div>
+            <div class="p-name"><pg-face i="${0}"></pg-face>${esc(pname(0))}</div>
             <div class="p-sub">${xCount} sector${xCount === 1 ? "" : "s"}</div>
           </div>
         </div>
         <div class="p-card ${!isOver && v.turn === 1 ? "active-o" : ""}">
           <div class="p-mark mo">O</div>
           <div class="p-info">
-            <div class="p-name">${esc(pname(1))}</div>
+            <div class="p-name"><pg-face i="${1}"></pg-face>${esc(pname(1))}</div>
             <div class="p-sub">${oCount} sector${oCount === 1 ? "" : "s"}</div>
           </div>
         </div>
@@ -780,7 +780,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
       ` : `
         <div class="turn-note">
-          <span>${esc(pname(v.turn))}'s Turn (${v.turn === 0 ? "X" : "O"})</span>
+          <span><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}'s Turn (${v.turn === 0 ? "X" : "O"})</span>
           <span style="color:var(--accent-deep)">${v.activeBoard != null ? "Sector: " + sectorNames[v.activeBoard] : "Any open sector"}</span>
         </div>
       `}
@@ -820,7 +820,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div><span>Sheet</span><b>UG-09</b></div>
         <div><span>Moves</span><b>${v.moveCount || 0}</b></div>
         <div><span>Scale</span><b>3:3</b></div>
-        <div class="wide"><span>Drawn by <b>${esc(pname(0))}</b> (X) &amp; <b>${esc(pname(1))}</b> (O)</span><span>${isOver ? "Approved" : "In progress"}</span></div>
+        <div class="wide"><span>Drawn by <b><pg-face i="${0}"></pg-face>${esc(pname(0))}</b> (X) &amp; <b><pg-face i="${1}"></pg-face>${esc(pname(1))}</b> (O)</span><span>${isOver ? "Approved" : "In progress"}</span></div>
       </div>
     `;
     drawOverlay(v);
@@ -885,7 +885,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const scr = getActiveView() ? "game" : "setup";
     if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v);
     if (!v) renderSetup();
     else renderGame(v);
   }
@@ -913,6 +913,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; syncPrefs();
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

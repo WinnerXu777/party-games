@@ -75,7 +75,8 @@
   .seg button { flex: 1; min-width: 64px; background: var(--paper-2); border: 1.5px solid var(--border); color: var(--muted); font-size: 13px; }
   .seg button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-  .names-grid { display: grid; gap: 8px; }
+  .name-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .names-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .swatch { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(0,0,0,.15); }
   .mini-flag { width: 18px; height: 22px; flex-shrink: 0; }
@@ -95,20 +96,20 @@
   .lrow.active::before { content: ""; position: absolute; left: -9px; top: 50%; width: 0; height: 0; border: 5px solid transparent; border-left-color: var(--accent); transform: translateY(-50%); }
   .lrow.bump .pts { color: var(--accent); }
 
-  .turn-banner { padding: 8px 12px; min-height: 44px; border-radius: 3px; background: rgba(255,251,240,.8); border: 1px dashed var(--ink-soft); margin-bottom: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .turn-banner { padding: 6px 12px; min-height: 54px; border-radius: 3px; background: rgba(255,251,240,.8); border: 1px dashed var(--ink-soft); margin-bottom: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .turn-banner .note { color: var(--accent); font-family: "Bitter", Georgia, serif; font-style: italic; }
 
   /* the survey map */
-  .map-frame { position: relative; width: min(100%, 60dvh, 520px); min-width: 0; margin: 0 auto; padding: 12px; background: var(--parch); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 0 1px 0 var(--paper) inset, 0 10px 22px -12px rgba(35,31,26,.55);
+  .map-frame { position: relative; --cols: 5; --rows: 5; width: min(100%, 520px, max(var(--cols) * 44px + 24px, (100dvh - 290px) * var(--cols) / var(--rows))); min-width: 0; margin: 0 auto; padding: 8px; background: var(--parch); border: 2px solid var(--ink); border-radius: 3px; box-shadow: 0 1px 0 var(--paper) inset, 0 10px 22px -12px rgba(35,31,26,.55);
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%237A5C34' stroke-opacity='.16' stroke-width='1.1'%3E%3Cpath d='M-10 40c40-18 70 14 110 0s70-30 130-6'/%3E%3Cpath d='M-10 62c44-16 74 18 112 4s76-28 128-4'/%3E%3Cpath d='M30 150c18-30 60-34 82-14s14 50-22 54-74-12-60-40z'/%3E%3Cpath d='M48 152c14-18 42-20 56-8s8 30-14 32-50-6-42-24z'/%3E%3Cpath d='M-10 200c50-10 80 12 120 6s80-24 120-10'/%3E%3C/g%3E%3C/svg%3E"),
       radial-gradient(ellipse at 30% 20%, rgba(255,251,240,.75), transparent 60%),
       radial-gradient(ellipse at 90% 90%, rgba(150,110,60,.18), transparent 60%);
     background-size: 220px 220px, auto, auto; }
-  .map-frame::before { content: ""; position: absolute; inset: 5px; border: 1px solid var(--ink-soft); pointer-events: none; }
+  .map-frame::before { content: ""; position: absolute; inset: 3px; border: 1px solid var(--ink-soft); pointer-events: none; }
   .map-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 0 8px; font-family: "Bitter", Georgia, serif; font-style: italic; font-size: 13px; color: var(--muted); }
   .compass { width: 34px; height: 34px; flex-shrink: 0; }
-  .map { position: relative; display: grid; gap: 0; width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); background: rgba(255,251,240,.35); touch-action: manipulation; }
+  .map { position: relative; display: grid; gap: 0; width: 100%; border: 2px solid var(--ink); background: rgba(255,251,240,.35); touch-action: manipulation; }
   .map.busy { pointer-events: none; }
   .tile {
     position: relative; min-height: 0; padding: 0; border-radius: 0; background: transparent;
@@ -118,6 +119,33 @@
   .tile:disabled { opacity: 1; cursor: default; }
   .tile:active:not(:disabled) { transform: none; }
   .tile.edge-r { border-right: 0; } .tile.edge-b { border-bottom: 0; }
+  /* the lie of the land: ink drawings on the survey */
+  .tile .art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .tile.water { border-color: transparent; background: #BFD3D1; }
+  .tile.water .art path { fill: none; stroke: #4F7F86; stroke-width: 1.3; stroke-linecap: round; opacity: .6; animation: drift 6s ease-in-out infinite alternate; }
+  .tile.water:nth-child(2n) .art path { animation-direction: alternate-reverse; }
+  @keyframes drift { from { transform: translateX(-2px); } to { transform: translateX(2.5px); } }
+  .tile.mountain { background: rgba(92,82,70,.16); }
+  .tile.bridge { background: #BFD3D1; }
+  .tile.gold:not(.owned):not(.enclosed) { background: rgba(230,176,46,.2); }
+  .tile.owned .art, .tile.enclosed .art { opacity: .9; }
+  .fences .coast { stroke: var(--ink); stroke-width: 2.2; }
+  .fences .shoal { stroke: #4F7F86; stroke-width: 6; opacity: .28; }
+  .tile.felled .art { animation: felled .5s ease-out both; }
+  @keyframes felled { 0% { transform: rotate(-9deg) translateY(-3px); opacity: .3; } 100% { transform: none; opacity: 1; } }
+  .map-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 8px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .map-key:empty { display: none; }
+  .map-key span { display: inline-flex; align-items: center; gap: 4px; }
+  .map-key svg { width: 22px; height: 22px; }
+
+  /* setup: the land picker */
+  .land-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+  .land-pick button { min-width: 0; min-height: 52px; padding: 5px 6px; display: flex; align-items: center; gap: 6px; text-align: left; background: var(--paper-2); border: 1.5px solid var(--border); font-size: 12.5px; line-height: 1.15; }
+  .land-pick svg { flex: none; width: 28px; height: 38px; }
+  @media (max-width: 380px) { .land-pick button { padding: 5px 4px; gap: 4px; font-size: 12px; letter-spacing: -.01em; } .land-pick svg { width: 24px; height: 34px; } }
+  .land-pick button[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .ground-note { margin: -4px 0 12px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+
   .tile .wash { position: absolute; inset: 2px; border-radius: 38% 46% 42% 50% / 46% 38% 52% 42%; opacity: 0; }
   .tile.owned .wash, .tile.enclosed .wash { opacity: 1;
     background:
@@ -197,29 +225,34 @@
 
     <section id="scrSetup" class="screen active">
       <div class="cartouche"><h1>Claimstake</h1><div class="sub">a survey of open country</div></div>
-      <p class="subtitle">Claim adjacent tiles and wall off pockets of empty land with your tiles and the board edge to capture them. Most tiles wins.</p>
+      <p class="subtitle">Claim tiles next to your own and wall off empty pockets to capture them. Water, mountains and the map edge count as walls. Most points wins.</p>
 
       <div class="card">
+        <h2 id="landLabel">Land</h2>
+        <div id="landPick" class="land-pick" role="radiogroup" aria-labelledby="landLabel"></div>
         <div class="row">
-          <span class="label">Players</span>
-          <div class="stepper">
-            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
-            <span id="lblCount">2</span>
-            <button type="button" id="btnMore" aria-label="More players">+</button>
+          <span class="label">Ground</span>
+          <div class="seg" id="groundSeg">
+            <button type="button" data-g="mixed" class="active">Mixed</button>
+            <button type="button" data-g="plain">Plain</button>
           </div>
         </div>
+        <p class="ground-note" id="groundNote" aria-live="polite"></p>
         <div class="row">
-          <span class="label">Board</span>
+          <span class="label">Size</span>
           <div class="seg" id="sizeSeg">
             <button type="button" data-s="auto" class="active">Auto</button>
-            <button type="button" data-s="small">5×5</button>
-            <button type="button" data-s="large">7×7</button>
+            <button type="button" data-s="small">Small</button>
+            <button type="button" data-s="large">Large</button>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Surveyors</h2>
+        <div class="row">
+          <h2 style="margin:0">Surveyors</h2>
+        </div>
+        <div id="who"></div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -231,7 +264,8 @@
       <div id="turnBanner" class="turn-banner" aria-live="polite"></div>
       <div class="map-frame">
         <div class="map-head"><span id="mapTitle">Survey of the parcels</span><svg class="compass" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#231F1A" stroke-width="1"/><circle cx="20" cy="20" r="13" fill="none" stroke="#231F1A" stroke-width=".6" stroke-dasharray="1.5 2"/><path d="M20 2l3.5 18L20 38l-3.5-18z" fill="#231F1A"/><path d="M2 20l18-3.5L38 20l-18 3.5z" fill="#5C5246" opacity=".7"/><path d="M20 2l3.5 18h-7z" fill="#B33D26"/><text x="20" y="10.5" text-anchor="middle" font-size="6" font-family="Bitter,serif" font-weight="800" fill="#FFFBF0">N</text></svg></div>
-        <div id="boardEl" class="map" role="grid" aria-label="Claimstake board"></div>
+        <div id="boardEl" class="map" role="group" aria-label="Claimstake board"></div>
+        <div id="mapKey" class="map-key"></div>
       </div>
     </section>
 
@@ -247,6 +281,8 @@
 </div>
 
 <script src="./engine.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
@@ -257,28 +293,28 @@
   const E = window.GameEngine;
   const $ = id => document.getElementById(id);
   const COLORS = ["#C84B31", "#2D6A4F", "#2B59C3", "#7B2CBF", "#B87914", "#0E7C7B"];
-  const SAVE_KEY = "pg_claim_save_v1";
+  const SAVE_KEY = "pg_claim_save_v2";
 
   let mode = "local";
   let room = null;
   let state = null;
   let cfgCount = 2;
   let cfgSize = "auto";
-  let cfgSeats = [
-    { name: "Player 1", bot: "human" },
-    { name: "Atlas", bot: "medium" }
-  ];
+  let cfgLand = "surprise";
+  let cfgGround = "mixed";
+  let cfgSeats = [];
   let botTimer = null;
   let busy = false;
   let shownMove = -1;          // moveCount of the board currently on screen
-  let shownCounts = null;
+  let shownScores = null;
   let lastView = null;
 
-  const prefs = KIT.load("pg_claim");
+  const prefs = KIT.load("pg_claim"); PGMusic.join("claim", { prefs: prefs });
   function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); }
   syncPrefs();
   $("btnGear").innerHTML = KIT.GEAR;
   KIT.settings($("btnGear"), syncPrefs);
+  PGMusic.addRow(document.querySelector(".kit-card"));
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -300,34 +336,64 @@
     if (id !== curScreen) { curScreen = id; KIT.enter($(id)); }
   }
 
-  function previewDim() {
-    if (cfgSize === "small") return 5;
-    if (cfgSize === "large") return 7;
-    return cfgCount <= 2 ? 5 : cfgCount <= 4 ? 6 : 7;
+  /* ---------- the lie of the land ---------- */
+  const T = E.TERRAIN;
+  const tree = (x, y, k) => `<path d="M${x} ${y}v${3 * k}" stroke="#4A3620" stroke-width="1.6"/><path d="M${x} ${y - 13 * k}l${5 * k} ${8 * k}h-${2.4 * k}l${3.6 * k} ${5.4 * k}h-${12.4 * k}l${3.6 * k} -${5.4 * k}h-${2.4 * k}z" fill="#5F7D4F" stroke="#2F4327" stroke-width="1" stroke-linejoin="round"/>`;
+  const ART = {
+    [T.GOLD]: `<path d="M23 34l2.6-6.4h5l2.6 6.4zM29.4 34l2.4-6h4.4l2 6zM26 27.4l2.2-5.4h4.6l2.2 5.4z" fill="#E6B02E" stroke="#6E4E0C" stroke-width="1" stroke-linejoin="round"/><text x="3.5" y="11.5" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#6E4E0C">×2</text>`,
+    [T.FOREST]: tree(13, 27, 1) + tree(27, 25, 1) + tree(20, 34, 1.1),
+    [T.MOUNTAIN]: `<path d="M3 34L15 11l6.4 11.4L26 15l11 19z" fill="#A89B86" stroke="#231F1A" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 11l4.6 8.2-3-1-1.8 2.6-2.2-2.4-2.2 1.6zM26 15l3.8 6.6-2.6-.8-1.6 1.8-1.8-2.6z" fill="#FFFBF0" stroke="#231F1A" stroke-width=".8" stroke-linejoin="round"/><path d="M12 33l5-10M17 33l3-6M28 33l1.4-6M32 33l-1-4" stroke="#231F1A" stroke-width=".8" opacity=".55" fill="none"/>`,
+    [T.WATER]: `<path d="M7 14q4-4 8 0t8 0M18 28q4-4 8 0t8 0"/>`,
+    [T.BRIDGE]: `<path d="M0 8h40v24H0z" fill="#D9BE8C"/><path d="M5 8v24M11.5 8v24M18 8v24M24.5 8v24M31 8v24M37 8v24" stroke="#7A5C34" stroke-width="1"/><path d="M0 8h40M0 32h40" stroke="#231F1A" stroke-width="2"/>`,
+    stump: `<path d="M12 27v-6q4-2.6 8 0v6q-4 2.6-8 0z" fill="#8A6238" stroke="#3B2A15" stroke-width="1"/><ellipse cx="16" cy="21" rx="4" ry="1.9" fill="#E0C08E" stroke="#3B2A15" stroke-width="1"/><path d="M24 31l9-4" stroke="#7A5530" stroke-width="3.4" stroke-linecap="round"/>`
+  };
+  const GROUND = { [T.GOLD]: "gold", [T.FOREST]: "forest", [T.MOUNTAIN]: "mountain", [T.WATER]: "water", [T.BRIDGE]: "bridge" };
+  // a bridge runs the way it joins land: across by default, turned when its land is above and below
+  function artSvg(kind, turned) { return `<svg class="art" viewBox="0 0 40 40" aria-hidden="true">${turned ? `<g transform="rotate(90 20 20)">${ART[kind]}</g>` : ART[kind]}</svg>`; }
+
+  // the shape in small, for the picker
+  function landThumb(key) {
+    if (key === "surprise") return `<svg viewBox="0 0 28 38" aria-hidden="true"><rect x="2" y="3" width="24" height="32" rx="2" fill="#EFE3C6" stroke="#5C5246" stroke-dasharray="3 2"/><text x="14" y="26" text-anchor="middle" font-family="Bitter, serif" font-weight="800" font-size="18" fill="#B33D26">?</text></svg>`;
+    const rows = E.LANDS[key].medium || new Array(6).fill("......"), k = Math.min(26 / rows[0].length, 36 / rows.length);
+    const x0 = (28 - k * rows[0].length) / 2, y0 = (38 - k * rows.length) / 2;
+    let cells = "";
+    rows.forEach((row, r) => row.split("").forEach((ch, c) => { cells += `<rect x="${(x0 + c * k).toFixed(2)}" y="${(y0 + r * k).toFixed(2)}" width="${(k + .1).toFixed(2)}" height="${(k + .1).toFixed(2)}" fill="${ch === "~" ? "#8FB3B5" : ch === "=" ? "#B33D26" : "#E3CF9F"}"/>`; }));
+    return `<svg viewBox="0 0 28 38" aria-hidden="true">${cells}<rect x="${x0}" y="${y0}" width="${k * rows[0].length}" height="${k * rows.length}" fill="none" stroke="#5C5246"/></svg>`;
   }
+  function renderLandPick() {
+    const box = $("landPick");
+    if (!box.children.length) {
+      box.innerHTML = ["surprise"].concat(Object.keys(E.LANDS)).map(k => `<button type="button" role="radio" data-l="${k}">${landThumb(k)}<span>${k === "surprise" ? "Surprise me" : E.LANDS[k].name}</span></button>`).join("");
+      const pick = (b, focus) => { cfgLand = b.dataset.l; renderLandPick(); if (focus) b.focus(); };
+      box.addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b) pick(b); });
+      box.addEventListener("keydown", e => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!step) return;
+        e.preventDefault(); const all = [...box.children]; pick(all[(all.findIndex(b => b.dataset.l === cfgLand) + step + all.length) % all.length], true);
+      });
+    }
+    [...box.children].forEach(b => { const on = b.dataset.l === cfgLand; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  }
+  function segment(id, attr, get, set) {
+    const seg = $(id), sync = () => seg.querySelectorAll("button").forEach(b => { const on = b.dataset[attr] === get(); b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+    seg.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { set(b.dataset[attr]); renderSetup(); } });
+    return sync;
+  }
+  const syncSize = segment("sizeSeg", "s", () => cfgSize, v => { cfgSize = v; });
+  const syncGround = segment("groundSeg", "g", () => cfgGround, v => { cfgGround = v; });
 
   function renderSetup() {
-    $("lblCount").textContent = String(cfgCount);
-    $("btnLess").disabled = cfgCount <= E.minPlayers;
-    $("btnMore").disabled = cfgCount >= E.maxPlayers;
-    const d = previewDim();
-    $("topPill").textContent = `${cfgCount}p · ${d}×${d}`;
-    while (cfgSeats.length < cfgCount) {
-      const idx = cfgSeats.length + 1;
-      cfgSeats.push({ name: "Player " + idx, bot: idx > 1 ? "medium" : "human" });
-    }
+    cfgSeats = PGCrew.controls(who.players, cfgSeats); cfgCount = cfgSeats.length;
+    $("topPill").textContent = `${cfgCount} players`;
+    renderLandPick(); syncSize(); syncGround();
+    $("groundNote").textContent = cfgGround === "mixed" ? "Gold counts double, forest takes two turns, mountains cannot be claimed." : "Every tile is worth one point.";
     const grid = $("namesGrid");
     grid.innerHTML = "";
     for (let i = 0; i < cfgCount; i++) {
       const row = document.createElement("div");
       row.className = "name-row";
       row.insertAdjacentHTML("beforeend", flagSvg(COLORS[i], "mini-flag"));
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.maxLength = 18;
-      inp.value = cfgSeats[i].name;
-      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
-      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const inp = document.createElement("span");
+      inp.className = "nm"; inp.textContent = cfgSeats[i].name;
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
       [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
@@ -343,23 +409,15 @@
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
-  $("sizeSeg").addEventListener("click", e => {
-    const b = e.target.closest("button[data-s]");
-    if (!b) return;
-    cfgSize = b.dataset.s;
-    $("sizeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
-    renderSetup();
-  });
+  let who = null; who = PGCrew.picker($("who"), { min: E.minPlayers, max: E.maxPlayers, seats: cfgCount, onChange: () => { if (who) renderSetup(); } });   // who sits where; each seat below says if a person or a computer plays it
 
   /* ---------- fences: the outline of a set of cells, as joined loops ---------- */
-  function fencePath(cells, n) {
+  function fencePath(cells, rows, n) {
     const set = new Set(cells.map(([r, c]) => r * n + c));
     const segs = [];
     for (const [r, c] of cells) {
       if (!set.has((r - 1) * n + c) || r === 0) segs.push([[c, r], [c + 1, r]]);
-      if (!set.has((r + 1) * n + c) || r === n - 1) segs.push([[c + 1, r + 1], [c, r + 1]]);
+      if (!set.has((r + 1) * n + c) || r === rows - 1) segs.push([[c + 1, r + 1], [c, r + 1]]);
       if (c === 0 || !set.has(r * n + c - 1)) segs.push([[c, r + 1], [c, r]]);
       if (c === n - 1 || !set.has(r * n + c + 1)) segs.push([[c + 1, r], [c + 1, r + 1]]);
     }
@@ -385,8 +443,11 @@
 
   function renderBoard(el, v, interactive, onClaim, opts) {
     opts = opts || {};
-    const n = v.size;
+    const n = v.cols, rows = v.rows;
     el.innerHTML = "";
+    el.parentElement.style.setProperty("--cols", n);
+    el.parentElement.style.setProperty("--rows", rows);
+    el.style.aspectRatio = `${n} / ${rows}`;
     el.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
     const legalSet = new Set();
     if (interactive) for (const [r, c] of v.legal) legalSet.add(r + "," + c);
@@ -394,19 +455,27 @@
     const hide = opts.hide || new Set();
     const winners = opts.winners || null;
 
-    for (let r = 0; r < n; r++) {
+    for (let r = 0; r < rows; r++) {
       for (let c = 0; c < n; c++) {
-        const idx = r * n + c;
+        const idx = r * n + c, kind = v.terrain[idx], ground = GROUND[kind];
+        const edges = (c === n - 1 ? " edge-r" : "") + (r === rows - 1 ? " edge-b" : "");
+        if (v.board[idx] === -2) {
+          el.insertAdjacentHTML("beforeend", `<div class="tile ${ground}${edges}">${artSvg(kind)}</div>`);
+          continue;
+        }
         const owner = v.board[idx];
         const key = r + "," + c;
         const isLegal = legalSet.has(key);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "tile" + (c === n - 1 ? " edge-r" : "") + (r === n - 1 ? " edge-b" : "");
+        btn.className = "tile" + (ground ? " " + ground : "") + edges;
         btn.dataset.idx = idx;
-        btn.setAttribute("role", "gridcell");
-        btn.setAttribute("aria-label", `Row ${r + 1} Col ${c + 1}${owner >= 0 ? ", " + v.names[owner] + (v.enclosed[idx] ? " (fenced in)" : " (staked)") : isLegal ? ", can claim" : ", open"}`);
+        btn.setAttribute("aria-label", `Row ${r + 1} Col ${c + 1}${ground ? ", " + ground : ""}${owner >= 0 ? ", " + v.names[owner] + (v.enclosed[idx] ? " (fenced in)" : " (staked)") : isLegal ? (kind === T.FOREST ? ", can clear" : ", can claim") : ", open"}`);
         btn.innerHTML = '<span class="wash"></span>';
+        const felled = v.lastMove && v.lastMove.cleared && key === lastKey;
+        const upDown = kind === T.BRIDGE && (r > 0 && v.terrain[idx - n] !== T.WATER) && (r < rows - 1 && v.terrain[idx + n] !== T.WATER);
+        if (ground) btn.insertAdjacentHTML("beforeend", artSvg(kind, upDown));
+        else if (felled) { btn.insertAdjacentHTML("beforeend", artSvg("stump")); btn.classList.add("felled"); }
         if (owner >= 0) {
           btn.style.setProperty("--pc", COLORS[owner % COLORS.length]);
           btn.classList.add(v.enclosed[idx] ? "enclosed" : "owned");
@@ -427,31 +496,37 @@
     // standing fences around each surveyor's fenced-in land
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "fences");
-    svg.setAttribute("viewBox", `0 0 ${n} ${n}`);
+    svg.setAttribute("viewBox", `0 0 ${n} ${rows}`);
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("aria-hidden", "true");
+    const land = [];
+    v.terrain.forEach((t, i) => { if (t !== T.WATER && t !== T.BRIDGE) land.push([Math.floor(i / n), i % n]); });
+    if (v.terrain.includes(T.WATER)) ["shoal", "coast"].forEach(cls => {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("class", cls); path.setAttribute("d", fencePath(land, rows, n)); svg.appendChild(path);
+    });
     for (let p = 0; p < v.n; p++) {
       const cells = [];
-      for (let i = 0; i < n * n; i++) if (v.enclosed[i] && v.board[i] === p && !hide.has(i)) cells.push([Math.floor(i / n), i % n]);
+      for (let i = 0; i < n * rows; i++) if (v.enclosed[i] && v.board[i] === p && !hide.has(i)) cells.push([Math.floor(i / n), i % n]);
       if (!cells.length) continue;
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       path.setAttribute("class", "fence");
       path.setAttribute("stroke", KIT.shade(COLORS[p], -.35));
-      path.setAttribute("d", fencePath(cells, n));
+      path.setAttribute("d", fencePath(cells, rows, n));
       svg.appendChild(path);
     }
     el.appendChild(svg);
     el.classList.toggle("done", !!winners);
   }
 
-  function renderLedger(v, counts) {
+  function renderLedger(v, scores) {
     const led = $("ledger");
     led.classList.toggle("solo", v.n <= 1);
     led.innerHTML = "";
     for (let i = 0; i < v.n; i++) {
       const row = document.createElement("div");
       row.className = "lrow" + (i === v.turn && v.phase !== "over" ? " active" : "");
-      row.innerHTML = `${flagSvg(COLORS[i % COLORS.length], "mini-flag")}<span class="nm">${escapeHtml(v.names[i])}</span><span class="dots"></span><span class="pts" data-seat="${i}">${counts[i]}</span>`;
+      row.innerHTML = `${flagSvg(COLORS[i % COLORS.length], "mini-flag")}<span class="nm"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="dots"></span><span class="pts" data-seat="${i}">${scores[i]}</span>`;
       led.appendChild(row);
     }
   }
@@ -463,18 +538,19 @@
   function renderView(v, onClaim, opts) {
     showErr("");
     lastView = v;
+    PGMusic.at(v);
     if (v.phase === "over" && !(opts && opts.holdOver)) {
       showScreen("scrOver");
       $("topPill").textContent = "Complete";
-      const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.counts[b] - v.counts[a]);
+      const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
       const rk = [];
       for (const s of seats) {
-        if (rk.length && v.counts[s] === v.counts[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
+        if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
         else rk.push([s]);
       }
       const card = $("overCard");
       const top = rk[0];
-      const title = top.length > 1 ? "A shared claim" : escapeHtml(v.names[top[0]]) + " holds the most land";
+      const title = top.length > 1 ? "A shared claim" : escapeHtml(v.names[top[0]]) + " wins the survey";
       card.innerHTML = `<svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#B33D26"/><circle cx="32" cy="32" r="28" fill="none" stroke="#7A2616" stroke-width="3" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="19" fill="none" stroke="#FFFBF0" stroke-width="1.5"/><path d="M26 44V20" stroke="#FFFBF0" stroke-width="2.4" stroke-linecap="round"/><path d="M27 21h13l-3.5 5 3.5 5H27z" fill="${COLORS[top[0] % COLORS.length]}" stroke="#FFFBF0" stroke-width="1.2"/></svg><p class="over-title">${title}</p>`;
       rk.forEach((group, idx) => {
         group.forEach(seat => {
@@ -482,8 +558,8 @@
           row.className = "rank-row" + (idx === 0 ? " first" : "");
           row.innerHTML = `<span class="rank-place">${["1st", "2nd", "3rd", "4th", "5th", "6th"][idx]}</span>
             ${flagSvg(COLORS[seat % COLORS.length], "mini-flag")}
-            <span class="rank-name">${escapeHtml(v.names[seat])}</span>
-            <span class="rank-pts">${v.counts[seat]} tiles</span>`;
+            <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
+            <span class="rank-pts">${v.scores[seat]} points</span>`;
           card.appendChild(row);
         });
       });
@@ -493,13 +569,16 @@
     }
 
     showScreen("scrPlay");
-    $("topPill").textContent = `${v.size}×${v.size} · Move ${v.moveCount + 1}`;
-    $("mapTitle").textContent = `Survey of ${v.size * v.size} parcels`;
-    renderLedger(v, (opts && opts.counts) || v.counts);
+    $("topPill").textContent = `Move ${v.moveCount + 1}`;
+    $("mapTitle").textContent = `${E.LANDS[v.land].name} · ${v.board.filter(b => b !== -2).length} parcels`;
+    renderLedger(v, (opts && opts.scores) || v.scores);
+    const has = k => v.terrain.includes(k);
+    $("mapKey").innerHTML = [[T.GOLD, "2 points"], [T.FOREST, "2 turns: clear, then claim"], [T.MOUNTAIN, "a wall"]].filter(x => has(x[0])).map(([k, label]) => `<span><svg viewBox="${k === T.GOLD ? "20 18 20 19" : "0 4 40 34"}" aria-hidden="true">${ART[k]}</svg>${label}</span>`).join("");
 
     const canAct = canActIn(v) && v.phase !== "over";
-    const prompt = v.counts[v.turn] === 0 ? "stake any open tile" : "claim a tile next to your land";
-    const encNote = v.lastMove && v.lastMove.enclosedCells.length > 0
+    const prompt = v.counts[v.turn] === 0 ? "stake any open ground" : "claim a tile next to your land";
+    const encNote = v.lastMove && v.lastMove.cleared ? `${escapeHtml(v.names[v.lastMove.player])} cleared the trees`
+      : v.lastMove && v.lastMove.enclosedCells.length > 0
       ? `${escapeHtml(v.names[v.lastMove.player])} fenced in +${v.lastMove.enclosedCells.length}`
       : "";
     $("turnBanner").innerHTML = v.phase === "over" ? `<span>The survey is closing…</span>` :
@@ -513,24 +592,31 @@
   function thunk() { KIT.tone(150, .14, "sine", .2, 0, 60); KIT.noise(.06, .12, 900, 0, "lowpass"); KIT.buzz(10); }
 
   // Show move `v` (already applied) with a flag drop, fence draw and flood fill. prev = counts before.
-  async function animateMove(v, prevCounts, onClaim) {
+  async function animateMove(v, prevScores, onClaim) {
     const lm = v.lastMove;
-    const n = v.size;
+    const n = v.cols;
     const enc = lm ? lm.enclosedCells : [];
     const hide = new Set(enc.map(([r, c]) => r * n + c));
-    renderView(v, onClaim, { hide, counts: prevCounts, holdOver: true });
+    renderView(v, onClaim, { hide, scores: prevScores, holdOver: true });
     const mapEl = $("boardEl");
     mapEl.classList.add("busy");
     const tileAt = i => mapEl.querySelector(`.tile[data-idx="${i}"]`);
     if (!lm) { mapEl.classList.remove("busy"); return; }
     const red = KIT.reduced();
     const t = tileAt(lm.r * n + lm.c);
+    if (lm.cleared) {
+      for (let i = 0; i < 2; i++) { KIT.noise(.05, .16, 1500, i * .16, "bandpass"); KIT.tone(210, .07, "square", .05, i * .16, 120); }
+      KIT.noise(.3, .09, 700, .34, "lowpass"); KIT.buzz([10, 60, 10]);
+      if (!red) await wait(420);
+      mapEl.classList.remove("busy");
+      return;
+    }
     if (t && !red) t.classList.add("drop");
     thunk();
     const ptsEl = s => $("ledger").querySelector(`.pts[data-seat="${s}"]`);
     if (!red) await wait(enc.length ? 380 : 260);
     if (!enc.length) {
-      const el = ptsEl(lm.player); if (el) el.textContent = v.counts[lm.player];
+      const el = ptsEl(lm.player); if (el) el.textContent = v.scores[lm.player];
       mapEl.classList.remove("busy");
       return;
     }
@@ -539,7 +625,7 @@
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("class", "fence-draw");
     path.setAttribute("stroke", KIT.shade(COLORS[lm.player], -.35));
-    path.setAttribute("d", fencePath(enc, n));
+    path.setAttribute("d", fencePath(enc, v.rows, n));
     path.setAttribute("pathLength", "1");
     svg.appendChild(path);
     if (!red) {
@@ -555,7 +641,7 @@
     for (const i of inSet) {
       const r = Math.floor(i / n), c = i % n;
       const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
-      if (nb.some(([a, b]) => a < 0 || b < 0 || a >= n || b >= n || !inSet.has(a * n + b))) { dist.set(i, 0); frontier.push(i); }
+      if (nb.some(([a, b]) => a < 0 || b < 0 || a >= v.rows || b >= n || !inSet.has(a * n + b))) { dist.set(i, 0); frontier.push(i); }
     }
     while (frontier.length) {
       const next = [];
@@ -563,7 +649,7 @@
         const r = Math.floor(i / n), c = i % n;
         for (const [a, b] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
           const j = a * n + b;
-          if (a >= 0 && b >= 0 && a < n && b < n && inSet.has(j) && !dist.has(j)) { dist.set(j, dist.get(i) + 1); next.push(j); }
+          if (a >= 0 && b >= 0 && a < v.rows && b < n && inSet.has(j) && !dist.has(j)) { dist.set(j, dist.get(i) + 1); next.push(j); }
         }
       }
       frontier = next;
@@ -575,14 +661,14 @@
       if (!red) await wait(150);
     }
     const el = ptsEl(lm.player);
-    if (el) { el.parentElement.classList.add("bump"); KIT.countUp(el, prevCounts[lm.player], v.counts[lm.player], 600); }
+    if (el) { el.parentElement.classList.add("bump"); KIT.countUp(el, prevScores[lm.player], v.scores[lm.player], 600); }
     // a floating "+N" over the pocket
     if (!red) {
       let sr = 0, sc = 0; enc.forEach(([r, c]) => { sr += r; sc += c; });
       const f = document.createElement("div"); f.className = "float";
-      f.textContent = `+${enc.length + 1}`;
+      f.textContent = `+${lm.points}`;
       f.style.left = ((sc / enc.length + .5) / n * 100) + "%";
-      f.style.top = ((sr / enc.length + .5) / n * 100) + "%";
+      f.style.top = ((sr / enc.length + .5) / v.rows * 100) + "%";
       mapEl.appendChild(f);
       KIT.buzz([12, 30, 12]);
       await wait(650);
@@ -606,24 +692,24 @@
     if (mode !== "local") return;
     try {
       if (!state) localStorage.setItem(SAVE_KEY, "");
-      else localStorage.setItem(SAVE_KEY, JSON.stringify({ state, cfgSeats, cfgCount, cfgSize }));
+      else localStorage.setItem(SAVE_KEY, JSON.stringify({ state, cfgSeats, cfgCount, cfgSize, cfgLand, cfgGround }));
     } catch (e) {}
   }
 
   function localClaim(r, c) {
     if (busy || !state) return;
     try {
-      const prev = state.counts.slice();
+      const prev = state.scores.slice();
       state = E.act(state, state.turn, { type: "claim", r, c }, Math.random).state;
       save();
       runStep(prev);
     } catch (e) { showErr(e.message); }
   }
 
-  async function runStep(prevCounts) {
+  async function runStep(prevScores) {
     busy = true;
     const v = E.view(state, null);
-    await animateMove(v, prevCounts, localClaim);
+    await animateMove(v, prevScores, localClaim);
     shownMove = v.moveCount;
     busy = false;
     if (E.isOver(state)) { await finale(v); return; }
@@ -638,7 +724,7 @@
       if (busy || !state || E.isOver(state)) return;
       const p = state.turn;
       const a = E.botDecide(E.view(state, p), cfgSeats[p].bot, {}, Math.random);
-      const prev = state.counts.slice();
+      const prev = state.scores.slice();
       state = E.act(state, p, a, Math.random).state;
       save();
       runStep(prev);
@@ -656,7 +742,7 @@
   $("btnStart").addEventListener("click", () => {
     clearTimeout(botTimer);
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
-    state = E.newGame({ players: cfgCount, names, options: { size: cfgSize } }, Math.random);
+    PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { size: cfgSize, land: cfgLand, ground: cfgGround } }, Math.random);
     save();
     startLocal();
   });
@@ -682,14 +768,14 @@
       const show = () => {
         queue = queue.then(async () => {
           const v = g.view(g.me);
-          if (shownMove >= 0 && v.moveCount === shownMove + 1 && v.lastMove && shownCounts) {
+          if (shownMove >= 0 && v.moveCount === shownMove + 1 && v.lastMove && shownScores) {
             busy = true;
-            await animateMove(v, shownCounts, onClaim);
+            await animateMove(v, shownScores, onClaim);
             busy = false;
-            shownMove = v.moveCount; shownCounts = v.counts.slice();
+            shownMove = v.moveCount; shownScores = v.scores.slice();
             if (v.phase === "over") { await finale(v); return; }
           }
-          shownMove = v.moveCount; shownCounts = v.counts.slice();
+          shownMove = v.moveCount; shownScores = v.scores.slice();
           renderView(g.view(g.me), onClaim);
         });
       };
@@ -704,10 +790,9 @@
       if (raw) {
         const d = JSON.parse(raw);
         if (d && d.state && Array.isArray(d.state.board)) {
-          cfgSeats = d.cfgSeats || cfgSeats; cfgCount = d.cfgCount || cfgCount; cfgSize = d.cfgSize || cfgSize;
-          $("sizeSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.s === cfgSize));
+          cfgSeats = d.cfgSeats || cfgSeats; cfgCount = d.cfgCount || cfgCount; cfgSize = d.cfgSize || cfgSize; cfgLand = d.cfgLand || cfgLand; cfgGround = d.cfgGround || cfgGround;
           renderSetup();
-          state = d.state;
+          state = d.state; PGCrew.seat(state.names);
           startLocal();
         }
       }

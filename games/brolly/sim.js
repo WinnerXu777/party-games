@@ -16,7 +16,10 @@ const SPD = 0.15;                                            // columns per fram
 const UY = 9, BAND = 0.35, HW = 0.6, CATCH_HW = 1.4;         // the umbrella line, how thick the contact band is, half-widths of the umbrella and of the open umbrella for coins
 const SHIELD = 60, COOLDOWN = 300, INV = 60;                 // frames: how long the shield stays open, wait before the next one (counted from opening), flash after a hit
 const LIVES = 3, COIN_POINTS = 3, LIFE_BONUS = 40;
-const HAIL = 1, POT = 2, COIN = 3, KINDS = { 1: { r: 0.22, vy: 7.5 }, 2: { r: 1.0, vy: 4.2 }, 3: { r: 0.3, vy: 5 } };
+const HAIL = 1, POT = 2, COIN = 3, KITTEN = 4, KINDS = { 1: { r: 0.22, vy: 7.5 }, 2: { r: 1.0, vy: 4.2 }, 3: { r: 0.3, vy: 5 }, 4: { r: 0.45, vy: 2.7 } };
+const KITTEN_POINTS = 15, SWAY = 0.9, SWAY_T = 150;          // a kitten on a balloon drifts down slowly, swaying this far (columns) either way in this many frames
+const DRIZZLE_TO = 0.28, STORM_TO = 0.78;                    // the weather turns at these parts of the run: drizzle, storm, rainbow
+const PUSH = 1.3, RAMP = 18, GUST = 130, WARN = 60;          // a gust pushes the umbrella this many columns off your finger; it takes RAMP frames to build, blows for GUST frames and shows WARN frames ahead
 const CODE = { SHIELD: 2, MOVE: 10 };
 const COURSE_FRAMES = 5400;                                  // 90 s: longer than any race
 
@@ -53,15 +56,28 @@ function makeCourse(seed) {
       t += 50;
     }
   }
+  /* kittens and gusts have their own dice, so the rest of the schedule does not depend on them */
+  const r2 = mulberry32(seed ^ 0x71C4A7), gusts = [];
+  for (let q = 420 + Math.floor(r2() * 300); q < COURSE_FRAMES; q += 960 + Math.floor(r2() * 480)) add(q, KITTEN, 1.4 + r2() * 4.2, 1);
+  for (let q = 300 + Math.floor(r2() * 240); q < COURSE_FRAMES; q += GUST + 200 + Math.floor(r2() * 220)) gusts.push({ a: q, b: q + GUST, dir: r2() < 0.5 ? -1 : 1 });
   sp.sort((a, b) => a.f - b.f);
-  const course = { seed, spawns: sp };
+  const course = { seed, spawns: sp, gusts };
   if (cache.size > 40) cache.clear();
   cache.set(seed, course); return course;
 }
 
+/* ---------------- the weather ---------------- */
+/* 0 drizzle, 1 storm (gusts), 2 rainbow (no more pots; hail turns to coins). It depends only on the frame and the length of the race. */
+const weatherAt = (f, len) => (f < len * DRIZZLE_TO ? 0 : f < len * STORM_TO ? 1 : 2);
+const gustAt = (c, f, len, ahead) => { const l = c.gusts || []; for (let i = 0; i < l.length; i++) { const q = l[i]; if (f + ahead >= q.a && f < q.b && weatherAt(q.a, len) === 1 && weatherAt(q.b, len) === 1) return q; } return null; };
+/* how far (columns, right is positive) the wind holds the umbrella off the position you chose, at frame f */
+function windAt(c, f, len) { const q = gustAt(c, f, len, 0); return q ? q.dir * PUSH * Math.min(1, (f - q.a) / RAMP, (q.b - f) / RAMP) : 0; }
+/* the gust that is about to start: { dir, in: frames until it blows }, or null */
+function warnAt(c, f, len) { const q = gustAt(c, f, len, WARN); return q && f < q.a ? { dir: q.dir, in: q.a - f } : null; }
+
 /* ---------------- the run ---------------- */
 function startRun(frames) {
-  return { f: 0, u: 3.5, tgt: 12, sh: 0, cd: 0, inv: 0, lives: LIVES, coins: 0, hits: 0, blocked: 0, si: 0, objs: [], max: frames, end: 0 };   // end: 0 running, 1 time is up, 2 out of raincoats
+  return { f: 0, u: 3.5, tgt: 12, sh: 0, cd: 0, inv: 0, lives: LIVES, coins: 0, hits: 0, blocked: 0, cats: 0, len: frames, si: 0, objs: [], max: frames, end: 0 };   // end: 0 running, 1 time is up, 2 out of raincoats
 }
 function press(r, code) {
   if (r.end) return;
@@ -73,16 +89,20 @@ function tick(r, c) {
   if (r.end) return r;
   r.f++;
   const sp = c.spawns;
-  while (r.si < sp.length && sp[r.si].f <= r.f) { const s = sp[r.si++]; r.objs.push({ k: s.k, x: s.x, y: -KINDS[s.k].r, vy: s.vy }); }
-  const d = posX(r.tgt) - r.u; r.u = d > SPD ? r.u + SPD : d < -SPD ? r.u - SPD : posX(r.tgt);
+  while (r.si < sp.length && sp[r.si].f <= r.f) { const s = sp[r.si++]; let k = s.k;
+    if (weatherAt(r.f, r.len) === 2) { if (k === POT || (k === HAIL && r.si % 2)) continue; if (k === HAIL) k = COIN; }        // under the rainbow the hail turns to coins
+    const o = { k, x: s.x, y: -KINDS[k].r, vy: k === COIN ? KINDS[COIN].vy : s.vy }; if (k === KITTEN) { o.x0 = s.x; o.t = 0; } r.objs.push(o); }
+  const aim = Math.max(X0, Math.min(X0 + (POSITIONS - 1) * XSTEP, posX(r.tgt) + windAt(c, r.f, r.len)));
+  const d = aim - r.u; r.u = d > SPD ? r.u + SPD : d < -SPD ? r.u - SPD : aim;
   if (r.sh > 0) r.sh--; if (r.cd > 0) r.cd--; if (r.inv > 0) r.inv--;
   let w = 0;
   for (let i = 0; i < r.objs.length; i++) {
     const o = r.objs[i], rad = KINDS[o.k].r; o.y += o.vy * DT;
+    if (o.k === KITTEN) { o.t++; const q = o.t % SWAY_T / SWAY_T; o.x = o.x0 + SWAY * (q < 0.25 ? q * 4 : q < 0.75 ? 2 - q * 4 : q * 4 - 4); }
     if (o.y - rad > UY + BAND + 0.5) continue;                                          // fell past the ledge: gone
     if (o.y + rad >= UY && o.y - rad <= UY + BAND) {                                    // in the umbrella's band
       const dx = o.x - r.u;
-      if (o.k === COIN) { if (dx <= (r.sh > 0 ? CATCH_HW : HW) + rad && dx >= -((r.sh > 0 ? CATCH_HW : HW) + rad)) { r.coins++; continue; } }
+      if (o.k === COIN || o.k === KITTEN) { if (dx <= (r.sh > 0 ? CATCH_HW : HW) + rad && dx >= -((r.sh > 0 ? CATCH_HW : HW) + rad)) { if (o.k === COIN) r.coins++; else r.cats++; continue; } }
       else if (dx <= HW + rad && dx >= -(HW + rad)) {
         if (r.sh > 0) { r.blocked++; continue; }                                        // the open umbrella blocks it
         if (r.inv === 0) { r.lives--; r.hits++; r.inv = INV; if (r.lives <= 0) r.end = 2; }
@@ -96,7 +116,7 @@ function tick(r, c) {
   return r;
 }
 function step(r, c, code) { if (code) press(r, code); return tick(r, c); }
-const score = r => Math.floor(r.f / FPS) + r.coins * COIN_POINTS + (r.end === 1 ? r.lives * LIFE_BONUS : 0);
+const score = r => Math.floor(r.f / FPS) + r.coins * COIN_POINTS + (r.cats || 0) * KITTEN_POINTS + (r.end === 1 ? r.lives * LIFE_BONUS : 0);
 
 /* Replay a list of [frame, code] pairs from the run's current frame up to frame `upTo` (or until the run ends). log is sorted by frame;
    pairs before r.f are ignored (already applied). Mutates r. Returns r. */
@@ -122,9 +142,9 @@ const cloneRun = r => Object.assign({}, r, { objs: r.objs.map(o => Object.assign
 function lookAhead(r, c, k, shield, frames, delay) {
   const t = cloneRun(r); t.si = c.spawns.length; t.max = 1e9;                     // nothing new will appear: the bot cannot know what is coming from above the screen
   if (shield) press(t, CODE.SHIELD);
-  const l0 = r.lives, c0 = r.coins; if (!delay) t.tgt = k;
+  const l0 = r.lives, c0 = r.coins, k0 = r.cats; if (!delay) t.tgt = k;
   for (let i = 0; i < frames && !t.end; i++) { if (delay && i === delay) t.tgt = k; tick(t, c); }
-  return (l0 - t.lives) * 100 - (t.coins - c0) * 3 + Math.abs(posX(k) - r.u) * 0.05;
+  return (l0 - t.lives) * 100 - (t.coins - c0) * 3 - (t.cats - k0) * KITTEN_POINTS + Math.abs(posX(k) - r.u) * 0.05;
 }
 function decide(r, c, level, mem, rng) {
   const L = LEVELS[level] || LEVELS.medium;
@@ -153,7 +173,7 @@ function botRun(c, level, rng, frames, from) {
   return { log, run: r };
 }
 
-const api = { FPS, DT, COLS, POSITIONS, SPD, UY, HW, CATCH_HW, SHIELD, COOLDOWN, INV, LIVES, COIN_POINTS, LIFE_BONUS, KINDS, CODE, COURSE_FRAMES, posX, makeCourse, startRun, press, tick, step, advance, score, decide, botRun, lookAhead, LEVELS, mulberry32 };
+const api = { FPS, DT, COLS, POSITIONS, SPD, UY, HW, CATCH_HW, SHIELD, COOLDOWN, INV, LIVES, COIN_POINTS, LIFE_BONUS, KITTEN_POINTS, PUSH, WARN, KINDS, CODE, COURSE_FRAMES, posX, makeCourse, weatherAt, windAt, warnAt, startRun, press, tick, step, advance, score, decide, botRun, lookAhead, LEVELS, mulberry32 };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 root.BrollySim = api;
 })(typeof window !== "undefined" ? window : globalThis);

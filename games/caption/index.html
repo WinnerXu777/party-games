@@ -566,6 +566,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__captionNoEngine=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -580,6 +582,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p) prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("caption", { prefs: [prefs, KIT.P], effects: ["cheer"] });
   if (prefs.reducedMotion) document.body.classList.add("reduced-motion");
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
@@ -648,12 +651,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
   const sfx = {
     pop() { beep(520, 0.08, "triangle", 0.16, 0); beep(780, 0.08, "triangle", 0.12, 0.05); },
     answerIn() { beep(440, 0.09, "sine", 0.14, 0); beep(660, 0.12, "sine", 0.14, 0.07); },
-    drumroll() { for (let i = 0; i < 5; i++) beep(160 + i * 25, 0.05, "triangle", 0.1, i * 0.06); },
-    winnerPow() {
-      beep(330, 0.1, "sawtooth", 0.16, 0);
-      beep(523.25, 0.14, "square", 0.15, 0.08);
-      beep(784, 0.28, "square", 0.16, 0.16);
-    },
+    drumroll: () => PGMusic.sfx.drumroll(.6),
+    winnerPow: () => PGMusic.sfx.cheer(.9),
     nextWhoosh() { beep(320, 0.12, "sine", 0.1, 0); beep(480, 0.1, "sine", 0.08, 0.06); },
     thwip() { KIT.noise(.18, .12, 900, 0, "bandpass", 3800); beep(880, 0.06, "triangle", 0.1, 0.12); }
   };
@@ -799,21 +798,11 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       </div>
 
       <div class="panel">
-        <h2>Players (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">3 to 10 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="num-badge">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Players</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="panel blue">
+      <div class="panel blue" data-sheet>
         <h2>Match Rules</h2>
         <label class="small" for="optTarget" style="display:block;font-weight:900;margin-bottom:4px">First to Score</label>
         <select id="optTarget">
@@ -822,7 +811,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <option value="7" ${options.targetScore === 7 ? "selected" : ""}>7 Points (Epic)</option>
         </select>
         <div class="small" style="font-weight:900;margin-top:12px">Prompt Packs</div>
-        <div class="pack-chips">
+        <div class="pack-chips" data-sum-chips="packs">
           ${allPacks.map(pk => `<button type="button" class="pack-chip ${options.packs.includes(pk) ? "on" : ""}" data-pack="${pk}">${pk[0].toUpperCase() + pk.slice(1)}</button>`).join("")}
         </div>
       </div>
@@ -833,11 +822,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
            <p class="small center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — click through all 5 contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
     $app.querySelectorAll("[data-pack]").forEach(b => {
       b.onclick = () => {
@@ -868,7 +853,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     $app.innerHTML = `
       <div class="panel gate">
         <svg class="splash-burst" viewBox="0 0 340 130" role="img" aria-label="${esc(title)}"><polygon points="170,4 196,30 238,10 240,40 300,26 284,58 336,66 290,84 320,114 264,104 252,128 214,108 170,126 126,108 88,128 76,104 20,114 50,84 4,66 56,58 40,26 100,40 102,10 144,30" fill="#E5383B" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/><text x="170" y="78" text-anchor="middle" font-size="${title.length > 18 ? 28 : 34}" fill="#FFD93D" stroke="#1A1A1A" stroke-width="1.4">${esc(title.toUpperCase())}!</text></svg>
-        <div class="gate-who">${esc(who)}</div>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><div class="gate-who">${esc(who)}</div>
         <p style="margin:0 0 18px">${esc(subtitle)}</p>
         <button class="full sec" id="btnUnlock">I'm ${esc(who)} — Show Screen</button>
       </div>`;
@@ -901,7 +886,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       $app.innerHTML = `
         <div class="panel center">
           <div class="small" style="font-weight:900;text-transform:uppercase;color:var(--sec)">This Round's Judge</div>
-          <h2 style="font-size:34px;margin:2px 0 8px">${esc(pname(judgeIdx))}</h2>
+          <h2 style="font-size:34px;margin:2px 0 8px"><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</h2>
           <p class="small muted" style="margin:0">Read the prompt out loud to the whole table!</p>
         </div>
         <div class="prompt-box">
@@ -911,7 +896,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         </div>
         ${isJudge
           ? `<button class="full" id="btnBeginWriting">${room ? "Start Writing Round" : "Pass Phone to Writers"}</button>`
-          : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong>${esc(pname(judgeIdx))}</strong> to start the round…</p></div>`}
+          : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</strong> to start the round…</p></div>`}
       `;
       const btn = document.getElementById("btnBeginWriting");
       if (btn) btn.onclick = () => {
@@ -941,7 +926,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             <p class="muted">${me === judgeIdx ? "Wait while everyone writes their funniest punchline…" : "Waiting for the other writers to finish…"}</p>
           </div>` : !allIn ? `
           <div class="panel">
-            <h2>${esc(pname(me))}'s Punchline</h2>
+            <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Punchline</h2>
             <textarea id="ansInput" maxlength="${maxLen}" placeholder="Write your funniest caption here..."></textarea>
             <div class="char-row">
               <span class="small muted">Keep it snappy &amp; secret!</span>
@@ -958,8 +943,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <h2 style="font-size:20px">Submission Status</h2>
           <div class="wait-grid">
             ${scores.map((_, i) => {
-              if (i === judgeIdx) return `<span class="wait-chip judge">★ ${esc(pname(i))} (Judge)</span>`;
-              return `<span class="wait-chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+              if (i === judgeIdx) return `<span class="wait-chip judge">★ <pg-face i="${i}"></pg-face>${esc(pname(i))} (Judge)</span>`;
+              return `<span class="wait-chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
             }).join("")}
           </div>
         </div>`;
@@ -1051,7 +1036,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <div class="cover-mast"><h2>Caption Clash</h2><div class="cover-issue">ISSUE<br>#1</div></div>
           <div class="cover-art">
             <span class="champ-tag">CHAMPION!</span>
-            <div class="champ-name">${esc(pname(champ.i))}</div>
+            <div class="champ-name"><pg-face i="${champ.i}"></pg-face>${esc(pname(champ.i))}</div>
             <div class="small" style="color:#fff;font-weight:900;text-shadow:1px 1px 0 #1A1A1A">${champ.s} point${champ.s === 1 ? "" : "s"} of pure comedy</div>
             ${winAns ? `<div class="winner-quote">Last laugh: “${esc(winAns.text)}”<br><span class="small muted">by ${esc(winAuthor)}</span></div>` : ""}
           </div>
@@ -1061,7 +1046,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <h2>Final Scoreboard</h2>
           ${ranked.map((r, idx) => `
             <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
-              <span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span><strong>#${idx + 1}</strong> <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span>
               <span class="score-pts">${r.s}</span>
             </div>`).join("")}
         </div>
@@ -1078,7 +1063,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <h2>${isOver ? "Final Scoreboard" : "Scoreboard"}</h2>
           ${ranked.map((r, idx) => `
             <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
-              <span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span><strong>#${idx + 1}</strong> <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span>
               <span class="score-pts">${r.s}</span>
             </div>`).join("")}
         </div>
@@ -1087,7 +1072,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           ? (room ? "" : `<button class="full sec" id="btnNext">Play Again!</button>`)
           : (isJudge
               ? `<button class="full sec" id="btnNext">Next Round →</button>`
-              : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong>${esc(pname(judgeIdx))}</strong> to start the next round…</p></div>`)}
+              : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</strong> to start the next round…</p></div>`)}
       `;
 
       const ck = v.phase + ":" + (v.round || 0) + ":" + v.pick;
@@ -1108,7 +1093,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["writing"], reveal: ["roundResult"] });
     const key = !v ? "setup" : v.phase + ":" + (gateFor != null ? "gate" + gateFor : "") + ":" + (v.phase === "writing" ? activeWriter : "") + (v.round || "");
     if (!v) renderSetup();
     else renderView(v);
@@ -1130,6 +1115,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
   document.querySelectorAll(".sheet-backdrop").forEach(el => {
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
@@ -1184,5 +1170,6 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

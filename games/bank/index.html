@@ -414,6 +414,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -430,6 +432,7 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
+  PGMusic.join("bank", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -452,7 +455,7 @@
     bust() { KIT.noise(.18, .35, 5000, 0, "highpass", 1200); KIT.tone(170, .45, "sawtooth", .08, .02, 60); KIT.tone(120, .5, "sawtooth", .06, .16, 45); },
     drain(ms) { const n = Math.min(12, Math.round(ms / 60)); for (let i = 0; i < n; i++) KIT.tone(900 - i * 50, .03, "square", .02, i * .06); },
     hot() { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .12, "triangle", .06, i * .06)); },
-    win() { KIT.noise(.9, .18, 600, 0, "lowpass", 90); [392, 523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .28, "triangle", .08, .5 + i * .11)); }
+    win: () => { KIT.noise(.9, .18, 600, 0, "lowpass", 90); PGMusic.after(.5, "win"); }
   };
 
   let game = null;
@@ -607,16 +610,8 @@
         <p>Roll six brass dice, lock scoring combinations, and bank your haul before a bust wipes the tray.</p>
       </div>
       <div class="panel">
-        <div class="panel-head"><h2>Players (${names.length})</h2></div>
-        <div class="stepper">
-          <button class="btn-ghost" id="decP" aria-label="Remove player" ${names.length <= 2 ? "disabled" : ""}>−</button>
-          <b>${names.length}</b>
-          <button class="btn-ghost" id="incP" aria-label="Add player" ${names.length >= 6 ? "disabled" : ""}>+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <div class="panel-head"><h2>Players</h2></div>
+        <div data-crew></div>
       </div>
       <div class="panel">
         <div class="panel-head"><h2>Target Vault</h2></div>
@@ -628,11 +623,7 @@
       ${ENG() ? "" : `<div class="panel"><div class="panel-head"><h2>Preview</h2></div><button class="btn-ghost full" id="btnPreview">Preview fixtures</button></div>`}
       <button class="btn-primary full" id="btnStart">Open the Vault</button>
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 6) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 6, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     $app.querySelectorAll("[data-target]").forEach(b => b.onclick = () => {
       options.target = +b.dataset.target;
       $app.querySelectorAll("[data-target]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -719,6 +710,7 @@
   function renderView(v, events) {
     events = events || [];
     const has = t => events.find(e => e.type === t);
+    PGMusic.at(v, { tense: v.finalRound });
     const E = ENG();
     const pNames = v.names || names;
     const isMyTurn = fixtureMode || !inRoom() || v.turn === v.me;
@@ -780,7 +772,7 @@
           ${pNames.map((nm, i) => {
             const pct = Math.min(100, Math.round(((scoresFrom[i] || 0) / v.target) * 100));
             return `<div class="score-card ${i === v.turn ? "active" : ""}" data-card="${i}">
-              <span class="sc-name">${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
+              <span class="sc-name"><pg-face i="${i}"></pg-face>${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
               ${counterHtml(scoresFrom[i] || 0, "ctr-" + i)}
               <div class="sc-bar" role="img" aria-label="${pct}% of target"><div class="sc-fill" style="width:${pct}%"></div></div>
             </div>`;
@@ -790,7 +782,7 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h2>${esc(activeName)}'s Turn</h2>
+          <h2><pg-face i="${v.turn}"></pg-face>${esc(activeName)}'s Turn</h2>
           <span class="small mono" style="color:var(--brass);white-space:nowrap">${v.diceLeft} ${v.diceLeft === 1 ? "die" : "dice"} ready</span>
         </div>
 
@@ -983,7 +975,7 @@
     if (fixtureMode && fixtureData) { renderView(fixtureData, events); return; }
     if (!game) {
       if (lastScreen !== "setup") { lastScreen = "setup"; KIT.enter($app); }
-      renderSetup(); return;
+      PGMusic.at(null); renderSetup(); return;
     }
     const v = inRoom() ? game.view() : game.view(null);
     if (v.phase === "over" && lastScreen !== "over") { lastScreen = "over"; KIT.enter($app); }
@@ -1010,6 +1002,7 @@
     el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); });
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(s => s.classList.remove("open")); });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; savePrefs(); syncPrefs(); syncLabels(); if (prefs.sound) sfx.lock(); };
   document.getElementById("toggleVibe").onclick = () => { prefs.vibrate = prefs.vibrate === false; savePrefs(); syncPrefs(); syncLabels(); KIT.buzz(14); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; savePrefs(); syncPrefs(); syncLabels(); };

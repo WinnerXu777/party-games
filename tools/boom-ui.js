@@ -5,13 +5,13 @@
    Checks: no sideways scroll, every button, link and slider at least 44 px, an aim in Volley mode is secret from the other phone until the shells fly,
    and every game reaches the results. Pages run animations at ?speed=8. Screenshots go to the OS temp folder.
    The server allows 120 requests a minute per address, so leave a pause between runs. */
-const { chromium } = require('playwright'), assert = require('assert');
+const { chromium } = require('playwright'), assert = require('assert'), { people, seats } = require('./lib/players.js');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), sleep = ms => new Promise(r => setTimeout(r, ms));
 const post = async (path, body) => { const r = await fetch(B + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(path + ' ' + r.status + ' ' + JSON.stringify(j)); return j; };
 (async () => {
   const br = await chromium.launch(), errs = [];
   const mk = async (name, extra) => {
-    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage();
+    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage(); await people(ctx, ['Ann', 'Bo']);
     p.on('pageerror', e => errs.push(name + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && !/status of|fonts|ERR_|favicon|png|404/.test(m.text())) errs.push(name + ': ' + m.text()); });
     if (extra) await extra(ctx, p); return p;
   };
@@ -23,13 +23,13 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
   for (const mode of ['turns', 'volley']) {
     const p = await mk('pass-' + mode), n = mode === 'turns' ? 3 : 2;
     await p.goto(B + '/games/boomhill/?speed=8'); await noSide(p, 'setup'); await bigTargets(p, 'setup');
-    await p.click('#segN button[data-n="' + n + '"]'); await p.click('#segM button[data-m="' + mode + '"]'); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
+    await seats(p, n); await p.click('#segM button[data-m="' + mode + '"]'); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
     let shots = 0, shot = false;
     for (let guard = 0; guard < 400; guard++) {
       if (await p.locator('#results:not([hidden])').count()) break;
       if (await p.locator('#gate:not([hidden])').count()) {
         await p.click('#btnGo'); await p.waitForSelector('#ctlAim:not([hidden])');
-        if (!shot) { shot = true; await noSide(p, 'aim'); await bigTargets(p, 'aim'); await p.keyboard.press('ArrowRight'); await p.screenshot({ path: SP + '/boom_' + mode + '_aim.png' }); }
+        if (!shot) { shot = true; await noSide(p, 'aim'); await bigTargets(p, 'aim'); await p.keyboard.press('ArrowRight'); assert.strictEqual(await p.locator('#segW button').count(), 5); { const x0 = await p.evaluate(() => __boom.sel.drive), b = await p.locator('#drR').boundingBox(); await p.mouse.move(b.x + 20, b.y + 20); await p.mouse.down(); await sleep(260); await p.mouse.up(); const l = await p.evaluate(() => __boom.sel.drive); if (l === x0) { await p.locator('#drL').dispatchEvent('pointerdown'); await p.locator('#drL').dispatchEvent('pointerup'); } assert(await p.evaluate(() => __boom.sel.drive) !== x0, 'the tank can drive'); } await p.setViewportSize({ width: 360, height: 740 }); await sleep(150); await noSide(p, 'aim at 360'); await bigTargets(p, 'aim at 360'); await p.setViewportSize({ width: 390, height: 844 }); await p.screenshot({ path: SP + '/boom_' + mode + '_aim.png' }); }
         await aimAndFire(p, shots++);
         if (shots === 2 && mode === 'turns') { await p.waitForFunction(() => __boom.animating, null, { timeout: 4000 }); await p.screenshot({ path: SP + '/boom_flight.png' }); }
       } else await sleep(100);

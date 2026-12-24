@@ -9,14 +9,15 @@ Three laps round an icy night circuit in a car that drives itself: you only stee
 
 ## Rules (what the engine and the simulation implement)
 
-- The track is one of four hand-made loops (mirrored half the time) of 600 units, made from a seed the server picks when the race starts. Everybody drives the same track and starts side by side on the line, in a lane picked by seat. There are no collisions: a car can drive through another, so nobody can block anybody and the race is the same for every phone.
-- The car accelerates by itself to a top speed of about 47 units a second. The road is 18 units wide. Off the road the car is slowed hard. Farther than 28 units from the road it is put back on the road, facing the right way, and sits still for three quarters of a second.
+- The track is one of eight hand-made loops (mirrored half the time) of 600 to 700 units, in four places (harbour, forest, city, glacier; two loops each, one of them a figure of eight and one a hairpin mountain road), made from a seed the server picks when the race starts. Everybody drives the same track and starts side by side on the line, in a lane picked by seat. There are no collisions: a car can drive through another, so nobody can block anybody and the race is the same for every phone.
+- The car accelerates by itself to a top speed of about 47 units a second. The road is 14 to 24 units wide and changes along the lap. Off the road the car is slowed hard. Farther than 28 units from the road it is put back on the road, facing the right way, and sits still for three quarters of a second.
 - Steering sets how fast the heading turns (a level from -10 to 10). Only the heading turns at once: the car's speed keeps its old direction and the tyres remove only a sixth of the sideways slide every frame (a normal car removes about half), so it drifts through every corner.
+- **On the road** (the seed decides which pads and patches are there and on which side): **boost pads** double the thrust for 0.6 seconds; **ramps** throw a car that is fast enough into the air for about half a second, where it cannot steer off its line; **packed snow** makes the tyres grip four times as hard. Two loops have a **shortcut**, a 7 unit wide track that joins the road again further on: it counts as part-way between its two ends.
 - **Handbrake** (hold): the tyres almost let go and the engine eases off, but the car turns half as fast again, so it swings round in a hairpin.
 - **Twist** (the default; the host can switch it off or make it permanent): the seed also schedules two or three "flips", each between 5 and 8 seconds long, the first after 7 to 12 seconds, at least 7 seconds apart. While a flip is on every steering level is multiplied by -1. A yellow warning counts down for the 2 seconds before each flip. `twist: "backwards"` reverses the whole race, `"off"` never.
 - Three laps end the run. Score = distance driven (units) + for a finisher 2000 + one point for every frame left of the race limit (so the faster finisher always scores more). Someone who did not finish scores their distance. Equal scores share a place.
 - Race limit (host's choice 60, 90 or 120 seconds; the engine allows 10 to 150). A hard computer finishes in about 41 seconds, a person typically 60 to 90.
-- Pass-the-phone: each driver takes a turn on the same track and the scores are compared at the end. Room: everyone races together; a countdown ends at the same instant on every phone and the other cars drift across your screen as ghosts placed from their last verified position.
+- Pass-the-phone: each driver takes a turn on the same track and the scores are compared at the end. The best run so far drives along as a ghost (its input log is replayed beside you), and "Same track" on the last screen races it again. Room: everyone races together; a countdown ends at the same instant on every phone and the other cars drift across your screen as ghosts placed from their last verified position.
 
 ## Theme: Neon night on ice
 
@@ -72,6 +73,10 @@ Actions: `{type:'ready'}`; `{type:'tick', from, upTo, log}` where `log` is a lis
 Events: `started`, `progress {seat}`, `finished {seat, score, dnf}`, `over`.
 
 Hidden information: none, except that the seed is withheld until the race is on.
+
+## Files
+
+`sim.js` (the run, shared with the server), `engine.js`, `places.js` (the ground, the road and the scenery of the four places), `look.js` (sound, settings, car art), `index.html`.
 
 ## Art
 

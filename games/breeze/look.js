@@ -64,76 +64,28 @@ const KIT = (() => {
   return { settings, GEAR, P, load, save, reduced, buzz, audio, tone, noise, clamp, ease, tween, countUp, seeded, shade, burst, enter };
 })();
 
-/* ---- Bullseye Breeze: the lawn, the straw target, arrows and the reveal. Shares the page's globals (scene, sel, ctx, W, H, S, CX, CY, px, py, COLORS). ---- */
+/* ---- Bullseye Breeze: the sounds, the arrows and name flags, and the painting order. The meadow, the targets and the bow are in range.js.
+   Shares the page's globals (scene, cam, sel, ctx, W, H, S, px, py, hue). ---- */
 const sfx = {
-  twang: () => { KIT.tone(196, .35, "sawtooth", .05, 0, 150); KIT.tone(392, .12, "triangle", .05); },
-  whoosh: () => KIT.noise(.45, .12, 3000, 0, "bandpass", 600),
-  thunk: d => { KIT.tone(150, .12, "sine", .18, d, 70); KIT.noise(.06, .12, 1500, d); },
-  ooh: () => { [392, 494, 587].forEach((f, i) => KIT.tone(f, .7, "sine", .04, .05 + i * .02)); KIT.tone(784, .4, "triangle", .05, .1); },
-  tick: () => KIT.tone(880, .03, "square", .025),
-  fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .26, "triangle", .07, i * .12)); }
+  creak: () => { KIT.noise(.5, .05, 500, 0, "bandpass", 1400); [0, .12, .22, .3].forEach((d, i) => KIT.tone(150 + i * 26, .05, "sawtooth", .018, d)); },
+  breathIn: v => KIT.noise(.9, .022 * v, 700, 0, "bandpass", 1700), breathOut: v => KIT.noise(.9, .026 * v, 1300, 0, "bandpass", 420),
+  still: () => KIT.tone(988, .09, "sine", .028),
+  heart: () => PGMusic.sfx.heartbeat(),
+  twang: () => PGMusic.sfx.arrow(),
+  whoosh: () => {},                                          // part of the arrow sound
+  thunk: (d, close) => PGMusic.after(d || 0, "thud", close == null ? .5 : close),
+  pop: d => { KIT.noise(.07, .2, 2400, d, "highpass", 900); KIT.tone(620, .08, "square", .04, d, 180); },
+  crunch: d => { KIT.noise(.12, .16, 2100, d, "bandpass", 700); KIT.tone(300, .06, "triangle", .08, d, 160); },
+  grass: d => KIT.noise(.12, .06, 1800, d, "bandpass", 500),
+  ooh: () => PGMusic.sfx.ooh(),
+  gust: w => KIT.noise(2.4, .006 + .005 * w, 260 + 60 * w, 0, "bandpass", 180 + 30 * w),
+  bird: () => { const f = 2100 + Math.random() * 700; [0, .11, .2].forEach((d, i) => KIT.tone(f + i * 160, .07, "sine", .012, d, f - 200)); },
+  fanfare: () => PGMusic.sfx.win()
 };
-const RING_R = [44, 32, 22, 14, 8, 4], RING_PTS = [1, 2, 4, 6, 8, 10];
-let backCv = null, backKey = "";
-function buildBack() {
-  const dpr = Math.min(3, devicePixelRatio || 1), key = W + "x" + H + "@" + dpr + ":" + S; if (key === backKey) return; backKey = key;
-  backCv = document.createElement("canvas"); backCv.width = Math.round(W * dpr); backCv.height = Math.round(H * dpr);
-  const b = backCv.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); const R = KIT.seeded(9);
-  // lawn: soft mowing stripes and grass noise
-  const lg = b.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, "#BFE39A"); lg.addColorStop(1, "#86C25E"); b.fillStyle = lg; b.fillRect(0, 0, W, H);
-  for (let x = -W; x < W * 2; x += 46) { b.fillStyle = "rgba(255,255,255,.07)"; b.beginPath(); b.moveTo(x, 0); b.lineTo(x + 23, 0); b.lineTo(x + 23 + H * .35, H); b.lineTo(x + H * .35, H); b.fill(); }
-  for (let i = 0; i < W * H / 90; i++) { b.fillStyle = R() < .5 ? "rgba(40,90,30,.14)" : "rgba(255,255,220,.12)"; b.fillRect(R() * W, R() * H, 1, 2); }
-  // hedge at the top
-  b.fillStyle = "#2F6B34"; b.fillRect(0, 0, W, 30);
-  for (let x = -8; x < W + 10; x += 13) { const r = 11 + R() * 5; b.fillStyle = "rgba(15,50,20,.35)"; b.beginPath(); b.arc(x + 2, 30 + 3, r, 0, 7); b.fill(); b.fillStyle = "#3C8A3E"; b.beginPath(); b.arc(x, 28, r, 0, 7); b.fill(); b.fillStyle = "rgba(170,225,120,.45)"; b.beginPath(); b.arc(x - 3, 24, r * .45, 0, 7); b.fill(); }
-  // daisies
-  for (let i = 0; i < 16; i++) { const x = R() * W, y = 50 + R() * (H - 60); if (Math.hypot(x - CX, y - CY) < 50 * S) continue; daisy(b, x, y, 2.4 + R() * 1.2); }
-  // easel legs (behind the target) and its shadow on the grass
-  b.fillStyle = "rgba(30,60,20,.25)"; b.beginPath(); b.ellipse(CX + 14, CY + 50 * S, 48 * S, 7 * S, 0, 0, 7); b.fill();
-  const leg = (x0, y0, x1, y1, w, c) => { b.strokeStyle = c; b.lineWidth = w; b.lineCap = "round"; b.beginPath(); b.moveTo(x0, y0); b.lineTo(x1, y1); b.stroke(); };
-  leg(CX, CY - 20 * S, CX + 6 * S, CY + 56 * S, 7, "#7A5230");
-  leg(CX - 26 * S, CY + 10 * S, CX - 40 * S, CY + 54 * S, 9, "#8E6238"); leg(CX + 26 * S, CY + 10 * S, CX + 40 * S, CY + 54 * S, 9, "#8E6238");
-  leg(CX - 26 * S, CY + 10 * S, CX - 40 * S, CY + 54 * S, 2.5, "rgba(255,220,170,.35)");
-  // target: shadow, straw boss, bevelled rings, numbers
-  b.fillStyle = "rgba(20,40,15,.3)"; b.beginPath(); b.arc(CX + 6, CY + 8, 46 * S, 0, 7); b.fill();
-  const sg = b.createRadialGradient(CX - 14 * S, CY - 16 * S, 4, CX, CY, 47 * S); sg.addColorStop(0, "#EBCF86"); sg.addColorStop(1, "#B98E45"); b.fillStyle = sg; b.beginPath(); b.arc(CX, CY, 47 * S, 0, 7); b.fill();
-  b.strokeStyle = "rgba(110,75,25,.35)"; b.lineWidth = 1; for (let r = 45; r < 47.5; r += .8) { b.beginPath(); b.arc(CX, CY, r * S, 0, 7); b.stroke(); }
-  const cols = ["#F7F1DE", "#E8573E", "#F7F1DE", "#2F9E5A", "#F7F1DE", "#FFC93C"];
-  RING_R.forEach((r, i) => {
-    const g = b.createRadialGradient(CX - r * .4 * S, CY - r * .45 * S, 1, CX, CY, r * S); g.addColorStop(0, KIT.shade(cols[i], .18)); g.addColorStop(1, KIT.shade(cols[i], -.08));
-    b.fillStyle = g; b.beginPath(); b.arc(CX, CY, r * S, 0, 7); b.fill();
-    b.strokeStyle = "rgba(255,255,255,.55)"; b.lineWidth = 1.4; b.beginPath(); b.arc(CX, CY, r * S - 1, Math.PI * .95, Math.PI * 1.65); b.stroke();
-    b.strokeStyle = "rgba(60,40,20,.35)"; b.lineWidth = 1.2; b.beginPath(); b.arc(CX, CY, r * S, 0, 7); b.stroke();
-  });
-  // woven texture over the face
-  b.save(); b.beginPath(); b.arc(CX, CY, 44 * S, 0, 7); b.clip();
-  b.strokeStyle = "rgba(90,60,20,.07)"; b.lineWidth = 1; for (let r = 1; r < 44; r += 1.1) { b.beginPath(); b.arc(CX, CY, r * S, 0, 7); b.stroke(); }
-  for (let i = 0; i < 1400; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * 44 * S; b.fillStyle = R() < .5 ? "rgba(80,50,15,.1)" : "rgba(255,255,255,.12)"; b.fillRect(CX + Math.cos(a) * d, CY + Math.sin(a) * d, 1.4, 1); }
-  b.restore();
-  b.font = "700 " + Math.max(10, Math.round(3.4 * S)) + "px Mulish,sans-serif"; b.textAlign = "center"; b.textBaseline = "middle";
-  [[38, 1], [27, 2], [18, 4], [11, 6], [6, 8]].forEach(([r, n], i) => { b.fillStyle = i === 1 || i === 3 ? "rgba(255,255,255,.85)" : "rgba(59,42,26,.6)"; b.fillText(String(n), CX + r * S, CY); b.fillText(String(n), CX - r * S, CY); });
-}
+
 function daisy(b, x, y, r) {
   b.fillStyle = "#FFFFFF"; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; b.beginPath(); b.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .7, r * .38, a, 0, 7); b.fill(); }
   b.fillStyle = "#F6C431"; b.beginPath(); b.arc(x, y, r * .55, 0, 7); b.fill();
-}
-
-/* wind pennant at the top-left: direction from wx, tilt from wy, faster flutter in stronger wind */
-function drawPennant(now) {
-  const w = scene.wind; if (!w) return; const x0 = 46, top = 10, poleH = 46, s = Math.hypot(w.wx, w.wy);
-  ctx.save();
-  ctx.fillStyle = "rgba(255,250,235,.92)"; ctx.strokeStyle = "rgba(59,42,26,.25)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(8, 6, 172, 54, 14) : ctx.rect(8, 6, 172, 54); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = "#7A5230"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x0, top + 2); ctx.lineTo(x0, top + poleH); ctx.stroke();
-  const dir = w.wx === 0 && w.wy === 0 ? [0, 1] : [w.wx / (s || 1), w.wy / (s || 1)], len = 10 + Math.min(6, s) * 4, fl = KIT.reduced() ? 0 : Math.sin(now / (220 - Math.min(6, s) * 25));
-  const ox = x0 + 1, oy = top + 6, nx = -dir[1], ny = dir[0];
-  ctx.fillStyle = "#E8573E"; ctx.beginPath(); ctx.moveTo(ox, oy - 5);
-  ctx.quadraticCurveTo(ox + dir[0] * len * .5 + nx * fl * 3, oy + dir[1] * len * .5 + ny * fl * 3 - 2, ox + dir[0] * len, oy + dir[1] * len + fl * 2);
-  ctx.quadraticCurveTo(ox + dir[0] * len * .5 - nx * fl * 3, oy + dir[1] * len * .5 - ny * fl * 3 + 2, ox, oy + 5); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#3B2A1A"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.font = "15px 'Titan One',sans-serif"; ctx.fillText(s === 0 ? "Calm" : "Wind", 88, 22);
-  ctx.font = "700 12px Mulish,sans-serif"; ctx.fillText((w.wx ? Math.abs(w.wx) + (w.wx > 0 ? " right" : " left") : "") + (w.wx && w.wy ? " · " : "") + (w.wy ? Math.abs(w.wy) + (w.wy > 0 ? " down" : " up") : "") + (s ? "" : "no push"), 88, 38);
-  ctx.fillStyle = "rgba(59,42,26,.7)"; ctx.fillText("Range " + w.range + " m", 88, 52);
-  ctx.restore();
 }
 
 /* arrows stuck in the target; flags placed so labels do not overlap */
@@ -168,52 +120,42 @@ function drawFlags(list) {
   });
 }
 
+/* the whole picture, back to front */
 function paintScene(now) {
-  buildBack();
-  const sh = scene.shake && now - scene.shake.t < 160 && !KIT.reduced() ? Math.sin((now - scene.shake.t) / 12) * 2 : 0;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(backCv, sh * (devicePixelRatio > 1 ? Math.min(3, devicePixelRatio) : 1), 0); ctx.restore();
+  drawMeadow(now); const r = scene.round, T = targetNow();
+  if (r) { drawWindFlag(now, r); drawTarget(now, r, T); }
   // gold ring flash for a bullseye
   scene.flashes = scene.flashes.filter(f => now - f.t < 700);
-  scene.flashes.forEach(f => { const k = (now - f.t) / 700; ctx.strokeStyle = "rgba(255,201,60," + (1 - k) + ")"; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.arc(CX, CY, (4 + k * 18) * S, 0, 7); ctx.stroke(); });
-  // past arrows (this player's history) faint
-  for (const p of scene.past) { ctx.strokeStyle = "rgba(59,42,26,.3)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px(p.x), py(p.y)); ctx.lineTo(px(p.lx), py(p.ly)); ctx.stroke(); ctx.setLineDash([]); drawArrow(px(p.lx), py(p.ly), COLORS[p.seat % 8], 0, .75, .55); }
-  // aim markers during the reveal
+  scene.flashes.forEach(f => { const k = (now - f.t) / 700; ctx.strokeStyle = "rgba(255,201,60," + (1 - k) + ")"; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.arc(px(T.x + f.x), py(T.y + f.y), (4 + k * 18) * S, 0, 7); ctx.stroke(); });
+  // where everyone aimed, and how far the wind carried the arrow
   const aimFlags = [];
   for (const a of scene.aims) {
-    ctx.strokeStyle = COLORS[a.seat % 8]; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(px(a.x), py(a.y), 7, 0, 7);
-    if (a.line) { ctx.moveTo(px(a.x), py(a.y)); ctx.lineTo(px(a.lx), py(a.ly)); } ctx.stroke(); ctx.setLineDash([]);
-    if (a.label) aimFlags.push({ x: px(a.x), y: py(a.y), text: a.label, c: COLORS[a.seat % 8] });
+    const x = px(T.x + a.x), y = py(T.y + a.y); ctx.strokeStyle = hue(a.seat); ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(x, y, 7, 0, 7);
+    if (a.line) { ctx.moveTo(x, y); ctx.lineTo(px(T.x + a.lx), py(T.y + a.ly)); } ctx.stroke(); ctx.setLineDash([]);
+    if (a.label) aimFlags.push({ x, y, text: a.label, c: hue(a.seat) });
   }
   drawFlags(aimFlags);
-  // arrows in flight or stuck
+  // arrows in the air or stuck
   const flags = [];
   for (const m of scene.marks) {
-    const q = m.qt != null && !KIT.reduced() ? Math.sin((now - m.qt) / 22) * .07 * Math.max(0, 1 - (now - m.qt) / 300) : 0;
-    drawArrow(m.sx != null ? m.sx : px(m.x), m.sy != null ? m.sy : py(m.y), COLORS[m.seat % 8], q, m.sc || 1, 1);
-    if (m.label && !(m.lt && now < m.lt)) flags.push({ x: px(m.x), y: py(m.y), text: m.label, c: COLORS[m.seat % 8] });
+    const q = m.qt != null && !KIT.reduced() ? Math.sin((now - m.qt) / 22) * .07 * Math.max(0, 1 - (now - m.qt) / 300) : 0, x = m.sx != null ? m.sx : px(T.x + m.x), y = m.sy != null ? m.sy : py(T.y + m.y);
+    drawArrow(x, y, hue(m.seat), q, m.sc || 1, 1);
+    if (m.label && !(m.lt && now < m.lt)) flags.push({ x, y, text: m.label, c: hue(m.seat) });
   }
   drawFlags(flags);
   // score pops
   scene.pops = scene.pops.filter(p => now - p.t < 900);
-  scene.pops.forEach(p => { const k = (now - p.t) / 900, sc = KIT.reduced() ? 1 : k < .25 ? KIT.ease.back(k / .25) : 1; ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ctx.translate(p.x, p.y - (KIT.reduced() ? 0 : k * 22)); ctx.scale(sc, sc);
+  scene.pops.forEach(p => { const k = (now - p.t) / 900, sc = KIT.reduced() ? 1 : k < .25 ? KIT.ease.back(k / .25) : 1; ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ctx.translate(KIT.clamp(px(T.x + p.x), 24, W - 24), py(T.y + p.y) - 30 - (KIT.reduced() ? 0 : k * 22)); ctx.scale(sc, sc);
     ctx.font = "20px 'Titan One',sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.gold ? "#D48A00" : "#2F9E5A"; ctx.fillText(p.text, 0, 0); ctx.restore(); });
-  // the crosshair: sway ellipse, trail, cross
-  const c = scene.cross;
-  if (c) {
-    const A = (SHAKE[sel.style] || 3) * 1.25 * S;
-    if (!KIT.reduced() && !NOSHAKE) { ctx.fillStyle = "rgba(59,42,26,.08)"; ctx.strokeStyle = "rgba(59,42,26,.35)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(px(sel.bx), py(sel.by), A, A, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); }
-    scene.trail.push([c.x, c.y]); if (scene.trail.length > 26) scene.trail.shift();
-    for (let i = 1; i < scene.trail.length; i++) { ctx.strokeStyle = "rgba(59,42,26," + (i / scene.trail.length * .4).toFixed(3) + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px(scene.trail[i - 1][0]), py(scene.trail[i - 1][1])); ctx.lineTo(px(scene.trail[i][0]), py(scene.trail[i][1])); ctx.stroke(); }
-    const x = KIT.clamp(px(c.x), 14, W - 14), y = KIT.clamp(py(c.y), 14, H - 14), col = COLORS[c.seat % 8];
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.moveTo(x - 21, y); ctx.lineTo(x - 6, y); ctx.moveTo(x + 6, y); ctx.lineTo(x + 21, y); ctx.moveTo(x, y - 21); ctx.lineTo(x, y - 6); ctx.moveTo(x, y + 6); ctx.lineTo(x, y + 21); ctx.stroke();
-    ctx.strokeStyle = "#3B2A1A"; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill();
-  } else scene.trail = [];
-  drawPennant(now);
+  drawGrassFront(now); drawLoose(now); drawBow(now);
 }
 
-/* inline SVG: a small target with a player's best arrow, for the podium and the gate */
-function targetSvg(size, hit, color) {
-  const r = [44, 32, 22, 14, 8, 4], c = ["#F7F1DE", "#E8573E", "#F7F1DE", "#2F9E5A", "#F7F1DE", "#FFC93C"];
-  const arrow = hit ? `<g transform="translate(${50 + hit[0] * 50 / 46} ${50 + hit[1] * 50 / 46}) rotate(-32)"><line x1="0" y1="0" x2="24" y2="0" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/><path d="M16 0 L25 -6 L28 -5 L22 0 L28 5 L25 6 Z" fill="${color}"/></g>` : "";
-  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="52" cy="53" r="48" fill="rgba(20,40,15,.25)"/><circle cx="50" cy="50" r="49" fill="#C9A15A"/>${r.map((x, i) => `<circle cx="50" cy="50" r="${x * 50 / 46}" fill="${c[i]}" stroke="rgba(60,40,20,.35)"/>`).join("")}${arrow}</svg>`;
+/* inline SVG: a player's best arrow in what it hit, for the podium and the gate */
+function targetSvg(size, shot, color) {
+  const kind = shot ? shot.kind : "ring", arrow = (x, y) => shot ? `<g transform="translate(${x} ${y}) rotate(-32)"><line x1="0" y1="0" x2="24" y2="0" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/><path d="M16 0 L25 -6 L28 -5 L22 0 L28 5 L25 6 Z" fill="${color}"/></g>` : "";
+  const svg = inner => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
+  if (kind === "apple") return svg(`<path d="M50 34 C38 22 14 28 16 54 C18 80 38 92 50 86 C62 92 82 80 84 54 C86 28 62 22 50 34Z" fill="#E2483A" stroke="rgba(90,20,10,.4)" stroke-width="2"/><path d="M50 34 C50 24 54 16 60 12" stroke="#6B4A2A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 22 C64 12 78 14 82 20 C74 28 62 28 56 22Z" fill="#5FAE4A"/><ellipse cx="34" cy="48" rx="7" ry="11" fill="rgba(255,255,255,.4)"/>` + arrow(50 + KIT.clamp(shot.lx * 4, -34, 34), 58 + KIT.clamp(shot.ly * 4, -24, 24)));
+  if (kind === "balloons") return svg(`<path d="M50 84 q6 8 0 16" stroke="#7A5230" stroke-width="2" fill="none"/><ellipse cx="50" cy="44" rx="34" ry="40" fill="#F25BA6" stroke="rgba(90,10,50,.3)" stroke-width="2"/><path d="M45 88 L55 88 L50 82Z" fill="#D13F88"/><ellipse cx="38" cy="28" rx="8" ry="12" fill="rgba(255,255,255,.5)"/>` + arrow(50, 46));
+  const c = ["#F7F1DE", "#E8573E", "#F7F1DE", "#2F9E5A", "#F7F1DE", "#FFC93C"], k = shot ? 500 / 46 / (shot.size || 10) : 0;
+  return svg(`<circle cx="52" cy="53" r="48" fill="rgba(20,40,15,.25)"/><circle cx="50" cy="50" r="49" fill="#C9A15A"/>${[44, 32, 22, 14, 8, 4].map((x, i) => `<circle cx="50" cy="50" r="${x * 50 / 46}" fill="${c[i]}" stroke="rgba(60,40,20,.35)"/>`).join("")}` + (shot ? arrow(50 + shot.lx * k, 50 + shot.ly * k) : ""));
 }

@@ -24,7 +24,7 @@ const MOVES = {
     await n.nth(Math.floor(Math.random() * k)).click(); const lk = p.locator('#btnLock:not([disabled])'); if (await lk.count()) { await lk.click(); return true; } return false; },
   claim: async p => { const t = p.locator('.tile.legal'); const k = await t.count(); if (!k) return false; await t.nth(Math.floor(Math.random() * k)).click(); return true; },
   lantern: async p => { const nx = p.locator('#btnNextRound'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
-    const m = p.locator('[data-to]:not([disabled])'); const k = await m.count(); if (!k) return false; await m.nth(Math.floor(Math.random() * k)).click(); return true; },
+    const m = p.locator('.post.legal'); const k = await m.count(); if (!k) return false; await m.nth(Math.floor(Math.random() * k)).dispatchEvent('click'); return true; },   // tap a post on the map: the list of moves is folded away
   chain: async p => { const nx = p.locator('#btnNextRound'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
     const vt = p.locator('.vote-btn:not([disabled])'); if (await vt.count()) { await vt.first().click(); return true; }
     const tx = p.locator('#txtLine'); if (await tx.count() && await tx.isVisible()) { const w = await p.locator('#wordRow [data-w]').first().getAttribute('data-w').catch(() => 'cat'); await tx.fill('The ' + w + ' wandered into town.'); const sb = p.locator('#btnSubmitLine:not([disabled])'); if (await sb.count()) { await sb.click(); return true; } } return false; },
@@ -42,7 +42,8 @@ const MOVES = {
     const sp = p.locator('[data-suit]:visible'); if (await sp.count()) { await sp.first().click(); return true; }
     const c = p.locator('.card-btn.legal:not([disabled])'); const n = await c.count();
     if (n) { await c.nth(Math.floor(Math.random() * n)).click(); await p.waitForTimeout(150); const sm = p.locator('#suitModalGrid [data-suit]:visible'); if (await sm.count()) await sm.first().click(); return true; }
-    const d = p.locator('#btnDraw'); if (await d.count()) { await d.click(); return true; } return false; },
+    const d = p.locator('#btnDraw:not([aria-disabled])'); if (await d.count()) { await d.click(); return true; }
+    const ps = p.locator('#btnPass:not([aria-disabled])'); if (await ps.count()) { await ps.click(); return true; } return false; },   // after drawing, the turn ends with Pass
   skull: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; }
     const fl = p.locator('[data-flip]'); if (await fl.count()) { await fl.first().click(); return true; }
     const ra = p.locator('#btnRaise:not([disabled])'); if (await ra.count() && Math.random() < 0.5) { await ra.click(); return true; }
@@ -52,7 +53,7 @@ const MOVES = {
     const sk = p.locator('#btnPlaceSkull:not([disabled])'); if (await sk.count()) { await sk.click(); return true; }
     if (await ob.count()) { await ob.click(); return true; } return false; },
   fleet: async p => { if (await p.locator('#btnAuto').count()) { await p.locator('#btnAuto').click(); const l = p.locator('#btnLockFleet'); if (!(await l.isDisabled())) { await l.click(); return true; } return false; }
-    const c = p.locator('[data-fx]:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
+    const c = p.locator('#enemyCells .cell:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
   dice: async p => { const seen = p.locator('#btnSeen'); if (await seen.count()) { await seen.click(); return true; }
     const nx = p.locator('#btnNext'); if (await nx.count()) { if (/Play Again/.test(await nx.textContent())) return false; await nx.click(); return true; }
     const liar = p.locator('#btnLiar'); if (await liar.count() && !(await liar.isDisabled()) && Math.random() < 0.5) { await liar.click(); return true; }
@@ -82,23 +83,29 @@ const MOVES = {
     if (r < 0.5 && await f.count() && !(await c.count())) { await f.click({ timeout: 2000 }); return true; }
     if (await c.count()) { await c.click({ timeout: 2000 }); return true; } if (await k.count()) { await k.click({ timeout: 2000 }); return true; } if (await f.count()) { await f.click({ timeout: 2000 }); return true; } return false; },
   minigolf: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click({ timeout: 2000 }); return true; }
-    const sl = p.locator('#pwrSlider'); if (await sl.count()) { await sl.fill(String(25 + Math.floor(Math.random() * 60))); await p.locator('#angSlider').fill(String(Math.floor(Math.random() * 360))); const b = p.locator('#btnPutt'); if (await b.count()) { await b.click({ timeout: 2000 }); await p.waitForTimeout(2500); return true; } } return false; },
+    const sl = p.locator('#pwrSlider'); if (await sl.count()) { if (!await sl.isVisible()) await p.locator('#fineTune summary').click({ timeout: 2000 });   /* sliders sit in a folded row; players usually drag */ await sl.fill(String(25 + Math.floor(Math.random() * 60))); await p.locator('#angSlider').fill(String(Math.floor(Math.random() * 360))); const b = p.locator('#btnPutt'); if (await b.count()) { await b.click({ timeout: 2000 }); await p.waitForTimeout(2500); return true; } } return false; },
   bank: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; }
     const bank = p.locator('#btnBank'); if (await bank.count()) { if (Math.random() < 0.5) { await bank.click(); } else await p.locator('#btnRollMore').click(); return true; }
     const keep = p.locator('#btnKeep:not([disabled])'); if (await keep.count()) { await keep.click(); return true; }
     const best = p.locator('#btnBest'); if (await best.count()) { await best.click(); return true; }
     const roll = p.locator('#btnRoll'); if (await roll.count()) { await roll.click(); return true; } return false; },
-  fence: async p => { const e = p.locator('g.edge-hit'); const n = await e.count(); if (!n) return false; await e.nth(Math.floor(Math.random() * n)).dispatchEvent('click'); return true; },
-  drop: async p => { const c = p.locator('.col-btn:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
+  fence: async p => { const e = p.locator('g.edge-hit'); const n = await e.count(); if (!n) return false; await e.nth(Math.floor(Math.random() * n)).click({ timeout: 2000 }); return true; },   // the page listens for pointer events, so this must be a real tap
+  drop: async p => { const c = p.locator('button.col:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
   quiz: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; } const c = p.locator('.choice-btn:not([disabled])'); const n = await c.count(); if (!n) return false; await c.nth(Math.floor(Math.random() * n)).click(); return true; },
   hex: async p => { const n = await p.locator('.hex-cell.empty').count(); if (!n) return false; await p.locator('.hex-cell.empty').nth(Math.floor(Math.random() * n)).click({ force: true }); return true; },
   mancala: async p => { const l = p.locator('.pit-btn.playable'); if (!(await l.count())) return false; await l.nth(Math.floor(Math.random() * await l.count())).click(); return true; },
   ultgrid: async p => { const l = p.locator('.cell-btn:not(:disabled)'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
-  timeline: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; } const l = p.locator('.slot-btn'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
+  timeline: async p => { const nx = p.locator('#btnNext'); if (await nx.count()) { await nx.click(); return true; } const l = p.locator('.gap[data-slot]'); const n = await l.count(); if (!n) return false; await l.nth(Math.floor(Math.random() * n)).click(); return true; },
 };
 const barHides = a => a.evaluate(() => { const b = document.getElementById('rs-bar'); if (!b) return []; const br = b.getBoundingClientRect(), out = [];
   document.querySelectorAll('button,a[href],input,select,[role=button]').forEach(e => { if (b.contains(e) || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return; const r = e.getBoundingClientRect(); if (r.width < 4 || r.bottom < 0 || r.top > innerHeight) return;
     const cx = r.x + r.width / 2, cy = r.y + r.height / 2; if (cx > br.left && cx < br.right && cy > br.top && cy < br.bottom && b.contains(document.elementFromPoint(cx, cy))) out.push((e.id || e.className || e.tagName).toString().slice(0, 30)); }); return out; });
+/* The game's own controls that stay on screen while you scroll (bottom action bars) must never sit under the room bar: scrolling cannot free them. */
+const underBar = a => a.evaluate(() => { const b = document.getElementById('rs-bar'); if (!b) return []; const br = b.getBoundingClientRect(), out = [];
+  document.querySelectorAll('button,input,select,a[href],[role=button]').forEach(e => { if (b.contains(e)) return; let p = e, stuck = false; while (p && p !== document.body) { const s = getComputedStyle(p); if (s.position === 'fixed' || s.position === 'sticky') stuck = s.visibility !== 'hidden'; p = p.parentElement; } if (!stuck) return;
+    const r = e.getBoundingClientRect(); if (r.width < 4 || r.top >= innerHeight || r.bottom <= 0) return;
+    const x = Math.min(r.right, br.right) - Math.max(r.left, br.left), y = Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top);
+    if (x > 2 && y > 2) out.push((e.id || e.textContent.trim() || e.tagName).slice(0, 30)); }); return out; }).catch(() => []);
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 (async () => {
   const br = await chromium.launch(); const c = await br.newContext({ viewport: { width: SERIES ? 360 : 390, height: SERIES ? 740 : 800 }, reducedMotion: 'reduce', hasTouch: true }); const a = await c.newPage();
@@ -115,13 +122,15 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
     ok(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), game + ': no sideways scroll'); ok(errs.length === 0, 'no page errors ' + errs.join(' | ').slice(0, 300));
     await br.close(); console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
   }
-  let moves = 0, over = false;
+  let moves = 0, over = false; const covered = new Set();
   for (let i = 0; i < maxSteps && !over; i++) {
     const bar = await a.textContent('#rs-bar', {timeout: 3000}).then(x => x.replace(/\s+/g, ' ')).catch(async e => { if (/lobby/.test(a.url()) && moves > 3) return 'Game over (host tapped Play Again)'; console.log('BAR GONE at step', i, 'moves', moves, a.url(), errs); process.exit(1); });
     if (/Game over/.test(bar)) { over = true; break; }
+    (await underBar(a)).forEach(x => covered.add(x));
     if (/Your turn/.test(bar) || ['lonely', 'chain', 'ballpark', 'scramble', 'echo', 'muse', 'gomoku'].includes(game) || game === 'skull' || game === 'minigolf' || game === 'blackjack' || game === 'holdem' || game === 'clock' || game === 'quiz' || game === 'bank' || game === 'beat' || game === 'auction' || game === 'bluff' || game === 'eights' || (game === 'dice' && (await a.locator('#btnSeen, #btnNext:not(:has-text("Play Again"))').count()))) { if (await MOVES[game](a).catch(() => false)) moves++; await a.waitForTimeout(450); } else await a.waitForTimeout(80);
   }
   ok(over, game + ': game finished after ' + moves + ' human moves');
+  ok(!covered.size, game + ': the room bar never covers the page\'s bottom buttons ' + [...covered].join(', '));
   if (over && SERIES) {
     const hit = sel => a.evaluate(sel => { const e = document.querySelector(sel); if (!e) return 'missing'; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === t || e.contains(t) ? 'ok' : 'covered by ' + (t && (t.id || t.className || t.tagName)); }, sel);
     const open = await a.waitForSelector('#rs-sheet.open', { timeout: 6000 }).then(() => true, () => false); ok(open, game + ': the results sheet opens when the game ends');

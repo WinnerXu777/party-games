@@ -23,9 +23,9 @@ test("guessers see the length and category but never the word; the drawer sees t
   assert.strictEqual(JSON.stringify(E.view(s, null)).includes("长颈鹿"), false);
 });
 test("the drawer's strokes reach every phone; strokes are checked and clamped; undo and clear work", () => {
-  let s = drawing(); const stroke = { type: "stroke", color: "#D7263D", width: 8, points: [[10, 10], [2000, 900], [30.4, 40.6]] };
+  let s = drawing(); const stroke = { type: "stroke", color: "#D7263D", width: 8, points: [[10, 10], [2000, 1900], [30.4, 40.6]] };
   assert.throws(() => E.act(s, 1, stroke), /draws/); s = E.act(s, 0, stroke).state;
-  assert.deepStrictEqual(E.view(s, 2).strokes, [{ color: "#d7263d", width: 8, points: [[10, 10], [1000, 750], [30, 41]] }]);
+  assert.deepStrictEqual(E.view(s, 2).strokes, [{ color: "#d7263d", width: 8, points: [[10, 10], [1000, 1000], [30, 41]] }]);
   assert.throws(() => E.act(s, 0, { type: "stroke", color: "red", width: 8, points: [] }), /something/); assert.throws(() => E.act(s, 0, { type: "stroke", points: Array(401).fill([1, 1]) }), /too long/);
   assert.throws(() => E.act(s, 0, { type: "stroke", points: [["a", 1]] }), /Bad/); assert.strictEqual(E.act(s, 0, { type: "stroke", color: "javascript:1", points: [[1, 1]] }).state.strokes[1].color, "#222222");
   s = E.act(s, 0, { type: "undo" }).state; assert.strictEqual(s.strokes.length, 0); assert.throws(() => E.act(s, 0, { type: "undo" }), /Nothing/);

@@ -182,6 +182,7 @@
     .preview { width:140px; }
   }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .btn:active { transform:none; } }
+  .hand .slot { flex-basis:min(76%, max(150px, calc((100dvh - 290px) * .66))); max-width:340px; }
 </style>
 </head>
 <body>
@@ -194,8 +195,7 @@
     <p class="sub">One of you tells a tale about a secret picture. The rest slip in a picture that fits. Find the storyteller's, but don't make it too easy.</p>
     <div class="card">
       <b>Players</b>
-      <div class="stepper"><button type="button" id="decP" aria-label="Fewer players">−</button><b id="lblCount">4</b><button type="button" id="incP" aria-label="More players">+</button></div>
-      <div class="names" id="namesGrid"></div>
+      <div id="who"></div>
     </div>
     <div class="card">
       <b>Turns as Storyteller</b>
@@ -230,6 +230,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -270,6 +272,7 @@
   const SAVE_KEY = "pg_muse_save_v1", PREF_KEY = "pg_muse_prefs_v1", SEQ_KEY = "pg_muse_seq";
   const isRoomUrl = new URLSearchParams(location.search).has("room");
   let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
+  PGMusic.join("muse", { prefs: [prefs, KIT.P] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -297,18 +300,13 @@
 
   /* ---------- setup ---------- */
   function drawSetup() {
-    $("lblCount").textContent = names.length;
-    $("namesGrid").innerHTML = names.map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="16" aria-label="Player ${i + 1} name">`).join("");
-    $("decP").disabled = names.length <= 3; $("incP").disabled = names.length >= 8;
     document.querySelectorAll("#lapSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.l === laps)));
   }
-  $("decP").onclick = () => { if (names.length > 3) { names.pop(); drawSetup(); } };
-  $("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); drawSetup(); } };
-  $("namesGrid").addEventListener("input", e => { if (e.target.dataset.i != null) names[+e.target.dataset.i] = e.target.value; });
+  PGCrew.picker($("who"), { min: 3, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
   document.querySelectorAll("#lapSeg button").forEach(b => { b.onclick = () => { laps = +b.dataset.l; drawSetup(); }; });
   $("btnStart").onclick = () => {
     const nm = names.map((n, i) => String(n).trim() || "Player " + (i + 1));
-    st = E.newGame({ players: nm.length, names: nm, options: { laps } }, Math.random);
+    PGCrew.seat(nm); st = E.newGame({ players: nm.length, names: nm, options: { laps } }, Math.random);
     mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; $("roundPill").hidden = false;
     try { sessionStorage.removeItem(SEQ_KEY); } catch (e) {}
     saveLocal(); advance();
@@ -330,7 +328,7 @@
   /* ---------- drawing ---------- */
   function view() { return mode === "room" ? room.view(room.me) : E.view(st, cur); }
   function scores(v) {
-    $("scoresStrip").innerHTML = v.names.map((n, i) => `<span class="sc ${i === v.me ? "me" : ""} ${i === v.teller && v.phase !== "over" ? "teller" : ""}">${i === v.teller && v.phase !== "over" ? "<i>✦</i>" : ""}${esc(n)} <i>${v.scores[i]}</i></span>`).join("");
+    $("scoresStrip").innerHTML = v.names.map((n, i) => `<span class="sc ${i === v.me ? "me" : ""} ${i === v.teller && v.phase !== "over" ? "teller" : ""}">${i === v.teller && v.phase !== "over" ? "<i>✦</i>" : ""}<pg-face i="${i}"></pg-face>${esc(n)} <i>${v.scores[i]}</i></span>`).join("");
     $("roundPill").textContent = v.phase === "over" ? T("Final") : T("Round {i} of {t}", { i: v.round + 1, t: v.totalRounds });
   }
   function handGrid(v, selectable) {
@@ -360,6 +358,7 @@
   function draw() {
     timers.forEach(clearTimeout); timers = [];
     const v = view(), k = v.round + ":" + v.phase + ":" + v.me;
+    PGMusic.at(v, { secret: ["clue", "play", "vote"], reveal: ["reveal"], first: 0 });
     if (k !== key) { key = k; sel = null; clueText = ""; showErr(""); }
     const sk = k + ":" + (gate ? "g" + cur : "");
     if (sk !== screenKey) { const first = screenKey === ""; screenKey = sk; KIT.enter($("playArea")); if (!first) window.scrollTo(0, 0); }
@@ -368,7 +367,7 @@
     const A = $("playArea");
     if (mode === "pass" && gate && cur !== null) {
       A.innerHTML = `<div class="gatefull"><div class="lit spot"><div class="frame"><div class="canvas"><span>${esc(String(v.names[cur]).trim().charAt(0).toUpperCase() || "?")}</span></div></div></div>
-        <div class="plaque"><small>${esc(T("Pass the phone to"))}</small><div class="clue">${esc(v.names[cur])}</div></div>
+        <div class="plaque"><small>${esc(T("Pass the phone to"))}</small><div class="clue"><pg-face i="${cur}"></pg-face>${esc(v.names[cur])}</div></div>
         <p class="note">${esc(v.teller === cur && v.phase === "clue" ? T("You are the Storyteller this round.") : T("Keep your pictures hidden from the others."))}</p>
         <button type="button" class="btn wide" style="max-width:360px" id="btnReady">${esc(T("I'm {name}", { name: v.names[cur] }))}</button></div>`;
       $("btnReady").onclick = () => { gate = false; draw(); };
@@ -428,7 +427,7 @@
       const order = v.names.map((n, i) => i).sort((a, b) => v.scores[b] - v.scores[a]), top = v.scores[order[0]];
       const wFresh = seqOnce("over:" + v.scores.join(","));
       A.innerHTML = `<div class="winframe lit spot"><div class="frame"><div class="canvas"><small style="letter-spacing:.16em;text-transform:uppercase;font-weight:800;font-size:11px">${esc(T("Best in show"))}</small><b>${esc(v.winners.map(i => v.names[i]).join(" & "))}</b><span style="font-family:Fraunces,serif;font-size:22px;font-weight:800">${top}</span></div></div></div>
-        <div class="say" style="text-align:center">${esc(T("{names} won!", { names: v.winners.map(i => v.names[i]).join(" & ") }))}</div><ol class="rank">${order.map((i, p) => `<li class="${v.scores[i] === top ? "win" : ""}"><span class="pl">${p + 1}</span><span>${esc(v.names[i])}</span><span class="pts">${v.scores[i]}</span></li>`).join("")}</ol>
+        <div class="say" style="text-align:center">${esc(T("{names} won!", { names: v.winners.map(i => v.names[i]).join(" & ") }))}</div><ol class="rank">${order.map((i, p) => `<li class="${v.scores[i] === top ? "win" : ""}"><span class="pl">${p + 1}</span><span><pg-face i="${i}"></pg-face>${esc(v.names[i])}</span><span class="pts">${v.scores[i]}</span></li>`).join("")}</ol>
         ${mode === "pass" ? `<button type="button" class="btn wide" id="btnAgain">${esc(T("Play again"))}</button>` : ""}`;
       if ($("btnAgain")) $("btnAgain").onclick = () => { clearSave(); st = null; $("scrPlay").hidden = true; $("roundPill").hidden = true; $("scrSetup").hidden = false; key = ""; screenKey = ""; drawSetup(); };
       if (wFresh) { sfx.win(); later(250, () => { const f = A.querySelector(".winframe"); if (f) { const b = f.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top + b.height / 3, ["#f2b84b", "#f7efe0", "#ef7b8f", "#5fd3c4"]); } }); }
@@ -445,6 +444,7 @@
   $("btnSettings").onclick = openSet; $("btnCloseSet").onclick = closeSet;
   $("settingsSheet").addEventListener("click", e => { if (e.target.id === "settingsSheet") closeSet(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeSet(); });
+  PGMusic.addSwitch($("togSound"));
   $("togSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(true); };
   $("togVibe").onclick = () => { prefs.vibrate = !prefs.vibrate; applyPrefs(true); KIT.buzz(12); };
   $("togMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(true); };

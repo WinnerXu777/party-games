@@ -557,6 +557,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+/* Your own two cards, large. */
+.hole { flex-direction: column; text-align: center; gap: 8px; }
+.hole-pair { justify-content: center; padding: 10px 0 2px; }
+.hc, .hc .face .card, .hc .backf .card { width: 82px; height: 116px; }
+.hc .face .card .card-rank { font-size: 21px; } .hc .face .card .card-mid { font-size: 36px; }
+.hole-best { margin-top: 4px; font-size: 15px; color: var(--gold); }
+.hole-best[hidden] { display: none; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -634,6 +641,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -645,6 +654,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("holdem", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -656,16 +666,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // back room sounds: card flick, chip clack, soft win ding
   const sfx = {
-    flick: (d) => N(.05, .2, 4200, d || 0, "highpass", 1800),
+    flick: (d) => PGMusic.after(d, "card"),
     card_deal: () => { for (let i = 0; i < 4; i++) sfx.flick(i * .09); },
-    clack: (d) => { T(2600 + Math.random() * 500, .025, "square", .03, d || 0); N(.04, .18, 5000, d || 0, "highpass", 2500); },
-    chip_stack: (d) => { for (let i = 0; i < 3; i++) sfx.clack((d || 0) + i * .05); },
+    clack: (d) => PGMusic.after(d, "chips", 1),
+    chip_stack: (d) => PGMusic.after(d, "chips", 4),
     check_tap: () => { N(.05, .35, 600, 0, "lowpass", 90); N(.05, .3, 600, .11, "lowpass", 90); },
-    all_in_push: () => { for (let i = 0; i < 8; i++) sfx.clack(i * .035); T(196, .3, "triangle", .06, .1); },
-    fold_swish: () => N(.18, .16, 1800, 0, "bandpass", 500),
+    all_in_push: () => PGMusic.sfx.chips(8),
+    fold_swish: () => PGMusic.sfx.card(),
     sweep: () => N(.35, .18, 2600, 0, "bandpass", 700),
     pot_win: () => { T(1046.5, .7, "sine", .07); T(1568, .5, "sine", .035, .01); for (let i = 0; i < 6; i++) sfx.clack(.15 + i * .05); },
-    win_big: () => { [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => T(f, .25, "triangle", .08, i * .1)); }
+    win_big: () => PGMusic.sfx.win()
   };
 
   // chips: stacks of discs in five colours
@@ -870,19 +880,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="panel">
-        <h2>Seats at the Table (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((nm, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(nm)}" data-pidx="${i}" aria-label="Player ${i + 1} name" placeholder="Player ${i + 1}">
-          </div>`).join("")}
+        <h2>Seats at the Table</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" data-sheet>
         <h2>Table Options</h2>
         <div class="opt-grid">
           <div>
@@ -916,18 +918,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       <div style="display:flex;flex-direction:column;gap:10px">
         ${hasEngine ? `<button class="full" id="btnStart">Deal the First Hand</button>` : ""}
-        <button class="ghost full" id="btnPreview">Preview Fixtures</button>
+        ${!hasEngine || /[?&]dev=1\b/.test(location.search) ? `<button class="ghost full" id="btnPreview">Preview Fixtures</button>` : ""}
       </div>`;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => {
-      if (names.length < 8) {
-        const pool = ["Rory", "Sasha", "Toby", "Mina", "Kieran", "Jules", "Owen", "Nadia"];
-        names.push(pool[names.length] || ("Player " + (names.length + 1)));
-        render();
-      }
-    };
-    $app.querySelectorAll("[data-pidx]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.pidx] = inp.value; }; });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optChips").onchange = e => { options.startingChips = +e.target.value; };
     document.getElementById("optSB").onchange = e => { options.smallBlind = +e.target.value; };
     document.getElementById("optDouble").onchange = e => { options.blindsDoubleEvery = +e.target.value; };
@@ -947,17 +941,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         render();
       };
     }
-    document.getElementById("btnPreview").onclick = () => loadFixture("hand");
+    const pv = document.getElementById("btnPreview"); if (pv) pv.onclick = () => loadFixture("hand");
   }
 
   function renderGate(v, seat) {
     $pill.textContent = "Pass the Phone";
     document.body.classList.remove("has-bar", "raise-open");
     $app.innerHTML = `
-      <div class="panel center" style="padding:28px 18px">
+      <div class="panel center pass-full" style="padding:28px 18px">
         <div style="display:inline-flex;gap:6px;margin-bottom:12px;transform:rotate(-4deg)">${renderCard(null, { lg: true })}${renderCard(null, { lg: true })}</div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Hand #${v.hand} · ${esc(v.round)}</div>
-        <h2 style="font-size:28px;margin:8px 0">Pass to ${esc(pname(v, seat))}</h2>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><h2 style="font-size:28px;margin:8px 0">Pass to ${esc(pname(v, seat))}</h2>
         <p class="muted" style="margin:0 0 20px">Keep your two hole cards hidden from the rest of the table.</p>
         <button class="full" id="btnRevealGate">I'm ${esc(pname(v, seat))} — Take My Turn</button>
       </div>`;
@@ -1019,7 +1013,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const status = wonRec ? `<span class="ps hot">Won ${wonRec.amount}</span>` : out ? `<span class="ps">Out</span>` : ai ? `<span class="ps hot">All-in</span>` : fld ? `<span class="ps">Folded</span>` : `<span class="ps">${isAct ? "To act" : "&nbsp;"}</span>`;
       seatsHtml += `<div class="plate ${isAct ? "active" : ""} ${fld || out ? "folded" : ""} ${wonRec ? "won" : ""}" data-plate="${i}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px">
           ${inHand && i !== viewSeat && v.phase === "hand" ? `<div class="mini"><span>${cardBackSvg()}</span><span>${cardBackSvg()}</span></div>` : ""}
-          <div class="pn">${esc(pname(v, i))}${v.me === i && inGameRoom() ? " (you)" : ""}</div>
+          <div class="pn"><pg-face i="${i}"></pg-face>${esc(pname(v, i))}${v.me === i && inGameRoom() ? " (you)" : ""}</div>
           <div class="pc" data-chips="${i}">${shown}</div>
           ${status}
         </div>`;
@@ -1114,8 +1108,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const holeHtml = myCards.length ? `
       <div class="panel hole">
         <div style="min-width:0">
-          <div class="small" style="text-transform:uppercase;letter-spacing:0.1em;color:var(--gold)">${esc(pname(v, v.me != null ? v.me : 0))}'s cards</div>
+          <div class="small" style="text-transform:uppercase;letter-spacing:0.1em;color:var(--gold)"><pg-face i="${v.me != null ? v.me : 0}"></pg-face>${esc(pname(v, v.me != null ? v.me : 0))}'s cards</div>
           <div class="hole-tip">${room ? "Only on your phone" : "Press and hold to peek"}</div>
+          ${window.GameEngine && (v.board || []).length >= 3 ? `<div class="hole-best" ${room || peekOpen ? "" : "hidden"}>Best hand: <strong>${esc(window.GameEngine._eval(myCards.concat(v.board)).name)}</strong></div>` : ""}
           ${room ? "" : `<button class="ghost" id="btnPeek" style="margin-top:8px;min-height:44px;padding:6px 14px">${peekOpen ? "Hide" : "Peek"}</button>`}
         </div>
         <div class="hole-pair ${room || peekOpen ? "open" : ""}" id="holePair" tabindex="0" role="button" aria-label="Your hole cards${room ? "" : ", press and hold to look"}">
@@ -1148,7 +1143,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <input type="range" id="raiseSlider" min="${minR}" max="${maxR}" step="${Math.max(1, v.blinds.small)}" value="${raiseDraft}" aria-label="Raise amount" style="--p:${pct}%">
           <button class="full" id="btnRaise">Raise to ${raiseDraft}</button>
         </div>` : ""}
-        <div class="who">${esc(pname(v, v.turn))} to act${toCall > 0 ? " · " + toCall + " to call" : ""}</div>
+        <div class="who"><pg-face i="${v.turn}"></pg-face>${esc(pname(v, v.turn))} to act${toCall > 0 ? " · " + toCall + " to call" : ""}</div>
         <div class="acts">
           <button class="fold-btn" id="btnFold" ${leg.includes("fold") ? "" : "disabled"}>Fold</button>
           ${leg.includes("check") ? `<button class="felt-btn" id="btnCheck">Check</button>` : `<button class="felt-btn" id="btnCall" ${leg.includes("call") ? "" : "disabled"}>Call ${toCall}</button>`}
@@ -1165,10 +1160,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     document.body.classList.add("has-bar");
     document.body.classList.toggle("raise-open", !!(isMyTurn && raiseOpen));
 
-    // press and hold to peek, with the button as a fallback
+    // press and hold to peek, with the button as a fallback; the best-hand line is as private as the cards
+    const showBest = on => { const b = $app.querySelector(".hole-best"); if (b && !inGameRoom()) b.hidden = !(on || peekOpen); };
     const hp = document.getElementById("holePair");
     if (hp && !room) {
-      const open = on => { hp.classList.toggle("open", on || peekOpen); if (on) { sfx.flick(); KIT.buzz(8); } };
+      const open = on => { hp.classList.toggle("open", on || peekOpen); showBest(on); if (on) { sfx.flick(); KIT.buzz(8); } };
       hp.addEventListener("pointerdown", e => { e.preventDefault(); hp.setPointerCapture && hp.setPointerCapture(e.pointerId); open(true); });
       ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => hp.addEventListener(t, () => open(false)));
       hp.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); open(true); } });
@@ -1176,7 +1172,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       hp.addEventListener("contextmenu", e => e.preventDefault());
     }
     const pk = document.getElementById("btnPeek");
-    if (pk) pk.onclick = () => { peekOpen = !peekOpen; pk.textContent = peekOpen ? "Hide" : "Peek"; hp && hp.classList.toggle("open", peekOpen); sfx.flick(); };
+    if (pk) pk.onclick = () => { peekOpen = !peekOpen; pk.textContent = peekOpen ? "Hide" : "Peek"; hp && hp.classList.toggle("open", peekOpen); showBest(peekOpen); sfx.flick(); };
     if (isMyTurn) {
       const on = (id, fn) => { const b = document.getElementById(id); if (b && !b.disabled) b.onclick = fn; };
       on("btnFold", () => doAct(actingSeat, { type: "fold" }));
@@ -1223,7 +1219,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${v.showdown.map(row => `
           <div class="sd-card ${row.won ? "winner" : ""}">
             <div>
-              <strong>${esc(pname(v, row.player))}</strong>
+              <strong><pg-face i="${row.player}"></pg-face>${esc(pname(v, row.player))}</strong>
               <div class="small" style="color:${row.won ? "var(--gold)" : "var(--dim)"}">${esc(row.handName)}${row.won ? " · +" + row.amount + " chips" : ""}</div>
             </div>
             <div class="hole-cards">
@@ -1241,7 +1237,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="panel center">
         ${canNext
           ? `<button class="full" id="btnNext">Deal Next Hand</button>`
-          : `<p class="muted" style="margin:4px 0">Waiting for <strong>${esc(pname(v, leadSeat))}</strong> to deal the next hand…</p>`}
+          : `<p class="muted" style="margin:4px 0">Waiting for <strong><pg-face i="${leadSeat}"></pg-face>${esc(pname(v, leadSeat))}</strong> to deal the next hand…</p>`}
       </div>`;
     const nx = document.getElementById("btnNext");
     if (nx) nx.onclick = () => doAct(leadSeat, { type: "next" });
@@ -1256,7 +1252,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="panel center" style="padding:24px 16px">
         <div class="champ-stack" aria-hidden="true">${chipsSvg(order[0] ? order[0].c : 0, 5)}</div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Table Complete · ${v.hand} Hands</div>
-        <h1 style="font-size:34px;color:var(--gold);margin:8px 0">${esc(pname(v, v.winner))} Wins!</h1>
+        <h1 style="font-size:34px;color:var(--gold);margin:8px 0"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v, v.winner))} Wins!</h1>
         <p class="muted small" style="margin:0 0 18px">Play chips only — no real money.</p>
         <div style="text-align:left;margin-bottom:18px">
           ${order.map((row, idx) => `
@@ -1284,7 +1280,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render(events) {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["showdown", "handOver"], key: v.hand, tense: v.phase === "hand" && v.allIn.some(Boolean) });
     let screen;
     if (!v) { screen = "setup"; document.body.classList.remove("has-bar", "raise-open"); renderSetup(); }
     else if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "hand") { screen = "gate"; renderGate(v, gateFor); }
@@ -1318,6 +1314,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";
@@ -1362,5 +1359,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

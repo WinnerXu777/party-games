@@ -596,6 +596,8 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -608,6 +610,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("dice", { prefs: [prefs, KIT.P], effects: ["win"] });
   const syncPrefs = () => { KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); };
   syncPrefs();
   const RM = () => KIT.reduced();
@@ -629,7 +632,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
   }
   const sfx = {
     cup: () => { KIT.noise(.12, .12, 700, 0, "lowpass", 200); KIT.tone(150, .1, "sine", .08); },
-    rattle: () => { for (let i = 0; i < 9; i++) KIT.noise(.035, .14, 2600 + Math.random() * 1600, i * .048 + Math.random() * .012, "bandpass", 1800); },
+    rattle: () => PGMusic.sfx.dice(),
     slam: () => { KIT.noise(.18, .3, 500, 0, "lowpass", 60); KIT.tone(90, .2, "sine", .14, 0, 50); },
     bid: () => { KIT.noise(.05, .12, 1500, 0, "bandpass", 900); KIT.tone(420, .07, "triangle", .06); },
     flip: () => KIT.noise(.08, .08, 3000, 0, "highpass", 1500),
@@ -640,7 +643,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     trueBid: () => [523, 659, 784].forEach((f, i) => KIT.tone(f, .2, "triangle", .07, i * .08)),
     liar: () => { KIT.tone(330, .5, "sawtooth", .05, 0, 120); KIT.noise(.3, .2, 900, 0, "lowpass", 80); },
     lost: () => [0, .09, .17, .24, .3].forEach((d, i) => KIT.noise(.04, .1 - i * .015, 2200, d, "bandpass", 1400)),
-    win: () => { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .22, "triangle", .08, i * .11)); KIT.tone(988, .6, "sine", .05, .5); }
+    win: () => PGMusic.sfx.win()
   };
 
   let game = null;
@@ -798,7 +801,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     return `<div class="players-strip" aria-label="Seats">
       ${counts.map((c, i) => `
         <div class="p-tile ${i === v.turn && v.phase === "bidding" ? "active" : ""} ${c === 0 ? "out" : ""}">
-          <span class="plate">${esc(names[i] || ("Player " + (i + 1)))}</span>
+          <span class="plate"><pg-face i="${i}"></pg-face>${esc(names[i] || ("Player " + (i + 1)))}</span>
           <div class="mini-dice" aria-label="${c} dice">${miniDice(c)}</div>
         </div>`).join("")}
     </div>`;
@@ -815,16 +818,8 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
       </div>
 
       <div class="wood-card">
-        <h2>Seats at the Table (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Seats at the Table</h2>
+        <div data-crew></div>
       </div>
 
       <div class="wood-card">
@@ -852,11 +847,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
         : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
            <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase from fixtures.</p>`}
     `;
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optDice").onchange = e => { options.startDice = +e.target.value; };
     document.getElementById("optWild").onchange = e => { options.onesWild = e.target.value === "1"; };
     const startBtn = document.getElementById("btnStart");
@@ -879,7 +870,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
       <div class="curtain screen-enter">
         <span class="cup-big">${cupSvg(170)}</span>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:.14em;margin:6px 0 0">Pass the phone to</p>
-        <h2>${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><h2>${esc(who)}</h2>
         <p class="muted" style="margin:0 0 16px;max-width:30ch">Everyone else, eyes on your drink. Your dice stay under the cup until it is in your hands.</p>
         <button class="full" id="btnUnlock">${esc(who)}, take the cup</button>
       </div>`;
@@ -904,7 +895,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     if (flip) sfx.flip();
     return `<div class="bid-tile ${flip ? "flip" : ""}">
       <div class="lbl">${label || "Bid on the table"}</div>
-      ${v.bid ? `<div class="face-up">${v.bid.qty} × ${dieSvg(v.bid.face)}</div><div class="small muted">by <strong>${esc(names[v.bid.by] || "")}</strong></div>`
+      ${v.bid ? `<div class="face-up">${v.bid.qty} × ${dieSvg(v.bid.face)}</div><div class="small muted">by <strong><pg-face i="${v.bid.by}"></pg-face>${esc(names[v.bid.by] || "")}</strong></div>`
               : `<div class="rye" style="font-size:22px;color:var(--ivory);margin-top:4px">No bid yet: open the bidding</div>`}
     </div>`;
   }
@@ -936,7 +927,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
       $app.innerHTML = `<div class="screen-play">
         ${renderPlayersStrip(v)}
         <div class="felt-card table center">
-          <h2>${esc(pname(me))}'s Cup</h2>
+          <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Cup</h2>
           <p class="small muted">${cupLifted ? "Tap the cup to drop it back down." : "Tap the leather cup to peek at your dice."}</p>
           <div class="cup-stage ${cupLifted ? "lifted" : ""}" id="cupStage" role="button" tabindex="0" aria-pressed="${cupLifted}" aria-label="${cupLifted ? "Drop the cup" : "Lift the cup to peek"}">
             <div class="cup-wrap">${cupSvg(150)}</div>
@@ -967,7 +958,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
             <button class="ghost" id="btnPeekMine" aria-pressed="${cupLifted}">${cupLifted ? "Hide my dice" : "Peek under my cup"}</button>
             ${cupLifted && v.myDice ? `<div class="dice-row">${tumbleRow(v.myDice).replace(/die-svg tumble/g, "die-svg sm tumble")}</div>` : ""}
           </div>
-          <h2 class="center" id="turnTitle">${esc(pname(me))}'s turn</h2>
+          <h2 class="center" id="turnTitle"><pg-face i="${me}"></pg-face>${esc(pname(me))}'s turn</h2>
           <div class="builder" role="group" aria-label="Your bid">
             <div class="row1">
               <button class="ghost step" id="decQ" aria-label="One fewer" ${bidQty <= 1 ? "disabled" : ""}>−</button>
@@ -990,7 +981,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
             <div style="margin-top:14px">
               <div class="small muted">Bid history</div>
               <div class="hist-list">
-                ${v.history.map(h => `<span class="hist-chip">${esc(pname(h.by))}: <strong>${h.qty}×${h.face}</strong></span>`).join("")}
+                ${v.history.map(h => `<span class="hist-chip"><pg-face i="${h.by}"></pg-face>${esc(pname(h.by))}: <strong>${h.qty}×${h.face}</strong></span>`).join("")}
               </div>
             </div>` : ""}
         </div></div>`;
@@ -1022,7 +1013,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
           <div class="cups-grid">
             ${(rev.dice || []).map((hand, i) => `
               <div class="seat ${play ? "" : "up"} ${!play && i === rev.loser ? "loser" : ""}" data-seat="${i}">
-                <span class="plate">${esc(pname(i))}</span>
+                <span class="plate"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
                 <div class="pot">
                   <div class="dice-row">${hand.length ? hand.map((d, k) => dieSvg(d, "sm" + (!play && hit(d) ? " hit" : "") + (!play && i === rev.loser && k === lostIdx(hand) ? " gone" : ""), ` data-hit="${hit(d) ? 1 : 0}" data-k="${k}"`)).join("") : `<span class="small muted">Out</span>`}</div>
                   ${hand.length ? `<span class="mini-cup">${cupSvg(72)}</span>` : ""}
@@ -1047,9 +1038,9 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
           <span class="pill">Last cup standing</span>
           <div class="podium"><span class="glow"></span>${RM() ? "" : sparks}
             <span class="cup-big">${cupSvg(150)}</span>
-            <div class="pedestal"><span class="plate">${esc(pname(w))}</span></div>
+            <div class="pedestal"><span class="plate"><pg-face i="${w}"></pg-face>${esc(pname(w))}</span></div>
           </div>
-          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:16px 0 4px">${esc(pname(w))} wins the table!</h2>
+          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:16px 0 4px"><pg-face i="${w}" mood="cheer"></pg-face>${esc(pname(w))} wins the table!</h2>
           ${rev && v.bid ? `<p class="muted small" style="margin:0">Last call: ${v.bid.qty} × ${v.bid.face}s, the table held ${rev.counted}.</p>` : ""}
         </div>
         ${renderPlayersStrip(v)}
@@ -1061,7 +1052,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
   }
   function verdictText(v, rev) {
     const pname = i => names[i] || ("Player " + (i + 1));
-    return v.bid ? `Bid ${v.bid.qty} × ${v.bid.face}s, the table held <strong>${rev.counted}</strong>. <strong>${esc(pname(rev.loser))}</strong> loses a die.` : "";
+    return v.bid ? `Bid ${v.bid.qty} × ${v.bid.face}s, the table held <strong>${rev.counted}</strong>. <strong><pg-face i="${rev.loser}"></pg-face>${esc(pname(rev.loser))}</strong> loses a die.` : "";
   }
   /* lift every cup in turn, light the matching dice one by one while the counter counts, stamp the verdict, roll the lost die away */
   async function runReveal(v, rev, key, hit, lostIdx) {
@@ -1086,7 +1077,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["rolling"], reveal: ["reveal"], tense: v.diceCounts.filter(n => n > 0).length === 2 });
     if (!v) renderSetup();
     else renderView(v);
   }
@@ -1102,6 +1093,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) el.classList.remove("open"); }));
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "On" : "Off";

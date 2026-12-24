@@ -10,7 +10,7 @@ const B = process.env.BASE || 'http://localhost:8791';
 const SIZES = (process.env.SIZES || '844x390,740x360').split(',').map(s => s.split('x').map(Number));
 // what must be on screen, per game: a selector; every match must be fully visible
 const KEY = {
-  minigolf: '#btnPutt', mancala: '.pit-btn', hex: '.hex-svg', derby: '#actions button',
+  minigolf: '#fineTune summary', mancala: '.pit-btn', hex: '.hex-svg', derby: '#actions button',
   glowpath: '#bJump, #bL, #bR', bumpisland: '#btnLock', breeze: '#btnLock', boomhill: '#btnFire'
 };
 const GAMES = (process.env.GAMES || Object.keys(KEY).join(',')).split(',');

@@ -655,6 +655,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -670,6 +672,7 @@
     const sp = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (sp && typeof sp === "object") prefs = { ...prefs, ...sp };
   } catch (e) {}
+  PGMusic.join("missions", { prefs: [prefs, KIT.P] });
 
   function applyMotionPref() {
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -927,18 +930,8 @@
       </section>
 
       <div class="card">
-        <h2>Operatives (${names.length})</h2>
-        <div class="stepper">
-          <button id="decP" aria-label="Remove operative">−</button>
-          <b>${names.length}</b>
-          <button id="incP" aria-label="Add operative">+</button>
-          <span class="small muted">5 to 10 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="code-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Operatives</h2>
+        <div data-crew></div>
       </div>
 
       ${ready
@@ -947,11 +940,7 @@
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every phase from fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 5) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 10) { names.push("Agent " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Agent " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 5, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
 
     const st = document.getElementById("btnStart");
     if (st) st.onclick = () => {
@@ -974,7 +963,7 @@
       <div class="gate-full">
         ${envelopeSvg()}
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.14em">Pass the Phone to</div>
-        <h1>${esc(pname(playerIdx))}</h1>
+        <h1><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</h1>
         <p class="muted" style="margin:0 0 20px;max-width:32ch">${esc(subtitle)}</p>
         <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Verify Clearance</button>
       </div>`;
@@ -1007,7 +996,7 @@
       $app.innerHTML = `
         <div class="card center">
           <span class="stamp">Agent Dossier</span>
-          <p class="small muted" style="margin:0">Clearance for <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong></p>
+          <p class="small muted" style="margin:0">Clearance for <strong style="color:var(--ink)"><pg-face i="${me}"></pg-face>${esc(pNameOf(me))}</strong></p>
           <div class="dossier-box folder">
             <span class="clip" aria-hidden="true"></span>
             <div class="small muted" style="margin-bottom:8px">ASSIGNED ALLEGIANCE</div>
@@ -1068,13 +1057,13 @@
       $app.innerHTML = `
         <div class="card">
           <span class="stamp">Mission #${v.missionNo || 1}</span>
-          <h2>Leader: ${esc(pNameOf(leader))}</h2>
+          <h2>Leader: <pg-face i="${leader}"></pg-face>${esc(pNameOf(leader))}</h2>
           <p class="small muted">Select exactly <strong style="color:var(--ink)">${need} operatives</strong> for this mission (${selectedCrew.length}/${need} selected).${twoFails ? " <strong>2 sabotage cards needed to fail!</strong>" : ""}</p>
           <div class="agent-grid">
             ${pNames.map((n, i) => {
               const picked = selectedCrew.includes(i);
               return `<button class="agent-btn ${picked ? "selected" : ""}" data-idx="${i}">
-                <strong>${esc(n)}</strong>
+                <strong><pg-face i="${i}"></pg-face>${esc(n)}</strong>
                 <span class="small muted">${picked ? "✓ On Crew" : (i === leader ? "Leader" : "Tap to assign")}</span>
               </button>`;
             }).join("")}
@@ -1109,12 +1098,12 @@
         <div class="card center">
           <span class="stamp">Secret Ballot</span>
           <h2>Approve Proposed Crew?</h2>
-          <p class="small muted">Voting as <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong></p>
+          <p class="small muted">Voting as <strong style="color:var(--ink)"><pg-face i="${me}"></pg-face>${esc(pNameOf(me))}</strong></p>
           <div class="dossier-box folder">
             <span class="clip" aria-hidden="true"></span>
             <div class="small muted">PROPOSED BY ${esc(pNameOf(v.leader || 0)).toUpperCase()}</div>
             <div style="font-family:var(--font-disp);font-size:1.2rem;margin-top:6px;letter-spacing:.05em">
-              ${crew.map(i => esc(pNameOf(i))).join(" · ") || "—"}
+              ${crew.map(i => `<pg-face i="${i}"></pg-face>${esc(pNameOf(i))}`).join(" · ") || "—"}
             </div>
           </div>
           <div class="choice-pair">
@@ -1152,7 +1141,7 @@
           <div class="vote-board">
             ${votes.map((yes, i) => `
               <div class="vote-cell ${vFresh ? "wait" : ""}" data-v="${i}">
-                <span>${esc(pNameOf(i))}</span>
+                <span><pg-face i="${i}"></pg-face>${esc(pNameOf(i))}</span>
                 <span class="v-badge ${yes ? "yes" : "no"}">${yes ? "APPROVE" : "REJECT"}</span>
               </div>`).join("")}
           </div>
@@ -1192,7 +1181,7 @@
         <div class="card center">
           <span class="stamp">In the Field</span>
           <h2>Mission #${v.missionNo || 1} Action</h2>
-          <p class="small muted">Operative: <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong>. Your choice is shuffled anonymously.</p>
+          <p class="small muted">Operative: <strong style="color:var(--ink)"><pg-face i="${me}"></pg-face>${esc(pNameOf(me))}</strong>. Your choice is shuffled anonymously.</p>
           ${isLoyal ? `<p class="small" style="color:var(--ok)">As a Loyal Agent, you must play Mission Success.</p>` : ""}
           <div class="choice-pair">
             <button class="btn-ok choice-big" id="btnSuccess">
@@ -1308,7 +1297,7 @@
             <div class="vote-board">
               ${roles.map((r, i) => `
                 <div class="vote-cell">
-                  <span>${esc(pNameOf(i))}</span>
+                  <span><pg-face i="${i}"></pg-face>${esc(pNameOf(i))}</span>
                   <span class="v-badge ${r === "saboteur" ? "no" : "yes"}">${r === "saboteur" ? "SABOTEUR" : "LOYAL"}</span>
                 </div>`).join("")}
             </div>
@@ -1326,7 +1315,7 @@
   function render() {
     seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["roleReveal", "vote", "mission"], reveal: ["voteResult", "missionResult"], key: v.missionNo + "." + v.rejections, tense: v.rejections >= 3 || v.missionResults.length >= 4 });
     if (!v) {
       renderSetup();
     } else {
@@ -1360,6 +1349,7 @@
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
     document.getElementById("toggleVibrate").textContent = prefs.vibrate ? "On" : "Off"; KIT.buzz(12);
   };
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound; KIT.P.sound = prefs.sound;
     try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}

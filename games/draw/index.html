@@ -214,7 +214,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .board-inner {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   background: var(--chalk);
   border-radius: 10px;
   overflow: hidden;
@@ -506,9 +506,9 @@ h1 .en, h2 .en { display: inline; font-size: 13px; margin-left: 6px; font-weight
 .view-row { padding: 8px 10px !important; }
 .view-row .views { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .view-row .views button { flex: 0 0 auto; }
-.board-frame { width: min(100%, calc(52dvh * 4 / 3 + 20px)); margin: 0 auto; box-shadow: 0 0 36px rgba(255, 170, 80, .35), 0 10px 24px rgba(10, 4, 24, .5); background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 46px, rgba(110, 69, 24, .45) 46px 49px, rgba(0,0,0,0) 49px 52px), linear-gradient(135deg, #D9A554, var(--bamboo) 50%, #B37B2D); }
+.board-frame { width: min(100%, calc(56dvh + 20px)); margin: 0 auto; box-shadow: 0 0 36px rgba(255, 170, 80, .35), 0 10px 24px rgba(10, 4, 24, .5); background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 46px, rgba(110, 69, 24, .45) 46px 49px, rgba(0,0,0,0) 49px 52px), linear-gradient(135deg, #D9A554, var(--bamboo) 50%, #B37B2D); }
 .board-inner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 45% at 50% -8%, rgba(255, 190, 100, .16), transparent 70%); }
-.tool-tray { width: min(100%, calc(52dvh * 4 / 3 + 20px)); margin: 0 auto 12px; padding: 6px 8px 8px; background: linear-gradient(180deg, #7C4F1E, #5C3A14); border: 2px solid #3E270D; border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 10px 22px rgba(10, 4, 24, .45); }
+.tool-tray { width: min(100%, calc(56dvh + 20px)); margin: 0 auto 12px; padding: 6px 8px 8px; background: linear-gradient(180deg, #7C4F1E, #5C3A14); border: 2px solid #3E270D; border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 10px 22px rgba(10, 4, 24, .45); }
 .tool-tray .palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0; }
 .swatch { width: 100%; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent !important; box-shadow: none; display: grid; place-items: center; }
 .swatch i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #FFF1D2; box-shadow: 0 2px 0 rgba(0,0,0,.35); transition: transform .15s cubic-bezier(.2, 1.4, .4, 1); }
@@ -590,6 +590,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   transition-duration: 0.01ms !important;
 }
 body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-motion .flame-in, body.reduced-motion .timer-lantern svg { animation: none !important; }
+.feed-fold summary { min-height: 32px; cursor: pointer; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -681,6 +682,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/words.js" onerror="window.__NO_WORDS=true"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -697,6 +700,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("draw", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -966,12 +970,13 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
     document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; render(); };
   }
 
+  let feedOpen = false;                       // the drawer may open the guess list; it stays as they left it
   function drawStrokesOnCanvas(canvas, strokes, extraStroke) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, 1000, 750);
+    ctx.clearRect(0, 0, 1000, 1000);
     ctx.fillStyle = "#FFFDF7";
-    ctx.fillRect(0, 0, 1000, 750);
+    ctx.fillRect(0, 0, 1000, 1000);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     const list = extraStroke ? strokes.concat([extraStroke]) : strokes;
@@ -1006,19 +1011,11 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       </div>
 
       <div class="card-panel">
-        <h2>玩家人数 Players (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="减少玩家 Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="增加玩家 Add player">+</button>
-        </div>
-        ${names.map((nm, i) => `
-          <div class="name-row">
-            <input type="text" maxlength="16" value="${esc(nm)}" data-pidx="${i}" aria-label="玩家 ${i + 1} 名字" placeholder="玩家 ${i + 1}">
-          </div>`).join("")}
+        <h2>玩家人数 Players</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="card-panel">
+      <div class="card-panel" data-sheet>
         <h2>游戏选项 Options</h2>
         <div class="opt-grid">
           <div>
@@ -1046,18 +1043,10 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
       <div style="display:flex;flex-direction:column;gap:10px">
         ${hasEngine ? `<button class="full" id="btnStart">开始游戏 <span class="en">Start Game</span></button>` : ""}
-        <button class="ghost full" id="btnPreview">预览界面 <span class="en">Preview Fixtures</span></button>
+        ${!hasEngine || /[?&]dev=1\b/.test(location.search) ? `<button class="ghost full" id="btnPreview">预览界面 <span class="en">Preview Fixtures</span></button>` : ""}
       </div>`;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => {
-      if (names.length < 10) {
-        const pool = ["小雨", "阿哲", "林琳", "浩然", "思琪", "子墨", "佳宁", "明宇", "欣怡", "嘉豪"];
-        names.push(pool[names.length] || ("玩家" + (names.length + 1)));
-        render();
-      }
-    };
-    $app.querySelectorAll("[data-pidx]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.pidx] = inp.value; }; });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
     document.getElementById("optSecs").onchange = e => { options.seconds = +e.target.value; };
     document.getElementById("optDiff").onchange = e => { options.difficulty = e.target.value; };
@@ -1074,15 +1063,14 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
         render();
       };
     }
-    document.getElementById("btnPreview").onclick = () => loadFixture("pick");
+    const pv = document.getElementById("btnPreview"); if (pv) pv.onclick = () => loadFixture("pick");
   }
 
   function renderGate(v, seat) {
     $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 传手机`;
     $app.innerHTML = `
       <div class="card-panel stall gate-panel center" style="padding:28px 16px">
-        <div class="gate-lan">${lanternSvg(60, true)}</div>
-        <div class="small muted">私密选词 · Private Word Pick</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="small muted">私密选词 · Private Word Pick</div>
         <h2 style="font-size:30px;margin:10px 0">请传给 ${esc(pname(v, seat))}</h2>
         <p class="muted small" style="margin:0 0 20px">本轮由你作画，别让其他人看到题目。<span class="en">Pass the phone to ${esc(pname(v, seat))} to pick a secret word.</span></p>
         <button class="full" id="btnRevealGate">我是 ${esc(pname(v, seat))}，开始选词 <span class="en">I'm ${esc(pname(v, seat))} — Pick Word</span></button>
@@ -1095,7 +1083,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       ${v.scores.map((sc, i) => {
         const isD = i === v.drawer;
         const isS = v.solved && v.solved[i];
-        return `<span class="s-pill ${isD ? "drawer" : isS ? "solved" : ""}">${isD ? "🎨 " : isS ? "✓ " : ""}${esc(pname(v, i))} · ${sc}分</span>`;
+        return `<span class="s-pill ${isD ? "drawer" : isS ? "solved" : ""}">${isD ? "🎨 " : isS ? "✓ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(v, i))} · ${sc}分</span>`;
       }).join("")}
     </div>`;
   }
@@ -1118,7 +1106,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
     $app.innerHTML = renderScoreStrip(v) + `
       <div class="card-panel stall">
-        <h2>选一个词来画 <span class="en">${esc(pname(v, v.drawer))}, pick a word to draw</span></h2>
+        <h2>选一个词来画 <span class="en"><pg-face i="${v.drawer}"></pg-face>${esc(pname(v, v.drawer))}, pick a word to draw</span></h2>
         <p class="muted small" style="margin:0">切勿在画板上写汉字、字母或数字。<span class="en">No characters, letters, or numbers on the canvas.</span></p>
         <div class="choice-grid">
           ${choices.map((c, idx) => `
@@ -1166,7 +1154,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
           <div class="brush" style="font-size:30px;color:var(--red-deep)">${esc(v.word || "")}</div>
         </div>`
       : `<div>
-          <div class="small muted">${esc(pname(v, v.drawer))} 正在画 · ${esc(v.category || "")} (${v.wordLength || 0} 字)</div>
+          <div class="small muted"><pg-face i="${v.drawer}"></pg-face>${esc(pname(v, v.drawer))} 正在画 · ${esc(v.category || "")} (${v.wordLength || 0} 字)</div>
           <div class="hint-slots">${hintHtml}</div>
         </div>`;
 
@@ -1204,14 +1192,14 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       </div>` : "";
 
     const feedHtml = `
-      <div class="card-panel" style="padding:12px">
-        <div class="small muted" style="font-weight:700">猜词记录 Guess Feed</div>
+      <details class="card-panel feed-fold" style="padding:12px" ${isDrawer && !feedOpen ? "" : "open"}>
+        <summary class="small muted" style="font-weight:700">猜词记录 Guess Feed (${(v.guesses || []).length})</summary>
         <div class="feed">
           ${!(v.guesses && v.guesses.length)
             ? `<div class="small muted center" style="padding:8px">还没有猜词记录 · No guesses yet</div>`
             : v.guesses.slice().reverse().map(g => {
-                if (g.correct) return `<div class="feed-item correct"><span>🎉 ${esc(pname(v, g.player))} 猜对了！</span><span class="small">Correct!</span></div>`;
-                return `<div class="feed-item ${g.close ? "close" : ""}"><span><strong>${esc(pname(v, g.player))}：</strong>${esc(g.text || "")}</span>${g.close ? `<span class="small" style="color:var(--red-deep);font-weight:800">很接近 Close!</span>` : ""}</div>`;
+                if (g.correct) return `<div class="feed-item correct"><span>🎉 <pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))} 猜对了！</span><span class="small">Correct!</span></details>`;
+                return `<div class="feed-item ${g.close ? "close" : ""}"><span><strong><pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))}：</strong>${esc(g.text || "")}</span>${g.close ? `<span class="small" style="color:var(--red-deep);font-weight:800">很接近 Close!</span>` : ""}</div>`;
               }).join("")}
         </div>
       </div>`;
@@ -1235,11 +1223,12 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       </div>
       <div class="board-frame"${isDrawer ? ' style="border-radius:16px 16px 0 0;margin-bottom:0"' : ' style="margin-bottom:12px"'}>
         <div class="board-inner">
-          <canvas id="drawCanvas" width="1000" height="750" class="${isDrawer ? "" : "readonly"}" aria-label="${isDrawer ? "画板 Drawing board" : "画作 The drawing"}"></canvas>
+          <canvas id="drawCanvas" width="1000" height="1000" class="${isDrawer ? "" : "readonly"}" aria-label="${isDrawer ? "画板 Drawing board" : "画作 The drawing"}"></canvas>
         </div>
       </div>
       ${drawerTools}${guessBox}${feedHtml}`;
 
+    const fold = $app.querySelector(".feed-fold"); if (fold) fold.ontoggle = () => { if (isDrawer) feedOpen = fold.open; };
     const canvas = document.getElementById("drawCanvas");
     drawStrokesOnCanvas(canvas, v.strokes || [], liveStroke);
 
@@ -1249,7 +1238,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       const toPt = e => {
         const r = canvas.getBoundingClientRect();
         const x = Math.max(0, Math.min(1000, Math.round((e.clientX - r.left) * (1000 / r.width))));
-        const y = Math.max(0, Math.min(750, Math.round((e.clientY - r.top) * (750 / r.height))));
+        const y = Math.max(0, Math.min(1000, Math.round((e.clientY - r.top) * (1000 / r.height))));
         return [x, y];
       };
       canvas.onpointerdown = e => {
@@ -1322,12 +1311,12 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
           <span class="rod r"></span>
         </div>
         <div class="board-frame" style="max-width:340px;margin:10px auto">
-          <div class="board-inner"><canvas id="revealCanvas" width="1000" height="750" class="readonly"></canvas></div>
+          <div class="board-inner"><canvas id="revealCanvas" width="1000" height="1000" class="readonly"></canvas></div>
         </div>
         <div style="text-align:left;margin:12px 0">
           ${(v.results || []).map(r => `
             <div class="feed-item ${r.points > 0 ? "correct" : ""}" style="margin-bottom:6px">
-              <span><strong>${esc(pname(v, r.player))}</strong> ${r.drawer ? "🎨 画手 Drawer" : ("第 " + r.order + " 名猜中")}</span>
+              <span><strong><pg-face i="${r.player}"></pg-face>${esc(pname(v, r.player))}</strong> ${r.drawer ? "🎨 画手 Drawer" : ("第 " + r.order + " 名猜中")}</span>
               <span>+${r.points} 分</span>
             </div>`).join("")}
         </div>
@@ -1350,8 +1339,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       <div class="card-panel stall center" style="padding:20px 16px 24px">
         <div class="winner-lan">${lanternSvg(70, true)}</div>
         <div class="small muted">游戏结束 <span class="en" style="display:inline">Game Over</span></div>
-        <h1 style="font-size:38px;color:var(--red-deep);margin:4px 0">${esc(pname(v, v.winner))} 获胜！</h1>
-        <div class="small muted" style="margin-bottom:16px">${esc(pname(v, v.winner))} wins the night market!</div>
+        <h1 style="font-size:38px;color:var(--red-deep);margin:4px 0"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v, v.winner))} 获胜！</h1>
+        <div class="small muted" style="margin-bottom:16px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v, v.winner))} wins the night market!</div>
         <div style="text-align:left;margin-bottom:18px">
           ${order.map((row, idx) => `
             <div class="rank-row ${idx === 0 ? "first" : ""}">
@@ -1376,7 +1365,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["pick"], reveal: ["reveal"], key: v.turnNo, tense: v.turnNo === v.totalTurns });
     if (!v) { renderSetup(); afterRender("setup"); return; }
     if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "pick") {
       renderGate(v, gateFor);
@@ -1416,6 +1405,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => {
     prefs.sound = !prefs.sound;
     document.getElementById("toggleSound").textContent = prefs.sound ? "开 On" : "关 Off";
@@ -1467,5 +1457,6 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
   }
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

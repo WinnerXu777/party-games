@@ -531,6 +531,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .001ms !important; transition-duration: .001ms !important;
 }
+.pedestal.grand { border: 2px solid var(--mystery); box-shadow: 0 0 26px rgba(126, 107, 242, .5); }
+/* Once bidding starts the lot card gets short, so the slider and Seal button stay on screen. */
+.pedestal.compact { padding: 8px 10px 10px; margin-bottom: 8px; }
+.pedestal.compact .kind-tag { margin-bottom: 4px; }
+.pedestal.compact .stage { zoom: .55; }
+.pedestal.compact .lot-name { font-size: 16px; margin: 4px 0 0; }
+.pedestal.compact .lot-blurb { display: none; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -562,6 +569,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ul>
       <li><strong>Starting Purse:</strong> Everyone begins with the same stack of gold coins (default 100).</li>
       <li><strong>Luxury Lots:</strong> True point value is shown. Highest secret bid pays their bid and adds the lot to their estate. Ties mean No Sale!</li>
+      <li><strong>The Midnight Lot:</strong> In a sale of six lots or more, one mystery crate halfway through counts double, for better or worse.</li>
       <li><strong>Mystery Crates:</strong> Value is hidden until the gavel falls — could be a fortune or junk!</li>
       <li><strong>Cursed Relics:</strong> Negative value! Bid to avoid it — the <em>lowest</em> bidder takes the curse (and pays 0), while everyone else pays their bid to stay safe.</li>
       <li><strong>The Twist:</strong> After the final round, whoever has the <strong>fewest coins left is eliminated</strong>. Highest estate value among the survivors wins!</li>
@@ -600,6 +608,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/lots.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -626,6 +636,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.auction.prefs.v1";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("auction", { prefs: [prefs, KIT.P], effects: ["win", "coin"] });
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
@@ -638,14 +649,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // saleroom sounds: coin, paper tear, drumroll, gavel crack, curse, fanfare
   const sfx = {
-    coin: (d) => { T(2100, .09, "sine", .05, d || 0); T(2800, .12, "sine", .035, (d || 0) + .04); },
+    coin: (d) => PGMusic.after(d, "coin"),
     paper: (d) => N(.12, .18, 2600, d || 0, "bandpass", 900),
     tick: (d) => T(900, .05, "triangle", .04, d || 0),
-    drum: (d, len) => { for (let i = 0; i < (len || 10); i++) N(.05, .14, 400, (d || 0) + i * .06, "lowpass", 160); },
-    gavel: (d) => { N(.08, .5, 1800, d || 0, "lowpass", 300); T(110, .25, "sine", .18, d || 0, 60); T(420, .05, "square", .05, d || 0); },
+    drum: (d, len) => PGMusic.after(d, "drumroll", (len || 10) * .06),
+    gavel: (d) => PGMusic.after(d, "hammer"),
     curtain: (d) => { N(.9, .12, 1200, d || 0, "bandpass", 300); [330, 440, 554].forEach((f, i) => T(f, .3, "triangle", .05, (d || 0) + .6 + i * .1)); },
     curse: (d) => { T(196, .5, "sawtooth", .05, d || 0, 120); N(.6, .12, 700, d || 0, "lowpass", 200); },
-    fanfare: (d) => { [523, 659, 784, 1046].forEach((f, i) => T(f, .3, "triangle", .07, (d || 0) + i * .1)); }
+    fanfare: (d) => PGMusic.after(d, "win")
   };
 
   function esc(s) {
@@ -725,10 +736,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function renderLotCard(lot, round, totalRounds, opts) {
     const kindLabel = lot.kind === "cursed" ? "Cursed Relic · Lowest Bid Takes It"
+      : lot.grand ? "The Midnight Lot · Counts Double"
       : lot.kind === "mystery" ? "Mystery Crate · Value Hidden"
       : "Luxury Lot · Highest Bid Wins";
     return `
-      <div class="pedestal">
+      <div class="pedestal ${lot.grand ? "grand" : ""} ${opts && opts.compact ? "compact" : ""}">
         <div class="kind-tag kind-${esc(lot.kind)}">${kindLabel}</div>
         ${stageHtml(lot, round, totalRounds, opts)}
         <div class="lot-name">${esc(lot.name)}</div>
@@ -845,21 +857,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Bidders (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove bidder">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add bidder">+</button>
-          <span class="small muted">3 to 8 bidders</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="20" value="${esc(n)}" data-idx="${i}" aria-label="Bidder ${i + 1} name">
-          </div>`).join("")}
+        <h2>Bidders</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Catalogue Rules</h2>
         <div class="opt-grid">
           <div>
@@ -887,11 +889,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px">Engine (<code>engine.js</code>) not wired yet — preview every auction phase using the contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Bidder " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Bidder " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optCoins").onchange = e => { options.startingCoins = +e.target.value; };
     document.getElementById("optRounds").onchange = e => { options.rounds = +e.target.value; };
 
@@ -912,10 +910,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = "Private Bid";
     const paddle = `<svg width="64" height="80" viewBox="0 0 64 80" aria-hidden="true" style="display:block;margin:0 auto 8px"><ellipse cx="32" cy="28" rx="24" ry="24" fill="#242B3D" stroke="#D4AF37" stroke-width="2.4"/><text x="32" y="36" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="20" fill="#F0CF65">${playerIdx + 1}</text><rect x="28" y="50" width="8" height="28" rx="3" fill="#8a6a1e" stroke="#D4AF37" stroke-width="1.5"/></svg>`;
     $app.innerHTML = `
-      <div class="card gate">
+      <div class="card gate pass-full">
         ${paddle}
         <p class="small deco" style="color:var(--acc-hi);letter-spacing:.12em">Pass the Paddle To</p>
-        <h2>${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><h2>${esc(who)}</h2>
         <div class="deco-rule"><span class="deco-diamond"></span></div>
         <p>Keep your bid hidden from rival collectors.</p>
         <button class="full" id="btnUnlock">I'm ${esc(who)} — Enter My Bid</button>
@@ -947,7 +945,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2>Saleroom Standings</h2>
           ${Array.from({ length: pCount }, (_, i) => `
             <div class="ledger-row">
-              <span class="p-name">${esc(pname(i))}</span>
+              <span class="p-name"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
               <span class="p-meta">
                 <span class="est-pill">${v.estate[i]} pts</span>
                 <span class="coin-pill">${purseHtml(v.coins[i], start)}</span>
@@ -971,7 +969,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         const waiting = v.hasBid.map((b, i) => (b ? -1 : i)).filter(i => i >= 0);
         $app.innerHTML = `
           <div class="card">
-            ${renderLotCard(v.lot, v.round, v.totalRounds)}
+            ${renderLotCard(v.lot, v.round, v.totalRounds, { compact: true })}
             <div class="purse-box"><span>Your sealed bid</span><span class="coin-pill" style="font-size:18px">◉ ${v.myBid}</span></div>
             <p class="small muted center" style="margin:12px 0 0">Waiting for ${waiting.map(pname).map(esc).join(", ")}…</p>
           </div>`;
@@ -984,9 +982,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       $app.innerHTML = `
         <div class="card">
-          ${renderLotCard(v.lot, v.round, v.totalRounds)}
+          ${renderLotCard(v.lot, v.round, v.totalRounds, { compact: true })}
           <div class="purse-box">
-            <span><strong>${esc(pname(me))}</strong>'s Purse</span>
+            <span><strong><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong>'s Purse</span>
             <span class="coin-pill" style="font-size:18px">${purseHtml(purse, start)} coins</span>
           </div>
           <div class="bid-readout">
@@ -1054,7 +1052,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="envs">${order.map(i => `
             <div class="env ${fresh ? "" : "open " + roleOf(i)}" data-env="${i}">
               <div class="paper"><div class="body"></div><div class="card-in">${fresh ? 0 : v.bids[i]}</div><div class="flap"></div><div class="seal">${i + 1}</div></div>
-              <div class="who">${esc(pname(i))}</div>
+              <div class="who"><pg-face i="${i}"></pg-face>${esc(pname(i))}</div>
             </div>`).join("")}</div>
           <div class="verdict ${isCurse ? "cursedv" : ""} ${fresh ? "" : "show"}" id="verdict">
             <h2>${esc(headline)}</h2>
@@ -1069,7 +1067,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             const isCursed = out.winner === i && out.status === "cursed";
             return `<div class="ledger-row ${isWin ? "winner" : isCursed ? "elim" : ""}" data-row="${i}">
               <div>
-                <div class="p-name">${esc(pname(i))}</div>
+                <div class="p-name"><pg-face i="${i}"></pg-face>${esc(pname(i))}</div>
                 <div class="small muted">Bid ${v.bids[i]} · Paid ${out.paid ? out.paid[i] : 0}</div>
               </div>
               <div class="p-meta">
@@ -1101,7 +1099,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="outcome-banner">
           <svg class="crown" width="54" height="34" viewBox="0 0 54 34" aria-hidden="true"><path d="M4 30h46L46 8 36 18 27 4 18 18 8 8z" fill="#D4AF37" stroke="#F5E3A0" stroke-width="1.5" stroke-linejoin="round"/><circle cx="27" cy="4" r="3" fill="#F0CF65"/><circle cx="8" cy="8" r="2.4" fill="#F0CF65"/><circle cx="46" cy="8" r="2.4" fill="#F0CF65"/></svg>
           <div class="pill">Auction Concluded</div>
-          <h2>${esc(pname(v.winner))} Wins!</h2>
+          <h2><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
           <p class="small muted" style="margin:6px 0 0">
             ${(v.eliminated || []).length
               ? `Eliminated for fewest coins: ${v.eliminated.map(pname).join(", ")}.`
@@ -1114,7 +1112,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           ${ranked.map((r, idx) => `
             <div class="ledger-row ${r.i === v.winner ? "winner" : r.elim ? "elim struck" : ""}">
               <div>
-                <div class="p-name">${r.elim ? "✕ " : "#" + (idx + 1) + " "}${esc(pname(r.i))}</div>
+                <div class="p-name">${r.elim ? "✕ " : "#" + (idx + 1) + " "}<pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</div>
                 <div class="small muted">${r.elim ? "Eliminated (fewest coins)" : (r.i === v.winner ? "Grand Collector" : "Survivor")}</div>
               </div>
               <div class="p-meta">
@@ -1222,7 +1220,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render(events) {
     seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["bid"], reveal: ["gavel"] });
     let screen;
     if (!v) { renderSetup(); screen = "setup"; }
     else screen = renderView(v, events) || v.phase;
@@ -1245,6 +1243,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; e.target.textContent = prefs.sound ? "On" : "Off"; savePrefs(); syncPrefs(); sfx.coin(); };
   document.getElementById("toggleMotion").onclick = e => {
     prefs.reducedMotion = !prefs.reducedMotion;
@@ -1278,5 +1277,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

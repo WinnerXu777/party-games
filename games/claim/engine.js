@@ -1,4 +1,4 @@
-/* Claimstake — turn-based territory claiming & enclosing engine */
+/* Claimstake — turn-based territory claiming & enclosing engine, on several land shapes with gold, forest and mountains */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -8,20 +8,115 @@
 
   const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
   const VALID_SIZES = ["auto", "small", "large"];
+  const VALID_LANDS = ["surprise", "open", "island", "river", "crescent", "twins"];
+  const VALID_GROUNDS = ["mixed", "plain"];
+
+  // what a tile is
+  const PLAIN = 0, GOLD = 1, FOREST = 2, MOUNTAIN = 3, WATER = 4, BRIDGE = 5;
+  // board values: -2 can never be claimed (water, mountain), -1 empty, 0..n-1 owner seat
+  const BLOCKED = -2, EMPTY = -1;
+
+  /* Land shapes for a small, a middle and a large table.  . land   ~ water   = bridge
+     Open country is a plain square; its rows are made in landRows(). */
+  const LANDS = {
+    open: { name: "Open country" },
+    island: {
+      name: "Island",
+      small: ["~~..~~", "~....~", "~.....", "......", ".....~", "~...~~", "~..~~~"],
+      medium: ["~~..~~", "~....~", "......", "......", "......", ".....~", "~....~", "~~..~~"],
+      large: ["~~...~~", "~.....~", ".......", ".......", ".......", ".......", "~......", "~.....~", "~~...~~"]
+    },
+    river: {
+      name: "River valley",
+      small: ["..~..", "..=..", "..~~.", ".~~..", "..~..", "..=..", "..~.."],
+      medium: ["...~..", "...=..", "...~..", "..~~..", "..~~..", "..~...", "..=...", "..~..."],
+      large: ["....~..", "....=..", "....~..", "...~~..", "...=...", "..~~...", "..~....", "..=....", "..~...."]
+    },
+    crescent: {
+      name: "Crescent",
+      small: ["~~...~", "~.....", "....~~", "....~~", "....~~", "~.....", "~~...~"],
+      medium: ["~~....~", "~......", ".....~~", "....~~~", "....~~~", ".....~~", "~......", "~~....~"],
+      large: ["~~.....", "~......", "......~", ".....~~", "....~~~", ".....~~", "......~", "~......", "~~....."]
+    },
+    twins: {
+      name: "Two islands",
+      small: ["~...~", ".....", ".....", "~=~=~", ".....", ".....", "~...~"],
+      medium: ["~....~", "......", "......", "~=~~=~", "......", "......", "~....~"],
+      large: ["~~...~~", "~.....~", ".......", ".......", "~=~~~=~", ".......", ".......", "~.....~", "~~...~~"]
+    }
+  };
+  // how many special tiles each table size gets
+  const MIX = {
+    small: { gold: 2, forest: 3, mountain: 2 },
+    medium: { gold: 3, forest: 4, mountain: 3 },
+    large: { gold: 4, forest: 6, mountain: 4 }
+  };
 
   const STRINGS = {
     title: "Claimstake",
-    firstMove: "Claim any empty tile to stake your start.",
+    firstMove: "Stake your start on open ground.",
     normalMove: "Claim an empty tile next to your territory.",
     overTitle: "Final Survey"
   };
 
   function resolveBoardSize(n, sizeOpt) {
-    if (sizeOpt === "small") return 5;
-    if (sizeOpt === "large") return 7;
-    if (n <= 2) return 5;
-    if (n <= 4) return 6;
-    return 7;
+    if (sizeOpt === "small") return "small";
+    if (sizeOpt === "large") return "large";
+    return n <= 2 ? "small" : n <= 4 ? "medium" : "large";
+  }
+
+  function landRows(land, size) {
+    if (land !== "open") return LANDS[land][size];
+    const w = { small: 5, medium: 6, large: 7 }[size];
+    return new Array(w).fill(".".repeat(w));
+  }
+
+  // sizes of the separate pieces of claimable land, biggest first, if tile `without` were taken away
+  function pieces(terrain, cols, without) {
+    const seen = new Uint8Array(terrain.length), out = [];
+    const land = i => terrain[i] !== WATER && terrain[i] !== MOUNTAIN && i !== without;
+    for (let s = 0; s < terrain.length; s++) {
+      if (seen[s] || !land(s)) continue;
+      const q = [s]; seen[s] = 1;
+      for (let k = 0; k < q.length; k++) neighbours(q[k], cols, terrain.length).forEach(j => { if (!seen[j] && land(j)) { seen[j] = 1; q.push(j); } });
+      out.push(q.length);
+    }
+    return out.sort((a, b) => b - a);
+  }
+
+  function neighbours(i, cols, total) {
+    const c = i % cols, out = [];
+    if (i >= cols) out.push(i - cols);
+    if (i + cols < total) out.push(i + cols);
+    if (c > 0) out.push(i - 1);
+    if (c < cols - 1) out.push(i + 1);
+    return out;
+  }
+
+  /* Scatter gold, forest and mountains. A mountain may not cut the land in two, and it may not leave a single ordinary tile
+     holding the only way to more than three others, or whoever stakes that tile first wins the land behind it. */
+  function scatter(base, cols, mix, rand) {
+    const total = base.length;
+    const pinch = t => { let worst = 0; for (let i = 0; i < total; i++) if (t[i] !== WATER && t[i] !== MOUNTAIN && t[i] !== BRIDGE) worst = Math.max(worst, pieces(t, cols, i)[1] || 0); return worst; };
+    const allowed = Math.max(3, pinch(base));
+    const t = base.slice();
+    const place = (kind, count, ok) => {
+      const pool = [];
+      for (let i = 0; i < total; i++) if (t[i] === PLAIN) pool.push(i);
+      while (count > 0 && pool.length) {
+        const i = pool.splice(Math.floor(rand() * pool.length), 1)[0];
+        if (!ok(i)) continue;
+        t[i] = kind;
+        if (kind === MOUNTAIN && (pieces(t, cols, -1).length > 1 || pinch(t) > allowed)) { t[i] = PLAIN; continue; }
+        count--;
+      }
+    };
+    const near = (i, kinds) => neighbours(i, cols, total).some(j => kinds.includes(t[j]));
+    const apart = (i, kind, d) => { for (let j = 0; j < total; j++) if (t[j] === kind && Math.abs(Math.floor(i / cols) - Math.floor(j / cols)) + Math.abs(i % cols - j % cols) < d) return false; return true; };
+    place(MOUNTAIN, mix.mountain, i => !near(i, [BRIDGE]));
+    place(GOLD, mix.gold, i => !near(i, [BRIDGE]) && apart(i, GOLD, 3));
+    place(FOREST, mix.forest, i => !near(i, [BRIDGE]));
+    return t;
   }
 
   function newGame(config, rng) {
@@ -35,105 +130,93 @@
     const reqSize = config && config.options ? String(config.options.size || "auto") : "auto";
     const sizeOpt = VALID_SIZES.includes(reqSize) ? reqSize : "auto";
     const size = resolveBoardSize(n, sizeOpt);
-    const board = new Array(size * size).fill(-1);
-    const enclosed = new Array(size * size).fill(false);
+    const rand = typeof rng === "function" ? rng : Math.random;
+    const pick = (key, valid) => { const v = config && config.options ? String(config.options[key] || valid[0]) : valid[0]; return valid.includes(v) ? v : valid[0]; };
+    const landOpt = pick("land", VALID_LANDS), ground = pick("ground", VALID_GROUNDS);
+    const keys = Object.keys(LANDS);
+    const land = landOpt === "surprise" ? keys[Math.floor(rand() * keys.length)] : landOpt;
+    const lines = landRows(land, size), rows = lines.length, cols = lines[0].length;
+    let terrain = lines.join("").split("").map(ch => ch === "~" ? WATER : ch === "=" ? BRIDGE : PLAIN);
+    if (ground === "mixed") terrain = scatter(terrain, cols, MIX[size], rand);
+    const board = terrain.map(t => t === WATER || t === MOUNTAIN ? BLOCKED : EMPTY);
 
     return {
       n,
       names,
-      options: { size: sizeOpt },
-      size,
-      board,       // -1 empty, 0..n-1 owner seat
-      enclosed,    // true if claimed via enclosure
-      counts: new Array(n).fill(0),
+      options: { size: sizeOpt, land: landOpt, ground },
+      land,
+      rows,
+      cols,
+      terrain,     // what each tile is (see TERRAIN); a cleared forest turns into plain ground
+      board,       // -2 water or mountain, -1 empty, 0..n-1 owner seat
+      enclosed: new Array(board.length).fill(false),    // true if claimed via enclosure
+      counts: new Array(n).fill(0),     // tiles owned
+      scores: new Array(n).fill(0),     // points: 1 a tile, 2 for gold
       turn: 0,
       moveCount: 0,
-      lastMove: null,      // { player, r, c, enclosedCells: [[r,c],...] }
+      lastMove: null,      // { player, r, c, cleared, enclosedCells: [[r,c],...] }
       phase: "play",       // "play" | "over"
       winners: []
     };
   }
 
-  function legalMovesFor(board, size, p) {
-    let hasAny = false;
+  const worth = (terrain, i) => terrain[i] === GOLD ? 2 : 1;
+
+  // the tiles seat p may pick now, as board positions
+  function legalFor(b, p) {
+    const { board, terrain, cols } = b, out = [];
+    if (!board.includes(p)) {
+      // the first stake goes on open ground: no gold, forest or bridge, unless nothing else is left
+      for (let i = 0; i < board.length; i++) if (board[i] === EMPTY && terrain[i] === PLAIN) out.push(i);
+      if (!out.length) for (let i = 0; i < board.length; i++) if (board[i] === EMPTY) out.push(i);
+      return out;
+    }
     for (let i = 0; i < board.length; i++) {
-      if (board[i] === p) { hasAny = true; break; }
+      if (board[i] === EMPTY && neighbours(i, cols, board.length).some(j => board[j] === p)) out.push(i);
     }
-    const moves = [];
-    if (!hasAny) {
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (board[r * size + c] === -1) moves.push({ type: "claim", r, c });
-        }
-      }
-      return moves;
-    }
-    const seen = new Uint8Array(size * size);
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (board[r * size + c] !== p) continue;
-        for (let d = 0; d < 4; d++) {
-          const nr = r + DIRS[d][0];
-          const nc = c + DIRS[d][1];
-          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
-          const idx = nr * size + nc;
-          if (board[idx] === -1 && !seen[idx]) {
-            seen[idx] = 1;
-            moves.push({ type: "claim", r: nr, c: nc });
-          }
-        }
-      }
-    }
-    return moves;
+    return out;
   }
 
-  function findEnclosures(board, size, p) {
-    const total = size * size;
-    const maxPocket = Math.floor(total / 2);
+  // empty pockets that touch only p's tiles; water, mountains and the board edge are walls
+  function findEnclosures(b, p) {
+    const { board, cols } = b, total = board.length;
+    let land = 0;
+    for (let i = 0; i < total; i++) if (board[i] !== BLOCKED) land++;
+    const maxPocket = Math.floor(land / 2);
     const visited = new Uint8Array(total);
     const captured = [];
-
     for (let start = 0; start < total; start++) {
-      if (board[start] !== -1 || visited[start]) continue;
+      if (board[start] !== EMPTY || visited[start]) continue;
       const queue = [start];
       visited[start] = 1;
-      let touchesSelf = false;
-      let touchesOpp = false;
+      let touchesSelf = false, touchesOpp = false;
       for (let q = 0; q < queue.length; q++) {
-        const idx = queue[q];
-        const r = Math.floor(idx / size);
-        const c = idx % size;
-        for (let d = 0; d < 4; d++) {
-          const nr = r + DIRS[d][0];
-          const nc = c + DIRS[d][1];
-          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
-          const nidx = nr * size + nc;
-          const v = board[nidx];
-          if (v === -1) {
-            if (!visited[nidx]) {
-              visited[nidx] = 1;
-              queue.push(nidx);
-            }
-          } else if (v === p) {
-            touchesSelf = true;
-          } else {
-            touchesOpp = true;
-          }
-        }
+        neighbours(queue[q], cols, total).forEach(j => {
+          const v = board[j];
+          if (v === EMPTY) { if (!visited[j]) { visited[j] = 1; queue.push(j); } }
+          else if (v === p) touchesSelf = true;
+          else if (v !== BLOCKED) touchesOpp = true;
+        });
       }
-      if (touchesSelf && !touchesOpp && queue.length < maxPocket) {
-        for (let i = 0; i < queue.length; i++) captured.push(queue[i]);
-      }
+      if (touchesSelf && !touchesOpp && queue.length < maxPocket) captured.push(...queue);
     }
     return captured;
   }
 
-  function simulateMove(board, size, p, r, c) {
-    const next = board.slice();
-    next[r * size + c] = p;
-    const enc = findEnclosures(next, size, p);
-    for (let i = 0; i < enc.length; i++) next[enc[i]] = p;
-    return { board: next, enclosedIndices: enc };
+  // play tile i for p: a forest is only cleared, anything else is claimed and may fence in a pocket
+  function simulateMove(b, p, i) {
+    if (b.terrain[i] === FOREST) {
+      const terrain = b.terrain.slice();
+      terrain[i] = PLAIN;
+      return { board: b.board, terrain, cols: b.cols, enclosed: [], cleared: true, tiles: 0, points: 0 };
+    }
+    const board = b.board.slice();
+    board[i] = p;
+    const next = { board, terrain: b.terrain, cols: b.cols };
+    const enclosed = findEnclosures(next, p);
+    let points = worth(b.terrain, i);
+    enclosed.forEach(j => { board[j] = p; points += worth(b.terrain, j); });
+    return { ...next, enclosed, cleared: false, tiles: 1 + enclosed.length, points };
   }
 
   function waitingOn(state) {
@@ -142,7 +225,7 @@
 
   function actions(state, p) {
     if (state.phase === "over" || p !== state.turn) return [];
-    return legalMovesFor(state.board, state.size, p);
+    return legalFor(state, p).map(i => ({ type: "claim", r: Math.floor(i / state.cols), c: i % state.cols }));
   }
 
   function act(state, p, action) {
@@ -151,45 +234,34 @@
     if (!action || action.type !== "claim") throw new Error("Choose a tile to claim.");
     const r = Number(action.r);
     const c = Number(action.c);
-    if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= state.size || c < 0 || c >= state.size) {
+    if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= state.rows || c < 0 || c >= state.cols) {
       throw new Error("Tile is out of bounds.");
     }
-    const idx = r * state.size + c;
-    if (state.board[idx] !== -1) throw new Error("That tile is already claimed.");
-
-    // Check adjacency if player already owns a tile
-    if (state.counts[p] > 0) {
-      let adj = false;
-      for (let d = 0; d < 4; d++) {
-        const nr = r + DIRS[d][0];
-        const nc = c + DIRS[d][1];
-        if (nr >= 0 && nr < state.size && nc >= 0 && nc < state.size && state.board[nr * state.size + nc] === p) {
-          adj = true;
-          break;
-        }
-      }
-      if (!adj) throw new Error("Claim a tile next to your territory.");
+    const idx = r * state.cols + c;
+    if (state.board[idx] === BLOCKED) throw new Error(state.terrain[idx] === MOUNTAIN ? "Nobody can claim a mountain." : "Nobody can claim the water.");
+    if (state.board[idx] !== EMPTY) throw new Error("That tile is already claimed.");
+    if (!legalFor(state, p).includes(idx)) {
+      throw new Error(state.counts[p] > 0 ? "Claim a tile next to your territory." : "Start on open ground, not on gold, forest or a bridge.");
     }
 
-    const sim = simulateMove(state.board, state.size, p, r, c);
+    const sim = simulateMove(state, p, idx);
     const enclosed = state.enclosed.slice();
-    const enclosedCells = [];
-    for (let i = 0; i < sim.enclosedIndices.length; i++) {
-      const eidx = sim.enclosedIndices[i];
-      enclosed[eidx] = true;
-      enclosedCells.push([Math.floor(eidx / state.size), eidx % state.size]);
-    }
+    sim.enclosed.forEach(i => { enclosed[i] = true; });
+    const enclosedCells = sim.enclosed.map(i => [Math.floor(i / state.cols), i % state.cols]);
 
-    const counts = state.counts.slice();
-    counts[p] += 1 + sim.enclosedIndices.length;
+    const counts = state.counts.slice(), scores = state.scores.slice();
+    counts[p] += sim.tiles;
+    scores[p] += sim.points;
 
-    const events = [{ type: "claimed", player: p, r, c, enclosed: enclosedCells.length }];
+    const events = [sim.cleared
+      ? { type: "cleared", player: p, r, c }
+      : { type: "claimed", player: p, r, c, enclosed: enclosedCells.length, points: sim.points }];
 
     // Find next player with a legal move
     let nextTurn = -1;
     for (let step = 1; step <= state.n; step++) {
       const cand = (p + step) % state.n;
-      if (legalMovesFor(sim.board, state.size, cand).length > 0) {
+      if (legalFor(sim, cand).length > 0) {
         nextTurn = cand;
         break;
       }
@@ -199,9 +271,8 @@
     let winners = [];
     if (nextTurn === -1) {
       phase = "over";
-      let best = -1;
-      for (let i = 0; i < state.n; i++) if (counts[i] > best) best = counts[i];
-      for (let i = 0; i < state.n; i++) if (counts[i] === best) winners.push(i);
+      const best = Math.max(...scores);
+      for (let i = 0; i < state.n; i++) if (scores[i] === best) winners.push(i);
       events.push({ type: "over", winners: winners.slice() });
       nextTurn = state.turn;
     }
@@ -209,11 +280,13 @@
     const s = {
       ...state,
       board: sim.board,
+      terrain: sim.terrain,
       enclosed,
       counts,
+      scores,
       turn: nextTurn,
       moveCount: state.moveCount + 1,
-      lastMove: { player: p, r, c, enclosedCells },
+      lastMove: { player: p, r, c, cleared: sim.cleared, points: sim.points, enclosedCells },
       phase,
       winners
     };
@@ -227,17 +300,21 @@
       ? (state.winners.length === 1 ? state.winners[0] : "draw")
       : null;
     const legal = (state.phase === "play" && (!isSeat || p === state.turn))
-      ? legalMovesFor(state.board, state.size, state.turn).map(m => [m.r, m.c])
+      ? legalFor(state, state.turn).map(i => [Math.floor(i / state.cols), i % state.cols])
       : [];
 
     return {
       n: state.n,
       names: state.names.slice(),
       options: { ...state.options },
-      size: state.size,
+      land: state.land,
+      rows: state.rows,
+      cols: state.cols,
+      terrain: state.terrain.slice(),
       board: state.board.slice(),
       enclosed: state.enclosed.slice(),
       counts: state.counts.slice(),
+      scores: state.scores.slice(),
       turn: state.turn,
       moveCount: state.moveCount,
       lastMove: state.lastMove
@@ -245,6 +322,8 @@
             player: state.lastMove.player,
             r: state.lastMove.r,
             c: state.lastMove.c,
+            cleared: state.lastMove.cleared,
+            points: state.lastMove.points,
             enclosedCells: state.lastMove.enclosedCells.map(x => x.slice())
           }
         : null,
@@ -264,11 +343,11 @@
   function ranking(state) {
     const seats = [];
     for (let i = 0; i < state.n; i++) seats.push(i);
-    seats.sort((a, b) => state.counts[b] - state.counts[a]);
+    seats.sort((a, b) => state.scores[b] - state.scores[a]);
     const groups = [];
     for (let i = 0; i < seats.length; i++) {
       const s = seats[i];
-      if (groups.length && state.counts[s] === state.counts[groups[groups.length - 1][0]]) {
+      if (groups.length && state.scores[s] === state.scores[groups[groups.length - 1][0]]) {
         groups[groups.length - 1].push(s);
       } else {
         groups.push([s]);
@@ -280,92 +359,75 @@
   function botDecide(v, level, mem, rng) {
     const rand = typeof rng === "function" ? rng : Math.random;
     const me = v.seat !== null ? v.seat : v.turn;
-    const moves = legalMovesFor(v.board, v.size, me);
-    if (!moves.length) return { type: "claim", r: 0, c: 0 };
+    const cols = v.cols, total = v.board.length;
+    const moves = legalFor(v, me);
+    const claim = i => ({ type: "claim", r: Math.floor(i / cols), c: i % cols });
+    if (!moves.length) return claim(0);
 
     const lv = level === "easy" || level === "hard" ? level : "medium";
-    if (lv === "easy") {
-      return moves[Math.floor(rand() * moves.length)];
-    }
+    if (lv === "easy") return claim(moves[Math.floor(rand() * moves.length)]);
 
     if (lv === "medium") {
       let best = -1;
       let cands = [];
-      for (let i = 0; i < moves.length; i++) {
-        const m = moves[i];
-        const sim = simulateMove(v.board, v.size, me, m.r, m.c);
-        const gain = 1 + sim.enclosedIndices.length;
-        if (gain > best) { best = gain; cands = [m]; }
-        else if (gain === best) cands.push(m);
-      }
-      return cands[Math.floor(rand() * cands.length)];
+      moves.forEach(i => {
+        const gain = simulateMove(v, me, i).points;
+        if (gain > best) { best = gain; cands = [i]; }
+        else if (gain === best) cands.push(i);
+      });
+      return claim(cands[Math.floor(rand() * cands.length)]);
     }
 
-    // Hard: 1-move lookahead for own enclosures + blocking leader + mobility/center
-    const size = v.size;
-    // Identify leader among opponents
+    // Hard: 1-move lookahead for own enclosures + blocking the leader + land it can reach first
     let leader = -1;
-    let leaderCnt = -1;
-    for (let i = 0; i < v.n; i++) {
-      if (i !== me && v.counts[i] > leaderCnt) {
-        leaderCnt = v.counts[i];
-        leader = i;
-      }
+    for (let i = 0; i < v.n; i++) if (i !== me && (leader < 0 || v.scores[i] > v.scores[leader])) leader = i;
+    const threat = new Float64Array(total);
+    if (leader >= 0 && v.counts[leader] > 0) {
+      legalFor(v, leader).forEach(i => {
+        const sim = simulateMove(v, leader, i);
+        threat[i] = sim.cleared ? 0 : 1 + (sim.points - 1) * 1.4;
+      });
     }
 
-    // Precompute leader's legal moves and their enclosure value so blocking is O(1) lookup
-    const leaderThreat = new Float64Array(size * size);
-    if (leader >= 0) {
-      const lMoves = legalMovesFor(v.board, size, leader);
-      // Skip expensive full scan if leader hasn't placed yet
-      if (v.counts[leader] > 0) {
-        for (let i = 0; i < lMoves.length; i++) {
-          const lm = lMoves[i];
-          const lsim = simulateMove(v.board, size, leader, lm.r, lm.c);
-          leaderThreat[lm.r * size + lm.c] = 1 + lsim.enclosedIndices.length * 1.4;
-        }
-      }
-    }
-
-    // If first move, prefer slightly off-center / strong anchor tiles (not corners)
-    const center = (size - 1) / 2;
+    const midR = (v.rows - 1) / 2, midC = (cols - 1) / 2;
     let bestScore = -1e9;
     let bestMove = moves[0];
-
-    for (let i = 0; i < moves.length; i++) {
-      const m = moves[i];
-      const sim = simulateMove(v.board, size, me, m.r, m.c);
-      const immGain = 1 + sim.enclosedIndices.length;
-
-      // 1-move lookahead for our own next enclosure (sample up to 14 own frontier moves to keep < 200ms)
-      let nextEncBest = 0;
-      const myNext = legalMovesFor(sim.board, size, me);
-      const step = myNext.length > 14 ? Math.ceil(myNext.length / 14) : 1;
-      for (let j = 0; j < myNext.length; j += step) {
-        const nm = myNext[j];
-        const nsim = simulateMove(sim.board, size, me, nm.r, nm.c);
-        if (nsim.enclosedIndices.length > nextEncBest) {
-          nextEncBest = nsim.enclosedIndices.length;
-        }
-      }
-
-      const blockVal = leaderThreat[m.r * size + m.c];
-      const mobility = myNext.length;
-      const distCenter = Math.abs(m.r - center) + Math.abs(m.c - center);
-
-      const score = immGain * 10
-        + nextEncBest * 3.5
-        + blockVal * 4.5
-        + mobility * 0.45
-        - distCenter * 0.25
+    moves.forEach(i => {
+      const sim = simulateMove(v, me, i);
+      // our own best follow-up (sample up to 14 frontier moves to keep each move quick)
+      const next = legalFor(sim, me);
+      const step = next.length > 14 ? Math.ceil(next.length / 14) : 1;
+      let follow = 0;
+      for (let j = 0; j < next.length; j += step) follow = Math.max(follow, simulateMove(sim, me, next[j]).points - 1);
+      // clearing trees beside a rival hands them the tile
+      const gift = sim.cleared && neighbours(i, cols, total).some(j => v.board[j] >= 0 && v.board[j] !== me);
+      const dist = Math.abs(Math.floor(i / cols) - midR) + Math.abs(i % cols - midC);
+      const score = sim.points * 10
+        + follow * 3.5
+        + threat[i] * 4.5
+        + next.length * 0.45
+        + reach(sim, me) * 1.2
+        - (gift ? 8 : 0)
+        - dist * 0.25
         + rand() * 0.05;
+      if (score > bestScore) { bestScore = score; bestMove = i; }
+    });
+    return claim(bestMove);
+  }
 
-      if (score > bestScore) {
-        bestScore = score;
-        bestMove = m;
-      }
-    }
-    return bestMove;
+  // points on empty land that p gets to before anyone else (ties count half)
+  function reach(b, p) {
+    const { board, terrain, cols } = b, total = board.length;
+    const flood = mine => {
+      const d = new Int16Array(total).fill(99), q = [];
+      for (let i = 0; i < total; i++) if (board[i] >= 0 && (board[i] === p) === mine) { d[i] = 0; q.push(i); }
+      for (let k = 0; k < q.length; k++) neighbours(q[k], cols, total).forEach(j => { if (board[j] === EMPTY && d[j] === 99) { d[j] = d[q[k]] + 1; q.push(j); } });
+      return d;
+    };
+    const mine = flood(true), theirs = flood(false);
+    let sum = 0;
+    for (let i = 0; i < total; i++) if (board[i] === EMPTY && mine[i] < 99) sum += worth(terrain, i) * (mine[i] < theirs[i] ? 1 : mine[i] === theirs[i] ? 0.5 : 0);
+    return sum;
   }
 
   function autoplay(state, p, rng) {
@@ -383,7 +445,9 @@
     isOver,
     waitingOn,
     ranking,
-    onlineOptions: ["size"],
+    LANDS,
+    TERRAIN: { PLAIN, GOLD, FOREST, MOUNTAIN, WATER, BRIDGE },
+    onlineOptions: ["size", "land", "ground"],
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide

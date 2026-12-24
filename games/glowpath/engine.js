@@ -68,7 +68,7 @@ function checkLog(log, upTo) {
   if (log.length > MAX_LOG) throw new Error("Too many moves in one message.");
   let prev = -1, same = 0; const out = [];
   for (const e of log) {
-    if (!Array.isArray(e) || !isInt(e[0]) || !isInt(e[1]) || e[0] < 0 || e[1] < 1 || e[1] > 3) throw new Error("Your phone sent a move the game cannot read.");
+    if (!Array.isArray(e) || !isInt(e[0]) || !isInt(e[1]) || e[0] < 0 || e[1] < 1 || e[1] > 4) throw new Error("Your phone sent a move the game cannot read.");
     if (e[0] < prev) throw new Error("Your phone sent its moves out of order.");
     same = e[0] === prev ? same + 1 : 1; prev = e[0];
     if (same > 3) throw new Error("Too many moves in one instant.");

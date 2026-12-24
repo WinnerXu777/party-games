@@ -67,6 +67,7 @@
         onClose(fn) { closers.add(fn); },
         onConnection(fn) { conns.add(fn); },      // fn(true|false): stream connected / lost and retrying
         act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
+        look: look => roomCall(server, "/api/rooms/" + info.code + "/look", { token: info.token, look }),        // lobby only: change your own {animal, color} (platform/crew.js); snapshot.players[seat].look
         select: gameId => roomCall(server, "/api/rooms/" + info.code + "/select", { token: info.token, gameId }),   // host only, lobby only
         series: cfg => roomCall(server, "/api/rooms/" + info.code + "/series", Object.assign({ token: info.token }, cfg)),   // host only, lobby only: {total, pool, order:"random"|"host"|"vote"} starts a series of games with a points table, {off:true} ends it. snapshot.series carries the table.
         start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
@@ -107,15 +108,18 @@
     });
   }
 
+  /* The page loaded platform/crew.js: the players of this game get their animals and colours (PGCrew.at(seat), <pg-face i="0">). */
+  function seated(game) { if (root.PGCrew && root.PGCrew.seat && game && game.names) root.PGCrew.seat(game.names); return game; }
+
   const PartyGames = {
     /** Start a new local (pass-the-phone) game. config = {players, names?, options?, seed?} */
     createLocal(Engine, config) {
       const rng = config.seed != null ? mulberry32(config.seed) : Math.random;
-      return wrap(Engine, Engine.newGame(config, rng), rng, config);
+      return seated(wrap(Engine, Engine.newGame(config, rng), rng, config));
     },
     /** Rebuild a game from game.save() output. Returns null if it does not match this engine. */
     restoreLocal(Engine, json) {
-      try { const d = JSON.parse(json); if (d.id !== Engine.id) return null; return wrap(Engine, d.state, Math.random, d.config); } catch (e) { return null; }
+      try { const d = JSON.parse(json); if (d.id !== Engine.id) return null; return seated(wrap(Engine, d.state, Math.random, d.config)); } catch (e) { return null; }
     },
     /** Old name some pages still call: same as restoreLocal. */
     loadLocal(Engine, json) { return PartyGames.restoreLocal(Engine, json); },
@@ -140,8 +144,8 @@
     saveSession(s) { try { localStorage.setItem("party-games.room.v1", JSON.stringify({ server: s.server, code: s.code, token: s.token })); } catch (e) {} },
     loadSession() { try { const s = JSON.parse(localStorage.getItem("party-games.room.v1") || "null"); return s && s.code && s.token && s.server ? s : null; } catch (e) { return null; } },
     clearSession() { try { localStorage.removeItem("party-games.room.v1"); } catch (e) {} },
-    createRoom(o) { return roomCall(o.server, "/api/rooms", { gameId: o.gameId, name: o.name }).then(r => connect(o.server, r)); },
-    joinRoom(o) { return roomCall(o.server, "/api/rooms/" + encodeURIComponent(String(o.code || "").trim().toUpperCase()) + "/join", { name: o.name }).then(r => connect(o.server, r)); },
+    createRoom(o) { return roomCall(o.server, "/api/rooms", { gameId: o.gameId, name: o.name, look: o.look }).then(r => connect(o.server, r)); },
+    joinRoom(o) { return roomCall(o.server, "/api/rooms/" + encodeURIComponent(String(o.code || "").trim().toUpperCase()) + "/join", { name: o.name, look: o.look }).then(r => connect(o.server, r)); },
     resumeRoom(o) { return connect(o.server, { code: o.code, token: o.token, seat: null }); },
     seededRng: mulberry32
   };

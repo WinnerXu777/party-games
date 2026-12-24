@@ -52,6 +52,9 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 #pad{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));touch-action:none}
 #pad button{min-height:64px;border-radius:18px;border:2px solid var(--line);background:rgba(255,243,214,.08);font-size:26px;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad button:active{background:rgba(255,184,77,.35)}
+#mid{display:grid;gap:8px}#pad #mid button{min-height:52px}
+#pad #bSlide{background:rgba(255,184,77,.16)}
+#pad #bJump,#pad #bSlide{font-family:"Lilita One",sans-serif;font-size:20px;letter-spacing:.05em}
 #pad #bJump{background:rgba(63,208,201,.18);font-family:"Lilita One",sans-serif;font-size:20px;letter-spacing:.05em}
 #count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:"Lilita One",sans-serif;font-size:120px;color:var(--amber);text-shadow:0 0 30px rgba(255,184,77,.8),0 4px 0 #000}
 .list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
@@ -113,7 +116,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
   #cv{grid-column:1;grid-row:1 / span 5;min-height:0;height:100%}
   #hud,#bar,#strip,#pad{grid-column:2}
   #pad{grid-row:4;align-self:end;grid-template-columns:1fr 1fr;padding:6px 0 8px}
-  #pad #bJump{grid-column:1 / -1;order:-1}
+  #pad #mid{grid-column:1 / -1;order:-1}
   #pad button{min-height:52px}
 }
 </style>
@@ -123,12 +126,12 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Glowpath</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
-  <div class="hero"><div class="big">Run by lantern light</div><p class="lead">Dodge stones and pillars, leap the chasms, gather embers. Everyone runs the same cave for a minute. Most light wins.</p></div>
-  <div class="card"><b>Runners</b><div class="seg" id="segN" role="group" aria-label="How many runners" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="hero"><div class="big">Run by lantern light</div><p class="lead">Leap the chasms, slide under the beams, gather embers. The path runs through a cave, a crystal hall, a river and a temple. Everyone runs the same path for a minute. Most light wins.</p></div>
+  <div class="card"><b>Runners</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Run length<select id="selLen"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60" selected>60 seconds</option></select></label>
     <p class="note" style="margin:8px 0 0">One phone, taking turns: each runner gets the same cave. Want to race at the same time on separate phones? Open the room lobby from the home page.</p></div>
   <button class="btn" id="btnStart">Start</button>
@@ -144,9 +147,9 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
   <div id="hud"><div class="l"><span id="hEmBox" aria-label="embers"><span id="hEmIco"></span><span id="hEmbers">0</span></span></div><div class="sc" id="hScore">0</div><div class="r" id="hLives" aria-label="lights left"></div></div>
   <div id="bar"><i id="barFill"></i></div>
   <div id="strip" aria-label="Standings" hidden></div>
-  <canvas id="cv" aria-label="The cave. Swipe left or right anywhere to change lane, swipe up or tap to jump."></canvas>
+  <canvas id="cv" aria-label="The cave. Swipe left or right anywhere to change lane, swipe up or tap to jump, swipe down to slide."></canvas>
   <div id="count" hidden aria-live="assertive"></div>
-  <div id="pad"><button id="bL" aria-label="Move left"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(0deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="bJump" aria-label="Jump">JUMP</button><button id="bR" aria-label="Move right"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div id="pad"><button id="bL" aria-label="Move left"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(0deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="mid"><button id="bJump" aria-label="Jump">JUMP</button><button id="bSlide" aria-label="Slide under a low beam">SLIDE</button></div><button id="bR" aria-label="Move right"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </section>
 
 <section class="screen" id="between" hidden>
@@ -169,8 +172,10 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 
 <section class="screen" id="how" hidden>
   <div class="card help"><h2>How to play</h2>
-    <ul><li><b>Swipe left or right</b> (or tap the arrows) to change lane. <b>Tap, swipe up or press JUMP</b> to jump. Keyboard: arrows and space.</li>
-    <li><b>Stones</b>: jump over them. <b>Pillars</b>: change lane, you cannot jump them. <b>Chasms</b>: jump across, or take another lane.</li>
+    <ul><li><b>Swipe left or right</b> (or tap the arrows) to change lane. <b>Tap, swipe up or press JUMP</b> to jump. <b>Swipe down or press SLIDE</b> to slide. Keyboard: arrows and space.</li>
+    <li><b>Stones</b>: jump over them. <b>Pillars</b>: change lane, you cannot jump them. <b>Chasms</b>: jump across, or take another lane. <b>Low beams</b>: slide under, or change lane. Sliding in the air drops you to the ground first.</li>
+    <li>Arrows on the floor mark a <b>side path</b>: one lane, thick with embers, with something to jump or slide under all the way. Step in from the outer lane at the arrows. You cannot leave before the end.</li>
+    <li>The path runs through <b>four places</b>, each with its own favourite trap.</li>
     <li>Gather <b>embers</b> (4 points each, the floating ones need a jump) and <b>oil</b> (one more light). A hit or a fall puts a light out; with none left your run ends.</li>
     <li>Score = metres run + embers + 60 for every light still burning when time is up. The cave is the same for everyone.</li></ul></div>
   <button class="btn" id="btnHowBack">Back</button>
@@ -181,25 +186,28 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/arcade-client.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./places.js"></script>
 <script>
 "use strict";
 const Sim = GlowSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const roomMode = new URLSearchParams(location.search).has("room");
-const COLORS = ["#FFB84D", "#3FD0C9", "#FF7A7A", "#B69CFF", "#8BE36B", "#FF9BD0", "#6FB6FF", "#F2E36B"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("glowpath.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("glowpath.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
 
-function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } if (changed && id !== "play") KIT.enter($("#" + id)); }
+function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } if (id !== "play") PGMusic.scene(); if (changed && id !== "play") KIT.enter($("#" + id)); }
 let screenId = "setup";
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 
 /* ---------------- sound and vibration: remembered in the settings sheet (look.js) ---------------- */
-KIT.load("glowpath.v1");
+KIT.load("glowpath.v1"); PGMusic.join("glowpath", { prefs: KIT.P, effects: ["win", "coin"] });
 const sfx = { jump: sfxL.jump, go: sfxL.go, tick: sfxL.tick };
 
 /* ---------------- the run: one local sim, driven by a clock ---------------- */
@@ -207,7 +215,7 @@ let course = null, run = null, runLog = [], pending = [], runOrigin = 0, raf = 0
 const FRAME_MS = 1000 / Sim.FPS;
 
 function startRun(c, frames, origin, resumeRun, onEnd) {
-  course = c; run = resumeRun ? JSON.parse(JSON.stringify(resumeRun)) : Sim.startRun(frames); runLog = []; pending = []; runOrigin = origin; onRunEnd = onEnd; fx = []; shake = flash = 0; dispLane = run.lane; started = false; lastRun = null;
+  course = c; run = resumeRun ? JSON.parse(JSON.stringify(resumeRun)) : Sim.startRun(frames); runLog = []; pending = []; runOrigin = origin; onRunEnd = onEnd; fx = []; shake = flash = 0; dispLane = run.lane; started = false; lastRun = null; sign.z = -1; capeSim.x = capeSim.lift = 0;
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function input(code) { if (!run || run.end || !started) return; pending.push(code); }
@@ -219,7 +227,7 @@ function loop() {
     let n = Math.min(due - run.f, 20);                                         // after a stall the run waits rather than racing ahead blind
     if (due - run.f > 20) runOrigin += (due - run.f - 20) * FRAME_MS;
     for (; n > 0 && !run.end; n--) {
-      for (const code of pending) { Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); if (code === 3 && run.vy > 0) sfx.jump(); }
+      for (const code of pending) { const wasSlide = run.slide, wasLane = run.lane; Sim.press(run, code, course); if (code === 4 && run.slide > wasSlide) { sfxL.slide(); KIT.buzz(8); } if ((run.lane < 0 || run.lane > 2) && wasLane >= 0 && wasLane <= 2) { sign.t0 = performance.now(); sign.txt = "Ember path!"; sign.rgb = "255,210,122"; sfxL.place("side"); } runLog.push([run.f, code]); if (ac) ac.press(run.f, code); if (code === 3 && run.vy > 0) sfx.jump(); }
       pending = [];
       const before = { e: run.embers, l: run.lives };
       Sim.tick(run, course);
@@ -230,6 +238,7 @@ function loop() {
     if (ac && ac.started) ac.report(run.f);
     if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__glowLast = { score: Sim.score(run), f: run.f, z: run.z, embers: run.embers, lives: run.lives }; cb(run, runLog); }
   } else if (countdownTo) updateCount(now);
+  PGMusic.scene({ tense: started && !!run && !run.end && run.max - run.f < 15 * Sim.FPS });          // the last 15 seconds
   draw(now); hud();
 }
 function showCount(txt) { const c = $("#count"); if (txt == null) { c.hidden = true; return; } c.hidden = false; if (c.textContent !== txt) { c.textContent = txt; if (txt !== "Go") sfx.tick(); } }
@@ -251,91 +260,48 @@ function draw(now) {
   dispLane += (run.lane - dispLane) * (reduced ? 1 : 0.35);
   g.save();
   if (shake > 0) { g.translate((Math.sin(t * 90) * 5) * shake, (Math.cos(t * 70) * 4) * shake); shake = Math.max(0, shake - 0.06); }
-  // cave back wall and ceiling
-  const sky = g.createLinearGradient(0, 0, 0, HY + 20); sky.addColorStop(0, "#050A14"); sky.addColorStop(1, "#14304A"); g.fillStyle = sky; g.fillRect(-10, -10, W + 20, HY + 40);
-  for (let i = 0; i < 7; i++) { const x = ((i * 0.17 + hash(i) * 0.1) * W * 1.2 - (dispLane - 1) * 14 + W) % (W + 60) - 30, h = 20 + hash(i + 9) * 46; g.fillStyle = "#0a1626"; g.beginPath(); g.moveTo(x - 18, -2); g.lineTo(x + 18, -2); g.lineTo(x + (hash(i + 3) - .5) * 8, h); g.fill(); }
-  // far glow at the end of the tunnel
-  const glow = g.createRadialGradient(W / 2, HY, 4, W / 2, HY, W * 0.5); glow.addColorStop(0, "rgba(255,184,77,.22)"); glow.addColorStop(1, "rgba(255,184,77,0)"); g.fillStyle = glow; g.fillRect(0, 0, W, HY + 40);
-  // ground
-  const gr = g.createLinearGradient(0, HY, 0, H); gr.addColorStop(0, "#10263c"); gr.addColorStop(1, "#1d3f5c"); g.fillStyle = gr; g.fillRect(-10, HY, W + 20, H - HY + 10);
-  const camX = (dispLane - 1) * LANE_W * 0.35;                                  // the camera leans a little with the lane
-  const road = (x0, x1, d0, d1) => { g.beginPath(); g.moveTo(sx(x0 - camX, d0), sy(0, d0)); g.lineTo(sx(x1 - camX, d0), sy(0, d0)); g.lineTo(sx(x1 - camX, d1), sy(0, d1)); g.lineTo(sx(x0 - camX, d1), sy(0, d1)); g.closePath(); };
-  const edge = LANE_W * 1.5;
-  road(-edge, edge, 1.2, 120); g.fillStyle = "#27506f"; g.fill();
-  // walls with stones on the sides, and stripe marks that slide with the run
-  for (let k = Math.floor(zc / 3) + 40; k >= Math.floor(zc / 3); k--) {
-    const z0 = k * 3, d0 = z0 - zc + 0.01, d1 = z0 + 1.5 - zc; if (d0 < 1.2) continue;
-    if (k % 2 === 0) { road(-edge, edge, d0, d1); g.fillStyle = "rgba(255,243,214,.05)"; g.fill(); }
-    for (const side of [-1, 1]) { const h = 1 + hash(k * 2 + (side > 0 ? 1 : 0)) * 3.2, xw = side * (edge + 0.2 + hash(k + side) * 0.6); const x = sx(xw - camX, d0), y1 = sy(0, d0), y2 = sy(h, d0), w = 0.7 * FOCAL / d0; g.fillStyle = k % 5 === 0 ? "#173247" : "#122a3e"; g.beginPath(); g.moveTo(x - w, y1); g.lineTo(x - w * 0.35, y2); g.lineTo(x + w * 0.35, y2); g.lineTo(x + w, y1); g.fill();
-      g.fillStyle = "rgba(90,130,165,.18)"; g.beginPath(); g.moveTo(x - side * w * .35, y2); g.lineTo(x - side * w, y1); g.lineTo(x - side * w * .6, y1); g.closePath(); g.fill();
-      if (w > 6) { g.strokeStyle = "rgba(2,6,12,.55)"; g.lineWidth = Math.max(1, w * .04); g.beginPath(); g.moveTo(x - w * .2, y2 + (y1 - y2) * .2); g.lineTo(x + w * .05, y2 + (y1 - y2) * .45); g.lineTo(x - w * .1, y2 + (y1 - y2) * .7); g.stroke(); }
-      if (k % 5 === 0) { const pulse = reduced ? .8 : .55 + .45 * Math.sin(t * 1.6 + k), cr = Math.max(1.5, w * 0.16); const cg = g.createRadialGradient(x, y2 + w * .15, 0, x, y2 + w * .15, cr * 4); cg.addColorStop(0, "rgba(63,208,201," + (.45 * pulse).toFixed(3) + ")"); cg.addColorStop(1, "rgba(63,208,201,0)"); g.fillStyle = cg; g.beginPath(); g.arc(x, y2 + w * .15, cr * 4, 0, 6.3); g.fill();
-        g.fillStyle = "rgba(160,255,248," + (.6 + .4 * pulse).toFixed(3) + ")"; g.beginPath(); g.moveTo(x, y2 + w * .15 - cr * 1.6); g.lineTo(x + cr * .7, y2 + w * .15); g.lineTo(x, y2 + w * .15 + cr * .9); g.lineTo(x - cr * .7, y2 + w * .15); g.closePath(); g.fill(); } }
-  }
-  for (const lx of [-0.5, 0.5]) for (let k = Math.floor(zc / 4); k < Math.floor(zc / 4) + 28; k++) { const d0 = k * 4 - zc + 0.5, d1 = d0 + 1.6; if (d0 < 1.2) continue; g.strokeStyle = "rgba(255,243,214,.22)"; g.lineWidth = Math.max(1, 0.05 * FOCAL / d0); g.beginPath(); g.moveTo(sx(lx * LANE_W * 2 - camX, d0), sy(0, d0)); g.lineTo(sx(lx * LANE_W * 2 - camX, d1), sy(0, d1)); g.stroke(); }
-  for (let k = Math.floor(zc / 1.5); k < Math.floor(zc / 1.5) + 50; k++) { const d0 = k * 1.5 - zc; if (d0 < 1.3) continue; g.strokeStyle = "rgba(4,10,20,.35)"; g.lineWidth = Math.max(.6, .03 * FOCAL / d0); g.beginPath(); g.moveTo(sx(-edge - camX, d0), sy(0, d0)); g.lineTo(sx(edge - camX, d0), sy(0, d0)); g.stroke();
-    if (k % 2) for (const lx of [-1, 0, 1]) { const xs = sx(lx * LANE_W + (hash(k * 3 + lx) - .5) * .5 - camX, d0); g.beginPath(); g.moveTo(xs, sy(0, d0)); g.lineTo(sx(lx * LANE_W + (hash(k * 3 + lx) - .5) * .5 - camX, d0 + 1.5), sy(0, d0 + 1.5)); g.stroke(); } }
-  { const wx = sx((dispLane - 1) * LANE_W - camX, PLAYER_D + 1.6), wy = sy(0, PLAYER_D + 1.6), wr = FOCAL / (PLAYER_D + 1.6) * 1.4, wet = g.createRadialGradient(wx, wy, 0, wx, wy, wr); wet.addColorStop(0, "rgba(255,214,140,.28)"); wet.addColorStop(1, "rgba(255,214,140,0)"); g.fillStyle = wet; g.beginPath(); g.ellipse(wx, wy, wr, wr * .35, 0, 0, 6.3); g.fill();
+  const camX = camFor(dispLane), todo = []; emit.length = 0;
+  drawPlace(zc, camX, t);
+  { const wx = sx(laneX(dispLane) - camX, PLAYER_D + 1.6), wy = sy(0, PLAYER_D + 1.6), wr = FOCAL / (PLAYER_D + 1.6) * 1.4, wet = g.createRadialGradient(wx, wy, 0, wx, wy, wr); wet.addColorStop(0, "rgba(255,214,140,.28)"); wet.addColorStop(1, "rgba(255,214,140,0)"); g.fillStyle = wet; g.beginPath(); g.ellipse(wx, wy, wr, wr * .35, 0, 0, 6.3); g.fill();
     for (let i = 0; i < 5; i++) { const hx = wx + (hash(i * 11 + Math.floor(zc / 1.5)) - .5) * wr * 1.4, hy = wy + (hash(i * 7 + 3) - .5) * wr * .4; g.fillStyle = "rgba(255,240,210,.35)"; g.beginPath(); g.ellipse(hx, hy, 6 + hash(i) * 8, 1.2, 0, 0, 6.3); g.fill(); } }
   // things in the cave, far to near (and the runner drawn in its place)
-  const todo = [];
   const items = course.items, picks = course.picks;
   let i0 = run.ci; while (i0 > 0 && items[i0 - 1].b > run.z - 8) i0--;
   for (let i = i0; i < items.length && items[i].a < run.z + 75; i++) todo.push({ d: (items[i].a + items[i].b) / 2 - zc, it: items[i] });
   let p0 = run.pi; while (p0 > 0 && picks[p0 - 1].z > run.z - 6) p0--;
   for (let i = p0; i < picks.length && picks[i].z < run.z + 75; i++) { if (run.tk.indexOf(i) >= 0) continue; todo.push({ d: picks[i].z - zc, pk: picks[i], idx: i }); }
-  todo.push({ d: PLAYER_D, me: true }); emit.length = 0;
+  todo.push({ d: PLAYER_D, me: true });
   todo.sort((a, b) => b.d - a.d);
-  for (const o of todo) { if (o.me) drawRunner(t); else if (o.it) drawItem(o.it, zc, camX, t); else drawPick(o.pk, zc, camX, t, o.idx); }
+  for (const o of todo) { if (o.me) drawHero(t, PGCrew.at(strip.live && strip.me != null ? strip.me : turn)); else if (o.it) drawItem(o.it, zc, camX, t); else drawPick(o.pk, zc, camX, t, o.idx); }
   // sparks
   fx = fx.filter(f => (f.t += 1) < 24);
-  for (const f of fx) { const a = 1 - f.t / 24, ang = f.a * 1.6 + 0.4, d = PLAYER_D, bx = sx((dispLane - 1) * LANE_W - camX, d), by = sy(0.9 + run.y, d); g.fillStyle = "rgba(255,210,122," + a + ")"; g.beginPath(); g.arc(bx + Math.cos(ang) * f.t * 2.2, by - f.t * 1.6 + Math.sin(ang) * 6, 3 * a + 1, 0, 6.3); g.fill(); }
+  for (const f of fx) { const a = 1 - f.t / 24, ang = f.a * 1.6 + 0.4, d = PLAYER_D, bx = sx(laneX(dispLane) - camX, d), by = sy(0.9 + run.y, d); g.fillStyle = "rgba(255,210,122," + a + ")"; g.beginPath(); g.arc(bx + Math.cos(ang) * f.t * 2.2, by - f.t * 1.6 + Math.sin(ang) * 6, 3 * a + 1, 0, 6.3); g.fill(); }
   g.restore();
   // darkness: the lantern's reach shrinks as lights go out
   const pnow = performance.now(), hk = (pnow - look.hitT) / 300, dim = hk >= 0 && hk < 1 ? (reduced ? .7 : .45 + .3 * Math.abs(Math.sin(pnow / 28))) + (1 - (reduced ? .7 : .6)) * hk : 1;
   if (run.end && !look.endT) { look.endT = pnow; if (run.end === 1) sfxL.swell(); } if (!run.end) look.endT = 0;
   const ek = look.endT && run.end === 1 ? KIT.ease.inOut(Math.min(1, (pnow - look.endT) / 700)) : 0;
-  const R = H * (0.18 + 0.13 * run.lives) * (1 + (reduced ? 0 : (Math.sin(t * 9) * .02 + Math.sin(t * 23) * .01))) * dim * (1 + ek * 4), px = sx((dispLane - 1) * LANE_W - camX, PLAYER_D), py = sy(1.1 + run.y, PLAYER_D);
+  const R = H * (0.18 + 0.13 * run.lives) * (1 + (reduced ? 0 : (Math.sin(t * 9) * .02 + Math.sin(t * 23) * .01))) * dim * (1 + ek * 4), px = sx(laneX(dispLane) - camX, PLAYER_D), py = sy(1.1 + run.y, PLAYER_D);
   // dust motes drifting in the lantern light
   if (!reduced) { if (!look.motes) look.motes = Array.from({ length: 22 }, (_, i) => ({ a: hash(i * 5) * 6.283, r: .2 + hash(i * 3) * .9, sp: .2 + hash(i) * .5, ph: hash(i + 40) * 6 }));
     look.motes.forEach(m => { const a = m.a + t * m.sp * .3, mx = px + Math.cos(a) * m.r * R * .9 + Math.sin(t * .7 + m.ph) * 6, my = py + Math.sin(a) * m.r * R * .6 - ((t * 8 * m.sp + m.ph * 20) % 30); g.fillStyle = "rgba(255,230,180," + (.25 + .25 * Math.sin(t * 2 + m.ph)).toFixed(3) + ")"; g.beginPath(); g.arc(mx, my, 1 + m.sp, 0, 6.3); g.fill(); }); }
-  const dark = g.createRadialGradient(px, py, R * 0.25, px, py, R * 1.9); dark.addColorStop(0, "rgba(4,8,16,0)"); dark.addColorStop(0.45, "rgba(4,8,16,.35)"); dark.addColorStop(1, "rgba(4,8,16,.9)"); g.fillStyle = dark; g.fillRect(0, 0, W, H);
+  const dark = g.createRadialGradient(px, py, R * 0.25, px, py, R * 1.9); dark.addColorStop(0, "rgba(4,8,16,0)"); { const zi = zoneIndex(course, run.z), zs = course.zones || [], nx2 = zs[zi + 1], kz = nx2 ? Math.max(0, Math.min(1, (run.z + 10 - nx2.z) / 10)) : 0, da = ZONE[zoneAt(course, run.z)].dark * (1 - kz) + (nx2 ? ZONE[nx2.k].dark : .9) * kz; dark.addColorStop(0.45, "rgba(4,8,16," + (da * .36).toFixed(3) + ")"); dark.addColorStop(1, "rgba(4,8,16," + da.toFixed(3) + ")"); } g.fillStyle = dark; g.fillRect(0, 0, W, H);
   for (const f of emit) f();
   if (ek > 0) { g.fillStyle = "rgba(255,200,120," + (ek * .35).toFixed(3) + ")"; g.fillRect(0, 0, W, H); }
   look.rx = px; look.ry = py;
   if (flash > 0) { g.fillStyle = "rgba(255,90,90," + (flash * 0.35) + ")"; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - 0.05); }
+  placeName(pnow);
   if (run.inv > 0 && run.lives > 0 && !reduced && (run.f >> 2) % 2) { g.fillStyle = "rgba(255,255,255,.05)"; g.fillRect(0, 0, W, H); }
-}
-function drawRunner(t) {
-  const d = PLAYER_D, x = sx((dispLane - 1) * LANE_W - (dispLane - 1) * LANE_W * 0.35, d), yg = sy(0, d), s = FOCAL / d, jy = run.y * s, air = run.y > 0;
-  const now = performance.now(); if (look.wasAir && !air) { look.landT = now; sfxL.land(); } look.wasAir = air;
-  const ph = run.f * 0.35, fr = reduced || air ? 0 : Math.floor(run.f / 6) % 3, bob = reduced || air ? 0 : [0, 3, 1.5][fr];
-  const lk = reduced ? 0 : Math.max(0, 1 - (now - look.landT) / 180), sqx = 1 + lk * .22, sqy = 1 - lk * .25, stretch = air && !reduced ? 1 + Math.min(.12, Math.abs(run.vy) * .012) : 1;
-  g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(x, yg, 0.4 * s * (1 - Math.min(0.5, run.y * 0.3)), 0.1 * s, 0, 0, 6.3); g.fill();
-  const y = yg - jy - bob, blink = run.inv > 0 && (run.f >> 2) % 2 === 0 && !reduced;
-  g.save(); g.globalAlpha = blink ? 0.45 : 1; g.translate(x, y); g.scale(sqx / Math.sqrt(stretch), sqy * stretch); g.translate(-x, -y);
-  const legA = air ? -.12 : [0, .14, -.14][fr], legB = air ? .1 : -legA;
-  g.fillStyle = "#1f5f70"; g.fillRect(x - 0.22 * s, y - 0.2 * s, 0.17 * s, (0.22 + legA) * s); g.fillRect(x + 0.05 * s, y - 0.2 * s, 0.17 * s, (0.22 + legB) * s);
-  g.fillStyle = "#14303A"; g.fillRect(x - 0.24 * s, y + (0.0 + legA) * s, 0.21 * s, 0.07 * s); g.fillRect(x + 0.03 * s, y + (0.0 + legB) * s, 0.21 * s, 0.07 * s);
-  const coat = g.createLinearGradient(x - .28 * s, 0, x + .28 * s, 0); coat.addColorStop(0, "#2a7f8c"); coat.addColorStop(.7, "#3aa5b2"); coat.addColorStop(1, "#5fd0d8");
-  g.fillStyle = coat; roundRect(x - 0.28 * s, y - 0.95 * s, 0.56 * s, 0.8 * s, 0.2 * s); g.fill(); g.strokeStyle = "#071320"; g.lineWidth = Math.max(1.5, .035 * s); g.stroke();
-  g.fillStyle = "#FFE2B0"; g.beginPath(); g.arc(x, y - 1.15 * s, 0.22 * s, 0, 6.3); g.fill(); g.stroke();
-  g.fillStyle = "#7a3b1d"; g.beginPath(); g.arc(x, y - 1.25 * s, 0.24 * s, Math.PI, 0); g.fill();
-  const sway = reduced ? 0 : Math.sin(ph) * (air ? .02 : .07), lx = x + (0.45 + sway) * s, ly = y - 0.85 * s + (reduced ? 0 : Math.abs(Math.cos(ph)) * .04 * s);
-  g.strokeStyle = "#5b3a1c"; g.lineWidth = Math.max(2, 0.05 * s); g.beginPath(); g.moveTo(x + 0.25 * s, y - 0.6 * s); g.lineTo(lx, ly - 0.2 * s); g.stroke();
-  const hk = (now - look.hitT) / 300, lit = hk >= 0 && hk < 1 && !reduced ? .35 + .65 * Math.abs(Math.sin(now / 30)) : 1;
-  const glow = g.createRadialGradient(lx, ly, 1, lx, ly, 0.9 * s); glow.addColorStop(0, "rgba(255,226,150," + (.95 * lit).toFixed(3) + ")"); glow.addColorStop(1, "rgba(255,184,77,0)"); g.fillStyle = glow; g.beginPath(); g.arc(lx, ly, 0.9 * s, 0, 6.3); g.fill();
-  g.fillStyle = lit < .7 ? "#B98A3A" : "#FFD27A"; roundRect(lx - 0.12 * s, ly - 0.17 * s, 0.24 * s, 0.34 * s, 0.07 * s); g.fill(); g.strokeStyle = "#5a3a10"; g.lineWidth = Math.max(1, .025 * s); g.stroke();
-  g.restore();
 }
 const emit = [];
 function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function drawItem(it, zc, camX, t) {
   const dm = (it.a + it.b) / 2 - zc, d0 = Math.max(0.7, it.a - zc), d1 = Math.max(0.7, it.b - zc); if (it.b - zc < 2.2) return;
-  const xw = (it.lane - 1) * LANE_W, s = FOCAL / dm, x = sx(xw - camX, dm), yg = sy(0, dm);
+  const xw = laneX(it.lane), s = FOCAL / dm, x = sx(xw - camX, dm), yg = sy(0, dm);
   const warn = it.lane === run.lane && it.a - run.z > 0 && it.a - run.z < Sim.speed(run) * 1.5, wk = warn ? (reduced ? .8 : .6 + .4 * Math.sin(t * 10)) : 0;
   const E = f => dm > PLAYER_D + 1.5 ? emit.push(f) : f();                         // far things glow above the dark; near ones draw in place, in depth order
   const near = Math.max(0, Math.min(1, 1 - (dm - PLAYER_D) / 40));               // the lantern lights near things more
+  if (it.k === "beam") { drawBeam(it, zc, camX, t, wk, near, E); return; }
   if (it.k === "gap") {
     const x0 = xw - LANE_W * 0.5, x1 = xw + LANE_W * 0.5, quad = (a, b, da, db) => { g.beginPath(); g.moveTo(sx(a - camX, da), sy(0, da)); g.lineTo(sx(b - camX, da), sy(0, da)); g.lineTo(sx(b - camX, db), sy(0, db)); g.lineTo(sx(a - camX, db), sy(0, db)); g.closePath(); };
     const dg = g.createLinearGradient(0, sy(0, d0), 0, sy(0, d1)); dg.addColorStop(0, "#000000"); dg.addColorStop(.6, "#02040a"); dg.addColorStop(1, "#0b1626");
@@ -366,11 +332,19 @@ function drawItem(it, zc, camX, t) {
   }
 }
 function drawPick(p, zc, camX, t, idx) {
-  const d = p.z - zc; if (d < 2.2) return; const s = FOCAL / d, x = sx((p.lane - 1) * LANE_W - camX, d), bob = reduced ? 0 : Math.sin(t * 4 + idx) * 0.06, y = sy(p.h + 0.55 + bob, d);
+  const d = p.z - zc; if (d < 2.2) return; const s = FOCAL / d, x = sx(laneX(p.lane) - camX, d), bob = reduced ? 0 : Math.sin(t * 4 + idx) * 0.06, y = sy(p.h + 0.55 + bob, d);
   if (p.k === "ember") { const r = Math.max(2, 0.17 * s), gl = g.createRadialGradient(x, y, 0, x, y, r * 3); gl.addColorStop(0, "rgba(255,200,90,.9)"); gl.addColorStop(1, "rgba(255,150,40,0)"); g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 3, 0, 6.3); g.fill(); g.fillStyle = "#FFE9A8"; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }
   else { const w = 0.2 * s; g.fillStyle = "rgba(63,208,201,.35)"; g.beginPath(); g.arc(x, y, w * 2.2, 0, 6.3); g.fill(); g.fillStyle = "#3FD0C9"; roundRect(x - w * 0.7, y - w * 0.4, w * 1.4, w * 1.5, w * 0.4); g.fill(); g.fillStyle = "#cdf"; g.fillRect(x - w * 0.25, y - w * 0.9, w * 0.5, w * 0.6); }
 }
 
+/* the name of a place as you run into it, and a word when you take a side path */
+const sign = { z: -1, t0: -1e9, txt: "", rgb: "255,184,77" };
+function placeName(now) {
+  if (!course.zones || !course.zones.length) return; const i = zoneIndex(course, run.z), k = course.zones[i].k;
+  if (i !== sign.z) { const first = sign.z < 0 || run.f < 60; sign.z = i; sign.t0 = now; sign.txt = ZONE[k].name; sign.rgb = ZONE[k].accent; if (!first) sfxL.place(k); }
+  const q = (now - sign.t0) / 1900; if (q >= 1) return;
+  g.save(); g.globalAlpha = Math.min(1, q * 8, (1 - q) * 4); g.font = Math.min(38, W / 11) + "px 'Lilita One', sans-serif"; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = 7; g.strokeStyle = "rgba(5,10,20,.85)"; const y = H * .2 - (reduced ? 0 : (1 - KIT.ease.out(Math.min(1, q * 5))) * 14); g.strokeText(sign.txt, W / 2, y); g.fillStyle = "rgb(" + sign.rgb + ")"; g.fillText(sign.txt, W / 2, y); g.restore();
+}
 let lastHud = "";
 function hud() {
   if (!run) return;
@@ -386,18 +360,19 @@ function lane(dir) { input(dir < 0 ? 1 : 2); }
 $("#bL").addEventListener("pointerdown", e => { e.preventDefault(); input(1); });
 $("#bR").addEventListener("pointerdown", e => { e.preventDefault(); input(2); });
 $("#bJump").addEventListener("pointerdown", e => { e.preventDefault(); input(3); });
+$("#bSlide").addEventListener("pointerdown", e => { e.preventDefault(); input(4); });
 let sw = null;
 cv.addEventListener("pointerdown", e => { sw = { x: e.clientX, y: e.clientY, t: performance.now(), used: false }; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
 cv.addEventListener("pointermove", e => {
   if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
   if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) { input(dx < 0 ? 1 : 2); sw.x = e.clientX; sw.y = e.clientY; sw.used = true; }
-  else if (dy < -24 && Math.abs(dy) > Math.abs(dx)) { input(3); sw.used = true; sw.y = e.clientY; sw.x = e.clientX; }
+  else if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { input(dy < 0 ? 3 : 4); sw.used = true; sw.y = e.clientY; sw.x = e.clientX; }
 });
 cv.addEventListener("pointerup", e => { if (sw && !sw.used && performance.now() - sw.t < 350) input(3); sw = null; });
 cv.addEventListener("pointercancel", () => { sw = null; });
 addEventListener("keydown", e => {
   if (screenId !== "play") return;
-  if (e.key === "ArrowLeft" || e.key === "a") { input(1); e.preventDefault(); } else if (e.key === "ArrowRight" || e.key === "d") { input(2); e.preventDefault(); } else if (e.key === "ArrowUp" || e.key === " " || e.key === "w") { input(3); e.preventDefault(); }
+  if (e.key === "ArrowLeft" || e.key === "a") { input(1); e.preventDefault(); } else if (e.key === "ArrowRight" || e.key === "d") { input(2); e.preventDefault(); } else if (e.key === "ArrowUp" || e.key === " " || e.key === "w") { input(3); e.preventDefault(); } else if (e.key === "ArrowDown" || e.key === "s") { input(4); e.preventDefault(); }
 });
 
 /* ---------------- standings strip (room races) ---------------- */
@@ -406,26 +381,23 @@ function renderStrip() {
   const el = $("#strip"); if (!strip.live) { el.hidden = true; return; } el.hidden = false;
   const rs = strip.runners.map(r => Object.assign({}, r)); if (run && strip.me != null && rs[strip.me]) { rs[strip.me].score = Sim.score(run); rs[strip.me].out = run.end === 2; }
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b style="background:${COLORS[i % 8]}">${k + 1}</b>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
 }
 
 /* ---------------- pass the phone: runners take turns on the same cave ---------------- */
-let local = null, lp = { n: 2, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo"]), len: store.get("len", 60) }, turn = 0, resultsShown = false;
+let local = null, lp = { n: 2, names: [], len: store.get("len", 60) }, turn = 0, resultsShown = false;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join("");
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
   const dev = +new URLSearchParams(location.search).get("len");                  // ?len=10 : short runs for testing
   if (dev >= 5 && dev <= 90 && !$("#selLen option[value='" + dev + "']")) { const o = document.createElement("option"); o.value = dev; o.textContent = dev + " seconds (test)"; $("#selLen").prepend(o); lp.len = dev; }
   $("#selLen").value = String(lp.len);
-  drawNames();
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Runner ${i + 1}<input type="text" maxlength="12" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
-$("#names").addEventListener("input", e => { const i = +e.target.dataset.i; lp.names[i] = e.target.value; });
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); let howBack = "setup";
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
-  lp.len = +$("#selLen").value; store.set("names", lp.names); store.set("len", lp.len);
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Runner " + (i + 1));
+  lp.len = +$("#selLen").value; store.set("len", lp.len);
+  const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
   course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate();
@@ -444,7 +416,7 @@ function restoreLocal() {
 }
 function gate() {
   const names = local.names;
-  $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = runnerSvg(140); $("#gateInfo").textContent = lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the cave is the same for all." : "A solo run: beat your own best.";
+  $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = runnerSvg(150, PGCrew.at(turn)); $("#gateInfo").textContent = lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the cave is the same for all." : "A solo run: beat your own best.";
   show("gate"); $("#btnGo").focus();
 }
 $("#btnGo").addEventListener("click", () => {
@@ -467,11 +439,11 @@ function showResults(v, isRoom, series) {
   show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "Cave cleared" : "Final standings";
   const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the most light." : "Your score: " + v.scores[0];
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.z} m, ${r.embers} embers, ${r.out ? "light went out" : r.dnf ? "did not finish" : r.lives + " lights left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.z} m, ${r.embers} embers, ${r.out ? "light went out" : r.dnf ? "did not finish" : r.lives + " lights left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s"><span class="lt">${LANTERN_SVG(!r.out, p2 === 1 ? 50 : 38)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${EMBER_SVG.replace(/width="18" height="18"/, 'width="13" height="13"')} ${r.embers}</small></div></div>`; }).join("");
+    return `<div class="pod p${p2}" style="--d:${d}s"><span class="lt">${runnerSvg(p2 === 1 ? 92 : 74, PGCrew.at(s2), !r.out)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${EMBER_SVG.replace(/width="18" height="18"/, 'width="13" height="13"')} ${r.embers}</small></div></div>`; }).join("");
   if (!isRoom) clearSave();
   sfxL.fanfare();
   if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#FFB84D", "#FFD27A", "#3FD0C9", "#FFF3D6"], { count: 80 }); }, 650);
@@ -483,7 +455,7 @@ $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("
 let ac = null, theRoom = null, raceKey = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl" style="color:${COLORS[i % 8]}">●</span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
 }
 function onRoomSnap(snap) {
   const v = snap.view; if (!v) return;
@@ -527,9 +499,9 @@ if (roomMode && window.RoomShell && GameEngine.id === "glowpath") {
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 $("#hEmIco").innerHTML = EMBER_SVG;
 if (roomMode) $("#waitTitle").textContent = "Joining the room";
 window.__glow = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; } };

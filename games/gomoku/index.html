@@ -94,6 +94,13 @@
   .screen-enter { animation: enter .26s cubic-bezier(.2,.8,.3,1) backwards; }
   @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
   @media (prefers-reduced-motion:reduce) { .btn:active { transform:none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Upright phones: the Place button sits under the board, near the thumb. */
+@media (orientation: portrait) {
+  #scrPlay:not([hidden]) { display: flex; flex-direction: column; }
+  #scrPlay .side { display: contents; }
+  #scrPlay .boardwrap { order: 1; }
+  #scrPlay #acts, #scrPlay #errBox { order: 2; margin-top: 10px; }
+}
 </style>
 </head>
 <body>
@@ -105,10 +112,7 @@
     <p class="sub">Take turns putting stones on the board. The first to line up five in a row wins.</p>
     <div class="card">
       <b>Players</b>
-      <div class="names">
-        <label><span class="dot b" aria-hidden="true"></span><input id="n0" maxlength="16" value="Ann" aria-label="Black player name"></label>
-        <label><span class="dot w" aria-hidden="true"></span><input id="n1" maxlength="16" value="Ben" aria-label="White player name"></label>
-      </div>
+      <div id="who"></div>
       <p class="note">Black goes first.</p>
     </div>
     <div class="card">
@@ -144,6 +148,8 @@
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -154,12 +160,13 @@
   const CELL = 30, PAD = 22;
   let mode = "pass", st = null, room = null, size = 15, swap = false, pick = null, lastKey = "", fx = null;
   const SAVE_KEY = "pg_gomoku_save_v1";
-  KIT.load("pg_gomoku"); KIT.settings($("btnGear"));
+  KIT.load("pg_gomoku"); PGMusic.join("gomoku", { prefs: KIT.P }); KIT.settings($("btnGear"));
+  PGMusic.addRow(document.querySelector(".kit-card"));
   $("btnGear").innerHTML = KIT.GEAR;
   const RM = () => KIT.reduced();
   const save = () => { if (mode !== "pass" || !st) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (e) {} };
   const sfx = {
-    click: () => { KIT.noise(.035, .35, 3400, 0, "bandpass", 1800); KIT.tone(1250, .04, "square", .02); KIT.tone(300, .06, "triangle", .05); },
+    click: () => PGMusic.sfx.stone(),
     win: () => [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .4, "sine", .07, i * .12)),
     swap: () => { KIT.tone(440, .12, "triangle", .06); KIT.tone(660, .16, "triangle", .06, .1); }
   };
@@ -168,8 +175,9 @@
   /* ---------- setup ---------- */
   function seg(id, get, set) { document.querySelectorAll("#" + id + " button").forEach(b => { b.onclick = () => { set(b.dataset.v); document.querySelectorAll("#" + id + " button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); }; }); }
   seg("sizeSeg", null, v => { size = +v; }); seg("swapSeg", null, v => { swap = v === "1"; });
+  const who = PGCrew.picker($("who"), { min: 2, max: 2, seats: 2 });
   $("btnStart").onclick = () => {
-    const nm = [$("n0").value.trim() || "Black", $("n1").value.trim() || "White"];
+    const nm = who.players.map(p => p.name); PGCrew.seat(nm);
     st = E.newGame({ players: 2, names: nm, options: { size, swap } }, Math.random);
     mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; pick = null; save(); KIT.enter($("scrPlay")); draw();
   };
@@ -251,8 +259,9 @@
   function place() { if (pick) { const [r, c] = pick; if (mode === "room") pick = null; send({ type: "place", r, c }); } }
 
   function draw() {
-    const v = view(), nm = i => esc(v.names[i]), colour = i => (i === v.blackSeat ? T("Black") : T("White"));
+    const v = view(), nm = i => `<pg-face i="${i}"></pg-face>${esc(v.names[i])}`, colour = i => (i === v.blackSeat ? T("Black") : T("White"));
     const key = v.moveCount + ":" + v.phase + ":" + v.swapped; if (key !== lastKey) { lastKey = key; pick = null; showErr(""); }
+    PGMusic.at(v);
     drawBoard(v);
     playFx(v);
     const stEl = $("status"), acts = $("acts"); stEl.classList.remove("win"); acts.innerHTML = "";
@@ -295,7 +304,7 @@
   if (!inRoom && !new URLSearchParams(location.search).has("room")) {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) { const s0 = JSON.parse(raw); if (s0 && s0.board && !s0.over) { st = s0; mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; draw(); } }
+      if (raw) { const s0 = JSON.parse(raw); if (s0 && s0.board && !s0.over) { st = s0; PGCrew.seat(st.names); mode = "pass"; $("scrSetup").hidden = true; $("scrPlay").hidden = false; draw(); } }
     } catch (e) {}
   }
 })();

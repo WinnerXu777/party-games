@@ -556,6 +556,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     transition-duration: .01ms !important;
   }
 }
+.mini-meter { display: block; width: 150px; margin: 8px auto 0; fill: none; stroke-width: 9; stroke-linecap: round; }
+.mini-meter circle { fill: #F5A524; stroke: none; }
+.mini-meter .nd { stroke: #fff; stroke-width: 3.5; transform-origin: 60px 60px; transform: rotate(var(--a)); }
+@media (prefers-reduced-motion: no-preference) { .mini-meter .nd { animation: miniSway 2.6s ease-in-out infinite alternate; } }
+@keyframes miniSway { from { transform: rotate(calc(var(--a) - 18deg)); } to { transform: rotate(calc(var(--a) + 18deg)); } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -630,6 +635,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/takes.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -646,6 +653,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("hottake", { prefs: [prefs, KIT.P], effects: ["win", "applause"] });
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -665,7 +673,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     chime: () => { tone(523, 0.12, "triangle", 0.08); setTimeout(() => tone(659, 0.18, "triangle", 0.08), 90); },
     lock: () => tone(380, 0.09, "square", 0.05),
     reveal: () => { [262, 330, 392, 523].forEach((f, i) => setTimeout(() => tone(f, 0.16, "sawtooth", 0.05), i * 80)); },
-    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); },
+    win: () => { PGMusic.sfx.applause(); },
     sweep: ms => KIT.tone(180, ms / 1000, "sawtooth", 0.035, 0, 760),
     hit: () => { KIT.tone(784, 0.2, "triangle", 0.08); KIT.tone(1175, 0.3, "triangle", 0.06, 0.1); KIT.noise(0.25, 0.05, 2500, 0.05, "bandpass"); },
     pop: () => KIT.tone(988, 0.08, "square", 0.04),
@@ -863,21 +871,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Studio Guests (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">3 to 12 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Studio Guests</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Broadcast Options</h2>
         <div class="opt-grid">
           <div>
@@ -908,11 +906,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
            <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase using the contract fixtures.</p>`}
     `;
 
-    document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 12) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[Number(inp.dataset.idx)] = inp.value; };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 12, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optPack").onchange = e => { options.pack = e.target.value; };
     document.getElementById("optRounds").onchange = e => { options.rounds = Number(e.target.value); };
 
@@ -935,13 +929,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (btnPrev) btnPrev.onclick = () => { sfx.chime(); loadFixture("take"); };
   }
 
+  // a small meter on the voting screens, so the needle stays in the room between the opening and the reveal
+  const miniMeter = frac => `<svg class="mini-meter" viewBox="0 0 120 68" aria-hidden="true"><path d="M10 60A50 50 0 0 1 35 17" stroke="#2DD4A0" /><path d="M39 15A50 50 0 0 1 81 15" stroke="#F5A524" /><path d="M85 17A50 50 0 0 1 110 60" stroke="#FF5C7A" /><line class="nd" x1="60" y1="60" x2="60" y2="20" style="--a:${Math.round(-70 + 140 * frac)}deg"/><circle cx="60" cy="60" r="6"/></svg>`;
+
   function renderGate(v, pNames) {
     $pill.textContent = `TAKE ${v.round}/${v.totalRounds}`;
     $app.innerHTML = `
       <div class="gate-full"><div class="card gate">
         ${MIC}
         <span class="gate-tag">Pass the Mic</span>
-        <h2>${esc(pNames[gateFor])}</h2>
+        <pg-face class="pg-gate" i="${gateFor}"></pg-face><h2>${esc(pNames[gateFor])}</h2>
         <p>Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly lock in their stance and majority prediction.</p>
         <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Step Up to the Mic</button>
       </div></div>`;
@@ -959,6 +956,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="take-stage ${KIT.reduced() ? "" : "tune"}">
         <span class="pack-badge">${esc(v.pack || "Hot Take")}</span>
         <div class="take-quote">“${esc(v.take)}”</div>
+        ${miniMeter(0.5)}
       </div>
       <div class="card center">
         <p class="muted" style="margin:0 0 14px">Don't give away your answer yet! Everyone will secretly pick their stance AND guess the room majority.</p>
@@ -975,7 +973,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = `LOCK • ${pNames[me]}`;
     const chips = pNames.map((n, i) => {
       const cls = v.locked && v.locked[i] ? "done" : (i === me ? "cur" : "");
-      return `<span class="chip ${cls}">${esc(n)}${v.locked && v.locked[i] ? " ✓" : ""}</span>`;
+      return `<span class="chip ${cls}"><pg-face i="${i}"></pg-face>${esc(n)}${v.locked && v.locked[i] ? " ✓" : ""}</span>`;
     }).join("");
 
     if (inGameRoom() && v.locked && v.locked[me]) {
@@ -990,6 +988,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     $app.innerHTML = `
+      ${miniMeter((v.locked || []).filter(Boolean).length / Math.max(1, pNames.length))}
       <div class="chips">${chips}</div>
       <div class="take-stage" style="padding:18px 14px">
         <div class="take-quote" style="font-size:clamp(22px,6vw,29px)">“${esc(v.take)}”</div>
@@ -1091,7 +1090,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           return `
             <div class="p-row">
               <div>
-                <strong>${esc(n)}</strong>
+                <strong><pg-face i="${i}"></pg-face>${esc(n)}</strong>
                 <div class="small muted" style="margin-top:2px">
                   Stance: <span class="tag-mini ${esc(pk.stance)}">${ICON[pk.stance] || ""}${esc(stanceLabel(pk.stance))}</span>
                   • Predicted: <span class="tag-mini ${esc(pk.predict)}">${ICON[pk.predict] || ""}${esc(stanceLabel(pk.predict))}</span>
@@ -1158,7 +1157,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Start a New Broadcast</button>`}`;
     if (first) {
       $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
-      sfx.win(); KIT.buzz([30, 40, 60]);
+      PGMusic.sfx.win(); KIT.buzz([30, 40, 60]);
       KIT.noise(1.4, 0.05, 1800, 0.2, "bandpass", 900);
       setTimeout(() => { const t = $app.querySelector(".take-stage"); if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FF9F1C", "#38D39F", "#FF5C77", "#FFF6E5"], { count: 110 }); } }, 300);
     }
@@ -1178,7 +1177,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["take"], reveal: ["reveal"] });
     if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && v.phase === "lock") {
@@ -1223,6 +1222,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.querySelectorAll(".sheet-backdrop").forEach(bg => {
     bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("open"); });
   });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = () => { prefs.sound = !prefs.sound; applyPrefs(); };
   document.getElementById("toggleMotion").onclick = () => { prefs.reducedMotion = !prefs.reducedMotion; applyPrefs(); };
   document.getElementById("toggleVibrate").onclick = () => { prefs.vibrate = prefs.vibrate === false; applyPrefs(); KIT.buzz(20); };
@@ -1264,5 +1264,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

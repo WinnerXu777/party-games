@@ -60,6 +60,7 @@
   .seg button { flex: 1; min-width: 60px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 14px; }
   .seg button.active { background: var(--pad1); color: #051A20; border-color: var(--pad1); }
 
+  .name-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
   .names-grid { display: grid; gap: 8px; }
   .name-row { display: flex; gap: 6px; align-items: center; }
   .name-row input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border); font-size: 14px; }
@@ -198,17 +199,9 @@
 
     <section id="scrSetup" class="screen active">
       <h1>Echo Chamber</h1>
-      <p class="subtitle">Watch the glowing 4-pad pattern and tap it back in order before time runs out. Each round adds one more step.</p>
+      <p class="subtitle">Watch the glowing 4-pad pattern and tap it back in order before time runs out. Each round adds one more step. Watch for the twists: pads that swap places, and rounds you echo backwards.</p>
 
       <div class="card">
-        <div class="row">
-          <span class="label">Players</span>
-          <div class="stepper">
-            <button type="button" id="btnLess" aria-label="Fewer players">−</button>
-            <span id="lblCount">4</span>
-            <button type="button" id="btnMore" aria-label="More players">+</button>
-          </div>
-        </div>
         <div class="row">
           <span class="label">Max Rounds</span>
           <div class="seg" id="roundSeg">
@@ -221,6 +214,7 @@
 
       <div class="card">
         <h2>Players</h2>
+        <div id="who"></div>
         <div id="namesGrid" class="names-grid"></div>
       </div>
 
@@ -242,6 +236,8 @@
 </div>
 
 <script src="./engine.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
@@ -259,17 +255,13 @@
   let state = null;
   let cfgCount = 4;
   let cfgMax = 8;
-  let cfgSeats = [
-    { name: "Player 1", bot: "human" },
-    { name: "Pulse", bot: "hard" },
-    { name: "Chime", bot: "medium" },
-    { name: "Wave", bot: "easy" }
-  ];
+  let cfgSeats = [];
   const SAVE_KEY = "pg_echo_save_v1";
-  KIT.load("pg_echo");
+  KIT.load("pg_echo"); PGMusic.join("echo", { prefs: KIT.P });
   function syncPrefs() { KIT.save(); }
   $("btnSettings").innerHTML = KIT.GEAR;
   KIT.settings($("btnSettings"), syncPrefs);
+  PGMusic.addRow(document.querySelector(".kit-card"));
   let lastKey = "";
   function enterOnce(key) { if (key !== lastKey) { KIT.enter(document.querySelector(".screen.active") || document.body); } lastKey = key; }
   let entered = [];
@@ -380,23 +372,15 @@
   }
 
   function renderSetup() {
-    $("lblCount").textContent = String(cfgCount);
-    $("btnLess").disabled = cfgCount <= E.minPlayers;
-    $("btnMore").disabled = cfgCount >= E.maxPlayers;
+    cfgSeats = PGCrew.controls(who.players, cfgSeats); cfgCount = cfgSeats.length;
     $("topPill").textContent = `${cfgCount}p · up to ${cfgMax} rounds`;
-    while (cfgSeats.length < cfgCount) {
-      const idx = cfgSeats.length + 1;
-      cfgSeats.push({ name: "Player " + idx, bot: "medium" });
-    }
     const grid = $("namesGrid");
     grid.innerHTML = "";
     for (let i = 0; i < cfgCount; i++) {
       const row = document.createElement("div");
       row.className = "name-row";
-      const inp = document.createElement("input");
-      inp.type = "text"; inp.maxLength = 18; inp.value = cfgSeats[i].name;
-      inp.setAttribute("aria-label", "Player " + (i + 1) + " name");
-      inp.addEventListener("input", () => { cfgSeats[i].name = inp.value; });
+      const inp = document.createElement("span");
+      inp.className = "nm"; inp.textContent = cfgSeats[i].name;
       const sel = document.createElement("select");
       sel.setAttribute("aria-label", "Player " + (i + 1) + " control");
       [["human", "Human"], ["easy", "Bot: Easy"], ["medium", "Bot: Med"], ["hard", "Bot: Hard"]].forEach(([v, t]) => {
@@ -411,8 +395,7 @@
     }
   }
 
-  $("btnLess").addEventListener("click", () => { if (cfgCount > E.minPlayers) { cfgCount--; renderSetup(); } });
-  $("btnMore").addEventListener("click", () => { if (cfgCount < E.maxPlayers) { cfgCount++; renderSetup(); } });
+  let who = null; who = PGCrew.picker($("who"), { min: E.minPlayers, max: E.maxPlayers, seats: cfgCount, onChange: () => { if (who) renderSetup(); } });   // who sits where; each seat below says if a person or a computer plays it
   $("roundSeg").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
     if (!b) return;
@@ -427,7 +410,7 @@
     for (let i = 0; i < v.n; i++) {
       const chip = document.createElement("div");
       chip.className = "score-chip" + (!v.alive[i] ? " out" : v.submitted[i] ? " done" : "");
-      chip.innerHTML = `<span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.innerHTML = `<span><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       strip.appendChild(chip);
     }
   }
@@ -449,7 +432,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -475,13 +458,25 @@
   function setHub(big, small) { const b = $("hubBig"), sm = $("hubSmall"); if (b) b.textContent = big; if (sm) sm.textContent = small; }
   function lockPads(on) { document.querySelectorAll(".pad-g").forEach(g => { g.classList.toggle("locked", on); g.setAttribute("aria-disabled", on ? "true" : "false"); }); }
 
-  let curPat = null, curSubmit = null, inputDone = false;
+  let curPat = null, curSubmit = null, inputDone = false, curRule = "";
+  // swap round: after the replay, neighbouring pads trade places; follow the colour, not the spot
+  function swapPads(on) {
+    const mid = i => (PAD_ARC[i][0] + PAD_ARC[i][1]) / 2;
+    document.querySelectorAll(".pad-g").forEach(g => {
+      const i = +g.dataset.p, turn = on ? mid(i ^ 1) - mid(i) : 0, t = g.querySelector(".lbl");
+      g.style.transition = KIT.reduced() ? "" : "transform .5s ease";
+      g.style.transform = turn ? `rotate(${turn}deg)` : "";
+      t.style.transformOrigin = `${t.getAttribute("x")}px ${t.getAttribute("y")}px`;
+      t.style.transform = turn ? `rotate(${-turn}deg)` : "";
+    });
+  }
   function playPattern(pat, timeMs, replay) {
     playbackTimers.forEach(t => clearTimeout(t)); playbackTimers = [];
     if (!replay) stopTimer();
     isPlayingBack = true;
     const ring = $("timerRing"); if (ring && !replay) { ring.setAttribute("stroke-dashoffset", "0"); ring.classList.remove("low"); }
-    setStatus("Listen. Watch the pattern…");
+    swapPads(false);
+    setStatus(curRule === "reverse" ? "Backwards round: watch, then echo it in reverse." : curRule === "swap" ? "Swap round: the pads will trade places." : "Listen. Watch the pattern…");
     setHub(String(pat.length), "WATCH");
     lockPads(true);
     pat.forEach((pad, idx) => {
@@ -491,7 +486,8 @@
       isPlayingBack = false;
       lockPads(false);
       setHub("0", "OF " + pat.length);
-      setStatus(`Your turn: echo ${pat.length} pads in order`);
+      if (curRule === "swap") swapPads(true);
+      setStatus(curRule === "reverse" ? `Your turn: echo ${pat.length} pads BACKWARDS` : curRule === "swap" ? `Swapped! Echo ${pat.length} pads by colour` : `Your turn: echo ${pat.length} pads in order`);
       KIT.tone(220, .12, "triangle", .06);
       if (replay && timerRaf) return;   // a replay doesn't buy more time: the clock kept running
       startTimer(timeMs, () => {
@@ -545,12 +541,13 @@
 
   function renderEchoCard(area, v, seat, onSubmit) {
     const pat = v.pattern;
+    curRule = v.rule || "";
     const playKey = v.round + ":" + seat;
     const fresh = lastPlayedKey !== playKey;
     if (fresh) { entered = []; inputDone = false; }
-    curPat = pat; curSubmit = onSubmit;
+    curPat = v.answer || pat; curSubmit = onSubmit;
     area.innerHTML = `<div class="echo-head">
-        <h2>${escapeHtml(v.names[seat])}</h2>
+        <h2><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</h2>
         <span class="pill">Round ${v.round + 1}/${v.maxRounds}</span>
       </div>
       <div class="chamber" id="chamber">${chamberSvg(String(pat.length), "STEPS")}</div>
@@ -573,6 +570,7 @@
       playPattern(pat, timeMs);
     } else {
       lockPads(isPlayingBack || inputDone);
+      if (!isPlayingBack && curRule === "swap") swapPads(true);
       if (!isPlayingBack) setHub(String(entered.length), "OF " + pat.length);
     }
   }
@@ -585,7 +583,7 @@
     const rows = rev.results.map(r => {
       const label = r.status === "pass" ? `Matched! +${r.pts}` : r.status === "miss" ? "Missed (out)" : "Eliminated";
       return `<div class="res-row ${r.status}" style="--d:${(rev.results.indexOf(r) * .08).toFixed(2)}s">
-        <strong>${escapeHtml(v.names[r.seat])}</strong>
+        <strong><pg-face i="${r.seat}"></pg-face>${escapeHtml(v.names[r.seat])}</strong>
         <span>${label}</span>
       </div>`;
     }).join("");
@@ -658,7 +656,7 @@
     if (humanCount > 1 && !localHandoverDone) {
       area.innerHTML = `<div class="card handover">
         <div class="subtitle">Pass the phone to</div>
-        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <button type="button" id="btnReady" class="btn-primary">Watch Pattern (${vPub.pattern.length} steps)</button>
       </div>`;
       $("btnReady").addEventListener("click", () => { localHandoverDone = true; renderLocal(); });
@@ -674,7 +672,7 @@
 
   $("btnStart").addEventListener("click", () => {
     const names = cfgSeats.slice(0, cfgCount).map((s, i) => (s.name || "").trim() || ("Player " + (i + 1)));
-    state = E.newGame({ players: cfgCount, names, options: { maxRounds: cfgMax } }, Math.random);
+    PGCrew.seat(names); state = E.newGame({ players: cfgCount, names, options: { maxRounds: cfgMax } }, Math.random);
     localTurnSeat = null; localHandoverDone = false; entered = []; lastPlayedKey = "";
     overBurst = false;
     runLocalBots(); renderLocal();
@@ -719,7 +717,7 @@
       const raw = localStorage.getItem(SAVE_KEY);
       const sv = raw ? JSON.parse(raw) : null;
       if (sv && sv.state && !E.isOver(sv.state)) {
-        state = sv.state; cfgSeats = sv.cfgSeats || cfgSeats; cfgCount = sv.cfgCount || cfgCount; cfgMax = sv.cfgMax || cfgMax;
+        state = sv.state; PGCrew.seat(state.names); cfgSeats = sv.cfgSeats || cfgSeats; cfgCount = sv.cfgCount || cfgCount; cfgMax = sv.cfgMax || cfgMax;
         $("roundSeg").querySelectorAll("button").forEach(x => x.classList.toggle("active", Number(x.dataset.r) === cfgMax));
         renderSetup(); renderLocal();
       }

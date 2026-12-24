@@ -395,6 +395,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -427,7 +429,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const $fixMount = document.getElementById("fixMount");
 
   let names = ["Zoe", "Devon", "Mika", "Toby"];
-  let options = { lives: 1, startLength: 1, bpm: 120 };
+  let options = { lives: 2, startLength: 1, bpm: 120 };   // two lives, so one slip on the first beat is not the end
   const roomMode = new URLSearchParams(location.search).has("room");
   const inGameRoom = () => roomMode && game && game.isRoom;
   let game = null;
@@ -437,6 +439,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.beat.prefs";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
+  PGMusic.join("beat", { prefs: [prefs, KIT.P] });
   function syncPrefs() {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -600,6 +603,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     playbackTimers.push(tid);
   }
 
+  // a quiet backing under the replay that thickens as the chain grows: bass, then hats, then a second bass hit
+  function groove(i, len, stepMs) {
+    const c = getCtx(); if (!c) return;
+    const t = c.currentTime, root = [55, 55, 73.4, 65.4][Math.floor(i / 2) % 4];
+    const bass = (at, hz, vol) => { const o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.value = hz; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22); o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.23); };
+    bass(t, root, 0.11);
+    if (len >= 4) { const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), at = t + stepMs / 2000; n.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = 7000; g.gain.setValueAtTime(0.07, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.05); n.connect(f); f.connect(g); g.connect(c.destination); n.start(at); n.stop(at + 0.06); }
+    if (len >= 7) bass(t + stepMs * 0.75 / 1000, root * 2, 0.07);
+  }
+
   function playSequence(seq, bpm, onDone) {
     stopPlayback();
     isPlayingBack = true;
@@ -612,6 +625,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         leds.forEach(l => l.classList.remove("playing"));
         if (leds[i]) leds[i].classList.add("playing");
         playPadSound(padIdx);
+        groove(i, seq.length, stepMs);
         flashPad(padIdx, Math.min(260, stepMs - 60));
       }, i * stepMs + 100);
       playbackTimers.push(tid);
@@ -769,21 +783,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="card">
-        <h2>Synth Players (${names.length})</h2>
-        <div class="stepper">
-          <button class="ghost" id="decP" aria-label="Remove player">−</button>
-          <b>${names.length}</b>
-          <button class="ghost" id="incP" aria-label="Add player">+</button>
-          <span class="small muted">2 to 8 players</span>
-        </div>
-        ${names.map((n, i) => `
-          <div class="name-row">
-            <span class="badge-num">${i + 1}</span>
-            <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Player ${i + 1} name">
-          </div>`).join("")}
+        <h2>Synth Players</h2>
+        <div data-crew></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Machine Setup</h2>
         <div class="opt-grid">
           <div>
@@ -819,11 +823,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         if (lcd) lcd.textContent = `PAD 0${id + 1} · ${PADS[id].name}`;
       };
     });
-    document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
-    document.getElementById("incP").onclick = () => { if (names.length < 8) { names.push("Player " + (names.length + 1)); render(); } };
-    $app.querySelectorAll("input[data-idx]").forEach(inp => {
-      inp.oninput = () => { names[+inp.dataset.idx] = inp.value.trim() || ("Player " + (+inp.dataset.idx + 1)); };
-    });
+    PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 8, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optLives").onchange = e => { options.lives = +e.target.value; };
     document.getElementById("optBpm").onchange = e => { options.bpm = +e.target.value; };
 
@@ -855,7 +855,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           const out = v.eliminated && v.eliminated[i];
           const hearts = v.lives ? "♥".repeat(Math.max(0, v.lives[i])) : "";
           return `<span class="p-chip ${i === active && !out ? "active" : ""} ${out ? "out" : ""}">
-            ${esc(pname(i))} ${out ? "✕" : hearts}
+            <pg-face i="${i}"></pg-face>${esc(pname(i))} ${out ? "✕" : hearts}
           </span>`;
         }).join("")}
       </div>`;
@@ -890,7 +890,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
 
         ${!mine
-          ? `<p class="small muted center">${esc(pname(active))} is ${isEcho ? "echoing the beat…" : "listening…"} You can press Play to hear it too.</p>`
+          ? `<p class="small muted center"><pg-face i="${active}"></pg-face>${esc(pname(active))} is ${isEcho ? "echoing the beat…" : "listening…"} You can press Play to hear it too.</p>`
           : !isEcho
           ? `<button class="full" id="btnStartEcho">I Heard It — Echo &amp; Extend!</button>`
           : `<p class="small muted center">${extending ? "Awesome! Tap any of the 6 pads to add a new beat for the next player." : "Tap the pads in the exact order you heard."}</p>`}
@@ -923,7 +923,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${rosterHtml}
         <div class="card center">
           <span class="pill" style="border-color:var(--danger);color:#FF9BB4">Beat Dropped!</span>
-          <h2 style="font-size:26px;color:#FF9BB4;margin:10px 0 4px">${esc(pname(m.player))} Missed</h2>
+          <h2 style="font-size:26px;color:#FF9BB4;margin:10px 0 4px"><pg-face i="${m.player}"></pg-face>${esc(pname(m.player))} Missed</h2>
           <p class="small muted" style="margin:0">${m.eliminatedNow ? "Out of lives — eliminated from the jam!" : "Lost 1 life — still in the groove!"}</p>
 
           <div class="miss-box">
@@ -950,7 +950,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       $app.innerHTML = `
         <div class="card center">
           <span class="pill">Synth Champion</span>
-          <h2 style="font-size:30px;margin:10px 0 4px">${esc(pname(v.winner))} Wins!</h2>
+          <h2 style="font-size:30px;margin:10px 0 4px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
           <p class="small muted">Longest beat chain: <strong style="color:var(--acc)">${v.longestChain || seq.length} steps</strong></p>
         </div>
 
@@ -1000,6 +1000,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   };
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeSheet(b.dataset.close));
   document.querySelectorAll(".sheet-bg").forEach(bg => bg.onclick = e => { if (e.target === bg) bg.classList.remove("open"); });
+  PGMusic.addSwitch(document.getElementById("toggleSound"));
   document.getElementById("toggleSound").onclick = e => { prefs.sound = !prefs.sound; syncPrefs(); e.target.textContent = prefs.sound ? "On" : "Off"; };
   document.getElementById("toggleVibrate").onclick = e => { prefs.vibrate = prefs.vibrate === false; syncPrefs(); KIT.buzz(12); e.target.textContent = prefs.vibrate ? "On" : "Off"; };
   document.getElementById("toggleMotion").onclick = e => {
@@ -1030,5 +1031,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>
