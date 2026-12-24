@@ -381,6 +381,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./content/courses.js" onerror="window.__NO_COURSES=true"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look-fair.js"></script>
@@ -462,7 +463,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let screenKey = null;
   let footMode = "";
   let ftOpen = false;
-  let waitFor = "";       // in a room: whose putt everyone is waiting for
   let hasPutted = false;  // the "drag anywhere" line is for the first putt only
   let drag = null;
   let aimCtx = null;      // { v, seat } while the local player may aim
@@ -599,14 +599,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const shotSig = v => v && v.lastShot && v.lastShot.path && v.lastShot.path.length > 1
     ? [v.hole, v.lastShot.player, v.lastShot.strokes, v.lastShot.result, v.lastShot.path.length, v.lastShot.path[v.lastShot.path.length - 1].join(",")].join(":") : null;
 
-  /* The course fills the screen under the top bar. What lies over it (faces above, hint and room bar below) only pushes the hole, not the picture. */
-  let barWatch = null;
-  function barSpace() {                  // how much of the top and bottom of the screen the room bar takes, wherever it sits
-    const bar = document.getElementById("rs-bar"), head = document.querySelector(".topbar").offsetHeight; let over = 0, under = 0;
-    if (bar) {
-      if (!barWatch && window.ResizeObserver) { barWatch = new ResizeObserver(() => { barSpace(); layoutCourse(); }); barWatch.observe(bar); }
-      const b = bar.getBoundingClientRect(); if (b.height) b.top + b.height / 2 > innerHeight / 2 ? under = Math.max(0, innerHeight - b.top) : over = Math.max(0, b.bottom - head);
-    }
+  /* The course fills the screen under the top bar. What lies over it (faces above, the hint and in landscape the room bar below) only pushes the hole, not the picture. */
+  function barSpace() {                  // how much of the top and bottom of the screen the room's own bars take, wherever they sit (rs-end: the row a watcher gets)
+    const head = Math.max(0, document.querySelector(".topbar").getBoundingClientRect().bottom); let over = 0, under = 0;
+    ["rs-bar", "rs-end"].forEach(id => {
+      const el = document.getElementById(id), b = el && el.getBoundingClientRect(); if (!b || !b.height) return;
+      if (b.top + b.height / 2 > innerHeight / 2) under = Math.max(under, innerHeight - b.top); else over = Math.max(over, b.bottom - head);
+    });
     document.body.style.setProperty("--bar-over", over + "px"); document.body.style.setProperty("--bar-under", under + "px"); return { over, under, head };
   }
   function layoutCourse() {
@@ -618,6 +617,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     course.fit(box.width, box.height, { top, bottom });
   }
   window.addEventListener("resize", layoutCourse);
+  const relayout = () => { barSpace(); layoutCourse(); };
+  new MutationObserver(relayout).observe(document.body, { childList: true, attributes: true, attributeFilter: ["class"] });      // the room bar may arrive after the first hole is drawn, and moves the top bar down
 
   function showBanner(v) {
     const b = document.getElementById("holeBanner"); if (!b || !v.lastShot) return;
@@ -651,7 +652,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderAim(v, hv, isPlaying) {
     hv = hv || v;
     $pill.textContent = `Hole ${hv.hole} / ${hv.holes} · Par ${hv.course.par}`;
-    const isMyTurn = !isPlaying && (inGameRoom() ? (v.turn === v.me) : (typeof v.turn === "number"));
+    const isMyTurn = !isPlaying && typeof v.turn === "number" && (!inGameRoom() || v.turn === v.me);
     const actingSeat = inGameRoom() ? v.me : v.turn;
 
     const fresh = enterScreen("aim:" + v.hole + (fixtureMode ? ":fix" : ""), `
@@ -741,7 +742,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         if (isPlaying) ft.querySelectorAll("input,button,summary").forEach(e => { e.tabIndex = -1; if (e.tagName !== "SUMMARY") e.disabled = true; });
       } else ctl.innerHTML = "";
     }
-    waitFor = isMyTurn || isPlaying ? "" : pname(v, v.turn);
     layoutCourse();
 
     aimCtx = isMyTurn ? { v, seat: actingSeat } : null;
@@ -757,7 +757,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
   function syncAim() {
     const hint = document.getElementById("aimHint");
-    if (!aimCtx) { course.setAim(null); if (hint) { hint.hidden = !waitFor; hint.classList.remove("cancel"); if (waitFor) hint.textContent = waitFor + " is putting"; } return; }
+    if (!aimCtx) { course.setAim(null); if (hint) { hint.hidden = true; hint.classList.remove("cancel"); } return; }
     const v = aimCtx.v, ball = v.balls[v.turn];
     course.setAim(ball ? { ball, angle: aimAngle, power: aimPower, drag } : null);
     const a = Math.round(aimAngle) % 360, p = Math.round(aimPower);
@@ -920,14 +920,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function renderHoleOver(v) {
     $pill.textContent = `Hole ${v.hole} Complete`;
     const leadSeat = v.lastShot ? v.lastShot.player : 0;
-    const canNext = !inGameRoom() || v.me === leadSeat;
     const h = v.hole - 1;
     const order = v.names.map((_, i) => i).sort((a, b) => (v.scorecard[a][h] - v.scorecard[b][h]) || a - b);
     const fresh = enterScreen("holeOver:" + v.hole + (fixtureMode ? ":fix" : ""), `
       <div class="panel hole-over">
         <h2 class="title">Hole ${v.hole} · ${esc(v.course.name || "Garden")}</h2>
         <p class="muted small sub">Par ${v.course.par} · ${v.holes - v.hole > 0 ? (v.holes - v.hole) + " to go" : "last hole"}</p>
-        <div id="holeNext"></div>
         <div class="sc-cards">
           ${order.map((i, k) => {
             const st = v.scorecard[i][h], lb = parLabel(st, v.course.par), tot = v.totals[i];
@@ -940,56 +938,29 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           }).join("")}
         </div>
         ${renderScorecardTable(v)}
-      </div>`);
+      </div>
+      <div class="pg-act"><button class="full" id="btnNext" data-pg-next>${v.hole >= v.holes ? "Final Standings" : "Next Hole →"}</button></div>`);
     if (fresh) {
       $app.querySelectorAll(".tot b").forEach((el, k) => setTimeout(() => L.countUp(el, +el.dataset.from, +el.dataset.to, 700), 250 + k * 70));
       sfx.hole_cheer();
     }
-    document.getElementById("holeNext").innerHTML = canNext
-      ? `<button class="full" id="btnNext">${v.hole >= v.holes ? "Final Standings" : "Next Hole →"}</button>`
-      : `<p class="muted small center">Waiting for <strong>${esc(pname(v, leadSeat))}</strong> to continue…</p>`;
-    const nx = document.getElementById("btnNext");
-    if (nx) nx.onclick = () => { buzz(8); doAct(leadSeat, { type: "next" }); };
+    document.getElementById("btnNext").onclick = () => { buzz(8); doAct(leadSeat, { type: "next" }); };       // in a room every phone has this button, and the shell counts the taps
   }
 
   function renderOver(v) {
     $pill.textContent = "Final Scorecard";
-    const totalPar = (v.pars || []).reduce((a, b) => a + b, 0);
-    const best = Math.min(...v.totals);
-    const winners = v.names.filter((_, i) => v.totals[i] === best);
-    const solo = v.names.length === 1;
-    const vsParOf = t => { const d = t - totalPar; return d === 0 ? "even par" : d < 0 ? Math.abs(d) + " under" : d + " over"; };
-    const vsPar = v.totals[0] - totalPar;
-    const parText = vsPar === 0 ? "Even Par!" : (vsPar < 0 ? Math.abs(vsPar) + " Under Par!" : vsPar + " Over Par");
-    // rank groups (ties share a place), top three on the podium
-    const seats = v.names.map((_, i) => i).sort((a, b) => v.totals[a] - v.totals[b] || a - b);
-    const groups = []; seats.forEach(i => { const g = groups[groups.length - 1]; if (g && v.totals[g[0]] === v.totals[i]) g.push(i); else groups.push([i]); });
-    const top = groups.slice(0, 3);
-    const CROWN = `<svg class="crown" viewBox="0 0 30 22" aria-hidden="true"><path d="M3 19 L1 5 L9 11 L15 2 L21 11 L29 5 L27 19 Z" fill="#FFCB45" stroke="#B07A08" stroke-width="1.4" stroke-linejoin="round"/><circle cx="15" cy="13" r="2" fill="#FF7A3D"/></svg>`;
-    const pod = (g, place, d) => g ? `<div class="pod p${place}" style="--d:${d}ms">
-        ${place === 1 ? CROWN : ""}
-        <span>${g.map(i => `<pg-face i="${i}" mood="${place === 1 ? "cheer" : "calm"}" style="--pgf:${g.length > 2 ? 32 : 48}px"></pg-face>`).join(" ")}</span>
-        <div class="who">${g.map(i => esc(v.names[i])).join(" & ")}</div>
-        <div class="score">${v.totals[g[0]]}</div>
-        <div class="vs">${vsParOf(v.totals[g[0]])}</div>
-        <div class="block">${place}</div>
-      </div>` : "";
-    const fresh = enterScreen("over" + (fixtureMode ? ":fix" : ""), `
-      <div class="panel over-screen" style="padding:18px 14px">
-        <div class="small muted center">Course complete · total par ${totalPar}</div>
-        <h1 class="title">${solo ? parText : (winners.length > 1 ? winners.map(esc).join(" & ") + " tie!" : esc(winners[0]) + " wins!")}</h1>
-        <div class="podium">${pod(top[1], 2, 120)}${pod(top[0], 1, 0)}${pod(top[2], 3, 240)}</div>
-        ${(v.awards || []).length ? `<ul class="awards" aria-label="Awards">${v.awards.map((a, k) => `<li style="--d:${500 + k * 160}ms"><pg-face i="${a.seat}" mood="cheer" style="--pgf:34px"></pg-face><span><b>${esc(a.title)}</b><small>${esc(v.names[a.seat])}${a.detail ? " · " + esc(a.detail) : ""}</small></span></li>`).join("")}</ul>` : ""}
-        ${inGameRoom() ? "" : `<button class="full play-again" id="btnPlayAgain">Play again</button>`}
-        ${renderScorecardTable(v)}
-      </div>`);
-    if (fresh) {
-      sfx.win(); setTimeout(sfx.hole_cheer, 900); buzz([20, 60, 20, 60, 60]);
-      setTimeout(() => { const p1 = $app.querySelector(".pod.p1 .block"); if (p1) { const r = p1.getBoundingClientRect(); L.burst(r.left + r.width / 2, r.top, { count: 140 }); } }, 520);
-    }
-    const pa = document.getElementById("btnPlayAgain");
-    if (pa) pa.onclick = () => { buzz(8); clearSave(); game = null; fixtureMode = false; seenSig = undefined; render(); };
+    const totalPar = (v.pars || []).reduce((a, b) => a + b, 0), solo = v.names.length === 1;
+    const vsPar = t => { const d = t - totalPar; return d === 0 ? "even par" : d < 0 ? -d + " under par" : d + " over par"; };
+    enterScreen("over" + (fixtureMode ? ":fix" : ""), `<div id="end"></div>`);
+    const ranking = []; v.totals.map((_, i) => i).sort((a, b) => v.totals[a] - v.totals[b] || a - b).forEach(i => { const g = ranking[ranking.length - 1]; if (g && v.totals[g[0]] === v.totals[i]) g.push(i); else ranking.push([i]); });
+    PGFinish.show(document.getElementById("end"), {
+      game: fixtureMode ? null : game, ranking: inGameRoom() ? null : ranking, awards: inGameRoom() ? null : v.awards, title: "Course complete",
+      score: i => solo ? "" : v.totals[i] + " · " + vsPar(v.totals[i]).replace(" par", ""), details: renderScorecardTable(v),
+      together: solo ? { won: v.totals[0] <= totalPar, line: v.totals[0] + " strokes, " + vsPar(v.totals[0]) } : undefined,
+      again: () => { if (!game) return; game.restart(); fresh(); saveLocal(); render(); }, setup: () => { clearSave(); game = null; fixtureMode = false; fresh(); render(); }
+    });
   }
+  function fresh() { seenSig = null; lastAimKey = ""; lastAimView = null; justPlayed = null; screenKey = null; PGFinish.hide(); }     // nothing left over from the round before
 
   function render() {
     renderFixtureBar(); barSpace();
@@ -1039,7 +1010,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   document.getElementById("btnRestart").onclick = () => {
     closeSheet("settingsSheet");
     if (inGameRoom()) return;
-    clearSave(); game = null; fixtureMode = false; seenSig = undefined; render();
+    clearSave(); game = null; fixtureMode = false; PGFinish.hide(); seenSig = undefined; render();
   };
   document.addEventListener("pointerdown", () => audio(), { once: true });
 

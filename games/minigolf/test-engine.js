@@ -185,10 +185,18 @@ t("a loop needs speed: about 60% from the tee goes round, less rolls back", () =
   const ride = p => (E.simulate(c, c.tee, a, p).hits.find(h => h.kind === "loop") || {}).round; assert.strictEqual(ride(57), false); assert.strictEqual(ride(62), true);
   assert(E.simulate(c, c.tee, a, 57).end[1] > 110); assert(E.simulate(c, [20, 80], 90, 60).end[1] < 92, "no way back through the flap");
 });
+t("a finished hole moves on by itself in rooms, and nothing else does", () => {
+  let s = E.newGame({ players: 2, options: { holes: 3 } }, mul(5)), r = mul(9), pauses = 0; const keys = new Set();
+  while (!E.isOver(s)) { const n = E.autoNext(s); assert.strictEqual(!!n, s.phase === "holeOver"); if (n) { pauses++; keys.add(n.key); s = E.act(s, n.seat, n.action).state; } else { const p = E.waitingOn(s)[0]; s = E.act(s, p, E.botDecide(E.view(s, p), "medium", {}, r)).state; } }
+  assert.strictEqual(E.autoNext(s), null); assert.strictEqual(pauses, 3); assert.strictEqual(keys.size, 3);
+});
 t("awards name the longest putt, most bounces and wettest ball", () => {
   let s = E.newGame({ players: 2, options: { holes: 3, course: "both" } }, mul(5)), r = mul(77); assert.strictEqual(E.view(s, 0).awards, undefined);
   while (!E.isOver(s)) { const p = E.waitingOn(s)[0]; s = E.act(s, p, E.botDecide(E.view(s, p), "easy", {}, r)).state; }
-  const a = E.awards(s); assert(a.some(x => x.title === "Longest putt") && a.some(x => x.title === "Most bounces")); for (const x of a) assert(x.seat >= 0 && x.seat < 2 && x.detail); assert.deepStrictEqual(E.view(s, 1).awards, a);
-  s.stats = [{ longest: 80, bounces: 0, splashes: 3, aces: 0 }, { longest: 20, bounces: 0, splashes: 1, aces: 0 }]; assert.deepStrictEqual(E.awards(s), [{ seat: 0, title: "Longest putt", detail: "holed from 8.0 m" }, { seat: 0, title: "Wettest ball", detail: "3 splashes" }]);
+  const a = E.awards(s); assert(a.some(x => x.title === "Longest putt")); for (const x of a) assert(x.seat >= 0 && x.seat < 2 && x.detail); assert.deepStrictEqual(E.view(s, 1).awards, a);
+  s.stats = [{ longest: 80, bounces: 0, splashes: 3, aces: 0 }, { longest: 20, bounces: 7, splashes: 1, aces: 0 }]; s.list = [0, 1, 2]; s.scorecard = [[2, 2, 3], [3, 8, 3]];
+  assert.deepStrictEqual(E.awards(s), [{ seat: 0, title: "Longest putt", detail: "Holed it from {n} m away", vars: { n: "8.0" } }, { seat: 1, title: "Most bounces", detail: "Bounced {n} times on the way round", vars: { n: 7 } }, { seat: 0, title: "Wettest ball", detail: "Went into the water {n} times", vars: { n: 3 } },
+    { seat: 0, title: "Steady hands", detail: "Par or better on every hole", vars: {} }, { seat: 1, title: "Never gave up", detail: "Took {n} strokes on {hole} and played on", vars: { n: 8, hole: "Bank Shot Corner" } }]);
+  delete s.stats; assert.deepStrictEqual(E.awards(s), [], "an older saved game");
 });
 console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

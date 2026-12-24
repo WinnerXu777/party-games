@@ -15,7 +15,7 @@ body { background: var(--noise), radial-gradient(85% 45% at 50% 0%, rgba(255, 25
 @keyframes enter { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 .screen-enter { animation: enter .22s cubic-bezier(.2, .8, .2, 1) backwards; }   /* backwards, not both: a held transform would trap the fixed #btnStart */
 @keyframes enter-fade { from { opacity: 0; } to { opacity: 1; } }
-.screen-enter:has(#btnStart, #holeNext) { animation-name: enter-fade; }
+.screen-enter:has(#btnStart) { animation-name: enter-fade; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -108,6 +108,7 @@ body.on-course .err { top: 124px; } body.on-course #fixBarMount { bottom: 0; }
 .finetune .ft-body { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(6px + var(--bar-under, 0px)); width: min(520px, calc(100% - 12px)); padding: 8px 14px 12px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 8px 26px rgba(0, 0, 0, .35); z-index: 2; cursor: default; }
 .finetune .ctrl-grid { margin-bottom: 4px; }
 .finetune .ctrl-box input[type="range"] { height: 44px; }
+.finetune:not([open]) .ft-body { display: none; }
 .finetune.disabled { opacity: .5; pointer-events: none; }
 
 /* ---------- setup ---------- */
@@ -128,10 +129,6 @@ button { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease
 /* ---------- hole scorecard ---------- */
 .hole-over h2.title { font-size: 26px; text-align: center; }
 .hole-over .sub { text-align: center; margin: 2px 0 12px; }
-/* the way on stays on screen however many players there are */
-.hole-over { padding-bottom: 84px; }
-#holeNext { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); width: min(536px, calc(100% - 24px)); bottom: calc(10px + var(--bar-under, 0px) + env(safe-area-inset-bottom)); }
-#holeNext p { margin: 0; padding: 10px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
 .sc-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .sc-card {
   display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; padding: 10px 12px;
@@ -145,46 +142,17 @@ button { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease
 .sc-card .tot b { display: block; font: 800 20px/1.1 "Baloo 2", sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
 .par-lbl { display: inline-block; margin-top: 3px; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fff; background: var(--lc); }
 .lbl-ace { --lc: var(--gold); } .lbl-eagle { --lc: var(--gold); } .lbl-birdie { --lc: var(--birdie); } .lbl-par { --lc: var(--par); } .lbl-bogey { --lc: var(--bogey); } .lbl-over { --lc: var(--over); }
-.ball-ico {
-  position: relative; display: inline-block; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-  background: radial-gradient(circle at 34% 30%, #fff 0 18%, #EEF2EE 55%, #B3BFB6 100%); box-shadow: 2px 3px 0 rgba(10, 35, 15, .18), inset 0 0 0 1px rgba(31, 61, 43, .3);
-}
-.ball-ico::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 30%; transform: translateY(-50%) rotate(-20deg); background: var(--pc); opacity: .95; }
-.ball-ico.sm { width: 14px; height: 14px; }
 
-/* ---------- final scorecard ---------- */
-.over-screen h1.title { text-align: center; font-size: clamp(32px, 9.5vw, 42px); color: var(--orange-deep); margin: 2px 0 2px; }
-.over-screen .sub { text-align: center; margin: 0 0 12px; }
-.podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 6px 0 14px; min-height: 210px; }
-.pod { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.pod .who { font-weight: 800; font-size: 14px; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pod .score { font: 800 22px/1 "Baloo 2", sans-serif; font-variant-numeric: tabular-nums; }
-.pod .vs { font-size: 12px; color: var(--ink-dim); }
-.pod .block {
-  width: 100%; border-radius: 14px 14px 6px 6px; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px;
-  font: 800 30px/1 "Baloo 2", sans-serif; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .2);
-  background: var(--noise), linear-gradient(180deg, var(--bc), var(--bd)); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), 0 6px 14px rgba(31, 61, 43, .2);
-  transform-origin: bottom; animation: rise .55s cubic-bezier(.2, .9, .25, 1.15) both; animation-delay: var(--d, 0ms);
-}
-.pod.p1 .block { height: 104px; --bc: #FFCB45; --bd: #E09A0E; }
-.pod.p2 .block { height: 76px; --bc: #9FD0EF; --bd: #4AA3DF; }
-.pod.p3 .block { height: 56px; --bc: #FFAE84; --bd: #FF7A3D; }
-.pod .crown { width: 30px; height: 22px; }
-@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.pod .who, .pod .score, .pod .vs, .pod .ball-ico, .pod .crown { animation: enter .3s ease both; animation-delay: calc(var(--d, 0ms) + 380ms); }
-.awards { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
-.awards li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px 10px; border-radius: 14px; background: #FFF6DA; border: 2px solid #F2D27A; animation: enter .3s ease both; animation-delay: var(--d, 0ms); }
-.awards pg-face { margin: 0; } .awards span { min-width: 0; } .awards b, .awards small { display: block; line-height: 1.25; } .awards b { font-size: 14px; } .awards small { font-size: 12.5px; color: var(--ink-dim); }
-button.play-again { font-size: 19px; min-height: 56px; border-radius: 18px; font-family: "Baloo 2", sans-serif; }
+/* ---------- the shared ending (platform/finish.js) in the garden's colours ---------- */
+:root { --fin-accent: #FFCB45; --fin-on-accent: #3B2700; --fin-block: #BFE3F7; --fin-card: #F5FCEB; --fin-line: rgba(31, 61, 43, .2); --fin-paper: #D9F2C2; }
 
 table.sc td, table.sc th { font-variant-numeric: tabular-nums; }
 .fx-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 80; }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen-enter, .p-chip.pop, .sc-card, .awards li, .pod .block, .hole-banner.show { animation: none !important; }
+  .screen-enter, .p-chip.pop, .sc-card, .hole-banner.show { animation: none !important; }
 }
-body.reduced-motion .screen-enter, body.reduced-motion .p-chip.pop, body.reduced-motion .sc-card, body.reduced-motion .awards li,
-body.reduced-motion .pod .block, body.reduced-motion .hole-banner.show { animation: none !important; }
+body.reduced-motion .screen-enter, body.reduced-motion .p-chip.pop, body.reduced-motion .sc-card, body.reduced-motion .hole-banner.show { animation: none !important; }
 body.reduced-motion .turn-toast.show { animation: none !important; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .turn-toast.show { animation: none !important; opacity: 1; } }
 
@@ -197,7 +165,6 @@ body.reduced-motion .turn-toast.show { animation: none !important; opacity: 1; }
   .aim-hint { max-width: 100%; white-space: normal; border-radius: 14px; }
   .map-btn { bottom: 8px; }
   .finetune .ft-body { left: auto; right: 8px; bottom: 8px; transform: none; width: 230px; } .finetune .ctrl-grid { grid-template-columns: 1fr; gap: 2px; } .finetune[open] ~ *, .garden:has(.finetune[open]) .map-btn { display: none; }
-  .podium { min-height: 170px; }
 }
 
 /* scorecard table: nine holes plus total fit a 360 px phone */
@@ -212,4 +179,8 @@ table.sc td:first-child, table.sc th:first-child { white-space: nowrap; padding-
   .back, .pill { white-space: nowrap; }
   .pill { font-size: 11px; padding: 5px 9px; letter-spacing: .02em; }
 }
-body:has(#rs-bar) .wrap { padding-bottom: 76px; }
+/* rooms: the shared bar takes the top 46 px, so the game's own top bar gets slimmer while the course is on the screen */
+@media (orientation: portrait), (min-height: 521px) { body.rs-room::before { content: ""; position: fixed; z-index: 29; left: 0; right: 0; top: 0; height: calc(46px + env(safe-area-inset-top)); background: #1F3D2B; } }
+html body, html body .topbar { transition: none !important; }   /* the course is laid out from the bar's lower edge, so both must be in place at once, also with reduced motion's tiny transitions */
+body.rs-room.on-course .topbar { padding: 0 8px; border-bottom-width: 2px; }
+body.rs-room.on-course .back { display: none; }

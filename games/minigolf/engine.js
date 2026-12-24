@@ -200,16 +200,21 @@ function view(s, p) {
 }
 
 /* one line each for the ending: [{ seat, title, detail }]. Two players level both get it; three or more, nobody does. 10 course units are drawn as one metre. */
+/* Small prizes that were truly earned, best first; the shared ending gives each player at most one, so everybody who earned any is listed */
 function awards(s) {
-  if (s.n < 2 || !s.stats) return [];
-  const out = [], give = (key, title, detail) => {
-    const best = Math.max(...s.stats.map(x => x[key])); if (!best) return; const seats = s.stats.map((x, i) => i).filter(i => s.stats[i][key] === best); if (seats.length > 2 || seats.length === s.n && s.n > 2) return;
-    seats.forEach(seat => out.push({ seat, title, detail: detail(best) }));
-  };
-  give("longest", "Longest putt", v => "holed from " + (v / 10).toFixed(1) + " m"); give("aces", "Hole in one", v => v === 1 ? "once" : v + " times");
-  give("bounces", "Most bounces", v => v + (v === 1 ? " bounce" : " bounces")); give("splashes", "Wettest ball", v => v + (v === 1 ? " splash" : " splashes"));
+  const st = s.stats, out = [], cs = allCourses(), pars = s.list.map(i => cs[i].par), one = (seat, title, detail, vars) => out.push({ seat, title, detail, vars: vars || {} }); if (!st) return out;
+  const top = (list, least, title, detail) => { const m = Math.max(...list); if (m >= least) list.forEach((x, i) => { if (x === m) one(i, title, typeof detail === "function" ? detail(m) : detail, { n: title === "Longest putt" ? (m / 10).toFixed(1) : m }); }); };
+  top(st.map(x => x.aces), 1, "Hole in one", m => m === 1 ? "Straight in with the first putt" : "Straight in with the first putt, {n} times");
+  top(st.map(x => x.longest), 20, "Longest putt", "Holed it from {n} m away");
+  const under = s.scorecard.map(r => r.filter((x, h) => x < pars[h]).length); top(under, 2, "Birdie hunter", "Under par on {n} holes");
+  top(st.map(x => x.bounces), 3, "Most bounces", "Bounced {n} times on the way round");
+  top(st.map(x => x.splashes), 1, "Wettest ball", m => m === 1 ? "One trip into the water" : "Went into the water {n} times");
+  s.scorecard.forEach((r, i) => { if (r.length > 2 && r.every((x, h) => x <= pars[h])) one(i, "Steady hands", "Par or better on every hole"); });
+  const worst = s.scorecard.map(r => Math.max(0, ...r)); worst.forEach((m, i) => { if (m >= 5) one(i, "Never gave up", "Took {n} strokes on {hole} and played on", { n: m, hole: cs[s.list[s.scorecard[i].indexOf(m)]].name }); });
   return out;
 }
+/* rooms: the hole's scorecard moves on by itself once everybody has seen it */
+function autoNext(s) { return s.phase === "holeOver" ? { key: "hole" + s.hole, seat: s.turn, action: { type: "next" }, after: 1500 } : null; }
 
 function actions(s, p) {
   if (s.phase === "holeOver") return p === s.turn ? [{ type: "next" }] : [];
@@ -325,7 +330,7 @@ function botDecide(v, level, mem, rng) {
 
 const GameEngine = {
   id: "minigolf", minPlayers: 1, maxPlayers: 6,
-  newGame, view, actions, act, awards, isOver: s => s.phase === "over",
+  newGame, view, actions, act, awards, autoNext, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.scorecard.map(r => -r.reduce((a, b) => a + b, 0));                                         // higher is better
     const out = [];

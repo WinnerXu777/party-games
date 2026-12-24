@@ -26,5 +26,5 @@ Nothing here blocks the page. These files are outside `games/minigolf/`, so they
 
 1. **Lobby options** (`tools/scaffold-games.js`, `games.json`): `holes` (9 default, 3, 6, 18) and `course` (`garden` default, `fair`, `both`). 18 always plays both places. The engine already reads them.
 2. **Brief and pitch**: there are eighteen holes, nine in the Garden and nine at the Night Fair. New in `view().course`: `place`, `no` (0 to 17), `ice`, `pipes: [{ in, r, out, dir }]`, `decks: [{ area, down, next }]` (drawbridges), `loops: [{ in, out, half, min }]`, `drums`, and `cup2: { at, extra }` on holes with an easy cup. New in `lastShot`: `extra`, `decks`, and bounce kinds `pipe` and `loop`. The Chinese pitch in `tools/zh-games.js` also says nine holes.
-3. **Shared ending**: when `phase` is `over`, `view().awards` is a list of `{ seat, title, detail }`, ready for `platform/finish.js`.
-4. **Room bar**: the page measures `#rs-bar` wherever it sits, at the top or the bottom, and keeps the hole and its buttons clear of it.
+3. **Shared ending**: connected. The engine exports `awards(state)` and `autoNext(state)`; the page uses `platform/finish.js`, `.pg-act` and `data-pg-next`.
+4. **`tools/room-play.js` with `SERIES=1`** waits for the old results sheet, which no longer opens when a page shows the shared ending. It fails the same way for Bank or Bust. The series itself works: the running total shows and "Next game" leads to game 2.
