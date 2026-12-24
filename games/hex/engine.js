@@ -67,8 +67,8 @@ function act(s, p, a) {
 
 /* ---------------- computer players ----------------
    Evaluation = how many more tiles each side still needs to finish a chain (cheapest route, enemy tiles block, own tiles are free).
-   Easy plays near the action with a lot of noise; medium plays the move that helps it most right now; hard looks three plies ahead over
-   the best candidates. */
+   Easy plays near the action with a lot of noise; medium plays the move that helps it most right now; hard measures distance as twoDist does and looks
+   three plies ahead over the best candidates. All of them know the swap: see OPENINGS. */
 const INF = 1e6, rnd = rng => (rng || Math.random)();
 function dist(board, n, p) {                                      // fewest empty hexagons p still needs, by Dijkstra over a 0/1 cost grid
   const d = new Int16Array(n * n).fill(INF), done = new Uint8Array(n * n), heap = [];
@@ -89,42 +89,80 @@ function candidates(board, n, p, limit) {                         // the moves w
   const sc = empties(board, n).map(([r, c]) => { board[r][c] = p; const e = evalFor(board, n, p); board[r][c] = null; const mid = Math.abs(r - (n - 1) / 2) + Math.abs(c - (n - 1) / 2); return { r, c, e: e - mid * 0.02 }; });
   sc.sort((x, y) => y.e - x.e); return limit ? sc.slice(0, limit) : sc;
 }
-function lookahead(board, n, p, toMove, depth, alpha, beta) {      // negamax-ish: value for p
-  const wp = dist(board, n, p), wo = dist(board, n, 1 - p);
-  if (wp === 0) return 1000 + depth; if (wo === 0) return -1000 - depth;
-  if (depth === 0) return wo - wp;
-  const cand = candidates(board, n, toMove, 6); let best = toMove === p ? -INF : INF;
-  for (const m of cand) {
-    board[m.r][m.c] = toMove; const v = lookahead(board, n, p, 1 - toMove, depth - 1, alpha, beta); board[m.r][m.c] = null;
-    if (toMove === p) { if (v > best) best = v; if (best > alpha) alpha = best; } else { if (v < best) best = v; if (best < beta) beta = best; }
-    if (beta <= alpha) break;
+/* ---- how the hard computer sees the board: Queenbee's "two-distance" ----
+   An opponent always blocks the best way, so a cell is only as near to an edge as its SECOND nearest neighbour is. That makes two tiles a bridge apart as good as joined.
+   Tiles of one's own that touch count as one place. pot[k] = how far cell k is from both edges together: low means it lies on the shortest safe route. */
+function twoDist(cells, n, p) {
+  const N = n * n, group = new Int16Array(N).fill(-1), gEdge = [], gCells = [], edge = k => { const x = p === 0 ? Math.floor(k / n) : k % n; return (x === 0 ? 1 : 0) | (x === n - 1 ? 2 : 0); }, near = NEAR(n);
+  for (let k = 0; k < N; k++) {                                    // groups of own tiles, the edges they touch and the empty cells round them
+    if (cells[k] !== p || group[k] >= 0) continue; const g = gEdge.length, st = [k], empty = new Set(); let e = 0; group[k] = g;
+    while (st.length) { const x = st.pop(); e |= edge(x); for (const y of near[x]) { if (cells[y] === p) { if (group[y] < 0) { group[y] = g; st.push(y); } } else if (cells[y] === -1) empty.add(y); } }
+    if (e === 3) return null; gEdge.push(e); gCells.push([...empty]);  // joined: this player has won
   }
+  const side = bit => {
+    const d = new Int16Array(N).fill(FAR), seen = new Uint8Array(N), used = new Uint8Array(gEdge.length), q = [], dg = new Uint8Array(gEdge.length);
+    const reach = (k, v) => { if (cells[k] !== -1 || d[k] < FAR) return; d[k] = v; q.push(k); };
+    for (let k = 0; k < N; k++) if (cells[k] === -1 && edge(k) & bit) reach(k, 1);
+    gEdge.forEach((e, g) => { if (e & bit) { used[g] = 1; gCells[g].forEach(k => reach(k, 1)); } });
+    for (let h = 0; h < q.length; h++) {
+      const x = q[h], v = d[x] + 1, touch = y => { if (cells[y] !== -1 || d[y] < FAR) return; if (++seen[y] >= 2) reach(y, v); };
+      const done = new Set();                                          // the empty cells next to x, straight or through a group
+      for (const y of near[x]) { if (cells[y] === -1) done.add(y); else if (cells[y] === p && !used[group[y]]) { for (const z of gCells[group[y]]) if (z !== x) done.add(z); } }
+      done.forEach(touch);
+    }
+    return d;
+  };
+  const a = side(1), b = side(2), pot = new Int16Array(N).fill(2 * FAR); let best = 2 * FAR, ways = 0;
+  for (let k = 0; k < N; k++) if (cells[k] === -1) { const v = a[k] + b[k]; pot[k] = v; if (v < best) { best = v; ways = 1; } else if (v === best) ways++; }
+  return { pot, best: Math.min(best, 60), ways };
+}
+/* How often the first player wins after opening on each cell, in tenths, from games of the hard computer against itself without the swap (7x7: 40 games a cell, 9x9: 48,
+   11x11: 12). Rows from the top; only the first half is stored because the board looks the same after half a turn. Strong: the middle and the short diagonal. Other sizes
+   use the nearest table: the three cells next to an edge stay next to it. */
+const OPENINGS = { 7: "0110539410509004999941659",
+  9: "12212216844332036035477083034487511136498",
+  11: "1001012135922011402082103422297000335516955411545599260345519" };
+function OPEN(n, r, c) {
+  const t = n <= 7 ? 7 : n <= 9 ? 9 : 11, to = i => (i < 3 ? i : n - 1 - i < 3 ? t - n + i : 3 + Math.round((i - 3) / Math.max(1, n - 7) * (t - 7))), k = to(r) * t + to(c);
+  return +OPENINGS[t][Math.min(k, t * t - 1 - k)];
+}
+const FAR = 500, nearMemo = {};
+function NEAR(n) { return nearMemo[n] || (nearMemo[n] = Array.from({ length: n * n }, (_, k) => NB.map(([dr, dc]) => [Math.floor(k / n) + dr, k % n + dc]).filter(([r, c]) => r >= 0 && c >= 0 && r < n && c < n).map(([r, c]) => r * n + c))); }
+/* value for the side to move, and the cells worth a try: those that lie on both sides' routes */
+function look(cells, n, p) {
+  const me = twoDist(cells, n, p), him = twoDist(cells, n, 1 - p); if (!him) return { v: -900 }; if (!me) return { v: 900 };
+  const mid = (n - 1) / 2, v = (him.best - me.best) * 10 + Math.min(20, me.ways) * 0.2 - Math.min(20, him.ways) * 0.2 + 5;
+  return { v, order: limit => { const l = []; for (let k = 0; k < n * n; k++) if (cells[k] === -1) l.push([me.pot[k] + him.pot[k] + (Math.abs(Math.floor(k / n) - mid) + Math.abs(k % n - mid)) * 0.03, k]); return l.sort((x, y) => x[0] - y[0]).slice(0, limit).map(x => x[1]); } };
+}
+function search(cells, n, p, depth, alpha, beta, width) {
+  const l = look(cells, n, p); if (!l.order) return l.v > 0 ? l.v + depth : l.v - depth; if (!depth) return l.v;
+  let best = -INF; for (const k of l.order(width)) { cells[k] = p; const v = -search(cells, n, 1 - p, depth - 1, -beta, -alpha, width); cells[k] = -1; if (v > best) best = v; if (best > alpha) alpha = best; if (alpha >= beta) break; }
   return best;
+}
+function think(board, n, p, rng) {
+  const cells = Int8Array.from(board.flat().map(x => (x === null ? -1 : x))), l = look(cells, n, p); let best = null, bv = -INF;
+  for (const k of l.order ? l.order(12) : []) { cells[k] = p; const v = -search(cells, n, 1 - p, 2, -INF, -bv + 0.5, 7) + rnd(rng) * 0.4; cells[k] = -1; if (v > bv) { bv = v; best = k; } }
+  return best == null ? null : { r: Math.floor(best / n), c: best % n, v: bv };
 }
 function botDecide(v, level, mem, rng) {
   const n = v.size, p = v.me, board = v.board.map(r => r.slice());
-  const mid = (n - 1) / 2, pick = a => a[Math.floor(rnd(rng) * a.length)];
-  if (v.phase === "opening") {                                    // pie rule: swap a first tile that is too strong
-    const f = v.lastMove, strong = Math.abs(f.r - mid) + Math.abs(f.c - mid) <= (level === "hard" ? 3 : level === "medium" ? 2 : 0);
-    if (strong && level !== "easy") return { type: "swap" };
+  const pick = a => a[Math.floor(rnd(rng) * a.length)];
+  if (v.phase === "opening") {                                    // the swap: take a first tile that wins more often than not
+    const w = OPEN(n, v.lastMove.r, v.lastMove.c); if (level === "hard" ? w >= 5 : level === "medium" ? w + pick([-1, 0, 0, 1]) >= 5 : w >= 7 && rnd(rng) < 0.6) return { type: "swap" };
   }
-  if (v.moveCount === 0) {                                        // first tile: the pie rule punishes a strong opening, so open modestly
-    if (level === "easy") { const e = empties(board, n); const m = pick(e); return { type: "place", r: m[0], c: m[1] }; }
-    const spots = [[1, 2], [2, 1], [n - 2, n - 3], [n - 3, n - 2], [1, 1], [n - 2, n - 2]]; const m = pick(spots); return { type: "place", r: m[0], c: m[1] };
+  if (v.moveCount === 0) {                                        // the first tile: as even as possible, because a strong one gets swapped away
+    const all = empties(board, n), even = all.filter(([r, c]) => { const w = OPEN(n, r, c); return w === 4 || w === 5; }), m = pick(level === "easy" || !even.length ? all : even);
+    return { type: "place", r: m[0], c: m[1] };
   }
   if (level === "easy") {
     const near = empties(board, n).filter(([r, c]) => NB.some(([dr, dc]) => board[r + dr] && board[r + dr][c + dc] != null));
     if (rnd(rng) < 0.5 && near.length) { const sc = candidates(board, n, p, 0); const top = sc.slice(0, Math.max(6, near.length)); const m = pick(top); return { type: "place", r: m.r, c: m.c }; }
     const m = pick(near.length && rnd(rng) < 0.6 ? near : empties(board, n)); return { type: "place", r: m[0], c: m[1] };
   }
-  const cand = candidates(board, n, p, level === "hard" ? 8 : 0);
-  if (level === "medium") { if (rnd(rng) < 0.12) { const m = pick(cand.slice(0, 8)); return { type: "place", r: m.r, c: m.c }; } const top = cand[0].e; const best = cand.filter(x => x.e >= top - 0.001); const m = pick(best); return { type: "place", r: m.r, c: m.c }; }
-  let best = null, bv = -INF;
-  for (const m of cand) {
-    board[m.r][m.c] = p; const val = lookahead(board, n, p, 1 - p, 2, -INF, INF) + rnd(rng) * 0.01; board[m.r][m.c] = null;
-    if (val > bv) { bv = val; best = m; }
-  }
-  return { type: "place", r: best.r, c: best.c };
+  if (level === "hard") { const m = think(board, n, p, rng) || candidates(board, n, p, 1)[0]; return { type: "place", r: m.r, c: m.c }; }
+  const cand = candidates(board, n, p, 0);
+  if (rnd(rng) < 0.12) { const m = pick(cand.slice(0, 8)); return { type: "place", r: m.r, c: m.c }; }
+  const best = pick(cand.filter(x => x.e >= cand[0].e - 0.001)); return { type: "place", r: best.r, c: best.c };
 }
 
 const GameEngine = {
