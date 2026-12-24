@@ -12,9 +12,10 @@
 
    API (all JSON; `token` is the secret a player gets when they create or join):
      GET  /api/health                      -> { ok, games: [ids with an engine] }
-     POST /api/rooms        { name, gameId? }           -> { code, token, seat }     a room is a group of friends; the game is optional here
+     POST /api/rooms        { name, look?, gameId? }    -> { code, token, seat }     a room is a group of friends; the game is optional here
      POST /api/rooms/:code/select { token, gameId }     host only, lobby only: pick (or change) the game
-     POST /api/rooms/:code/join   { name }              -> { code, token, seat }
+     POST /api/rooms/:code/join   { name, look? }       -> { code, token, seat }
+     POST /api/rooms/:code/look   { token, look }       lobby only: change your own animal and colour. look is { animal, color } from platform/crew.js
      GET  /api/rooms/:code/stream?token=...             Server-Sent Events: a `state` event with your snapshot on connect and after every change
      POST /api/rooms/:code/bot    { token, level }      host only, lobby only: add a computer player (easy | medium | hard); remove one with /kick
      POST /api/rooms/:code/start  { token, options }    host only, lobby -> playing
@@ -29,6 +30,7 @@
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto"), url = require("url");
 const Series = require("./series.js");
+const Crew = require("../platform/crew.js");          // the 12 animals and 12 colours a player can choose
 const Arcade = require("./arcade.js");               // real-time race games: clock, computer players, progress endpoint (docs/arcade-contract.md)
 
 const ROOT = path.join(__dirname, "..");
@@ -69,13 +71,14 @@ const cleanName = (n, fallback) => String(n == null ? "" : n).replace(/[\u0000-\
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 const bad = (msg, status = 400) => { throw new HttpError(status, msg); };
 
-function makePlayer(name) { return { id: crypto.randomBytes(8).toString("hex"), token: token(), name, streams: new Set(), lastSeen: now(), left: false, bot: null }; }
+const cleanLook = l => (Crew.goodLook(l) ? { animal: l.animal, color: l.color } : null);        // only what is on the two lists; anything else is as if nothing was chosen
+function makePlayer(name, look) { return { look: cleanLook(look), id: crypto.randomBytes(8).toString("hex"), token: token(), name, streams: new Set(), lastSeen: now(), left: false, bot: null }; }
 const BOT_NAMES = ["Pixel", "Biscuit", "Comet", "Nimbus", "Pebble", "Juniper", "Maple", "Echo"], BOT_LEVELS = ["easy", "medium", "hard"];
 const BOT_DELAY_MS = process.env.BOT_DELAY_MS != null ? +process.env.BOT_DELAY_MS : null;      // tests set 0; normally bots pause like a person would
 function makeBot(room, level) {
   const taken = new Set(room.players.map(p => p.name.toLowerCase()));
   const name = BOT_NAMES.find(n => !taken.has(n.toLowerCase())) || "Bot " + (room.players.length + 1);
-  return { id: crypto.randomBytes(8).toString("hex"), token: null, name, streams: new Set(), lastSeen: now(), left: false, bot: level };
+  return { look: null, id: crypto.randomBytes(8).toString("hex"), token: null, name, streams: new Set(), lastSeen: now(), left: false, bot: level };
 }
 const connected = p => !!p.bot || p.streams.size > 0;                            // a computer player is always at the table
 const humans = room => room.players.filter(p => !p.bot);
@@ -105,7 +108,7 @@ function snapshot(room, seat) {
     roomMax: ROOM_MAX, available: listGames(),
     options: room.options || {},
     canBots: E ? !!E.botDecide : null, botLevels: BOT_LEVELS,
-    players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot })),
+    players: room.players.map((p, i) => ({ seat: i, id: p.id, name: p.name, connected: connected(p) && !p.left, left: p.left, bot: p.bot, look: p.look })),
     series: seriesView(room),
     offer: offerView(room, seat), skip: skipView(room, seat), skipped: room.status === "lobby" && !!room.skipped,
     clock: room.clock ? { key: room.clock.key, ms: room.clock.ms, msLeft: Math.max(0, room.clock.at - now()) } : null,
@@ -131,7 +134,7 @@ function createRoom(b, ip) {
   if (rooms.size >= MAX_ROOMS) bad("The server is full right now. Try again in a few minutes.", 503);
   let engine = null;                                    // the game is optional here: a room is a group of friends first, and the host picks the game in the lobby
   if (b.gameId != null) { engine = engineFor(b.gameId); if (!engine) bad("That game is not available online yet."); }
-  const p = makePlayer(cleanName(b.name, "Host"));
+  const p = makePlayer(cleanName(b.name, "Host"), b.look);
   const room = { code: newCode(), gameId: engine ? b.gameId : null, engine, host: 0, players: [p], status: "lobby", state: null, options: {}, series: null, arcade: null, seq: 0, created: now(), updated: now(), lastEvents: [] };
   rooms.set(room.code, room);
   return { code: room.code, token: p.token, seat: 0 };
@@ -142,10 +145,16 @@ function joinRoom(code, b) {
   if (room.players.length >= ROOM_MAX) bad("That room is full.");
   const name = cleanName(b.name, "Player " + (room.players.length + 1));
   if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) bad("Someone in this room already uses that name. Pick another.");
-  const p = makePlayer(name);
+  const p = makePlayer(name, b.look);
   room.players.push(p); refit(room); bump(room);
   broadcast(room);
   return { code: room.code, token: p.token, seat: room.players.length - 1 };
+}
+function lookRoom(code, b) {
+  const room = getRoom(code), seat = seatOf(room, b.token), look = cleanLook(b.look);
+  if (room.status !== "lobby") bad("Change your character in the lobby, before the game starts.");
+  if (!look) bad("Pick one of the animals and colours on the list.");
+  room.players[seat].look = look; bump(room); broadcast(room); return { ok: true };
 }
 function startRoom(code, b) {
   const room = getRoom(code), seat = seatOf(room, b.token);
@@ -453,7 +462,7 @@ async function handleApi(req, res, u) {
     const b = await readBody(req);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
-    const h = { join: joinRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, skipvote: skipVoteRoom, vote: voteRoom, series: seriesRoom, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
+    const h = { join: joinRoom, look: lookRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, skipvote: skipVoteRoom, vote: voteRoom, series: seriesRoom, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
     if (!h) bad("Not found.", 404);
     return json(res, 200, h(code, b));
   } catch (e) {
