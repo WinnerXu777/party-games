@@ -308,7 +308,7 @@ function awards(s) {
   give(seats.map(i => (s.penalty[i] === 0 ? mine(i).length || null : null)), Math.max, "Never burnt", "Passed it on {n} times and was never caught", x => x);
   give(seats.map(i => { const h = mine(i).filter(x => !x.boom); return h.length >= 2 ? h.reduce((a, x) => a + x.ms, 0) / h.length : null; }), Math.min, "Quickest hands", "Passed in about {n} s", sec);
   give(seats.map(i => (mine(i).length ? Math.max(...mine(i).map(x => x.ms)) : null)), Math.max, "Iron grip", "Held it for {n} s in one go", sec);
-  give(seats.map(i => mine(i).length || null), Math.max, "Hot hands", "Held the bomb {n} times", x => x);
+  give(seats.map(i => mine(i).length || null), Math.max, "Hot hands", "Times holding the bomb: {n}", x => x);
   return out;
 }
 const GameEngine = {
