@@ -1,10 +1,9 @@
 /* Voting in a real browser at phone width, two phones:
      A. a series set to "Vote on three games": both phones show three cards, taps are counted, the winner is selected for the host to start;
-     B. in the game, "Skip" in the room bar: one vote shows 1/2, the second (with a confirm) ends the game, both phones are back in the lobby
+     B. in the game, "Vote to end this game" behind the room pill: one vote shows 1/2, the second (with a confirm) ends the game, both phones are back in the lobby
         with a "skipped" note and three new cards that leave the skipped game out.
    PORT=8791 BOT_DELAY_MS=100 node server/server.js &   NODE_PATH=$(npm root -g) node tools/vote-ui.js
    The server allows 120 requests a minute per address: leave a minute between runs of this and the other room checks. */
-const openRoomPanel = async p => { if (!(await p.locator('#rs-panel:not([hidden])').count())) await p.click('#rs-pill'); };   // leave, scores and the skip vote live behind the room pill
 const { chromium } = require('playwright'), assert = require('assert');
 const B = process.env.BASE || 'http://localhost:8791';
 const wide = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
@@ -35,13 +34,12 @@ const wide = p => p.evaluate(() => document.documentElement.scrollWidth <= inner
   console.log('A ok: three cards, votes counted, ' + chosen + ' chosen');
 
   /* B: skip */
-  await h.click('[data-a="start"]'); await h.waitForSelector('#rs-pill', { timeout: 8000 }); await g.waitForSelector('#rs-pill', { timeout: 8000 });
-  const vote = '#rs-panel [data-rs="skip"]', says = (p, re) => p.waitForFunction(([sel, src]) => new RegExp(src).test((document.querySelector(sel) || {}).innerText), [vote, re], { timeout: 5000 });
-  await openRoomPanel(h); await openRoomPanel(g); await h.click(vote); await says(g, '1/2');
-  await h.waitForFunction(sel => document.querySelector(sel)?.getAttribute('aria-pressed') === 'true', vote, { timeout: 5000 });   // your own vote shows as pressed
-  await h.click(vote); await g.waitForFunction(sel => !/\\d\/\\d/.test(document.querySelector(sel)?.innerText), vote, { timeout: 5000 });   // taking the vote back
-  await h.click(vote); await says(g, '1/2');
-  let asked = ''; g.once('dialog', d => { asked = d.message(); d.accept(); }); await g.click(vote);
+  await h.click('[data-a="start"]'); for (const p of [h, g]) { await p.waitForSelector('#rs-pill', { timeout: 8000 }); await p.click('#rs-pill'); await p.waitForSelector('#rs-panel [data-rs="skip"]'); }
+  await h.click('#rs-panel [data-rs="skip"]'); await g.waitForFunction(() => /end this game 1\/2/i.test(document.querySelector('#rs-panel')?.innerText), null, { timeout: 5000 });
+  await h.waitForFunction(() => document.querySelector('#rs-panel [data-rs="skip"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 5000 });   // your own vote shows as pressed
+  await h.click('#rs-panel [data-rs="skip"]'); await g.waitForFunction(() => /end this game\s*$/i.test(document.querySelector('#rs-panel [data-rs="skip"]')?.innerText.trim()), null, { timeout: 5000 });   // taking the vote back
+  await h.click('#rs-panel [data-rs="skip"]'); await g.waitForFunction(() => /end this game 1\/2/i.test(document.querySelector('#rs-panel')?.innerText), null, { timeout: 5000 });
+  let asked = ''; g.once('dialog', d => { asked = d.message(); d.accept(); }); await g.click('#rs-panel [data-rs="skip"]');
   assert(/last one needed/.test(asked), 'the vote that ends the game asks first: ' + asked);
   await h.waitForSelector('#offer .gc', { timeout: 10000 }); await g.waitForSelector('#offer .gc', { timeout: 10000 });
   assert(/skipped/.test(await h.locator('.note').innerText()), 'the lobby says the last game was skipped');

@@ -133,7 +133,11 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
   ok(!covered.size, game + ': the room bar never covers the page\'s bottom buttons ' + [...covered].join(', '));
   if (over && SERIES) {
     const hit = sel => a.evaluate(sel => { const e = document.querySelector(sel); if (!e) return 'missing'; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === t || e.contains(t) ? 'ok' : 'covered by ' + (t && (t.id || t.className || t.tagName)); }, sel);
-    const open = await a.waitForSelector('#rs-sheet.open', { timeout: 6000 }).then(() => true, () => false); ok(open, game + ': the results sheet opens when the game ends');
+    if (await a.locator('.pg-fin').count()) {                       // a game with the shared ending: the running total and Next game are part of the podium screen
+      await a.waitForTimeout(600); ok(await a.locator('.pgf-tot tr').count() === bots + 1, game + ': the podium screen shows the running total'); ok(await hit('.pg-fin [data-rs=lobby]') === 'ok', game + ': Next game is in reach'); ok(!(await a.locator('#rs-sheet.open').count()), game + ': no sheet on top of the podium'); await a.screenshot({ path: SP + '/podium_' + game + '.png' });
+      await a.click('.pg-fin [data-rs=lobby]'); await a.waitForSelector('#series-table', { timeout: 6000 }).catch(() => {}); ok(/Game 2 of 3/.test(await a.locator('.sr-progress').innerText().catch(() => '')), game + ': Next game leads to game 2');
+    }
+    const open = !/lobby/.test(a.url()) && await a.waitForSelector('#rs-sheet.open', { timeout: 6000 }).then(() => true, () => false); if (!/lobby/.test(a.url())) ok(open, game + ': the results sheet opens when the game ends');
     if (open) {
       await a.waitForTimeout(400); await a.screenshot({ path: SP + '/sheet_' + game + '.png' });
       const fit = await a.evaluate(() => { const r = document.querySelector('#rs-sheet .rs-card').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1; });
@@ -143,15 +147,15 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m);
       ok(await hit('#rs-sheet [data-rs=close]') === 'ok', game + ': the sheet\'s Close button is tappable');
       ok(await hit('#rs-sheet .rs-go') === 'ok', game + ': the sheet\'s Next game button is tappable (' + await hit('#rs-sheet .rs-go') + ')');
       await a.click('#rs-sheet [data-rs=close]'); await a.waitForTimeout(250);
-      ok(await hit('#rs-bar [data-rs=lobby]') === 'ok', game + ': the bar\'s Next game button is tappable (' + await hit('#rs-bar [data-rs=lobby]') + ')');
+      ok(await hit('#rs-end [data-rs=lobby]') === 'ok', game + ': the Next game button below is tappable (' + await hit('#rs-end [data-rs=lobby]') + ')');
       await a.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await a.waitForTimeout(250);   // content under the bar is fine while it can be scrolled clear: check the bottom of the page
       const hidden = await barHides(a);
       ok(!hidden.length, game + ': the room bar hides none of the page\'s own controls ' + hidden.join(', '));
       await a.screenshot({ path: SP + '/sheet_closed_' + game + '.png' });
-      await a.click('#rs-bar [data-rs=lobby]'); await a.waitForSelector('#series-table', { timeout: 6000 }).catch(() => {}); ok(/Game 2 of 3/.test(await a.locator('.sr-progress').innerText().catch(() => '')), game + ': Next game leads to game 2');
+      await a.click('#rs-end [data-rs=lobby]'); await a.waitForSelector('#series-table', { timeout: 6000 }).catch(() => {}); ok(/Game 2 of 3/.test(await a.locator('.sr-progress').innerText().catch(() => '')), game + ': Next game leads to game 2');
     }
   } else
-  if (over && /lobby/.test(a.url())) { ok(true, 'game ended and the room is back in the lobby'); } else if (over) { await a.screenshot({ path: SP + '/play_' + game + '.png' }); const b = await a.$('[data-rs=lobby]'); ok(!!b, 'host sees "Back to the lobby"'); await b.click(); await a.waitForURL(/lobby/); await a.waitForSelector('div.code'); ok(true, 'back in the lobby with the room'); }
+  if (over && /lobby/.test(a.url())) { ok(true, 'game ended and the room is back in the lobby'); } else if (over) { await a.screenshot({ path: SP + '/play_' + game + '.png' }); const b = await a.$('[data-rs=lobby]'); ok(!!b, 'host sees "Another game"'); await b.click(); await a.waitForURL(/lobby/); await a.waitForSelector('div.code'); ok(true, 'back in the lobby with the room'); }
   ok(errs.length === 0, 'no page errors ' + errs.join(' | ').slice(0, 300));
   await br.close(); console.log(fails ? 'FAILED ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

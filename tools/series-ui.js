@@ -2,7 +2,6 @@
      PORT=8791 BOT_DELAY_MS=100 node server/server.js &
      NODE_PATH=$(npm root -g) node tools/series-ui.js
    Screenshots go to the OS temp folder. Exits non-zero on any failed assertion or page error. */
-const openRoomPanel = async p => { if (!(await p.locator('#rs-panel:not([hidden])').count())) await p.click('#rs-pill'); };   // leave, scores and the skip vote live behind the room pill
 const { chromium } = require('playwright'), assert = require('assert');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir();
 (async () => {
@@ -38,11 +37,11 @@ const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir
   for (let i = 0; i < 6; i++) { await p.keyboard.press('Tab'); assert(await inSheet(), 'Tab stays inside the open sheet (press ' + (i + 1) + ')'); }
   await p.keyboard.press('Shift+Tab'); assert(await inSheet(), 'Shift+Tab stays inside the open sheet');
   await p.keyboard.press('Escape'); assert.strictEqual(await p.locator('#rs-sheet.open').count(), 0, 'Escape closes the sheet');
-  assert.strictEqual(await p.evaluate(() => document.activeElement && document.activeElement.id), 'rs-pill', 'focus returns to the room pill');
-  await openRoomPanel(p); await p.click('#rs-panel [data-rs="scores"]'); await p.waitForSelector('#rs-sheet.open');
+  assert.strictEqual(await p.evaluate(() => document.activeElement && document.activeElement.dataset.rs), 'panel', 'focus returns to the room pill');
+  await p.click('#rs-pill'); await p.click('#rs-panel [data-rs="scores"]'); await p.waitForSelector('#rs-sheet.open');
   await p.click('#rs-sheet [data-rs="close"]'); assert.strictEqual(await p.locator('#rs-sheet.open').count(), 0, 'sheet closes');
-  assert(/Next game/.test(await p.locator('[data-rs="lobby"]:visible').innerText()), 'host button says Next game');
-  await p.click('[data-rs="lobby"]:visible'); await p.waitForSelector('#series-table');
+  assert(/Next game/.test(await p.locator('#rs-end [data-rs="lobby"]').innerText()), 'host button says Next game');
+  await p.click('#rs-end [data-rs="lobby"]'); await p.waitForSelector('#series-table');
   assert(/Game 2 of 3/.test(await p.locator('.sr-progress').innerText()), 'second game announced');
   const pts = (await p.locator('#series-table .sr-pts').allInnerTexts()).map(Number); assert.strictEqual(pts.length, 2); assert.strictEqual(pts[0] + pts[1], 3, 'a two-player game is worth 2 + 1 points');
   await p.waitForTimeout(500); await p.screenshot({ path: SP + '/series_standings.png', fullPage: true }); await noSideScroll('standings');

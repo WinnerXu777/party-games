@@ -3,7 +3,6 @@
      B. the host leaves after game 1 of 3: the other player becomes host, gets "Next game", and the table keeps the points.
    PORT=8791 BOT_DELAY_MS=100 node server/server.js &   NODE_PATH=$(npm root -g) node tools/series-final-ui.js
    The server allows 120 requests a minute per address: leave a minute between runs of this and the other room checks. */
-const openRoomPanel = async p => { if (!(await p.locator('#rs-panel:not([hidden])').count())) await p.click('#rs-pill'); };   // leave, scores and the skip vote live behind the room pill
 const { chromium } = require('playwright'), assert = require('assert');
 const B = process.env.BASE || 'http://localhost:8791';
 const play = async (pages, limit = 160) => {                           // each page clicks a random empty hex when the bar says it is its turn
@@ -45,7 +44,7 @@ const asHost = (p, body) => p.evaluate(async b => { const r = await PartyGames.r
   await asHost(h, { total: 3, pool: ['hex'], order: 'random' }); await h.waitForSelector('#series-table'); await h.click('[data-a="start"]'); await h.waitForSelector('#rs-bar'); await g.waitForSelector('#rs-bar');
   assert(await play([h, g]), 'game 1 ended');
   assert.strictEqual(await h.locator('#rs-sheet .rs-row').count(), 2, 'two players on the sheet');
-  h.once('dialog', d => d.accept()); await h.click('#rs-sheet [data-rs="close"]'); await openRoomPanel(h); await h.click('#rs-panel [data-rs="leave"]');
+  h.once('dialog', d => d.accept()); await h.click('#rs-sheet [data-rs="close"]'); await h.click('#rs-pill'); await h.click('#rs-panel [data-rs="leave"]');
   await g.waitForFunction(() => /Next game/.test((document.querySelector('#rs-sheet.open [data-rs="lobby"]') || {}).innerText || ''), null, { timeout: 8000 });   // the new host's sheet offers Next game
   await g.click('#rs-sheet.open [data-rs="lobby"]'); await g.waitForSelector('#series-table', { timeout: 6000 });
   assert(/Game 2 of 3/.test(await g.locator('.sr-progress').innerText()), 'the new host sees game 2 of 3');
