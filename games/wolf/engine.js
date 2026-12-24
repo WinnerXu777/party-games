@@ -14,6 +14,10 @@ function defaultWolves(n) {
   return 4;
 }
 
+/* what the fallen may say to the living, once a night */
+const WHISPERS = ["doubt", "trust", "left", "right"];
+const mayWhisper = (s, p) => s.phase === "night" && p != null && p >= 0 && p < s.n && !s.alive[p] && !(s.whispers || []).some(w => w.day === s.day && w.seat === p);
+
 function newGame(config, rng) {
   const n = Math.max(6, Math.min(15, config.players | 0 || 6));
   const o = Object.assign({ wolves: "auto", seer: true, doctor: true, revealRoleOnDeath: true }, config.options);
@@ -39,7 +43,8 @@ function newGame(config, rng) {
     dawn: null,
     votes: {}, voted: Array(n).fill(false),
     voteResult: null,
-    winner: null
+    winner: null,
+    whispers: [], log: []
   };
 }
 
@@ -94,6 +99,10 @@ function view(s, p) {
   if (s.phase === "vote") {
     v.vote = { voted: s.voted.slice() };
   }
+  /* whispers are not signed, and tonight's are heard at dawn */
+  v.whispers = (s.whispers || []).filter(w => w.day === s.day && s.phase !== "night").map(w => w.word).sort();
+  v.canWhisper = mayWhisper(s, p);
+  v.whisperSent = mine && (s.whispers || []).some(w => w.day === s.day && w.seat === p);
   if (s.phase === "over") {
     v.winner = s.winner;
     v.rolesRevealed = s.roles.slice();
@@ -140,6 +149,8 @@ function resolveNight(s, events) {
     }
   }
   s.dawn = { died, saved };
+  const seerPick = seer != null ? s.nightPicks[seer] : null;
+  s.log.push({ type: "night", day: s.day, died, savedBy: saved ? doc : null, seerFound: typeof seerPick === "number" && s.roles[seerPick] === "wolf" ? seer : null });
   s.nightPicks = {};
   if (!checkWin(s, events)) s.phase = "dawn";
 }
@@ -148,6 +159,7 @@ function actions(s, p) {
   if (s.phase === "over") return [];
   if (s.phase === "roleReveal") return !s.seen[p] ? [{ type: "seen" }] : [];
   if (s.phase === "night") {
+    if (mayWhisper(s, p)) return WHISPERS.map(word => ({ type: "whisper", word }));
     if (!nightActors(s).includes(p) || Object.prototype.hasOwnProperty.call(s.nightPicks, p)) return [];
     const opts = nightOptionsFor(s, p).map(target => ({ type: "nightPick", target }));
     opts.push({ type: "nightSkip" });
@@ -182,6 +194,12 @@ function act(state, p, a) {
   }
 
   if (s.phase === "night") {
+    if (a.type === "whisper") {
+      if (!mayWhisper(s, p)) throw new Error("Only the fallen may whisper, once a night.");
+      if (!WHISPERS.includes(a.word)) throw new Error("Choose one of the four words.");
+      s.whispers.push({ day: s.day, seat: p, word: a.word });
+      return { state: s, events };
+    }
     if (!nightActors(s).includes(p)) throw new Error("You sleep peacefully through the night.");
     if (Object.prototype.hasOwnProperty.call(s.nightPicks, p)) throw new Error("You have already acted tonight.");
     if (a.type === "nightSkip") {
@@ -237,6 +255,7 @@ function act(state, p, a) {
         events.push({ type: "eliminated", player: eliminated, role });
       }
       s.voteResult = { votes: clone(s.votes), eliminated, role };
+      s.log.push({ type: "vote", day: s.day, votes: clone(s.votes), eliminated });
       if (!checkWin(s, events)) s.phase = "voteResult";
     }
     return { state: s, events };
@@ -263,6 +282,23 @@ function waitingOn(s) {
   if (s.phase === "dawn" || s.phase === "discuss" || s.phase === "voteResult") return [firstAlive(s)];
   if (s.phase === "vote") return aliveIdx(s).filter(i => !s.voted[i]);
   return [];
+}
+
+function autoNext(s) {
+  if (s.phase !== "dawn" && s.phase !== "voteResult") return null;
+  return { key: s.phase + s.day, seat: firstAlive(s), action: { type: "advance" }, after: s.phase === "dawn" ? 4000 : 6000 };
+}
+
+function awards(s) {
+  const log = s.log || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i), votes = log.filter(r => r.type === "vote"), nights = log.filter(r => r.type === "night");
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  top(seats.map(i => nights.filter(r => r.savedBy === i).length), 1, "Guardian angel", "Saved a life in the night");
+  top(seats.map(i => nights.filter(r => r.seerFound === i).length), 1, "Second sight", "Saw through a werewolf");
+  top(seats.map(i => s.roles[i] === "wolf" ? 0 : votes.filter(r => r.votes[i] != null && s.roles[r.votes[i]] === "wolf").length), 1, "Wolf hunter", "Voted against a wolf {n} times");
+  seats.forEach(i => { if (s.roles[i] === "wolf" && s.alive[i]) out.push({ seat: i, title: "Sheep's clothing", detail: "A wolf who was never caught", vars: {} }); });
+  top(seats.map(i => s.roles[i] === "wolf" ? 0 : votes.reduce((t, r) => t + Object.values(r.votes).filter(x => x === i).length, 0)), 3, "Wrongly suspected", "Took {n} votes while innocent");
+  top(seats.map(i => (s.whispers || []).filter(w => w.seat === i).length), 2, "Restless spirit", "Whispered {n} times from beyond");
+  return out;
 }
 
 function autoplay(s, p) {
@@ -360,6 +396,7 @@ const GameEngine = {
     const win = s.roles.map((r, i) => ((r === "wolf") === (s.winner === "wolves")) ? i : -1).filter(i => i >= 0), lose = s.roles.map((_, i) => i).filter(i => !win.includes(i));
     return lose.length && win.length ? [win, lose] : [s.roles.map((_, i) => i)];
   },
+  hideWaiting: s => s.phase === "night", autoNext, awards,
   waitingOn, autoplay, onlineOptions: ["wolves", "seer", "doctor", "revealRoleOnDeath"],
   botLevels: ["easy", "medium", "hard"], botDecide, botObserve
 };
