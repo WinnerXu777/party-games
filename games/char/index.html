@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lora:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../platform/ui.css">
 <style>
 /* Pass the Charades — Theme: Theatre (velvet crimson, gold tassels, spotlight, gilded programme frames) */
 :root {
@@ -638,6 +639,23 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
     transition-duration: 0.001ms !important;
   }
 }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(40,6,14,.95) 45%); --fin-accent: #F7DD9A; --fin-on-accent: #3a0a14; --fin-card: #4a0f1d; --fin-line: #8a3040; --fin-paper: #2a070f; }
+.pg-act button.full { width: 100%; }
+.pg-act .act-controls { margin: 0; }
+.fore-toggle { margin: 0 0 8px; }
+.fore { position: fixed; z-index: 9500; inset: 0; background: #14020a; overflow: hidden; }
+.fore-in { position: absolute; left: 50%; top: 50%; width: 100vw; height: 100dvh; transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; box-sizing: border-box; text-align: center; }
+@media (orientation: portrait) { .fore-in { width: 100dvh; height: 100vw; transform: translate(-50%,-50%) rotate(90deg); } }
+.fore-top { display: flex; justify-content: space-between; align-items: center; width: 100%; color: #F7DD9A; font-weight: 700; font-size: 26px; }
+.fore-top button { min-width: 44px; min-height: 44px; }
+.fore-word { flex: 1; display: grid; place-items: center; width: 100%; color: #fff; font-weight: 800; font-size: min(17vmax, 120px); line-height: 1.02; text-wrap: balance; overflow-wrap: anywhere; min-height: 0; }
+.fore-word.long { font-size: min(11vmax, 76px); }
+.fore-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.fore-btns button { min-height: 56px; margin: 0; }
+.fore.flash-ok { background: #0f5f33; } .fore.flash-skip { background: #7a4a00; }
+.pg-act > div { flex: 1 1 100%; min-width: 0; }
+#end:empty { display: none; }
+@media (max-height: 760px) { .timer-wrap { transform: scale(.82); margin: -12px auto; } .prompt-marquee { margin-top: 6px; margin-bottom: 6px; } .stage { min-height: 0; } .playbill { padding-top: 12px; padding-bottom: 12px; margin-bottom: 10px; } .big-score { font-size: 48px; } }
 </style>
 </head>
 <body>
@@ -670,6 +688,7 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
   <div id="errBanner" class="err-banner" role="alert"></div>
   <div id="fixMount"></div>
   <div id="app"></div>
+  <div id="end"></div>
 </main>
 
 <!-- How to Play Sheet -->
@@ -721,6 +740,8 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__charNoEngine=true"></script>
 <script src="./look.js"></script>
@@ -1140,6 +1161,7 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
     const $prog = document.getElementById("timerProg");
     const $wrap = $num && $num.closest(".timer-wrap");
     function paint(beat) {
+      const ft = document.getElementById("foreTime"); if (ft) ft.textContent = remainingSec + "s";
       if ($num) {
         $num.textContent = remainingSec;
         $num.classList.toggle("urgent", remainingSec <= 10);
@@ -1165,8 +1187,50 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
     }, 1000);
   }
 
+  /* Forehead mode: hold the phone to your forehead so the others see the word. Tip the screen towards the floor for "got it", towards the ceiling to skip,
+     then bring it upright again. The angle comes from the orientation sensor; the two buttons do the same where there is none. */
+  let forehead = false; try { forehead = localStorage.getItem("pg-char-forehead") === "1"; } catch (e) {}
+  let foreEl = null, foreArmed = false, foreActs = null;
+  function askTilt() {
+    try { const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === "function") D.requestPermission().catch(() => {}); } catch (e) {}
+  }
+  function onTilt(e) {
+    if (!foreEl || !foreActs || e.beta == null || e.gamma == null) return;
+    const up = Math.cos(e.beta * Math.PI / 180) * Math.cos(e.gamma * Math.PI / 180);   // +1 screen to the ceiling, -1 to the floor
+    if (Math.abs(up) < 0.35) foreArmed = true;
+    else if (foreArmed && Math.abs(up) > 0.65) { foreArmed = false; foreActs(up < 0 ? "correct" : "skip"); }
+  }
+  function closeForehead() {
+    if (!foreEl) return;
+    foreEl.remove(); foreEl = null; foreActs = null; window.removeEventListener("deviceorientation", onTilt);
+  }
+  function showForehead(v, actorIdx, sec) {
+    if (!foreEl) {
+      foreEl = document.createElement("div"); foreEl.className = "fore";
+      foreEl.innerHTML = `<div class="fore-in"><div class="fore-top"><span id="foreTime"></span><span class="small">tip down: got it · tip up: skip</span><button class="ghost" id="foreClose" aria-label="Leave forehead mode">✕</button></div>
+        <div class="fore-word" id="foreWord"></div><div class="fore-btns"><button class="btn-correct" id="foreGot">Got it</button><button class="btn-skip" id="foreSkip">Skip</button></div></div>`;
+      document.body.appendChild(foreEl);
+      window.addEventListener("deviceorientation", onTilt);
+      foreArmed = false;
+    }
+    let last = 0;
+    foreActs = kind => {
+      if (Date.now() - last < 500 || (kind === "skip" && (v.skipsLeft || 0) <= 0)) return;
+      last = Date.now(); KIT.buzz(kind === "correct" ? 40 : [20, 30, 20]);
+      const box = foreEl; box.classList.add(kind === "correct" ? "flash-ok" : "flash-skip"); setTimeout(() => box.classList.remove("flash-ok", "flash-skip"), 350);
+      doAct(actorIdx, { type: kind });
+    };
+    const word = v.prompt || "Act it out!";
+    const w = foreEl.querySelector("#foreWord"); w.textContent = word; w.classList.toggle("long", word.length > 22);
+    foreEl.querySelector("#foreTime").textContent = sec + "s";
+    foreEl.querySelector("#foreGot").onclick = () => foreActs("correct");
+    const sk = foreEl.querySelector("#foreSkip"); sk.disabled = (v.skipsLeft || 0) <= 0; sk.textContent = "Skip (" + (v.skipsLeft || 0) + ")"; sk.onclick = () => foreActs("skip");
+    foreEl.querySelector("#foreClose").onclick = () => { forehead = false; try { localStorage.setItem("pg-char-forehead", "0"); } catch (e) {} closeForehead(); };
+  }
+
   function renderView(v) {
     stopTimer();
+    if (v.phase !== "acting" || (inGameRoom() && v.me !== v.actor) || gateLocked && !inGameRoom()) closeForehead();
     const pname = i => (v.names && v.names[i]) || names[i] || ("Actor " + (i + 1));
     const tname = t => TEAM_NAMES[t] || ("Team " + (t + 1));
     const scores = v.scores || [0, 0];
@@ -1187,8 +1251,8 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
               </div>`).join("")}
           </div>
           ${v.me === 0
-            ? `<button class="full" id="btnContinueStage">Raise the Curtain</button>`
-            : `<div class="playbill center"><p class="small muted" style="margin:0">Waiting for ${esc(pname(0))} to raise the curtain…</p></div>`}`;
+            ? `<div class="pg-act"><button class="full" id="btnContinueStage">Raise the Curtain</button></div>`
+            : `<div class="playbill center"><p class="small muted" style="margin:0">${esc(pname(0))} raises the curtain.</p></div>`}`;
         const cb = document.getElementById("btnContinueStage");
         if (cb) cb.onclick = () => doAct(0, { type: "next" });
         return;
@@ -1212,14 +1276,18 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
           ${isMyTurn
             ? `<div><span class="warning-strip">Face away from your team</span></div>
                <p class="small muted" style="margin:0 0 6px">Only you may see this screen. The ${v.secondsLeft || options.turnSeconds}s clock starts when you tap.</p>`
-            : `<p class="small muted" style="margin:10px 0 0">Waiting for <strong><pg-face i="${actorIdx}"></pg-face>${esc(pname(actorIdx))}</strong> to take the stage…</p>`}
+            : `<p class="small muted" style="margin:10px 0 0"><strong><pg-face i="${actorIdx}"></pg-face>${esc(pname(actorIdx))}</strong> is about to take the stage.</p>`}
           <div class="mini-scores">${scores.map((s, i) => `<span class="${i === teamIdx ? "up" : ""}">${esc(tname(i))}<b>${s}</b></span>`).join("")}</div>
           <div class="grow"></div>
-          ${isMyTurn ? `<button class="full" id="btnActorReady">I'm ${esc(pname(actorIdx))}: raise the curtain</button>` : ""}
+          ${isMyTurn ? `<button type="button" class="ghost full fore-toggle" id="btnFore" aria-pressed="${forehead}">Forehead mode: ${forehead ? "on" : "off"}</button>` : ""}
           <div class="floor" aria-hidden="true"><div class="lights">${"<i></i>".repeat(7)}</div></div>
-        </section>`;
+        </section>
+        ${isMyTurn ? `<div class="pg-act"><button class="full" id="btnActorReady">I'm ${esc(pname(actorIdx))}: raise the curtain</button></div>` : ""}`;
+      const fb = document.getElementById("btnFore");
+      if (fb) fb.onclick = () => { forehead = !forehead; try { localStorage.setItem("pg-char-forehead", forehead ? "1" : "0"); } catch (e) {} if (forehead) askTilt(); fb.setAttribute("aria-pressed", forehead); fb.textContent = "Forehead mode: " + (forehead ? "on" : "off"); };
       const btnR = document.getElementById("btnActorReady");
       if (btnR) btnR.onclick = () => {
+        if (forehead) askTilt();
         gateLocked = false;
         pendingOpen = true;
         if (v.phase === "ready") doAct(actorIdx, { type: "start" });
@@ -1279,18 +1347,19 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
             <div class="prompt-text">${esc(v.prompt || "Act it out!")}</div>
           </div>
 
-          <div class="act-controls">
-            <button class="btn-correct full" id="btnCorrect">Correct +1</button>
-            <button class="btn-skip full" id="btnSkip" ${(v.skipsLeft || 0) <= 0 ? "disabled" : ""}>Skip (${v.skipsLeft ?? 0} left)</button>
-          </div>
           ${floor}
-        </section>`;
+        </section>
+        <div class="pg-act"><div class="act-controls">
+          <button class="btn-correct full" id="btnCorrect">Correct +1</button>
+          <button class="btn-skip full" id="btnSkip" ${(v.skipsLeft || 0) <= 0 ? "disabled" : ""}>Skip (${v.skipsLeft ?? 0} left)</button>
+        </div></div>`;
 
       if (flyNext) { cardFly(flyNext); flyNext = null; }
       if (pendingOpen) { pendingOpen = false; curtainOpen(); }
       startActingTimer(sec, actorIdx, (clock && clock.total) || full);
       document.getElementById("btnCorrect").onclick = () => doAct(actorIdx, { type: "correct" });
       document.getElementById("btnSkip").onclick = () => doAct(actorIdx, { type: "skip" });
+      if (forehead) showForehead(v, actorIdx, sec);
       return;
     }
 
@@ -1298,7 +1367,6 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
       const actorIdx = typeof v.actor === "number" ? v.actor : 0;
       const teamIdx = typeof v.team === "number" ? v.team : 0;
       const guessed = Array.isArray(v.guessedPrompts) ? v.guessedPrompts : turnLog;
-      const canNext = !inGameRoom() || v.me === actorIdx;
       $pill.textContent = "Curtain Call";
 
       const fresh = resultKey !== turnKey(v) + ":r";
@@ -1324,13 +1392,11 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
           <p class="small muted center" style="margin:8px 0 0">Turns remaining in show: ${v.turnsLeft ?? 0}</p>
         </div>
 
-        ${canNext
-          ? `<button class="full" id="btnNextTurn">Next Actor's Turn</button>`
-          : `<div class="playbill center"><p class="small muted" style="margin:0">Waiting for ${esc(pname(actorIdx))} to continue…</p></div>`}
+        <div class="pg-act"><button class="full" id="btnNextTurn" data-pg-next>Next Actor's Turn</button></div>
       `;
       if (fresh && (v.turnScore || 0) > 0) { const b = document.getElementById("turnBig"); KIT.tween(700, k => { b.textContent = "+" + Math.round((v.turnScore || 0) * KIT.ease.out(k)); }); }
       const btnNT = document.getElementById("btnNextTurn");
-      if (btnNT) btnNT.onclick = () => doAct(actorIdx, { type: "next" });
+      if (btnNT) btnNT.onclick = () => doAct(inGameRoom() ? game.me : actorIdx, { type: "next" });
       return;
     }
 
@@ -1356,15 +1422,6 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
             </div>`).join("")}</div>
           <div class="floor" aria-hidden="true"><div class="lights">${"<i></i>".repeat(7)}</div></div>
         </section>
-        <div class="playbill center">
-          <div class="ornament-divider">Final Curtain</div>
-          ${ranked.map((r, idx) => `
-            <div class="score-row ${r.s === top ? "leader" : ""}">
-              <span><strong>#${idx + 1}</strong> ${esc(tname(r.i))}</span>
-              <span class="score-pts">${r.s}</span>
-            </div>`).join("")}
-        </div>
-        ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Encore — Play Again</button>`}
       `;
       if (fresh) {
         $app.querySelectorAll(".bow .pts").forEach(el => KIT.countUp(el, 0, +el.dataset.to, 1100));
@@ -1377,18 +1434,21 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
         if (!handledOver) sfx.applauseReal(2.4);
       }
       handledOver = false;
-      const btnPA = document.getElementById("btnPlayAgain");
-      if (btnPA) btnPA.onclick = () => {
-        if (game) { clearSave(); game = null; gateLocked = true; render(); }
-        else { fixtureMode = false; fixtureData = null; render(); }
-      };
+      const team = i => (v.teamRosters || []).findIndex(r => r.includes(i));
+      PGFinish.show(document.getElementById("end"), {
+        game, quiet: true, score: i => tname(team(i)) + " · " + (scores[team(i)] || 0),
+        again: () => { PGFinish.hide(); document.getElementById("btnRestart").click(); }
+      });
     }
   }
 
   let lastScreen = "";
   function render() {
     renderFixtureBar();
-    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["turnResult"], key: v.turnsLeft, tense: v.phase === "acting" && v.turnsLeft <= v.scores.length });
+    const v = getActiveView();
+    if (!v || v.phase !== "over") { PGFinish.hide(); document.getElementById("end").textContent = ""; }
+    if (!v) closeForehead();
+    PGMusic.at(v, v && { reveal: ["turnResult"], key: v.turnsLeft, tense: v.phase === "acting" && v.turnsLeft <= v.scores.length });
     if (!v) renderSetup(false);
     else renderView(v);
     const key = !v ? "setup" : v.phase + ":" + (v.phase === "acting" ? turnKey(v) : (v.actor + ":" + v.turnsLeft)) + ":" + gateLocked;
