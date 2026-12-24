@@ -912,7 +912,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = "Private Bid";
     const paddle = `<svg width="64" height="80" viewBox="0 0 64 80" aria-hidden="true" style="display:block;margin:0 auto 8px"><ellipse cx="32" cy="28" rx="24" ry="24" fill="#242B3D" stroke="#D4AF37" stroke-width="2.4"/><text x="32" y="36" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="20" fill="#F0CF65">${playerIdx + 1}</text><rect x="28" y="50" width="8" height="28" rx="3" fill="#8a6a1e" stroke="#D4AF37" stroke-width="1.5"/></svg>`;
     $app.innerHTML = `
-      <div class="card gate">
+      <div class="card gate pass-full">
         ${paddle}
         <p class="small deco" style="color:var(--acc-hi);letter-spacing:.12em">Pass the Paddle To</p>
         <h2>${esc(who)}</h2>

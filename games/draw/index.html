@@ -1046,7 +1046,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
       <div style="display:flex;flex-direction:column;gap:10px">
         ${hasEngine ? `<button class="full" id="btnStart">开始游戏 <span class="en">Start Game</span></button>` : ""}
-        <button class="ghost full" id="btnPreview">预览界面 <span class="en">Preview Fixtures</span></button>
+        ${!hasEngine || /[?&]dev=1\b/.test(location.search) ? `<button class="ghost full" id="btnPreview">预览界面 <span class="en">Preview Fixtures</span></button>` : ""}
       </div>`;
 
     document.getElementById("decP").onclick = () => { if (names.length > 3) { names.pop(); render(); } };
@@ -1074,7 +1074,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
         render();
       };
     }
-    document.getElementById("btnPreview").onclick = () => loadFixture("pick");
+    const pv = document.getElementById("btnPreview"); if (pv) pv.onclick = () => loadFixture("pick");
   }
 
   function renderGate(v, seat) {

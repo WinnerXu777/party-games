@@ -456,6 +456,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   .col-head.hd1::after { content: "←"; }
   body.rs-room { padding-bottom: 0; }
 }
+/* Shorter pits on upright phones, so both stores are on the screen. */
+@media (orientation: portrait) and (max-height: 960px) {
+  .status-bar { padding-top: 6px; padding-bottom: 6px; margin-bottom: 8px; }
+  .walnut-board { padding-top: 8px; padding-bottom: 8px; margin-bottom: 6px; }
+  .store-hollow { padding-top: 4px; padding-bottom: 4px; }
+  .store-hollow .well { min-height: 40px; }
+  .pits-columns { row-gap: 4px; margin-top: 6px; margin-bottom: 6px; }
+  .pit-btn { min-height: 52px; height: auto; }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>

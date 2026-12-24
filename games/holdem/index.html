@@ -916,7 +916,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       <div style="display:flex;flex-direction:column;gap:10px">
         ${hasEngine ? `<button class="full" id="btnStart">Deal the First Hand</button>` : ""}
-        <button class="ghost full" id="btnPreview">Preview Fixtures</button>
+        ${!hasEngine || /[?&]dev=1\b/.test(location.search) ? `<button class="ghost full" id="btnPreview">Preview Fixtures</button>` : ""}
       </div>`;
 
     document.getElementById("decP").onclick = () => { if (names.length > 2) { names.pop(); render(); } };
@@ -947,14 +947,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         render();
       };
     }
-    document.getElementById("btnPreview").onclick = () => loadFixture("hand");
+    const pv = document.getElementById("btnPreview"); if (pv) pv.onclick = () => loadFixture("hand");
   }
 
   function renderGate(v, seat) {
     $pill.textContent = "Pass the Phone";
     document.body.classList.remove("has-bar", "raise-open");
     $app.innerHTML = `
-      <div class="panel center" style="padding:28px 18px">
+      <div class="panel center pass-full" style="padding:28px 18px">
         <div style="display:inline-flex;gap:6px;margin-bottom:12px;transform:rotate(-4deg)">${renderCard(null, { lg: true })}${renderCard(null, { lg: true })}</div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Hand #${v.hand} · ${esc(v.round)}</div>
         <h2 style="font-size:28px;margin:8px 0">Pass to ${esc(pname(v, seat))}</h2>

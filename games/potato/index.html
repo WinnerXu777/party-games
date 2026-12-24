@@ -873,7 +873,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
 
     if (v.phase === "ready") {
       $app.innerHTML = `
-        <div class="card center">
+        <div class="card center pass-full">
           <div class="bomb-stage">${bombSvg(false, 150)}</div>
           <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em">${inGameRoom() ? "Starting Holder" : "Hand the Phone to"}</div>
           <h2 style="font-size:34px;color:var(--ink);margin:4px 0 8px">${esc(pname(holderIdx))}</h2>

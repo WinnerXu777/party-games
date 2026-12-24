@@ -1178,7 +1178,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const pub = game && !fixtureMode ? game.view(null) : fixtureData;
     const last = pub && pub.log && pub.log.length ? pub.log[pub.log.length - 1] : "";
     $app.innerHTML = `
-      <div class="sky-panel center" style="padding:30px 18px">
+      <div class="sky-panel center pass-full" style="padding:30px 18px">
         ${lanternSvg(76)}
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:10px 0 4px">Pass the phone to</p>
         <h2 style="font-size:clamp(28px,8vw,40px);color:var(--text);margin-bottom:8px">${esc(who)}</h2>

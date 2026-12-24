@@ -51,3 +51,21 @@ body:has(#btnStart) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0p
 .setup-summary b { flex: none; text-decoration: underline; }
 html.has-setup-sheet body:has(#btnStart) { padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
 .setup-sheet-open .setup-summary, .setup-sheet-open #btnStart { visibility: hidden; }
+
+/* Pass-the-phone screens fill the whole screen, so the last player's cards or clue are not left half visible around a small card. */
+.pass-full {
+  box-sizing: border-box; min-height: calc(100dvh - 170px);
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center;
+}
+
+/* Four players: score chips sit 2 x 2, so nobody is stranded alone on a second row. */
+.scores-strip:has(> :nth-child(4):last-child), .players-strip:has(> :nth-child(4):last-child) {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Error messages float over the page, so it does not jump down when one appears. */
+#errBox.show, #errBanner.show {
+  position: fixed; left: max(12px, calc(50% - 260px)); right: max(12px, calc(50% - 260px));
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 95; margin: 0; pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}

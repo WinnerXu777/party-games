@@ -94,6 +94,13 @@
   .screen-enter { animation: enter .26s cubic-bezier(.2,.8,.3,1) backwards; }
   @keyframes enter { from { opacity: 0; transform: translateY(10px); } }
   @media (prefers-reduced-motion:reduce) { .btn:active { transform:none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Upright phones: the Place button sits under the board, near the thumb. */
+@media (orientation: portrait) {
+  #scrPlay:not([hidden]) { display: flex; flex-direction: column; }
+  #scrPlay .side { display: contents; }
+  #scrPlay .boardwrap { order: 1; }
+  #scrPlay #acts, #scrPlay #errBox { order: 2; margin-top: 10px; }
+}
 </style>
 </head>
 <body>
