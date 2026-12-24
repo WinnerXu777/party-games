@@ -17,7 +17,14 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
     if (extra) await extra(ctx, p); return p;
   };
   const noSide = async (p, where) => assert(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'sideways scroll on ' + where);
-  const bigTargets = async (p, where) => { const small = await p.evaluate(() => [...document.querySelectorAll('button,a.chip,input')].filter(e => e.offsetParent && !e.closest('#rs-bar,#rs-sheet')).map(e => { const r = e.getBoundingClientRect(); return { t: (e.id || e.textContent || e.tagName).slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(r => r.h < 44 || (r.w < 44 && r.t !== 'angle'))); assert.deepStrictEqual(small, [], 'targets under 44 px on ' + where + ': ' + JSON.stringify(small)); };
+  const bigTargets = async (p, where) => { const small = await p.evaluate(() => [...document.querySelectorAll('button,a.chip,input')].filter(e => e.offsetParent && !e.closest('#rs-bar,#rs-sheet,#rs-end')).map(e => { const r = e.getBoundingClientRect(); return { t: (e.id || e.textContent || e.tagName).slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(r => r.h < 44 || (r.w < 44 && r.t !== 'angle'))); assert.deepStrictEqual(small, [], 'targets under 44 px on ' + where + ': ' + JSON.stringify(small)); };
+  /* a late guest watches: the picture and one line, no controls, nothing that breaks */
+  const lateGuest = async (code, game) => {
+    const eve = await post('/api/rooms/' + code + '/join', { name: 'Eve' }), p = await mk('late guest', async (ctx, q) => { await q.addInitScript(t => localStorage.setItem('party-games.room.v1', JSON.stringify(t)), { server: B, code, token: eve.token }); });
+    await p.setViewportSize({ width: 390, height: 664 }); await p.goto(B + '/games/' + game + '/?room=' + code + '&speed=8'); await p.waitForSelector('#play:not([hidden])', { timeout: 15000 }); await sleep(500);
+    assert(await p.evaluate(() => document.body.classList.contains('pg-watching')), 'the late guest watches'); assert.strictEqual(await p.locator('#ctl button:visible, #ctl input:visible').count(), 0, 'a late guest sees no controls'); assert((await p.innerText('#status')).length > 5, 'a line says what is going on');
+    const c = await p.locator('#cv').boundingBox(), e = await p.locator('#rs-end').boundingBox(); assert(c.height >= 200 && c.y + c.height <= e.y + 1, 'the picture is not covered: ' + JSON.stringify([c, e])); await noSide(p, 'late guest'); await p.screenshot({ path: SP + '/' + game + '_watching.png' }); return p;
+  };
   const aimAndFire = async (p, i) => { await p.locator('#angle').fill(String(35 + (i * 17) % 100)); await p.locator('#power').fill(String(45 + (i * 11) % 50)); await p.click('#btnFire'); };
 
   /* ---- pass the phone, both modes ---- */
@@ -36,7 +43,7 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
       } else await sleep(100);
     }
     await p.waitForSelector('#results:not([hidden])', { timeout: 30000 }); await noSide(p, 'results'); await bigTargets(p, 'results'); await p.screenshot({ path: SP + '/boom_' + mode + '_results.png' });
-    assert.strictEqual(await p.locator('#resList li').count(), n); console.log('pass-the-phone ' + mode + ' ok after ' + shots + ' aims: ' + (await p.innerText('#resSub')));
+    assert.strictEqual(await p.locator('#end .pgf-sr li').count(), n); console.log('pass-the-phone ' + mode + ' ok after ' + shots + ' aims: ' + (await p.innerText('#end .pgf-win')));
   }
   /* ---- out of the game: the balloon drops a crate where you like, and the last shot is still drawn ---- */
   if (part('balloon')) for (const reducedMotion of ['no-preference', 'reduce']) {
@@ -70,14 +77,14 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
     console.log(label + ' ok after ' + i + ' aims');
   };
   if (part('room')) {
-    const { ps } = await room('volley', ['medium'], 2); const [A, Bp] = ps;
+    const { ps, code } = await room('volley', ['medium'], 2); const [A, Bp] = ps;
     await Promise.all(ps.map(p => p.waitForSelector('#ctlAim:not([hidden])', { timeout: 15000 }))); await noSide(A, 'room aim'); await bigTargets(A, 'room aim'); await A.screenshot({ path: SP + '/boom_room_aim.png' });
-    await aimAndFire(A, 0); await A.waitForSelector('#ctlAim', { state: 'hidden' }); assert(/Fired/.test(await A.innerText('#status')), 'locked phone says so: ' + await A.innerText('#status'));
+    await aimAndFire(A, 0); await A.waitForSelector('#ctlAim', { state: 'hidden' }); assert(/Ready/.test(await A.innerText('#status')), 'locked phone says so: ' + await A.innerText('#status'));
     const v = await Bp.evaluate(() => window.__boom.room.snapshot.view); assert(!v.mine && v.planned.filter(Boolean).length >= 1 && !JSON.stringify(v).includes('"power"'), "Bo's phone must not see Ann's aim before the shells fly");
-    await play(ps, 'volley room'); await noSide(A, 'room results'); await A.screenshot({ path: SP + '/boom_room_results.png' }); assert(await A.locator('[data-rs=lobby]').count(), 'the host sees the button back to the lobby');
+    const eve = await lateGuest(code, 'boomhill'); await play(ps, 'volley room'); await eve.waitForSelector('#end .pg-fin', { timeout: 20000 }); await sleep(5000); await noSide(A, 'room results'); await A.screenshot({ path: SP + '/boom_room_results.png' }); assert(await A.locator('[data-rs=lobby]').count(), 'the host sees the button back to the lobby');
   }
   await sleep(1500);
-  if (part('turns')) { const { ps } = await room('turns', ['easy', 'medium', 'medium'], 1); await ps[0].setViewportSize({ width: 390, height: 664 }); await ps[0].waitForSelector('#ctlAim:not([hidden])', { timeout: 15000 }); const f = await ps[0].locator('#btnFire').boundingBox(), b = await ps[0].locator('#rs-bar').boundingBox(); assert(f.y + f.height <= b.y + 1, 'the room bar does not cover Fire: ' + JSON.stringify([f, b])); await ps[0].screenshot({ path: SP + '/boom_room_small.png' }); await play(ps, 'turns room'); }
+  if (part('turns')) { const { ps, code } = await room('turns', ['easy', 'medium', 'medium'], 1); await ps[0].setViewportSize({ width: 390, height: 664 }); await ps[0].waitForSelector('#ctlAim:not([hidden])', { timeout: 15000 }); const f = await ps[0].locator('#btnFire').boundingBox(), b = await ps[0].locator('#rs-bar').boundingBox(); assert(f.y + f.height <= 664 && b.y + b.height <= 50, 'Fire is on the screen and the pill stays at the top: ' + JSON.stringify([f, b])); await ps[0].screenshot({ path: SP + '/boom_room_small.png' }); const eve = await lateGuest(code, 'boomhill'); await play(ps, 'turns room'); await eve.waitForSelector('#end .pg-fin', { timeout: 20000 }); await sleep(5000); await ps[0].screenshot({ path: SP + '/boom_room_small_results.png' }); }
   assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
   console.log('boomhill ui ok. screenshots in', SP); await br.close();
 })().catch(e => { console.error('FAIL', e.message || e); process.exit(1); });

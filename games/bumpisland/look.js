@@ -79,8 +79,7 @@ const sfx = {
   late: k => { KIT.noise(.1 + .05 * k, .1 * k, 5200, 0, "highpass", 2200); KIT.tone(110 - 12 * k, .18, "sine", .05 * k, 0, 50); },      // the ice cracks louder in the last three seconds
   yum: () => [660, 880, 1175].forEach((f, i) => KIT.tone(f, .14, "triangle", .07, i * .07)),
   puff: () => KIT.noise(.22, .16, 1500, 0, "lowpass", 300),
-  seal: () => { KIT.tone(240, .16, "sawtooth", .05, 0, 330); KIT.tone(250, .2, "sawtooth", .05, .2, 190); },
-  jingle: () => PGMusic.sfx.win()
+  seal: () => { KIT.tone(240, .16, "sawtooth", .05, 0, 330); KIT.tone(250, .2, "sawtooth", .05, .2, 190); }
 };
 const RND = KIT.seeded(41);
 const CRACKS = Array.from({ length: 22 }, () => { const a = RND() * 6.283, d = Math.sqrt(RND()) * 95, pts = [[Math.cos(a) * d, Math.sin(a) * d]]; let h = RND() * 6.283; for (let k = 0; k < 3 + (RND() * 3 | 0); k++) { h += (RND() - .5) * 1.3; const p = pts[pts.length - 1]; pts.push([p[0] + Math.cos(h) * (5 + RND() * 9), p[1] + Math.sin(h) * (5 + RND() * 9)]); } return pts; });

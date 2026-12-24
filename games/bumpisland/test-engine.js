@@ -344,7 +344,7 @@ t("the round waits for the last snowball, until the clock says no", () => {
 });
 t("ten seconds to choose: whoever is late stands still; the first round and teams get longer", () => {
   let s = fresh(3); assert.deepStrictEqual(E.deadline(s), { key: "choose1", ms: 20000, action: { type: "time" } }); s = E.act(s, 0, P(8, 1)).state; assert.strictEqual(E.deadline(s).key, "choose1", "a choice does not restart the clock"); assert.throws(() => E.act(s, 1, { type: "time" }), /push/i, "only the clock itself");
-  s = E.act(s, null, { type: "time" }).state; assert.strictEqual(s.phase, "bump"); assert.deepStrictEqual(s.last.plans.map(Boolean), [true, false, false]); assert.strictEqual(E.deadline(s).key, "look1"); s = E.act(s, null, { type: "time" }).state; assert.strictEqual(s.phase, "plan"); assert.deepStrictEqual([E.deadline(s).key, E.deadline(s).ms], ["choose2", 10000]);
+  s = E.act(s, null, { type: "time" }).state; assert.strictEqual(s.phase, "bump"); assert.deepStrictEqual(s.last.plans.map(Boolean), [true, false, false]); assert.strictEqual(E.deadline(s), null, "the result moves on by autoNext, not by the clock"); s = E.act(s, null, { type: "next" }).state; assert.strictEqual(s.phase, "plan"); assert.deepStrictEqual([E.deadline(s).key, E.deadline(s).ms], ["choose2", 10000]);
   assert.strictEqual(E.deadline(Object.assign(fresh(2, 1, { each: 3 }), { round: 2 })).ms, 20000);
 });
 t("the best hit of the game is kept whole, with who pushed whom", () => {
@@ -390,6 +390,23 @@ t("every bot level returns a legal move in every phase", () => {
     }
     assert(E.isOver(s), lv + " games must finish");
   }
+});
+t("the result moves on by itself: one Next for the whole table, and it waits for the slide to end", () => {
+  let s = fresh(3); assert.strictEqual(E.autoNext(s), null); for (let p = 0; p < 3; p++) s = E.act(s, p, P(8, 1)).state; assert.strictEqual(s.phase, "bump");
+  const x = E.autoNext(s); assert.strictEqual(x.key, "bump1"); assert.strictEqual(x.seat, null); assert.deepStrictEqual(x.action, { type: "next" }); assert(x.after >= 4000 && x.after <= 9000, "after " + x.after);
+  const r = E.act(s, null, x.action).state; assert.strictEqual(r.phase, "plan"); assert.strictEqual(r.round, 2); assert.throws(() => E.act(r, null, { type: "next" }), /bump/i, "nothing to move on from while people choose");
+});
+t("awards: a push that sends two away, a snowball, the fish, and going out alone are all remembered", () => {
+  const has = (s, seat, title) => E.awards(s).some(a => a.seat === seat && a.title === title);
+  let s = place(party(3), [[-60, 0], [90, 0], [0, 40]]); s.surprise = { kind: "fish", x: 0, y: 40 }; s.map = "round"; s = E.act(s, 0, P(12, 3)).state; s = E.act(s, 1, P(4, 3)).state; s = E.act(s, 2, P(0, 1)).state;
+  assert(has(s, 1, "No help needed"), J(E.awards(s))); assert(has(s, 2, "Fish thief")); assert(!has(s, 2, "No help needed"));
+  let q = place(party(3), [[60, 0], [88, 0], [0, -40]]); q.surprise = null; q = E.act(q, 0, P(4, 3)).state; q = E.act(q, 1, P(12, 1)).state; q = E.act(q, 2, P(8, 1)).state; assert(q.last.outs.some(o => o.seat === 1), "the test push works"); assert(has(q, 0, "Icebreaker"), J(E.awards(q)));
+  const old = E.newGame({ players: 2 }, mulberry(1)); delete old.stats; assert.deepStrictEqual(E.awards(old), [], "a game saved before the awards existed");
+});
+t("awards: most players of a finished game get one, and only for real seats", () => {
+  const pick = require("../../platform/finish.js").pickAwards; let got = 0, seats = 0;
+  for (let g = 0; g < 40; g++) { const rng = mulberry(g + 9), s = playOut(fresh(4, g + 9), (st, p) => E.botDecide(E.view(st, p), "medium", {}, rng)), list = E.awards(s); list.forEach(a => { assert(a.seat >= 0 && a.seat < 4 && a.title.length <= 28 && !/undefined|NaN/.test(J(a))); }); got += pick(list, 4).length; seats += 4; }
+  assert(got / seats > 0.7, "only " + (100 * got / seats).toFixed(0) + "% of the players got an award");
 });
 t("harder computers place better: hard < medium < easy (average place, lower is better)", () => {
   const sum = { easy: 0, medium: 0, hard: 0 }, cnt = { easy: 0, medium: 0, hard: 0 }, setup = ["hard", "medium", "easy", "easy"];

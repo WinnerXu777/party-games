@@ -23,7 +23,7 @@ function newGame(config, rng) {
   for (let i = 0; i < 2 * SHOTS_EACH; i++) gifts.push(LOOT[Math.floor(r() * LOOT.length)]);
   return { n, names, options: { mode }, mode, kind: land.kind, terrain: land.g, hi: land.hi, lo: land.lo, ends: land.ends, water: land.water, lake: land.lake, crates: [], drops, dropped: 0, gifts, given: 0, dropRound: Array(n).fill(null),
     tanks: xs.map(x => ({ x, y: Sim.topAt(land, x), hp: Sim.HP, alive: true, ammo: ammoAtStart() })), winds, cap, step: 0, round: 0, fired: 0,
-    turn: 0, plans: Array(n).fill(null), outAt: Array(n).fill(null), phase: "aim", last: null, winner: null };
+    turn: 0, stats: names.map(() => ({ dealt: 0, best: 0, own: 0, taken: 0, wrecks: 0, far: 0, crates: 0, gifts: 0, wet: 0, driven: 0 })), plans: Array(n).fill(null), outAt: Array(n).fill(null), phase: "aim", last: null, winner: null };
 }
 
 const alive = s => s.tanks.map((t, i) => i).filter(i => s.tanks[i].alive);
@@ -52,6 +52,7 @@ function resolve(s, shots, events) {
   s.tanks.forEach((t, i) => { if (t.alive && res.damage[i]) hurt(i, res.damage[i]); });
   const wet = Sim.flood(s.terrain, s.water, s.lake), soaked = []; if (s.water) shots.forEach(sh => { const t = s.tanks[sh.seat]; if (t.alive && t.hp > 0 && underWater(s, t, wet)) { hurt(sh.seat, Sim.FLOOD_DMG); soaked.push({ seat: sh.seat, dmg: Sim.FLOOD_DMG }); } });
   s.last = { n: s.fired, wind, before, beforeHi, beforeLo, crates: crates0, drives, from, hp: hp0, saved, opened, soaked, shots: res.shots };
+  tally(s, crates0);
   s.tanks.forEach((t, i) => { if (t.alive && t.hp === 0) { t.alive = false; s.outAt[i] = s.step + 1; } });
   s.step += 1;
   events.push({ type: "shots", n: s.fired, wind, shots: res.shots.map(q => ({ seat: q.seat, weapon: q.weapon, impact: q.impact, hits: q.hits })) });
@@ -64,6 +65,37 @@ function resolve(s, shots, events) {
     if (s.step % (2 * (s.mode === "turns" ? s.n : 1)) === 0 && s.crates.length < MAX_CRATES && s.dropped < s.drops.length) dropCrate(s);        // every other round
   }
   s.plans = Array(s.n).fill(null);
+}
+/* what the awards are made from, counted shot by shot (called before the wrecks are taken off the hill) */
+function tally(s, crates) {
+  const st = s.stats, L = s.last; if (!st) return; const boom = {}, worst = {};
+  L.shots.forEach(q => q.hits.forEach(h => {
+    st[h.seat].taken += h.dmg; if (h.seat === q.seat) { st[q.seat].own += h.dmg; return; }
+    st[q.seat].dealt += h.dmg; boom[q.seat] = (boom[q.seat] || 0) + h.dmg; if (!worst[h.seat] || h.dmg > worst[h.seat].dmg) worst[h.seat] = { dmg: h.dmg, by: q.seat };
+    const dx = q.impact[0] - L.from[q.seat][0]; st[q.seat].far = Math.max(st[q.seat].far, Math.floor(Math.abs(dx)));
+  }));
+  Object.keys(boom).forEach(i => { st[i].best = Math.max(st[i].best, boom[i]); });
+  s.tanks.forEach((t, i) => { if (t.alive && t.hp === 0 && worst[i]) st[worst[i].by].wrecks += 1; });
+  L.opened.forEach(o => { st[o.seat].crates += 1; const c = crates.find(q => q.x === o.x); if (c && c.by !== undefined && c.by !== o.seat) st[c.by].gifts += 1; });
+  L.soaked.forEach(q => { st[q.seat].wet += 1; }); L.drives.forEach(d => { st[d.seat].driven += d.path.length - 1; });
+}
+/* Small prizes for the shared ending, best first (docs/game-contract.md, "Room extras") */
+function awards(s) {
+  const st = s.stats, out = []; if (!st || !s.fired) return out;
+  const add = (seat, title, detail, vars) => out.push({ seat, title, detail, vars: vars || {} });
+  const top = (key, least, title, detail, one) => { const m = Math.max(...st.map(x => x[key])); if (m >= least) st.forEach((x, i) => { if (x[key] === m) add(i, title, m === 1 && one ? one : detail, { n: m }); }); };
+  top("wrecks", 1, "Tank buster", "Destroyed {n} tanks", "Destroyed a tank");
+  top("best", 1, "Biggest boom", "Took {n} health with one shot");
+  top("far", 80, "Long shot", "Hit a tank from {n} steps away");
+  top("own", 10, "Wrong way round", "Lost {n} health to their own shells");
+  top("gifts", 1, "Special delivery", "{n} of their balloon crates were opened", "Somebody opened their balloon crate");
+  top("crates", 2, "Treasure hunter", "Opened {n} crates");
+  top("wet", 1, "Submarine", "Fired from under water {n} times", "Fired from under water");
+  st.forEach((x, i) => { if (!x.taken && s.tanks[i].alive && s.step >= s.n) add(i, "Not a scratch", "Nobody ever hit them"); });
+  top("driven", 40, "Sunday driver", "Drove {n} steps");
+  top("taken", 60, "Favourite target", "Took {n} damage");
+  const gone = s.outAt.filter(x => x !== null), first = gone.length ? Math.min(...gone) : null; if (first !== null && s.n > 2 && s.outAt.filter(x => x === first).length === 1) add(s.outAt.indexOf(first), "First in the air", "Had the longest balloon ride");
+  return out;
 }
 function spotFor(s, x0) {                   // the nearest dry, free column to x0
   const wet = Sim.flood(s.terrain, s.water, s.lake), taken = x => wet[x] || s.tanks.some(t => t.alive && Math.abs(t.x - x) <= Sim.CRATE_R + 1) || s.crates.some(c => Math.abs(c.x - x) < 8);
@@ -180,7 +212,7 @@ function botDecide(v, level, mem, rng) {
   return k ? fire(keep(best.angle + off(WOBBLE[0]), 0, 180), keep(best.power + off(WOBBLE[1]), 10, 100), best.weapon) : best;
 }
 
-const E = { id: "boomhill", minPlayers: 2, maxPlayers: MAX_SEATS, onlineOptions: ["mode"], botLevels: BOT_LEVELS, botDecide, newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, ranking };
+const E = { id: "boomhill", minPlayers: 2, maxPlayers: MAX_SEATS, onlineOptions: ["mode"], awards, botLevels: BOT_LEVELS, botDecide, newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, ranking };
 if (typeof module !== "undefined" && module.exports) module.exports = E;
 root.GameEngine = E;
 })(typeof window !== "undefined" ? window : this);

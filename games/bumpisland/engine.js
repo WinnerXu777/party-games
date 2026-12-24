@@ -17,7 +17,7 @@ const r2 = v => Math.round(v * 100) / 100;
 
 const MODES = ["party", "classic"], KINDS = ["fish", "snow", "crack", "seal"];
 const CLOSE = 6;                            // steps of the simulation, 60 a second: falls this close together are too close to call
-const CHOOSE = 10000, FIRST = 10000, PER_BLOB = 5000, BALLS = 8000, LOOK = 25000;      // the clock, in ms: to choose (more in round 1 and with a team), for the last snowballs, to look at the result
+const CHOOSE = 10000, FIRST = 10000, PER_BLOB = 5000, BALLS = 8000, SHOWN = 6000;      // the clock, in ms: to choose (more in round 1 and with a team), for the last snowballs; and how long the phones take to show a bump
 const MAX_BLOBS = 8;                        // the starting ring has eight spots
 const eachFor = (n, want) => Math.max(1, Math.min(3, Math.floor(MAX_BLOBS / n), Math.floor(+want) || 1));
 function newGame(config, rng) {
@@ -27,7 +27,7 @@ function newGame(config, rng) {
   const map = Sim.MAPS.includes(o.map) ? o.map : Sim.MAPS[Math.floor(rnd() * Sim.MAPS.length)];         // anything else is a surprise
   const turn = map === "long" || map === "twin" ? Math.floor(rnd() * m) : 0;                            // the ends of the long floe are safer: draw who gets them
   const mode = MODES.includes(o.mode) ? o.mode : "party";
-  const s = { n, each, map, mode, names, options: { each, map, mode }, seed: 1 + Math.floor(rnd() * 2147483645), cuts: [], surprise: null, strong: [], snow: Array(n).fill(null), idle: Array(n).fill(false), sudden: null, best: null, phase: "plan", round: 1, radius: Sim.radiusFor(1), blobs: Sim.startBlobs(m, map, turn),
+  const s = { n, each, map, mode, names, options: { each, map, mode }, seed: 1 + Math.floor(rnd() * 2147483645), cuts: [], surprise: null, strong: [], snow: Array(n).fill(null), idle: Array(n).fill(false), sudden: null, best: null, stats: names.map(() => ({ kos: 0, balls: 0, fish: 0, pile: 0, seal: 0, alone: 0, melt: 0, bumps: 0, rounds: 0, big: 0, soft: 0, still: 0 })), phase: "plan", round: 1, radius: Sim.radiusFor(1), blobs: Sim.startBlobs(m, map, turn),
     plans: Array(n).fill(null), acks: Array(n).fill(false), outRound: Array(m).fill(null), outAt: Array(m).fill(null), last: null, winner: null };
   s.surprise = nextSurprise(s, null); return s;
 }
@@ -69,7 +69,7 @@ function resolveRound(s, events) {
   const outs = res.outs.map(o => { fall(o.blob, [0, o.step]); return { blob: o.blob, seat: o.blob % s.n, step: o.step, shrunk: false }; });
   Sim.shrink(res.blobs, nextRadius, s.map, nextCuts).forEach(o => { fall(o.blob, [1, -o.depth]); outs.push({ blob: o.blob, seat: o.blob % s.n, step: null, shrunk: true }); });
   s.last = { round: s.round, map: s.map, sudden: !!s.sudden, radius: s.radius, nextRadius, cuts: s.cuts, nextCuts, surprise: s.surprise, got: res.got, balls: res.balls, strong: s.strong, start: before, plans: pushes, frames: res.frames, hits: res.hits, outs, end: res.blobs.map(b => ({ x: b.x, y: b.y, alive: b.alive })) };
-  keepBest(s); s.blobs = res.blobs; s.cuts = nextCuts;
+  keepBest(s); tally(s, was); s.blobs = res.blobs; s.cuts = nextCuts;
   s.strong = s.surprise && s.surprise.kind === "fish" && res.got && s.blobs[res.got.blob].alive ? [res.got.blob] : [];
   s.plans = Array(s.n).fill(null); s.acks = Array(s.n).fill(false); s.snow = Array(s.n).fill(null);
   events.push({ type: "bump", round: s.round, plans: pushes, outs: outs.map(o => o.blob) });
@@ -100,16 +100,48 @@ function startSudden(s) {
 }
 /* the best hit of the game: the push (or snowball) that sent the most rivals into the water, the harder one if equal. Kept whole, so that every phone can show it again. */
 function keepBest(s) {
-  const by = {}, L = s.last;
+  const by = {}, L = s.last, st = s.stats || [];
   L.outs.forEach(o => {
     if (o.shrunk) return; let who = null, hard = 0, at = 0;
     L.hits.forEach(h => { if (h.step > o.step || h.b === null || (h.a !== o.blob && h.b !== o.blob)) return; const x = h.a === o.blob ? h.b : h.a; if (x % s.n !== o.seat) { who = x; hard = h.v; at = h.step; } });
     L.balls.forEach(b => { if (b.hit === o.blob && b.end > at && b.end <= o.step) { who = "s" + b.seat; hard = 0; at = b.end; } });
+    if (st.length && who === null) st[o.seat][L.hits.some(h => h.seal && h.a === o.blob && h.step <= o.step) ? "seal" : "alone"] += 1;
     if (who === null) return; const t = by[who] = by[who] || { seat: typeof who === "string" ? +who.slice(1) : who % s.n, ball: typeof who === "string", victims: [], hard: 0, from: at, to: 0 };
     if (!t.victims.includes(o.seat)) t.victims.push(o.seat); t.hard = Math.max(t.hard, hard); t.from = Math.min(t.from, at); t.to = Math.max(t.to, o.step);
   });
-  Object.keys(by).forEach(k => { const t = by[k]; if (!s.best || t.victims.length > s.best.victims.length || (t.victims.length === s.best.victims.length && t.hard > s.best.hard)) s.best = Object.assign(t, { last: L }); });
+  Object.keys(by).forEach(k => { const t = by[k]; if (st.length) st[t.seat][t.ball ? "balls" : "kos"] += t.victims.length; if (!s.best || t.victims.length > s.best.victims.length || (t.victims.length === s.best.victims.length && t.hard > s.best.hard)) s.best = Object.assign(t, { last: L }); });
 }
+
+/* the rest of what the awards are made from, counted round by round */
+function tally(s, was) {
+  const st = s.stats, L = s.last; if (!st) return;
+  was.forEach(p => { st[p].rounds += 1; const f = L.plans.filter((q, i) => q && i % s.n === p).map(q => q.strength); if (!f.length) st[p].still += 1; else if (f.includes(3)) st[p].big += 1; else if (f.every(x => x === 1)) st[p].soft += 1; }); if (L.got) st[L.got.blob % s.n][L.surprise.kind === "fish" ? "fish" : "pile"] += 1;
+  L.hits.forEach(h => { if (h.b !== null && h.a % s.n !== h.b % s.n) { st[h.a % s.n].bumps += 1; st[h.b % s.n].bumps += 1; } });
+  L.outs.forEach(o => { if (o.shrunk) st[o.seat].melt += 1; });
+}
+/* Small prizes for the shared ending, best first (docs/game-contract.md, "Room extras") */
+function awards(s) {
+  const st = s.stats, out = []; if (!st) return out;
+  const add = (seat, title, detail, vars) => out.push({ seat, title, detail, vars: vars || {} }), each = (key, least, title, one, many) => st.forEach((x, i) => { if (x[key] >= least) add(i, title, x[key] > 1 && many ? many : one, { n: x[key] }); });
+  const top = (key, least, title, detail) => { const m = Math.max(...st.map(x => x[key])); if (m >= least) st.forEach((x, i) => { if (x[key] === m) add(i, title, detail, { n: m }); }); };
+  if (s.best && s.best.victims.length > 1) add(s.best.seat, s.best.ball ? "Avalanche" : "Clean sweep", "Sent {n} into the sea at once", { n: s.best.victims.length });
+  each("balls", 1, "Revenge is cold", "Knocked a rival into the sea with a snowball", "Knocked {n} into the sea with snowballs");
+  const m = Math.max(...st.map(x => x.kos)); if (m) st.forEach((x, i) => { if (x.kos === m) add(i, "Icebreaker", m > 1 ? "Sent {n} rivals into the sea" : "Sent a rival into the sea", { n: m }); });
+  each("seal", 1, "Seal of disapproval", "Pushed into the sea by a seal");
+  each("alone", 1, "No help needed", "Slid into the sea all alone", "Slid into the sea all alone {n} times");
+  each("fish", 1, "Fish thief", "Got to the fish first", "Got to the fish first {n} times");
+  each("melt", 1, "Thin ice", "Stood on the ring that melted");
+  each("pile", 1, "Snow angel", "Slid into the snow pile", "Slid into the snow pile {n} times");
+  st.forEach((x, i) => { if (!x.bumps && x.rounds > 1) add(i, "Catch me if you can", "Never bumped into anyone"); });
+  top("big", 2, "All or nothing", "Pushed as hard as possible {n} times");
+  st.forEach((x, i) => { if (x.soft > 1 && x.soft === x.rounds) add(i, "Gentle soul", "Never pushed harder than Gentle"); });
+  each("still", 1, "Living statue", "Stood still for a whole round", "Stood still for {n} whole rounds");
+  top("bumps", 3, "Bumper car", "Bumped into others {n} times");
+  const least = Math.min(...st.map(x => x.rounds)), first = st.map((x, i) => i).filter(i => st[i].rounds === least); if (s.phase === "over" && s.n > 2 && first.length === 1) add(first[0], "First to swim", "Tested the water in round {n}", { n: least });
+  return out;
+}
+/* the result: everybody has the same Next button, and it presses itself once the slide has been shown */
+const autoNext = s => s.phase === "bump" ? { key: "bump" + s.round, seat: null, action: { type: "next" }, after: SHOWN } : null;
 
 /* a plan is { moves: [{ blob, dir, strength }] }, one entry for each character that pushes (the others stand still), or the short form
    { dir, strength } for a player with one character left. Returns the checked moves in blob order. */
@@ -138,19 +170,18 @@ function goOn(s, events) {                  // from the result to the next round
 }
 /* the server's clock ran out: whoever has not chosen stands still, and a player who is out and did not throw is not waited for again until they do */
 function timeUp(s, events) {
-  if (s.phase === "bump") return goOn(s, events);
   throwers(s).forEach(p => { s.idle[p] = true; }); liveSeats(s).forEach(p => { if (!s.plans[p]) s.plans[p] = []; }); resolveRound(s, events);
 }
 function deadline(s) {
   const time = { type: "time" };
-  if (s.phase === "bump") return { key: "look" + s.round, ms: LOOK, action: time };
   if (s.phase !== "plan") return null;
   return allSet(s) ? { key: "balls" + s.round, ms: BALLS, action: time } : { key: "choose" + s.round, ms: CHOOSE + (s.round === 1 ? FIRST : 0) + (s.sudden ? 0 : PER_BLOB * (s.each - 1)), action: time };
 }
 
 function act(state, p, action) {
   const s = clone(state), events = [];
-  if (p === null && action && action.type === "time" && s.phase !== "over") { timeUp(s, events); return { state: s, events }; }
+  if (p === null && action && action.type === "time" && s.phase === "plan") { timeUp(s, events); return { state: s, events }; }
+  if (p === null && action && action.type === "next") { if (s.phase !== "bump") throw new Error("There is no bump to watch right now."); goOn(s, events); return { state: s, events }; }
   if (!isInt(p) || p < 0 || p >= s.n) throw new Error("That is not a seat in this game.");
   if (!action || typeof action !== "object") throw new Error("Choose a push first.");
   if (s.phase === "over") throw new Error("The game is over.");
@@ -298,7 +329,7 @@ function botDecide(v, level, mem, rng) {
   return pl(plans);
 }
 
-const E = { id: "bumpisland", minPlayers: 2, maxPlayers: MAX_SEATS, onlineOptions: ["each", "map", "mode"], deadline, botLevels: BOT_LEVELS, botDecide, newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, ranking };
+const E = { id: "bumpisland", minPlayers: 2, maxPlayers: MAX_SEATS, onlineOptions: ["each", "map", "mode"], deadline, autoNext, awards, botLevels: BOT_LEVELS, botDecide, newGame, view, actions, act, isOver: s => s.phase === "over", waitingOn, autoplay, ranking };
 if (typeof module !== "undefined" && module.exports) module.exports = E;
 root.GameEngine = E;
 })(typeof window !== "undefined" ? window : this);

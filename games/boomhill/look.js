@@ -32,7 +32,6 @@ const sfx = {
   boom: big => PGMusic.sfx.blast(big ? 1 : .5),
   whistle(ms) { if (ms >= 200) whistleNode = PGMusic.sfx.whistle(ms / 1000); },
   stopWhistle() { try { whistleNode && whistleNode.stop(); } catch (e) {} whistleNode = null; },
-  fanfare: () => PGMusic.sfx.win(),
   engine: () => { noise(.35, .1, 240); tone(70, .32, "sawtooth", .05, 0, 96); },
   bounce: () => PGMusic.sfx.boing(.4),
   pop: () => { noise(.12, .12, 2600); tone(880, .12, "square", .04, 0, 1320); },
@@ -301,16 +300,4 @@ function tankSvg(who, size, wreck) {                        // with its driver i
     <path d="M34 29 A16 16 0 0 1 66 29 Z" fill="${body}" stroke="rgba(25,10,30,.6)" stroke-width="2"/>
     <circle cx="44" cy="22" r="3" fill="rgba(255,255,255,.45)"/>
   </svg></span>`;
-}
-
-/* ---------- R6 burst for the results ---------- */
-function burst(x, y) {
-  if (reduced) return;
-  const cv2 = document.createElement("canvas"), dpr = Math.min(3, devicePixelRatio || 1); cv2.className = "fx"; cv2.width = innerWidth * dpr; cv2.height = innerHeight * dpr; document.body.appendChild(cv2);
-  const c = cv2.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); const ps = [], cols = ["#FF6F91", "#7BDCB5", "#FFC857", "#FFE9D6", "#C58BFF"];
-  for (let i = 0; i < 120; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = 3 + Math.random() * 8; ps.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: cols[i % 5], s: 3 + Math.random() * 4, r: Math.random() * 6, life: 1.4 + Math.random() * .4 }); }
-  const t0 = performance.now();
-  (function step(now) { const t = (now - t0) / 1000; c.clearRect(0, 0, innerWidth, innerHeight); let alive = false;
-    ps.forEach(p => { if (t > p.life) return; alive = true; p.vy += .25; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.r += .2; c.save(); c.globalAlpha = clamp((p.life - t) / .4, 0, 1); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); c.restore(); });
-    alive ? requestAnimationFrame(step) : cv2.remove(); })(t0);
 }

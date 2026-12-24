@@ -224,6 +224,18 @@ t("every bot level fires legal shots in both modes", () => {
   assert.deepStrictEqual(E.botLevels, ["easy", "medium", "hard"]);
   for (const lv of E.botLevels) for (const mode of ["turns", "volley"]) { const rng = mulberry(3); const s = playOut(fresh(4, 3, mode), (st, p) => { const a = E.botDecide(E.view(st, p), lv, {}, rng); assert.strictEqual(a.type, "fire"); return a; }); assert(E.isOver(s)); }
 });
+t("awards: damage, wrecks, crates and own goals are counted from what really happened", () => {
+  const s0 = E.newGame({ players: 3, options: { mode: "turns" } }, mulberry(4)), st = s0.stats; assert.strictEqual(st.length, 3); assert.deepStrictEqual(E.awards(s0), [], "nothing has happened yet");
+  let s = s0; for (let k = 0; k < 12 && !E.isOver(s); k++) { const p = E.waitingOn(s)[0]; s = E.act(s, p, E.botDecide(E.view(s, p), "hard", {}, mulberry(k))).state; }
+  const dealt = s.stats.reduce((a, x) => a + x.dealt + x.own, 0); assert(dealt > 0, "Hard computers hit something in twelve shots");
+  const b = s.stats.map(x => x.best), top = b.indexOf(Math.max(...b)); assert(E.awards(s).some(a => a.seat === top && a.title === "Biggest boom" && a.vars.n === b[top]), J(E.awards(s)));
+  delete s0.stats; assert.deepStrictEqual(E.awards(s0), [], "a game saved before the awards existed");
+});
+t("awards: most players of a finished game get one, in Turns and in Volley", () => {
+  const pick = require("../../platform/finish.js").pickAwards; let got = 0, seats = 0;
+  for (const mode of ["turns", "volley"]) for (let g = 0; g < 12; g++) { const rng = mulberry(g + 3); let s = E.newGame({ players: 4, options: { mode } }, rng); while (!E.isOver(s)) { const p = E.waitingOn(s)[0]; s = E.act(s, p, E.botDecide(E.view(s, p), "medium", {}, rng)).state; } const list = E.awards(s); list.forEach(a => assert(a.seat >= 0 && a.seat < 4 && a.title.length <= 28 && !/undefined|NaN/.test(J(a)))); got += pick(list, 4).length; seats += 4; }
+  assert(got / seats > 0.7, "only " + (100 * got / seats).toFixed(0) + "% of the players got an award");
+});
 t("harder computers place better in turns mode: hard < medium < easy (average place, lower is better)", () => {
   const sum = { easy: 0, medium: 0, hard: 0 }, cnt = { easy: 0, medium: 0, hard: 0 }, setup = ["hard", "medium", "easy", "easy"];
   for (let g = 0; g < 60; g++) {

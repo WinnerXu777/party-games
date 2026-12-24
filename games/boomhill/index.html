@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
 .tank{position:relative;display:inline-block}.tank svg{position:absolute;left:0;bottom:0}.tank .pgc-svg{left:25%;bottom:auto;top:0}
-:root{--bg:#3A2250;--bg2:#51306D;--ink:#FFE9D6;--pink:#FF6F91;--mint:#7BDCB5;--panel:rgba(30,16,44,.92);--line:rgba(255,233,214,.2)}
+:root{--bg:#3A2250;--bg2:#51306D;--ink:#FFE9D6;--pink:#FF6F91;--mint:#7BDCB5;--panel:rgba(30,16,44,.92);--line:rgba(255,233,214,.2);
+  --fin-accent:#FFC857;--fin-on-accent:#2b0f20;--fin-block:#6A4588;--fin-card:rgba(255,233,214,.07);--fin-line:rgba(255,233,214,.2);--fin-paper:#3A2250;--fin-solid:#241232;--pg-act-bg:linear-gradient(transparent,#3A2250 45%)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.35 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 body{display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow:hidden}
@@ -46,9 +47,6 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 #ctlAim,#ctlDrop{display:grid;gap:6px}#ctlDrop .btn{width:100%}#ctlDrop.two{grid-template-columns:2fr 1fr}
 .sl{padding:0 6px;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;font-weight:700}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink);background:transparent}
-.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.list li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,233,214,.07);border:2px solid transparent}
-.list li.me{border-color:var(--pink)}.list .pl{font-family:Bungee,sans-serif;font-size:20px;color:var(--mint)}.sub{font-size:12px;opacity:.7}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
 .help li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
@@ -57,7 +55,6 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 .screen-enter{animation:enter .22s cubic-bezier(.2,.8,.2,1) backwards}
 .screen-enter:has(#btnStart){animation-name:fadein}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes popin{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
 .curtain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border-radius:24px;padding:24px 12px;
   background:radial-gradient(90% 60% at 50% 30%,rgba(255,111,145,.25),transparent 70%),linear-gradient(180deg,#4A2C68,#2E1A42);border:2px solid var(--line);box-shadow:inset 0 -40px 60px rgba(0,0,0,.25)}
@@ -69,21 +66,16 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(15,6,25,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .sheet .card{width:100%;max-width:420px;background:#3A2250}
 .setrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:190px}
-.pod{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.pod .nm{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;justify-content:center;padding-top:6px;font:22px Bungee,sans-serif;color:#2b0f20;transform-origin:bottom;animation:rise .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d)}
-.pod.p1 .blk{height:96px;background:linear-gradient(#FFD98A,#FFC857)}.pod.p2 .blk{height:70px;background:linear-gradient(#B8F0DA,#7BDCB5)}.pod.p3 .blk{height:52px;background:linear-gradient(#FFB0C3,#FF6F91)}
-.pod svg,.pod .nm{animation:popin .4s ease both;animation-delay:calc(var(--d) + .35s)}
-.list li{animation:enter .3s ease backwards}
-.fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:80}
-#btnFire{min-height:56px}
-@media (prefers-reduced-motion:reduce){.screen-enter,.pod .blk,.pod svg,.pod .nm,#gateTank,.list li{animation:none!important}}
+#btnFire{min-height:56px}#end{flex:none}
+body.pg-watching #ctl{display:none}
+/* the podium waits until the last shell has landed, so the room's own row of buttons waits too */
+body:not(.pg-watching):has(#play:not([hidden])) #rs-end{display:none!important}
+@media (prefers-reduced-motion:reduce){.screen-enter,#gateTank{animation:none!important}}
 /* Landscape phones: the picture takes the left, the controls sit on the right */
 @media (orientation: landscape) and (max-height: 520px) {
   .top{padding-top:3px;padding-bottom:3px}.chip{min-height:36px}.top h1{font-size:20px}
   .screen{max-width:none}
-  html body:has(#play:not([hidden])){padding-bottom:0}   /* the room bar floats over the picture's corner instead */
+  html body:not(.pg-watching):has(#play:not([hidden])){padding-bottom:0}
   #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);grid-template-rows:auto minmax(0,1fr);column-gap:12px;max-width:none;padding:0 12px}
   .stage{grid-column:1;grid-row:1 / span 2;min-height:0;height:100%}
   #status{grid-column:2;grid-row:1;min-height:0;padding:2px 4px 4px;font-size:15px}
@@ -91,7 +83,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
-<style>body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for the fixed Start button is only needed on the setup screen */</style>
+<style>body:has(#setup[hidden]){padding-bottom:var(--pg-act-pad,0px)}body.pg-watching:has(#setup[hidden]){padding-bottom:var(--rs-end,60px)}   /* room for the row under the podium, or the line a late guest sees; the Start button is only on the setup screen */</style>
 </head>
 <body>
 <header class="top">
@@ -137,10 +129,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 </section>
 
 <section class="screen" id="results" hidden>
-  <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
-  <div class="podium" id="podium"></div>
-  <ol class="list" id="resList"></ol>
-  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Play again</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
+  <div id="end"></div>
 </section>
 
 <section class="screen" id="waiting" hidden>
@@ -169,6 +158,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -370,20 +360,12 @@ function showDrop(v) {
 }
 $("#btnDrop").addEventListener("click", () => { audio(); $("#btnDrop").disabled = true; sfx.pop(); doAct({ type: "drop", x: dropX }); });
 $("#btnSkipDrop").addEventListener("click", () => { dropping = false; afterFire(); });
+/* the shared podium (platform/finish.js) */
 function showResults(v, isRoom) {
-  PGMusic.scene();
-  controls(false); show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
-  $("#resTitle").textContent = isRoom ? "The dust settles" : "Final standings";
-  $("#resSub").textContent = v.winner != null ? v.names[v.winner] + " is the last tank standing!" : order[0].length > 1 ? "A draw: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins on health.";
-  $("#resList").innerHTML = order.flat().map(s => { const t = v.tanks[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${t.alive ? t.hp + " health left" : "destroyed"}</div></span></li>`; }).join("");
-  $("#resActions").hidden = isRoom;
-  const top = order.slice(0, 3), pod = (g, p, d) => g ? `<div class="pod p${p}" style="--d:${d}ms">${g.map(s => tankSvg(PGCrew.at(s), g.length > 1 ? 50 : 84, !v.tanks[s].alive)).join("")}<div class="nm">${g.map(s => esc(v.names[s])).join(" & ")}</div><div class="blk">${p}</div></div>` : "";
-  $("#podium").innerHTML = pod(top[1], 2, 120) + pod(top[0], 1, 0) + pod(top[2], 3, 240);
-  $$("#resList li").forEach((li, i) => { li.style.animationDelay = (500 + i * 70) + "ms"; });
-  if (v.winner != null) $("#resTitle").textContent = "Last tank standing";
-  sfx.fanfare(); buzz([20, 60, 20, 60, 60]);
-  setTimeout(() => { const p = $(".pod.p1 .blk"); if (p && screenId === "results") { const r = p.getBoundingClientRect(); burst(r.left + r.width / 2, r.top); } }, 600);
-  if (!isRoom) clearSave();
+  if (screenId !== "results") { PGMusic.scene(); controls(false); show("results"); if (!isRoom) clearSave(); }
+  const up = v.tanks.filter(t => t.alive).length;
+  PGFinish.show($("#end"), { game: isRoom ? shell : local, title: up === 1 ? "The last tank standing" : up ? "The shells have run out: most health wins" : "Nobody is left on the hill", again: newLocal, setup: () => { clearSave(); show("setup"); },
+    score: seat => { const t = v.tanks[seat]; return t.alive ? t.hp + " health" : "Destroyed"; } });
 }
 
 /* ---------------- pass the phone ---------------- */
@@ -433,24 +415,23 @@ function afterFire() {
   if (v.last && v.last.n !== shownN) { shownN = v.last.n; show("play"); controls(false); playLast(v.last, v, () => { if (local.isOver()) showResults(local.view(null), false); else startRound(); }); }
   else gate();
 }
-$("#btnAgain").addEventListener("click", () => { newLocal(); });
-$("#btnChange").addEventListener("click", () => { clearSave(); show("setup"); });
 
 /* ---------------- room: everyone on their own phone ---------------- */
-let theRoom = null;
+let theRoom = null, shell = null;
 function route(v) {
   if (!v) return;
   if (v.last && v.last.n !== shownN) { shownN = v.last.n; show("play"); controls(false); playLast(v.last, v, () => route(theRoom.snapshot.view)); return; }
   if (v.phase === "over") return showResults(v, true);
   const me = v.tanks[v.me];
+  if (!me) return showWatching(v, v.mode === "turns" ? esc(v.names[v.turn]) + " is aiming." : "Volley " + (v.step + 1) + ". " + v.planned.filter(Boolean).length + " ready to fire.");      // a late guest
   if (!me.alive) return v.canDrop ? showDrop(v) : showWatching(v, "You are out. The next crate comes with the next round.");
-  if (v.mode === "turns") { if (v.turn === v.me) showAim(v); else showWatching(v, "Waiting for " + esc(v.names[v.turn]) + " to fire."); }
-  else { if (!v.mine) showAim(v); else { const w = v.planned.map((p, i) => p || !v.tanks[i].alive ? -1 : i).filter(i => i >= 0); showWatching(v, "Fired! " + (w.length ? "Waiting for " + w.map(i => esc(v.names[i])).join(" and ") + "." : "")); } }
+  if (v.mode === "turns") { if (v.turn === v.me) showAim(v); else showWatching(v, esc(v.names[v.turn]) + " is aiming."); }
+  else { if (!v.mine) showAim(v); else showWatching(v, "Ready! All shells fly at once."); }
 }
 function onRoomSnap(snap) { if (!snap.view || animating) return; route(snap.view); }
 if (roomMode && window.RoomShell) {
   RoomShell.boot("boomhill", g => {
-    theRoom = g.room; doAct = a => { theRoom.act(a).catch(err => { toast(err.message); $("#btnFire").disabled = $("#btnDrop").disabled = false; }); };
+    theRoom = g.room; shell = g; doAct = a => { theRoom.act(a).catch(err => { toast(err.message); $("#btnFire").disabled = $("#btnDrop").disabled = false; }); };
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");

@@ -42,8 +42,8 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 - Setup (pass-the-phone): 2 to 8 players with names, Turns or Volley, How to play
 - "Pass the phone to <name>" gate, then the aim screen: the hill with every tank, the wind, an angle slider, a power slider, the seven weapons with what is left of each, two Drive buttons, Fire (dragging on the canvas also aims). The view is close to your tank and the nearest rival; a button switches to the whole hill. Your own previous shot stays as a faint dotted line
 - The shot: the camera follows the shells and rests on the hit for half a second; shells fly along their paths, explosions flash, damage numbers pop, the ground then changes
-- Final standings
-- Room: a waiting line ("Waiting for Bo to fire", "Locked in") and the balloon for destroyed tanks
+- The shared podium with awards (`platform/finish.js`; the engine's `awards` counts them in `state.stats`)
+- Room: the pill at the top shows whose turn it is or who is still aiming; destroyed tanks fly the balloon; people who join late watch the hill without controls
 
 Touch targets are at least 44 px (the sliders are 44 px tall); `prefers-reduced-motion` skips the flight and shows the result.
 

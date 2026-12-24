@@ -43,9 +43,9 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 - A row on top shows who is left: one chip a player, one dot a character
 - The bump: everyone's pushes revealed as arrows, then the animation from `last.frames`, freeze, shake, stars and sound as strong as the hit, scraped trails, splashes on falls, slow motion and a zoom on the last knock-out, the floe then melts a ring. After the last bump the best hit of the game is shown again slowly (tap to skip; not with reduced motion)
 - Out of the game: the snowball screen (tap a place on the rim or use the two arrows, then Roll it in); players who are out sit on small icebergs
-- Round recap and a "Next round" button (room: waits until everyone still playing has tapped it)
-- Final standings with the winner
-- Room only: the plan screen shows who has locked in; players who are out see a spectator view
+- Round recap and a "Next round" button on every phone; in a room it presses itself (the engine's `autoNext`)
+- The shared podium with awards (`platform/finish.js`; the engine's `awards` counts them in `state.stats`)
+- Room only: the pill at the top shows who is still choosing. People who join late watch: the picture and one line, no controls
 
 Controls: tap or drag on the direction ring, three 64 px strength buttons, Lock in. Touch targets are at least 44 px. `prefers-reduced-motion` skips the slow-motion and uses a quick fade between the start and end positions.
 
@@ -82,7 +82,7 @@ Actions accepted by `act(state, p, action)`:
 
 - `{ type: 'plan', moves: [{ blob, dir: 0..15, strength: 1..3 }] }`: 0 is straight up, then clockwise in 22.5 degree steps. A player with one character left may send `{ type: 'plan', dir, strength }`
 - `{ type: 'snow', spot: 0..7 }`: a player who is out rolls in a snowball (0 is the top of the rim, then clockwise)
-- `{ type: 'time' }`: only from the server's clock (seat null)
+- `{ type: 'time' }`: only from the server's clock (seat null), while people choose
 - `{ type: 'next' }`: leave the bump screen (the next round starts when everyone still playing has sent it)
 
 Events: `locked {seat}` (never says what), `bump {round, plans, outs}`, `round {round, radius}`, `over {winner}`.
