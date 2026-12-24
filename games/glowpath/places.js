@@ -124,7 +124,7 @@ function drawHero(t, who) {
   /* arms: the left one swings, the right one holds the stick */
   g.lineCap = "round"; for (const [c, w] of [[ink, .17], ["#3aa5b2", .11]]) { g.strokeStyle = c; g.lineWidth = w * s; g.beginPath(); g.moveTo(-.24 * s, -.9 * s); g.lineTo(-.36 * s, (-.66 + sw * .06) * s); g.lineTo((-.3 + (air ? -.16 : 0)) * s, (-.52 + sw * .14 - (air ? .3 : 0)) * s); g.stroke(); g.beginPath(); g.moveTo(.24 * s, -.9 * s); g.lineTo(.38 * s, -.72 * s); g.lineTo(.34 * s, -.88 * s); g.stroke(); }
   /* the cape: five strips of cloth, each a little behind the one before */
-  const L = (.86 - capeSim.lift * .18) * s, wave = i => (still ? 0 : Math.sin(ph * 1.1 - i * .9) * .035 * s * (1 + i * .4)), yo = i => -1.0 * s + L * i / 4 * (1 - Math.max(0, capeSim.lift) * .55) - Math.max(0, capeSim.lift) * .12 * s * i, hw = i => (.2 + i * (.055 + Math.max(0, capeSim.lift) * .05)) * s, cx = i => -capeSim.x * i * i * .035 * s + wave(i);
+  const L = (.56 - capeSim.lift * .14) * s, wave = i => (still ? 0 : Math.sin(ph * 1.1 - i * .9) * .035 * s * (1 + i * .4)), yo = i => -1.0 * s + L * i / 4 * (1 - Math.max(0, capeSim.lift) * .55) - Math.max(0, capeSim.lift) * .12 * s * i, hw = i => (.2 + i * (.055 + Math.max(0, capeSim.lift) * .05)) * s, cx = i => -capeSim.x * i * i * .035 * s + wave(i);
   g.beginPath(); g.moveTo(cx(0) - hw(0), yo(0)); for (let i = 1; i < 5; i++) g.lineTo(cx(i) - hw(i), yo(i)); const n = 6; for (let j = 0; j <= n; j++) { const u = j / n, xx = cx(4) - hw(4) + 2 * hw(4) * u, flap = still ? 0 : Math.sin(ph * 1.3 + j * 1.5) * .045 * s; g.lineTo(xx, yo(4) + (j % 2 ? .07 : 0) * s + flap); } for (let i = 3; i >= 0; i--) g.lineTo(cx(i) + hw(i), yo(i)); g.closePath();
   const cg = g.createLinearGradient(-.4 * s, 0, .45 * s, 0); cg.addColorStop(0, KIT.shade(col, -.5)); cg.addColorStop(.55, KIT.shade(col, -.12)); cg.addColorStop(1, KIT.shade(col, .35)); g.fillStyle = cg; g.fill(); g.strokeStyle = ink; g.lineWidth = lw; g.lineJoin = "round"; g.stroke();
   g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = lw * .9; for (const o of [-.45, .05, .5]) { g.beginPath(); g.moveTo(cx(0) + o * hw(0), yo(0) + .08 * s); g.quadraticCurveTo(cx(2) + o * hw(2) * 1.1, yo(2), cx(4) + o * hw(4) * 1.1, yo(4) - .02 * s); g.stroke(); }
@@ -137,4 +137,13 @@ function drawHero(t, who) {
   const hk = (now - look.hitT) / 300, lit = hk >= 0 && hk < 1 && !still ? .35 + .65 * Math.abs(Math.sin(now / 30)) : 1; shine(lx, ly, .95 * s, "255,214,130", .85 * lit); g.fillStyle = lit < .7 ? "#B98A3A" : "#FFE29A"; roundRect(lx - .12 * s, ly - .17 * s, .24 * s, .34 * s, .07 * s); g.fill(); g.strokeStyle = "#5a3a10"; g.lineWidth = Math.max(1, .028 * s); g.stroke(); g.fillStyle = "#FF8A2A"; g.beginPath(); g.ellipse(lx, ly + .03 * s, .035 * s, .075 * s, 0, 0, 6.3); g.fill();
   g.restore();
   if (sliding && !still) for (let i = 0; i < 6; i++) { const k = (t * 5 + i / 6) % 1; g.fillStyle = "rgba(255,226,170," + (.7 * (1 - k)).toFixed(3) + ")"; g.beginPath(); g.arc(x + (hash(i * 7) - .5) * .9 * s, yg + k * .35 * s, (1 - k) * 3 + 1, 0, 6.3); g.fill(); }
+}
+/* another runner in the room, see-through: placed by the distance their phone has reported, moved on at their speed. They hop what is in their way,
+   because a phone only reports how far it got and in which lane */
+function drawRival(p, d, camX, t) {
+  const s = FOCAL / d, x = sx(laneX(p.lane) - camX, d), yg = sy(0, d), who = PGCrew.at(p.seat), items = course.items, ln = Math.round(p.lane); let up = 0, low = false;
+  for (let i = Math.max(0, run.ci - 12); i < items.length && items[i].a < p.z + 3; i++) { const it = items[i]; if (it.lane !== ln || it.b < p.z - 1.2 || it.a > p.z + 1.2) continue; if (it.k === "beam") low = true; else if (it.k !== "pillar") up = Math.max(up, Math.sin(Math.PI * Math.max(0, Math.min(1, (p.z - it.a + 1.2) / (it.b - it.a + 2.4))))); }
+  g.save(); g.globalAlpha = Math.min(.62, (48 - d) / 14) * (d < PLAYER_D ? .7 : 1); g.fillStyle = "rgba(0,0,0,.5)"; g.beginPath(); g.ellipse(x, yg, .34 * s, .08 * s, 0, 0, 6.3); g.fill();
+  if (low) { g.translate(x, yg); g.scale(1.1, .55); g.translate(-x, -yg); }
+  PGCrew.figure(g, who, x, yg - up * .9 * s, 1.55 * s, { pose: up > .05 ? "jump" : reduced ? "stand" : "run", phase: p.z * .34, behind: true }); g.restore();
 }

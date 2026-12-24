@@ -47,6 +47,16 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 
 Controls: tap anywhere on the track, on the big button, or press the space bar. Touch targets are at least 44 px.
 
+## Alone: medals, the run of the day, an instant restart
+
+`ArcadeSolo` in `platform/arcade-client.js` does this for all five races. With one player the page keeps no podium: after a run it shows the medal, how far the next one is, the best so far on this phone, "Run again" (the same course, no countdown, about a third of a second) and a new course. A round button on the course starts the run again at any time. The run of the day takes its seed from the phone's date, so everyone gets the same one, and counts the best of three tries; a try is used when the run starts. Nothing leaves the phone.
+
+`medals.js` holds bronze, silver, gold and the maker's medal for each length. `tools/race-medals.js` makes it from computer runs (the middle Easy, Medium and Hard run, and the best Hard run of 200). **Run it again after any change to `sim.js`**: `node tools/race-medals.js <id>`; the engine test fails when the file is out of date.
+
+## The others on your screen
+
+In a room the others are drawn see-through on your own course. A phone reports its place about once a second, so `ArcadeClient.rivals` moves each of them on at the speed between the two newest verified samples. Decoration only: the server decides the scores.
+
 ## Engine contract
 
 Config passed to `newGame`:

@@ -207,5 +207,11 @@ test("the band's tune is written from the race's own beat list: one bar of notes
   assert.notStrictEqual(J(B.compose(S.makeCourse(1))), J(B.compose(S.makeCourse(2)))); assert.deepStrictEqual([0, 9, 10, 25, 50, 500].map(B.level), [0, 0, 1, 2, 5, 5]);
 });
 
+test("medals: made from this very sim.js (after a change run: node tools/race-medals.js pennant), and each one is harder than the one before", () => {
+  const fs = require("fs"), dir = require("path").join(__dirname, "/"), M = require("./medals.js"), stamp = require("crypto").createHash("sha1").update(fs.readFileSync(dir + "sim.js")).digest("hex").slice(0, 12);
+  assert(fs.readFileSync(dir + "medals.js", "utf8").includes("sim.js " + stamp + " "), "medals.js is out of date"); assert(Object.keys(M).length >= 3);
+  Object.values(M).forEach(c => assert(c.length === 4 && c[0] > 0 && c[0] < c[1] && c[1] < c[2] && c[2] < c[3], c.join()));
+});
+
 console.log(passed + " passed");
 if (process.exitCode) console.error("FAILED");

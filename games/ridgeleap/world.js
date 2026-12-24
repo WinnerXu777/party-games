@@ -74,3 +74,29 @@ function drawRide(t) {
   g.strokeStyle = "rgba(20,40,70,.35)"; g.lineWidth = 7; g.beginPath(); g.arc(x, y, R, 0, 6.3); g.stroke(); g.strokeStyle = k < .3 ? "#FF7A8A" : "#7FE3F5"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + k * 6.283); g.stroke();
   g.font = "800 15px 'Baloo 2', sans-serif"; g.textAlign = "center"; g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = "rgba(30,20,60,.85)"; const s = on ? "Let go to drop" : "Hold to ride!"; g.strokeText(s, x + 8, y - R - 9); g.fillStyle = "#EFFFFF"; g.fillText(s, x + 8, y - R - 9);
 }
+/* the spring in the middle of an island: gold coils between the flags and arrows of light going up. Land between the flags and it throws you to the clouds */
+function springMarks(i, zl, zr, y, t) {
+  const w = zr - zl, up = PPM * 3.6, hit = look.springI === i ? Math.max(0, 1 - (performance.now() - look.springT) / 500) : 0, beam = g.createLinearGradient(0, y - up, 0, y); beam.addColorStop(0, "rgba(255,240,170,0)"); beam.addColorStop(1, "rgba(255,226,120," + (.42 + hit * .4).toFixed(2) + ")");
+  g.fillStyle = beam; g.beginPath(); g.moveTo(zl, y - 5); g.lineTo(zl - w * .06, y - up); g.lineTo(zr + w * .06, y - up); g.lineTo(zr, y - 5); g.closePath(); g.fill();
+  for (let q = 0; q < 3; q++) { const k = reduced ? (q + .5) / 3 : (t * .55 + q / 3) % 1, ay = y - 14 - k * (up - 24), cx = (zl + zr) / 2, a = Math.sin(Math.PI * k); g.strokeStyle = "rgba(255,255,235," + (.9 * a).toFixed(2) + ")"; g.lineWidth = 4; g.lineCap = g.lineJoin = "round"; g.beginPath(); g.moveTo(cx - 12, ay + 7); g.lineTo(cx, ay - 4); g.lineTo(cx + 12, ay + 7); g.stroke(); }
+  const h = 7 + hit * 9; g.strokeStyle = "#B8761C"; g.lineWidth = 2.4; for (let q = 0; q < 4; q++) { const cx = zl + w * (.14 + q * .24); g.beginPath(); for (let z = 0; z <= 4; z++) g.lineTo(cx + (z % 2 ? 5 : -5), y - 3 - h * z / 4); g.stroke(); }
+  g.fillStyle = "#FFD166"; g.strokeStyle = "#8A5A12"; g.lineWidth = 1.8; roundRect(zl, y - 8 - h, w, 6, 3); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(zl + 4, y - 7 - h, w - 8, 1.6);
+}
+/* a cloud you can stand on: puffs along a flat top, its perfect middle in gold */
+function drawStep(h, t) {
+  const x0 = wx(h.x), x1 = wx(h.x + h.w), y = wy(h.top), w = x1 - x0, n = Math.max(4, Math.round(w / 22)), night = skyNow.night > .5, sway = reduced ? 0 : Math.sin(t * 1.4 + h.x) * 1.5;
+  const puffs = (dy, k, c) => { g.fillStyle = c; g.beginPath(); for (let q = 0; q <= n; q++) { const px = x0 + 6 + (w - 12) * q / n, r = (11 + 8 * hash(Math.round(h.x * 10) + q)) * k * (q && q < n ? 1 : .75); g.moveTo(px + r, y + 9 + dy); g.arc(px, y + 9 + dy, r, 0, 6.3); } g.fill(); };
+  g.save(); g.beginPath(); g.rect(x0 - 30, y - 3, w + 60, 80); g.clip(); puffs(9 + sway, 1.05, night ? "rgba(96,104,168,.75)" : "rgba(196,160,206,.6)"); puffs(2 + sway * .5, 1, night ? "#C9D2F5" : "#FFFFFF"); g.restore();
+  g.fillStyle = night ? "#E8ECFF" : "#FFFFFF"; roundRect(x0 - 2, y - 4, w + 4, 9, 4.5); g.fill(); g.fillStyle = "#FFDF7E"; roundRect(x0 + w * .25, y - 4, w * .5, 5, 2.5); g.fill(); g.strokeStyle = "rgba(120,90,150,.35)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0, y + 5); g.lineTo(x1, y + 5); g.stroke();
+}
+/* the others in the room, see-through, on the same islands. A phone reports a place about once a second, so between reports they run on at the same speed,
+   standing on whatever is under them and hopping over what is not */
+function drawRivals(left, right) {
+  look.others = 0; if (!strip.live) return;
+  for (const r of riv.runners) {
+    if (r.seat === strip.me || r.out || r.dnf || r.done) continue; const p = riv.at(r.seat, run.f); if (!p || p.x < left || p.x > right) continue; look.others++;
+    const row = r.up ? course.hi : course.isl; let k = 0; while (k < row.length - 1 && row[k + 1].x <= p.x) k++; const a = row[k], b = row[k + 1]; let y = a.top, air = false;
+    if (p.x > a.x + a.w && b) { const u = (p.x - a.x - a.w) / (b.x - a.x - a.w); y = u >= 0 && u <= 1 ? a.top + (b.top - a.top) * u + Math.sin(Math.PI * u) * 1.1 : a.top; air = true; }
+    g.globalAlpha = .5; hopper(wx(p.x), wy(y), PPM * 1.25, { who: PGCrew.at(r.seat), wing: air ? -.55 : 0, pose: air ? "jump" : reduced ? "stand" : "run", phase: p.x * .3 % 1 }); g.globalAlpha = 1;
+  }
+}

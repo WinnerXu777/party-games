@@ -45,8 +45,9 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 #hud b{font-family:"Alfa Slab One",sans-serif;font-weight:400;font-size:19px;color:var(--gold)}
 #bar{height:6px;margin:0 12px;border-radius:3px;background:rgba(255,248,225,.2);overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red))}
 #strip{display:flex;gap:5px;flex-wrap:wrap;padding:6px 12px 0;min-height:30px}
+#strip.many{flex-wrap:nowrap;gap:4px;overflow:hidden}#strip.many .pill{flex:1 1 auto;justify-content:center;padding:2px 4px;gap:3px}#strip.many .pill b{display:none}   /* four or more: one line, in order, so the course keeps its height */
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;background:rgba(0,0,0,.25);font-size:12px;font-weight:800;border:1.5px solid transparent;white-space:nowrap}
-.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#222;font-size:12px;font-family:Mulish,sans-serif}
+.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:inherit;opacity:.75;font-size:12px;font-family:Mulish,sans-serif}
 .pill.me{border-color:var(--gold);background:rgba(0,0,0,.4)}
 #cvwrap{position:relative;flex:1 1 auto;min-height:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -167,6 +168,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
+<script src="./medals.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script src="./band.js"></script>
@@ -219,7 +221,7 @@ function loop() {
       const cl = run.clip, ms = run.miss; Sim.tick(run, course); if (run.miss > ms) band.miss(); if (run.clip > cl) { sfx.clip(); KIT.buzz([40, 30, 40]); shake = reduced || KIT.reduced() ? 0 : 1; }
       while (beatHeard < course.beats.length && course.beats[beatHeard] <= run.f) { if (course.beats[beatHeard] === run.f) flash = 1; beatHeard++; }
     }
-    if (!run.end) band.feed(course, runOrigin, now, FRAME_MS, run.max);
+    band.together(run.streak >= 8); if (!run.end) band.feed(course, runOrigin, now, FRAME_MS, run.max);
     showCount(run.f < 36 ? "Go" : null);
     if (ac && ac.started) ac.report(run.f);
     if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__pennantLast = { score: Sim.score(run), f: run.f, dist: run.dist, perfect: run.perfect }; cb(run, runLog); }
@@ -241,9 +243,9 @@ const hash = n => { n = Math.imul(n ^ 61, 0x45d9f3b); n = Math.imul(n ^ (n >>> 1
 function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 const FLAGS = ["#E4572E", "#F2C14E", "#FFF8E1", "#4FA66A", "#E4572E", "#F2C14E"];
 
-function hurdleAt(d, alpha) {
-  const y = yAt(d), s = 1 / Z(d), half = halfAtY(y) * 0.62, h = H * 0.13 * s * 2.2, t = Math.max(2.5, 7 * s);
-  g.globalAlpha = alpha;
+function hurdleAt(d, alpha, side) {                           // side: a narrow one for the runner in the lane beside yours (-1 left, 1 right)
+  const y = yAt(d), s = 1 / Z(d), half = halfAtY(y) * (side ? 0.15 : 0.62), h = H * 0.13 * s * 2.2 * (side ? .8 : 1), t = Math.max(side ? 1.5 : 2.5, (side ? 4 : 7) * s);
+  g.save(); if (side) g.translate(side * LANE * halfAtY(y), 0); g.globalAlpha = alpha * (side ? .8 : 1);
   g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(W / 2 + 4 * s, y + 2, half * 1.05, Math.max(2, 6 * s), 0, 0, 6.3); g.fill();
   g.lineCap = "round"; g.strokeStyle = "#3A1A08"; g.lineWidth = t + 2.5; g.beginPath(); g.moveTo(W / 2 - half, y); g.lineTo(W / 2 - half, y - h); g.moveTo(W / 2 + half, y); g.lineTo(W / 2 + half, y - h); g.stroke();
   g.strokeStyle = "#FFF8E1"; g.lineWidth = t; g.stroke();
@@ -252,14 +254,33 @@ function hurdleAt(d, alpha) {
   g.fillStyle = "#3A1A08"; g.fillRect(W / 2 - half - 1.5, by - 1.5, half * 2 + 3, bh + 3);
   g.fillStyle = "#E4572E"; g.fillRect(W / 2 - half, by, half * 2, bh); g.fillStyle = "#FFF8E1"; for (let i = 0; i < 6; i++) g.fillRect(W / 2 - half + (i * 2 + 0.5) * half / 6, by, half / 6, bh);
   g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(W / 2 - half, by, half * 2, bh * .25);
-  g.globalAlpha = 1;
+  g.restore();
 }
-function runner(x, y, S, who, air, hurt, phase) {          // the player's animal seen from behind, its number on its back; S is its height in pixels
+/* The others run in the lanes beside yours. How far ahead or behind they are is the difference in points, so the order you see is the order on the board.
+   In a room they are the other players; alone, or when passing the phone, they are pacers who run at exactly the bronze, silver and gold pace. */
+const LANE = .82, riv = ArcadeClient.rivals(["score"]);
+function besideMe() {
+  if (!run) return []; const mine = Sim.score(run), out = [];
+  if (rivals.live) { for (const r of riv.runners) { if (r.seat === rivals.me || r.dnf) continue; const p = riv.at(r.seat, run.f); if (p) out.push({ seat: r.seat, gap: p.score - mine }); } }
+  else { const cuts = RaceMedals[run.max / Sim.FPS], k = Math.max(0, Math.min(1, (run.f - 60) / (run.max - 60))); if (cuts) [0, 1, 2].forEach(i => out.push({ seat: slot + 1 + i, medal: i + 1, gap: cuts[i] * k - mine })); }
+  out.forEach((o, i) => { o.side = i % 2 ? 1 : -1; o.row = i >> 1; }); return out;
+}
+function drawBeside(list, front) {                                                        // front: those behind you are nearer the camera, so they are drawn after you
+  const f = run.f; let k = Math.max(0, run.next - 1); while (k > 0 && !course.hurdle[k]) k--; const since = f - (course.beats[k] - 10), air0 = course.hurdle[k] && since >= 0 && since < 24 ? 4 * (since / 24) * (1 - since / 24) : 0;
+  for (const o of list.slice().sort((a, b) => b.gap - a.gap)) {
+    if ((o.gap < 0) !== front) continue; const d = o.gap >= 0 ? Math.min(2.4, o.gap / 26) : -.085 * Math.min(1, -o.gap / 8), a = o.gap >= 0 ? Math.min(1, (2.6 - d) * 1.2) : Math.max(0, 1 - Math.max(0, -o.gap - 12) / 14); if (a <= 0) continue;
+    const y = yAt(d), s = 1 / Z(d), S = H * .25 * s, x = Math.max(S * .3, Math.min(W - S * .3, W / 2 + o.side * halfAtY(y) * (LANE + (o.row - .3) * .1))); g.save(); g.globalAlpha = a * (o.medal ? .6 : .72);
+    runner(x, y + 4, S, o.medal ? Object.assign({}, PGCrew.at(slot), { color: ["#C57F45", "#B9C6D2", "#F0BE34"][o.medal - 1] }) : PGCrew.at(o.seat), reduced ? 0 : air0 * S * .5, 0, reduced ? .25 : (run.f * .035 + o.seat * .3) % 1, o.medal ? 4 - o.medal : o.seat + 1, o.medal);
+    if (S > 34) { g.globalAlpha = a; const txt = o.medal ? ["Bronze", "Silver", "Gold"][o.medal - 1] : rivals.names[o.seat] || ""; g.font = "800 12px Mulish, sans-serif"; g.textAlign = "center"; g.lineWidth = 3.5; g.lineJoin = "round"; g.strokeStyle = "rgba(40,20,5,.8)"; const tx = Math.max(26, Math.min(W - 26, x)), ty = y - S * 1.04 - air0 * S * .5; g.strokeText(txt, tx, ty); g.fillStyle = "#FFF8E1"; g.fillText(txt, tx, ty); }
+    g.restore();
+  }
+}
+function runner(x, y, S, who, air, hurt, phase, num, medal) {          // the player's animal seen from behind, its number on its back; S is its height in pixels
   g.save(); g.translate(x, y - air); if (hurt) g.rotate(hurt * 0.25);
   g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(0, air + 1, S * 0.3, S * 0.06, 0, 0, 6.3); g.fill();
   const k = S / 172; PGCrew.figure(g, who, 0, 0, S, { behind: true, pose: air > 1 ? "jump" : "run", phase });
-  g.fillStyle = "#FFF8E1"; roundRect(-15 * k, -62 * k, 30 * k, 27 * k, 5 * k); g.fill(); g.lineWidth = Math.max(1.5, 2.5 * k); g.strokeStyle = "rgba(0,0,0,.45)"; g.stroke();
-  g.fillStyle = "#222"; g.font = "800 " + Math.round(23 * k) + "px Mulish, sans-serif"; g.textAlign = "center"; g.fillText(String(slot + 1), 0, -40 * k);
+  g.fillStyle = medal ? ["#E2A06A", "#E6EDF4", "#FFD75E"][medal - 1] : "#FFF8E1"; roundRect(-15 * k, -62 * k, 30 * k, 27 * k, 5 * k); g.fill(); g.lineWidth = Math.max(1.5, 2.5 * k); g.strokeStyle = "rgba(0,0,0,.45)"; g.stroke();
+  g.fillStyle = "#222"; g.font = "800 " + Math.round(23 * k) + "px Mulish, sans-serif"; g.textAlign = "center"; g.fillText(String(num || slot + 1), 0, -40 * k);
   g.restore();
 }
 function draw(now) {
@@ -306,7 +327,7 @@ function draw(now) {
   }
   band.fans(g, W, dd, bob, yAt, Z, halfAtY, H); band.draw(g, W, HOR, H, pn0, bob);
   // the drum: a chalk line for every beat, a hurdle on the hurdle beats, all running toward the runner's feet
-  const lo = Math.max(0, run.next - 2);
+  const lo = Math.max(0, run.next - 2), beside = besideMe(), sides = [...new Set(beside.map(o => o.side))]; look.others = beside.length;
   for (let k = Math.min(course.beats.length - 1, run.next + 12); k >= lo; k--) {
     const d = (course.beats[k] - f) / LOOK; if (d > 1.15 || d < -0.32) continue;
     const y = yAt(Math.max(d, -0.3)), half = halfAtY(y), a = d < 0 ? Math.max(0, 1 + d * 3) : 1, taken = k < run.next;
@@ -315,6 +336,7 @@ function draw(now) {
     if (inWin) { g.strokeStyle = hk ? "rgba(242,193,78,.45)" : "rgba(255,248,225,.45)"; g.lineWidth = lw * 3.2; g.lineCap = "round"; g.beginPath(); g.moveTo(W / 2 - half, y); g.lineTo(W / 2 + half, y); g.stroke(); }
     g.strokeStyle = "rgba(58,26,8,.45)"; g.lineWidth = lw + 2; g.lineCap = "butt"; g.beginPath(); g.moveTo(W / 2 - half, y + 1); g.lineTo(W / 2 + half, y + 1); g.stroke();
     g.strokeStyle = hk ? "#F2C14E" : "#FFF8E1"; g.lineWidth = lw; g.beginPath(); g.moveTo(W / 2 - half, y); g.lineTo(W / 2 + half, y); g.stroke(); g.globalAlpha = 1;
+    if (course.hurdle[k]) for (const sd of sides) hurdleAt(Math.max(d, -0.3), a * (taken ? .4 : 1), sd);
     if (course.hurdle[k] && !(taken && d < -0.05 && run.jump >= course.beats[k] - 10)) hurdleAt(Math.max(d, -0.3), a);     // a cleared hurdle is under the jumping runner, so it is not drawn behind them
   }
   // the target bar at the runner's feet
@@ -324,9 +346,11 @@ function draw(now) {
       g.strokeStyle = "rgba(" + col + ",.35)"; g.lineWidth = 2; g.beginPath(); g.ellipse(W / 2, GND, halfAtY(GND) * .42, halfAtY(GND) * .42 * .22, 0, 0, 6.3); g.stroke(); }
     if (flash > .5) { g.fillStyle = "rgba(255,248,225," + ((flash - .5) * .7).toFixed(3) + ")"; g.beginPath(); g.ellipse(W / 2, GND, halfAtY(GND) * .5, halfAtY(GND) * .11, 0, 0, 6.3); g.fill(); } }
   const gh = halfAtY(GND); g.fillStyle = "rgba(242,193,78," + (0.4 + flash * 0.45) + ")"; g.fillRect(W / 2 - gh, GND - 5, gh * 2, 10); g.strokeStyle = "#F2C14E"; g.lineWidth = 3; g.strokeRect(W / 2 - gh, GND - 5, gh * 2, 10); flash = Math.max(0, flash - 0.12);
+  drawBeside(beside, false);
   // the runner
   const since = f - run.jump, air = since >= 0 && since < 24 ? 4 * (since / 24) * (1 - since / 24) * H * 0.16 : 0, hurt = f - run.clipF < 30 && !reduced ? ((f - run.clipF) % 8 < 4 ? 1 : -1) : 0;
   runner(W / 2, GND + 6, H * 0.29, PGCrew.at(slot), air, hurt, reduced ? .25 : run.dist * .42 % 1);
+  drawBeside(beside, true);
   // the finish tape: it comes toward the runner in the last second, and breaks at the end
   { const left = run.max - f, pnow = performance.now(); if (run.end && !look.endT) { look.endT = pnow; sfx.ribbon(); band.finale(); } if (!run.end) look.endT = 0;
     if (left < LOOK && !run.end) { const d = left / LOOK, y = yAt(d), hh = halfAtY(y); g.strokeStyle = "#E4572E"; g.lineWidth = Math.max(2, 6 / Z(d)); g.beginPath(); g.moveTo(W / 2 - hh * 1.1, y - H * .12 / Z(d)); g.lineTo(W / 2 + hh * 1.1, y - H * .12 / Z(d)); g.stroke(); }
@@ -370,7 +394,7 @@ function renderStrip() {
   const el = $("#strip"), rs = (rivals.runners || []).map(r => Object.assign({}, r)); if (!rs.length) { el.hidden = true; return; } el.hidden = false;
   if (run && rivals.me != null && rs[rivals.me]) rs[rivals.me].score = Sim.score(run);
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === rivals.me ? " me" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(rivals.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.className = rs.length > 3 ? "many" : ""; el.innerHTML = order.map((i, k) => `<span class="pill${i === rivals.me ? " me" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${rs.length < 5 && (rs.length < 4 || i === rivals.me) ? esc(rivals.names[i] || "") + " " : ""}${rs[i].score}</span>`).join("");
   if (rs.length > 1 && rivals.me != null) $("#hPos").innerHTML = "<b>" + ord(order.indexOf(rivals.me) + 1) + "</b> of " + rs.length + " &nbsp;";
 }
 
@@ -394,10 +418,18 @@ $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); 
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
   lp.len = +$("#selLen").value; store.set("len", lp.len);
-  const names = lp.names.slice(); lp.n = names.length;
-  local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
+  if (lp.names.length === 1) solo.start({ seed: Math.floor(Math.random() * 4294967296) }); else { solo.on(false); newRace(lp.names.slice(), lp.len); saveLocal(0); gate(); }
+});
+function newRace(names, length, seed) {
+  lp.n = names.length; local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length }, seed });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
-  turn = 0; saveLocal(0); gate();
+  turn = 0;
+}
+/* one player: medals, the run of the day and an instant restart (ArcadeSolo in platform/arcade-client.js). Nothing here is saved for later except the best scores. */
+const solo = roomMode ? null : ArcadeSolo.create({
+  id: "pennant", medals: RaceMedals, dayKey: "60", gap: n => n + (n === 1 ? " point" : " points"), fresh: "New hurdles",
+  run(c) { clearSave(); newRace(lp.names.slice(0, 1), c.daily ? 60 : lp.len, c.seed); if (c.quick) go(true); else gate(); },
+  done() { setupUi(); show("setup"); }
 });
 const SAVE = "pennant.v1.save";
 function saveLocal(t) { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), turn: t })); } catch (e) {} }
@@ -406,7 +438,7 @@ function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} 
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
-    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2) { clearSave(); return false; }
+    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2 || g2.names.length < 2) { clearSave(); return false; }
     local = g2; lp.n = local.names.length; turn = Math.min(d.turn | 0, lp.n - 1);
     if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
   } catch (e) { clearSave(); return false; }
@@ -416,20 +448,21 @@ function gate() {
   $("#gateWho").textContent = local.names[turn]; $("#gateArt").innerHTML = PGCrew.figureSvg(PGCrew.at(turn), { size: 150, pose: "run", phase: .2, mood: "cheer" }); $("#gateInfo").textContent = (lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". " : "A solo run: beat your own best. ") + "Same drum and hurdles for everyone. Tap when the lines reach your feet.";
   show("gate"); $("#btnGo").focus();
 }
-$("#btnGo").addEventListener("click", () => {
+$("#btnGo").addEventListener("click", () => go(false));
+function go(quick) {                                                            // quick: no countdown, the run starts in a third of a second
   const v = local.view(0); rivals.live = false; rivals.runners = null; rivals.me = null;
   show("play"); resize(); lastHud = ""; hud();
-  runOrigin = runClock() + 3000; countdownTo = runOrigin; startRun(courseOfView(v), v.frames, runOrigin, null, turn, (r, log) => finishLocal(r, log));
-});
+  runOrigin = runClock() + (quick ? 350 : 3000); countdownTo = quick ? null : runOrigin; showCount(null); solo.on(solo.active); solo.begin(); startRun(courseOfView(v), v.frames, runOrigin, null, turn, (r, log) => finishLocal(r, log));
+}
 function finishLocal(r, log) {
-  countdownTo = null;
+  countdownTo = null; const mine = run;
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + ": time!";
   $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = me.dist + " m, " + me.perfect + " perfect, " + me.good + " good, " + me.miss + " missed" + (me.clip ? ", " + me.clip + (me.clip === 1 ? " hurdle clipped" : " hurdles clipped") : "");
-  saveLocal(turn + 1);
+  if (!solo.active) saveLocal(turn + 1); solo.finish(me.score, String(v.frames / Sim.FPS));
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
-  setTimeout(() => { if (screenId === "play") show("between"); }, 700);
+  setTimeout(() => { if (screenId === "play" && run === mine) show("between"); }, 700);
 }
 $("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null), false); turn++; gate(); });
 function showResults(v, isRoom) {
@@ -454,7 +487,7 @@ function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
   $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? "done" : "running")}</span></li>`).join("");
 }
-function takeRunners(rs) { rivals.runners = rs; rivals.v = (rivals.v || 0) + 1; }           // everyone's last verified score, for the standings pills
+function takeRunners(rs) { riv.take(rs); rivals.runners = rs; rivals.v = (rivals.v || 0) + 1; }           // everyone's last verified score, for the standings pills
 function onRoomSnap(snap) {
   const v = snap.view; if (!v) return;
   rivals.names = v.names; rivals.me = v.me;
@@ -479,7 +512,7 @@ async function beginRace(snap) {
   let origin = ac.localTime(startAt), resume = null;
   if (v.mine && v.mine.f > 0) { resume = v.mine; origin = now - v.mine.f * FRAME_MS + 400; ac.resume(v.mine.f); }       // a reloaded phone carries on from where the server verified it
   else if (now > origin + 1500) origin = now + 1500;                                                                       // a late phone gets its own short countdown and a shorter run
-  rivals.live = true; rivals.me = v.me; rivals.names = v.names; takeRunners(v.runners);
+  rivals.live = true; riv.clear(); rivals.me = v.me; rivals.names = v.names; takeRunners(v.runners);
   show("play"); resize(); lastHud = ""; countdownTo = origin;
   ac.start(snap.arcade && snap.arcade.tickMs);
   startRun(c, v.frames, origin, resume, v.me, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
@@ -497,7 +530,7 @@ if (roomMode && window.RoomShell && GameEngine.id === "pennant") {
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); solo.mount({ name: "Run of the day" }); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
 $("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 if (roomMode) $("#waitTitle").textContent = "Joining the room";

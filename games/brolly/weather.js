@@ -1,32 +1,31 @@
 /* Brolly Dash: the world behind the game. The roofs scroll past in three layers, and the weather goes from drizzle to storm (with gusts) to a rainbow.
    Which weather it is and when a gust blows come from sim.js (weatherAt, windAt, warnAt); this file only draws them. Uses the page's globals. */
 "use strict";
-const PACE = 78;                                             // pixels a second the near roof moves
 const SKY = [[[86, 124, 152], [138, 170, 190], [190, 208, 214]], [[24, 34, 58], [52, 70, 98], [96, 112, 134]], [[86, 170, 220], [168, 214, 236], [255, 226, 178]]];      // top, middle, bottom for drizzle, storm, rainbow
 const world = { layers: null, key: "", bolt: -1e9, boltN: -1, boltSeed: 0, gustSnd: 0 };
 const mixc = (a, b, k) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",") + ")";
 /* paint one long strip per layer once; they repeat for ever */
 function layersOf() {
-  const dpr = Math.min(2, devicePixelRatio || 1), key = W + "x" + H + "@" + dpr + ":" + LEDGE; if (key === world.key) return world.layers; world.key = key;
-  const R = KIT.seeded(5), ly = H - LEDGE + 8, make = (w, h, y, paint) => { const c = document.createElement("canvas"); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const b = c.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); b.translate(0, -y); paint(b, w); return { c, w, h, y }; };
+  const dpr = Math.min(2, devicePixelRatio || 1), key = W + "x" + H + "@" + dpr + ":" + LEDGE + ":" + Math.round(CW); if (key === world.key) return world.layers; world.key = key;
+  const R = KIT.seeded(5), ly = H - LEDGE + FOOT - 12, make = (w, h, y, paint) => { const c = document.createElement("canvas"); c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const b = c.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); b.translate(0, -y); paint(b, w); return { c, w, h, y }; };
   const far = make(720, 260, ly - 230, (b, w) => { let x = 0; while (x < w) { const q = Math.min(w - x, 34 + R() * 44), h = 60 + R() * 110; b.fillStyle = "#7F9BB3"; b.fillRect(x, ly - h, q + 1, h + 40); const k = R(); if (k < .4) { b.beginPath(); b.moveTo(x, ly - h); b.lineTo(x + q / 2, ly - h - 18 - R() * 14); b.lineTo(x + q, ly - h); b.fill(); } else if (k < .55) { b.beginPath(); b.arc(x + q / 2, ly - h, q * .36, Math.PI, 0); b.fill(); b.fillRect(x + q / 2 - 1, ly - h - q * .36 - 14, 2, 14); } else b.fillRect(x + q * .6, ly - h - 12, 6, 12); x += q; } });
   const mid = make(980, 230, ly - 200, (b, w) => { let x = 6; const cols = ["#4C6A88", "#5B6086", "#4B7484", "#6A5F7E"]; let i = 0; while (x < w - 50) { const q = Math.min(w - x - 4, 62 + R() * 60), h = 50 + R() * 84; b.fillStyle = cols[i++ % 4]; b.fillRect(x, ly - h, q, h + 34); b.fillStyle = "#2F4763"; b.beginPath(); b.moveTo(x - 5, ly - h); b.lineTo(x + q * .25, ly - h - 24); b.lineTo(x + q * .75, ly - h - 24); b.lineTo(x + q + 5, ly - h); b.fill();
     for (let wy = ly - h + 12; wy < ly - 8; wy += 20) for (let wx = x + 9; wx < x + q - 12; wx += 18) { const lit = R() < .5; b.fillStyle = lit ? "#FFD58A" : "#2C4159"; b.fillRect(wx, wy, 9, 12); if (lit) { b.fillStyle = "rgba(255,213,138,.2)"; b.fillRect(wx - 3, wy - 3, 15, 18); b.fillStyle = "rgba(90,60,20,.5)"; b.fillRect(wx + 4, wy, 1, 12); } }
     if (R() < .6) { const cx = x + q * .7; b.fillStyle = "#5A3A34"; b.fillRect(cx, ly - h - 34, 11, 22); b.fillStyle = "#3f2925"; b.fillRect(cx - 2, ly - h - 37, 15, 4); } x += q + 6 + R() * 16; } });
-  /* the roof you run on: four houses, each with its own tiles, and something different on each */
-  const HOUSES = [["#E07454", "#A9452F"], ["#6E8FB0", "#3F5F82"], ["#7FAE84", "#4A7A58"], ["#D9A24E", "#A5702A"]], hw = 330;
-  const near = make(hw * 4, LEDGE + 110, ly - 100, (b, w) => {
-    HOUSES.forEach(([c1, c2], q) => { const x0 = q * hw;
-      b.fillStyle = "#7A8C9C"; b.fillRect(x0, ly + 12, hw, 9); b.fillStyle = "#C2D0DB"; b.fillRect(x0, ly + 12, hw, 2.5); b.fillStyle = "rgba(0,0,0,.25)"; b.fillRect(x0, ly + 21, hw, 2); for (let gx = 30; gx < hw; gx += 110) { b.fillStyle = "#6A7C8C"; b.fillRect(x0 + gx, ly + 10, 4, 14); }
-      b.save(); b.beginPath(); b.rect(x0, ly + 23, hw, H); b.clip(); b.fillStyle = c2; b.fillRect(x0, ly + 23, hw, H); for (let row = 0; ly + 23 + row * 13 < H + 10; row++) { const y = ly + 23 + row * 13; for (let tx = (row % 2) * -11; tx < hw; tx += 22) { const tg = b.createLinearGradient(0, y, 0, y + 13); tg.addColorStop(0, c1); tg.addColorStop(1, c2); b.fillStyle = tg; b.beginPath(); b.moveTo(x0 + tx, y); b.lineTo(x0 + tx + 22, y); b.lineTo(x0 + tx + 22, y + 8); b.quadraticCurveTo(x0 + tx + 11, y + 15, x0 + tx, y + 8); b.closePath(); b.fill(); b.strokeStyle = "rgba(20,20,30,.28)"; b.lineWidth = 1; b.stroke(); } } b.restore();
-      b.fillStyle = "#33475E"; b.fillRect(x0 + hw - 5, ly + 12, 10, H); b.fillStyle = "rgba(255,255,255,.25)"; b.fillRect(x0 + hw - 5, ly + 12, 2, H);
-      const y = ly + 12;
+  /* the roof you run on: four kinds of house, each with its own tiles; one roof of the course (sim.js: course.roofs) is a piece of one of these, cut to its width.
+     What stands on it (chimney, dormer, washing line, water tank) is a picture of its own, so that a roof with an attic window can do without. */
+  const HOUSES = [["#E07454", "#A9452F"], ["#6E8FB0", "#3F5F82"], ["#7FAE84", "#4A7A58"], ["#D9A24E", "#A5702A"]], hw = 330, wide = Math.ceil(CW * 6), deep = LEDGE + Math.ceil(1.6 * SY) + 20;
+  const roofs = HOUSES.map(([c1, c2]) => make(wide, deep, ly, b => {
+    b.fillStyle = "#7A8C9C"; b.fillRect(0, ly + 12, wide, 9); b.fillStyle = "#C2D0DB"; b.fillRect(0, ly + 12, wide, 2.5); b.fillStyle = "rgba(0,0,0,.25)"; b.fillRect(0, ly + 21, wide, 2); for (let gx = 30; gx < wide; gx += 110) { b.fillStyle = "#6A7C8C"; b.fillRect(gx, ly + 10, 4, 14); }
+    b.fillStyle = c2; b.fillRect(0, ly + 23, wide, deep); for (let row = 0; row * 16 < deep; row++) { const y = ly + 23 + row * 16; for (let tx = (row % 2) * -14; tx < wide; tx += 28) { const tg = b.createLinearGradient(0, y, 0, y + 16); tg.addColorStop(0, c1); tg.addColorStop(1, c2); b.fillStyle = tg; b.beginPath(); b.moveTo(tx, y); b.lineTo(tx + 28, y); b.lineTo(tx + 28, y + 10); b.quadraticCurveTo(tx + 14, y + 19, tx, y + 10); b.closePath(); b.fill(); b.strokeStyle = "rgba(20,20,30,.28)"; b.lineWidth = 1; b.stroke(); } }
+  }));
+  const tops = HOUSES.map((_, q) => make(hw, 120, ly - 106, b => { const x0 = 0, y = ly + 12;
       if (q === 0) { const cx = x0 + 120; b.fillStyle = "#8E3B28"; b.fillRect(cx, y - 62, 36, 62); b.strokeStyle = "rgba(255,200,170,.3)"; b.lineWidth = 1; for (let yy = y - 54; yy < y; yy += 8) { b.beginPath(); b.moveTo(cx, yy); b.lineTo(cx + 36, yy); b.stroke(); } b.fillStyle = "#6E2C1D"; b.fillRect(cx - 4, y - 69, 44, 9); for (const px2 of [6, 21]) { b.fillStyle = "#C97A52"; b.fillRect(cx + px2, y - 81, 10, 13); } }
       if (q === 1) { const cx = x0 + 180; b.fillStyle = "#E8EEF3"; b.beginPath(); b.moveTo(cx - 36, y); b.lineTo(cx - 36, y - 38); b.lineTo(cx, y - 66); b.lineTo(cx + 36, y - 38); b.lineTo(cx + 36, y); b.fill(); b.fillStyle = "#3F5F82"; b.beginPath(); b.moveTo(cx - 46, y - 34); b.lineTo(cx, y - 74); b.lineTo(cx + 46, y - 34); b.lineTo(cx + 38, y - 30); b.lineTo(cx, y - 62); b.lineTo(cx - 38, y - 30); b.fill(); b.fillStyle = "#FFD58A"; b.fillRect(cx - 15, y - 34, 30, 28); b.strokeStyle = "#3F5F82"; b.lineWidth = 3; b.strokeRect(cx - 15, y - 34, 30, 28); b.beginPath(); b.moveTo(cx, y - 34); b.lineTo(cx, y - 6); b.moveTo(cx - 15, y - 20); b.lineTo(cx + 15, y - 20); b.stroke(); b.fillStyle = "#24384F"; b.beginPath(); b.ellipse(cx - 5, y - 10, 5, 6, 0, 0, 7); b.arc(cx - 5, y - 18, 4, 0, 7); b.fill(); b.beginPath(); b.moveTo(cx - 9, y - 20); b.lineTo(cx - 8, y - 26); b.lineTo(cx - 5, y - 21); b.lineTo(cx - 2, y - 26); b.lineTo(cx - 1, y - 20); b.fill(); }
       if (q === 2) { b.strokeStyle = "#D7E0E8"; b.lineWidth = 1.5; b.fillStyle = "#6A5038"; b.fillRect(x0 + 60, y - 70, 5, 70); b.fillRect(x0 + 260, y - 70, 5, 70); b.beginPath(); b.moveTo(x0 + 62, y - 66); b.quadraticCurveTo(x0 + 162, y - 52, x0 + 262, y - 66); b.stroke(); [["#E76F51", 88], ["#F2C14E", 124], ["#F4F7FA", 160], ["#7FC4B8", 200]].forEach(([c, dx], i) => { const cy = y - 58 + (i === 1 || i === 2 ? 3 : 0); b.fillStyle = c; if (i % 2) b.fillRect(x0 + dx, cy, 22, 30); else { b.beginPath(); b.moveTo(x0 + dx, cy); b.lineTo(x0 + dx + 28, cy); b.lineTo(x0 + dx + 34, cy + 10); b.lineTo(x0 + dx + 26, cy + 12); b.lineTo(x0 + dx + 26, cy + 32); b.lineTo(x0 + dx + 3, cy + 32); b.lineTo(x0 + dx + 3, cy + 12); b.lineTo(x0 + dx - 6, cy + 10); b.fill(); } }); }
       if (q === 3) { const cx = x0 + 190; b.strokeStyle = "#5A4630"; b.lineWidth = 5; for (const dx of [-24, 24]) { b.beginPath(); b.moveTo(cx + dx, y); b.lineTo(cx + dx * .8, y - 34); b.stroke(); } b.fillStyle = "#9A6B3E"; b.fillRect(cx - 30, y - 78, 60, 46); b.strokeStyle = "rgba(50,30,10,.5)"; b.lineWidth = 1.5; for (let i = 1; i < 5; i++) { b.beginPath(); b.moveTo(cx - 30 + i * 12, y - 78); b.lineTo(cx - 30 + i * 12, y - 32); b.stroke(); } b.fillStyle = "#4A5D70"; for (const yy of [-70, -44]) b.fillRect(cx - 32, y + yy, 64, 4); b.beginPath(); b.moveTo(cx - 36, y - 78); b.lineTo(cx, y - 98); b.lineTo(cx + 36, y - 78); b.fill(); }
-    }); });
-  return (world.layers = { far, mid, near });
+  }));
+  return (world.layers = { far, mid, roofs, tops });
 }
 function scrollLayer(l, off, al) { let x = -(((off % l.w) + l.w) % l.w); g.globalAlpha = al == null ? 1 : al; for (; x < W; x += l.w) g.drawImage(l.c, x, l.y, l.w, l.h); g.globalAlpha = 1; }
 /* how much of each weather there is right now: the change from one to the next takes about a second and a half */
@@ -71,11 +70,39 @@ function drawKitten(x, y, r, t) {
   g.fillStyle = "#F2B25A"; g.lineWidth = 2; g.beginPath(); g.ellipse(0, r * .55, r * .5, r * .62, 0, 0, 7); g.fill(); g.stroke(); g.strokeStyle = "#F2B25A"; g.lineWidth = 5; g.lineCap = "round"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * r * .35, r * .3); g.lineTo(s * r * .14, -r * .5); g.stroke(); } g.beginPath(); g.moveTo(r * .3, r); g.quadraticCurveTo(r * .95, r * 1.1 + sw * 30, r * .85, r * .55); g.stroke();
   g.fillStyle = "#F2B25A"; g.strokeStyle = "#3B1E12"; g.lineWidth = 2; g.beginPath(); g.moveTo(-r * .62, -r * .2); g.lineTo(-r * .55, -r * .82); g.lineTo(-r * .12, -r * .52); g.lineTo(r * .12, -r * .52); g.lineTo(r * .55, -r * .82); g.lineTo(r * .62, -r * .2); g.quadraticCurveTo(r * .6, r * .32, 0, r * .34); g.quadraticCurveTo(-r * .6, r * .32, -r * .62, -r * .2); g.fill(); g.stroke(); g.fillStyle = "#3B1E12"; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * .26, -r * .14, r * .1, 0, 7); g.fill(); } g.fillStyle = "#E7705F"; g.beginPath(); g.arc(0, r * .04, r * .07, 0, 7); g.fill(); g.lineWidth = 1.2; g.beginPath(); g.arc(-r * .09, r * .1, r * .09, 0, 3.1); g.arc(r * .09, r * .1, r * .09, 0, 3.1); g.stroke(); g.restore();
 }
+/* the roofs of the course, each at its own height. They roll by exactly as sim.js says, because the runner stands on them. */
+const roofY = x => H - LEDGE + FOOT - Sim.roofAt(course, x + run.f * Sim.ROLL, run.ri) * SY;                 // where the top of the roof is (pixels) under column x
+function drawRoofs(L, m, t) {
+  const at = run.f * Sim.ROLL + camX, end = at + W / CW, list = course.roofs || [{ a: -9, b: 1e9, h: 0 }];
+  const each = fn => { for (let i = Math.max(0, (run.ri || 0) - 1); i < list.length && list[i].a < end + 2; i++) { const s = list[i], n = Math.max(1, Math.ceil((s.b - s.a) / 6)), w = (s.b - s.a) / n; if (s.b > at - 5) for (let k = 0; k < Math.min(n, 3); k++) fn(s, s.a + k * w, w, (i * 7 + k * 3) % 4, k === n - 1, k === 0); } };
+  const up = s => -s.h * SY;
+  each((s, a, w, q) => { if ((course.loot || []).some(l => l.x > a && l.x < a + w)) return; const o = L.tops[q]; if (w * CW < o.w * .8) return; g.drawImage(o.c, (a - at) * CW + (w * CW - o.w) / 2, o.y + up(s), o.w, o.h); });
+  (course.loot || []).forEach((l, i) => { if (l.x > at - 1.5 && l.x < end + 1.5) attic((l.x - at) * CW, roofY(l.x - run.f * Sim.ROLL), l, i, t); });
+  each((s, a, w, q, last, first) => {
+    const x = (a - at) * CW, pw = w * CW, r = L.roofs[q], y = r.y + up(s) + 12, sw = Math.min(r.c.width, r.c.width * pw / r.w); g.drawImage(r.c, 0, 0, sw, r.c.height, x, y - 12, pw + .5, r.h);
+    if (m.storm > 0) { g.fillStyle = "rgba(20,30,56," + (.26 * m.storm).toFixed(3) + ")"; g.fillRect(x, y, pw + .5, H - y + 8); }
+    g.fillStyle = "#33475E"; if (first) g.fillRect(x, y, 6, H); if (last) g.fillRect(x + pw - 6, y, 6, H); g.fillStyle = "rgba(255,255,255,.25)"; if (first) g.fillRect(x, y, 2, H);
+  });
+}
+/* an attic window with a neighbour's cat in it: dark and shut, then light behind the shutters, then open with a basket of coins held out until it is emptied or the time is up */
+function attic(x, y, l, i, t) {
+  const S = CW / 74, i0 = run.li || 0, mine = i < i0 || (i === i0 && !!run.got), f = run.f, soon = f > l.a - 70 && f < l.a, open = f >= l.a && f < l.b && !mine, k = open ? Math.min(1, (f - l.a) / 8, (l.b - f) / 8) : 0, still = KIT.reduced();
+  g.save(); g.translate(x, y + 2); g.scale(S, S); g.lineJoin = "round";
+  if (open || soon) { const gl = g.createRadialGradient(0, -62, 4, 0, -62, 92); gl.addColorStop(0, "rgba(255,214,120," + (open ? .75 : still ? .3 : .22 + .14 * Math.sin(t * 16)).toFixed(3) + ")"); gl.addColorStop(1, "rgba(255,214,120,0)"); g.fillStyle = gl; g.fillRect(-95, -155, 190, 156); }
+  g.fillStyle = "#E8EEF3"; g.strokeStyle = "#22364E"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-42, 0); g.lineTo(-42, -86); g.lineTo(0, -118); g.lineTo(42, -86); g.lineTo(42, 0); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#8E3B28"; g.beginPath(); g.moveTo(-54, -80); g.lineTo(0, -128); g.lineTo(54, -80); g.lineTo(46, -73); g.lineTo(0, -112); g.lineTo(-46, -73); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = open ? "#FFDf94" : soon ? "#C99A4C" : "#2C4159"; g.fillRect(-24, -90 + 6, 48, 50); g.strokeRect(-24, -84, 48, 50);
+  if (open) { const bob = still ? 0 : Math.sin(t * 7) * 1.5; g.fillStyle = "#3B2A4A"; g.beginPath(); g.moveTo(-13, -34); g.quadraticCurveTo(-16, -52, -10, -56); g.lineTo(-12, -72 + bob); g.lineTo(-4, -66 + bob); g.lineTo(4, -66 + bob); g.lineTo(12, -72 + bob); g.lineTo(10, -56); g.quadraticCurveTo(16, -52, 13, -34); g.fill(); g.fillStyle = "#FFE27A"; for (const s of [-4.5, 4.5]) { g.beginPath(); g.arc(s, -60 + bob, 2.1, 0, 7); g.fill(); } }
+  for (const s of [-1, 1]) { g.save(); g.translate(s * 24, 0); const w = open ? 24 * (1 - 1.75 * k) : 24; g.fillStyle = "#3F7A6B"; g.beginPath(); g.rect(Math.min(0, -s * w), -84, Math.abs(w), 50); g.fill(); g.stroke(); g.strokeStyle = "rgba(10,30,30,.5)"; g.lineWidth = 1.5; for (let q = -76; q < -38; q += 8) { g.beginPath(); g.moveTo(0, q); g.lineTo(-s * w, q); g.stroke(); } g.restore(); }
+  g.fillStyle = "#C2D0DB"; g.fillRect(-31, -34, 62, 6); g.strokeRect(-31, -34, 62, 6);
+  if (open) { g.fillStyle = "#A8743A"; g.beginPath(); g.moveTo(-21, -34); g.lineTo(21, -34); g.lineTo(15, -14); g.lineTo(-15, -14); g.closePath(); g.fill(); g.stroke(); for (const [cx, cy] of [[-10, -39], [10, -39], [0, -44]]) drawCoin(cx, cy, 10, 1); g.strokeStyle = "#1D7A4F"; }
+  g.restore();
+}
 function drawWeather(now) {
-  const t = now / 1000, still = KIT.reduced(), m = weatherMix(), L = layersOf(), go = still ? 0 : (run.f / 60) * PACE * (1 + m.storm * .25);
+  const t = now / 1000, still = KIT.reduced(), m = weatherMix(), L = layersOf(), go = (still ? 0 : run.f * Sim.ROLL * CW) + camX * CW;
   const wind = Sim.windAt(course, run.f, run.len || run.max); skyOf(m); rainbow(m.bow, t); lightning(m, now); scrollLayer(L.far, go * .16, .8); if (m.storm > 0) { g.fillStyle = "rgba(24,34,60," + (.35 * m.storm).toFixed(3) + ")"; g.fillRect(-8, 0, W + 16, H); }
   scrollLayer(L.mid, go * .42); if (m.storm > 0) { g.fillStyle = "rgba(20,30,56," + (.3 * m.storm).toFixed(3) + ")"; g.fillRect(-8, 0, W + 16, H); } if (m.bow > 0) { g.fillStyle = "rgba(255,226,170," + (.12 * m.bow).toFixed(3) + ")"; g.fillRect(-8, 0, W + 16, H); }
-  clouds(m, t); scrollLayer(L.near, go); if (m.storm > 0) { g.fillStyle = "rgba(20,30,56," + (.22 * m.storm).toFixed(3) + ")"; g.fillRect(-8, H - LEDGE + 20, W + 16, LEDGE); }
-  if (!still && m.bow < .9) { const ly = H - LEDGE + 20; g.strokeStyle = "rgba(230,244,255,.6)"; g.lineWidth = 1.2; for (let i = 0; i < 12 + m.storm * 14; i++) { const q = (t * 2.6 + hash(i * 3)) % 1, s = Math.floor(t * 2.6 + hash(i * 3)), x = hash(i * 9 + s * 31) * W, y = ly + hash(i + s * 7) * (LEDGE - 24); g.globalAlpha = 1 - q; g.beginPath(); g.ellipse(x, y, 1 + q * 7, (1 + q * 7) * .3, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }          // drops landing on the tiles
+  clouds(m, t); drawRoofs(L, m, t);
+  if (!still && m.bow < .9) { g.strokeStyle = "rgba(230,244,255,.6)"; g.lineWidth = 1.2; for (let i = 0; i < 12 + m.storm * 14; i++) { const q = (t * 2.6 + hash(i * 3)) % 1, s = Math.floor(t * 2.6 + hash(i * 3)), x = hash(i * 9 + s * 31) * W, y = roofY(x / CW + camX) + hash(i + s * 7) * (LEDGE - FOOT); g.globalAlpha = 1 - q; g.beginPath(); g.ellipse(x, y, 1 + q * 7, (1 + q * 7) * .3, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }          // drops landing on the tiles
   rain(m, wind, t);
 }

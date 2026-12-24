@@ -45,8 +45,9 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 .lamp{display:inline-block;width:14px;height:18px;border-radius:7px 7px 5px 5px;background:var(--amber);box-shadow:0 0 8px var(--amber);margin-left:3px;vertical-align:-3px}.lamp.off{background:#32465c;box-shadow:none}
 #bar{height:6px;margin:0 12px;border-radius:3px;background:rgba(255,243,214,.12);overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--amber))}
 #strip{display:flex;gap:5px;flex-wrap:wrap;padding:6px 12px 0;min-height:30px}
+#strip.many{flex-wrap:nowrap;gap:4px;overflow:hidden}#strip.many .pill{flex:1 1 auto;justify-content:center;padding:2px 4px;gap:3px}#strip.many .pill b{display:none}   /* four or more: one line, in order, so the course keeps its height */
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;background:rgba(255,243,214,.08);font-size:12px;font-weight:700;border:1.5px solid transparent;white-space:nowrap}
-.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#10202f;font-size:12px}
+.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:inherit;opacity:.75;font-size:12px}
 .pill.me{border-color:var(--amber);background:rgba(255,184,77,.15)}.pill.dead{opacity:.55}
 #cv{flex:1 1 auto;min-height:0;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));touch-action:none}
@@ -189,6 +190,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
+<script src="./medals.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script src="./places.js"></script>
@@ -248,8 +250,8 @@ function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(St
 /* ---------------- drawing: a 2.5D cave with perspective lanes ---------------- */
 const cv = $("#cv"), g = cv.getContext("2d");
 let W = 390, H = 400, FOCAL = 300, HY = 120;
-const CAMH = 3, LANE_W = 1.15, PLAYER_D = 5.2;
-function resize() { const r = cv.getBoundingClientRect(); const dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); HY = H * 0.3; FOCAL = (H * 0.5) * PLAYER_D / CAMH; }
+const CAMH = 3.9, LANE_W = 1.15, PLAYER_D = 5.2;
+function resize() { const r = cv.getBoundingClientRect(); const dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); HY = H * 0.27; FOCAL = (H * 0.65) * PLAYER_D / CAMH;          /* the runner's feet are 92% of the way down, so the lanes ahead stay clear */ }
 addEventListener("resize", () => { if (screenId === "play") resize(); });
 const hash = n => { n = Math.imul(n ^ 61, 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const sx = (xw, d) => W / 2 + xw * FOCAL / d, sy = (yw, d) => HY + (CAMH - yw) * FOCAL / d;
@@ -270,9 +272,10 @@ function draw(now) {
   for (let i = i0; i < items.length && items[i].a < run.z + 75; i++) todo.push({ d: (items[i].a + items[i].b) / 2 - zc, it: items[i] });
   let p0 = run.pi; while (p0 > 0 && picks[p0 - 1].z > run.z - 6) p0--;
   for (let i = p0; i < picks.length && picks[i].z < run.z + 75; i++) { if (run.tk.indexOf(i) >= 0) continue; todo.push({ d: picks[i].z - zc, pk: picks[i], idx: i }); }
-  todo.push({ d: PLAYER_D, me: true });
+  todo.push({ d: PLAYER_D, me: true }); look.others = 0;
+  if (strip.live) for (const r of riv.runners) { if (r.seat === strip.me || r.out || r.dnf) continue; const p = riv.at(r.seat, run.f); if (p && !p.done && p.z - zc > 2.6 && p.z - zc < 48) { todo.push({ d: p.z - zc + .01 * r.seat, rival: p }); look.others++; } }
   todo.sort((a, b) => b.d - a.d);
-  for (const o of todo) { if (o.me) drawHero(t, PGCrew.at(strip.live && strip.me != null ? strip.me : turn)); else if (o.it) drawItem(o.it, zc, camX, t); else drawPick(o.pk, zc, camX, t, o.idx); }
+  for (const o of todo) { if (o.rival) drawRival(o.rival, o.d, camX, t); else if (o.me) drawHero(t, PGCrew.at(strip.live && strip.me != null ? strip.me : turn)); else if (o.it) drawItem(o.it, zc, camX, t); else drawPick(o.pk, zc, camX, t, o.idx); }
   // sparks
   fx = fx.filter(f => (f.t += 1) < 24);
   for (const f of fx) { const a = 1 - f.t / 24, ang = f.a * 1.6 + 0.4, d = PLAYER_D, bx = sx(laneX(dispLane) - camX, d), by = sy(0.9 + run.y, d); g.fillStyle = "rgba(255,210,122," + a + ")"; g.beginPath(); g.arc(bx + Math.cos(ang) * f.t * 2.2, by - f.t * 1.6 + Math.sin(ang) * 6, 3 * a + 1, 0, 6.3); g.fill(); }
@@ -376,12 +379,13 @@ addEventListener("keydown", e => {
 });
 
 /* ---------------- standings strip (room races) ---------------- */
+const riv = ArcadeClient.rivals(["z", "lane"]);                                  // where the others are, from their verified progress
 const strip = { live: false, runners: [], names: [], me: null };
 function renderStrip() {
   const el = $("#strip"); if (!strip.live) { el.hidden = true; return; } el.hidden = false;
   const rs = strip.runners.map(r => Object.assign({}, r)); if (run && strip.me != null && rs[strip.me]) { rs[strip.me].score = Sim.score(run); rs[strip.me].out = run.end === 2; }
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.className = rs.length > 3 ? "many" : ""; el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${rs.length < 5 && (rs.length < 4 || i === strip.me) ? esc(strip.names[i] || "") + " " : ""}${rs[i].score}</span>`).join("");
 }
 
 /* ---------------- pass the phone: runners take turns on the same cave ---------------- */
@@ -397,10 +401,18 @@ $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); 
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
   lp.len = +$("#selLen").value; store.set("len", lp.len);
-  const names = lp.names.slice(); lp.n = names.length;
-  local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
+  if (lp.names.length === 1) solo.start({ seed: Math.floor(Math.random() * 4294967296) }); else { solo.on(false); newRace(lp.names.slice(), lp.len); saveLocal(0); gate(); }
+});
+function newRace(names, length, seed) {
+  lp.n = names.length; local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length }, seed });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
-  course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate();
+  course = Sim.makeCourse(local.view(0).seed); turn = 0;
+}
+/* one player: medals, the run of the day and an instant restart (ArcadeSolo in platform/arcade-client.js). Nothing here is saved for later except the best scores. */
+const solo = roomMode ? null : ArcadeSolo.create({
+  id: "glowpath", medals: RaceMedals, dayKey: "60", gap: n => n + (n === 1 ? " point" : " points"), fresh: "New cave",
+  run(c) { clearSave(); newRace(lp.names.slice(0, 1), c.daily ? 60 : lp.len, c.seed); if (c.quick) go(true); else gate(); },
+  done() { setupUi(); show("setup"); }
 });
 const SAVE = "glowpath.v1.save";
 function saveLocal(t) { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), turn: t })); } catch (e) {} }
@@ -409,7 +421,7 @@ function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} 
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
-    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2) { clearSave(); return false; }
+    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2 || g2.names.length < 2) { clearSave(); return false; }
     local = g2; lp.n = local.names.length; course = Sim.makeCourse(local.view(0).seed); turn = Math.min(d.turn | 0, lp.n - 1);
     if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
   } catch (e) { clearSave(); return false; }
@@ -419,20 +431,21 @@ function gate() {
   $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = runnerSvg(150, PGCrew.at(turn)); $("#gateInfo").textContent = lp.n > 1 ? "Runner " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the cave is the same for all." : "A solo run: beat your own best.";
   show("gate"); $("#btnGo").focus();
 }
-$("#btnGo").addEventListener("click", () => {
+$("#btnGo").addEventListener("click", () => go(false));
+function go(quick) {                                                            // quick: no countdown, the run starts in a third of a second
   show("play"); strip.live = false; renderStrip(); resize(); lastHud = ""; hud();
-  const frames = local.view(0).frames; runOrigin = runClock() + 3000; countdownTo = runOrigin;
+  const frames = local.view(0).frames; runOrigin = runClock() + (quick ? 350 : 3000); countdownTo = quick ? null : runOrigin; showCount(null); solo.on(solo.active); solo.begin();
   startRun(course, frames, runOrigin, null, (r, log) => finishLocal(r, log));
-});
+}
 function finishLocal(r, log) {
-  countdownTo = null;
+  countdownTo = null; const mine = run;
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": the light went out" : ": time!");
   $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.z) + " m, " + r.embers + " embers, " + r.lives + (r.lives === 1 ? " light" : " lights") + " left";
-  saveLocal(turn + 1);
+  if (!solo.active) saveLocal(turn + 1); solo.finish(me.score, String(v.frames / Sim.FPS));
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
-  setTimeout(() => { if (screenId === "play") show("between"); }, 700);
+  setTimeout(() => { if (screenId === "play" && run === mine) show("between"); }, 700);
 }
 $("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null), false); turn++; gate(); });
 function showResults(v, isRoom, series) {
@@ -467,7 +480,7 @@ function onRoomSnap(snap) {
   } else if (v.phase === "running") {
     if (!myRoomRun && !(v.mine && v.mine.end)) beginRace(snap);
     else if (!myRoomRun) waitingScreen(snap, "Run complete", "Waiting for the others to finish.");
-    if (!strip.live || !ac.last) strip.runners = v.runners;
+    if (!strip.live || !ac.last) { strip.runners = v.runners; riv.take(v.runners); }
     if (screenId === "waiting") waitingScreen(snap, $("#waitTitle").textContent, $("#waitInfo").textContent);
     if (strip.live) renderStrip();
   } else if (v.phase === "over") {
@@ -482,7 +495,7 @@ async function beginRace(snap) {
   let origin = ac.localTime(startAt), resume = null;
   if (v.mine && v.mine.f > 0) { resume = v.mine; origin = now - v.mine.f * FRAME_MS + 400; ac.resume(v.mine.f); }       // a reloaded phone carries on from where the server verified it
   else if (now > origin + 1500) origin = now + 1500;                                                                       // a late phone gets its own short countdown and a shorter run
-  show("play"); strip.live = true; strip.runners = v.runners; renderStrip(); resize(); lastHud = ""; countdownTo = origin;
+  show("play"); strip.live = true; strip.runners = v.runners; riv.clear(); riv.take(v.runners); renderStrip(); resize(); lastHud = ""; countdownTo = origin;
   ac.start(snap.arcade && snap.arcade.tickMs);
   startRun(c, v.frames, origin, resume, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
 }
@@ -494,12 +507,12 @@ if (roomMode && window.RoomShell && GameEngine.id === "glowpath") {
     theRoom = g.room; const s = PartyGames.loadSession();
     ac = ArcadeClient.create({ server: s ? s.server : "", code: theRoom.code, token: theRoom.token });
     ac.started = true;
-    ac.onStandings(rs => { strip.runners = rs; renderStrip(); });
+    ac.onStandings(rs => { strip.runners = rs; riv.take(rs); renderStrip(); });
     theRoom.subscribe(snap => onRoomSnap(snap));
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); solo.mount({ name: "Run of the day" }); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
 $("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 $("#hEmIco").innerHTML = EMBER_SVG;

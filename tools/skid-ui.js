@@ -55,8 +55,8 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
       }
       if (t === 1) { assert(await p.evaluate(() => __skidway.ghost && __skidway.ghost.run.f === __skidway.run.f && __skidway.ghost.name === 'Ann'), 'the best run drives along as a ghost, in step'); await p.screenshot({ path: SP + '/skidway_ghost.png' }); }
       await p.evaluate(botScript(t === 0 ? 'hard' : 'easy'));
-      if (t === 0) {                                                                                      // the twist: a warning, then a reversal, then back to normal (flips start 7 s into the race)
-        await p.waitForFunction(() => /FLIPS IN/.test(document.querySelector('#banner').textContent) && !document.querySelector('#banner').hidden, null, { timeout: 20000, polling: 50 });
+      if (t === 0) {                                                                                      // the twist: a warning, then a reversal, then back to normal (the first flip comes after the first lap)
+        await p.waitForFunction(() => /FLIPS IN/.test(document.querySelector('#banner').textContent) && !document.querySelector('#banner').hidden, null, { timeout: 45000, polling: 50 });
         await p.screenshot({ path: SP + '/skidway_warn.png' });
         await p.waitForFunction(() => /FLIPPED/.test(document.querySelector('#banner').textContent) && !document.querySelector('#banner').hidden, null, { timeout: 8000, polling: 50 });
         assert(await p.locator('#slide.rev').count(), 'the pad is tinted while the steering is reversed'); await noSide(p, 'twist'); await p.screenshot({ path: SP + '/skidway_reversed.png' });

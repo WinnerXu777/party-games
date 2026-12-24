@@ -17,6 +17,7 @@ A little hopper runs by itself across floating sky islands at dawn. One thumb, o
 - **Sinking islands** (`k: 1`, grey with arrows) start to go down a moment after you land and stop one metre lower. The next island is always lower and the gap allows for it.
 - **Mushrooms** (`k: 2`, 3 m wide) throw you up by themselves, far enough to reach the next island from anywhere on the cap.
 - **Wind rings** (`course.winds`), one every 70 to 130 m over a gap: after flying through one you have 80 frames in which holding the finger glides along a line of five stars, 35% faster than running. Letting go drops you.
+- **The cloud path** (`k: 3` and `course.hi`), about one every 100 to 150 m: a perfect landing on the island with the gold spring, and only that, throws you up to 4 or 5 clouds about four metres above. Each cloud has a perfect middle like an island, and the gold stars (`n: 3`) count as three. You come down when the clouds end or when you miss one. Over a gap a puff of cloud throws you up again until you stand on something, so the high path never costs a feather.
 - **Perfect landing:** land on a new island in its middle half. It builds a streak: each perfect landing is worth 3 points times the streak length (at most 5). Any other landing, or a fall, resets the streak.
 - **Stars** (5 points each) float above gaps (higher the wider the gap) and sit in short rows on some islands. Each star counts once.
 - Score = metres reached + 5 per star + streak points + 40 per feather left when time is up (only if you were still hopping at the end). Equal scores share a place.
@@ -48,6 +49,16 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 - Room only: "Getting ready" list while phones load, the live standings strip during the run, "Waiting for the others" after your run ends, then the same final standings
 
 Controls: press and hold anywhere on the canvas, or the big button, or space / arrow up. Touch targets are at least 44 px (the button is 68 px high). `prefers-reduced-motion` switches off shake, sparks, bobbing, cloud drift and camera easing. Sound is off until the player switches it on.
+
+## Alone: medals, the run of the day, an instant restart
+
+`ArcadeSolo` in `platform/arcade-client.js` does this for all five races. With one player the page keeps no podium: after a run it shows the medal, how far the next one is, the best so far on this phone, "Run again" (the same course, no countdown, about a third of a second) and a new course. A round button on the course starts the run again at any time. The run of the day takes its seed from the phone's date, so everyone gets the same one, and counts the best of three tries; a try is used when the run starts. Nothing leaves the phone.
+
+`medals.js` holds bronze, silver, gold and the maker's medal for each length. `tools/race-medals.js` makes it from computer runs (the middle Easy, Medium and Hard run, and the best Hard run of 200). **Run it again after any change to `sim.js`**: `node tools/race-medals.js <id>`; the engine test fails when the file is out of date.
+
+## The others on your screen
+
+In a room the others are drawn see-through on your own course. A phone reports its place about once a second, so `ArcadeClient.rivals` moves each of them on at the speed between the two newest verified samples. Decoration only: the server decides the scores.
 
 ## Engine contract
 

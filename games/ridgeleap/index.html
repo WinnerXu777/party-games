@@ -46,8 +46,9 @@ select option{color:#222}
 .fe{display:inline-block;width:12px;height:22px;border-radius:12px 12px 12px 2px;background:var(--coral);transform:rotate(18deg);margin-left:5px;vertical-align:-5px;box-shadow:0 0 8px rgba(255,138,91,.6)}.fe.off{background:#5d4a7e;box-shadow:none}
 #bar{height:6px;margin:0 12px;border-radius:3px;background:rgba(255,239,214,.14);overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--coral))}
 #strip{display:flex;gap:5px;flex-wrap:wrap;padding:6px 12px 0;min-height:30px}
+#strip.many{flex-wrap:nowrap;gap:4px;overflow:hidden}#strip.many .pill{flex:1 1 auto;justify-content:center;padding:2px 4px;gap:3px}#strip.many .pill b{display:none}   /* four or more: one line, in order, so the course keeps its height */
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;background:rgba(255,239,214,.09);font-size:12px;font-weight:800;border:1.5px solid transparent;white-space:nowrap}
-.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#2a1a40;font-size:12px}
+.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:inherit;opacity:.75;font-size:12px}
 .pill.me{border-color:var(--coral);background:rgba(255,138,91,.18)}.pill.dead{opacity:.55}
 #cv{flex:1 1 auto;min-height:0;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad{padding:8px 12px calc(10px + env(safe-area-inset-bottom));touch-action:none}
@@ -171,6 +172,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <li>Cross the <b>gaps</b> and land on the next island. Hop early for small gaps and just before the edge for wide ones. Tall steps need a longer hold.</li>
     <li>While you push, a <b>ring</b> around your hopper fills up and dots show <b>where you will land</b> if you let go now (the faint ring is a full push). Land between the <b>two little flags</b>, in the lighter middle of an island, for a <b>perfect landing</b>: it builds a streak worth more each time. Grab <b>stars</b>: the ones over the gaps need a bigger hop.</li>
     <li><b>Grey islands with arrows sink</b> once you land on them, so hop on soon. <b>Mushrooms</b> throw you to the next island by themselves.</li>
+    <li>An island with a <b>gold spring</b> throws you up to a <b>path of clouds</b>, but only from a perfect landing. The gold stars up there <b>count three</b>. If you miss a cloud you come down softly and keep your feathers.</li>
     <li>Fly through a <b>wind ring</b> and <b>hold</b>: the wind carries you along a row of stars, faster than you can run. Let go above an island to drop.</li>
     <li>Falling in a gap, or hitting an island's side, costs one of your <b>3 feathers</b> and sets you back on the last island. With none left your run ends.</li>
     <li>Score = metres + 5 per star + streak bonus + 40 for every feather left when time is up. The sky is the same for everyone.</li>
@@ -185,6 +187,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
+<script src="./medals.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script src="./world.js"></script>
@@ -225,17 +228,17 @@ function loop() {
     let n = Math.min(due - run.f, 20);                                         // after a stall the run waits rather than racing ahead blind
     if (due - run.f > 20) runOrigin += (due - run.f - 20) * FRAME_MS;
     for (; n > 0 && !run.end; n--) {
-      for (const code of pending) { const was = run.on; Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); if (code === 1 && was >= 0 && run.on < 0) onHop(); else if (code === 2 && run.on < 0) onRelease(); }
+      for (const code of pending) { const was = Sim.grounded(run); Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); if (code === 1 && was && !Sim.grounded(run)) onHop(); else if (code === 2 && !Sim.grounded(run)) onRelease(); }
       pending = [];
-      const b = { s: run.stars, fe: run.feathers, pf: run.perfects, on: run.on, bonus: run.bonus, last: run.last, x: run.x, y: run.y, bn: run.bounces, rd: run.rides };
+      const b = { s: run.stars, fe: run.feathers, pf: run.perfects, on: run.on, bonus: run.bonus, last: run.last, x: run.x, y: run.y, bn: run.bounces, rd: run.rides, hi: run.hi, lh: run.lh, sk: run.skies, pu: run.puffs };
       Sim.tick(run, course);
       if (run.stars > b.s) onStar();
       if (run.rides > b.rd) { sfxL.ring(); KIT.buzz([8, 20, 8, 20, 8]); look.pred = look.full = null; chargeStop(); }
       if (run.feathers < b.fe) onFall(b);
       else {
-        const landed = (b.on < 0 && run.on >= 0) || run.last !== b.last;
-        if (landed) onLand(b, run.perfects > b.pf, run.last !== b.last);
-        if (run.bounces > b.bn) onBounce(); else if (run.on < 0 && (b.on >= 0 || landed) && run.vy > 0) onHop();                 // a press just before landing hops again at once
+        const fresh = run.last !== b.last || (run.hi >= 0 && run.lh !== b.lh), landed = (b.on < 0 && run.on >= 0) || (b.hi < 0 && run.hi >= 0) || fresh;
+        if (landed) onLand(b, run.perfects > b.pf, fresh);
+        if (run.skies > b.sk) onSpring(); else if (run.puffs > b.pu) onPuff(); else if (run.bounces > b.bn) onBounce(); else if (!Sim.grounded(run) && (b.on >= 0 || b.hi >= 0 || landed) && run.vy > 0) onHop();                 // a press just before landing hops again at once
       }
     }
     if (run.end) chargeStop();
@@ -254,6 +257,8 @@ function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(St
 const P_NOW = () => performance.now();
 function onHop() { look.hopT = P_NOW(); look.pred = look.full = null; squash = -1; sfxL.jump(); if (run.held) chargeStart(); }
 function onBounce() { look.hopT = P_NOW(); look.bounceT = P_NOW(); look.bounceI = run.last; look.pred = look.full = null; squash = -1; sfxL.boing(); KIT.buzz(16); }
+function onSpring() { onBounce(); look.bounceI = -1; look.springT = P_NOW(); look.springI = run.last; KIT.tone(520, .35, "triangle", .06, .05, 1240); KIT.buzz([15, 30, 25]); pops.push({ t0: P_NOW(), txt: "Up to the clouds!", sub: "gold stars count three", c: "#FFE48A", small: true }); }
+function onPuff() { onBounce(); look.bounceI = -1; if (!reduced) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; look.dust.push({ x: run.x, y: run.y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 1.1, t0: P_NOW(), life: 520, c: "rgba(255,255,255,.9)", r: 5, g: 0 }); } }
 function onRelease() { chargeStop(); look.relT = P_NOW(); look.holdV = (Sim.HOLD_MAX - run.hl) / Sim.HOLD_MAX; look.pred = predictLanding(run, course, false); look.predT = look.relT; }
 function onStar() {
   sfxL.star(); KIT.buzz(5);
@@ -267,7 +272,7 @@ function onFall(b) {
   pops.push({ t0: now, txt: run.end === 2 ? "Out of feathers" : "Whoosh! Back you go", c: "#FF7A8A", small: run.end !== 2 });
 }
 function onLand(b, perfect, fresh) {
-  const now = P_NOW(), top = topNow(run.on >= 0 ? run.on : run.last); squash = 1; look.landT = now; look.pred = look.full = null; chargeStop();
+  const now = P_NOW(), top = run.hi >= 0 ? course.hi[run.hi].top : topNow(run.on >= 0 ? run.on : run.last); squash = 1; look.landT = now; look.pred = look.full = null; chargeStop();
   if (!reduced) for (let i = 0; i < 6; i++) { const d = i < 3 ? -1 : 1; look.dust.push({ x: run.x + d * .15, y: top + .05, vx: d * (1.2 + Math.random() * 1.4), vy: .6 + Math.random() * .8, t0: now, life: 380, c: "rgba(255,239,214,.75)", r: 3 + Math.random() * 2, g: 2.5 }); }
   if (perfect) {
     const n = Math.min(run.streak, Sim.STREAK_CAP); look.landQ = 1; sfxL.perfect(run.streak); KIT.buzz([12, 40, 12]);
@@ -295,8 +300,7 @@ function draw(now) {
   if (!run || screenId !== "play") return;
   const pn = performance.now(), t = pn / 1000, k = reduced ? 1 : 0.12;
   camX += (run.x - camX) * (reduced ? 1 : 0.5);
-  const cur = course.isl[run.on >= 0 ? run.on : Math.max(0, run.last)];
-  camTop += ((cur ? cur0Top() : 0) + (run.on < 0 ? Math.max(0, run.y * 0.3) : 0) - camTop) * k;
+  camTop += ((run.up ? Math.max(cur0Top(), (run.hi >= 0 ? course.hi[run.hi].top : Math.min(run.y, camTop + 4)) - 1.4) : cur0Top() + (run.on < 0 ? Math.max(0, run.y * 0.3) : 0)) - camTop) * k;          // on the clouds the ground path stays in view below
   g.save();
   if (shake > 0) { g.translate(Math.sin(t * 90) * 5 * shake, Math.cos(t * 70) * 4 * shake); shake = Math.max(0, shake - 0.06); }
   drawSky(t);
@@ -304,12 +308,14 @@ function draw(now) {
   const isl = course.isl, left = run.x - W * SHOW_X / PPM - 3, right = run.x + W * (1 - SHOW_X) / PPM + 3;
   let i0 = Math.max(0, run.ci - 2); while (i0 > 0 && isl[i0].x + isl[i0].w > left) i0--;
   for (let i = i0; i < isl.length && isl[i].x < right; i++) { if (isl[i].x + isl[i].w < left) continue; if (isl[i].k === Sim.SHROOM) drawShroom(isl[i], i, t); else { drawDecor(isl[i], i, t); drawIsland(isl[i], i, t); } }
+  for (const h of course.hi) if (h.x + h.w > left && h.x < right) drawStep(h, t);
   const rings = course.winds.filter(w => w.x + 16 > left && w.x < right); for (const w of rings) drawRing(w, t, false);
   // stars
   const st = course.stars; let s0 = Math.max(0, run.si - 3); while (s0 > 0 && st[s0].x > left) s0--;
-  for (let i = s0; i < st.length && st[i].x < right; i++) { if (run.tk.indexOf(i) >= 0 || st[i].x < left) continue; drawStar(wx(st[i].x), wy(st[i].y) + (reduced ? 0 : Math.sin(t * 3 + i) * 2.5), 0.32 * PPM + 3, t + i); }
+  for (let i = s0; i < st.length && st[i].x < right; i++) { if (run.tk.indexOf(i) >= 0 || st[i].x < left) continue; drawStar(wx(st[i].x), wy(st[i].y) + (reduced ? 0 : Math.sin(t * 3 + i) * 2.5), 0.32 * PPM + (st[i].n ? 6 : 3), t + i, st[i].n); }
   drawGuide(pn);
   drawGhost(pn);
+  drawRivals(left, right);
   drawHopper(t, pn);
   for (const w of rings) drawRing(w, t, true);
   drawRide(t);
@@ -325,7 +331,7 @@ function drawFrontClouds(t) {
   for (let i = 0; i < 4; i++) { const x = (((i * span / 4 + hash(i + 300) * 60) - pan) % span + span) % span - 150; cloud(x, H * (0.93 + 0.05 * hash(i + 301)), 1.8 + hash(i + 302) * .6, .5); }
 }
 function drawIsland(it, i, t) {
-  const x0 = wx(it.x), x1 = wx(it.x + it.w), y = wy(topNow(i)), w = x1 - x0, G4 = it.k ? ["#8E7A9E", "#B7A3C4", "#D6C8DE", "#F4ECF7", "#7C688C"] : landOf(it.x), depth = Math.min(3.4, 1.3 + it.w * 0.22) * PPM * (0.85 + 0.3 * hash(i * 3 + 1));
+  const x0 = wx(it.x), x1 = wx(it.x + it.w), y = wy(topNow(i)), w = x1 - x0, G4 = it.k === Sim.SINKER ? ["#8E7A9E", "#B7A3C4", "#D6C8DE", "#F4ECF7", "#7C688C"] : landOf(it.x), depth = Math.min(3.4, 1.3 + it.w * 0.22) * PPM * (0.85 + 0.3 * hash(i * 3 + 1));
   const n = Math.max(5, Math.round(it.w * 1.3)), tip = 0.3 + 0.35 * hash(i * 7 + 2), under = [];
   for (let j = 0; j <= n; j++) { const u = j / n, e = u < tip ? Math.sin(Math.PI / 2 * u / tip) : Math.cos(Math.PI / 2 * (u - tip) / (1 - tip)); under.push([x0 + u * w + (j && j < n ? (hash(i * 31 + j) - .5) * 6 : 0), y + 5 + Math.pow(Math.max(0, e), .8) * depth * (j && j < n ? .72 + .28 * hash(i * 17 + j) : 0)]); }
   const shape = () => { g.beginPath(); g.moveTo(x0 - 2, y + 2); for (const [px, py] of under) g.lineTo(px, py); g.lineTo(x1 + 2, y + 2); g.closePath(); };
@@ -361,13 +367,15 @@ function drawIsland(it, i, t) {
   fl(zl, 1); fl(zr, -1);
   for (let k2 = 0; k2 < Math.max(2, Math.round(it.w * .9)); k2++) { const tx = x0 + w * (0.05 + 0.9 * hash(i * 37 + k2)); if (Math.abs(tx - zl) < 5 || Math.abs(tx - zr) < 5) continue; const sw = reduced ? 0 : Math.sin(t * 2 + tx * .1) * 1.2;
     g.strokeStyle = G4[4]; g.lineWidth = 1.5; g.beginPath(); for (const d of [-3, 0, 3]) { g.moveTo(tx + d * .6, y - 5); g.lineTo(tx + d + sw, y - 10 - Math.abs(d) * -0.5); } g.stroke(); }
+  if (it.k === Sim.SPRING) { springMarks(i, zl, zr, y, t); return; }
   if (it.k) { sinkMarks(it, i, x0, x1, y, t); return; }
   for (let k2 = 0; k2 < 4; k2++) { const fx0 = x0 + w * (0.08 + 0.84 * hash(i * 5 + k2)); g.fillStyle = k2 % 2 ? "#FFD166" : "#FF8A5B"; g.beginPath(); g.arc(fx0, y - 7, 2.2, 0, 6.3); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(fx0, y - 7, .8, 0, 6.3); g.fill(); }
 }
-function drawStar(x, y, r, t) {
+function drawStar(x, y, r, t, gold) {
+  if (gold) { g.save(); g.translate(x, y); g.rotate(reduced ? 0 : t * .5); g.fillStyle = "rgba(255,244,190,.4)"; for (let q = 0; q < 8; q++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-r * .16, 0); g.lineTo(0, -r * 2.1); g.lineTo(r * .16, 0); g.fill(); } g.restore(); }
   const gl = g.createRadialGradient(x, y, 0, x, y, r * 2.4); gl.addColorStop(0, "rgba(255,225,130,.7)"); gl.addColorStop(1, "rgba(255,200,90,0)"); g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.4, 0, 6.3); g.fill();
   g.save(); g.translate(x, y); if (!reduced) g.rotate(Math.sin(t * 2) * .15);
-  g.fillStyle = "#FFD166"; g.strokeStyle = "#B8761C"; g.lineWidth = 1.5; g.lineJoin = "round"; g.beginPath();
+  g.fillStyle = gold ? "#FFF3B0" : "#FFD166"; g.strokeStyle = gold ? "#D98A00" : "#B8761C"; g.lineWidth = gold ? 2.4 : 1.5; g.lineJoin = "round"; g.beginPath();
   const P = [[0, -1], [0.29, -0.4], [0.95, -0.31], [0.47, 0.15], [0.59, 0.81], [0, 0.5], [-0.59, 0.81], [-0.47, 0.15], [-0.95, -0.31], [-0.29, -0.4]];
   P.forEach((p, i) => { const px = p[0] * r * 1.15, py = p[1] * r * 1.15; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = "rgba(255,250,220,.85)"; g.beginPath(); g.ellipse(-r * .25, -r * .35, r * .18, r * .1, -.6, 0, 6.3); g.fill();
@@ -376,7 +384,7 @@ function drawStar(x, y, r, t) {
 /* the hold meter and the landing guide: while the finger pushes, dots show where the hop comes down if you let go now and a faint ring
    shows a full push; after you let go the landing mark stays until you land. Kept under reduced motion. */
 function drawGuide(pn) {
-  const air = run.on < 0, riding = Sim.gliding(run), charging = (air && run.held && run.hl > 0 && run.stun === 0) || riding;
+  const air = !Sim.grounded(run), riding = Sim.gliding(run), charging = (air && run.held && run.hl > 0 && run.stun === 0) || riding;
   if (riding) { look.pred = predictLanding(run, course, false, true); look.full = null; look.predT = pn; }
   else if (charging) { look.pred = predictLanding(run, course, false); look.full = predictLanding(run, course, true); look.predT = pn; }
   if (!air || !look.pred) return;
@@ -398,7 +406,7 @@ function drawGuide(pn) {
 /* the hopper: the player's animal with a small pair of wings on its back; feet at y. Shared with the ghost that tumbles into a gap */
 function hopper(x, y, s, o) {
   g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale(o.sx || 1, o.sy || 1);
-  const who = me(), wing = far => {
+  const who = o.who || me(), wing = far => {
     g.save(); g.translate((far ? -.06 : -.2) * s, -.6 * s); g.rotate((o.wing || 0) - (far ? .35 : 0)); g.fillStyle = far ? "#E8D9F2" : "#FFFFFF"; g.strokeStyle = KIT.shade(who.color, -.6); g.lineWidth = Math.max(1.3, s * .04); g.lineJoin = "round";
     g.beginPath(); g.moveTo(.06 * s, -.06 * s); g.quadraticCurveTo(-.3 * s, -.34 * s, -.62 * s, -.14 * s); g.quadraticCurveTo(-.5 * s, -.06 * s, -.52 * s, .02 * s); g.quadraticCurveTo(-.4 * s, .04 * s, -.38 * s, .12 * s); g.quadraticCurveTo(-.16 * s, .16 * s, .06 * s, .08 * s); g.closePath(); g.fill(); g.stroke(); g.restore();
   };
@@ -407,7 +415,7 @@ function hopper(x, y, s, o) {
   g.restore();
 }
 function drawHopper(t, pn) {
-  const px = W * SHOW_X, s = PPM * 1.25, air = run.on < 0, dazed = run.stun > 0;
+  const px = W * SHOW_X, s = PPM * 1.25, air = !Sim.grounded(run), dazed = run.stun > 0;
   if (dazed && !look.wasStun && !reduced) look.flutT = pn; look.wasStun = dazed;
   const fk = dazed && !reduced ? run.stun / Sim.STUN : 0, fy = fk * fk * 3.4 * PPM;         // after a fall the hopper flutters down onto the island
   const gy = wy(run.y) - fy;
@@ -419,7 +427,7 @@ function drawHopper(t, pn) {
   const mood = dazed ? "dizzy" : look.landQ === 1 && pn - look.landT < 700 ? "cheer" : look.landQ === -1 && pn - look.landT < 700 ? "sweat" : "calm";
   const flap = (air && pn - look.hopT < 380) || fy > 0, wing = reduced ? (air ? -.5 : 0) : flap ? Math.sin(pn / 38) * .9 - .2 : air ? -.55 : Math.sin(run.f * .4) * .08;
   // shadow on the island below
-  g.fillStyle = "rgba(40,20,60,.3)"; g.beginPath(); g.ellipse(px, wy(cur0Top()) + 2, 0.5 * s * (1 - Math.min(0.5, (run.y - cur0Top()) * 0.2 + fy / PPM * .1)), 0.1 * s, 0, 0, 6.3); g.fill();
+  g.fillStyle = "rgba(40,20,60,.3)"; g.beginPath(); g.ellipse(px, wy(underTop()) + 2, 0.5 * s * (1 - Math.min(0.5, Math.abs(run.y - underTop()) * 0.2 + fy / PPM * .1)), 0.1 * s, 0, 0, 6.3); g.fill();
   hopper(px, gy - bob, s, { sx, sy, rot, wing, pose: air || fy > 0 ? "jump" : running ? "run" : "stand", phase: reduced ? 0 : run.f / 20 % 1, mood, blink: pn > look.blinkAt });
   if (dazed && !reduced) for (let i = 0; i < 3; i++) { const a = pn / 260 + i * 2.09; drawStar(px + Math.cos(a) * s * .5, gy - 1.45 * s + Math.sin(a) * s * .14, 4, 0); }
   // the hold meter: a ring around the hopper that fills while the finger pushes
@@ -463,6 +471,7 @@ function drawPops(pn) {
     g.restore();
   }
 }
+const underTop = () => { if (run.up) for (const h of course.hi) if (run.x >= h.x && run.x <= h.x + h.w) return h.top; return cur0Top(); };       // what is right below the hopper
 const cur0Top = () => { const i = course.isl[run.on >= 0 ? run.on : Math.max(0, run.last)]; return i ? topNow(run.on >= 0 ? run.on : Math.max(0, run.last)) : 0; };
 
 let lastHud = "";
@@ -489,12 +498,13 @@ addEventListener("keydown", e => { if (screenId !== "play" || e.repeat) return; 
 addEventListener("keyup", e => { if (e.key === " " || e.key === "ArrowUp" || e.key === "w") up(); });
 
 /* ---------------- standings strip (room races) ---------------- */
+const riv = ArcadeClient.rivals(["x", "y"]);                                     // where the others are, from their verified progress
 const strip = { live: false, runners: [], names: [], me: null };
 function renderStrip() {
   const el = $("#strip"); if (!strip.live) { el.hidden = true; return; } el.hidden = false;
   const rs = strip.runners.map(r => Object.assign({}, r)); if (run && strip.me != null && rs[strip.me]) { rs[strip.me].score = Sim.score(run); rs[strip.me].out = run.end === 2; }
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.className = rs.length > 3 ? "many" : ""; el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${rs.length < 5 && (rs.length < 4 || i === strip.me) ? esc(strip.names[i] || "") + " " : ""}${rs[i].score}</span>`).join("");
 }
 
 /* ---------------- pass the phone: runners take turns on the same cave ---------------- */
@@ -510,10 +520,18 @@ $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); 
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
   lp.len = +$("#selLen").value; store.set("len", lp.len);
-  const names = lp.names.slice(); lp.n = names.length;
-  local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
+  if (lp.names.length === 1) solo.start({ seed: Math.floor(Math.random() * 4294967296) }); else { solo.on(false); newRace(lp.names.slice(), lp.len); saveLocal(0); gate(); }
+});
+function newRace(names, length, seed) {
+  lp.n = names.length; local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length }, seed });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
-  course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate();
+  course = Sim.makeCourse(local.view(0).seed); turn = 0;
+}
+/* one player: medals, the run of the day and an instant restart (ArcadeSolo in platform/arcade-client.js). Nothing here is saved for later except the best scores. */
+const solo = roomMode ? null : ArcadeSolo.create({
+  id: "ridgeleap", medals: RaceMedals, dayKey: "60", gap: n => n + (n === 1 ? " point" : " points"), fresh: "New islands",
+  run(c) { clearSave(); newRace(lp.names.slice(0, 1), c.daily ? 60 : lp.len, c.seed); if (c.quick) go(true); else gate(); },
+  done() { setupUi(); show("setup"); }
 });
 const SAVE = "ridgeleap.v1.save";
 function saveLocal(t) { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), turn: t })); } catch (e) {} }
@@ -522,7 +540,7 @@ function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} 
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
-    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2) { clearSave(); return false; }
+    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2 || g2.names.length < 2) { clearSave(); return false; }
     local = g2; lp.n = local.names.length; course = Sim.makeCourse(local.view(0).seed); turn = Math.min(d.turn | 0, lp.n - 1);
     if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
   } catch (e) { clearSave(); return false; }
@@ -532,20 +550,21 @@ function gate() {
   $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = `<span class="float"><span class="hop">${PGCrew.figureSvg(PGCrew.at(turn), { size: 128, pose: "jump", mood: "cheer" })}</span></span>${islandSvg(150, 56, turn + 3)}`; $("#gateInfo").textContent = lp.n > 1 ? "Hopper " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the sky is the same for all." : "A solo run: beat your own best.";
   show("gate"); $("#btnGo").focus();
 }
-$("#btnGo").addEventListener("click", () => {
+$("#btnGo").addEventListener("click", () => go(false));
+function go(quick) {                                                            // quick: no countdown, the run starts in a third of a second
   show("play"); strip.live = false; renderStrip(); resize(); lastHud = ""; hud();
-  const frames = local.view(0).frames; runOrigin = runClock() + 3000; countdownTo = runOrigin;
+  const frames = local.view(0).frames; runOrigin = runClock() + (quick ? 350 : 3000); countdownTo = quick ? null : runOrigin; showCount(null); solo.on(solo.active); solo.begin();
   startRun(course, frames, runOrigin, null, (r, log) => finishLocal(r, log));
-});
+}
 function finishLocal(r, log) {
-  countdownTo = null;
+  countdownTo = null; const mine = run;
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": out of feathers" : ": time!");
   KIT.countUp($("#btwNum"), 0, me.score, KIT.reduced() ? 1 : 700); $("#btwDetail").textContent = Math.floor(r.best) + " m, " + r.stars + " stars, " + r.perfects + " perfect landings, " + (r.rides ? r.rides + (r.rides === 1 ? " wind ride, " : " wind rides, ") : "") + r.feathers + (r.feathers === 1 ? " feather" : " feathers") + " left";
-  saveLocal(turn + 1);
+  if (!solo.active) saveLocal(turn + 1); solo.finish(me.score, String(v.frames / Sim.FPS));
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
-  setTimeout(() => { if (screenId === "play") show("between"); }, 700);
+  setTimeout(() => { if (screenId === "play" && run === mine) show("between"); }, 700);
 }
 $("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null), false); turn++; gate(); });
 function showResults(v, isRoom, series) {
@@ -580,7 +599,7 @@ function onRoomSnap(snap) {
   } else if (v.phase === "running") {
     if (!myRoomRun && !(v.mine && v.mine.end)) beginRace(snap);
     else if (!myRoomRun) waitingScreen(snap, "Run complete", "Waiting for the others to finish.");
-    if (!strip.live || !ac.last) strip.runners = v.runners;
+    if (!strip.live || !ac.last) { strip.runners = v.runners; riv.take(v.runners); }
     if (screenId === "waiting") waitingScreen(snap, $("#waitTitle").textContent, $("#waitInfo").textContent);
     if (strip.live) renderStrip();
   } else if (v.phase === "over") {
@@ -595,7 +614,7 @@ async function beginRace(snap) {
   let origin = ac.localTime(startAt), resume = null;
   if (v.mine && v.mine.f > 0) { resume = v.mine; origin = now - v.mine.f * FRAME_MS + 400; ac.resume(v.mine.f); }       // a reloaded phone carries on from where the server verified it
   else if (now > origin + 1500) origin = now + 1500;                                                                       // a late phone gets its own short countdown and a shorter run
-  show("play"); strip.live = true; strip.runners = v.runners; renderStrip(); resize(); lastHud = ""; countdownTo = origin;
+  show("play"); strip.live = true; strip.runners = v.runners; riv.clear(); riv.take(v.runners); renderStrip(); resize(); lastHud = ""; countdownTo = origin;
   ac.start(snap.arcade && snap.arcade.tickMs);
   startRun(c, v.frames, origin, resume, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
 }
@@ -607,12 +626,12 @@ if (roomMode && window.RoomShell && GameEngine.id === "ridgeleap") {
     theRoom = g.room; const s = PartyGames.loadSession();
     ac = ArcadeClient.create({ server: s ? s.server : "", code: theRoom.code, token: theRoom.token });
     ac.started = true;
-    ac.onStandings(rs => { strip.runners = rs; renderStrip(); });
+    ac.onStandings(rs => { strip.runners = rs; riv.take(rs); renderStrip(); });
     theRoom.subscribe(snap => onRoomSnap(snap));
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); solo.mount({ name: "Run of the day" }); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
 $("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 $("#hStarIco").innerHTML = STAR_SVG(20);

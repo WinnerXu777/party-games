@@ -97,7 +97,7 @@ test("the twist schedule depends only on the seed, is spaced out, warns two seco
   assert.strictEqual(J(a.flips), J(b.flips)); assert.notStrictEqual(J(a.flips), J(c.flips));
   for (let seed = 1; seed <= 200; seed++) {
     const t = S.makeCourse(seed, "twist").flips; assert(t.length >= 2 && t.length <= 3, "two or three twists");
-    t.forEach((f, i) => { assert(f.b - f.a >= 300 && f.b - f.a <= 480 && f.a >= 420, J(f)); if (i) assert(f.a - t[i - 1].b >= 420, "a pause of at least seven seconds between twists"); });
+    t.forEach((f, i) => { assert(f.b - f.a >= 300 && f.b - f.a <= 480 && f.a >= S.LOOPS[S.makeCourse(seed, "twist").id].lap + 60, "never before the first lap is over: " + J(f)); if (i) assert(f.a - t[i - 1].b >= 330, "a pause of at least five and a half seconds between twists"); });
     assert(t[t.length - 1].b < 3600, "the twists are over within the first minute");
   }
   const f0 = a.flips[0];
@@ -297,6 +297,12 @@ test("view: a car that points almost all the way round still has a heading the o
 test("computers: the arcade settings are declared, and the game has the three computer levels", () => {
   assert.deepStrictEqual(E.botLevels, ["easy", "medium", "hard"]); assert.strictEqual(E.arcade.fps, 60); assert(E.arcade.tickMs <= 1000);
   assert.deepStrictEqual(E.onlineOptions, ["length", "twist"]); assert.strictEqual(E.id, "skidway");
+});
+
+test("medals: made from this very sim.js (after a change run: node tools/race-medals.js skidway), and each one is harder than the one before", () => {
+  const fs = require("fs"), dir = require("path").join(__dirname, "/"), M = require("./medals.js"), stamp = require("crypto").createHash("sha1").update(fs.readFileSync(dir + "sim.js")).digest("hex").slice(0, 12);
+  assert(fs.readFileSync(dir + "medals.js", "utf8").includes("sim.js " + stamp + " "), "medals.js is out of date"); assert(Object.keys(M).length >= 3);
+  Object.values(M).forEach(c => assert(c.length === 4 && c[0] > 0 && c[0] < c[1] && c[1] < c[2] && c[2] < c[3], c.join()));
 });
 
 console.log(passed + " passed");

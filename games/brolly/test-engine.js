@@ -228,4 +228,29 @@ test("options: race length is clamped, and only `length` may be set online", () 
   assert.deepStrictEqual(E.onlineOptions, ["length"]);
 });
 
+test("roofs: they join up, change height, and carry the umbrella line; hand-made courses and old saved runs without them still work", () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const c = S.makeCourse(seed); c.roofs.forEach((q, i) => { if (!i) return; assert(Math.abs(q.a - c.roofs[i - 1].b) < 1e-9); assert(q.h !== c.roofs[i - 1].h); });
+    assert(c.roofs[c.roofs.length - 1].b > S.COURSE_FRAMES * S.ROLL + 7, "the roofs last as long as the longest race");
+    c.loot.forEach(l => { assert(l.x > 0 && l.b - l.a === S.OPEN); for (const f of [l.a, l.b]) { const x = l.x - f * S.ROLL; assert(x > -0.7 && x < 7.7, "a window opens where a runner can get to it: " + x); } });
+  }
+  const flat = { spawns: [], gusts: [], roofs: [{ a: -2, b: 5, h: 0 }, { a: 5, b: 9999, h: 1.6 }], loot: [] }, r = S.startRun(600); let top = 0;
+  for (let i = 0; i < 300; i++) { S.tick(r, flat); top = Math.max(top, r.g); } assert(Math.abs(top - 1.6) < 1e-9 && Math.abs(r.g - 1.6) < 1e-9);
+  const hit = (roofs) => { const q = S.startRun(600), c = { spawns: [{ f: 1, k: 1, x: 3.5, vy: 4 }], gusts: [] }; if (roofs) c.roofs = roofs; while (!q.hits && q.f < 599) S.tick(q, c); return q.f; };
+  assert(hit([{ a: -9, b: 9999, h: 1.6 }]) < hit(null), "on a high roof the hail arrives sooner");
+  const old = S.startRun(300); for (const k of ["g", "ri", "li", "got", "loot"]) delete old[k]; for (let i = 0; i < 300; i++) S.tick(old, S.makeCourse(4)); assert(Number.isFinite(S.score(old)));
+});
+
+test("attic windows: three coins once, only while the window is open and only in front of it", () => {
+  const c = { spawns: [], gusts: [], roofs: [{ a: -9, b: 9999, h: 0 }], loot: [{ x: 3.5 + 130 * S.ROLL, h: 0, a: 100, b: 160 }] }, go = u => { const r = S.startRun(400); r.u = u; r.tgt = Math.round((u - S.posX(0)) / 0.25); const at = []; for (let i = 0; i < 300; i++) { const b = r.coins; S.tick(r, c); if (r.coins !== b) at.push([r.f, r.coins - b]); } return at; };
+  const got = go(3.5); assert.strictEqual(got.length, 1); assert.strictEqual(got[0][1], S.LOOT); assert(got[0][0] >= 100 && got[0][0] < 160);
+  assert.strictEqual(go(0.5).length, 0);
+});
+
+test("medals: made from this very sim.js (after a change run: node tools/race-medals.js brolly), and each one is harder than the one before", () => {
+  const fs = require("fs"), dir = require("path").join(__dirname, "/"), M = require("./medals.js"), stamp = require("crypto").createHash("sha1").update(fs.readFileSync(dir + "sim.js")).digest("hex").slice(0, 12);
+  assert(fs.readFileSync(dir + "medals.js", "utf8").includes("sim.js " + stamp + " "), "medals.js is out of date"); assert(Object.keys(M).length >= 3);
+  Object.values(M).forEach(c => assert(c.length === 4 && c[0] > 0 && c[0] < c[1] && c[1] < c[2] && c[2] < c[3], c.join()));
+});
+
 console.log(passed + " passed");
