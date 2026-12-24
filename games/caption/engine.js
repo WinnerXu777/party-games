@@ -300,7 +300,7 @@ const GameEngine = {
   },
   waitingOn,
   autoplay,
-  onlineOptions: ["targetScore", "answerChars"],
+  onlineOptions: ["targetScore", "answerChars", "packs"],
   botLevels: ["easy", "medium", "hard"],
   botDecide
 };

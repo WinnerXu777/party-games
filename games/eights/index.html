@@ -1001,7 +1001,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="dir-bar">
         <span><svg class="dir-arrow ${ccw ? "ccw" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 2.5v5h-5" fill="none" stroke="var(--cherry)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <strong>${ccw ? "Counter-clockwise" : "Clockwise"}</strong></span>
-        <span>Target: <strong>${options.targetScore} pts</strong></span>
+        <span>${options.targetScore === 1 ? "<strong>One round</strong>" : `Target: <strong>${options.targetScore} pts</strong>`}</span>
       </div>
       <div class="players-strip">
         ${counts.map((c, i) => `
@@ -1329,7 +1329,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <pg-face i="${winIdx}"></pg-face>${esc(pname(winIdx))} ${isOver ? "Wins the Diner!" : "Takes the Round!"}
           </h2>
           <p class="muted" style="margin:0 0 16px">
-            ${isOver ? "Hit the target score and cleared the booths!" : "Points tallied from every opponent's leftover cards."}
+            ${isOver ? (target === 1 ? "One round, and the booths are cleared!" : "Hit the target score and cleared the booths!") : "Points tallied from every opponent's leftover cards."}
           </p>
 
           <div style="text-align:left;margin-bottom:18px">
@@ -1338,7 +1338,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               return `<div class="score-row">
                 <div class="score-head">
                   <strong>${i === winIdx ? "★ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(i))}</strong>
-                  <span><strong data-sc="${i}">${sc}</strong> / ${target} pts</span>
+                  <span><strong data-sc="${i}">${sc}</strong>${target === 1 ? "" : ` / ${target}`} pts</span>
                 </div>
                 <div class="score-bar"><div class="score-fill" data-fill="${i}" style="width:${fresh && i === winIdx && !RM() ? 0 : pct}%"></div></div>
               </div>`;

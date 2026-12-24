@@ -77,4 +77,9 @@ test("computer players: every level plays legal moves; harder levels win more ro
   console.log("    wins easy/medium/hard:", wins.easy, wins.medium, wins.hard, "of", done);
   assert(done > 580); assert(wins.hard > wins.easy && wins.medium > wins.easy, "harder bots should win more"); assert(wins.hard >= wins.medium * 0.95);
 });
+test("a target of 1 is a single round, offered to rooms; anything else unknown stays at 100", () => {
+  assert(E.onlineOptions.includes("targetScore")); assert.strictEqual(fresh(3).options.targetScore, 100); assert.strictEqual(fresh(3, { targetScore: 2 }).options.targetScore, 100);
+  const s = setup(fresh(3, { targetScore: 1 }), [[C("9", "clubs")], [C("A", "spades")], [C("2", "hearts")]], C("9", "hearts"));
+  const r = E.act(s, 0, { type: "play", cardIndex: 0 }); assert.strictEqual(r.state.phase, "over"); assert.strictEqual(E.view(r.state, 1).winner, 0);
+});
 console.log(n + " tests passed");

@@ -133,7 +133,7 @@ const GameEngine = {
   waitingOn: s => (s.over ? [] : [s.turn]),
   ranking: s => (s.over && s.winner != null ? [[s.winner], [1 - s.winner]] : null),
   autoplay: (s, p) => { if (s.over || p !== s.turn) return null; const m = actions(s, p).find(a => a.type === "place" && a.r === (s.size >> 1)) || actions(s, p)[0]; return m; },
-  onlineOptions: [],
+  onlineOptions: ["size"],
   botLevels: ["easy", "medium", "hard"], botDecide
 };
 root.GameEngine = GameEngine;
