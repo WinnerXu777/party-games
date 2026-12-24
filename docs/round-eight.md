@@ -34,3 +34,4 @@ Nothing for the Opera Stage / 3D Manor scene; it is being rebuilt in Blender.
 When a batch is pushed, add one line below with what is done, and when quota resets if it ran out.
 
 - **2026-12-24 batch 1 (1a, 8/17):** `auction`, `beat`, `circuit`, `clock`, `deepsea`, `fakenews`, `fib`, `hex` covers generated, postprocessed, WebP-converted, and scaffolded.
+- **2026-12-24 batch 2 (1a, 10/17):** `hottake`, `ladder` covers generated, postprocessed, WebP-converted, and scaffolded (plus missing `.webp` files for `deepsea`, `fakenews`, `fib`, `hex`). Next up: `likely`, `mancala`, `quickdraw`, `skull`, `timeline`, `ultgrid`, `wager`. Image quota (`gemini-nano-banana-3`) ran out after 10 images; resets around **2026-12-24 17:48 UTC** (~4h50m from 12:57 UTC).

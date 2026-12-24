@@ -1197,7 +1197,7 @@
         "ink": "#DDF3F5",
         "accent": "#F4B942"
       },
-      "cover": "assets/games/deepsea/generated/cover.png",
+      "cover": "assets/games/deepsea/generated/cover.webp",
       "content": "any",
       "nameZh": "深海贪心",
       "pitchZh": "全员共用一罐潜艇氧气。沿着宝藏路径向下潜，拿宝藏，或者折返回潜艇。带着的宝藏越多，氧气耗得越快。"
@@ -1300,7 +1300,7 @@
         "ink": "#1C1917",
         "accent": "#B91C1C"
       },
-      "cover": "assets/games/fakenews/generated/cover.png",
+      "cover": "assets/games/fakenews/generated/cover.webp",
       "content": "en",
       "nameZh": "假新闻编辑部",
       "pitchZh": "电报上出现一个冷门的真实事实或生僻词，大家秘密写下最像真的假答案，和真相混在一起，再投票猜哪个是真的。"
@@ -1365,7 +1365,7 @@
         "ink": "#FDF8EC",
         "accent": "#F4C430"
       },
-      "cover": "assets/games/fib/generated/cover.png",
+      "cover": "assets/games/fib/generated/cover.webp",
       "content": "en",
       "nameZh": "两真一假",
       "pitchZh": "轮到的讲述者私下写下两件真事和一件谎话（可参考提示），三句话随机排好，其他人来猜哪句是假的。"
@@ -1508,7 +1508,7 @@
         "ink": "#FDF6E3",
         "accent": "#E07A5F"
       },
-      "cover": "assets/games/hex/generated/cover.png",
+      "cover": "assets/games/hex/generated/cover.webp",
       "content": "any",
       "nameZh": "六边连线",
       "pitchZh": "在 9×9 菱形棋盘上放釉面陶瓷六边形，连出一座连接己方两条对边的桥。不可能出现平局。"
@@ -1531,7 +1531,7 @@
         "ink": "#FFF6E5",
         "accent": "#FF9F1C"
       },
-      "cover": "assets/games/hottake/generated/cover.png",
+      "cover": "assets/games/hottake/generated/cover.webp",
       "content": "en",
       "nameZh": "观点温度计",
       "pitchZh": "演播室屏幕上出现一个有争议的说法。大家秘密选择同意、不同意或看情况，并预测多数人会怎么选。"
@@ -1553,7 +1553,7 @@
         "ink": "#2B1D12",
         "accent": "#B5542D"
       },
-      "cover": "assets/games/ladder/generated/cover.png",
+      "cover": "assets/games/ladder/generated/cover.webp",
       "content": "en",
       "nameZh": "单词天梯",
       "pitchZh": "每次只改一个字母，把四个字母的起始单词变成目标单词，步数越少越好。",
