@@ -348,6 +348,10 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(221,208,184,.97) 45%); --fin-accent: #B91C1C; --fin-on-accent: #FFF8EC; --fin-card: #F8F1E3; --fin-line: #8a7a5c; --fin-paper: #F8F1E3; }
+.halftone .art { aspect-ratio: 4 / 5; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+.halftone .art svg { width: 82%; height: 82%; }
+@media (max-height: 760px) { .nameplate .np-top { display: none; } .np-title { font-size: 22px; } .hed { font-size: 19px; } textarea.typed { min-height: 70px; } .outbox { display: none; } .rv-story, .story { padding-top: 6px; padding-bottom: 6px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -413,6 +417,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./content/prompts.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
@@ -627,8 +633,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="addr"><div class="to">Deliver by hand to</div><div class="nm"><pg-face i="${idx}"></pg-face>${esc(who)}</div></div>
         </div>
         <p class="note">${esc(subtitle)} Pass the phone so nobody else reads it.</p>
-        <button class="full" id="btnUnlock">I'm ${esc(who)}. Break the seal</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button class="full" id="btnUnlock">I'm ${esc(who)}. Break the seal</button></div>`;
     document.getElementById("btnUnlock").onclick = () => {
       const env = document.getElementById("envelope");
       sfx.paper(); KIT.buzz(10);
@@ -646,15 +652,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="np-sub"><span>Edition ${v.round || 1} of ${total}</span><span>${esc(right)}</span></div>
     </div>`;
   }
+  /* one simple engraving for each category */
+  const ART = {
+    words: '<path d="M8 20q12-6 22 2 10-8 22-2v30q-12-6-22 2-10-8-22-2zM30 22v30"/><path d="M13 27h11M13 33h11M13 39h8M36 27h11M36 33h11M36 39h8"/>',
+    history: '<path d="M8 24L30 10l22 14zM10 52h40M14 46h32M16 26v20M26 26v20M34 26v20M44 26v20"/>',
+    science: '<path d="M24 10h12M26 10v14L14 48q-2 6 5 6h22q7 0 5-6L34 24V10M19 40h22"/><circle cx="27" cy="46" r="2.5"/><circle cx="34" cy="43" r="1.5"/>',
+    laws: '<path d="M30 10v42M18 52h24M12 18h36M12 18L5 34h14zM48 18l-7 16h14z"/><path d="M5 34q7 8 14 0M41 34q7 8 14 0"/>',
+    animals: '<ellipse cx="30" cy="42" rx="12" ry="10"/><ellipse cx="13" cy="28" rx="5" ry="7"/><ellipse cx="24" cy="17" rx="5" ry="7"/><ellipse cx="37" cy="17" rx="5" ry="7"/><ellipse cx="48" cy="28" rx="5" ry="7"/>'
+  };
+  const art = c => `<svg viewBox="0 0 60 62" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ART[c] || ART.words}</svg>`;
   function lead(v, kicker, dek) {
-    const r = KIT.seeded((v.round || 1) * 97 + String(v.prompt && v.prompt.prompt || "").length)();
     return `<div class="lead">
       <div>
         <div class="kicker">${esc(kicker)} · ${esc(v.prompt ? v.prompt.category : "news")}</div>
         <div class="hed">${esc(v.prompt ? v.prompt.prompt : "")}</div>
         ${dek ? `<div class="dek">${dek}</div>` : ""}
       </div>
-      <figure class="halftone" aria-hidden="true"><div class="dots" style="--hx:${Math.round(30 + r * 40)}%;--hy:${Math.round(28 + r * 30)}%"></div><figcaption>Photo: Bureau archive</figcaption></figure>
+      <figure class="halftone" aria-hidden="true"><div class="art">${art(v.prompt && v.prompt.category)}</div><figcaption>Photo: Bureau archive</figcaption></figure>
     </div>`;
   }
   function revealOrder(v) {
@@ -666,6 +680,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     try { sessionStorage.setItem(REVEAL_KEY, JSON.stringify({ k: revealRound, n: revealStep })); } catch (e) {}
   }
 
+  let stampTimer = 0;
   function renderView(v) {
     const pname = i => (v.names && v.names[i]) || names[i] || ("Reporter " + (i + 1));
     if (!inGameRoom() && gateFor != null && (v.phase === "write" || v.phase === "vote")) {
@@ -679,12 +694,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (v.phase === "write") {
       const me = typeof v.me === "number" ? v.me : (v.turn || 0);
-      if (inGameRoom() && v.written && v.written[me]) {
-        const waiting = (v.written || []).map((w, i) => (!w ? pname(i) : null)).filter(Boolean);
+      const watching = inGameRoom() && v.me == null;
+      if (watching || (inGameRoom() && v.written && v.written[me])) {
         $app.innerHTML = nameplate(v, "Late City") + lead(v, "Wire dispatch", "") + `
           <div class="card center" style="padding:22px 16px">
-            <h2>Dispatch Filed!</h2>
-            <p class="small muted">Waiting for ${esc(waiting.join(", ") || "the newsroom")}…</p>
+            <h2>${watching ? "The reporters are writing" : "Dispatch Filed!"}</h2>
+            <p class="small muted">${(v.written || []).filter(Boolean).length} of ${(v.written || []).length} stories are filed.</p>
           </div>`;
         return;
       }
@@ -694,9 +709,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <p class="small muted">Sound factual and authoritative! Every rival who votes for your bluff earns you +1 point.</p>
           <label class="fld" for="fakeTxt">Your Plausible Fake Answer</label>
           <textarea id="fakeTxt" class="typed" maxlength="140" placeholder="Type a believable definition or fact..."></textarea>
-          <button class="full" id="btnFile" style="margin-top:12px">File Dispatch</button>
           <div class="outbox" aria-hidden="true"><span class="tray" id="tray"></span>Outbox</div>
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="full" id="btnFile">File Dispatch</button></div>`;
       const ta = document.getElementById("fakeTxt");
       let lastKey = 0;
       ta.oninput = () => { const t = performance.now(); if (t - lastKey > 45) { lastKey = t; sfx.clack(); } };
@@ -732,13 +747,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (v.phase === "vote") {
       const me = typeof v.me === "number" ? v.me : (v.turn || 0);
-      if (inGameRoom() && v.voted && v.voted[me]) {
-        const waiting = (v.voted || []).map((w, i) => (!w ? pname(i) : null)).filter(Boolean);
+      const watching = inGameRoom() && v.me == null;
+      if (watching || (inGameRoom() && v.voted && v.voted[me])) {
         $app.innerHTML = nameplate(v, "Fact-check") + lead(v, "Fact-check ballot", "") + `
           <div class="card center" style="padding:22px 16px">
-            <h2>Ballot Stamped!</h2>
-            <p class="small muted">Waiting for ${esc(waiting.join(", ") || "other reporters")}…</p>
-          </div>`;
+            <h2>${watching ? "The reporters are voting" : "Ballot Stamped!"}</h2>
+            <p class="small muted">${(v.voted || []).filter(Boolean).length} of ${(v.voted || []).length} ballots are in.</p>
+          </div>
+          <div class="front">${(v.entries || []).map((en, idx) => `<div class="story"><span class="lbl">Story ${String.fromCharCode(65 + idx)}</span><span class="hed">${esc(en.text)}</span></div>`).join("")}</div>`;
         return;
       }
       $app.innerHTML = nameplate(v, "Fact-check") + lead(v, "Fact-check ballot", `${esc(pname(me))}: circle the one story that is true. +2 if you are right.`) + `
@@ -750,7 +766,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               <span class="body">${en.isMine ? `Your own story<span class="mine">can't vote</span>` : BODIES[(idx + (v.round || 1) * 3) % BODIES.length]}</span>
             </button>`).join("")}
         </div>
-        <button class="full" id="btnVote" ${!selectedEntry && !fixtureMode ? "disabled" : ""}>Stamp Official Vote</button>`;
+        <div class="pg-act"><button class="full" id="btnVote" ${!selectedEntry && !fixtureMode ? "disabled" : ""}>Stamp Official Vote</button></div>`;
       $app.querySelectorAll("[data-entry]").forEach(b => {
         b.onclick = () => { selectedEntry = b.dataset.entry; KIT.noise(0.12, 0.05, 1500, 0, "bandpass", 600); KIT.buzz(6); render(); };
       });
@@ -768,7 +784,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       }
       const done = revealStep >= order.length;
       const ranked = (v.scores || []).map((sc, i) => ({ i, s: sc, d: (v.deltas && v.deltas[i]) || 0 })).sort((a, b) => b.s - a.s);
-      const canNext = !inGameRoom() || v.me === 0;
       const total = v.rounds || (v.options && v.options.rounds) || 6;
       const last = (v.round || 1) >= total;
       const shown = order.slice(0, revealStep);
@@ -790,9 +805,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
         ${!done ? `
           <div class="rv-left">${order.length - revealStep} ${order.length - revealStep === 1 ? "story" : "stories"} left${order.length - revealStep === 1 ? ": the truth" : ""}</div>
-          <div class="rv-controls">
+          <div class="pg-act">
             <button class="full" id="btnStamp">Stamp the next story</button>
-            <button class="ghost" id="btnSkip">Skip</button>
+            <button class="ghost pg-side" id="btnSkip">Skip</button>
           </div>` : `
           <div class="card">
             <h2>Newsroom Standings</h2>
@@ -803,8 +818,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
                   <strong><span data-from="${r.s - r.d}" data-to="${r.s}">${r.s}</span> pts</strong>
                 </div>`).join("")}
             </div>
-            ${canNext ? `<button class="full" id="btnNext" style="margin-top:12px">${last ? "Print the Special Edition" : "Next Wire Story"}</button>` : `<p class="small muted center" style="margin-top:12px">Waiting for ${esc(pname(0))} to continue…</p>`}
-          </div>`}`;
+          </div>
+          <div class="pg-act"><button class="full" id="btnNext" data-pg-next>${last ? "Print the Special Edition" : "Next Wire Story"}</button></div>`}`;
+      clearTimeout(stampTimer);
+      if (!done && !KIT.reduced()) stampTimer = setTimeout(() => { revealStep++; slamIdx = revealStep - 1; storeReveal(); sfx.stamp(); render(); }, 2200);
       if (done && slamIdx >= 0) $app.querySelectorAll("[data-to]").forEach(el => KIT.countUp(el, +el.dataset.from, +el.dataset.to, 700));
       if (slamIdx >= 0) {
         const el = $app.querySelectorAll(".rv-story")[slamIdx];
@@ -821,45 +838,18 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     if (v.phase === "over") {
-      const ranked = (v.scores || []).map((sc, i) => ({ i, s: sc })).sort((a, b) => b.s - a.s);
-      const win = v.winner != null ? v.winner : ranked[0].i;
-      const spin = !overShown && !KIT.reduced();
-      const first = !overShown;
-      overShown = true;
-      const total = v.rounds || (v.options && v.options.rounds) || 6;
-      $app.innerHTML = `
-        <div class="card special${spin ? " spin" : ""}">
-          ${nameplate(v, "Special edition")}
-          <div class="extra">EXTRA! EXTRA!</div>
-          <h1 class="banner-hed"><pg-face i="${win}"></pg-face>${esc(pname(win))} named chief editor</h1>
-          <div class="banner-dek">After ${total} stories and a newsroom full of fibs, ${esc(pname(win))} tops the masthead with ${(v.scores || [])[win] || 0} points.</div>
-          <div class="kicker" style="text-align:left;margin-top:6px">Circulation figures</div>
-          ${ranked.map((r, idx) => `
-            <div class="leader ${idx === 0 ? "top" : ""}">
-              <span class="nm">${idx + 1}. <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span><span class="dots"></span><b data-to="${r.s}">${r.s}</b>
-            </div>`).join("")}
-          <button class="full ghost" id="btnSavePage" style="margin-top:14px">Save the front page</button>
-          ${inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:14px">Start New Edition</button>`}
-        </div>`;
-      if (first) {
-        sfx.press();
-        setTimeout(() => {
-          $app.querySelectorAll(".leader b[data-to]").forEach(b => KIT.countUp(b, 0, +b.dataset.to, 900));
-          const h = $app.querySelector(".banner-hed");
-          if (h) { const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#1C1917", "#F8F1E3", "#B91C1C", "#DDD0B8"], { count: 90 }); }
-          sfx.stamp(); KIT.buzz([20, 40, 30]);
-        }, spin ? 1050 : 60);
+      clearTimeout(stampTimer);
+      const win = v.winner != null ? v.winner : 0;
+      let end = document.getElementById("end");
+      if (!end) {
+        $app.innerHTML = `<div class="card special">${nameplate(v, "Special edition")}<div class="extra">EXTRA! EXTRA!</div><h1 class="banner-hed">${esc(pname(win))} named chief editor</h1></div><div id="end"></div>`;
+        end = document.getElementById("end");
       }
-      document.getElementById("btnSavePage").onclick = () => PartyPicture.save({
-        file: "fake-news-front-page", title: "EXTRA! EXTRA!",
-        blocks: [{ head: "After " + total + " stories", body: pname(win) + " named chief editor" }, ...ranked.map((r, idx) => ({ body: (idx + 1) + ". " + pname(r.i) + "  ·  " + r.s + " points" }))]
+      PGFinish.show(end, {
+        game: fixtureMode ? null : game, score: i => (v.scores || [])[i] + " pts",
+        again: () => { game.restart(); gateFor = null; saveLocal(); render(); },
+        setup: () => { clearSave(); game = null; gateFor = null; render(); }
       });
-      const again = document.getElementById("btnAgain");
-      if (again) again.onclick = () => {
-        overShown = false;
-        if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
-        clearSave(); game = null; render();
-      };
     }
   }
 
@@ -868,7 +858,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const v = getActiveView(); PGMusic.at(v, { secret: ["write"], reveal: ["reveal"] });
     if (!v) renderSetup();
     else renderView(v);
-    if (!v || v.phase !== "over") overShown = false;
+    if (!v || v.phase !== "over") PGFinish.hide();
     const key = !v ? "setup" : v.phase + ":" + v.round + ":" + gateFor + ":" + (v.phase === "reveal" ? "" : v.turn);
     if (key !== lastScreen) {
       const toTop = lastScreen && v && lastScreen.split(":")[0] !== v.phase;

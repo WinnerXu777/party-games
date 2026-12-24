@@ -16,7 +16,9 @@ function allPrompts() {
 function pickPrompt(s, rng) {
   const all = allPrompts();
   const cat = s.options.category;
-  let pool = all.filter((p, i) => !s.used.includes(i) && (!cat || cat === "mixed" || p.category === cat));
+  const skip = new Set(s.avoid || []), inCat = p => !cat || cat === "mixed" || p.category === cat;
+  let pool = all.filter((p, i) => !s.used.includes(i) && !skip.has(i) && inCat(p));
+  if (!pool.length) pool = all.filter((p, i) => !s.used.includes(i) && inCat(p));
   if (!pool.length) pool = all.filter((_, i) => !s.used.includes(i));
   if (!pool.length) pool = all;
   const pick = pool[Math.floor(rnd(rng) * pool.length)];
@@ -43,7 +45,7 @@ function newGame(config, rng) {
   const category = ["mixed", "words", "history", "science", "laws", "animals"].includes(o.category) ? o.category : "mixed";
   const names = (config.names || []).slice(0, n);
   while (names.length < n) names.push("Player " + (names.length + 1));
-  const base = { n, names, options: { rounds, category }, round: 0, scores: Array(n).fill(0), used: [], winner: null };
+  const base = { n, names, options: { rounds, category }, round: 0, scores: Array(n).fill(0), used: [], winner: null, history: [], avoid: Array.isArray(o.avoid) ? o.avoid.slice(0, 1000) : [] };
   return startRound(base, rng);
 }
 
@@ -147,6 +149,10 @@ function act(state, p, a, rng) {
       deltas.forEach((d, i) => { s.scores[i] += d; });
       s.deltas = deltas;
       s.phase = "reveal";
+      s.history = (s.history || []).concat({
+        right: s.votes.map(eid => (s.entries.find(x => x.id === eid) || {}).isTruth === true),
+        fooled: s.fakes.map((_, au) => s.votes.filter(eid => { const x = s.entries.find(y => y.id === eid); return x && !x.isTruth && x.authors.includes(au); }).length)
+      });
       events.push({ type: "revealed", truth: s.current.truth });
       events.push({ type: "scored", deltas: deltas.slice() });
     }
@@ -212,7 +218,24 @@ function botDecide(v, level, mem, rng) {
   return { type: "vote", entryId: best.id };
 }
 
+function autoNext(s) {
+  return s.phase === "reveal" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 2200 * (s.entries || []).length } : null;
+}
+
+function awards(s) {
+  const out = [], h = s.history || [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const fooled = seats.map(i => h.reduce((t, r) => t + r.fooled[i], 0)), right = seats.map(i => h.filter(r => r.right[i]).length);
+  top(fooled, 2, "Master of spin", "Fooled rivals {n} times");
+  top(right, 2, "Fact checker", "Found the truth {n} times");
+  top(seats.map(i => Math.max(...h.map(r => r.fooled[i]))), 3, "Front page scoop", "One story fooled {n} people");
+  top(seats.map(i => h.filter(r => !r.right[i]).length), 3, "Believes anything", "Fell for {n} fakes");
+  return out;
+}
+
 const GameEngine = {
+  autoNext, awards, used: s => (s.used || []).slice(),
   id: "fakenews", minPlayers: 3, maxPlayers: 10,
   newGame, view, actions, act, isOver: s => s.phase === "over",
   ranking: s => {
