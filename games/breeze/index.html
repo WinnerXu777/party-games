@@ -101,7 +101,6 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
   #ctl{grid-column:2;grid-row:2;overflow-y:auto;min-height:0;padding:4px 4px 8px;gap:6px;align-content:start}
 }
 /* the aiming panel: what the breath does, how tired the arms are, and one big button that draws the bow and lets go */
-#segN{display:grid;grid-template-columns:repeat(4,1fr)}
 #status{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}#status small{font-weight:600;font-size:13px;opacity:.85}
 .arms{height:12px;border-radius:999px;background:rgba(59,42,26,.12);overflow:hidden;border:2px solid var(--line)}
 .arms i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#E8573E,#FFC93C 40%,#2F9E5A)}
@@ -115,12 +114,12 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Bullseye Breeze</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
   <div class="hero"><div class="big">Hold your breath</div><p class="lead">Draw the bow, read the wind from the flag, and let go in the still moment between two breaths. Everyone shoots in secret, then all the arrows land at once.</p></div>
-  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many players" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Rounds<select id="selRounds" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px;background:#fff"><option value="3">3 rounds (quick)</option><option value="5" selected>5 rounds</option><option value="7">7 rounds (long)</option></select></label></div>
   <p class="note" style="margin:0">One phone, passed around: each player shoots in secret. Want everyone on their own phone? Open the room lobby from the home page.</p>
   <button class="btn" id="btnStart">Start</button>
@@ -172,6 +171,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -181,7 +182,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 const Sim = BreezeSim, E = GameEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const roomMode = new URLSearchParams(location.search).has("room");
 const SPEED = Math.max(1, Math.min(8, +new URLSearchParams(location.search).get("speed") || 1));       // ?speed=4 : faster animations for testing
-const COLORS = ["#E8573E", "#2F7DDB", "#F2A900", "#8E5BE6", "#F25BA6", "#12A59B", "#6B8E23", "#9A6A3A"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("breeze.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("breeze.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -196,7 +197,7 @@ const windWord = w => w ? "Wind to the " + (w < 0 ? "left" : "right") + "." : "N
 
 /* ---------------- the scene ---------------- */
 const scene = { round: null, no: 1, clock: 0, marks: [], names: [], cross: null, breath: null, aims: [], pops: [], flashes: [], popped: [], shake: null, loose: null, bowUp: 0 }, cam = { x: 0, y: 0, z: 1 };
-KIT.load("breeze.v1");
+KIT.load("breeze.v1"); PGMusic.join("breeze", { prefs: KIT.P, effects: ["win", "thud", "ooh", "heartbeat"] });
 const cv = $("#cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, S = 1, CX = 0, CY = 0;
 function resize() {
@@ -227,7 +228,7 @@ const closeUp = last => KIT.clamp(Math.min(54 / Math.max(27, ...last.shots.map(s
 function follow(z) { const T = targetNow(), k = z > 1 ? 1 : 0; cam.z = z; cam.x = T.x * k; cam.y = T.y * k; }
 const poppedBy = last => last.shots.filter(s => s.popped).map(s => s.popped);
 function playShots(last, names, done) {
-  animating = true; const token = ++animToken, t0 = performance.now(), red = reduced || KIT.reduced(), Z = red ? 1 : closeUp(last);
+  animating = true; PGMusic.scene({ reveal: "shots" + last.round }); const token = ++animToken, t0 = performance.now(), red = reduced || KIT.reduced(), Z = red ? 1 : closeUp(last);
   Object.assign(scene, { round: roundOf(last), no: last.round, names, cross: null, marks: [], aims: [], pops: [], popped: [], loose: null, clock: 0 });
   const A = (red ? 700 : 1100) / SPEED, F = (red ? 0 : 1250) / SPEED, P = (red ? 1100 : 1700) / SPEED, first = Sim.targetAt(scene.round, 0);
   const aims = line => last.shots.map(s => ({ seat: s.seat, x: s.ax, y: s.ay, lx: s.lx, ly: s.ly, line }));
@@ -235,7 +236,7 @@ function playShots(last, names, done) {
   function land(now) {
     landed = true; scene.shake = { t: now }; scene.aims = aims(true); scene.popped = poppedBy(last);
     scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, qt: red ? null : now, lt: now + (red ? 0 : 750 / SPEED), label: names[s.seat].slice(0, 8) + " +" + s.pts }));
-    last.shots.forEach((s, i) => { (s.hit === "balloon" ? sfx.pop : s.hit === "apple" ? sfx.crunch : s.hit ? sfx.thunk : sfx.grass)(i * .05); scene.pops.push({ x: s.lx, y: s.ly, t: now, text: "+" + s.pts, gold: isBull(s) }); });
+    last.shots.forEach((s, i) => { (s.hit === "balloon" ? sfx.pop : s.hit === "apple" ? sfx.crunch : s.hit ? sfx.thunk : sfx.grass)(i * .05, s.pts / 10); scene.pops.push({ x: s.lx, y: s.ly, t: now, text: "+" + s.pts, gold: isBull(s) }); });
     const best = last.shots.filter(isBull);
     if (best.length) {
       best.forEach(s => scene.flashes.push({ t: now, x: s.lx, y: s.ly })); sfx.ooh(); KIT.buzz([20, 40, 20, 40, 70]);
@@ -320,10 +321,12 @@ $("#btnLock").addEventListener("click", () => { if (!sel.active) return; if (sel
 let doAct = null;
 let theRoom = null;
 function sceneFrom(v) { Object.assign(scene, { names: v.names, marks: [], aims: [], popped: [], cross: null }); if (v.phase === "plan" && v.target) { scene.round = roundOf(v); scene.no = v.round; } }
+/* the music: silent while the phone is passed and an arrow is aimed in secret (everyone aims at once in a room, so it plays on there), tense in the last round, low while the arrows fly */
+const mood = (v, secret, reveal) => PGMusic.at(v, { secret: secret ? [v.phase] : [], tense: v.phase !== "over" && v.round === v.rounds, reveal: reveal ? [v.phase] : [] });
 function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; if (which !== "plan") sel.drawn = false; }
 function showPlan(v) {
   const key = v.round + ":" + v.me; if (sel.sent && sel.key === key) return showWaitingPlan(v);
-  show("play"); sceneFrom(v);
+  show("play"); mood(v, true); sceneFrom(v);
   if (sel.key !== key) Object.assign(sel, { key, seat: v.me, sent: false, drawn: false, x: v.breath % 41 - 20, y: 30 - v.breath % 9, style: "steady", ph: v.breath, t0: performance.now() });      // the bow starts low and a little to one side
   controls("plan"); $("#btnLock").disabled = false; updateSel(); const k = KIND[v.target.kind];
   setStatus("Round " + v.round + " of " + v.rounds + ": " + k[0] + "<small>" + k[1] + " The flag shows the wind.</small>");
@@ -338,39 +341,38 @@ function bestShot(v, seat) { let b = null; (v.history || []).forEach(h => h.shot
 /* one sentence that helps for the next round */
 function stillWord(last, v) { const n = last.shots.filter(s => s.still).length; if (v.me != null) { const m = last.shots[v.me]; return m.still ? "You let go in the still moment." : "You let go while breathing."; } return n === last.shots.length ? "All arrows left in the still moment." : n ? n + " of " + last.shots.length + " arrows left in the still moment." : "No arrow left in the still moment."; }
 function showRecap(v, isRoom) {
-  show("play"); sceneFrom(v); controls("none"); const last = v.last;
+  show("play"); mood(v); sceneFrom(v); controls("none"); const last = v.last;
   if (scene.no !== last.round || !scene.round) scene.clock = 0; scene.round = roundOf(last); scene.no = last.round; scene.popped = poppedBy(last); follow(reduced || KIT.reduced() ? 1 : closeUp(last));
   scene.marks = last.shots.map(s => ({ seat: s.seat, x: s.lx, y: s.ly, label: v.names[s.seat].slice(0, 8) + " +" + s.pts }));
   scene.aims = last.shots.map(s => ({ seat: s.seat, x: s.ax, y: s.ay, lx: s.lx, ly: s.ly, line: true }));
   const rows = last.shots.slice().sort((a, b) => b.pts - a.pts || v.totals[b.seat] - v.totals[a.seat] || a.seat - b.seat);
-  $("#board").innerHTML = rows.map((s, i) => `<li style="--d:${i * 60}ms"><span style="color:${COLORS[s.seat % 8]}">&#9679;</span> <span><b>${esc(v.names[s.seat])}</b></span><span><span class="gain">+${s.pts}</span> &middot; <span class="tot" data-to="${v.totals[s.seat]}" data-from="${v.totals[s.seat] - s.pts}">${v.totals[s.seat]}</span></span></li>`).join("");
+  $("#board").innerHTML = rows.map((s, i) => `<li style="--d:${i * 60}ms"><span><pg-face i="${s.seat}"${i ? "" : ' mood="cheer"'}></pg-face></span> <span><b>${esc(v.names[s.seat])}</b></span><span><span class="gain">+${s.pts}</span> &middot; <span class="tot" data-to="${v.totals[s.seat]}" data-from="${v.totals[s.seat] - s.pts}">${v.totals[s.seat]}</span></span></li>`).join("");
   if (recapCounted !== last.round) { recapCounted = last.round; $$("#board .tot").forEach(el => KIT.countUp(el, +el.dataset.from, +el.dataset.to, 700)); }
   const waiting = v.planned.map((p, i) => p ? -1 : i).filter(i => i >= 0);
   if (!isRoom || (v.me != null && !v.planned[v.me])) { controls("next"); setStatus("Round " + last.round + ": " + KIND[last.kind][0] + "<small>" + windWord(last.wx) + " " + stillWord(last, v) + "</small>"); }
   else { setStatus("Waiting for " + waiting.map(i => esc(v.names[i])).join(" and ") + "."); }
 }
 function showResults(v, isRoom) {
-  controls("none"); show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
+  controls("none"); show("results"); PGMusic.scene(); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "The range is closed" : "Final standings";
   $("#resSub").textContent = order[0].length > 1 ? "A tie at the top: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins with " + v.totals[order[0][0]] + " points!";
-  $("#resList").innerHTML = order.flat().map(s => `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b></span><span><b>${v.totals[s]}</b> <span class="sub">points</span></span></li>`).join("");
+  $("#resList").innerHTML = order.flat().map(s => `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b></span><span><b>${v.totals[s]}</b> <span class="sub">points</span></span></li>`).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p, d]) => { const s = top[i], b = bestShot(v, s);
-    return `<div class="pod p${p}" style="--d:${d}s">${targetSvg(p === 1 ? 84 : 66, b && b.pts ? b : null, COLORS[s % 8])}<div class="nm">${esc(v.names[s])}</div><div class="blk">${place[s]}<small>${v.totals[s]} pts</small></div></div>`; }).join("");
+    return `<div class="pod p${p}" style="--d:${d}s">${PGCrew.svg(PGCrew.at(s), { size: p === 1 ? 62 : 48, mood: "cheer" })}${targetSvg(p === 1 ? 60 : 48, b && b.pts ? b : null, hue(s))}<div class="nm">${esc(v.names[s])}</div><div class="blk">${place[s]}<small>${v.totals[s]} pts</small></div></div>`; }).join("");
   if (!isRoom) clearSave();
   if (!(reduced || KIT.reduced())) setTimeout(() => { if (screenId !== "results") return; sfx.fanfare(); const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 40, ["#FFC93C", "#E8573E", "#2F9E5A", "#2F7DDB", "#fff"]); }, 650);
   else sfx.fanfare();
 }
 
 /* ---------------- pass the phone ---------------- */
-let local = null, lp = { n: 3, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo", "Gus", "Hal"]), rounds: store.get("rounds", 5) }, qi = 0;
+let local = null, lp = { n: 3, names: [], rounds: store.get("rounds", 5) }, qi = 0;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join(""); $("#selRounds").value = String(lp.rounds); drawNames();
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
+  $("#selRounds").value = String(lp.rounds);
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Player ${i + 1}<input type="text" maxlength="10" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
-$("#names").addEventListener("input", e => { lp.names[+e.target.dataset.i] = e.target.value; });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
 const SAVE = "breeze.v2.save";
@@ -388,14 +390,14 @@ function restoreLocal() {
   } catch (e) { clearSave(); return false; }
 }
 function newLocal() {
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Player " + (i + 1));
+  const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(E, { players: lp.n, names, options: { rounds: lp.rounds } });
   doAct = localAct; recapCounted = 0; sel.key = "";
   startRound();
 }
-$("#btnStart").addEventListener("click", () => { lp.rounds = +$("#selRounds").value; store.set("names", lp.names); store.set("rounds", lp.rounds); newLocal(); });
+$("#btnStart").addEventListener("click", () => { lp.rounds = +$("#selRounds").value; store.set("rounds", lp.rounds); newLocal(); });
 function startRound() { qi = 0; saveLocal(); gate(); }
-function gate() { const v = local.view(null); $("#gateWho").textContent = v.names[qi]; $("#gateWho").style.color = COLORS[qi % 8]; $("#gateArt").innerHTML = targetSvg(132, null); $("#gateInfo").textContent = "Round " + v.round + " of " + v.rounds + ". Player " + (qi + 1) + " of " + lp.n + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
+function gate() { const v = local.view(null); mood(v, true); $("#gateWho").textContent = v.names[qi]; $("#gateArt").innerHTML = PGCrew.svg(PGCrew.at(qi), { size: 132 }); $("#gateInfo").textContent = "Round " + v.round + " of " + v.rounds + ". Player " + (qi + 1) + " of " + lp.n + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
 $("#btnGo").addEventListener("click", () => showPlan(local.view(qi)));
 function afterLock() {
   qi++; saveLocal(); if (qi < lp.n) { gate(); return; }
@@ -425,9 +427,9 @@ if (roomMode && window.RoomShell) {
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 2, max: 8, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (!roomMode && !restoreLocal()) show("setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 window.__breeze = { freeze(at, held) { frozen = at == null ? null : { at, held }; }, get cam() { return cam; }, get S() { return S * cam.z; }, get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
 </script>
 </body>

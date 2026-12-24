@@ -1,9 +1,9 @@
 /* Boomhill: the look. Sky, parallax hills, textured terrain, tanks, aim preview, shot effects, sound and haptics.
-   Classic script: it shares the page's global scope (scene, sel, Sim, COLORS, ctx, W, H, S, OX, BY, reduced, prefs are defined in index.html). */
+   Classic script: it shares the page's global scope (scene, sel, Sim, hue, ctx, W, H, S, OX, BY, reduced, prefs are defined in index.html). */
 "use strict";
 
 /* ---------- R4 haptics, R11 sound ---------- */
-const buzz = p => { try { if (prefs.vibrate !== false && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+const buzz = p => PGMusic.buzz(p);
 let actx = null;
 function audio() { if (!prefs.sound) return null; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) { actx = null; } return actx; }
 function tone(f, d, type, vol, delay, f2) {
@@ -29,21 +29,16 @@ function noise(d, vol, freq, delay) {
 let whistleNode = null;
 const sfx = {
   thump: () => { tone(110, .22, "sine", .22, 0, 45); noise(.18, .18, 1400); },
-  boom: big => { noise(big ? 1.1 : .8, big ? .42 : .32, 1200); tone(70, .5, "sine", .3, 0, 30); },
-  whistle(ms) {
-    const a = audio(); if (!a || ms < 200) return;
-    try { const t0 = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.setValueAtTime(1500, t0); o.frequency.exponentialRampToValueAtTime(480, t0 + ms / 1000);
-      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.035, t0 + .15); g.gain.setValueAtTime(.035, t0 + ms / 1000 - .05); g.gain.exponentialRampToValueAtTime(.0001, t0 + ms / 1000);
-      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + ms / 1000 + .05); whistleNode = o; } catch (e) {}
-  },
+  boom: big => PGMusic.sfx.blast(big ? 1 : .5),
+  whistle(ms) { if (ms >= 200) whistleNode = PGMusic.sfx.whistle(ms / 1000); },
   stopWhistle() { try { whistleNode && whistleNode.stop(); } catch (e) {} whistleNode = null; },
-  fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .28, "square", .05, i * .13)); tone(1046, .6, "triangle", .07, .55); },
+  fanfare: () => PGMusic.sfx.win(),
   engine: () => { noise(.35, .1, 240); tone(70, .32, "sawtooth", .05, 0, 96); },
-  bounce: () => tone(240, .16, "triangle", .12, 0, 620),
+  bounce: () => PGMusic.sfx.boing(.4),
   pop: () => { noise(.12, .12, 2600); tone(880, .12, "square", .04, 0, 1320); },
   drill: () => { noise(.5, .16, 700); tone(130, .5, "sawtooth", .06, 0, 210); },
   crate: () => [523, 659, 880].forEach((f, i) => tone(f, .16, "triangle", .08, i * .07)),
-  splash: () => noise(.5, .2, 1800),
+  splash: () => PGMusic.sfx.splash(.7),
   tick: () => tone(660, .04, "square", .03)
 };
 
@@ -110,7 +105,7 @@ function topLine(T, off) { ctx.beginPath(); for (let x = 0; x <= Sim.W; x++) { c
 /* ---------- tanks ---------- */
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 function drawTank(t, now) {
-  const c = COLORS[t.seat % 8], g = t.y == null ? (scene.terrain[t.x] == null ? 30 : scene.terrain[t.x]) : t.y;
+  const who = PGCrew.at(t.seat), c = who.color, g = t.y == null ? (scene.terrain[t.x] == null ? 30 : scene.terrain[t.x]) : t.y;
   const rc = scene.recoil[t.seat], rk = rc && !reduced ? clamp(1 - (now - rc.t) / 260, 0, 1) : 0, x = t.x + .5 - (rc ? rc.dir * rk : 0);
   const X = sx(x), Y = sy(g);
   ctx.save();
@@ -126,6 +121,9 @@ function drawTank(t, now) {
     ctx.restore(); return;
   }
   const ang = scene.barrel[t.seat] == null ? (t.x < Sim.W / 2 ? 45 : 135) : scene.barrel[t.seat], a = angleOf(ang);
+  // the driver looks out of the hatch: cheers its own shot, sweats when the tank is nearly done for, sees stars right after a hit
+  const hpNow = scene.hpShown[t.seat] == null ? t.hp : scene.hpShown[t.seat], hurt = scene.hurt && now - (scene.hurt[t.seat] || -1e9) < 900;
+  PGCrew.draw(ctx, who, X - a[0] * .7 * S, Y - 8.3 * S, 3.5 * S, { mood: hurt ? "dizzy" : rk > 0 ? "cheer" : hpNow <= 30 ? "sweat" : "calm" });
   // barrel and muzzle
   const bx0 = X, by0 = Y - 4.4 * S, bl = 7.2 * S, ex = bx0 + a[0] * bl, ey = by0 - a[1] * bl;
   ctx.lineCap = "round"; ctx.strokeStyle = "#241A2C"; ctx.lineWidth = 2 * S; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(ex, ey); ctx.stroke();
@@ -241,7 +239,7 @@ function paintScene(now) {
   const sh = scene.shake > 0 && !reduced ? Math.sin(now / 18) * scene.shake : 0, shy = scene.shake > 0 && !reduced ? Math.cos(now / 23) * scene.shake * .6 : 0;
   ctx.save(); ctx.translate(sh, shy);
   drawTerrain(scene.terrain, now); drawSlabs(now); drawWater(now, true); drawCrates(now);
-  for (const m of scene.marks) { ctx.strokeStyle = COLORS[m.seat % 8]; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(sx(m.x), sy(m.y), 4 * S, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  for (const m of scene.marks) { ctx.strokeStyle = hue(m.seat); ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(sx(m.x), sy(m.y), 4 * S, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   for (const t of scene.tanks) { const tgt = t.hp; if (scene.hpShown[t.seat] == null || reduced) scene.hpShown[t.seat] = tgt; else scene.hpShown[t.seat] += (tgt - scene.hpShown[t.seat]) * .12; drawTank(t, now); }
   if (sel.active) drawAim(now);
   drawWater(now, false); drawShells(now); drawFx(now);
@@ -250,9 +248,10 @@ function paintScene(now) {
 }
 
 /* ---------- inline SVG tank for the gate and podium ---------- */
-function tankSvg(c, size, wreck) {
+function tankSvg(who, size, wreck) {                        // with its driver in the hatch
+  const c = who.color, z = size * .5;
   const body = wreck ? "#3D3140" : c;
-  return `<svg width="${size}" height="${Math.round(size * .62)}" viewBox="0 0 100 62" aria-hidden="true">
+  return `<span class="tank" style="width:${size}px;height:${Math.round(size * .92)}px">${PGCrew.svg(who, { size: Math.round(z), mood: wreck ? "dizzy" : "cheer" })}<svg width="${size}" height="${Math.round(size * .62)}" viewBox="0 0 100 62" aria-hidden="true">
     <ellipse cx="52" cy="58" rx="44" ry="4" fill="rgba(20,5,25,.35)"/>
     <line x1="50" y1="28" x2="${wreck ? 84 : 88}" y2="${wreck ? 22 : 8}" stroke="#241A2C" stroke-width="7" stroke-linecap="round"/>
     <rect x="8" y="42" width="84" height="15" rx="7.5" fill="#2B2230"/>
@@ -261,7 +260,7 @@ function tankSvg(c, size, wreck) {
     <rect x="22" y="30" width="56" height="3.5" fill="rgba(255,255,255,.35)"/>
     <path d="M34 29 A16 16 0 0 1 66 29 Z" fill="${body}" stroke="rgba(25,10,30,.6)" stroke-width="2"/>
     <circle cx="44" cy="22" r="3" fill="rgba(255,255,255,.45)"/>
-  </svg>`;
+  </svg></span>`;
 }
 
 /* ---------- R6 burst for the results ---------- */

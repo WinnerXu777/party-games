@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
+.tank{position:relative;display:inline-block}.tank svg{position:absolute;left:0;bottom:0}.tank .pgc-svg{left:25%;bottom:auto;top:0}
 :root{--bg:#3A2250;--bg2:#51306D;--ink:#FFE9D6;--pink:#FF6F91;--mint:#7BDCB5;--panel:rgba(30,16,44,.92);--line:rgba(255,233,214,.2)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.35 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
@@ -31,7 +32,6 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px}
 input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.28);padding:0 12px;width:100%}
 .names{display:grid;gap:8px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}.seg button{flex:1 1 44px;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,233,214,.06);font-weight:700}
-#segN{display:grid;grid-template-columns:repeat(4,1fr)}
 #segW{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#segW button{padding:3px 0;display:grid;justify-items:center;align-content:center;font-size:12px;line-height:1.15;min-height:52px;position:relative}#segW .ct{position:absolute;top:2px;right:5px;font-size:12px;color:var(--mint)}#segW button[aria-pressed=true] .ct{color:#1b3a2e}
 .firerow{display:grid;grid-template-columns:62px 1fr 62px;gap:8px}.dr{min-height:56px;border-radius:14px;border:2px solid var(--line);background:rgba(111,211,255,.16);font-size:12px;font-weight:700;display:grid;justify-items:center;align-content:center;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}.dr:disabled{opacity:.35}.dr:active{background:rgba(111,211,255,.34)}
 .seg button[aria-pressed=true]{background:var(--mint);color:#1b3a2e;border-color:var(--mint)}
@@ -99,13 +99,14 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 </header>
 <div class="sheet" id="sheet" hidden><div class="card" role="dialog" aria-modal="true" aria-label="Settings">
   <h2 style="font-size:20px;margin-bottom:6px">Settings</h2>
-  <div class="setrow"><span>Sound</span><button class="chip" id="tSound"></button></div>
+  <div class="setrow" data-pg-music><span>Music</span><button class="chip" id="tMusic"></button></div>
+  <div class="setrow"><span>Effects</span><button class="chip" id="tSound"></button></div>
   <div class="setrow"><span>Vibration</span><button class="chip" id="tVib"></button></div>
   <button class="btn alt" id="btnSetClose" style="width:100%;margin-top:10px">Close</button></div></div>
 
 <section class="screen" id="setup">
   <div class="hero"><div class="big">Last tank standing</div><p class="lead">Pick an angle and power, fire, and watch the hill change. The wind pushes every shell.</p></div>
-  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many players" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><b>How we shoot</b><div class="seg" id="segM" role="group" aria-label="Game mode" style="margin-top:8px"><button type="button" data-m="turns" aria-pressed="true">Turns</button><button type="button" data-m="volley" aria-pressed="false">Volley</button></div>
     <p class="note" id="modeNote" style="margin:8px 0 0">Tanks fire one after another.</p></div>
   <p class="note" style="margin:0">One phone, passed around. Want everyone on their own phone? Open the room lobby from the home page.</p>
@@ -160,6 +161,8 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -169,7 +172,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 const Sim = BoomSim, E = GameEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const roomMode = new URLSearchParams(location.search).has("room");
 const SPEED = Math.max(1, Math.min(8, +new URLSearchParams(location.search).get("speed") || 1));       // ?speed=4 : faster animations for testing
-const COLORS = ["#FF6F91", "#7BDCB5", "#FFC857", "#6FA8FF", "#C58BFF", "#FF9F6B", "#8EE36B", "#F2F2F2"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("boomhill.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("boomhill.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -188,6 +191,7 @@ const windText = w => w === 0 ? "Wind: calm" : "Wind " + Math.abs(w) + " " + ARR
 
 /* ---------------- the scene (drawn by look.js) ---------------- */
 const prefs = Object.assign({ sound: true, vibrate: true }, store.get("prefs", {}));
+PGMusic.join("boomhill", { prefs, effects: ["win"] });
 const scene = { kind: "hills", hi: [], lo: [], water: 0, lake: [], crates: [], fall: null, terrain: [], tanks: [], names: [], barrel: {}, shells: [], fx: [], parts: [], floats: [], marks: [], craters: [], recoil: {}, hpShown: {}, aim: null, wind: 0, shake: 0 };
 const cv = $("#cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, S = 1, OX = 0, BY = 0, drag = null;
@@ -208,7 +212,7 @@ requestAnimationFrame(paint);
 /* ---------------- the shot: muzzle flash, shells with trails, explosions, the ground caves in over 300 ms ---------------- */
 let animating = false, shownN = 0, animToken = 0;
 function playLast(last, v, done) {
-  animating = true; const token = ++animToken, t0 = performance.now(), PPS = 34 * SPEED, dmg = {};
+  animating = true; PGMusic.scene({ reveal: "volley" + last.n }); const token = ++animToken, t0 = performance.now(), PPS = 34 * SPEED, dmg = {};
   const shots = last.shots.filter(s => s.path && s.path.length), driveMs = last.drives.length ? (reduced ? 0 : 650 / SPEED) : 0;
   shots.forEach(s => s.hits.forEach(h => { dmg[h.seat] = (dmg[h.seat] || 0) + h.dmg; }));
   scene.names = v.names; scene.marks = []; scene.aim = null; scene.wind = last.wind; scene.kind = v.kind; scene.water = v.water; scene.lake = v.lake; scene.terrain = last.before.slice(); scene.hi = last.beforeHi.slice(); scene.lo = last.beforeLo.slice(); scene.fall = null; scene.fx = []; scene.parts = [];
@@ -244,7 +248,7 @@ function playLast(last, v, done) {
         if (s.impact) {
           const big = s.weapon === "boulder" || s.weapon === "digger"; addBoom(s.impact[0], s.impact[1], s.radius); scene.craters.push({ x: s.impact[0], y: s.impact[1], r: s.radius }); if (scene.craters.length > 24) scene.craters.shift();
           sfx.boom(big); if (v.water && s.impact[1] < v.water) sfx.splash(); scene.shake = reduced ? 0 : (big ? 5 : s.kid ? 2 : 3.5);
-          s.hits.forEach(h => { hp[h.seat] = Math.max(0, hp[h.seat] - h.dmg); scene.floats.push({ x: pos[h.seat][0] + .5, y: pos[h.seat][1] + 20 + (s.kid ? i * 3 : 0), text: "-" + h.dmg, t: now }); });
+          s.hits.forEach(h => { hp[h.seat] = Math.max(0, hp[h.seat] - h.dmg); (scene.hurt = scene.hurt || {})[h.seat] = performance.now(); scene.floats.push({ x: pos[h.seat][0] + .5, y: pos[h.seat][1] + 20 + (s.kid ? i * 3 : 0), text: "-" + h.dmg, t: now }); });
           if (s.hits.length) buzz([30, 40, 30]); sync();
         }
       }
@@ -321,7 +325,7 @@ function sceneFrom(v) {
 }
 function controls(on) { $("#ctlAim").hidden = !on; sel.active = on; if (!on) scene.aim = null; }
 function showAim(v) {
-  show("play"); sceneFrom(v); controls(true);
+  show("play"); mood(v, true); sceneFrom(v); controls(true);
   const me = v.tanks[v.me]; const keep = sel.seat === v.me && sel.step === v.step ? sel.drive : 0; sel.view = v; sel.drive = 0;
   if (sel.seat !== v.me || sel.step !== v.step) {
     const foes = v.tanks.filter(t => t.alive && t.seat !== v.me).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x));
@@ -333,14 +337,15 @@ function showAim(v) {
 }
 function fire() { if (!sel.active) return; audio(); $("#btnFire").disabled = true; doAct({ type: "fire", angle: sel.angle, power: sel.power, weapon: sel.weapon, drive: sel.drive }); }
 $("#btnFire").addEventListener("click", fire);
-function showWatching(v, text) { show("play"); sceneFrom(v); controls(false); setStatus(text + " " + windText(v.wind) + "."); }
+function showWatching(v, text) { show("play"); mood(v); sceneFrom(v); controls(false); setStatus(text + " " + windText(v.wind) + "."); }
 function showResults(v, isRoom) {
+  PGMusic.scene();
   controls(false); show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "The dust settles" : "Final standings";
   $("#resSub").textContent = v.winner != null ? v.names[v.winner] + " is the last tank standing!" : order[0].length > 1 ? "A draw: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins on health.";
-  $("#resList").innerHTML = order.flat().map(s => { const t = v.tanks[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${t.alive ? t.hp + " health left" : "destroyed"}</div></span><span style="color:${COLORS[s % 8]}">&#9679;</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const t = v.tanks[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${t.alive ? t.hp + " health left" : "destroyed"}</div></span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
-  const top = order.slice(0, 3), pod = (g, p, d) => g ? `<div class="pod p${p}" style="--d:${d}ms">${g.map(s => tankSvg(COLORS[s % 8], g.length > 1 ? 44 : 76, !v.tanks[s].alive)).join("")}<div class="nm">${g.map(s => esc(v.names[s])).join(" & ")}</div><div class="blk">${p}</div></div>` : "";
+  const top = order.slice(0, 3), pod = (g, p, d) => g ? `<div class="pod p${p}" style="--d:${d}ms">${g.map(s => tankSvg(PGCrew.at(s), g.length > 1 ? 50 : 84, !v.tanks[s].alive)).join("")}<div class="nm">${g.map(s => esc(v.names[s])).join(" & ")}</div><div class="blk">${p}</div></div>` : "";
   $("#podium").innerHTML = pod(top[1], 2, 120) + pod(top[0], 1, 0) + pod(top[2], 3, 240);
   $$("#resList li").forEach((li, i) => { li.style.animationDelay = (500 + i * 70) + "ms"; });
   if (v.winner != null) $("#resTitle").textContent = "Last tank standing";
@@ -350,15 +355,14 @@ function showResults(v, isRoom) {
 }
 
 /* ---------------- pass the phone ---------------- */
-let local = null, lp = { n: 3, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo", "Gus", "Hal"]), mode: store.get("mode", "turns") }, queue = [], qi = 0;
+let local = null, lp = { n: 3, names: [], mode: store.get("mode", "turns") }, queue = [], qi = 0;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join(""); drawNames(); modeUi();
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
+  modeUi();
 }
 function modeUi() { $$("#segM button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === lp.mode)); $("#modeNote").textContent = lp.mode === "turns" ? "Tanks fire one after another." : "Everyone aims in secret, then all shells fly at the same time."; }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Player ${i + 1}<input type="text" maxlength="10" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
 $("#segM").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; lp.mode = b.dataset.m; modeUi(); });
-$("#names").addEventListener("input", e => { lp.names[+e.target.dataset.i] = e.target.value; });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
 const SAVE = "boomhill.v2.save";
@@ -375,15 +379,17 @@ function restoreLocal() {
 }
 function localAct(a) { try { local.act(queue[qi], a); } catch (err) { toast(err.message); $("#btnFire").disabled = false; return; } afterFire(); }
 function newLocal() {
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Player " + (i + 1));
+  const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(E, { players: lp.n, names, options: { mode: lp.mode } }); shownN = 0; sel.step = -1;
   doAct = localAct; scene.craters = []; scene.recoil = {}; scene.hpShown = {}; scene.barrel = {};
   startRound();
 }
-$("#btnStart").addEventListener("click", () => { store.set("names", lp.names); store.set("mode", lp.mode); newLocal(); });
+$("#btnStart").addEventListener("click", () => { store.set("mode", lp.mode); newLocal(); });
 function startRound() { const v = local.view(null); queue = v.mode === "turns" ? [v.turn] : v.tanks.filter(t => t.alive).map(t => t.seat); qi = 0; saveLocal(); gate(); }
+/* the music: silent while the phone is passed and a volley is aimed in secret, low while the shells fly, tense once two tanks are left */
+const mood = (v, secret) => PGMusic.scene({ quiet: secret && !roomMode && v.mode !== "turns", tense: v.tanks.length > 2 && v.tanks.filter(t => t.alive).length === 2 });
 function gate() {
-  const v = local.view(null), seat = queue[qi]; $("#gateWho").textContent = v.names[seat] + ", take aim"; $("#gateTank").innerHTML = tankSvg(COLORS[seat % 8], 190);
+  const v = local.view(null), seat = queue[qi]; mood(v, true); $("#gateWho").textContent = v.names[seat] + ", take aim"; $("#gateTank").innerHTML = tankSvg(PGCrew.at(seat), 190);
   $("#gateInfo").textContent = v.mode === "turns" ? "Your turn to fire." : "Volley " + (v.step + 1) + ". Aim in secret: everyone else look away."; show("gate"); $("#btnGo").focus();
 }
 $("#btnGo").addEventListener("click", () => showAim(local.view(queue[qi])));
@@ -413,15 +419,16 @@ if (roomMode && window.RoomShell) {
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 2, max: 8, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (!roomMode && !restoreLocal()) show("setup");
-/* settings: sound and vibration, remembered */
-function syncSet() { $("#tSound").textContent = prefs.sound ? "On" : "Off"; $("#tVib").textContent = prefs.vibrate ? "On" : "Off"; }
+/* settings: music, effects and vibration, shared by every game on this phone */
+function syncSet() { $("#tMusic").textContent = prefs.music ? "On" : "Off"; $("#tSound").textContent = prefs.sound ? "On" : "Off"; $("#tVib").textContent = prefs.vibrate ? "On" : "Off"; }
 $("#btnSet").addEventListener("click", () => { syncSet(); $("#sheet").hidden = false; $("#tSound").focus(); });
 $("#btnSetClose").addEventListener("click", () => { $("#sheet").hidden = true; });
 $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") $("#sheet").hidden = true; });
-$("#tSound").addEventListener("click", () => { prefs.sound = !prefs.sound; store.set("prefs", prefs); syncSet(); sfx.tick(); });
-$("#tVib").addEventListener("click", () => { prefs.vibrate = !prefs.vibrate; store.set("prefs", prefs); syncSet(); buzz(12); });
+$("#tMusic").addEventListener("click", () => { prefs.music = !prefs.music; syncSet(); });
+$("#tSound").addEventListener("click", () => { prefs.sound = !prefs.sound; syncSet(); sfx.tick(); });
+$("#tVib").addEventListener("click", () => { prefs.vibrate = !prefs.vibrate; syncSet(); buzz(12); });
 document.addEventListener("pointerdown", () => audio(), { once: true });
 window.__boom = { get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
 </script>

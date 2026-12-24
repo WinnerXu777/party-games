@@ -66,7 +66,7 @@ const KIT = (() => {
 
 /* ---- Brolly Dash: stormy rooftops, readable hazards, the runner and the hit/catch effects. Shares the page's globals (g, W, H, CW, SY, LEDGE, px, py, run, Sim, hash). ---- */
 const sfxL = {
-  coin: () => { KIT.tone(988, .08, "sine", .06); KIT.tone(1480, .14, "sine", .05, .06); },
+  coin: () => PGMusic.sfx.coin(1),
   kitten: () => { [784, 988, 1319, 1568].forEach((f, i) => KIT.tone(f, .16, "triangle", .06, i * .06)); KIT.tone(1100, .22, "sine", .05, .3, 760); },
   gust: () => { KIT.noise(1.3, .13, 300, 0, "bandpass", 1500); KIT.tone(740, .1, "triangle", .05); KIT.tone(740, .1, "triangle", .05, .16); },
   thunder: () => { KIT.noise(1.4, .1, 260, .12, "lowpass", 50); },
@@ -77,9 +77,9 @@ const sfxL = {
   ready: () => KIT.tone(880, .1, "triangle", .05, 0, 1180),
   go: () => KIT.tone(660, .3, "square", .04),
   tick: () => KIT.tone(440, .08, "square", .035),
-  fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .26, "triangle", .07, i * .12)); }
+  fanfare: () => PGMusic.sfx.win()
 };
-const look = { parts: [], squashT: -1e9, openT: -1e9, wasOpen: false, lastU: 3.5, moveT: -1e9, vig: -1e9 };
+const look = { coinT: -1e9, parts: [], squashT: -1e9, openT: -1e9, wasOpen: false, lastU: 3.5, moveT: -1e9, vig: -1e9 };
 function drawHail(x, y, r, seed) {
   g.fillStyle = "rgba(10,25,45,.35)"; poly6(x + 2, y + 3, r, seed); g.fill();
   const gr = g.createLinearGradient(x - r, y - r, x + r, y + r); gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(1, "#A9D8F2"); g.fillStyle = gr; poly6(x, y, r, seed); g.fill(); g.strokeStyle = "#1D3557"; g.lineWidth = 2; g.stroke();
@@ -114,33 +114,25 @@ function drawObjL(o, t) {
   else if (o.k === 4) drawKitten(x, y, r * s, t);
   else drawCoin(x, y, Math.max(10, r * s * 1.15), red ? 1 : Math.abs(Math.cos(t * 5 + o.x * 3)) * .6 + .4);
 }
+/* whose run is on this screen: their animal is the runner */
+const me = () => PGCrew.at(strip.live && strip.me != null ? strip.me : turn);
 function drawRunner(now) {
   const x = px(run.u), y = py(Sim.UY), s = CW, open = run.sh > 0, blink = run.inv > 0 && (run.f >> 2) % 2 === 0 && !KIT.reduced();
   if (open && !look.wasOpen) { look.openT = now; sfxL.open(); } look.wasOpen = open;
   if (Math.abs(run.u - look.lastU) > .001) look.moveT = now; look.lastU = run.u;
-  const wind = Sim.windAt(course, run.f, run.len || run.max), moving = started && !run.end && !KIT.reduced(), fr = moving ? Math.floor(run.f / 5) % 3 : 0, bob = [0, -2.5, -1][fr];
+  const wind = Sim.windAt(course, run.f, run.len || run.max), moving = started && !run.end && !KIT.reduced();
   const sqk = KIT.reduced() ? 0 : Math.max(0, 1 - (now - look.squashT) / 260);
   g.save(); g.globalAlpha = blink ? .5 : 1;
   g.fillStyle = "rgba(10,25,45,.35)"; g.beginPath(); g.ellipse(x, y + 31, s * .5, 5, 0, 0, 7); g.fill();
-  g.translate(x, y + 30); g.scale(1 + sqk * .25, 1 - sqk * .3); if (!KIT.reduced()) g.rotate(-wind * .1); g.translate(0, -30 + bob);
-  // boots and legs
-  const step = moving ? [[-7, 0], [6, -7], [-1, -3]][fr] : [0, 0];
-  g.fillStyle = "#1D3557"; g.beginPath(); g.ellipse(-5 + step[0] * .5, 28 + step[1] * .5, 5, 3.4, 0, 0, 7); g.ellipse(5 - step[0] * .5, 28 - step[1] * .5 + (moving ? -1 : 0), 5, 3.4, 0, 0, 7); g.fill();
-  // raincoat
-  const cg = g.createLinearGradient(-12, 0, 12, 0); cg.addColorStop(0, "#F7B680"); cg.addColorStop(1, "#D9853F"); g.fillStyle = cg; g.strokeStyle = "#1D3557"; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(-9, 5); g.lineTo(9, 5); g.lineTo(13, 26); g.lineTo(-13, 26); g.closePath(); g.fill(); g.stroke();
-  g.strokeStyle = "rgba(29,53,87,.5)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 7); g.lineTo(0, 25); g.stroke(); g.fillStyle = "#1D3557"; [11, 17, 22].forEach(by => { g.beginPath(); g.arc(2.5, by, 1, 0, 7); g.fill(); });
-  // face in a hood
-  g.fillStyle = "#E8944F"; g.beginPath(); g.arc(0, 1, 10, 0, 7); g.fill(); g.strokeStyle = "#1D3557"; g.lineWidth = 2; g.stroke();
-  g.fillStyle = "#FFE2C8"; g.beginPath(); g.arc(0, 2.5, 7, 0, 7); g.fill();
-  g.fillStyle = "#1D3557"; g.beginPath(); g.arc(-2.6, 2, 1.2, 0, 7); g.arc(2.6, 2, 1.2, 0, 7); g.fill();
-  g.strokeStyle = "#1D3557"; g.lineWidth = 1.2; g.beginPath(); sqk > .2 ? g.arc(0, 6.5, 1.8, 0, 7) : g.arc(0, 4.5, 2.2, .3, 2.84); g.stroke();
-  g.save(); if (!KIT.reduced()) g.rotate(wind * .3 + Math.sin(now / 140) * .02 * Math.abs(wind));
+  g.translate(x, y + 30); g.scale(1 + sqk * .25, 1 - sqk * .3); if (!KIT.reduced()) g.rotate(-wind * .1); g.translate(0, -30);
+  // the player's animal, running under its umbrella
+  PGCrew.figure(g, me(), 0, 32, 58, { pose: moving ? "run" : "stand", phase: moving ? run.f / 18 % 1 : 0, mood: sqk > .2 ? "dizzy" : now - look.coinT < 500 ? "cheer" : Math.abs(wind) > .5 ? "sweat" : "calm" });
+  g.save(); g.translate(0, -17); if (!KIT.reduced()) g.rotate(wind * .3 + Math.sin(now / 140) * .02 * Math.abs(wind));
   // umbrella: opens from small to wide in 120 ms
   const ok = KIT.reduced() ? (open ? 1 : 0) : open ? KIT.ease.back(Math.min(1, (now - look.openT) / 120)) : 0;
   const Rr = (Sim.HW * 1.05 + (Sim.CATCH_HW * .95 - Sim.HW * 1.05) * ok) * s, top = -12 - 10 * ok;
   if (open) { g.fillStyle = "rgba(255,255,255,.2)"; g.beginPath(); g.arc(0, -4, Rr * 1.15, Math.PI, 0); g.fill(); }
-  g.strokeStyle = "#1D3557"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -6); g.lineTo(0, 8); g.arc(-3, 8, 3, 0, Math.PI); g.stroke();
+  g.strokeStyle = "#1D3557"; g.lineWidth = 3; g.beginPath(); g.moveTo(11, -7); g.lineTo(15, 34); g.stroke();
   const panels = 4; for (let i = 0; i < panels; i++) { const a = -Rr + i * 2 * Rr / panels, b2 = a + 2 * Rr / panels;
     g.fillStyle = i % 2 ? "#E76F51" : "#1D3557"; g.beginPath(); g.moveTo(a, -6); g.quadraticCurveTo((a + b2) / 2, -2, b2, -6);
     g.lineTo(0, top - 18); g.closePath(); g.fill(); }
@@ -174,7 +166,7 @@ function drawScene() {
 }
 /* events from the run loop */
 function onCoin(u) {
-  KIT.buzz(6); sfxL.coin();
+  look.coinT = performance.now(); KIT.buzz(6); sfxL.coin();
   if (KIT.reduced()) { popCounter(); return; }
   const r = cv.getBoundingClientRect(), to = $("#hCoinIco").getBoundingClientRect(), el = document.createElement("div");
   el.className = "flycoin"; el.innerHTML = COIN_SVG; document.body.appendChild(el);
@@ -194,12 +186,8 @@ function onBlock(u) {
 }
 const COIN_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C14E" stroke="#6B4300" stroke-width="2.2"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="rgba(107,67,0,.5)" stroke-width="1.4"/><path d="M7.5 7.5a6 6 0 0 1 4-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
 const BROLLY_SVG = (on, size) => `<svg width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 Q3 3 12 3 Q21 3 22 12 Q19.5 10.5 17 12 Q14.5 10.5 12 12 Q9.5 10.5 7 12 Q4.5 10.5 2 12Z" fill="${on ? "#E76F51" : "#9FB0C0"}" stroke="${on ? "#1D3557" : "#7A8C9C"}" stroke-width="1.6"/><path d="M12 12v7a2 2 0 0 1-4 0" fill="none" stroke="${on ? "#1D3557" : "#7A8C9C"}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-function runnerSvg(size) {
-  return `<svg width="${size}" height="${size}" viewBox="-40 -48 80 90" aria-hidden="true"><ellipse cx="0" cy="38" rx="22" ry="4" fill="rgba(10,25,45,.3)"/>
-  <path d="M0 -4 V14 a3 3 0 0 1 -6 0" fill="none" stroke="#1D3557" stroke-width="3"/>
+function runnerSvg(size, who) {                              // the animal under its umbrella, for the gate and the podium
+  return `<span class="under" style="width:${size}px;height:${size}px">${PGCrew.figureSvg(who, { size: size * .78, mood: "cheer" })}<svg width="${size * .72}" height="${size * .4}" viewBox="-40 -48 80 44" aria-hidden="true">
   <path d="M-34 -6 Q-32 -40 0 -42 Q32 -40 34 -6 Q25 -10 17 -6 Q8.5 -10 0 -6 Q-8.5 -10 -17 -6 Q-25 -10 -34 -6Z" fill="#E76F51" stroke="#0F1F35" stroke-width="2.4"/>
-  <path d="M-17 -6 Q-12 -36 0 -42 Q-6 -30 -8.5 -8Z M17 -6 Q12 -36 0 -42 Q6 -30 8.5 -8Z" fill="#1D3557"/>
-  <path d="M-9 10 H9 L13 32 H-13Z" fill="#F4A261" stroke="#1D3557" stroke-width="2"/><circle cx="0" cy="6" r="10" fill="#E8944F" stroke="#1D3557" stroke-width="2"/><circle cx="0" cy="7.5" r="7" fill="#FFE2C8"/>
-  <circle cx="-2.6" cy="7" r="1.3" fill="#1D3557"/><circle cx="2.6" cy="7" r="1.3" fill="#1D3557"/><path d="M-2 10 Q0 12 2 10" stroke="#1D3557" stroke-width="1.3" fill="none"/>
-  <ellipse cx="-5" cy="34" rx="5" ry="3.4" fill="#1D3557"/><ellipse cx="5" cy="34" rx="5" ry="3.4" fill="#1D3557"/></svg>`;
+  <path d="M-17 -6 Q-12 -36 0 -42 Q-6 -30 -8.5 -8Z M17 -6 Q12 -36 0 -42 Q6 -30 8.5 -8Z" fill="#1D3557"/></svg></span>`;
 }

@@ -65,22 +65,22 @@ const KIT = (() => {
 })();
 
 /* ---- Bullseye Breeze: the sounds, the arrows and name flags, and the painting order. The meadow, the targets and the bow are in range.js.
-   Shares the page's globals (scene, cam, sel, ctx, W, H, S, px, py, COLORS). ---- */
+   Shares the page's globals (scene, cam, sel, ctx, W, H, S, px, py, hue). ---- */
 const sfx = {
   creak: () => { KIT.noise(.5, .05, 500, 0, "bandpass", 1400); [0, .12, .22, .3].forEach((d, i) => KIT.tone(150 + i * 26, .05, "sawtooth", .018, d)); },
   breathIn: v => KIT.noise(.9, .022 * v, 700, 0, "bandpass", 1700), breathOut: v => KIT.noise(.9, .026 * v, 1300, 0, "bandpass", 420),
   still: () => KIT.tone(988, .09, "sine", .028),
-  heart: () => { KIT.tone(62, .11, "sine", .16, 0, 44); KIT.tone(56, .12, "sine", .11, .17, 40); },
-  twang: () => { KIT.tone(196, .35, "sawtooth", .05, 0, 150); KIT.tone(392, .12, "triangle", .05); KIT.noise(.18, .08, 2600, .02, "bandpass", 700); },
-  whoosh: d => KIT.noise(d || .6, .11, 3200, 0, "bandpass", 500),
-  thunk: d => { KIT.tone(150, .12, "sine", .18, d, 70); KIT.noise(.06, .12, 1500, d); },
+  heart: () => PGMusic.sfx.heartbeat(),
+  twang: () => PGMusic.sfx.arrow(),
+  whoosh: () => {},                                          // part of the arrow sound
+  thunk: (d, close) => PGMusic.after(d || 0, "thud", close == null ? .5 : close),
   pop: d => { KIT.noise(.07, .2, 2400, d, "highpass", 900); KIT.tone(620, .08, "square", .04, d, 180); },
   crunch: d => { KIT.noise(.12, .16, 2100, d, "bandpass", 700); KIT.tone(300, .06, "triangle", .08, d, 160); },
   grass: d => KIT.noise(.12, .06, 1800, d, "bandpass", 500),
-  ooh: () => { [392, 494, 587].forEach((f, i) => KIT.tone(f, .7, "sine", .04, .05 + i * .02)); KIT.tone(784, .4, "triangle", .05, .1); },
+  ooh: () => PGMusic.sfx.ooh(),
   gust: w => KIT.noise(2.4, .006 + .005 * w, 260 + 60 * w, 0, "bandpass", 180 + 30 * w),
   bird: () => { const f = 2100 + Math.random() * 700; [0, .11, .2].forEach((d, i) => KIT.tone(f + i * 160, .07, "sine", .012, d, f - 200)); },
-  fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .26, "triangle", .07, i * .12)); }
+  fanfare: () => PGMusic.sfx.win()
 };
 
 function daisy(b, x, y, r) {
@@ -130,17 +130,17 @@ function paintScene(now) {
   // where everyone aimed, and how far the wind carried the arrow
   const aimFlags = [];
   for (const a of scene.aims) {
-    const x = px(T.x + a.x), y = py(T.y + a.y); ctx.strokeStyle = COLORS[a.seat % 8]; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(x, y, 7, 0, 7);
+    const x = px(T.x + a.x), y = py(T.y + a.y); ctx.strokeStyle = hue(a.seat); ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(x, y, 7, 0, 7);
     if (a.line) { ctx.moveTo(x, y); ctx.lineTo(px(T.x + a.lx), py(T.y + a.ly)); } ctx.stroke(); ctx.setLineDash([]);
-    if (a.label) aimFlags.push({ x, y, text: a.label, c: COLORS[a.seat % 8] });
+    if (a.label) aimFlags.push({ x, y, text: a.label, c: hue(a.seat) });
   }
   drawFlags(aimFlags);
   // arrows in the air or stuck
   const flags = [];
   for (const m of scene.marks) {
     const q = m.qt != null && !KIT.reduced() ? Math.sin((now - m.qt) / 22) * .07 * Math.max(0, 1 - (now - m.qt) / 300) : 0, x = m.sx != null ? m.sx : px(T.x + m.x), y = m.sy != null ? m.sy : py(T.y + m.y);
-    drawArrow(x, y, COLORS[m.seat % 8], q, m.sc || 1, 1);
-    if (m.label && !(m.lt && now < m.lt)) flags.push({ x, y, text: m.label, c: COLORS[m.seat % 8] });
+    drawArrow(x, y, hue(m.seat), q, m.sc || 1, 1);
+    if (m.label && !(m.lt && now < m.lt)) flags.push({ x, y, text: m.label, c: hue(m.seat) });
   }
   drawFlags(flags);
   // score pops

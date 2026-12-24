@@ -138,12 +138,12 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Skidway</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
   <div class="hero"><div class="big">Three laps on ice</div><p class="lead">Your car drives itself. You only steer, and the track is slippery. Race everyone round three laps, and watch out: now and then your steering flips left and right. Fastest wins.</p></div>
-  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many drivers" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Steering twist<select id="selTwist"><option value="twist">Surprise flips (left and right swap now and then)</option><option value="off">Off (normal steering)</option><option value="backwards">Always reversed</option></select></label>
     <label class="f" style="margin-top:10px">Race limit<select id="selLen"><option value="60">60 seconds</option><option value="90" selected>90 seconds</option><option value="120">120 seconds</option></select></label>
     <p class="note" style="margin:8px 0 0">One phone, taking turns: each driver gets the same track and the same twists. Want to race at the same moment on separate phones? Open the room lobby from the home page.</p></div>
@@ -200,6 +200,8 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/arcade-client.js"></script>
 <script src="../../platform/wheel.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -208,17 +210,17 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 "use strict";
 const Sim = SkidSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search), roomMode = qs.has("room");
-const COLORS = ["#37E6FF", "#FF4FA3", "#FFE45E", "#7CF29C", "#B38BFF", "#FF9F43", "#5C9DFF", "#F5F5F5"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("skidway.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("skidway.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
 let screenId = "setup";
-function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; document.body.classList.toggle("racing", id === "play"); if (id === "play") resize(); else { motorStop(); document.body.classList.remove("flipped"); } if (changed && id !== "play") KIT.enter($("#" + id)); }
+function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; document.body.classList.toggle("racing", id === "play"); if (id === "play") resize(); else { motorStop(); PGMusic.scene(); document.body.classList.remove("flipped"); } if (changed && id !== "play") KIT.enter($("#" + id)); }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 
 /* ---------------- sound and vibration: remembered in the settings sheet (look.js) ---------------- */
-KIT.load("skidway.v1");
+KIT.load("skidway.v1"); PGMusic.join("skidway", { prefs: KIT.P, effects: ["win"] });
 const sfx = sfxL;
 
 /* ---------------- steering: slide (the default), or the platform's dial or wheel (platform/wheel.js) ---------------- */
@@ -299,6 +301,7 @@ function loop() {
     if (ac && ac.started) ac.report(run.f);
     if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__skidLast = { score: Sim.score(run, course), f: run.f, fin: run.fin, s: run.s, resets: run.resets }; cb(run, runLog); }
   } else if (countdownTo) updateCount(now);
+  PGMusic.scene({ tense: started && !!run && !run.end && Math.floor(Math.max(0, run.s) / course.total) + 1 >= Sim.LAPS });          // the final lap
   draw(now); hud();
 }
 /* the jumps, boost pads and the shortcut: a sound, a buzz and a word by the car */
@@ -334,7 +337,8 @@ const angOf = h => Math.atan2(Sim.dirOf(h, 1), Sim.dirOf(h, 0));
 function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function trackPath() { g.beginPath(); const p = course.pts; g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); }
 /* lift 0..1: how high above the ground the car is; its shadow stays behind on the ice. push 0..1: flames while a boost lasts */
-function car(x, y, h, col, alpha, hbOn, lift, push) {
+function car(x, y, h, who, alpha, hbOn, lift, push) {        // who: the driver, or just a colour for the ghost
+  const col = who.color || who;
   g.save(); g.globalAlpha = alpha; lift = lift || 0;
   g.save(); g.translate(x + lift * 2.6, y + lift * 3.4); g.rotate(angOf(h) + Math.PI / 2); g.fillStyle = "rgba(0,0,0," + (.45 - lift * .15) + ")"; roundRect(-2.0, -3.5, 4.6, 8.6, 1.5); g.fill(); g.restore();                                   // drop shadow
   g.translate(x, y); g.rotate(angOf(h) + Math.PI / 2); g.scale(1 + lift * .28, 1 + lift * .28);
@@ -346,6 +350,7 @@ function car(x, y, h, col, alpha, hbOn, lift, push) {
   g.fillStyle = "rgba(5,7,26,.35)"; g.beginPath(); g.moveTo(-1.6, -3.4); g.quadraticCurveTo(0, -4.2, 1.6, -3.4); g.lineTo(1.4, -2.3); g.lineTo(-1.4, -2.3); g.closePath(); g.fill();
   g.fillStyle = "#0E1233"; g.beginPath(); g.moveTo(-1.45, -1.9); g.quadraticCurveTo(0, -2.5, 1.45, -1.9); g.lineTo(1.25, 1.2); g.quadraticCurveTo(0, 1.6, -1.25, 1.2); g.closePath(); g.fill();      // cockpit
   g.strokeStyle = "rgba(160,220,255,.75)"; g.lineWidth = .28; g.beginPath(); g.moveTo(-1, -1.7); g.quadraticCurveTo(0, -2.1, .7, -1.8); g.stroke();
+  if (who.color) PGCrew.draw(g, who, 0, -.3, 2.55, { angle: -angOf(h) - Math.PI / 2, mood: push > 0 || lift > 0 ? "cheer" : "calm" });       // the driver, always the right way up
   g.fillStyle = "#FFF7B0"; roundRect(-1.85, -4.15, 1, .55, .2); g.fill(); roundRect(.85, -4.15, 1, .55, .2); g.fill();
   g.fillStyle = hbOn ? "#FF5C8A" : "#E0244F"; roundRect(-1.85, 3.55, 1, .5, .2); g.fill(); roundRect(.85, 3.55, 1, .5, .2); g.fill();
   if (hbOn) { const tg = g.createRadialGradient(0, 4, 0, 0, 4, 3.6); tg.addColorStop(0, "rgba(255,60,110,.55)"); tg.addColorStop(1, "rgba(255,60,110,0)"); g.fillStyle = tg; g.beginPath(); g.arc(0, 4, 3.6, 0, 6.3); g.fill(); }
@@ -385,14 +390,14 @@ function draw(now) {
   g.lineCap = "butt"; for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i]; if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 3) continue; g.strokeStyle = "rgba(14,18,51," + (0.4 * b.a * i / trail.length) + ")"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
   // other cars (translucent: they are where the server last saw them, plus a guess)
   const due = run.f;
-  if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (q) { headlights(q.x, q.y, q.h, .4); car(q.x, q.y, q.h, COLORS[r.seat % 8], 0.5, false); } }
+  if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (q) { headlights(q.x, q.y, q.h, .4); car(q.x, q.y, q.h, PGCrew.at(r.seat), 0.5, false); } }
   if (ghost && started) { car(ghost.run.x, ghost.run.y, ghost.run.h, "#EAF4FF", .42, false, 0, 0); }
   headlights(run.x, run.y, run.h, run.stun > 0 ? .3 : 1);
   // ice spray
   look.spray = look.spray.filter(p => pn - p.t0 < p.life);
   for (const p of look.spray) { const a = (pn - p.t0) / 1000, k = 1 - (pn - p.t0) / p.life; g.fillStyle = p.off ? "rgba(230,240,255," + (k * .8).toFixed(3) + ")" : "rgba(220,245,255," + (k * .7).toFixed(3) + ")"; g.beginPath(); g.arc(p.x + p.vx * a, p.y + p.vy * a, p.r * (1 + (1 - k)), 0, 6.3); g.fill(); }
   const blink = run.stun > 0 && !reduced && (run.f >> 2) % 2 === 0;
-  car(run.x, run.y, run.h, COLORS[slot % 8], blink ? 0.4 : 1, !!run.hb, lift, run.boost > 0 && !run.air ? run.boost / Sim.BOOST : 0);
+  car(run.x, run.y, run.h, PGCrew.at(slot), blink ? 0.4 : 1, !!run.hb, lift, run.boost > 0 && !run.air ? run.boost / Sim.BOOST : 0);
   g.restore();
   if (run.boost > 0 && !reduced) { g.strokeStyle = "rgba(255,243,196," + (.5 * run.boost / Sim.BOOST).toFixed(3) + ")"; g.lineWidth = 2; for (let i = 0; i < 14; i++) { const x = (i * 97 % 100) / 100 * W, y = ((i * 53 % 100) / 100 * H + t * 1400) % (H + 80) - 80; if (Math.abs(x - ax) < W * .16) continue; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 60); g.stroke(); } }
   // handbrake bloom
@@ -403,8 +408,8 @@ function draw(now) {
     const dx = q.x - run.x, dy = q.y - run.y, a = -Math.PI / 2 - ang, sx = ax + (dx * Math.cos(a) - dy * Math.sin(a)) * Z, sy = ay + (dx * Math.sin(a) + dy * Math.cos(a)) * Z;
     if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
     const nm = String(rivals.names[r.seat] || "").slice(0, 8); g.font = "700 11px Rubik, sans-serif"; const tw = g.measureText(nm).width + 14;
-    g.fillStyle = "rgba(11,15,43,.82)"; roundRect(sx - tw / 2, sy - 44, tw, 18, 9); g.fill(); g.strokeStyle = COLORS[r.seat % 8]; g.lineWidth = 1.5; g.stroke();
-    g.textAlign = "center"; g.fillStyle = COLORS[r.seat % 8]; g.fillText(nm, sx, sy - 31);
+    g.fillStyle = "rgba(11,15,43,.82)"; roundRect(sx - tw / 2, sy - 44, tw, 18, 9); g.fill(); g.strokeStyle = hue(r.seat); g.lineWidth = 1.5; g.stroke();
+    g.textAlign = "center"; g.fillStyle = hue(r.seat); g.fillText(nm, sx, sy - 31);
   }
   if (ghost && started) { const dx = ghost.run.x - run.x, dy = ghost.run.y - run.y, sx = ax + (dx * camA - dy * camB) * Z, sy = ay + (dx * camB + dy * camA) * Z;
     if (sx > -20 && sx < W + 20 && sy > -20 && sy < H + 20 && Math.hypot(dx, dy) > 6) { const nm = ghost.name.slice(0, 10) + "'s best"; g.font = "700 11px Rubik, sans-serif"; const tw = g.measureText(nm).width + 14; g.fillStyle = "rgba(11,15,43,.7)"; roundRect(sx - tw / 2, sy - 44, tw, 18, 9); g.fill(); g.textAlign = "center"; g.fillStyle = "#EAF4FF"; g.fillText(nm, sx, sy - 31); } }
@@ -425,9 +430,9 @@ function miniMap(due, flipped) {
   if (course.cut) { g.beginPath(); course.cut.pts.forEach((q, i) => (i ? g.lineTo(mx(q[0]), my(q[1])) : g.moveTo(mx(q[0]), my(q[1])))); g.setLineDash([2.5, 2.5]); g.strokeStyle = "#FFE45E"; g.lineWidth = 1.8; g.stroke(); g.setLineDash([]); }
   for (const e of course.feats) if (e.k !== "snow") { const q = Sim.pointAt(course, e.a); g.fillStyle = e.k === "boost" ? "#E8730C" : "#D0237A"; g.beginPath(); g.arc(mx(q.x), my(q.y), 1.9, 0, 6.3); g.fill(); }
   if (ghost && started) { g.fillStyle = "#EAF4FF"; g.strokeStyle = "#0E1233"; g.lineWidth = 1.2; g.beginPath(); g.arc(mx(ghost.run.x), my(ghost.run.y), 3, 0, 6.3); g.fill(); g.stroke(); }
-  if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (!q) continue; g.fillStyle = COLORS[r.seat % 8]; g.strokeStyle = "#0E1233"; g.lineWidth = 1.2; g.beginPath(); g.arc(mx(q.x), my(q.y), 3.2, 0, 6.3); g.fill(); g.stroke(); }
+  if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (!q) continue; g.fillStyle = hue(r.seat); g.strokeStyle = "#0E1233"; g.lineWidth = 1.2; g.beginPath(); g.arc(mx(q.x), my(q.y), 3.2, 0, 6.3); g.fill(); g.stroke(); }
   const pr = reduced ? 0 : (performance.now() / 900) % 1; if (pr) { g.strokeStyle = "rgba(255,255,255," + (1 - pr).toFixed(3) + ")"; g.lineWidth = 1.5; g.beginPath(); g.arc(mx(run.x), my(run.y), 4 + pr * 7, 0, 6.3); g.stroke(); }
-  g.fillStyle = COLORS[slot % 8]; g.strokeStyle = "#0E1233"; g.lineWidth = 1.5; g.beginPath(); g.arc(mx(run.x), my(run.y), 4.2, 0, 6.3); g.fill(); g.stroke();
+  g.fillStyle = hue(slot); g.strokeStyle = "#0E1233"; g.lineWidth = 1.5; g.beginPath(); g.arc(mx(run.x), my(run.y), 4.2, 0, 6.3); g.fill(); g.stroke();
   g.restore();
 }
 
@@ -459,24 +464,22 @@ function hud() {
 }
 
 /* ---------------- pass the phone: drivers take turns on the same track ---------------- */
-let local = null, lp = { n: 2, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo"]), len: store.get("len", 90), twist: store.get("twist", "twist") }, turn = 0;
+let local = null, lp = { n: 2, names: [], len: store.get("len", 90), twist: store.get("twist", "twist") }, turn = 0;
 const grip = qs.get("grip") ? +qs.get("grip") : undefined;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join("");
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
   const dev = +qs.get("len");                                                    // ?len=30 : short races for testing
   if (dev >= 30 && dev <= 150 && !$("#selLen option[value='" + dev + "']")) { const o = document.createElement("option"); o.value = dev; o.textContent = dev + " seconds (test)"; $("#selLen").prepend(o); lp.len = dev; }
   if (qs.get("twist")) lp.twist = qs.get("twist");
-  $("#selLen").value = String(lp.len); $("#selTwist").value = lp.twist; drawNames();
+  $("#selLen").value = String(lp.len); $("#selTwist").value = lp.twist;
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Driver ${i + 1}<input type="text" maxlength="12" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
-$("#names").addEventListener("input", e => { const i = +e.target.dataset.i; lp.names[i] = e.target.value; });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); });
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
-  lp.len = +$("#selLen").value; lp.twist = $("#selTwist").value; store.set("names", lp.names); store.set("len", lp.len); store.set("twist", lp.twist);
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Driver " + (i + 1));
+  lp.len = +$("#selLen").value; lp.twist = $("#selTwist").value; store.set("len", lp.len); store.set("twist", lp.twist);
+  const names = lp.names.slice(); lp.n = names.length;
   best = null; newRace(names);
 });
 /* the track comes from the seed: a new one for a new race, the same one for "Same track" (which keeps the best run as a ghost) */
@@ -503,7 +506,7 @@ function restoreLocal() {
 function courseOfView(v) { return Sim.makeCourse(v.seed, v.twist, v.grip); }
 function gate() {
   const v = local.view(0), tw = v.twist === "twist" ? " Your steering will flip a few times." : v.twist === "backwards" ? " Your steering is reversed all race." : "";
-  $("#gateWho").textContent = local.names[turn]; const c = courseOfView(v); $("#gateArt").innerHTML = '<div class="gate-row">' + carSvg(104, COLORS[turn % 8], true) + trackSvg(c, 132, 104) + "</div>"; $("#gateTrack").innerHTML = "<b>" + esc(c.name) + "</b> " + placeOf(c).label + (c.cut ? " \u00b7 has a shortcut" : "");
+  $("#gateWho").textContent = local.names[turn]; const c = courseOfView(v); $("#gateArt").innerHTML = '<div class="gate-row">' + carSvg(118, PGCrew.at(turn), true) + trackSvg(c, 132, 104) + "</div>"; $("#gateTrack").innerHTML = "<b>" + esc(c.name) + "</b> " + placeOf(c).label + (c.cut ? " \u00b7 has a shortcut" : "");
   $("#gateInfo").textContent = (lp.n > 1 ? "Driver " + (turn + 1) + " of " + lp.n + ". " : "") + (best ? "Chase the ghost of " + local.names[best.seat] + "'s best run." : lp.n > 1 ? "Same track for everyone. The best run becomes a ghost to chase." : "Set a time, then race your own ghost.") + tw;
   show("gate"); $("#btnGo").focus();
 }
@@ -534,11 +537,11 @@ function showResults(v, isRoom) {
   $("#resTitle").textContent = isRoom ? "Chequered flag" : "Final standings";
   const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the win." : "Your score: " + v.scores[0];
   const best = bestLap(), lapsOf = s => (splits[s] || []).map(x => Math.abs(x - best) < 1e-6 ? `<span class="best">${x.toFixed(1)} ★</span>` : x.toFixed(1)).join(" · ");
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s], laps = lapsOf(s); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.fin ? "finished in " + clockOf(r) : r.dnf ? "did not finish, lap " + r.lap : "lap " + r.lap + " when time ran out"}${laps ? "<br>laps: " + laps + " s" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s], laps = lapsOf(s); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.fin ? "finished in " + clockOf(r) : r.dnf ? "did not finish, lap " + r.lap : "lap " + r.lap + " when time ran out"}${laps ? "<br>laps: " + laps + " s" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl2 => top[sl2[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s"><span class="car">${carSvg(p2 === 1 ? 62 : 50, COLORS[s2 % 8], false)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${place[s2]}<small>${r.fin ? clockOf(r) : "lap " + r.lap}</small></div></div>`; }).join("");
+    return `<div class="pod p${p2}" style="--d:${d}s"><span class="car">${carSvg(p2 === 1 ? 72 : 60, PGCrew.at(s2), false)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${place[s2]}<small>${r.fin ? clockOf(r) : "lap " + r.lap}</small></div></div>`; }).join("");
   if (!isRoom) saveLocal(lp.n);
   sfxL.fanfare();
   if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const rr = $("#podium").getBoundingClientRect(); KIT.burst(rr.left + rr.width / 2, rr.top + 30, ["#37E6FF", "#FF4FA3", "#FFE45E", "#EAF4FF"], { count: 90 }); }, 650);
@@ -551,7 +554,7 @@ $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("
 let theRoom = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl" style="color:${COLORS[i % 8]}">●</span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].fin ? "finished" : "done") : "racing")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].fin ? "finished" : "done") : "racing")}</span></li>`).join("");
 }
 function takeRunners(rs) {                      // keep the two latest verified samples per car, for extrapolation
   rivals.runners = rs;
@@ -599,9 +602,9 @@ if (roomMode && window.RoomShell && GameEngine.id === "skidway") {
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 if (roomMode) $("#waitTitle").textContent = "Joining the room";
 window.__skidway = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; }, get wheel() { return wheel; }, get rivals() { return rivals; }, get log() { return runLog; }, get ghost() { return ghost; } };
 </script>

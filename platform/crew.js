@@ -21,7 +21,7 @@
      PGCrew.ball(ctx, who, x, y, r, { angle })                  // a white ball with the face printed on it
      PGCrew.figure(ctx, who, x, feetY, height, { pose: "run", phase, mood })    // head, body and legs. pose: stand, run, jump. phase: 0-1 is one stride of two steps
      PGCrew.figureSvg(who, { size, pose, phase, mood })
-     moods: calm, cheer, sweat, sulk, dizzy
+     moods: calm, cheer, sweat, sulk, dizzy. behind: true shows the back of the head and body, for a runner going away from us
 
    Pictures are drawn in code from one list of shapes, so the page and the canvas always match. Checked in tools/test-crew.js (Node) and tools/crew-ui.js (browser). */
 (function (root) {
@@ -60,10 +60,15 @@
   };
   const shapesMemo = new Map();
   function headShapes(who, o) {
-    o = o || {}; const color = /^#[0-9a-f]{6}$/i.test(who.color) ? who.color : HEX[0], animal = HEADS[who.animal] ? who.animal : ANIMALS[0], mood = MOODS.includes(o.mood) ? o.mood : "calm", blink = !!o.blink && (mood === "calm" || mood === "sweat"), line = o.outline !== false, key = animal + color + mood + blink + line;
+    o = o || {}; const color = /^#[0-9a-f]{6}$/i.test(who.color) ? who.color : HEX[0], animal = HEADS[who.animal] ? who.animal : ANIMALS[0], mood = MOODS.includes(o.mood) ? o.mood : "calm", blink = !!o.blink && (mood === "calm" || mood === "sweat"), line = o.outline !== false, behind = !!o.behind, key = animal + color + mood + blink + line + behind;
     const memo = shapesMemo.get(key); if (memo) return memo;
     const c = { main: color, light: mix(color, "#FFFFFF", .3), pale: mix(color, "#FFFFFF", .62), dark: mix(color, "#1B1030", .3), deep: mix(color, "#1B1030", .62) }, H = HEADS[animal](c), out = [], edge = mix(color, "#1B1030", .72);
     const skull = { d: H.skull, f: H.skin === "light" ? c.light : H.skin || c.main }, fronts = H.front || [];
+    if (behind) {                                                           // running away from us: ears and the back of the head, no face
+      const ears = H.back.filter(s => s.f !== c.pale && s.f !== c.deep).concat(fronts.filter(s => s.f === c.main || s.f === c.dark)), nape = animal === "lion" ? [] : animal === "elephant" ? [skull, { d: oval(0, 12, 29, 32), f: c.main }] : [skull];
+      if (line) ears.concat(nape).forEach(s => out.push({ d: s.d, f: edge, s: edge, w: 7 })); out.push(...ears, ...nape);
+      if (shapesMemo.size > 400) shapesMemo.clear(); shapesMemo.set(key, out); return out;
+    }
     if (line) [...H.back, skull, ...fronts].forEach(s => { if (s.f) out.push({ d: s.d, f: edge, s: edge, w: 7 }); });           // the dark edge first, so it only shows round the outside
     out.push(...H.back, skull, ...H.on, ...fronts);
     const [ex, ey, er, ring] = H.eye, eyes = [];
@@ -105,7 +110,7 @@
       legs.push(`M${s * 9} 84Q${n1((s * 9 + fx) / 2 + (pose === "run" ? 5 : 0))} ${n1((84 + fy) / 2)} ${n1(fx)} ${n1(fy)}h${pose === "run" ? 6 : s * 3}`); arms.push(`M${s * 17} 54Q${n1((s * 21 + hx) / 2 + s * 4)} 64 ${n1(hx)} ${n1(hy)}`);
     });
     const body = "M-20 44C-26 60 -24 88 -14 91H14C24 88 26 60 20 44z", all = legs.concat(arms).join("");
-    out.push({ d: all, s: edge, w: 16 }, { d: body, f: edge, s: edge, w: 7 }, { d: legs.join(""), s: limb, w: 10 }, { d: body, f: c }, { d: oval(0, 73, 13, 15), f: mix(c, "#FFFFFF", .62) }, { d: arms.join(""), s: limb, w: 10 }); return out;
+    out.push({ d: all, s: edge, w: 16 }, { d: body, f: edge, s: edge, w: 7 }, { d: legs.join(""), s: limb, w: 10 }, { d: body, f: c }, ...(o.behind ? [] : [{ d: oval(0, 73, 13, 15), f: mix(c, "#FFFFFF", .62) }]), { d: arms.join(""), s: limb, w: 10 }); return out;
   }
   const toSvg = list => list.map(s => `<path d="${s.d}" fill="${s.f || "none"}"${s.s ? ` stroke="${s.s}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"` : ""}${s.o ? ` opacity="${s.o}"` : ""}/>`).join("");
   const escA = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

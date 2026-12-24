@@ -44,7 +44,8 @@ if (typeof document !== "undefined") {
     v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vol, t + .018); v.gain.setValueAtTime(vol * .8, t + d * .6); v.gain.linearRampToValueAtTime(.0001, t + d);
     o.connect(lp); o2.connect(lp); lp.connect(v); v.connect(a.destination); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02);
   }
-  const music = () => KIT.P.sound !== false && KIT.P.music !== false;
+  /* the band is the music of this game, so it obeys the Music switch, and in a room it plays on the host's phone only. The big drum is an effect: every phone has it. */
+  const music = () => KIT.P.sound !== false && KIT.P.music !== false && PGMusic.state().room !== "guest";
   band.start = (c, next) => { band.notes = B.compose(c); band.k = next; band.p = 0; band.show = band.crowd = 0; band.say = ""; band.sayT = band.fell = -1e9; };
   /* called on every frame of the run: hand over the beats that come up within HEAR ms */
   band.feed = (c, origin, now, frameMs, max) => {

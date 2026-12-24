@@ -121,12 +121,12 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Ridge Leap</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
   <div class="hero"><div class="big">Hop the sky islands</div><p class="lead">Your hopper runs by itself. Tap to hop, hold to hop higher and farther, and land in the middle of every island. Everyone hops the same sky for a minute. Highest score wins.</p></div>
-  <div class="card"><b>Hoppers</b><div class="seg" id="segN" role="group" aria-label="How many runners" style="margin-top:8px"></div><div class="names" id="names" style="margin-top:10px"></div></div>
+  <div class="card"><b>Hoppers</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Race length<select id="selLen"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select></label>
     <p class="note" style="margin:8px 0 0">One phone, taking turns: each hopper gets the same sky. Want to race at the same time on separate phones? Open the room lobby from the home page.</p></div>
   <button class="btn" id="btnStart">Start</button>
@@ -182,6 +182,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/arcade-client.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -190,18 +192,18 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 "use strict";
 const Sim = LeapSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const roomMode = new URLSearchParams(location.search).has("room");
-const COLORS = ["#FF8A5B", "#7BD8C8", "#FFD166", "#B69CFF", "#8BE36B", "#FF9BD0", "#6FB6FF", "#F2E36B"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("ridgeleap.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("ridgeleap.v1." + k, JSON.stringify(v)); } catch (e) {} } };
 let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => { reduced = e.matches; });
 
-function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } else chargeStop(); if (changed && id !== "play") KIT.enter($("#" + id)); }
+function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "between", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") { resize(); } else chargeStop(); if (id !== "play") PGMusic.scene(); if (changed && id !== "play") KIT.enter($("#" + id)); }
 let screenId = "setup";
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 
 /* ---------------- sound and vibration: remembered in the settings sheet (look.js) ---------------- */
-KIT.load("ridgeleap.v1");
+KIT.load("ridgeleap.v1"); PGMusic.join("ridgeleap", { prefs: KIT.P, effects: ["win", "coin"] });
 const sfx = { go: sfxL.go, tick: sfxL.tick };
 
 /* ---------------- the run: one local sim, driven by a clock ---------------- */
@@ -241,6 +243,7 @@ function loop() {
     if (ac && ac.started) ac.report(run.f);
     if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__ridgeLast = { score: Sim.score(run), f: run.f, best: run.best, stars: run.stars, feathers: run.feathers, perfects: run.perfects, falls: run.falls }; cb(run, runLog); }
   } else if (countdownTo) updateCount(now);
+  PGMusic.scene({ tense: started && !!run && !run.end && run.max - run.f < 15 * Sim.FPS });          // the last 15 seconds
   draw(now); hud();
 }
 function showCount(txt) { const c = $("#count"); if (txt == null) { c.hidden = true; return; } c.hidden = false; if (c.textContent !== txt) { c.textContent = txt; if (txt !== "Go") sfx.tick(); } }
@@ -286,7 +289,7 @@ const hash = n => { n = Math.imul(n ^ 61, 0x45d9f3b); n = Math.imul(n ^ (n >>> 1
 const wx = x => W * SHOW_X + (x - camX) * PPM, wy = y => BASE - (y - camTop) * PPM;
 const hex2 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, k) => { const p = hex2(a), q = hex2(b); return "rgb(" + p.map((v, i) => Math.round(v + (q[i] - v) * k)).join(",") + ")"; };
-let myCol = "#FF8A5B";
+const me = () => PGCrew.at(strip.live && strip.me != null ? strip.me : turn);   // whose run is on this screen: their animal is the runner
 
 function draw(now) {
   if (!run || screenId !== "play") return;
@@ -392,24 +395,15 @@ function drawGuide(pn) {
   }
   g.globalAlpha = 1;
 }
-/* the bird: one drawing shared by the hopper and the ghost that tumbles into a gap */
-function bird(x, y, s, o) {
+/* the hopper: the player's animal with a small pair of wings on its back; feet at y. Shared with the ghost that tumbles into a gap */
+function hopper(x, y, s, o) {
   g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale(o.sx || 1, o.sy || 1);
-  const col = o.col || "#FF8A5B", line = "#7A3350", lw = Math.max(1.4, s * .045);
-  g.lineWidth = lw; g.strokeStyle = line; g.lineJoin = "round";
-  g.fillStyle = "#FFD166"; g.save(); g.translate(-0.45 * s, -0.7 * s); g.rotate((o.tail || 0) - 0.6); g.beginPath(); g.ellipse(-0.25 * s, 0, 0.36 * s, 0.13 * s, 0, 0, 6.3); g.fill(); g.stroke(); g.restore();   // tail feather
-  if (o.legs != null) { g.strokeStyle = "#C2552D"; g.lineWidth = Math.max(2, s * .08); g.lineCap = "round"; const l = o.legs; g.beginPath(); g.moveTo(-0.12 * s, -0.12 * s); g.lineTo(-0.12 * s + l * s, 0); g.moveTo(0.12 * s, -0.12 * s); g.lineTo(0.12 * s - l * s, 0); g.stroke(); g.strokeStyle = line; g.lineWidth = lw; }
-  else { g.fillStyle = "#C2552D"; g.fillRect(-0.06 * s, -0.14 * s, 0.12 * s, 0.12 * s); }
-  g.fillStyle = col; g.beginPath(); g.ellipse(0, -0.55 * s, 0.5 * s, 0.5 * s, 0, 0, 6.3); g.fill(); g.stroke();                                   // body
-  g.fillStyle = "rgba(255,225,207,.75)"; g.beginPath(); g.ellipse(0.1 * s, -0.42 * s, 0.33 * s, 0.28 * s, 0, 0, 6.3); g.fill();                  // belly
-  g.fillStyle = "#FFD166"; g.beginPath(); g.moveTo(0.02 * s, -1.02 * s); g.lineTo(-0.14 * s, -1.32 * s); g.lineTo(0.12 * s, -1.12 * s); g.lineTo(0.12 * s, -1.38 * s); g.lineTo(0.26 * s, -1.04 * s); g.closePath(); g.fill(); g.stroke();   // crest
-  g.fillStyle = "#fff"; g.beginPath(); g.arc(0.2 * s, -0.7 * s, 0.15 * s, 0, 6.3); g.fill(); g.lineWidth = lw * .7; g.stroke();
-  if (o.eye === "closed") { g.strokeStyle = "#2a1a40"; g.lineWidth = Math.max(1.5, s * .05); g.beginPath(); g.moveTo(0.1 * s, -0.7 * s); g.quadraticCurveTo(0.2 * s, -0.64 * s, 0.32 * s, -0.7 * s); g.stroke(); }
-  else if (o.eye === "dazed") { g.strokeStyle = "#2a1a40"; g.lineWidth = Math.max(1.2, s * .04); g.beginPath(); g.moveTo(0.13 * s, -0.77 * s); g.lineTo(0.27 * s, -0.63 * s); g.moveTo(0.27 * s, -0.77 * s); g.lineTo(0.13 * s, -0.63 * s); g.stroke(); }
-  else { g.fillStyle = "#2a1a40"; g.beginPath(); g.arc(0.24 * s, -0.7 * s, 0.075 * s, 0, 6.3); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(0.265 * s, -0.73 * s, 0.025 * s, 0, 6.3); g.fill(); }
-  g.strokeStyle = line; g.lineWidth = lw;
-  g.fillStyle = "#FFD166"; g.beginPath(); g.moveTo(0.46 * s, -0.63 * s); g.lineTo(0.76 * s, -0.55 * s); g.lineTo(0.46 * s, -0.46 * s); g.closePath(); g.fill(); g.stroke();   // beak
-  g.save(); g.translate(-0.08 * s, -0.55 * s); g.rotate(o.wing || 0); g.fillStyle = KIT.shade(col, -.18); g.beginPath(); g.ellipse(-0.18 * s, 0.02 * s, 0.3 * s, 0.17 * s, 0.35, 0, 6.3); g.fill(); g.stroke(); g.restore();   // wing
+  const who = me(), wing = far => {
+    g.save(); g.translate((far ? -.06 : -.2) * s, -.6 * s); g.rotate((o.wing || 0) - (far ? .35 : 0)); g.fillStyle = far ? "#E8D9F2" : "#FFFFFF"; g.strokeStyle = KIT.shade(who.color, -.6); g.lineWidth = Math.max(1.3, s * .04); g.lineJoin = "round";
+    g.beginPath(); g.moveTo(.06 * s, -.06 * s); g.quadraticCurveTo(-.3 * s, -.34 * s, -.62 * s, -.14 * s); g.quadraticCurveTo(-.5 * s, -.06 * s, -.52 * s, .02 * s); g.quadraticCurveTo(-.4 * s, .04 * s, -.38 * s, .12 * s); g.quadraticCurveTo(-.16 * s, .16 * s, .06 * s, .08 * s); g.closePath(); g.fill(); g.stroke(); g.restore();
+  };
+  wing(true); wing(false);
+  PGCrew.figure(g, who, 0, 0, s * 1.62, { pose: o.pose || "stand", phase: o.phase, mood: o.mood, blink: o.blink });
   g.restore();
 }
 function drawHopper(t, pn) {
@@ -422,12 +416,11 @@ function drawHopper(t, pn) {
   const running = !air && !dazed, step = Math.floor(run.f / 5) % 4, bob = running && !reduced ? [0, 2.5, 0, 2.5][step] : 0;
   const wob = look.landQ === -1 && !reduced ? Math.max(0, 1 - (pn - look.landT) / 650) : 0, rot = wob ? Math.sin((pn - look.landT) / 55) * 0.3 * wob : (air && !reduced ? Math.max(-.25, Math.min(.25, -run.vy * .03)) : 0);
   if (pn > look.blinkAt + 130) look.blinkAt = pn + 1800 + Math.random() * 2600;
-  const eye = dazed ? "dazed" : pn > look.blinkAt ? "closed" : "open";
+  const mood = dazed ? "dizzy" : look.landQ === 1 && pn - look.landT < 700 ? "cheer" : look.landQ === -1 && pn - look.landT < 700 ? "sweat" : "calm";
   const flap = (air && pn - look.hopT < 380) || fy > 0, wing = reduced ? (air ? -.5 : 0) : flap ? Math.sin(pn / 38) * .9 - .2 : air ? -.55 : Math.sin(run.f * .4) * .08;
-  const legs = air || fy > 0 ? null : (reduced ? 0 : [-.12, 0, .12, 0][step]);
   // shadow on the island below
   g.fillStyle = "rgba(40,20,60,.3)"; g.beginPath(); g.ellipse(px, wy(cur0Top()) + 2, 0.5 * s * (1 - Math.min(0.5, (run.y - cur0Top()) * 0.2 + fy / PPM * .1)), 0.1 * s, 0, 0, 6.3); g.fill();
-  bird(px, gy - bob, s, { col: myCol, sx, sy, rot, wing, tail: air ? -.4 : Math.sin(run.f * 0.4) * 0.15, legs, eye });
+  hopper(px, gy - bob, s, { sx, sy, rot, wing, pose: air || fy > 0 ? "jump" : running ? "run" : "stand", phase: reduced ? 0 : run.f / 20 % 1, mood, blink: pn > look.blinkAt });
   if (dazed && !reduced) for (let i = 0; i < 3; i++) { const a = pn / 260 + i * 2.09; drawStar(px + Math.cos(a) * s * .5, gy - 1.45 * s + Math.sin(a) * s * .14, 4, 0); }
   // the hold meter: a ring around the hopper that fills while the finger pushes
   const charging = air && run.held && run.hl > 0 && !dazed, since = pn - look.relT;
@@ -447,7 +440,7 @@ function drawHopper(t, pn) {
 function drawGhost(pn) {
   const gh = look.ghost; if (!gh) return; const age = (pn - gh.t0) / 1000; if (age > .6) { look.ghost = null; return; }
   const x = wx(gh.x) + age * 40, y = wy(gh.y) + age * age * 900 + age * 60, s = PPM * 1.25 * (1 - age * .5);
-  g.globalAlpha = 1 - age / .6; bird(x, y, s, { col: myCol, rot: age * 9, wing: Math.sin(pn / 30), eye: "dazed" }); g.globalAlpha = 1;
+  g.globalAlpha = 1 - age / .6; hopper(x, y, s, { rot: age * 9, wing: Math.sin(pn / 30), pose: "jump", mood: "dizzy" }); g.globalAlpha = 1;
   g.strokeStyle = "rgba(255,239,214," + (.5 * (1 - age / .6)).toFixed(3) + ")"; g.lineWidth = 2; for (let k2 = -1; k2 <= 1; k2++) { g.beginPath(); g.moveTo(x + k2 * 10, y - 30); g.lineTo(x + k2 * 10, y - 60 - Math.abs(k2) * 10); g.stroke(); }
 }
 function drawParts(pn) {
@@ -501,26 +494,23 @@ function renderStrip() {
   const el = $("#strip"); if (!strip.live) { el.hidden = true; return; } el.hidden = false;
   const rs = strip.runners.map(r => Object.assign({}, r)); if (run && strip.me != null && rs[strip.me]) { rs[strip.me].score = Sim.score(run); rs[strip.me].out = run.end === 2; }
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b style="background:${COLORS[i % 8]}">${k + 1}</b>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
 }
 
 /* ---------------- pass the phone: runners take turns on the same cave ---------------- */
-let local = null, lp = { n: 2, names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo"]), len: store.get("len", 60) }, turn = 0, resultsShown = false;
+let local = null, lp = { n: 2, names: [], len: store.get("len", 60) }, turn = 0, resultsShown = false;
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
-  $("#segN").innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join("");
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
   const dev = +new URLSearchParams(location.search).get("len");                  // ?len=10 : short runs for testing
   if (dev >= 5 && dev <= 90 && !$("#selLen option[value='" + dev + "']")) { const o = document.createElement("option"); o.value = dev; o.textContent = dev + " seconds (test)"; $("#selLen").prepend(o); lp.len = dev; }
   $("#selLen").value = String(lp.len);
-  drawNames();
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Hopper ${i + 1}<input type="text" maxlength="12" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; $$("#segN button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawNames(); });
-$("#names").addEventListener("input", e => { const i = +e.target.dataset.i; lp.names[i] = e.target.value; });
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); let howBack = "setup";
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
-  lp.len = +$("#selLen").value; store.set("names", lp.names); store.set("len", lp.len);
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Hopper " + (i + 1));
+  lp.len = +$("#selLen").value; store.set("len", lp.len);
+  const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
   course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate();
@@ -539,11 +529,11 @@ function restoreLocal() {
 }
 function gate() {
   const names = local.names;
-  $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = `<span class="float"><span class="hop">${hopperSvg(110, COLORS[turn % 8])}</span></span>${islandSvg(150, 56, turn + 3)}`; $("#gateInfo").textContent = lp.n > 1 ? "Hopper " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the sky is the same for all." : "A solo run: beat your own best.";
+  $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = `<span class="float"><span class="hop">${PGCrew.figureSvg(PGCrew.at(turn), { size: 128, pose: "jump", mood: "cheer" })}</span></span>${islandSvg(150, 56, turn + 3)}`; $("#gateInfo").textContent = lp.n > 1 ? "Hopper " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the sky is the same for all." : "A solo run: beat your own best.";
   show("gate"); $("#btnGo").focus();
 }
 $("#btnGo").addEventListener("click", () => {
-  show("play"); strip.live = false; renderStrip(); resize(); lastHud = ""; myCol = COLORS[turn % 8]; hud();
+  show("play"); strip.live = false; renderStrip(); resize(); lastHud = ""; hud();
   const frames = local.view(0).frames; runOrigin = runClock() + 3000; countdownTo = runOrigin;
   startRun(course, frames, runOrigin, null, (r, log) => finishLocal(r, log));
 });
@@ -562,11 +552,11 @@ function showResults(v, isRoom, series) {
   show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "Sky crossed" : "Final standings";
   const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the sky." : "Your score: " + v.scores[0];
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${r.z} m, ${r.stars} stars, ${r.perfects} perfect, ${r.out ? "out of feathers" : r.dnf ? "did not finish" : r.feathers + " feathers left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.z} m, ${r.stars} stars, ${r.perfects} perfect, ${r.out ? "out of feathers" : r.dnf ? "did not finish" : r.feathers + " feathers left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]], wd = [96, 112, 88];
   $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s"><div class="sc">${v.scores[s2]}<small>${STAR_SVG(12)}${r.stars}</small></div><div class="isl"><span class="hop">${hopperSvg(p2 === 1 ? 76 : 60, COLORS[s2 % 8])}</span>${islandSvg(wd[p2 - 1], p2 === 1 ? 58 : 46, s2 + 11)}</div><span class="rank">${place[s2]}</span><div class="nm">${esc(v.names[s2])}</div></div>`; }).join("");
+    return `<div class="pod p${p2}" style="--d:${d}s"><div class="sc">${v.scores[s2]}<small>${STAR_SVG(12)}${r.stars}</small></div><div class="isl"><span class="hop">${PGCrew.figureSvg(PGCrew.at(s2), { size: p2 === 1 ? 96 : 76, pose: p2 === 1 ? "jump" : "stand", mood: "cheer" })}</span>${islandSvg(wd[p2 - 1], p2 === 1 ? 58 : 46, s2 + 11)}</div><span class="rank">${place[s2]}</span><div class="nm">${esc(v.names[s2])}</div></div>`; }).join("");
   if (!isRoom) clearSave();
   sfxL.fanfare();
   if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#FF8A5B", "#FFD166", "#7BD8C8", "#FFEFD6", "#B69CFF"], { count: 90 }); }, 650);
@@ -578,7 +568,7 @@ $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("
 let ac = null, theRoom = null, raceKey = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl" style="color:${COLORS[i % 8]}">●</span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
 }
 function onRoomSnap(snap) {
   const v = snap.view; if (!v) return;
@@ -605,7 +595,7 @@ async function beginRace(snap) {
   let origin = ac.localTime(startAt), resume = null;
   if (v.mine && v.mine.f > 0) { resume = v.mine; origin = now - v.mine.f * FRAME_MS + 400; ac.resume(v.mine.f); }       // a reloaded phone carries on from where the server verified it
   else if (now > origin + 1500) origin = now + 1500;                                                                       // a late phone gets its own short countdown and a shorter run
-  show("play"); strip.live = true; strip.runners = v.runners; renderStrip(); resize(); lastHud = ""; countdownTo = origin; myCol = COLORS[v.me % 8];
+  show("play"); strip.live = true; strip.runners = v.runners; renderStrip(); resize(); lastHud = ""; countdownTo = origin;
   ac.start(snap.arcade && snap.arcade.tickMs);
   startRun(c, v.frames, origin, resume, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
 }
@@ -622,9 +612,9 @@ if (roomMode && window.RoomShell && GameEngine.id === "ridgeleap") {
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else setupUi();
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 $("#hStarIco").innerHTML = STAR_SVG(20);
 if (roomMode) $("#waitTitle").textContent = "Joining the room";
 window.__ridge = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; } };

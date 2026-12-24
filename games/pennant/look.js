@@ -47,7 +47,6 @@ const KIT = (() => {
     const sh = document.createElement("div"); sh.className = "kit-sheet"; sh.hidden = true;
     sh.innerHTML = '<div class="kit-card" role="dialog" aria-modal="true" aria-label="Settings"><h2>Settings</h2>' +
       '<div class="kit-row"><span>Sound</span><button type="button" class="kit-tog" data-k="sound"></button></div>' +
-      '<div class="kit-row"><span>Music</span><button type="button" class="kit-tog" data-k="music"></button></div>' +
       '<div class="kit-row"><span>Vibration</span><button type="button" class="kit-tog" data-k="vibrate"></button></div>' +
       '<button type="button" class="kit-close">Close</button></div>';
     document.body.appendChild(sh);
@@ -74,7 +73,7 @@ const sfxL = {
   go: () => { KIT.tone(2200, .25, "square", .03); KIT.tone(2400, .25, "square", .03, .06); },
   tick: () => KIT.tone(440, .08, "square", .035),
   ribbon: () => { [523, 659, 784].forEach((f, i) => KIT.tone(f, .3, "triangle", .06, i * .09)); KIT.noise(.3, .08, 3000, 0, "highpass", 1500); },
-  fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .26, "triangle", .07, i * .12)); }
+  fanfare: () => PGMusic.sfx.win()
 };
 const look = { sparks: [], leaves: [], endT: 0, lastHit: -1, chalk: null, chalkKey: "" };
 function sparkle(x, y) {
@@ -96,10 +95,3 @@ function drawLeaves(now, W, HOR) {
 }
 const MEDAL = (place, size) => { const c = ["#F2C14E", "#C9D1D9", "#D08A4A"][place - 1] || "#8FA88F", d = ["#A47A1C", "#7E8A94", "#8A5226"][place - 1] || "#4F6A4F";
   return `<svg width="${size}" height="${size * 1.35}" viewBox="0 0 40 54" aria-hidden="true"><path d="M8 0h9l5 18h-9z" fill="#E4572E"/><path d="M32 0h-9l-5 18h9z" fill="#4FA66A"/><circle cx="20" cy="34" r="16" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="20" cy="34" r="10.5" fill="none" stroke="${d}" stroke-width="1.5" opacity=".6"/><text x="20" y="40" text-anchor="middle" font-family="Alfa Slab One,serif" font-size="16" fill="${d}">${place}</text><path d="M11 27a11 11 0 0 1 7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></svg>`; };
-function runnerSvg(size, col) {
-  return `<svg width="${size}" height="${size}" viewBox="-40 -50 80 90" aria-hidden="true"><ellipse cx="0" cy="36" rx="20" ry="5" fill="rgba(0,0,0,.3)"/>
-  <path d="M-6 6 L-14 30 M6 6 L12 22 L20 26" stroke="#FFD9B0" stroke-width="7" stroke-linecap="round" fill="none"/>
-  <path d="M-12 -22 L-24 -6 M12 -22 L22 -36" stroke="#FFD9B0" stroke-width="6" stroke-linecap="round" fill="none"/>
-  <rect x="-14" y="-28" width="28" height="34" rx="8" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width="2"/><text x="0" y="-5" text-anchor="middle" font-family="Mulish,sans-serif" font-weight="800" font-size="13" fill="#222">1</text>
-  <circle cx="0" cy="-38" r="10" fill="#3A1A08"/><rect x="-10" y="-41" width="20" height="4" fill="${col}"/></svg>`;
-}

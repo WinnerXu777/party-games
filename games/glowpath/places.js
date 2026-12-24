@@ -107,9 +107,10 @@ function drawBeam(it, zc, camX, t, wk, near, E) {
   E(() => { g.fillStyle = "rgba(255,214,122," + (.55 + .45 * near).toFixed(3) + ")"; for (const f of [.25, .5, .75]) { const x = x0 + (x1 - x0) * f, m = (y0 + y1) / 2, a = .15 * u; g.beginPath(); g.moveTo(x - a, m - a * .6); g.lineTo(x + a, m - a * .6); g.lineTo(x, m + a * .8); g.closePath(); g.fill(); }        // arrows pointing down: get low
     g.strokeStyle = "rgba(255,190,100," + (.45 + .5 * near).toFixed(3) + ")"; g.lineWidth = Math.max(1.2, .045 * u); g.strokeRect(x0 - .05 * u, y0, x1 - x0 + .1 * u, y1 - y0); if (wk) { g.fillStyle = "rgba(255,110,90," + (wk * .35).toFixed(3) + ")"; g.fillRect(x0 - .05 * u, y0, x1 - x0 + .1 * u, y1 - y0); } });
 }
-/* the runner from behind: legs that run, a tunic, a hood, the lantern on its stick, and a cape in the player's colour that streams, lifts in a jump and drags in a slide */
+/* the runner from behind: legs that run, a tunic, the ears and back of the player's own animal, the lantern on its stick, and a cape in the player's colour that streams, lifts in a jump and drags in a slide */
 const capeSim = { x: 0, lift: 0, t: 0 };
-function drawHero(t, col) {
+function drawHero(t, who) {
+  const col = who.color;
   const d = PLAYER_D, x = sx(laneX(dispLane) - camFor(dispLane), d), yg = sy(0, d), s = FOCAL / d, air = run.y > 0, sliding = run.slide > 0 && !air, now = performance.now(), still = reduced;
   if (look.wasAir && !air) { look.landT = now; sfxL.land(); } look.wasAir = air;
   const lk = still ? 0 : Math.max(0, 1 - (now - look.landT) / 180), ph = run.z * 2.1, sw = still || air || sliding ? 0 : Math.sin(ph), bob = still || air || sliding ? 0 : Math.abs(Math.cos(ph)) * .07 * s, turnX = still ? 0 : Math.max(-1, Math.min(1, run.lane - dispLane));
@@ -127,8 +128,9 @@ function drawHero(t, col) {
   g.beginPath(); g.moveTo(cx(0) - hw(0), yo(0)); for (let i = 1; i < 5; i++) g.lineTo(cx(i) - hw(i), yo(i)); const n = 6; for (let j = 0; j <= n; j++) { const u = j / n, xx = cx(4) - hw(4) + 2 * hw(4) * u, flap = still ? 0 : Math.sin(ph * 1.3 + j * 1.5) * .045 * s; g.lineTo(xx, yo(4) + (j % 2 ? .07 : 0) * s + flap); } for (let i = 3; i >= 0; i--) g.lineTo(cx(i) + hw(i), yo(i)); g.closePath();
   const cg = g.createLinearGradient(-.4 * s, 0, .45 * s, 0); cg.addColorStop(0, KIT.shade(col, -.5)); cg.addColorStop(.55, KIT.shade(col, -.12)); cg.addColorStop(1, KIT.shade(col, .35)); g.fillStyle = cg; g.fill(); g.strokeStyle = ink; g.lineWidth = lw; g.lineJoin = "round"; g.stroke();
   g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = lw * .9; for (const o of [-.45, .05, .5]) { g.beginPath(); g.moveTo(cx(0) + o * hw(0), yo(0) + .08 * s); g.quadraticCurveTo(cx(2) + o * hw(2) * 1.1, yo(2), cx(4) + o * hw(4) * 1.1, yo(4) - .02 * s); g.stroke(); }
-  /* hood and scarf */
-  g.fillStyle = KIT.shade(col, -.2); g.strokeStyle = ink; g.lineWidth = lw; g.beginPath(); g.moveTo(-.21 * s, -1.02 * s); g.quadraticCurveTo(-.27 * s, -1.38 * s, 0, -1.45 * s); g.quadraticCurveTo(.27 * s, -1.38 * s, .21 * s, -1.02 * s); g.quadraticCurveTo(0, -.93 * s, -.21 * s, -1.02 * s); g.fill(); g.stroke(); g.fillStyle = "rgba(255,236,190,.4)"; g.beginPath(); g.moveTo(.08 * s, -1.42 * s); g.quadraticCurveTo(.25 * s, -1.34 * s, .19 * s, -1.06 * s); g.quadraticCurveTo(.13 * s, -1.24 * s, .08 * s, -1.42 * s); g.fill();
+  /* the head and a scarf */
+  PGCrew.draw(g, who, capeSim.x * .03 * s, -1.3 * s, .33 * s, { behind: true, angle: turnX * .1 });
+  g.strokeStyle = ink; g.lineWidth = lw;
   g.fillStyle = "#FFD27A"; g.fillRect(-.2 * s, -1.05 * s, .4 * s, .075 * s); g.strokeRect(-.2 * s, -1.05 * s, .4 * s, .075 * s);
   /* the lantern on its stick */
   const sway = still ? 0 : Math.sin(ph) * .07 + capeSim.x * .12, lx = (.56 + sway) * s, ly = (-1.0 + (still ? 0 : Math.abs(Math.cos(ph)) * .03)) * s; g.strokeStyle = ink; g.lineWidth = .075 * s; g.beginPath(); g.moveTo(.33 * s, -.7 * s); g.lineTo(.56 * s, -1.28 * s); g.stroke(); g.strokeStyle = "#8a5a30"; g.lineWidth = .045 * s; g.stroke(); g.strokeStyle = "#c9a56a"; g.lineWidth = .02 * s; g.beginPath(); g.moveTo(.56 * s, -1.28 * s); g.lineTo(lx, ly - .16 * s); g.stroke();

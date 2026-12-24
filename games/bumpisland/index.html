@@ -449,7 +449,9 @@ let local = null, lp = { n: pick(opts.n, [2, 3, 4, 5, 6, 7, 8], 3), each: pick(o
 const MAP_ART = { surprise: '<text x="13" y="16" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor" font-family="Sniglet,sans-serif">?</text>', round: '<circle cx="13" cy="10" r="8"/>', long: '<ellipse cx="13" cy="10" rx="5.6" ry="9"/>', pinball: '<circle cx="13" cy="10" r="8"/><g fill="#FF7A59" stroke="none"><circle cx="13" cy="6.4" r="1.9"/><circle cx="9.8" cy="12" r="1.9"/><circle cx="16.2" cy="12" r="1.9"/></g>' };
 const MAP_NAME = { surprise: "Surprise", round: "Round", long: "Long", pinball: "Pinball" };
 const mostEach = n => Math.min(3, Math.floor(8 / n));
+let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
+  if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
   const each = Math.min(lp.each, mostEach(lp.n));
   $("#segE").innerHTML = [1, 2, 3].map(k => `<button type="button" data-e="${k}" aria-pressed="${k === each}" ${k > mostEach(lp.n) ? "disabled" : ""}>${k}</button>`).join("");
   $("#eachNote").textContent = mostEach(lp.n) > 1 ? (each > 1 ? "Aim each one, or leave some as blockers. You are in while any of them stands." : "More characters, more bumps: up to " + mostEach(lp.n) + " each with " + lp.n + " players.") : "Teams need 4 players or fewer: the ice holds 8.";
@@ -514,7 +516,7 @@ if (roomMode && window.RoomShell) {
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");
-} else PGCrew.picker($("#who"), { min: 2, max: 8, seats: lp.n, onChange: c => { lp.names = c.players.map(p => p.name); lp.n = lp.names.length; setupUi(); } });
+} else { who = PGCrew.picker($("#who"), { min: 2, max: 8, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
 if (!roomMode && !restoreLocal()) show("setup");
 $("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 window.__bump = { get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };

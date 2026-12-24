@@ -66,32 +66,26 @@ const KIT = (() => {
 
 /* ---- Glowpath: sound, pickup and hit effects, the lantern art for the HUD, gate and podium ---- */
 const sfxL = {
-  jump: () => KIT.tone(330, .16, "triangle", .07, 0, 660),
-  ember: () => { KIT.tone(880, .08, "sine", .06, 0, 1320); KIT.tone(1760, .1, "sine", .03, .05); },
+  jump: () => PGMusic.sfx.jump(),
+  ember: () => PGMusic.sfx.coin(run ? run.embers % 15 : 1),
   slide: () => KIT.noise(.32, .1, 1400, 0, "bandpass", 350),
   place: k => ({ side: [659, 880, 1175], crystal: [1319, 1568, 2093, 2637], river: [392, 523, 659], temple: [196, 294, 392], cave: [330, 440, 554] }[k] || [440, 554]).forEach((f, i) => KIT.tone(f, k === "crystal" ? .5 : .4, k === "temple" ? "triangle" : "sine", .045, i * .09)),
   oil: () => { KIT.tone(520, .26, "triangle", .07, 0, 1040); KIT.tone(780, .2, "sine", .04, .08); },
   crash: () => { KIT.noise(.4, .25, 1200, 0, "lowpass", 90); KIT.tone(110, .3, "sawtooth", .07, 0, 45); [0, .05, .11].forEach(d => KIT.noise(.06, .12, 4000, d, "highpass", 2000)); },
-  land: () => KIT.noise(.08, .06, 600, 0, "lowpass", 120),
+  land: () => PGMusic.sfx.land(.4),
   go: () => KIT.tone(660, .3, "square", .04),
   tick: () => KIT.tone(440, .08, "square", .035),
   swell: () => { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .9, "sine", .035, i * .08)); },
-  fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .26, "triangle", .07, i * .12)); }
+  fanfare: () => PGMusic.sfx.win()
 };
 const look = { hitT: -1e9, landT: -1e9, wasAir: false, endT: 0, motes: null };
 const LANTERN_SVG = (on, size) => `<svg width="${size || 18}" height="${size ? size * 1.3 : 23}" viewBox="0 0 20 26" aria-hidden="true">${on && !size ? '<circle cx="10" cy="15" r="9" fill="rgba(255,184,77,.35)"/>' : ""}<path d="M7 3h6M10 1v2" stroke="${on ? "#C99A5A" : "#4A5B6E"}" stroke-width="1.8" stroke-linecap="round"/><path d="M5 6h10l-1 2v11l1 2H5l1-2V8z" fill="${on ? "#FFD27A" : "#2A3B50"}" stroke="${on ? "#8A5A1A" : "#4A5B6E"}" stroke-width="1.6" stroke-linejoin="round"/>${on ? '<path d="M10 10c-2 2.5-1.5 5 0 6c1.5-1 2-3.5 0-6z" fill="#FF8A2A"/>' : ""}<path d="M4 21h12" stroke="${on ? "#8A5A1A" : "#4A5B6E"}" stroke-width="2" stroke-linecap="round"/></svg>`;
 const EMBER_SVG = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="rgba(255,170,60,.35)"/><circle cx="10" cy="10" r="5" fill="#FFE9A8"/><circle cx="10" cy="10" r="2.6" fill="#fff"/></svg>';
-function runnerSvg(size, lit) {
-  return `<svg width="${size}" height="${size}" viewBox="-40 -50 80 90" aria-hidden="true">
+function runnerSvg(size, who, lit) {                         // the player's animal holding up its lantern, for the gate and the podium
+  return `<span style="position:relative;display:inline-block;width:${size}px;height:${size}px">${PGCrew.figureSvg(who, { size, mood: lit === false ? "sulk" : "cheer" }).replace("<svg", '<svg style="position:absolute;left:8%;bottom:0"')}<svg style="position:absolute;right:0;top:0;overflow:visible" width="${size * .5}" height="${size}" viewBox="-4 -50 40 80" aria-hidden="true">
   <defs><radialGradient id="lg${size}"><stop offset="0" stop-color="rgba(255,226,150,.9)"/><stop offset="1" stop-color="rgba(255,184,77,0)"/></radialGradient></defs>
-  <circle cx="18" cy="-20" r="${lit === false ? 10 : 26}" fill="url(#lg${size})"/>
-  <ellipse cx="0" cy="36" rx="18" ry="4" fill="rgba(0,0,0,.4)"/>
-  <rect x="-9" y="22" width="6" height="12" rx="2" fill="#1f5f70"/><rect x="3" y="20" width="6" height="12" rx="2" fill="#1f5f70"/>
-  <rect x="-12" y="-6" width="24" height="30" rx="8" fill="#2f8f9d" stroke="#0E1B2C" stroke-width="2"/>
-  <circle cx="0" cy="-15" r="9" fill="#FFE2B0" stroke="#0E1B2C" stroke-width="2"/><path d="M-10 -17 A10 10 0 0 1 10 -17 L12 -15 H-12Z" fill="#7a3b1d"/>
-  <circle cx="-3" cy="-13" r="1.3" fill="#0E1B2C"/><circle cx="3" cy="-13" r="1.3" fill="#0E1B2C"/>
-  <path d="M10 2 L18 -12" stroke="#5b3a1c" stroke-width="2.5" stroke-linecap="round"/>
-  <rect x="13" y="-26" width="10" height="13" rx="3" fill="${lit === false ? "#2A3B50" : "#FFD27A"}" stroke="#8A5A1A" stroke-width="1.5"/></svg>`;
+  <circle cx="18" cy="-20" r="${lit === false ? 10 : 26}" fill="url(#lg${size})"/><path d="M8 12 L18 -12" stroke="#5b3a1c" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="13" y="-26" width="10" height="13" rx="3" fill="${lit === false ? "#2A3B50" : "#FFD27A"}" stroke="#8A5A1A" stroke-width="1.5"/></svg></span>`;
 }
 function flyToHud(sxp, syp, svg, target, box) {
   if (KIT.reduced()) { popBox(box); return; }

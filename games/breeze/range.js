@@ -1,5 +1,5 @@
 /* Bullseye Breeze: the archery range as the archer sees it. The meadow under three skies, the wind flag and the grass (the only signs of the wind),
-   the five targets, and the bow with its sight. Shares the page's globals (scene, cam, sel, ctx, W, H, S, px, py, COLORS, Sim). World units as in sim.js. */
+   the five targets, and the bow with its sight. Shares the page's globals (scene, cam, sel, ctx, W, H, S, px, py, hue, Sim). World units as in sim.js. */
 const SKIES = [
   { sky: ["#8FD0F2", "#D9F1F6", "#FFF6DC"], sun: ["#FFF7D6", 62, -74], hill: ["#A9CFC0", "#7DB58E"], tree: ["#2F6B34", "#4C9A4A"], grass: ["#BFE08F", "#7DBB55"] },
   { sky: ["#6DB9EE", "#BFE6F7", "#EAF8F2"], sun: ["#FFFBE8", -58, -84], hill: ["#9CC6D0", "#6BAE92"], tree: ["#25633A", "#45944E"], grass: ["#C9E68B", "#72B64E"] },
@@ -121,7 +121,7 @@ function drawTarget(now, r, T) {
 /* ---- the bow in the archer's hands. The sight ring is part of the bow, so the whole bow rises and falls with the breath. ---- */
 function drawBow(now) {
   if (!sel.active && !scene.loose) return;
-  const up = scene.bowUp = KIT.clamp((scene.bowUp || 0) + (sel.drawn || scene.loose ? .09 : -.09), 0, 1), e = KIT.reduced() ? (sel.drawn ? 1 : 0) : KIT.ease.out(up), u = Math.min(S, 3.4), c = scene.cross || { x: 0, y: 26 }, x = px(c.x), y = py(c.y) + (1 - e) * 74 * u, col = COLORS[sel.seat % 8];
+  const up = scene.bowUp = KIT.clamp((scene.bowUp || 0) + (sel.drawn || scene.loose ? .09 : -.09), 0, 1), e = KIT.reduced() ? (sel.drawn ? 1 : 0) : KIT.ease.out(up), u = Math.min(S, 3.4), c = scene.cross || { x: 0, y: 26 }, x = px(c.x), y = py(c.y) + (1 - e) * 74 * u, col = hue(sel.seat);
   ctx.save(); ctx.translate(x, y); if (e < 1) { ctx.translate(30 * u, 60 * u); ctx.rotate((1 - e) * .38); ctx.translate(-30 * u, -60 * u); }
   const X = 27 * u, bow = (w, st) => { ctx.strokeStyle = st; ctx.lineWidth = w * u; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(X + 13 * u, -92 * u); ctx.bezierCurveTo(X + 9 * u, -70 * u, X - 5 * u, -46 * u, X, -16 * u); ctx.lineTo(X, 26 * u); ctx.bezierCurveTo(X - 5 * u, 56 * u, X + 9 * u, 80 * u, X + 13 * u, 102 * u); ctx.stroke(); };
   ctx.globalAlpha = .95; ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(X + 13 * u, -92 * u); ctx.lineTo(X + (e > .5 ? 25 : 14) * u, 34 * u); ctx.lineTo(X + 13 * u, 102 * u); ctx.stroke();
@@ -147,5 +147,5 @@ function drawBow(now) {
 /* your own arrow leaves the bow and gets small. Where it lands stays a secret until everyone has let go. */
 function drawLoose(now) {
   const l = scene.loose; if (!l) return; const k = (now - l.t) / l.ms; if (k >= 1) { scene.loose = null; return; }
-  const e = KIT.ease.out(k), sx = px(l.x) + 20 * S * (1 - e), sy = py(l.y) + 40 * S * (1 - e) - Math.sin(k * 3.14) * 12; ctx.save(); ctx.globalAlpha = 1 - k * k; drawArrow(sx, sy, COLORS[l.seat % 8], 0, 2.2 - 1.7 * e, 1 - k * k); ctx.restore();
+  const e = KIT.ease.out(k), sx = px(l.x) + 20 * S * (1 - e), sy = py(l.y) + 40 * S * (1 - e) - Math.sin(k * 3.14) * 12; ctx.save(); ctx.globalAlpha = 1 - k * k; drawArrow(sx, sy, hue(l.seat), 0, 2.2 - 1.7 * e, 1 - k * k); ctx.restore();
 }
