@@ -20,7 +20,10 @@ function shuffle(arr, rng) {
   return a;
 }
 
-function buildDeck(pack, rng) {
+/* every prompt in one fixed order, so that "used" can be told by position (platform/seen.js) */
+const allPrompts = () => Object.values(PACK_DATA.packs || {}).reduce((a, l) => a.concat(Array.isArray(l) ? l : []), []);
+
+function buildDeck(pack, rng, avoid) {
   const packs = PACK_DATA.packs || {};
   const list = [];
   if (pack !== "all" && Array.isArray(packs[pack])) {
@@ -35,7 +38,8 @@ function buildDeck(pack, rng) {
   if (!list.length) {
     list.push({ prompt: "Most likely to laugh at their own joke", pack: "everyday" });
   }
-  return shuffle(list, rng);
+  const all = allPrompts(), gone = new Set((Array.isArray(avoid) ? avoid : []).map(i => all[i])), fresh = list.filter(x => !gone.has(x.prompt));
+  return shuffle(fresh.length >= 20 ? fresh : list, rng);
 }
 
 function newGame(config, rng) {
@@ -46,7 +50,7 @@ function newGame(config, rng) {
   const o = Object.assign({ pack: "all", rounds: 10, allowSelfVote: true }, config && config.options);
   const pack = (o.pack === "all" || PACK_NAMES.includes(o.pack)) ? o.pack : "all";
   const allowSelfVote = o.allowSelfVote !== false && o.allowSelfVote !== "false";
-  const deck = buildDeck(pack, rng);
+  const deck = buildDeck(pack, rng, o.avoid);
   const reqRounds = Number(o.rounds) || 10;
   const totalRounds = Math.max(1, Math.min(deck.length, Math.min(20, reqRounds)));
   const cards = deck.slice(0, totalRounds);
@@ -63,6 +67,7 @@ function newGame(config, rng) {
     tally: null,
     winners: null,
     deltas: null,
+    history: [],
     crowns: Array.from({ length: n }, () => []),
     scores: Array(n).fill(0)
   };
@@ -105,6 +110,7 @@ function view(s, p) {
     v.winners = s.winners.slice();
     v.deltas = s.deltas.slice();
   }
+  if (s.phase === "over") v.history = (s.history || []).map(h => h.slice());
   return v;
 }
 
@@ -179,7 +185,8 @@ function act(s, p, a) {
         winners,
         deltas,
         crowns,
-        scores
+        scores,
+        history: (s.history || []).concat([votes.slice()])
       });
       return { state: ns, events };
     }
@@ -263,6 +270,30 @@ function botDecide(v, level, mem, rng) {
   return null;
 }
 
+function autoNext(s) {
+  return s.phase === "reveal" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 1600 + s.n * 340 } : null;
+}
+
+function used(s) {
+  const all = allPrompts();
+  return (s.cards || []).slice(0, s.round).map(c => all.indexOf(c.prompt)).filter(i => i >= 0);
+}
+
+function awards(s) {
+  const out = [], h = s.history || [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const got = seats.map(i => h.reduce((t, r) => t + r.filter(x => x === i).length, 0));
+  const self = seats.map(i => h.filter(r => r[i] === i).length);
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  top(s.scores.slice(), 1, "Mind reader", "Voted with the room {n} times");
+  top(s.crowns.map(c => c.length), 2, "Main character", "Crowned {n} times");
+  top(got, 3, "Talk of the table", "Collected {n} votes");
+  top(self, 2, "Self-nominated", "Voted for themselves {n} times");
+  got.forEach((x, i) => { if (!x) out.push({ seat: i, title: "Under the radar", detail: "Not one vote all game", vars: {} }); });
+  seats.forEach(i => { const c = {}; h.forEach(r => { if (r[i] != null && r[i] !== i) c[r[i]] = (c[r[i]] || 0) + 1; }); const m = Math.max(0, ...Object.values(c)); if (m >= 3) out.push({ seat: i, title: "Has a favourite", detail: "Picked the same person {n} times", vars: { n: m } }); });
+  return out;
+}
+
 const GameEngine = {
   id: "likely",
   minPlayers: 3,
@@ -281,6 +312,9 @@ const GameEngine = {
   waitingOn,
   autoplay,
   onlineOptions: ["pack", "rounds", "allowSelfVote"],
+  autoNext,
+  awards,
+  used,
   botLevels: ["easy", "medium", "hard"],
   botDecide,
   botObserve

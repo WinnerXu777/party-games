@@ -24,7 +24,9 @@ function shuffle(arr, rng) {
   return a;
 }
 
-function buildDeck(pack, rng) {
+const allTakes = () => Object.values(PACK_DATA.packs || {}).reduce((a, l) => a.concat(Array.isArray(l) ? l : []), []);
+
+function buildDeck(pack, rng, avoid) {
   const packs = PACK_DATA.packs || {};
   const list = [];
   if (pack !== "all" && Array.isArray(packs[pack])) {
@@ -37,7 +39,8 @@ function buildDeck(pack, rng) {
     }
   }
   if (!list.length) list.push({ take: "Breakfast food tastes better at dinner", pack: "food" });
-  return shuffle(list, rng);
+  const all = allTakes(), gone = new Set((Array.isArray(avoid) ? avoid : []).map(i => all[i])), fresh = list.filter(x => !gone.has(x.take));
+  return shuffle(fresh.length >= 20 ? fresh : list, rng);
 }
 
 function newGame(config, rng) {
@@ -47,7 +50,7 @@ function newGame(config, rng) {
   const names = Array.from({ length: n }, (_, i) => (rawNames[i] && String(rawNames[i]).trim()) || ("Player " + (i + 1)));
   const o = Object.assign({ pack: "all", rounds: 8 }, config && config.options);
   const pack = (o.pack === "all" || PACK_NAMES.includes(o.pack)) ? o.pack : "all";
-  const deck = buildDeck(pack, rng);
+  const deck = buildDeck(pack, rng, o.avoid);
   const reqRounds = Number(o.rounds) || 8;
   const totalRounds = Math.max(1, Math.min(deck.length, Math.min(20, reqRounds)));
   const cards = deck.slice(0, totalRounds);
@@ -64,6 +67,7 @@ function newGame(config, rng) {
     counts: null,
     majority: null,
     deltas: null,
+    history: [],
     scores: Array(n).fill(0)
   };
 }
@@ -103,6 +107,7 @@ function view(s, p) {
     v.majority = s.majority.slice();
     v.deltas = s.deltas.slice();
   }
+  if (s.phase === "over") v.history = (s.history || []).map(h => ({ stances: h.stances.slice(), majority: h.majority.slice() }));
   return v;
 }
 
@@ -176,7 +181,8 @@ function act(s, p, a) {
         counts,
         majority,
         deltas,
-        scores
+        scores,
+        history: (s.history || []).concat({ stances: picks.map(pk => pk.stance), majority: majority.slice() })
       });
       return { state: ns, events };
     }
@@ -263,6 +269,28 @@ function botDecide(v, level, mem, rng) {
   return null;
 }
 
+function autoNext(s) {
+  return s.phase === "reveal" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 2400 } : null;
+}
+
+function used(s) {
+  const all = allTakes();
+  return (s.cards || []).slice(0, s.round).map(c => all.indexOf(c.take)).filter(i => i >= 0);
+}
+
+function awards(s) {
+  const out = [], h = s.history || [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const count = f => seats.map(i => h.filter(r => f(r, i)).length);
+  top(s.scores.slice(), 2, "Room reader", "Scored {n} points guessing the room");
+  top(count((r, i) => r.stances.filter(x => x === r.stances[i]).length === 1), 2, "Lone voice", "Stood alone on {n} takes");
+  top(count((r, i) => r.stances[i] === "depends"), 3, "Fence sitter", "Said Depends {n} times");
+  top(count((r, i) => r.majority.includes(r.stances[i])), 3, "Voice of the people", "Sided with the majority {n} times");
+  if (h.length >= 4) seats.forEach(i => { if (h.every(r => r.stances[i] !== "depends")) out.push({ seat: i, title: "Strong opinions", detail: "Never once said Depends", vars: {} }); });
+  return out;
+}
+
 const GameEngine = {
   id: "hottake",
   minPlayers: 3,
@@ -281,6 +309,9 @@ const GameEngine = {
   waitingOn,
   autoplay,
   onlineOptions: ["pack", "rounds"],
+  autoNext,
+  awards,
+  used,
   botLevels: ["easy", "medium", "hard"],
   botDecide,
   botObserve
