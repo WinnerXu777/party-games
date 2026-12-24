@@ -566,7 +566,7 @@ body.reduced-motion .heart.crack { display: none; }
             <input type="text" maxlength="18" value="${esc(n)}" data-idx="${i}" aria-label="Curator ${i + 1} name">
           </div>`).join("")}
       </div>
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Exhibition Rules</h2>
         <div class="opt-grid">
           <div>
@@ -868,5 +868,6 @@ body.reduced-motion .heart.crack { display: none; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

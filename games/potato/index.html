@@ -799,7 +799,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
           </div>`).join("")}
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Fuse Options</h2>
         <div class="opt-grid">
           <div>
@@ -819,7 +819,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
           </div>
         </div>
         <label class="fld" style="margin-top:12px">Prompt Categories</label>
-        <div class="cat-chips">
+        <div class="cat-chips" data-sum-chips="categories">
           ${cats.map(c => `<button type="button" class="cat-chip ${options.categories.includes(c) ? "on" : ""}" data-cat="${c}">${c[0].toUpperCase() + c.slice(1)}</button>`).join("")}
         </div>
       </div>
@@ -1056,5 +1056,6 @@ body.shake .wrap { animation: bigShake .55s linear; }
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

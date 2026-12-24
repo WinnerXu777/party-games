@@ -813,7 +813,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           </div>`).join("")}
       </div>
 
-      <div class="panel blue">
+      <div class="panel blue" data-sheet>
         <h2>Match Rules</h2>
         <label class="small" for="optTarget" style="display:block;font-weight:900;margin-bottom:4px">First to Score</label>
         <select id="optTarget">
@@ -822,7 +822,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <option value="7" ${options.targetScore === 7 ? "selected" : ""}>7 Points (Epic)</option>
         </select>
         <div class="small" style="font-weight:900;margin-top:12px">Prompt Packs</div>
-        <div class="pack-chips">
+        <div class="pack-chips" data-sum-chips="packs">
           ${allPacks.map(pk => `<button type="button" class="pack-chip ${options.packs.includes(pk) ? "on" : ""}" data-pack="${pk}">${pk[0].toUpperCase() + pk.slice(1)}</button>`).join("")}
         </div>
       </div>
@@ -1184,5 +1184,6 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

@@ -1064,12 +1064,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>`).join("")}
       </div>
 
-      <div class="diner-card">
+      <div class="diner-card" data-sheet>
         <h2>House Rules</h2>
         <div class="opt-grid">
           <div>
             <label class="fld" for="optHouse">Special Cards (2, Q, A)</label>
-            <select id="optHouse">
+            <select id="optHouse" data-sum="Specials">
               <option value="1" ${options.houseCards ? "selected" : ""}>On (+2 / Skip / Rev)</option>
               <option value="0" ${!options.houseCards ? "selected" : ""}>Classic Eights Only</option>
             </select>
@@ -1457,5 +1457,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

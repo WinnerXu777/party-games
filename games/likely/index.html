@@ -939,7 +939,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>`).join("")}
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Scrapbook Options</h2>
         <div class="opt-grid">
           <div>
@@ -964,7 +964,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>
           <div>
             <label class="fld" for="optSelf">Self-Voting</label>
-            <select id="optSelf">
+            <select id="optSelf" data-sum="Self-voting">
               <option value="true" ${options.allowSelfVote ? "selected" : ""}>Allowed</option>
               <option value="false" ${!options.allowSelfVote ? "selected" : ""}>Not Allowed</option>
             </select>
@@ -1299,5 +1299,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   if (!inRoom) render();
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>

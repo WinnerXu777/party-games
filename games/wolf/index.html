@@ -1209,11 +1209,11 @@
           </div>`).join("")}
       </div>
 
-      <div class="card">
+      <div class="card" data-sheet>
         <h2>Night Rules</h2>
         <div class="opt-row">
           <label for="optWolves"><strong>Werewolves</strong></label>
-          <select id="optWolves" style="width:auto;min-width:130px">
+          <select id="optWolves" data-sum="Wolves" style="width:auto;min-width:130px">
             <option value="auto" ${options.wolves === "auto" ? "selected" : ""}>Auto (~1/4)</option>
             <option value="1" ${options.wolves === 1 ? "selected" : ""}>1 Wolf</option>
             <option value="2" ${options.wolves === 2 ? "selected" : ""}>2 Wolves</option>
@@ -1222,15 +1222,15 @@
         </div>
         <div class="opt-row">
           <div><strong>Seer</strong><div class="small muted">Peeks at one player's team each night</div></div>
-          <button class="btn-secondary toggle-pill ${options.seer ? "on" : ""}" id="optSeer">${options.seer ? "On" : "Off"}</button>
+          <button class="btn-secondary toggle-pill ${options.seer ? "on" : ""}" id="optSeer" data-sum-toggle="Seer">${options.seer ? "On" : "Off"}</button>
         </div>
         <div class="opt-row">
           <div><strong>Doctor</strong><div class="small muted">Protects one player each night</div></div>
-          <button class="btn-secondary toggle-pill ${options.doctor ? "on" : ""}" id="optDoctor">${options.doctor ? "On" : "Off"}</button>
+          <button class="btn-secondary toggle-pill ${options.doctor ? "on" : ""}" id="optDoctor" data-sum-toggle="Doctor">${options.doctor ? "On" : "Off"}</button>
         </div>
         <div class="opt-row">
           <div><strong>Reveal Role on Death</strong><div class="small muted">Show role when voted out</div></div>
-          <button class="btn-secondary toggle-pill ${options.revealRoleOnDeath ? "on" : ""}" id="optReveal">${options.revealRoleOnDeath ? "On" : "Off"}</button>
+          <button class="btn-secondary toggle-pill ${options.revealRoleOnDeath ? "on" : ""}" id="optReveal" data-sum-toggle="Reveal roles">${options.revealRoleOnDeath ? "On" : "Off"}</button>
         </div>
       </div>
 
@@ -1685,5 +1685,6 @@
   }
 })();
 </script>
+<script src="../../platform/setup-sheet.js"></script>
 </body>
 </html>
