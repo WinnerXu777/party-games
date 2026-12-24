@@ -531,6 +531,13 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
   animation-duration: .001ms !important; transition-duration: .001ms !important;
 }
+.pedestal.grand { border: 2px solid var(--mystery); box-shadow: 0 0 26px rgba(126, 107, 242, .5); }
+/* Once bidding starts the lot card gets short, so the slider and Seal button stay on screen. */
+.pedestal.compact { padding: 8px 10px 10px; margin-bottom: 8px; }
+.pedestal.compact .kind-tag { margin-bottom: 4px; }
+.pedestal.compact .stage { zoom: .55; }
+.pedestal.compact .lot-name { font-size: 16px; margin: 4px 0 0; }
+.pedestal.compact .lot-blurb { display: none; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -562,6 +569,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ul>
       <li><strong>Starting Purse:</strong> Everyone begins with the same stack of gold coins (default 100).</li>
       <li><strong>Luxury Lots:</strong> True point value is shown. Highest secret bid pays their bid and adds the lot to their estate. Ties mean No Sale!</li>
+      <li><strong>The Midnight Lot:</strong> In a sale of six lots or more, one mystery crate halfway through counts double, for better or worse.</li>
       <li><strong>Mystery Crates:</strong> Value is hidden until the gavel falls — could be a fortune or junk!</li>
       <li><strong>Cursed Relics:</strong> Negative value! Bid to avoid it — the <em>lowest</em> bidder takes the curse (and pays 0), while everyone else pays their bid to stay safe.</li>
       <li><strong>The Twist:</strong> After the final round, whoever has the <strong>fewest coins left is eliminated</strong>. Highest estate value among the survivors wins!</li>
@@ -725,10 +733,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function renderLotCard(lot, round, totalRounds, opts) {
     const kindLabel = lot.kind === "cursed" ? "Cursed Relic · Lowest Bid Takes It"
+      : lot.grand ? "The Midnight Lot · Counts Double"
       : lot.kind === "mystery" ? "Mystery Crate · Value Hidden"
       : "Luxury Lot · Highest Bid Wins";
     return `
-      <div class="pedestal">
+      <div class="pedestal ${lot.grand ? "grand" : ""} ${opts && opts.compact ? "compact" : ""}">
         <div class="kind-tag kind-${esc(lot.kind)}">${kindLabel}</div>
         ${stageHtml(lot, round, totalRounds, opts)}
         <div class="lot-name">${esc(lot.name)}</div>
@@ -971,7 +980,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         const waiting = v.hasBid.map((b, i) => (b ? -1 : i)).filter(i => i >= 0);
         $app.innerHTML = `
           <div class="card">
-            ${renderLotCard(v.lot, v.round, v.totalRounds)}
+            ${renderLotCard(v.lot, v.round, v.totalRounds, { compact: true })}
             <div class="purse-box"><span>Your sealed bid</span><span class="coin-pill" style="font-size:18px">◉ ${v.myBid}</span></div>
             <p class="small muted center" style="margin:12px 0 0">Waiting for ${waiting.map(pname).map(esc).join(", ")}…</p>
           </div>`;
@@ -984,7 +993,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       $app.innerHTML = `
         <div class="card">
-          ${renderLotCard(v.lot, v.round, v.totalRounds)}
+          ${renderLotCard(v.lot, v.round, v.totalRounds, { compact: true })}
           <div class="purse-box">
             <span><strong>${esc(pname(me))}</strong>'s Purse</span>
             <span class="coin-pill" style="font-size:18px">${purseHtml(purse, start)} coins</span>
