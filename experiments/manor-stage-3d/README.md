@@ -32,7 +32,8 @@ Open it over a local server (it uses ES modules): `python3 -m http.server 8000` 
 | `panos/pano_<id>.webp` | Equirect colour images (WebP q84, 1536 or 2048 wide), one per viewpoint. Image centre = north, right = east. |
 | `panos/depth_<id>.webp` | The matching distance map: 1024×512 lossless WebP, R = high byte, G = low byte of t, distance = 0.25 · 480^t metres (t = 1 is the sky). Made by `build_stage.py --depth` and `blender/pack_depth.py`. |
 | `walk.json` | Where you can stand: walkable rectangles, floor heights (stage, wings, stairs) and circle/rect colliders for props. Written by `build_stage.py` (`meta.json`). |
-| `blender/build_stage.py` | Builds the whole scene procedurally with `bpy` and renders the panoramas. |
+| `blender/build_stage.py` | The first model: builds the whole scene procedurally with `bpy` and rendered the panoramas now in `panos/`. |
+| `blender/opera_stage/` | The realistic remake of the same stage for Blender 5.2 (see "The realistic model" below). The tour does not use it yet. |
 | Drive: `opera-stage-3d` | Heavy files kept out of git: `stage.blend`, lossless PNG panoramas, preview stills. https://drive.google.com/drive/folders/1ouuE9q0gjz3WIMsO8HWYQhhvqzRI6F1r |
 
 ## Re-render the panoramas
@@ -46,6 +47,32 @@ venv/bin/python blender/pack_depth.py depth panos
 ```
 
 About 8–12 minutes per panorama on 4 CPU cores (no GPU). `--res 1024 --samples 24` is a one-minute draft.
+
+## The realistic model
+
+`blender/opera_stage/` rebuilds the stage from scratch for Blender 5.2 LTS on the same floor plan: every roof tile, bracket arm, paving slab,
+lantern rib and tassel thread is real geometry (about 2.5 million unique faces, 39.6 million as rendered). All materials are procedural, and
+all artwork (beam paintings, landscape screen, brocades, porcelain, calligraphy) is painted by `textures.py`. The only outside asset is the
+Ma Shan Zheng font (SIL Open Font License, in `fonts/`).
+
+```
+python3 -m venv venv && venv/bin/pip install "bpy==5.2.*" numpy scipy scikit-image pillow
+venv/bin/python blender/opera_stage/build.py --out /tmp/opera                                  # half a minute: opera_stage.blend, textures packed
+venv/bin/python blender/opera_stage/build.py --open /tmp/opera/opera_stage.blend --out /tmp/opera --render hero,gate --samples 112
+venv/bin/python blender/opera_stage/build.py --out /tmp/opera_day --light day --render overview       # same model in morning light
+```
+
+| | |
+|---|---|
+| `kit.py` | Mesh tools: rounded boxes, turned and swept shapes, carving, instancing. |
+| `textures.py`, `materials.py` | The painted artwork and the procedural materials. |
+| `architecture.py`, `props.py`, `garden.py` | The buildings and paving, everything on and around the stage, and the planting. |
+| `lighting.py` | Night and day light, the nine named cameras, and the bloom and haze in the compositor. |
+| `build.py` | The command line. It keeps the 32 tour viewpoints of `build_stage.py`. |
+
+To move the tour to this model, render `--pano all` and `--depth all` with `--width 2048 --height 1024`, then pack the depth with `pack_depth.py` as above.
+The walkable areas and floor heights in `walk.json` match. A few props reach past their old colliders (potted pines, robe racks, table ends,
+stools in the wings), so widen those by up to 0.4 m at the same time.
 
 ## Add a viewpoint
 
