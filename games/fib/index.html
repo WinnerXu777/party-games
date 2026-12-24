@@ -557,6 +557,9 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
   }
   .foil-sheen, .golden::after { display: none; }
 }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(20,16,28,.92) 45%); --fin-accent: #F4C430; --fin-on-accent: #241a02; --fin-paper: #1d1826; }
+.foil-canvas.watch { pointer-events: none; }
+@media (max-height: 760px) { .ticket { padding-top: 6px; padding-bottom: 6px; margin-bottom: 8px; } .ticket-text { font-size: 15px; } textarea { min-height: 56px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -629,6 +632,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -675,7 +679,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
     fibHit: () => { KIT.tone(220, 0.25, "sawtooth", 0.07, 0, 110); KIT.noise(0.12, 0.12, 400, 0, "lowpass"); }
   };
   const SCR_KEY = "partygames.fib.scratch.v1";
-  let lastScreen = null, overShown = false;
+  let lastScreen = null, overShown = false, liveScratch = null;
 
   /* foil flakes: one overlay canvas for every ticket */
   let flakeCv = null, flakes = [], flakeRaf = 0;
@@ -979,7 +983,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
         <p>${isWrite
           ? `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> so nobody peeks while they write 2 truths and 1 fib.`
           : `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly vote on which ticket is the fib.`}</p>
-        <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Open My Screen</button>
+        <div class="pg-act"><button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Open My Screen</button></div>
       </div></div>`;
     document.getElementById("btnReady").onclick = () => {
       gateFor = null;
@@ -995,8 +999,8 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
       $app.innerHTML = `
         <div class="card center" style="padding:26px 16px">
           <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:900">Round ${v.round} of ${v.totalRounds}</div>
-          <pg-face class="pg-gate" i="${teller}"></pg-face><h2 style="font-size:26px;margin:8px 0">Waiting for ${esc(pNames[teller])}</h2>
-          <p class="small muted" style="margin:0">${esc(pNames[teller])} is secretly writing two truths and one fib…</p>
+          <pg-face class="pg-gate" i="${teller}"></pg-face><h2 style="font-size:26px;margin:8px 0">${esc(pNames[teller])} is writing</h2>
+          <p class="small muted" style="margin:0">Two truths and one fib are on the way.</p>
         </div>`;
       return;
     }
@@ -1034,7 +1038,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
           </div>` : ""}
       </div>
 
-      <button class="full" id="btnSubmit">Shuffle Tickets onto the Table</button>`;
+      <div class="pg-act"><button class="full" id="btnSubmit">Shuffle Tickets onto the Table</button></div>`;
 
     const t1 = document.getElementById("inT1");
     const t2 = document.getElementById("inT2");
@@ -1094,17 +1098,18 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
         </div>`).join("")}
 
       ${canStartVote
-        ? `<button class="full" id="btnStartVote">Everyone Ready — Start Voting</button>`
-        : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[teller])}</strong> to open voting…</p></div>`}`;
+        ? `<div class="pg-act"><button class="full" id="btnStartVote">Everyone Ready — Start Voting</button></div>`
+        : ""}`;
 
     const sv = document.getElementById("btnStartVote");
     if (sv) sv.onclick = () => doAct(teller, { type: "startVote" });
   }
 
   function renderVote(v, pNames) {
+    const watching = inGameRoom() && v.me == null;
     const me = typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 1);
     const teller = typeof v.teller === "number" ? v.teller : 0;
-    $pill.textContent = `Vote • ${pNames[me]}`;
+    $pill.textContent = watching ? "Voting" : `Vote • ${pNames[me]}`;
     const stmts = v.statements || [];
 
     const chips = pNames.map((n, i) => {
@@ -1113,14 +1118,13 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
       return `<span class="chip ${cls}"><pg-face i="${i}"></pg-face>${esc(n)}${v.voted && v.voted[i] ? " ✓" : ""}</span>`;
     }).join("");
 
-    if (inGameRoom() && (me === teller || (v.voted && v.voted[me]))) {
-      const still = pNames.filter((_, i) => i !== teller && !(v.voted && v.voted[i]));
+    if (watching || (inGameRoom() && (me === teller || (v.voted && v.voted[me])))) {
       $app.innerHTML = `
         <div class="chips">${chips}</div>
         <div class="card center" style="padding:22px 16px">
-          <h2 style="margin-bottom:6px">${me === teller ? "Players Are Voting!" : "Vote Locked In"}</h2>
-          <p class="small muted" style="margin:0">Waiting for ${esc(still.join(", ") || "everyone")}…</p>
-        </div>`;
+          <h2 style="margin-bottom:6px">${watching || me === teller ? "Players Are Voting!" : "Vote Locked In"}</h2>
+        </div>
+        ${stmts.map((st, i) => `<div class="ticket"><div class="ticket-row"><span class="ticket-letter">${LETTERS[i]}</span><div class="ticket-text">${esc(st)}</div></div></div>`).join("")}`;
       return;
     }
 
@@ -1141,9 +1145,9 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
           </div>
         </button>`).join("")}
 
-      <button class="full" id="btnCast" ${selectedCard == null ? "disabled" : ""}>
+      <div class="pg-act"><button class="full" id="btnCast" ${selectedCard == null ? "disabled" : ""}>
         ${selectedCard == null ? "Select Ticket A, B, or C" : "Lock Vote on Ticket " + LETTERS[selectedCard]}
-      </button>`;
+      </button></div>`;
 
     $app.querySelectorAll("[data-card]").forEach(btn => {
       btn.onclick = () => {
@@ -1169,7 +1173,10 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
     const votes = v.votes || [];
     const fibIdx = typeof v.fibIndex === "number" ? v.fibIndex : 0;
     const deltas = v.deltas || [];
-    const canNext = !inGameRoom() || v.me === teller;
+    const canScratch = !inGameRoom() || v.me === teller;
+    const revKey = (fixtureMode ? "f" : "g") + v.round + ":" + (v.scores || []).join(",");
+    const old = document.getElementById("revealTail");
+    if (old && old.dataset.key === revKey) { if (liveScratch) liveScratch(v.scratch); return; }     // the same reveal: keep the foil that is half rubbed off
     $pill.textContent = `Scratch • R${v.round}`;
     const storeScr = () => { try { sessionStorage.setItem(SCR_KEY, JSON.stringify({ k: v.round, s: scratched })); } catch (e) {} };
 
@@ -1184,8 +1191,8 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
       <div class="card" style="padding:14px 16px">
         <h2 style="margin-bottom:6px">Scratch the Gold Foil!</h2>
         <div class="reveal-hint">
-          <p class="small muted">Rub each foil strip with your finger to see which of ${esc(pNames[teller])}'s tickets was the fib.</p>
-          ${scratched.every(Boolean) ? "" : `<button type="button" class="ghost" id="btnScratchAll" style="flex-shrink:0">Scratch All</button>`}
+          <p class="small muted">${canScratch ? `Rub each foil strip with your finger to show which of ${esc(pNames[teller])}'s tickets was the fib.` : `Watch ${esc(pNames[teller])} scratch off the foil.`}</p>
+          ${scratched.every(Boolean) || !canScratch ? "" : `<button type="button" class="ghost" id="btnScratchAll" style="flex-shrink:0">Scratch All</button>`}
         </div>
       </div>
 
@@ -1203,11 +1210,11 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
             </div>
             <div class="foil-zone ${scratched[i] ? "done" : ""}" id="fz${i}">
               ${under(i)}
-              ${scratched[i] ? "" : `<canvas class="foil-canvas" data-scratch="${i}" tabindex="0" role="button" aria-label="Gold foil on ticket ${LETTERS[i]}. Rub to scratch, or press Enter to scratch it off."></canvas><span class="foil-sheen" aria-hidden="true"></span>`}
+              ${scratched[i] ? "" : `<canvas class="foil-canvas ${canScratch ? "" : "watch"}" data-scratch="${i}" tabindex="0" role="button" aria-label="Gold foil on ticket ${LETTERS[i]}. Rub to scratch, or press Enter to scratch it off."></canvas><span class="foil-sheen" aria-hidden="true"></span>`}
             </div>
           </div>`;
       }).join("")}
-      <div id="revealTail" aria-live="polite"></div>`;
+      <div id="revealTail" aria-live="polite" data-key="${revKey}"></div>`;
 
     const tail = document.getElementById("revealTail");
     function fillTail(animate) {
@@ -1224,19 +1231,36 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
             </div>`;
           }).join("")}
         </div>
-        ${canNext
-          ? `<button class="full" id="btnNext">${v.round >= v.totalRounds ? "See Grand Prize Scoreboard" : "Next Storyteller"}</button>`
-          : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[teller])}</strong> to continue…</p></div>`}`;
+        <div class="pg-act"><button class="full" id="btnNext" data-pg-next>${v.round >= v.totalRounds ? "See Grand Prize Scoreboard" : "Next Storyteller"}</button></div>`;
       if (animate) tail.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, +(el.dataset.from || 0), +el.dataset.cu, 700));
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => doAct(teller, { type: "next" });
     }
+    if (v.scratch && v.scratch.every(x => x >= 1)) scratched = [true, true, true];
     if (!scratched.some(Boolean) || !scratched[fibIdx]) tail.innerHTML = `<p class="small muted center">Find the fib to unlock the round scoreboard!</p>`;
     else fillTail(false);
 
+    /* in a room the storyteller's rubbing is sent in quarters, so every phone shows the foil come off */
+    const sent = (v.scratch || [0, 0, 0]).slice();
+    const share = (idx, amount) => { if (inGameRoom() && canScratch && amount > sent[idx]) { sent[idx] = amount; game.act(v.me, { type: "scratch", card: idx, amount }); } };
+    const rubbed = [0, 0, 0];
+    liveScratch = amounts => {
+      if (!amounts || canScratch) return;
+      amounts.forEach((a, i) => {
+        if (scratched[i] || a <= rubbed[i]) return;
+        if (a >= 1) { finish(i); return; }
+        const cv = $app.querySelector(`canvas[data-scratch="${i}"]`); if (!cv) return;
+        const c = cv.getContext("2d"), w = cv.clientWidth, h = cv.clientHeight;
+        c.globalCompositeOperation = "destination-out"; c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 30;
+        c.beginPath(); c.moveTo(w * rubbed[i], h * .8);
+        for (let x = w * rubbed[i]; x < w * a; x += 14) { c.lineTo(x + 7, h * .2); c.lineTo(x + 14, h * .8); }
+        c.stroke(); rubbed[i] = a; sfx.rub();
+      });
+    };
+
     function finish(idx, quiet) {
       if (scratched[idx]) return;
-      scratched[idx] = true; storeScr();
+      scratched[idx] = true; storeScr(); share(idx, 1);
       const zone = document.getElementById("fz" + idx), cv = zone && zone.querySelector("canvas");
       if (zone) { zone.classList.add("done", "just"); }
       if (cv) { cv.classList.add("gone"); setTimeout(() => cv.remove(), 400); }
@@ -1277,13 +1301,15 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
         if (dist > 2) addFlakes(e.clientX, e.clientY, Math.min(4, 1 + Math.round(dist / 8)));
         const t = performance.now(); if (t - lastSnd > 70) { lastSnd = t; sfx.rub(); KIT.buzz(3); }
         last = p;
-        if (++moves % 5 === 0 && clearedFrac(cv) >= 0.55) { down = false; finish(idx); }
+        if (++moves % 5 === 0) { const f = clearedFrac(cv); if (f >= 0.55) { down = false; finish(idx); } else share(idx, f >= 0.4 ? 0.7 : f >= 0.2 ? 0.4 : 0); }
       });
       const up = () => { if (!down) return; down = false; if (!scratched[idx] && clearedFrac(cv) >= 0.55) finish(idx); };
       cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      if (!canScratch) return;
       cv.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(idx); } });
     });
 
+    liveScratch(v.scratch);
     const btnAll = document.getElementById("btnScratchAll");
     if (btnAll) btnAll.onclick = () => {
       const order = [0, 1, 2].filter(i => !scratched[i] && i !== fibIdx).concat(scratched[fibIdx] ? [] : [fibIdx]);
@@ -1294,50 +1320,19 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
   function renderOver(v, pNames) {
     $pill.textContent = "Grand Prize";
     const scores = v.scores || pNames.map(() => 0);
-    const ranked = pNames.map((n, i) => ({ name: n, score: scores[i] || 0 }))
-      .sort((a, b) => b.score - a.score);
-    const top = ranked[0] ? ranked[0].score : 0;
-    const champs = ranked.filter(r => r.score === top).map(r => r.name).join(" & ");
-
-    const first = !overShown; overShown = true;
-    $app.innerHTML = `
-      <div class="golden">
-        <div class="g-kind">★ GOLDEN TICKET ★</div>
-        <div class="g-name">${esc(champs)}</div>
-        <div class="g-pts"><span data-cu="${top}">${top}</span> point${top === 1 ? "" : "s"} · grand prize</div>
-        <div class="g-serial">No. 0001-GOLD · ROUND ${v.totalRounds || ""} OF ${v.totalRounds || ""}</div>
-      </div>
-
-      <div class="card">
-        <h2>Final Standings</h2>
-        ${ranked.map((r, idx) => `
-          <div class="p-row">
-            <strong>#${idx + 1} ${esc(r.name)}</strong>
-            <span class="pts-badge"><span data-cu="${r.score}">${r.score}</span> pts</span>
-          </div>`).join("")}
-      </div>
-
-      ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Another Round</button>`}`;
-
-    if (first) {
-      $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
-      PGMusic.sfx.win(); KIT.buzz([30, 40, 60]);
-      setTimeout(() => { const g = $app.querySelector(".golden"); if (g) { const r = g.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4C430", "#FFE68F", "#FFF1A8", "#C9971A"], { count: 110 }); } }, 200);
-    }
-    const pa = document.getElementById("btnPlayAgain");
-    if (pa) pa.onclick = () => {
-      overShown = false;
-      if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
-      clearSave();
-      game = null;
-      gateFor = null;
-      render();
-    };
+    let end = document.getElementById("end");
+    if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+    PGFinish.show(end, {
+      game: fixtureMode ? null : game, score: i => scores[i] + (scores[i] === 1 ? " point" : " points"),
+      again: () => { game.restart(); gateFor = null; saveLocal(); render(); },
+      setup: () => { clearSave(); game = null; gateFor = null; render(); }
+    });
   }
 
   function render() {
     renderFixtureBar();
     const v = getActiveView(); PGMusic.at(v, { secret: ["write", "vote"], reveal: ["reveal"] });
+    if (!v || v.phase !== "over") PGFinish.hide();
     if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && (v.phase === "write" || v.phase === "vote")) {

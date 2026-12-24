@@ -24,7 +24,7 @@ function newGame(config, rng) {
     phase: "write", statements: null, fibIndex: null,
     votes: Array(n).fill(null), voted: Array.from({ length: n }, (_, i) => i === 0),
     deltas: null, fooledCount: null, scores: Array(n).fill(0),
-    winner: null, usedTriplets: []
+    winner: null, usedTriplets: [], history: [], scratch: [0, 0, 0]
   };
   return s;
 }
@@ -51,6 +51,7 @@ function view(s, p) {
     v.fibIndex = s.fibIndex;
     v.fooledCount = s.fooledCount;
     v.deltas = s.deltas.slice();
+    v.scratch = (s.scratch || [0, 0, 0]).slice();
   }
   if (s.phase === "over") v.winner = s.winner;
   return v;
@@ -118,6 +119,8 @@ function act(state, p, a, rng) {
       s.deltas = deltas;
       s.fooledCount = fooled;
       s.phase = "reveal";
+      s.scratch = [0, 0, 0];
+      s.history = (s.history || []).concat({ teller: s.teller, fooled, voters: s.n - 1, right: s.votes.map((c, i) => i !== s.teller && c === s.fibIndex) });
       events.push({ type: "revealed", fibIndex: s.fibIndex, votes: s.votes.slice(), fooledCount: fooled });
       events.push({ type: "scored", deltas: deltas.slice() });
     }
@@ -125,6 +128,14 @@ function act(state, p, a, rng) {
   }
 
   if (s.phase === "reveal") {
+    if (a.type === "scratch") {                                        // the storyteller rubs the foil off, and every phone shows it
+      if (p !== s.teller) throw new Error("Only " + s.names[s.teller] + " scratches.");
+      const x = Number(a.amount);
+      if (![0, 1, 2].includes(a.card) || !(x >= 0 && x <= 1)) throw new Error("Pick card A, B, or C.");
+      s.scratch = (s.scratch || [0, 0, 0]).slice();
+      s.scratch[a.card] = Math.max(s.scratch[a.card], x);
+      return { state: s, events };
+    }
     if (a.type !== "next") throw new Error("Continue to the next round.");
     if (s.round >= s.totalRounds) {
       const best = Math.max(...s.scores);
@@ -183,7 +194,10 @@ function botObserve(v, events, level, mem) {
 
 function botDecide(v, level, mem, rng) {
   if (v.phase === "discuss") return { type: "startVote" };
-  if (v.phase === "reveal") return { type: "next" };
+  if (v.phase === "reveal") {
+    const left = [0, 1, 2].filter(i => v.scratch && v.scratch[i] < 1 && i !== v.fibIndex).concat(v.scratch && v.scratch[v.fibIndex] < 1 ? [v.fibIndex] : []);
+    return v.me === v.teller && left.length ? { type: "scratch", card: left[0], amount: 1 } : { type: "next" };
+  }
   if (v.phase === "write") {
     const list = triplets();
     mem.used = mem.used || [];
@@ -217,7 +231,24 @@ function botDecide(v, level, mem, rng) {
   return { type: "vote", card: best };
 }
 
+function autoNext(s) {
+  return s.phase === "reveal" && (s.scratch || []).every(x => x >= 1) ? { key: "r" + s.round, seat: s.teller, action: { type: "next" }, after: 1200 } : null;
+}
+
+function awards(s) {
+  const out = [], h = s.history || [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  h.forEach(r => { if (r.fooled === r.voters) out.push({ seat: r.teller, title: "Poker face", detail: "Fooled the whole room", vars: {} }); });
+  top(seats.map(i => h.filter(r => r.teller === i).reduce((t, r) => t + r.fooled, 0)), 2, "Smooth talker", "Fooled {n} players with their fibs");
+  top(seats.map(i => h.filter(r => r.right[i]).length), 2, "Lie detector", "Caught the fib {n} times");
+  seats.forEach(i => { const turns = h.filter(r => r.teller !== i); if (turns.length >= 2 && turns.every(r => !r.right[i])) out.push({ seat: i, title: "Trusting soul", detail: "Believed every fib", vars: {} }); });
+  seats.forEach(i => { const mine = h.filter(r => r.teller === i); if (mine.length && mine.every(r => !r.fooled)) out.push({ seat: i, title: "Open book", detail: "Fooled nobody", vars: {} }); });
+  return out;
+}
+
 const GameEngine = {
+  autoNext, awards,
   id: "fib", minPlayers: 3, maxPlayers: 10,
   newGame, view, actions, act, isOver: s => s.phase === "over",
   ranking: s => {
