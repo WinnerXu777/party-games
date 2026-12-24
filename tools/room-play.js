@@ -24,7 +24,7 @@ const MOVES = {
     await n.nth(Math.floor(Math.random() * k)).click(); const lk = p.locator('#btnLock:not([disabled])'); if (await lk.count()) { await lk.click(); return true; } return false; },
   claim: async p => { const t = p.locator('.tile.legal'); const k = await t.count(); if (!k) return false; await t.nth(Math.floor(Math.random() * k)).click(); return true; },
   lantern: async p => { const nx = p.locator('#btnNextRound'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
-    const m = p.locator('[data-to]:not([disabled])'); const k = await m.count(); if (!k) return false; await m.nth(Math.floor(Math.random() * k)).click(); return true; },
+    const m = p.locator('.post.legal'); const k = await m.count(); if (!k) return false; await m.nth(Math.floor(Math.random() * k)).dispatchEvent('click'); return true; },   // tap a post on the map: the list of moves is folded away
   chain: async p => { const nx = p.locator('#btnNextRound'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
     const vt = p.locator('.vote-btn:not([disabled])'); if (await vt.count()) { await vt.first().click(); return true; }
     const tx = p.locator('#txtLine'); if (await tx.count() && await tx.isVisible()) { const w = await p.locator('#wordRow [data-w]').first().getAttribute('data-w').catch(() => 'cat'); await tx.fill('The ' + w + ' wandered into town.'); const sb = p.locator('#btnSubmitLine:not([disabled])'); if (await sb.count()) { await sb.click(); return true; } } return false; },
