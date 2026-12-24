@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
 .tank{position:relative;display:inline-block}.tank svg{position:absolute;left:0;bottom:0}.tank .pgc-svg{left:25%;bottom:auto;top:0}
-:root{--bg:#3A2250;--bg2:#51306D;--ink:#FFE9D6;--pink:#FF6F91;--mint:#7BDCB5;--panel:rgba(30,16,44,.92);--line:rgba(255,233,214,.2)}
+:root{--bg:#3A2250;--bg2:#51306D;--ink:#FFE9D6;--pink:#FF6F91;--mint:#7BDCB5;--panel:rgba(30,16,44,.92);--line:rgba(255,233,214,.2);
+  --fin-accent:#FFC857;--fin-on-accent:#2b0f20;--fin-block:#6A4588;--fin-card:rgba(255,233,214,.07);--fin-line:rgba(255,233,214,.2);--fin-paper:#3A2250;--fin-solid:#241232;--pg-act-bg:linear-gradient(transparent,#3A2250 45%)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 16px/1.35 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 body{display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow:hidden}
@@ -32,7 +33,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px}
 input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.28);padding:0 12px;width:100%}
 .names{display:grid;gap:8px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}.seg button{flex:1 1 44px;min-height:44px;min-width:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,233,214,.06);font-weight:700}
-#segW{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#segW button{padding:3px 0;display:grid;justify-items:center;align-content:center;font-size:12px;line-height:1.15;min-height:52px;position:relative}#segW .ct{position:absolute;top:2px;right:5px;font-size:12px;color:var(--mint)}#segW button[aria-pressed=true] .ct{color:#1b3a2e}
+#segW{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}#segW button{padding:3px 0;letter-spacing:-.02em;display:grid;justify-items:center;align-content:center;font-size:11px;line-height:1.15;min-height:50px;position:relative}#segW .ct{position:absolute;top:1px;right:4px;font-size:12px;color:var(--mint)}#segW button[aria-pressed=true] .ct{color:#1b3a2e}
 .firerow{display:grid;grid-template-columns:62px 1fr 62px;gap:8px}.dr{min-height:56px;border-radius:14px;border:2px solid var(--line);background:rgba(111,211,255,.16);font-size:12px;font-weight:700;display:grid;justify-items:center;align-content:center;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}.dr:disabled{opacity:.35}.dr:active{background:rgba(111,211,255,.34)}
 .seg button[aria-pressed=true]{background:var(--mint);color:#1b3a2e;border-color:var(--mint)}
 .seg button[disabled]{opacity:.4}
@@ -40,14 +41,12 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 .who{font-family:Bungee,sans-serif;font-size:30px;color:var(--mint)}
 #play{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;max-width:560px;width:100%;margin:0 auto}
 #status{padding:2px 14px 4px;font-weight:700;min-height:2.7em;text-align:center}
-#cv{flex:1 1 auto;min-height:150px;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-#ctl{padding:6px 14px calc(10px + env(safe-area-inset-bottom));display:grid;gap:6px}
-#ctlAim{display:grid;gap:6px}
-.sl{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;font-weight:700}
+.stage{flex:1 1 auto;min-height:150px;position:relative}#btnZoom{position:absolute;right:8px;top:6px;min-height:44px;width:44px;padding:0;background:rgba(20,8,30,.6)}#btnZoom[aria-pressed=true]{color:var(--mint)}
+#cv{position:absolute;inset:0;height:100%;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#ctl{padding:6px 8px calc(10px + env(safe-area-inset-bottom));display:grid;gap:6px}
+#ctlAim,#ctlDrop{display:grid;gap:6px}#ctlDrop .btn{width:100%}#ctlDrop.two{grid-template-columns:2fr 1fr}
+.sl{padding:0 6px;display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;font-weight:700}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--pink);background:transparent}
-.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.list li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,233,214,.07);border:2px solid transparent}
-.list li.me{border-color:var(--pink)}.list .pl{font-family:Bungee,sans-serif;font-size:20px;color:var(--mint)}.sub{font-size:12px;opacity:.7}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
 .help li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
@@ -56,7 +55,6 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 .screen-enter{animation:enter .22s cubic-bezier(.2,.8,.2,1) backwards}
 .screen-enter:has(#btnStart){animation-name:fadein}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes popin{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
 .curtain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border-radius:24px;padding:24px 12px;
   background:radial-gradient(90% 60% at 50% 30%,rgba(255,111,145,.25),transparent 70%),linear-gradient(180deg,#4A2C68,#2E1A42);border:2px solid var(--line);box-shadow:inset 0 -40px 60px rgba(0,0,0,.25)}
@@ -68,28 +66,24 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(15,6,25,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .sheet .card{width:100%;max-width:420px;background:#3A2250}
 .setrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:190px}
-.pod{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.pod .nm{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;justify-content:center;padding-top:6px;font:22px Bungee,sans-serif;color:#2b0f20;transform-origin:bottom;animation:rise .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d)}
-.pod.p1 .blk{height:96px;background:linear-gradient(#FFD98A,#FFC857)}.pod.p2 .blk{height:70px;background:linear-gradient(#B8F0DA,#7BDCB5)}.pod.p3 .blk{height:52px;background:linear-gradient(#FFB0C3,#FF6F91)}
-.pod svg,.pod .nm{animation:popin .4s ease both;animation-delay:calc(var(--d) + .35s)}
-.list li{animation:enter .3s ease backwards}
-.fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:80}
-#btnFire{min-height:56px}
-@media (prefers-reduced-motion:reduce){.screen-enter,.pod .blk,.pod svg,.pod .nm,#gateTank,.list li{animation:none!important}}
+#btnFire{min-height:56px}#end{flex:none}
+body.pg-watching #ctl{display:none}
+/* the podium waits until the last shell has landed, so the room's own row of buttons waits too */
+body:not(.pg-watching):has(#play:not([hidden])) #rs-end{display:none!important}
+@media (prefers-reduced-motion:reduce){.screen-enter,#gateTank{animation:none!important}}
 /* Landscape phones: the picture takes the left, the controls sit on the right */
 @media (orientation: landscape) and (max-height: 520px) {
   .top{padding-top:3px;padding-bottom:3px}.chip{min-height:36px}.top h1{font-size:20px}
   .screen{max-width:none}
-  html body:has(#play:not([hidden])){padding-bottom:0}   /* the room bar floats over the picture's corner instead */
+  html body:not(.pg-watching):has(#play:not([hidden])){padding-bottom:0}
   #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);grid-template-rows:auto minmax(0,1fr);column-gap:12px;max-width:none;padding:0 12px}
-  #cv{grid-column:1;grid-row:1 / span 2;min-height:0;height:100%}
+  .stage{grid-column:1;grid-row:1 / span 2;min-height:0;height:100%}
   #status{grid-column:2;grid-row:1;min-height:0;padding:2px 4px 4px;font-size:15px}
   #ctl{grid-column:2;grid-row:2;overflow-y:auto;min-height:0;padding:4px 4px 8px;gap:6px;align-content:start}
 }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
+<style>body:has(#setup[hidden]){padding-bottom:var(--pg-act-pad,0px)}body.pg-watching:has(#setup[hidden]){padding-bottom:var(--rs-end,60px)}   /* room for the row under the podium, or the line a late guest sees; the Start button is only on the setup screen */</style>
 </head>
 <body>
 <header class="top">
@@ -121,7 +115,8 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 
 <section id="play" hidden>
   <div id="status" role="status" aria-live="polite"></div>
-  <canvas id="cv" tabindex="0" aria-label="The hill with every tank. Drag to aim, or use the sliders."></canvas>
+  <div class="stage"><canvas id="cv" tabindex="0" aria-label="The hill with every tank. Drag to aim, or use the sliders."></canvas>
+    <button type="button" class="chip" id="btnZoom" aria-pressed="true" aria-label="Closer view" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7.5 10.5h6"/><path class="pl" d="M10.5 7.5v6"/></svg></button></div>
   <div id="ctl">
     <div id="ctlAim" hidden>
       <label class="sl"><span id="angLbl">Angle 45&deg;</span><input type="range" id="angle" min="0" max="180" step="1" value="45" aria-label="Angle in degrees, 0 is right, 90 is up, 180 is left"></label>
@@ -129,14 +124,12 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
       <div class="seg" id="segW" role="group" aria-label="Weapon"></div>
       <div class="firerow"><button type="button" class="dr" id="drL" aria-label="Drive left"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M18 5H9V0L0 7l9 7V9h9z" fill="currentColor"/></svg>Drive</button><button class="btn" id="btnFire">Fire!</button><button type="button" class="dr" id="drR" aria-label="Drive right"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 5h9V0l9 7-9 7V9H0z" fill="currentColor"/></svg>Drive</button></div>
     </div>
+    <div id="ctlDrop" hidden><button class="btn" id="btnDrop">Drop the crate</button><button class="btn alt" id="btnSkipDrop">Skip</button></div>
   </div>
 </section>
 
 <section class="screen" id="results" hidden>
-  <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
-  <div class="podium" id="podium"></div>
-  <ol class="list" id="resList"></ol>
-  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Play again</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
+  <div id="end"></div>
 </section>
 
 <section class="screen" id="waiting" hidden>
@@ -148,8 +141,10 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
     <ul><li>Set the <b>angle</b> (0 is right, 90 is straight up, 180 is left) and the <b>power</b>, choose a weapon and tap Fire. You can also drag on the hill: the barrel follows your finger and a longer drag is more power.</li>
     <li>Before you fire you may <b>drive</b> up to 10 steps with the arrow buttons. Steep steps stop a tank.</li>
     <li>The <b>wind</b> pushes every shell sideways, and it changes after each shot.</li>
-    <li>The <b>shell</b> never runs out. The <b>boulder</b> (3) digs and hurts more. The <b>splitter</b> opens into three at the top of its flight. The <b>digger</b> drills into the hill and goes off inside. The <b>bouncer</b> skips off the ground twice first. You start with one of each of those three.</li>
-    <li>Every other round a <b>supply crate</b> comes down. Drive to it or hit it with a shot to get a weapon or 25 health.</li>
+    <li>The <b>shell</b> never runs out. The <b>boulder</b> (3) digs and hurts more. The <b>splitter</b> opens into three at the top of its flight. The <b>digger</b> drills into the hill and goes off inside. The <b>bouncer</b> skips off the ground twice first. The <b>dirt bomb</b> builds a hill and hurts nobody. The <b>magnet</b> pulls every tank five steps toward it. You start with one of each of those five.</li>
+    <li>Everyone has 160 health. In Turns nobody can go out before everyone has fired once.</li>
+    <li>When you are <b>out</b> you fly a balloon: once a round, drop a crate where you like. The dotted line shows your own last shot, and the button in the corner of the picture switches between closer and the whole hill.</li>
+    <li>Every other round a <b>supply crate</b> comes down. Drive to it or hit it with a shot to get a weapon or 40 health.</li>
     <li>There are five <b>landscapes</b>. Bridges and floating islands can be shot away. Beside the lake a crater fills with <b>water</b>, and a tank under water loses 10 health each time it fires.</li>
     <li>An explosion hurts every tank near it (yours too), then digs a hole in the hill. A tank rests on the ground, so a hole under it drops it.</li>
     <li><b>Turns:</b> tanks fire one after another. <b>Volley:</b> everyone aims in secret, then all shells fly at once.</li>
@@ -163,6 +158,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#51306D,var(--bg) 70%)}
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -192,13 +188,13 @@ const windText = w => w === 0 ? "Wind: calm" : "Wind " + Math.abs(w) + " " + ARR
 /* ---------------- the scene (drawn by look.js) ---------------- */
 const prefs = Object.assign({ sound: true, vibrate: true }, store.get("prefs", {}));
 PGMusic.join("boomhill", { prefs, effects: ["win"] });
-const scene = { kind: "hills", hi: [], lo: [], water: 0, lake: [], crates: [], fall: null, terrain: [], tanks: [], names: [], barrel: {}, shells: [], fx: [], parts: [], floats: [], marks: [], craters: [], recoil: {}, hpShown: {}, aim: null, wind: 0, shake: 0 };
+const scene = { kind: "hills", hi: [], lo: [], water: 0, lake: [], crates: [], fall: null, terrain: [], tanks: [], names: [], barrel: {}, shells: [], fx: [], parts: [], floats: [], marks: [], craters: [], recoil: {}, hpShown: {}, traces: {}, balloons: [], gifts: {}, aim: null, wind: 0, shake: 0 };
 const cv = $("#cv"), ctx = cv.getContext("2d");
-let W = 0, H = 0, S = 1, OX = 0, BY = 0, drag = null;
+let W = 0, H = 0, S = 1, OX = 0, BY = 0, S0 = 1, OX0 = 0, BY0 = 0, drag = null;      // S, OX, BY follow the camera; S0, OX0, BY0 are the whole hill
 function resize() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); if (!r.width) return;
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  W = r.width; H = r.height; S = Math.min(W / Sim.W, (H - 50) / 125); OX = (W - Sim.W * S) / 2; BY = H - 6;
+  W = r.width; H = r.height; S = S0 = Math.min(W / Sim.W, (H - 50) / 125); OX = OX0 = (W - Sim.W * S) / 2; BY = BY0 = H - 6; if (sel.active) aimView(true);
 }
 addEventListener("resize", resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
 const sx = x => OX + x * S, sy = y => BY - y * S;
@@ -216,14 +212,14 @@ function playLast(last, v, done) {
   const shots = last.shots.filter(s => s.path && s.path.length), driveMs = last.drives.length ? (reduced ? 0 : 650 / SPEED) : 0;
   shots.forEach(s => s.hits.forEach(h => { dmg[h.seat] = (dmg[h.seat] || 0) + h.dmg; }));
   scene.names = v.names; scene.marks = []; scene.aim = null; scene.wind = last.wind; scene.kind = v.kind; scene.water = v.water; scene.lake = v.lake; scene.terrain = last.before.slice(); scene.hi = last.beforeHi.slice(); scene.lo = last.beforeLo.slice(); scene.fall = null; scene.fx = []; scene.parts = [];
-  scene.crates = last.crates.map(c => ({ x: c.x, y: c.y }));
-  const soak = {}, fix = {}; last.soaked.forEach(q => { soak[q.seat] = q.dmg; }); last.opened.forEach(o => { if (o.loot === "repair") fix[o.seat] = true; });
-  const hp = {}; v.tanks.forEach(t => { const b = scene.hpShown[t.seat], was = t.hp + (dmg[t.seat] || 0) + (soak[t.seat] || 0); hp[t.seat] = Math.min(100, fix[t.seat] && b != null ? Math.max(b, 0) : was); scene.hpShown[t.seat] = hp[t.seat]; });
-  const aliveBefore = {}; v.tanks.forEach(t => { aliveBefore[t.seat] = t.alive || (dmg[t.seat] || 0) + (soak[t.seat] || 0) > 0; });
-  shots.forEach(s => { if (!s.kid) scene.barrel[s.seat] = s.angle; });
+  scene.crates = last.crates.map(c => ({ x: c.x, y: c.y, by: c.by })); const firing = new Set(shots.map(s => s.seat)).size;
+    const hp = {}, aliveBefore = {}; v.tanks.forEach(t => { hp[t.seat] = scene.hpShown[t.seat] = last.hp[t.seat]; aliveBefore[t.seat] = last.hp[t.seat] > 0; });
+  const lose = (seat, d) => { hp[seat] = Math.max(v.tanks[seat].alive ? 1 : 0, hp[seat] - d); };
+  scene.balloons = v.tanks.filter(t => !aliveBefore[t.seat]).map(t => ({ seat: t.seat }));
+  shots.forEach(s => { if (!s.kid) { scene.barrel[s.seat] = s.angle; scene.traces[s.seat] = s.path; } });
   const pos = {}; v.tanks.forEach(t => { pos[t.seat] = last.from[t.seat].slice(); }); last.drives.forEach(d => { pos[d.seat] = d.path[0].slice(); });
   const sync = () => { scene.tanks = v.tanks.map(t => ({ seat: t.seat, x: pos[t.seat][0], y: pos[t.seat][1], hp: hp[t.seat], alive: aliveBefore[t.seat], me: t.seat === v.me })); }; sync();
-  const startT = shots.map(s => driveMs + (reduced ? 0 : (s.start || 0) / PPS * 1000)), landT = shots.map((s, i) => reduced ? 0 : startT[i] + (s.path.length - 1) / PPS * 1000), started = shots.map(() => false), hop = shots.map(() => 0), drilled = shots.map(() => false);
+  const startT = shots.map(s => driveMs + (reduced ? 0 : (s.start || 0) / PPS * 1000)), landT = shots.map((s, i) => reduced ? 0 : startT[i] + (s.path.length - 1) / PPS * 1000), started = shots.map(() => false), hop = shots.map(() => 0), drilled = shots.map(() => false), tug = {}, HOLD = 500 / SPEED;
   const lastLand = Math.max(0, ...landT), endT = lastLand + (reduced ? 900 : (last.drop || last.opened.length || last.soaked.length ? 1700 : 1300) / SPEED);
   // which crater each column belongs to, so the ground caves in when that shell lands
   const colT = last.before.map(() => null);
@@ -231,10 +227,10 @@ function playLast(last, v, done) {
   const drop = []; for (let x = 0; x < Sim.W; x++) if (last.beforeHi[x] > 0 && !v.hi[x] && colT[x] == null) { let b = x; while (b + 1 < Sim.W && last.beforeHi[b + 1] > 0 && !v.hi[b + 1] && colT[b + 1] == null) b++; drop.push([x, b, last.beforeHi.slice(x, b + 1), last.beforeLo.slice(x, b + 1)]); for (let q = x; q <= b; q++) colT[q] = lastLand + 30; x = b; }      // the parts of a bridge that fall because it was cut
   let fired = false, fell = false, tail = false;
   if (last.drives.length) sfx.engine();
-  const openOne = (o, now) => { sfx.crate(); buzz([10, 30, 10]); scene.crates = scene.crates.filter(c => c.x !== o.x); if (o.loot === "repair") { hp[o.seat] = Math.min(100, hp[o.seat] + 25); sync(); } scene.floats.push({ x: o.x, y: o.y + 18, text: o.loot === "repair" ? "+25 health" : "+1 " + WNAME[o.loot], t: now, small: true, c: "#A8F0CF" }); };
+  const openOne = (o, now) => { sfx.crate(); buzz([10, 30, 10]); scene.crates = scene.crates.filter(c => c.x !== o.x); if (o.loot === "repair") { hp[o.seat] = Math.min(Sim.HP, hp[o.seat] + 40); sync(); } scene.floats.push({ x: o.x, y: o.y + 18, text: o.loot === "repair" ? "+40 health" : "+1 " + WNAME[o.loot], t: now, small: true, c: "#A8F0CF" }); };
   function tick(now) {
     if (token !== animToken) return; const t = Math.max(0, now - t0);   // the first rAF time can be earlier than t0: a negative t indexed path[-1] (the old crash)
-    if (t < driveMs) { last.drives.forEach(d => { const k = t / driveMs * (d.path.length - 1), j = Math.floor(k), a = d.path[j], b = d.path[Math.min(d.path.length - 1, j + 1)], u = k - j; pos[d.seat] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; if (Math.random() < .3) scene.fx.push({ kind: "smoke", x: a[0], y: a[1] + 2, r: 2, t: now, d: 600 }); }); sync(); setStatus(last.drives.map(d => esc(v.names[d.seat])).join(" and ") + (last.drives.length > 1 ? " drive." : " drives.")); requestAnimationFrame(tick); return; }
+    if (t < driveMs) { last.drives.forEach(d => { const k = t / driveMs * (d.path.length - 1), j = Math.floor(k), a = d.path[j], b = d.path[Math.min(d.path.length - 1, j + 1)], u = k - j; pos[d.seat] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; if (Math.random() < .3) scene.fx.push({ kind: "smoke", x: a[0], y: a[1] + 2, r: 2, t: now, d: 600 }); }); if (last.drives.length === 1) look(frame([[pos[last.drives[0].seat][0], pos[last.drives[0].seat][1] + 12]], 40, 1.7)); sync(); setStatus(last.drives.map(d => esc(v.names[d.seat])).join(" and ") + (last.drives.length > 1 ? " drive." : " drives.")); requestAnimationFrame(tick); return; }
     if (!fired) { fired = true; last.drives.forEach(d => { pos[d.seat] = last.from[d.seat].slice(); }); last.opened.filter(o => o.how === "drive").forEach(o => openOne(o, now)); shots.forEach(s => { if (!s.kid) scene.recoil[s.seat] = { t: now, dir: angleOf(s.angle)[0] >= 0 ? 1 : -1 }; }); sfx.thump(); buzz(15); if (!reduced) sfx.whistle(lastLand - driveMs); sync(); }
     scene.shells = [];
     shots.forEach((s, i) => {
@@ -246,9 +242,11 @@ function playLast(last, v, done) {
         started[i] = true;
         if (s.burst) { sfx.pop(); scene.fx.push({ kind: "flash", x: s.burst[0], y: s.burst[1], r: 6, t: now, d: 240 }, { kind: "ring", x: s.burst[0], y: s.burst[1], r: 5, t: now, d: 380 }); }
         if (s.impact) {
-          const big = s.weapon === "boulder" || s.weapon === "digger"; addBoom(s.impact[0], s.impact[1], s.radius); scene.craters.push({ x: s.impact[0], y: s.impact[1], r: s.radius }); if (scene.craters.length > 24) scene.craters.shift();
-          sfx.boom(big); if (v.water && s.impact[1] < v.water) sfx.splash(); scene.shake = reduced ? 0 : (big ? 5 : s.kid ? 2 : 3.5);
-          s.hits.forEach(h => { hp[h.seat] = Math.max(0, hp[h.seat] - h.dmg); (scene.hurt = scene.hurt || {})[h.seat] = performance.now(); scene.floats.push({ x: pos[h.seat][0] + .5, y: pos[h.seat][1] + 20 + (s.kid ? i * 3 : 0), text: "-" + h.dmg, t: now }); });
+          const big = s.weapon === "boulder" || s.weapon === "digger", dig = s.weapon !== "dirt" && s.weapon !== "magnet";
+          if (dig) { addBoom(s.impact[0], s.impact[1], s.radius); scene.craters.push({ x: s.impact[0], y: s.impact[1], r: s.radius }); if (scene.craters.length > 24) scene.craters.shift(); sfx.boom(big); }
+          else if (s.weapon === "dirt") { addDirt(s.impact[0], s.impact[1], s.radius); scene.craters = scene.craters.filter(c => Math.abs(c.x - s.impact[0]) > s.radius); sfx.dirt(); } else { addMagnet(s.impact[0], s.impact[1]); sfx.magnet(); (s.pulls || []).forEach(q => { tug[q.seat] = { path: q.path, t }; }); }
+          if (v.water && s.impact[1] < v.water) sfx.splash(); scene.shake = reduced || !dig ? 0 : (big ? 5 : s.kid ? 2 : 3.5);
+          s.hits.forEach(h => { lose(h.seat, h.dmg); (scene.hurt = scene.hurt || {})[h.seat] = performance.now(); scene.floats.push({ x: pos[h.seat][0] + .5, y: pos[h.seat][1] + 20 + (s.kid ? i * 3 : 0), text: "-" + h.dmg, t: now }); });
           if (s.hits.length) buzz([30, 40, 30]); sync();
         }
       }
@@ -258,19 +256,30 @@ function playLast(last, v, done) {
     const kOf = x => colT[x] == null ? (t >= lastLand ? 1 : 0) : reduced ? (t >= colT[x] ? 1 : 0) : clamp((t - colT[x] - 40) / 300, 0, 1);
     for (let x = 0; x < Sim.W; x++) { if (colT[x] == null) continue; const k = kOf(x); scene.terrain[x] = last.before[x] + (v.terrain[x] - last.before[x]) * k; if (k > 0) { scene.hi[x] = v.hi[x]; scene.lo[x] = v.lo[x]; } }
     if (drop.length && !fell && t >= lastLand + 30) { fell = true; scene.fall = { t: now, runs: drop }; }
-    let moved = false; v.tanks.forEach(q => { const f = last.from[q.seat], k = kOf(f[0]), y = f[1] + (q.y - f[1]) * k * k; if (y !== pos[q.seat][1]) { pos[q.seat][1] = y; moved = true; } }); if (moved) sync();
+    let moved = false; for (const p in tug) { const g = tug[p], k = clamp((t - g.t) / (reduced ? 1 : 520 / SPEED), 0, 1) * (g.path.length - 1), a = g.path[Math.floor(k)], b = g.path[Math.ceil(k)], u = k % 1; pos[p] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; moved = true; }
+    v.tanks.forEach(q => { if (tug[q.seat]) return; const f = last.from[q.seat], k = kOf(f[0]), y = f[1] + (q.y - f[1]) * k * k; if (y !== pos[q.seat][1]) { pos[q.seat][1] = y; moved = true; } }); if (moved) sync();
     scene.shake = Math.max(0, scene.shake - .1);
-    if (t >= lastLand + 350 / SPEED && !tail) { tail = true; last.opened.filter(o => o.how === "shot").forEach(o => openOne(o, now)); last.soaked.forEach(q => { hp[q.seat] = Math.max(0, hp[q.seat] - q.dmg); sfx.splash(); scene.floats.push({ x: pos[q.seat][0], y: pos[q.seat][1] + 20, text: "Under water -" + q.dmg, t: now, small: true, c: "#9BE4FF" }); });
-      scene.crates = v.crates.map(c => ({ x: c.x, y: c.y, t0: last.drop && last.drop.x === c.x ? now : 0 })); }
+    if (t >= lastLand + 350 / SPEED && !tail) { tail = true; last.opened.filter(o => o.how === "shot").forEach(o => openOne(o, now)); last.soaked.forEach(q => { lose(q.seat, q.dmg); sfx.splash(); scene.floats.push({ x: pos[q.seat][0], y: pos[q.seat][1] + 20, text: "Under water -" + q.dmg, t: now, small: true, c: "#9BE4FF" }); });
+      scene.crates = v.crates.map(c => ({ x: c.x, y: c.y, by: c.by, t0: last.drop && last.drop.x === c.x ? now : 0 }));
+      last.saved.forEach(p => { scene.floats.push({ x: pos[p][0], y: pos[p][1] + 30, text: "Safe in round 1", t: now, small: true, c: "#A8F0CF" }); }); }
     if (t >= lastLand + 350 / SPEED) { v.tanks.forEach(t2 => { aliveBefore[t2.seat] = aliveBefore[t2.seat] && hp[t2.seat] > 0; }); sync(); }
-    setStatus(t < lastLand ? "Incoming!" : (Object.keys(dmg).length ? "Boom! " + Object.keys(dmg).map(k => esc(v.names[k]) + " -" + dmg[k]).join(", ") : "Missed everyone.") + (tail && last.drop ? " A crate comes down." : ""));
-    if (t >= endT) { animating = false; sfx.stopWhistle(); scene.shells = []; scene.shake = 0; scene.terrain = v.terrain.slice(); scene.hi = v.hi.slice(); scene.lo = v.lo.slice(); done(); return; }
+    // the camera flies with the shells, rests on the hit for half a second, then shows the whole hill again
+    if (!reduced) { const recent = shots.filter((s, i) => s.impact && started[i] && t < landT[i] + HOLD); if (scene.shells.length) look(frame(scene.shells.map(q => [q.x, q.y]), firing > 1 ? 46 : 40, 1.6)); else look(recent.length ? frame(recent.map(s => [s.impact[0], s.impact[1] + 8]), 34, 2) : t < lastLand ? cam.to : FULL); }
+    setStatus(t < lastLand ? "Incoming!" : (Object.keys(dmg).length ? "Boom! " + Object.keys(dmg).map(k => esc(v.names[k]) + " -" + dmg[k]).join(", ") : tug[v.me] || Object.keys(tug).length ? "The magnet pulls!" : shots.some(s => s.weapon === "dirt" && s.impact) ? "A new hill!" : "Missed everyone.") + (tail && last.drop ? " A crate comes down." : ""));
+    if (t >= endT) { animating = false; sfx.stopWhistle(); scene.shells = []; scene.shake = 0; scene.terrain = v.terrain.slice(); scene.hi = v.hi.slice(); scene.lo = v.lo.slice(); look(FULL); done(); return; }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 }
 
 /* ---------------- aiming ---------------- */
+let closer = store.get("closer", true), dropX = null, dropping = false;
+/* while you aim: your tank and the nearest rival, or the whole hill */
+function aimView(now) {
+  const ts = scene.tanks, me = ts.find(q => q.seat === sel.seat); $("#btnZoom").setAttribute("aria-pressed", closer); if (!me || !closer) return look(FULL, now);
+  const foe = ts.filter(q => q.alive && q !== me).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0]; look(frame([[me.x, me.y + 16]].concat(foe ? [[foe.x, foe.y + 16]] : []), 27, 1.9), now);
+}
+$("#btnZoom").addEventListener("click", () => { closer = !closer; store.set("closer", closer); $("#btnZoom .pl").style.display = closer ? "none" : ""; aimView(); });
 const sel = { angle: 45, power: 60, weapon: "shell", seat: 0, step: -1, active: false, drive: 0, ammo: {}, view: null };
 function updateSel() {
   $("#angle").value = sel.angle; $("#power").value = sel.power; $("#angLbl").textContent = "Angle " + sel.angle + "°"; $("#powLbl").textContent = "Power " + sel.power;
@@ -283,31 +292,36 @@ $("#power").addEventListener("input", e => { sel.power = +e.target.value; update
 function drivePath(dx) { const v = sel.view, t = v.tanks[v.me]; return Sim.drive({ g: v.terrain, hi: v.hi, lo: v.lo }, t.x, t.y, dx, v.tanks.filter(q => q.alive && q.seat !== v.me).map(q => [q.x, q.y])); }
 function driveBy(d) {
   if (!sel.active || animating) return; const nx = sel.drive + d; if (Math.abs(nx) > Sim.DRIVE) return; const p = drivePath(nx); if (p.length - 1 < Math.abs(nx)) { sfx.tick(); buzz(5); return; }
-  sel.drive = nx; const e = p[p.length - 1], t = scene.tanks.find(q => q.seat === sel.seat); if (t) { t.x = e[0]; t.y = e[1]; } if (nx % 3 === 0) sfx.engine(); driveUi();
+  sel.drive = nx; const e = p[p.length - 1], t = scene.tanks.find(q => q.seat === sel.seat); if (t) { t.x = e[0]; t.y = e[1]; } if (nx % 3 === 0) sfx.engine(); driveUi(); aimView();
 }
 function driveUi() { $("#drL").disabled = sel.drive <= -Sim.DRIVE; $("#drR").disabled = sel.drive >= Sim.DRIVE; }
 [["#drL", -1], ["#drR", 1]].forEach(([q, d]) => { let iv = 0; const b = $(q), stop = () => { clearInterval(iv); iv = 0; }; b.addEventListener("pointerdown", e => { e.preventDefault(); stop(); driveBy(d); iv = setInterval(() => driveBy(d), 90); }); ["pointerup", "pointercancel", "pointerleave"].forEach(n => b.addEventListener(n, stop)); b.addEventListener("click", e => { if (e.detail === 0) driveBy(d); }); });
-$("#segW").addEventListener("click", e => { const b = e.target.closest("button[data-w]"); if (b && !b.disabled) { sel.weapon = b.dataset.w; updateSel(); } });
+$("#segW").addEventListener("click", e => { const b = e.target.closest("button[data-w]"); if (b && !b.disabled) { sel.weapon = b.dataset.w; updateSel(); setStatus(WHINT[sel.weapon]); } });
 /* drag anywhere on the canvas like a slingshot: pull away from where you want the shell to go (R10) */
 function aimFromPull(px, py) {                     // px, py: the pull in hill units, y up
   const dx = -px, dy = -py, len = Math.hypot(dx, dy); if (len < 2) return false;
   let best = 0, bd = -Infinity; for (let a = 0; a <= 180; a++) { const d = dx * Sim.ANGLES[a][0] + dy * Sim.ANGLES[a][1]; if (d > bd) { bd = d; best = a; } }
   sel.angle = best; sel.power = Math.round(10 + clamp(len, 0, 40) / 40 * 90); return true;
 }
+/* out of the game: move the balloon by touching the picture */
+const overHill = x => { dropX = clamp(Math.round((x - OX) / S), 5, Sim.W - 6); scene.balloons.forEach(b => { if (b.seat === sel.seat) b.x = dropX; }); };
 cv.addEventListener("pointerdown", e => {
+  if (dropping && !animating) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} overHill(e.clientX - cv.getBoundingClientRect().left); return; }
   if (!sel.active || animating) return; e.preventDefault();
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
   const r = cv.getBoundingClientRect(); drag = { id: e.pointerId, sx: e.clientX - r.left, sy: e.clientY - r.top, cx: e.clientX - r.left, cy: e.clientY - r.top, moved: false, was: [sel.angle, sel.power] };
 });
 cv.addEventListener("pointermove", e => {
+  if (dropping && (e.buttons || e.pressure)) overHill(e.clientX - cv.getBoundingClientRect().left);
   if (!drag || e.pointerId !== drag.id) return; const r = cv.getBoundingClientRect();
   drag.cx = e.clientX - r.left; drag.cy = e.clientY - r.top;                 // no clamping: the pull may leave the canvas
   if (Math.hypot(drag.cx - drag.sx, drag.cy - drag.sy) > 8) drag.moved = true;
-  if (drag.moved && aimFromPull((drag.cx - drag.sx) / S, -(drag.cy - drag.sy) / S)) updateSel();
+  if (drag.moved && aimFromPull((drag.cx - drag.sx) / S0, -(drag.cy - drag.sy) / S0)) updateSel();
 });
 const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.moved) { store.set("hinted", true); sfx.tick(); } };
 cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", e => { if (drag) { sel.angle = drag.was[0]; sel.power = drag.was[1]; updateSel(); } endDrag(e); });
 addEventListener("keydown", e => {
+  if (screenId === "play" && dropping && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { overHill(sx(dropX + (e.key === "ArrowLeft" ? -3 : 3))); e.preventDefault(); return; }
   if (screenId !== "play" || !sel.active) return; const st = e.shiftKey ? 5 : 1;
   if (e.key === "a" || e.key === "d") { if (e.target.tagName === "INPUT" && e.target.type === "text") return; driveBy(e.key === "a" ? -1 : 1); return; }
   if (e.key === "ArrowLeft") sel.angle = Math.min(180, sel.angle + st); else if (e.key === "ArrowRight") sel.angle = Math.max(0, sel.angle - st);
@@ -318,12 +332,12 @@ addEventListener("keydown", e => {
 /* ---------------- one place that shows a view, for both pass-the-phone and room ---------------- */
 let doAct = null;
 function sceneFrom(v) {
-  scene.names = v.names; scene.kind = v.kind; scene.terrain = v.terrain.slice(); scene.hi = v.hi.slice(); scene.lo = v.lo.slice(); scene.water = v.water; scene.lake = v.lake; scene.crates = v.crates.map(c => ({ x: c.x, y: c.y })); scene.fall = null; scene.wind = v.wind; scene.shells = []; scene.booms = []; scene.floats = [];
+  scene.names = v.names; scene.kind = v.kind; scene.terrain = v.terrain.slice(); scene.hi = v.hi.slice(); scene.lo = v.lo.slice(); scene.water = v.water; scene.lake = v.lake; scene.crates = v.crates.map(c => { const k = c.by + "@" + c.x, fresh = c.by != null && !(k in scene.gifts); if (fresh) scene.gifts[k] = performance.now(); return { x: c.x, y: c.y, by: c.by, t0: scene.gifts[k] || 0 }; }); scene.balloons = v.tanks.filter(t => !t.alive).map(t => ({ seat: t.seat })); scene.fall = null; scene.wind = v.wind; scene.shells = []; scene.booms = []; scene.floats = [];
   scene.tanks = v.tanks.map(t => ({ seat: t.seat, x: t.x, y: t.y, hp: t.hp, alive: t.alive, me: t.seat === v.me }));
-  if (v.last) v.last.shots.filter(s => !s.kid).forEach(s => { scene.barrel[s.seat] = s.angle; });
+  if (v.last) v.last.shots.filter(s => !s.kid).forEach(s => { scene.barrel[s.seat] = s.angle; if (!scene.traces[s.seat]) scene.traces[s.seat] = s.path; });
   scene.marks = v.last ? v.last.shots.filter(s => s.impact).map(s => ({ seat: s.seat, x: s.impact[0], y: s.impact[1] })) : [];
 }
-function controls(on) { $("#ctlAim").hidden = !on; sel.active = on; if (!on) scene.aim = null; }
+function controls(on) { $("#ctlAim").hidden = !on; $("#btnZoom").hidden = !on; $("#ctlDrop").hidden = true; dropping = false; sel.active = on; if (!on) scene.aim = null; }
 function showAim(v) {
   show("play"); mood(v, true); sceneFrom(v); controls(true);
   const me = v.tanks[v.me]; const keep = sel.seat === v.me && sel.step === v.step ? sel.drive : 0; sel.view = v; sel.drive = 0;
@@ -332,90 +346,92 @@ function showAim(v) {
     sel.angle = foes.length && foes[0].x < me.x ? 135 : 45; sel.power = 60; sel.weapon = "shell"; sel.seat = v.me; sel.step = v.step;
   }
   sel.ammo = me.ammo; if (sel.weapon !== "shell" && !(me.ammo[sel.weapon] > 0)) sel.weapon = "shell"; for (let i = 0; i < Math.abs(keep); i++) driveBy(Math.sign(keep)); driveUi();
-  $("#btnFire").disabled = false; updateSel();
+  $("#btnFire").disabled = false; updateSel(); $("#btnZoom .pl").style.display = closer ? "none" : ""; resize(); aimView(roomMode ? cam.z === 1 && v.step === 0 : true);
   setStatus((v.mode === "turns" ? esc(v.names[v.me]) + "'s turn. " : "Aim in secret. ") + windText(v.wind) + "." + (me.wet ? " <b>You are under water: drive out!</b>" : v.step === 0 ? " " + landLook().name + "." : ""));
 }
 function fire() { if (!sel.active) return; audio(); $("#btnFire").disabled = true; doAct({ type: "fire", angle: sel.angle, power: sel.power, weapon: sel.weapon, drive: sel.drive }); }
 $("#btnFire").addEventListener("click", fire);
-function showWatching(v, text) { show("play"); mood(v); sceneFrom(v); controls(false); setStatus(text + " " + windText(v.wind) + "."); }
+function showWatching(v, text) { show("play"); mood(v); sceneFrom(v); controls(false); look(FULL); setStatus(text + " " + windText(v.wind) + "."); }
+/* your tank is gone: a crate a round from your balloon */
+function showDrop(v) {
+  show("play"); mood(v); sceneFrom(v); controls(false); look(FULL); if (sel.seat !== v.me || dropX == null) { dropX = Sim.W / 2; } sel.seat = v.me; sel.step = -1; dropping = true;
+  $("#ctlDrop").hidden = false; $("#btnSkipDrop").hidden = roomMode; $("#ctlDrop").classList.toggle("two", !roomMode); $("#btnDrop").disabled = false; scene.balloons.forEach(b => { if (b.seat === v.me) b.x = dropX; });
+  setStatus("You are out, so you fly the balloon. Slide it over the hill and drop a crate.");
+}
+$("#btnDrop").addEventListener("click", () => { audio(); $("#btnDrop").disabled = true; sfx.pop(); doAct({ type: "drop", x: dropX }); });
+$("#btnSkipDrop").addEventListener("click", () => { dropping = false; afterFire(); });
+/* the shared podium (platform/finish.js) */
 function showResults(v, isRoom) {
-  PGMusic.scene();
-  controls(false); show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
-  $("#resTitle").textContent = isRoom ? "The dust settles" : "Final standings";
-  $("#resSub").textContent = v.winner != null ? v.names[v.winner] + " is the last tank standing!" : order[0].length > 1 ? "A draw: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins on health.";
-  $("#resList").innerHTML = order.flat().map(s => { const t = v.tanks[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${t.alive ? t.hp + " health left" : "destroyed"}</div></span></li>`; }).join("");
-  $("#resActions").hidden = isRoom;
-  const top = order.slice(0, 3), pod = (g, p, d) => g ? `<div class="pod p${p}" style="--d:${d}ms">${g.map(s => tankSvg(PGCrew.at(s), g.length > 1 ? 50 : 84, !v.tanks[s].alive)).join("")}<div class="nm">${g.map(s => esc(v.names[s])).join(" & ")}</div><div class="blk">${p}</div></div>` : "";
-  $("#podium").innerHTML = pod(top[1], 2, 120) + pod(top[0], 1, 0) + pod(top[2], 3, 240);
-  $$("#resList li").forEach((li, i) => { li.style.animationDelay = (500 + i * 70) + "ms"; });
-  if (v.winner != null) $("#resTitle").textContent = "Last tank standing";
-  sfx.fanfare(); buzz([20, 60, 20, 60, 60]);
-  setTimeout(() => { const p = $(".pod.p1 .blk"); if (p && screenId === "results") { const r = p.getBoundingClientRect(); burst(r.left + r.width / 2, r.top); } }, 600);
-  if (!isRoom) clearSave();
+  if (screenId !== "results") { PGMusic.scene(); controls(false); show("results"); if (!isRoom) clearSave(); }
+  const up = v.tanks.filter(t => t.alive).length;
+  PGFinish.show($("#end"), { game: isRoom ? shell : local, title: up === 1 ? "The last tank standing" : up ? "The shells have run out: most health wins" : "Nobody is left on the hill", again: newLocal, setup: () => { clearSave(); show("setup"); },
+    score: seat => { const t = v.tanks[seat]; return t.alive ? t.hp + " health" : "Destroyed"; } });
 }
 
 /* ---------------- pass the phone ---------------- */
-let local = null, lp = { n: 3, names: [], mode: store.get("mode", "turns") }, queue = [], qi = 0;
+let local = null, lp = { n: 3, names: [], mode: null, chosen: store.get("mode", null) }, queue = [], qi = 0;
 let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
   if (who) { lp.names = who.players.map(p => p.name); lp.n = lp.names.length; }
   modeUi();
 }
-function modeUi() { $$("#segM button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === lp.mode)); $("#modeNote").textContent = lp.mode === "turns" ? "Tanks fire one after another." : "Everyone aims in secret, then all shells fly at the same time."; }
-$("#segM").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; lp.mode = b.dataset.m; modeUi(); });
+function modeUi() { const many = lp.n >= 4; lp.mode = lp.chosen || (many ? "volley" : "turns"); $$("#segM button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === lp.mode)); $("#modeNote").textContent = lp.mode === "turns" ? "Tanks fire one after another." : "Everyone aims in secret, then all shells fly at the same time." + (many ? " Best with four or more: nobody waits." : ""); }
+$("#segM").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; lp.chosen = b.dataset.m; modeUi(); });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
-const SAVE = "boomhill.v2.save";
-function saveLocal() { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), queue, qi })); } catch (e) {} }
+const SAVE = "boomhill.v3.save";
+function saveLocal() { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), queue, qi, asked })); } catch (e) {} }
 function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} }
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
     const g = PartyGames.restoreLocal(E, d.game); if (!g || g.isOver()) { clearSave(); return false; }
-    local = g; queue = d.queue; qi = d.qi; const v = local.view(null); shownN = v.last ? v.last.n : 0; sel.step = -1;
+    local = g; queue = d.queue; qi = d.qi; asked = d.asked || {}; const v = local.view(null); shownN = v.last ? v.last.n : 0; sel.step = -1;
     scene.craters = []; if (v.last) v.last.shots.forEach(s => { if (s.impact) scene.craters.push({ x: s.impact[0], y: s.impact[1], r: s.radius }); });
     doAct = localAct; if (qi >= queue.length) startRound(); else gate(); return true;
   } catch (e) { clearSave(); return false; }
 }
-function localAct(a) { try { local.act(queue[qi], a); } catch (err) { toast(err.message); $("#btnFire").disabled = false; return; } afterFire(); }
+function localAct(a) { try { local.act(queue[qi], a); } catch (err) { toast(err.message); $("#btnFire").disabled = $("#btnDrop").disabled = false; return; } afterFire(); }
 function newLocal() {
   const names = lp.names.slice(); lp.n = names.length;
   local = PartyGames.createLocal(E, { players: lp.n, names, options: { mode: lp.mode } }); shownN = 0; sel.step = -1;
-  doAct = localAct; scene.craters = []; scene.recoil = {}; scene.hpShown = {}; scene.barrel = {};
+  doAct = localAct; scene.craters = []; scene.recoil = {}; scene.hpShown = {}; scene.barrel = {}; scene.traces = {}; scene.gifts = {}; asked = {};
   startRound();
 }
-$("#btnStart").addEventListener("click", () => { store.set("mode", lp.mode); newLocal(); });
-function startRound() { const v = local.view(null); queue = v.mode === "turns" ? [v.turn] : v.tanks.filter(t => t.alive).map(t => t.seat); qi = 0; saveLocal(); gate(); }
+$("#btnStart").addEventListener("click", () => { store.set("mode", lp.chosen); newLocal(); });
+let asked = {};                                                                  // the round in which each player who is out was last offered the balloon
+function startRound() {
+  const v = local.view(null), out = v.tanks.filter(t => !t.alive && asked[t.seat] !== v.round && local.view(t.seat).canDrop).map(t => t.seat); out.forEach(p => { asked[p] = v.round; });
+  queue = out.concat(v.mode === "turns" ? [v.turn] : v.tanks.filter(t => t.alive).map(t => t.seat)); qi = 0; saveLocal(); gate(); }
 /* the music: silent while the phone is passed and a volley is aimed in secret, low while the shells fly, tense once two tanks are left */
 const mood = (v, secret) => PGMusic.scene({ quiet: secret && !roomMode && v.mode !== "turns", tense: v.tanks.length > 2 && v.tanks.filter(t => t.alive).length === 2 });
 function gate() {
-  const v = local.view(null), seat = queue[qi]; mood(v, true); $("#gateWho").textContent = v.names[seat] + ", take aim"; $("#gateTank").innerHTML = tankSvg(PGCrew.at(seat), 190);
-  $("#gateInfo").textContent = v.mode === "turns" ? "Your turn to fire." : "Volley " + (v.step + 1) + ". Aim in secret: everyone else look away."; show("gate"); $("#btnGo").focus();
+  const v = local.view(null), seat = queue[qi]; mood(v, true); const out = !v.tanks[seat].alive; $("#gateWho").textContent = v.names[seat] + (out ? ", fly your balloon" : ", take aim"); $("#gateTank").innerHTML = tankSvg(PGCrew.at(seat), 190);
+  $("#gateInfo").textContent = out ? "Drop a crate where you like: help a friend, or tempt a rival." : v.mode === "turns" ? "Your turn to fire." : "Volley " + (v.step + 1) + ". Aim in secret: everyone else look away."; show("gate"); $("#btnGo").focus();
 }
-$("#btnGo").addEventListener("click", () => showAim(local.view(queue[qi])));
+$("#btnGo").addEventListener("click", () => { const v = local.view(queue[qi]); (v.tanks[v.me].alive ? showAim : showDrop)(v); });
 function afterFire() {
   qi++; saveLocal(); const v = local.view(null);
   if (v.last && v.last.n !== shownN) { shownN = v.last.n; show("play"); controls(false); playLast(v.last, v, () => { if (local.isOver()) showResults(local.view(null), false); else startRound(); }); }
   else gate();
 }
-$("#btnAgain").addEventListener("click", () => { newLocal(); });
-$("#btnChange").addEventListener("click", () => { clearSave(); show("setup"); });
 
 /* ---------------- room: everyone on their own phone ---------------- */
-let theRoom = null;
+let theRoom = null, shell = null;
 function route(v) {
   if (!v) return;
   if (v.last && v.last.n !== shownN) { shownN = v.last.n; show("play"); controls(false); playLast(v.last, v, () => route(theRoom.snapshot.view)); return; }
   if (v.phase === "over") return showResults(v, true);
   const me = v.tanks[v.me];
-  if (!me.alive) return showWatching(v, "Your tank is destroyed. Watching from the hill.");
-  if (v.mode === "turns") { if (v.turn === v.me) showAim(v); else showWatching(v, "Waiting for " + esc(v.names[v.turn]) + " to fire."); }
-  else { if (!v.mine) showAim(v); else { const w = v.planned.map((p, i) => p || !v.tanks[i].alive ? -1 : i).filter(i => i >= 0); showWatching(v, "Fired! " + (w.length ? "Waiting for " + w.map(i => esc(v.names[i])).join(" and ") + "." : "")); } }
+  if (!me) return showWatching(v, v.mode === "turns" ? esc(v.names[v.turn]) + " is aiming." : "Volley " + (v.step + 1) + ". " + v.planned.filter(Boolean).length + " ready to fire.");      // a late guest
+  if (!me.alive) return v.canDrop ? showDrop(v) : showWatching(v, "You are out. The next crate comes with the next round.");
+  if (v.mode === "turns") { if (v.turn === v.me) showAim(v); else showWatching(v, esc(v.names[v.turn]) + " is aiming."); }
+  else { if (!v.mine) showAim(v); else showWatching(v, "Ready! All shells fly at once."); }
 }
 function onRoomSnap(snap) { if (!snap.view || animating) return; route(snap.view); }
 if (roomMode && window.RoomShell) {
   RoomShell.boot("boomhill", g => {
-    theRoom = g.room; doAct = a => { theRoom.act(a).catch(err => { toast(err.message); $("#btnFire").disabled = false; }); };
+    theRoom = g.room; shell = g; doAct = a => { theRoom.act(a).catch(err => { toast(err.message); $("#btnFire").disabled = $("#btnDrop").disabled = false; }); };
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");
@@ -430,7 +446,7 @@ $("#tMusic").addEventListener("click", () => { prefs.music = !prefs.music; syncS
 $("#tSound").addEventListener("click", () => { prefs.sound = !prefs.sound; syncSet(); sfx.tick(); });
 $("#tVib").addEventListener("click", () => { prefs.vibrate = !prefs.vibrate; syncSet(); buzz(12); });
 document.addEventListener("pointerdown", () => audio(), { once: true });
-window.__boom = { get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
+window.__boom = { get cam() { return cam; }, get dropping() { return dropping; }, get dropX() { return dropX; }, get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
 </script>
 </body>
 </html>

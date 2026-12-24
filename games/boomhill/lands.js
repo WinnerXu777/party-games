@@ -52,15 +52,18 @@ function drawCrates(now) {
     else { const gl = ctx.createRadialGradient(X, Y - q, 1, X, Y - q, q * 3); gl.addColorStop(0, "rgba(255,220,130," + (reduced ? .4 : .3 + .15 * Math.sin(now / 300)) + ")"); gl.addColorStop(1, "rgba(255,220,130,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(X, Y - q, q * 3, 0, 7); ctx.fill(); }
     ctx.fillStyle = "#B9772F"; ctx.strokeStyle = "#4A2A12"; ctx.lineWidth = Math.max(1, .4 * S); rr(X - q, Y - q * 2, q * 2, q * 2, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#E3A654"; ctx.fillRect(X - q + 1, Y - q * 2 + 1, q * 2 - 2, q * .4); ctx.fillStyle = "#FFE9D6"; ctx.fillRect(X - q * .2, Y - q * 1.62, q * .4, q * 1.2); ctx.fillRect(X - q * .6, Y - q * 1.22, q * 1.2, q * .4); });
 }
-/* the shapes of the five weapons, shared by the shells in flight and the weapon buttons (24 units wide, centred on 0,0) */
+/* the shapes of the weapons, shared by the shells in flight and the weapon buttons (24 units wide, centred on 0,0) */
 const SHOT_ART = {
   shell: '<circle r="6.5" fill="#FFF6E0" stroke="#3B2140" stroke-width="2"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/>',
   boulder: '<path d="M-9 1-6-7 2-9 9-3 7 6 0 9-7 7Z" fill="#9C8AA0" stroke="#3B2140" stroke-width="2" stroke-linejoin="round"/><path d="M-4-3 1-5M-2 3 4 1" stroke="#6E5D74" stroke-width="1.8" stroke-linecap="round"/>',
   split: '<g fill="#FFC857" stroke="#3B2140" stroke-width="1.8"><circle cx="-5" cy="3" r="4.4"/><circle cx="5" cy="3" r="4.4"/><circle cy="-5" r="4.4"/></g>',
   digger: '<path d="M-8-6H1L10 0 1 6H-8Z" fill="#7BDCB5" stroke="#3B2140" stroke-width="2" stroke-linejoin="round"/><path d="M-4-6v12M1-6 4 4" stroke="#3B2140" stroke-width="1.6"/>',
-  bounce: '<circle r="7.5" fill="#FF8FAB" stroke="#3B2140" stroke-width="2"/><path d="M-7-2C-2 1 2 1 7-2M0-7V7" stroke="#fff" stroke-width="2" fill="none"/>'
+  bounce: '<circle r="7.5" fill="#FF8FAB" stroke="#3B2140" stroke-width="2"/><path d="M-7-2C-2 1 2 1 7-2M0-7V7" stroke="#fff" stroke-width="2" fill="none"/>',
+  dirt: '<path d="M-10 6C-8-1-4-7 0-7S8-1 10 6Z" fill="#B07A4A" stroke="#3B2140" stroke-width="2" stroke-linejoin="round"/><path d="M-4 2h.01M1-2h.01M4 3h.01" stroke="#5E3A22" stroke-width="2.6" stroke-linecap="round"/>',
+  magnet: '<path d="M-8-8V1a8 8 0 0 0 16 0V-8H3V1a3 3 0 0 1-6 0V-8Z" fill="#FF6B5E" stroke="#3B2140" stroke-width="2" stroke-linejoin="round"/><path d="M-7-6h3M4-6h3" stroke="#fff" stroke-width="3.4"/>'
 };
-const WNAME = { shell: "Shell", boulder: "Boulder", split: "Splitter", digger: "Digger", bounce: "Bouncer", repair: "Repair kit" };
+const WHINT = { shell: "Shell: never runs out.", boulder: "Boulder: a big hole, more damage.", split: "Splitter: opens into three at the top.", digger: "Digger: drills into the hill first.", bounce: "Bouncer: skips off the ground twice.", dirt: "Dirt bomb: builds a hill, hurts nobody.", magnet: "Magnet: pulls every tank five steps toward it." };
+const WNAME = { shell: "Shell", boulder: "Boulder", split: "Splitter", digger: "Digger", bounce: "Bouncer", dirt: "Dirt", magnet: "Magnet", repair: "Repair kit" };
 const weaponSvg = (w, s) => `<svg width="${s}" height="${s}" viewBox="-12 -12 24 24" aria-hidden="true">${SHOT_ART[w]}</svg>`;
 const shotImg = {}; for (const w in SHOT_ART) { shotImg[w] = new Image(); shotImg[w].src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-12 -12 24 24">${SHOT_ART[w]}</svg>`); }
 function drawShells(now) {
