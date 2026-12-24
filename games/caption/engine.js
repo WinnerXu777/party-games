@@ -47,11 +47,15 @@ function shuffle(arr, rng) {
   return a;
 }
 
-function buildPrompts(packs, rng) {
-  const all = Array.isArray(PROMPT_DATA.prompts) ? PROMPT_DATA.prompts : [];
+const allPrompts = () => (Array.isArray(PROMPT_DATA.prompts) ? PROMPT_DATA.prompts : []);
+
+function buildPrompts(packs, rng, avoid) {
+  const all = allPrompts(), skip = new Set(Array.isArray(avoid) ? avoid : []);
   const pks = Array.isArray(packs) && packs.length ? packs : ["everyday", "work", "school"];
   const filtered = all.filter(p => pks.includes(p.pack)).map(p => p.text);
-  const pool = filtered.length ? filtered : all.map(p => p.text);
+  let pool = filtered.length ? filtered : all.map(p => p.text);
+  const gone = new Set(all.filter((p, i) => skip.has(i)).map(p => p.text)), fresh = pool.filter(t => !gone.has(t));
+  if (fresh.length >= 12) pool = fresh;                                   // fewer than a game's worth left: start over
   return shuffle(pool.length ? pool : ["The weirdest thing to find in your pocket: ____."], rng);
 }
 
@@ -64,13 +68,17 @@ function newGame(config, rng) {
   const targetScore = Math.max(1, Math.min(12, Number(o.targetScore) || 5));
   const answerChars = Math.max(20, Math.min(140, Number(o.answerChars) || 80));
   const packs = Array.isArray(o.packs) && o.packs.length ? o.packs.slice() : ["everyday", "work", "school"];
-  const deck = buildPrompts(packs, rng);
+  const voting = o.voting === "all" ? "all" : "judge";
+  const deck = buildPrompts(packs, rng, o.avoid);
   const prompt = deck.pop();
 
   return {
     n,
     names,
-    options: { targetScore, answerChars, packs },
+    options: { targetScore, answerChars, packs, voting },
+    shown: [prompt],
+    history: [],
+    picks: Array(n).fill(null),
     phase: "prompt",
     round: 1,
     judge: 0,
@@ -96,22 +104,51 @@ function view(s, p) {
     prompt: s.prompt,
     submitted: s.submissions.map((sub, i) => i !== s.judge && sub !== null),
     answers: (isJudging || isResult) ? s.shuffled.map(x => ({ id: x.id, text: x.text })) : [],
-    scores: s.scores.slice()
+    scores: s.scores.slice(),
+    voting: s.options.voting || "judge",
+    double: isDouble(s)
   };
+  if (v.voting === "all") {
+    if (s.phase === "writing") v.submitted = s.submissions.map(sub => sub !== null);
+    if (s.phase === "judging") {
+      v.turn = null;
+      v.voted = s.picks.map(x => x !== null);
+      if (typeof p === "number") {
+        v.myVote = s.picks[p];
+        const own = s.shuffled.find(x => x.author === p);
+        v.myAnswer = own ? own.id : null;
+      }
+    }
+  }
   if (isResult) {
+    const last = (s.history || [])[(s.history || []).length - 1];
+    v.winners = last ? last.winners.slice() : [];
+    v.answers = s.shuffled.map(x => ({ id: x.id, text: x.text, by: x.author, votes: (s.picks || []).filter(y => y === x.id).length }));
     v.pick = s.pick;
     v.winnerAuthor = s.winnerAuthor;
   }
   return v;
 }
 
+/* the round somebody can win the match in counts double */
+function isDouble(s) {
+  const t = s.options.targetScore;
+  if (t < 3) return false;
+  if (s.phase === "roundResult" || s.phase === "over") { const last = (s.history || [])[(s.history || []).length - 1]; return !!last && last.points === 2; }
+  return Math.max(...s.scores) >= t - 1;
+}
+
+const everyone = s => s.options.voting === "all";
+const writes = (s, i) => everyone(s) || i !== s.judge;
+
 function waitingOn(s) {
   if (s.phase === "over") return [];
+  if (s.phase === "judging" && everyone(s)) return s.picks.map((x, i) => (x === null ? i : -1)).filter(i => i >= 0);
   if (s.phase === "prompt" || s.phase === "judging" || s.phase === "roundResult") return [s.judge];
   if (s.phase === "writing") {
     const out = [];
     for (let i = 0; i < s.n; i++) {
-      if (i !== s.judge && s.submissions[i] === null) out.push(i);
+      if (writes(s, i) && s.submissions[i] === null) out.push(i);
     }
     return out;
   }
@@ -122,8 +159,12 @@ function actions(s, p) {
   if (s.phase === "over") return [];
   if (s.phase === "prompt" || s.phase === "roundResult") return p === s.judge ? [{ type: "next" }] : [];
   if (s.phase === "writing") {
-    if (!Number.isInteger(p) || p < 0 || p >= s.n || p === s.judge || s.submissions[p] !== null) return [];
+    if (!Number.isInteger(p) || p < 0 || p >= s.n || !writes(s, p) || s.submissions[p] !== null) return [];
     return [{ type: "submit", text: BOT_QUIPS[p % BOT_QUIPS.length] }];
+  }
+  if (s.phase === "judging" && everyone(s)) {
+    if (!Number.isInteger(p) || p < 0 || p >= s.n || s.picks[p] !== null) return [];
+    return s.shuffled.filter(x => x.author !== p).map(x => ({ type: "pick", answerId: x.id }));
   }
   if (s.phase === "judging") {
     if (p !== s.judge) return [];
@@ -148,7 +189,8 @@ function act(s, p, a, rng) {
         submissions: Array(s.n).fill(null),
         shuffled: [],
         pick: null,
-        winnerAuthor: null
+        winnerAuthor: null,
+        picks: Array(s.n).fill(null)
       });
       return { state: ns, events: [{ type: "promptShown" }] };
     }
@@ -163,10 +205,12 @@ function act(s, p, a, rng) {
         judge: nextJudge,
         prompt,
         deck,
+        shown: (s.shown || []).concat(prompt),
         submissions: Array(s.n).fill(null),
         shuffled: [],
         pick: null,
-        winnerAuthor: null
+        winnerAuthor: null,
+        picks: Array(s.n).fill(null)
       });
       return { state: ns, events: [] };
     }
@@ -176,7 +220,7 @@ function act(s, p, a, rng) {
   if (a.type === "submit") {
     if (s.phase !== "writing") throw new Error("Writing is not open right now.");
     if (!Number.isInteger(p) || p < 0 || p >= s.n) throw new Error("Unknown player seat.");
-    if (p === s.judge) throw new Error("The judge does not submit a caption this round.");
+    if (!writes(s, p)) throw new Error("The judge does not submit a caption this round.");
     if (s.submissions[p] !== null) throw new Error("You have already submitted your caption.");
     const text = cleanText(a.text, s.options.answerChars);
     if (!text) throw new Error("Write a funny caption before locking it in.");
@@ -187,13 +231,13 @@ function act(s, p, a, rng) {
 
     let allIn = true;
     for (let i = 0; i < s.n; i++) {
-      if (i !== s.judge && submissions[i] === null) { allIn = false; break; }
+      if (writes(s, i) && submissions[i] === null) { allIn = false; break; }
     }
 
     if (allIn) {
       const entries = [];
       for (let i = 0; i < s.n; i++) {
-        if (i !== s.judge) entries.push({ author: i, text: submissions[i] });
+        if (writes(s, i)) entries.push({ author: i, text: submissions[i] });
       }
       const order = shuffle(entries, rng);
       const shuffled = order.map((e, idx) => ({ id: "a" + (idx + 1), author: e.author, text: e.text }));
@@ -208,25 +252,41 @@ function act(s, p, a, rng) {
 
   if (a.type === "pick") {
     if (s.phase !== "judging") throw new Error("Wait for all captions before picking a winner.");
-    if (p !== s.judge) throw new Error("Only the judge can pick the winning caption.");
+    const all = everyone(s);
+    if (all) {
+      if (!Number.isInteger(p) || p < 0 || p >= s.n) throw new Error("Unknown player seat.");
+      if (s.picks[p] !== null) throw new Error("You have already voted this round.");
+    } else if (p !== s.judge) throw new Error("Only the judge can pick the winning caption.");
     const chosen = s.shuffled.find(x => x.id === a.answerId);
     if (!chosen) throw new Error("Tap one of the speech bubbles to pick a winner.");
+    if (all && chosen.author === p) throw new Error("You cannot vote for your own caption.");
 
-    const scores = s.scores.slice();
-    scores[chosen.author]++;
-    const events = [
-      { type: "picked", author: chosen.author, text: chosen.text },
-      { type: "scored" }
-    ];
-    const reached = scores[chosen.author] >= s.options.targetScore;
-    if (reached) events.push({ type: "gameOver", winner: chosen.author });
+    const picks = (s.picks || Array(s.n).fill(null)).slice(), events = [];
+    picks[p] = chosen.id;
+    let winners = [chosen];
+    if (all) {
+      events.push({ type: "voteCast", player: p });
+      if (picks.some(x => x === null)) return { state: Object.assign({}, s, { picks }), events };
+      const count = x => picks.filter(y => y === x.id).length, most = Math.max(...s.shuffled.map(count));
+      winners = s.shuffled.filter(x => count(x) === most);
+    }
+    const points = isDouble(s) ? 2 : 1, scores = s.scores.slice();
+    winners.forEach(w => { scores[w.author] += points; });
+    const top = winners[0];
+    events.push({ type: "picked", author: top.author, text: top.text }, { type: "scored" });
+    const reached = winners.some(w => scores[w.author] >= s.options.targetScore);
+    if (reached) events.push({ type: "gameOver", winner: top.author });
+    const round = { round: s.round, judge: all ? null : s.judge, points, winners: winners.map(w => w.id),
+      authors: winners.map(w => w.author), lengths: s.shuffled.map(x => ({ by: x.author, len: x.text.length, votes: picks.filter(y => y === x.id).length })) };
 
     return {
       state: Object.assign({}, s, {
         phase: reached ? "over" : "roundResult",
-        pick: chosen.id,
-        winnerAuthor: chosen.author,
-        scores
+        picks,
+        pick: top.id,
+        winnerAuthor: top.author,
+        scores,
+        history: (s.history || []).concat(round)
       }),
       events
     };
@@ -238,11 +298,12 @@ function act(s, p, a, rng) {
 function autoplay(s, p) {
   if (s.phase === "over") return null;
   if (s.phase === "prompt" || s.phase === "roundResult") return { type: "next" };
-  if (s.phase === "writing" && p !== s.judge && s.submissions[p] === null) {
+  if (s.phase === "writing" && writes(s, p) && s.submissions[p] === null) {
     return { type: "submit", text: BOT_QUIPS[(s.round + p) % BOT_QUIPS.length] };
   }
-  if (s.phase === "judging" && p === s.judge && s.shuffled.length) {
-    return { type: "pick", answerId: s.shuffled[0].id };
+  if (s.phase === "judging") {
+    const first = actions(s, p)[0];
+    return first || null;
   }
   return null;
 }
@@ -268,8 +329,8 @@ function botDecide(v, level, mem, rng) {
     return { type: "submit", text };
   }
   if (v.phase === "judging") {
-    const answers = v.answers || [];
-    if (!answers.length) return null;
+    const answers = (v.answers || []).filter(x => x.id !== v.myAnswer);
+    if (!answers.length || (v.voting === "all" && v.myVote != null)) return null;
     if (level === "hard" && rng() < 0.8) {
       let best = answers[0], bestSc = -1;
       for (const ans of answers) {
@@ -281,6 +342,32 @@ function botDecide(v, level, mem, rng) {
     return { type: "pick", answerId: answers[Math.floor(rng() * answers.length)].id };
   }
   return null;
+}
+
+function autoNext(s) {
+  return s.phase === "roundResult" ? { key: "r" + s.round, seat: s.judge, action: { type: "next" }, after: 1800 } : null;
+}
+
+function used(s) {
+  const all = allPrompts();
+  return (s.shown || []).map(t => all.findIndex(p => p.text === t)).filter(i => i >= 0);
+}
+
+function awards(s) {
+  const out = [], h = s.history || [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const wins = seats.map(i => h.filter(r => r.authors.includes(i)).length), votes = seats.map(i => h.reduce((t, r) => t + r.lengths.filter(x => x.by === i).reduce((a, x) => a + x.votes, 0), 0));
+  const lens = seats.map(i => { const l = h.flatMap(r => r.lengths.filter(x => x.by === i).map(x => x.len)); return l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : 0; });
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  top(wins, 2, "Punchline machine", "Wrote the winning caption {n} times");
+  if (s.options.voting === "all") top(votes, 3, "Crowd favourite", "Collected {n} votes");
+  h.filter(r => r.points === 2).forEach(r => r.authors.forEach(i => out.push({ seat: i, title: "Big finish", detail: "Won a double round", vars: {} })));
+  const written = lens.filter(Boolean), short = Math.min(...written), long = Math.max(...written);
+  if (written.length > 1 && short < long) {
+    lens.forEach((x, i) => { if (x === short) out.push({ seat: i, title: "Short and sweet", detail: "Captions of {n} letters on average", vars: { n: x } }); });
+    lens.forEach((x, i) => { if (x === long) out.push({ seat: i, title: "The novelist", detail: "Captions of {n} letters on average", vars: { n: x } }); });
+  }
+  return out;
 }
 
 const GameEngine = {
@@ -300,7 +387,10 @@ const GameEngine = {
   },
   waitingOn,
   autoplay,
-  onlineOptions: ["targetScore", "answerChars"],
+  onlineOptions: ["targetScore", "answerChars", "voting"],
+  autoNext,
+  awards,
+  used,
   botLevels: ["easy", "medium", "hard"],
   botDecide
 };
