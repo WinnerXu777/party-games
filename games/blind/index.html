@@ -625,6 +625,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 html, body { overflow-x: clip; }
 .sky { position: sticky; top: 62px; z-index: 6; background: var(--bg, #0b1030); }
 @media (max-height: 700px) { .sky { position: relative; top: 0; } }
+@media (max-height: 760px) { .sky svg.scene { max-height: 118px; } }  /* the teammates' packets must be on the screen */
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -1248,12 +1249,12 @@ html, body { overflow-x: clip; }
         ${hudHtml(v)}
         ${skyHtml(v)}
         ${log.length ? `<div class="last-move">${esc(log[log.length - 1])}</div>` : ""}
+        <div class="sky-panel"><h2>Teammates' packets</h2>${matesHtml}</div>
         <div class="sky-panel mine">
           <h2 style="margin-bottom:16px"><pg-face i="${me}"></pg-face>${esc(pname(me))}'s packets <span class="small muted" style="font-family:Nunito">(backs only)</span></h2>
           <div class="packets" role="group" aria-label="Your hidden cards with hint marks">${myHint.map((h, i) => myPacketHtml(h, i, v, fresh[i], selectedSlot === i)).join("")}</div>
           <p class="small muted center" style="margin:10px 0 0;font-size:12px">Dots and numbers show what each card could still be.</p>
         </div>
-        <div class="sky-panel"><h2>Teammates' packets</h2>${matesHtml}</div>
         <div class="sky-panel log-panel">
           <h2>Show log</h2>
           ${log.length ? `<ul class="log-list">${log.slice(-5).reverse().map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No moves yet.</p>`}

@@ -439,6 +439,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/music.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
+<script src="../calculate-24/daily.js"></script>
 <script>
 (() => {
   "use strict";
@@ -597,7 +598,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     for (const ev of events) {
       if (ev.type === "toggled" && !(fx && fx.clicked)) sfx.toggle(ev.litCount);
       if (ev.type === "reset") sfx.reset();
-      if (ev.type === "solved") { sfx.clear(); if (fx) fx.solved = true; }
+      if (ev.type === "solved") { const g = game && game.state; if (g && game.config.seed === PGDaily.seed() && g.level === 5) PGDaily.record(GAME_ID, g.moves + " moves (par " + g.par + ")"); sfx.clear(); if (fx) fx.solved = true; }
     }
   }
 
@@ -655,6 +656,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="practice-grid" id="practice"></div>
       </div>
 
+      <div class="card center">
+        <h2>Daily board</h2>
+        ${PGDaily.row(GAME_ID)}
+        <button type="button" class="full" id="btnDaily">Play today's board</button>
+        ${PGDaily.result(GAME_ID) ? `<button type="button" class="full" id="btnShare" style="margin-top:8px">Save picture</button>` : ""}
+      </div>
+
       <div class="card">
         <h2>Select Mode</h2>
         <div class="diff-grid">
@@ -693,6 +701,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         render();
       } catch (e) { showErr(e.message); }
     };
+    const db = document.getElementById("btnDaily");
+    if (db) db.onclick = () => { if (!hasEngine()) return; game = PartyGames.createLocal(window.GameEngine, { players: 1, names: ["Engineer"], seed: PGDaily.seed(), options: { difficulty: "standard", level: 5 } }); saveLocal(); sfx.toggle(5); render(); };
+    const share = document.getElementById("btnShare");
+    if (share) share.onclick = () => PGDaily.picture(GAME_ID, "Circuit Out");
     const pb = document.getElementById("btnPreview");
     if (pb) pb.onclick = () => loadFixture("playing");
   }
