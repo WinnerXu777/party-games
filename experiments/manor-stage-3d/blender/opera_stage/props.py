@@ -125,19 +125,22 @@ def carpet(coll, H):
 
 
 # ------------------------------------------------------------------ furniture
-def armchair(b, M, cover="brocade_gold"):
+def armchair(b, M, cover="chair_cover"):
     """官帽椅: yoke-back armchair with an embroidered cover over the back."""
     w, d, sh = 0.58, 0.46, 0.50; W = "rosewood"
     for sx in (-1, 1):
         b.add(tube([(sx * w / 2 * 1.03, -d / 2, 0), (sx * w / 2, -d / 2, 0.25), (sx * w / 2, -d / 2, sh), (sx * w / 2 * 1.02, -d / 2 + 0.02, sh + 0.20)], [0.019, 0.018, 0.018, 0.015], 10), W, M); b.add(tube([(sx * w / 2 * 1.03, d / 2, 0), (sx * w / 2, d / 2, sh), (sx * w / 2 * 0.97, d / 2 + 0.02, sh + 0.35), (sx * w / 2 * 0.95, d / 2 + 0.055, sh + 0.64)], [0.019, 0.019, 0.017, 0.015], 10), W, M)
         b.add(tube([(sx * w / 2 * 1.06, -d / 2 - 0.03, sh + 0.20), (sx * w / 2 * 1.05, -0.05, sh + 0.215), (sx * w / 2, d / 2 + 0.012, sh + 0.25)], 0.0165, 10), W, M); b.add(tube([(sx * w / 2, 0.0, sh), (sx * w / 2 * 1.08, 0.01, sh + 0.10), (sx * w / 2 * 1.04, 0.0, sh + 0.21)], 0.011, 8), W, M); b.add(rbox(0.026, d, 0.034, 0.006), W, M, T(sx * w / 2, 0, 0.14))
     b.add(tube([(-0.35, d / 2 + 0.05, sh + 0.635), (-0.22, d / 2 + 0.058, sh + 0.645), (-0.10, d / 2 + 0.055, sh + 0.675), (0.10, d / 2 + 0.055, sh + 0.675), (0.22, d / 2 + 0.058, sh + 0.645), (0.35, d / 2 + 0.05, sh + 0.635)], [0.014, 0.018, 0.024, 0.024, 0.018, 0.014], 10), W, M)
-    b.add(rbox(w + 0.03, d + 0.03, 0.035, 0.010, 2, "x"), W, M, T(0, 0, sh)); b.add(rbox(w - 0.08, d - 0.08, 0.012, 0.005), "string", M, T(0, 0, sh + 0.016)); b.add(rbox(w, 0.026, 0.045, 0.006), W, M, T(0, -d / 2, 0.09)); b.add(rbox(w, 0.026, 0.034, 0.006), W, M, T(0, d / 2, 0.18)); [b.add(rbox(w - 0.03, 0.018, 0.05, 0.006), W, M, T(0, s_ * d / 2, sh - 0.045)) for s_ in (-1, 1)]
+    b.add(rbox(w + 0.03, d + 0.03, 0.035, 0.010, 2, "x"), W, M, T(0, 0, sh)); b.add(rbox(w - 0.08, d - 0.08, 0.012, 0.005), "elm", M, T(0, 0, sh + 0.016)); b.add(rbox(w, 0.026, 0.045, 0.006), W, M, T(0, -d / 2, 0.09)); b.add(rbox(w, 0.026, 0.034, 0.006), W, M, T(0, d / 2, 0.18)); [b.add(rbox(w - 0.03, 0.018, 0.05, 0.006), W, M, T(0, s_ * d / 2, sh - 0.045)) for s_ in (-1, 1)]
     sp = sheet(lambda U, V: ((U - 0.5) * 0.15, d / 2 + 0.02 + 0.03 * V + 0.022 * np.sin(V * 2 * PI), sh + 0.02 + V * 0.63), 4, 16); b.add(sp, W, M)
     if cover:                                                       # cloth over the crest, down the back rest, across the seat and down the front
         path = np.array([(d / 2 + 0.115, sh + 0.10), (d / 2 + 0.10, sh + 0.45), (d / 2 + 0.085, sh + 0.66), (d / 2 + 0.055, sh + 0.705), (d / 2 + 0.018, sh + 0.66), (d / 2 - 0.012, sh + 0.40), (d / 2 - 0.022, sh + 0.10), (d / 2 - 0.06, sh + 0.032), (0.0, sh + 0.029), (-d / 2 - 0.005, sh + 0.029), (-d / 2 - 0.026, sh + 0.0), (-d / 2 - 0.032, sh - 0.20), (-d / 2 - 0.036, sh - 0.40)]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]; L = s[-1]
-        def f(U, V): q = V * L; w_ = 0.42; return (U - 0.5) * w_, np.interp(q, s, path[:, 0]) - 0.004 * np.sin(U * 9 + V * 7) * np.clip((V - 0.75) * 6, 0, 1), np.interp(q, s, path[:, 1]) + 0.0
-        g = sheet(f, 20, 110); g.uv = g.uv * np.array([0.42, L]) / 0.6; b.add(g, cover, M); [b.add(sheet(f, 2, 110, u_), "silk_gold", M, T(0, -0.001, 0.0012)) for u_ in ((0.0, 0.05), (0.95, 1.0))]; U = np.linspace(0, 1, 20); [fringe(b, (np.stack(f(U, np.full(20, v_)), 1)) @ M[:3, :3].T + M[:3, 3], 0.05) for v_ in (0.0, 1.0)]
+        cy, cz = CubicSpline(s, path[:, 0]), CubicSpline(s, path[:, 1])
+        def f(U, V):                                                # soft drape: rounded turns, slack across the back rest, loose folds at the hems
+            q = V * L; lin = np.interp(q, s, path[:, 0]), np.interp(q, s, path[:, 1]); y = 0.55 * lin[0] + 0.45 * np.clip(cy(q), lin[0] - 0.02, lin[0] + 0.02); z = 0.55 * lin[1] + 0.45 * np.clip(cz(q), lin[1] - 0.02, lin[1] + 0.02); hang = np.clip((V - 0.80) * 6, 0, 1); rest = np.exp(-((V - 0.50) / 0.10) ** 2)
+            return (U - 0.5) * (0.435 + 0.006 * np.sin(V * 31)), y - (0.007 * np.sin(U * 13 + 0.6) + 0.004 * np.sin(U * 27 + 2)) * hang - (0.006 * np.sin(U * 5.5 + V * 26) + 0.003 * np.sin(U * 17 - V * 40)) * rest - 0.010 * hang, z + 0.003 * np.sin(U * 8 + V * 60) * np.exp(-((V - 0.72) / 0.05) ** 2) + 0.003
+        g = sheet(f, 48, 220); g.uv = np.stack([g.uv[:, 0], 1 - g.uv[:, 1]], 1); b.add(g, cover, M); U = np.linspace(0, 1, 20); [fringe(b, (np.stack(f(U, np.full(20, v_)), 1)) @ M[:3, :3].T + M[:3, 3], 0.05) for v_ in (0.0, 1.0)]
 
 def judge_table(coll, H):
     """一桌二椅: the table and two chairs of the opera stage, with an official's desk set."""
@@ -150,7 +153,10 @@ def judge_table(coll, H):
     b.add(rbox(w + 0.03, d + 0.03, 0.006, 0.002), "brocade_red", M, T(0, 0, h + 0.003)); D = M @ T(0, 0, h + 0.006)
     b.add(rbox(0.15, 0.055, 0.035, 0.006, 2), "rosewood", D, T(0.10, -0.16, 0.0175), Rz(0.2)); b.add(revolve([(0, 0), (0.052, 0), (0.055, 0.01), (0.050, 0.06), (0.054, 0.12), (0.047, 0.12), (0.044, 0.02), (0, 0.018)], 24), "bluewhite", D, T(0.52, 0.02, 0))
     for k in range(5): a = k * 1.3; top = np.array([0.03 * math.cos(a), 0.03 * math.sin(a), 0.25 + 0.02 * (k % 3)]); b.add(tube([(0.012 * math.cos(a), 0.012 * math.sin(a), 0.02), top], 0.0045, 6), "bamboo", D, T(0.52, 0.02, 0)); b.add(tube([top, top * np.array([1.1, 1.1, 1]) + np.array([0, 0, 0.022]), top * np.array([1.15, 1.15, 1]) + np.array([0, 0, 0.045])], [0.005, 0.0065, 0.001], 8), "robe_black", D, T(0.52, 0.02, 0))
-    b.add(rbox(0.19, 0.19, 0.13, 0.018, 2), "silk_gold", D, T(-0.05, 0.12, 0.065)); b.add(join([ball(0.05, 0.03, 0.035).at(T(sx * 0.05, 0, 0.015), Ry(sx * 0.4)) for sx in (-1, 1)] + [ball(0.03)]), "silk_gold", D, T(-0.05, 0.12, 0.145)); b.add(rbox(0.20, 0.13, 0.022, 0.006, 2), "robe_black", D, T(0.30, -0.08, 0.011)); b.add(rbox(0.36, 0.24, 0.003, 0.001), "cream", D, T(-0.16, -0.17, 0.002), Rz(-0.08))
+    Q = D @ T(-0.05, 0.12, 0) @ Rz(0.25); K = Q @ T(0, 0, 0.168); b.add(revolve([(0, 0), (0.126, 0), (0.134, 0.010), (0.133, 0.105), (0.122, 0.120), (0.070, 0.136), (0.030, 0.158), (0.022, 0.170), (0, 0.172)], 4), "brocade_gold", Q, Rz(PI / 4))      # seal box wrapped in brocade, tied on top
+    for sx in (-1, 1):
+        t = np.linspace(0, 1, 22); b.add(tube(np.stack([sx * 0.062 * np.sin(PI * t) ** 0.8, 0.020 * np.sin(2 * PI * t), 0.006 + 0.026 * np.sin(PI * t) + 0.004 * np.cos(2 * PI * t)], 1), 0.0095, 8, squash=0.45), "brocade_gold", K); b.add(tube([(0, 0, 0), (sx * 0.03, -0.03, 0.004), (sx * 0.062, -0.062, -0.022), (sx * 0.075, -0.080, -0.050)], [0.008, 0.012, 0.013, 0.010], 8, squash=0.3), "brocade_gold", K)
+    b.add(ball(0.019), "brocade_gold", K, T(0, 0, 0.004)); b.add(rbox(0.20, 0.13, 0.022, 0.006, 2), "robe_black", D, T(0.30, -0.08, 0.011)); b.add(rbox(0.36, 0.24, 0.003, 0.001), "cream", D, T(-0.16, -0.17, 0.002), Rz(-0.08))
     for sx in (-1, 1):                                              # brass candlesticks
         C = D @ T(sx * 0.70, 0.10, 0); b.add(revolve([(0, 0), (0.060, 0), (0.062, 0.008), (0.030, 0.022), (0.014, 0.045), (0.022, 0.065), (0.012, 0.085), (0.012, 0.15), (0.020, 0.165), (0.045, 0.175), (0.046, 0.181), (0.010, 0.180)], 24), "brass", C); b.add(revolve([(0.014, 0.18), (0.014, 0.30), (0.011, 0.305), (0, 0.300)], 14), "candle", C); b.add(revolve([(0, 0.308), (0.006, 0.318), (0.0055, 0.330), (0, 0.352)], 10), "flame", C); LAMPS.append((sx * 0.70, 8.85, H + h + 0.34, 0.3, "candle"))
     armchair(b, T(-1.38, 8.95, H) @ Rz(-0.22)); armchair(b, T(1.38, 8.95, H) @ Rz(0.22)); b.build(coll)

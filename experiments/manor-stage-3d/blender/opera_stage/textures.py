@@ -218,6 +218,19 @@ def door_curtain(name, base="#7c1512", w=1024, h=1800):
     a.d.rectangle([12, 12, w - 13, h - 13], outline=rgb(a.GOLD), width=12); a.g.rectangle([12, 12, w - 13, h - 13], outline=255, width=12)
     return a.save(name)
 
+def chair_cover(w=900, h=4200):
+    """Embroidered chair cover (椅披): runs up the back, over the crest rail, down the back rest, across the seat and down the front."""
+    a = Art(w, h, "#8a1511"); m = w / 2; a.rect(0, 0, 62, h, "#1d3f7a"); a.rect(w - 62, 0, w, h, "#1d3f7a")
+    for x in (62, w - 72): a.rect(x, 0, x + 10, h, a.GOLD, True)
+    for k in range(56): y = h * (k + 0.5) / 56; [a.disc(x, y, 13) for x in (31, w - 31)]
+    for y0, y1 in ((0.285, 0.345), (0.612, 0.652)):
+        a.rect(72, h * y0, w - 72, h * y1, "#1d3f7a"); vine(a, 100, w - 100, h * (y0 + y1) / 2, h * (y1 - y0) * 0.22, 6, 7); [a.rect(72, h * y, w - 72, h * y + 9, a.GOLD, True) for y in (y0, y1)]
+    for y, q in ((0.475, 0.36), (0.150, 0.30), (0.888, 0.27)): a.ring(m, h * y, w * (q + 0.035), 11); a.ring(m, h * y, w * (q + 0.010), 5); flower(a, m, h * y, w * (q - 0.02), ("#e8c46a", "#b8322a", "#24508e"), petals=(18, 13, 9), lw=4)
+    for sx in (-1, 1): [cloud(a, m + sx * w * 0.25, h * y, 58, flip=sx) for y in (0.372, 0.583, 0.690, 0.755, 0.825, 0.235, 0.070)]
+    for q, sg in ((0.955, 1), (0.045, -1)):
+        for k, c in enumerate(("#24508e", "#2c7a63", "#e9dcc0", "#d9a441")): y = h * (q + sg * 0.011 * k); e = h if sg > 0 else 0; a.poly([(x, y + h * 0.006 * math.sin(x / w * 10 * math.pi)) for x in range(0, w + 1, 8)] + [(w, e), (0, e)], c, c == "#d9a441")
+    return a.save("chair_cover.png")
+
 def door_sign(s, name, w=900, h=360):
     a = Art(w, h, "#15110e"); a.text(w * 0.29, h * 0.5, s[0], h * 0.76); a.text(w * 0.71, h * 0.5, s[1], h * 0.76); return a.save(name)
 
@@ -251,52 +264,61 @@ def drum_face(n=1024):
 def landscape(w=4600, h=2900):
     """Blue-green landscape on gold silk (青绿山水) for the stage screen."""
     r = np.random.default_rng(42); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); f1 = fbm(h, w, 2.8, 1); f2 = fbm(h, w, 1.5, 2)
-    top, bot = rgbf("#b98f4c"), rgbf("#d8b878"); t = (yy / h)[..., None]; img = (top * (1 - t) + bot * t) * (0.86 + 0.2 * f1[..., None]) * (0.95 + 0.1 * f2[..., None])
-    img *= 1 - 0.05 * ((np.floor(xx / 300) + np.floor(yy / 300)) % 2)[..., None]                    # squares of gold leaf
-    seam = np.minimum(np.minimum(xx % 300, 300 - xx % 300), np.minimum(yy % 300, 300 - yy % 300)); img *= (1 - 0.18 * np.exp(-(seam / 3.0) ** 2))[..., None]
+    top, bot = rgbf("#b98f4c"), rgbf("#d8b878"); t = (yy / h)[..., None]; img = ((top * (1 - t) + bot * t) * (0.86 + 0.2 * f1[..., None]) * (0.95 + 0.1 * f2[..., None])).astype(np.float32)
+    img *= 1 - 0.04 * ((np.floor(xx / 300) + np.floor(yy / 300)) % 2)[..., None]                    # squares of gold leaf
+    seam = np.minimum(np.minimum(xx % 300, 300 - xx % 300), np.minimum(yy % 300, 300 - yy % 300)); img *= (1 - 0.14 * np.exp(-(seam / 3.0) ** 2))[..., None]
     d2 = np.hypot(xx - w * 0.735, yy - h * 0.20); sun = ss(d2, h * 0.082, h * 0.079)[..., None]; img = img * (1 - sun) + sun * rgbf("#a93a22") * (0.88 + 0.2 * f1[..., None])
-    grain = fbm(h, w, 1.6, 6, 1.0, 0.30); xs = np.arange(w, dtype=np.float32)
-    def mountain(x0, base, H, W, hue, mist, seed):
-        """One peak: jagged silhouette, axe-cut strokes down its flanks, mineral colour fading to ochre, then mist."""
-        rr = np.random.default_rng(seed); u = (xs - x0) / W; env = np.zeros(w, np.float32)
-        for k in range(5):
-            c = rr.uniform(-0.55, 0.55) if k else 0.0; a = 1.0 if k == 0 else rr.uniform(0.35, 0.8); s = rr.uniform(0.16, 0.34) if k else 0.30
-            env = np.maximum(env, a * np.exp(-np.abs((u - c) / s) ** 1.45))
-        n1 = np.interp(xs, np.linspace(0, w, w // 26), rr.standard_normal(w // 26)); n2 = np.interp(xs, np.linspace(0, w, w // 7), rr.standard_normal(w // 7)); n3 = np.interp(xs, np.linspace(0, w, w // 90), rr.standard_normal(w // 90))
-        prof = base - H * (env * (1 + 0.05 * n3) + 0.016 * n1 * (env > 0.02) + 0.005 * n2); x_lo, x_hi = int(max(0, x0 - 1.3 * W)), int(min(w, x0 + 1.3 * W))
-        if x_hi - x_lo < 8: return
-        y_lo = int(max(0, prof[x_lo:x_hi].min() - 4)); y_hi = int(min(h, base + H * 0.12)); sl = np.s_[y_lo:y_hi, x_lo:x_hi]
-        Y = yy[sl]; P = prof[None, x_lo:x_hi]; dep = np.clip((Y - P) / H, 0, 2); inside = ss(Y - P, -1.5, 1.5) * np.clip(env[None, x_lo:x_hi] * 14, 0, 1)
-        slope = np.gradient(prof)[None, x_lo:x_hi]; g = grain[sl]; g2 = f2[sl]
-        ridged = np.abs(np.sin((xx[sl] - x0) * 0.030 + 7 * g + dep * 9 * np.sign(xx[sl] - x0 + 1e-3))) ; stroke = ss(ridged, 0.0, 0.42)
-        shade = 0.60 + 0.40 * stroke - 0.22 * ss(slope, -0.6, 1.6) + 0.10 * g2
-        c1 = rgbf("#225f80") if hue < 0.38 else rgbf("#3a7f66") if hue < 0.8 else rgbf("#55644a"); c2 = rgbf("#9c6a35")
-        k = ss(dep, 0.22, 0.72)[..., None]; col = (c1 * (1 - k) + c2 * k) * shade[..., None]
-        ink = (np.exp(-np.clip(Y - P, 0, None) / 5.0) * 0.8 + (1 - stroke) * 0.20 * (1 - k[..., 0]))[..., None]; col = col * (1 - ink) + rgbf("#1c201d") * ink
-        gold = np.exp(-((Y - P - 11) / 3.0) ** 2)[..., None] * 0.75; col = col * (1 - gold) + rgbf("#d8a94e") * gold
-        al = (inside * (1 - ss(dep, 0.62, 1.02)) * mist)[..., None]; img[sl] = img[sl] * (1 - al) + col * al
-    order = []
-    for row, (base, H, n, mist) in enumerate(((0.50, 0.17, 15, 0.42), (0.62, 0.30, 12, 0.72), (0.76, 0.42, 9, 0.93), (0.93, 0.30, 9, 1.0))):
-        for i in range(n):
-            x = (i + r.uniform(0.1, 0.9)) / n; edge = 0.55 + 0.9 * abs(x - 0.44) ** 0.8 if row >= 1 else 1.0
-            order.append((row, x * w, (base + r.uniform(-0.03, 0.03)) * h, H * h * r.uniform(0.55, 1.1) * edge, w / n * r.uniform(0.9, 1.6), r.random(), mist))
-    for i, (row, x, b, H, W, hue, mist) in enumerate(order):
-        mountain(x, b, H, W, hue, mist, 100 + i)
-        if i + 1 == len(order) or order[i + 1][0] != row:                                             # band of mist behind each range
-            m = np.exp(-((yy - (b / h + 0.015) * h) / (h * 0.045)) ** 2) * (0.30 + 0.5 * fbm(h, w, 2.6, 70 + row, 0.5, 2.2)); m = m[..., None]; img = img * (1 - m) + rgbf("#dcc490") * m
+    fibre = fbm(h, w, 1.5, 6, 0.16, 1.0); wash = fbm(h, w, 2.4, 7); xs = np.arange(w, dtype=np.float32); ink_c, moss_c, ochre = rgbf("#1d211d"), rgbf("#1f3527"), rgbf("#a9763c")
+    def fold(x, y, W, H, col, alpha, rr):
+        """One rounded rock fold: inked brow, mineral colour washing down to ochre, dry-brush strokes that follow the fall of the rock."""
+        wl, wr = W * rr.uniform(0.75, 1.25), W * rr.uniform(0.75, 1.25); x0, x1 = int(max(0, x - wl * 1.15)), int(min(w, x + wr * 1.15))
+        if x1 - x0 < 8: return
+        q = xs[x0:x1] - x; u = np.where(q < 0, -q / wl, q / wr); m = max(4, (x1 - x0) // 24); jag = np.interp(np.arange(x1 - x0), np.linspace(0, x1 - x0, m), rr.standard_normal(m)); m = max(6, (x1 - x0) // 7); fine = np.interp(np.arange(x1 - x0), np.linspace(0, x1 - x0, m), rr.standard_normal(m))
+        O = y + H * u ** rr.uniform(1.35, 1.9) + H * (0.022 * jag + 0.007 * fine) * (0.3 + u); y0, y1 = int(max(0, O.min() - 3)), int(min(h, y + H * 1.12))
+        if y1 - y0 < 8: return
+        sl = np.s_[y0:y1, x0:x1]; D = yy[sl] - O[None]; dep = np.clip(D / H, 0, 2); fb = fibre[sl]; ws = wash[sl]; side = np.clip(q / np.where(q < 0, wl, wr), -1, 1)[None]
+        k = ss(dep + 0.35 * (ws - 0.5), 0.06, 0.62)[..., None]; c = col * (1 - k) + ochre * k; c = c * (0.98 - 0.20 * side + 0.22 * (ws - 0.5))[..., None]
+        dry = ss(fb + 0.30 * np.exp(-dep / 0.16), 0.56, 0.74) * (1 - ss(dep, 0.45, 0.85)) * 0.55; brow = np.exp(-np.clip(D, 0, None) / (3.0 + 3.5 * np.clip(jag[None] + 1, 0, 2))) * 0.85; ink = np.maximum(dry, brow)[..., None]; c = c * (1 - ink) + ink_c * ink
+        gl = (np.exp(-((D - 13) / 3.2) ** 2) * 0.55 * (alpha > 0.8))[..., None]; c = c * (1 - gl) + rgbf("#d8a94e") * gl
+        a = (ss(D, -1.5, 1.5) * (1 - ss(dep + 0.25 * (ws - 0.5), 0.62, 1.0)) * (1 - ss((yy[sl] - y) / H + 0.3 * (ws - 0.5), 0.70, 1.02)) * alpha)[..., None]; img[sl] = img[sl] * (1 - a) + c * a
+        if alpha > 0.6:                                                                             # moss dots along the brow
+            for _ in range(int(6 + W / 22)):
+                i = int(rr.integers(0, x1 - x0)); cx = x0 + i; R = rr.uniform(3.5, 8.5); cy = O[i] + rr.uniform(-R, R * 1.5); a0, b0 = int(cy - 2 * R), int(cx - 2 * R)
+                if u[i] > 0.85 or a0 < 0 or b0 < 0 or cy + 2 * R >= h or cx + 2 * R >= w: continue
+                s_ = np.s_[a0:int(cy + 2 * R), b0:int(cx + 2 * R)]; dd = np.hypot((xx[s_] - cx) * 0.8, yy[s_] - cy); al = ss(dd, R, R * 0.6)[..., None] * 0.85; img[s_] = img[s_] * (1 - al) + moss_c * al
+    def mountain(x, base, H, W, hue, alpha, n, seed):
+        """A massif heaped up from overlapping folds, tall and narrow at the summit, broad at the foot."""
+        rr = np.random.default_rng(seed); az, ma = rgbf("#1f5c86"), rgbf("#2f7d66"); L = []
+        for j in range(n):
+            t = (j + rr.uniform(0, 0.8)) / n if j else 0.0; off = np.clip(rr.normal(0, 0.10 + 0.52 * t), -0.12 - 0.85 * t, 0.12 + 0.85 * t); L.append((base - H * (1 - t) ** 0.92, x + off * W, W * (0.17 + 0.24 * t) * rr.uniform(0.75, 1.25), H * rr.uniform(0.34, 0.56) * (1.15 - 0.45 * t), rr.random()))
+        for y, px, W_, H_, q in sorted(L): cm = np.clip(hue + (q - 0.5) * 0.5, 0, 1); fold(px, y, W_, H_, az * (1 - cm) + ma * cm, alpha, rr)
+    i = 0
+    for row, (base, H, n, alpha, folds) in enumerate(((0.52, 0.15, 13, 0.34, 6), (0.64, 0.27, 9, 0.66, 11), (0.80, 0.40, 7, 0.94, 18), (0.965, 0.26, 7, 1.0, 14))):
+        if row == 3:                                                                                # river ripples, behind the near rocks
+            im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA")
+            for y in np.linspace(0.88, 0.985, 12) * h:
+                for _ in range(26): x = r.uniform(0, w); L = r.uniform(60, 260); d.line([(x + L * q / 12, y + 5 * math.sin(q * 1.3 + x)) for q in range(13)], fill=(40, 58, 58, 80), width=3)
+            img = np.asarray(im, np.float32) / 255
+        for k in range(n):
+            x = (k + r.uniform(0.15, 0.85)) / n; lift = 0.50 + 0.95 * abs(x - 0.47) ** 0.75 if row else 1.0; mountain(x * w, (base + r.uniform(-0.02, 0.02)) * h, H * h * r.uniform(0.75, 1.12) * lift, w / n * r.uniform(0.55, 0.85), r.random(), alpha, folds, 100 + i); i += 1
+        m = np.exp(-((yy - (base + 0.01) * h) / (h * 0.050)) ** 2) * (0.25 + 0.65 * fbm(h, w, 2.6, 70 + row, 1.0, 3.0)) * (0.95 if row < 3 else 0.5); m = m[..., None]; img = img * (1 - m) + rgbf("#dcc490") * m      # a band of mist in front of each range
     im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA")
-    for y in np.linspace(0.90, 0.985, 11) * h:                                                        # river ripples
-        for _ in range(26):
-            x = r.uniform(0, w); L = r.uniform(60, 260); d.line([(x + L * q / 12, y + 5 * math.sin(q * 1.3 + x)) for q in range(13)], fill=(40, 58, 58, 90), width=4)
     def tree(x, y, s, seed):
-        q = np.random.default_rng(seed); lean = q.uniform(-0.25, 0.25); P = [(x + lean * s * t + 0.05 * s * math.sin(t * 5 + seed), y - s * t) for t in np.linspace(0, 1, 9)]
-        d.line(P, fill=(46, 32, 22, 255), width=max(3, int(s * 0.045)), joint="curve")
-        for k in range(9):
-            t = 0.35 + 0.65 * k / 8; bx, by = P[min(8, int(t * 8))]; L = s * (0.55 - 0.32 * t) * (1 if k % 2 else -1); ex, ey = bx + L, by - s * 0.03 + abs(L) * 0.12
-            d.line([(bx, by), (ex, ey)], fill=(46, 32, 22, 255), width=max(2, int(s * 0.022)))
-            for j in range(16):
-                a_ = j / 15 * math.pi; cx = (bx + 2 * ex) / 3 + q.normal(0, s * 0.02); R = s * 0.12
-                d.line([(cx, ey), (cx + R * 1.5 * math.cos(a_), ey - R * 0.8 * math.sin(a_))], fill=(28, 66 + int(q.integers(0, 26)), 48, 235), width=max(2, int(s * 0.012)))
+        """Old pine: leaning scaly trunk, drooping boughs, needles in flat clouds built from small fans."""
+        q = np.random.default_rng(seed); lean = q.uniform(0.10, 0.30) * (1 if seed % 2 else -1); T_ = np.linspace(0, 1, 40); X = x + s * (lean * T_ + 0.055 * np.sin(T_ * 6.0 + seed) * T_ ** 0.5); Y = y - s * T_; R = s * (0.030 * (1 - T_) ** 0.8 + 0.006)
+        def limb(P, R0, R1):
+            for (a, b), rad in zip(P, np.linspace(R0, R1, len(P))): d.ellipse([a - rad, b - rad, a + rad, b + rad], fill=(52, 36, 25, 255))
+        def pad(cx, cy, W):
+            for lay, tone in ((0, 0), (1, 26)):                                                       # dark underside, lighter top
+                for _ in range(int(26 + W * 0.30)):
+                    a = q.uniform(-1, 1); fx = cx + a * W; fy = cy - (W * 0.20 * math.sqrt(1 - a * a) * q.uniform(0, 1)) - lay * W * 0.05; L = s * 0.030 * q.uniform(0.8, 1.25); g = int(q.integers(0, 22)) + tone
+                    for e in np.linspace(0.12, math.pi - 0.12, 9): d.line([(fx, fy), (fx + L * 1.25 * math.cos(e), fy - L * math.sin(e))], fill=(24 + g // 2, 58 + g, 44 + g // 2, 235), width=max(2, int(s * 0.0035)))
+        for i_ in range(39): P = list(zip(np.linspace(X[i_], X[i_ + 1], 8), np.linspace(Y[i_], Y[i_ + 1], 8))); limb(P, R[i_], R[i_ + 1])
+        for _ in range(int(s * 0.10)): j = int(q.integers(0, 30)); a = q.uniform(-0.7, 0.7) * R[j]; e = R[j] * 0.35; d.arc([X[j] + a - e, Y[j] - e, X[j] + a + e, Y[j] + e], 20, 200, fill=(120, 88, 58, 200), width=max(1, int(s * 0.003)))
+        for k in range(8):
+            j = int(14 + 25 * k / 7); sd = 1 if (k + seed) % 2 else -1; L = s * (0.40 - 0.27 * (k / 7)) * q.uniform(0.85, 1.15); u = np.linspace(0, 1, 40); bx = X[j] + sd * L * u; by = Y[j] - s * 0.05 * np.sin(u * 2.6) + s * 0.035 * u ** 2; limb(list(zip(bx, by)), R[j] * 0.55, s * 0.003)
+            pad(bx[-1], by[-1], L * 0.52); pad(bx[20], by[20] - s * 0.015, L * 0.34)
+        pad(X[-1], Y[-1], s * 0.13)
     for i, (x, y, s) in enumerate(((0.05, 0.93, 760), (0.115, 0.95, 560), (0.94, 0.94, 680), (0.875, 0.955, 430), (0.36, 0.90, 260), (0.40, 0.905, 200), (0.63, 0.90, 240), (0.67, 0.905, 180))): tree(x * w, y * h, s, i)
     px, py, u = w * 0.225, h * 0.865, 34                                                              # riverside pavilion
     d.polygon([(px - 5 * u, py - 5 * u), (px - 4 * u, py - 5.5 * u), (px, py - 8 * u), (px + 4 * u, py - 5.5 * u), (px + 5 * u, py - 5 * u), (px + 3.6 * u, py - 4.7 * u), (px - 3.6 * u, py - 4.7 * u)], fill=(44, 46, 46, 255))

@@ -190,7 +190,7 @@ def plaster(name="plaster"):
     return n.finish(n.principled(color=col, rough=0.88, normal=n.bump(h, 0.005)))
 
 
-def silk_art(name, path, rough=0.52, sheen=0.35, weave=1.0, sx=1.0, sy=1.0, trans=0.0, val=1.0):
+def silk_art(name, path, rough=0.52, sheen=0.14, weave=1.0, sx=1.0, sy=1.0, trans=0.0, val=1.0):
     """Woven or embroidered cloth from artwork whose alpha is the gold thread."""
     n = Nodes(name); u = n.uv(sx, sy); c, g = n.image(path, u); P = n.pc(); fold = n.noise(P, 3.0, 4.0); th = n.math("SINE", n.mul(n.sep(n.uv())[1], 5200.0))
     c = n.value(c, n.mul(n.rng(fold, 0.25, 0.75, 0.78, 1.12), val)); c = n.mix(c, "#c98f35", n.mul(g, 0.55)); h = n.add(n.mul(g, 0.8), n.mul(n.noise(P, 700.0, 1.0), 0.18 * weave))
@@ -281,7 +281,7 @@ def make_all(art):
     paint("paint_a", "#1d5f55", alt="#1c4586"); paint("paint_b", "#1c4586", alt="#1d5f55"); paint("paint_red", "#8a2216", edge="#d3a044"); paint("paint_green", "#1f5b48", edge="#d3a044", gold_edge=True); plaster()
     cloth("velvet_red", "#7a0c0a", "#350403", 0.8, 1.0, "#c2402c"); cloth("silk_gold", "#b27c2a", "#6a4312", 0.42, 0.6, "#f0c878", 0.12); cloth("tassel_red", "#a5140c", "#5c0805", 0.6, 0.8); cloth("tassel_gold", "#c08a34", "#7a5118", 0.45, 0.6); cloth("rope", "#8a7048", "#4d3b22", 0.85, 0.2)
     for k, (a, b) in dict(red=("#8f1a14", "#4a0906"), blue=("#23467f", "#0f2247"), green=("#2a6b4e", "#113526"), purple=("#573069", "#29133a"), white=("#cfc4ad", "#8c806a"), black=("#1d1b22", "#0b0a0e")).items(): cloth("robe_" + k, a, b, 0.48, 0.5)
-    silk_art("brocade_red", art["brocade_red"]); silk_art("brocade_gold", art["brocade_gold"]); silk_art("brocade_blue", art["brocade_blue"]); silk_art("skirt", art["skirt"]); silk_art("door_cloth_l", art["door_l"]); silk_art("door_cloth_r", art["door_r"]); silk_art("rug", art["rug"], 0.92, 0.6, 3.0)
+    silk_art("brocade_red", art["brocade_red"]); silk_art("brocade_gold", art["brocade_gold"]); silk_art("brocade_blue", art["brocade_blue"]); silk_art("skirt", art["skirt"]); silk_art("chair_cover", art["chair"]); silk_art("door_cloth_l", art["door_l"]); silk_art("door_cloth_r", art["door_r"]); silk_art("rug", art["rug"], 0.92, 0.22, 3.0)
     glaze("celadon", "#a9bfa6", "#7f9d86"); glaze("bluewhite", "#f2f4f2", "#dfe6e6", art["porcelain"]); glaze("cream", "#e6ddc8", "#cdbf9f"); simple("tea", "#5a2c0c", 0.05); simple("seeds", "#6e4a2a", 0.6); simple("candle", "#e8d9b8", 0.5, sss=0.4, sss_r=(0.02, 0.01, 0.005), sss_s=1.0)
     painted("beam_art", art["beam"]); painted("coffer", art["coffer"]); painted("plaque", art["plaque"], 0.24, 0.6, dirt=0.15, leaf=0.35); painted("couplet_l", art["couplet_l"], 0.24, 0.6, dirt=0.15, leaf=0.35); painted("couplet_r", art["couplet_r"], 0.24, 0.6, dirt=0.15, leaf=0.35); painted("sign_l", art["sign_l"], 0.26, 0.5, dirt=0.15, leaf=0.35); painted("sign_r", art["sign_r"], 0.26, 0.5, dirt=0.15, leaf=0.35)
     painted("landscape", art["landscape"], 0.50, 0.05, False, dirt=0.15); painted("drum_skin", art["drum"], 0.55, 0.05, False, dirt=0.2)

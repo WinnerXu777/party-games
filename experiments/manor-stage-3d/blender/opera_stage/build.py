@@ -35,7 +35,7 @@ def artwork(folder):
     jobs = dict(beam=("beam_painting.png", X.beam_painting), coffer=("coffer.png", X.coffer), plaque=("plaque.png", X.plaque), couplet_r=("couplet_r.png", lambda: X.couplet("戏台小天地", "couplet_r.png")), couplet_l=("couplet_l.png", lambda: X.couplet("天地大戏台", "couplet_l.png")),
         brocade_red=("brocade_red.png", lambda: X.brocade("brocade_red.png", "#8a1610", "#4a0806")), brocade_gold=("brocade_gold.png", lambda: X.brocade("brocade_gold.png", "#b98a3c", "#6b4614")), brocade_blue=("brocade_blue.png", lambda: X.brocade("brocade_blue.png", "#1f3f78", "#0f2247")),
         skirt=("skirt.png", X.table_skirt), rug=("rug.png", X.rug), door_l=("door_l.png", lambda: X.door_curtain("door_l.png", "#1f3f78")), door_r=("door_r.png", lambda: X.door_curtain("door_r.png", "#1f3f78")), sign_l=("sign_l.png", lambda: X.door_sign("出将", "sign_l.png")), sign_r=("sign_r.png", lambda: X.door_sign("入相", "sign_r.png")),
-        lantern=("lantern_skin.png", X.lantern_skin), drum=("drum_face.png", X.drum_face), landscape=("landscape.png", X.landscape), moon=("moon.png", X.moon), porcelain=("porcelain.png", X.porcelain))
+        lantern=("lantern_skin.png", X.lantern_skin), drum=("drum_face.png", X.drum_face), landscape=("landscape.png", X.landscape), chair=("chair_cover.png", X.chair_cover), moon=("moon.png", X.moon), porcelain=("porcelain.png", X.porcelain))
     return {k: (os.path.join(folder, f) if os.path.exists(os.path.join(folder, f)) else make()) for k, (f, make) in jobs.items()}
 
 
