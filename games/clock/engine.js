@@ -6,20 +6,27 @@
 const clone = o => JSON.parse(JSON.stringify(o));
 const rnd = rng => (rng || Math.random)();
 const BULLSEYE_MS = 100, MAX_ELAPSED = 120000;
+/* Each round after the first bends the rule, in this order. blind: hidden from the start. backwards: counts down to zero. double: the dial runs twice
+   as fast, and the dial's time is what counts. split: mark a first time on the way, then stop at the target; both misses add up. */
+const TWISTS = ["", "blind", "backwards", "double", "split"];
+const twistFor = s => (s.options.twists ? TWISTS[(s.round - 1) % TWISTS.length] : "");
+const splitMs = s => Math.round(s.targetMs * 0.4 / 250) * 250;
+const missMs = (s, i) => Math.abs(s.attempts[i] - s.targetMs) + (twistFor(s) === "split" ? Math.abs((s.firsts[i] || 0) - splitMs(s)) : 0);
 
 function pickTarget(o, rng) { const step = 250, lo = Math.ceil(o.minTargetMs / step), hi = Math.floor(o.maxTargetMs / step); return (lo + Math.floor(rnd(rng) * (hi - lo + 1))) * step; }
 function newGame(config, rng) {
-  const n = Math.max(2, Math.min(12, config.players | 0 || 2)), c = Object.assign({ targetScore: 5, fadeAfterMs: 2000, minTargetMs: 4000, maxTargetMs: 12000 }, config.options);
+  const n = Math.max(2, Math.min(12, config.players | 0 || 2)), c = Object.assign({ targetScore: 5, fadeAfterMs: 2000, minTargetMs: 4000, maxTargetMs: 12000, twists: true }, config.options);
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
   const o = { targetScore: Math.max(1, Math.min(15, +c.targetScore | 0 || 5)), fadeAfterMs: Math.max(0, Math.min(6000, +c.fadeAfterMs | 0)), minTargetMs: Math.max(2000, +c.minTargetMs | 0 || 4000), maxTargetMs: Math.min(30000, +c.maxTargetMs | 0 || 12000) };
+  o.twists = c.twists !== false && c.twists !== "false";
   if (o.maxTargetMs < o.minTargetMs) o.maxTargetMs = o.minTargetMs;
-  return { n, names, options: o, round: 1, phase: "ready", turn: 0, targetMs: pickTarget(o, rng), attempts: Array(n).fill(null), scores: Array(n).fill(0), roundWinners: [], bullseye: false, bestDelta: null, winner: null };
+  return { n, names, options: o, round: 1, phase: "ready", turn: 0, targetMs: pickTarget(o, rng), attempts: Array(n).fill(null), firsts: Array(n).fill(null), scores: Array(n).fill(0), roundWinners: [], bullseye: false, bestDelta: null, winner: null };
 }
 
 function view(s, p) {
   const seat = p != null && p >= 0 && p < s.n ? p : null, live = s.phase === "ready" || s.phase === "turn";
-  const v = { id: "clock", phase: s.phase, round: s.round, me: seat, turn: live ? s.turn : null, names: s.names.slice(), options: clone(s.options), targetMs: s.targetMs, fadeAfterMs: s.options.fadeAfterMs, done: s.attempts.map(a => a != null), scores: s.scores.slice(), targetScore: s.options.targetScore };
-  if (s.phase === "result" || s.phase === "over") { v.attempts = s.attempts.map((e, i) => ({ player: i, elapsedMs: e, deltaMs: Math.abs(e - s.targetMs) })); v.roundWinners = s.roundWinners.slice(); v.bullseye = s.bullseye; }
+  const v = { id: "clock", phase: s.phase, round: s.round, me: seat, turn: live ? s.turn : null, names: s.names.slice(), options: clone(s.options), targetMs: s.targetMs, twist: twistFor(s), splitMs: twistFor(s) === "split" ? splitMs(s) : null, fadeAfterMs: s.options.fadeAfterMs, done: s.attempts.map(a => a != null), scores: s.scores.slice(), targetScore: s.options.targetScore };
+  if (s.phase === "result" || s.phase === "over") { v.attempts = s.attempts.map((e, i) => ({ player: i, elapsedMs: e, firstMs: s.firsts[i], deltaMs: missMs(s, i) })); v.roundWinners = s.roundWinners.slice(); v.bullseye = s.bullseye; }
   if (s.phase === "over") { v.bestDeltaMs = clone(s.bestDelta); v.winner = s.winner; }
   return v;
 }
@@ -30,7 +37,7 @@ function actions(s, p) {
   return [];
 }
 function score(s, events) {
-  const deltas = s.attempts.map(e => Math.abs(e - s.targetMs)), best = Math.min(...deltas);
+  const deltas = s.attempts.map((e, i) => missMs(s, i)), best = Math.min(...deltas);
   s.roundWinners = deltas.map((d, i) => (d === best ? i : -1)).filter(i => i >= 0); s.bullseye = best <= BULLSEYE_MS;
   s.roundWinners.forEach(i => { s.scores[i] += s.bullseye ? 2 : 1; });
   deltas.forEach((d, i) => { if (!s.bestDelta || d < s.bestDelta.deltaMs) s.bestDelta = { player: i, deltaMs: d }; });
@@ -48,7 +55,7 @@ function act(state, p, a, rng) {
       s.winner = lead.length === 1 ? lead[0] : (s.bestDelta && lead.includes(s.bestDelta.player) ? s.bestDelta.player : lead[0]);
       s.phase = "over"; events.push({ type: "matchOver", winner: s.winner }); return { state: s, events };
     }
-    s.round++; s.phase = "ready"; s.turn = 0; s.attempts = Array(s.n).fill(null); s.roundWinners = []; s.bullseye = false; s.targetMs = pickTarget(s.options, rng);
+    s.round++; s.phase = "ready"; s.turn = 0; s.attempts = Array(s.n).fill(null); s.firsts = Array(s.n).fill(null); s.roundWinners = []; s.bullseye = false; s.targetMs = pickTarget(s.options, rng);
     return { state: s, events };
   }
   if (p !== s.turn) throw new Error("It is " + s.names[s.turn] + "'s turn.");
@@ -56,12 +63,14 @@ function act(state, p, a, rng) {
   if (a.type !== "stop") throw new Error("Stop the clock.");
   const e = Number(a.elapsedMs);
   if (!isFinite(e) || e <= 0) throw new Error("That time is not valid. Try again.");
+  const f = Number(a.firstMs);
+  s.firsts[p] = twistFor(s) === "split" && isFinite(f) && f > 0 ? Math.round(Math.min(f, e)) : null;
   s.attempts[p] = Math.round(Math.min(e, MAX_ELAPSED)); events.push({ type: "clockStopped", player: p });
   if (s.attempts.every(x => x != null)) score(s, events); else { s.turn = s.attempts.findIndex(x => x == null); s.phase = "ready"; }
   return { state: s, events };
 }
 const waitingOn = s => (s.phase === "over" ? [] : s.phase === "result" ? [0] : [s.turn]);
-const autoplay = (s, p) => (s.phase === "ready" ? { type: "beginTurn" } : s.phase === "turn" ? { type: "stop", elapsedMs: s.targetMs } : { type: "next" });
+const autoplay = (s, p) => (s.phase === "ready" ? { type: "beginTurn" } : s.phase === "turn" ? { type: "stop", elapsedMs: s.targetMs, firstMs: splitMs(s) } : { type: "next" });
 
 /* computer players count in their heads: their error grows with the length of the target. */
 const SD = { easy: 0.14, medium: 0.07, hard: 0.035 };
@@ -70,7 +79,10 @@ function botDecide(v, level, mem, rng) {
   if (v.phase === "ready") return { type: "beginTurn" };
   if (v.phase === "result") return { type: "next" };
   const r = rng || Math.random, sd = (SD[level] || SD.medium) * v.targetMs, bias = level === "easy" ? -0.03 * v.targetMs : 0;
-  return { type: "stop", elapsedMs: Math.max(200, Math.round(v.targetMs + bias + Math.max(-3, Math.min(3, gauss(r))) * sd)) };
+  const guess = (t, share) => Math.max(200, Math.round(t + bias * share + Math.max(-3, Math.min(3, gauss(r))) * sd * share));
+  const move = { type: "stop", elapsedMs: guess(v.targetMs, 1) };
+  if (v.twist === "split") move.firstMs = Math.min(move.elapsedMs, guess(v.splitMs, 0.5));
+  return move;
 }
 const GameEngine = {
   id: "clock", minPlayers: 2, maxPlayers: 12, newGame, view, actions, act, isOver: s => s.phase === "over",
@@ -82,7 +94,7 @@ const GameEngine = {
     if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
     return out.filter(g => g.length);
   },
-  waitingOn, autoplay, onlineOptions: ["targetScore", "fadeAfterMs"], botLevels: ["easy", "medium", "hard"], botDecide
+  waitingOn, autoplay, onlineOptions: ["targetScore", "fadeAfterMs", "twists"], botLevels: ["easy", "medium", "hard"], botDecide
 };
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;
