@@ -25,5 +25,12 @@ t("first to the target wins after the next click; the fastest draw is kept", () 
   for (const ms of wins) { s = E.act(E.act(s, 0, { type: "arm" }, mulberry(++k)).state, 0, { type: "signalLive" }).state; s = E.act(s, 0, { type: "tap", reactionMs: ms }).state; if (ms !== 180) s = E.act(s, 0, { type: "next" }).state; }
   assert.strictEqual(s.phase, "roundEnd"); s = E.act(s, 0, { type: "next" }).state; const v = E.view(s, 0); assert.strictEqual(v.phase, "over"); assert.strictEqual(v.winner, 0); assert.deepStrictEqual(v.fastestDraw, { player: 0, reactionMs: 180 });
 });
+t("best of five ends when the leader cannot be caught, and plays on while the lead is shared", () => {
+  const duel = (s, who) => E.act(E.act(E.act(s, 0, { type: "arm" }, mulberry(3)).state, 0, { type: "signalLive" }).state, who, { type: "tap", reactionMs: 200 }).state;
+  const next = s => E.act(s, 0, { type: "next" }).state;
+  let s = game(2, { bestOf: 5 }); for (let i = 0; i < 3; i++) s = next(duel(s, 1));
+  assert.strictEqual(s.phase, "over"); assert.strictEqual(s.winner, 1);
+  s = game(3, { bestOf: 5 }); for (const w of [0, 1, 0, 1, 2]) s = next(duel(s, w)); assert.strictEqual(s.phase, "ready"); s = next(duel(s, 1)); assert.strictEqual(s.phase, "over"); assert.strictEqual(s.winner, 1); assert(E.awards(s).length);
+});
 t("the armed view carries only what the page needs and no secrets", () => { assert.deepStrictEqual(Object.keys(E.view(arm(game(2)), 0)).filter(k => ["decoys", "signalAtMs"].includes(k)).sort(), ["decoys", "signalAtMs"]); assert.strictEqual(E.view(game(2), 0).signalAtMs, undefined); });
 console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

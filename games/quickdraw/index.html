@@ -364,6 +364,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 .arena { min-height: max(480px, calc(100dvh - 92px)); }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
+<style>
+  :root { --pg-act-bg: linear-gradient(transparent, #05060f 45%); --fin-accent: #00FF87; --fin-on-accent: #04150c; --fin-paper: #05060f; }
+  @media (max-height: 760px) { .arena { min-height: 484px; max-height: 496px; } .laser-core { width: 132px; height: 132px; } .corner-zone { min-height: 0; } }
+  .pg-act button.full { margin: 0; width: 100%; }
+  #end:empty { display: none; }
+</style>
 </head>
 <body>
 
@@ -380,6 +386,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   <div id="fixMount"></div>
   <div class="err" id="errBox" role="alert"></div>
   <div id="app"></div>
+  <div id="end"></div>
 </main>
 
 <div class="sheet-bg" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -426,6 +433,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -442,7 +451,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const $fixMount = document.getElementById("fixMount");
 
   let names = ["Nova", "Jax", "Vex", "Kira"];
-  let options = { targetScore: 5, decoys: "normal" };
+  let options = { targetScore: 5, decoys: "normal", bestOf: 0 };
   let game = null;
   let fixtureMode = false;
   let fixturePhase = null;
@@ -657,11 +666,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <h2>Arena Rules</h2>
         <div class="opt-grid">
           <div>
-            <label class="fld" for="optTarget">Win Score</label>
+            <label class="fld" for="optTarget">Match</label>
             <select id="optTarget">
-              <option value="3" ${options.targetScore === 3 ? "selected" : ""}>3 pts (Quick)</option>
-              <option value="5" ${options.targetScore === 5 ? "selected" : ""}>5 pts (Standard)</option>
-              <option value="7" ${options.targetScore === 7 ? "selected" : ""}>7 pts (Marathon)</option>
+              <option value="bo5" ${options.bestOf ? "selected" : ""}>Best of five</option>
+              <option value="3" ${!options.bestOf && options.targetScore === 3 ? "selected" : ""}>3 pts (Quick)</option>
+              <option value="5" ${!options.bestOf && options.targetScore === 5 ? "selected" : ""}>5 pts (Standard)</option>
+              <option value="7" ${!options.bestOf && options.targetScore === 7 ? "selected" : ""}>7 pts (Marathon)</option>
             </select>
           </div>
           <div>
@@ -682,7 +692,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     `;
 
     PGCrew.picker($app.querySelector("[data-crew]"), { min: 2, max: 4, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
-    document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+    document.getElementById("optTarget").onchange = e => { options.bestOf = e.target.value === "bo5" ? 5 : 0; options.targetScore = +e.target.value || 5; };
     document.getElementById("optDecoys").onchange = e => { options.decoys = e.target.value; };
 
     const startBtn = document.getElementById("btnStart");
@@ -760,7 +770,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         zone: () => ({ disabled: isReady, hint: zoneHint }),
         core: `<div class="laser-core ${isSignal ? "green" : ""} ${isArmed ? "breathing" : ""}" id="laserCore">
               <div class="core-title" id="coreTitle">${isSignal ? "FIRE!" : isArmed ? "HOLD..." : "ROUND " + (v.round || 1)}</div>
-              <div class="core-sub" id="coreSub">${isSignal ? "TRUE GREEN" : isArmed ? "WAIT FOR GREEN" : "FIRST TO " + (v.targetScore || 5)}</div>
+              <div class="core-sub" id="coreSub">${isSignal ? "TRUE GREEN" : isArmed ? "WAIT FOR GREEN" : (v.options && v.options.bestOf ? "BEST OF FIVE" : "FIRST TO " + (v.targetScore || 5))}</div>
             </div>
             ${isReady ? `<button class="arm-btn" id="btnArm">ARM LASER</button>` : ""}`
       });
@@ -835,6 +845,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
 
+    if (v.phase === "over" && !fixtureMode) {
+      $app.innerHTML = "";
+      const end = document.getElementById("end"), done = () => { PGFinish.hide(); end.textContent = ""; };
+      PGFinish.show(end, {
+        game, score: i => scores[i] + (scores[i] === 1 ? " pt" : " pts"),
+        again: () => { done(); game.restart(); saveLocal(); render(); },
+        setup: () => { done(); document.getElementById("btnRestart").click(); }
+      });
+      return;
+    }
+
     if (v.phase === "roundEnd" || v.phase === "over") {
       const isOver = v.phase === "over";
       const res = v.roundResult || { type: "win", player: 0, reactionMs: 215 };
@@ -871,7 +892,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
 
         <div class="card">
-          <h2>Laser Standings (First to ${v.targetScore || 5})</h2>
+          <h2>Laser Standings (${v.options && v.options.bestOf ? "Best of five" : "First to " + (v.targetScore || 5)})</h2>
           ${ranked.map((r, idx) => `
             <div class="score-row ${idx === 0 && r.s > 0 ? "win" : ""}">
               <span style="display:flex;align-items:center;gap:8px">
@@ -882,7 +903,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>`).join("")}
         </div>
 
-        <button class="full" id="btnNext">${isOver ? "Rematch" : "Next Round"}</button>`;
+        <div class="pg-act"><button class="full" id="btnNext">${isOver ? "Rematch" : "Next Round"}</button></div>`;
       if (!isOver) drawLasers(states);
 
       if (fresh) {
@@ -913,6 +934,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render() {
     renderFixtureBar();
     const v = getActiveView();
+    if (!v || v.phase !== "over") { PGFinish.hide(); document.getElementById("end").textContent = ""; }
     const key = v ? v.phase + v.round : "setup";
     if (!v) renderSetup();
     else renderView(v);
