@@ -75,6 +75,7 @@ const sfx = {
   whoosh: () => {},                                          // part of the arrow sound
   thunk: (d, close) => PGMusic.after(d || 0, "thud", close == null ? .5 : close),
   pop: d => { KIT.noise(.07, .2, 2400, d, "highpass", 900); KIT.tone(620, .08, "square", .04, d, 180); },
+  duck: d => { KIT.tone(760, .06, "square", .045, d, 420); KIT.tone(420, .1, "triangle", .08, (d || 0) + .05, 240); },
   crunch: d => { KIT.noise(.12, .16, 2100, d, "bandpass", 700); KIT.tone(300, .06, "triangle", .08, d, 160); },
   grass: d => KIT.noise(.12, .06, 1800, d, "bandpass", 500),
   ooh: () => PGMusic.sfx.ooh(),
@@ -98,6 +99,17 @@ function drawArrow(x, y, c, q, sc, alpha) {
   ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = .8; ctx.stroke();
   ctx.fillStyle = "#3B2A1A"; ctx.beginPath(); ctx.arc(0, 0, 2, 0, 7); ctx.fill();
   ctx.restore();
+}
+/* who shot which arrow: every player's face stands at the edge of the target, on the side their arrow is on, with a thin line to it */
+function drawFaces(list) {
+  const R = 16, gap = Math.min(48, (H - 90) / Math.max(1, Math.ceil(list.length / 2))), by = list.slice().sort((a, b) => a.x - b.x || a.y - b.y), half = Math.ceil(by.length / 2), mid = list.reduce((a, m) => a + m.y, 0) / (list.length || 1);
+  [by.slice(0, half), by.slice(half)].forEach((side, d) => {
+    side.sort((a, b) => a.y - b.y); const n = side.length, top = KIT.clamp(mid - (n - 1) * gap / 2, 34, Math.max(34, H - 44 - (n - 1) * gap));
+    side.forEach((m, i) => { m.fx = KIT.clamp(px(targetNow().x) + (d ? 1 : -1) * 56 * S * cam.z, R + 8, W - R - 8); m.fy = top + i * gap; m.d = d; });
+  });
+  list.forEach(m => { const x = m.fx + (m.d ? -R : R); for (const [w, c] of [[3.4, "rgba(255,255,255,.85)"], [1.8, hue(m.seat)]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, m.fy); ctx.lineTo(m.x, m.y); ctx.stroke(); } ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(m.x, m.y, 3.4, 0, 7); ctx.fill(); ctx.fillStyle = hue(m.seat); ctx.beginPath(); ctx.arc(m.x, m.y, 2.2, 0, 7); ctx.fill(); });
+  list.forEach(m => { PGCrew.ball(ctx, PGCrew.at(m.seat), m.fx, m.fy, R + 2, { mood: m.pts >= 10 ? "cheer" : m.pts ? "calm" : "sulk" });
+    const t = "+" + m.pts, x = m.fx, y = m.fy + R + 6; ctx.font = "15px 'Titan One',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = "#fff"; ctx.strokeText(t, x, y); ctx.fillStyle = m.pts >= 10 ? "#B87400" : "#2A6B40"; ctx.fillText(t, x, y); });
 }
 const FLAG_POS = [[0, -26], [26, -14], [-26, -14], [28, 10], [-28, 10], [0, 26], [20, -34], [-20, -34]];
 function placeFlags(items) {
@@ -140,22 +152,12 @@ function paintScene(now) {
   for (const m of scene.marks) {
     const q = m.qt != null && !KIT.reduced() ? Math.sin((now - m.qt) / 22) * .07 * Math.max(0, 1 - (now - m.qt) / 300) : 0, x = m.sx != null ? m.sx : px(T.x + m.x), y = m.sy != null ? m.sy : py(T.y + m.y);
     drawArrow(x, y, hue(m.seat), q, m.sc || 1, 1);
-    if (m.label && !(m.lt && now < m.lt)) flags.push({ x, y, text: m.label, c: hue(m.seat) });
+    if (m.pts != null && !(m.lt && now < m.lt)) flags.push({ x, y, seat: m.seat, pts: m.pts });
   }
-  drawFlags(flags);
+  drawFaces(flags);
   // score pops
   scene.pops = scene.pops.filter(p => now - p.t < 900);
   scene.pops.forEach(p => { const k = (now - p.t) / 900, sc = KIT.reduced() ? 1 : k < .25 ? KIT.ease.back(k / .25) : 1; ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ctx.translate(KIT.clamp(px(T.x + p.x), 24, W - 24), py(T.y + p.y) - 30 - (KIT.reduced() ? 0 : k * 22)); ctx.scale(sc, sc);
     ctx.font = "20px 'Titan One',sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#fff"; ctx.strokeText(p.text, 0, 0); ctx.fillStyle = p.gold ? "#D48A00" : "#2F9E5A"; ctx.fillText(p.text, 0, 0); ctx.restore(); });
   drawGrassFront(now); drawLoose(now); drawBow(now);
-}
-
-/* inline SVG: a player's best arrow in what it hit, for the podium and the gate */
-function targetSvg(size, shot, color) {
-  const kind = shot ? shot.kind : "ring", arrow = (x, y) => shot ? `<g transform="translate(${x} ${y}) rotate(-32)"><line x1="0" y1="0" x2="24" y2="0" stroke="#6B4A2A" stroke-width="3" stroke-linecap="round"/><path d="M16 0 L25 -6 L28 -5 L22 0 L28 5 L25 6 Z" fill="${color}"/></g>` : "";
-  const svg = inner => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
-  if (kind === "apple") return svg(`<path d="M50 34 C38 22 14 28 16 54 C18 80 38 92 50 86 C62 92 82 80 84 54 C86 28 62 22 50 34Z" fill="#E2483A" stroke="rgba(90,20,10,.4)" stroke-width="2"/><path d="M50 34 C50 24 54 16 60 12" stroke="#6B4A2A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 22 C64 12 78 14 82 20 C74 28 62 28 56 22Z" fill="#5FAE4A"/><ellipse cx="34" cy="48" rx="7" ry="11" fill="rgba(255,255,255,.4)"/>` + arrow(50 + KIT.clamp(shot.lx * 4, -34, 34), 58 + KIT.clamp(shot.ly * 4, -24, 24)));
-  if (kind === "balloons") return svg(`<path d="M50 84 q6 8 0 16" stroke="#7A5230" stroke-width="2" fill="none"/><ellipse cx="50" cy="44" rx="34" ry="40" fill="#F25BA6" stroke="rgba(90,10,50,.3)" stroke-width="2"/><path d="M45 88 L55 88 L50 82Z" fill="#D13F88"/><ellipse cx="38" cy="28" rx="8" ry="12" fill="rgba(255,255,255,.5)"/>` + arrow(50, 46));
-  const c = ["#F7F1DE", "#E8573E", "#F7F1DE", "#2F9E5A", "#F7F1DE", "#FFC93C"], k = shot ? 500 / 46 / (shot.size || 10) : 0;
-  return svg(`<circle cx="52" cy="53" r="48" fill="rgba(20,40,15,.25)"/><circle cx="50" cy="50" r="49" fill="#C9A15A"/>${[44, 32, 22, 14, 8, 4].map((x, i) => `<circle cx="50" cy="50" r="${x * 50 / 46}" fill="${c[i]}" stroke="rgba(60,40,20,.35)"/>`).join("")}` + (shot ? arrow(50 + shot.lx * k, 50 + shot.ly * k) : ""));
 }

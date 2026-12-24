@@ -53,7 +53,7 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 @keyframes pulse{to{transform:translateX(-50%) scale(1.07)}}
 #count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-family:"Russo One",sans-serif;font-size:120px;color:var(--lemon);text-shadow:0 0 30px rgba(255,228,94,.8)}
 #pad{display:flex;gap:10px;align-items:stretch;padding:6px 12px calc(10px + env(safe-area-inset-bottom));flex:0 0 auto;height:170px}
-#pad.slide{height:112px}#pad.slide #wheel{display:none}#pad:not(.slide) #slide{display:none}
+#pad.slide{height:116px}#pad.slide #hb{font-size:16px;line-height:1.05;padding:0 4px;min-height:0}#pad.slide #wheel{display:none}#pad:not(.slide) #slide{display:none}
 #wheel{flex:1 1 auto;min-width:0;border-radius:18px;background:radial-gradient(circle at 50% 50%,rgba(55,230,255,.12),rgba(255,255,255,.03) 70%);border:2px solid var(--line)}
 #wheel.rev{border-color:var(--pink);background:radial-gradient(circle at 50% 50%,rgba(255,79,163,.22),rgba(255,255,255,.03) 70%);--wheel-rim:#FF4FA3;--wheel-hub:#37E6FF}
 #side{flex:0 0 112px;display:flex;flex-direction:column;gap:6px}
@@ -67,10 +67,10 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 .err{color:#ff8aa0;font-weight:700;min-height:1.2em}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
 .help li{margin:6px 0}
-body.racing{padding-bottom:0!important}body.racing.rs-room{padding-bottom:58px!important}
+body.racing{padding-bottom:0!important}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}#banner.warn.pulse{animation:none}}
 body{background:radial-gradient(120% 60% at 50% 0%,#1B2260,var(--bg) 70%)}
-body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for the fixed Start button is only needed on the setup screen */
+body:has(#setup[hidden]){padding-bottom:var(--pg-act-pad,0px)}   /* the space kept for the fixed Start button is only needed on the setup screen; elsewhere just the pinned row, if there is one */
 .btn{transition:transform .1s,box-shadow .1s,filter .1s}.btn:hover:not([disabled]){filter:brightness(1.08)}
 @keyframes enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -110,17 +110,8 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 .splits span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .splits span.best,.sub .best{color:var(--lemon);border-color:var(--lemon)}
 /* results */
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:200px}
-.pod{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.pod .nm{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:popin .4s ease both;animation-delay:calc(var(--d) + .35s)}
-.pod .car{animation:drive .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) + .2s)}
-@keyframes drive{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.pod .blk{width:100%;border-radius:10px 10px 4px 4px;display:flex;flex-direction:column;align-items:center;padding-top:6px;font:22px "Russo One",sans-serif;color:#0E1233;transform-origin:bottom;animation:rise .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d)}
-.pod .blk small{font:700 12px Rubik,sans-serif}
-.pod.p1 .blk{height:92px;background:linear-gradient(#FFF3A6,var(--lemon));box-shadow:0 0 26px rgba(255,228,94,.45)}.pod.p2 .blk{height:68px;background:linear-gradient(#9BF4FF,var(--cyan));box-shadow:0 0 20px rgba(55,230,255,.35)}.pod.p3 .blk{height:50px;background:linear-gradient(#FF9ACB,var(--pink));box-shadow:0 0 20px rgba(255,79,163,.35)}
+:root{--fin-accent:#FFE45E;--fin-on-accent:#0E1233;--fin-block:#232A66;--fin-card:rgba(255,255,255,.07);--fin-line:rgba(55,230,255,.35);--fin-paper:#0E1233}
 .list li{animation:enter .3s ease backwards}
-#resActions .btn{white-space:nowrap;padding:0 10px;font-size:17px}#btnAgain{font-size:20px}
 .kit-sheet{position:fixed;inset:0;z-index:60;background:rgba(5,7,26,.7);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .kit-card{width:100%;max-width:420px;background:#171C4A;border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:4px;box-shadow:0 0 30px rgba(55,230,255,.2)}
 .kit-card h2{color:var(--cyan);font-size:24px}
@@ -153,7 +144,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 
 <section class="screen" id="gate" hidden>
   <div class="curtain"><p class="lead">Pass the phone to</p><div id="gateArt"></div><div class="who" id="gateWho"></div><p id="gateTrack"></p><p class="lead" id="gateInfo"></p></div>
-  <button class="btn" id="btnGo">I'm ready</button>
+  <div class="pg-act"><button class="btn" id="btnGo">I'm ready</button></div>
 </section>
 
 <section id="play" hidden>
@@ -165,14 +156,12 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 <section class="screen" id="between" hidden>
   <div class="hero"><p class="lead" id="btwWho"></p><div class="big" id="btwScore"><span id="btwNum">0</span> points</div><p class="lead" id="btwDetail"></p><p class="lead" id="btwGhost" style="color:var(--lemon);font-weight:700"></p><div class="splits" id="btwSplits"></div></div>
   <div class="err" id="btwErr"></div>
-  <button class="btn" id="btnNext">Next</button>
+  <div class="pg-act" id="btwAct"><button class="btn" id="btnNext">Next</button></div>
 </section>
 
 <section class="screen" id="results" hidden>
-  <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
-  <div class="podium" id="podium" aria-hidden="true"></div>
-  <ol class="list" id="resList"></ol>
-  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1 1 100%">New track</button><button class="btn alt" id="btnSame" style="flex:1">Same track</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
+  <div id="end"></div>
+  <button class="btn alt" id="btnSame">Same track again</button>
 </section>
 
 <section class="screen" id="waiting" hidden>
@@ -202,7 +191,9 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 <script src="../../platform/wheel.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./sim.js"></script>
+<script src="./medals.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script src="./places.js"></script>
@@ -268,12 +259,12 @@ const FRAME_MS = 1000 / Sim.FPS, trail = [];
 const rivals = { by: {}, me: null };           // what the phone knows about the other cars: the last two verified positions of each
 let ghost = null;                                // pass the phone: the best run so far on this track, replayed beside you { run, log, i, name, seat }
 let bumps = 0, lastLap = 1, lastInv = 1, lastWarn = 0, flashT = 0;
-const look = { hbT: -1e9, flipT: -1e9, spray: [], wasOff: false, lapF: 0, splits: [], zoom: 1, airF: 0, pop: null };
+const look = { hbT: -1e9, flipT: -1e9, spray: [], wasOff: false, lapF: 0, splits: [], zoom: 1, airF: 0, pop: null, lean: 0, cam: 0, bend: null, bendA: 0, others: 0 };
 
 function startRun(c, frames, origin, resumeRun, mySlot, onEnd) {
   course = c; slot = mySlot; run = resumeRun ? JSON.parse(JSON.stringify(resumeRun)) : Sim.startRun(frames, c, mySlot); runLog = []; pending = []; runOrigin = origin; onRunEnd = onEnd; started = false;
   wantLvl = 0; sentLvl = run.lvl; lastSteerF = -99; hbHeld = false; hb.classList.remove("on"); trail.length = 0; bumps = run.resets; lastLap = Math.min(Sim.LAPS, Math.floor(Math.max(0, run.s) / c.total) + 1); lastInv = 1; lastWarn = 0; flashT = 0;
-  look.spray = []; look.wasOff = false; look.lapF = run.f; look.splits = []; look.zoom = 1; look.airF = 0; look.pop = null; look.flipT = look.hbT = -1e9; paintKey = ""; sl.id = null;
+  look.spray = []; look.wasOff = false; look.lapF = run.f; look.splits = []; look.zoom = 1; look.airF = look.lean = look.bendA = 0; look.pop = null; look.flipT = look.hbT = -1e9; paintKey = ""; sl.id = null;
   wheel.set(0); setSteer(0); $("#lapBanner").className = ""; $("#lapBanner").innerHTML = "";
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
@@ -330,7 +321,7 @@ function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(St
 /* ---------------- drawing: the track from above, the camera turns with the car ---------------- */
 const cv = $("#cv"), g = cv.getContext("2d");
 let W = 390, H = 400, K = 5.5;
-function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); K = Math.min(W / 62, H / 74); }
+function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); K = Math.min(W / 72, H / 92); }               // about 75 units of road ahead of the car: a second and a half at full speed
 addEventListener("resize", () => { if (screenId === "play") resize(); });
 if (window.ResizeObserver) new ResizeObserver(() => { if (screenId === "play") resize(); }).observe(cv);
 const angOf = h => Math.atan2(Sim.dirOf(h, 1), Sim.dirOf(h, 0));
@@ -350,7 +341,7 @@ function car(x, y, h, who, alpha, hbOn, lift, push) {        // who: the driver,
   g.fillStyle = "rgba(5,7,26,.35)"; g.beginPath(); g.moveTo(-1.6, -3.4); g.quadraticCurveTo(0, -4.2, 1.6, -3.4); g.lineTo(1.4, -2.3); g.lineTo(-1.4, -2.3); g.closePath(); g.fill();
   g.fillStyle = "#0E1233"; g.beginPath(); g.moveTo(-1.45, -1.9); g.quadraticCurveTo(0, -2.5, 1.45, -1.9); g.lineTo(1.25, 1.2); g.quadraticCurveTo(0, 1.6, -1.25, 1.2); g.closePath(); g.fill();      // cockpit
   g.strokeStyle = "rgba(160,220,255,.75)"; g.lineWidth = .28; g.beginPath(); g.moveTo(-1, -1.7); g.quadraticCurveTo(0, -2.1, .7, -1.8); g.stroke();
-  if (who.color) PGCrew.draw(g, who, 0, -.3, 2.55, { angle: -angOf(h) - Math.PI / 2, mood: push > 0 || lift > 0 ? "cheer" : "calm" });       // the driver, always the right way up
+  if (who.color) PGCrew.draw(g, who, 0, -.3, 2.55, { angle: look.cam - angOf(h), mood: push > 0 || lift > 0 ? "cheer" : "calm" });       // the driver, always the right way up
   g.fillStyle = "#FFF7B0"; roundRect(-1.85, -4.15, 1, .55, .2); g.fill(); roundRect(.85, -4.15, 1, .55, .2); g.fill();
   g.fillStyle = hbOn ? "#FF5C8A" : "#E0244F"; roundRect(-1.85, 3.55, 1, .5, .2); g.fill(); roundRect(.85, 3.55, 1, .5, .2); g.fill();
   if (hbOn) { const tg = g.createRadialGradient(0, 4, 0, 0, 4, 3.6); tg.addColorStop(0, "rgba(255,60,110,.55)"); tg.addColorStop(1, "rgba(255,60,110,0)"); g.fillStyle = tg; g.beginPath(); g.arc(0, 4, 3.6, 0, 6.3); g.fill(); }
@@ -370,9 +361,30 @@ function rivalPos(r, due) {                   // where the car was last verified
   if (k.prev && k.cur.f > k.prev.f && !r.done) { const df = k.cur.f - k.prev.f, ahead = Math.max(0, Math.min(90, due - k.cur.f)); x += (k.cur.x - k.prev.x) / df * ahead; y += (k.cur.y - k.prev.y) / df * ahead; }
   return { x, y, h: k.cur.h, s: k.cur.s + (k.prev && k.cur.f > k.prev.f && !r.done ? (k.cur.s - k.prev.s) / (k.cur.f - k.prev.f) * Math.max(0, Math.min(90, due - k.cur.f)) : 0) };
 }
+/* The camera leans from where the car points toward where the road goes, so a bend comes into view before you are in it */
+const turnOf = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+function camAngle() {
+  const a = angOf(run.h), q = Sim.pointAt(course, run.p + 52), want = run.stun > 0 || run.inCut ? 0 : .5 * Math.max(-.8, Math.min(.8, turnOf(Math.atan2(q.y - run.y, q.x - run.x) - a)));
+  look.lean += (want - look.lean) * (reduced ? .04 : .07); return look.cam = a + look.lean;
+}
+/* the bends of this track: where each starts and ends along the loop and how far it turns (radians, right is positive). Worked out once per track. */
+const bendsOf = c => c.bends || (Object.defineProperty(c, "bends", { value: (() => {
+  const st = 4, n = Math.floor(c.total / st), dir = i => { const q = Sim.pointAt(c, i * st); return Math.atan2(q.ty, q.tx); }, out = []; let cur = null;
+  for (let i = 0; i < n; i++) { const k = turnOf(dir(i + 2) - dir(i - 2)) / 4, on = Math.abs(k) > .05; if (cur && on && Math.sign(k) === Math.sign(cur.turn)) { cur.turn += k; cur.b = (i + 1) * st; } else { if (cur) out.push(cur); cur = on ? { a: i * st, b: (i + 1) * st, turn: k } : null; } }
+  if (cur) out.push(cur); return out.filter(b => Math.abs(b.turn) > .55); })() }), c.bends);
+function nextBend() { let best = null, bd = 1e9; for (const b of bendsOf(course)) { let d = b.a - run.p; if (d < -(b.b - b.a) * .35) d += course.total; if (d < bd) { bd = d; best = b; } } return best && { d: bd, turn: best.turn }; }
+/* the next bend, as arrows at the edge of the screen on the side it turns to: one for an easy bend, two for a sharp one, three for a hairpin */
+function bendSign(pn) {
+  const b = run.end || run.air || run.inCut ? null : nextBend(), near = b ? Math.max(0, Math.min(1, (120 - b.d) / 40)) : 0; look.bend = b && near > 0 ? b : null; look.bendA += ((b ? near : 0) - look.bendA) * .2; if (look.bendA < .03 || !b) return;
+  const side = b.turn > 0 ? 1 : -1, n = Math.abs(b.turn) > 2.1 ? 3 : Math.abs(b.turn) > 1.15 ? 2 : 1, y = H * .47, close = Math.max(0, Math.min(1, 1 - b.d / 90)), col = n === 3 ? "#FF5C5C" : n === 2 ? "#FFB03A" : "#FFE45E", w = 30 + n * 13;
+  g.save(); g.globalAlpha = look.bendA; g.translate(side > 0 ? W - 8 : 8, y); g.scale(side, 1); g.fillStyle = "rgba(7,10,34,.78)"; roundRect(-w, -25, w, 50, 12); g.fill(); g.strokeStyle = col; g.lineWidth = 2; g.stroke();
+  g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 6; const lit = Math.floor(pn / 130) % (n + 1);
+  for (let i = 0; i < n; i++) { const x = -w + 17 + i * 13; g.globalAlpha = look.bendA * (reduced || i === lit ? 1 : .55 + .3 * close); g.beginPath(); g.moveTo(x, -12); g.lineTo(x + 9, 0); g.lineTo(x, 12); g.stroke(); }
+  g.restore();
+}
 function draw(now) {
   if (!run || !course || screenId !== "play") return;
-  const pn = performance.now(), t = pn / 1000, ang = angOf(run.h), ax = W / 2, ay = H * 0.78, inv = Sim.invAt(course, run.f), flipped = inv < 0, place = placeOf(course);
+  const pn = performance.now(), t = pn / 1000, ang = camAngle(), ax = W / 2, ay = H * 0.82, inv = Sim.invAt(course, run.f), flipped = inv < 0, place = placeOf(course);
   document.body.classList.toggle("flipped", flipped);
   const spd = Math.sqrt(run.vx * run.vx + run.vy * run.vy), fx0 = Sim.dirOf(run.h, 0), fy0 = Sim.dirOf(run.h, 1), slip = Math.abs(run.vx * -fy0 + run.vy * fx0);
   motorSet(Math.min(1, spd / 0.78), slip, started && !run.end && run.stun === 0);
@@ -389,8 +401,8 @@ function draw(now) {
   // tyre marks
   g.lineCap = "butt"; for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i]; if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 3) continue; g.strokeStyle = "rgba(14,18,51," + (0.4 * b.a * i / trail.length) + ")"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
   // other cars (translucent: they are where the server last saw them, plus a guess)
-  const due = run.f;
-  if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (q) { headlights(q.x, q.y, q.h, .4); car(q.x, q.y, q.h, PGCrew.at(r.seat), 0.5, false); } }
+  const due = run.f; look.others = 0;
+  if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (q) { if (near(q, 2)) look.others++; headlights(q.x, q.y, q.h, .4); car(q.x, q.y, q.h, PGCrew.at(r.seat), 0.5, false); } }
   if (ghost && started) { car(ghost.run.x, ghost.run.y, ghost.run.h, "#EAF4FF", .42, false, 0, 0); }
   headlights(run.x, run.y, run.h, run.stun > 0 ? .3 : 1);
   // ice spray
@@ -417,7 +429,7 @@ function draw(now) {
   // steering flipped: magenta at the edges of the screen, and a pulse when it starts
   if (flipped) { const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, "rgba(255,79,163,0)"); vg.addColorStop(1, "rgba(255,79,163," + (reduced ? .28 : .24 + .08 * Math.sin(t * 5)).toFixed(3) + ")"); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
   const fk = (pn - look.flipT) / 600; if (fk >= 0 && fk < 1 && !reduced) { g.fillStyle = "rgba(255,79,163," + (.3 * (1 - fk)).toFixed(3) + ")"; g.fillRect(0, 0, W, H); g.save(); g.globalAlpha = 1 - fk; g.font = (90 + fk * 60) + "px 'Russo One', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.shadowColor = "#FF4FA3"; g.shadowBlur = 24; g.fillText("\u21C4", W / 2, H * .42); g.restore(); }
-  miniMap(due, flipped);
+  bendSign(pn); miniMap(due, flipped);
   if (flashT > 0) { g.fillStyle = "rgba(255,79,163," + (flashT * 0.3) + ")"; g.fillRect(0, 0, W, H); flashT = Math.max(0, flashT - 0.05); }
 }
 function miniMap(due, flipped) {
@@ -479,15 +491,25 @@ $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); 
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
   lp.len = +$("#selLen").value; lp.twist = $("#selTwist").value; store.set("len", lp.len); store.set("twist", lp.twist);
-  const names = lp.names.slice(); lp.n = names.length;
-  best = null; newRace(names);
+  best = null; if (lp.names.length === 1) solo.start({ seed: qs.get("seed") ? +qs.get("seed") : Math.floor(Math.random() * 4294967296) }); else { solo.on(false); newRace(lp.names.slice()); saveLocal(0); gate(); }
 });
+/* one player: medals by finishing time, the run of the day and an instant restart (ArcadeSolo in platform/arcade-client.js). Medals count in 20000 minus the
+   frames of the race, so that a bigger number is better; each track and each kind of steering has its own. */
+const inTime = n => ((20000 - n) / Sim.FPS).toFixed(1) + " s", medalKey = c => c.id + ":" + c.mode;
+const solo = roomMode ? null : ArcadeSolo.create({
+  id: "skidway", medals: RaceMedals, fresh: "New track", none: "Finish three laps to earn one", show: inTime, gap: n => { const t = Math.max(.1, n / Sim.FPS).toFixed(1); return t + (t === "1.0" ? " second" : " seconds"); },
+  get dayKey() { return medalKey(Sim.makeCourse(daySeed(), "twist")); },
+  run(c) { if (c.seed !== lp.seed || !c.quick) best = null; clearSave(); newRace(lp.names.slice(0, 1), c.seed, c.daily); if (c.quick) go(true); else gate(); },
+  done() { best = null; setupUi(); show("setup"); }
+});
+/* the course the engine makes from today's seed */
+function daySeed() { return PartyGames.createLocal(GameEngine, { players: 1, names: ["x"], options: { length: 120, twist: "twist" }, seed: ArcadeSolo.seedOf(ArcadeSolo.today() + ":skidway") }).view(null).seed; }
 /* the track comes from the seed: a new one for a new race, the same one for "Same track" (which keeps the best run as a ghost) */
-function newRace(names, seed) {
+function newRace(names, seed, daily) {
   lp.seed = seed != null ? seed : qs.get("seed") ? +qs.get("seed") : Math.floor(Math.random() * 4294967296);
-  local = PartyGames.createLocal(GameEngine, { players: names.length, names, options: { length: lp.len, twist: lp.twist, grip }, seed: lp.seed });
+  local = PartyGames.createLocal(GameEngine, { players: names.length, names, options: daily ? { length: 120, twist: "twist" } : { length: lp.len, twist: lp.twist, grip }, seed: lp.seed });
   lp.n = names.length; for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
-  turn = 0; splits = []; saveLocal(0); gate();
+  turn = 0; splits = [];
 }
 let splits = [];                                   // lap times per driver (seconds), kept by this phone
 let best = null;                                   // the best run so far on this track: { seat, score, log }, driven again as a ghost
@@ -498,9 +520,9 @@ function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} 
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
-    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2) { clearSave(); return false; }
+    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2 || g2.names.length < 2) { clearSave(); return false; }
     local = g2; lp.n = local.names.length; turn = Math.min(d.turn | 0, lp.n - 1); splits = d.splits || []; best = d.best || null; lp.seed = d.seed; { const o = local.view(null); lp.len = o.length; lp.twist = o.twist; }
-    if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
+    if (local.isOver()) showResults(local.view(null)); else gate(); return true;
   } catch (e) { clearSave(); return false; }
 }
 function courseOfView(v) { return Sim.makeCourse(v.seed, v.twist, v.grip); }
@@ -510,51 +532,46 @@ function gate() {
   $("#gateInfo").textContent = (lp.n > 1 ? "Driver " + (turn + 1) + " of " + lp.n + ". " : "") + (best ? "Chase the ghost of " + local.names[best.seat] + "'s best run." : lp.n > 1 ? "Same track for everyone. The best run becomes a ghost to chase." : "Set a time, then race your own ghost.") + tw;
   show("gate"); $("#btnGo").focus();
 }
-$("#btnGo").addEventListener("click", () => {
+$("#btnGo").addEventListener("click", () => go(false));
+function go(quick) {                                                            // quick: no countdown, the race starts in a third of a second
   const v = local.view(0); rivals.live = false; rivals.runners = null; rivals.me = null;
   show("play"); resize(); lastHud = ""; hud();
-  runOrigin = runClock() + 3000; countdownTo = runOrigin; { const c = courseOfView(v); ghost = best ? { run: Sim.startRun(v.frames, c, best.seat), log: best.log, i: 0, name: local.names[best.seat], seat: best.seat } : null; }
+  runOrigin = runClock() + (quick ? 350 : 3000); countdownTo = quick ? null : runOrigin; showCount(null); solo.on(solo.active); solo.begin(); { const c = courseOfView(v); ghost = best ? { run: Sim.startRun(v.frames, c, best.seat), log: best.log, i: 0, name: local.names[best.seat], seat: best.seat } : null; }
   startRun(courseOfView(v), v.frames, runOrigin, null, turn, (r, log) => finishLocal(r, log));
-});
+}
 const clockOf = r => r.fin ? (r.fin / Sim.FPS).toFixed(1) + " s" : "";
 function finishLocal(r, log) {
-  countdownTo = null; const beat = best && best.score;
+  countdownTo = null; const beat = best && best.score, mine = run;
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.fin ? ": finished!" : ": time!");
-  splits[turn] = look.splits.slice(); if (!best || me.score > best.score) best = { seat: turn, score: me.score, log }; saveLocal(turn + 1);
+  splits[turn] = look.splits.slice(); if (!best || me.score > best.score) best = { seat: turn, score: me.score, log }; if (!solo.active) saveLocal(turn + 1); solo.finish(r.fin ? 20000 - r.fin : null, medalKey(courseOfView(v)));
   $("#btwGhost").textContent = beat == null ? "" : me.score > beat ? "New best! You beat the ghost by " + (me.score - beat) + "." : "The ghost stays ahead by " + (beat - me.score) + ".";
   KIT.countUp($("#btwNum"), 0, me.score, KIT.reduced() ? 1 : 700); $("#btwSplits").innerHTML = splitHtml(splits[turn], bestLap()); $("#btwDetail").textContent = r.fin ? "Three laps in " + clockOf(r) + ", " + r.resets + (r.resets === 1 ? " trip off the world" : " trips off the world") : "Got to lap " + me.lap + " of 3";
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
-  setTimeout(() => { if (screenId === "play") show("between"); }, 700);
+  setTimeout(() => { if (screenId === "play" && run === mine) show("between"); }, 700);
 }
-$("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null), false); turn++; gate(); });
+$("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null)); turn++; gate(); });
 const bestLap = () => { let b = 1e9; splits.forEach(a => (a || []).forEach(x => { if (x < b) b = x; })); return b; };
 const splitHtml = (a, best) => (a || []).map((x, i) => `<span class="${Math.abs(x - best) < 1e-6 ? "best" : ""}">Lap ${i + 1}: ${x.toFixed(1)} s${Math.abs(x - best) < 1e-6 ? " ★" : ""}</span>`).join("");
-function showResults(v, isRoom) {
-  if (isRoom && v.me != null && look.splits.length) splits[v.me] = look.splits.slice();
-  show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
-  $("#resTitle").textContent = isRoom ? "Chequered flag" : "Final standings";
-  const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the win." : "Your score: " + v.scores[0];
+function showResults(v) {
+  if (theGame && v.me != null && look.splits.length) splits[v.me] = look.splits.slice();
+  const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   const best = bestLap(), lapsOf = s => (splits[s] || []).map(x => Math.abs(x - best) < 1e-6 ? `<span class="best">${x.toFixed(1)} ★</span>` : x.toFixed(1)).join(" · ");
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s], laps = lapsOf(s); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.fin ? "finished in " + clockOf(r) : r.dnf ? "did not finish, lap " + r.lap : "lap " + r.lap + " when time ran out"}${laps ? "<br>laps: " + laps + " s" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
-  $("#resActions").hidden = isRoom;
-  const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
-  $("#podium").innerHTML = slots.filter(sl2 => top[sl2[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s"><span class="car">${carSvg(p2 === 1 ? 72 : 60, PGCrew.at(s2), false)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${place[s2]}<small>${r.fin ? clockOf(r) : "lap " + r.lap}</small></div></div>`; }).join("");
-  if (!isRoom) saveLocal(lp.n);
-  sfxL.fanfare();
-  if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const rr = $("#podium").getBoundingClientRect(); KIT.burst(rr.left + rr.width / 2, rr.top + 30, ["#37E6FF", "#FF4FA3", "#FFE45E", "#EAF4FF"], { count: 90 }); }, 650);
+  const rows = order.flat().map(s => { const r = v.runners[s], laps = lapsOf(s); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.fin ? "finished in " + clockOf(r) : r.dnf ? "did not finish, lap " + r.lap : "lap " + r.lap + " when time ran out"}${laps ? "<br>laps: " + laps + " s" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  show("results"); if (!theGame) saveLocal(lp.n);
+  PGFinish.show($("#end"), { game: theGame || local, title: "Chequered flag", score: s => v.scores[s] + " pts", details: `<ol class="list" id="resList">${rows}</ol>`, again: runAgain,
+    setup: () => { clearSave(); setupUi(); show("setup"); } });
+  $("#btnSame").hidden = !!theGame;                                            // on one phone: a rematch on the very same track
 }
-$("#btnAgain").addEventListener("click", () => { best = null; newRace(local.names.slice()); });
-$("#btnSame").addEventListener("click", () => newRace(local.names.slice(), lp.seed));
-$("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
+function runAgain() { best = null; newRace(local.names.slice()); saveLocal(0); gate(); }
+$("#btnSame").addEventListener("click", () => { newRace(local.names.slice(), lp.seed); saveLocal(0); gate(); });
 
 /* ---------------- room race: every phone races the same track at the same moment ---------------- */
-let theRoom = null, myRoomRun = false;
+let theRoom = null, theGame = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].fin ? "finished" : "done") : "racing")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].fin ? "finished, " : "done, ") + v.runners[i].score : "racing")}</span></li>`).join("");
 }
 function takeRunners(rs) {                      // keep the two latest verified samples per car, for extrapolation
   rivals.runners = rs;
@@ -564,17 +581,18 @@ function onRoomSnap(snap) {
   const v = snap.view; if (!v) return;
   rivals.names = v.names; rivals.me = v.me;
   if (v.phase === "ready") {
-    if (!v.ready[v.me]) theRoom.act({ type: "ready" }).catch(e => toast(e.message));
-    if (!ac.haveClock) ac.sync(5);
-    if (!myRoomRun) waitingScreen(snap, "Getting ready", "Waiting for everyone's phone to load the track.");
+    if (v.me != null && !v.ready[v.me]) theRoom.act({ type: "ready" }).catch(e => toast(e.message));
+    if (v.me != null && !ac.haveClock) ac.sync(5);
+    if (!myRoomRun) waitingScreen(snap, "Getting ready", "Every phone is loading the track.");
   } else if (v.phase === "running") {
+    if (v.me == null) { const n = v.runners.filter(q => q.done).length; waitingScreen(snap, "The race is on", n ? n + " of " + v.names.length + " have finished." : v.names.length + " players are racing."); return; }        // somebody who came late and watches
     if (!myRoomRun && !(v.mine && v.mine.end)) beginRace(snap);
-    else if (!myRoomRun) waitingScreen(snap, "Run complete", "Waiting for the others to finish.");
+    else if (!myRoomRun) waitingScreen(snap, "Run complete", "The others are still racing.");
     takeRunners(v.runners);
     if (screenId === "waiting") waitingScreen(snap, $("#waitTitle").textContent, $("#waitInfo").textContent);
   } else if (v.phase === "over") {
     myRoomRun = false; cancelAnimationFrame(raf); run = null; countdownTo = null; showCount(null); ac.stop(); rivals.live = false;
-    showResults(v, true);
+    showResults(v);
   }
 }
 async function beginRace(snap) {
@@ -590,11 +608,11 @@ async function beginRace(snap) {
   startRun(c, v.frames, origin, resume, v.me, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
 }
 function waitingAfterRun(r) {
-  setTimeout(() => { if (!theRoom || !theRoom.snapshot.view || theRoom.snapshot.view.phase !== "running") return; waitingScreen(theRoom.snapshot, r.fin ? "Finished!" : "Time!", "You scored " + Sim.score(r, course) + ". Waiting for the others to finish."); }, 900);
+  setTimeout(() => { if (!theRoom || !theRoom.snapshot.view || theRoom.snapshot.view.phase !== "running") return; waitingScreen(theRoom.snapshot, r.fin ? "Finished!" : "Time!", "You scored " + Sim.score(r, course) + ". The others are still racing."); }, 900);
 }
 if (roomMode && window.RoomShell && GameEngine.id === "skidway") {
   RoomShell.boot("skidway", g => {
-    theRoom = g.room; const s = PartyGames.loadSession();
+    theRoom = g.room; theGame = g; const s = PartyGames.loadSession();
     ac = ArcadeClient.create({ server: s ? s.server : "", code: theRoom.code, token: theRoom.token });
     ac.started = true;
     ac.onStandings(rs => takeRunners(rs));
@@ -602,7 +620,7 @@ if (roomMode && window.RoomShell && GameEngine.id === "skidway") {
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); solo.mount({ name: "Race of the day" }); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
 $("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 if (roomMode) $("#waitTitle").textContent = "Joining the room";

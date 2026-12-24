@@ -132,9 +132,29 @@ t("every bot level returns a legal move in every phase", () => {
   assert.deepStrictEqual(E.botLevels, ["easy", "medium", "hard"]);
   for (const lv of E.botLevels) for (let n = 2; n <= 8; n += 3) {
     let s = fresh(n, n), rng = mulberry(n);
-    for (let i = 0; i < 80 && !E.isOver(s); i++) { const p = E.waitingOn(s)[0], a = E.botDecide(E.view(s, p), lv, {}, rng); if (a.type === "plan") { assert(Number.isInteger(a.at) && Number.isInteger(a.held) && Math.abs(a.x) <= 60 && Math.abs(a.y) <= 60 && ["steady", "bold"].includes(a.style)); } s = E.act(s, p, a).state; }
+    for (let i = 0; i < 80 && !E.isOver(s); i++) { const p = E.waitingOn(s)[0], a = E.botDecide(E.view(s, p), lv, {}, rng); if (a.arrows) assert(a.arrows.length > 3 && a.arrows.length <= Sim.RUSH_MAX); else if (a.type === "plan") { assert(Number.isInteger(a.at) && Number.isInteger(a.held) && Math.abs(a.x) <= 60 && Math.abs(a.y) <= 60 && ["steady", "bold"].includes(a.style)); } s = E.act(s, p, a).state; }
     assert(E.isOver(s), lv + " games must finish");
   }
+});
+t("the rush is round four, or the last round of a three-round game, and there is only one", () => {
+  for (const n of [3, 5, 7]) for (let g = 1; g < 20; g++) { const k = Sim.makeRounds(n, mulberry(g)).map(r => r.kind === "rush"); assert.strictEqual(k.indexOf(true), Math.min(4, n) - 1); assert.strictEqual(k.filter(Boolean).length, 1); }
+  for (let g = 1; g < 200; g++) { const r = Sim.makeRush(mulberry(g)); assert.strictEqual(r.wx, 0); assert.strictEqual(r.things.filter(o => o.k === "gold").length, 1); assert(r.things.length >= 16 && r.things.length <= 26); r.things.forEach(o => { let seen = 0; for (let at = 0; at < Sim.RUSH; at++) { const p = Sim.thingAt(o, at); if (p && Math.abs(p.x) < 56 && p.y < 45 && p.y > -56) seen++; } assert(seen > 15, "everything can be hit: " + J(o)); }); }
+});
+t("the rush: an arrow gets there a moment later, takes one thing, and nothing can be hit twice", () => {
+  const r = { kind: "rush", things: [{ k: "duck", a: 0, d: 1, v: 1 }, { k: "gold", a: 0, d: 1, v: 1 }] }, at = 60, p = Sim.thingAt(r.things[0], at + Sim.RUSH_FLIGHT);
+  assert.deepStrictEqual(Sim.rush(r, [[at, p.x, p.y]]), { pts: 1, hits: [[0, 0, at + Sim.RUSH_FLIGHT, 1]] }); assert.strictEqual(Sim.rush(r, [[at, p.x, p.y], [at + 9, p.x + 9, p.y]]).pts, 1);
+  assert.strictEqual(Sim.rush(r, [[at, p.x + 12, p.y]]).pts, 0); assert.strictEqual(Sim.rush(r, [[at, p.x, Sim.THINGS.gold.y]]).pts, 3);
+});
+t("the rush in the engine: arrows are checked, scored like the phone did, hidden until all are in, and the clock can move on", () => {
+  let s = fresh(2, 7); while (s.round < 4) s = E.act(s, E.waitingOn(s)[0], E.autoplay(s, E.waitingOn(s)[0])).state;
+  const plan = arrows => ({ type: "plan", arrows }); assert.strictEqual(E.view(s, 0).target.kind, "rush"); assert(E.view(s, 0).target.things.length > 10);
+  for (const bad of ["x", [[0, 0, 0], [5, 0, 0]], [[-1, 0, 0]], [[450, 0, 0]], [[10, 70, 0]], [[1.5, 0, 0]], [[3, 0]], Array.from({ length: 51 }, (_, i) => [i * 9, 0, 0])]) assert.throws(() => E.act(s, 0, plan(bad)), /arrows|range/);
+  const mine = Sim.rushPlan(s.schedule[3], 20, 3, mulberry(3)), was = s.totals.slice(); s = E.act(s, 0, plan(mine)).state; assert(!J(E.view(s, 1)).includes("arrows")); s = E.act(s, 1, plan([])).state;
+  assert.strictEqual(s.phase, "reveal"); assert.strictEqual(s.totals[0] - was[0], Sim.rush(s.schedule[3], mine).pts); assert.strictEqual(s.totals[1], was[1]); assert(s.last.shots[0].pts > 8);
+  assert.throws(() => E.act(s, null, plan([]))); const n = E.autoNext(s); assert.strictEqual(E.act(s, n.seat, n.action).state.round, 5); assert.strictEqual(E.autoNext(E.act(s, n.seat, n.action).state), null);
+});
+t("awards: real, for legal seats, short titles", () => {
+  for (let g = 0; g < 30; g++) { const s = playRandom(fresh(4, g + 1), mulberry(g)); E.awards(s).forEach(a => { assert(a.seat >= 0 && a.seat < 4 && a.title.length <= 28); (a.detail.match(/\{(\w+)\}/g) || []).forEach(k => assert(k.slice(1, -1) in a.vars)); }); }
 });
 t("harder computers score more: hard > medium > easy (average points per game)", () => {
   const sum = { easy: 0, medium: 0, hard: 0 }, cnt = { easy: 0, medium: 0, hard: 0 }, setup = ["hard", "medium", "easy", "easy"];

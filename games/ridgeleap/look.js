@@ -64,7 +64,7 @@ const KIT = (() => {
   return { settings, GEAR, P, load, save, reduced, buzz, audio, tone, noise, clamp, ease, tween, countUp, seeded, shade, burst, enter };
 })();
 
-/* ---- Ridge Leap: sound, the charge tone, landing prediction, HUD and gate/podium art ---- */
+/* ---- Ridge Leap: sound, the charge tone, landing prediction, HUD and gate art ---- */
 const sfxL = {
   jump: () => PGMusic.sfx.jump(),
   star: () => PGMusic.sfx.coin(run ? run.stars % 15 : 1),
@@ -101,11 +101,13 @@ function predictLanding(r, c, hold, drop) {
     px = t.x; py = t.y; LeapSim.tick(t, c);
     if (t.feathers < fe || t.end) return { x: px, y: py, ok: false, pts };
     if (k % 3 === 0) pts.push([t.x, t.y]);
+    if (t.hi >= 0) { const h = c.hi[t.hi], f = (t.x - h.x) / h.w; return { x: t.x, y: h.top, ok: true, perfect: t.hi !== r.lh && f >= .25 && f <= .75, same: t.hi === r.lh, pts }; }
+    if (t.puffs > r.puffs) return { x: t.x, y: t.y, ok: true, perfect: false, same: false, pts };
     if (t.on >= 0 || t.last !== r.last) { const i = c.isl[t.last], f = (t.x - i.x) / i.w; return { x: t.x, y: LeapSim.topOf(t, c, t.last), ok: true, perfect: t.last !== r.last && f >= .25 && f <= .75, same: t.last === r.last, pts }; }
   }
   return null;
 }
-const look = { hopT: -1e9, landT: -1e9, landQ: 0, relT: -1e9, pred: null, full: null, fallT: -1e9, ghost: null, dust: [], rings: [], blinkAt: 0, bounceT: -1e9, bounceI: -1, wasStun: false, streak: 0 };
+const look = { hopT: -1e9, landT: -1e9, landQ: 0, relT: -1e9, pred: null, full: null, fallT: -1e9, ghost: null, dust: [], rings: [], blinkAt: 0, bounceT: -1e9, bounceI: -1, springT: -1e9, springI: -1, others: 0, wasStun: false, streak: 0 };
 const STAR_SVG = (s = 18) => `<svg width="${s}" height="${s}" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11 3.2-4.4 10.5-3.4 5.2 1.7 6.5 8.9 0 5.5-6.5 8.9-5.2 1.7-10.5-3.4-3.2-4.4Z" fill="#FFD166" stroke="#B8761C" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2-6 0-9" stroke="#FFF3C4" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const FEATHER_SVG = on => `<svg width="16" height="26" viewBox="0 0 16 26" aria-hidden="true"><path d="M8 25C7 18 3 15 3 9 3 4 6 1 9 1c3 2 4 6 3 10-1 5-3 8-4 14Z" fill="${on ? "#FF8A5B" : "#5d4a7e"}" stroke="${on ? "#B8512B" : "#4a3a68"}" stroke-width="1.4"/><path d="M8 25C8 18 8.5 10 9 3" stroke="${on ? "#FFD7C2" : "#6f5c92"}" stroke-width="1.2" fill="none" stroke-linecap="round"/>${on ? '<path d="M8.6 9 12 7M8.4 13 11.5 11.5M8.2 17 4.5 15" stroke="#FFB08E" stroke-width="1" stroke-linecap="round"/>' : ""}</svg>`;
 function islandSvg(w, h, seed) {

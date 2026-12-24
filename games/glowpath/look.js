@@ -64,7 +64,7 @@ const KIT = (() => {
   return { settings, GEAR, P, load, save, reduced, buzz, audio, tone, noise, clamp, ease, tween, countUp, seeded, shade, burst, enter };
 })();
 
-/* ---- Glowpath: sound, pickup and hit effects, the lantern art for the HUD, gate and podium ---- */
+/* ---- Glowpath: sound, pickup and hit effects, the lantern art for the HUD and the gate ---- */
 const sfxL = {
   jump: () => PGMusic.sfx.jump(),
   ember: () => PGMusic.sfx.coin(run ? run.embers % 15 : 1),
@@ -81,7 +81,7 @@ const sfxL = {
 const look = { hitT: -1e9, landT: -1e9, wasAir: false, endT: 0, motes: null };
 const LANTERN_SVG = (on, size) => `<svg width="${size || 18}" height="${size ? size * 1.3 : 23}" viewBox="0 0 20 26" aria-hidden="true">${on && !size ? '<circle cx="10" cy="15" r="9" fill="rgba(255,184,77,.35)"/>' : ""}<path d="M7 3h6M10 1v2" stroke="${on ? "#C99A5A" : "#4A5B6E"}" stroke-width="1.8" stroke-linecap="round"/><path d="M5 6h10l-1 2v11l1 2H5l1-2V8z" fill="${on ? "#FFD27A" : "#2A3B50"}" stroke="${on ? "#8A5A1A" : "#4A5B6E"}" stroke-width="1.6" stroke-linejoin="round"/>${on ? '<path d="M10 10c-2 2.5-1.5 5 0 6c1.5-1 2-3.5 0-6z" fill="#FF8A2A"/>' : ""}<path d="M4 21h12" stroke="${on ? "#8A5A1A" : "#4A5B6E"}" stroke-width="2" stroke-linecap="round"/></svg>`;
 const EMBER_SVG = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="rgba(255,170,60,.35)"/><circle cx="10" cy="10" r="5" fill="#FFE9A8"/><circle cx="10" cy="10" r="2.6" fill="#fff"/></svg>';
-function runnerSvg(size, who, lit) {                         // the player's animal holding up its lantern, for the gate and the podium
+function runnerSvg(size, who, lit) {                         // the player's animal holding up its lantern, for the gate
   return `<span style="position:relative;display:inline-block;width:${size}px;height:${size}px">${PGCrew.figureSvg(who, { size, mood: lit === false ? "sulk" : "cheer" }).replace("<svg", '<svg style="position:absolute;left:8%;bottom:0"')}<svg style="position:absolute;right:0;top:0;overflow:visible" width="${size * .5}" height="${size}" viewBox="-4 -50 40 80" aria-hidden="true">
   <defs><radialGradient id="lg${size}"><stop offset="0" stop-color="rgba(255,226,150,.9)"/><stop offset="1" stop-color="rgba(255,184,77,0)"/></radialGradient></defs>
   <circle cx="18" cy="-20" r="${lit === false ? 10 : 26}" fill="url(#lg${size})"/><path d="M8 12 L18 -12" stroke="#5b3a1c" stroke-width="2.5" stroke-linecap="round"/>

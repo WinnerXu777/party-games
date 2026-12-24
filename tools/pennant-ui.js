@@ -51,7 +51,7 @@ const botScript = (level, seed) => `(${BOT(level, seed).toString().replace('__LV
       if (t === 0) { await p.waitForSelector('#gate:not([hidden])'); assert(/Bo/.test(await p.innerText('#gateWho'))); }
     }
     await p.waitForSelector('#results:not([hidden])'); await noSide(p, 'results'); await p.screenshot({ path: SP + '/pennant_results.png' });
-    const rows = await p.locator('#resList li').count(); assert.strictEqual(rows, 2); const pts = (await p.locator('#resList .pts').allInnerTexts()).map(Number);
+    const rows = await p.locator('#resList li').count(); assert.strictEqual(rows, 2); const pts = (await p.locator('#resList .pts').allTextContents()).map(Number);
     assert(pts[0] >= pts[1], 'results are sorted best first'); await bigTargets(p, 'results');
     console.log('pass-the-phone ok: scores', pts.join(', '));
   }
@@ -82,11 +82,11 @@ const botScript = (level, seed) => `(${BOT(level, seed).toString().replace('__LV
   for (const P of [A, Bp]) await P.p.waitForSelector('#results:not([hidden])', { timeout: 30000 });
   const last = await Promise.all([A.p, Bp.p].map(p => p.evaluate(() => window.__pennantLast)));
   for (const [i, P] of [A, Bp].entries()) {
-    const rows = await P.p.locator('#resList li').allInnerTexts(), mine = await P.p.locator('#resList li.me .pts').innerText();
+    const rows = await P.p.locator('#resList li').allTextContents(), mine = await P.p.locator('#resList li.me .pts').textContent();
     assert.strictEqual(rows.length, 3, 'three runners in the results'); assert.strictEqual(+mine, last[i].score, 'the server\'s verified score (' + mine + ') equals what the browser ran (' + last[i].score + ') for ' + ['Ann', 'Bo'][i]);
   }
   await noSide(A.p, 'room results'); await A.p.screenshot({ path: SP + '/pennant_room_results.png' });
-  assert(await A.p.locator('[data-rs=lobby]').count(), 'the host sees the button back to the lobby');
+  assert(await A.p.locator('[data-rs=rematch]').count(), 'the host sees Play again');
   assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
   console.log('pennant ui ok. screenshots in', SP); await br.close();
 })().catch(e => { console.error('FAIL', (e.stack || String(e)).split('\n').slice(0, 4).join('\n')); process.exit(1); });

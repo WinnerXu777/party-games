@@ -125,11 +125,25 @@ function botDecide(v, level, mem, rng) {
   return { type: "tick", from: v.mine.f, upTo: r.run.f, log: r.log };
 }
 
+/* Small prizes for the ending (docs/game-contract.md, "Room extras"), best first, from what each run really did. Someone who never got going gets none. */
+function awards(s) {
+  const out = [], runs = s.runs, ran = i => runs[i].f > 5 * Sim.FPS;
+  const most = (f, least, title, detail) => { const v = runs.map((r, i) => ran(i) ? f(r) || 0 : 0), m = Math.max(...v); if (m >= least) v.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const each = (ok, title, detail) => runs.forEach((r, i) => { if (ran(i) && ok(r)) out.push({ seat: i, title, detail, vars: {} }); });
+  most(r => r.perfect, 5, "Perfect ear", "{n} steps right on the beat");
+  each(r => r.end === 1 && !r.miss, "Never missed a beat", "Every step was in time");
+  each(r => r.end === 1 && !r.clip, "Clean over everything", "Did not touch a single hurdle");
+  most(r => Math.floor(r.dist), 50, "Long legs", "Ran {n} metres");
+  most(r => r.good, 5, "Close enough", "{n} steps just beside the beat");
+  most(r => r.clip, 2, "Hurdle hugger", "Took {n} hurdles along");
+  return out;
+}
+
 const E = {
   id: "pennant", minPlayers: 1, maxPlayers: MAX_SEATS, onlineOptions: ["length"], botLevels: ["easy", "medium", "hard"],
   /* told to server/arcade.js: this game is a real-time race (see docs/arcade-contract.md) */
   arcade: { fps: Sim.FPS, countdownMs: 4000, graceMs: 12000, tickMs: 1000 },
-  newGame, view, actions, act, isOver, waitingOn, autoplay, ranking, botDecide
+  newGame, view, actions, act, isOver, waitingOn, autoplay, ranking, awards, botDecide
 };
 if (typeof module !== "undefined" && module.exports) module.exports = E;
 root.GameEngine = E;

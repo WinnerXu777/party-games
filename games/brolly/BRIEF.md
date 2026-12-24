@@ -15,6 +15,8 @@ Rain, hail and falling flowerpots: slide your umbrella along a rooftop ledge, ca
 - Anything but a coin that touches the umbrella costs one of your **3 raincoats**. You flash for one second afterwards and things bounce off harmlessly. With no raincoat left your run ends where you stand.
 - **Weather**: the first 28% of the run is drizzle, then a **storm** up to 78%, then a **rainbow**. In the storm gusts push the umbrella up to 1.3 columns off your finger for about two seconds; a yellow sign shows the side one second before. Under the rainbow no more pots fall and half of the hail turns into coins (the rest is gone).
 - **Kitten on a balloon**: two to four in a run, slow, swaying from side to side, worth **15 points**.
+- **Roofs of different heights** (`course.roofs`): the roofs roll past from right to left at 1.5 columns a second (`ROLL`), each 0, 0.8 or 1.6 rows high and never as high as the one before. The runner hops up and down by itself and the umbrella goes with it, so on a high roof everything arrives sooner.
+- **Attic windows** (`course.loot`): about twenty in a full race, more often on high roofs. The window glows, then stays open for one second (`OPEN` frames). Whoever stands in front of it while it is open gets **3 coins** (`LOOT`), once.
 - **Tap** (or the OPEN UMBRELLA button, or space) opens the umbrella for one second: it blocks everything and scoops coins from 1.4 columns away instead of 0.6. After opening it needs 5 seconds before it can open again.
 - Score = whole seconds survived + 3 per coin + 15 per kitten + 40 per raincoat left when time is up (only if you were still dry at the end). Equal scores share a place.
 - Race length is the host's choice: 30, 45 or 60 seconds (`options.length`, 5 to 90 allowed by the engine).
@@ -39,12 +41,22 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 
 - Setup (pass-the-phone): 1 to 6 players with names, race length, How to play
 - "Pass the phone to <name>" gate, then a 3-2-1-Go countdown over the ledge
-- The run: canvas front view (clouds, rain streaks, rooftops, the ledge, falling hail, pots and coins, the umbrella with a person under it, a bubble when open), HUD with score, coins, 3 raincoats and a time bar, a full-width OPEN UMBRELLA button that fills while it recharges
+- The run: canvas front view, close enough that five and a quarter of the seven columns are on the screen; the camera follows the runner (clouds, rain streaks, rooftops, the ledge, falling hail, pots and coins, the umbrella with a person under it, a bubble when open), HUD with score, coins, 3 raincoats and a time bar, a full-width OPEN UMBRELLA button that fills while it recharges
 - Between players: that player's score and the pass screen
 - Final standings
 - Room only: "Getting ready" list while phones load, the live standings strip during the run, "Waiting for the others" after your run ends, then the same final standings
 
 Controls: drag anywhere on the canvas (relative to where the umbrella is, so your finger never hides it); a short touch with almost no movement is a tap; arrow keys and space on a keyboard. Touch targets are at least 44 px (the button is 64 px high). `prefers-reduced-motion` switches off shake, sparks, rain, cloud drift and the pots' wobble. Sound is off until the player switches it on.
+
+## Alone: medals, the run of the day, an instant restart
+
+`ArcadeSolo` in `platform/arcade-client.js` does this for all five races. With one player the page keeps no podium: after a run it shows the medal, how far the next one is, the best so far on this phone, "Run again" (the same course, no countdown, about a third of a second) and a new course. A round button on the course starts the run again at any time. The run of the day takes its seed from the phone's date, so everyone gets the same one, and counts the best of three tries; a try is used when the run starts. Nothing leaves the phone.
+
+`medals.js` holds bronze, silver, gold and the maker's medal for each length. `tools/race-medals.js` makes it from computer runs (the middle Easy, Medium and Hard run, and the best Hard run of 200). **Run it again after any change to `sim.js`**: `node tools/race-medals.js <id>`; the engine test fails when the file is out of date.
+
+## The others on your screen
+
+In a room the others are drawn see-through on your own course. A phone reports its place about once a second, so `ArcadeClient.rivals` moves each of them on at the speed between the two newest verified samples. Decoration only: the server decides the scores.
 
 ## Engine contract
 

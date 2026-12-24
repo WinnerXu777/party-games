@@ -45,9 +45,10 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 .coat{display:inline-block;width:20px;height:22px;border-radius:9px 9px 4px 4px;background:var(--gold);border:2px solid #b8861a;margin-left:5px;vertical-align:-5px}.coat.off{background:#cfd9e2;border-color:#9fb0c0}
 #bar{height:6px;margin:0 12px;border-radius:3px;background:rgba(29,53,87,.15);overflow:hidden}#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#44a6c6,var(--coral))}
 #strip{display:flex;gap:5px;flex-wrap:wrap;padding:6px 12px 0;min-height:30px}
+#strip.many{flex-wrap:nowrap;gap:4px;overflow:hidden}#strip.many .pill{flex:1 1 auto;justify-content:center;padding:2px 4px;gap:3px}#strip.many .pill b{display:none}   /* four or more: one line, in order, so the course keeps its height */
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;background:rgba(255,255,255,.75);font-size:12px;font-weight:800;border:1.5px solid transparent;white-space:nowrap}
 .under{position:relative;display:inline-block}.under svg{position:absolute;left:14%;top:0}.under .pgc-svg{left:23%;top:auto;bottom:0}
-.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:12px}
+.pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:inherit;opacity:.75;font-size:12px}
 .pill.me{border-color:var(--coral);background:#fff}.pill.dead{opacity:.55}
 #cv{flex:1 1 auto;min-height:0;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #pad{padding:8px 12px calc(10px + env(safe-area-inset-bottom));touch-action:none}
@@ -65,7 +66,7 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 .help li{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 body{background:linear-gradient(180deg,#B9D8EA,var(--bg) 40%)}
-body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for the fixed Start button is only needed on the setup screen */
+body:has(#setup[hidden]){padding-bottom:var(--pg-act-pad,0px)}   /* the space kept for the fixed Start button is only needed on the setup screen; elsewhere just the pinned row, if there is one */
 .top h1{text-shadow:0 2px 0 #fff,0 4px 0 rgba(29,53,87,.18)}
 .btn{transition:transform .1s,box-shadow .1s,filter .1s}.btn:hover:not([disabled]){filter:brightness(1.06)}
 .chip:active,.seg button:active{transform:translateY(1px)}
@@ -100,15 +101,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 #gateArt{animation:popin .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes popin{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
 @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:180px}
-.pod{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.pod .nm{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .blk{width:100%;border-radius:12px 12px 4px 4px;display:flex;flex-direction:column;align-items:center;padding-top:6px;font:600 24px Fredoka,sans-serif;color:#1D3557;transform-origin:bottom;animation:rise .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d)}
-.pod .blk small{display:inline-flex;align-items:center;gap:3px;font:800 12px Nunito,sans-serif}
-.pod.p1 .blk{height:96px;background:linear-gradient(#FFE08A,#F2C14E)}.pod.p2 .blk{height:70px;background:linear-gradient(#D5ECF7,#9FC9E0)}.pod.p3 .blk{height:52px;background:linear-gradient(#F7B680,#E98A5E)}
-.pod svg,.pod .nm{animation:popin .4s ease both;animation-delay:calc(var(--d) + .35s)}
+:root{--fin-accent:#F4A261;--fin-on-accent:#1D3557;--fin-block:#FFFFFF;--fin-card:rgba(255,255,255,.75);--fin-line:rgba(29,53,87,.25);--fin-paper:#CFE8F5}
 .list li{animation:enter .3s ease backwards}
-#btnAgain{font-size:22px}
 .kit-sheet{position:fixed;inset:0;z-index:60;background:rgba(29,53,87,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .kit-card{width:100%;max-width:420px;background:#F4FAFD;border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:4px}
 .kit-card h2{color:var(--coral);font-size:24px}
@@ -130,7 +124,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 </header>
 
 <section class="screen" id="setup">
-  <div class="hero"><div class="big">Keep dry, catch coins</div><p class="lead">Run across the rooftops while hail, flowerpots and coins fall. Slide your umbrella under the coins and out of the way of everything else, through drizzle, storm and rainbow. Everyone gets the same weather. Highest score wins.</p></div>
+  <div class="hero"><div class="big">Keep dry, catch coins</div><p class="lead">Run across the rooftops while hail, flowerpots and coins fall. Slide your umbrella under the coins and out of the way of everything else, and stop by the attic windows that open. Drizzle turns to storm, and storm to a rainbow. Everyone gets the same weather. Highest score wins.</p></div>
   <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div></div>
   <div class="card"><label class="f">Race length<select id="selLen"><option value="30">30 seconds</option><option value="45" selected>45 seconds</option><option value="60">60 seconds</option></select></label>
     <p class="note" style="margin:8px 0 0">One phone, taking turns: each player gets the same weather. Want to race at the same time on separate phones? Open the room lobby from the home page.</p></div>
@@ -140,7 +134,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 
 <section class="screen" id="gate" hidden>
   <div class="curtain"><p class="lead">Pass the phone to</p><div id="gateArt"></div><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
-  <button class="btn" id="btnGo">I'm ready</button>
+  <div class="pg-act"><button class="btn" id="btnGo">I'm ready</button></div>
 </section>
 
 <section id="play" hidden>
@@ -155,14 +149,11 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <section class="screen" id="between" hidden>
   <div class="hero"><p class="lead" id="btwWho"></p><div class="big" id="btwScore"></div><p class="lead" id="btwDetail"></p></div>
   <div class="err" id="btwErr"></div>
-  <button class="btn" id="btnNext">Next</button>
+  <div class="pg-act" id="btwAct"><button class="btn" id="btnNext">Next</button></div>
 </section>
 
 <section class="screen" id="results" hidden>
-  <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
-  <div class="podium" id="podium" aria-hidden="true"></div>
-  <ol class="list" id="resList"></ol>
-  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Play again</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
+  <div id="end"></div>
 </section>
 
 <section class="screen" id="waiting" hidden>
@@ -176,6 +167,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <li><b>Hail</b> is small and fast. <b>Flowerpots</b> are big and slow, two columns wide. Both cost you one of your <b>3 raincoats</b>. With none left your run ends.</li>
     <li><b>Coins</b> fall too: catch them with the umbrella for 3 points each.</li>
     <li>A <b>kitten on a balloon</b> floats down now and then. Catch it for <b>15 points</b>.</li>
+    <li>An <b>attic window</b> glows, then opens for one second. Run past it while it is open and the cat inside gives you <b>3 coins</b>.</li>
+    <li>The <b>roofs</b> are not all the same height. You hop up and down by yourself, but on a high roof everything reaches you sooner.</li>
     <li>In the <b>storm</b>, gusts push your umbrella to one side. A yellow sign shows which way a second before. Slide the other way to stay put.</li>
     <li>At the end the <b>rainbow</b> comes out: no more pots, and half the hail turns into coins.</li>
     <li><b>Tap</b> (or press the big button, or the space bar) to <b>open the umbrella for one second</b>: it blocks everything and scoops coins from wider. It needs 5 seconds to recharge.</li>
@@ -189,7 +182,9 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/arcade-client.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./sim.js"></script>
+<script src="./medals.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script src="./weather.js"></script>
@@ -233,9 +228,9 @@ function loop() {
       if (wantK != null && wantK !== sentK && run.f - lastMoveF >= 3) { pending.push(Sim.CODE.MOVE + wantK); sentK = wantK; lastMoveF = run.f; }       // at most one slide message every 3 frames
       for (const code of pending) { const was = run.sh; Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); }
       pending = [];
-      const b = { c: run.coins, l: run.lives, bl: run.blocked, k: run.cats, w: Sim.weatherAt(run.f, run.len || run.max) };
+      const b = { c: run.coins, l: run.lives, bl: run.blocked, k: run.cats, q: run.loot, w: Sim.weatherAt(run.f, run.len || run.max) };
       Sim.tick(run, course);
-      if (run.coins > b.c) { onCoin(run.u); pops.push({ t: 0, txt: "+" + Sim.COIN_POINTS, c: "#B8861A", x: run.u, small: true }); }
+      if (run.coins > b.c) { const w = run.loot > b.q; onCoin(run.u); if (w) sfxL.window(); pops.push({ t: 0, txt: w ? "Window! +" + Sim.LOOT * Sim.COIN_POINTS : "+" + Sim.COIN_POINTS, c: "#B8861A", x: w ? Math.max(1.4, Math.min(5.6, run.u)) : run.u, small: true }); }
       if (run.cats > b.k) { onCoin(run.u); sfxL.kitten(); KIT.buzz([10, 30, 10, 30, 20]); pops.push({ t: 0, txt: "Kitten! +" + Sim.KITTEN_POINTS, c: "#B8861A", x: Math.max(1.4, Math.min(5.6, run.u)), small: true }); }
       { const w = Sim.weatherAt(run.f, run.len || run.max); if (w !== b.w) { sfxL.weather(w); pops.push({ t: -30, txt: w === 2 ? "Rainbow! Hail turns to coins" : "Here comes the storm", c: "#fff", x: 3.5, small: true, y: H * .3 }); } }
       if (run.lives < b.l) { onHit(run.u); pops.push({ t: 0, txt: run.end === 2 ? "Soaked!" : "Ouch!", c: "#C2372A", x: run.u }); }
@@ -254,16 +249,19 @@ function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(St
 
 /* ---------------- drawing: a rainy rooftop ledge seen from the front ---------------- */
 const cv = $("#cv"), g = cv.getContext("2d");
-let W = 390, H = 500, CW = 55, SY = 50, LEDGE = 80;
-function resize() { const r = cv.getBoundingClientRect(); const dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(200, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); CW = W / Sim.COLS; LEDGE = Math.max(64, H * 0.15); SY = (H - LEDGE) / Sim.UY; }
+let W = 390, H = 500, CW = 74, SY = 50, LEDGE = 90, Z = 1.35, FOOT = 42, camX = 0;            // CW, SY: pixels per column and row. The screen is 5.3 of the 7 columns wide; camX is its left edge and follows the runner. Z: how big the runner is, FOOT: from the umbrella line down to the feet
+const SEEN = 5.26;
+function resize() { const r = cv.getBoundingClientRect(); const dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(200, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); CW = W / SEEN; Z = Math.min(1.75, CW / 55); FOOT = 31 * Z; LEDGE = Math.max(FOOT + 40, H * 0.19); SY = (H - LEDGE) / Sim.UY; }
 addEventListener("resize", () => { if (screenId === "play") resize(); });
 if (window.ResizeObserver) new ResizeObserver(() => { if (screenId === "play") resize(); }).observe(cv);
 const hash = n => { n = Math.imul(n ^ 61, 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-const px = x => x * CW, py = y => y * SY;
+const camFor = u => Math.max(0, Math.min(Sim.COLS - SEEN, u - SEEN / 2));
+const px = x => (x - camX) * CW, py = y => y * SY;
 function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 function draw(now) {
   if (!run || screenId !== "play") return;
+  const want = camFor(run.u); camX += KIT.reduced() || Math.abs(want - camX) > 2 ? want - camX : (want - camX) * .14;
   drawScene(now);
 }
 
@@ -293,12 +291,13 @@ addEventListener("keydown", e => {
 });
 
 /* ---------------- standings strip (room races) ---------------- */
+const riv = ArcadeClient.rivals(["x"], 0);                                       // where the others stand on the roof: their newest verified place (they slide too quickly to guess further ahead)
 const strip = { live: false, runners: [], names: [], me: null };
 function renderStrip() {
   const el = $("#strip"); if (!strip.live) { el.hidden = true; return; } el.hidden = false;
   const rs = strip.runners.map(r => Object.assign({}, r)); if (run && strip.me != null && rs[strip.me]) { rs[strip.me].score = Sim.score(run); rs[strip.me].out = run.end === 2; }
   const order = rs.map((_, i) => i).sort((a, b) => rs[b].score - rs[a].score || a - b);
-  el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${esc(strip.names[i] || "")} ${rs[i].score}</span>`).join("");
+  el.className = rs.length > 3 ? "many" : ""; el.innerHTML = order.map((i, k) => `<span class="pill${i === strip.me ? " me" : ""}${rs[i].out || rs[i].dnf ? " dead" : ""}"><b>${k + 1}</b><pg-face i="${i}"></pg-face>${rs.length < 5 && (rs.length < 4 || i === strip.me) ? esc(strip.names[i] || "") + " " : ""}${rs[i].score}</span>`).join("");
 }
 
 /* ---------------- pass the phone: runners take turns on the same cave ---------------- */
@@ -314,10 +313,18 @@ $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); 
 $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
   lp.len = +$("#selLen").value; store.set("len", lp.len);
-  const names = lp.names.slice(); lp.n = names.length;
-  local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len } });
+  if (lp.names.length === 1) solo.start({ seed: Math.floor(Math.random() * 4294967296) }); else { solo.on(false); newRace(lp.names.slice(), lp.len); saveLocal(0); gate(); }
+});
+function newRace(names, length, seed) {
+  lp.n = names.length; local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length }, seed });
   for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
-  course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate();
+  course = Sim.makeCourse(local.view(0).seed); turn = 0;
+}
+/* one player: medals, the run of the day and an instant restart (ArcadeSolo in platform/arcade-client.js). Nothing here is saved for later except the best scores. */
+const solo = roomMode ? null : ArcadeSolo.create({
+  id: "brolly", medals: RaceMedals, dayKey: "60", gap: n => n + (n === 1 ? " point" : " points"), fresh: "New weather",
+  run(c) { clearSave(); newRace(lp.names.slice(0, 1), c.daily ? 60 : lp.len, c.seed); if (c.quick) go(true); else gate(); },
+  done() { setupUi(); show("setup"); }
 });
 const SAVE = "brolly.v1.save";
 function saveLocal(t) { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), turn: t })); } catch (e) {} }
@@ -326,9 +333,9 @@ function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} 
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
-    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2) { clearSave(); return false; }
+    const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2 || g2.names.length < 2) { clearSave(); return false; }
     local = g2; lp.n = local.names.length; course = Sim.makeCourse(local.view(0).seed); turn = Math.min(d.turn | 0, lp.n - 1);
-    if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
+    if (local.isOver()) showResults(local.view(null)); else gate(); return true;
   } catch (e) { clearSave(); return false; }
 }
 function gate() {
@@ -336,60 +343,55 @@ function gate() {
   $("#gateWho").textContent = names[turn]; $("#gateArt").innerHTML = runnerSvg(150, PGCrew.at(turn)); $("#gateInfo").textContent = lp.n > 1 ? "Player " + (turn + 1) + " of " + lp.n + ". Everyone else look away or watch: the weather is the same for all." : "A solo run: beat your own best.";
   show("gate"); $("#btnGo").focus();
 }
-$("#btnGo").addEventListener("click", () => {
+$("#btnGo").addEventListener("click", () => go(false));
+function go(quick) {                                                            // quick: no countdown, the run starts in a third of a second
   show("play"); strip.live = false; renderStrip(); resize(); lastHud = ""; hud();
-  const frames = local.view(0).frames; runOrigin = runClock() + 3000; countdownTo = runOrigin;
+  const frames = local.view(0).frames; runOrigin = runClock() + (quick ? 350 : 3000); countdownTo = quick ? null : runOrigin; showCount(null); solo.on(solo.active); solo.begin();
   startRun(course, frames, runOrigin, null, (r, log) => finishLocal(r, log));
-});
+}
 function finishLocal(r, log) {
-  countdownTo = null;
+  countdownTo = null; const mine = run;
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.end === 2 ? ": soaked!" : ": time!");
   $("#btwScore").textContent = me.score + " points"; $("#btwDetail").textContent = Math.floor(r.f / 60) + " s, " + r.coins + " coins, " + (r.cats ? r.cats + (r.cats === 1 ? " kitten, " : " kittens, ") : "") + r.lives + (r.lives === 1 ? " raincoat" : " raincoats") + " left";
-  saveLocal(turn + 1);
+  if (!solo.active) saveLocal(turn + 1); solo.finish(me.score, String(v.frames / Sim.FPS));
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
-  setTimeout(() => { if (screenId === "play") show("between"); }, 700);
+  setTimeout(() => { if (screenId === "play" && run === mine) show("between"); }, 700);
 }
-$("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null), false); turn++; gate(); });
-function showResults(v, isRoom, series) {
-  show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
-  $("#resTitle").textContent = isRoom ? "Weather survived" : "Final standings";
-  const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the day." : "Your score: " + v.scores[0];
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.secs} s, ${r.coins} coins, ${r.cats ? r.cats + (r.cats === 1 ? " kitten, " : " kittens, ") : ""}${r.out ? "soaked" : r.dnf ? "did not finish" : r.lives + " raincoats left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
-  $("#resActions").hidden = isRoom;
-  const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
-  $("#podium").innerHTML = slots.filter(sl => top[sl[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s">${runnerSvg(p2 === 1 ? 96 : 76, PGCrew.at(s2))}<div class="nm">${esc(v.names[s2])}</div><div class="blk">${v.scores[s2]}<small>${COIN_SVG.replace(/width="24" height="24"/, 'width="14" height="14"')} ${r.coins}</small></div></div>`; }).join("");
-  if (!isRoom) clearSave();
-  sfxL.fanfare();
-  if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const r = $("#podium").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#7FC8E8", "#CFE8F5", "#F4A261", "#E76F51", "#FFFFFF"]); }, 650);
+$("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null)); turn++; gate(); });
+function showResults(v) {
+  const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
+  const rows = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.secs} s, ${r.coins} coins, ${r.cats ? r.cats + (r.cats === 1 ? " kitten, " : " kittens, ") : ""}${r.out ? "soaked" : r.dnf ? "did not finish" : r.lives + " raincoats left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  show("results"); if (!theGame) clearSave();
+  PGFinish.show($("#end"), { game: theGame || local, title: "Weather survived", score: s => v.scores[s] + (v.scores[s] === 1 ? " point" : " points"), details: `<ol class="list" id="resList">${rows}</ol>`, again: runAgain,
+    setup: () => { clearSave(); setupUi(); show("setup"); } });
 }
-$("#btnAgain").addEventListener("click", () => { local.restart(); for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" }); course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate(); });
-$("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
+function runAgain() { local.restart(); for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" }); course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate(); }
 
 /* ---------------- room race: every phone runs the same cave at the same moment ---------------- */
-let ac = null, theRoom = null, raceKey = null, myRoomRun = false;
+let ac = null, theRoom = null, theGame = null, raceKey = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out" : "finished") : "running")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].out ? "out, " : "finished, ") + v.runners[i].score : "running")}</span></li>`).join("");
 }
 function onRoomSnap(snap) {
   const v = snap.view; if (!v) return;
   strip.names = v.names; strip.me = v.me;
   if (v.phase === "ready") {
-    if (!v.ready[v.me]) theRoom.act({ type: "ready" }).catch(e => toast(e.message));
-    if (!ac.haveClock) ac.sync(5);
-    if (!myRoomRun) waitingScreen(snap, "Getting ready", "Waiting for everyone's phone to load the weather.");
+    if (v.me != null && !v.ready[v.me]) theRoom.act({ type: "ready" }).catch(e => toast(e.message));
+    if (v.me != null && !ac.haveClock) ac.sync(5);
+    if (!myRoomRun) waitingScreen(snap, "Getting ready", "Every phone is loading the weather.");
   } else if (v.phase === "running") {
+    if (v.me == null) { const n = v.runners.filter(q => q.done).length; waitingScreen(snap, "The race is on", n ? n + " of " + v.names.length + " have finished." : v.names.length + " players are racing."); return; }        // somebody who came late and watches
     if (!myRoomRun && !(v.mine && v.mine.end)) beginRace(snap);
-    else if (!myRoomRun) waitingScreen(snap, "Run complete", "Waiting for the others to finish.");
-    if (!strip.live || !ac.last) strip.runners = v.runners;
+    else if (!myRoomRun) waitingScreen(snap, "Run complete", "The others are still racing.");
+    if (!strip.live || !ac.last) { strip.runners = v.runners; riv.take(v.runners); }
     if (screenId === "waiting") waitingScreen(snap, $("#waitTitle").textContent, $("#waitInfo").textContent);
     if (strip.live) renderStrip();
   } else if (v.phase === "over") {
     myRoomRun = false; cancelAnimationFrame(raf); run = null; countdownTo = null; showCount(null); ac.stop(); strip.live = false;
-    showResults(v, true);
+    showResults(v);
   }
 }
 async function beginRace(snap) {
@@ -399,24 +401,24 @@ async function beginRace(snap) {
   let origin = ac.localTime(startAt), resume = null;
   if (v.mine && v.mine.f > 0) { resume = v.mine; origin = now - v.mine.f * FRAME_MS + 400; ac.resume(v.mine.f); }       // a reloaded phone carries on from where the server verified it
   else if (now > origin + 1500) origin = now + 1500;                                                                       // a late phone gets its own short countdown and a shorter run
-  show("play"); strip.live = true; strip.runners = v.runners; renderStrip(); resize(); lastHud = ""; countdownTo = origin;
+  show("play"); strip.live = true; strip.runners = v.runners; riv.clear(); riv.take(v.runners); renderStrip(); resize(); lastHud = ""; countdownTo = origin;
   ac.start(snap.arcade && snap.arcade.tickMs);
   startRun(c, v.frames, origin, resume, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
 }
 function waitingAfterRun(r) {
-  setTimeout(() => { if (!theRoom || !theRoom.snapshot.view || theRoom.snapshot.view.phase !== "running") return; waitingScreen(theRoom.snapshot, r.end === 2 ? "Soaked!" : "Time!", "You scored " + Sim.score(r) + ". Waiting for the others to finish."); }, 900);
+  setTimeout(() => { if (!theRoom || !theRoom.snapshot.view || theRoom.snapshot.view.phase !== "running") return; waitingScreen(theRoom.snapshot, r.end === 2 ? "Soaked!" : "Time!", "You scored " + Sim.score(r) + ". The others are still racing."); }, 900);
 }
 if (roomMode && window.RoomShell && GameEngine.id === "brolly") {
   RoomShell.boot("brolly", g => {
-    theRoom = g.room; const s = PartyGames.loadSession();
+    theRoom = g.room; theGame = g; const s = PartyGames.loadSession();
     ac = ArcadeClient.create({ server: s ? s.server : "", code: theRoom.code, token: theRoom.token });
     ac.started = true;
-    ac.onStandings(rs => { strip.runners = rs; renderStrip(); });
+    ac.onStandings(rs => { strip.runners = rs; riv.take(rs); renderStrip(); });
     theRoom.subscribe(snap => onRoomSnap(snap));
     onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true;
-} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); }
+} else { who = PGCrew.picker($("#who"), { min: 1, max: 6, seats: lp.n, onChange: () => { if (who) setupUi(); } }); setupUi(); solo.mount({ name: "Run of the day" }); }
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
 $("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 $("#hCoinIco").innerHTML = COIN_SVG;

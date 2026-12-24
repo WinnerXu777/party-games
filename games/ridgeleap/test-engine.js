@@ -49,12 +49,29 @@ test("sinking islands go down one metre after you land and the next island can s
     const c = S.makeCourse(seed * 31);
     for (let i = 1; i < c.isl.length - 1; i++) { const a = c.isl[i], b = c.isl[i + 1], gap = b.x - a.x - a.w, v = S.speedAt(a.x + a.w);
       if (a.k === 1) { sinkers++; assert(b.top < a.top && gap <= 0.72 * S.flight(v, S.HOLD_MAX, b.top - a.top + S.SINK) + 0.11, "reachable from the sunk island"); }
-      if (a.k === 2) { shrooms++; assert(!c.isl[i - 1].k && !b.k, "between plain islands");
+      if (a.k === 2) { shrooms++; assert([c.isl[i - 1], b].every(q => !q.k || q.k === S.SPRING), "between plain islands");
         for (const at of [0.05, 0.5, 0.95]) { const r = S.startRun(5400); r.x = a.x + a.w * at; r.y = a.top + 0.01; r.vy = -1; r.on = -1; r.last = i - 1; r.ci = i; while (!r.falls && r.last < i + 1 && r.f < 200) S.tick(r, c); assert.strictEqual(r.last, i + 1, "seed " + seed * 31 + " island " + i + " at " + at); assert.strictEqual(r.falls, 0); } } }
     rings += c.winds.length; c.winds.forEach(w => assert(w.lane >= w.y - 0.6));
   }
   assert(sinkers > 300 && shrooms > 300 && rings > 200, [sinkers, shrooms, rings].join());
   const c = { isl: [{ x: -10, w: 11, top: 0 }, { x: 2.5, w: 60, top: 0, k: 1 }], stars: [] }, r = S.startRun(900); S.advance(r, c, [[2, 1], [14, 2]], 60); assert.strictEqual(r.last, 1); const y = r.y; S.advance(r, c, [], 200); assert(y > -0.3 && Math.abs(r.y + 1) < 1e-9, "it stops one metre down: " + r.y);
+});
+
+test("the cloud path: only a perfect landing on the spring island throws you up, every cloud can be reached, the stars there count three, and coming down never costs a feather", () => {
+  let paths = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const c = S.makeCourse(seed * 31 + 7), springs = c.isl.map((q, i) => i).filter(i => c.isl[i].k === S.SPRING); assert.strictEqual(springs.length, c.hi.filter(h => h.end).length); paths += springs.length;
+    springs.forEach((i, s) => { const a = c.isl[i], drop = at => { const r = S.startRun(9000); r.x = a.x + a.w * at - S.speedAt(a.x) / 60; r.y = a.top + 0.01; r.vy = -1; r.on = -1; r.last = i - 1; r.ci = i; r.best = r.x; S.tick(r, c); return r; };
+      for (const at of [0.05, 0.2, 0.8, 0.95]) { const r = drop(at); assert.strictEqual(r.up, 0); assert.strictEqual(r.on, i, "an ordinary landing stays on the ground"); }
+      for (const at of [0.27, 0.5, 0.73]) { const r = drop(at); assert.strictEqual(r.up, 1); let k = 0; while (r.hi < 0 && k++ < 200) S.tick(r, c); assert.strictEqual(c.hi[r.hi].s, s, "seed " + seed + ": it lands on the first cloud of its path"); assert(!s || c.hi[r.hi - 1].end);
+        while (!S.grounded(r) || r.hi >= 0) { S.tick(r, c); assert.strictEqual(r.falls, 0, "running off a cloud is safe"); assert(k++ < 900); } assert.strictEqual(r.up, 0); }
+    });
+    c.hi.forEach((h, k) => { if (h.end) return; const n = c.hi[k + 1], v = S.speedAt(h.x + h.w); assert(n.x - h.x - h.w <= 0.72 * S.flight(v, S.HOLD_MAX, n.top - h.top), "the next cloud is within reach"); });
+    c.stars.forEach(q => assert(!q.n || q.n === S.GOLD)); assert(c.hi.every(h => c.isl.every(q => q.x + q.w < h.x || q.x > h.x + h.w || h.top - q.top > 2.2)), "clouds are well above the ground path");
+  }
+  assert(paths > 200, "paths " + paths);
+  const gold = { isl: [{ x: -10, w: 80, top: 0 }], stars: [{ x: 3, y: 0.5, n: 3 }], hi: [] }, g = S.startRun(600); S.advance(g, gold, [], 60); assert.strictEqual(g.stars, 3);
+  const old = S.startRun(600); ["up", "hi", "lh", "hc", "skies", "puffs"].forEach(k => delete old[k]); S.advance(old, S.makeCourse(5), [], 60); assert.strictEqual(old.f, 60, "a run saved before the clouds came still goes on");
 });
 
 test("a wind ring carries you while you hold, faster than running, and lets you drop when you let go", () => {
@@ -232,6 +249,12 @@ test("view: runners are public, `mine` is only your own verified state, and the 
 test("options: race length is clamped, and only `length` may be set online", () => {
   assert.strictEqual(game(1, 3).frames, 300); assert.strictEqual(game(1, 500).frames, 5400); assert.strictEqual(game(1, undefined).frames, 3600);
   assert.deepStrictEqual(E.onlineOptions, ["length"]);
+});
+
+test("medals: made from this very sim.js (after a change run: node tools/race-medals.js ridgeleap), and each one is harder than the one before", () => {
+  const fs = require("fs"), dir = require("path").join(__dirname, "/"), M = require("./medals.js"), stamp = require("crypto").createHash("sha1").update(fs.readFileSync(dir + "sim.js")).digest("hex").slice(0, 12);
+  assert(fs.readFileSync(dir + "medals.js", "utf8").includes("sim.js " + stamp + " "), "medals.js is out of date"); assert(Object.keys(M).length >= 3);
+  Object.values(M).forEach(c => assert(c.length === 4 && c[0] > 0 && c[0] < c[1] && c[1] < c[2] && c[2] < c[3], c.join()));
 });
 
 console.log(passed + " passed");

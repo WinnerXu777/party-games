@@ -36,7 +36,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = root.Penna
 /* ---------------- playing and drawing (page only) ---------------- */
 if (typeof document !== "undefined") {
   const B = PennantBand, HEAR = 170;                                         // notes are handed to the speaker this many ms ahead, so they land exactly on the beat
-  const band = window.band = { notes: null, k: 0, p: 0, show: 0, crowd: 0, say: "", sayT: -1e9, fell: -1e9 };
+  const band = window.band = { notes: null, k: 0, p: 0, show: 0, crowd: 0, say: "", sayT: -1e9, fell: -1e9, clap: false };
   const freq = s => 261.63 * Math.pow(2, s / 12);
   function brass(a, t, f, d, vol, bright, type) {
     const o = a.createOscillator(), o2 = a.createOscillator(), lp = a.createBiquadFilter(), v = a.createGain(); o.type = type || "sawtooth"; o2.type = o.type; o.frequency.setValueAtTime(f * .985, t); o.frequency.linearRampToValueAtTime(f, t + .03); o2.frequency.value = f * 1.004;
@@ -46,7 +46,7 @@ if (typeof document !== "undefined") {
   }
   /* the band is the music of this game, so it obeys the Music switch, and in a room it plays on the host's phone only. The big drum is an effect: every phone has it. */
   const music = () => KIT.P.sound !== false && KIT.P.music !== false && PGMusic.state().room !== "guest";
-  band.start = (c, next) => { band.notes = B.compose(c); band.k = next; band.p = 0; band.show = band.crowd = 0; band.say = ""; band.sayT = band.fell = -1e9; };
+  band.start = (c, next) => { band.notes = B.compose(c); band.k = next; band.p = 0; band.show = band.crowd = 0; band.say = ""; band.sayT = band.fell = -1e9; band.clap = false; };
   /* called on every frame of the run: hand over the beats that come up within HEAR ms */
   band.feed = (c, origin, now, frameMs, max) => {
     while (band.k < c.beats.length && c.beats[band.k] < max) {
@@ -56,13 +56,16 @@ if (typeof document !== "undefined") {
       if (bar % 2) KIT.noise(.11, .07, 2600, dt, "bandpass", 1500);
       if (lv >= 1) KIT.noise(.05, .035, 3200, dt + beat / 2, "bandpass", 2000);
       if (hk) { KIT.tone(220, .1, "triangle", .12, dt, 110); KIT.tone(1600, .03, "square", .04, dt); }                               // a hurdle always sounds different
-      if (band.crowd > .15) KIT.noise(beat * 1.5, .012 + .05 * band.crowd, 900, dt, "bandpass", 1300); if (band.crowd > .45 && bar % 2) for (const q of [0, .012, .03]) KIT.noise(.035, .05 * band.crowd, 1700, dt + q, "bandpass", 1200);      // cheering and clapping
+      if (band.clap) for (const q of [0, .009, .021, .034]) KIT.noise(.04, .075, 1500 + q * 9000, dt + q, "bandpass", 1100);
+      if (band.crowd > .15) KIT.noise(beat * 1.5, .012 + .05 * band.crowd, 900, dt, "bandpass", 1300); if (!band.clap && band.crowd > .45 && bar % 2) for (const q of [0, .012, .03]) KIT.noise(.035, .05 * band.crowd, 1700, dt + q, "bandpass", 1200);      // cheering and clapping
       if (!music() || !lv) continue; const t0 = a.currentTime + dt;
       try { for (const n of band.notes[k] || []) { if (n.i > lv) continue; const t = t0 + n.at * beat, d = Math.max(.08, n.len * beat);
         if (n.i === 1) brass(a, t, freq(n.s), d, .075, 3.4, "sawtooth"); else if (n.i === 2) brass(a, t, freq(n.s), d, .02, 5); else if (n.i === 3) brass(a, t, freq(n.s), d * .95, .036, 7);
         else if (n.i === 4) KIT.tone(freq(n.s), d, "triangle", .018, dt + n.at * beat); else KIT.noise(.6, .05, 7000, dt, "highpass", 5000); } } catch (e) {}
     }
   };
+  /* eight perfect in a row: the whole crowd claps on every beat until you miss one */
+  band.together = yes => { if (yes === band.clap) return; band.clap = yes; if (yes) { band.say = "The crowd claps along!"; band.sayT = performance.now(); } };
   band.perfect = () => { const was = B.level(band.p); band.p++; const lv = B.level(band.p); if (lv > was) { band.say = B.NAMES[lv] + (lv === 2 || lv === 5 ? " join in!" : " joins in!"); band.sayT = performance.now(); KIT.noise(.9, .11, 900, 0, "bandpass", 1500); } };
   band.miss = () => { if (B.level(band.p) > 0) { band.say = "Back to the drums"; band.sayT = band.fell = performance.now(); KIT.tone(240, .35, "sawtooth", .03, 0, 110); } band.p = 0; };
   band.finale = () => { if (!music() || B.level(band.p) < 1) return; const a = KIT.audio(); if (!a) return; try { [0, 4, 7, 12].forEach(s => brass(a, a.currentTime + .1, freq(s), 1.1, .035, 6)); } catch (e) {} };
@@ -91,10 +94,11 @@ if (typeof document !== "undefined") {
   };
   /* the stands behind the track: more rows, more jumping and more flags the longer you go without a miss */
   band.stands = (g, W, HOR, pn, bob) => {
-    const goal = Math.min(1, band.p / 45); band.crowd += (goal - band.crowd) * (goal > band.crowd ? .04 : .1); const c = band.crowd, rows = 1 + c * 4, still = KIT.reduced(), COLS = ["#4a3b52", "#5a4632", "#3e4d5c", "#6a3d33", "#C93A3A", "#2F6FB5", "#E08A2C", "#2E8B6F"], RH = 8.5;
+    const apart = KIT.reduced() ? .2 : Math.min(1, 1.6 * Math.abs(Math.sin(bob * Math.PI))), goal = Math.max(band.clap ? .3 : 0, Math.min(1, band.p / 45));      // apart: how far the clapping hands are from each other, 0 exactly on the beat
+    band.crowd += (goal - band.crowd) * (goal > band.crowd ? .04 : .1); const c = band.crowd, rows = 1 + c * 4, still = KIT.reduced(), COLS = ["#4a3b52", "#5a4632", "#3e4d5c", "#6a3d33", "#C93A3A", "#2F6FB5", "#E08A2C", "#2E8B6F"], RH = 8.5;
     const top = HOR - 4 - rows * RH; g.fillStyle = "#8A6B4A"; g.fillRect(0, top + 2, W, HOR - top); g.fillStyle = "rgba(255,248,225,.25)"; for (let r = 0; r < rows; r++) g.fillRect(0, HOR - 5 - r * RH, W, 1.5);
     for (let r = Math.ceil(rows) - 1; r >= 0; r--) { const a = Math.min(1, rows - r), y = HOR - 5 - r * RH; g.globalAlpha = a;
-      for (let i = 0; i < W / 8 + 1; i++) { const id = i * 7 + r * 131, h = hash(id), x = i * 8 + (r % 2 ? 4 : 0), hop = still ? 0 : Math.max(0, Math.sin(bob * Math.PI + h * 1.2)) * (1 + c * 4.5) * (h > .25 ? 1 : .3), col = COLS[Math.floor(h * (4 + c * 4))]; g.fillStyle = col; g.fillRect(x - 3, y - 4 - hop, 6, 7 + hop); g.fillStyle = ["#F2C9A0", "#D9A06B", "#8A5A3A", "#FFD9B0"][id % 4]; g.beginPath(); g.arc(x, y - 6 - hop, 2.7, 0, 7); g.fill(); if (c > .3 && h > .7) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 3, y - 3 - hop); g.lineTo(x - 5, y - 11 - hop); g.moveTo(x + 3, y - 3 - hop); g.lineTo(x + 5, y - 11 - hop); g.stroke(); } } }
+      for (let i = 0; i < W / 8 + 1; i++) { const id = i * 7 + r * 131, h = hash(id), x = i * 8 + (r % 2 ? 4 : 0), hop = still ? 0 : Math.max(0, Math.sin(bob * Math.PI + h * 1.2)) * (1 + c * 4.5) * (h > .25 ? 1 : .3), col = COLS[Math.floor(h * (4 + c * 4))]; g.fillStyle = col; g.fillRect(x - 3, y - 4 - hop, 6, 7 + hop); g.fillStyle = ["#F2C9A0", "#D9A06B", "#8A5A3A", "#FFD9B0"][id % 4]; g.beginPath(); g.arc(x, y - 6 - hop, 2.7, 0, 7); g.fill(); if (band.clap && (i + r) % 2 === 0) { const w = apart * 3.4; g.fillStyle = "#FFE3C2"; g.fillRect(x - 1.8 - w, y - 13 - hop, 1.9, 3.6); g.fillRect(x + w, y - 13 - hop, 1.9, 3.6); if (apart < .3) { g.strokeStyle = "rgba(255,248,225,.9)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 3, y - 15 - hop); g.lineTo(x - 5, y - 18 - hop); g.moveTo(x + 3, y - 15 - hop); g.lineTo(x + 5, y - 18 - hop); g.stroke(); } } else if (c > .3 && h > .7) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 3, y - 3 - hop); g.lineTo(x - 5, y - 11 - hop); g.moveTo(x + 3, y - 3 - hop); g.lineTo(x + 5, y - 11 - hop); g.stroke(); } } }
     g.globalAlpha = 1; const flags = Math.round(c * 9); for (let i = 0; i < flags; i++) { const x = W * (hash(i + 400) * .94 + .03), y = HOR - 10 - hash(i + 410) * rows * RH, sw = still ? 3 : Math.sin(pn / 160 + i) * 5; g.strokeStyle = "#5B3A22"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + sw * .6, y - 22); g.stroke(); g.fillStyle = FLAGS[i % 6]; g.beginPath(); g.moveTo(x + sw * .6, y - 22); g.lineTo(x + sw * .6 + 15, y - 18 + sw * .4); g.lineTo(x + sw * .5, y - 12); g.fill(); }
     if (c > .8 && !still) for (let i = 0; i < 26; i++) { const k = (pn / 2600 + hash(i * 3)) % 1; g.save(); g.translate(W * hash(i * 5) + Math.sin(k * 9 + i) * 8, HOR * 1.5 * k); g.rotate(k * 14 + i); g.fillStyle = FLAGS[i % 6]; g.fillRect(-3, -1.6, 6, 3.2); g.restore(); }
   };

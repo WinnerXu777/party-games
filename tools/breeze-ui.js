@@ -15,10 +15,17 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
     if (extra) await extra(ctx, p); return p;
   };
   const noSide = async (p, where) => assert(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'sideways scroll on ' + where);
-  const bigTargets = async (p, where) => { const small = await p.evaluate(() => [...document.querySelectorAll('button,a.chip,input')].filter(e => e.offsetParent && !e.closest('#rs-bar,#rs-sheet')).map(e => { const r = e.getBoundingClientRect(); return { t: (e.id || e.textContent || e.tagName).slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(r => r.w < 44 || r.h < 44)); assert.deepStrictEqual(small, [], 'targets under 44 px on ' + where + ': ' + JSON.stringify(small)); };
+  const bigTargets = async (p, where) => { const small = await p.evaluate(() => [...document.querySelectorAll('button,a.chip,input')].filter(e => e.offsetParent && !e.closest('#rs-bar,#rs-sheet,.pg-fin')).map(e => { const r = e.getBoundingClientRect(); return { t: (e.id || e.textContent || e.tagName).slice(0, 20), w: Math.round(r.width), h: Math.round(r.height) }; }).filter(r => r.w < 44 || r.h < 44)); assert.deepStrictEqual(small, [], 'targets under 44 px on ' + where + ': ' + JSON.stringify(small)); };
 
+  /* the rush round: start, tap a few times at what is there, and wait for the clock (?speed=8 makes it two seconds) */
+  let rushes = 0;
+  const rushOut = async p => {
+    if (await p.locator('#btnLock').isDisabled()) return sleep(100); await p.click('#btnLock'); const r = await p.locator('#cv').boundingBox();
+    for (let i = 0; i < 9; i++) { const q = await p.evaluate(() => { const s = __breeze.scene, at = s.clock + 40; if (__breeze.sel.sent) return null; for (const o of s.round.things) { const t = BreezeSim.thingAt(o, at); if (t && Math.abs(t.x) < 50 && t.y < 38 && t.y > -50) return [t.x, t.y, CX, CY, __breeze.S]; } return null; }); if (q) await p.mouse.click(r.x + q[2] + q[0] * q[4], r.y + q[3] + q[1] * q[4]); await sleep(120); }
+    await p.waitForFunction(() => __breeze.sel.sent, null, { timeout: 9000 }); rushes++;
+  };
   /* draw the bow, wait a moment, let go */
-  const shoot = async p => { await p.click('#btnLock'); await p.waitForFunction(() => __breeze.sel.drawn, null, { timeout: 3000 }); await sleep(120); await p.click('#btnLock'); };
+  const shoot = async p => { if (await p.evaluate(() => __breeze.scene.round.kind === 'rush')) return rushOut(p); await p.click('#btnLock'); await p.waitForFunction(() => __breeze.sel.drawn, null, { timeout: 3000 }); await sleep(120); await p.click('#btnLock'); };
 
   /* ---- pass the phone: Ann, Bo and Cy ---- */
   {
@@ -34,7 +41,7 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
       else await sleep(120);
     }
     await p.waitForSelector('#results:not([hidden])', { timeout: 20000 }); await noSide(p, 'results'); await bigTargets(p, 'results'); await p.screenshot({ path: SP + '/breeze_results.png' });
-    assert.strictEqual(await p.locator('#resList li').count(), 3); assert.strictEqual(rounds, 4, 'five rounds means four recaps'); console.log('pass-the-phone ok: ' + (await p.innerText('#resSub')));
+    assert.strictEqual(await p.locator('.pgf-fig').count(), 3); assert.strictEqual(rounds, 4, 'five rounds means four recaps'); assert.strictEqual(rushes, 3, 'the rush came once for each player'); console.log('pass-the-phone ok: ' + (await p.innerText('.pg-fin h2, .pg-fin h1').catch(() => '')));
   }
   await sleep(1500);
 
@@ -59,9 +66,9 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
     }
     if (all) break; await sleep(250);
   }
-  for (const p of [A, Bp]) { await p.waitForSelector('#results:not([hidden])', { timeout: 30000 }); assert.strictEqual(await p.locator('#resList li').count(), 3, 'three players in the results'); }
+  for (const p of [A, Bp]) { await p.waitForSelector('#results:not([hidden])', { timeout: 30000 }); assert.strictEqual(await p.locator('.pgf-fig').count(), 3, 'three players in the results'); }
   await noSide(A, 'room results'); await A.screenshot({ path: SP + '/breeze_room_results.png' });
-  assert(await A.locator('[data-rs=lobby]').count(), 'the host sees the button back to the lobby');
+  assert(await A.locator('[data-rs=rematch]').count(), 'the host sees Play again');
   assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
   console.log('breeze ui ok. screenshots in', SP); await br.close();
 })().catch(e => { console.error('FAIL', e.message || e); process.exit(1); });

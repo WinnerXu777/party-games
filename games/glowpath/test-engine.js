@@ -200,6 +200,7 @@ test("view: runners are public, `mine` is only your own verified state, and the 
   const v0 = JSON.parse(J(E.view(s, 0))), v1 = JSON.parse(J(E.view(s, 1))), pub = E.view(s, null);
   assert.strictEqual(v0.mine.f, 120); assert.strictEqual(v1.mine.f, 0); assert.strictEqual(pub.mine, null); assert.strictEqual(pub.runners[0].f, 120);
   assert(v0.runners[0].z > 10 && v0.runners[0].lives === 3);
+  assert(v0.runners.every(r => Number.isInteger(r.lane) && r.lane >= -1 && r.lane <= 3), "every runner's lane is shown, so the other phones can draw them");
   ["phase", "me", "names", "frames", "seed", "runners", "mine", "ready"].forEach(k => assert(k in v0, k));
   assert(!("turn" in v0), "no `turn` key: the room bar must not say whose turn it is");
 });
@@ -207,6 +208,12 @@ test("view: runners are public, `mine` is only your own verified state, and the 
 test("options: race length is clamped, and only `length` may be set online", () => {
   assert.strictEqual(game(1, 3).frames, 300); assert.strictEqual(game(1, 500).frames, 5400); assert.strictEqual(game(1, undefined).frames, 3600);
   assert.deepStrictEqual(E.onlineOptions, ["length"]);
+});
+
+test("medals: made from this very sim.js (after a change run: node tools/race-medals.js glowpath), and each one is harder than the one before", () => {
+  const fs = require("fs"), dir = require("path").join(__dirname, "/"), M = require("./medals.js"), stamp = require("crypto").createHash("sha1").update(fs.readFileSync(dir + "sim.js")).digest("hex").slice(0, 12);
+  assert(fs.readFileSync(dir + "medals.js", "utf8").includes("sim.js " + stamp + " "), "medals.js is out of date"); assert(Object.keys(M).length >= 3);
+  Object.values(M).forEach(c => assert(c.length === 4 && c[0] > 0 && c[0] < c[1] && c[1] < c[2] && c[2] < c[3], c.join()));
 });
 
 console.log(passed + " passed");

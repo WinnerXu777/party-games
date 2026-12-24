@@ -64,7 +64,7 @@ const KIT = (() => {
   return { settings, GEAR, P, load, save, reduced, buzz, audio, tone, noise, clamp, ease, tween, countUp, seeded, shade, burst, enter };
 })();
 
-/* ---- Skidway: sound (one-shots, the engine hum and the tyre hiss), the car art for the gate and podium ---- */
+/* ---- Skidway: sound (one-shots, the engine hum and the tyre hiss), the car art for the gate ---- */
 const sfxL = {
   go: () => { KIT.tone(660, .3, "square", .04); KIT.tone(1320, .3, "sine", .03); },
   tick: () => KIT.tone(440, .08, "square", .035),

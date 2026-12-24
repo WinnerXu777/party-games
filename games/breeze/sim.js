@@ -75,6 +75,44 @@ function shoot(round, shot, shake, ph) {
   return Object.assign(p, { pts: styled(pts, shot.style), hit, still });
 }
 
+/* ---- the rush: fifteen seconds, no wind, no breathing, as many arrows as the archer can nock ----
+   Ducks slide along a rail, balloons rise from the grass, and one golden duck runs along the high wire. Everyone shoots at their own copy of the same things.
+   An arrow is [at, x, y]: loosed at tick `at` at the point (x, y). It gets there RUSH_FLIGHT ticks later and takes the nearest thing it touches. */
+const RUSH = 450, RELOAD = 9, RUSH_FLIGHT = 6, RUSH_MAX = 50, THINGS = { duck: { r: 9, pts: 1, y: 27 }, balloon: { r: 9, pts: 1 }, gold: { r: 9, pts: 3, y: -34 } };
+/* where a thing is at a tick, or null when it is not there (yet, or any more) */
+function thingAt(o, at) {
+  const t = at - o.a; if (t < 0) return null;
+  if (o.k === "balloon") { const y = 60 - o.v * t; return y < -84 ? null : { x: o.x + 3 * wave(t + o.x * 7, 70), y }; }
+  const x = -72 + o.v * t; return x > 72 ? null : { x: o.d * x, y: THINGS[o.k].y };
+}
+function rush(round, arrows) {                                                       // -> { pts, hits: [[arrow, thing, tick, points]] }
+  const things = round.things || [], gone = things.map(() => false), hits = []; let pts = 0;
+  arrows.forEach(([at, x, y], i) => {
+    const land = at + RUSH_FLIGHT; let best = -1, near = 1e9;
+    things.forEach((o, k) => { if (gone[k]) return; const p = thingAt(o, land); if (!p) return; const dx = x - p.x, dy = y - p.y, d = dx * dx + dy * dy, r = THINGS[o.k].r; if (d <= r * r && d < near) { near = d; best = k; } });
+    if (best >= 0) { const n = THINGS[things[best].k].pts; gone[best] = true; pts += n; hits.push([i, best, land, n]); }
+  });
+  return { pts, hits };
+}
+/* arrows that somebody with a given skill would loose: one every `gap` ticks at a thing that is there, `off` units beside the middle at most */
+function rushPlan(round, gap, off, rng) {
+  const out = [], things = round.things || [], done = things.map(() => false);
+  for (let at = 20; at < RUSH && out.length < RUSH_MAX; at += Math.max(RELOAD, gap)) {
+    let best = -1, far = 1e9; things.forEach((o, k) => { const p = done[k] ? null : thingAt(o, at + RUSH_FLIGHT); if (!p || Math.abs(p.x) > 56 || p.y > 40 || p.y < -56) return; const d = o.k === "gold" ? -1 : Math.abs(p.x); if (d < far) { far = d; best = k; } });
+    if (best < 0) continue; const p = thingAt(things[best], at + RUSH_FLIGHT), lim = v => tenth(Math.max(-AIM_MAX, Math.min(AIM_MAX, v))), x = lim(p.x + (rng() * 2 - 1) * off), y = lim(p.y + (rng() * 2 - 1) * off); out.push([at, x, y]);
+    const dx = x - p.x, dy = y - p.y, r = THINGS[things[best].k].r; if (dx * dx + dy * dy <= r * r) done[best] = true;
+  }
+  return out;
+}
+function makeRush(rng) {
+  const things = [], d = rng() < 0.5 ? 1 : -1;
+  for (let a = -70; a < RUSH - 60; a += intIn(rng, 38, 54)) things.push({ k: "duck", a, d, v: tenth(0.8 + rng() * 0.2 + (a > 220 ? 0.3 : 0)) });
+  for (let a = -20; a < RUSH - 50; a += intIn(rng, 34, 50)) things.push({ k: "balloon", a, x: intIn(rng, -46, 46), v: tenth(0.7 + rng() * 0.3) });
+  things.push({ k: "gold", a: intIn(rng, 170, 300), d: -d, v: 1.3 });
+  return { kind: "rush", range: 20, wx: 0, size: 10, ph: 0, flip: false, things };
+}
+const rushRound = n => n >= 3 ? Math.min(4, n) : 0;                                  // which round is the rush: the fourth, or the last one of a short game
+
 /* ---- the dealing: a different target every round, the plain one first ---- */
 const intIn = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
 function makeRounds(n, rng) {
@@ -84,6 +122,7 @@ function makeRounds(n, rng) {
     const kind = i ? bag.pop() : "ring", range = kind === "balloons" ? 30 : kind === "apple" ? RANGES[intIn(rng, 0, 1)] : RANGES[intIn(rng, 0, 2)];
     out.push({ kind, range, wx: intIn(rng, -WIND, WIND), size: kind === "ring" ? SIZES[range] : kind === "apple" ? 10 : 8, ph: intIn(rng, 0, 239), flip: rng() < 0.5 });
   }
+  if (rushRound(n)) out[rushRound(n) - 1] = makeRush(rng);
   return out;
 }
 function makeWobbles(rounds, players, rng) {                                       // [round][seat] = [dx, dy], the only hidden part of a shot
@@ -97,6 +136,6 @@ function makeBreaths(rounds, players, rng) {                                    
   return out;
 }
 
-const api = { HZ, CLOCK, HOLD_MAX, TIRED, RANGES, WOBBLE, AIM_MAX, WIND, KINDS, RINGS, APPLE, tenth, wave, breath, tired, sway, calmTick, targetAt, balloons, push, flight, cancel, ringPoints, styled, shoot, makeRounds, makeWobbles, makeBreaths };
+const api = { RUSH, RELOAD, RUSH_FLIGHT, RUSH_MAX, THINGS, thingAt, rush, rushPlan, makeRush, rushRound, HZ, CLOCK, HOLD_MAX, TIRED, RANGES, WOBBLE, AIM_MAX, WIND, KINDS, RINGS, APPLE, tenth, wave, breath, tired, sway, calmTick, targetAt, balloons, push, flight, cancel, ringPoints, styled, shoot, makeRounds, makeWobbles, makeBreaths };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BreezeSim = api;
 })(typeof window !== "undefined" ? window : this);

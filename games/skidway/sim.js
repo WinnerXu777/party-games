@@ -66,24 +66,24 @@ function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; le
 
 /* ---------------- the tracks ---------------- */
 /* Eight loops. pts: [x, y, half the road's width there], smoothed and scaled to `len` units. The rest are places along the loop, in units from the
-   start line: `boost` and `jump` spots (the seed picks which are there and on which side), `snow` patches [from, to], and `cut` [from, to]: a narrow
+   start line (`lap` is about how many frames an Easy driver needs for the first lap: the steering never flips before that): `boost` and `jump` spots (the seed picks which are there and on which side), `snow` patches [from, to], and `cut` [from, to]: a narrow
    shortcut that leaves the road at one and joins it again at the other. */
 const LOOPS = [
-  { name: "Quayside", place: "harbour", len: 600, boost: [30, 262, 500], jump: [560], snow: [[125, 165], [420, 465]],
+  { name: "Quayside", place: "harbour", len: 600, lap: 950, boost: [30, 262, 500], jump: [560], snow: [[125, 165], [420, 465]],
     pts: [[0, 0, 10], [100, 0, 10], [170, 30, 8], [195, 90, 7], [160, 150, 9], [90, 175, 11], [20, 150, 9], [-35, 170, 8], [-95, 140, 8], [-110, 75, 10], [-70, 25, 10]] },
-  { name: "Pinewood", place: "forest", len: 600, boost: [40, 285, 500], jump: [262], snow: [[130, 165], [375, 415]],
+  { name: "Pinewood", place: "forest", len: 600, lap: 1040, boost: [40, 285, 500], jump: [262], snow: [[130, 165], [375, 415]],
     pts: [[0, 0, 9], [90, -10, 9], [160, 20, 8], [175, 80, 7], [130, 125, 8], [70, 110, 10], [30, 150, 10], [-30, 175, 8], [-90, 150, 8], [-105, 90, 7], [-70, 40, 8], [-30, 15, 9]] },
-  { name: "Ring Road", place: "city", len: 600, boost: [35, 260, 565], jump: [545], snow: [[125, 160], [380, 420]],
+  { name: "Ring Road", place: "city", len: 600, lap: 1015, boost: [35, 260, 565], jump: [545], snow: [[125, 160], [380, 420]],
     pts: [[0, 0, 11], [110, 10, 11], [180, 50, 9], [185, 115, 8], [130, 150, 8], [60, 140, 10], [0, 100, 8], [-60, 130, 8], [-120, 110, 10], [-135, 50, 11], [-95, 0, 10], [-45, -15, 10]] },
-  { name: "Icefall", place: "glacier", len: 640, boost: [25, 380, 560], jump: [595], snow: [[125, 160], [425, 470]], cut: [180, 338],
+  { name: "Icefall", place: "glacier", len: 640, lap: 1085, boost: [25, 380, 560], jump: [595], snow: [[125, 160], [425, 470]], cut: [180, 338],
     pts: [[0, 0, 10], [130, -5, 10], [205, 50, 8], [200, 125, 8], [130, 150, 9], [70, 115, 8], [10, 115, 7], [-40, 170, 8], [-120, 185, 9], [-185, 135, 8], [-175, 50, 9], [-110, 5, 10]] },
-  { name: "Breakwater Eight", place: "harbour", len: 680, boost: [85, 445, 340], jump: [22], snow: [[165, 210], [520, 565]],            // a figure of eight: the jump clears the crossing
+  { name: "Breakwater Eight", place: "harbour", len: 680, lap: 1135, boost: [85, 445, 340], jump: [22], snow: [[165, 210], [520, 565]],            // a figure of eight: the jump clears the crossing
     pts: [[-70, -40, 9], [0, 0, 10], [70, 45, 9], [140, 90, 9], [200, 95, 8], [235, 45, 8], [205, -20, 8], [140, -30, 9], [70, 20, 9], [0, 60, 9], [-70, 95, 9], [-135, 85, 8], [-160, 30, 8], [-130, -30, 8]] },
-  { name: "Hairpin Pass", place: "forest", len: 700, boost: [25, 320, 440, 620], jump: [165], snow: [[95, 130], [228, 262], [358, 392]],
+  { name: "Hairpin Pass", place: "forest", len: 700, lap: 1420, boost: [25, 320, 440, 620], jump: [165], snow: [[95, 130], [228, 262], [358, 392]],
     pts: [[0, 0, 9], [100, 0, 9], [190, 0, 8], [225, 38, 7.5], [190, 75, 8], [110, 75, 9], [60, 75, 8], [25, 112, 7.5], [60, 150, 8], [140, 150, 9], [195, 150, 8], [225, 190, 7.5], [190, 228, 8], [90, 228, 10], [-20, 228, 9], [-70, 180, 8], [-75, 110, 9], [-55, 35, 9]] },
-  { name: "Neon Mile", place: "city", len: 640, boost: [10, 350, 585], jump: [55], snow: [[165, 205], [500, 540]],
+  { name: "Neon Mile", place: "city", len: 640, lap: 1095, boost: [10, 350, 585], jump: [55], snow: [[165, 205], [500, 540]],
     pts: [[0, 0, 12], [140, 0, 12], [230, 0, 10], [275, 50, 8], [235, 100, 8], [150, 95, 8], [95, 130, 8], [20, 130, 8], [-15, 90, 7.5], [-70, 95, 8], [-110, 50, 9], [-75, 5, 11]] },
-  { name: "Glacier Tongue", place: "glacier", len: 660, boost: [15, 160, 545], jump: [590], snow: [[60, 100], [455, 495]], cut: [280, 432],
+  { name: "Glacier Tongue", place: "glacier", len: 660, lap: 1235, boost: [15, 160, 545], jump: [590], snow: [[60, 100], [455, 495]], cut: [280, 432],
     pts: [[0, 0, 9], [60, -50, 9], [130, -45, 8], [165, 10, 8], [150, 80, 9], [185, 140, 9], [160, 200, 8], [95, 210, 8], [55, 155, 7.5], [5, 150, 8], [-35, 205, 8], [-100, 200, 8], [-125, 140, 8], [-85, 80, 9], [-55, 30, 10]] }
 ];
 const MODES = ["off", "backwards", "twist"];
@@ -122,7 +122,7 @@ function makeCourse(seed, mode, grip, pick) {
   const len = [], cum = [0];
   for (let i = 0; i < p.length; i++) { const l = distance(p[i], p[(i + 1) % p.length]); len.push(l); cum.push(cum[i] + l); }
   const flips = [];
-  if (mode === "twist") { let t = 420 + Math.floor(rng() * 300); const n = 2 + (rng() < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) { const d = 300 + Math.floor(rng() * 180); flips.push({ a: t, b: t + d }); t += d + 420 + Math.floor(rng() * 360); } }
+  if (mode === "twist") { let t = loop.lap + 60 + Math.floor(rng() * 200); const n = 2 + (rng() < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) { const d = 300 + Math.floor(rng() * 180); if (i > 1 && t + d >= 3600) break; flips.push({ a: t, b: t + d }); t += d + 330 + Math.floor(rng() * 300); } }
   const course = { seed, mode, grip, id, mirror, name: loop.name, place: loop.place, pts: p, w, len, cum, total: cum[p.length], flips, feats: [], cut: null };
   /* what is on the road today: one boost spot at most stays empty, the jumps are always there, one snow patch at most has melted */
   const skipB = Math.floor(rng() * (loop.boost.length + 1)), skipS = Math.floor(rng() * (loop.snow.length + 1));

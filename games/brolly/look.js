@@ -71,6 +71,7 @@ const sfxL = {
   gust: () => { KIT.noise(1.3, .13, 300, 0, "bandpass", 1500); KIT.tone(740, .1, "triangle", .05); KIT.tone(740, .1, "triangle", .05, .16); },
   thunder: () => { KIT.noise(1.4, .1, 260, .12, "lowpass", 50); },
   weather: w => (w === 2 ? [659, 784, 988, 1319] : [330, 294, 247]).forEach((f, i) => KIT.tone(f, .5, "sine", .045, i * .11)),
+  window: () => { [659, 880, 1175].forEach((f, i) => KIT.tone(f, .14, "triangle", .06, i * .06)); KIT.buzz([8, 20, 8]); },
   tink: () => { KIT.tone(2200, .09, "triangle", .05); KIT.tone(3300, .06, "sine", .03, .02); },
   hit: () => { KIT.noise(.35, .2, 1600, 0, "lowpass", 200); KIT.tone(160, .25, "sawtooth", .06, 0, 60); },
   open: () => { KIT.noise(.12, .08, 3000, 0, "bandpass", 1200); KIT.tone(440, .12, "triangle", .05, 0, 720); },
@@ -116,17 +117,29 @@ function drawObjL(o, t) {
 }
 /* whose run is on this screen: their animal is the runner */
 const me = () => PGCrew.at(strip.live && strip.me != null ? strip.me : turn);
+/* the umbrella line of the runner on this screen (pixels): it goes up and down with the roofs */
+const lineY = () => py(Sim.UY - (run.g || 0));
+/* the others in a room: see-through animals under small umbrellas, on the same roofs */
+function drawRivals() {
+  look.others = 0; if (!strip.live) return;
+  for (const r of riv.runners) {
+    if (r.seat === strip.me || r.out || r.dnf || r.done || r.x == null) continue; const p = riv.at(r.seat, run.f); if (!p) continue; look.others++;
+    const x = px(p.x), y = roofY(p.x), who = PGCrew.at(r.seat); if (x < -40 || x > W + 40) continue;
+    g.save(); g.globalAlpha = .5; PGCrew.figure(g, who, x, y + 2, 58 * Z * .8, { pose: KIT.reduced() ? "stand" : "run", phase: (run.f / 18 + r.seat * .3) % 1 });
+    g.fillStyle = who.color || "#CFE8F5"; g.strokeStyle = "#1D3557"; g.lineWidth = 2; const R = CW * .42, ty = y - 47 * Z * .8; g.beginPath(); g.moveTo(x - R, ty); g.quadraticCurveTo(x - R * .8, ty - R * .75, x, ty - R * .8); g.quadraticCurveTo(x + R * .8, ty - R * .75, x + R, ty); g.closePath(); g.fill(); g.stroke(); g.restore();
+  }
+}
 function drawRunner(now) {
-  const x = px(run.u), y = py(Sim.UY), s = CW, open = run.sh > 0, blink = run.inv > 0 && (run.f >> 2) % 2 === 0 && !KIT.reduced();
+  const x = px(run.u), y = lineY(), s = CW / Z, hop = Math.abs((run.g || 0) - Sim.roofAt(course, run.u + run.f * Sim.ROLL, run.ri)) > .02, open = run.sh > 0, blink = run.inv > 0 && (run.f >> 2) % 2 === 0 && !KIT.reduced();
   if (open && !look.wasOpen) { look.openT = now; sfxL.open(); } look.wasOpen = open;
   if (Math.abs(run.u - look.lastU) > .001) look.moveT = now; look.lastU = run.u;
   const wind = Sim.windAt(course, run.f, run.len || run.max), moving = started && !run.end && !KIT.reduced();
   const sqk = KIT.reduced() ? 0 : Math.max(0, 1 - (now - look.squashT) / 260);
   g.save(); g.globalAlpha = blink ? .5 : 1;
-  g.fillStyle = "rgba(10,25,45,.35)"; g.beginPath(); g.ellipse(x, y + 31, s * .5, 5, 0, 0, 7); g.fill();
-  g.translate(x, y + 30); g.scale(1 + sqk * .25, 1 - sqk * .3); if (!KIT.reduced()) g.rotate(-wind * .1); g.translate(0, -30);
+  g.fillStyle = "rgba(10,25,45,.35)"; g.beginPath(); g.ellipse(x, roofY(run.u) + 1, CW * .5, 6, 0, 0, 7); g.fill();
+  g.translate(x, y + FOOT); g.scale(Z, Z); g.scale(1 + sqk * .25, 1 - sqk * .3); if (!KIT.reduced()) g.rotate(-wind * .1); g.translate(0, -30);
   // the player's animal, running under its umbrella
-  PGCrew.figure(g, me(), 0, 32, 58, { pose: moving ? "run" : "stand", phase: moving ? run.f / 18 % 1 : 0, mood: sqk > .2 ? "dizzy" : now - look.coinT < 500 ? "cheer" : Math.abs(wind) > .5 ? "sweat" : "calm" });
+  PGCrew.figure(g, me(), 0, 32, 58, { pose: hop && moving ? "jump" : moving ? "run" : "stand", phase: moving ? run.f / 18 % 1 : 0, mood: sqk > .2 ? "dizzy" : now - look.coinT < 500 ? "cheer" : Math.abs(wind) > .5 ? "sweat" : "calm" });
   g.save(); g.translate(0, -17); if (!KIT.reduced()) g.rotate(wind * .3 + Math.sin(now / 140) * .02 * Math.abs(wind));
   // umbrella: opens from small to wide in 120 ms
   const ok = KIT.reduced() ? (open ? 1 : 0) : open ? KIT.ease.back(Math.min(1, (now - look.openT) / 120)) : 0;
@@ -154,12 +167,12 @@ function drawScene() {
   if (sh) g.translate(Math.sin(t * 90) * 5 * sh, Math.cos(t * 70) * 4 * sh);
   drawWeather(now);
   for (const o of run.objs) drawObjL(o, t);
-  drawRunner(now);
+  drawRivals(); drawRunner(now);
   drawParts(now);
   gusts(now, t);
   pops = pops.filter(p => (p.t += 1) < 50);
   g.textAlign = "center"; g.textBaseline = "alphabetic";
-  for (const p of pops) { const a = Math.min(1, (50 - p.t) / 16), k = Math.max(0, Math.min(1, (p.t + (p.y ? 30 : 0)) / 8)), sc = KIT.reduced() ? 1 : KIT.ease.back(k); g.save(); g.globalAlpha = a; g.translate(px(p.x), (p.y || py(Sim.UY) - 56) - Math.max(0, p.t) * .8); g.scale(sc, sc);
+  for (const p of pops) { const a = Math.min(1, (50 - p.t) / 16), k = Math.max(0, Math.min(1, (p.t + (p.y ? 30 : 0)) / 8)), sc = KIT.reduced() ? 1 : KIT.ease.back(k); g.save(); g.globalAlpha = a; g.translate(px(p.x), (p.y || lineY() - 56 * Z) - Math.max(0, p.t) * .8); g.scale(sc, sc);
     g.font = "600 " + (p.small ? 22 : 28) + "px Fredoka, sans-serif"; g.lineWidth = 5; g.strokeStyle = "rgba(15,31,53,.85)"; g.strokeText(p.txt, 0, 0); g.fillStyle = p.small ? "#FFD25A" : "#FF8A70"; g.fillText(p.txt, 0, 0); g.restore(); }
   g.restore();
   const vk = (now - look.vig) / 450; if (vk < 1) { const rg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75); rg.addColorStop(0, "rgba(194,55,42,0)"); rg.addColorStop(1, "rgba(194,55,42," + (.55 * (1 - vk)).toFixed(3) + ")"); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
@@ -170,23 +183,23 @@ function onCoin(u) {
   if (KIT.reduced()) { popCounter(); return; }
   const r = cv.getBoundingClientRect(), to = $("#hCoinIco").getBoundingClientRect(), el = document.createElement("div");
   el.className = "flycoin"; el.innerHTML = COIN_SVG; document.body.appendChild(el);
-  const x0 = r.left + px(u) - 12, y0 = r.top + py(Sim.UY) - 30, x1 = to.left + to.width / 2 - 12, y1 = to.top + to.height / 2 - 12;
+  const x0 = r.left + px(u) - 12, y0 = r.top + lineY() - 30, x1 = to.left + to.width / 2 - 12, y1 = to.top + to.height / 2 - 12;
   const an = el.animate([{ transform: `translate(${x0}px,${y0}px) scale(1)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 40}px) scale(1.2)`, offset: .45 }, { transform: `translate(${x1}px,${y1}px) scale(.7)` }], { duration: 520, easing: "cubic-bezier(.4,0,.6,1)" });
   an.onfinish = () => { el.remove(); popCounter(); };
 }
 function popCounter() { const c = $("#hCoinBox"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
 function onHit(u) {
   look.squashT = performance.now(); look.vig = performance.now(); KIT.buzz([40, 30, 40]); sfxL.hit();
-  if (KIT.reduced()) return; const x = px(u), y = py(Sim.UY) - 10, now = performance.now();
+  if (KIT.reduced()) return; const x = px(u), y = lineY() - 10, now = performance.now();
   for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = 120 + Math.random() * 180; look.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: now, life: 600, s: 2 + Math.random() * 2.5, c: "rgba(200,230,250,.95)" }); }
 }
 function onBlock(u) {
-  sfxL.tink(); if (KIT.reduced()) return; const x = px(u), y = py(Sim.UY) - 30, now = performance.now();
+  sfxL.tink(); if (KIT.reduced()) return; const x = px(u), y = lineY() - 30, now = performance.now();
   for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.8, sp = 80 + Math.random() * 140; look.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, t: now, life: 500, s: 3 + Math.random() * 2, c: "#FFFFFF", star: true }); }
 }
 const COIN_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C14E" stroke="#6B4300" stroke-width="2.2"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="rgba(107,67,0,.5)" stroke-width="1.4"/><path d="M7.5 7.5a6 6 0 0 1 4-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
 const BROLLY_SVG = (on, size) => `<svg width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 Q3 3 12 3 Q21 3 22 12 Q19.5 10.5 17 12 Q14.5 10.5 12 12 Q9.5 10.5 7 12 Q4.5 10.5 2 12Z" fill="${on ? "#E76F51" : "#9FB0C0"}" stroke="${on ? "#1D3557" : "#7A8C9C"}" stroke-width="1.6"/><path d="M12 12v7a2 2 0 0 1-4 0" fill="none" stroke="${on ? "#1D3557" : "#7A8C9C"}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-function runnerSvg(size, who) {                              // the animal under its umbrella, for the gate and the podium
+function runnerSvg(size, who) {                              // the animal under its umbrella, for the gate
   return `<span class="under" style="width:${size}px;height:${size}px">${PGCrew.figureSvg(who, { size: size * .78, mood: "cheer" })}<svg width="${size * .72}" height="${size * .4}" viewBox="-40 -48 80 44" aria-hidden="true">
   <path d="M-34 -6 Q-32 -40 0 -42 Q32 -40 34 -6 Q25 -10 17 -6 Q8.5 -10 0 -6 Q-8.5 -10 -17 -6 Q-25 -10 -34 -6Z" fill="#E76F51" stroke="#0F1F35" stroke-width="2.4"/>
   <path d="M-17 -6 Q-12 -36 0 -42 Q-6 -30 -8.5 -8Z M17 -6 Q12 -36 0 -42 Q6 -30 8.5 -8Z" fill="#1D3557"/></svg></span>`;
