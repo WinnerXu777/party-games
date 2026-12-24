@@ -17,46 +17,65 @@ t("source has no forbidden functions", () => {
       assert(!src.includes(bad), f + " uses " + bad);
   }
 });
-t("wind push, drop and the aim that cancels them", () => {
-  assert.deepStrictEqual(Sim.push(30, { wx: 3, wy: -1 }), [9, -3]); assert.strictEqual(Sim.drop(30), 6); assert.strictEqual(Sim.drop(40), 8);
-  assert.deepStrictEqual(Sim.cancel(30, { wx: 3, wy: -1 }), { x: -9, y: -3 });
+const R = (kind, o) => Object.assign({ kind, range: 30, wx: 0, size: kind === "ring" ? 10 : 8, ph: 0, flip: false }, o);
+const calm = (x, y, style, ph, at) => ({ x, y, style: style || "steady", held: Sim.calmTick(ph || 0, style || "steady"), at: at || 0 });
+const fix = (shot, ph) => { const s = Sim.sway(shot.held, ph || 0, shot.style); return Object.assign({}, shot, { x: shot.x - s.x, y: shot.y - s.y }); };      // hold the bow so that the sight is exactly on the spot
+t("the wind pushes an arrow sideways, more over a longer range, and cancel() undoes it", () => {
+  assert.strictEqual(Sim.push(30, { wx: 3 }), 9); assert.strictEqual(Sim.push(40, { wx: -6 }), -24); assert.deepStrictEqual(Sim.cancel(30, { wx: 3 }), { x: -9, y: 0 });
+  for (const range of Sim.RANGES) for (let wx = -6; wx <= 6; wx++) { const r = R("ring", { range, wx, size: 8 }), c = Sim.cancel(range, r), q = Sim.shoot(r, fix(calm(c.x, c.y)), [0, 0], 0); assert(Math.abs(q.lx) < 0.11 && Math.abs(q.ly) < 0.11); assert.strictEqual(q.pts, 10); }
 });
-t("landing = aim + push + drop + wobble (bold doubles the wobble)", () => {
-  assert.deepStrictEqual(Sim.landing({ x: 0, y: 0 }, 20, { wx: 2, wy: 0 }, [1, -2], "steady"), { x: 4 + 1, y: 4 - 2 });
-  assert.deepStrictEqual(Sim.landing({ x: 0, y: 0 }, 20, { wx: 2, wy: 0 }, [1, -2], "bold"), { x: 4 + 2, y: 4 - 4 });
-});
-t("aiming at cancel() with no wobble lands dead centre for every range and wind", () => {
-  for (const range of [20, 30, 40]) for (let wx = -6; wx <= 6; wx++) for (let wy = -2; wy <= 2; wy++) {
-    const w = { wx, wy }, a = Sim.cancel(range, w), l = Sim.landing(a, range, w, [0, 0], "steady"); assert.deepStrictEqual([l.x, l.y], [0, 0]); assert.strictEqual(Sim.points(l, "steady"), 10);
+t("the breath lifts the sight, then leaves it still for a moment", () => {
+  for (const style of ["steady", "bold"]) for (let ph = 0; ph < 96; ph += 7) {
+    let hi = 0, still = 0, seen = {}; const P = style === "bold" ? 48 : 96;
+    for (let h = 0; h < P; h++) { const b = Sim.breath(h, ph, style), s = Sim.sway(h, ph, style); seen[b.part] = 1; hi = Math.min(hi, s.y); if (b.part === "still") { still++; assert(Math.abs(s.x) <= 1 && Math.abs(s.y) <= 1, "still means still"); } }
+    assert(hi < -11, "the breath lifts the sight by more than 11 units"); assert(seen.in && seen.out && seen.still); assert(Math.abs(still - P * 0.3) <= 1.5, style + " still for " + still);
+    const c = Sim.calmTick(ph, style); assert.strictEqual(Sim.breath(c, ph, style).part, "still");
   }
 });
-t("ring boundaries by squared distance", () => {
-  const P = (x, y) => Sim.points({ x, y }, "steady");
-  assert.strictEqual(P(4, 0), 10); assert.strictEqual(P(5, 0), 8); assert.strictEqual(P(8, 0), 8); assert.strictEqual(P(9, 0), 6); assert.strictEqual(P(14, 0), 6); assert.strictEqual(P(15, 0), 4);
-  assert.strictEqual(P(22, 0), 4); assert.strictEqual(P(23, 0), 2); assert.strictEqual(P(32, 0), 2); assert.strictEqual(P(33, 0), 1); assert.strictEqual(P(44, 0), 1); assert.strictEqual(P(45, 0), 0); assert.strictEqual(P(-40, -40), 0);
+t("bold moves the sight exactly twice as fast, and tired arms double the sway", () => {
+  for (let h = 0; h < 70; h++) assert.deepStrictEqual(Sim.breath(h, 10, "bold"), Sim.breath(2 * h, 10, "steady")); for (let h = 0; h < 75; h++) assert.deepStrictEqual(Sim.sway(h, 10, "bold"), Sim.sway(2 * h, 10, "steady"));
+  assert.strictEqual(Sim.tired(150), 1); assert.strictEqual(Sim.tired(300), 2); assert.strictEqual(Sim.tired(900), 2);
 });
-t("a bold shot scores one and a half times, rounded down", () => {
-  assert.deepStrictEqual([10, 8, 6, 4, 2, 1, 0].map(p => Sim.points({ x: [0, 6, 12, 18, 28, 40, 60][[10, 8, 6, 4, 2, 1, 0].indexOf(p)], y: 0 }, "bold")), [15, 12, 9, 6, 3, 1, 0]);
+t("the moment of the release decides: the best and the worst moment of one breath are far apart", () => {
+  const r = R("ring"), pts = []; for (let h = 0; h < 96; h++) pts.push(Sim.shoot(r, { x: 0, y: 0, style: "steady", held: h, at: 0 }, [0, 0], 0).pts); assert.strictEqual(Math.max(...pts), 10); assert(Math.min(...pts) <= 6);
 });
-t("rounds and wobbles come from the rng only, and stay in range", () => {
-  const a = Sim.makeRounds(7, mulberry(3)), b = Sim.makeRounds(7, mulberry(3)); assert.strictEqual(J(a), J(b)); assert.strictEqual(a.length, 7);
-  for (const r of a) { assert([20, 30, 40].includes(r.range)); assert(Math.abs(r.wx) <= 6 && Math.abs(r.wy) <= 2 && Number.isInteger(r.wx) && Number.isInteger(r.wy)); }
-  const w = Sim.makeWobbles(7, 4, mulberry(5)); assert.strictEqual(w.length, 7); assert.strictEqual(w[0].length, 4);
-  for (const row of w) for (const q of row) assert(Math.abs(q[0]) <= 5 && Math.abs(q[1]) <= 5 && Number.isInteger(q[0]));
+t("the sight is smooth: it never jumps from one tick to the next", () => {
+  for (const style of ["steady", "bold"]) for (let ph = 0; ph < 96; ph += 5) for (let h = 1; h <= 300; h++) { const a = Sim.sway(h - 1, ph, style), b = Sim.sway(h, ph, style); assert(Math.abs(a.x - b.x) < 3.4 && Math.abs(a.y - b.y) < 4.2, style + " " + h + " " + J([a, b])); }
 });
-t("wind actually varies from round to round", () => {
-  const r = Sim.makeRounds(5, mulberry(9)); assert(new Set(r.map(x => x.wx)).size >= 2);
+t("moving targets repeat after CLOCK ticks, stay in view, and must be led", () => {
+  for (const kind of Sim.KINDS) { const r = R(kind, { ph: 17 }); let lo = 0, hi = 0; for (let k = 0; k < 400; k++) { const a = Sim.targetAt(r, k), b = Sim.targetAt(r, k + Sim.CLOCK); assert(Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6); lo = Math.min(lo, a.x); hi = Math.max(hi, a.x); } assert(lo >= -35 && hi <= 35); assert.strictEqual(kind === "swing" || kind === "cart", hi - lo > 40, kind); }
+  const r = R("cart"), at = 40, now = Sim.targetAt(r, at), then = Sim.targetAt(r, at + Sim.flight(30));
+  const late = Sim.shoot(r, fix(calm(now.x, 0, "steady", 0, at)), [0, 0], 0), led = Sim.shoot(r, fix(calm(then.x, 0, "steady", 0, at)), [0, 0], 0); assert.strictEqual(led.pts, 10); assert(late.pts < 10, "aiming where the cart is now lands behind it");
+});
+t("three balloons at three depths: the further, the smaller, the more points and the more wind", () => {
+  for (const flip of [false, true]) for (const wx of [-5, 0, 4]) { const r = R("balloons", { wx, flip }), b = Sim.balloons(r); assert.deepStrictEqual(b.map(q => q.pts), [4, 7, 10]); assert(b[0].r > b[1].r && b[1].r > b[2].r);
+    b.forEach(q => { const T = Sim.targetAt(r, 50 + Sim.flight(q.range)), z = Sim.shoot(r, fix(calm(T.x + q.x - Sim.push(q.range, r), T.y + q.y, "steady", 0, 50)), [0, 0], 0); assert(z.hit === "balloon", J([wx, q, z])); if (!wx) assert.strictEqual(z.pts, q.pts); }); }
+  assert.strictEqual(Sim.shoot(R("balloons"), calm(0, 55), [0, 0], 0).pts, 0);
+});
+t("the apple: 10 in the middle, 7 at the edge, 3 for the barrel, nothing beside it", () => {
+  const r = R("apple"), P = (x, y) => { const q = Sim.shoot(r, fix(calm(x, y)), [0, 0], 0); return [q.pts, q.hit]; };
+  assert.deepStrictEqual(P(0, 0), [10, "apple"]); assert.deepStrictEqual(P(6.5, 0), [7, "apple"]); assert.deepStrictEqual(P(0, 25), [3, "barrel"]); assert.deepStrictEqual(P(30, 0), [0, null]);
+});
+t("ring boundaries, and a smaller target has smaller rings", () => {
+  const P = (x, y, s) => Sim.ringPoints(x, y, s || 10); assert.deepStrictEqual([4, 5, 8, 9, 14, 15, 22, 23, 32, 33, 44, 45].map(x => P(x, 0)), [10, 8, 8, 6, 6, 4, 4, 2, 2, 1, 1, 0]); assert.strictEqual(P(4, 0, 8), 8); assert.strictEqual(P(4, 0, 12), 10);
+});
+t("a bold shot scores one and a half times, rounded down", () => { assert.deepStrictEqual([10, 8, 7, 6, 4, 3, 2, 1, 0].map(p => Sim.styled(p, "bold")), [15, 12, 10, 9, 6, 4, 3, 1, 0]); });
+t("the hidden shake is small: a perfect shot is always a 10 on a full-size target", () => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) assert.strictEqual(Sim.shoot(R("ring"), fix(calm(0, 0)), [a, b], 0).pts, 10); });
+t("five rounds bring five different targets, the plain one first, and never the same one twice in a row", () => {
+  for (let g = 0; g < 200; g++) { const a = Sim.makeRounds(9, mulberry(g)); assert.strictEqual(J(a), J(Sim.makeRounds(9, mulberry(g)))); assert.strictEqual(a[0].kind, "ring"); assert.strictEqual(new Set(a.slice(0, 5).map(r => r.kind)).size, 5);
+    a.forEach((r, i) => { assert(i === 0 || r.kind !== a[i - 1].kind, "two " + r.kind + " in a row"); assert(Sim.RANGES.includes(r.range) && Number.isInteger(r.wx) && Math.abs(r.wx) <= 6); }); }
+  const w = Sim.makeWobbles(7, 4, mulberry(5)); assert.strictEqual(w.length, 7); for (const row of w) for (const q of row) assert(Math.abs(q[0]) <= 2 && Math.abs(q[1]) <= 2 && Number.isInteger(q[0]));
 });
 
 console.log("engine");
 const E = require("./engine.js"), Series = require("../../server/series.js");
 const deepFreeze = o => { if (o && typeof o === "object" && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(deepFreeze); } return o; };
-const A = (x, y, style) => ({ type: "plan", x, y, style: style || "steady" }), NEXT = { type: "next" };
+const A = (x, y, style, held) => Object.assign({ type: "plan", x, y, style: style || "steady" }, held === undefined ? {} : { held, at: held }), NEXT = { type: "next" };
 const fresh = (n, seed, rounds) => E.newGame({ players: n, names: [], options: rounds ? { rounds } : {} }, mulberry(seed || 1));
 const all = (s, fn) => { for (const p of E.waitingOn(s)) s = E.act(s, p, fn(s, p)).state; return s; };
-const cancelFor = s => { const c = Sim.cancel(s.schedule[s.round - 1].range, s.schedule[s.round - 1]); return A(c.x, c.y); };
+const cancelFor = (s, p) => E.autoplay(s, p);
 function playOut(s, choose) { for (let i = 0; i < 400 && !E.isOver(s); i++) { const w = E.waitingOn(s); assert(w.length, "stuck"); s = E.act(s, w[0], choose(s, w[0])).state; } assert(E.isOver(s), "did not finish"); return s; }
-const playRandom = (s, rng) => playOut(s, st => st.phase === "reveal" ? NEXT : A(Math.floor(rng() * 61) - 30, Math.floor(rng() * 61) - 30, rng() < 0.3 ? "bold" : "steady"));
+const playRandom = (s, rng) => playOut(s, st => st.phase === "reveal" ? NEXT : A(Math.floor(rng() * 61) - 30, Math.floor(rng() * 61) - 30, rng() < 0.3 ? "bold" : "steady", Math.floor(rng() * 300)));
 
 t("interface and defaults", () => {
   assert.strictEqual(E.id, "breeze"); assert.strictEqual(E.minPlayers, 2); assert.strictEqual(E.maxPlayers, 8); assert.deepStrictEqual(E.onlineOptions, ["rounds"]);
@@ -64,23 +83,22 @@ t("interface and defaults", () => {
   const s = fresh(3); assert.strictEqual(s.rounds, 5); assert.strictEqual(fresh(3, 1, 3).rounds, 3); assert.strictEqual(fresh(3, 1, 99).rounds, 9); assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2]); assert.strictEqual(J(JSON.parse(J(s))), J(s));
 });
 t("the view shows this round's wind but never future winds or wobbles", () => {
-  const s = fresh(3, 4), v = E.view(s, 0); assert(v.range && "wx" in v && "wy" in v); const txt = J(v);
-  assert(!txt.includes("wobble") && !txt.includes("schedule")); assert.deepStrictEqual(v.history, []);
+  const s = fresh(3, 4), v = E.view(s, 0); assert(v.range && "wx" in v && v.target.kind === "ring" && Number.isInteger(v.breath)); const txt = J(v); assert(!("breath" in E.view(s, null)));
+  assert(!txt.includes("wobble") && !txt.includes("schedule") && !txt.includes("breaths")); assert.deepStrictEqual(v.history, []);
 });
 t("a plan is hidden from everyone else until the arrows land", () => {
   let s = fresh(3); s = E.act(s, 1, A(10, -5, "bold")).state;
-  assert.deepStrictEqual(E.view(s, 1).mine, { x: 10, y: -5, style: "bold" });
+  const c = Sim.calmTick(s.breaths[0][1], "bold"); assert.deepStrictEqual(E.view(s, 1).mine, { x: 10, y: -5, style: "bold", at: c, held: c });
   for (const who of [0, 2, null]) { const v = E.view(s, who); assert(!v.mine); const txt = J(v); assert(!txt.includes('"style"') && !txt.includes('"x"'), "plan leaked to " + who); assert.deepStrictEqual(v.planned, [false, true, false]); }
 });
-t("arrows land when the last player aims: aim + wind + drop + wobble, and totals add up", () => {
-  let s = fresh(2, 6), sc = s.schedule[0], wob = s.wobbles[0];
-  s = E.act(s, 0, A(5, 5)).state; const r = E.act(s, 1, A(-7, 2, "bold")); s = r.state;
-  assert.strictEqual(s.phase, "reveal"); const sh = s.last.shots;
-  assert.deepStrictEqual([sh[0].lx, sh[0].ly], [5 + sc.wx * sc.range / 10 + wob[0][0], 5 + sc.wy * sc.range / 10 + sc.range / 5 + wob[0][1]]);
-  assert.deepStrictEqual([sh[1].lx, sh[1].ly], [-7 + sc.wx * sc.range / 10 + 2 * wob[1][0], 2 + sc.wy * sc.range / 10 + sc.range / 5 + 2 * wob[1][1]]);
-  assert.deepStrictEqual(s.totals, sh.map(q => q.pts)); assert(r.events.some(e => e.type === "shots")); assert.strictEqual(E.view(s, null).history.length, 1);
+t("arrows land when the last player lets go, exactly as sim.shoot says, and totals add up", () => {
+  let s = fresh(2, 6); const sc = s.schedule[0], wob = s.wobbles[0], br = s.breaths[0], a = { x: 5, y: 5.5, style: "steady", at: 130, held: 77 }, b = { x: -7, y: 2, style: "bold", at: 9, held: 9 };
+  s = E.act(s, 0, Object.assign({ type: "plan" }, a)).state; const r = E.act(s, 1, Object.assign({ type: "plan" }, b)); s = r.state;
+  assert.strictEqual(s.phase, "reveal"); const sh = s.last.shots, want = [Sim.shoot(sc, a, wob[0], br[0]), Sim.shoot(sc, b, wob[1], br[1])];
+  want.forEach((w, i) => ["ax", "ay", "lx", "ly", "pts", "hit", "still"].forEach(k => assert.strictEqual(sh[i][k], w[k], k)));
+  assert.deepStrictEqual(s.totals, sh.map(q => q.pts)); assert(r.events.some(e => e.type === "shots")); assert.strictEqual(E.view(s, null).history.length, 1); assert.strictEqual(s.last.kind, "ring");
 });
-t("compensating the wind scores well: dead-centre aim with no wobble would be a 10", () => {
+t("reading the wind and waiting for the still moment scores 10 on the straw target", () => {
   let s = fresh(2, 8); s.wobbles = s.wobbles.map(r => r.map(() => [0, 0])); s = all(s, cancelFor); assert.deepStrictEqual(s.totals, [10, 10]);
 });
 t("next from everyone starts the next round with new wind", () => {
@@ -88,7 +106,7 @@ t("next from everyone starts the next round with new wind", () => {
   s = all(s, () => NEXT); assert.strictEqual(s.phase, "plan"); assert.strictEqual(s.round, 2); assert.deepStrictEqual(E.waitingOn(s), [0, 1, 2]); assert(E.view(s, 0).range);
 });
 t("refused actions give a sentence and leave the state alone", () => {
-  const s = deepFreeze(fresh(3)), bad = [[0, A(61, 0)], [0, A(0, -61)], [0, A(1.5, 0)], [0, A(0, 0, "wild")], [0, { type: "plan" }], [0, NEXT], [0, { type: "dance" }], [3, A(0, 0)], [-1, A(0, 0)], [0, null], [0, { type: "plan", x: "3", y: 0, style: "steady" }]];
+  const s = deepFreeze(fresh(3)), bad = [[0, A(61, 0)], [0, A(0, -61)], [0, A(NaN, 0)], [0, A(0, 0, "steady", 301)], [0, A(0, 0, "steady", -1)], [0, A(0, 0, "steady", 1.5)], [0, Object.assign(A(0, 0, "steady", 5), { at: Sim.CLOCK })], [0, A(0, 0, "wild")], [0, { type: "plan" }], [0, NEXT], [0, { type: "dance" }], [3, A(0, 0)], [-1, A(0, 0)], [0, null], [0, { type: "plan", x: "3", y: 0, style: "steady" }]];
   for (const [p, a] of bad) assert.throws(() => E.act(s, p, a), e => e instanceof Error && e.message.length > 8, J(a));
   const t2 = deepFreeze(E.act(s, 0, A(1, 1)).state); assert.throws(() => E.act(t2, 0, A(2, 2)), /already/i);
 });
@@ -114,7 +132,7 @@ t("every bot level returns a legal move in every phase", () => {
   assert.deepStrictEqual(E.botLevels, ["easy", "medium", "hard"]);
   for (const lv of E.botLevels) for (let n = 2; n <= 8; n += 3) {
     let s = fresh(n, n), rng = mulberry(n);
-    for (let i = 0; i < 80 && !E.isOver(s); i++) { const p = E.waitingOn(s)[0], a = E.botDecide(E.view(s, p), lv, {}, rng); if (a.type === "plan") { assert(Number.isInteger(a.x) && Number.isInteger(a.y) && Math.abs(a.x) <= 60 && Math.abs(a.y) <= 60 && ["steady", "bold"].includes(a.style)); } s = E.act(s, p, a).state; }
+    for (let i = 0; i < 80 && !E.isOver(s); i++) { const p = E.waitingOn(s)[0], a = E.botDecide(E.view(s, p), lv, {}, rng); if (a.type === "plan") { assert(Number.isInteger(a.at) && Number.isInteger(a.held) && Math.abs(a.x) <= 60 && Math.abs(a.y) <= 60 && ["steady", "bold"].includes(a.style)); } s = E.act(s, p, a).state; }
     assert(E.isOver(s), lv + " games must finish");
   }
 });
