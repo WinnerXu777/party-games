@@ -15,62 +15,71 @@ body { background: var(--noise), radial-gradient(85% 45% at 50% 0%, rgba(255, 25
 @keyframes enter { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 .screen-enter { animation: enter .22s cubic-bezier(.2, .8, .2, 1) backwards; }   /* backwards, not both: a held transform would trap the fixed #btnStart */
 @keyframes enter-fade { from { opacity: 0; } to { opacity: 1; } }
-.screen-enter:has(#btnStart) { animation-name: enter-fade; }
+.screen-enter:has(#btnStart, #holeNext) { animation-name: enter-fade; }
 
-/* ---------- aim screen ---------- */
-.aim-screen { display: flex; flex-direction: column; gap: 7px; }
-.hole-bar { display: flex; align-items: center; gap: 8px; min-height: 34px; }
-.hole-bar h2 { flex: 1; min-width: 0; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hole-bar h2 .hn { color: var(--orange-deep); }
-.par-badge { flex-shrink: 0; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18); }
-.stroke-count {
-  flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
-  background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- aim screen: the course runs to the edges, everything else lies over it ---------- */
+.aim-screen { position: fixed; left: 0; right: 0; bottom: 0; top: 63px; z-index: 5; }
+.aim-screen.screen-enter { animation-name: enter-fade; }
+body.on-course { overflow: hidden; }
+body.on-course .err, body.on-course #fixBarMount { position: fixed; left: 10px; right: 10px; z-index: 25; }
+body.on-course .err { top: 124px; } body.on-course #fixBarMount { bottom: 0; }
+.garden {
+  position: absolute; inset: 0; overflow: hidden; background: #2F6E2A;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab;
 }
-.stroke-count b { font-family: "Baloo 2", sans-serif; font-size: 15px; line-height: 1; color: #FFD9C4; }
+.garden.dragging { cursor: grabbing; }
+.course-canvas { display: block; touch-action: none; outline: none; }
+.garden:has(.course-canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 6px var(--blue-deep); }
 
-.players-row { margin: 0; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 3px; }
-.players-row::-webkit-scrollbar { display: none; }
-.p-chip { flex-shrink: 0; min-height: 30px; font-variant-numeric: tabular-nums; box-shadow: 0 2px 0 rgba(31, 61, 43, .12); transition: border-color .2s, background .2s, transform .2s; }
-.p-chip.active { border-color: var(--orange); background: #FFF2EB; box-shadow: 0 0 0 3px rgba(255, 122, 61, .22), 0 2px 0 rgba(31, 61, 43, .12); }
+.over-top { position: absolute; left: 0; right: 0; top: calc(6px + var(--over, 0px)); padding: 0 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; pointer-events: none; }
+.players-row { margin: 0; gap: 4px; flex-wrap: nowrap; }
+/* a face with the strokes on this hole at its corner; the player who is up stands out in their own colour */
+.p-chip {
+  position: relative; flex: none; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .85); background: rgba(245, 252, 235, .92);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .3); --pgf: 32px; transition: border-color .2s, transform .2s;
+}
+.p-chip pg-face { margin: 0; vertical-align: 0; }
+.p-chip .n {
+  position: absolute; right: -5px; bottom: -5px; min-width: 21px; height: 21px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--ink); color: #fff; font: 800 14px/1 "Baloo 2", sans-serif; font-variant-numeric: tabular-nums; border: 1.5px solid #fff;
+}
+.p-chip.active { border-color: var(--orange); background: #fff; box-shadow: 0 0 0 3px rgba(255, 122, 61, .55), 0 3px 8px rgba(0, 0, 0, .3); }
+.p-chip.active .n { background: var(--orange-deep); }
 .p-chip.holed { opacity: 1; border-color: var(--grass-a); background: #EEFBE4; }
-.p-chip.out { opacity: .62; }
-.p-chip .pin { width: 13px; height: 16px; display: none; }
-.p-chip.holed .pin { display: block; }
-.p-chip.holed .dot { display: none; }
-.p-chip .tick { color: var(--birdie); font-weight: 900; }
+.p-chip.out { opacity: .7; }
+.p-chip .tick { position: absolute; right: -4px; top: -5px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--birdie); color: #fff; font: 900 11px/1 "Nunito", sans-serif; }
 @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .p-chip.pop { animation: pop .38s cubic-bezier(.2, .8, .2, 1); }
 
-.garden {
-  position: relative; align-self: center; padding: 6px; border-radius: 24px;
-  background: var(--noise), radial-gradient(120% 80% at 30% 0%, #4E9C3E, #2F6E2A);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -3px 8px rgba(0, 0, 0, .25), 0 10px 24px rgba(31, 61, 43, .28);
-  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  cursor: grab;
+/* the hole's name while the camera flies in */
+.hole-card {
+  position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%); width: max-content; max-width: 92%; padding: 10px 24px 12px; border-radius: 18px; text-align: center; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: rgba(245, 252, 235, .94); color: var(--ink); box-shadow: 0 10px 28px rgba(0, 0, 0, .3); border-bottom: 4px solid var(--orange);
 }
-.garden.dragging { cursor: grabbing; }
-.course-canvas { display: block; border-radius: 18px; touch-action: none; outline: none; }
-.course-canvas:focus-visible { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--blue-deep); }
+.hole-card.show { opacity: 1; transition-duration: .12s; }
+.hole-card strong { display: block; font: 800 clamp(24px, 7.4vw, 34px)/1.1 "Baloo 2", sans-serif; }
+.hole-card small { font-size: 13px; font-weight: 800; opacity: .8; }
+.hole-card.fair { background: rgba(35, 27, 71, .94); color: #FFF1DC; border-color: #FFD257; }
 @keyframes nope { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .nope { animation: nope .32s; }
 
+.over-foot { position: absolute; left: 0; right: 0; bottom: calc(5px + var(--under, 0px)); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
 .aim-hint {
-  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
-  padding: 6px 13px; border-radius: 999px; background: rgba(31, 61, 43, .82); color: var(--card); font-size: 13px; font-weight: 800;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .2); transition: opacity .2s, background .2s; font-variant-numeric: tabular-nums;
+  max-width: 94%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 13px; border-radius: 999px; background: rgba(20, 40, 28, .84); color: #F5FCEB; font-size: 13px; font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .25); transition: opacity .2s, background .2s; font-variant-numeric: tabular-nums;
 }
 .aim-hint[hidden] { display: block; opacity: 0; }
-.aim-hint.away { opacity: 0; }                 /* the whole-hole picture is small: keep the tee clear */
-.aim-hint.cancel { background: rgba(125, 38, 8, .85); }
+.aim-hint.cancel { background: rgba(125, 38, 8, .9); }
 
-.map-btn { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 6px 12px; font-size: 13px; border-color: rgba(245, 252, 235, .5); background: rgba(31, 61, 43, .86); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
+.map-btn { position: absolute; right: 8px; bottom: calc(8px + var(--under, 0px)); min-height: 44px; padding: 6px 12px; font-size: 13px; border-color: rgba(245, 252, 235, .5); background: rgba(31, 61, 43, .9); box-shadow: 0 3px 8px rgba(0, 0, 0, .25); }
 .map-btn:active:not(:disabled) { box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 .map-btn[hidden] { display: none; }
-.garden:has(.map-btn:not([hidden])) .aim-hint { left: 12px; transform: none; bottom: 18px; }
+.garden:has(.map-btn:not([hidden])) .over-foot { right: 110px; }
 
 .turn-toast {
-  position: absolute; left: 50%; top: 16px; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  position: absolute; left: 50%; top: calc(62px + var(--over, 0px)); transform: translateX(-50%); pointer-events: none; white-space: nowrap;
   padding: 7px 16px; border-radius: 999px; background: var(--card); color: var(--ink); border: 2px solid var(--orange);
   font: 800 16px/1.2 "Baloo 2", sans-serif; box-shadow: 0 6px 16px rgba(0, 0, 0, .22); opacity: 0;
 }
@@ -87,29 +96,42 @@ body { background: var(--noise), radial-gradient(85% 45% at 50% 0%, rgba(255, 25
 .hole-banner .sub { font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 2px; }
 @keyframes banner { 0% { opacity: 0; transform: scaleY(.3); } 60% { opacity: 1; transform: scaleY(1.06); } 100% { transform: none; } }
 
-.aim-foot { display: flex; flex-direction: column; gap: 6px; }
-.last-note { min-height: 19px; font-size: 13px; text-align: center; color: var(--ink-dim); }
-.aim-err { display: none; text-align: center; font-size: 14px; font-weight: 800; color: #7D2608; }
+
+.aim-err { display: none; padding: 5px 14px; border-radius: 999px; background: #FFE2DC; text-align: center; font-size: 14px; font-weight: 800; color: #7D2608; }
 .aim-err.show { display: block; }
-.finetune { border-radius: 14px; background: var(--card); border: 2px solid rgba(31, 61, 43, .16); box-shadow: 0 2px 0 rgba(31, 61, 43, .1); }
-.finetune summary {
-  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px;
-  cursor: pointer; font-weight: 800; font-size: 14px; border-radius: 12px;
-}
+/* sliders for keyboard and fine aiming: a round button in the corner, a tray at the bottom */
+.finetune { pointer-events: auto; }
+.finetune summary { list-style: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; background: rgba(20, 40, 28, .84); color: #F5FCEB; border: 2px solid rgba(245, 252, 235, .55); box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
 .finetune summary::-webkit-details-marker { display: none; }
-.finetune summary::after { content: "▾"; color: var(--orange-deep); transition: transform .2s; }
-.finetune[open] summary::after { transform: rotate(180deg); }
-.finetune summary:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 2px; }
-.finetune .ft-sum { margin-left: auto; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
-.finetune .ft-body { padding: 4px 14px 14px; }
+.finetune[open] summary { background: var(--orange-deep); }
+.finetune summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.finetune .ft-body { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(6px + var(--under, 0px)); width: min(520px, calc(100% - 12px)); padding: 8px 14px 12px; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 8px 26px rgba(0, 0, 0, .35); z-index: 2; cursor: default; }
+.finetune .ctrl-grid { margin-bottom: 4px; }
+.finetune .ctrl-box input[type="range"] { height: 44px; }
 .finetune.disabled { opacity: .5; pointer-events: none; }
-.wait-note { text-align: center; padding: 10px; font-weight: 700; color: var(--ink-dim); }
+
+/* ---------- setup ---------- */
+.places { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.place, .len { background: #fff; color: var(--ink); border: 2px solid rgba(31, 61, 43, .22); box-shadow: 0 2px 0 rgba(31, 61, 43, .12); }
+.place { padding: 0 6px 9px; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; border-radius: 16px; }
+.place b { font: 800 17px/1.2 "Baloo 2", sans-serif; margin-top: 6px; }
+.place small { font-size: 12px; line-height: 1.25; color: var(--ink-dim); }
+.place i { align-self: stretch; height: 56px; margin: 0 -6px; --day: radial-gradient(circle at 72% 62%, #17331f 0 4px, transparent 5px), radial-gradient(circle at 26% 40%, #fff 0 5px, transparent 6px), radial-gradient(circle at 48% 120%, #3A95D6 0 26px, transparent 27px), linear-gradient(160deg, #7BD55E, #56AE3E); --night: radial-gradient(circle at 14% 24%, #FFE08A 0 3px, rgba(255, 214, 110, .35) 4px 7px, transparent 8px), radial-gradient(circle at 38% 34%, #FF9DB4 0 3px, rgba(255, 120, 150, .35) 4px 7px, transparent 8px), radial-gradient(circle at 62% 34%, #9DF0E0 0 3px, rgba(110, 240, 215, .35) 4px 7px, transparent 8px), radial-gradient(circle at 86% 24%, #FFE08A 0 3px, rgba(255, 214, 110, .35) 4px 7px, transparent 8px), linear-gradient(180deg, #231B47 45%, #24687F 46%); }
+.p-garden i { background: var(--day); } .p-fair i { background: var(--night); }
+.p-both i { background: var(--day); position: relative; } .p-both i::after { content: ""; position: absolute; inset: 0; background: var(--night); clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%); }
+.lens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.len { font: 800 20px/1 "Baloo 2", sans-serif; }
+.place[aria-checked="true"], .len[aria-checked="true"] { border-color: var(--orange-deep); background: #FFF2EB; box-shadow: 0 0 0 2px var(--orange-deep); }
 
 button { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease; }
 
 /* ---------- hole scorecard ---------- */
 .hole-over h2.title { font-size: 26px; text-align: center; }
 .hole-over .sub { text-align: center; margin: 2px 0 12px; }
+/* the way on stays on screen however many players there are */
+.hole-over { padding-bottom: 84px; }
+#holeNext { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); width: min(536px, calc(100% - 24px)); bottom: calc(10px + var(--under, 0px) + env(safe-area-inset-bottom)); }
+#holeNext p { margin: 0; padding: 10px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
 .sc-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .sc-card {
   display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; padding: 10px 12px;
@@ -150,28 +172,32 @@ button { transition: transform .12s ease, filter .12s ease, box-shadow .12s ease
 .pod .crown { width: 30px; height: 22px; }
 @keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .pod .who, .pod .score, .pod .vs, .pod .ball-ico, .pod .crown { animation: enter .3s ease both; animation-delay: calc(var(--d, 0ms) + 380ms); }
+.awards { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.awards li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px 10px; border-radius: 14px; background: #FFF6DA; border: 2px solid #F2D27A; animation: enter .3s ease both; animation-delay: var(--d, 0ms); }
+.awards pg-face { margin: 0; } .awards span { min-width: 0; } .awards b, .awards small { display: block; line-height: 1.25; } .awards b { font-size: 14px; } .awards small { font-size: 12.5px; color: var(--ink-dim); }
 button.play-again { font-size: 19px; min-height: 56px; border-radius: 18px; font-family: "Baloo 2", sans-serif; }
 
 table.sc td, table.sc th { font-variant-numeric: tabular-nums; }
 .fx-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 80; }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen-enter, .p-chip.pop, .sc-card, .pod .block, .hole-banner.show { animation: none !important; }
+  .screen-enter, .p-chip.pop, .sc-card, .awards li, .pod .block, .hole-banner.show { animation: none !important; }
 }
-body.reduced-motion .screen-enter, body.reduced-motion .p-chip.pop, body.reduced-motion .sc-card,
+body.reduced-motion .screen-enter, body.reduced-motion .p-chip.pop, body.reduced-motion .sc-card, body.reduced-motion .awards li,
 body.reduced-motion .pod .block, body.reduced-motion .hole-banner.show { animation: none !important; }
 body.reduced-motion .turn-toast.show { animation: none !important; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .turn-toast.show { animation: none !important; opacity: 1; } }
 
-/* landscape phones: course on the right at full height */
+/* landscape phones: faces and controls at the sides, the hole at full height between them */
 @media (orientation: landscape) and (max-height: 520px) {
-  .aim-screen { display: grid; grid-template-columns: minmax(200px, 1fr) auto; column-gap: 14px; align-items: start; }
-  .aim-screen > * { grid-column: 1; }
-  .aim-screen > .garden { grid-column: 2; grid-row: 1 / span 4; }
+  .players-row { display: grid; grid-template-columns: repeat(3, 44px); gap: 8px; }
+  .over-top { padding: 0 12px; }
+  .over-foot { left: 10px; right: auto; align-items: flex-start; max-width: 36vw; bottom: calc(8px + var(--under, 0px)); }
+  .garden:has(.map-btn:not([hidden])) .over-foot { right: auto; }
+  .aim-hint { max-width: 100%; white-space: normal; border-radius: 14px; }
+  .map-btn { bottom: 8px; }
+  .finetune .ft-body { left: auto; right: 8px; bottom: 8px; transform: none; width: 230px; } .finetune .ctrl-grid { grid-template-columns: 1fr; gap: 2px; } .finetune[open] ~ *, .garden:has(.finetune[open]) .map-btn { display: none; }
   .podium { min-height: 170px; }
-  .aim-hint { font-size: 11px; padding: 4px 9px; }
-  .map-btn { top: 10px; right: 10px; bottom: auto; padding: 4px 9px; font-size: 12px; }   /* clear of the tee */
-  .garden:has(.map-btn:not([hidden])) .aim-hint { opacity: 0; }   /* no room for both on a narrow course */
 }
 
 /* scorecard table: nine holes plus total fit a 360 px phone */

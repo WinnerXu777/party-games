@@ -19,3 +19,12 @@ Nothing here blocks the page. These files are outside `games/minigolf/`, so they
 1. **Brief** (`tools/scaffold-games.js`): every hole now has its own `outline` and may have its own height (`course.h`, 260 on hole 9). `course` in the view also carries `scene`, `outline: [[x,y]]`, `slopes: [{ area, push:[ax,ay] }]`, `bridges: [[x,y,w,h]]` (drawing only) and `mills: [{ kind:'windmill'|'gate', at, len, blades, step, angle }]`. `sand`, `water` and a slope's `area` are a rectangle or a list of corner points. `lastShot.mills` lists the blade angles during that putt. A mill turns one step for each stroke of the player who is up, so everyone meets the same sequence.
 2. **`tools/look-check.js` with `FIXTURES=1`** presses the "Preview Fixtures" button, which now needs `?dev=1` in the address.
 3. **`tools/landscape-ui.js`** waits for a visible `#btnPutt`, but that button sits inside the folded "Fine tune" row. It fails the same way on `main`; `#fineTune summary` would be the right selector.
+
+## Round ten (branch `ag/round-ten-minigolf`): eighteen holes, a new screen
+
+Nothing here blocks the page. These files are outside `games/minigolf/`, so they were left alone.
+
+1. **Lobby options** (`tools/scaffold-games.js`, `games.json`): `holes` (9 default, 3, 6, 18) and `course` (`garden` default, `fair`, `both`). 18 always plays both places. The engine already reads them.
+2. **Brief and pitch**: there are eighteen holes, nine in the Garden and nine at the Night Fair. New in `view().course`: `place`, `no` (0 to 17), `ice`, `pipes: [{ in, r, out, dir }]`, `decks: [{ area, down, next }]` (drawbridges), `loops: [{ in, out, half, min }]`, `drums`, and `cup2: { at, extra }` on holes with an easy cup. New in `lastShot`: `extra`, `decks`, and bounce kinds `pipe` and `loop`. The Chinese pitch in `tools/zh-games.js` also says nine holes.
+3. **Shared ending**: when `phase` is `over`, `view().awards` is a list of `{ seat, title, detail }`, ready for `platform/finish.js`.
+4. **Room bar**: the page measures `#rs-bar` wherever it sits, at the top or the bottom, and keeps the hole and its buttons clear of it.

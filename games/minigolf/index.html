@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Putt Garden — Crazy Golf</title>
-<meta name="description" content="Nine sunny mini-golf holes with slopes, sand, water, bumpers and a windmill. Aim, putt, and finish with the fewest strokes.">
+<meta name="description" content="Eighteen mini-golf holes in two places, a sunny garden and a night fair, with slopes, water, ice, pipes and a loop. Aim, putt, and finish with the fewest strokes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -339,11 +339,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <button class="ghost" data-close="helpSheet" aria-label="Close">Close</button>
     </div>
     <ul>
-      <li><strong>Aim &amp; Putt:</strong> Touch anywhere on the course and pull back like a slingshot; the ball goes the other way. Release to putt. Slide back to where you started to cancel. <strong>Fine tune</strong> under the course has Angle and Power sliders, and the arrow keys work when the course has focus.</li>
+      <li><strong>Aim &amp; Putt:</strong> Touch anywhere on the course and pull back like a slingshot; the ball goes the other way. Release to putt. Slide back to where you started to cancel. The <strong>Fine tune</strong> button at the top right has Angle and Power sliders, and the arrow keys work when the course has focus.</li>
       <li><strong>Hazards:</strong> Painted walls bounce your ball, <strong>sand bunkers</strong> slow it down quickly, <strong>water ponds</strong> return the ball to where you hit it (+1 penalty stroke), and round <strong>bumpers</strong> launch it away fast!</li>
-      <li><strong>Slopes:</strong> The arrows on darker grass show which way the ground pushes your ball. Aim a little uphill of your target.</li>
+      <li><strong>Slopes:</strong> The arrows point downhill, from the light end to the dark end: that is where the ground pushes your ball. Aim a little uphill of your target.</li>
       <li><strong>Windmill &amp; gate:</strong> They stand still while you putt, then turn one step for each stroke you have taken on the hole. If the way is blocked, a short putt first may open it.</li>
-      <li><strong>Long hole:</strong> The last hole is longer than the screen. Tap <strong>Whole hole</strong> to see all of it.</li>
+      <li><strong>At the Night Fair:</strong> A <strong>pipe</strong> swallows the ball and rolls it out at the other end. A <strong>drawbridge</strong> with green lamps is down, with red lamps it is up; it changes with each stroke you take. <strong>Ice</strong> hardly slows a ball at all. The <strong>loop</strong> needs a fast ball, or it rolls back. A <strong>yellow flag</strong> marks the easy cup, which costs one stroke more.</li>
+      <li><strong>Long holes:</strong> The last hole of each place is longer than the screen. Tap <strong>Whole hole</strong> to see all of it.</li>
       <li><strong>Cup Speed:</strong> Aim gently near the cup—a ball moving too fast will skip right over it.</li>
       <li><strong>Turn Order &amp; Scoring:</strong> The player farthest from the cup putts next. Maximum 8 strokes per hole. Fewest total strokes wins!</li>
     </ul>
@@ -382,12 +383,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/music.js"></script>
 <script src="./content/courses.js" onerror="window.__NO_COURSES=true"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
+<script src="./look-fair.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
 
-  const SAVE_KEY = "partygames.minigolf.save.v2";
+  const SAVE_KEY = "partygames.minigolf.save.v3";
   const PREF_KEY = "partygames.minigolf.prefs.v1";
   const PHASES = ["aim", "holeOver", "over"];
   const L = window.PuttLook;
@@ -434,6 +436,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     ooh: () => PGMusic.sfx.ooh(),
     win: () => PGMusic.sfx.win(),
     mill_turn: () => { [0, 0.16, 0.34].forEach((d, i) => tone(190 - i * 18, 0.05, "triangle", 0.045, d)); },
+    drum: n => { const f = 262 * [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3][n % 5] * Math.pow(2, Math.min(2, Math.floor(n / 5))); tone(f, .34, "triangle", .11); tone(f * 2, .16, "sine", .05); tone(f / 2, .09, "sine", .09, 0, f / 4); },   // each drum hit in a putt is one note higher
+    pipeIn: () => tone(520, .3, "sine", .08, 0, 130), pipeOut: () => tone(160, .22, "sine", .09, 0, 620),
+    loop: () => { tone(260, .32, "triangle", .06, 0, 780); tone(780, .3, "triangle", .06, .32, 330); }, loopBack: () => tone(300, .5, "triangle", .06, 0, 140),
     pick: () => { tone(330, 0.12, "triangle", 0.06, 0, 220); }
   };
 
@@ -457,6 +462,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let screenKey = null;
   let footMode = "";
   let ftOpen = false;
+  let waitFor = "";       // in a room: whose putt everyone is waiting for
+  let hasPutted = false;  // the "drag anywhere" line is for the first putt only
   let drag = null;
   let aimCtx = null;      // { v, seat } while the local player may aim
   let prevDone = null;
@@ -472,10 +479,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     reduced: isReducedMotion,
     get colors() { return Array.from({ length: 6 }, (_, i) => col(i)); }, who: i => PGCrew.at(i),
     onRoll: s => rollSound(s),
-    onBounce: kind => { kind === "bumper" ? sfx.bumper_boing() : sfx.wall_bounce(); buzz(10); },
+    onBounce: (kind, n) => { kind === "drum" ? sfx.drum(n) : kind === "bumper" ? sfx.bumper_boing() : sfx.wall_bounce(); buzz(10); },
+    onPart: kind => sfx[kind] && sfx[kind](),
     onDrop: (v, pt) => {
-      sfx.plop(); setTimeout(sfx.cup_drop, 260); buzz([20, 60, 20]);
-      if (pt) L.burst(pt[0], pt[1], { count: 120 });
+      const ace = v.lastShot.strokes === 1;
+      sfx.plop(); setTimeout(sfx.cup_drop, 260); buzz(ace ? [30, 50, 30, 50, 80] : [20, 60, 20]);
+      if (ace) setTimeout(sfx.hole_cheer, 200);
+      if (pt) L.burst(pt[0], pt[1], { count: ace ? 220 : 120 });
       showBanner(v);
     },
     onSplash: () => { sfx.splash(); buzz([30, 40, 30]); },
@@ -566,6 +576,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   /* ---------- screens ---------- */
   function enterScreen(key, html) {
     if (screenKey === key) return false;
+    document.body.classList.remove("on-course");
     if (screenKey && screenKey.startsWith("aim") && !key.startsWith("aim")) course.unmount();
     screenKey = key;
     $app.innerHTML = html;
@@ -588,13 +599,23 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const shotSig = v => v && v.lastShot && v.lastShot.path && v.lastShot.path.length > 1
     ? [v.hole, v.lastShot.player, v.lastShot.strokes, v.lastShot.result, v.lastShot.path.length, v.lastShot.path[v.lastShot.path.length - 1].join(",")].join(":") : null;
 
+  /* The course fills the screen under the top bar. What lies over it (faces above, hint and room bar below) only pushes the hole, not the picture. */
+  let barWatch = null;
+  function barSpace() {                  // how much of the top and bottom of the screen the room bar takes, wherever it sits
+    const bar = document.getElementById("rs-bar"), head = document.querySelector(".topbar").offsetHeight; let over = 0, under = 0;
+    if (bar) {
+      if (!barWatch && window.ResizeObserver) { barWatch = new ResizeObserver(() => { barSpace(); layoutCourse(); }); barWatch.observe(bar); }
+      const b = bar.getBoundingClientRect(); if (b.height) b.top + b.height / 2 > innerHeight / 2 ? under = Math.max(0, innerHeight - b.top) : over = Math.max(0, b.bottom - head);
+    }
+    document.body.style.setProperty("--over", over + "px"); document.body.style.setProperty("--under", under + "px"); return { over, under, head };
+  }
   function layoutCourse() {
     const g = document.getElementById("garden"); if (!g) return;
-    const short = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
-    const avail = (g.parentElement.clientWidth || innerWidth) - 12;
-    const vh = (window.visualViewport ? window.visualViewport.height : innerHeight) - (document.getElementById("rs-bar") ? 62 : 0);   // leave room for the room bar
-    if (short) course.fit(Math.min(avail, innerWidth * 0.46), vh - 98);
-    else course.fit(avail, Math.min(innerWidth * 0.92 * 1.6, vh * 0.64));
+    const wide = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches, { over, under, head } = barSpace();
+    g.parentElement.style.top = head + "px"; const box = g.getBoundingClientRect();
+    const ft = document.querySelector("#fineTune[open] .ft-body"), row = document.getElementById("chips").offsetHeight;
+    const top = wide ? 0 : over + row + 12, bottom = wide ? 0 : under + (ft ? ft.offsetHeight + 14 : 32);
+    course.fit(box.width, box.height, { top, bottom });
   }
   window.addEventListener("resize", layoutCourse);
 
@@ -612,16 +633,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1650);
   }
 
-  const PIN = c => `<svg class="pin" viewBox="0 0 13 16" aria-hidden="true"><line x1="2" y1="1" x2="2" y2="15" stroke="#1F3D2B" stroke-width="1.6" stroke-linecap="round"/><path d="M2.6 1.4 L12 4.4 L2.6 7.6 Z" fill="${c}" stroke="rgba(0,0,0,.3)" stroke-width=".6"/><ellipse cx="2" cy="15" rx="2" ry=".9" fill="rgba(0,0,0,.25)"/></svg>`;
-
+  /* a face and a number for each player: the strokes on this hole. The name is read out, and shown in the turn message */
   function chipsHtml(v) {
     return v.names.map((nm, i) => {
-      const done = v.done && v.done[i], holed = done && !v.balls[i], out = done && !holed;
-      return `<span class="p-chip ${i === v.turn ? "active" : ""} ${holed ? "holed" : ""} ${out ? "out" : ""}" data-seat="${i}">
-        <pg-face i="${i}" mood="${holed ? "cheer" : "calm"}"></pg-face>${PIN(col(i))}
-        ${esc(nm)} · ${v.strokes[i]}${holed ? ` <span class="tick" aria-label="holed">✓</span>` : out ? " · picked up" : ""}
+      const done = v.done && v.done[i], holed = done && !v.balls[i], out = done && !holed, up = i === v.turn;
+      return `<span class="p-chip ${up ? "active" : ""} ${holed ? "holed" : ""} ${out ? "out" : ""}" role="listitem" data-seat="${i}" style="--pc:${col(i)}" aria-label="${esc(nm)}: ${v.strokes[i]} stroke${v.strokes[i] === 1 ? "" : "s"}${holed ? ", holed" : out ? ", picked up" : up ? ", to putt" : ""}">
+        <pg-face i="${i}" mood="${holed ? "cheer" : "calm"}"></pg-face><b class="n">${v.strokes[i]}</b>${holed ? `<i class="tick">✓</i>` : ""}
       </span>`;
     }).join("");
+  }
+  function showCard(v) {                 // the hole's name, while the camera flies in
+    const c = document.getElementById("holeCard"); if (!c) return;
+    c.innerHTML = `<small>${v.course.place === "fair" ? "Night Fair" : "Garden"} · hole ${v.hole}</small><strong>${esc(v.course.name || "Garden")}</strong><small>Par ${v.course.par}</small>`;
+    c.classList.toggle("fair", v.course.place === "fair"); c.classList.add("show"); setTimeout(() => c.classList.remove("show"), isReducedMotion() ? 1600 : 1300);
   }
 
   function renderAim(v, hv, isPlaying) {
@@ -632,23 +656,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     const fresh = enterScreen("aim:" + v.hole + (fixtureMode ? ":fix" : ""), `
       <section class="aim-screen">
-        <div class="hole-bar">
-          <h2 id="holeName"></h2>
-          <span class="stroke-count" id="strokeCount"></span>
-        </div>
-        <div class="players-row" id="chips" aria-live="polite"></div>
+        <h2 class="sr" id="holeName"></h2>
         <div class="garden" id="garden">
+          <div class="over-top">
+            <div class="players-row" id="chips" role="list" aria-label="Strokes on this hole"></div>
+            <div id="footCtl"></div>
+          </div>
+          <div class="hole-card" id="holeCard" aria-hidden="true"></div>
           <div class="turn-toast" id="turnToast" role="status"></div>
           <div class="hole-banner" id="holeBanner" aria-live="polite"></div>
-          <div class="aim-hint" id="aimHint" hidden></div>
+          <div class="over-foot">
+            <div class="aim-err" id="aimErr" role="alert"></div>
+            <div class="aim-hint" id="aimHint" hidden></div>
+          </div>
           <button type="button" class="map-btn" id="btnMap" aria-pressed="false" hidden>Whole hole</button>
         </div>
-        <div class="aim-foot">
-          <div class="aim-err" id="aimErr" role="alert"></div>
-          <div class="last-note" id="lastNote"></div>
-          <div id="footCtl"></div>
-        </div>
+        <div class="sr" id="lastNote" aria-live="polite"></div>
       </section>`);
+    document.body.classList.add("on-course");
     const garden = document.getElementById("garden");
     if (fresh) {
       footMode = ""; prevDone = null;
@@ -658,24 +683,21 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const map = document.getElementById("btnMap");
       map.onclick = () => { course.setOverview(!course.overview); syncMap(); };
       layoutCourse();
+      if (!isPlaying && !v.lastShot) showCard(v);
     }
 
-    // header: hole, par, stroke counter for the player who is up
-    const up = typeof hv.turn === "number" ? hv.turn : (hv.lastShot ? hv.lastShot.player : 0);
-    document.getElementById("holeName").innerHTML = `<span class="hn">${hv.hole}</span> · ${esc(hv.course.name || "Garden")}`;
-    document.getElementById("strokeCount").innerHTML = isPlaying ? `Rolling…` : `${esc(pname(hv, up))} · stroke <b>${(hv.strokes[up] || 0) + 1}</b>`;
+    document.getElementById("holeName").textContent = `Hole ${hv.hole}, ${hv.course.name || "Garden"}, par ${hv.course.par}`;
 
     // chips: a ✓ pops in when a ball drops
     const chips = document.getElementById("chips");
     chips.innerHTML = chipsHtml(hv);
     if (prevDone && !isReducedMotion()) hv.done.forEach((d, i) => { if (d && !prevDone[i]) { const c = chips.querySelector(`[data-seat="${i}"]`); c && c.classList.add("pop"); } });
     prevDone = hv.done.slice();
-    const act = chips.querySelector(".active"); if (act && act.scrollIntoView && chips.scrollWidth > chips.clientWidth) act.scrollIntoView({ block: "nearest", inline: "nearest" });
 
     // last shot note (only once the ball has stopped)
     const ls = !isPlaying && v.lastShot;
-    document.getElementById("lastNote").innerHTML = ls ? `Last shot: <strong>${esc(pname(v, ls.player))}</strong> — ${
-      ls.result === "holed" ? "holed in " + ls.strokes + "!" : ls.result === "water" ? "splash! +1 penalty stroke" : ls.result === "out" ? "picked up at 8 strokes" : "rolled to rest"}` : "&nbsp;";
+    document.getElementById("lastNote").innerHTML = ls ? `${esc(pname(v, ls.player))}: ${
+      ls.result === "holed" ? "holed in " + ls.strokes + (ls.extra ? ", with one stroke added for the easy cup" : "") + "!" : ls.result === "water" ? "splash! +1 penalty stroke" : ls.result === "out" ? "picked up at 8 strokes" : "rolled to rest"}` : "";
 
     // default aim toward the cup when the turn or ball changes
     const b = typeof v.turn === "number" ? v.balls[v.turn] : null;
@@ -695,8 +717,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       if (isMyTurn || isPlaying) {
         ctl.innerHTML = `
           <details class="finetune ${isPlaying ? "disabled" : ""}" id="fineTune" ${ftOpen && !isPlaying ? "open" : ""}>
-            <summary><span>Fine tune</span><span class="ft-sum" id="ftSum"></span></summary>
-            <div class="ft-body">
+            <summary aria-label="Fine tune"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h7M17 8h3M4 16h2M12 16h8"/><circle cx="14" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg></summary>
+            <div class="ft-body"><span class="sr" id="ftSum"></span>
               <div class="ctrl-grid">
                 <div class="ctrl-box">
                   <label for="angSlider"><span>Angle</span><span id="angVal"></span></label>
@@ -711,16 +733,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>
           </details>`;
         const ft = document.getElementById("fineTune");
-        ft.addEventListener("toggle", () => { if (!ft.classList.contains("disabled")) ftOpen = ft.open; });
+        ft.addEventListener("toggle", () => { if (!ft.classList.contains("disabled")) ftOpen = ft.open; layoutCourse(); syncAim(); });
         const angS = document.getElementById("angSlider"), pwrS = document.getElementById("pwrSlider");
         angS.oninput = () => { aimAngle = +angS.value; syncAim(); };
         pwrS.oninput = () => { aimPower = +pwrS.value; syncAim(); };
         document.getElementById("btnPutt").onclick = () => { buzz(8); putt(); };
         if (isPlaying) ft.querySelectorAll("input,button,summary").forEach(e => { e.tabIndex = -1; if (e.tagName !== "SUMMARY") e.disabled = true; });
-      } else {
-        ctl.innerHTML = `<div class="wait-note">Waiting for <strong>${esc(pname(v, v.turn))}</strong> to putt…</div>`;
-      }
+      } else ctl.innerHTML = "";
     }
+    waitFor = isMyTurn || isPlaying ? "" : pname(v, v.turn);
+    layoutCourse();
 
     aimCtx = isMyTurn ? { v, seat: actingSeat } : null;
     course.setView(v);
@@ -732,11 +754,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function syncMap(isPlaying) {
     const map = document.getElementById("btnMap"); if (!map) return;
     map.hidden = !course.long || !!isPlaying; map.setAttribute("aria-pressed", String(course.overview)); map.textContent = course.overview ? "Back to ball" : "Whole hole";
-    document.getElementById("aimHint").classList.toggle("away", course.long && course.overview);
   }
   function syncAim() {
     const hint = document.getElementById("aimHint");
-    if (!aimCtx) { course.setAim(null); if (hint) hint.hidden = true; return; }
+    if (!aimCtx) { course.setAim(null); if (hint) { hint.hidden = !waitFor; hint.classList.remove("cancel"); if (waitFor) hint.textContent = waitFor + " is putting"; } return; }
     const v = aimCtx.v, ball = v.balls[v.turn];
     course.setAim(ball ? { ball, angle: aimAngle, power: aimPower, drag } : null);
     const a = Math.round(aimAngle) % 360, p = Math.round(aimPower);
@@ -746,14 +767,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (angS && document.activeElement !== angS) angS.value = a;
     if (pwrS && document.activeElement !== pwrS) pwrS.value = p;
     if (hint) {
-      hint.hidden = false;
+      hint.hidden = !drag && (hasPutted || ftOpen);
       hint.classList.toggle("cancel", !!(drag && drag.cancel && drag.moved));
       hint.textContent = !drag ? "Drag anywhere · release to putt" : drag.cancel ? (drag.moved ? "Let go here to cancel" : "Pull back to aim") : "Release to putt · " + p + "%";
     }
   }
 
   function putt() {
-    if (!aimCtx) return;
+    if (!aimCtx) return; hasPutted = true;
     doAct(aimCtx.seat, { type: "putt", angle: Math.round(((aimAngle % 360) + 360) % 360 * 10) / 10, power: Math.round(aimPower) });
   }
 
@@ -770,7 +791,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     };
     garden.addEventListener("pointerdown", e => {
       if (!aimCtx || course.playing || drag || (e.pointerType === "mouse" && e.button !== 0)) return;
-      if (e.target.closest && e.target.closest("button, a, input, summary")) return;
+      if (e.target.closest && e.target.closest("button, a, input, details")) return;
       e.preventDefault(); course.skipIntro();
       try { garden.setPointerCapture(e.pointerId); } catch (er) {}
       const start = course.toCourse(e.clientX, e.clientY);
@@ -810,10 +831,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const hv = lastAimView && lastAimView.hole === v.hole ? lastAimView : v;
     renderAim(v, hv, true);
     sfx.putt_tap(aimPower / 100);
-    const ls = v.lastShot, end = ls.path[ls.path.length - 1], cup = hv.course.cup;
+    const ls = v.lastShot, end = ls.path[ls.path.length - 1], cups = [hv.course.cup].concat(hv.course.cup2 ? [hv.course.cup2.at] : []);
     course.play(v).then(() => {
       playing = false; justPlayed = v.lastShot;
-      if (ls.result !== "holed" && ls.result !== "water" && Math.hypot(end[0] - cup[0], end[1] - cup[1]) < 7) sfx.ooh();       // so close
+      if (ls.result !== "holed" && ls.result !== "water" && cups.some(c => Math.hypot(end[0] - c[0], end[1] - c[1]) < 7)) sfx.ooh();       // so close
       render();
     });
   }
@@ -825,7 +846,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.firstElementChild.innerHTML = `
       <div class="center" style="margin-bottom:14px">
         <h1 style="font-size:clamp(34px,10vw,48px);color:var(--ink)">Putt Garden</h1>
-        <p class="muted" style="margin:6px auto 0;max-width:36ch">Nine sunny crazy-golf holes, each with its own shape: slopes, ponds, a windmill and a gazebo finale. Fewest strokes wins!</p>
+        <p class="muted" style="margin:6px auto 0;max-width:36ch">Eighteen crazy-golf holes in two places. Pull back, let go, and get around in the fewest strokes.</p>
       </div>
 
       <div class="panel">
@@ -834,12 +855,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       <div class="panel">
-        <h2>Course Length</h2>
-        <select id="optHoles" aria-label="Number of holes">
-          <option value="3" ${options.holes === 3 ? "selected" : ""}>3 Holes (Quick)</option>
-          <option value="6" ${options.holes === 6 ? "selected" : ""}>6 Holes (Standard)</option>
-          <option value="9" ${options.holes === 9 ? "selected" : ""}>9 Holes (Full Garden)</option>
-        </select>
+        <h2 id="placeT">Place</h2>
+        <div class="places" role="radiogroup" aria-labelledby="placeT">
+          ${[["garden", "Garden", "Ponds, slopes, a windmill"], ["fair", "Night Fair", "Pipes, ice, drums, a loop"], ["both", "Both", "From day into night"]].map(([id, t, d]) => `<button type="button" role="radio" class="place p-${id}" data-place="${id}"><i aria-hidden="true"></i><b>${t}</b><small>${d}</small></button>`).join("")}
+        </div>
+        <h2 id="lenT" style="margin-top:14px">Holes</h2>
+        <div class="lens" role="radiogroup" aria-labelledby="lenT">
+          ${[3, 6, 9, 18].map(n => `<button type="button" role="radio" class="len" data-holes="${n}">${n}</button>`).join("")}
+        </div>
+        <p class="muted small" id="lenNote" style="margin:8px 0 0"></p>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:10px">
@@ -848,13 +872,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>`;
 
     PGCrew.picker($app.querySelector("[data-crew]"), { min: 1, max: 6, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
-    document.getElementById("optHoles").onchange = e => { options.holes = +e.target.value; };
+    const pick = (sel, on) => $app.querySelectorAll(sel).forEach(b => { const y = on(b); b.setAttribute("aria-checked", String(y)); b.tabIndex = y ? 0 : -1; });
+    const syncPick = () => {
+      pick("[data-place]", b => b.dataset.place === options.course); pick("[data-holes]", b => +b.dataset.holes === options.holes);
+      document.getElementById("lenNote").textContent = options.holes === 18 ? "Every hole: nine in the Garden, then nine at the Night Fair." : options.holes === 9 && options.course !== "both" ? "All nine holes, easy to hard." : "A new mix each time, easy to hard.";
+    };
+    $app.querySelectorAll("[data-place]").forEach(b => b.onclick = () => { options.course = b.dataset.place; if (options.course !== "both" && options.holes === 18) options.holes = 9; syncPick(); });
+    $app.querySelectorAll("[data-holes]").forEach(b => b.onclick = () => { options.holes = +b.dataset.holes; if (options.holes === 18) options.course = "both"; syncPick(); });
+    $app.querySelectorAll("[role=radiogroup]").forEach(g => g.addEventListener("keydown", e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault();
+      const all = [...g.children], n = all[(all.indexOf(document.activeElement) + d + all.length) % all.length]; n.click(); n.focus();
+    }));
+    syncPick();
     const startBtn = document.getElementById("btnStart");
     if (startBtn) {
       startBtn.onclick = () => {
         showErr(""); audio(); buzz(8);
         const cleanNames = names.map((n, i) => (n || "").trim() || ("Player " + (i + 1)));
-        names = cleanNames;
+        names = cleanNames; hasPutted = false;
         seenSig = null; lastAimKey = ""; lastAimView = null; justPlayed = null;
         game = PartyGames.createLocal(window.GameEngine, { players: cleanNames.length, names: cleanNames, options });
         saveLocal();
@@ -864,26 +899,22 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const preview = document.getElementById("btnPreview"); if (preview) preview.onclick = () => loadFixture("aim");
   }
 
-  function renderScorecardTable(v) {
-    const played = v.scorecard[0] ? v.scorecard[0].length : 0;
-    const best = Math.min(...(v.totals || [0]));
-    return `<div class="sc-wrap"><table class="sc">
-      <thead>
-        <tr>
-          <th>Player</th>
-          ${Array.from({ length: played }, (_, i) => `<th>H${i + 1}<br><span class="small muted">p${v.pars[i]}</span></th>`).join("")}
-          <th>Total</th>
-        </tr>
-      </thead>
+  function renderScorecardTable(v) {     // nine holes to a table, so eighteen still fit a phone
+    const played = v.scorecard[0] ? v.scorecard[0].length : 0, best = Math.min(...(v.totals || [0])), rows = Math.max(1, Math.ceil(played / 9));
+    return Array.from({ length: rows }, (_, k) => {
+      const hs = Array.from({ length: Math.min(9, played - k * 9) }, (_, i) => k * 9 + i), last = k === rows - 1;
+      return `<div class="sc-wrap"><table class="sc">
+      <thead><tr><th>Player</th>${hs.map(i => `<th aria-label="Hole ${i + 1}, par ${v.pars[i]}">${i + 1}<br><span class="small muted">p${v.pars[i]}</span></th>`).join("")}<th>${last ? "Total" : "Out"}</th></tr></thead>
       <tbody>
         ${v.names.map((nm, i) => `
           <tr class="${v.phase === "over" && v.totals[i] === best ? "win-row" : ""}">
             <td><pg-face i="${i}" style="margin-right:5px"></pg-face>${esc(nm)}</td>
-            ${(v.scorecard[i] || []).map((st, h) => `<td style="color:${st < v.pars[h] ? "var(--birdie)" : st > v.pars[h] ? "var(--over)" : "inherit"}">${st}</td>`).join("")}
-            <td><strong>${v.totals[i]}</strong></td>
+            ${hs.map(h => { const st = v.scorecard[i][h]; return `<td style="color:${st < v.pars[h] ? "var(--birdie)" : st > v.pars[h] ? "var(--over)" : "inherit"}">${st}</td>`; }).join("")}
+            <td><strong>${last ? v.totals[i] : v.scorecard[i].slice(0, k * 9 + 9).reduce((a, b) => a + b, 0)}</strong></td>
           </tr>`).join("")}
       </tbody>
     </table></div>`;
+    }).join("");
   }
 
   function renderHoleOver(v) {
@@ -896,6 +927,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="panel hole-over">
         <h2 class="title">Hole ${v.hole} · ${esc(v.course.name || "Garden")}</h2>
         <p class="muted small sub">Par ${v.course.par} · ${v.holes - v.hole > 0 ? (v.holes - v.hole) + " to go" : "last hole"}</p>
+        <div id="holeNext"></div>
         <div class="sc-cards">
           ${order.map((i, k) => {
             const st = v.scorecard[i][h], lb = parLabel(st, v.course.par), tot = v.totals[i];
@@ -908,7 +940,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           }).join("")}
         </div>
         ${renderScorecardTable(v)}
-        <div id="holeNext"></div>
       </div>`);
     if (fresh) {
       $app.querySelectorAll(".tot b").forEach((el, k) => setTimeout(() => L.countUp(el, +el.dataset.from, +el.dataset.to, 700), 250 + k * 70));
@@ -927,9 +958,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const best = Math.min(...v.totals);
     const winners = v.names.filter((_, i) => v.totals[i] === best);
     const solo = v.names.length === 1;
-    const vsParOf = t => { const d = t - totalPar; return d === 0 ? "even par" : d < 0 ? Math.abs(d) + " under" : "+" + d + " over"; };
+    const vsParOf = t => { const d = t - totalPar; return d === 0 ? "even par" : d < 0 ? Math.abs(d) + " under" : d + " over"; };
     const vsPar = v.totals[0] - totalPar;
-    const parText = vsPar === 0 ? "Even Par!" : (vsPar < 0 ? Math.abs(vsPar) + " Under Par!" : "+" + vsPar + " Over Par");
+    const parText = vsPar === 0 ? "Even Par!" : (vsPar < 0 ? Math.abs(vsPar) + " Under Par!" : vsPar + " Over Par");
     // rank groups (ties share a place), top three on the podium
     const seats = v.names.map((_, i) => i).sort((a, b) => v.totals[a] - v.totals[b] || a - b);
     const groups = []; seats.forEach(i => { const g = groups[groups.length - 1]; if (g && v.totals[g[0]] === v.totals[i]) g.push(i); else groups.push([i]); });
@@ -948,6 +979,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="small muted center">Course complete · total par ${totalPar}</div>
         <h1 class="title">${solo ? parText : (winners.length > 1 ? winners.map(esc).join(" & ") + " tie!" : esc(winners[0]) + " wins!")}</h1>
         <div class="podium">${pod(top[1], 2, 120)}${pod(top[0], 1, 0)}${pod(top[2], 3, 240)}</div>
+        ${(v.awards || []).length ? `<ul class="awards" aria-label="Awards">${v.awards.map((a, k) => `<li style="--d:${500 + k * 160}ms"><pg-face i="${a.seat}" mood="cheer" style="--pgf:34px"></pg-face><span><b>${esc(a.title)}</b><small>${esc(v.names[a.seat])}${a.detail ? " · " + esc(a.detail) : ""}</small></span></li>`).join("")}</ul>` : ""}
         ${inGameRoom() ? "" : `<button class="full play-again" id="btnPlayAgain">Play again</button>`}
         ${renderScorecardTable(v)}
       </div>`);
@@ -960,7 +992,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function render() {
-    renderFixtureBar();
+    renderFixtureBar(); barSpace();
     const v = getActiveView();
     if (!v) { renderSetup(); return; }
     PGMusic.scene({ tense: v.phase !== "over" && v.hole === v.holes && v.holes > 1, reveal: v.phase === "holeOver" && v.hole });
