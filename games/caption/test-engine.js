@@ -53,4 +53,9 @@ test("bots play full games cleanly", () => {
   assert.strictEqual(E.isOver(s), true);
 });
 
+test("a room can choose the prompt packs", () => {
+  assert(E.onlineOptions.includes("packs"));
+  const all = require("./content/prompts.json").prompts, work = new Set(all.filter(p => p.pack === "work").map(p => p.text));
+  const s = E.newGame({ players: 3, options: { packs: ["work"] } }, mulberry(3)); assert.deepStrictEqual(s.options.packs, ["work"]); assert(work.has(E.view(s, 0).prompt));
+});
 console.log(n + " tests passed");

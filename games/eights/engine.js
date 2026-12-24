@@ -35,7 +35,7 @@ function deal(s, rng, dealer) {
 function newGame(config, rng) {
   const n = Math.max(2, Math.min(6, config.players | 0 || 2)), o = Object.assign({ houseCards: true, drawUntilPlayable: true, targetScore: 100 }, config.options);
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
-  const base = { n, names, options: { houseCards: o.houseCards !== false && o.houseCards !== "false", drawUntilPlayable: o.drawUntilPlayable !== false && o.drawUntilPlayable !== "false", targetScore: [50, 100, 150, 200].includes(+o.targetScore) ? +o.targetScore : 100 },
+  const base = { n, names, options: { houseCards: o.houseCards !== false && o.houseCards !== "false", drawUntilPlayable: o.drawUntilPlayable !== false && o.drawUntilPlayable !== "false", targetScore: [1, 50, 100, 150, 200].includes(+o.targetScore) ? +o.targetScore : 100 },     // 1 is a single round: any round winner scores at least 1
     scores: Array(n).fill(0), winner: null, round: 1 };
   return deal(base, rng, 0);
 }

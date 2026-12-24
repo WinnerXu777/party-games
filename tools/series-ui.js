@@ -9,8 +9,8 @@ const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/status of 400|fonts|ERR_/.test(m.text())) errs.push(m.text()); });
   const noSideScroll = async where => assert(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'sideways scroll on ' + where);
   await p.goto(B + '/lobby/'); await p.fill('[data-name]', 'Hal'); await p.click('[data-a="create"]');
-  await p.waitForSelector('[data-a="addbot"]'); await p.click('[data-a="addbot"]');
-  await p.waitForSelector('#series-panel'); await noSideScroll('lobby before series');
+  await p.waitForSelector('[data-a="botmenu"]'); await p.click('[data-a="botmenu"]'); await p.click('[data-a="addbot"][data-level="easy"]');
+  await p.click('[data-a="tab"][data-v="series"]'); await p.click('[data-a="sr-mix"][data-v="own"]'); await p.waitForSelector('#series-panel'); await noSideScroll('lobby before series');
   await p.waitForTimeout(800);                                         // the lobby redraws when the computer joins; measure after it settles
   for (const a of ['sr-all', 'sr-none']) assert((await p.locator('[data-a="' + a + '"]').boundingBox()).height >= 44, a + ' is at least 44 px tall');
   await p.focus('[data-a="sr-total"][data-n="3"]'); await p.keyboard.press('ArrowRight');

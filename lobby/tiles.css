@@ -1,0 +1,40 @@
+/* Drawn covers for games without a cover picture (lobby/tiles.js). Each owns its palette, type and drawing. Sizes are in cqw, so a tile can be any width. */
+.art{position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:1/1;border-radius:14px}
+.art > svg.fill{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.art img.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.art .ttl{position:absolute;left:6cqw;top:5cqw;margin:0;line-height:.95}
+.art.sm .ttl{font-size:15cqw;left:7cqw;top:7cqw;right:7cqw}
+.art.gen{display:flex;align-items:flex-end}
+.art.gen .ttl{position:static;padding:8cqw;font:600 15cqw/1.02 "Bodoni Moda","Didot",Georgia,serif;overflow-wrap:anywhere}
+/* dune derby cover */
+.dd{background:linear-gradient(180deg,#FBD7A0 0%,#F4A768 55%,#DD7C47 100%)}
+.dd .sun{position:absolute; right:-6cqw; top:-9cqw; width:34cqw; height:34cqw; border-radius:50%; background:radial-gradient(circle,#FFF3D2 0 55%,rgba(255,243,210,.0) 72%)}
+.dd .ttl{white-space:nowrap; font:400 10.5cqw/.92 "Lilita One",sans-serif; color:#FFC24D; text-shadow:0 .9cqw 0 #8A4A14, 0 2cqw 3cqw rgba(60,25,5,.35)}
+.dd .mb{position:absolute; left:14cqw; top:23cqw; width:72cqw; height:48cqw}
+.dd .cell{position:absolute; width:12cqw; height:12cqw; padding:.45cqw}
+.dd .cell i{display:block; width:100%; height:100%; border-radius:2.2cqw; background:linear-gradient(#FBE3B6,#F0C486); box-shadow:inset 0 -.6cqw 0 rgba(130,75,20,.28), 0 .3cqw .6cqw rgba(90,50,10,.25)}
+.dd .cell.b i{background:linear-gradient(#F5D39D,#E9B872)}
+.dd .isl{position:absolute; left:12cqw; top:12cqw; width:48cqw; height:24cqw; padding:.45cqw}
+.dd .isl i{display:block; height:100%; border-radius:3.4cqw; background:radial-gradient(circle at 30% 25%,#8FCF78,#55A357 55%,#3F8749); box-shadow:inset 0 0 0 .8cqw rgba(214,160,86,.85)}
+.dd .fl{position:absolute; left:.45cqw; top:11.4cqw; width:11cqw; height:1.2cqw; background:repeating-conic-gradient(#2B1A12 0 25%,#fff 0 50%) 0 0/1.2cqw 1.2cqw}
+.dd .cm{position:absolute; width:11cqw; height:11cqw; display:grid; place-items:center; filter:drop-shadow(0 .5cqw .4cqw rgba(60,30,10,.4))}
+.dd .cm svg{width:100%; height:auto}
+.dd .cm b{position:absolute; width:3.6cqw; height:3.6cqw; border-radius:50%; background:var(--bb); color:var(--bf); display:grid; place-items:center; font:400 2.6cqw "Lilita One"}
+.dd .back{position:absolute; left:14cqw; top:73cqw; font:400 2.6cqw "Lilita One"; color:#fff6e0; opacity:.9}
+
+/* calculate 24 cover */
+.c24{background:#FFFEFA}
+.c24 .lines{position:absolute; inset:0; background:repeating-linear-gradient(180deg,transparent 0 7.4cqw,#C9DBF3 7.4cqw 7.7cqw); background-position:0 6.5cqw}
+.c24 .marg{position:absolute; left:15cqw; top:0; bottom:0; width:.5cqw; background:#F2A4A4}
+.c24 .hole{position:absolute; left:4cqw; width:4.6cqw; height:4.6cqw; border-radius:50%; background:#EEF2F8; box-shadow:inset 0 .4cqw .8cqw rgba(27,35,51,.22)}
+.c24 .ttl{left:19cqw; top:6cqw; font:700 12.5cqw/.95 Caveat,cursive; color:#2B5BD7; transform:rotate(-2deg); transform-origin:left}
+.c24 .nums{position:absolute; left:19cqw; top:31cqw; display:flex; gap:4cqw}
+.c24 .nums b{width:11.5cqw; height:11.5cqw; display:grid; place-items:center; font:700 9cqw/1 Caveat,cursive; color:#2B5BD7; border:.55cqw solid #2B5BD7; border-radius:2.4cqw 3cqw 2cqw 2.8cqw}
+.c24 .nums b:nth-child(2){transform:rotate(3deg)} .c24 .nums b:nth-child(3){transform:rotate(-2deg)} .c24 .nums b:nth-child(4){transform:rotate(2deg)}
+.c24 .eq{position:absolute; left:19cqw; top:52cqw; font:500 7.6cqw/1 Caveat,cursive; color:#4B5563}
+.c24 .eq em{font-style:normal; font-weight:700; color:#D63B3B; position:relative; padding:0 1.6cqw}
+.c24 .eq em::before{content:""; position:absolute; inset:-1.2cqw -.5cqw -.8cqw; border:.5cqw solid #D63B3B; border-radius:50%/55%; transform:rotate(-4deg)}
+.c24 .star{position:absolute; right:7cqw; top:7cqw; width:12cqw; transform:rotate(12deg)}
+.c24 .pen{position:absolute; right:-4cqw; bottom:3cqw; width:44cqw; transform:rotate(-14deg)}
+.c24 .tag{position:absolute; left:19cqw; bottom:5cqw; font:500 5.2cqw Caveat,cursive; color:#6B7686}
+

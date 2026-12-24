@@ -16,6 +16,7 @@ const wide = p => p.evaluate(() => document.documentElement.scrollWidth <= inner
   await g.goto(B + '/lobby/?room=' + code); await h.waitForFunction(() => document.querySelectorAll('.who').length >= 2);
 
   /* the series panel offers the vote and it is the default */
+  await h.click('[data-a="tab"][data-v="series"]');
   assert.strictEqual(await h.locator('[data-a="sr-order"][aria-checked="true"]').getAttribute('data-v'), 'vote', 'vote is the default order');
   await h.evaluate(async () => { const r = await PartyGames.resumeRoom(PartyGames.loadSession()); await r.series({ total: 3, pool: ['hex', 'mancala', 'ultgrid', 'timeline'], order: 'vote' }); r.close(); });
   await h.waitForSelector('#offer .gc'); await g.waitForSelector('#offer .gc');
@@ -50,7 +51,7 @@ const wide = p => p.evaluate(() => document.documentElement.scrollWidth <= inner
   /* C: the two pages that draw their own room screen (Midnight Manor, Dune Derby) offer the vote inside their "Leave" dialog */
   for (const [id, openLeave, voteBtn] of [['manor', async p => { await p.click('[data-a=help]'); await p.click('[data-a=leavegame]'); }, '[data-a=skipv]'], ['derby', async p => { const b = p.locator('.scrim button'); if (await b.count()) await b.last().click(); await p.click('#quitBtn'); }, '#skipv']]) {
     await new Promise(r => setTimeout(r, 1500));
-    await h.goto(B + '/lobby/?room=' + code); await g.goto(B + '/lobby/?room=' + code); await h.waitForSelector('[data-a="series"], #series-panel, [data-a="start"]', { timeout: 8000 });
+    await h.goto(B + '/lobby/?room=' + code); await g.goto(B + '/lobby/?room=' + code); await h.waitForSelector('[data-a="start"], [data-a="sr-start"]', { timeout: 8000 });
     await h.evaluate(async id => { const r = await PartyGames.resumeRoom(PartyGames.loadSession()); await r.series({ off: true }).catch(() => {}); await r.select(id); r.close(); }, id);
     await h.waitForSelector('[data-a="start"]:not([disabled])', { timeout: 8000 }); await h.click('[data-a="start"]');
     await h.waitForURL(new RegExp('games/' + (id === 'derby' ? 'dune-derby' : id)), { timeout: 8000 }); await g.waitForURL(new RegExp('games/' + (id === 'derby' ? 'dune-derby' : id)), { timeout: 8000 });

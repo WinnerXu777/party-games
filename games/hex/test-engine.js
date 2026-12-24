@@ -54,4 +54,7 @@ test("strength: hard beats easy and medium; medium beats easy", () => {
   console.log(`      hard v easy ${he}, medium v easy ${me}, hard v medium ${hm}`);
   assert(he >= 0.9 && me >= 0.7 && hm >= 0.6);
 });
+test("a room can choose the board size", () => {
+  assert.deepStrictEqual(E.onlineOptions, ["size"]); for (const size of [7, 9, 11]) assert.strictEqual(E.view(E.newGame({ players: 2, options: { size } }), 0).size, size);
+});
 console.log("\n" + n + " tests passed");

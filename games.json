@@ -18,6 +18,11 @@
         "ink": "#2B1A12",
         "accent": "#FFC24D"
       },
+      "minutes": 15,
+      "mood": [
+        "table",
+        "bluff"
+      ],
       "content": "any",
       "nameZh": "沙丘赛驼",
       "pitchZh": "押注哪只骆驼先跑完沙丘赛道。小心，有两只淘气的骆驼会反方向跑。"
@@ -38,6 +43,11 @@
         "ink": "#2B5BD7",
         "accent": "#D63B3B"
       },
+      "minutes": 5,
+      "mood": [
+        "think"
+      ],
+      "one": true,
       "content": "any",
       "nameZh": "算 24 点",
       "pitchZh": "用加、减、乘、除把四个数凑成 24。"
@@ -60,6 +70,9 @@
         "ink": "#F4EBD9",
         "accent": "#D9A441"
       },
+      "minutes": 5,
+      "mood": [],
+      "one": true,
       "content": "any",
       "nameZh": "3D 庄园",
       "pitchZh": "夜里漫步庄园戏台的 360 度实景：按住摇杆在 13 个视点间走动，拖动环顾四周，还有灯笼闪烁、萤火虫飘舞和古筝声。"
@@ -100,6 +113,18 @@
         "accent": "#D9A441"
       },
       "cover": "assets/games/manor/generated/cover.webp",
+      "minutes": 30,
+      "mood": [
+        "think",
+        "table",
+        "bluff"
+      ],
+      "quick": {
+        "set": {
+          "dice": 2
+        },
+        "minutes": 20
+      },
       "content": "both",
       "nameZh": "午夜庄园",
       "pitchZh": "灯笼点亮的花园庄园里发生了一桩午夜命案。每局的房间布局都不同：搜查大厅，用巧妙的提问套朋友的话，推理出真相。"
@@ -139,6 +164,11 @@
         "ink": "#FFE9B8",
         "accent": "#FFB347"
       },
+      "minutes": 12,
+      "mood": [
+        "laugh",
+        "bluff"
+      ],
       "content": "both",
       "nameZh": "谁是异类",
       "pitchZh": "每个人拿到同一个秘密词语，只有一个人拿到相近的另一个词。轮流说一个词当线索，再投票找出异类。"
@@ -156,6 +186,50 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "seer",
+          "label": "Seer",
+          "choices": [
+            {
+              "v": true,
+              "label": "On"
+            },
+            {
+              "v": false,
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "doctor",
+          "label": "Doctor",
+          "choices": [
+            {
+              "v": true,
+              "label": "On"
+            },
+            {
+              "v": false,
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "revealRoleOnDeath",
+          "label": "Show the role of whoever is out",
+          "choices": [
+            {
+              "v": true,
+              "label": "On"
+            },
+            {
+              "v": false,
+              "label": "Off"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Moonlit village",
         "bg": "#1B1B4B",
@@ -163,6 +237,11 @@
         "accent": "#F4EFD0"
       },
       "cover": "assets/games/wolf/generated/cover.webp",
+      "minutes": 20,
+      "mood": [
+        "bluff",
+        "laugh"
+      ],
       "content": "any",
       "nameZh": "狼人之夜",
       "pitchZh": "隐藏身份，黑夜与白天交替。村民投票淘汰一个人，手机来当旁白。"
@@ -180,12 +259,44 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "targetWins",
+          "label": "Wins needed",
+          "choices": [
+            {
+              "v": 7,
+              "label": "7"
+            },
+            {
+              "v": 5,
+              "label": "5 (quick)"
+            },
+            {
+              "v": 10,
+              "label": "10 (long)"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Graph paper",
         "bg": "#F4FBFF",
         "ink": "#1B2333",
         "accent": "#2B5BD7"
       },
+      "minutes": 8,
+      "mood": [
+        "think",
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "targetWins": 5
+        },
+        "minutes": 6
+      },
+      "one": true,
       "content": "any",
       "nameZh": "24 点竞速",
       "pitchZh": "大家看到同样的四张牌，最先算出 24 的人赢下这一轮。"
@@ -203,12 +314,54 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "startDice",
+          "label": "Dice each",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5 dice"
+            },
+            {
+              "v": 3,
+              "label": "3 dice (quick)"
+            }
+          ]
+        },
+        {
+          "key": "onesWild",
+          "label": "Ones are wild",
+          "choices": [
+            {
+              "v": true,
+              "label": "On"
+            },
+            {
+              "v": false,
+              "label": "Off"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Tavern table",
         "bg": "#1F5B3F",
         "ink": "#F4D58D",
         "accent": "#F4D58D"
       },
+      "minutes": 15,
+      "mood": [
+        "bluff",
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "startDice": 3
+        },
+        "minutes": 8
+      },
+      "start": 6,
       "content": "any",
       "nameZh": "吹牛骰子",
       "pitchZh": "每人秘密摇骰子，轮流叫出全桌某个点数的个数，或者喊“你在吹牛”。"
@@ -233,6 +386,12 @@
         "accent": "#C23B3B"
       },
       "cover": "assets/games/spies/generated/cover.webp",
+      "minutes": 15,
+      "mood": [
+        "think",
+        "bluff"
+      ],
+      "noBots": true,
       "content": "en",
       "nameZh": "词语特工",
       "pitchZh": "两队对着一张词语格子。队长知道哪些词是自己队的，只能给一个词的线索。"
@@ -250,12 +409,62 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "turnSeconds",
+          "label": "Each turn lasts",
+          "choices": [
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 45,
+              "label": "45 seconds"
+            },
+            {
+              "v": 90,
+              "label": "90 seconds"
+            }
+          ]
+        },
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 2,
+              "label": "2"
+            },
+            {
+              "v": 1,
+              "label": "1 (quick)"
+            },
+            {
+              "v": 3,
+              "label": "3 (long)"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Theatre",
         "bg": "#8E1F2F",
         "ink": "#F7DD9A",
         "accent": "#F7DD9A"
       },
+      "minutes": 15,
+      "mood": [
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 1
+        },
+        "minutes": 8
+      },
+      "one": true,
+      "noBots": true,
       "content": "en",
       "nameZh": "轮流比划",
       "pitchZh": "一叠题卡、一个计时器、两队得分。比划出来，队友来猜，然后传手机。"
@@ -273,12 +482,45 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "drawSeconds",
+          "label": "Drawing time",
+          "choices": [
+            {
+              "v": 60,
+              "label": "60 seconds"
+            },
+            {
+              "v": 45,
+              "label": "45 seconds (quick)"
+            },
+            {
+              "v": 90,
+              "label": "90 seconds"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Kraft paper and crayon",
         "bg": "#C8A27A",
         "ink": "#3C2A1E",
         "accent": "#E55D4F"
       },
+      "minutes": 15,
+      "mood": [
+        "draw",
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "drawSeconds": 45
+        },
+        "minutes": 10
+      },
+      "start": 5,
+      "noBots": true,
       "content": "any",
       "nameZh": "传话画画",
       "pitchZh": "写一句话，下一个人画出来，再下一个人描述这幅画，如此传下去，最后揭晓整条传话链。"
@@ -296,12 +538,75 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "targetScore",
+          "label": "Points to win",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5"
+            },
+            {
+              "v": 3,
+              "label": "3 (quick)"
+            },
+            {
+              "v": 7,
+              "label": "7 (long)"
+            }
+          ]
+        },
+        {
+          "key": "packs",
+          "label": "Prompt packs",
+          "choices": [
+            {
+              "v": [
+                "everyday",
+                "work",
+                "school"
+              ],
+              "label": "All packs"
+            },
+            {
+              "v": [
+                "everyday"
+              ],
+              "label": "Everyday"
+            },
+            {
+              "v": [
+                "work"
+              ],
+              "label": "Work"
+            },
+            {
+              "v": [
+                "school"
+              ],
+              "label": "School"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Comic pop",
         "bg": "#FFD93D",
         "ink": "#1A1A1A",
         "accent": "#E5383B"
       },
+      "minutes": 12,
+      "mood": [
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "targetScore": 3
+        },
+        "minutes": 7
+      },
+      "start": 3,
       "content": "en",
       "nameZh": "妙语对决",
       "pitchZh": "出现一个题目，大家秘密写下最搞笑的回答，由评委选出赢家。"
@@ -319,11 +624,56 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "mode",
+          "label": "How we play",
+          "choices": [
+            {
+              "v": "team",
+              "label": "Two teams"
+            },
+            {
+              "v": "coop",
+              "label": "All together"
+            }
+          ]
+        },
+        {
+          "key": "targetScore",
+          "label": "Points to win",
+          "choices": [
+            {
+              "v": 10,
+              "label": "10"
+            },
+            {
+              "v": 5,
+              "label": "5 (quick)"
+            },
+            {
+              "v": 15,
+              "label": "15 (long)"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Retro radio",
         "bg": "#0E6E6E",
         "ink": "#FFF3D6",
         "accent": "#FF7A45"
+      },
+      "minutes": 15,
+      "mood": [
+        "think",
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "targetScore": 5
+        },
+        "minutes": 8
       },
       "content": "en",
       "nameZh": "心意刻度盘",
@@ -342,11 +692,37 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 13,
+              "label": "13"
+            },
+            {
+              "v": 7,
+              "label": "7 (quick)"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Sticky notes",
         "bg": "#FFF8E7",
         "ink": "#3C2A1E",
         "accent": "#FF7A9A"
+      },
+      "minutes": 15,
+      "mood": [
+        "think"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 7
+        },
+        "minutes": 8
       },
       "content": "en",
       "nameZh": "一词提示",
@@ -365,12 +741,33 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "rankClimb",
+          "label": "Claim the next rank up",
+          "choices": [
+            {
+              "v": false,
+              "label": "Off"
+            },
+            {
+              "v": true,
+              "label": "On"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Card room",
         "bg": "#5B1A2B",
         "ink": "#F7E7C6",
         "accent": "#E8C77A"
       },
+      "minutes": 10,
+      "mood": [
+        "bluff",
+        "table"
+      ],
       "content": "any",
       "nameZh": "吹牛纸牌",
       "pitchZh": "把牌面朝下打出并宣称点数，任何人都可以揭穿你。最先出完手牌的人获胜。"
@@ -388,11 +785,55 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "targetScore",
+          "label": "Points to win",
+          "choices": [
+            {
+              "v": 100,
+              "label": "100"
+            },
+            {
+              "v": 1,
+              "label": "One round (quick)"
+            },
+            {
+              "v": 50,
+              "label": "50"
+            }
+          ]
+        },
+        {
+          "key": "houseCards",
+          "label": "House cards (+2, skip, reverse)",
+          "choices": [
+            {
+              "v": true,
+              "label": "On"
+            },
+            {
+              "v": false,
+              "label": "Off"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Diner",
         "bg": "#B8F0DE",
         "ink": "#1B2333",
         "accent": "#E5383B"
+      },
+      "minutes": 15,
+      "mood": [
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "targetScore": 1
+        },
+        "minutes": 5
       },
       "content": "any",
       "nameZh": "疯狂八点加强版",
@@ -451,6 +892,11 @@
         "ink": "#F4F1FF",
         "accent": "#FF5E7E"
       },
+      "minutes": 15,
+      "mood": [
+        "think",
+        "table"
+      ],
       "content": "any",
       "nameZh": "盲牌合作",
       "pitchZh": "合作型牌类游戏：你看得到所有人的牌，唯独看不到自己的，靠互相提示一起搭出牌组。"
@@ -474,6 +920,10 @@
         "ink": "#E9EDF2",
         "accent": "#C23B3B"
       },
+      "minutes": 20,
+      "mood": [
+        "bluff"
+      ],
       "content": "any",
       "nameZh": "涂黑行动",
       "pitchZh": "隐藏阵营。每轮队长挑选队员，大家投票，队员秘密选择完成任务或搞破坏。"
@@ -491,11 +941,38 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "salvo",
+          "label": "Salvo (a shot for each ship afloat)",
+          "choices": [
+            {
+              "v": false,
+              "label": "Off"
+            },
+            {
+              "v": true,
+              "label": "On (quick)"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Blueprint",
         "bg": "#123A7A",
         "ink": "#D8E8FF",
         "accent": "#E5484D"
+      },
+      "minutes": 12,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "salvo": true
+        },
+        "minutes": 8
       },
       "content": "any",
       "nameZh": "隐藏舰队",
@@ -514,12 +991,58 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 5,
+              "label": "5"
+            },
+            {
+              "v": 3,
+              "label": "3 (quick)"
+            },
+            {
+              "v": 7,
+              "label": "7 (long)"
+            }
+          ]
+        },
+        {
+          "key": "dares",
+          "label": "Dares",
+          "choices": [
+            {
+              "v": false,
+              "label": "Off"
+            },
+            {
+              "v": true,
+              "label": "On"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Fuse orange",
         "bg": "#C45222",
         "ink": "#FFFFFF",
         "accent": "#FFD93D"
       },
+      "minutes": 8,
+      "mood": [
+        "laugh",
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 3
+        },
+        "minutes": 5
+      },
+      "one": true,
       "content": "en",
       "nameZh": "烫手山芋",
       "pitchZh": "一根看不见的引线正在燃烧。回答题目，把手机传下去，爆炸时拿着手机的人接受惩罚。"
@@ -537,6 +1060,22 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 10,
+              "label": "10"
+            },
+            {
+              "v": 5,
+              "label": "5 (quick)"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Velvet table",
         "bg": "#0E3B2E",
@@ -544,6 +1083,16 @@
         "accent": "#E3B341"
       },
       "cover": "assets/games/blackjack/generated/cover.webp",
+      "minutes": 12,
+      "mood": [
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 5
+        },
+        "minutes": 6
+      },
       "content": "any",
       "nameZh": "二十一点",
       "pitchZh": "不爆牌的前提下，点数比庄家更接近 21。可以要牌、停牌、加倍、分牌。只用游戏筹码，不涉及金钱。"
@@ -561,6 +1110,26 @@
         "pass",
         "room"
       ],
+      "roomOptions": [
+        {
+          "key": "maxHands",
+          "label": "Length",
+          "choices": [
+            {
+              "v": 0,
+              "label": "Until one player is left"
+            },
+            {
+              "v": 10,
+              "label": "10 hands (quick)"
+            },
+            {
+              "v": 20,
+              "label": "20 hands"
+            }
+          ]
+        }
+      ],
       "theme": {
         "name": "Back room",
         "bg": "#1A1A2E",
@@ -568,6 +1137,17 @@
         "accent": "#E4572E"
       },
       "cover": "assets/games/holdem/generated/cover.webp",
+      "minutes": 30,
+      "mood": [
+        "table",
+        "bluff"
+      ],
+      "quick": {
+        "set": {
+          "maxHands": 10
+        },
+        "minutes": 12
+      },
       "content": "any",
       "nameZh": "德扑之夜",
       "pitchZh": "用游戏筹码玩的德州扑克。两张底牌、五张公共牌，最大的五张牌组合赢走底池。空位可以由电脑补上。"
@@ -580,10 +1160,55 @@
       "status": "playable",
       "path": "games/minigolf/",
       "brief": "games/minigolf/BRIEF.md",
-      "pitch": "Nine tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
+      "pitch": "Eighteen tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
       "modes": [
         "pass",
         "room"
+      ],
+      "roomOptions": [
+        {
+          "key": "holes",
+          "label": "Holes",
+          "choices": [
+            {
+              "v": 9,
+              "label": "9 holes"
+            },
+            {
+              "v": 3,
+              "label": "3 holes (quick)"
+            },
+            {
+              "v": 6,
+              "label": "6 holes"
+            },
+            {
+              "v": 18,
+              "label": "18 holes (both places)"
+            }
+          ]
+        },
+        {
+          "key": "course",
+          "label": "Course",
+          "unless": {
+            "holes": 18
+          },
+          "choices": [
+            {
+              "v": "garden",
+              "label": "Garden"
+            },
+            {
+              "v": "fair",
+              "label": "Night Fair"
+            },
+            {
+              "v": "both",
+              "label": "Both: day into night"
+            }
+          ]
+        }
       ],
       "theme": {
         "name": "Putt garden",
@@ -591,9 +1216,21 @@
         "ink": "#1F3D2B",
         "accent": "#FF7A3D"
       },
+      "minutes": 15,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "holes": 3
+        },
+        "minutes": 5
+      },
+      "start": 2,
+      "one": true,
       "content": "any",
       "nameZh": "推杆花园",
-      "pitchZh": "九个迷你球洞，有围墙、沙坑、水池和弹跳器。轮流瞄准推杆，杆数最少者获胜。"
+      "pitchZh": "十八个迷你球洞，有围墙、沙坑、水池和弹跳器。轮流瞄准推杆，杆数最少者获胜。"
     },
     {
       "id": "draw",
@@ -653,6 +1290,18 @@
         "accent": "#D7263D"
       },
       "cover": "assets/games/draw/generated/cover.webp",
+      "minutes": 12,
+      "mood": [
+        "draw",
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 1
+        },
+        "minutes": 6
+      },
+      "noBots": true,
       "content": "zh",
       "nameZh": "涂鸦猜词",
       "pitchZh": "一个人画，大家猜。在手机上画出秘密词语，朋友们抢着猜。词语涵盖美食、动物到成语。"
@@ -718,6 +1367,17 @@
         }
       ],
       "cover": "assets/games/auction/generated/cover.png",
+      "minutes": 10,
+      "mood": [
+        "think",
+        "bluff"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 6
+        },
+        "minutes": 8
+      },
       "content": "en",
       "nameZh": "暗标拍卖",
       "pitchZh": "秘密出价竞拍稀奇古怪的奢侈品、受诅咒的遗物和神秘箱子。出价最高者得到拍品，但最后剩余筹码最少的人要受罚。"
@@ -760,6 +1420,17 @@
           ]
         }
       ],
+      "minutes": 6,
+      "mood": [
+        "think",
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 5
+        },
+        "minutes": 6
+      },
       "content": "en",
       "nameZh": "估个大概",
       "pitchZh": "在倒计时结束前猜出一个现实世界里的数字，谁最接近真相谁赢下本轮。题目目前只有英文。"
@@ -802,6 +1473,17 @@
           ]
         }
       ],
+      "minutes": 10,
+      "mood": [
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "target": 2000
+        },
+        "minutes": 7
+      },
+      "one": true,
       "content": "any",
       "nameZh": "见好就收",
       "pitchZh": "掷骰子、留下得分骰，再决定要不要存分。爆掉就会失去本回合的分数。"
@@ -863,6 +1545,17 @@
         }
       ],
       "cover": "assets/games/beat/generated/cover.png",
+      "minutes": 6,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "lives": 1
+        },
+        "minutes": 4
+      },
+      "one": true,
       "content": "any",
       "nameZh": "节拍回声",
       "pitchZh": "八十年代口袋鼓机与合成器：六个发光的按键播放一段节拍，轮到的人凭记忆重复出来。"
@@ -889,6 +1582,10 @@
         {
           "key": "mode",
           "label": "How we shoot",
+          "crowd": {
+            "from": 4,
+            "def": "volley"
+          },
           "choices": [
             {
               "v": "turns",
@@ -901,6 +1598,16 @@
           ]
         }
       ],
+      "minutes": 8,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "mode": "volley"
+        },
+        "minutes": 6
+      },
       "content": "any",
       "nameZh": "轰轰山丘",
       "pitchZh": "山丘上的小坦克。选好角度和力度开炮，看着地形被炸变样。最后一辆坦克获胜。"
@@ -943,6 +1650,16 @@
           ]
         }
       ],
+      "minutes": 6,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 3
+        },
+        "minutes": 4
+      },
       "content": "any",
       "nameZh": "靶心微风",
       "pitchZh": "有风的射箭场。拉开弓，看旗子和草判断风向，在两次呼吸之间最稳的一刻放箭。大家秘密射击，所有箭同时落下。"
@@ -985,6 +1702,16 @@
           ]
         }
       ],
+      "minutes": 3,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "length": 30
+        },
+        "minutes": 2
+      },
       "content": "any",
       "nameZh": "雨伞快跑",
       "pitchZh": "冰雹、花盆和金币从云里掉到屋顶边沿。滑动雨伞接金币、躲开别的东西，保住三件雨衣。大家同时面对一模一样的天气。"
@@ -1045,10 +1772,45 @@
             {
               "v": "pinball",
               "label": "Pinball ice"
+            },
+            {
+              "v": "ring",
+              "label": "Ring"
+            },
+            {
+              "v": "twin",
+              "label": "Twin floes"
+            }
+          ]
+        },
+        {
+          "key": "mode",
+          "label": "How we play",
+          "choices": [
+            {
+              "v": "party",
+              "label": "Party"
+            },
+            {
+              "v": "classic",
+              "label": "Classic"
             }
           ]
         }
       ],
+      "minutes": 8,
+      "mood": [
+        "fast",
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "each": 1
+        },
+        "minutes": 6
+      },
+      "start": 1,
+      "one": true,
       "content": "any",
       "nameZh": "碰碰冰岛",
       "pitchZh": "小企鹅在一块圆形浮冰上滑来滑去，浮冰一圈一圈融化。大家秘密选择推的方向，同时出手，谁留到最后谁赢。"
@@ -1091,6 +1853,16 @@
           ]
         }
       ],
+      "minutes": 10,
+      "mood": [
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 3
+        },
+        "minutes": 6
+      },
       "content": "en",
       "nameZh": "接龙造句",
       "pitchZh": "三个随机词语，每人写一句话，再投票选出最喜欢的一句。词语目前只有英文。",
@@ -1114,6 +1886,11 @@
         "accent": "#52FF9A"
       },
       "cover": "assets/games/circuit/generated/cover.png",
+      "minutes": 5,
+      "mood": [
+        "think"
+      ],
+      "one": true,
       "content": "any",
       "nameZh": "电路熄灯",
       "pitchZh": "5×5 的发光电路板，点一个节点会让它和上下左右的节点一起切换。用尽量少的步数让所有节点熄灭。"
@@ -1200,6 +1977,12 @@
           ]
         }
       ],
+      "minutes": 10,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "one": true,
       "content": "any",
       "nameZh": "圈地大战",
       "pitchZh": "轮流占格子，用自己的格子把空地围起来。完全围住的空地都算你的。"
@@ -1261,6 +2044,17 @@
         }
       ],
       "cover": "assets/games/clock/generated/cover.png",
+      "minutes": 6,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "targetScore": 3
+        },
+        "minutes": 4
+      },
+      "one": true,
       "content": "any",
       "nameZh": "停住时钟",
       "pitchZh": "出现一个目标时长（比如 7.00 秒）。点开始，两秒后计时消失，再点停止，越接近目标越好。"
@@ -1283,7 +2077,33 @@
         "ink": "#DDF3F5",
         "accent": "#F4B942"
       },
+      "roomOptions": [
+        {
+          "key": "dives",
+          "label": "Dives",
+          "choices": [
+            {
+              "v": 3,
+              "label": "3"
+            },
+            {
+              "v": 2,
+              "label": "2 (quick)"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/deepsea/generated/cover.png",
+      "minutes": 10,
+      "mood": [
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "dives": 2
+        },
+        "minutes": 7
+      },
       "content": "any",
       "nameZh": "深海贪心",
       "pitchZh": "全员共用一罐潜艇氧气。沿着宝藏路径向下潜，拿宝藏，或者折返回潜艇。带着的宝藏越多，氧气耗得越快。"
@@ -1322,6 +2142,12 @@
           ]
         }
       ],
+      "minutes": 5,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "one": true,
       "content": "any",
       "nameZh": "四子棋",
       "pitchZh": "经典的四子连线：把棋子投进竖列，先连成四子一线的人赢。还可以打开新花样：每位玩家有一个铁砧和一个推手。"
@@ -1364,6 +2190,18 @@
           ]
         }
       ],
+      "minutes": 5,
+      "mood": [
+        "think",
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "maxRounds": 6
+        },
+        "minutes": 4
+      },
+      "one": true,
       "content": "any",
       "nameZh": "回声记忆",
       "pitchZh": "看发光的四色键依次亮起，在倒计时结束前按原样点回去。每一轮多一步，直到只剩记性最好的人。"
@@ -1386,7 +2224,68 @@
         "ink": "#1C1917",
         "accent": "#B91C1C"
       },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 6,
+              "label": "6"
+            },
+            {
+              "v": 4,
+              "label": "4 (quick)"
+            },
+            {
+              "v": 10,
+              "label": "10 (long)"
+            }
+          ]
+        },
+        {
+          "key": "category",
+          "label": "Stories about",
+          "choices": [
+            {
+              "v": "mixed",
+              "label": "Everything"
+            },
+            {
+              "v": "words",
+              "label": "Rare words"
+            },
+            {
+              "v": "history",
+              "label": "Odd history"
+            },
+            {
+              "v": "science",
+              "label": "Science"
+            },
+            {
+              "v": "laws",
+              "label": "Strange laws"
+            },
+            {
+              "v": "animals",
+              "label": "Wild animals"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/fakenews/generated/cover.png",
+      "minutes": 12,
+      "mood": [
+        "laugh",
+        "bluff"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 4
+        },
+        "minutes": 8
+      },
       "content": "en",
       "nameZh": "假新闻编辑部",
       "pitchZh": "电报上出现一个冷门的真实事实或生僻词，大家秘密写下最像真的假答案，和真相混在一起，再投票猜哪个是真的。"
@@ -1429,6 +2328,18 @@
           ]
         }
       ],
+      "minutes": 8,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "size": 4
+        },
+        "minutes": 5
+      },
+      "one": true,
       "content": "any",
       "nameZh": "围栏连线",
       "pitchZh": "在点阵上画围栏。围成一格就归你，并且再走一步。"
@@ -1451,7 +2362,34 @@
         "ink": "#FDF8EC",
         "accent": "#F4C430"
       },
+      "roomOptions": [
+        {
+          "key": "rotations",
+          "label": "Turns each",
+          "choices": [
+            {
+              "v": 1,
+              "label": "1 turn each (quick)"
+            },
+            {
+              "v": 2,
+              "label": "2 turns each"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/fib/generated/cover.png",
+      "minutes": 12,
+      "mood": [
+        "bluff",
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "rotations": 1
+        },
+        "minutes": 12
+      },
       "content": "en",
       "nameZh": "两真一假",
       "pitchZh": "轮到的讲述者私下写下两件真事和一件谎话（可参考提示），三句话随机排好，其他人来猜哪句是假的。"
@@ -1473,6 +2411,7 @@
         "ink": "#fff",
         "accent": "#ccc"
       },
+      "one": true,
       "content": "any",
       "nameZh": "幽灵射击场",
       "pitchZh": "合作射击的技术原型，还不能玩。",
@@ -1516,6 +2455,16 @@
           ]
         }
       ],
+      "minutes": 3,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "length": 30
+        },
+        "minutes": 2
+      },
       "content": "any",
       "nameZh": "萤光小径",
       "pitchZh": "提灯人在夜里穿过三条车道宽的山洞一分钟。躲开石头和石柱，跳过裂缝，收集火星。大家同时跑同一个山洞，谁的光最亮谁赢。"
@@ -1572,6 +2521,18 @@
           ]
         }
       ],
+      "minutes": 10,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "size": 13
+        },
+        "minutes": 8
+      },
+      "one": true,
       "content": "any",
       "nameZh": "五子棋",
       "pitchZh": "黑白两色轮流落子，谁先连成五子一线（横、竖或斜）谁就赢。可以与朋友同屏对战，或联机对战电脑。"
@@ -1594,7 +2555,39 @@
         "ink": "#FDF6E3",
         "accent": "#E07A5F"
       },
+      "roomOptions": [
+        {
+          "key": "size",
+          "label": "Board size",
+          "choices": [
+            {
+              "v": 9,
+              "label": "9 by 9"
+            },
+            {
+              "v": 7,
+              "label": "7 by 7 (quick)"
+            },
+            {
+              "v": 11,
+              "label": "11 by 11 (long)"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/hex/generated/cover.png",
+      "minutes": 10,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "size": 7
+        },
+        "minutes": 6
+      },
+      "one": true,
       "content": "any",
       "nameZh": "六边连线",
       "pitchZh": "在 9×9 菱形棋盘上放釉面陶瓷六边形，连出一座连接己方两条对边的桥。不可能出现平局。"
@@ -1617,7 +2610,67 @@
         "ink": "#FFF6E5",
         "accent": "#FF9F1C"
       },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 8,
+              "label": "8"
+            },
+            {
+              "v": 6,
+              "label": "6 (quick)"
+            },
+            {
+              "v": 12,
+              "label": "12 (long)"
+            }
+          ]
+        },
+        {
+          "key": "pack",
+          "label": "Topics",
+          "choices": [
+            {
+              "v": "all",
+              "label": "All topics"
+            },
+            {
+              "v": "food",
+              "label": "Food"
+            },
+            {
+              "v": "daily",
+              "label": "Daily life"
+            },
+            {
+              "v": "pop",
+              "label": "Pop culture"
+            },
+            {
+              "v": "tech",
+              "label": "Tech"
+            },
+            {
+              "v": "social",
+              "label": "Social"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/hottake/generated/cover.png",
+      "minutes": 10,
+      "mood": [
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 6
+        },
+        "minutes": 7
+      },
       "content": "en",
       "nameZh": "观点温度计",
       "pitchZh": "演播室屏幕上出现一个有争议的说法。大家秘密选择同意、不同意或看情况，并预测多数人会怎么选。"
@@ -1640,6 +2693,11 @@
         "accent": "#B5542D"
       },
       "cover": "assets/games/ladder/generated/cover.png",
+      "minutes": 5,
+      "mood": [
+        "think"
+      ],
+      "one": true,
       "content": "en",
       "nameZh": "单词天梯",
       "pitchZh": "每次只改一个字母，把四个字母的起始单词变成目标单词，步数越少越好。",
@@ -1691,6 +2749,11 @@
           ]
         }
       ],
+      "minutes": 15,
+      "mood": [
+        "think",
+        "bluff"
+      ],
       "content": "any",
       "nameZh": "提灯追踪",
       "pitchZh": "你们中有一个躲起来的小偷，在十六盏灯之间溜走；其他人靠脚印和声响追捕。每个人都会当一次小偷。"
@@ -1712,6 +2775,7 @@
         "ink": "#fff",
         "accent": "#ccc"
       },
+      "one": true,
       "content": "any",
       "nameZh": "激光迷宫",
       "pitchZh": "第一人称迷宫射击的技术原型，还不能玩。",
@@ -1735,7 +2799,71 @@
         "ink": "#2B2118",
         "accent": "#E76F51"
       },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 10,
+              "label": "10"
+            },
+            {
+              "v": 5,
+              "label": "5 (quick)"
+            },
+            {
+              "v": 15,
+              "label": "15 (long)"
+            }
+          ]
+        },
+        {
+          "key": "pack",
+          "label": "Prompt packs",
+          "choices": [
+            {
+              "v": "all",
+              "label": "All packs"
+            },
+            {
+              "v": "everyday",
+              "label": "Everyday"
+            },
+            {
+              "v": "adventure",
+              "label": "Adventure"
+            },
+            {
+              "v": "quirky",
+              "label": "Quirky"
+            },
+            {
+              "v": "party",
+              "label": "Party"
+            },
+            {
+              "v": "wholesome",
+              "label": "Wholesome"
+            },
+            {
+              "v": "chaotic",
+              "label": "Chaotic"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/likely/generated/cover.png",
+      "minutes": 10,
+      "mood": [
+        "laugh"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 5
+        },
+        "minutes": 5
+      },
       "content": "en",
       "nameZh": "谁最可能",
       "pitchZh": "出现一个轻松的“最……”题目，大家秘密投票给房间里的某个人，宝丽来风格的柱状图揭晓谁得票最多。"
@@ -1778,6 +2906,17 @@
           ]
         }
       ],
+      "minutes": 6,
+      "mood": [
+        "think",
+        "bluff"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 5
+        },
+        "minutes": 4
+      },
       "content": "any",
       "nameZh": "孤独数字",
       "pitchZh": "每人秘密选一个数字。没人和你选一样的数字里，最小的那个赢下本轮。"
@@ -1800,7 +2939,29 @@
         "ink": "#F6EBD8",
         "accent": "#52B788"
       },
+      "roomOptions": [
+        {
+          "key": "stonesPerPit",
+          "label": "Stones in each pit",
+          "choices": [
+            {
+              "v": 4,
+              "label": "4"
+            },
+            {
+              "v": 5,
+              "label": "5 (long)"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/mancala/generated/cover.png",
+      "minutes": 8,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "one": true,
       "content": "any",
       "nameZh": "卵石坑",
       "pitchZh": "经典的六坑播棋，核桃木棋盘配光滑的河石。逆时针播种，在自己的仓里连环再走，还能隔着棋盘吃子。"
@@ -1839,6 +3000,17 @@
           ]
         }
       ],
+      "minutes": 20,
+      "mood": [
+        "laugh",
+        "think"
+      ],
+      "quick": {
+        "set": {
+          "laps": 1
+        },
+        "minutes": 20
+      },
       "content": "any",
       "nameZh": "缪斯",
       "pitchZh": "围绕一张秘密图画讲一句话。其他人各出一张相配的图，大家再猜哪张是你的。太明显或太离奇，都拿不到分。"
@@ -1860,6 +3032,7 @@
         "ink": "#fff",
         "accent": "#ccc"
       },
+      "one": true,
       "content": "any",
       "nameZh": "彩弹探头",
       "pitchZh": "轻量手机射击的技术原型，还不能玩。",
@@ -1903,6 +3076,16 @@
           ]
         }
       ],
+      "minutes": 3,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "length": 30
+        },
+        "minutes": 2
+      },
       "content": "any",
       "nameZh": "彩旗冲刺",
       "pitchZh": "运动会开跑！跟着鼓点点屏幕：点得越准，跑得越快；遇到栏架，在鼓点上点一下就能跳过去。鼓点会变速，跑得最远的人获胜。"
@@ -1925,6 +3108,11 @@
         "accent": "#FF2E63"
       },
       "cover": "assets/games/quickdraw/generated/cover.png",
+      "minutes": 3,
+      "mood": [
+        "fast"
+      ],
+      "one": true,
       "content": "any",
       "nameZh": "快枪对决",
       "pitchZh": "把手机平放在桌子中间，每人守一个角落。只在真正的绿色信号亮起时才点，别被假闪光骗了！"
@@ -1986,6 +3174,17 @@
           ]
         }
       ],
+      "minutes": 6,
+      "mood": [
+        "think"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 5
+        },
+        "minutes": 3
+      },
+      "start": 4,
       "content": "both",
       "nameZh": "知识大比拼",
       "pitchZh": "在自己的手机上抢答，中英双语。答得越快，得分越高。"
@@ -2028,6 +3227,16 @@
           ]
         }
       ],
+      "minutes": 3,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "length": 30
+        },
+        "minutes": 2
+      },
       "content": "any",
       "nameZh": "云岛跳跳",
       "pitchZh": "小跳鸟自己向前跑，你只管按住起跳：轻点是小跳，按得越久跳得越高越远。落在岛的正中间有连击加分，收集星星，别丢掉三根羽毛。"
@@ -2066,6 +3275,16 @@
           ]
         }
       ],
+      "minutes": 8,
+      "mood": [
+        "think"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 3
+        },
+        "minutes": 8
+      },
       "content": "en",
       "nameZh": "字母冲刺",
       "pitchZh": "大家拿到同样的七个字母，只有别人没找到的单词才得分。需要英文单词。",
@@ -2127,6 +3346,16 @@
           ]
         }
       ],
+      "minutes": 4,
+      "mood": [
+        "fast"
+      ],
+      "quick": {
+        "set": {
+          "length": 60
+        },
+        "minutes": 3
+      },
       "content": "any",
       "nameZh": "滑冰赛道",
       "pitchZh": "夜晚的冰面赛道，小车自己往前开，你只管转向。路面特别滑，转弯要早，还可以拉手刹甩尾。每隔一会儿左右方向会突然对调，所有人同时翻转。跑三圈，最快冲线的赢。"
@@ -2149,7 +3378,38 @@
         "ink": "#F9EFE6",
         "accent": "#E05263"
       },
+      "roomOptions": [
+        {
+          "key": "targetWins",
+          "label": "Wins needed",
+          "choices": [
+            {
+              "v": 2,
+              "label": "2"
+            },
+            {
+              "v": 1,
+              "label": "1 (quick)"
+            },
+            {
+              "v": 3,
+              "label": "3 (long)"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/skull/generated/cover.png",
+      "minutes": 12,
+      "mood": [
+        "bluff",
+        "table"
+      ],
+      "quick": {
+        "set": {
+          "targetWins": 1
+        },
+        "minutes": 6
+      },
       "content": "any",
       "nameZh": "荆棘与玫瑰",
       "pitchZh": "每人有三个玫瑰杯垫和一个荆棘杯垫。把杯垫面朝下放好，再叫出你能翻开几个而不碰到荆棘。"
@@ -2211,6 +3471,16 @@
         }
       ],
       "cover": "assets/games/timeline/generated/cover.png",
+      "minutes": 12,
+      "mood": [
+        "think"
+      ],
+      "quick": {
+        "set": {
+          "targetScore": 6
+        },
+        "minutes": 8
+      },
       "content": "en",
       "nameZh": "编年线",
       "pitchZh": "轮流把一项发明、一部电影或一个历史事件放到共享时间线上正确的位置，放错就失去一条命。"
@@ -2232,6 +3502,7 @@
         "ink": "#fff",
         "accent": "#ccc"
       },
+      "one": true,
       "content": "any",
       "nameZh": "火把守卫",
       "pitchZh": "多人实时合作闯关的技术原型，还不能玩。",
@@ -2256,6 +3527,12 @@
         "accent": "#D94E3B"
       },
       "cover": "assets/games/ultgrid/generated/cover.png",
+      "minutes": 10,
+      "mood": [
+        "think",
+        "table"
+      ],
+      "one": true,
       "content": "any",
       "nameZh": "终极九宫格",
       "pitchZh": "九个嵌套的井字棋盘排成 3×3。你下的位置决定对手下一步要去哪个小棋盘。连赢三个小棋盘者夺得大棋盘。"
@@ -2278,7 +3555,38 @@
         "ink": "#F5F0E1",
         "accent": "#E5A93C"
       },
+      "roomOptions": [
+        {
+          "key": "rounds",
+          "label": "Rounds",
+          "choices": [
+            {
+              "v": 7,
+              "label": "7"
+            },
+            {
+              "v": 5,
+              "label": "5 (quick)"
+            },
+            {
+              "v": 10,
+              "label": "10 (long)"
+            }
+          ]
+        }
+      ],
       "cover": "assets/games/wager/generated/cover.png",
+      "minutes": 12,
+      "mood": [
+        "think",
+        "bluff"
+      ],
+      "quick": {
+        "set": {
+          "rounds": 5
+        },
+        "minutes": 9
+      },
       "content": "en",
       "nameZh": "估数下注",
       "pitchZh": "大家猜一个令人意外的数字事实，猜测值在“下注垫”上排好序，再用筹码押哪个最接近且不超过。"

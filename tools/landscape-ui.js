@@ -19,8 +19,8 @@ const GAMES = (process.env.GAMES || Object.keys(KEY).join(',')).split(',');
   for (const [w, hgt] of SIZES) for (const id of GAMES) {
     const c = await br.newContext({ viewport: { width: w, height: hgt }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     const p = await c.newPage(); p.on('pageerror', e => errs.push(id + ': ' + e));
-    await p.goto(B + '/lobby/'); await p.fill('[data-name]', 'Hal'); await p.click('[data-a="create"]'); await p.waitForSelector('[data-a="addbot"]');
-    await p.click('[data-a="addbot"]'); await p.waitForFunction(() => document.querySelectorAll('.who').length >= 2);
+    await p.goto(B + '/lobby/'); await p.fill('[data-name]', 'Hal'); await p.click('[data-a="create"]'); await p.waitForSelector('[data-a="botmenu"]');
+    await p.click('[data-a="botmenu"]'); await p.click('[data-a="addbot"][data-level="easy"]'); await p.waitForFunction(() => document.querySelectorAll('.who').length >= 2);
     await p.click('.gc[data-id="' + id + '"]'); await p.click('[data-a="start"]'); await p.waitForURL(/games\//);
     await p.waitForTimeout(3500);
     const sc = p.locator('.scrim button').last();                       // Dune Derby opens with a "How to play" card
