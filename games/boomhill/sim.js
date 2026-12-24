@@ -9,12 +9,13 @@
 (function (root) {
 "use strict";
 
-const W = 160, G = 0.035, SPEED = 0.023, WIND_K = 0.0015, TANK_R = 5, TANK_H = 3, MUZZLE = 5, SELF_STEPS = 10, MAX_STEPS = 420, HP = 100;
+const W = 160, G = 0.035, SPEED = 0.023, WIND_K = 0.0015, TANK_R = 5, TANK_H = 3, MUZZLE = 5, SELF_STEPS = 10, MAX_STEPS = 420, HP = 160;
 /* r: crater radius, dmg: damage of a direct hit, ammo: how many a tank starts with (-1: no limit).
    split: opens at the top of its flight into three small shells. digger: drills on through the ground and goes off inside the hill (or under a tank).
-   bounce: skips off the ground twice before it goes off. */
-const WEAPONS = { shell: { r: 9, dmg: 45, ammo: -1 }, boulder: { r: 15, dmg: 70, ammo: 3 }, split: { r: 7, dmg: 34, ammo: 1 }, digger: { r: 12, dmg: 60, ammo: 1 }, bounce: { r: 10, dmg: 55, ammo: 1 } };
-const LIMITED = ["boulder", "split", "digger", "bounce"], DRILL = 16, HOPS = 2, SPREAD = 0.32;
+   bounce: skips off the ground twice before it goes off. dirt: builds a hill instead of digging one, and hurts nobody.
+   magnet: digs nothing; every tank is pulled up to PULL columns toward it, the way it would drive. */
+const WEAPONS = { shell: { r: 9, dmg: 45, ammo: -1 }, boulder: { r: 15, dmg: 70, ammo: 3 }, split: { r: 7, dmg: 34, ammo: 1 }, digger: { r: 12, dmg: 60, ammo: 1 }, bounce: { r: 10, dmg: 55, ammo: 1 }, dirt: { r: 13, dmg: 0, ammo: 1 }, magnet: { r: 8, dmg: 25, ammo: 1 } };
+const LIMITED = ["boulder", "split", "digger", "bounce", "dirt", "magnet"], PULL = 5, HIGHEST = 95, DRILL = 16, HOPS = 2, SPREAD = 0.32;
 const DRIVE = 10, CLIMB = 3, GAP = 9;                  // a tank may drive up to 10 columns before it fires, up steps of at most 3, and never into another tank
 const CRATE_R = 5, FLOOD_DMG = 10;
 
@@ -104,28 +105,34 @@ function drive(land, x, y, dx, others) {
 }
 
 /* terrain: [W ints]; tanks: [{ x, y, hp, alive }]; shots: [{ seat, angle 0..180, power 10..100, weapon }]; wind: -5..5; up: { hi, lo, ends } (optional).
-   Returns { terrain, hi, lo (new), damage: [per tank], ys: [where every tank ends up], shots: [{ seat, weapon, angle, power, start, path: [[x, y]] every 2 steps,
-   impact: [x, y] | null, radius, hits: [{ seat, dmg }], kid?, marks? }] }. A splitting shell adds three more entries (kid: true) whose path begins `start` path points into the flight. */
+   Returns { terrain, hi, lo (new), damage: [per tank], ys, xs: [where every tank ends up], shots: [{ seat, weapon, angle, power, start, path: [[x, y]] every 2 steps,
+   impact: [x, y] | null, radius, hits: [{ seat, dmg }], kid?, marks?, pulls?: [{ seat, path }] }] }. A splitting shell adds three more entries (kid: true) whose path begins `start` path points into the flight. */
 function volley(terrain, tanks, shots, wind, up) {
-  const T = terrain.slice(), hi = up ? up.hi.slice() : none(), lo = up ? up.lo.slice() : none(), ends = up && up.ends, damage = tanks.map(() => 0), fl = [], out = [], Y = tanks.map(t => t.y === undefined ? T[t.x] : t.y);
+  const T = terrain.slice(), hi = up ? up.hi.slice() : none(), lo = up ? up.lo.slice() : none(), ends = up && up.ends, damage = tanks.map(() => 0), fl = [], out = [], Y = tanks.map(t => t.y === undefined ? T[t.x] : t.y), X = tanks.map(t => t.x);
   const add = (s, x, y, vx, vy, start, kid) => { fl.push({ x, y, vx, vy, on: true, w: s.weapon, seat: s.seat, age: 0, dig: 0, hops: HOPS, kid }); const o = { seat: s.seat, weapon: s.weapon, angle: s.angle, power: s.power, start, path: [[x, y]], impact: null, radius: 0, hits: [] }; if (kid) o.kid = true; out.push(o); };
   for (const s of shots) { const a = ANGLES[s.angle], t = tanks[s.seat]; add(s, t.x, Y[s.seat] + MUZZLE, a[0] * s.power * SPEED, a[1] * s.power * SPEED, 0, false); }
   function explode(i, px, py) {
-    const f = fl[i], w = WEAPONS[f.w], r = w.r, cx = Math.round(px), cy = Math.round(py), R2 = (r + 4) * (r + 4);
+    const f = fl[i], w = WEAPONS[f.w], r = w.r, cx = Math.round(px), cy = Math.round(py), R2 = (r + 4) * (r + 4), onTop = X.map((x, j) => hi[x] > lo[x] && Y[j] >= hi[x]);
     tanks.forEach((t, j) => {
-      if (!t.alive) return; const dx = t.x - cx, dy = Y[j] + TANK_H - cy, d2 = dx * dx + dy * dy;
+      if (!t.alive || !w.dmg) return; const dx = X[j] - cx, dy = Y[j] + TANK_H - cy, d2 = dx * dx + dy * dy;
       if (d2 < R2) { const d = Math.max(1, Math.floor(w.dmg * (R2 - d2) / R2)); out[i].hits.push({ seat: j, dmg: d }); damage[j] += d; }
     });
-    for (let x = Math.max(0, cx - r); x <= Math.min(W - 1, cx + r); x++) {
+    if (f.w === "magnet") {                                          // the nearest tank first, so nobody blocks the way of the one behind
+      out[i].pulls = []; tanks.map((t, j) => j).filter(j => tanks[j].alive).sort((a, b) => Math.abs(X[a] - cx) - Math.abs(X[b] - cx) || a - b).forEach(j => {
+        const go = Math.max(-PULL, Math.min(PULL, cx - X[j])), way = drive({ g: T, hi, lo }, X[j], Y[j], go, tanks.map((t, k) => k).filter(k => k !== j && tanks[k].alive).map(k => [X[k], Y[k]]));
+        if (way.length > 1) { X[j] = way[way.length - 1][0]; Y[j] = way[way.length - 1][1]; out[i].pulls.push({ seat: j, path: way }); }
+      });
+    } else for (let x = Math.max(0, cx - r); x <= Math.min(W - 1, cx + r); x++) {
+      if (f.w === "dirt") { const d = SQRT[r * r - (x - cx) * (x - cx)]; if (hi[x] > lo[x] && cy >= lo[x]) hi[x] = Math.max(hi[x], Math.min(HIGHEST, hi[x] + d)); else T[x] = Math.max(T[x], Math.min(hi[x] > lo[x] ? lo[x] - 1 : HIGHEST, T[x] + d)); continue; }
       const d = SQRT[r * r - (x - cx) * (x - cx)], a = Math.max(0, cy - d), b = Math.min(T[x], cy + d); if (b > a) T[x] -= b - a;
       if (hi[x] > lo[x] && cy + d > lo[x] && cy - d < hi[x]) { const below = cy - d - lo[x], above = hi[x] - cy - d; if (above > below) lo[x] = cy + d; else hi[x] = cy - d; if (hi[x] - lo[x] < 2) hi[x] = lo[x] = 0; }
     }
     if (ends) { const ok = none(); for (const e of ends) for (const dir of [-1, 1]) for (let x = e; x >= 0 && x < W && hi[x] > lo[x]; x += dir) ok[x] = 1; for (let x = 0; x < W; x++) if (!ok[x]) hi[x] = lo[x] = 0; }      // a cut bridge falls
-    tanks.forEach((t, j) => { Y[j] = restAt(T, hi, lo, t.x, Y[j]); });
+    if (f.w !== "magnet") tanks.forEach((t, j) => { Y[j] = onTop[j] && hi[X[j]] > lo[X[j]] ? hi[X[j]] : restAt(T, hi, lo, X[j], Y[j]); });
     out[i].impact = [cx, cy]; out[i].radius = r;
   }
   const r2 = v => Math.round(v * 100) / 100, solid = (c, y) => y <= T[c] || (hi[c] > lo[c] && y <= hi[c] && y >= lo[c]);
-  const near = (i, f) => { for (let j = 0; j < tanks.length; j++) { const t = tanks[j]; if (!t.alive || (j === f.seat && f.age <= SELF_STEPS)) continue; const dx = f.x - t.x, dy = f.y - (Y[j] + TANK_H); if (dx * dx + dy * dy <= TANK_R * TANK_R) return true; } return false; };
+  const near = (i, f) => { for (let j = 0; j < tanks.length; j++) { const t = tanks[j]; if (!t.alive || (j === f.seat && f.age <= SELF_STEPS)) continue; const dx = f.x - X[j], dy = f.y - (Y[j] + TANK_H); if (dx * dx + dy * dy <= TANK_R * TANK_R) return true; } return false; };
   for (let step = 1; step <= MAX_STEPS; step++) {
     let live = false;
     for (let i = 0; i < fl.length; i++) {
@@ -154,9 +161,9 @@ function volley(terrain, tanks, shots, wind, up) {
     }
     if (!live) break;
   }
-  return { terrain: T, hi, lo, damage, ys: Y, shots: out };
+  return { terrain: T, hi, lo, damage, ys: Y, xs: X, shots: out };
 }
 
-const api = { W, G, SPEED, WIND_K, TANK_R, TANK_H, MUZZLE, SELF_STEPS, MAX_STEPS, HP, WEAPONS, LIMITED, DRIVE, CLIMB, GAP, CRATE_R, FLOOD_DMG, KINDS, ANGLES, makeTerrain, makeLand, flood, topAt, restAt, drive, slots, tankY, volley };
+const api = { W, G, SPEED, WIND_K, TANK_R, TANK_H, MUZZLE, SELF_STEPS, MAX_STEPS, HP, WEAPONS, LIMITED, PULL, DRIVE, CLIMB, GAP, CRATE_R, FLOOD_DMG, KINDS, ANGLES, makeTerrain, makeLand, flood, topAt, restAt, drive, slots, tankY, volley };
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BoomSim = api;
 })(typeof window !== "undefined" ? window : this);

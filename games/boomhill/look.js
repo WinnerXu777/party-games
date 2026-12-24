@@ -1,5 +1,5 @@
 /* Boomhill: the look. Sky, parallax hills, textured terrain, tanks, aim preview, shot effects, sound and haptics.
-   Classic script: it shares the page's global scope (scene, sel, Sim, hue, ctx, W, H, S, OX, BY, reduced, prefs are defined in index.html). */
+   Classic script: it shares the page's global scope (scene, sel, Sim, hue, ctx, W, H, S, OX, BY, S0, OX0, BY0, cam, reduced, prefs are defined in index.html). */
 "use strict";
 
 /* ---------- R4 haptics, R11 sound ---------- */
@@ -36,6 +36,8 @@ const sfx = {
   engine: () => { noise(.35, .1, 240); tone(70, .32, "sawtooth", .05, 0, 96); },
   bounce: () => PGMusic.sfx.boing(.4),
   pop: () => { noise(.12, .12, 2600); tone(880, .12, "square", .04, 0, 1320); },
+  dirt: () => { noise(.45, .2, 420); tone(140, .3, "sine", .1, 0, 60); },
+  magnet: () => { tone(80, .55, "sawtooth", .05, 0, 260); tone(160, .55, "sine", .07, 0, 520); },
   drill: () => { noise(.5, .16, 700); tone(130, .5, "sawtooth", .06, 0, 210); },
   crate: () => [523, 659, 880].forEach((f, i) => tone(f, .16, "triangle", .08, i * .07)),
   splash: () => PGMusic.sfx.splash(.7),
@@ -58,7 +60,7 @@ const STARS = (() => { const R = seeded(11), out = []; for (let i = 0; i < 46; i
 function buildBack(dpr) {
   const L = landLook(), key = W + "x" + H + "@" + dpr + scene.kind; if (key === backKey) return; backKey = key;
   back = document.createElement("canvas"); back.width = Math.round(W * dpr); back.height = Math.round(H * dpr);
-  const b = back.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const b = back.getContext("2d"), seen = [S, OX, BY]; b.setTransform(dpr, 0, 0, dpr, 0, 0); S = S0; OX = OX0; BY = BY0;      // the backdrop is painted once, for the whole hill
   const g = b.createLinearGradient(0, 0, 0, H); [0, .42, .78, 1].forEach((p, i) => g.addColorStop(p, L.sky[i]));
   b.fillStyle = g; b.fillRect(0, 0, W, H);
   // moon with a soft glow
@@ -72,7 +74,23 @@ function buildBack(dpr) {
   // dirt texture (R7 on canvas)
   const n = document.createElement("canvas"); n.width = n.height = 96; const x = n.getContext("2d"), R = seeded(3);
   for (let i = 0; i < 900; i++) { x.fillStyle = R() < .6 ? "rgba(20,5,25," + (.08 + R() * .14) + ")" : "rgba(255,220,200," + (.04 + R() * .08) + ")"; x.fillRect((R() * 96) | 0, (R() * 96) | 0, 1 + (R() < .2 ? 1 : 0), 1); }
-  dirtPat = ctx.createPattern(n, "repeat");
+  dirtPat = ctx.createPattern(n, "repeat"); [S, OX, BY] = seen;
+}
+
+/* ---------- camera: the whole hill, or closer to what matters ----------
+   cx, cy: what it looks at (field units), z: how close (1 is the whole hill). frame() says where to look; stepCam() glides there. */
+const FULL = { cx: 80, cy: 50, z: 1 };
+const cam = { cx: 80, cy: 50, z: 1, to: FULL, t: 0 };
+function frame(pts, pad, most) {                              // closest view that shows every point, `pad` units around them
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; pts.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, z: clamp(Math.min(W / S0 / (x1 - x0 + 2 * pad), H / S0 / (y1 - y0 + 2 * pad)), 1, most) };
+}
+function look(to, now) { cam.to = to || FULL; if (now || reduced) { cam.cx = cam.to.cx; cam.cy = cam.to.cy; cam.z = cam.to.z; } }
+function stepCam(now) {
+  const dt = Math.min(.1, Math.max(0, now - cam.t) / 1000), k = 1 - Math.exp(-dt * 5.5 * SPEED); cam.t = now;
+  cam.cx += (cam.to.cx - cam.cx) * k; cam.cy += (cam.to.cy - cam.cy) * k; cam.z += (cam.to.z - cam.z) * k; if (Math.abs(cam.z - cam.to.z) < .002) cam.z = cam.to.z;
+  S = S0 * cam.z; const w = Sim.W * S; OX = w <= W ? (W - w) / 2 : clamp(W / 2 - cam.cx * S, W - w, 0);
+  BY = BY0 + clamp((cam.z - 1) / .15, 0, 1) * Math.max(0, H * .56 + cam.cy * S - BY0);
 }
 
 /* ---------- terrain ---------- */
@@ -123,7 +141,7 @@ function drawTank(t, now) {
   const ang = scene.barrel[t.seat] == null ? (t.x < Sim.W / 2 ? 45 : 135) : scene.barrel[t.seat], a = angleOf(ang);
   // the driver looks out of the hatch: cheers its own shot, sweats when the tank is nearly done for, sees stars right after a hit
   const hpNow = scene.hpShown[t.seat] == null ? t.hp : scene.hpShown[t.seat], hurt = scene.hurt && now - (scene.hurt[t.seat] || -1e9) < 900;
-  PGCrew.draw(ctx, who, X - a[0] * .7 * S, Y - 8.3 * S, 3.5 * S, { mood: hurt ? "dizzy" : rk > 0 ? "cheer" : hpNow <= 30 ? "sweat" : "calm" });
+  PGCrew.draw(ctx, who, X - a[0] * .7 * S, Y - 8.3 * S, 3.5 * S, { mood: hurt ? "dizzy" : rk > 0 ? "cheer" : hpNow <= Sim.HP * .3 ? "sweat" : "calm" });
   // barrel and muzzle
   const bx0 = X, by0 = Y - 4.4 * S, bl = 7.2 * S, ex = bx0 + a[0] * bl, ey = by0 - a[1] * bl;
   ctx.lineCap = "round"; ctx.strokeStyle = "#241A2C"; ctx.lineWidth = 2 * S; ctx.beginPath(); ctx.moveTo(bx0, by0); ctx.lineTo(ex, ey); ctx.stroke();
@@ -146,12 +164,14 @@ function drawTank(t, now) {
   const hpShown = scene.hpShown[t.seat] == null ? t.hp : scene.hpShown[t.seat];
   const bw = Math.max(34, 15 * S), bx = X - bw / 2, by = Y - 12.5 * S - 22;
   ctx.fillStyle = "rgba(20,8,30,.7)"; rr(bx - 1, by - 1, bw + 2, 6, 3); ctx.fill();
-  ctx.fillStyle = hpShown > 50 ? "#7BDCB5" : hpShown > 25 ? "#FFC857" : "#FF6F6F"; rr(bx, by, Math.max(0, bw * hpShown / 100), 4, 2); ctx.fill();
-  const name = (scene.names[t.seat] || "").slice(0, 9);
-  ctx.font = "700 11px Barlow,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const tw = ctx.measureText(name).width + 10, py = by + 12.5;
-  ctx.fillStyle = t.me ? "#FFE9D6" : "rgba(30,14,44,.78)"; rr(X - tw / 2, py - 7, tw, 14, 7); ctx.fill();
-  ctx.fillStyle = t.me ? "#2b0f20" : c; ctx.fillText(name, X, py + .5);
+  ctx.fillStyle = hpShown > Sim.HP * .5 ? "#7BDCB5" : hpShown > Sim.HP * .25 ? "#FFC857" : "#FF6F6F"; rr(bx, by, Math.max(0, bw * hpShown / Sim.HP), 4, 2); ctx.fill();
+  if (!(t.me && sel.active)) {                                 // while you aim, the power ring takes the place of your own name
+    const name = (scene.names[t.seat] || "").slice(0, 9);
+    ctx.font = "700 11px Barlow,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const tw = ctx.measureText(name).width + 10, py = by + 12.5;
+    ctx.fillStyle = t.me ? "#FFE9D6" : "rgba(30,14,44,.78)"; rr(X - tw / 2, py - 7, tw, 14, 7); ctx.fill();
+    ctx.fillStyle = t.me ? "#2b0f20" : c; ctx.fillText(name, X, py + .5);
+  }
   if (t.me && sel.active) { ctx.fillStyle = "#FFE9D6"; const ay = by - 6 + (reduced ? 0 : Math.sin(now / 260) * 2); ctx.beginPath(); ctx.moveTo(X - 5, ay - 7); ctx.lineTo(X + 5, ay - 7); ctx.lineTo(X, ay); ctx.fill(); }
   ctx.restore();
 }
@@ -189,6 +209,11 @@ function predict(t, angle, power, wind) {
 }
 function drawAim(now) {
   const t = scene.tanks.find(q => q.seat === sel.seat); if (!t || !t.alive) return; drawFuel(t);
+  const was = scene.traces[sel.seat]; if (was) {                 // your own previous shot, so you can correct it
+    ctx.fillStyle = "rgba(255,233,214,.42)"; for (let i = 2; i < was.length; i += 3) { ctx.beginPath(); ctx.arc(sx(was[i][0]), sy(was[i][1]), 1.5, 0, 7); ctx.fill(); }
+    const e = was[was.length - 1], ex = clamp(sx(e[0]), 30, W - 30), ey = clamp(sy(e[1]), 60, H - 12); ctx.strokeStyle = "rgba(255,233,214,.7)"; ctx.lineWidth = 2; ctx.beginPath(); for (const d of [-1, 1]) { ctx.moveTo(ex - 5, ey - 5 * d); ctx.lineTo(ex + 5, ey + 5 * d); } ctx.stroke();
+    ctx.font = "700 11px Barlow,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(255,233,214,.8)"; ctx.fillText("last shot", ex, ey - 13);
+  }
   const pts = predict(t, sel.angle, sel.power, scene.wind), n = Math.max(6, Math.floor(pts.length * .35));
   for (let i = 3; i < Math.min(n, pts.length); i += 3) { const p = pts[i], k = 1 - i / n; ctx.fillStyle = "rgba(255,233,214," + (.25 + .7 * k).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), (.5 + .5 * k) * S + 1, 0, 7); ctx.fill(); }
   const X = sx(t.x + .5), Y = sy(t.y + 4.4), r = 10 * S + 6, f = (sel.power - 10) / 90;
@@ -211,12 +236,27 @@ function addBoom(x, y, r) {
   for (let i = 0; i < 26; i++) { const a = Math.PI * (.1 + .8 * Math.random()), sp = .5 + Math.random() * 1.4; scene.parts.push({ x, y, vx: Math.cos(a) * sp * (Math.random() < .5 ? -1 : 1), vy: Math.sin(a) * sp * 1.4, life: 1, c: Math.random() < .3 ? "#7BDCB5" : Math.random() < .5 ? "#6E4560" : "#3E2440", s: .6 + Math.random() * .9 }); }
   for (let i = 0; i < 4; i++) scene.fx.push({ kind: "smoke", x: x + (Math.random() - .5) * r, y: y + Math.random() * 3, r: r * (.4 + Math.random() * .3), t: now + i * 60, d: 1700 });
 }
+/* a dirt bomb: a soft thud and a cloud of soil; a magnet: rings that close in on it */
+function addDirt(x, y, r) { const now = performance.now(), c = landLook().soil; if (reduced) return; for (let i = 0; i < 30; i++) scene.parts.push({ x: x + (Math.random() - .5) * r * 1.6, y: y + Math.random() * 4, vx: (Math.random() - .5) * 1.1, vy: .5 + Math.random() * 1.3, life: 1, c: c[i % 2], s: 1 + Math.random() * 1.4 }); for (let i = 0; i < 4; i++) scene.fx.push({ kind: "smoke", x: x + (Math.random() - .5) * r, y: y + 3, r: r * .5, t: now + i * 50, d: 1100 }); }
+function addMagnet(x, y) { const now = performance.now(); for (let i = 0; i < (reduced ? 1 : 4); i++) scene.fx.push({ kind: "pull", x, y, r: 26, t: now + i * 130, d: 460 }); }
+/* whoever is out flies a small balloon over the hill */
+function balloonX(b, now) { if (b.x != null) return b.x; const p = ((reduced ? 0 : now / 260) + b.seat * 47) % 280; return 10 + (p < 140 ? p : 280 - p); }
+function drawBalloons(now) {
+  scene.balloons.forEach(b => {
+    const x = balloonX(b, now), X = sx(x), who = PGCrew.at(b.seat), k = 1 + (cam.z - 1) * .3, Y = Math.max(74 + (b.x == null ? (b.seat % 3) * 8 : 0), 30 * k) + (reduced ? 0 : Math.sin(now / 700 + b.seat) * 2.5), R = 17 * k; ctx.save();
+    if (b.x != null) { const c = clamp(Math.round(x), 0, Sim.W - 1), g = Math.max(scene.terrain[c], scene.hi[c] || 0); ctx.strokeStyle = "rgba(255,233,214,.75)"; ctx.lineWidth = 2; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(X, Y + 44 * k); ctx.lineTo(X, sy(g)); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = who.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, sy(g), 5 * S, 1.8 * S, 0, 0, 7); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(60,30,50,.8)"; ctx.lineWidth = 1; ctx.beginPath(); for (const d of [-.7, .7]) { ctx.moveTo(X + d * R, Y + R * .6); ctx.lineTo(X + d * R * .5, Y + R * 1.6); } ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X - R * .42, Y + R * 1.12); ctx.bezierCurveTo(X - R * 1.7, Y - R * .2, X - R, Y - R * 1.1, X, Y - R * 1.1); ctx.bezierCurveTo(X + R, Y - R * 1.1, X + R * 1.7, Y - R * .2, X + R * .42, Y + R * 1.12); ctx.closePath(); ctx.fillStyle = who.color; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(X - R * .28, Y - R * 1.2, R * .56, R * 2.5); ctx.fillStyle = "rgba(20,5,30,.16)"; ctx.fillRect(X + R * .5, Y - R * 1.2, R, R * 2.5); ctx.restore(); ctx.strokeStyle = "rgba(30,14,44,.7)"; ctx.lineWidth = 1.5; ctx.stroke();
+    PGCrew.draw(ctx, who, X, Y + R * 1.55, R * .5, { mood: "calm" }); ctx.fillStyle = "#A8703A"; rr(X - R * .55, Y + R * 1.75, R * 1.1, R * .62, 3); ctx.fill(); ctx.stroke(); ctx.restore();
+  });
+}
 function drawFx(now) {
   scene.fx = scene.fx.filter(f => now - f.t < f.d);
   scene.fx.forEach(f => {
     const k = clamp((now - f.t) / f.d, 0, 1); if (now < f.t) return;
     if (f.kind === "flash") { const g = ctx.createRadialGradient(sx(f.x), sy(f.y), 0, sx(f.x), sy(f.y), f.r * S * (1 + k)); g.addColorStop(0, "rgba(255,255,230," + (1 - k) + ")"); g.addColorStop(.5, "rgba(255,190,90," + (.9 * (1 - k)) + ")"); g.addColorStop(1, "rgba(255,111,145,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx(f.x), sy(f.y), f.r * S * (1 + k), 0, 7); ctx.fill(); }
     else if (f.kind === "ring") { ctx.strokeStyle = "rgba(255,233,214," + (1 - k) * .9 + ")"; ctx.lineWidth = (1 - k) * 3 + .5; ctx.beginPath(); ctx.arc(sx(f.x), sy(f.y), f.r * S * (.8 + 1.4 * k), 0, 7); ctx.stroke(); }
+    else if (f.kind === "pull") { ctx.strokeStyle = "rgba(255,111,111," + (.2 + .7 * k) + ")"; ctx.lineWidth = 1 + 2 * k; ctx.beginPath(); ctx.arc(sx(f.x), sy(f.y), Math.max(.1, f.r * S * (1 - k)), 0, 7); ctx.stroke(); }
     else if (f.kind === "smoke") { const dx = scene.wind * 6 * k; ctx.fillStyle = "rgba(90,70,105," + (.5 * (1 - k)).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(sx(f.x + dx), sy(f.y + k * 10), f.r * S * (.6 + k), 0, 7); ctx.fill(); }
   });
   scene.parts = scene.parts.filter(p => (p.life -= .016) > 0);
@@ -233,8 +273,8 @@ function drawFloats(now) {
 }
 /* ---------- the frame ---------- */
 function paintScene(now) {
-  const dpr = Math.min(3, window.devicePixelRatio || 1); buildBack(dpr);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.restore();
+  const dpr = Math.min(3, window.devicePixelRatio || 1); stepCam(now); buildBack(dpr);
+  const bz = 1 + (cam.z - 1) * .3; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, -(bz - 1) * back.width * cam.cx / Sim.W, -(bz - 1) * back.height * .6, back.width * bz, back.height * bz); ctx.restore();      // the far hills move less than the near ones
   const starK = landLook().stars; if (starK) for (const s of STARS) { const a = reduced ? .6 : .35 + .45 * (.5 + .5 * Math.sin(now / 1000 * s[4] + s[3])); ctx.fillStyle = "rgba(255,240,225," + (a * starK).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(s[0] * W, s[1] * H * .8, s[2], 0, 7); ctx.fill(); }
   const sh = scene.shake > 0 && !reduced ? Math.sin(now / 18) * scene.shake : 0, shy = scene.shake > 0 && !reduced ? Math.cos(now / 23) * scene.shake * .6 : 0;
   ctx.save(); ctx.translate(sh, shy);
@@ -244,7 +284,7 @@ function paintScene(now) {
   if (sel.active) drawAim(now);
   drawWater(now, false); drawShells(now); drawFx(now);
   ctx.restore();
-  drawFloats(now); drawWind(now);
+  drawBalloons(now); drawFloats(now); drawWind(now);
 }
 
 /* ---------- inline SVG tank for the gate and podium ---------- */
