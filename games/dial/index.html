@@ -943,6 +943,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
       $app.innerHTML = `
         <div class="radio-card">
           <h2>Give Your Clue</h2>
+          ${renderDialSvg({ showTarget: false, target: null, dial: 50, interactive: false, shutter: "closed" })}
           <p class="small muted">Psychic <strong style="color:var(--cream)">${esc(pname(v.psychic))}</strong> — type a short clue or say it out loud to the team.</p>
           ${polesHtml}
           <label class="fld" for="clueInp">Clue phrase (optional if spoken)</label>

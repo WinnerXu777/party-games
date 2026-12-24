@@ -621,6 +621,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+/* The sky stays put while the hands scroll under it. */
+html, body { overflow-x: clip; }
+.sky { position: sticky; top: 62px; z-index: 6; background: var(--bg, #0b1030); }
+@media (max-height: 700px) { .sky { position: relative; top: 0; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
