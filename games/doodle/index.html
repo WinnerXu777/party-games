@@ -1546,7 +1546,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["write"], reveal: ["reveal"], tense: false });
     if (!v) renderSetup();
     else renderView(v);
     const key = !v ? "setup" : v.phase + ":" + (v.round || 0) + ":" + gateFor + ":" + activePlayer;

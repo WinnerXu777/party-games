@@ -349,14 +349,14 @@
     const p = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (p && typeof p === "object") prefs = { ...prefs, ...p };
   } catch (e) {}
-  PGMusic.join("quiz", { prefs: [prefs, KIT.P] });
+  PGMusic.join("quiz", { prefs: [prefs, KIT.P], effects: ["applause"] });
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function applyMotion() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; }
   applyMotion();
   const AVC = ["#FFD23F", "#2CEAA3", "#FF4D8D", "#5BC0EB", "#FF9F1C", "#B48CFF", "#FF8F6B", "#9BE15D"];
   const REVEAL_KEY = "pg_quiz_reveal";
   const initials = n => esc(String(n || "?").trim().slice(0, 1).toUpperCase());
-  const avatar = (i, nm) => `<span class="av" style="background:${AVC[i % 8]}" title="${esc(nm)}" aria-hidden="true">${initials(nm)}</span>`;
+  const avatar = (i, nm) => `<span class="av" style="background:${AVC[i % 8]}" title="${esc(nm)}" aria-hidden="true"><pg-face i="${i}" style="--pgf:92%;margin:0"></pg-face></span>`;
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -375,8 +375,8 @@
   }
   const sfx = {
     lock: () => { KIT.tone(1318, .5, "sine", .07); KIT.tone(1760, .35, "sine", .03, .01); },
-    applause: () => { for (let i = 0; i < 14; i++) KIT.noise(.06 + Math.random() * .05, .05, 1500 + Math.random() * 2500, i * .07 + Math.random() * .05, "bandpass"); KIT.noise(1.1, .03, 2200, 0, "bandpass"); },
-    buzzer: () => { KIT.tone(110, .55, "sawtooth", .06); KIT.tone(116, .55, "square", .03); },
+    applause: () => PGMusic.sfx.applause(),
+    buzzer: () => PGMusic.sfx.buzzer(),
     flip: () => KIT.tone(520, .12, "triangle", .05, 0, 880),
     reveal: () => { tone(440, 0.14, "sine", 0.06); setTimeout(() => tone(659, 0.2, "sine", 0.06), 90); },
     win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.07), i * 95)); }
@@ -528,6 +528,7 @@
   }
 
   function renderView(v) {
+    PGMusic.at(v, { reveal: ["reveal"] });
     const pNames = v.names || names;
     const lang = prefs.lang || v.lang || "both";
     const showEn = lang === "en" || lang === "both";
@@ -550,7 +551,7 @@
             <rect x="100" y="44" width="20" height="30" rx="10" fill="#C2B3DC"/><path d="M103 52h14M103 58h14M103 64h14" stroke="#553B82" stroke-width="2"/>
           </svg>
           <p class="eyebrow">Pass the phone to</p>
-          <h2>${esc(pNames[gateFor])}</h2>
+          <pg-face class="pg-gate" i="${gateFor}"></pg-face><h2>${esc(pNames[gateFor])}</h2>
           <p class="small muted">Question ${v.round} of ${v.totalRounds}. Get ready — the 15-second clock starts when you tap!</p>
           <button class="btn-primary full" id="btnUnlock">I'm ${esc(pNames[gateFor])} — Show Question</button>
         </div>`;
@@ -605,7 +606,7 @@
             </div>`}
 
           <div class="chips" aria-label="Answered status">
-            ${pNames.map((nm, i) => `<span class="chip ${v.answered[i] ? "done" : ""}">${v.answered[i] ? "✓" : "…"} ${esc(nm)}</span>`).join("")}
+            ${pNames.map((nm, i) => `<span class="chip ${v.answered[i] ? "done" : ""}">${v.answered[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(nm)}</span>`).join("")}
           </div>
         </div>
       `;
@@ -758,7 +759,7 @@
   }
 
   function render() {
-    if (!game) { renderSetup(); afterRender(null); return; }
+    if (!game) { PGMusic.at(null); renderSetup(); afterRender(null); return; }
     const v = inRoom() ? game.view() : game.view(gateFor != null ? gateFor : nextUnanswered(game.view(null)));
     renderView(v);
     afterRender(v);

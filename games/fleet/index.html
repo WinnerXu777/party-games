@@ -522,7 +522,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
-  PGMusic.join("fleet", { prefs: [prefs, KIT.P] });
+  PGMusic.join("fleet", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   syncPrefs();
 
@@ -533,7 +533,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     miss() { KIT.noise(.45, .16, 1400, 0, "bandpass", 500); },
     hit() { KIT.noise(.5, .3, 380, 0, "lowpass", 90); KIT.tone(90, .35, "sine", .2, 0, 40); },
     sunk() { KIT.noise(.9, .2, 300, .1, "lowpass", 60); [220, 165, 110].forEach((f, i) => KIT.tone(f, .22, "sawtooth", .06, .2 + i * .12)); },
-    victory() { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .3, "triangle", .08, i * .12)); KIT.buzz([30, 50, 30, 50, 80]); }
+    victory: () => { PGMusic.sfx.win(); KIT.buzz([30, 50, 30, 50, 80]); }
   };
   let busy = false;
 
@@ -1160,7 +1160,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const vv = getActiveView();
     const scr = !vv ? "setup" : gateFor != null && (vv.phase === "placing" || vv.phase === "battle") ? "gate" : vv.phase;
     if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["placing"] });
     if (!v) renderSetup();
     else renderView(v);
   }

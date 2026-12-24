@@ -538,6 +538,7 @@
   function renderView(v, onClaim, opts) {
     showErr("");
     lastView = v;
+    PGMusic.at(v);
     if (v.phase === "over" && !(opts && opts.holdOver)) {
       showScreen("scrOver");
       $("topPill").textContent = "Complete";

@@ -328,7 +328,7 @@
   /* ---------- drawing ---------- */
   function view() { return mode === "room" ? room.view(room.me) : E.view(st, cur); }
   function scores(v) {
-    $("scoresStrip").innerHTML = v.names.map((n, i) => `<span class="sc ${i === v.me ? "me" : ""} ${i === v.teller && v.phase !== "over" ? "teller" : ""}">${i === v.teller && v.phase !== "over" ? "<i>✦</i>" : ""}${esc(n)} <i>${v.scores[i]}</i></span>`).join("");
+    $("scoresStrip").innerHTML = v.names.map((n, i) => `<span class="sc ${i === v.me ? "me" : ""} ${i === v.teller && v.phase !== "over" ? "teller" : ""}">${i === v.teller && v.phase !== "over" ? "<i>✦</i>" : ""}<pg-face i="${i}"></pg-face>${esc(n)} <i>${v.scores[i]}</i></span>`).join("");
     $("roundPill").textContent = v.phase === "over" ? T("Final") : T("Round {i} of {t}", { i: v.round + 1, t: v.totalRounds });
   }
   function handGrid(v, selectable) {
@@ -358,6 +358,7 @@
   function draw() {
     timers.forEach(clearTimeout); timers = [];
     const v = view(), k = v.round + ":" + v.phase + ":" + v.me;
+    PGMusic.at(v, { secret: ["clue", "play", "vote"], reveal: ["reveal"], first: 0 });
     if (k !== key) { key = k; sel = null; clueText = ""; showErr(""); }
     const sk = k + ":" + (gate ? "g" + cur : "");
     if (sk !== screenKey) { const first = screenKey === ""; screenKey = sk; KIT.enter($("playArea")); if (!first) window.scrollTo(0, 0); }

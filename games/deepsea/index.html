@@ -800,7 +800,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["diveEnd"], key: v.dive, tense: v.dive === v.totalDives || v.oxygen <= 8 });
     const scr = v ? (v.phase === "diveEnd" || v.phase === "over" ? "sum" : "play") : "setup";
     if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
     if (!v) { shown = null; renderSetup(); }

@@ -653,7 +653,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("hottake", { prefs: [prefs, KIT.P] });
+  PGMusic.join("hottake", { prefs: [prefs, KIT.P], effects: ["win", "applause"] });
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -673,7 +673,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     chime: () => { tone(523, 0.12, "triangle", 0.08); setTimeout(() => tone(659, 0.18, "triangle", 0.08), 90); },
     lock: () => tone(380, 0.09, "square", 0.05),
     reveal: () => { [262, 330, 392, 523].forEach((f, i) => setTimeout(() => tone(f, 0.16, "sawtooth", 0.05), i * 80)); },
-    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); },
+    win: () => { PGMusic.sfx.applause(); },
     sweep: ms => KIT.tone(180, ms / 1000, "sawtooth", 0.035, 0, 760),
     hit: () => { KIT.tone(784, 0.2, "triangle", 0.08); KIT.tone(1175, 0.3, "triangle", 0.06, 0.1); KIT.noise(0.25, 0.05, 2500, 0.05, "bandpass"); },
     pop: () => KIT.tone(988, 0.08, "square", 0.04),
@@ -938,7 +938,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="gate-full"><div class="card gate">
         ${MIC}
         <span class="gate-tag">Pass the Mic</span>
-        <h2>${esc(pNames[gateFor])}</h2>
+        <pg-face class="pg-gate" i="${gateFor}"></pg-face><h2>${esc(pNames[gateFor])}</h2>
         <p>Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly lock in their stance and majority prediction.</p>
         <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Step Up to the Mic</button>
       </div></div>`;
@@ -973,7 +973,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $pill.textContent = `LOCK • ${pNames[me]}`;
     const chips = pNames.map((n, i) => {
       const cls = v.locked && v.locked[i] ? "done" : (i === me ? "cur" : "");
-      return `<span class="chip ${cls}">${esc(n)}${v.locked && v.locked[i] ? " ✓" : ""}</span>`;
+      return `<span class="chip ${cls}"><pg-face i="${i}"></pg-face>${esc(n)}${v.locked && v.locked[i] ? " ✓" : ""}</span>`;
     }).join("");
 
     if (inGameRoom() && v.locked && v.locked[me]) {
@@ -1090,7 +1090,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           return `
             <div class="p-row">
               <div>
-                <strong>${esc(n)}</strong>
+                <strong><pg-face i="${i}"></pg-face>${esc(n)}</strong>
                 <div class="small muted" style="margin-top:2px">
                   Stance: <span class="tag-mini ${esc(pk.stance)}">${ICON[pk.stance] || ""}${esc(stanceLabel(pk.stance))}</span>
                   • Predicted: <span class="tag-mini ${esc(pk.predict)}">${ICON[pk.predict] || ""}${esc(stanceLabel(pk.predict))}</span>
@@ -1157,7 +1157,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Start a New Broadcast</button>`}`;
     if (first) {
       $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
-      sfx.win(); KIT.buzz([30, 40, 60]);
+      PGMusic.sfx.win(); KIT.buzz([30, 40, 60]);
       KIT.noise(1.4, 0.05, 1800, 0.2, "bandpass", 900);
       setTimeout(() => { const t = $app.querySelector(".take-stage"); if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FF9F1C", "#38D39F", "#FF5C77", "#FFF6E5"], { count: 110 }); } }, 300);
     }
@@ -1177,7 +1177,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["take"], reveal: ["reveal"] });
     if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && v.phase === "lock") {

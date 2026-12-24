@@ -656,7 +656,7 @@
     if (humanCount > 1 && !localHandoverDone) {
       area.innerHTML = `<div class="card handover">
         <div class="subtitle">Pass the phone to</div>
-        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <button type="button" id="btnReady" class="btn-primary">Watch Pattern (${vPub.pattern.length} steps)</button>
       </div>`;
       $("btnReady").addEventListener("click", () => { localHandoverDone = true; renderLocal(); });

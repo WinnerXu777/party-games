@@ -636,7 +636,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   const PREF_KEY = "partygames.auction.prefs.v1";
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("auction", { prefs: [prefs, KIT.P] });
+  PGMusic.join("auction", { prefs: [prefs, KIT.P], effects: ["win", "coin"] });
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
@@ -649,14 +649,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // saleroom sounds: coin, paper tear, drumroll, gavel crack, curse, fanfare
   const sfx = {
-    coin: (d) => { T(2100, .09, "sine", .05, d || 0); T(2800, .12, "sine", .035, (d || 0) + .04); },
+    coin: (d) => PGMusic.after(d, "coin"),
     paper: (d) => N(.12, .18, 2600, d || 0, "bandpass", 900),
     tick: (d) => T(900, .05, "triangle", .04, d || 0),
-    drum: (d, len) => { for (let i = 0; i < (len || 10); i++) N(.05, .14, 400, (d || 0) + i * .06, "lowpass", 160); },
-    gavel: (d) => { N(.08, .5, 1800, d || 0, "lowpass", 300); T(110, .25, "sine", .18, d || 0, 60); T(420, .05, "square", .05, d || 0); },
+    drum: (d, len) => PGMusic.after(d, "drumroll", (len || 10) * .06),
+    gavel: (d) => PGMusic.after(d, "hammer"),
     curtain: (d) => { N(.9, .12, 1200, d || 0, "bandpass", 300); [330, 440, 554].forEach((f, i) => T(f, .3, "triangle", .05, (d || 0) + .6 + i * .1)); },
     curse: (d) => { T(196, .5, "sawtooth", .05, d || 0, 120); N(.6, .12, 700, d || 0, "lowpass", 200); },
-    fanfare: (d) => { [523, 659, 784, 1046].forEach((f, i) => T(f, .3, "triangle", .07, (d || 0) + i * .1)); }
+    fanfare: (d) => PGMusic.after(d, "win")
   };
 
   function esc(s) {
@@ -913,7 +913,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="card gate pass-full">
         ${paddle}
         <p class="small deco" style="color:var(--acc-hi);letter-spacing:.12em">Pass the Paddle To</p>
-        <h2>${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><h2>${esc(who)}</h2>
         <div class="deco-rule"><span class="deco-diamond"></span></div>
         <p>Keep your bid hidden from rival collectors.</p>
         <button class="full" id="btnUnlock">I'm ${esc(who)} — Enter My Bid</button>
@@ -1220,7 +1220,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render(events) {
     seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["bid"], reveal: ["gavel"] });
     let screen;
     if (!v) { renderSetup(); screen = "setup"; }
     else screen = renderView(v, events) || v.phase;

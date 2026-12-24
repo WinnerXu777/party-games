@@ -821,7 +821,7 @@ body.reduced-motion .heart.crack { display: none; }
   let lastKey = "";
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["result"], tense: v.lives.some((n, i) => n === 1 && !v.eliminated[i]) || v.scores.some(n => n === v.options.targetScore - 1) });
     if (!v) renderSetup();
     else renderView(v);
     const key = (fixtureMode ? "fx" : "") + (v ? v.phase + ":" + v.round : "setup");

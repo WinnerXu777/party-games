@@ -624,7 +624,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="envelope" id="envelope">
           <div class="band">Telegram · Confidential</div>
           <div class="seal" aria-hidden="true">FNB</div>
-          <div class="addr"><div class="to">Deliver by hand to</div><div class="nm">${esc(who)}</div></div>
+          <div class="addr"><div class="to">Deliver by hand to</div><div class="nm"><pg-face i="${idx}"></pg-face>${esc(who)}</div></div>
         </div>
         <p class="note">${esc(subtitle)} Pass the phone so nobody else reads it.</p>
         <button class="full" id="btnUnlock">I'm ${esc(who)}. Break the seal</button>
@@ -865,7 +865,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["write"], reveal: ["reveal"] });
     if (!v) renderSetup();
     else renderView(v);
     if (!v || v.phase !== "over") overShown = false;

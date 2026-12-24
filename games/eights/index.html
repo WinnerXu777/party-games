@@ -699,7 +699,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("eights", { prefs: [prefs, KIT.P] });
+  PGMusic.join("eights", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -711,15 +711,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // jukebox sounds
   const sfx = {
-    card_deal: () => { N(.06, .16, 3000, 0, "bandpass", 1500); N(.06, .14, 3000, .08, "bandpass", 1500); },
+    card_deal: () => { PGMusic.sfx.card(); PGMusic.after(.08, "card"); },
     ding: (d) => { T(1318.5, .5, "sine", .07, d || 0); T(1975.5, .35, "sine", .035, (d || 0) + .005); T(659, .12, "triangle", .04, d || 0); },
-    card_play: (d) => { N(.07, .25, 1800, d || 0, "lowpass", 200); sfx.ding((d || 0) + .03); },
-    draw_flip: (d) => { N(.12, .14, 2600, d || 0, "bandpass", 900); },
+    card_play: (d) => { PGMusic.after(d, "card"); sfx.ding((d || 0) + .05); },
+    draw_flip: (d) => PGMusic.after(d, "card"),
     buzzer: () => { T(110, .28, "sawtooth", .07); T(116, .28, "square", .03); },
     skip_sting: () => { T(784, .09, "square", .05); T(523, .14, "square", .05, .09); },
     plus_two: () => { T(587, .08, "square", .05); T(880, .12, "square", .05, .08); },
     reverse_whoosh: () => { N(.4, .2, 600, 0, "bandpass", 3000); [330, 440, 587, 440].forEach((f, i) => T(f, .07, "sine", .06, i * .05)); },
-    win_jingle: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => T(f, .22, "triangle", .085, i * .1)); N(.6, .06, 5000, .5, "highpass", 3000); }
+    win_jingle: () => PGMusic.sfx.win()
   };
   const SUIT_PATH = {
     hearts: '<path d="M12 21.2C7.4 17.6 2.6 14 2.6 9.1 2.6 6.1 4.9 3.9 7.6 3.9c1.9 0 3.4 1 4.4 2.6 1-1.6 2.5-2.6 4.4-2.6 2.7 0 5 2.2 5 5.2 0 4.9-4.8 8.5-9.4 12.1z" fill="currentColor"/>',
@@ -1134,7 +1134,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="diner-card center pass-full" style="padding:28px 18px">
         ${jukeboxIconSvg()}
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.1em;margin:10px 0 4px">Slide the phone across the booth to</p>
-        <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ink);margin-bottom:8px">${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><h2 style="font-size:clamp(28px,8vw,40px);color:var(--ink);margin-bottom:8px">${esc(who)}</h2>
         <p class="muted" style="margin:0 0 20px">Hands stay hidden while switching seats.</p>
         <button class="full" id="btnUnlock">I'm ${esc(who)} — Show My Hand</button>
       </div>`;
@@ -1376,7 +1376,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render(events) {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["roundOver"], tense: v.phase !== "roundOver" && v.handCounts.some(n => n === 1) });
     const screen = !v ? "setup" : (gateFor != null && live(v) && !inGameRoom()) ? "gate" : (live(v) ? "table" : v.phase);
     if (!v) { document.body.classList.remove("has-bar"); renderSetup(); }
     else renderView(v, events);

@@ -741,7 +741,7 @@ html, body { overflow-x: clip; }
     firework_burst: (d) => { N(.5, .35, 900, d || 0, "lowpass", 120); T(70, .3, "sine", .12, d || 0, 40); for (let i = 0; i < 7; i++) N(.03, .12, 6000, (d || 0) + .15 + Math.random() * .5, "highpass", 4000); },
     fuse_hiss: (d) => { N(.9, .18, 5000, d || 0, "highpass", 2500); T(160, .3, "sawtooth", .03, (d || 0) + .6, 90); },
     hint_ping: (d) => { T(880, .2, "sine", .06, d || 0); T(1320, .25, "sine", .04, (d || 0) + .08); },
-    discard_whoosh: (d) => N(.25, .15, 1600, d || 0, "bandpass", 400),
+    discard_whoosh: (d) => PGMusic.after(d, "card"),
     finale: (d) => { [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => T(f, .3, "triangle", .06, (d || 0) + i * .1)); }
   };
 
@@ -1176,7 +1176,7 @@ html, body { overflow-x: clip; }
       <div class="sky-panel center pass-full" style="padding:30px 18px">
         ${lanternSvg(76)}
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:10px 0 4px">Pass the phone to</p>
-        <h2 style="font-size:clamp(28px,8vw,40px);color:var(--text);margin-bottom:8px">${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><h2 style="font-size:clamp(28px,8vw,40px);color:var(--text);margin-bottom:8px">${esc(who)}</h2>
         <p class="muted" style="margin:0 0 ${last ? 12 : 22}px">Make sure nobody else is peeking — you will see everyone's cards except your own.</p>
         ${last ? `<p class="small" style="margin:0 0 20px;color:var(--gold)">Last move: ${esc(last)}</p>` : ""}
         <button class="gold full" id="btnUnlock">I'm ${esc(who)} — Look at the Sky</button>
@@ -1321,7 +1321,7 @@ html, body { overflow-x: clip; }
 
   function render(events) {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { tense: v.phase === "lastRound" });
     let screen;
     if (!v) { document.body.classList.remove("has-bar"); renderSetup(); screen = "setup"; }
     else screen = renderView(v, events) + (gateFor == null && v.phase !== "over" ? ":" + (v.turn) : "");

@@ -686,9 +686,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // velvet room sounds: card slide off the shoe, chip clack, flip, thud, chime
   const sfx = {
-    card_deal: (d) => { N(.09, .22, 3200, d || 0, "bandpass", 1400); N(.03, .18, 5000, (d || 0) + .07, "highpass", 2500); },
-    chip: (d) => { T(3100 + Math.random() * 600, .02, "square", .025, d || 0); N(.035, .2, 6000, d || 0, "highpass", 3000); },
-    chip_stack: (d) => { for (let i = 0; i < 3; i++) sfx.chip((d || 0) + i * .055); },
+    card_deal: (d) => PGMusic.after(d, "card"),
+    chip: (d) => PGMusic.after(d, "chips", 1),
+    chip_stack: (d) => PGMusic.after(d, "chips", 4),
     card_flip: (d) => { N(.06, .25, 2400, d || 0, "bandpass", 900); T(700, .05, "triangle", .03, d || 0); },
     bust_thud: (d) => { T(110, .3, "sine", .14, d || 0, 60); N(.18, .25, 300, d || 0, "lowpass", 80); },
     blackjack_chime: (d) => { [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => T(f, .4, "sine", .06, (d || 0) + i * .07)); },
@@ -1085,7 +1085,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="panel center pass-full" style="padding:28px 18px">
         <div style="display:flex;justify-content:center;margin-bottom:10px">${chipStack(60, 2, true)}</div>
         <div class="zone-label">Private Wager</div>
-        <h2 style="font-size:28px;margin-bottom:8px">Pass to ${esc(pname(v, seat))}</h2>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><h2 style="font-size:28px;margin-bottom:8px">Pass to ${esc(pname(v, seat))}</h2>
         <p class="muted" style="margin:0 0 20px">Other players' wagers stay hidden until the deal.</p>
         <button class="full" id="btnRevealGate">I'm ${esc(pname(v, seat))} — Place Wager</button>
       </div>`;
@@ -1318,7 +1318,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render(events, prev) {
     prev = prev || snapshot();
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { reveal: ["payout"] });
     let screen;
     if (!v) { screen = "setup"; document.body.classList.remove("has-bar"); renderSetup(); }
     else if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "betting") { screen = "gate"; renderGate(v, gateFor); }

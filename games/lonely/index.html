@@ -280,7 +280,7 @@
   const SAVE_KEY = "pg_lonely_save_v1", PREF_KEY = "pg_lonely_prefs_v1", SEQ_KEY = "pg_lonely_seq";
   const isRoomUrl = new URLSearchParams(location.search).has("room");
   let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
-  PGMusic.join("lonely", { prefs: [prefs, KIT.P] });
+  PGMusic.join("lonely", { prefs: [prefs, KIT.P], effects: ["win", "coin"] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -290,12 +290,12 @@
   const sfx = {
     click: () => { KIT.noise(.03, .12, 3200, 0, "bandpass"); KIT.tone(1800, .02, "square", .02); KIT.buzz(8); },
     lock: () => { KIT.noise(.05, .14, 1800, 0, "bandpass"); KIT.tone(220, .1, "triangle", .07, .04); KIT.buzz(16); },
-    coin: () => { KIT.tone(1500 + Math.random() * 400, .12, "sine", .04); KIT.tone(2600, .05, "sine", .02, .02); KIT.buzz(6); },
+    coin: () => { PGMusic.sfx.coin(1); KIT.buzz(6); },
     clash: () => { KIT.noise(.25, .1, 600, 0, "bandpass", 300); KIT.tone(140, .25, "sawtooth", .04); KIT.buzz([40, 30, 40]); },
     clunk: () => { KIT.noise(.18, .2, 180, 0, "lowpass"); KIT.tone(70, .4, "triangle", .1); KIT.tone(523, .3, "triangle", .04, .25); KIT.tone(784, .4, "triangle", .04, .38); KIT.buzz(50); },
     none: () => { KIT.tone(300, .25, "triangle", .04, 0, 200); },
     door: () => { KIT.noise(.4, .06, 500, 0, "lowpass"); KIT.tone(90, .3, "triangle", .06, .1); },
-    win: () => { [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .4, "triangle", .05, i * .12)); }
+    win: () => PGMusic.sfx.win()
   };
   function seqOnce(k) {
     let seen = ""; try { seen = sessionStorage.getItem(SEQ_KEY) || ""; } catch (e) {}
@@ -365,6 +365,7 @@
   });
 
   function renderScores(v) {
+    PGMusic.at(v, { secret: ["pick"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
     for (let i = 0; i < v.n; i++) {
@@ -443,6 +444,7 @@
   }
 
   function renderOver(v, rk) {
+    PGMusic.at(v);
     showScreen("scrOver");
     enterIf("over");
     $("roundPill").textContent = "Complete";
@@ -535,7 +537,7 @@
       enterIf("gate" + vAll.round + ":" + humanSeat);
       area.innerHTML = `<div class="gatefull">${doorSvg()}
         <div class="subtitle" style="margin:0">Pass the phone to</div>
-        <div class="big-name">${escapeHtml(vAll.names[humanSeat])}</div>
+        <pg-face class="pg-gate" i="${humanSeat}"></pg-face><div class="big-name">${escapeHtml(vAll.names[humanSeat])}</div>
         <p class="subtitle">Keep your number secret from everyone else.</p>
         <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vAll.names[humanSeat])}</button>
       </div>`;

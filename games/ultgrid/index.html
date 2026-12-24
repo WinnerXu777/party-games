@@ -527,7 +527,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
     if (saved) prefs = { ...prefs, ...saved };
   } catch (e) {}
-  PGMusic.join("ultgrid", { prefs: [prefs, KIT.P] });
+  PGMusic.join("ultgrid", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() { document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); KIT.P.sound = prefs.sound !== false; KIT.P.vibrate = prefs.vibrate !== false; }
   syncPrefs();
 
@@ -536,7 +536,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     mark(player) { KIT.noise(.07, .16, player === 0 ? 3200 : 2600, 0, "bandpass", player === 0 ? 4200 : 2000); if (player === 0) KIT.noise(.06, .12, 3600, .1, "bandpass", 2800); KIT.buzz(6); },
     claim() { KIT.noise(.3, .08, 2400, 0, "bandpass", 3600); KIT.tone(440, .16, "sine", .08, .3); KIT.tone(660, .2, "sine", .07, .38); KIT.buzz([10, 30, 12]); },
     err() { KIT.tone(170, .18, "sawtooth", .06, 0, 125); },
-    win() { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .28, "triangle", .09, .5 + i * .09)); KIT.buzz([20, 40, 20, 40, 60]); }
+    win: () => { PGMusic.after(.5, "win"); KIT.buzz([20, 40, 20, 40, 60]); }
   };
   let fx = null;
   let inRoom = false;
@@ -885,7 +885,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const scr = getActiveView() ? "game" : "setup";
     if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v);
     if (!v) renderSetup();
     else renderGame(v);
   }

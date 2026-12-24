@@ -855,7 +855,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <rect x="34" y="64" width="72" height="20" rx="5" fill="#C9A46A"/><circle cx="20" cy="76" r="8" fill="#E0B96B"/><circle cx="120" cy="76" r="8" fill="#E0B96B"/>
         </svg>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:8px 0 0">Pass the radio to the psychic</p>
-        <div class="who">${esc(who)}</div>
+        <pg-face class="pg-gate" i="${psychicIdx}"></pg-face><div class="who">${esc(who)}</div>
         <p class="muted" style="margin:0 0 12px;max-width:32ch">Make sure the team can't see the screen before you slide the shutter open.</p>
         <div class="grow"></div>
         <button class="full" id="btnUnlock">I'm ${esc(who)}: peek at the target</button>
@@ -1030,7 +1030,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["psychicPeek", "clue"], reveal: ["reveal"] });
     if (!v) renderSetup();
     else renderView(v);
     const key = !v ? "setup" : v.phase + ":" + gateFor + ":" + (v.psychic != null ? v.psychic : "") + ":" + (v.scores || []).join(",");

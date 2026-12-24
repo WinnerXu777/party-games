@@ -610,7 +610,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("dice", { prefs: [prefs, KIT.P] });
+  PGMusic.join("dice", { prefs: [prefs, KIT.P], effects: ["win"] });
   const syncPrefs = () => { KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate; document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion); };
   syncPrefs();
   const RM = () => KIT.reduced();
@@ -632,7 +632,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
   }
   const sfx = {
     cup: () => { KIT.noise(.12, .12, 700, 0, "lowpass", 200); KIT.tone(150, .1, "sine", .08); },
-    rattle: () => { for (let i = 0; i < 9; i++) KIT.noise(.035, .14, 2600 + Math.random() * 1600, i * .048 + Math.random() * .012, "bandpass", 1800); },
+    rattle: () => PGMusic.sfx.dice(),
     slam: () => { KIT.noise(.18, .3, 500, 0, "lowpass", 60); KIT.tone(90, .2, "sine", .14, 0, 50); },
     bid: () => { KIT.noise(.05, .12, 1500, 0, "bandpass", 900); KIT.tone(420, .07, "triangle", .06); },
     flip: () => KIT.noise(.08, .08, 3000, 0, "highpass", 1500),
@@ -643,7 +643,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     trueBid: () => [523, 659, 784].forEach((f, i) => KIT.tone(f, .2, "triangle", .07, i * .08)),
     liar: () => { KIT.tone(330, .5, "sawtooth", .05, 0, 120); KIT.noise(.3, .2, 900, 0, "lowpass", 80); },
     lost: () => [0, .09, .17, .24, .3].forEach((d, i) => KIT.noise(.04, .1 - i * .015, 2200, d, "bandpass", 1400)),
-    win: () => { [392, 494, 587, 784].forEach((f, i) => KIT.tone(f, .22, "triangle", .08, i * .11)); KIT.tone(988, .6, "sine", .05, .5); }
+    win: () => PGMusic.sfx.win()
   };
 
   let game = null;
@@ -870,7 +870,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
       <div class="curtain screen-enter">
         <span class="cup-big">${cupSvg(170)}</span>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:.14em;margin:6px 0 0">Pass the phone to</p>
-        <h2>${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><h2>${esc(who)}</h2>
         <p class="muted" style="margin:0 0 16px;max-width:30ch">Everyone else, eyes on your drink. Your dice stay under the cup until it is in your hands.</p>
         <button class="full" id="btnUnlock">${esc(who)}, take the cup</button>
       </div>`;
@@ -1077,7 +1077,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["rolling"], reveal: ["reveal"], tense: v.diceCounts.filter(n => n > 0).length === 2 });
     if (!v) renderSetup();
     else renderView(v);
   }

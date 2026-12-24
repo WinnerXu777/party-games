@@ -363,6 +363,7 @@
   });
 
   function renderScores(v) {
+    PGMusic.at(v, { reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
     for (let i = 0; i < v.n; i++) {
@@ -374,6 +375,7 @@
   }
 
   function renderOver(v) {
+    PGMusic.at(v);
     stopLocalTimer();
     showScreen("scrOver");
     enterIf("over");
@@ -599,7 +601,7 @@
       area.innerHTML = `<div class="gatefull"><div class="poster">
         <div class="kick">NOW SETTING TYPE</div>
         <div class="rule"></div>
-        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <div class="rule"></div>
         <p class="subtitle" style="margin:10px 0 16px">Pass the phone over. You have 45 seconds on this rack.</p>
         <button type="button" id="btnReady" class="btn-primary">Start ${escapeHtml(vPub.names[seat])}'s Turn</button>

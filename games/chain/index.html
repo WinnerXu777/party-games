@@ -498,6 +498,7 @@
   });
 
   function renderScores(v) {
+    PGMusic.at(v, { secret: ["write", "vote"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
     const now = {};
@@ -521,6 +522,7 @@
 
   /* ---- the end ---- */
   function renderOver(v) {
+    PGMusic.at(v);
     stopTimer();
     showScreen("scrOver");
     $("topPill").textContent = "The End";
@@ -722,7 +724,7 @@
     if (nb) nb.addEventListener("click", () => turnPage(onNext));
   }
 
-  function gatePage(name, line, btnLabel) {
+  function gatePage(seat, name, line, btnLabel) {
     return `<article class="page gate">
       <svg viewBox="0 0 120 96" aria-hidden="true">
         <path d="M14 20h86a6 6 0 0 1 6 6v58a6 6 0 0 1-6 6H14z" fill="#5C1630"/>
@@ -733,7 +735,7 @@
         <path d="M80 84v12l5-4 5 4V84z" fill="#1E3A34"/>
       </svg>
       <p class="kicker">Pass the book to</p>
-      <div class="big-name">${escapeHtml(name)}</div>
+      <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(name)}</div>
       <p class="subtitle" style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:16px">${line}</p>
       <div class="spacer"></div>
       <button type="button" id="btnReady" class="btn-primary">${btnLabel}</button>
@@ -798,7 +800,7 @@
     const humanCount = cfgSeats.slice(0, state.n).filter(s => s.bot === "human").length;
     if (humanCount > 1 && !localHandoverDone) {
       enterIfNew("gate:" + localTurnSeat + ":" + vPub.round);
-      area.innerHTML = gatePage(vPub.names[seat], state.phase === "write" ? `Chapter ${roman(vPub.round + 1)} needs your line.` : `Choose the line for Chapter ${roman(vPub.round + 1)}.`, `I am ${escapeHtml(vPub.names[seat])}`);
+      area.innerHTML = gatePage(seat, vPub.names[seat], state.phase === "write" ? `Chapter ${roman(vPub.round + 1)} needs your line.` : `Choose the line for Chapter ${roman(vPub.round + 1)}.`, `I am ${escapeHtml(vPub.names[seat])}`);
       $("btnReady").addEventListener("click", () => { sfx.turn(); KIT.buzz(10); localHandoverDone = true; renderLocal(); });
       return;
     }

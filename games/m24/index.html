@@ -1272,7 +1272,7 @@ html, body { overflow-x: clip; }
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { reveal: ["roundOver"] });
     if (!v) { stopTicks(); if (lastScreenKey !== "setup") { lastScreenKey = "setup"; KIT.enter($app); } renderSetup(); }
     else renderView(v);
   }

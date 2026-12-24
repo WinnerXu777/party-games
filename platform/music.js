@@ -10,6 +10,7 @@
      PGMusic.join("auction", { prefs: [prefs, KIT.P], effects: ["win"] })     // adopt() for each object, then use()
      PGMusic.addSwitch($("toggleSound"))                                      // a Music row in a settings sheet of the game's own, copied from its sound row
      PGMusic.scene({ quiet: v.phase === "bid", tense: v.round === v.rounds, reveal: v.phase === "reveal" && v.round })    // on every redraw; any of the three may be left out
+     PGMusic.at(v, { secret: ["bid"], reveal: ["gavel"] })                    // the same, worked out from the view's phase and round
 
      PGMusic.tense(true)                 // last round or low time: the tense layer fades in over the same tune. tense(false) fades it out
      PGMusic.duck(true) / duck(false)    // a reveal: the music drops to 30%. duck(1800) does it for 1.8 seconds
@@ -18,6 +19,7 @@
      PGMusic.stop() / play("lounge")     // stop the tune, or play a tune by its own name
 
      PGMusic.sfx.boing(0.8)              // effects: see the list under EFFECTS. They obey the Effects switch and need no set-up
+     PGMusic.after(0.2, "card")          // an effect a fifth of a second from now
      PGMusic.beat()                      // the beat being heard now, for things that bob along with the tune; null when nothing plays
      PGMusic.buzz(20)                    // vibration, obeying the Vibration switch
      PGMusic.get() -> { music, effects, vibration }     PGMusic.set({ music: false })     PGMusic.onChange(fn)
@@ -620,6 +622,14 @@
         v = v || {}; if (!!v.quiet !== quietOn) api.quiet(!!v.quiet); if (!!v.tense !== tenseOn) api.tense(!!v.tense);
         const r = v.reveal == null || v.reveal === false ? null : String(v.reveal); if (r !== shownReveal) { shownReveal = r; if (r !== null) api.duck(3500); }
       },
+      /* scene() worked out from a game's view, for the many games whose view has a phase and a round: at(v, { secret: ["bid"], reveal: ["gavel"] }).
+         secret: phases played alone behind a pass-the-phone screen (never quiet in a room, where only the host's phone plays). reveal: phases that show a result.
+         tense: true or false; left out, it is the last of v.rounds or v.totalRounds (first: 0 for a game that counts its rounds from 0). No view: the setup screen. */
+      at(v, o) {
+        o = o || {}; if (!v) { api.scene(); return; } const n = v.totalRounds || v.rounds || (v.options && v.options.rounds) || 0, r = v.round == null ? null : v.round, over = /over$/i.test(v.phase) && v.phase !== "roundOver" || v.phase === "end";
+        const has = l => !!l && l.indexOf(v.phase) >= 0, last = n > 1 && r === (o.first === 0 ? n - 1 : n);
+        api.scene({ quiet: room === "none" && has(o.secret), reveal: has(o.reveal) && v.phase + ":" + (o.key == null ? r : o.key), tense: !over && (o.tense == null ? last : o.tense) });
+      },
       /* a settings sheet with its own look: copies the row of its sound switch into a Music row above it */
       addSwitch(btn) {
         const row = btn && btn.parentElement; if (!row || row.previousElementSibling && row.previousElementSibling.dataset.pgMusic) return;
@@ -640,6 +650,7 @@
         paint(); listeners.add(paint); if (win.PGLang && win.PGLang.onChange) win.PGLang.onChange(paint);
       },
       sfx: null,
+      after(sec, name, ...a) { if (sec > .01) setTimeout(() => api.sfx[name](...a), sec * 1000); else api.sfx[name](...a); },    // the same effects, a moment later
       state: () => ({ playing: !!cur && running(), track: want, room, level: level(), tense: tenseOn, following: !!follow, context: O ? O.ctx.state : "none", at: cur ? cur.at : 0 }),
       _compile: compile, _sample: sample, _needed: needed, _voices: VOICES, _drums: DRUMS, _output: output, _player: player, _steady: steady, _onBeats: onBeats, _effects: effects, _needs: NEEDS,
       /* a tune, or one effect, worked out into a buffer: for the tests */

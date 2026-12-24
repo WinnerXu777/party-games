@@ -575,23 +575,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     } catch (e) { return null; }
   }
   const sfx = {
-    tock() { KIT.noise(.05, .3, 2200, 0, "bandpass", 700); KIT.tone(540 + Math.random() * 80, .05, "triangle", .05, 0, 300); },
+    tock: () => PGMusic.sfx.pebble(),
     lift() { KIT.noise(.18, .08, 1400, 0, "bandpass", 500); },
-    sow(count) {
-      const ctx = getCtx(); if (!ctx) return;
-      const clicks = Math.min(Math.max(count || 3, 1), 6);
-      for (let i = 0; i < clicks; i++) {
-        const osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.type = "triangle";
-        const t = ctx.currentTime + i * 0.045;
-        osc.frequency.setValueAtTime(320 + i * 40, t);
-        osc.frequency.exponentialRampToValueAtTime(180, t + 0.035);
-        g.gain.setValueAtTime(0.08, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.04);
-      }
-    },
+    sow: n => { for (let i = 0; i < Math.min(Math.max(n || 3, 1), 6); i++) PGMusic.after(i * .045, "pebble"); },
     extra() {
       const ctx = getCtx(); if (!ctx) return;
       [523, 659].forEach((f, i) => {
@@ -1021,7 +1007,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let lastScreen = "";
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v);
     if (!v) renderSetup();
     else renderGame(v);
     const key = v ? v.phase : "setup";

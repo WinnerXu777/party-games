@@ -831,7 +831,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
         <span class="pin" aria-hidden="true"></span>
         <div class="grow"></div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em">${esc(title)}</div>
-        <div class="gate-who">${esc(who)}</div>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><div class="gate-who">${esc(who)}</div>
         <p style="margin:0 0 18px;max-width:30ch">${esc(subtitle)}</p>
         <div class="grow"></div>
         <button class="full" id="btnUnlock">I'm ${esc(who)}: show my note</button>
@@ -1154,7 +1154,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["writeClues", "review"], reveal: ["result"] });
     if (!v) renderSetup();
     else renderView(v);
     const key = !v ? "setup" : v.phase + ":" + (v.round || 0) + ":" + gateFor + ":" + activeWriter;

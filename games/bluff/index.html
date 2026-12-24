@@ -687,7 +687,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("bluff", { prefs: [prefs, KIT.P] });
+  PGMusic.join("bluff", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -698,15 +698,15 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
 
   // card room sounds: flick, slap, sting, sweep, chime
   const sfx = {
-    card_deal: () => { N(.05, .18, 3200, 0, "bandpass", 1800); N(.05, .14, 3000, .07, "bandpass", 1600); },
-    flick: (d) => { N(.07, .22, 4200, d || 0, "highpass", 1600); },
+    card_deal: () => { PGMusic.sfx.card(); PGMusic.after(.08, "card"); },
+    flick: (d) => PGMusic.after(d, "card"),
     card_slap: (d) => { N(.09, .35, 1400, d || 0, "lowpass", 160); T(140, .08, "sine", .12, d || 0); },
     bluff_call_sting: () => { T(293.66, .18, "sawtooth", .07); T(277.18, .3, "sawtooth", .07, .16); },
     flip: (d) => { N(.05, .16, 5000, d || 0, "highpass", 2500); },
     honest: (d) => { [523, 659, 784].forEach((f, i) => T(f, .16, "triangle", .07, (d || 0) + i * .07)); },
     caught: (d) => { T(220, .35, "sawtooth", .08, d || 0, 110); N(.12, .3, 1800, d || 0, "lowpass", 200); },
     pile_sweep: (d) => { N(.45, .25, 2400, d || 0, "bandpass", 500); },
-    win_chime: () => { [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => T(f, .26, "triangle", .085, i * .1)); }
+    win_chime: () => PGMusic.sfx.win()
   };
 
   let game = null;
@@ -1049,7 +1049,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
       <div class="wood-panel center pass-full" style="padding:30px 18px">
         <div class="gate-fan" aria-hidden="true">${[-14, 0, 14].map(r => `<span style="transform:rotate(${r}deg)">${cardBackSvg(70, 100)}</span>`).join("")}</div>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:0.12em;margin:0 0 4px">Pass the phone to</p>
-        <h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin-bottom:8px">${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${playerIdx}"></pg-face><h2 style="font-size:clamp(28px,8vw,40px);color:var(--ivory);margin-bottom:8px">${esc(who)}</h2>
         <p class="muted" style="margin:0 0 22px">Your cards stay concealed until the phone is in your hands.</p>
         <button class="full" id="btnUnlock">I'm ${esc(who)} — Show My Hand</button>
       </div>`;
@@ -1246,7 +1246,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
 
   function render(events) {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["reveal"], tense: v.handCounts.some(n => n <= 2) });
     const screen = !v ? "setup" : (gateFor != null && v.phase === "playing" && !inGameRoom()) ? "gate" : v.phase;
     if (!v) { document.body.classList.remove("has-bar"); renderSetup(); }
     else renderView(v, events);

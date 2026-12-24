@@ -422,7 +422,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   /* ---- prefs: sound, vibration, reduced motion ---- */
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("skull", { prefs: [prefs, KIT.P] });
+  PGMusic.join("skull", { prefs: [prefs, KIT.P], effects: ["win"] });
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
@@ -443,7 +443,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     rose: () => { T(587, .2, "sine", .1); T(880, .28, "sine", .09, .09); T(1175, .4, "sine", .06, .18); },
     skull: () => { T(170, .5, "sawtooth", .09, 0, 70); T(116, .6, "square", .05, .08, 60); N(.5, .18, 900, 0, "lowpass", 60); },
     pass: () => T(260, .18, "triangle", .06, 0, 180),
-    victory: () => [523, 659, 784, 1047].forEach((f, i) => T(f, .5, "sine", .08, i * .12)),
+    victory: () => PGMusic.sfx.win(),
     gate: () => T(440, .12, "triangle", .06)
   };
 
@@ -762,7 +762,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="card gate pass-full">
         <div class="seal">${coin("back")}</div>
         <p class="eyebrow">Pass the phone to</p>
-        <h2>${esc(who)}</h2>
+        <pg-face class="pg-gate" i="${idx}"></pg-face><h2>${esc(who)}</h2>
         ${lastNote ? `<p class="last">${esc(lastNote)}</p>` : ""}
         <p class="muted">${esc(subtitle)}</p>
         <button class="full gold" id="btnUnlock">I'm ${esc(who)}: show my coasters</button>
@@ -1027,7 +1027,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["seed"], reveal: ["result"], tense: v.phase === "flip" || v.points.some(n => n === v.options.targetWins - 1) });
     let key;
     if (!v) { renderSetup(); key = "setup"; }
     else {

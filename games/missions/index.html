@@ -996,7 +996,7 @@
       $app.innerHTML = `
         <div class="card center">
           <span class="stamp">Agent Dossier</span>
-          <p class="small muted" style="margin:0">Clearance for <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong></p>
+          <p class="small muted" style="margin:0">Clearance for <strong style="color:var(--ink)"><pg-face i="${me}"></pg-face>${esc(pNameOf(me))}</strong></p>
           <div class="dossier-box folder">
             <span class="clip" aria-hidden="true"></span>
             <div class="small muted" style="margin-bottom:8px">ASSIGNED ALLEGIANCE</div>
@@ -1057,13 +1057,13 @@
       $app.innerHTML = `
         <div class="card">
           <span class="stamp">Mission #${v.missionNo || 1}</span>
-          <h2>Leader: ${esc(pNameOf(leader))}</h2>
+          <h2>Leader: <pg-face i="${leader}"></pg-face>${esc(pNameOf(leader))}</h2>
           <p class="small muted">Select exactly <strong style="color:var(--ink)">${need} operatives</strong> for this mission (${selectedCrew.length}/${need} selected).${twoFails ? " <strong>2 sabotage cards needed to fail!</strong>" : ""}</p>
           <div class="agent-grid">
             ${pNames.map((n, i) => {
               const picked = selectedCrew.includes(i);
               return `<button class="agent-btn ${picked ? "selected" : ""}" data-idx="${i}">
-                <strong>${esc(n)}</strong>
+                <strong><pg-face i="${i}"></pg-face>${esc(n)}</strong>
                 <span class="small muted">${picked ? "✓ On Crew" : (i === leader ? "Leader" : "Tap to assign")}</span>
               </button>`;
             }).join("")}
@@ -1098,12 +1098,12 @@
         <div class="card center">
           <span class="stamp">Secret Ballot</span>
           <h2>Approve Proposed Crew?</h2>
-          <p class="small muted">Voting as <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong></p>
+          <p class="small muted">Voting as <strong style="color:var(--ink)"><pg-face i="${me}"></pg-face>${esc(pNameOf(me))}</strong></p>
           <div class="dossier-box folder">
             <span class="clip" aria-hidden="true"></span>
             <div class="small muted">PROPOSED BY ${esc(pNameOf(v.leader || 0)).toUpperCase()}</div>
             <div style="font-family:var(--font-disp);font-size:1.2rem;margin-top:6px;letter-spacing:.05em">
-              ${crew.map(i => esc(pNameOf(i))).join(" · ") || "—"}
+              ${crew.map(i => `<pg-face i="${i}"></pg-face>${esc(pNameOf(i))}`).join(" · ") || "—"}
             </div>
           </div>
           <div class="choice-pair">
@@ -1141,7 +1141,7 @@
           <div class="vote-board">
             ${votes.map((yes, i) => `
               <div class="vote-cell ${vFresh ? "wait" : ""}" data-v="${i}">
-                <span>${esc(pNameOf(i))}</span>
+                <span><pg-face i="${i}"></pg-face>${esc(pNameOf(i))}</span>
                 <span class="v-badge ${yes ? "yes" : "no"}">${yes ? "APPROVE" : "REJECT"}</span>
               </div>`).join("")}
           </div>
@@ -1181,7 +1181,7 @@
         <div class="card center">
           <span class="stamp">In the Field</span>
           <h2>Mission #${v.missionNo || 1} Action</h2>
-          <p class="small muted">Operative: <strong style="color:var(--ink)">${esc(pNameOf(me))}</strong>. Your choice is shuffled anonymously.</p>
+          <p class="small muted">Operative: <strong style="color:var(--ink)"><pg-face i="${me}"></pg-face>${esc(pNameOf(me))}</strong>. Your choice is shuffled anonymously.</p>
           ${isLoyal ? `<p class="small" style="color:var(--ok)">As a Loyal Agent, you must play Mission Success.</p>` : ""}
           <div class="choice-pair">
             <button class="btn-ok choice-big" id="btnSuccess">
@@ -1297,7 +1297,7 @@
             <div class="vote-board">
               ${roles.map((r, i) => `
                 <div class="vote-cell">
-                  <span>${esc(pNameOf(i))}</span>
+                  <span><pg-face i="${i}"></pg-face>${esc(pNameOf(i))}</span>
                   <span class="v-badge ${r === "saboteur" ? "no" : "yes"}">${r === "saboteur" ? "SABOTEUR" : "LOYAL"}</span>
                 </div>`).join("")}
             </div>
@@ -1315,7 +1315,7 @@
   function render() {
     seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["roleReveal", "vote", "mission"], reveal: ["voteResult", "missionResult"], key: v.missionNo + "." + v.rejections, tense: v.rejections >= 3 || v.missionResults.length >= 4 });
     if (!v) {
       renderSetup();
     } else {

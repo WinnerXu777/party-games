@@ -572,8 +572,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
   const sfx = {
     tap: () => tone(520, 0.06, "triangle", 0.09),
-    chip: () => { tone(1280, 0.07, "sine", 0.11); setTimeout(() => tone(1680, 0.08, "sine", 0.08), 55); KIT.noise(.03, .08, 3500, 0, "highpass"); },
-    clack: (d) => { KIT.noise(.025, .1, 3000, d || 0, "bandpass"); KIT.tone(2200, .03, "square", .02, d || 0); },
+    chip: () => PGMusic.sfx.chips(1),
+    clack: (d) => PGMusic.after(d, "chips", 1),
     squeak: (d) => { KIT.tone(2400, .09, "sine", .025, d || 0, 2900); KIT.noise(.12, .025, 5000, d || 0, "highpass"); },
     bell: () => { tone(880, 0.25, "sine", 0.15); setTimeout(() => tone(1320, 0.35, "sine", 0.12), 110); }
   };
@@ -753,7 +753,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="gate-full">
         <div class="aboard">
           <div class="k chalk">Next at the bar</div>
-          <h2 class="chalk">${esc(who)}</h2>
+          <pg-face class="pg-gate" i="${idx}"></pg-face><h2 class="chalk">${esc(who)}</h2>
           <div aria-hidden="true" style="display:flex;justify-content:center;gap:4px;margin:6px 0 10px">${chipEl(idx, 0).replace("transform:translateY(0px);", "position:static;width:34px;height:34px;display:inline-block;")}${chipEl(idx, 0).replace("transform:translateY(0px);", "position:static;width:34px;height:34px;display:inline-block;")}</div>
           <p class="chalk">${esc(subtitle)}</p>
         </div>
@@ -1015,7 +1015,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["guess"], reveal: ["reveal"] });
     if (!v) renderSetup();
     else renderView(v);
     const key = (fixtureMode ? "fx" : "") + (v ? v.phase + ":" + v.round + ":" + (gateFor == null ? "" : gateFor) + ":" + (v.turn == null ? "" : v.turn) : "setup");

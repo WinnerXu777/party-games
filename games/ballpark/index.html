@@ -296,7 +296,7 @@
   const SAVE_KEY = "pg_ballpark_save_v1", PREF_KEY = "pg_ballpark_prefs_v1", SEQ_KEY = "pg_ballpark_seq";
   const isRoomUrl = new URLSearchParams(location.search).has("room");
   let prefs = Object.assign({ sound: true, vibrate: true, reducedMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}"); } catch (e) { return {}; } })());
-  PGMusic.join("ballpark", { prefs: [prefs, KIT.P] });
+  PGMusic.join("ballpark", { prefs: [prefs, KIT.P], effects: ["cheer", "win"] });
   function applyPrefs(save) {
     KIT.P.sound = prefs.sound; KIT.P.vibrate = prefs.vibrate;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -310,9 +310,9 @@
     pin: () => { KIT.tone(900, .05, "sine", .04); KIT.buzz(6); },
     whistle: () => KIT.tone(700, .7, "sine", .04, 0, 1500),
     thud: () => { KIT.noise(.12, .14, 300, 0, "lowpass"); KIT.buzz(30); },
-    crowd: () => { KIT.noise(1.6, .05, 900, 0, "bandpass", 1400); KIT.noise(1.2, .03, 2200, .2, "bandpass"); [392, 523, 659, 784].forEach((f, i) => KIT.tone(f, .22, "square", .025, .3 + i * .14)); },
-    organ: () => { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => KIT.tone(f, .2, "square", .03, i * .15)); },
-    buzzer: () => { KIT.tone(150, .5, "sawtooth", .05); KIT.buzz([80, 40, 80]); }
+    crowd: () => PGMusic.sfx.cheer(.8),
+    organ: () => PGMusic.sfx.win(),
+    buzzer: () => { PGMusic.sfx.buzzer(); KIT.buzz([80, 40, 80]); }
   };
   function seqOnce(k) {
     let seen = ""; try { seen = sessionStorage.getItem(SEQ_KEY) || ""; } catch (e) {}
@@ -388,10 +388,11 @@
   });
 
   function renderScores(v, holdFlip) {
+    PGMusic.at(v, { secret: ["guess"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     const old = prevScores && prevScores.length === v.n ? prevScores : null;
     const shown = holdFlip && old ? old : v.scores;
-    strip.innerHTML = v.names.map((nm, i) => `<div class="sb-row ${v.answered && v.answered[i] && v.phase === "guess" ? "done" : ""}" data-i="${i}"><span class="lamp" title="${v.answered && v.answered[i] ? "Locked in" : ""}"></span><span class="nm">${escapeHtml(nm)}</span>${flipHtml(shown[i])}</div>`).join("");
+    strip.innerHTML = v.names.map((nm, i) => `<div class="sb-row ${v.answered && v.answered[i] && v.phase === "guess" ? "done" : ""}" data-i="${i}"><span class="lamp" title="${v.answered && v.answered[i] ? "Locked in" : ""}"></span><span class="nm"><pg-face i="${i}"></pg-face>${escapeHtml(nm)}</span>${flipHtml(shown[i])}</div>`).join("");
     if (!holdFlip) prevScores = v.scores.slice();
   }
   function flipScores(v) {
@@ -406,6 +407,7 @@
   }
 
   function renderOver(v) {
+    PGMusic.at(v);
     clearTimers();
     showScreen("scrOver");
     enterIf("over");
@@ -622,7 +624,7 @@
       enterIf("gate" + vPub.round + ":" + seat);
       area.innerHTML = `<div class="gatefull"><div class="board">
         <div class="now">NOW BATTING</div>
-        <div class="big-name">${escapeHtml(vPub.names[seat])}</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <p class="subtitle">Pass the phone over. The 20-second clock starts when you tap.</p>
         <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vPub.names[seat])}</button>
       </div></div>`;

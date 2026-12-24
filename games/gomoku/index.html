@@ -166,7 +166,7 @@
   const RM = () => KIT.reduced();
   const save = () => { if (mode !== "pass" || !st) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (e) {} };
   const sfx = {
-    click: () => { KIT.noise(.035, .35, 3400, 0, "bandpass", 1800); KIT.tone(1250, .04, "square", .02); KIT.tone(300, .06, "triangle", .05); },
+    click: () => PGMusic.sfx.stone(),
     win: () => [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .4, "sine", .07, i * .12)),
     swap: () => { KIT.tone(440, .12, "triangle", .06); KIT.tone(660, .16, "triangle", .06, .1); }
   };
@@ -259,8 +259,9 @@
   function place() { if (pick) { const [r, c] = pick; if (mode === "room") pick = null; send({ type: "place", r, c }); } }
 
   function draw() {
-    const v = view(), nm = i => esc(v.names[i]), colour = i => (i === v.blackSeat ? T("Black") : T("White"));
+    const v = view(), nm = i => `<pg-face i="${i}"></pg-face>${esc(v.names[i])}`, colour = i => (i === v.blackSeat ? T("Black") : T("White"));
     const key = v.moveCount + ":" + v.phase + ":" + v.swapped; if (key !== lastKey) { lastKey = key; pick = null; showErr(""); }
+    PGMusic.at(v);
     drawBoard(v);
     playFx(v);
     const stEl = $("status"), acts = $("acts"); stEl.classList.remove("win"); acts.innerHTML = "";

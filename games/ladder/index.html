@@ -931,7 +931,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function render() {
     clearLater();
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v);
     if (!v) { lastLen = null; renderSetup(); }
     else renderGame(v);
     const k = !v ? "setup" : v.phase + ":" + (v.start || "") + (v.target || "");

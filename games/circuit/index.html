@@ -796,7 +796,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     renderFixtureBar();
     const scr = getActiveView() ? "game" : "setup";
     if (scr !== lastScr) { lastScr = scr; KIT.enter($app); }
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v);
     if (!v) renderSetup();
     else renderGame(v);
   }

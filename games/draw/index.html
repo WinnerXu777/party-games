@@ -1070,8 +1070,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
     $pill.textContent = `第 ${v.turnNo}/${v.totalTurns} 轮 · 传手机`;
     $app.innerHTML = `
       <div class="card-panel stall gate-panel center" style="padding:28px 16px">
-        <div class="gate-lan">${lanternSvg(60, true)}</div>
-        <div class="small muted">私密选词 · Private Word Pick</div>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="small muted">私密选词 · Private Word Pick</div>
         <h2 style="font-size:30px;margin:10px 0">请传给 ${esc(pname(v, seat))}</h2>
         <p class="muted small" style="margin:0 0 20px">本轮由你作画，别让其他人看到题目。<span class="en">Pass the phone to ${esc(pname(v, seat))} to pick a secret word.</span></p>
         <button class="full" id="btnRevealGate">我是 ${esc(pname(v, seat))}，开始选词 <span class="en">I'm ${esc(pname(v, seat))} — Pick Word</span></button>
@@ -1366,7 +1365,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { secret: ["pick"], reveal: ["reveal"], key: v.turnNo, tense: v.turnNo === v.totalTurns });
     if (!v) { renderSetup(); afterRender("setup"); return; }
     if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "pick") {
       renderGate(v, gateFor);

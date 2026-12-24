@@ -654,7 +654,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("holdem", { prefs: [prefs, KIT.P] });
+  PGMusic.join("holdem", { prefs: [prefs, KIT.P], effects: ["win"] });
   function syncPrefs() {
     KIT.P.sound = !!prefs.sound; KIT.P.vibrate = prefs.vibrate !== false;
     document.body.classList.toggle("reduced-motion", !!prefs.reducedMotion);
@@ -666,16 +666,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // back room sounds: card flick, chip clack, soft win ding
   const sfx = {
-    flick: (d) => N(.05, .2, 4200, d || 0, "highpass", 1800),
+    flick: (d) => PGMusic.after(d, "card"),
     card_deal: () => { for (let i = 0; i < 4; i++) sfx.flick(i * .09); },
-    clack: (d) => { T(2600 + Math.random() * 500, .025, "square", .03, d || 0); N(.04, .18, 5000, d || 0, "highpass", 2500); },
-    chip_stack: (d) => { for (let i = 0; i < 3; i++) sfx.clack((d || 0) + i * .05); },
+    clack: (d) => PGMusic.after(d, "chips", 1),
+    chip_stack: (d) => PGMusic.after(d, "chips", 4),
     check_tap: () => { N(.05, .35, 600, 0, "lowpass", 90); N(.05, .3, 600, .11, "lowpass", 90); },
-    all_in_push: () => { for (let i = 0; i < 8; i++) sfx.clack(i * .035); T(196, .3, "triangle", .06, .1); },
-    fold_swish: () => N(.18, .16, 1800, 0, "bandpass", 500),
+    all_in_push: () => PGMusic.sfx.chips(8),
+    fold_swish: () => PGMusic.sfx.card(),
     sweep: () => N(.35, .18, 2600, 0, "bandpass", 700),
     pot_win: () => { T(1046.5, .7, "sine", .07); T(1568, .5, "sine", .035, .01); for (let i = 0; i < 6; i++) sfx.clack(.15 + i * .05); },
-    win_big: () => { [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => T(f, .25, "triangle", .08, i * .1)); }
+    win_big: () => PGMusic.sfx.win()
   };
 
   // chips: stacks of discs in five colours
@@ -951,7 +951,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="panel center pass-full" style="padding:28px 18px">
         <div style="display:inline-flex;gap:6px;margin-bottom:12px;transform:rotate(-4deg)">${renderCard(null, { lg: true })}${renderCard(null, { lg: true })}</div>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:0.12em">Hand #${v.hand} · ${esc(v.round)}</div>
-        <h2 style="font-size:28px;margin:8px 0">Pass to ${esc(pname(v, seat))}</h2>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><h2 style="font-size:28px;margin:8px 0">Pass to ${esc(pname(v, seat))}</h2>
         <p class="muted" style="margin:0 0 20px">Keep your two hole cards hidden from the rest of the table.</p>
         <button class="full" id="btnRevealGate">I'm ${esc(pname(v, seat))} — Take My Turn</button>
       </div>`;
@@ -1280,7 +1280,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function render(events) {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["showdown", "handOver"], key: v.hand, tense: v.phase === "hand" && v.allIn.some(Boolean) });
     let screen;
     if (!v) { screen = "setup"; document.body.classList.remove("has-bar", "raise-open"); renderSetup(); }
     else if (!inGameRoom() && !fixtureMode && gateFor != null && v.phase === "hand") { screen = "gate"; renderGate(v, gateFor); }

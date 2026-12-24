@@ -1124,7 +1124,7 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
         game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options, categories: options.categories.slice() } });
         saveLocal();
         gateLocked = true;
-        render();
+        doAct(0, { type: "next" });                                          // the teams were on the setup screen: straight to the first actor
       } catch (e) { showErr(e.message); }
     };
     const prevBtn = document.getElementById("btnPreview");
@@ -1388,7 +1388,7 @@ body:has(#btnStartShow) .screen-enter, body:has(#btnStart) .screen-enter { anima
   let lastScreen = "";
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, v && { reveal: ["turnResult"], key: v.turnsLeft, tense: v.phase === "acting" && v.turnsLeft <= v.scores.length });
     if (!v) renderSetup(false);
     else renderView(v);
     const key = !v ? "setup" : v.phase + ":" + (v.phase === "acting" ? turnKey(v) : (v.actor + ":" + v.turnsLeft)) + ":" + gateLocked;

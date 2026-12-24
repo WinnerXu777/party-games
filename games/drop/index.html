@@ -502,6 +502,7 @@
   }
 
   function renderView(v) {
+    PGMusic.at(v);
     const pNames = v.names || names;
     const isMyTurn = v.phase === "playing" && (!inRoom() || v.turn === v.me);
     const activeSeat = v.turn;
@@ -523,7 +524,7 @@
             <div class="p-card ${v.phase === "playing" && v.turn === i ? ("active" + i) : ""}">
               <div class="p-head">
                 <span class="disc-dot" style="--dc:var(--p${i})"></span>
-                <span>${esc(pNames[i])}${inRoom() && i === v.me ? " (You)" : ""}</span>
+                <span><pg-face i="${i}"></pg-face>${esc(pNames[i])}${inRoom() && i === v.me ? " (You)" : ""}</span>
               </div>
               <div class="sp-tags">
                 <span class="sp-tag ${v.specials[i].anvil > 0 ? "ready" : ""}">Anvil: ${v.specials[i].anvil}</span>
@@ -590,7 +591,7 @@
   let lastScreen = "";
   function render() {
     let key = "setup";
-    if (!game) renderSetup();
+    if (!game) { PGMusic.at(null); renderSetup(); }
     else { const v = inRoom() ? game.view() : game.view(null); renderView(v); key = v.phase; }
     if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
   }

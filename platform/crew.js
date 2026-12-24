@@ -13,7 +13,7 @@
      const crew = PGCrew.forNames(game.names)
    The players of the game on this page, whichever way it was started. transport.js and room-shell.js fill it in, so a game only reads it:
      PGCrew.at(seat)                       // { name, animal, color }
-     <pg-face i="2" mood="cheer"></pg-face>       // that player's face in the page's own markup, one line of text high (--pgf changes it); it follows PGCrew.at by itself
+     <pg-face i="2" mood="cheer"></pg-face>       // that player's face in the page's own markup, one line of text high (--pgf changes it); it follows PGCrew.at by itself. class="pg-gate": large and centred, for a pass-the-phone screen
 
    Drawing (who: anything with an animal and a color):
      PGCrew.svg(who, { size: 48, mood: "cheer" })               // markup for a page
@@ -196,7 +196,7 @@
 .pgc-face span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.25}.pgc-face[aria-pressed=true] span{font-weight:700}.pgc-face b{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;display:grid;place-items:center;font-size:14px;line-height:1;background:var(--pc);color:var(--pi);box-shadow:0 0 0 2px #fff}
 .pgc-add{border:2px dashed currentColor;opacity:.85}.pgc-add i{display:grid;place-items:center;width:54px;height:54px;font-style:normal;font-size:34px;line-height:1;font-weight:400}.pgc-foot{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px}.pgc-foot p{flex:1;margin:0;font-size:14px;line-height:1.35}.pgc-foot button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px}
 .pgc-guest{border-style:dashed}.pgc-step{display:flex;align-items:center;flex:none}.pgc-step output{min-width:26px;text-align:center;font-weight:700;font-size:18px}.pgc-foot .pgc-step button{width:44px;height:44px;padding:0;border:2px solid var(--a);border-radius:50%;text-decoration:none;font-size:22px;line-height:1}.pgc-foot .pgc-step button:disabled{opacity:.35;cursor:default}
-pg-face{display:inline-block;width:var(--pgf,1.7em);height:var(--pgf,1.7em);vertical-align:-.5em;margin-right:.3em;flex:none;line-height:0}pg-face .pgc-svg{width:100%;height:100%;display:block}
+pg-face{display:inline-block;width:var(--pgf,1.7em);height:var(--pgf,1.7em);vertical-align:-.5em;margin-right:.3em;flex:none;line-height:0}pg-face.pg-gate{display:block;width:76px;height:76px;margin:0 auto 8px}pg-face .pgc-svg{width:100%;height:100%;display:block}
 .pgc button:focus-visible,.pgc-ed :focus-visible{outline:3px solid #2F7DF6;outline-offset:2px}
 .pgc-ed{--tint:#fff;--side:18px;width:min(100%,420px);max-width:none;max-height:none;margin:auto auto 0;padding:74px 0 0;border:0;background:none;color:#2B2033;font:500 16px/1.35 inherit;font-family:inherit;overflow:visible}.pgc-ed::backdrop{background:rgba(24,14,38,.55)}
 .pgc-ed form{position:relative;margin:0;padding:52px var(--side) calc(16px + env(safe-area-inset-bottom));background:var(--tint);border-radius:26px 26px 0 0;max-height:calc(100dvh - 84px);overflow:auto;display:grid;gap:14px}.pgc-peek{position:absolute;left:0;right:0;top:4px;z-index:1;height:120px;display:flex;justify-content:center;pointer-events:none}

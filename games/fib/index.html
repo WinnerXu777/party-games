@@ -649,7 +649,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
 
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
-  PGMusic.join("fib", { prefs: [prefs, KIT.P] });
+  PGMusic.join("fib", { prefs: [prefs, KIT.P], effects: ["win", "applause"] });
 
   let actx = null;
   function tone(freq, dur, type, vol) {
@@ -669,7 +669,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
     punch: () => tone(440, 0.08, "triangle", 0.08),
     scratch: () => { [620, 740, 880].forEach((f, i) => setTimeout(() => tone(f, 0.05, "sawtooth", 0.04), i * 35)); },
     fibPop: () => { [392, 523, 659].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.09), i * 85)); },
-    win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, "triangle", 0.09), i * 95)); },
+    win: () => { PGMusic.sfx.applause(); },
     rub: () => KIT.noise(0.07, 0.07, 3000 + Math.random() * 2500, 0, "bandpass", 1800),
     ding: () => { KIT.tone(880, 0.12, "triangle", 0.07); KIT.tone(1320, 0.18, "triangle", 0.06, 0.08); },
     fibHit: () => { KIT.tone(220, 0.25, "sawtooth", 0.07, 0, 110); KIT.noise(0.12, 0.12, 400, 0, "lowpass"); }
@@ -975,7 +975,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
         <span class="frame" aria-hidden="true"></span>
         <div class="t-serial" style="margin-bottom:12px">ADMIT ONE · ROUND ${v.round} OF ${v.totalRounds}</div>
         <span class="gate-tag">${isWrite ? "Storyteller's Secret Turn" : "Pass the Phone"}</span>
-        <h2>${esc(pNames[gateFor])}</h2>
+        <pg-face class="pg-gate" i="${gateFor}"></pg-face><h2>${esc(pNames[gateFor])}</h2>
         <p>${isWrite
           ? `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> so nobody peeks while they write 2 truths and 1 fib.`
           : `Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly vote on which ticket is the fib.`}</p>
@@ -995,7 +995,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
       $app.innerHTML = `
         <div class="card center" style="padding:26px 16px">
           <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:900">Round ${v.round} of ${v.totalRounds}</div>
-          <h2 style="font-size:26px;margin:8px 0">Waiting for ${esc(pNames[teller])}</h2>
+          <pg-face class="pg-gate" i="${teller}"></pg-face><h2 style="font-size:26px;margin:8px 0">Waiting for ${esc(pNames[teller])}</h2>
           <p class="small muted" style="margin:0">${esc(pNames[teller])} is secretly writing two truths and one fib…</p>
         </div>`;
       return;
@@ -1004,7 +1004,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
 
     $app.innerHTML = `
       <div class="card">
-        <h2>${esc(pNames[teller])}'s Tickets</h2>
+        <h2><pg-face i="${teller}"></pg-face>${esc(pNames[teller])}'s Tickets</h2>
         <p class="small muted" style="margin:0 0 12px">Type 2 true statements and 1 believable fib. We'll shuffle them onto tickets A, B, and C automatically.</p>
 
         <div style="margin-bottom:12px">
@@ -1080,7 +1080,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
     $app.innerHTML = `
       <div class="card center" style="padding:14px 16px">
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:900">Storyteller</div>
-        <h2 style="font-size:28px;margin:2px 0 4px">${esc(pNames[teller])}</h2>
+        <h2 style="font-size:28px;margin:2px 0 4px"><pg-face i="${teller}"></pg-face>${esc(pNames[teller])}</h2>
         <p class="small muted" style="margin:0">Read all 3 tickets aloud and ask ${esc(pNames[teller])} quick follow-up questions!</p>
       </div>
 
@@ -1108,9 +1108,9 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
     const stmts = v.statements || [];
 
     const chips = pNames.map((n, i) => {
-      if (i === teller) return `<span class="chip">★ ${esc(n)}</span>`;
+      if (i === teller) return `<span class="chip">★ <pg-face i="${i}"></pg-face>${esc(n)}</span>`;
       const cls = v.voted && v.voted[i] ? "done" : (i === me ? "cur" : "");
-      return `<span class="chip ${cls}">${esc(n)}${v.voted && v.voted[i] ? " ✓" : ""}</span>`;
+      return `<span class="chip ${cls}"><pg-face i="${i}"></pg-face>${esc(n)}${v.voted && v.voted[i] ? " ✓" : ""}</span>`;
     }).join("");
 
     if (inGameRoom() && (me === teller || (v.voted && v.voted[me]))) {
@@ -1219,7 +1219,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
           ${pNames.map((n, i) => {
             const tot = v.scores ? v.scores[i] : 0, d = deltas[i] || 0;
             return `<div class="p-row">
-              <strong>${i === teller ? "★ " : ""}${esc(n)}</strong>
+              <strong><pg-face i="${i}"></pg-face>${i === teller ? "★ " : ""}${esc(n)}</strong>
               <span class="pts-badge">+<span data-cu="${d}">${d}</span> pts (Total <span data-from="${tot - d}" data-cu="${tot}">${tot}</span>)</span>
             </div>`;
           }).join("")}
@@ -1321,7 +1321,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
 
     if (first) {
       $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
-      sfx.win(); KIT.buzz([30, 40, 60]);
+      PGMusic.sfx.win(); KIT.buzz([30, 40, 60]);
       setTimeout(() => { const g = $app.querySelector(".golden"); if (g) { const r = g.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4C430", "#FFE68F", "#FFF1A8", "#C9971A"], { count: 110 }); } }, 200);
     }
     const pa = document.getElementById("btnPlayAgain");
@@ -1337,7 +1337,7 @@ body.reduced-motion .foil-sheen, body.reduced-motion .golden::after { display: n
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView();
+    const v = getActiveView(); PGMusic.at(v, { secret: ["write", "vote"], reveal: ["reveal"] });
     if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && (v.phase === "write" || v.phase === "vote")) {
