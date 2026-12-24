@@ -498,6 +498,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
 <script>
@@ -546,6 +547,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // Draft ship placement state (for placing phase)
   let draftShips = []; // array of { id, len, x, y, dir }
+  let chartCleared = false;   // the ships start placed, to move as wanted; only Clear leaves the chart empty
   let selectedShipId = 0;
   let placeDir = "h";
 
@@ -651,7 +653,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       if (!res.ok) throw new Error("Could not load fixture " + key + ".json");
       fixtureData = await res.json();
       if (key === "placing") {
-        draftShips = [];
+        draftShips = []; chartCleared = false;
         selectedShipId = 0;
         gateFor = 0;
       } else if (key === "battle") {
@@ -715,7 +717,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         if (nextP !== activePlayer) {
           activePlayer = nextP;
           gateFor = nextP;
-          draftShips = [];
+          draftShips = []; chartCleared = false;
           selectedShipId = 0;
         }
       } else if (next && next.phase === "battle") {
@@ -799,7 +801,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         saveLocal();
         activePlayer = 0;
         gateFor = 0;
-        draftShips = [];
+        draftShips = []; chartCleared = false;
         selectedShipId = 0;
         sfx.ping();
         render();
@@ -994,6 +996,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderPlacing() {
+    if (!draftShips.length && !chartCleared) autoPlaceDraft();
     $pill.textContent = "DEPLOY FLEET";
     const allPlaced = draftShips.length === FLEET_SPEC.length;
     const occ = new Map();
@@ -1022,9 +1025,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <button type="button" class="ghost" id="btnClear">Clear</button>
         </div>
         ${board}
-        <button class="full ${allPlaced ? "" : "ghost"}" id="btnLockFleet" ${allPlaced ? "" : "disabled"}>
+        <div class="pg-act"><button class="full ${allPlaced ? "" : "ghost"}" id="btnLockFleet" ${allPlaced ? "" : "disabled"}>
           ${allPlaced ? "Lock Fleet & Ready" : `Place All 5 Vessels (${draftShips.length}/5)`}
-        </button>
+        </button></div>
       </div>`;
 
     $app.querySelectorAll("[data-sid]").forEach(b => {
@@ -1032,7 +1035,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
     document.getElementById("btnRot").onclick = () => { placeDir = placeDir === "h" ? "v" : "h"; render(); };
     document.getElementById("btnAuto").onclick = () => { autoPlaceDraft(); render(); };
-    document.getElementById("btnClear").onclick = () => { draftShips = []; selectedShipId = 0; render(); };
+    document.getElementById("btnClear").onclick = () => { chartCleared = true; draftShips = []; selectedShipId = 0; render(); };
     wirePlacement();
     document.getElementById("btnLockFleet").onclick = () => {
       const payload = draftShips.map(({ len, x, y, dir }) => ({ len, x, y, dir }));
@@ -1081,14 +1084,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     $app.innerHTML = `
       ${isOver ? `
-        <div class="bp-card center">
-          ${compassSvg()}
-          <h2 style="font-size:clamp(22px,6.5vw,32px);color:var(--ok);margin:8px 0 4px">
-            ${v.winner != null ? esc(pname(v.winner)) + " Wins!" : "Operation Complete"}
-          </h2>
-          <p class="small dim" style="margin:0 0 14px">All enemy vessels neutralized.</p>
-          <button class="full" id="btnPlayAgain">New Naval Engagement</button>
-        </div>` : ""}
+        <div id="end"></div>` : ""}
 
       ${last ? `
         <div class="readout ${last.result}">
@@ -1117,25 +1113,20 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
     if (isOver && celebrate) { celebrate = false; setTimeout(() => KIT.burst(innerWidth / 2, innerHeight * .3, ["#D8E8FF", "#5EEAD4", "#E5484D", "#FFFFFF"], { count: 90 }), 300); }
 
-    const again = document.getElementById("btnPlayAgain");
-    if (again) again.onclick = () => {
-      if (game) {
-        game.restart();
-        saveLocal();
-        activePlayer = 0;
-        gateFor = 0;
-        draftShips = [];
-        selectedShipId = 0;
-        render();
-      } else {
-        fixtureMode = false;
-        fixtureData = null;
-        render();
-      }
-    };
+    if (isOver) PGFinish.show(document.getElementById("end"), { game: fixtureMode ? null : game, score: i => i === v.winner ? "fleet afloat" : "fleet sunk",
+      setup: () => { saveLocal(); game = null; fixtureMode = false; render(); },
+      again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); activePlayer = 0; gateFor = 0; draftShips = []; chartCleared = false; selectedShipId = 0; render(); } } });
   }
 
   function renderView(v) {
+    if (game && game.watching && v.phase !== "over") {
+      const last = v.lastShot, placing = v.phase === "placing";
+      $pill.textContent = "WATCHING";
+      $app.innerHTML = `<div class="bp-card center" style="padding:28px 16px">${compassSvg()}<h2 style="margin:10px 0 6px">${placing ? "The admirals are placing their fleets" : esc(pname(v.turn)) + " is taking aim"}</h2>
+        <p class="dim" style="margin:0">${esc(pname(0))} against ${esc(pname(1))}. Ships stay hidden until the end.</p>
+        ${last ? `<p style="margin:12px 0 0">Last shot: ${esc(pname(last.by))} at ${coordLabel(last.x, last.y)}, <strong>${esc(String(last.result))}</strong>.</p>` : ""}</div>`;
+      return;
+    }
     if (game && game.isRoom) {                          // own phone: no pass-the-phone gates, the seat is fixed
       gateFor = null; activePlayer = game.me;
       if (v.phase === "placing" && v.placementLegal) {
@@ -1206,7 +1197,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     fixtureMode = false;
     fixtureData = null;
     gateFor = null;
-    draftShips = [];
+    draftShips = []; chartCleared = false;
     closeSheet("settingsSheet");
     render();
   };
@@ -1232,7 +1223,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   // room play (friends and computers on their own phones)
-  const inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); draftShips = []; g.onError = showErr; g.subscribe(ev => {
+  const inRoom = roomMode && hasEngine() && window.RoomShell && RoomShell.boot(GAME_ID, g => { game = g; names = g.names.slice(); draftShips = []; chartCleared = false; g.onError = showErr; g.subscribe(ev => {
     const shot = (ev || []).find(e => e.type === "shot" && e.by === g.me);
     if (shot && document.getElementById("enemyCells")) {
       busy = true;

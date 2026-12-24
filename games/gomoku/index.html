@@ -140,6 +140,7 @@
       <div class="actions" id="acts"></div>
       <div class="err" id="errBox" role="alert"></div>
     </div>
+    <div id="end" style="order:3"></div>
     <div class="boardwrap"><svg id="board" tabindex="0" role="application" aria-label="Gomoku board. Use the arrow keys to move, Enter to place a stone."></svg></div>
   </section>
 </main>
@@ -150,6 +151,7 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -268,9 +270,13 @@
     if (v.phase === "over") {
       stEl.classList.add("win");
       stEl.innerHTML = v.winner === "draw" ? esc(T("A draw. The board is full.")) : `<span class="dot ${v.winner === v.blackSeat ? "b" : "w"}"></span>${esc(T("{name} wins!", { name: v.names[v.winner] }))}`;
-      if (mode === "pass") { acts.innerHTML = `<button type="button" class="btn" id="btnAgain">${esc(T("Play again"))}</button>`; $("btnAgain").onclick = () => { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} st = null; $("scrPlay").hidden = true; $("scrSetup").hidden = false; KIT.enter($("scrSetup")); }; }
+      const toSetup = () => { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} PGFinish.hide(); $("end").innerHTML = ""; st = null; $("scrPlay").hidden = true; $("scrSetup").hidden = false; KIT.enter($("scrSetup")); };
+      PGFinish.show($("end"), { game: mode === "room" ? room : null, ranking: st ? E.ranking(st) : null, awards: st && E.awards ? E.awards(st) : null, quiet: true,
+        score: i => (v.winner === "draw" ? "" : colour(i)), setup: toSetup,
+        again: () => { $("end").innerHTML = ""; st = E.newGame({ players: 2, names: st.names, options: { size, swap } }, Math.random); pick = null; save(); draw(); } });
       return;
     }
+    $("end").innerHTML = "";
     const mine = canMove(v), who = v.turn;
     stEl.innerHTML = `<span class="dot ${who === v.blackSeat ? "b" : "w"}"></span>${esc(mode === "room" && mine ? T("Your turn") : T("{name}'s turn", { name: v.names[who] }))}<small>${esc(colour(who))}</small>`;
     if (mine) {

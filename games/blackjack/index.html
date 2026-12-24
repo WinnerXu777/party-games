@@ -663,6 +663,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -1264,9 +1265,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     $app.innerHTML = tableHtml(v, { payout: true }) + `
       <div class="panel center">
-        ${canContinue
-          ? `<button class="full" id="btnNext">${nextLabel}</button>`
-          : `<p class="muted" style="margin:4px 0">Waiting for <strong><pg-face i="${leadSeat}"></pg-face>${esc(pname(v, leadSeat))}</strong> to start the next round…</p>`}
+        <div class="pg-act"><button class="full" id="btnNext" data-pg-next>${nextLabel}</button></div>
       </div>`;
 
     const nx = document.getElementById("btnNext");
@@ -1274,45 +1273,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     animateTable(v, events, prev);
   }
 
-  function renderOver(v, events) {
+  function renderOver(v) {
     $pill.textContent = "Final Standings";
     document.body.classList.remove("has-bar");
-    const order = v.chips.map((c, i) => ({ i, c, name: pname(v, i) })).sort((a, b) => b.c - a.c);
-    const startChips = (v.options && v.options.startingChips) || 500;
-    const solo = order.length === 1;
-    const delta = order[0].c - startChips;
-    const fresh = !!(events && events.some(e => e.type === "gameOver"));
-
-    $app.innerHTML = `
-      <div class="panel center" style="padding:24px 16px">
-        <div class="champ ${fresh ? "fresh" : ""}">${chipStack(order[0].c, 3)}</div>
-        <div class="zone-label">Table Complete · ${v.round} Rounds</div>
-        <h1 style="font-size:32px;color:var(--gold);margin:6px 0">
-          ${solo ? (delta >= 0 ? "+" + delta + " Chips Won" : delta + " Chips") : (esc(pname(v, v.winner)) + " Wins!")}
-        </h1>
-        <p class="muted small" style="margin:0 0 18px">Play chips only — no real money.</p>
-        <div style="text-align:left;margin-bottom:18px">
-          ${order.map((row, idx) => `
-            <div class="stand-row ${idx === 0 ? "top" : ""}">
-              <span><strong>#${idx + 1} ${esc(row.name)}</strong></span>
-              <span style="color:var(--gold);font-weight:800"><span ${idx === 0 ? 'id="winChips"' : ""}>${row.c}</span> chips</span>
-            </div>`).join("")}
-        </div>
-        ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Again</button>`}
-      </div>`;
-
-    const pa = document.getElementById("btnPlayAgain");
-    if (pa) pa.onclick = () => { clearSave(); game = null; fixtureMode = false; render(); };
-    if (fresh) {
-      const wc = document.getElementById("winChips");
-      if (wc) KIT.countUp(wc, 0, order[0].c, RM() ? 1 : 900);
-      setTimeout(() => {
-        const h = $app.querySelector("h1"); if (!h) return;
-        const r = h.getBoundingClientRect();
-        KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#E3B341", "#7A1F2B", "#FBF3DC", "#1E7B5D"], { count: 120 });
-      }, 250);
-      KIT.buzz([30, 50, 30, 50, 100]);
-    }
+    let end = document.getElementById("end"); if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+    PGFinish.show(end, { game: fixtureMode ? null : game, score: i => v.chips[i] + " chips",
+      together: v.chips.length === 1 ? { won: v.chips[0] > ((v.options && v.options.startingChips) || 500), line: v.chips[0] + " chips after " + v.round + " rounds" } : undefined,
+      details: `<p>${v.round} rounds played. Play chips only, no real money.</p>`,
+      setup: () => { clearSave(); game = null; fixtureMode = false; render(); },
+      again: () => { $app.innerHTML = ""; game.restart(); saveLocal(); render(); } });
   }
 
   function render(events, prev) {

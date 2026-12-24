@@ -390,6 +390,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -853,6 +854,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   function renderView(v) {
+    if (game && game.watching && v.phase !== "over" && v.phase !== "result") {
+      const head = v.phase === "seed" ? "Everybody is laying a first coaster" : v.phase === "flip" ? esc(pname(v.turn)) + " is turning coasters over" : esc(pname(v.turn)) + " is thinking";
+      $app.innerHTML = `<div class="card center"><p class="eyebrow">You are watching</p><h2>${head}</h2>${v.highestBid ? `<p class="muted">Highest bid: ${v.highestBid} by ${esc(pname(v.highestBidder))}</p>` : ""}</div>${parlour(v, false, "The table")}`;
+      return;
+    }
     const room = inGameRoom();
     const mine = room && typeof v.me === "number" ? v.me : null;
     if (!room && gateFor != null && (v.phase === "seed" || v.phase === "place")) {
@@ -983,7 +989,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="tally">${out.succeeded
             ? `<span class="pts">${Array.from({ length: target }, (_, k) => `<i class="${pts > k ? "on" : ""}"></i>`).join("")}</span><span>${pts} of ${target} points</span>`
             : `<span>${left ? `${left} coaster${left === 1 ? "" : "s"} left` : "Out of coasters"}</span>`}</div>
-          ${waitOther ? `<p class="small muted">Waiting for ${esc(pname(ch))} to start the next round.</p>` : `<button class="full gold" id="btnNext">Next round</button>`}
+          <div class="pg-act"><button class="full gold" id="btnNext" data-pg-next>Next round</button></div>
         </div>
         ${parlour(v, false, "Revealed")}`;
       const nxt = document.getElementById("btnNext");
@@ -992,36 +998,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
 
     if (v.phase === "over") {
-      const w = v.winner != null ? v.winner : (v.outcome ? v.outcome.challenger : 0);
-      const target = (v.options && v.options.targetWins) || options.targetWins || 2;
-      const order = v.stacks.map((_, i) => i).sort((a, b) => (i => i === w ? -1 : 0)(a) - (i => i === w ? -1 : 0)(b) || (v.points[b] - v.points[a]) || (v.coastersLeft[b] - v.coastersLeft[a]) || a - b);
-      $app.innerHTML = `
-        <div class="card center reveal ok">
-          <svg class="wreath" viewBox="0 0 150 110" aria-hidden="true">${(() => {
-            let lv = "";
-            for (let k = 0; k < 8; k++) { const a = (100 + k * 19) * Math.PI / 180, x = 75 + Math.cos(a) * 46, y = 54 + Math.sin(a) * 46, rot = (100 + k * 19) + 90;
-              lv += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8.5" ry="3.8" transform="rotate(${rot - 28} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
-            return `<g fill="#3F7D5A">${lv}<g transform="translate(150 0) scale(-1 1)">${lv}</g></g>`;
-          })()}
-            <path d="M62 101c5-3 9-3 13 0 4-3 8-3 13 0" stroke="#DFB56A" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <circle cx="40" cy="20" r="3.6" fill="#E05263"/><circle cx="110" cy="20" r="3.6" fill="#E05263"/>
-            <foreignObject x="37" y="16" width="76" height="76"><div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:76px">${coin("rose")}</div></foreignObject>
-          </svg>
-          <p class="eyebrow" style="margin-top:6px">The parlor bows to</p>
-          <h2 class="over-title"><pg-face i="${w}"></pg-face>${esc(pname(w))}</h2>
-          <ol class="standings">${order.map(i => `<li>
-            <span class="nm"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
-            ${v.eliminated && v.eliminated[i] ? `<span class="out">wilted</span>` : ""}
-            <span class="pts">${Array.from({ length: target }, (_, k) => `<i class="${v.points[i] > k ? "on" : ""}"></i>`).join("")}</span>
-            <span class="pips">${Array.from({ length: 4 }, (_, k) => `<i class="${k < (v.coastersLeft[i] || 0) ? "" : "gone"}"></i>`).join("")}</span></li>`).join("")}</ol>
-          ${room ? "" : `<button class="full gold" id="btnAgain">Play again</button>`}
-        </div>
-        ${parlour(v, false, "Final table")}`;
-      const again = document.getElementById("btnAgain");
-      if (again) again.onclick = () => {
-        if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
-        clearSave(); game = null; render();
-      };
+      $app.innerHTML = `<div id="end"></div>`;
+      PGFinish.show($app.firstChild, { game: fixtureMode ? null : game, score: i => v.points[i] + (v.points[i] === 1 ? " win" : " wins"),
+        setup: () => { clearSave(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); gateFor = 0; render(); } } });
     }
   }
 

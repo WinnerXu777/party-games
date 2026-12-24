@@ -449,6 +449,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
 <script>
@@ -877,12 +878,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       ` : ""}
 
       ${isOver ? `
-        <div class="card center" style="border-color:var(--gold)">
-          <div class="small soft disp">Unbroken Chain</div>
-          <h2 style="font-size:28px;color:var(--text);margin:4px 0 8px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
-          <p class="small soft" style="margin:0 0 12px">Bridge forged in ${v.moveCount || 0} moves.</p>
-          <button type="button" class="full" id="btnRematch">Play Again</button>
-        </div>
+        <div id="end"></div>
       ` : ""}
 
       <div class="board-shell">
@@ -918,11 +914,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const sw = document.getElementById("btnSwap");
     if (sw) sw.onclick = () => doAct({ type: "swap" });
 
-    const rm = document.getElementById("btnRematch");
-    if (rm) rm.onclick = () => {
-      if (game) { game.restart(); if (!game.isRoom) saveLocal(); render(); }
-      else loadFixture("opening");
-    };
+    if (isOver) PGFinish.show(document.getElementById("end"), { game: fixtureMode ? null : game, score: i => i === v.winner ? "connected" : "",
+      setup: () => { saveLocal(); game = null; fixtureMode = false; render(); },
+      again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); render(); } else loadFixture("opening"); } });
   }
 
   let lastScreen = "";

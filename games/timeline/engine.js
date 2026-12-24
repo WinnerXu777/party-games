@@ -95,9 +95,38 @@ function botDecide(v, level, mem, rng) {
   return { type: "place", slot };
 }
 
+/* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+   The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+function counted(s0, p, a, rng) {
+  const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+  const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+  const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+  tally(s0, r.state, p, a, r.events || [], stats, add, most);
+  return { state: Object.assign({}, r.state, { stats }), events: r.events };
+}
+function prizes(s) {
+  const st = s.stats || [], out = [];
+  return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+}
+function tally(s0, s, p, a, ev, st, add, most) {
+  ev.forEach(e => {
+    if (e.type !== "cardPlaced") return;
+    if (e.correct) { add(p, "run"); most(p, "best", st[p].run); if (s0.timeline.length >= 6) add(p, "hard"); }
+    else { st[p].run = 0; most(p, "off", Math.abs(e.chosenSlot - e.correctSlot)); }
+  });
+}
+function awards(s) {
+  const z = prizes(s);
+  z.top("best", 3, "On a roll", "Placed {n} in a row");
+  z.top("hard", 2, "Sharp historian", "Fitted {n} into a crowded timeline");
+  z.top("off", 4, "Time traveller", "Missed by {n} places");
+  return z.out;
+}
+const autoNext = s => (s.phase === "result" ? { key: "card" + s.round, seat: s.turn, action: { type: "next" }, after: 3200 } : null);
+
 const GameEngine = {
   id: "timeline", minPlayers: 2, maxPlayers: 8,
-  newGame, view, actions, act, isOver: s => s.phase === "over",
+  newGame, view, actions, act: counted, awards, autoNext, isOver: s => s.phase === "over",
   ranking: s => {                                          // score, then lives (the engine's own tie-break); only a full tie shares a place
     const val = s.scores.map((x, i) => x * 1000 + s.lives[i]), out = [];
     val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });

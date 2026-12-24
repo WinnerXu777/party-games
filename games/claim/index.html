@@ -283,6 +283,7 @@
 <script src="./engine.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
@@ -548,21 +549,10 @@
         if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
         else rk.push([s]);
       }
-      const card = $("overCard");
       const top = rk[0];
-      const title = top.length > 1 ? "A shared claim" : escapeHtml(v.names[top[0]]) + " wins the survey";
-      card.innerHTML = `<svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#B33D26"/><circle cx="32" cy="32" r="28" fill="none" stroke="#7A2616" stroke-width="3" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="19" fill="none" stroke="#FFFBF0" stroke-width="1.5"/><path d="M26 44V20" stroke="#FFFBF0" stroke-width="2.4" stroke-linecap="round"/><path d="M27 21h13l-3.5 5 3.5 5H27z" fill="${COLORS[top[0] % COLORS.length]}" stroke="#FFFBF0" stroke-width="1.2"/></svg><p class="over-title">${title}</p>`;
-      rk.forEach((group, idx) => {
-        group.forEach(seat => {
-          const row = document.createElement("div");
-          row.className = "rank-row" + (idx === 0 ? " first" : "");
-          row.innerHTML = `<span class="rank-place">${["1st", "2nd", "3rd", "4th", "5th", "6th"][idx]}</span>
-            ${flagSvg(COLORS[seat % COLORS.length], "mini-flag")}
-            <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
-            <span class="rank-pts">${v.scores[seat]} points</span>`;
-          card.appendChild(row);
-        });
-      });
+      $("btnAgain").style.display = "none";
+      PGFinish.show($("overCard"), { game: mode === "room" ? room.g : null, ranking: rk, awards: state && E.awards ? E.awards(state) : null, score: i => v.scores[i] + " points",
+        setup: () => $("btnAgain").click(), again: () => { $("btnAgain").click(); $("btnStart").click(); } });
       renderBoard($("overBoard"), v, false, () => {}, { winners: top });
       $("btnAgain").style.display = mode === "room" ? "none" : "block";
       return;
@@ -761,7 +751,7 @@
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     inRoom = !!window.RoomShell.boot("claim", function (g) {
       mode = "room";
-      room = { act: function (a) { return g.act(g.me, a); } };
+      room = { g: g, act: function (a) { return g.act(g.me, a); } };
       g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       const onClaim = (r, c) => { if (!busy) room.act({ type: "claim", r, c }); };
       let queue = Promise.resolve();

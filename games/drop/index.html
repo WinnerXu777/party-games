@@ -274,6 +274,7 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -504,7 +505,8 @@
   function renderView(v) {
     PGMusic.at(v);
     const pNames = v.names || names;
-    const isMyTurn = v.phase === "playing" && (!inRoom() || v.turn === v.me);
+    const watching = !!(game && game.watching);
+    const isMyTurn = v.phase === "playing" && !watching && (!inRoom() || v.turn === v.me);
     const activeSeat = v.turn;
     const mySp = v.specials[activeSeat] || { anvil: 0, shift: 0 };
     if (selectedKind === "anvil" && mySp.anvil <= 0) selectedKind = "normal";
@@ -524,7 +526,7 @@
             <div class="p-card ${v.phase === "playing" && v.turn === i ? ("active" + i) : ""}">
               <div class="p-head">
                 <span class="disc-dot" style="--dc:var(--p${i})"></span>
-                <span><pg-face i="${i}"></pg-face>${esc(pNames[i])}${inRoom() && i === v.me ? " (You)" : ""}</span>
+                <span><pg-face i="${i}"></pg-face>${esc(pNames[i])}${inRoom() && !watching && i === v.me ? " (You)" : ""}</span>
               </div>
               <div class="sp-tags">
                 <span class="sp-tag ${v.specials[i].anvil > 0 ? "ready" : ""}">Anvil: ${v.specials[i].anvil}</span>
@@ -563,8 +565,7 @@
         </div>
         <p class="small muted" style="text-align:center;margin:8px 0 0">${isMyTurn ? "Tap anywhere in a column to drop." : ""}</p>
 
-        ${v.phase === "over" && !inRoom() ? `
-          <button class="btn-primary full" id="btnAgain" style="margin-top:12px">Rematch</button>` : ""}
+        ${v.phase === "over" ? `<div id="end"></div>` : ""}
       </div>
     `;
 
@@ -574,8 +575,9 @@
     $app.querySelectorAll("[data-col]:not(:disabled)").forEach(b => {
       b.onclick = () => doDrop(+b.dataset.col);
     });
-    const again = document.getElementById("btnAgain");
-    if (again) again.onclick = () => { game.restart(); selectedKind = "normal"; saveLocal(); render(); };
+    if (v.phase === "over") PGFinish.show(document.getElementById("end"), { game, score: i => v.draw ? "draw" : i === v.winner ? "four in a row" : "",
+      setup: () => { saveLocal(); game = null; render(); },
+      again: () => { $app.innerHTML = ""; game.restart(); selectedKind = "normal"; saveLocal(); render(); } });
     // the win line: a glowing stroke through the centres of the four discs
     const wl = $app.querySelector(".winline");
     if (wl && v.winLine && v.winLine.length) {

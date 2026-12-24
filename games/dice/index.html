@@ -598,6 +598,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -905,6 +906,10 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
 
   let revealPlayed = "", revealRun = 0;
   function renderView(v) {
+    if (game && game.watching && (v.phase === "rolling" || v.phase === "bidding")) {
+      $app.innerHTML = `<div class="screen-play">${renderPlayersStrip(v)}<div class="felt-card table center">${v.bid ? bidTile(v, "Bid on the table") : cupSvg(110)}<h2>${v.phase === "rolling" ? "Everybody is peeking under their cup" : esc(names[v.turn] || "Player " + (v.turn + 1)) + " to bid or call"}</h2><p class="small muted">You are watching. The dice stay hidden until somebody calls.</p></div></div>`;
+      return;
+    }
     const pname = i => names[i] || ("Player " + (i + 1));
     const room = !!(game && game.isRoom);                 // own phone: no pass-the-phone gates, and only act on your own turn
     if (room) gateFor = null;
@@ -973,7 +978,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
             </div>
             <p class="why ${ok ? "" : "bad"}" id="why">${ok ? (v.bid ? "Beats " + v.bid.qty + " × " + v.bid.face + "s" : "Any bid opens the round") : esc(whyNot(v, bidQty, bidFace))}</p>
           </div>
-          <div class="action-pair">
+          <div class="pg-act">
             <button id="btnBid" aria-disabled="${!ok}">Bid ${bidQty} × ${bidFace}s</button>
             <button class="liar" id="btnLiar" ${!v.bid ? "disabled" : ""}>Call Liar!</button>
           </div>
@@ -1024,30 +1029,18 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
           <div class="stamp ${rev.bidTrue ? "true" : "liar"}" id="stamp" ${play ? "hidden" : ""} role="status">${rev.bidTrue ? "TRUE" : "LIAR!"}</div>
           <p class="verdict" id="verdict">${play ? "" : verdictText(v, rev)}</p>
         </div>
-        <button class="full" id="btnNext">Next Round</button></div>`;
+        <div class="pg-act"><button class="full" id="btnNext" data-pg-next ${play ? "disabled" : ""}>Next Round</button></div></div>`;
       document.getElementById("btnNext").onclick = () => { revealPlayed = key; revealRun++; doAct(0, { type: "next" }); };
       if (play) runReveal(v, rev, key, hit, lostIdx);
       return;
     }
 
     if (v.phase === "over") {
-      const w = v.winner, rev = v.reveal;
-      const sparks = Array.from({ length: 12 }, (_, i) => `<span class="spark" style="left:${8 + (i * 37) % 84}%;top:${(i * 23) % 60}%;--d:${(i * .27).toFixed(2)}s"></span>`).join("");
-      $app.innerHTML = `<div class="screen-play screen-enter">
-        <div class="felt-card table center">
-          <span class="pill">Last cup standing</span>
-          <div class="podium"><span class="glow"></span>${RM() ? "" : sparks}
-            <span class="cup-big">${cupSvg(150)}</span>
-            <div class="pedestal"><span class="plate"><pg-face i="${w}"></pg-face>${esc(pname(w))}</span></div>
-          </div>
-          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:16px 0 4px"><pg-face i="${w}" mood="cheer"></pg-face>${esc(pname(w))} wins the table!</h2>
-          ${rev && v.bid ? `<p class="muted small" style="margin:0">Last call: ${v.bid.qty} × ${v.bid.face}s, the table held ${rev.counted}.</p>` : ""}
-        </div>
-        ${renderPlayersStrip(v)}
-        <button class="full" id="btnNext">Play Again</button></div>`;
-      if (!document.body.dataset.cheered || document.body.dataset.cheered !== String(revealRun)) { document.body.dataset.cheered = String(revealRun); sfx.win(); KIT.buzz([20, 40, 20, 40, 60]);
-        if (!RM()) setTimeout(() => { const c = $app.querySelector(".cup-big"); if (!c) return; const r = c.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 20, ["#F4D58D", "#FFF4DF", "#C9A050", "#FF9F6B"], { count: 90 }); }, 500); }
-      document.getElementById("btnNext").onclick = () => { if (game) { game.restart(); if (!game.isRoom) { saveLocal(); gateFor = 0; render(); } } else if (fixtureMode) loadFixture("rolling"); };
+      let end = document.getElementById("end"); if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+      const w = v.winner;
+      PGFinish.show(end, { game: fixtureMode ? null : game, score: i => i === w ? v.diceCounts[i] + " dice left" : "",
+        setup: () => { clearSave(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); gateFor = 0; render(); } } });
     }
   }
   function verdictText(v, rev) {
@@ -1062,7 +1055,8 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     const seats = [...$app.querySelectorAll(".seat")];
     for (const st of seats) { if (!alive()) return; st.classList.add("up"); sfx.lift(); await wait(120); }
     await wait(380);
-    let n = 0; const cnt = document.getElementById("countN"), box = document.getElementById("counter"); $app.querySelector(".rev-stage").classList.add("counting");
+    if (!alive()) return;
+    let n = 0; const cnt = document.getElementById("countN"), box = document.getElementById("counter"), stage = $app.querySelector(".rev-stage"); if (!cnt || !box || !stage) return; stage.classList.add("counting");
     for (const st of seats) for (const d of st.querySelectorAll(".die-svg[data-hit='1']")) {
       if (!alive()) return; d.classList.add("lit"); n++; cnt.textContent = n; box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump"); sfx.count(n); KIT.buzz(6); await wait(170);
     }
@@ -1072,6 +1066,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     await wait(700); if (!alive()) return;
     const ls = seats[rev.loser]; if (ls) { ls.classList.add("loser"); const hand = rev.dice[rev.loser] || [], d = ls.querySelector(`.die-svg[data-k='${lostIdx(hand)}']`); if (d) { d.classList.add("lost"); sfx.lost(); KIT.buzz(20); } ls.querySelector(".note").textContent = "loses a die"; }
     document.getElementById("verdict").innerHTML = verdictText(v, rev);
+    const nx = document.getElementById("btnNext"); if (nx) nx.disabled = false;
     revealPlayed = key;
   }
 

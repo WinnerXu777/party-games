@@ -512,6 +512,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="./look.js"></script>
 <script>
@@ -770,14 +771,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
 
       ${isOver ? `
-        <div class="card center" style="border-color:var(--accent)">
-          <div class="small soft disp">Blueprint Approved</div>
-          <h2 style="font-size:30px;color:var(--accent);margin:4px 0 8px">
-            ${v.winner === "draw" ? "Stalemate Draw!" : esc(pname(v.winner)) + " Wins!"}
-          </h2>
-          <p class="small soft" style="margin:0 0 12px">Final sector tally: ${esc(pname(0))} ${xCount} — ${oCount} ${esc(pname(1))}</p>
-          <button type="button" class="accent-btn full" id="btnRematch">Play Again</button>
-        </div>
+        <div id="end"></div>
       ` : `
         <div class="turn-note">
           <span><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}'s Turn (${v.turn === 0 ? "X" : "O"})</span>
@@ -828,11 +822,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     $app.querySelectorAll(".cell-btn[data-b]").forEach(btn => {
       btn.onclick = () => doPlay(+btn.dataset.b, +btn.dataset.c);
     });
-    const rm = document.getElementById("btnRematch");
-    if (rm) rm.onclick = () => {
-      if (game) { game.restart(); saveLocal(); render(); }
-      else loadFixture("playing");
-    };
+    if (isOver) PGFinish.show(document.getElementById("end"), { game: fixtureMode ? null : game, score: i => (v.macroBoard || []).filter(x => x === i).length + " sectors",
+      setup: () => { saveLocal(); game = null; fixtureMode = false; render(); },
+      again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); render(); } else loadFixture("playing"); } });
   }
 
   /* after a move: an ink arrow from the cell to the sector it sends the rival to; at the end, a ruler line through the winning sectors */

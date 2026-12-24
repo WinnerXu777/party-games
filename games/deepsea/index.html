@@ -292,6 +292,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.who-tag { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 11px/1.1 system-ui, sans-serif; font-style: normal; color: #fff; background: rgba(5,19,28,.85); border-radius: 6px; padding: 1px 5px; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -356,6 +357,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -569,7 +571,9 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
       const pos = holdPos[i] != null ? holdPos[i] : (d.safe ? 0 : d.pos);
       if (pos === 0 && holdPos[i] == null) return "";
       const p = tilePos(pos);
-      return `<div class="token ${i === v.turn ? "me" : ""} ${d.returning ? "up" : ""}" data-diver="${i}" style="left:${p.x}%;top:${p.y}px" aria-label="${esc(names[i] || "")} at depth ${pos}">${diverSvg(i, 30)}<span class="sacks">${SACK.repeat(Math.min(6, d.carryingCount || 0))}</span></div>`;
+      const here = (v.divers || []).map((o, j) => ({ j, at: holdPos[j] != null ? holdPos[j] : (o.safe ? 0 : o.pos) })).filter(o => o.at === pos).map(o => o.j), k = here.indexOf(i);
+      const shared = here.length > 1 ? `<em class="who-tag" style="top:${-14 - (k % 2) * 13}px">${esc(names[i] || "")}</em>` : "";          // two on one spot: side by side, with names
+      return `<div class="token ${i === v.turn ? "me" : ""} ${d.returning ? "up" : ""}" data-diver="${i}" style="left:${p.x}%;top:${p.y}px;margin-left:${shared ? (k - (here.length - 1) / 2) * 24 : 0}px" aria-label="${esc(names[i] || "")} at depth ${pos}">${diverSvg(i, 30)}<span class="sacks">${SACK.repeat(Math.min(6, d.carryingCount || 0))}</span>${shared}</div>`;
     }).join("");
     const onSub = (v.divers || []).map((d, i) => ((d.safe || d.pos === 0) && holdPos[i] == null) ? `<span class="crew" title="${esc(names[i] || "")}">${diverSvg(i, 20)}</span>` : "").join("");
     const depthShade = i => { const t = Math.min(1, (tilePos(i).y) / H); return `filter:brightness(${1 - t * .38})`; };
@@ -593,8 +597,15 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     $pill.textContent = `Dive ${v.dive || 1}/${v.totalDives || 3}`;
     anim = anim || {};
 
-    if (v.phase === "diveEnd" || v.phase === "over") {
-      const isOver = v.phase === "over";
+    if (v.phase === "over") {
+      let end = document.getElementById("end"); if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+      PGFinish.show(end, { game: fixtureMode ? null : game, title: "Expedition complete", score: i => ((v.divers[i] || {}).banked || 0) + " pts",
+        setup: () => { clearSave(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); render(); } } });
+      return;
+    }
+    if (v.phase === "diveEnd") {
+      const isOver = false;
       const canAdvance = !inGameRoom() || game.me === 0;
       const sum = v.lastSummary || { reason: "", safeDivers: [], drownedDivers: [], gained: [] };
       const ranked = (v.divers || []).map((d, i) => ({ i, banked: d.banked || 0, gained: (sum.gained && sum.gained[i]) || 0, safe: (sum.safeDivers || []).includes(i) || (!(sum.drownedDivers || []).includes(i) && d.safe) })).sort((a, b) => b.banked - a.banked);
@@ -611,9 +622,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
             </div>`).join("")}
           ${isOver
             ? (inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:12px">Launch New Expedition</button>`)
-            : (canAdvance
-                ? `<button class="full" id="btnNextDive" style="margin-top:12px">Begin Dive ${(v.dive || 1) + 1}</button>`
-                : `<p class="small muted" style="margin-top:12px">Waiting for <strong><pg-face i="${0}"></pg-face>${esc(pname(0))}</strong> to start the next dive…</p>`)}
+            : `<div class="pg-act"><button class="full" id="btnNextDive" data-pg-next>Begin Dive ${(v.dive || 1) + 1}</button></div>`}
         </div>`;
       const nxt = document.getElementById("btnNextDive");
       if (nxt) nxt.onclick = () => doAct(0, { type: "nextDive" });

@@ -234,9 +234,41 @@ function botDecide(v, level, mem, rng) {
   return { type: chartAction(hand, up, can) };
 }
 
+/* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+   The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+function counted(s0, p, a, rng) {
+  const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+  const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+  const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+  tally(s0, r.state, p, a, r.events || [], stats, add, most);
+  return { state: Object.assign({}, r.state, { stats }), events: r.events };
+}
+function prizes(s) {
+  const st = s.stats || [], out = [];
+  return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+}
+function tally(s0, s, p, a, ev, st, add, most) {
+  if (a && a.type === "double") add(p, "doubles");
+  ev.forEach(e => {
+    if (e.type === "busted") add(e.player, "busts");
+    if (e.type === "payout") { if (e.result === "blackjack") add(e.player, "naturals"); if (e.result === "win" || e.result === "blackjack") add(e.player, "wins"); }
+  });
+  if (s.phase === "payout" && s0.phase !== "payout") (s.results || []).forEach((hs, i) => most(i, "round", hs.reduce((t, h) => t + h.net, 0)));
+}
+function awards(s) {
+  const z = prizes(s);
+  z.top("round", 30, "Big night", "Won {n} chips in one round");
+  z.top("naturals", 1, "Natural talent", "Dealt {n} blackjacks");
+  z.top("doubles", 2, "Double or nothing", "Doubled down {n} times");
+  z.top("wins", 3, "Beat the house", "Won {n} hands against the dealer");
+  z.top("busts", 3, "One card too many", "Went bust {n} times");
+  return z.out;
+}
+const autoNext = s => (s.phase === "payout" ? { key: "round" + s.round, seat: waitingOn(s)[0], action: { type: "next" }, after: 2800 } : null);
+
 const GameEngine = {
   id: "blackjack", minPlayers: 1, maxPlayers: 6,
-  newGame, view, actions, act, isOver: s => s.phase === "over",
+  newGame, view, actions, act: counted, awards, autoNext, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.chips;                                         // higher is better
     const out = [];

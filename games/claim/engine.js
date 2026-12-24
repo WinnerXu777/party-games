@@ -434,13 +434,42 @@
     return botDecide(view(state, p), "medium", {}, rng);
   }
 
+
+  /* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+     The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+  function counted(s0, p, a, rng) {
+    const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+    const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+    const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+    tally(s0, r.state, p, a, r.events || [], stats, add, most);
+    return { state: Object.assign({}, r.state, { stats }), events: r.events };
+  }
+  function prizes(s) {
+    const st = s.stats || [], out = [];
+    return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+  }
+  function tally(s0, s, p, a, ev, st, add, most) {
+    ev.forEach(e => {
+      if (e.type === "claimed") { most(e.player, "swoop", e.points); add(e.player, "fenced", e.enclosed); }
+      if (e.type === "cleared") add(e.player, "cleared");
+    });
+  }
+  function awards(s) {
+    const z = prizes(s);
+    z.top("swoop", 4, "Land grab", "Took {n} points with one stake");
+    z.top("fenced", 2, "Walled garden", "Closed off {n} parcels");
+    z.top("cleared", 2, "Pioneer", "Cleared {n} patches of forest");
+    return z.out;
+  }
+
   return {
     id: "claim",
     minPlayers: 2,
     maxPlayers: 6,
     newGame,
     actions,
-    act,
+    act: counted,
+    awards,
     view,
     isOver,
     waitingOn,

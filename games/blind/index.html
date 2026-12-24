@@ -625,6 +625,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 html, body { overflow-x: clip; }
 .sky { position: sticky; top: 62px; z-index: 6; background: var(--bg, #0b1030); }
 @media (max-height: 700px) { .sky { position: relative; top: 0; } }
+@media (max-height: 760px) { .sky svg.scene { max-height: 118px; } }  /* the teammates' packets must be on the screen */
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -699,6 +700,7 @@ html, body { overflow-x: clip; }
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -1193,6 +1195,11 @@ html, body { overflow-x: clip; }
 
     $pill.textContent = v.phase === "lastRound" ? "Last Round" : "The Show";
 
+    if (game && game.watching && v.phase !== "over") {
+      $app.innerHTML = `${skyHtml(v)}<div class="sky-panel center" style="padding:20px 16px"><span class="pill">You are watching</span><h2 style="margin:10px 0 6px">${esc(pname(v.turn))} is choosing</h2><p class="muted" style="margin:0">The team is building one show together. You join the next one.</p></div>`;
+      return "watch";
+    }
+
     if (v.phase === "playing" || v.phase === "lastRound") {
       const me = room ? v.me : (typeof v.turn === "number" ? v.turn : (typeof v.me === "number" ? v.me : 0));
       const myTurn = !room || v.turn === v.me;
@@ -1242,12 +1249,12 @@ html, body { overflow-x: clip; }
         ${hudHtml(v)}
         ${skyHtml(v)}
         ${log.length ? `<div class="last-move">${esc(log[log.length - 1])}</div>` : ""}
+        <div class="sky-panel"><h2>Teammates' packets</h2>${matesHtml}</div>
         <div class="sky-panel mine">
           <h2 style="margin-bottom:16px"><pg-face i="${me}"></pg-face>${esc(pname(me))}'s packets <span class="small muted" style="font-family:Nunito">(backs only)</span></h2>
           <div class="packets" role="group" aria-label="Your hidden cards with hint marks">${myHint.map((h, i) => myPacketHtml(h, i, v, fresh[i], selectedSlot === i)).join("")}</div>
           <p class="small muted center" style="margin:10px 0 0;font-size:12px">Dots and numbers show what each card could still be.</p>
         </div>
-        <div class="sky-panel"><h2>Teammates' packets</h2>${matesHtml}</div>
         <div class="sky-panel log-panel">
           <h2>Show log</h2>
           ${log.length ? `<ul class="log-list">${log.slice(-5).reverse().map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : `<p class="small muted" style="margin:0">No moves yet.</p>`}
@@ -1298,17 +1305,10 @@ html, body { overflow-x: clip; }
       const maxScore = colsOf(v).length * 5 || 25;
       $app.innerHTML = `
         ${skyHtml(v)}
-        <div class="sky-panel center" style="padding:20px 16px">
-          <span class="pill">Finale · ${score} / ${maxScore}</span>
-          <h2 style="font-size:clamp(26px,8vw,38px);color:var(--gold);margin:10px 0 6px">${esc(tier.title)}</h2>
-          <p class="muted" style="margin:0 0 6px">${esc(tier.desc)}</p>
-          ${room ? "" : `<div style="margin-top:16px"><button class="gold full" id="btnAgain">Launch a New Show</button></div>`}
-        </div>`;
-      const again = document.getElementById("btnAgain");
-      if (again) again.onclick = () => {
-        if (game) { game.restart(); saveLocal(); sfx.finale(); gateFor = 0; Object.keys(seenHints).forEach(k => delete seenHints[k]); render(); }
-        else { fixtureMode = false; fixtureData = null; render(); }
-      };
+        <div id="end"></div>`;
+      PGFinish.show(document.getElementById("end"), { game: fixtureMode ? null : game, quiet: true, title: "Finale: " + tier.title, together: { won: score >= maxScore * .6, line: score + " of " + maxScore + " fireworks" },
+        setup: () => { saveLocal(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); sfx.finale(); gateFor = 0; Object.keys(seenHints).forEach(k => delete seenHints[k]); render(); } } });
       // finale: one burst per point, over each stack
       if (events && events.some(e => e.type === "gameOver") && !RM()) {
         const cols = colsOf(v); let k = 0;

@@ -190,12 +190,14 @@
   <div class="now" id="now" aria-live="polite"></div>
   <div class="msg info" id="msg" role="status" aria-live="polite"></div>
   <section class="log" id="log" aria-label="Your steps"></section>
+  <section class="daily" style="text-align:center;margin:14px 0"><button class="btn" id="btnDaily">Daily puzzle</button><div id="week"></div><button class="btn" id="btnShare" hidden>Save picture</button></section>
 
   <div class="keys">Pick a card, an operator, then another card. Keys: <kbd>1</kbd> to <kbd>4</kbd> pick a card, <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> operators, <kbd>Backspace</kbd> undo, <kbd>Enter</kbd> new puzzle</div>
 </main>
 
 <script src="../../platform/music.js"></script>
 <script src="./look.js"></script>
+<script src="./daily.js"></script>
 <script>
 (() => {
   const TARGET = 24;
@@ -252,7 +254,7 @@
   const saveStats = () => { try { localStorage.setItem('calc24', JSON.stringify(stats)); } catch (e) {} };
   function saveGame() {
     try {
-      localStorage.setItem(GAME_KEY, JSON.stringify({ startNums, solution, tiles, history, elapsed: frozen != null ? frozen : Date.now() - t0, done, usedHelp, nextId, dog, msg: $('msg').textContent, msgCls: $('msg').className }));
+      localStorage.setItem(GAME_KEY, JSON.stringify({ startNums, solution, tiles, history, elapsed: frozen != null ? frozen : Date.now() - t0, done, dailyKey, usedHelp, nextId, dog, msg: $('msg').textContent, msgCls: $('msg').className }));
     } catch (e) {}
   }
 
@@ -272,9 +274,13 @@
     $('sBest').textContent = stats.best == null ? '–' : mmss(stats.best);
   }
 
-  function newPuzzle() {
+  let dailyKey = null;                                  // set while today's shared puzzle is on the table
+  function renderDaily() { $('week').innerHTML = PGDaily.row('c24'); $('btnShare').hidden = !PGDaily.result('c24'); }
+  function newPuzzle(daily) {
     let nums;
-    do { nums = Array.from({length: 4}, () => 1 + Math.floor(Math.random() * 13)); }
+    const rnd = daily === true ? PGDaily.rng(PGDaily.seed()) : Math.random;
+    dailyKey = daily === true ? PGDaily.key() : null;
+    do { nums = Array.from({length: 4}, () => 1 + Math.floor(rnd() * 13)); }
     while (!solveNums(nums));
     startNums = nums;
     solution = solveNums(nums);
@@ -436,6 +442,7 @@
           KIT.countUp(el, a, b, 500);
         });
       }
+      if (dailyKey && !usedHelp) { PGDaily.record('c24', 'Solved in ' + mmss(secs), dailyKey); renderDaily(); }
       setMsg(`24! Solved in ${mmss(secs)}`, 'win');
       [523, 659, 784, 1047].forEach((f, i) => KIT.tone(f, .22, 'triangle', .08, .35 + i * .09));
       KIT.buzz([20, 40, 30]);
@@ -506,6 +513,7 @@
     const g = JSON.parse(localStorage.getItem(GAME_KEY) || 'null');
     if (g && Array.isArray(g.startNums) && g.startNums.length === 4 && Array.isArray(g.tiles) && g.tiles.length) {
       ({ startNums, solution, tiles, history, done, usedHelp, nextId, dog } = g);
+      dailyKey = g.dailyKey || null;
       t0 = Date.now() - (g.elapsed || 0); frozen = done ? (g.elapsed || 0) : null;
       $('timer').textContent = mmss(Math.floor((g.elapsed || 0) / 1000));
       if (!done) startTimer();
@@ -515,6 +523,9 @@
     }
   } catch (e) {}
   if (!restored) newPuzzle();
+  $('btnDaily').onclick = () => { if (busy) return; usedHelp = false; newPuzzle(true); scrollTo(0, 0); };
+  $('btnShare').onclick = () => PGDaily.picture('c24', 'Calculate 24');
+  renderDaily();
 })();
 </script>
 </body>

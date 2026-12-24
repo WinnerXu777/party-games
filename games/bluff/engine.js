@@ -154,9 +154,40 @@ function makePlay(v, hand, level, mem, rng) {
   const k = size(); return { type: "play", cards: rare(null).slice(0, k), rank: c ? pick(allowed) : hand[0].rank };
 }
 
+/* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+   The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+function counted(s0, p, a, rng) {
+  const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+  const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+  const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+  tally(s0, r.state, p, a, r.events || [], stats, add, most);
+  return { state: Object.assign({}, r.state, { stats }), events: r.events };
+}
+function prizes(s) {
+  const st = s.stats || [], out = [];
+  return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+}
+function tally(s0, s, p, a, ev, st, add, most) {
+  if (a && a.type === "play" && s0.last && !s0.last.cards.every(c => c.rank === s0.last.rank)) add(s0.last.by, "away");     // the lie before this play was let through
+  ev.forEach(e => {
+    if (e.type === "revealed") { add(p, e.truthful ? "wrong" : "caught"); if (!e.truthful && s0.claim) add(s0.claim.by, "busted"); }
+    if (e.type === "tookPile") most(e.player, "pile", e.size);
+  });
+}
+function awards(s) {
+  const z = prizes(s);
+  z.top("away", 2, "Straight face", "Slipped {n} bluffs past the table");
+  z.top("caught", 2, "Lie detector", "Caught {n} bluffs");
+  z.top("pile", 6, "Heavy hands", "Picked up {n} cards in one go");
+  z.top("busted", 2, "Caught red-handed", "Was caught bluffing {n} times");
+  z.top("wrong", 2, "Trust issues", "Called an honest play {n} times");
+  return z.out;
+}
+const autoNext = s => (s.phase === "reveal" ? { key: "call" + ((s.stats || []).reduce((t, x) => t + (x.wrong || 0) + (x.caught || 0), 0)), seat: s.turn, action: { type: "next" }, after: 2800 } : null);
+
 const GameEngine = {
   id: "bluff", minPlayers: 3, maxPlayers: 8,
-  newGame, view, actions, act, isOver: s => s.phase === "over",
+  newGame, view, actions, act: counted, awards, autoNext, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.hands.map(h => -h.length);                                         // higher is better
     const out = [];
