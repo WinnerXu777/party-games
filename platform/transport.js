@@ -67,6 +67,7 @@
         onClose(fn) { closers.add(fn); },
         onConnection(fn) { conns.add(fn); },      // fn(true|false): stream connected / lost and retrying
         act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
+        look: look => roomCall(server, "/api/rooms/" + info.code + "/look", { token: info.token, look }),        // lobby only: change your own {animal, color} (platform/crew.js); snapshot.players[seat].look
         select: gameId => roomCall(server, "/api/rooms/" + info.code + "/select", { token: info.token, gameId }),   // host only, lobby only
         series: cfg => roomCall(server, "/api/rooms/" + info.code + "/series", Object.assign({ token: info.token }, cfg)),   // host only, lobby only: {total, pool, order:"random"|"host"|"vote"} starts a series of games with a points table, {off:true} ends it. snapshot.series carries the table.
         start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
@@ -140,8 +141,8 @@
     saveSession(s) { try { localStorage.setItem("party-games.room.v1", JSON.stringify({ server: s.server, code: s.code, token: s.token })); } catch (e) {} },
     loadSession() { try { const s = JSON.parse(localStorage.getItem("party-games.room.v1") || "null"); return s && s.code && s.token && s.server ? s : null; } catch (e) { return null; } },
     clearSession() { try { localStorage.removeItem("party-games.room.v1"); } catch (e) {} },
-    createRoom(o) { return roomCall(o.server, "/api/rooms", { gameId: o.gameId, name: o.name }).then(r => connect(o.server, r)); },
-    joinRoom(o) { return roomCall(o.server, "/api/rooms/" + encodeURIComponent(String(o.code || "").trim().toUpperCase()) + "/join", { name: o.name }).then(r => connect(o.server, r)); },
+    createRoom(o) { return roomCall(o.server, "/api/rooms", { gameId: o.gameId, name: o.name, look: o.look }).then(r => connect(o.server, r)); },
+    joinRoom(o) { return roomCall(o.server, "/api/rooms/" + encodeURIComponent(String(o.code || "").trim().toUpperCase()) + "/join", { name: o.name, look: o.look }).then(r => connect(o.server, r)); },
     resumeRoom(o) { return connect(o.server, { code: o.code, token: o.token, seat: null }); },
     seededRng: mulberry32
   };

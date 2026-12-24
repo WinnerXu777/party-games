@@ -140,6 +140,7 @@
       get me() { return r.me; },
       get names() { return r.snapshot.players.map(p => p.name); },
       get players() { return r.snapshot.players.length; },
+      get crew() { return root.PGCrew ? root.PGCrew.forRoom(r.snapshot.players) : null; },   // [{ name, animal, color }] by seat, when the page loads platform/crew.js
       view: () => r.view(),
       actions: () => (r.view() && r.view().canAct) || [],
       isOver: () => r.snapshot.status === "over",

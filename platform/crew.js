@@ -5,8 +5,10 @@
    Choosing who plays (a setup screen; pass-the-phone games):
      const pick = PGCrew.picker($("#who"), { min: 2, max: 8, onChange: v => { $("#btnStart").disabled = !v.valid; } });
      pick.players                          // [{ id, name, animal, color }] in turn order, colours and names all different. Give .map(p => p.name) to createLocal
-   In a room, or for a game saved before the crew existed, there are only names:
-     const crew = PGCrew.forNames(game.names)      // the same animals and colours on every phone, because they come from the names and seats alone
+   In a room, everyone chose their animal on their own phone (in the lobby):
+     const crew = game.crew                        // from RoomShell; the same as PGCrew.forRoom(snapshot.players). In seat order, and the same on every phone
+   For a game saved before the crew existed, there are only names:
+     const crew = PGCrew.forNames(game.names)
 
    Drawing (who: anything with an animal and a color):
      PGCrew.svg(who, { size: 48, mood: "cheer" })               // markup for a page
@@ -130,15 +132,23 @@
   /* Animals and colours from names and seats only, so every phone in a room works out the same ones. */
   function forNames(names) { const an = []; return names.map((n, i) => { const animal = free(ANIMALS, an.length % ANIMALS.length ? an.slice(an.length - an.length % ANIMALS.length) : [], hash(tidy(n).toLowerCase()) % ANIMALS.length); an.push(animal); return { id: null, name: n, animal, color: HEX[i % HEX.length] }; }); }
 
+  const goodLook = l => !!l && ANIMALS.includes(l.animal) && HEX.includes(l.color);
+  /* The people in a room: players is snapshot.players, where look is what each chose on their own phone, or null (a computer, or an older page).
+     The first seat to have chosen a colour keeps it; the rest are filled in the same way on every phone. */
+  function forRoom(players) {
+    const cols = [], an = players.map(p => (goodLook(p.look) ? p.look.animal : null)), c = players.map(p => { const x = goodLook(p.look) && !cols.includes(p.look.color) ? p.look.color : null; if (x) cols.push(x); return x; });
+    return players.map((p, i) => { if (!an[i]) an[i] = free(ANIMALS, an.filter(Boolean), hash(tidy(p.name).toLowerCase()) % ANIMALS.length); if (!c[i]) { c[i] = free(HEX, cols, i); cols.push(c[i]); } return { id: null, name: p.name, animal: an[i], color: c[i] }; });
+  }
+
   function make(env) {
-    env = env || {}; const st = env.storage || null, T = env.t || (s => s), subs = new Set(); let list = [], last = [];
+    env = env || {}; const st = env.storage || null, T = env.t || (s => s), subs = new Set(); let list = [], last = [], mine = null;
     const ok = m => m && typeof m === "object" && typeof m.id === "string" && /^[a-z0-9]{1,16}$/.test(m.id) && tidy(m.name) && ANIMALS.includes(m.animal) && HEX.includes(m.color);
     function read() {
       let j = null; try { j = JSON.parse(st.getItem(KEY) || "null"); } catch (e) {}
-      if (!j || !Array.isArray(j.list)) { list = []; last = []; let n = ""; try { n = tidy(st.getItem(LOBBY_NAME)); } catch (e) {} if (!j && n) list = [{ id: "me", name: n, animal: ANIMALS[hash(n.toLowerCase()) % ANIMALS.length], color: HEX[0] }]; return; }   // the name already typed in the lobby is the first of the crew
-      const seen = new Set(); list = j.list.filter(m => ok(m) && !seen.has(m.id) && seen.add(m.id)).slice(0, CREW_MAX).map(m => ({ id: m.id, name: tidy(m.name), animal: m.animal, color: m.color })); last = (Array.isArray(j.last) ? j.last : []).filter((x, i, a) => seen.has(x) && a.indexOf(x) === i);
+      if (!j || !Array.isArray(j.list)) { list = []; last = []; mine = null; let n = ""; try { n = tidy(st.getItem(LOBBY_NAME)); } catch (e) {} if (!j && n) list = [{ id: "me", name: n, animal: ANIMALS[hash(n.toLowerCase()) % ANIMALS.length], color: HEX[hash(n.toLowerCase() + "*") % HEX.length] }]; if (list.length) mine = "me"; return; }   // the name already typed in the lobby is the first of the crew
+      const seen = new Set(); list = j.list.filter(m => ok(m) && !seen.has(m.id) && seen.add(m.id)).slice(0, CREW_MAX).map(m => ({ id: m.id, name: tidy(m.name), animal: m.animal, color: m.color })); last = (Array.isArray(j.last) ? j.last : []).filter((x, i, a) => seen.has(x) && a.indexOf(x) === i); mine = seen.has(j.mine) ? j.mine : seen.has("me") ? "me" : null;
     }
-    const write = () => { try { st.setItem(KEY, JSON.stringify({ list, last })); } catch (e) {} subs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+    const write = () => { try { st.setItem(KEY, JSON.stringify({ list, last, mine })); } catch (e) {} subs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
     read();
     const api = {
       list: () => list.map(m => Object.assign({}, m)), get: id => { const m = list.find(x => x.id === id); return m ? Object.assign({}, m) : null; },
@@ -151,17 +161,18 @@
       },
       spareName(animal, not) { const base = T(LABEL[animal]), used = list.filter(m => m.id !== not).map(m => m.name.toLowerCase()); let n = base, k = 2; while (used.includes(n.toLowerCase())) n = base + " " + k++; return n; },
       update(id, p) { const m = list.find(x => x.id === id); if (!m) return; if (p.name != null) m.name = tidy(p.name) || api.spareName(p.animal || m.animal, id); if (ANIMALS.includes(p.animal)) m.animal = p.animal; if (HEX.includes(p.color)) m.color = p.color; write(); },
-      remove(id) { list = list.filter(x => x.id !== id); last = last.filter(x => x !== id); write(); },
+      remove(id) { list = list.filter(x => x.id !== id); last = last.filter(x => x !== id); if (mine === id) mine = null; write(); },
+      mine: () => (mine ? api.get(mine) : null), setMine(id) { if (list.some(m => m.id === id) && mine !== id) { mine = id; write(); } },      // whose phone this is: the one who sits down in a room
       last: () => last.slice(), setLast(ids) { const n = ids.filter(i => list.some(m => m.id === i)); if (n.join() !== last.join()) { last = n; write(); } },
       onChange(f) { subs.add(f); return () => subs.delete(f); }, reload() { read(); subs.forEach(f => f()); }
     };
     return api;
   }
-  const pure = { ANIMALS, COLORS, MOODS, LABEL, NAME_MAX, CREW_MAX, KEY, svg, figureSvg, draw, ball, figure, cast, forNames, tidy, make, _shapes: headShapes, _body: bodyShapes };
+  const pure = { ANIMALS, COLORS, MOODS, LABEL, NAME_MAX, CREW_MAX, KEY, svg, figureSvg, draw, ball, figure, cast, forNames, forRoom, goodLook, tidy, make, _shapes: headShapes, _body: bodyShapes };
   const ZH = { "Fox": "狐狸", "Panda": "熊猫", "Frog": "青蛙", "Rabbit": "兔子", "Cat": "小猫", "Penguin": "企鹅", "Dog": "小狗", "Owl": "猫头鹰", "Pig": "小猪", "Lion": "狮子", "Duck": "小鸭", "Elephant": "大象",
     "Red": "红色", "Sky blue": "天蓝", "Yellow": "黄色", "Green": "绿色", "Violet": "紫色", "Orange": "橙色", "Pink": "粉色", "Teal": "青色", "Lime": "黄绿", "Dark blue": "深蓝", "Magenta": "洋红", "Brown": "棕色",
     "Who is playing?": "谁来玩？", "Add": "添加", "Edit": "编辑", "Done": "完成", "Add each person who is playing.": "把每位玩家都加进来。", "Tap everyone who is playing, in turn order.": "按出场顺序点选玩家。", "Pick {n} more.": "还要再选 {n} 位。", "{n} playing. Turns go in the order shown.": "{n} 人参加，按编号顺序轮流。", "This game takes up to {n} players.": "这个游戏最多 {n} 位玩家。", "Tap someone to change them.": "点选要修改的玩家。",
-    "New player": "新玩家", "Change {name}": "修改 {name}", "Name": "名字", "Animal": "动物", "Colour": "颜色", "Save": "保存", "Cancel": "取消", "Remove {name}": "移除 {name}", "{name}, player {n}": "{name}，第 {n} 位", "Picture of {name}": "{name} 的头像" };
+    "New player": "新玩家", "Change {name}": "修改 {name}", "Name": "名字", "Animal": "动物", "Colour": "颜色", "Save": "保存", "Cancel": "取消", "Remove {name}": "移除 {name}", "{name}, player {n}": "{name}，第 {n} 位", "Choose your character": "选择你的角色", "Change": "更换" };
   pure.zh = ZH;
   if (typeof document === "undefined") { if (typeof module !== "undefined" && module.exports) module.exports = pure; return; }
 
@@ -181,7 +192,7 @@
 .pgc button:focus-visible,.pgc-ed :focus-visible{outline:3px solid #2F7DF6;outline-offset:2px}
 .pgc-ed{--tint:#fff;--side:18px;width:min(100%,420px);max-width:none;max-height:none;margin:auto auto 0;padding:74px 0 0;border:0;background:none;color:#2B2033;font:500 16px/1.35 inherit;font-family:inherit;overflow:visible}.pgc-ed::backdrop{background:rgba(24,14,38,.55)}
 .pgc-ed form{position:relative;margin:0;padding:52px var(--side) calc(16px + env(safe-area-inset-bottom));background:var(--tint);border-radius:26px 26px 0 0;max-height:calc(100dvh - 84px);overflow:auto;display:grid;gap:14px}.pgc-peek{position:absolute;left:0;right:0;top:4px;z-index:1;height:120px;display:flex;justify-content:center;pointer-events:none}
-.pgc-ed h2{margin:0;font:inherit;font-weight:700;font-size:20px;text-align:center}.pgc-ed label{display:grid;gap:5px;font-weight:600}.pgc-ed input{font:inherit;font-size:18px;min-height:48px;padding:0 14px;border:2px solid rgba(43,32,51,.35);border-radius:14px;background:#fff;color:#2B2033;width:100%;box-sizing:border-box}
+.pgc-ed h2{margin:0;font:inherit;font-weight:700;font-size:20px;text-align:center}.pgc-ed label{display:grid;gap:5px;font-weight:600}.pgc-ed label[hidden]{display:none}.pgc-ed input{font:inherit;font-size:18px;min-height:48px;padding:0 14px;border:2px solid rgba(43,32,51,.35);border-radius:14px;background:#fff;color:#2B2033;width:100%;box-sizing:border-box}
 .pgc-ed fieldset{border:0;margin:0;padding:0;min-width:0}.pgc-ed legend{padding:0;margin-bottom:5px;font-weight:600}.pgc-opts{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.pgc-ed button{font:inherit;color:inherit;cursor:pointer}
 .pgc-opts button{aspect-ratio:1;min-width:0;min-height:44px;width:100%;padding:2px;display:grid;place-items:center;border:3px solid transparent;border-radius:14px;background:rgba(255,255,255,.6)}.pgc-opts button .pgc-svg{width:100%;height:100%}.pgc-opts button[aria-pressed=true]{border-color:#2B2033;background:#fff}.pgc-sw i{display:block;width:100%;height:100%;border-radius:9px;background:var(--c)}
 .pgc-act{display:flex;gap:10px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:0 calc(-1*var(--side));padding:6px var(--side) 10px;background:var(--tint)}.pgc-act button{flex:1;min-height:52px;border-radius:16px;border:2px solid #2B2033;background:transparent;font-weight:700}.pgc-act .pgc-save{background:#2B2033;color:#fff}.pgc-ed .pgc-rm{border:0;background:none;min-height:44px;color:#A3182B;font-weight:600;text-decoration:underline;text-underline-offset:3px;justify-self:center;padding:0 12px}
@@ -191,14 +202,16 @@
   function css() { if (document.getElementById("pgc-css")) return; const s = document.createElement("style"); s.id = "pgc-css"; s.textContent = CSS; document.head.appendChild(s); }
   const ink = hex => { const n = parseInt(hex.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) > 150 ? "#2B2033" : "#FFFFFF"; };
 
-  /* The editor: a sheet with the animal looking over its top edge. id null: someone new. done(member) after Save, done(null) after Remove or Cancel */
-  function edit(id, done) {
-    css(); const was = id && me.get(id), d = Object.assign({ name: "" }, was || me.suggest()), dl = document.createElement("dialog"); dl.className = "pgc-ed"; let result = null;
+  /* The editor: a sheet with the animal looking over its top edge. id null: someone new. done(member) after Save, done(null) after Remove or Cancel.
+     o.name: a name to begin with. o.lookOnly: no name box and no Remove (in a room, where the name is settled) */
+  function edit(id, done, o) {
+    o = o || {};
+    css(); const was = id && me.get(id), d = Object.assign({ name: "" }, was || Object.assign(me.suggest(), { name: tidy(o.name) })), dl = document.createElement("dialog"); dl.className = "pgc-ed"; let result = null;
     const pickBtns = (kind, all, inner, name) => `<div class="pgc-opts pgc-${kind}">${all.map(x => `<button type="button" data-${kind}="${x}" aria-label="${esc(name(x))}">${inner(x)}</button>`).join("")}</div>`;
     dl.innerHTML = `<div class="pgc-peek"></div><form method="dialog" novalidate><h2>${esc(was ? T("Change {name}", { name: was.name }) : T("New player"))}</h2>
-<label>${esc(T("Name"))}<input name="n" maxlength="${NAME_MAX}" autocomplete="off" enterkeyhint="done" value="${esc(d.name)}"></label>
+<label${o.lookOnly ? " hidden" : ""}>${esc(T("Name"))}<input name="n" maxlength="${NAME_MAX}" autocomplete="off" enterkeyhint="done" value="${esc(d.name)}"></label>
 <fieldset><legend>${esc(T("Animal"))}</legend>${pickBtns("an", ANIMALS, () => "", x => T(LABEL[x]))}</fieldset><fieldset><legend>${esc(T("Colour"))}</legend>${pickBtns("sw", HEX, x => `<i style="--c:${x}"></i>`, x => T(COLORS[HEX.indexOf(x)].name))}</fieldset>
-<div class="pgc-act"><button type="button" class="pgc-no">${esc(T("Cancel"))}</button><button type="submit" class="pgc-save">${esc(T("Save"))}</button></div>${was ? `<button type="button" class="pgc-rm">${esc(T("Remove {name}", { name: was.name }))}</button>` : ""}</form>`;
+<div class="pgc-act"><button type="button" class="pgc-no">${esc(T("Cancel"))}</button><button type="submit" class="pgc-save">${esc(T("Save"))}</button></div>${was && !o.lookOnly ? `<button type="button" class="pgc-rm">${esc(T("Remove {name}", { name: was.name }))}</button>` : ""}</form>`;
     const h2 = dl.querySelector("h2"); h2.id = "pgc-h"; dl.setAttribute("aria-labelledby", "pgc-h"); const inp = dl.querySelector("input"), peek = dl.querySelector(".pgc-peek");
     const paintEd = hop => { dl.style.setProperty("--tint", mix(d.color, "#FFFFFF", .8)); peek.innerHTML = svg(d, { size: 120, mood: hop ? "cheer" : "calm" }); if (hop) { peek.classList.remove("pgc-hop"); void peek.offsetWidth; peek.classList.add("pgc-hop"); clearTimeout(paintEd.t); paintEd.t = setTimeout(() => { peek.innerHTML = svg(d, { size: 120 }); }, 700); }
       inp.placeholder = me.spareName(d.animal, id); dl.querySelectorAll("[data-an]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.an === d.animal); b.innerHTML = svg({ animal: b.dataset.an, color: d.color }); }); dl.querySelectorAll("[data-sw]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sw === d.color)); };

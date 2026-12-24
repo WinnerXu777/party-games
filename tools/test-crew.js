@@ -39,5 +39,12 @@ test("forNames(): every phone works out the same crew, with no two animals or co
   const names = ["Ann", "Bo", "Ann", "小明", "Di", "Ed", "Flo", "Gus", "Hal", "Ivy", "Jo", "Kim"], a = C.forNames(names); assert.deepStrictEqual(a, C.forNames(names.slice())); assert.strictEqual(new Set(a.map(x => x.animal)).size, 12); assert.strictEqual(new Set(a.map(x => x.color)).size, 12); assert.deepStrictEqual(a.map(x => x.name), names);
   assert.strictEqual(C.forNames(Array(20).fill("x")).length, 20); assert.strictEqual(C.forNames(["Mei"])[0].animal, C.forNames([" mei "])[0].animal);
 });
+test("forRoom(): what people chose is kept, a clash goes to the first seat, and the rest are filled in alike everywhere", () => {
+  const red = "#EE4F3C", ps = [{ name: "Ann", look: { animal: "fox", color: red } }, { name: "Pixel", look: null }, { name: "Bo", look: { animal: "fox", color: red } }, { name: "Cy", look: { animal: "dragon", color: red } }, { name: "Di" }], a = C.forRoom(ps);
+  assert.deepStrictEqual(a, C.forRoom(JSON.parse(JSON.stringify(ps)))); assert.deepStrictEqual([a[0].animal, a[0].color, a[2].animal], ["fox", red, "fox"], "two foxes are fine, in two colours"); assert.strictEqual(new Set(a.map(x => x.color)).size, 5); assert(![a[1], a[3], a[4]].some(x => x.animal === "fox")); assert.strictEqual(C.forRoom(Array(16).fill({ name: "x" })).length, 16);
+});
+test("whose phone this is: remembered, seeded from the lobby name, forgotten when removed", () => {
+  const st = mem({ "party-games.name": "Caleb" }), a = C.make({ storage: st }); assert.strictEqual(a.mine().name, "Caleb"); const b = a.add({ name: "Bo" }); a.setMine(b.id); a.setMine("nobody"); assert.strictEqual(C.make({ storage: st }).mine().name, "Bo"); a.remove(b.id); assert.strictEqual(C.make({ storage: st }).mine().name, "Caleb"); a.remove("me"); assert.strictEqual(C.make({ storage: st }).mine(), null);
+});
 test("every Chinese line keeps the {placeholders} of its English key", () => { const ph = s => (s.match(/\{[a-z]+\}/g) || []).sort().join(); Object.entries(C.zh).forEach(([e, z]) => assert.strictEqual(ph(z), ph(e), e)); });
 console.log((n - bad) + "/" + n + " crew tests passed"); process.exit(bad ? 1 : 0);
