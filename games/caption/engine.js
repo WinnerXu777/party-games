@@ -385,15 +385,16 @@ const GameEngine = {
     val.map((_, i) => i).sort((a, b) => val[b] - val[a] || a - b).forEach(i => { const g = out[out.length - 1]; if (g && val[g[0]] === val[i]) g.push(i); else out.push([i]); });
     return out.filter(g => g.length);
   },
-  waitingOn,
-  autoplay,
-  onlineOptions: ["targetScore", "answerChars", "voting"],
   autoNext,
   awards,
   used,
+  waitingOn,
+  autoplay,
+  onlineOptions: ["targetScore", "answerChars", "packs"],
   botLevels: ["easy", "medium", "hard"],
   botDecide
 };
+GameEngine.onlineOptions.push("voting");
 
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;
