@@ -4,13 +4,13 @@
    Checks: no sideways scroll, every button at least 44 px, plans are secret in the room (the other phone never receives them before the arrows land),
    and the game reaches the results on every phone. Pages run animations at ?speed=8. Screenshots go to the OS temp folder.
    The server allows 120 requests a minute per address, so leave a pause between runs. */
-const { chromium } = require('playwright'), assert = require('assert');
+const { chromium } = require('playwright'), assert = require('assert'), { people, seats } = require('./lib/players.js');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), sleep = ms => new Promise(r => setTimeout(r, ms));
 const post = async (path, body) => { const r = await fetch(B + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(path + ' ' + r.status + ' ' + JSON.stringify(j)); return j; };
 (async () => {
   const br = await chromium.launch(), errs = [];
   const mk = async (name, extra) => {
-    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage();
+    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage(); await people(ctx, ['Ann', 'Bo', 'Cy']);
     p.on('pageerror', e => errs.push(name + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && !/status of|fonts|ERR_|favicon|png|404/.test(m.text())) errs.push(name + ': ' + m.text()); });
     if (extra) await extra(ctx, p); return p;
   };
@@ -24,7 +24,7 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
   {
     const p = await mk('pass');
     await p.goto(B + '/games/breeze/?speed=8'); await noSide(p, 'setup'); await bigTargets(p, 'setup');
-    await p.click('#segN button[data-n="3"]'); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
+    await seats(p, 3); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
     await p.screenshot({ path: SP + '/breeze_gate.png' });
     let rounds = 0, shot = false;
     for (let guard = 0; guard < 80; guard++) {

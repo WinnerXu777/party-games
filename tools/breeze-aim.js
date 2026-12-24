@@ -1,14 +1,14 @@
 /* Bullseye Breeze aiming: draw the bow, slide to steer, the breath moves the sight, let go. What was on the screen is what the engine scores.
      PORT=8791 BOT_DELAY_MS=100 node server/server.js &
      NODE_PATH=$(npm root -g) node tools/breeze-aim.js */
-const { chromium } = require('playwright'), assert = require('assert');
+const { chromium } = require('playwright'), assert = require('assert'), { people, seats } = require('./lib/players.js');
 const B = process.env.BASE || 'http://localhost:8791', sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const br = await chromium.launch(), errs = [];
   const open = async opts => {
-    const ctx = await br.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opts || {})), p = await ctx.newPage();
+    const ctx = await br.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opts || {})), p = await ctx.newPage(); await people(ctx, ['Ann', 'Bo', 'Cy']);
     p.on('pageerror', e => errs.push(String(e)));
-    await p.goto(B + '/games/breeze/?speed=8'); await p.click('#segN button[data-n="3"]'); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await p.click('#btnGo'); await p.waitForSelector('#ctlPlan:not([hidden])');
+    await p.goto(B + '/games/breeze/?speed=8'); await seats(p, 3); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await p.click('#btnGo'); await p.waitForSelector('#ctlPlan:not([hidden])');
     return p;
   };
   const cross = p => p.evaluate(() => { const c = __breeze.scene.cross, s = __breeze.sel; return { x: c.x, y: c.y, bx: s.x, by: s.y, held: s.held }; });

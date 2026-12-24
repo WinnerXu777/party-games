@@ -190,7 +190,7 @@ function predict(t, angle, power, wind) {
 function drawAim(now) {
   const t = scene.tanks.find(q => q.seat === sel.seat); if (!t || !t.alive) return; drawFuel(t);
   const pts = predict(t, sel.angle, sel.power, scene.wind), n = Math.max(6, Math.floor(pts.length * .35));
-  for (let i = 3; i < n; i += 3) { const p = pts[i], k = 1 - i / n; ctx.fillStyle = "rgba(255,233,214," + (.25 + .7 * k).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), (.5 + .5 * k) * S + 1, 0, 7); ctx.fill(); }
+  for (let i = 3; i < Math.min(n, pts.length); i += 3) { const p = pts[i], k = 1 - i / n; ctx.fillStyle = "rgba(255,233,214," + (.25 + .7 * k).toFixed(2) + ")"; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), (.5 + .5 * k) * S + 1, 0, 7); ctx.fill(); }
   const X = sx(t.x + .5), Y = sy(t.y + 4.4), r = 10 * S + 6, f = (sel.power - 10) / 90;
   ctx.lineWidth = 4; ctx.strokeStyle = "rgba(20,8,30,.5)"; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.stroke();
   ctx.strokeStyle = f < .5 ? "#7BDCB5" : f < .8 ? "#FFC857" : "#FF6F91"; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(X, Y, r, -Math.PI / 2, -Math.PI / 2 + f * 6.283); ctx.stroke(); ctx.lineCap = "butt";

@@ -5,7 +5,7 @@
    moment on both. A page plays by feeding the computer-player controller from sim.js into the page's own input(), so the run is really played
    by the page; its final score must equal the score the server computed by replaying the moves. Screenshots go to the OS temp folder.
    The server allows 120 requests a minute per address (the race calls have their own budget), so leave a pause between runs. */
-const { chromium } = require('playwright'), assert = require('assert');
+const { chromium } = require('playwright'), assert = require('assert'), { people } = require('./lib/players.js');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), LEN = 10, sleep = ms => new Promise(r => setTimeout(r, ms));
 const post = async (path, body) => { const r = await fetch(B + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(path + ': ' + j.error); return j; };
 const BOT = level => () => { const S = GlowSim, mem = { wait: 0 }, rng = S.mulberry32(7); setInterval(() => { const r = window.__glow && __glow.run; if (!r || r.end) return; const c = S.decide(r, __glow.course, LEVEL, mem, rng); if (c) __glow.input(c); }, 8); };
@@ -13,7 +13,7 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
 (async () => {
   const br = await chromium.launch(), errs = [];
   const mk = async (name, extra) => {
-    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage();
+    const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true }), p = await ctx.newPage(); await people(ctx, ['Ann', 'Bo']);
     p.on('pageerror', e => errs.push(name + ': ' + e)); p.on('console', m => { if (m.type() === 'error' && !/status of|fonts|ERR_|favicon|png|404/.test(m.text())) errs.push(name + ': ' + m.text()); });
     if (extra) await extra(ctx, p); return { ctx, p };
   };

@@ -6,7 +6,7 @@ const B = process.env.BASE || 'http://localhost:8000', F = f => path.join(__dirn
 (async () => {
   const br = await chromium.launch(), errs = [];
   const open = async (w, h, zh) => { const ctx = await br.newContext({ viewport: { width: w, height: h }, hasTouch: true, deviceScaleFactor: SHOTS ? 2 : 1 }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(zh => { if (zh) localStorage.setItem('party-games.lang.v1', 'zh'); }, zh);
-    p.fresh = async () => { await p.goto(B + '/games/bumpisland/'); await p.addScriptTag({ path: F('crew.js') }); await p.evaluate(() => { const n = document.querySelector('#names'); n.id = 'who'; n.className = ''; window.pick = PGCrew.picker(n, { min: 2, max: 3, onChange: v => { window.last = { valid: v.valid, names: v.players.map(x => x.name) }; } }); }); }; await p.fresh(); return p; };
+    p.fresh = async () => { await p.goto(B + '/games/bumpisland/'); await p.evaluate(() => { const page = document.querySelector('#who'), n = page.cloneNode(false); page.replaceWith(n); window.crewPick = PGCrew.picker(n, { min: 2, max: 3, onChange: v => { window.last = { valid: v.valid, names: v.players.map(x => x.name) }; } }); }); }; await p.fresh(); return p; };
   const last = p => p.evaluate(() => window.last), hint = p => p.innerText('.pgc-foot p'), shot = (p, n) => SHOTS && p.screenshot({ path: path.join(SHOTS, n + '.png') });
   const gone = p => p.waitForSelector('.pgc-ed', { state: 'detached' });
   const add = async (p, name, animal) => { await p.tap('.pgc-add'); if (name) await p.fill('.pgc-ed input', name); if (animal) await p.tap(`[data-an="${animal}"]`); await p.tap('.pgc-save'); await gone(p); };
@@ -16,7 +16,7 @@ const B = process.env.BASE || 'http://localhost:8000', F = f => path.join(__dirn
       await p.tap('.pgc-add'); await p.tap('[data-an="owl"]'); await p.waitForTimeout(800); await shot(p, 'editor'); await p.fill('.pgc-ed input', 'Mei'); await p.tap('.pgc-save'); await gone(p); assert.strictEqual(await hint(p), 'Pick 1 more.');
       await add(p, 'Bo'); await add(p); assert.deepStrictEqual(await last(p), { valid: true, names: ['Mei', 'Bo', 'Frog'] }); await add(p, 'Zed <b>'); assert.strictEqual((await last(p)).names.length, 3, 'a fourth is saved but not picked'); await shot(p, 'picker');
       await p.tap('.pgc-face >> nth=3'); assert.strictEqual(await hint(p), 'This game takes up to 3 players.'); await p.tap('.pgc-face >> nth=0'); await p.tap('.pgc-face >> nth=3'); assert.deepStrictEqual((await last(p)).names, ['Bo', 'Frog', 'Zed <b>']);
-      await p.fresh(); assert.deepStrictEqual((await last(p)).names, ['Bo', 'Frog', 'Zed <b>'], 'the same people are picked next time'); await p.evaluate(() => pick.setRange(1, 2)); assert.deepStrictEqual((await last(p)).names, ['Bo', 'Frog']);
+      await p.fresh(); assert.deepStrictEqual((await last(p)).names, ['Bo', 'Frog', 'Zed <b>'], 'the same people are picked next time'); await p.evaluate(() => crewPick.setRange(1, 2)); assert.deepStrictEqual((await last(p)).names, ['Bo', 'Frog']);
     },
     async 'change and remove someone; Cancel and Escape change nothing'() {
       const p = await open(390, 844); await add(p, 'Mei', 'fox'); await add(p, 'Bo', 'cat'); await p.tap('[data-k="edit"]'); await p.tap('.pgc-face >> nth=0'); await p.fill('.pgc-ed input', 'Mia'); await p.tap('.pgc-no'); await gone(p); assert.strictEqual(await p.innerText('.pgc-face >> nth=0'), 'Mei');
