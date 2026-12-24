@@ -89,6 +89,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   backdrop-filter: blur(6px);
 }
 .back {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -344,15 +345,12 @@ label.fld { display: block; font-size: 13px; color: var(--mut); margin-bottom: 4
 }
 .knob::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE7B0, #D4A752 55%, #8C6A29); box-shadow: inset 0 -2px 3px rgba(0,0,0,.35); }
 .knob::after { content: ""; position: absolute; left: 50%; top: 9px; width: 4px; height: 13px; margin-left: -2px; border-radius: 2px; background: #3E2210; }
-.shutter { transition: transform .32s cubic-bezier(.5,0,.2,1); }
-.shutter.open { transform: translateX(336px); }
 .flash { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at 50% 90%, rgba(255, 215, 110, .95), rgba(255, 190, 60, 0) 70%); opacity: 0; }
 .flash.go { animation: goldFlash 1s ease-out; }
 @keyframes goldFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 .dial-wrap { cursor: grab; }
 .dial-wrap[data-interactive="0"] { cursor: default; }
 .dial-wrap.dragging { cursor: grabbing; }
-.tip { transition: opacity .15s ease; }
 
 /* brass team plates */
 .score-tile {
@@ -385,6 +383,50 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* ===== pointers, the needle at their middle, and one screen for every phase ===== */
+:root { --pg-act-bg: linear-gradient(transparent, rgba(6, 52, 52, .97) 36%); --fin-accent: #FF7A45; --fin-on-accent: #1D0B05; --fin-block: #E0B96B; --fin-on-block: #3E2210; --fin-card: rgba(8, 72, 72, .85); --fin-line: rgba(224, 185, 107, .55); --fin-paper: #0E6E6E; }
+body .pg-act { bottom: var(--kb, 0px); }
+.dial-wrap { container-type: inline-size; margin: 0 auto; outline-offset: 2px; }
+.needle { transform-origin: 200px 195px; transform: rotate(var(--a, 0deg)); transition: transform .28s linear; }
+.arm { position: absolute; left: 50%; top: 90.7%; width: 0; height: 0; transform: rotate(var(--a)); transition: transform .28s linear; pointer-events: none; }
+.arm::before { content: ""; position: absolute; left: -1px; bottom: 0; width: 2.5px; height: 35.5cqw; border-radius: 2px; background: var(--c); opacity: .85; }
+.arm .head { position: absolute; left: 0; bottom: var(--r); transform: translate(-50%, 50%) rotate(calc(-1 * var(--a))); transition: transform .28s linear; width: 28px; height: 28px; border-radius: 50%; background: #FFF9E6; border: 2.5px solid var(--c); display: grid; place-items: center; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+.arm .head pg-face { --pgf: 20px; margin: 0; vertical-align: 0; }
+.arm.locked .head::after { content: "✓"; position: absolute; right: -7px; bottom: -6px; width: 15px; height: 15px; border-radius: 50%; background: #1C7C4A; color: #fff; font: 800 11px/15px system-ui; text-align: center; }
+.arm .val { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 7px; background: var(--bg-deep); color: var(--cream); font: 800 13px/1.4 "Nunito", sans-serif; opacity: 0; transition: opacity .15s; }
+.arm.mine { z-index: 3; } .arm.mine .head { width: 36px; height: 36px; } .arm.mine .head pg-face { --pgf: 26px; }
+.arm.mine, .arm.mine .head, .dragging .needle.own { transition: none; }
+.dragging .arm.mine .val { opacity: 1; }
+.crewline { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 8px; margin-bottom: 8px; }
+.plate { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 10px; border-radius: 9px; background: linear-gradient(180deg, #F2D58F, #D2A955 55%, #A97F35); color: #3E2A08; font-weight: 800; font-size: 13px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 2px 0 #6E5020; }
+.plate.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 3px var(--acc); }
+.plate .faces { flex: 1; min-width: 0; display: flex; overflow: hidden; } .plate .faces pg-face { --pgf: 20px; margin: 0 -3px 0 0; vertical-align: 0; }
+.plate b { font: 800 22px/1.1 "Nunito", sans-serif; color: #3E2210; } .plate small { font-size: 12px; opacity: .85; }
+.plate.hit { animation: plateHit .7s ease; }
+.air { text-align: center; }
+.air h2 { font-size: 19px; margin: 2px 0 8px; }
+.line { margin: 8px 0 0; font-size: 14px; color: var(--mut); text-align: center; }
+.line strong { color: var(--cream); }
+.said { margin: 10px auto 0; display: block; }
+.clue-row { display: flex; gap: 8px; flex: 1 1 100%; min-width: 0; }
+.clue-row input { flex: 1 1 0 !important; width: 0 !important; min-width: 0; min-height: 52px; border: 2px solid var(--brass); }
+.clue-row button { min-height: 52px; white-space: nowrap; }
+.poles.said-poles { margin-bottom: 8px; }
+.rounds { width: 100%; border-collapse: collapse; font-size: 14px; } .rounds td { padding: 6px 4px; border-bottom: 1px solid rgba(224, 185, 107, .3); text-align: left; } .rounds td:last-child { text-align: right; white-space: nowrap; }
+body.kb .crewline, body.kb .line { display: none; }
+@media (max-height: 760px) {
+  .wrap { padding: 10px 12px 12px; }
+  .topbar { padding: 5px 12px; }
+  .radio-card { padding: 10px; border-radius: 16px; margin-bottom: 8px; }
+  body:not(:has(#btnStart)) .radio { padding: 0; margin-bottom: 0; background: none; box-shadow: none; }
+  body:not(:has(#btnStart)) .radio::before, body:not(:has(#btnStart)) .radio-low { display: none; }
+  .pole-box { min-height: 44px; padding: 4px 8px; line-height: 1.2; }
+  .poles { margin-bottom: 8px; }
+  .clue-box { padding: 6px 10px; margin-bottom: 8px; }
+  .clue-box .txt { font-size: 19px; line-height: 1.15; margin: 0; }
+  .result-head { font-size: 25px; margin: 0 0 4px; }
+  .gate-card { min-height: calc(100dvh - 160px); }
+}
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -401,7 +443,6 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 
 <main class="wrap">
   <div class="err" id="errBox" role="alert"></div>
-  <div id="fixBarMount"></div>
   <div id="app"></div>
 </main>
 
@@ -414,8 +455,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
     <ol style="padding-left:20px;color:var(--mut);line-height:1.6">
       <li><strong style="color:var(--cream)">Psychic Peek:</strong> One player secretly sees where the target band sits between two poles (like <em>Hot</em> to <em>Cold</em>).</li>
       <li><strong style="color:var(--cream)">Give a Clue:</strong> Say or type a short phrase that points straight at that spot on the spectrum.</li>
-      <li><strong style="color:var(--cream)">Tune the Dial:</strong> The team debates and drags the orange radio needle to where they think the target is, then locks it in.</li>
-      <li><strong style="color:var(--cream)">Open the Shutter:</strong> Bullseye scores <strong>4</strong>, inner ring <strong>3</strong>, outer ring <strong>2</strong>. First team to 10 wins!</li>
+      <li><strong style="color:var(--cream)">Tune the Dial:</strong> On your own phones every teammate drags a pointer, and the orange needle stands at the middle of them all. When everybody has locked, the shutter opens. With one phone the team moves one needle together.</li>
+      <li><strong style="color:var(--cream)">Open the Shutter:</strong> Bullseye scores <strong>4</strong>, inner ring <strong>3</strong>, outer ring <strong>2</strong>. Both teams get equally many turns; the first team at 10 (or 5 in a quick game) wins.</li>
     </ol>
   </div>
 </div>
@@ -445,21 +486,21 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 </div>
 
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/seen.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
 <script src="./content/spectrums.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
 
-  const SAVE_KEY = "partygames.dial.save.v1";
+  const SAVE_KEY = "partygames.dial.save.v2";                                    // v1 games had one needle and cannot go on with these rules
   const PREF_KEY = "partygames.dial.prefs.v1";
-  const PHASES = ["psychicPeek", "clue", "guessing", "reveal", "over"];
-
   let prefs = { sound: true, vibrate: true, reducedMotion: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
   PGMusic.join("dial", { prefs: [prefs, KIT.P] });
@@ -487,9 +528,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   const sfx = {
     click: () => tone(920, 0.025, "square", 0.025),
     lock: () => { tone(180, 0.12, "triangle", 0.1); setTimeout(() => tone(130, 0.1, "sine", 0.09), 50); },
-    reveal: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.08), i * 95)),
     shutter: () => { KIT.noise(0.28, 0.07, 1600, 0, "bandpass", 400); KIT.noise(0.05, 0.08, 700, 0.27, "lowpass", 120); },
-    staticTune: () => { KIT.noise(0.9, 0.06, 5200, 0, "bandpass", 700); KIT.noise(0.6, 0.03, 900, 0.2, "bandpass", 2600); },
+    sweep: () => { KIT.noise(2.2, 0.05, 420, 0, "bandpass", 3200); KIT.noise(2.4, 0.03, 5200, 0, "bandpass", 900); },
     resolve: pts => { if (pts === 4) { KIT.tone(880, 0.7, "sine", 0.07); KIT.tone(1320, 0.9, "sine", 0.035, 0.05); } else if (pts > 0) KIT.tone(660, 0.35, "sine", 0.05); else KIT.tone(220, 0.35, "sawtooth", 0.04, 0, 180); }
   };
 
@@ -497,355 +537,184 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   let game = null;
   const inGameRoom = () => roomMode && game && game.isRoom;
   let names = ["Alex", "Jules", "Priya", "Owen"];
-  let options = { targetScore: 10, mode: "team", typedClue: true };
-  let fixtureMode = false;
-  let fixturePhase = "psychicPeek";
-  let fixtureData = null;
+  let options = { targetScore: 10, mode: "team" };
+  let gateFor = null, targetVisible = false, lastClickStep = 50;
+  let screenKey = "", revealKey = "", lastScreen = "";
 
-  let gateFor = null;
-  let targetVisible = false;
-  let localDial = 50;
-  let lastClickStep = 50;
-  let revealKey = "", lastScreen = "", prevScores = null;
+  const $app = document.getElementById("app"), $err = document.getElementById("errBox"), $pill = document.getElementById("phasePill");
+  const PHASE_NAME = { psychicPeek: "Peek", clue: "Clue", guessing: "Guess", reveal: "Reveal", over: "Final" };
+  function showErr(msg) { $err.textContent = msg || ""; $err.classList.toggle("show", !!msg); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c])); }
+  const pname = i => names[i] || ("Player " + (i + 1)), face = i => `<pg-face i="${i}"></pg-face>`, tint = i => (PGCrew.at(i) || {}).color || "#FF5722";
+  const list = seats => { const n = seats.map(pname); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; };
 
-  const $app = document.getElementById("app");
-  const $err = document.getElementById("errBox");
-  const $pill = document.getElementById("phasePill");
-  const $fixMount = document.getElementById("fixBarMount");
-
-  function showErr(msg) {
-    if (!msg) { $err.classList.remove("show"); $err.textContent = ""; return; }
-    $err.textContent = msg;
-    $err.classList.add("show");
-  }
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-  }
-
-  // Convert value 0..100 to angle in radians: 0 -> PI (left), 100 -> 0 (right)
-  function valToAngle(val) {
-    const clamped = Math.max(0, Math.min(100, val));
-    return Math.PI * (1 - clamped / 100);
-  }
+  /* ---- the dial: 0 is left, 100 is right ---- */
+  const valToAngle = val => Math.PI * (1 - Math.max(0, Math.min(100, val)) / 100), deg = val => (val - 50) * 1.8;
   function arcSector(cx, cy, r, v1, v2, fill) {
-    const a1 = valToAngle(Math.max(0, v1));
-    const a2 = valToAngle(Math.min(100, v2));
-    const x1 = cx + r * Math.cos(a1), y1 = cy - r * Math.sin(a1);
-    const x2 = cx + r * Math.cos(a2), y2 = cy - r * Math.sin(a2);
-    return `<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}"/>`;
+    const a1 = valToAngle(Math.max(0, v1)), a2 = valToAngle(Math.min(100, v2));
+    return `<path d="M ${cx} ${cy} L ${(cx + r * Math.cos(a1)).toFixed(1)} ${(cy - r * Math.sin(a1)).toFixed(1)} A ${r} ${r} 0 0 1 ${(cx + r * Math.cos(a2)).toFixed(1)} ${(cy - r * Math.sin(a2)).toFixed(1)} Z" fill="${fill}"/>`;
   }
-
-  /* shutter: "closed" covers the target bands, "open" shows them; the bands are drawn whenever a target is known */
-  function renderDialSvg({ showTarget, target, dial, interactive, shutter, sweep }) {
-    const cx = 200, cy = 195, r = 160;
-    const t = typeof target === "number" ? target : 50;
-    const hasTarget = typeof target === "number" && (showTarget || shutter);
-    const shut = shutter || (showTarget ? "open" : "closed");
-    const bands = hasTarget ? `
-      <g id="bands" ${sweep ? 'clip-path="url(#sweepClip)"' : ""}>
-      ${arcSector(cx, cy, r, t - 16, t + 16, "#E0B96B")}
-      ${arcSector(cx, cy, r, t - 9, t + 9, "#FF9F5A")}
-      ${arcSector(cx, cy, r, t - 3, t + 3, "#FF5722")}
-      </g>` : "";
-    let louvres = "";
+  /* what the shutter still covers: from v1 to v2 */
+  function coverPath(v1, v2) {
+    if (v2 - v1 < .1) return "M0 0"; const R = 164, a1 = valToAngle(v1), a2 = valToAngle(v2);
+    return `M200 195L${(200 + R * Math.cos(a1)).toFixed(2)} ${(195 - R * Math.sin(a1)).toFixed(2)}A${R} ${R} 0 0 1 ${(200 + R * Math.cos(a2)).toFixed(2)} ${(195 - R * Math.sin(a2)).toFixed(2)}Z`;
+  }
+  function renderDialSvg({ target, dial, interactive, open }) {
+    const cx = 200, cy = 195, r = 160, t = target;
+    const bands = typeof t === "number" ? `<g id="bands">${arcSector(cx, cy, r, t - 16, t + 16, "#E0B96B")}${arcSector(cx, cy, r, t - 9, t + 9, "#FF9F5A")}${arcSector(cx, cy, r, t - 3, t + 3, "#FF5722")}</g>` : "";
+    let louvres = "", nums = "", ticks = "";
     for (let y = 48; y < 195; y += 12) louvres += `<rect x="40" y="${y}" width="320" height="3" fill="#063C3C" opacity=".55"/><rect x="40" y="${y + 3}" width="320" height="1.2" fill="#3FA6A0" opacity=".35"/>`;
-    let nums = "";
-    for (let v = 0; v <= 100; v += 10) {
-      const a = valToAngle(v), rr = r - 32;
-      nums += `<text x="${(cx + rr * Math.cos(a)).toFixed(1)}" y="${(cy - rr * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" font-family="Bungee, sans-serif" font-size="11" fill="#5B3A12" opacity=".85">${v}</text>`;
+    for (let v = 0; v <= 100; v += 10) { const a = valToAngle(v), rr = r - 32; nums += `<text x="${(cx + rr * Math.cos(a)).toFixed(1)}" y="${(cy - rr * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" font-family="Bungee, sans-serif" font-size="11" fill="#5B3A12" opacity=".85">${v}</text>`; }
+    for (let v = 0; v <= 100; v++) {
+      const a = valToAngle(v), big = v % 10 === 0, mid = v % 5 === 0, inner = big ? r - 18 : mid ? r - 10 : r - 6;
+      ticks += `<line x1="${(cx + inner * Math.cos(a)).toFixed(1)}" y1="${(cy - inner * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 2) * Math.cos(a)).toFixed(1)}" y2="${(cy - (r - 2) * Math.sin(a)).toFixed(1)}" stroke="#4A2E0E" stroke-width="${big ? 2.5 : mid ? 1.2 : .7}" opacity="${mid ? .8 : .55}"/>`;
     }
-
-    // Tick marks every 5 units
-    let ticks = "";
-    for (let v = 0; v <= 100; v += 5) {
-      const a = valToAngle(v);
-      const inner = v % 10 === 0 ? r - 18 : r - 10;
-      const x1 = cx + inner * Math.cos(a), y1 = cy - inner * Math.sin(a);
-      const x2 = cx + (r - 2) * Math.cos(a), y2 = cy - (r - 2) * Math.sin(a);
-      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#4A2E0E" stroke-width="${v % 10 === 0 ? 2.5 : 1.2}" opacity="0.8"/>`;
-    }
-    for (let v = 1; v < 100; v++) {
-      if (v % 5 === 0) continue;
-      const a = valToAngle(v);
-      ticks += `<line x1="${(cx + (r - 6) * Math.cos(a)).toFixed(1)}" y1="${(cy - (r - 6) * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 2) * Math.cos(a)).toFixed(1)}" y2="${(cy - (r - 2) * Math.sin(a)).toFixed(1)}" stroke="#4A2E0E" stroke-width=".7" opacity=".55"/>`;
-    }
-
-    const na = valToAngle(dial);
-    const nx = cx + (r - 12) * Math.cos(na), ny = cy - (r - 12) * Math.sin(na);
-
-    const tipA = valToAngle(dial), tipX = cx + (r + 4) * Math.cos(tipA), tipY = cy - (r + 4) * Math.sin(tipA);
     return `<div class="radio"><div class="dial-window"><div class="flash" id="dialFlash"></div>
-      <div class="dial-wrap" id="dialWrap" data-interactive="${interactive ? "1" : "0"}">
+      <div class="dial-wrap" id="dialWrap" data-interactive="${interactive ? "1" : "0"}" ${interactive ? `role="slider" tabindex="0" aria-label="Dial" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(dial)}"` : ""}>
       <svg class="dial-svg" viewBox="0 0 400 215" role="img" aria-label="Radio dial set to ${Math.round(dial)} out of 100">
         <defs>
           <radialGradient id="faceG" cx="50%" cy="100%" r="95%"><stop offset="0%" stop-color="#FFF9E6"/><stop offset="70%" stop-color="#FCEBC4"/><stop offset="100%" stop-color="#EBCF94"/></radialGradient>
           <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".55"/><stop offset="45%" stop-color="#fff" stop-opacity=".06"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
           <linearGradient id="metalG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#17908E"/><stop offset="100%" stop-color="#0A5555"/></linearGradient>
           <clipPath id="faceClip"><path d="M 40 195 A 160 160 0 0 1 360 195 Z"/></clipPath>
-          <clipPath id="sweepClip"><path id="sweepPath" d="M ${cx} ${cy} L ${cx} ${cy} Z"/></clipPath>
+          <clipPath id="coverClip"><path id="coverPath" d="${open ? "M0 0" : coverPath(0, 100)}"/></clipPath>
         </defs>
-        <!-- Brass outer bezel -->
         <path d="M 24 195 A 176 176 0 0 1 376 195 Z" fill="#E0B96B" stroke="#8C6A29" stroke-width="4"/>
         <path d="M 30 195 A 170 170 0 0 1 370 195" fill="none" stroke="#FFF1C8" stroke-width="1.5" opacity=".6"/>
-        <!-- Glowing cream scale face -->
         <path d="M 40 195 A 160 160 0 0 1 360 195 Z" fill="url(#faceG)"/>
         ${bands}
-        <!-- the sliding shutter over the target -->
-        <g clip-path="url(#faceClip)"><g id="shutter" class="shutter${shut === "open" ? " open" : ""}">
-          <rect x="38" y="30" width="324" height="170" fill="url(#metalG)"/>${louvres}
-          <rect x="356" y="30" width="6" height="170" fill="#E0B96B"/><rect x="350" y="100" width="4" height="40" rx="2" fill="#FFF3D6" opacity=".8"/>
-        </g></g>
+        <!-- the shutter over the target: a fan that folds away -->
+        <g clip-path="url(#faceClip)"><g clip-path="url(#coverClip)"><rect x="38" y="30" width="324" height="170" fill="url(#metalG)"/>${louvres}</g>
+          <line id="coverEdge" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#E0B96B" stroke-width="6"/></g>
         ${ticks}${nums}
-        <!-- Inner dial arc border -->
         <path d="M 40 195 A 160 160 0 0 1 360 195" fill="none" stroke="#8C6A29" stroke-width="3"/>
-        <!-- Orange radio needle -->
-        <line id="needleLine" x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#FF5722" stroke-width="6" stroke-linecap="round"/>
-        <line id="needleHi" x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#FFF3D6" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-        <!-- Center brass hub -->
-        <circle cx="${cx}" cy="${cy}" r="18" fill="#E0B96B" stroke="#084848" stroke-width="4"/>
-        <circle cx="${cx}" cy="${cy}" r="6" fill="#084848"/>
-        <!-- Base bar -->
+        <g class="needle" id="needle" style="--a:${deg(dial).toFixed(1)}deg"><path d="M200 195V47" stroke="#FF5722" stroke-width="6" stroke-linecap="round"/><path d="M200 195V47" stroke="#FFF3D6" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>
+        <circle cx="${cx}" cy="${cy}" r="18" fill="#E0B96B" stroke="#084848" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="6" fill="#084848"/>
         <rect x="20" y="193" width="360" height="14" rx="7" fill="#084848" stroke="#E0B96B" stroke-width="2"/>
-        <!-- glass over the dial -->
         <path d="M 40 195 A 160 160 0 0 1 360 195 Z" fill="url(#glassG)" pointer-events="none"/>
         <path d="M 62 170 A 140 140 0 0 1 170 62" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35" pointer-events="none"/>
-        <g id="tip" class="tip" opacity="0" pointer-events="none"><rect id="tipBox" x="${(tipX - 24).toFixed(1)}" y="${(tipY - 26).toFixed(1)}" width="48" height="22" rx="6" fill="#FF5722" stroke="#FFF3D6" stroke-width="1.5"/><text id="tipTxt" x="${tipX.toFixed(1)}" y="${(tipY - 10).toFixed(1)}" text-anchor="middle" font-family="Bungee, sans-serif" font-size="12" fill="#FFF3D6">${Math.round(dial)}%</text></g>
-      </svg>
+      </svg><div id="arms"></div>
       </div></div>
-      <div class="radio-low" aria-hidden="true">
-        <span class="knob" id="knobTune" style="--r:${((dial - 50) * 2.7).toFixed(1)}deg"></span>
-        <div class="grille"><span>Spectrum</span></div>
-        <span class="knob" style="--r:-40deg"></span>
-      </div></div>`;
+      <div class="radio-low" aria-hidden="true"><span class="knob" id="knobTune" style="--r:${(deg(dial) * 1.5).toFixed(1)}deg"></span><div class="grille"><span>Spectrum</span></div><span class="knob" style="--r:-40deg"></span></div></div>`;
   }
-
-  /* reveal: the shutter slides open, the scoring wedge sweeps out from the target, static resolves into a tone */
-  function playReveal(t, points, done) {
-    const sh = document.getElementById("shutter"), sp = document.getElementById("sweepPath");
-    sfx.shutter(); sfx.staticTune(); KIT.buzz(12);
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (sh) sh.classList.add("open"); }));
-    setTimeout(() => {
-      KIT.tween(520, k => {
-        const w = 17 * KIT.ease.out(k), a1 = valToAngle(Math.max(0, t - w)), a2 = valToAngle(Math.min(100, t + w)), R = 170;
-        if (sp) sp.setAttribute("d", `M 200 195 L ${(200 + R * Math.cos(a1)).toFixed(1)} ${(195 - R * Math.sin(a1)).toFixed(1)} A ${R} ${R} 0 0 1 ${(200 + R * Math.cos(a2)).toFixed(1)} ${(195 - R * Math.sin(a2)).toFixed(1)} Z`);
-      }, () => {
-        const b = document.getElementById("bands"); if (b) b.removeAttribute("clip-path");
-        sfx.resolve(points);
-        if (points === 4) { const f = document.getElementById("dialFlash"); if (f) f.classList.add("go"); KIT.buzz([30, 40, 80]); }
-        else if (points > 0) KIT.buzz(25);
-        done && done();
-      });
-    }, 340);
+  function setNeedle(val) {
+    const n = document.getElementById("needle"), k = document.getElementById("knobTune"), w = document.getElementById("dialWrap"); if (!n) return;
+    n.style.setProperty("--a", deg(val).toFixed(1) + "deg"); if (k) k.style.setProperty("--r", (deg(val) * 1.5).toFixed(1) + "deg"); w.querySelector("svg").setAttribute("aria-label", `Radio dial set to ${Math.round(val)} out of 100`);
   }
-
-  function saveLocal() { if (game && !inGameRoom()) try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
-  function clearSave() { try { localStorage.setItem(SAVE_KEY, ""); } catch (e) {} }
-
-  function handleEvents(events) {
-    (events || []).forEach(ev => {
-      if (ev.type === "locked") sfx.lock();
-      if (ev.type === "revealed" && !KIT.P.sound) {}
+  /* one pointer for each teammate, their animal on it, at different heights so that two in one place can both be seen */
+  function setArms(dials, locks, mine) {
+    const box = document.getElementById("arms"); if (!box) return; let k = 0;
+    dials.forEach((val, seat) => {
+      let el = box.querySelector(`[data-seat="${seat}"]`); if (val == null) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement("div"); el.className = "arm" + (seat === mine ? " mine" : ""); el.dataset.seat = seat; el.style.setProperty("--c", tint(seat)); el.innerHTML = `<span class="head">${face(seat)}${seat === mine ? '<span class="val"></span>' : ""}</span>`; box.appendChild(el); }
+      el.style.setProperty("--r", [26, 19.5, 13][k++ % 3] + "cqw"); el.style.setProperty("--a", deg(val).toFixed(1) + "deg"); el.classList.toggle("locked", !!(locks && locks[seat])); el.title = pname(seat);
+      const t = el.querySelector(".val"); if (t) t.textContent = Math.round(val);
     });
   }
 
-  function getActiveView() {
-    if (fixtureMode) return fixtureData;
-    if (!game) return null;
-    if (inGameRoom()) return game.view();
-    const pub = game.view(null);
-    if (pub.phase === "psychicPeek" || pub.phase === "clue") {
-      return game.view(pub.psychic);
-    }
-    return pub;
+  /* The shutter folds away from the end that is farthest from the target. It slows down as it comes near, crosses the bands slowly and then flies open. */
+  let sweepNo = 0;
+  function playReveal(target, points, done) {
+    const no = ++sweepNo, far = target < 50 ? 100 : 0, dir = far ? -1 : 1, near = Math.max(0, Math.min(100, target - dir * 18)), past = Math.max(0, Math.min(100, target + dir * 2)), end = 100 - far;
+    const path = document.getElementById("coverPath"), edge = document.getElementById("coverEdge"), legs = [[0, far], [1250, near], [2450, past], [2850, end]];
+    const draw = v => { if (path) path.setAttribute("d", dir > 0 ? coverPath(v, 100) : coverPath(0, v)); const a = valToAngle(v); if (edge) { edge.setAttribute("x2", (200 + 164 * Math.cos(a)).toFixed(1)); edge.setAttribute("y2", (195 - 164 * Math.sin(a)).toFixed(1)); } };
+    sfx.shutter(); sfx.sweep(); KIT.buzz(12);
+    KIT.tween(2850, k => {
+      if (no !== sweepNo) return; const ms = k * 2850; let i = 1; while (i < 3 && ms > legs[i][0]) i++;
+      const [t0, a] = legs[i - 1], [t1, b] = legs[i], q = Math.min(1, (ms - t0) / (t1 - t0)); draw(a + (b - a) * (i === 1 ? 1 - Math.pow(1 - q, 1.8) : i === 2 ? q : q * q));
+    }, () => {
+      if (no !== sweepNo) return; if (path) path.setAttribute("d", "M0 0"); if (edge) edge.setAttribute("stroke", "none"); landed(points); done();
+    });
+  }
+  function landed(points) {
+    sfx.resolve(points);
+    if (points === 4) { const f = document.getElementById("dialFlash"), d = document.getElementById("dialWrap"); if (f) f.classList.add("go"); KIT.buzz([30, 40, 80]); if (d) { const r = d.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height * .6, ["#FFD56A", "#FF7A45", "#FFF3D6", "#E0B96B"], { count: 70 }); } }
+    else if (points > 0) KIT.buzz(25);
   }
 
+  function saveLocal() { if (game && !inGameRoom()) try { localStorage.setItem(SAVE_KEY, game.save()); } catch (e) {} }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  function handleEvents(events) { (events || []).forEach(ev => { if (ev.type === "locked") sfx.lock(); }); }
+  function getActiveView() {
+    if (!game) return null; if (inGameRoom()) return game.view();
+    const pub = game.view(null); return pub.phase === "psychicPeek" || pub.phase === "clue" ? game.view(pub.psychic) : pub;
+  }
   function doAct(p, action) {
     showErr("");
-    if (fixtureMode) {
-      if (action.type === "setDial") {
-        fixtureData.dial = action.value;
-        return;
-      }
-      const idx = PHASES.indexOf(fixturePhase);
-      loadFixture(PHASES[(idx + 1) % PHASES.length]);
-      return;
-    }
-    if (inGameRoom()) {
-      game.act(game.me, action);
-      if (action.type !== "setDial") render();
-      return;
-    }
+    if (inGameRoom()) return game.room.act(action).catch(e => { showErr(e.message); throw e; });
     try {
-      const prev = game.view(null);
-      const events = game.act(p, action);
-      saveLocal();
-      handleEvents(events);
-      const next = game.view(null);
-      if (next.phase === "psychicPeek" && prev.phase !== "psychicPeek") {
-        gateFor = next.psychic;
-        targetVisible = false;
-      } else if (action.type !== "setDial") {
-        gateFor = null;
-      }
-      if (typeof next.dial === "number") localDial = next.dial;
-      if (action.type !== "setDial") render();
-    } catch (e) {
-      showErr(e && e.message ? e.message : "That move isn't allowed.");
-    }
+      const was = game.view(null).phase, events = game.act(p, action); saveLocal(); handleEvents(events); const next = game.view(null);
+      if (next.phase === "psychicPeek" && was !== "psychicPeek") { gateFor = next.psychic; targetVisible = false; } else gateFor = null;
+      if (action.type !== "setDial") render(); return Promise.resolve();
+    } catch (e) { showErr(e && e.message ? e.message : "That move isn't allowed."); return Promise.reject(e); }
   }
 
-  async function loadFixture(phase) {
-    fixtureMode = true;
-    fixturePhase = phase;
-    targetVisible = false;
-    try {
-      const r = await fetch("./fixtures/" + phase + ".json");
-      fixtureData = await r.json();
-      localDial = typeof fixtureData.dial === "number" ? fixtureData.dial : 50;
-      gateFor = (phase === "psychicPeek") ? fixtureData.psychic : null;
-      render();
-    } catch (e) {
-      showErr("Could not load ./fixtures/" + phase + ".json");
-    }
+  /* ---- my pointer: it follows the finger at once, the others see it move about three times a second ---- */
+  const aim = { key: "", val: null, sent: null, busy: false, last: 0, timer: null, drag: false };
+  function aimSend(seat) {
+    clearTimeout(aim.timer); aim.timer = null; if (aim.busy || aim.val === aim.sent) return;
+    if (!inGameRoom()) { aim.sent = aim.val; doAct(seat, { type: "setDial", value: aim.val }).catch(() => {}); return; }
+    const wait = 340 - (Date.now() - aim.last); if (wait > 0) { aim.timer = setTimeout(() => aimSend(seat), wait); return; }
+    const val = aim.val, key = aim.key; aim.busy = true; aim.last = Date.now();
+    game.room.act({ type: "setDial", value: val }).then(() => { aim.sent = val; }, e => { aim.sent = val; if (key === aim.key) showErr(e.message); }).then(() => { aim.busy = false; if (key === aim.key) aimSend(seat); });
+  }
+  function bindDial(seat, onMove) {
+    const wrap = document.getElementById("dialWrap"), area = wrap.closest(".dial-window"); area.style.touchAction = "none"; let finger = null;
+    const move = val => {
+      aim.val = Math.max(0, Math.min(100, Math.round(val))); wrap.setAttribute("aria-valuenow", aim.val);
+      if (Math.abs(aim.val - lastClickStep) >= 4) { sfx.click(); KIT.buzz(4); lastClickStep = aim.val; }
+      onMove(); aimSend(seat);
+    };
+    const at = e => { const r = wrap.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width * 400 - 200, dy = Math.max(1, 195 - (e.clientY - r.top) / r.height * 215); move((1 - Math.atan2(dy, dx) / Math.PI) * 100); };
+    const on = () => wrap.dataset.interactive === "1", stop = e => { if (e.pointerId !== finger) return; finger = null; aim.drag = false; wrap.classList.remove("dragging"); };
+    area.onpointerdown = e => { if (finger != null || !on()) return; finger = e.pointerId; aim.drag = true; try { area.setPointerCapture(e.pointerId); } catch (x) {} wrap.classList.add("dragging"); at(e); };
+    area.onpointermove = e => { if (e.pointerId === finger) at(e); };
+    area.onpointerup = area.onpointercancel = stop;
+    wrap.onkeydown = e => { const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key]; if (!step || !on()) return; e.preventDefault(); move((aim.val == null ? 50 : aim.val) + step); };
   }
 
-  function renderFixtureBar() {
-    if (!fixtureMode) { $fixMount.innerHTML = ""; return; }
-    $fixMount.innerHTML = `
-      <div class="fixbar">
-        <div class="fixbar-title">Fixture Preview Mode (waiting for engine.js)</div>
-        <div class="fix-pills">
-          ${PHASES.map(ph => `<button class="${ph === fixturePhase ? "" : "ghost"}" data-fix="${ph}">${ph}</button>`).join("")}
-          <button class="ghost" id="btnExitFix">Setup</button>
-        </div>
-      </div>`;
-    $fixMount.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => loadFixture(b.dataset.fix));
-    document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; gateFor = null; render(); };
+  /* ---- small pieces ---- */
+  const polesHtml = v => `<div class="poles"><div class="pole-box">${esc(v.poles[0])}</div><div class="pole-arrow">◀ ▶</div><div class="pole-box">${esc(v.poles[1])}</div></div>`;
+  const clueHtml = v => (v.clue ? `<div class="clue-box"><div class="lbl">${face(v.psychic)}${esc(pname(v.psychic))}'s clue</div><div class="txt">${esc(v.clue)}</div></div>` : `<div class="clue-box"><div class="lbl">${face(v.psychic)}${esc(pname(v.psychic))} said the clue out loud</div></div>`);
+  function scoresHtml(v, before) {
+    const sc = before || v.scores, on = v.mode === "coop" ? 0 : v.psychic % 2;
+    return `<div class="crewline" id="scores">${sc.map((x, i) => `<div class="plate${i === on && v.mode !== "coop" ? " on" : ""}"><span class="faces" aria-hidden="true">${names.map((_, k) => k).filter(k => v.mode === "coop" || k % 2 === i).map(face).join("")}</span><small>${v.mode === "coop" ? "Together" : "Team " + (i + 1)}</small><b>${x}</b><small>/${v.targetScore}</small></div>`).join("")}</div>`;
   }
-
-  function bindDialDragging(pIndex) {
-    const wrap = document.getElementById("dialWrap");
-    const slider = document.getElementById("dialSlider");
-    const readout = document.getElementById("freqReadout");
-    if (!wrap || wrap.dataset.interactive !== "1") return;
-
-    function updateVisual(val) {
-      localDial = Math.max(0, Math.min(100, Math.round(val)));
-      const a = valToAngle(localDial);
-      const nx = 200 + 148 * Math.cos(a), ny = 195 - 148 * Math.sin(a);
-      const l1 = document.getElementById("needleLine");
-      const l2 = document.getElementById("needleHi");
-      if (l1) { l1.setAttribute("x2", nx.toFixed(1)); l1.setAttribute("y2", ny.toFixed(1)); }
-      if (l2) { l2.setAttribute("x2", nx.toFixed(1)); l2.setAttribute("y2", ny.toFixed(1)); }
-      if (slider) slider.value = String(localDial);
-      if (readout) readout.textContent = localDial + "%";
-      const tx = 200 + 164 * Math.cos(a), ty = 195 - 164 * Math.sin(a);
-      const tb = document.getElementById("tipBox"), tt = document.getElementById("tipTxt");
-      if (tb) { tb.setAttribute("x", (tx - 24).toFixed(1)); tb.setAttribute("y", (Math.max(2, ty - 26)).toFixed(1)); }
-      if (tt) { tt.setAttribute("x", tx.toFixed(1)); tt.setAttribute("y", (Math.max(2, ty - 26) + 16).toFixed(1)); tt.textContent = localDial + "%"; }
-      const kn = document.getElementById("knobTune"); if (kn) kn.style.setProperty("--r", ((localDial - 50) * 2.7).toFixed(1) + "deg");
-      if (Math.abs(localDial - lastClickStep) >= 4) { sfx.click(); KIT.buzz(4); lastClickStep = localDial; }
-      doAct(pIndex, { type: "setDial", value: localDial });
-    }
-
-    function fromPointer(e) {
-      const rect = wrap.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 400;
-      const y = ((e.clientY - rect.top) / rect.height) * 215;
-      const dx = x - 200, dy = Math.max(1, 195 - y);
-      const ang = Math.atan2(dy, dx); // 0 right .. PI left
-      const val = (1 - ang / Math.PI) * 100;
-      updateVisual(val);
-    }
-
-    /* R10: press anywhere on the radio's dial window and drag; the pointer stays captured past the edge */
-    let dragging = false;
-    const tip = document.getElementById("tip");
-    const area = wrap.closest(".dial-window") || wrap;
-    area.style.touchAction = "none";
-    const stop = () => { dragging = false; wrap.classList.remove("dragging"); if (tip) tip.setAttribute("opacity", "0"); };
-    area.addEventListener("pointerdown", e => { dragging = true; try { area.setPointerCapture(e.pointerId); } catch (x) {} wrap.classList.add("dragging"); if (tip) tip.setAttribute("opacity", "1"); fromPointer(e); });
-    area.addEventListener("pointermove", e => { if (dragging) fromPointer(e); });
-    area.addEventListener("pointerup", stop);
-    area.addEventListener("pointercancel", stop);
-    if (slider) slider.addEventListener("input", () => updateVisual(+slider.value));
+  function keyboard() {                                                        // the clue row sits on top of the phone's keyboard
+    const vv = window.visualViewport, kb = vv && Math.abs(vv.scale - 1) < .05 ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0, open = kb > 120 && !!document.getElementById("clueInp");
+    document.documentElement.style.setProperty("--kb", open ? kb + "px" : "0px"); document.body.classList.toggle("kb", open);
   }
-
-  function renderScores(scores) {
-    if (!scores || !scores.length) return "";
-    const maxS = Math.max(...scores);
-    return `<div class="score-grid">
-      ${scores.map((s, i) => `
-        <div class="score-tile ${s === maxS && s > 0 ? "lead" : ""}">
-          <div class="small muted">${options.mode === "coop" ? "Co-op Score" : "Team " + (i + 1)}</div>
-          <div class="score-val">${s}</div>
-        </div>`).join("")}
-    </div>`;
-  }
+  if (window.visualViewport) { visualViewport.addEventListener("resize", keyboard); visualViewport.addEventListener("scroll", keyboard); }
 
   function renderSetup() {
     $pill.textContent = "Retro Radio";
-    const hasEngine = typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dial";
     $app.innerHTML = `
       <div class="center" style="margin-bottom:10px">
         <h1 style="font-size:clamp(30px,9vw,46px);color:var(--cream);text-shadow:0 4px 16px rgba(0,0,0,.45)">Spectrum Dial</h1>
         <p class="muted" style="margin:6px auto 12px;max-width:38ch">One psychic sees the hidden frequency. One clue gets the team on the same wavelength.</p>
       </div>
-      ${renderDialSvg({ showTarget: true, target: 68, dial: 64, interactive: false })}
-
-      <div class="radio-card">
-        <h2>Broadcast Crew</h2>
-        <div data-crew></div>
-      </div>
-
-      <div class="radio-card" data-sheet>
-        <h2>Station Settings</h2>
+      ${renderDialSvg({ open: true, target: 68, dial: 64, interactive: false })}
+      <div class="radio-card"><h2>Broadcast Crew</h2><div data-crew></div></div>
+      <div class="radio-card" data-sheet><h2>Station Settings</h2>
         <div class="opt-grid">
-          <div>
-            <label class="fld" for="optMode">Mode</label>
-            <select id="optMode">
-              <option value="team" ${options.mode === "team" ? "selected" : ""}>2 Teams</option>
-              <option value="coop" ${options.mode === "coop" ? "selected" : ""}>Co-op High Score</option>
-            </select>
-          </div>
-          <div>
-            <label class="fld" for="optTarget">Target Score</label>
-            <select id="optTarget">
-              <option value="8" ${options.targetScore === 8 ? "selected" : ""}>8 pts</option>
-              <option value="10" ${options.targetScore === 10 ? "selected" : ""}>10 pts</option>
-              <option value="15" ${options.targetScore === 15 ? "selected" : ""}>15 pts</option>
-            </select>
-          </div>
+          <div><label class="fld" for="optMode">Teams</label><select id="optMode"><option value="team">2 teams</option><option value="coop">All together</option></select></div>
+          <div><label class="fld" for="optTarget">Points</label><select id="optTarget"><option value="10">10 points</option><option value="5">5 points (quick)</option></select></div>
         </div>
       </div>
-
-      ${hasEngine
-        ? `<button class="full" id="btnStart">Tune In &amp; Start</button>`
-        : `<button class="full" id="btnPreview">Preview Screens (Fixture Mode)</button>
-           <p class="small muted center" style="margin-top:8px">Rules engine (<code>engine.js</code>) not wired yet — preview every phase from fixtures.</p>`}
-    `;
+      <button class="full" id="btnStart">Tune In &amp; Start</button>`;
     PGCrew.picker($app.querySelector("[data-crew]"), { min: 4, max: 12, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
-    document.getElementById("optMode").onchange = e => { options.mode = e.target.value; };
-    document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
-    const startBtn = document.getElementById("btnStart");
-    if (startBtn) startBtn.onclick = () => {
-      try {
-        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
-        saveLocal();
-        gateFor = game.view(null).psychic || 0;
-        render();
-      } catch (e) { showErr(e.message); }
+    const mode = document.getElementById("optMode"), pts = document.getElementById("optTarget"); mode.value = options.mode; pts.value = String(options.targetScore);
+    mode.onchange = () => { options.mode = mode.value; }; pts.onchange = () => { options.targetScore = +pts.value; };
+    document.getElementById("btnStart").onclick = () => {
+      try { game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options, onePhone: true } }); saveLocal(); gateFor = game.view(null).psychic; targetVisible = false; render(); }
+      catch (e) { showErr(e.message); }
     };
-    const prevBtn = document.getElementById("btnPreview");
-    if (prevBtn) prevBtn.onclick = () => loadFixture("psychicPeek");
   }
 
-  function renderGate(psychicIdx) {
-    const who = names[psychicIdx] || ("Player " + (psychicIdx + 1));
-    $pill.textContent = "Pass to Psychic";
+  function renderGate(seat) {
+    const who = pname(seat); $pill.textContent = "Pass";
     $app.innerHTML = `
-      <div class="radio-card gate-card">
-        <div class="grow"></div>
+      <div class="radio-card gate-card"><div class="grow"></div>
         <svg class="mini-radio" viewBox="0 0 140 96" aria-hidden="true">
           <rect x="4" y="10" width="132" height="82" rx="14" fill="#6B3E1F" stroke="#3E2210" stroke-width="3"/>
           <path d="M60 10 L40 0 M80 10 L104 2" stroke="#E0B96B" stroke-width="3" stroke-linecap="round"/>
@@ -855,186 +724,113 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <rect x="34" y="64" width="72" height="20" rx="5" fill="#C9A46A"/><circle cx="20" cy="76" r="8" fill="#E0B96B"/><circle cx="120" cy="76" r="8" fill="#E0B96B"/>
         </svg>
         <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em;margin:8px 0 0">Pass the radio to the psychic</p>
-        <pg-face class="pg-gate" i="${psychicIdx}"></pg-face><div class="who">${esc(who)}</div>
-        <p class="muted" style="margin:0 0 12px;max-width:32ch">Make sure the team can't see the screen before you slide the shutter open.</p>
+        <pg-face class="pg-gate" i="${seat}"></pg-face><div class="who">${esc(who)}</div>
+        <p class="muted" style="margin:0 0 12px;max-width:32ch">Make sure the team can't see the screen before you open the shutter.</p>
         <div class="grow"></div>
-        <button class="full" id="btnUnlock">I'm ${esc(who)}: peek at the target</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button id="btnUnlock">I'm ${esc(who)}: let me peek</button></div>`;
     document.getElementById("btnUnlock").onclick = () => { KIT.buzz(10); gateFor = null; render(); };
   }
 
-  function renderView(v) {
-    const pname = i => names[i] || ("Player " + (i + 1));
-    const poles = v.poles || ["Left", "Right"];
-    const guesser = typeof v.guesser === "number" ? v.guesser : ((v.psychic + 1) % Math.max(1, names.length));
-    if (typeof v.dial === "number") localDial = v.dial;
-    if (v.phase !== "reveal" && v.phase !== "over" && Array.isArray(v.scores)) prevScores = v.scores.slice();
-
-    if (!inGameRoom() && gateFor != null && v.phase === "psychicPeek") {
-      renderGate(gateFor);
+  /* the psychic. In a room the target and the clue are on one screen; with one phone the shutter opens and closes first */
+  function renderPsychic(v) {
+    const room = inGameRoom(), peek = v.phase === "psychicPeek" && !room, bots = room && (game.room.snapshot.players || []), dumb = room && v.guessers.every(i => bots[i] && bots[i].bot);
+    const write = `<form class="clue-row" id="clueForm"><input type="text" id="clueInp" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Your clue" aria-label="Your clue"><button type="submit" id="btnSendClue">Send clue</button></form>`;
+    $app.innerHTML = `${scoresHtml(v)}
+      <div class="radio-card">
+        ${polesHtml(v)}
+        ${renderDialSvg({ open: room || (peek && targetVisible), target: room || peek ? v.target : null, dial: room || peek ? v.target : 50, interactive: false })}
+        <p class="line">${peek ? `<strong>${esc(pname(v.psychic))}</strong>, look where the target is, then close the shutter.` : dumb ? "Your team is played by computers. They understand “very cold”, “a bit hot” or a number." : room ? "Only you can see this. Think of something that sits <strong>right there</strong>. No numbers!" : "Think of something that sits right there. No numbers!"}</p>
+        ${peek || v.typedClue ? "" : `<button type="button" class="ghost said" id="btnSpoken">I said it out loud</button>`}
+      </div>
+      <div class="pg-act">${peek ? `<button type="button" class="ghost" id="btnPeek">${targetVisible ? "Close it" : "Open the shutter"}</button><button type="button" id="btnSeen">I've seen it</button>` : write}</div>`;
+    const needle = document.getElementById("needle"); if (room || peek) needle.setAttribute("opacity", "0");
+    const bp = document.getElementById("btnPeek"), seen = document.getElementById("btnSeen");
+    if (bp) {
+      seen.disabled = !targetVisible; const path = document.getElementById("coverPath");
+      bp.onclick = () => { targetVisible = !targetVisible; seen.disabled = false; bp.textContent = targetVisible ? "Close it" : "Open the shutter"; sfx.shutter(); KIT.buzz(10); KIT.tween(320, k => { path.setAttribute("d", targetVisible ? coverPath(100 * k, 100) : coverPath(100 - 100 * k, 100)); }, () => { path.setAttribute("d", targetVisible ? "M0 0" : coverPath(0, 100)); }); };
+      seen.onclick = () => { targetVisible = false; doAct(v.psychic, { type: "seen" }).catch(() => {}); };
       return;
     }
-
-    $pill.textContent = v.phase;
-
-    const polesHtml = `
-      <div class="poles">
-        <div class="pole-box">${esc(poles[0])}</div>
-        <div class="pole-arrow">◀ ▶</div>
-        <div class="pole-box">${esc(poles[1])}</div>
-      </div>`;
-
-    if (v.phase === "psychicPeek") {
-      const amPsychic = !inGameRoom() || game.me === v.psychic;
-      if (!amPsychic) {
-        $app.innerHTML = `
-          ${renderScores(v.scores)}
-          <div class="radio-card center">
-            <h2>Psychic Peeking…</h2>
-            ${polesHtml}
-            <p class="muted">Waiting for <strong><pg-face i="${v.psychic}"></pg-face>${esc(pname(v.psychic))}</strong> to view the secret frequency.</p>
-          </div>`;
-        return;
-      }
-      const showNow = inGameRoom() ? true : targetVisible;
-      $app.innerHTML = `
-        <div class="radio-card">
-          <p class="small muted center" style="margin:0 0 10px">Psychic: <strong style="color:var(--cream)"><pg-face i="${v.psychic}"></pg-face>${esc(pname(v.psychic))}</strong></p>
-          ${polesHtml}
-          ${renderDialSvg({ showTarget: showNow, target: v.target, dial: v.target || 50, interactive: false, shutter: showNow ? "open" : "closed" })}
-          <div style="display:grid;gap:10px;margin-top:10px">
-            ${inGameRoom() ? "" : `<button class="ghost full" id="btnPeek">${targetVisible ? "Close the Shutter" : "Slide the Shutter Open"}</button>`}
-            <button class="full" id="btnSeen">Got It — Lock Shutter &amp; Give Clue</button>
-          </div>
-        </div>`;
-      const bp = document.getElementById("btnPeek");
-      if (bp) bp.onclick = () => {
-        targetVisible = !targetVisible;
-        const sh = document.getElementById("shutter"); if (sh) sh.classList.toggle("open", targetVisible);
-        bp.textContent = targetVisible ? "Close the Shutter" : "Slide the Shutter Open";
-        sfx.shutter(); KIT.buzz(10);
-      };
-      document.getElementById("btnSeen").onclick = () => doAct(v.psychic, { type: "seen" });
-      return;
-    }
-
-    if (v.phase === "clue") {
-      const amPsychic = !inGameRoom() || game.me === v.psychic;
-      if (!amPsychic) {
-        $app.innerHTML = `
-          ${renderScores(v.scores)}
-          <div class="radio-card center">
-            <h2>Clue Incoming…</h2>
-            ${polesHtml}
-            <p class="muted">Waiting for <strong><pg-face i="${v.psychic}"></pg-face>${esc(pname(v.psychic))}</strong> to give a clue.</p>
-          </div>`;
-        return;
-      }
-      $app.innerHTML = `
-        <div class="radio-card">
-          <h2>Give Your Clue</h2>
-          ${renderDialSvg({ showTarget: false, target: null, dial: 50, interactive: false, shutter: "closed" })}
-          <p class="small muted">Psychic <strong style="color:var(--cream)"><pg-face i="${v.psychic}"></pg-face>${esc(pname(v.psychic))}</strong> — type a short clue or say it out loud to the team.</p>
-          ${polesHtml}
-          <label class="fld" for="clueInp">Clue phrase (optional if spoken)</label>
-          <input type="text" id="clueInp" maxlength="60" placeholder="e.g. Roasted garlic & basil">
-          <div style="display:grid;gap:10px;margin-top:14px">
-            <button class="full" id="btnSendClue">Send Clue &amp; Hand Over Dial</button>
-            <button class="ghost full" id="btnSpoken">I Said It Out Loud — Hand Over Dial</button>
-          </div>
-        </div>`;
-      const inp = document.getElementById("clueInp");
-      document.getElementById("btnSendClue").onclick = () => doAct(v.psychic, { type: "clue", text: inp.value.trim() });
-      document.getElementById("btnSpoken").onclick = () => doAct(v.psychic, { type: "clue", text: "" });
-      return;
-    }
-
-    if (v.phase === "guessing") {
-      const canGuess = !inGameRoom() || game.me === guesser;
-      $app.innerHTML = `
-        ${renderScores(v.scores)}
-        <div class="radio-card">
-          ${v.clue ? `<div class="clue-box"><div class="lbl"><pg-face i="${v.psychic}"></pg-face>${esc(pname(v.psychic))}'s Clue</div><div class="txt">"${esc(v.clue)}"</div></div>` : ""}
-          ${polesHtml}
-          ${renderDialSvg({ showTarget: false, target: null, dial: localDial, interactive: canGuess, shutter: "closed" })}
-          ${canGuess ? `
-            <div class="slider-row">
-              <input type="range" id="dialSlider" min="0" max="100" value="${localDial}" aria-label="Dial position">
-              <span class="freq-readout" id="freqReadout">${localDial}%</span>
-            </div>
-            <p class="small muted center" style="margin:0 0 12px">Drag anywhere on the dial (or use the tuner), then lock it in.</p>
-            <button class="full" id="btnLock">Lock In Dial</button>
-          ` : `
-            <p class="muted center" style="margin:12px 0 0">Waiting for <strong><pg-face i="${guesser}"></pg-face>${esc(pname(guesser))}</strong> to tune and lock the dial…</p>
-          `}
-        </div>`;
-      if (canGuess) {
-        bindDialDragging(guesser);
-        document.getElementById("btnLock").onclick = () => { sfx.lock(); KIT.buzz(20); doAct(guesser, { type: "lock" }); };
-      }
-      return;
-    }
-
-    if (v.phase === "reveal" || v.phase === "over") {
-      const isOver = v.phase === "over";
-      const canAdvance = !inGameRoom() || game.me === 0;
-      const rev = v.reveal || { target: v.target || 50, points: 0 };
-      const rk = "rev:" + (v.scores || []).join(",") + ":" + rev.target + ":" + v.dial + ":" + v.phase;
-      const fresh = rk !== revealKey;
-      revealKey = rk;
-      const anim = fresh && !KIT.reduced();
-      $app.innerHTML = `
-        <div class="radio-card center">
-          <span class="pill">${isOver ? "Final Broadcast" : "Shutter Open!"}</span>
-          <h2 class="result-head${rev.points === 4 ? " bull" : ""}" id="resHead" style="${anim ? "visibility:hidden" : ""}">
-            ${rev.points === 4 ? "BULLSEYE! +4 PTS" : rev.points > 0 ? `+${rev.points} POINTS!` : "Missed the Band (0 pts)"}
-          </h2>
-          ${v.clue ? `<p class="small muted" style="margin:0 0 12px">Clue: <strong style="color:var(--cream)">"${esc(v.clue)}"</strong></p>` : ""}
-          ${polesHtml}
-          ${renderDialSvg({ showTarget: true, target: rev.target, dial: v.dial, interactive: false, shutter: anim ? "closed" : "open", sweep: anim })}
-          <p class="small muted">Target was <strong>${rev.target}%</strong> · Your dial landed at <strong>${v.dial}%</strong></p>
-        </div>
-        ${renderScores(v.scores)}
-        ${isOver
-          ? (inGameRoom() ? "" : `<button class="full" id="btnNext">Play Again</button>`)
-          : (canAdvance
-              ? `<button class="full" id="btnNext">Next Round</button>`
-              : `<div class="radio-card center"><p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${0}"></pg-face>${esc(pname(0))}</strong> to start the next round…</p></div>`)}
-      `;
-      const sc = v.scores || [];
-      const before = prevScores && prevScores.length === sc.length ? prevScores : sc;
-      const settle = () => {
-        const h = document.getElementById("resHead"); if (h) h.style.visibility = "";
-        $app.querySelectorAll(".score-tile").forEach((tile, i) => {
-          const from = before[i] != null ? before[i] : sc[i];
-          if (sc[i] !== from) {
-            tile.classList.add("hit");
-            const val = tile.querySelector(".score-val"); if (val) KIT.countUp(val, from, sc[i], 700);
-            const plus = document.createElement("span"); plus.className = "plus"; plus.textContent = "+" + (sc[i] - from); tile.appendChild(plus);
-          }
-        });
-        if (rev.points === 4) { const d = document.getElementById("dialWrap"); if (d) { const r = d.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height * .6, ["#FFD56A", "#FF7A45", "#FFF3D6", "#E0B96B"], { count: 70 }); } }
-        if (isOver) sfx.reveal();
-        prevScores = sc.slice();
-      };
-      if (fresh) { if (anim) playReveal(rev.target, rev.points, settle); else { sfx.resolve(rev.points); settle(); } }
-      const btnNext = document.getElementById("btnNext");
-      if (btnNext) btnNext.onclick = () => {
-        if (isOver && game) { game.restart(); saveLocal(); prevScores = null; gateFor = game.view(null).psychic || 0; render(); }
-        else doAct(0, { type: "next" });
-      };
-    }
+    const inp = document.getElementById("clueInp"), send = text => { const b = document.getElementById("btnSendClue"); b.disabled = true; doAct(v.psychic, { type: "clue", text }).catch(() => { b.disabled = false; }); };
+    document.getElementById("clueForm").onsubmit = e => { e.preventDefault(); const t = inp.value.trim(); if (!t) { inp.focus(); return; } send(t); };
+    const sp = document.getElementById("btnSpoken"); if (sp) sp.onclick = () => send("");
+  }
+  function renderAir(v) {                                                      // everybody else while the psychic thinks
+    const mine = v.me != null && v.guessers.includes(v.me);
+    $app.innerHTML = `${scoresHtml(v)}<div class="radio-card air"><h2>${face(v.psychic)}${esc(pname(v.psychic))} is the psychic</h2>${polesHtml(v)}${renderDialSvg({ dial: 50, interactive: false })}
+      <p class="line">${mine ? "Your team is next: a clue is on its way." : v.mode === "coop" ? "A clue is on its way." : `A clue for ${esc(list(v.guessers))} is on its way.`}</p></div>`;
   }
 
+  function renderGuess(v) {
+    const room = inGameRoom(), seat = room ? v.me : v.guesser, can = seat != null && v.guessers.includes(seat), many = v.guessers.length > 1;
+    if (aim.key !== v.round + ":" + seat) { clearTimeout(aim.timer); aim.timer = null; aim.key = v.round + ":" + seat; aim.val = aim.sent = can ? v.dials[seat] : null; aim.drag = false; lastClickStep = v.dial; }
+    $app.innerHTML = `${scoresHtml(v)}<div class="radio-card">${clueHtml(v)}${polesHtml(v)}${renderDialSvg({ dial: v.dial, interactive: can })}<p class="line" id="tuneLine"></p></div>${can ? `<div class="pg-act" id="tuneRow"></div>` : ""}`;
+    /* what the needle shows: everybody's pointers, mine where my finger is */
+    const now = () => { const w = game.view(), d = (room ? w : getActiveView()).dials.slice(); if (can && aim.val != null) d[seat] = aim.val; return d; };
+    const paint = () => {
+      const w = room ? game.view() : getActiveView(); if (w.phase !== "guessing") return; const d = now(), on = d.filter(x => x != null), dial = on.length ? on.reduce((a, b) => a + b, 0) / on.length : 50, locked = can && w.locks[seat] && aim.val === w.dials[seat];
+      if (many) setArms(d, w.locks, can ? seat : null); document.getElementById("needle").classList.toggle("own", can && !many || on.length === 1); setNeedle(dial);
+      const wrap = document.getElementById("dialWrap"); wrap.dataset.interactive = can && !locked ? "1" : "0";
+      const open = w.guessers.filter(i => !w.locks[i]), line = document.getElementById("tuneLine");
+      line.innerHTML = can ? (locked ? (open.length ? `Locked at <strong>${aim.val}</strong>. The shutter opens when everybody has locked.` : "") : aim.val == null ? (many ? "Drag your pointer. The needle stands at the middle of your team." : "Drag the needle to the spot the clue means.") : many ? `You: <strong>${aim.val}</strong> · the needle: <strong>${Math.round(dial)}</strong>` : `The dial is at <strong>${Math.round(dial)}</strong>`)
+        : v.me === v.psychic && room ? "Not a word! Your team is tuning." : `${esc(list(w.guessers))} ${w.guessers.length > 1 ? "are" : "is"} tuning.`;
+      const row = document.getElementById("tuneRow"); if (!row) return; const state = locked ? "locked" : aim.val == null ? "none" : "ready";
+      if (row.dataset.state === state) return; row.dataset.state = state;
+      row.innerHTML = locked ? `<button type="button" class="ghost" id="btnFree">Change my mind</button>` : `<button type="button" id="btnLock" ${aim.val == null ? "disabled" : ""}>${many ? "Lock my pointer" : "Lock the dial"}</button>`;
+      const lock = document.getElementById("btnLock"), free = document.getElementById("btnFree");
+      if (lock) lock.onclick = () => { clearTimeout(aim.timer); aim.timer = null; lock.disabled = true; KIT.buzz(20); if (!room) sfx.lock(); const val = aim.val; doAct(seat, { type: "lock", value: val }).then(() => { aim.sent = val; }, () => { lock.disabled = false; }); };
+      if (free) free.onclick = () => { free.disabled = true; doAct(seat, { type: "setDial", value: aim.val }).catch(() => { free.disabled = false; }); };
+    };
+    if (can) bindDial(seat, paint);
+    patchGuess = paint; paint();
+  }
+  let patchGuess = null;
+
+  function renderReveal(v) {
+    const rev = v.reveal, key = "r" + v.round + ":" + rev.target + ":" + v.dial, isNew = key !== revealKey, anim = isNew && !KIT.reduced(); revealKey = key;
+    const before = v.scores.slice(); before[rev.team] -= rev.points; const room = inGameRoom(), last = Math.max(...v.scores) >= v.targetScore;
+    $app.innerHTML = `${scoresHtml(v, anim ? before : v.scores)}
+      <div class="radio-card center">
+        <h2 class="result-head${rev.points === 4 ? " bull" : ""}" id="resHead" style="${anim ? "visibility:hidden" : ""}">${rev.points === 4 ? "Bullseye! +4" : rev.points ? `+${rev.points} points` : "Missed!"}</h2>
+        ${v.clue ? `<p class="line" style="margin:0 0 6px">“<strong>${esc(v.clue)}</strong>”</p>` : ""}
+        ${polesHtml(v)}${renderDialSvg({ target: rev.target, dial: v.dial, interactive: false, open: !anim })}
+        <p class="line" id="resLine" style="${anim ? "visibility:hidden" : ""}">Target <strong>${rev.target}</strong> · needle <strong>${v.dial}</strong></p>
+      </div>
+      ${v.me != null || !room ? `<div class="pg-act"><button data-pg-next id="btnNext">${last ? "Next" : "Next round"}</button></div>` : ""}`;
+    if (v.dials.filter(x => x != null).length > 1) setArms(v.dials, null, null);
+    const settle = () => {
+      ["resHead", "resLine"].forEach(id => { const h = document.getElementById(id); if (h) h.style.visibility = ""; });
+      const plate = document.querySelectorAll("#scores .plate")[rev.team]; if (rev.points && plate) { plate.classList.add("hit"); KIT.countUp(plate.querySelector("b"), before[rev.team], v.scores[rev.team], 700); }
+    };
+    if (anim) { if (last) PGMusic.duck(2800); playReveal(rev.target, rev.points, settle); } else if (isNew) landed(rev.points);
+    const next = document.getElementById("btnNext"); if (next) next.onclick = () => doAct(0, { type: "next" }).catch(() => {});
+  }
+  function renderOver(v) {
+    if (!document.getElementById("end")) $app.innerHTML = `<div id="end"></div>`;
+    const coop = v.mode === "coop", log = v.log || [], total = v.scores[0];
+    PGFinish.show(document.getElementById("end"), { game, title: "Off the air", score: coop ? null : seat => `Team ${seat % 2 + 1} · ${v.scores[seat % 2]}`, together: coop ? { won: total >= v.targetScore, line: `${total} points in ${v.round} rounds` } : undefined,
+      setup: () => { clearSave(); PGFinish.hide(); game = null; render(); }, again: () => { game.restart(); saveLocal(); gateFor = game.view(null).psychic; targetVisible = false; render(); },
+      details: log.length ? `<table class="rounds"><tbody>${log.map(r => `<tr><td>${face(r.psychic)}</td><td>${r.clue ? `“${esc(r.clue)}”<br>` : ""}<small>${esc(r.poles[0])} ◀ ▶ ${esc(r.poles[1])}</small></td><td>${r.dial} / ${r.target}<br><b>+${r.points}</b></td></tr>`).join("")}</tbody></table>` : "" });
+  }
+
+  /* A screen is built once; while the team tunes, only the pointers, the needle and the button are redrawn, so a drag is never cut off and a half-written clue stays. */
   function render() {
-    renderFixtureBar();
-    const restartBtn = document.getElementById("btnRestart");
-    if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
+    document.getElementById("btnRestart").style.display = inGameRoom() ? "none" : "";
     const v = getActiveView(); PGMusic.at(v, { secret: ["psychicPeek", "clue"], reveal: ["reveal"] });
-    if (!v) renderSetup();
-    else renderView(v);
-    const key = !v ? "setup" : v.phase + ":" + gateFor + ":" + (v.psychic != null ? v.psychic : "") + ":" + (v.scores || []).join(",");
-    if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
+    if (!v || v.phase !== "over") PGFinish.hide();
+    const gate = v && !inGameRoom() && gateFor != null && v.phase === "psychicPeek", me = inGameRoom() ? game.me : "one";
+    const step = !v ? "setup" : gate ? "gate" + gateFor : [v.phase === "clue" && inGameRoom() ? "psychicPeek" : v.phase, v.round, me].join(":");
+    if (v) $pill.textContent = PHASE_NAME[v.phase] || "";
+    if (v && v.phase === "over") { renderOver(v); }
+    else if (step === screenKey && v && $app.firstChild) { if (v.phase === "guessing" && patchGuess) patchGuess(); return; }
+    else if (!v) renderSetup();
+    else if (gate) renderGate(gateFor);
+    else if (v.phase === "psychicPeek" || v.phase === "clue") { if (!inGameRoom() || v.me === v.psychic) renderPsychic(v); else renderAir(v); }
+    else if (v.phase === "guessing") renderGuess(v);
+    else renderReveal(v);
+    screenKey = step; keyboard();
+    if (step !== lastScreen) { lastScreen = step; KIT.enter($app); }
   }
 
   function openSheet(id) { document.getElementById(id).classList.add("open"); }
@@ -1068,29 +864,20 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.querySelectorAll(".sheet-backdrop.open").forEach(el => el.classList.remove("open"));
   });
-  document.getElementById("btnRestart").onclick = () => {
-    clearSave(); game = null; fixtureMode = false; fixtureData = null; gateFor = null;
-    closeSheet("settingsSheet"); render();
-  };
+  document.getElementById("btnRestart").onclick = () => { clearSave(); game = null; gateFor = null; closeSheet("settingsSheet"); render(); };
 
-  if (!roomMode && typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === "dial") {
+  if (!roomMode) {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const restored = PartyGames.restoreLocal(window.GameEngine, raw);
-        if (restored) { game = restored; names = restored.names.slice(); const pv = game.view(null); if (pv.phase === "psychicPeek") gateFor = pv.psychic; }
-      }
-    } catch (e) {}
+      const raw = localStorage.getItem(SAVE_KEY), restored = raw && PartyGames.restoreLocal(window.GameEngine, raw);
+      if (restored) { game = restored; names = restored.names.slice(); const pv = game.view(null); if (pv.phase === "psychicPeek") gateFor = pv.psychic; }
+    } catch (e) { clearSave(); game = null; }
   }
 
-  const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "dial" && window.RoomShell &&
-    RoomShell.boot("dial", g => {
-      game = g;
-      names = g.names.slice();
-      g.onError = showErr;
-      g.subscribe(ev => { handleEvents(ev); render(); });
-      render();
-    });
+  const inRoom = roomMode && window.RoomShell && RoomShell.boot("dial", g => {
+    game = g; names = g.names.slice(); g.onError = showErr;
+    g.subscribe(ev => { names = g.names.slice(); handleEvents(ev); render(); });
+    render();
+  });
   if (!inRoom) render();
 })();
 </script>

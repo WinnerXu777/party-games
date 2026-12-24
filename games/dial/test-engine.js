@@ -47,9 +47,10 @@ test("coop mode uses a single shared score and ends at targetScore", () => {
   s = Object.assign({}, s, { target: 60 });
   s = E.act(s, 0, { type: "seen" }).state;
   s = E.act(s, 0, { type: "clue", text: "close" }).state;
+  assert.deepStrictEqual(E.waitingOn(s), [1, 2, 3]);
   s = E.act(s, 1, { type: "setDial", value: 60 }).state;
-  s = E.act(s, 1, { type: "lock" }).state;
-  assert.deepStrictEqual(E.view(s, null).scores, [4]);
+  [1, 2, 3].forEach(p => { s = E.act(s, p, { type: "lock" }).state; });          // seats 2 and 3 lock without a pointer: seat 1 decides
+  assert.deepStrictEqual(E.view(s, null).scores, [4]); assert.strictEqual(E.ranking(s), null);
   s = E.act(s, 0, { type: "next" }).state;
   assert.strictEqual(E.isOver(s), true);
 });
@@ -81,4 +82,39 @@ test("computer players: hard guessers outscore medium and easy in team play", ()
   assert(me.wA > me.wB, "medium should beat easy");
 });
 
+const act = (s, p, a) => E.act(s, p, a, mulberry(5)).state;
+test("one pointer for each teammate, the needle at their middle, everybody locks, moving takes the lock back", () => {
+  let s = Object.assign(fresh(6), { target: 50 }); s = act(s, 0, { type: "clue", text: "warm" });            // the psychic may write straight away
+  assert.deepStrictEqual(E.view(s, 1).guessers, [2, 4]); assert.strictEqual(E.view(s, 2).turn, null);
+  assert.throws(() => act(s, 1, { type: "setDial", value: 5 }), /other team/); assert.throws(() => act(s, 3, { type: "lock" }), /other team/); assert.throws(() => act(s, 0, { type: "lock" }), /psychic/);
+  s = act(s, 2, { type: "setDial", value: 40 }); assert.strictEqual(E.view(s, null).dial, 40); assert.deepStrictEqual(E.view(s, 5).dials, [null, null, 40, null, null, null]);
+  s = act(s, 4, { type: "lock", value: 70 }); assert.strictEqual(s.dial, 55); assert.deepStrictEqual(E.waitingOn(s), [2]);
+  s = act(s, 4, { type: "setDial", value: 60 }); assert.deepStrictEqual(E.waitingOn(s), [2, 4]); assert.strictEqual(s.phase, "guessing");
+  s = act(act(s, 4, { type: "lock" }), 2, { type: "lock" }); assert.strictEqual(s.phase, "reveal"); assert.strictEqual(E.view(s, null).reveal.points, 4); assert.strictEqual(E.view(s, null).reveal.team, 0);
+});
+test("pass the phone: one shared needle and one lock", () => {
+  let s = Object.assign(fresh(6, { onePhone: true }), { target: 50 }); s = act(act(s, 0, { type: "seen" }), 0, { type: "clue", text: "" });
+  assert.deepStrictEqual(E.waitingOn(s), [2]); assert.strictEqual(E.view(s, null).turn, 2); s = act(s, 2, { type: "lock", value: 52 }); assert.strictEqual(s.phase, "reveal");
+});
+test("teams take turns fairly with any number of players, and the game ends only after both had a turn", () => {
+  for (let players = 4; players <= 12; players++) {
+    let s = fresh(players, { targetScore: 30 }), seen = [];
+    for (let r = 0; r < 14; r++) { seen.push(s.psychic); s = act(s, s.psychic, { type: "clue", text: "x" }); E.waitingOn(s).forEach(p => { s = act(s, p, { type: "lock", value: 0 }); }); s = Object.assign({}, s, { scores: [0, 0] }); s = act(s, 0, { type: "next" }); }
+    seen.forEach((p, r) => assert.strictEqual(p % 2, r % 2)); [0, 1].forEach(t => { const size = t ? players >> 1 : (players + 1) >> 1, own = seen.filter(p => p % 2 === t).slice(0, size); assert.strictEqual(new Set(own).size, Math.min(size, own.length)); });
+  }
+  let s = Object.assign(fresh(4, { targetScore: 5 }), { target: 50, scores: [3, 0] }); s = act(act(act(s, 0, { type: "clue", text: "x" }), 2, { type: "lock", value: 50 }), 0, { type: "next" });
+  assert.strictEqual(s.phase, "psychicPeek", "team 2 still has its turn"); s = act(act(act(s, 1, { type: "clue", text: "x" }), 3, { type: "lock", value: (s.target + 50) % 101 }), 0, { type: "next" });
+  assert.strictEqual(s.phase, "over"); assert.deepStrictEqual(E.ranking(s), [[0, 2], [1, 3]]); assert.strictEqual(E.view(s, null).log.length, 2);
+});
+test("dials seen before come last, and the next round starts by itself", () => {
+  const all = require("./content/spectrums.json"), avoid = all.map((_, i) => i).filter(i => i > 2); let s = fresh(4, { avoid }); const first = [];
+  for (let r = 0; r < 4; r++) { first.push(s.shown[r]); s = act(s, s.psychic, { type: "clue", text: "x" }); s = act(s, s.guesser, { type: "lock", value: 0 }); s = Object.assign({}, s, { scores: [0, 0] }); const x = E.autoNext(s); assert.strictEqual(x.key, "round" + (r + 1)); s = act(s, x.seat, x.action); }
+  assert.deepStrictEqual(first.slice(0, 3).sort(), [0, 1, 2]); assert(first[3] > 2); assert.strictEqual(E.used(s).length, 5);
+});
+test("a computer reads pole names, strength, numbers and good or bad, and leaves the rest to its teammates", () => {
+  const P = ["Hot", "Cold"], at = c => E.readClue(c, P);
+  assert(at("very hot") < at("hot") && at("hot") < at("a bit hot") && at("a bit hot") < 50 && at("Extremely “Cold”") > at("quite cold")); assert.strictEqual(at("7 out of 10"), 70); assert.strictEqual(at("65%"), 65); assert.strictEqual(at("right in the middle"), 50);
+  assert.strictEqual(at("coffee"), null); assert(E.readClue("pretty good", ["Bad gift", "Great gift"]) > 60);
+  let s = act(fresh(6), 0, { type: "clue", text: "coffee" }); assert.deepStrictEqual(E.botDecide(E.view(s, 2), "hard", {}, mulberry(1)), { type: "lock" });
+});
 console.log(n + " tests passed");
