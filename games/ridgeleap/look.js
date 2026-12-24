@@ -64,7 +64,7 @@ const KIT = (() => {
   return { settings, GEAR, P, load, save, reduced, buzz, audio, tone, noise, clamp, ease, tween, countUp, seeded, shade, burst, enter };
 })();
 
-/* ---- Ridge Leap: sound, the charge tone, landing prediction, HUD and gate/podium art ---- */
+/* ---- Ridge Leap: sound, the charge tone, landing prediction, HUD and gate art ---- */
 const sfxL = {
   jump: () => PGMusic.sfx.jump(),
   star: () => PGMusic.sfx.coin(run ? run.stars % 15 : 1),

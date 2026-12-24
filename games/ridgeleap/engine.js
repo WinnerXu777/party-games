@@ -124,11 +124,26 @@ function botDecide(v, level, mem, rng) {
   return { type: "tick", from: v.mine.f, upTo: r.run.f, log: r.log };
 }
 
+/* Small prizes for the ending (docs/game-contract.md, "Room extras"), best first, from what each run really did. Someone who never got going gets none. */
+function awards(s) {
+  const out = [], runs = s.runs, ran = i => runs[i].f > 5 * Sim.FPS;
+  const most = (f, least, title, detail) => { const v = runs.map((r, i) => ran(i) ? f(r) || 0 : 0), m = Math.max(...v); if (m >= least) v.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const each = (ok, title, detail) => runs.forEach((r, i) => { if (ran(i) && ok(r)) out.push({ seat: i, title, detail, vars: {} }); });
+  most(r => r.puffs, 3, "Head in the clouds", "Landed on {n} clouds");
+  most(r => r.stars, 3, "Star collector", "Collected {n} stars");
+  most(r => r.perfects, 2, "Soft paws", "{n} perfect landings");
+  each(r => r.end === 1 && !r.falls, "Sure-footed", "Never fell off an island");
+  most(r => r.rides, 1, "Wind rider", "Rode the wind {n} times");
+  most(r => Math.floor(r.best), 50, "Far traveller", "Travelled {n} metres");
+  most(r => r.falls, 2, "Friend of gravity", "Fell {n} times and got up again");
+  return out;
+}
+
 const E = {
   id: "ridgeleap", minPlayers: 1, maxPlayers: MAX_SEATS, onlineOptions: ["length"], botLevels: ["easy", "medium", "hard"],
   /* told to server/arcade.js: this game is a real-time race (see docs/arcade-contract.md) */
   arcade: { fps: Sim.FPS, countdownMs: 4000, graceMs: 12000, tickMs: 1000 },
-  newGame, view, actions, act, isOver, waitingOn, autoplay, ranking, botDecide
+  newGame, view, actions, act, isOver, waitingOn, autoplay, ranking, awards, botDecide
 };
 if (typeof module !== "undefined" && module.exports) module.exports = E;
 root.GameEngine = E;

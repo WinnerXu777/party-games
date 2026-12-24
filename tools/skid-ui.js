@@ -69,7 +69,7 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
       if (t === 0) { await p.waitForSelector('#gate:not([hidden])'); assert(/Bo/.test(await p.innerText('#gateWho'))); assert(/ghost of Ann/.test(await p.innerText('#gateInfo')), 'the second driver is told about the ghost'); }
     }
     await p.waitForSelector('#results:not([hidden])'); await noSide(p, 'results'); await p.screenshot({ path: SP + '/skidway_results.png' });
-    const rows = await p.locator('#resList li').count(); assert.strictEqual(rows, 2); const pts = (await p.locator('#resList .pts').allInnerTexts()).map(Number);
+    const rows = await p.locator('#resList li').count(); assert.strictEqual(rows, 2); const pts = (await p.locator('#resList .pts').allTextContents()).map(Number);
     assert(pts[0] >= pts[1], 'results are sorted best first'); await bigTargets(p, 'results');
     const seed = await p.evaluate(() => __skidway.course.seed); await p.click('#btnSame'); await p.waitForSelector('#gate:not([hidden])'); assert(/ghost/.test(await p.innerText('#gateInfo')), 'Same track keeps the ghost');
     await p.click('#btnGo'); await p.waitForFunction(() => __skidway.run && __skidway.state === 'play'); assert.strictEqual(await p.evaluate(() => __skidway.course.seed), seed, 'Same track is the same track');
@@ -105,11 +105,11 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
   for (const P of [A, Bp]) await P.p.waitForSelector('#results:not([hidden])', { timeout: 40000 });
   const last = await Promise.all([A.p, Bp.p].map(p => p.evaluate(() => window.__skidLast)));
   for (const [i, P] of [A, Bp].entries()) {
-    const rows = await P.p.locator('#resList li').allInnerTexts(), mine = await P.p.locator('#resList li.me .pts').innerText();
+    const rows = await P.p.locator('#resList li').allTextContents(), mine = await P.p.locator('#resList li.me .pts').textContent();
     assert.strictEqual(rows.length, 3, 'three drivers in the results'); assert.strictEqual(+mine, last[i].score, 'the server\'s verified score (' + mine + ') equals what the browser ran (' + last[i].score + ') for ' + ['Ann', 'Bo'][i]);
   }
   await noSide(A.p, 'room results'); await A.p.screenshot({ path: SP + '/skidway_room_results.png' });
-  assert(await A.p.locator('[data-rs=lobby]').count(), 'the host sees the button back to the lobby');
+  assert(await A.p.locator('[data-rs=rematch]').count(), 'the host sees Play again');
   assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
   console.log('skidway ui ok. screenshots in', SP); await br.close();
 })().catch(e => { console.error('FAIL', (e.stack || String(e)).split('\n').slice(0, 4).join('\n')); process.exit(1); });

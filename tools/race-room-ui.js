@@ -21,11 +21,16 @@ const post = (p, b) => fetch(B + p, { method: "POST", headers: { "Content-Type":
     }, [hook, simName]);
     await p.waitForFunction(h => window[h].run && window[h].run.f > 60, hook, { timeout: 20000 });
     const shot = n => p.screenshot({ path: `${DIR}/room-${id}-${W}-${n}.png` });
-    await sleep(3000); await shot(1); await sleep(4000); await shot(2); await sleep(5000); await shot(3);
+    /* somebody who comes late watches: a list of who is racing, no controls, no errors */
+    const lou = await post("/api/rooms/" + code + "/join", { name: "Late Lou" }), wc = await b.newContext({ viewport: { width: +W, height: +H } }), w = await wc.newPage(); w.on("pageerror", e => errs.push("watcher: " + e.message));
+    await w.addInitScript(t => localStorage.setItem("party-games.room.v1", JSON.stringify(t)), { server: B, code, token: lou.token }); await w.goto(B + "/games/" + id + "/?room=" + code);
+    await sleep(3000); await shot(1); assert(/The race is on/.test(await w.innerText("#waiting")), id + ": the watcher is told what is going on: " + (await w.innerText("body")).slice(0, 80)); assert(await w.isHidden("#play"), id + ": no controls for a watcher"); assert(!(await w.locator("#rs-watch:visible").count()), id + ": the page draws the race for a watcher itself"); await w.screenshot({ path: `${DIR}/room-${id}-${W}-watch.png` }); await sleep(4000); await shot(2); await sleep(5000); await shot(3);
     const fit = await p.evaluate(() => { const bar = document.querySelector("#rs-bar"), br = bar && bar.getBoundingClientRect(), bad = []; if (document.documentElement.scrollWidth > innerWidth) bad.push("the page scrolls sideways");
       document.querySelectorAll("#play button, #cv").forEach(e => { if (!e.offsetParent) return; const r = e.getBoundingClientRect(); if (r.bottom > innerHeight + 1 || r.right > innerWidth + 1) bad.push((e.id || e.className) + " is off the screen"); if (e.id !== "cv" && br && br.height && r.bottom > br.top + 1 && r.top < br.bottom && r.right > br.left && r.left < br.right) bad.push((e.id || e.className) + " is under the room bar"); }); return bad; });
     assert.deepStrictEqual(fit, [], id + ": layout"); assert((await p.evaluate(() => window.__most)) >= 1, id + ": the other runners are drawn on the course");
-    await p.waitForSelector("#results:not([hidden])", { timeout: 90000 }); assert.strictEqual(await p.locator("#resList li").count(), 4, id + ": four runners in the results"); await sleep(1500); await shot("end");
+    await p.waitForSelector("#results:not([hidden])", { timeout: 90000 }); assert.strictEqual(await p.locator("#resList li").count(), 4, id + ": four runners in the results"); await sleep(6000); await shot("end");
+    const inView = sel => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.width > 0 && r.bottom <= innerHeight + 1 && r.top >= 0; }, sel); assert(await inView("[data-rs=rematch]"), id + ": Play again is in reach"); assert(await p.locator(".pgf-aw li").count() >= 1, id + ": somebody gets an award");
+    await w.waitForSelector("#results:not([hidden]) .pg-fin", { timeout: 5000 }); await w.close(); await wc.close();
     assert.deepStrictEqual(errs, [], id + ": page errors"); console.log("ok", id, "most others in view:", await p.evaluate(() => window.__most)); await ctx.close();
   }
   await b.close();

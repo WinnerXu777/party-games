@@ -124,11 +124,24 @@ function botDecide(v, level, mem, rng) {
   return { type: "tick", from: v.mine.f, upTo: r.run.f, log: r.log };
 }
 
+/* Small prizes for the ending (docs/game-contract.md, "Room extras"), best first, from what each run really did. Someone who never got going gets none. */
+function awards(s) {
+  const out = [], runs = s.runs, ran = i => runs[i].f > 5 * Sim.FPS;
+  const most = (f, least, title, detail) => { const v = runs.map((r, i) => ran(i) ? f(r) || 0 : 0), m = Math.max(...v); if (m >= least) v.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const each = (ok, title, detail) => runs.forEach((r, i) => { if (ran(i) && ok(r)) out.push({ seat: i, title, detail, vars: {} }); });
+  most(r => r.embers, 3, "Ember catcher", "Collected {n} embers");
+  each(r => r.end === 1 && !r.hits, "Not a scratch", "Never touched a rock");
+  each(r => r.end === 1 && r.lives === 1, "By the last light", "Made it to the end on one light");
+  most(r => Math.floor(r.z), 50, "Deepest in the cave", "Ran {n} metres");
+  most(r => r.hits, 2, "Rock magnet", "Found {n} rocks in the dark");
+  return out;
+}
+
 const E = {
   id: "glowpath", minPlayers: 1, maxPlayers: MAX_SEATS, onlineOptions: ["length"], botLevels: ["easy", "medium", "hard"],
   /* told to server/arcade.js: this game is a real-time race (see docs/arcade-contract.md) */
   arcade: { fps: Sim.FPS, countdownMs: 4000, graceMs: 12000, tickMs: 1000 },
-  newGame, view, actions, act, isOver, waitingOn, autoplay, ranking, botDecide
+  newGame, view, actions, act, isOver, waitingOn, autoplay, ranking, awards, botDecide
 };
 if (typeof module !== "undefined" && module.exports) module.exports = E;
 root.GameEngine = E;

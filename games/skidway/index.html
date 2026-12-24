@@ -67,10 +67,10 @@ input[type=text],select{min-height:44px;border-radius:12px;border:2px solid var(
 .err{color:#ff8aa0;font-weight:700;min-height:1.2em}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;z-index:50}
 .help li{margin:6px 0}
-body.racing{padding-bottom:0!important}body.racing.rs-room{padding-bottom:58px!important}
+body.racing{padding-bottom:0!important}
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none}#banner.warn.pulse{animation:none}}
 body{background:radial-gradient(120% 60% at 50% 0%,#1B2260,var(--bg) 70%)}
-body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for the fixed Start button is only needed on the setup screen */
+body:has(#setup[hidden]){padding-bottom:var(--pg-act-pad,0px)}   /* the space kept for the fixed Start button is only needed on the setup screen; elsewhere just the pinned row, if there is one */
 .btn{transition:transform .1s,box-shadow .1s,filter .1s}.btn:hover:not([disabled]){filter:brightness(1.08)}
 @keyframes enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -110,17 +110,8 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 .splits span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .splits span.best,.sub .best{color:var(--lemon);border-color:var(--lemon)}
 /* results */
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:200px}
-.pod{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.pod .nm{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:popin .4s ease both;animation-delay:calc(var(--d) + .35s)}
-.pod .car{animation:drive .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) + .2s)}
-@keyframes drive{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.pod .blk{width:100%;border-radius:10px 10px 4px 4px;display:flex;flex-direction:column;align-items:center;padding-top:6px;font:22px "Russo One",sans-serif;color:#0E1233;transform-origin:bottom;animation:rise .55s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:var(--d)}
-.pod .blk small{font:700 12px Rubik,sans-serif}
-.pod.p1 .blk{height:92px;background:linear-gradient(#FFF3A6,var(--lemon));box-shadow:0 0 26px rgba(255,228,94,.45)}.pod.p2 .blk{height:68px;background:linear-gradient(#9BF4FF,var(--cyan));box-shadow:0 0 20px rgba(55,230,255,.35)}.pod.p3 .blk{height:50px;background:linear-gradient(#FF9ACB,var(--pink));box-shadow:0 0 20px rgba(255,79,163,.35)}
+:root{--fin-accent:#FFE45E;--fin-on-accent:#0E1233;--fin-block:#232A66;--fin-card:rgba(255,255,255,.07);--fin-line:rgba(55,230,255,.35);--fin-paper:#0E1233}
 .list li{animation:enter .3s ease backwards}
-#resActions .btn{white-space:nowrap;padding:0 10px;font-size:17px}#btnAgain{font-size:20px}
 .kit-sheet{position:fixed;inset:0;z-index:60;background:rgba(5,7,26,.7);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .kit-card{width:100%;max-width:420px;background:#171C4A;border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:4px;box-shadow:0 0 30px rgba(55,230,255,.2)}
 .kit-card h2{color:var(--cyan);font-size:24px}
@@ -153,7 +144,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 
 <section class="screen" id="gate" hidden>
   <div class="curtain"><p class="lead">Pass the phone to</p><div id="gateArt"></div><div class="who" id="gateWho"></div><p id="gateTrack"></p><p class="lead" id="gateInfo"></p></div>
-  <button class="btn" id="btnGo">I'm ready</button>
+  <div class="pg-act"><button class="btn" id="btnGo">I'm ready</button></div>
 </section>
 
 <section id="play" hidden>
@@ -165,14 +156,12 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 <section class="screen" id="between" hidden>
   <div class="hero"><p class="lead" id="btwWho"></p><div class="big" id="btwScore"><span id="btwNum">0</span> points</div><p class="lead" id="btwDetail"></p><p class="lead" id="btwGhost" style="color:var(--lemon);font-weight:700"></p><div class="splits" id="btwSplits"></div></div>
   <div class="err" id="btwErr"></div>
-  <button class="btn" id="btnNext">Next</button>
+  <div class="pg-act" id="btwAct"><button class="btn" id="btnNext">Next</button></div>
 </section>
 
 <section class="screen" id="results" hidden>
-  <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
-  <div class="podium" id="podium" aria-hidden="true"></div>
-  <ol class="list" id="resList"></ol>
-  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1 1 100%">New track</button><button class="btn alt" id="btnSame" style="flex:1">Same track</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
+  <div id="end"></div>
+  <button class="btn alt" id="btnSame">Same track again</button>
 </section>
 
 <section class="screen" id="waiting" hidden>
@@ -202,6 +191,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 <script src="../../platform/wheel.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./sim.js"></script>
 <script src="./medals.js"></script>
 <script src="./engine.js"></script>
@@ -532,7 +522,7 @@ function restoreLocal() {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
     const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2 || g2.names.length < 2) { clearSave(); return false; }
     local = g2; lp.n = local.names.length; turn = Math.min(d.turn | 0, lp.n - 1); splits = d.splits || []; best = d.best || null; lp.seed = d.seed; { const o = local.view(null); lp.len = o.length; lp.twist = o.twist; }
-    if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
+    if (local.isOver()) showResults(local.view(null)); else gate(); return true;
   } catch (e) { clearSave(); return false; }
 }
 function courseOfView(v) { return Sim.makeCourse(v.seed, v.twist, v.grip); }
@@ -561,33 +551,27 @@ function finishLocal(r, log) {
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
   setTimeout(() => { if (screenId === "play" && run === mine) show("between"); }, 700);
 }
-$("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null), false); turn++; gate(); });
+$("#btnNext").addEventListener("click", () => { if (local.isOver()) return showResults(local.view(null)); turn++; gate(); });
 const bestLap = () => { let b = 1e9; splits.forEach(a => (a || []).forEach(x => { if (x < b) b = x; })); return b; };
 const splitHtml = (a, best) => (a || []).map((x, i) => `<span class="${Math.abs(x - best) < 1e-6 ? "best" : ""}">Lap ${i + 1}: ${x.toFixed(1)} s${Math.abs(x - best) < 1e-6 ? " ★" : ""}</span>`).join("");
-function showResults(v, isRoom) {
-  if (isRoom && v.me != null && look.splits.length) splits[v.me] = look.splits.slice();
-  show("results"); const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
-  $("#resTitle").textContent = isRoom ? "Chequered flag" : "Final standings";
-  const w = order[0].map(s => v.names[s]).join(" and "); $("#resSub").textContent = order[0].length === v.n && v.n > 1 ? "A dead heat." : v.n > 1 ? w + (order[0].length > 1 ? " share" : " takes") + " the win." : "Your score: " + v.scores[0];
+function showResults(v) {
+  if (theGame && v.me != null && look.splits.length) splits[v.me] = look.splits.slice();
+  const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   const best = bestLap(), lapsOf = s => (splits[s] || []).map(x => Math.abs(x - best) < 1e-6 ? `<span class="best">${x.toFixed(1)} ★</span>` : x.toFixed(1)).join(" · ");
-  $("#resList").innerHTML = order.flat().map(s => { const r = v.runners[s], laps = lapsOf(s); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.fin ? "finished in " + clockOf(r) : r.dnf ? "did not finish, lap " + r.lap : "lap " + r.lap + " when time ran out"}${laps ? "<br>laps: " + laps + " s" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
-  $("#resActions").hidden = isRoom;
-  const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
-  $("#podium").innerHTML = slots.filter(sl2 => top[sl2[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
-    return `<div class="pod p${p2}" style="--d:${d}s"><span class="car">${carSvg(p2 === 1 ? 72 : 60, PGCrew.at(s2), false)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${place[s2]}<small>${r.fin ? clockOf(r) : "lap " + r.lap}</small></div></div>`; }).join("");
-  if (!isRoom) saveLocal(lp.n);
-  sfxL.fanfare();
-  if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const rr = $("#podium").getBoundingClientRect(); KIT.burst(rr.left + rr.width / 2, rr.top + 30, ["#37E6FF", "#FF4FA3", "#FFE45E", "#EAF4FF"], { count: 90 }); }, 650);
+  const rows = order.flat().map(s => { const r = v.runners[s], laps = lapsOf(s); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.fin ? "finished in " + clockOf(r) : r.dnf ? "did not finish, lap " + r.lap : "lap " + r.lap + " when time ran out"}${laps ? "<br>laps: " + laps + " s" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
+  show("results"); if (!theGame) saveLocal(lp.n);
+  PGFinish.show($("#end"), { game: theGame || local, title: "Chequered flag", score: s => v.scores[s] + (v.scores[s] === 1 ? " point" : " points"), details: `<ol class="list" id="resList">${rows}</ol>`, again: runAgain,
+    setup: () => { clearSave(); setupUi(); show("setup"); } });
+  $("#btnSame").hidden = !!theGame;                                            // on one phone: a rematch on the very same track
 }
-$("#btnAgain").addEventListener("click", () => { best = null; newRace(local.names.slice()); saveLocal(0); gate(); });
+function runAgain() { best = null; newRace(local.names.slice()); saveLocal(0); gate(); }
 $("#btnSame").addEventListener("click", () => { newRace(local.names.slice(), lp.seed); saveLocal(0); gate(); });
-$("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
 
 /* ---------------- room race: every phone races the same track at the same moment ---------------- */
-let theRoom = null, myRoomRun = false;
+let theRoom = null, theGame = null, myRoomRun = false;
 function waitingScreen(snap, title, info) {
   const v = snap.view; show("waiting"); $("#waitTitle").textContent = title; $("#waitInfo").textContent = info || "";
-  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].fin ? "finished" : "done") : "racing")}</span></li>`).join("");
+  $("#waitList").innerHTML = v.names.map((n, i) => `<li class="${i === v.me ? "me" : ""}"><span class="pl"><pg-face i="${i}"></pg-face></span><span><b>${esc(n)}</b></span><span class="sub">${v.phase === "ready" ? (v.ready[i] ? "here" : "loading") : (v.runners[i].done ? (v.runners[i].fin ? "finished, " : "done, ") + v.runners[i].score : "racing")}</span></li>`).join("");
 }
 function takeRunners(rs) {                      // keep the two latest verified samples per car, for extrapolation
   rivals.runners = rs;
@@ -597,17 +581,18 @@ function onRoomSnap(snap) {
   const v = snap.view; if (!v) return;
   rivals.names = v.names; rivals.me = v.me;
   if (v.phase === "ready") {
-    if (!v.ready[v.me]) theRoom.act({ type: "ready" }).catch(e => toast(e.message));
-    if (!ac.haveClock) ac.sync(5);
-    if (!myRoomRun) waitingScreen(snap, "Getting ready", "Waiting for everyone's phone to load the track.");
+    if (v.me != null && !v.ready[v.me]) theRoom.act({ type: "ready" }).catch(e => toast(e.message));
+    if (v.me != null && !ac.haveClock) ac.sync(5);
+    if (!myRoomRun) waitingScreen(snap, "Getting ready", "Every phone is loading the track.");
   } else if (v.phase === "running") {
+    if (v.me == null) { const n = v.runners.filter(q => q.done).length; waitingScreen(snap, "The race is on", n ? n + " of " + v.names.length + " have finished." : v.names.length + " players are racing."); return; }        // somebody who came late and watches
     if (!myRoomRun && !(v.mine && v.mine.end)) beginRace(snap);
-    else if (!myRoomRun) waitingScreen(snap, "Run complete", "Waiting for the others to finish.");
+    else if (!myRoomRun) waitingScreen(snap, "Run complete", "The others are still racing.");
     takeRunners(v.runners);
     if (screenId === "waiting") waitingScreen(snap, $("#waitTitle").textContent, $("#waitInfo").textContent);
   } else if (v.phase === "over") {
     myRoomRun = false; cancelAnimationFrame(raf); run = null; countdownTo = null; showCount(null); ac.stop(); rivals.live = false;
-    showResults(v, true);
+    showResults(v);
   }
 }
 async function beginRace(snap) {
@@ -623,11 +608,11 @@ async function beginRace(snap) {
   startRun(c, v.frames, origin, resume, v.me, (r) => { countdownTo = null; ac.finish(r.f); waitingAfterRun(r); });
 }
 function waitingAfterRun(r) {
-  setTimeout(() => { if (!theRoom || !theRoom.snapshot.view || theRoom.snapshot.view.phase !== "running") return; waitingScreen(theRoom.snapshot, r.fin ? "Finished!" : "Time!", "You scored " + Sim.score(r, course) + ". Waiting for the others to finish."); }, 900);
+  setTimeout(() => { if (!theRoom || !theRoom.snapshot.view || theRoom.snapshot.view.phase !== "running") return; waitingScreen(theRoom.snapshot, r.fin ? "Finished!" : "Time!", "You scored " + Sim.score(r, course) + ". The others are still racing."); }, 900);
 }
 if (roomMode && window.RoomShell && GameEngine.id === "skidway") {
   RoomShell.boot("skidway", g => {
-    theRoom = g.room; const s = PartyGames.loadSession();
+    theRoom = g.room; theGame = g; const s = PartyGames.loadSession();
     ac = ArcadeClient.create({ server: s ? s.server : "", code: theRoom.code, token: theRoom.token });
     ac.started = true;
     ac.onStandings(rs => takeRunners(rs));

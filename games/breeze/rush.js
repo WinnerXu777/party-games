@@ -74,7 +74,7 @@ const PILE = 115;                                                        // ms b
 function drawTally(now) {
   const q = scene.tally, n = q.shots.length, cw = Math.min(110, (W - 12) / n), x0 = W / 2 - cw * n / 2, foot = H - Math.max(26, H * .09), h = Math.min(86, cw * 1.25, H * .24), t = q.t == null ? 1e9 : now - q.t, most = Math.max(...q.shots.map(s => s.pts));
   q.shots.forEach((s, i) => {
-    const x = x0 + cw * (i + .5), up = Math.min(s.hits.length, Math.floor(t / (PILE / SPEED))), per = Math.max(2, Math.min(3, Math.floor(cw / 20))), step = Math.min(20, cw / per - 1), rows = Math.ceil(20 / per), rise = Math.min(step, (foot - h - 44) / rows), all = up >= s.hits.length; let sum = 0;
+    const x = x0 + cw * (i + .5), up = Math.min(s.hits.length, Math.floor(t / (PILE / SPEED))), per = Math.max(2, Math.min(3, Math.floor(cw / 20))), step = Math.min(20, cw / per - 1), rows = Math.ceil(Math.max(12, ...q.shots.map(p => p.hits.length)) / per), rise = Math.min(step, (foot - h - 44) / rows), all = up >= s.hits.length; let sum = 0;
     ctx.fillStyle = "rgba(30,60,20,.26)"; ctx.beginPath(); ctx.ellipse(x, foot, cw * .32, 5, 0, 0, 7); ctx.fill();
     PGCrew.figure(ctx, PGCrew.at(s.seat), x, foot, h, { mood: q.over && s.pts === most && most ? "cheer" : q.over && !s.pts ? "sulk" : "calm", pose: "stand" });
     for (let k = 0; k < up; k++) { const o = q.things[s.hits[k][1]], bx = x + (k % per - (per - 1) / 2) * step, by = foot - h - 14 - Math.floor(k / per) * rise, a = Math.min(1, (t - k * PILE / SPEED) / 140), r = step * .48 * (KIT.reduced() ? 1 : KIT.ease.back(a)); sum += s.hits[k][3]; if (o.k === "balloon") drawLoon(bx, by, r, RUSH_COLORS[s.hits[k][1] % 4]); else drawDuck(bx, by, r, 1, o.k === "gold", 0); }

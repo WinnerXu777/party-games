@@ -114,8 +114,8 @@
   const RKEY = "party-games.races.v1", TRIES = 3;
   const CSS = `.as-medal{display:flex;align-items:center;gap:12px;text-align:left;justify-content:center}.as-medal b{display:block;font-size:18px}.as-medal span{font-size:14px;opacity:.9}
 .as-box{display:flex;flex-direction:column;gap:12px}.as-hero{display:flex;justify-content:center;align-items:flex-end;gap:14px;min-height:114px}.as-hero svg{display:block}.as-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0;padding:0;list-style:none}
-.as-shelf li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;border:2px solid rgba(255,255,255,.16);font-size:13px;font-weight:700;text-align:center}.as-shelf li.no svg{opacity:.32;filter:grayscale(.6)}.as-shelf li.top{border-color:currentColor;background:rgba(255,255,255,.1)}
-.as-shelf li.top svg{animation:aspop .5s cubic-bezier(.2,.9,.25,1.3) both .25s}@keyframes aspop{from{transform:scale(.2) rotate(-40deg)}}@media (prefers-reduced-motion:reduce){.as-shelf li.top svg{animation:none}}.as-line{text-align:center;font-weight:700;margin:0}.as-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.as-two .btn{min-width:0;padding:0 8px}
+.as-shelf li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);font-size:13px;font-weight:700;text-align:center}.as-shelf li.no svg{opacity:.32;filter:grayscale(.6)}.as-shelf li.top{border-color:currentColor;background:rgba(255,255,255,.1)}
+.as-shelf li.top svg{animation:aspop .5s cubic-bezier(.2,.9,.25,1.3) both .25s}@keyframes aspop{from{transform:scale(.2) rotate(-40deg)}}@media (prefers-reduced-motion:reduce){.as-shelf li.top svg{animation:none}}.as-line{text-align:center;font-weight:700;margin:0}
 .as-day{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}.as-day p{margin:2px 0 0;font-size:13px;opacity:.85}.as-day .btn{min-height:46px;font-size:16px;padding:0 16px}
 #asRestart{position:absolute;left:8px;bottom:8px;z-index:6;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,16,30,.5);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}`;
   function createSolo(o) {
@@ -159,14 +159,15 @@
       begin() { if (!st.on || st.begun) return; st.begun = true; if (st.daily) { const d = day(); d.tries.push(null); saveDay(d); } },
       badge: medalLine,
       finish(n, key) {                                                                     // n: the number the medals are measured in, or null for a run that earns none
-        let box = $("#asBox"); if (!box) { box = doc.createElement("div"); box.id = "asBox"; box.className = "as-box"; $("#btnNext").before(box); }
-        const next = $("#btnNext"); next.hidden = st.on; box.innerHTML = (st.on ? hero(n, key) : "") + medalLine(n, key) + (st.on ? shelf(n, key) : ""); if (!st.on) return;
+        let box = $("#asBox"); if (!box) { box = doc.createElement("div"); box.id = "asBox"; box.className = "as-box"; $("#btnNext").closest(".screen").append(box); }
+        const next = $("#btnNext"); (next.closest(".pg-act") || next).hidden = st.on; box.innerHTML = (st.on ? hero(n, key) : "") + medalLine(n, key) + (st.on ? shelf(n, key) : ""); if (!st.on) return;
         const all = read(), best = all.best = all.best || {}, k = bestKey(key), was = best[k]; let line = "";
         if (n != null) { if (st.daily) { const d = day(); if (d.tries.length) { const w = Math.max(-1, ...d.tries.slice(0, -1).map(x => x == null ? -1 : x)); d.tries[d.tries.length - 1] = n; saveDay(d); line = w < 0 ? "" : n > w ? "Your best run today." : "Today's best is still " + (o.show ? o.show(w) : w) + "."; } }
           else line = was == null ? "Your first time here." : n > was ? "New best! " + o.gap(n - was) + " better." : n === was ? "Exactly your best." : o.gap(was - n) + " behind your best.";
           if (was == null || n > was) { const now = read(); (now.best = now.best || {})[k] = n; write(now); } }
         const left = st.daily ? TRIES - day().tries.length : 1, again = st.daily && !left ? "" : `<button type="button" class="btn" data-as="again">${st.daily ? "Run again (" + left + " left)" : "Run again"}</button>`;
-        box.innerHTML += (line ? `<p class="as-line">${line}</p>` : "") + again + `<div class="as-two">${st.daily ? "" : `<button type="button" class="btn alt" data-as="new">${o.fresh || "New course"}</button>`}<button type="button" class="btn alt" data-as="done" ${st.daily ? 'style="grid-column:1/-1"' : ""}>Done</button></div>`;
+        const more = st.daily ? "" : `<button type="button" class="btn alt" data-as="new">${o.fresh || "New course"}</button>`, doneBtn = `<button type="button" class="btn alt" data-as="done">Done</button>`;
+        box.innerHTML += (line ? `<p class="as-line">${line}</p>` : "") + (again ? doneBtn : "") + `<div class="pg-act">${more}${again || doneBtn}</div>`;                     // the pinned row: ui.css
         box.onclick = e => { const b = e.target.closest("[data-as]"); if (!b) return; const w = b.dataset.as; if (w === "again") start({ seed: st.seed, quick: true, daily: st.daily }); else if (w === "new") start({ seed: Math.floor(Math.random() * 4294967296), quick: true }); else { api.on(false); drawDay(); o.done(); } };
       }
     };

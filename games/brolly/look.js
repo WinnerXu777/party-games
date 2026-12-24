@@ -199,7 +199,7 @@ function onBlock(u) {
 }
 const COIN_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C14E" stroke="#6B4300" stroke-width="2.2"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="rgba(107,67,0,.5)" stroke-width="1.4"/><path d="M7.5 7.5a6 6 0 0 1 4-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
 const BROLLY_SVG = (on, size) => `<svg width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 Q3 3 12 3 Q21 3 22 12 Q19.5 10.5 17 12 Q14.5 10.5 12 12 Q9.5 10.5 7 12 Q4.5 10.5 2 12Z" fill="${on ? "#E76F51" : "#9FB0C0"}" stroke="${on ? "#1D3557" : "#7A8C9C"}" stroke-width="1.6"/><path d="M12 12v7a2 2 0 0 1-4 0" fill="none" stroke="${on ? "#1D3557" : "#7A8C9C"}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-function runnerSvg(size, who) {                              // the animal under its umbrella, for the gate and the podium
+function runnerSvg(size, who) {                              // the animal under its umbrella, for the gate
   return `<span class="under" style="width:${size}px;height:${size}px">${PGCrew.figureSvg(who, { size: size * .78, mood: "cheer" })}<svg width="${size * .72}" height="${size * .4}" viewBox="-40 -48 80 44" aria-hidden="true">
   <path d="M-34 -6 Q-32 -40 0 -42 Q32 -40 34 -6 Q25 -10 17 -6 Q8.5 -10 0 -6 Q-8.5 -10 -17 -6 Q-25 -10 -34 -6Z" fill="#E76F51" stroke="#0F1F35" stroke-width="2.4"/>
   <path d="M-17 -6 Q-12 -36 0 -42 Q-6 -30 -8.5 -8Z M17 -6 Q12 -36 0 -42 Q6 -30 8.5 -8Z" fill="#1D3557"/></svg></span>`;
