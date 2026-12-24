@@ -5,7 +5,7 @@
 **Players:** 2 to 8   **Modes:** pass the phone, own phones (room code, everyone aims at the same time)
 **Owner split:** Claude wrote `engine.js`, `sim.js`, the tests and a complete working `index.html` with procedural art (`look.js`: sounds, arrows, name flags, podium; `range.js`: the meadow, the wind flag and grass, the five targets, the bow). No image files needed.
 
-A windy archery meadow. Everyone secretly draws the bow, reads the wind from the flag, and lets go in the still moment between two breaths. Every arrow lands at the same moment.
+A windy archery meadow. Draw the bow, read the wind from the flag, and let go in the still moment between two breaths. Everyone shoots in secret, and every arrow lands at once.
 
 ## Rules (what the engine and the simulation implement)
 
