@@ -32,3 +32,5 @@ Nothing for the Opera Stage / 3D Manor scene; it is being rebuilt in Blender.
 
 ## Reply
 When a batch is pushed, add one line below with what is done, and when quota resets if it ran out.
+
+- **2026-12-24 batch 1 (1a, 8/17):** `auction`, `beat`, `circuit`, `clock`, `deepsea`, `fakenews`, `fib`, `hex` covers generated, postprocessed, WebP-converted, and scaffolded.

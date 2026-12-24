@@ -717,7 +717,7 @@
           ]
         }
       ],
-      "cover": "assets/games/auction/generated/cover.png",
+      "cover": "assets/games/auction/generated/cover.webp",
       "content": "en",
       "nameZh": "暗标拍卖",
       "pitchZh": "秘密出价竞拍稀奇古怪的奢侈品、受诅咒的遗物和神秘箱子。出价最高者得到拍品，但最后剩余筹码最少的人要受罚。"
@@ -862,7 +862,7 @@
           ]
         }
       ],
-      "cover": "assets/games/beat/generated/cover.png",
+      "cover": "assets/games/beat/generated/cover.webp",
       "content": "any",
       "nameZh": "节拍回声",
       "pitchZh": "八十年代口袋鼓机与合成器：六个发光的按键播放一段节拍，轮到的人凭记忆重复出来。"
@@ -1071,7 +1071,7 @@
         "ink": "#D8F3DC",
         "accent": "#52FF9A"
       },
-      "cover": "assets/games/circuit/generated/cover.png",
+      "cover": "assets/games/circuit/generated/cover.webp",
       "content": "any",
       "nameZh": "电路熄灯",
       "pitchZh": "5×5 的发光电路板，点一个节点会让它和上下左右的节点一起切换。用尽量少的步数让所有节点熄灭。"
@@ -1174,7 +1174,7 @@
           ]
         }
       ],
-      "cover": "assets/games/clock/generated/cover.png",
+      "cover": "assets/games/clock/generated/cover.webp",
       "content": "any",
       "nameZh": "停住时钟",
       "pitchZh": "出现一个目标时长（比如 7.00 秒）。点开始，两秒后计时消失，再点停止，越接近目标越好。"
@@ -1725,6 +1725,7 @@
           ]
         }
       ],
+      "cover": "assets/games/muse/generated/cover.webp",
       "content": "any",
       "nameZh": "缪斯",
       "pitchZh": "围绕一张秘密图画讲一句话。其他人各出一张相配的图，大家再猜哪张是你的。太明显或太离奇，都拿不到分。"
