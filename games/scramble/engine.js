@@ -74,7 +74,8 @@
     const reqRounds = config && config.options ? Number(config.options.rounds) : 3;
     const totalRounds = VALID_ROUNDS.includes(reqRounds) ? reqRounds : 3;
 
-    const racks = shuffle(loadRacks(), rand).slice(0, totalRounds).map(r => ({
+    const all = loadRacks(), skip = new Set((config && config.options && config.options.avoid) || []), fresh = all.filter((_, i) => !skip.has(i));
+    const racks = shuffle(fresh.length >= totalRounds ? fresh : all, rand).slice(0, totalRounds).map(r => ({
       letters: shuffle(r.letters, rand),
       rackKey: r.letters.slice().sort().join(""),
       gold: r.letters[Math.floor(rand() * r.letters.length)]     // words that use this letter score double
@@ -92,6 +93,7 @@
       done: new Array(n).fill(false),
       scores: new Array(n).fill(0),
       lastReveal: null,
+      history: [],
       winners: []
     };
   }
@@ -103,6 +105,32 @@
     return null;
   }
 
+  /* the highest scoring word of this rack that no one printed */
+  function bestMissed(rack, counts) {
+    const rk = rack.rackKey, gold = String(rack.gold || "").toLowerCase();
+    const src = loadRacks().find(r => r.letters.slice().sort().join("") === rk);
+    const worth = w => wordPoints(w) * (gold && w.includes(gold) ? 2 : 1);
+    const left = (src ? src.words : []).filter(w => !counts[w]).sort((a, b) => worth(b) - worth(a) || b.length - a.length || a.localeCompare(b));
+    return left.length ? { word: left[0], pts: worth(left[0]) } : null;
+  }
+  function autoNext(s) {
+    return s.phase === "reveal" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 8000 } : null;
+  }
+  function used(s) {
+    const keys = s.racks.slice(0, s.round + 1).map(r => r.rackKey);
+    return loadRacks().map((r, i) => (keys.includes(r.letters.slice().sort().join("")) ? i : -1)).filter(i => i >= 0);
+  }
+  function awards(s) {
+    const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+    if (!h.length) return out;
+    const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+    const all = i => h.reduce((a, r) => a.concat(r.perPlayer[i]), []);
+    top(seats.map(i => Math.max(0, ...all(i).map(x => x.word.length))), 5, "Longest word", "Printed a {n}-letter word");
+    top(seats.map(i => all(i).length), 4, "Busy press", "Printed {n} words");
+    top(seats.map(i => all(i).filter(x => x.unique).length), 3, "One of a kind", "{n} words nobody else found");
+    top(seats.map(i => all(i).filter(x => !x.unique).length), 3, "Great minds", "{n} words someone else had too");
+    return out;
+  }
   function resolveRound(s, events) {
     const counts = {};
     for (let i = 0; i < s.n; i++) {
@@ -128,7 +156,9 @@
 
     for (let i = 0; i < s.n; i++) s.scores[i] += gained[i];
 
+    s.history = (s.history || []).concat([{ perPlayer, gained: gained.slice() }]);
     s.lastReveal = {
+      missed: bestMissed(s.racks[s.round], counts),
       round: s.round + 1,
       letters: s.racks[s.round].letters.slice(),
       perPlayer,
@@ -275,7 +305,8 @@
             round: state.lastReveal.round,
             letters: state.lastReveal.letters.slice(),
             perPlayer: state.lastReveal.perPlayer.map(list => list.map(x => ({ ...x }))),
-            gained: state.lastReveal.gained.slice()
+            gained: state.lastReveal.gained.slice(),
+            missed: state.lastReveal.missed || null
           }
         : null,
       winners: state.winners.slice(),
@@ -346,6 +377,9 @@
     waitingOn,
     deadline,
     ranking,
+    autoNext,
+    used,
+    awards,
     onlineOptions: ["rounds"],
     autoplay,
     botLevels: ["easy", "medium", "hard"],

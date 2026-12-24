@@ -183,6 +183,20 @@
   .screen.active { display: block; }
 .case .type.gold, .stick .type.gold { background: linear-gradient(180deg, #FFE08A, #D9A11E); color: #3A2600; }
 .goldnote { margin: 2px 0 6px; text-align: center; font-size: 13px; }
+  :root { --pg-act-bg: linear-gradient(transparent, rgba(232,222,204,.97) 45%); --fin-accent:#B8422A; --fin-on-accent:#fff; --fin-card:#F7F0E1; --fin-line:#c9b79a; --fin-paper:#F1E9D8; }
+  .pg-act button { width: 100%; }
+  .pathbox { position: relative; margin: 6px 0 10px; }
+  .pathbox .tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; padding: 34px 0; }
+  .pathbox .tiles span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 5px; background: #2b2622; color: #F7F0E1; font: 800 20px "Fraunces", serif; }
+  .pathbox .tiles span.gold { background: linear-gradient(180deg, #FFE08A, #D9A11E); color: #3A2600; }
+  .pathbox svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .pathbox path { fill: none; stroke: #B8422A; stroke-width: 3; stroke-linecap: round; }
+  .pathbox circle { fill: #B8422A; } .pathbox text { fill: #fff; font: 700 9px sans-serif; text-anchor: middle; }
+  .proof[data-w] { cursor: pointer; }
+  .missed { margin: 8px 0 0; text-align: center; font-size: 17px; }
+  .missed button { font: inherit; font-weight: 800; background: none; border: 0; border-bottom: 2px dashed #B8422A; color: inherit; padding: 4px 2px; min-height: 40px; cursor: pointer; }
+  #end:empty { display: none; }
+  @media (max-height: 760px) { .card { padding-top: 10px; padding-bottom: 10px; margin-bottom: 10px; } .goldnote { margin: 2px 0; font-size: 13px; } .clockstamp { width: 44px; height: 44px; font-size: 17px; } .stick { padding-top: 6px; padding-bottom: 8px; } .case { padding-bottom: 8px; margin: 4px 0; } .scores-strip { margin-bottom: 6px; } .pg-gate { width: 70px; height: 70px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -225,10 +239,11 @@
       <div id="playArea"></div>
     </section>
 
+    <div id="end"></div>
+
     <section id="scrOver" class="screen">
       <h1 class="logo">Final Tally</h1>
-      <div id="overCard" class="card"></div>
-      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+
     </section>
   </main>
 </div>
@@ -250,6 +265,8 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -301,7 +318,7 @@
   let timers = [];
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   let lastKey = "";
-  function enterIf(key) { timers.forEach(clearTimeout); timers = []; if (key !== lastKey) { const first = lastKey === ""; lastKey = key; KIT.enter($("playArea")); KIT.enter($("overCard")); if (!first) window.scrollTo(0, 0); } }
+  function enterIf(key) { timers.forEach(clearTimeout); timers = []; if (key !== lastKey) { const first = lastKey === ""; lastKey = key; KIT.enter($("playArea")); if (!first) window.scrollTo(0, 0); } }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -363,6 +380,7 @@
   });
 
   function renderScores(v) {
+    PGFinish.hide();
     PGMusic.at(v, { reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     strip.innerHTML = "";
@@ -374,32 +392,34 @@
     }
   }
 
+  let roomGame = null;
   function renderOver(v) {
     PGMusic.at(v);
     stopLocalTimer();
     showScreen("scrOver");
     enterIf("over");
     $("topPill").textContent = "Complete";
-    const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
-    const rk = [];
-    for (const s of seats) {
-      if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
-      else rk.push([s]);
-    }
-    const card = $("overCard");
-    card.innerHTML = "";
-    rk.forEach((group, idx) => {
-      group.forEach(seat => {
-        const row = document.createElement("div");
-        row.className = "rank-row" + (idx === 0 ? " first" : "");
-        row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
-          <span class="rank-pts">${v.scores[seat]} pts</span>`;
-        card.appendChild(row);
-      });
+    const local = mode !== "room";
+    PGFinish.show($("end"), {
+      game: local ? null : roomGame, ranking: local ? E.ranking(state) : undefined, awards: local ? E.awards(state) : undefined,
+      score: i => v.scores[i] + " pts",
+      again: () => { PGFinish.hide(); $("end").textContent = ""; $("btnStart").click(); },
+      setup: () => { PGFinish.hide(); $("end").textContent = ""; clearSave(); state = null; lastKey = ""; showScreen("scrSetup"); renderSetup(); }
     });
-    $("btnAgain").style.display = mode === "room" ? "none" : "block";
-    if (seqOnce("over:" + v.scores.join(","))) { sfx.win(); later(250, () => { const f = card.querySelector(".rank-row.first"); if (f) { const b = f.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top, ["#B8422A", "#1F7A5A", "#1F1B18", "#E8C27A"]); } }); }
+  }
+
+  /* a word drawn on the rack itself: one arc per step, numbered at the letters in the order they were set */
+  function pathSvg(box, letters, word) {
+    const tiles = [...box.querySelectorAll(".tiles span")], svg = box.querySelector("svg"), b = box.getBoundingClientRect();
+    const used = [], pts = [];
+    for (const ch of word.toUpperCase()) { const i = letters.findIndex((l, k) => !used.includes(k) && l.toUpperCase() === ch); if (i < 0) return; used.push(i); const r = tiles[i].getBoundingClientRect(); pts.push({ x: r.left - b.left + r.width / 2, top: r.top - b.top, bot: r.bottom - b.top }); }
+    let d = "";
+    for (let k = 1; k < pts.length; k++) {
+      const p = pts[k - 1], q = pts[k], over = k % 2 === 1, y1 = over ? p.top : p.bot, y2 = over ? q.top : q.bot, lift = 10 + Math.min(20, Math.abs(q.x - p.x) / 10);
+      d += `<path d="M${p.x} ${y1} C${p.x} ${y1 + (over ? -lift : lift)} ${q.x} ${y2 + (over ? -lift : lift)} ${q.x} ${y2}"/>`;
+    }
+    svg.innerHTML = d + pts.map((p, k) => `<circle cx="${p.x}" cy="${p.top + 2}" r="7"/><text x="${p.x}" y="${p.top + 5}">${k + 1}</text>`).join("");
+    box.setAttribute("aria-label", "Path of " + word.toUpperCase());
   }
 
   function renderSprintCard(area, v, seat, onAddWord, onDone) {
@@ -420,9 +440,9 @@
         <button type="button" id="btnBack" class="btn-ghost" aria-label="Remove last letter">⌫</button>
         <button type="button" id="btnAddWord" class="btn-emerald">Print</button>
       </div>
-      <button type="button" id="btnDone" class="btn-primary">Done (${v.myWords.length} word${v.myWords.length === 1 ? "" : "s"})</button>
       <div class="proofs" id="proofs">${v.myWords.slice().reverse().map(w => `<div class="proof">${escapeHtml(w)}<small>${w.length} letters</small></div>`).join("") || '<p class="subtitle" style="margin:4px 0 0;text-align:center">Tap or swipe across the type to set a word of 3–7 letters.</p>'}</div>
-    </div>`;
+    </div>
+    <div class="pg-act"><button type="button" id="btnDone" class="btn-primary">Done (${v.myWords.length} word${v.myWords.length === 1 ? "" : "s"})</button></div>`;
     const caseRow = $("caseRow"), stickRow = $("stickRow");
     const word = () => usedIdx.map(i => v.letters[i]).join("");
     function paint(flyIdx, fromRect) {
@@ -493,7 +513,7 @@
     const fresh = seqOnce("rev:" + rev.round + ":" + rev.gained.join(",") + ":" + rev.perPlayer.map(l => l.length).join(","));
     const blocks = rev.perPlayer.map((items, i) => {
       const chips = items.length
-        ? items.map(it => `<div class="proof ${it.unique ? "uniq" : "dup"} ${fresh ? "wait" : ""}" data-pts="${it.unique ? it.pts : 0}">${escapeHtml(it.word)}<small>${it.unique ? "+" + it.pts : "shared"}</small>${it.unique ? "" : `<span class="strike ${fresh ? "wait" : ""}"></span>`}</div>`).join("")
+        ? items.map(it => `<div class="proof ${it.unique ? "uniq" : "dup"} ${fresh ? "wait" : ""}" data-w="${escapeHtml(it.word)}" data-pts="${it.unique ? it.pts : 0}">${escapeHtml(it.word)}<small>${it.unique ? "+" + it.pts : "shared"}</small>${it.unique ? "" : `<span class="strike ${fresh ? "wait" : ""}"></span>`}</div>`).join("")
         : `<span class="subtitle" style="margin:0;">No words</span>`;
       return `<div class="reveal-block" data-p="${i}">
         <div class="reveal-head"><span><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts" data-to="${rev.gained[i]}">+${fresh ? 0 : rev.gained[i]}</span></div>
@@ -503,12 +523,16 @@
 
     area.innerHTML = `<div class="card">
       <h2>Round ${rev.round} Reveal</h2>
-      <p class="subtitle">Struck-through words were found by 2+ players (0 pts). Emerald words were yours alone.</p>
+      <p class="subtitle">Struck-through words were found by 2+ players (0 pts). Emerald words were yours alone. Tap a word to trace it.</p>
+      <div class="pathbox" id="pathBox" role="img"><div class="tiles">${rev.letters.map(l => `<span class="${l === v.gold ? "gold" : ""}">${escapeHtml(String(l).toUpperCase())}</span>`).join("")}</div><svg></svg></div>
       ${blocks}
-      ${canNext
-        ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:8px;">${v.round + 1 >= v.totalRounds ? "Final Tally" : "Next Rack"}</button>`
-        : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
-    </div>`;
+      ${rev.missed ? `<p class="missed ${fresh ? "wait" : ""}" id="missed">Best word nobody found: <button type="button" data-w="${escapeHtml(rev.missed.word)}">${escapeHtml(rev.missed.word.toUpperCase())}</button> (+${rev.missed.pts})</p>` : ""}
+    </div>
+    <div class="pg-act"><button type="button" id="btnNextRound" class="btn-primary" data-pg-next>${v.round + 1 >= v.totalRounds ? "Final Tally" : "Next Rack"}</button></div>`;
+    const box = $("pathBox"), trace = w => pathSvg(box, rev.letters, w);
+    area.querySelectorAll("[data-w]").forEach(x => x.addEventListener("click", () => trace(x.dataset.w)));
+    const first = rev.perPlayer.reduce((a, l) => a.concat(l), []).filter(x => x.unique).sort((a, b) => b.pts - a.pts)[0];
+    if (first) requestAnimationFrame(() => trace(first.word));
     const nb = $("btnNextRound");
     if (nb) nb.addEventListener("click", onNext);
     if (fresh) {
@@ -527,6 +551,8 @@
         });
         t += 200;
       });
+      const miss = $("missed");
+      if (miss) { miss.style.visibility = "hidden"; later(t + 300, () => { miss.style.visibility = ""; trace(rev.missed.word); sfx.uniq(); }); }
     }
   }
 
@@ -604,8 +630,7 @@
         <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <div class="rule"></div>
         <p class="subtitle" style="margin:10px 0 16px">Pass the phone over. You have 45 seconds on this rack.</p>
-        <button type="button" id="btnReady" class="btn-primary">Start ${escapeHtml(vPub.names[seat])}'s Turn</button>
-      </div></div>`;
+      </div></div><div class="pg-act"><button type="button" id="btnReady" class="btn-primary">Start ${escapeHtml(vPub.names[seat])}'s Turn</button></div>`;
       $("btnReady").addEventListener("click", () => { localHandoverDone = true; startLocalClock(seat); renderLocal(); });
       return;
     }
@@ -634,7 +659,6 @@
     runLocalBots(); renderLocal();
   });
 
-  $("btnAgain").addEventListener("click", () => { clearSave(); stopLocalTimer(); state = null; lastKey = ""; showScreen("scrSetup"); renderSetup(); });
 
   $("btnSettings").innerHTML = KIT.GEAR;
   const closeSet = () => $("settingsSheet").classList.remove("open");
@@ -659,7 +683,7 @@
 
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("scramble", function (g) {
-      mode = "room"; room = { act: function (a) { return g.act(g.me, a); } };
+      mode = "room"; roomGame = g; room = { act: function (a) { return g.act(g.me, a); } };
       g.onError = function (msg) { if ($("stick")) rejectWord(msg); else showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
       onUpdate(v => {
@@ -673,7 +697,7 @@
           usedIdx = [];
           enterIf("rev" + v.round);
           if (roomClockId) { clearInterval(roomClockId); roomClockId = null; }
-          renderRevealCard(area, v, v.seat === 0, () => room.act({ type: "next" }));
+          renderRevealCard(area, v, true, () => room.act({ type: "next" }));
           return;
         }
         enterIf("sprint" + v.round + ":" + !!v.myDone);
@@ -682,10 +706,9 @@
           return;
         }
         if (v.myDone) {
-          const rem = v.done.filter(x => !x).length;
           area.innerHTML = `<div class="card handover">
             <div class="subtitle">Locked in ${v.myWords.length} word${v.myWords.length === 1 ? "" : "s"}</div>
-            <p class="subtitle">Waiting for ${rem} more player${rem === 1 ? "" : "s"} or the clock…</p>
+            <p class="subtitle">The others are still setting type.</p>
           </div>`;
           return;
         }
