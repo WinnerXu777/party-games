@@ -46,7 +46,8 @@
     const reqRounds = config && config.options ? Number(config.options.rounds) : 5;
     const totalRounds = VALID_ROUNDS.includes(reqRounds) ? reqRounds : 5;
     const bank = loadBank();
-    const deck = shuffle(bank, rand).slice(0, Math.min(totalRounds, bank.length));
+    const avoid = new Set((config && config.options && config.options.avoid) || []), fresh = bank.filter((q, i) => !avoid.has(i));
+    const deck = shuffle(fresh.length >= totalRounds ? fresh : bank, rand).slice(0, Math.min(totalRounds, bank.length));
 
     return {
       n,
@@ -58,6 +59,8 @@
       phase: "guess", // "guess" | "reveal" | "over"
       guesses: new Array(n).fill(null),
       scores: new Array(n).fill(0),
+      streak: new Array(n).fill(0),
+      history: [],
       lastReveal: null,
       winners: []
     };
@@ -100,6 +103,9 @@
     }
 
     for (let i = 0; i < s.n; i++) s.scores[i] += gained[i];
+    s.streak = gained.map((g, i) => (g > 0 ? ((s.streak || [])[i] || 0) + 1 : 0));
+    const span = Math.max(1, q.max - q.min);
+    s.history = (s.history || []).concat({ gained: gained.slice(), streak: s.streak.slice(), off: s.guesses.map(g => (g === null ? null : Math.abs(g - q.answer) / span)), over: s.guesses.map(g => (g === null ? 0 : Math.sign(g - q.answer))) });
 
     s.lastReveal = {
       round: s.round + 1,
@@ -225,6 +231,7 @@
         ? { ...state.lastReveal, guesses: state.lastReveal.guesses.slice(), gained: state.lastReveal.gained.slice() }
         : null,
       winners: state.winners.slice(),
+      streak: (state.streak || []).slice(),
       winner,
       strings: STRINGS
     };
@@ -248,6 +255,29 @@
       }
     }
     return groups;
+  }
+
+  function autoNext(state) {
+    return state.phase === "reveal" ? { key: "r" + state.round, seat: 0, action: { type: "next" }, after: 2000 + state.n * 280 } : null;
+  }
+
+  function used(state) {
+    const bank = loadBank(), at = new Map(bank.map((q, i) => [q.id, i]));
+    return (state.deck || []).slice(0, state.round + 1).map(q => at.get(q.id)).filter(i => i != null);
+  }
+
+  function awards(state) {
+    const out = [], h = state.history || [], seats = Array.from({ length: state.n }, (_, i) => i);
+    if (!h.length) return out;
+    const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+    top(seats.map(i => h.filter(r => r.off[i] === 0).length), 1, "Bullseye", "Exactly right {n} times");
+    top(seats.map(i => Math.max(...h.map(r => r.streak[i]))), 3, "Hot streak", "Scored {n} rounds in a row");
+    top(seats.map(i => h.filter(r => r.over[i] > 0).length), 3, "Big thinker", "Guessed too high {n} times");
+    top(seats.map(i => h.filter(r => r.over[i] < 0).length), 3, "Playing it small", "Guessed too low {n} times");
+    let wild = null;
+    h.forEach(r => seats.forEach(i => { if (r.off[i] != null && (!wild || r.off[i] > wild.off)) wild = { i, off: r.off[i] }; }));
+    if (wild && wild.off > 0.4) out.push({ seat: wild.i, title: "Moon shot", detail: "The boldest miss of the night", vars: {} });
+    return out;
   }
 
   function botDecide(v, level, mem, rng) {
@@ -287,6 +317,9 @@
     deadline,
     ranking,
     onlineOptions: ["rounds"],
+    autoNext,
+    awards,
+    used,
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide

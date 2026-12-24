@@ -210,6 +210,11 @@
   .err.show { display: block; }
   .screen { display: none; }
   .screen.active { display: block; }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(8,20,24,.95) 45%); --fin-accent: #E9C46A; --fin-on-accent: #1a1405; --fin-card: #16313a; --fin-line: #2d4c56; --fin-paper: #0d1f26; }
+.flame { font-weight: 800; color: #ff9d3c; white-space: nowrap; }
+.nline .ball.drop { animation: slidein 1.1s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes slidein { from { transform: translateX(var(--from)); } to { transform: none; } }
+@media (max-height: 760px) { .sb { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; padding-top: 4px; padding-bottom: 4px; } .sb-row { min-width: 0; padding-top: 2px; padding-bottom: 2px; min-height: 0; } .sb-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .clock svg { height: 30px; width: auto; } .board { margin-bottom: 8px; } .board .marquee .qtxt { font-size: 16px; } .clock { margin-bottom: 4px; } .guess-row { padding-top: 3px; padding-bottom: 3px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -254,9 +259,8 @@
     </section>
 
     <section id="scrOver" class="screen">
-      <h1 class="logo" style="margin-top:30px">FINAL SCORE</h1>
-      <div id="overCard" class="board"></div>
-      <button type="button" id="btnAgain" class="btn-primary">Play Again</button>
+      <div id="end"></div>
+
     </section>
   </main>
 </div>
@@ -278,6 +282,8 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -337,7 +343,8 @@
     chars.forEach((ch, k) => { const f = FONT[ch] || FONT[" "]; for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) dots += `<circle cx="${(k * 6 + x) * g + r}" cy="${y * g + r}" r="${r}"${f[y * 5 + x] === "1" ? ' class="on"' : ""}/>`; });
     return `<svg class="dm ${o.cls || ""}" viewBox="0 0 ${w} ${h}" width="${(w * (o.scale || 1)).toFixed(0)}" height="${(h * (o.scale || 1)).toFixed(0)}" role="img" aria-label="${escapeHtml(o.label || str)}">${dots}</svg>`;
   }
-  const fmt = n => Number(n).toLocaleString("en-US");
+  let yearUnit = false;   // years are written without a comma
+  const fmt = n => (yearUnit ? String(n) : Number(n).toLocaleString("en-US"));
   function flipHtml(n) { return `<span class="flipnum" aria-label="${n}">${String(n).split("").map(d => `<b>${d}</b>`).join("")}</span>`; }
   let prevScores = null;
 
@@ -388,6 +395,7 @@
   });
 
   function renderScores(v, holdFlip) {
+    PGFinish.hide();
     PGMusic.at(v, { secret: ["guess"], reveal: ["reveal"], first: 0 });
     const strip = $("scoresStrip");
     const old = prevScores && prevScores.length === v.n ? prevScores : null;
@@ -406,40 +414,25 @@
     prevScores = v.scores.slice();
   }
 
+  let roomGame = null;
   function renderOver(v) {
     PGMusic.at(v);
     clearTimers();
     showScreen("scrOver");
     enterIf("over");
     $("topPill").textContent = "Complete";
-    const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]);
-    const rk = [];
+    const seats = Array.from({ length: v.n }, (_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]), rk = [];
     for (const s of seats) {
       if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
       else rk.push([s]);
     }
-    const card = $("overCard");
-    card.innerHTML = "";
-    rk.forEach((group, idx) => {
-      group.forEach(seat => {
-        const row = document.createElement("div");
-        row.className = "rank-row" + (idx === 0 ? " first" : "");
-        row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
-          <span class="rank-pts">${v.scores[seat]} pts</span>`;
-        card.appendChild(row);
-      });
+    const local = mode !== "room";
+    PGFinish.show($("end"), {
+      game: local ? null : roomGame, ranking: local ? rk : undefined, awards: local ? E.awards(state) : undefined,
+      score: i => v.scores[i] + " pts",
+      again: () => { PGFinish.hide(); $("btnStart").click(); },
+      setup: () => { PGFinish.hide(); clearSave(); clearTimers(); state = null; lastKey = ""; showScreen("scrSetup"); renderSetup(); }
     });
-    const champ = rk[0].map(s => v.names[s]).join(" & ");
-    const head = document.createElement("div");
-    head.style.cssText = "text-align:center;margin:0 0 12px";
-    head.innerHTML = `<div class="marquee"><span class="bulbs"></span><div class="qtxt">${dm(rk[0].length > 1 ? "TIE" : "WIN", { r: 3, label: rk[0].length > 1 ? "Tie" : "Winner" })}<div style="font-family:'Archivo Black',sans-serif;font-size:22px;margin-top:6px;overflow-wrap:anywhere">${escapeHtml(champ)}</div></div></div>`;
-    card.prepend(head);
-    if (seqOnce("over:" + v.scores.join(","))) {
-      sfx.organ();
-      later(300, () => { const b = head.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top + 40, ["#E9C46A", "#F7F2E4", "#E76F51", "#2A9D8F"]); });
-    }
-    $("btnAgain").style.display = mode === "room" ? "none" : "block";
   }
 
   function clockSecs(local) {
@@ -448,6 +441,7 @@
   }
   function renderGuessCard(area, v, seat, onGuess, local) {
     const q = v.question, span = q.max - q.min;
+    yearUnit = /year/i.test(q.unit);
     const step = span > 5000 ? 10 : 1, mid = Math.random() < 0.5 ? q.min : q.max;   // the slider starts at one end, so leaving it alone is never a good guess
     area.innerHTML = `<div class="board">
       <div class="clock" aria-live="off"><span class="lbl">CLOCK</span><span id="clockDm">${dm("20", { r: 3.4, label: "20 seconds" })}</span></div>
@@ -462,8 +456,8 @@
       <input type="range" class="slider" id="rngGuess" min="${q.min}" max="${q.max}" step="${step}" value="${mid}" aria-label="Estimate slider">
       <div class="rng"><span>${fmt(q.min)}</span><span>${fmt(q.max)}</span></div>
       <div class="inline-err" id="guessErr" role="alert"></div>
-      <button type="button" id="btnLockGuess" class="btn-teal">Lock In Estimate</button>
-    </div>`;
+    </div>
+    <div class="pg-act"><button type="button" id="btnLockGuess" class="btn-teal">Lock In Estimate</button></div>`;
     const inp = $("numGuess"), rng = $("rngGuess"), err = $("guessErr");
     const check = () => {
       const val = Number(inp.value);
@@ -509,6 +503,7 @@
     clearTimers();
     const rev = v.lastReveal;
     if (!rev) return;
+    yearUnit = /year/i.test(rev.unit);
     const span = Math.max(1, rev.max - rev.min);
     const X = x => 16 + Math.max(0, Math.min(1, (x - rev.min) / span)) * 288;
     const fresh = seqOnce("rev:" + v.round + ":" + rev.q + ":" + rev.guesses.join(","));
@@ -518,13 +513,13 @@
       if (g === null) return "";
       const x = X(g); let lvl = 0; while (placed.some(p => p.l === lvl && Math.abs(p.x - x) < 22)) lvl++; placed.push({ x, l: lvl });
       const y = 84 - lvl * 24, best = rev.gained[i] >= 3;
-      return `<g class="mk ${fresh ? "wait" : ""} ${best ? "best" : ""}" data-i="${i}"><line x1="${x}" y1="${y + 10}" x2="${x}" y2="96" stroke="${PIN[i % PIN.length]}" stroke-width="2"/><circle class="pin" cx="${x}" cy="${y}" r="11" fill="${PIN[i % PIN.length]}"/><text x="${x}" y="${y + 1}">${escapeHtml(String(v.names[i]).trim().charAt(0).toUpperCase() || "?")}</text></g>`;
+      return `<g class="mk ${fresh ? "wait" : ""} ${best ? "best" : ""}" data-i="${i}"><line x1="${x}" y1="${y + 10}" x2="${x}" y2="96" stroke="${PIN[i % PIN.length]}" stroke-width="2"/><circle class="pin" cx="${x}" cy="${y}" r="12" fill="${PIN[i % PIN.length]}"/><g transform="translate(${x - 11} ${y - 11})">${PGCrew.svg(PGCrew.at(i), { size: 22 })}</g></g>`;
     }).join("");
     const ax = X(rev.answer);
     const ticks = [0, .25, .5, .75, 1].map(t => { const x = 16 + t * 288, val = rev.min + t * span; return `<line class="tick" x1="${x}" y1="92" x2="${x}" y2="104"/><text x="${x}" y="120" text-anchor="${t === 0 ? "start" : t === 1 ? "end" : "middle"}">${fmt(Math.round(val))}</text>`; }).join("");
     const nline = `<div class="nline" role="img" aria-label="Number line: answer ${fmt(rev.answer)}; ${rev.guesses.map((g, i) => g === null ? "" : escapeHtml(v.names[i]) + " " + fmt(g)).filter(Boolean).join(", ")}">
       <svg viewBox="0 0 320 130"><line class="axis" x1="10" y1="98" x2="310" y2="98"/>${ticks}${markers}
-        <g class="ball ${fresh ? "wait" : ""}" style="transform-box:fill-box"><line x1="${ax}" y1="20" x2="${ax}" y2="98" stroke="#FFD27A" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>
+        <g class="ball ${fresh ? "wait" : ""}" style="--from:${ax < 160 ? 310 - ax : 10 - ax}px"><line x1="${ax}" y1="20" x2="${ax}" y2="98" stroke="#FFD27A" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>
         <g transform="translate(${ax} 98)"><circle r="9" fill="#F7F2E4" stroke="#c9c0a8"/><path d="M-6 -6q4 6 0 12M6 -6q-4 6 0 12" stroke="#E76F51" stroke-width="1.4" fill="none"/></g></g>
       </svg></div>`;
     const anyExact = rev.guesses.some(g => g === rev.answer);
@@ -537,10 +532,10 @@
     });
     const rows = order.map(i => {
       const g = rev.guesses[i];
-      const diff = g === null ? "—" : (g === rev.answer ? "BULLSEYE!" : (g > rev.answer ? "+" : "−") + Math.abs(g - rev.answer).toLocaleString());
+      const diff = g === null ? "—" : (g === rev.answer ? "BULLSEYE!" : (g > rev.answer ? "+" : "−") + Math.abs(g - rev.answer).toLocaleString("en-US"));
       return `<div class="guess-row${rev.gained[i] >= 3 ? " best" : ""} ${fresh ? "wait" : ""}">
-        <span><strong><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</strong></span>
-        <span class="guess-val">${g === null ? "(no guess)" : g.toLocaleString()} (${diff})</span>
+        <span><strong><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</strong>${(v.streak || [])[i] > 1 ? ` <span class="flame">🔥${v.streak[i]}</span>` : ""}</span>
+        <span class="guess-val">${g === null ? "(no guess)" : fmt(g)} (${diff})</span>
         <span class="guess-val" style="color:var(--gold)">+${rev.gained[i]}</span>
       </div>`;
     }).join("");
@@ -555,10 +550,8 @@
       </div>
       ${sign}
       ${rows}
-      ${canNext
-        ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:10px;">${v.round + 1 >= v.totalRounds ? "Final Scoreboard" : "Next Question"}</button>`
-        : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
-    </div>`;
+    </div>
+    <div class="pg-act"><button type="button" id="btnNextRound" class="btn-primary" data-pg-next>${v.round + 1 >= v.totalRounds ? "Final Scoreboard" : "Next Question"}</button></div>`;
     const nb = $("btnNextRound");
     if (nb) nb.addEventListener("click", onNext);
     if (fresh) {
@@ -626,8 +619,8 @@
         <div class="now">NOW BATTING</div>
         <pg-face class="pg-gate" i="${seat}"></pg-face><div class="big-name">${escapeHtml(vPub.names[seat])}</div>
         <p class="subtitle">Pass the phone over. The 20-second clock starts when you tap.</p>
-        <button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vPub.names[seat])}</button>
-      </div></div>`;
+        </div></div>
+      <div class="pg-act"><button type="button" id="btnReady" class="btn-primary">I am ${escapeHtml(vPub.names[seat])}</button></div>`;
       $("btnReady").addEventListener("click", () => { localHandoverDone = true; renderLocal(); });
       return;
     }
@@ -650,7 +643,6 @@
     runLocalBots(); renderLocal();
   });
 
-  $("btnAgain").addEventListener("click", () => { clearSave(); clearTimers(); state = null; lastKey = ""; showScreen("scrSetup"); renderSetup(); });
 
   // stadium backdrop, settings
   $("stadMount").outerHTML = (function () { const t = document.createElement("template"); t.innerHTML = `<div class="stadium" aria-hidden="true"><svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMin slice">
@@ -686,7 +678,7 @@
 
   if (window.RoomShell && typeof window.RoomShell.boot === "function") {
     window.RoomShell.boot("ballpark", function (g) {
-      mode = "room"; room = { act: function (a) { return g.act(g.me, a); } };
+      mode = "room"; roomGame = g; room = { act: function (a) { return g.act(g.me, a); } };
       g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
       onUpdate(v => {
@@ -702,16 +694,15 @@
           return;
         }
         if (v.seat === null) {
-          area.innerHTML = `<div class="card"><p class="subtitle">Spectating question ${v.round + 1}.</p></div>`;
+          area.innerHTML = `<div class="board"><div class="marquee"><span class="bulbs"></span><div class="qtxt">${escapeHtml(v.question.q)}</div></div><p class="subtitle" style="text-align:center">${v.answered.filter(Boolean).length} of ${v.n} have locked in an estimate.</p></div>`;
           return;
         }
         if (v.myGuess !== null) {
           clearTimers();
-          const rem = v.answered.filter(x => !x).length;
           area.innerHTML = `<div class="card handover">
             <div class="subtitle">Estimate locked in</div>
-            <div class="big-name">${v.myGuess.toLocaleString()} ${escapeHtml(v.question.unit)}</div>
-            <p class="subtitle">Waiting for ${rem} more player${rem === 1 ? "" : "s"}…</p>
+            <div class="big-name">${/year/i.test(v.question.unit) ? v.myGuess : v.myGuess.toLocaleString()} ${escapeHtml(v.question.unit)}</div>
+
           </div>`;
           return;
         }
