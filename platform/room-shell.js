@@ -32,6 +32,9 @@
       "#rs-bar b{letter-spacing:.12em}#rs-bar .rs-st{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 48px)}#rs-bar .rs-off{color:#ffb4a8}#rs-bar .rs-clock{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.16);border-radius:999px;padding:3px 9px}" +
       "#rs-bar button{font:inherit;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}#rs-bar button:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}" +
       "#rs-bar .rs-go,#rs-bar .rs-on{background:#ffd34d}body.rs-room{padding-bottom:104px}" +
+      // games pin their action buttons to the bottom of the screen: lift them clear of the room bar (--rs-h is its height, set in paintBar)
+      "body.rs-room .playbar,body.rs-room .actbar,body.rs-room .dock{padding-bottom:calc(var(--rs-h,48px) + 16px + env(safe-area-inset-bottom))}body.rs-room #btnVote{bottom:calc(var(--rs-h,48px) + 16px + env(safe-area-inset-bottom))}" +
+      "@media (orientation:landscape) and (max-height:520px){body.rs-room .playbar,body.rs-room .actbar,body.rs-room .dock{padding-bottom:calc(var(--rs-h,44px) + 10px + env(safe-area-inset-bottom))}}" +
       "@media (orientation:landscape) and (max-height:520px){#rs-bar{left:8px;right:auto;margin:0;bottom:calc(6px + env(safe-area-inset-bottom));max-width:min(48vw,400px)}body.rs-room{padding-bottom:64px}#rs-bar button{min-height:32px}#rs-sheet .rs-card{max-height:92vh}}" +
       "body:has([aria-modal=\"true\"].open,[aria-modal=\"true\"].show,dialog[open]) #rs-bar{display:none}" +
       "#rs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9100;display:none;justify-content:center;font:500 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#rs-sheet.open{display:flex}" +
@@ -45,7 +48,9 @@
   }
   const T = (s, v) => root.PGLang ? root.PGLang.t(s, v) : v ? String(s).replace(/\{([a-zA-Z]+)\}/g, (m, k) => (k in v ? v[k] : m)) : s;   // English when lang.js is not loaded (Node tests)
   function paintBar(snap) {
-    if (!bar) { css(); bar = document.createElement("div"); bar.id = "rs-bar"; bar.setAttribute("role", "status"); document.body.appendChild(bar); document.body.classList.add("rs-room"); }
+    if (!bar) { css(); bar = document.createElement("div"); bar.id = "rs-bar"; bar.setAttribute("role", "status"); document.body.appendChild(bar); document.body.classList.add("rs-room");
+      const measure = () => document.documentElement.style.setProperty("--rs-h", bar.offsetHeight + "px");   // it wraps to two rows on narrow screens and long series
+      if (root.ResizeObserver) new root.ResizeObserver(measure).observe(bar); }
     const v = snap.view || {}, host = snap.host === snap.you, over = snap.status === "over" || v.phase === "over" || v.over;
     let st = "";
     const sr = snap.series, srLine = sr ? (over ? (sr.counted === false ? T("Game not counted") : T("Game {i}/{t}", { i: Math.max(sr.played, 1), t: sr.total }) + (sr.done ? T(", done") : "")) : T("Game {i}/{t}", { i: Math.min(sr.played + 1, sr.total), t: sr.total })) : "";
