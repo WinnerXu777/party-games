@@ -1582,6 +1582,10 @@
         {
           "key": "mode",
           "label": "How we shoot",
+          "crowd": {
+            "from": 4,
+            "def": "volley"
+          },
           "choices": [
             {
               "v": "turns",
@@ -1768,6 +1772,28 @@
             {
               "v": "pinball",
               "label": "Pinball ice"
+            },
+            {
+              "v": "ring",
+              "label": "Ring"
+            },
+            {
+              "v": "twin",
+              "label": "Twin floes"
+            }
+          ]
+        },
+        {
+          "key": "mode",
+          "label": "How we play",
+          "choices": [
+            {
+              "v": "party",
+              "label": "Party"
+            },
+            {
+              "v": "classic",
+              "label": "Classic"
             }
           ]
         }

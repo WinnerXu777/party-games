@@ -142,7 +142,7 @@
 const PG = PartyGames, $ = (s, r) => (r || document).querySelector(s);
 const T = (s, v) => PGLang.t(s, v), nm = g => PGLang.gameName(g);
 const shown = g => PGLang.visible(g) || (S && S.gameId === g.id);          // a game the site language cannot play (a word ladder in Chinese) is not offered
-const optDef = (g, o) => o.def !== undefined ? o.def : o.key === "lang" && o.choices.some(c => c.v === PGLang.get()) ? PGLang.get() : o.choices[0].v;
+const optDef = (g, o) => o.crowd && S && S.players.length >= o.crowd.from ? o.crowd.def : o.def !== undefined ? o.def : o.key === "lang" && o.choices.some(c => c.v === PGLang.get()) ? PGLang.get() : o.choices[0].v;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let draft = null;                                  // the character shown before this phone has one of its own
 const myLook = () => { const m = PGCrew.crew.mine() || draft || (draft = PGCrew.crew.suggest()); return { animal: m.animal, color: m.color }; };
