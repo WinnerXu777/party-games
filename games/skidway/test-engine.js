@@ -23,22 +23,73 @@ test("sim.js and engine.js stay deterministic: no clocks, no Math.random, no tri
   for (let i = 0; i < S.N; i++) assert(Math.abs(S.HX[i] * S.HX[i] + S.HY[i] * S.HY[i] - 1) < 1e-4, "heading " + i + " is a unit vector");
 });
 
-test("a track depends only on its seed, is a closed loop of 600 units, and is wide enough everywhere (no pinches, no touching branches)", () => {
+test("a track depends only on its seed, is a closed loop of the length its loop asks for, and is wide enough everywhere (no pinches, no touching branches)", () => {
   assert.strictEqual(J(S.makeCourse(42, "twist")), J(S.makeCourse(42, "twist")));
   assert.notStrictEqual(J(S.makeCourse(42)), J(S.makeCourse(1042)));
   const ids = new Set();
-  for (let seed = 1; seed <= 120; seed++) {
-    const c = S.makeCourse(seed * 7919, "twist"), p = c.pts, n = p.length; ids.add(c.id + (c.mirror ? "m" : ""));
-    assert(Math.abs(c.total - S.TRACK_LEN) < 1.5, "a lap is 600 units: " + c.total);
+  for (let seed = 1; seed <= 200; seed++) {
+    const c = S.makeCourse(seed * 7919, "twist"), p = c.pts, n = p.length, eight = c.name === "Breakwater Eight"; ids.add(c.id + (c.mirror ? "m" : ""));
+    assert(Math.abs(c.total - S.LOOPS[c.id].len) < 1.5 && c.total >= 599 && c.total <= 701, "a lap is as long as the loop says: " + c.total);
+    let crossings = 0;
     for (let i = 0; i < n; i++) {
       const a = p[(i + n - 1) % n], b = p[i], d = p[(i + 1) % n], ab = dist(a, b), bd = dist(b, d);
       const cross = (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0]);
       const radius = ab * bd * dist(a, d) / Math.max(1e-9, Math.abs(cross));
       assert(radius > 20, "no corner tighter than a car can turn: " + radius + " on seed " + seed);
-      for (let j = 0; j < n; j++) { const gap = Math.min(Math.abs(c.cum[j] - c.cum[i]), c.total - Math.abs(c.cum[j] - c.cum[i])); if (gap > 80) assert(dist(p[i], p[j]) > 3 * S.HALF, "two stretches of road " + gap + " apart are too close on seed " + seed); }
+      assert(c.w[i] >= 7 && c.w[i] <= 12, "the road is between 14 and 24 units wide: " + c.w[i]);
+      for (let j = 0; j < n; j++) { const gap = Math.min(Math.abs(c.cum[j] - c.cum[i]), c.total - Math.abs(c.cum[j] - c.cum[i])); if (gap <= 80) continue; if (eight && dist(p[i], p[j]) < 6) crossings++; if (!eight) assert(dist(p[i], p[j]) > 3 * S.HALF, "two stretches of road " + gap + " apart are too close on seed " + seed); }
     }
+    assert(!eight || crossings > 0, "the figure of eight crosses itself");
   }
-  assert(ids.size >= 6, "several different tracks come up");
+  assert.strictEqual(ids.size, 16, "all eight loops come up, both ways round");
+});
+
+test("what is on the road stays on the road, the pads and patches change with the seed, and every loop has a ramp and room before it", () => {
+  const sets = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
+    const c = S.makeCourse(seed * 31, "off"); sets.add(c.id + J(c.feats));
+    for (const e of c.feats) { assert(e.a > 0 && e.b < c.total && e.b > e.a, J(e)); for (let s = e.a; s <= e.b; s += 2) { const w = S.pointAt(c, s).w; assert(Math.abs(e.o) + e.h <= w + 1.5, e.k + " hangs over the edge of " + c.name + " " + J(e) + " " + w); } }
+    assert(c.feats.some(e => e.k === "jump") && c.feats.some(e => e.k === "boost") && c.feats.some(e => e.k === "snow"), c.name);
+  }
+  assert(sets.size > 60, "layouts vary: " + sets.size);
+  assert.deepStrictEqual(new Set(S.LOOPS.map(l => l.place)).size, 4, "four places"); assert.strictEqual(S.LOOPS.length, 8);
+});
+
+const put = (c, s, o, spd) => { const q = S.pointAt(c, s), r = S.startRun(5400, c, 0); r.x = q.x - q.ty * o; r.y = q.y + q.tx * o; r.vx = q.tx * spd; r.vy = q.ty * spd; r.h = S.headingIndex(q.tx, q.ty); let i = 0; while (c.cum[i + 1] <= s) i++; r.seg = i; r.p = s; r.s = s; return r; };
+const speedOf = r => Math.sqrt(r.vx * r.vx + r.vy * r.vy);
+test("a boost pad pushes the car past its usual top speed, a ramp throws it into the air where it cannot be steered off its line, packed snow grips", () => {
+  for (let id = 0; id < 8; id++) {
+    const c = S.makeCourse(3, "off", undefined, id), pad = c.feats.find(e => e.k === "boost"), jump = c.feats.find(e => e.k === "jump");
+    let r = put(c, pad.a - 3, pad.o, 0.7), top = 0; for (let i = 0; i < 30; i++) { S.tick(r, c); top = Math.max(top, speedOf(r)); } assert(r.pads === 1 && top > 0.95, c.name + " boost " + top);
+    r = put(c, pad.a - 3, pad.o > 0 ? pad.o - 6 : pad.o + 6, 0.7); for (let i = 0; i < 12; i++) S.tick(r, c); assert.strictEqual(r.pads, 0, "driving past a pad does nothing");
+    r = put(c, jump.a - 3, 0, 0.75); let air = 0; for (let i = 0; i < 12 && !r.air; i++) S.tick(r, c); assert(r.air > 20, c.name + " takes off");
+    r.lvl = 10; const vx = r.vx, vy = r.vy; while (r.air) { S.tick(r, c); air++; } assert(air > 20 && air < 50, "about half a second in the air: " + air);
+    assert(Math.abs(r.vx / vx - r.vy / vy) < 1e-6 || Math.abs(vx) < 1e-6 || Math.abs(vy) < 1e-6, "in the air the car keeps going the way it was going"); assert.strictEqual(r.jumps, 1);
+    r = put(c, jump.a - 1, 0, 0.1); for (let i = 0; i < 10; i++) S.tick(r, c); assert.strictEqual(r.jumps, 0, "a slow car just rolls over the ramp");
+    const snow = c.feats.find(e => e.k === "snow"), slip = (o) => { const q = put(c, (snow.a + snow.b) / 2, o, 0.6); q.h = (q.h + 12) % S.N; for (let i = 0; i < 8; i++) S.tick(q, c); const fx = S.dirOf(q.h, 0), fy = S.dirOf(q.h, 1); return Math.abs(q.vx * -fy + q.vy * fx); };
+    assert(slip(snow.o) < slip(-snow.o) * 0.6, "snow stops the slide");
+  }
+});
+
+test("a shortcut counts as part of the road, saves distance, cannot be used twice for the same stretch, and driving it is quicker than going round", () => {
+  let n = 0;
+  for (let id = 0; id < 8; id++) {
+    const c = S.makeCourse(5, "off", undefined, id), q = c.cut; if (!q) continue; n++;
+    assert(q.total < q.to - q.from - 10, c.name + " saves distance"); assert(dist(q.pts[0], [S.pointAt(c, q.from).x, S.pointAt(c, q.from).y]) < 0.1);
+    const mem = { wait: 0 }, rng = mulberry(1), r = S.startRun(5400, c, 0);
+    while (!r.end) {                                       // a hard computer that turns into the shortcut every lap
+      const spd = speedOf(r), la = 14 + 22 * spd; let code = 0;
+      if (r.p > q.from - la && r.p < q.to - 8 && !r.stun && !r.air) {
+        const d = r.p < q.from ? r.p - q.from + la : (r.inCut ? (r.p - q.from) / (q.to - q.from) * q.total : r.p - q.from) + la; let tx, ty;
+        if (d > q.total) { const e = S.pointAt(c, q.to + d - q.total); tx = e.x; ty = e.y; } else { let i = 0; while (i < q.len.length - 1 && q.cum[i + 1] <= d) i++; const u = Math.max(0, d - q.cum[i]) / q.len[i]; tx = q.pts[i][0] + (q.pts[i + 1][0] - q.pts[i][0]) * u; ty = q.pts[i][1] + (q.pts[i + 1][1] - q.pts[i][1]) * u; }
+        const hx = S.dirOf(r.h, 0), hy = S.dirOf(r.h, 1), X = tx - r.x, Y = ty - r.y, l = Math.sqrt(X * X + Y * Y), v = Math.max(-10, Math.min(10, Math.round(10 * (2 * (hx * Y - hy * X) / l + 1.3 * (r.vx * Y - r.vy * X) / (spd * l || 1))))); if (v !== r.lvl) code = S.CODE.STEER + 10 + v;
+      } else code = S.decide(r, c, "hard", mem, rng);
+      S.step(r, c, code);
+    }
+    const round = S.botRun(c, "hard", mulberry(1), 5400).run;
+    assert.strictEqual(r.cuts, 3, "once a lap"); assert.strictEqual(r.offFrames, 0, "the shortcut is road"); assert(r.fin && r.fin < round.fin, c.name + ": " + r.fin + " against " + round.fin); assert(r.s < 3 * c.total + 5, "no extra distance is credited");
+  }
+  assert(n >= 2, "some loops have one");
 });
 
 test("the twist schedule depends only on the seed, is spaced out, warns two seconds ahead, and reverses only the steering", () => {
@@ -59,7 +110,7 @@ test("the twist schedule depends only on the seed, is spaced out, warns two seco
 });
 
 test("the simulation: auto-gas reaches a top speed, the car slides sideways far more than a normal car, and the handbrake makes it turn sharper", () => {
-  const c = S.makeCourse(5, "off"), r = S.startRun(3000, c, 0), mem = { wait: 0 }, rng = mulberry(1); let top = 0;
+  const c = Object.assign({}, S.makeCourse(5, "off"), { feats: [] }), r = S.startRun(3000, c, 0), mem = { wait: 0 }, rng = mulberry(1); let top = 0;
   for (let i = 0; i < 600; i++) { S.step(r, c, S.decide(r, c, "hard", mem, rng)); top = Math.max(top, Math.sqrt(r.vx * r.vx + r.vy * r.vy)); }
   assert(top > 0.6 && top < 0.8, "top speed on the road " + top);
   const turned = (grip, hb) => { const q = S.startRun(3000, S.makeCourse(5, "off", grip), 0); q.lvl = 10; q.hb = hb; for (let i = 0; i < 90; i++) S.tick(q, S.makeCourse(5, "off", grip)); return q; };
@@ -77,7 +128,7 @@ test("input codes: 20..40 set the steering level, 2 and 3 the handbrake, anythin
 
 test("far off the road the car is put back on it facing the right way, and sits still for three quarters of a second", () => {
   const c = S.makeCourse(11, "off"), r = S.startRun(3000, c, 0);
-  r.x += 60; r.y += 60; for (let i = 0; i < 3; i++) S.tick(r, c);
+  { const q = S.pointAt(c, 0); r.x += q.ty * 40; r.y -= q.tx * 40; } for (let i = 0; i < 3; i++) S.tick(r, c);
   assert.strictEqual(r.resets, 1); assert(r.stun > 0 && r.stun <= S.STUN); assert.strictEqual(r.vx, 0);
   for (let i = 0; i < S.STUN + 2; i++) S.tick(r, c); assert(Math.sqrt(r.vx * r.vx + r.vy * r.vy) > 0, "moving again");
 });

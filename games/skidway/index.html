@@ -104,6 +104,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 .curtain .who{font-size:clamp(30px,10vw,44px);line-height:1.1;text-shadow:0 0 18px rgba(255,228,94,.55)}
 #gateArt{animation:popin .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes popin{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+.gate-row{display:flex;align-items:center;justify-content:center;gap:14px}#gateTrack{margin:0;font-size:15px}#gateTrack b{font-family:"Russo One",sans-serif;font-weight:400;font-size:20px;color:var(--cyan);margin-right:4px}
 #btwNum{display:inline-block;min-width:2ch}
 .splits{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px}
 .splits span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
@@ -151,7 +152,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 </section>
 
 <section class="screen" id="gate" hidden>
-  <div class="curtain"><p class="lead">Pass the phone to</p><div id="gateArt"></div><div class="who" id="gateWho"></div><p class="lead" id="gateInfo"></p></div>
+  <div class="curtain"><p class="lead">Pass the phone to</p><div id="gateArt"></div><div class="who" id="gateWho"></div><p id="gateTrack"></p><p class="lead" id="gateInfo"></p></div>
   <button class="btn" id="btnGo">I'm ready</button>
 </section>
 
@@ -162,7 +163,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 </section>
 
 <section class="screen" id="between" hidden>
-  <div class="hero"><p class="lead" id="btwWho"></p><div class="big" id="btwScore"><span id="btwNum">0</span> points</div><p class="lead" id="btwDetail"></p><div class="splits" id="btwSplits"></div></div>
+  <div class="hero"><p class="lead" id="btwWho"></p><div class="big" id="btwScore"><span id="btwNum">0</span> points</div><p class="lead" id="btwDetail"></p><p class="lead" id="btwGhost" style="color:var(--lemon);font-weight:700"></p><div class="splits" id="btwSplits"></div></div>
   <div class="err" id="btwErr"></div>
   <button class="btn" id="btnNext">Next</button>
 </section>
@@ -171,7 +172,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
   <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
   <div class="podium" id="podium" aria-hidden="true"></div>
   <ol class="list" id="resList"></ol>
-  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Race again</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
+  <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1 1 100%">New track</button><button class="btn alt" id="btnSame" style="flex:1">Same track</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
 </section>
 
 <section class="screen" id="waiting" hidden>
@@ -185,6 +186,9 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
     <li><b>Slide to steer</b> (the usual way): put a thumb on the steering strip, or anywhere on the <b>lower half of the track</b>, and slide it left or right. The further you slide, the harder the turn; let go and the car straightens. The strip shows how hard you are turning. Prefer something else? The <b>Steer</b> button swaps to a <b>dial</b> (drag the way you want to go) or a <b>wheel</b> (turn it by the rim). Keyboard: arrow keys or A and D.</li>
     <li>The road is <b>icy</b>: the car keeps sliding the way it was going. Steer early, and use the <b>handbrake</b> (hold it) to swing the back round in a tight corner.</li>
     <li><b>Twist:</b> every so often a yellow warning counts down, then <b>left and right swap</b> for a few seconds: the track lights, the score and the steering strip turn <b>magenta</b> and a <b>&#8644; FLIPPED</b> badge shows while it lasts. Everybody's flips happen at the same moments. (You can switch it off, or make it reversed for the whole race, before you start.)</li>
+    <li>There are <b>eight loops</b> in four places: harbour, forest, city and glacier. Orange <b>boost pads</b> shove you forward, white <b>ramps</b> throw you into the air (line up first, you cannot steer up there), and <b>packed snow</b> makes the tyres bite, so aim for it in the bends. The road gets wider and narrower.</li>
+    <li>Some loops have a <b>shortcut</b>: a thin track with yellow edges. It is quicker, but only just wide enough.</li>
+    <li>On one phone the best run so far drives beside you as a white <b>ghost</b>. <b>Same track</b> on the last screen races it again.</li>
     <li>Go too far off the road and you are put back on it, facing the right way, after a short stop.</li>
     <li>Three laps. A finisher scores 2000 plus distance plus every frame left on the clock, so the fastest finisher wins. If time runs out, whoever got furthest wins.</li>
     <li>Sound (engine, tyres, laps) and vibration are in the settings: the gear, top right.</li></ul></div>
@@ -199,6 +203,7 @@ body.flipped .top h1{color:var(--pink);text-shadow:0 0 14px rgba(255,79,163,.7)}
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./places.js"></script>
 <script>
 "use strict";
 const Sim = SkidSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -259,13 +264,14 @@ addEventListener("keyup", e => { if (e.key === " " || e.key === "ArrowDown" || e
 let course = null, run = null, runLog = [], pending = [], runOrigin = 0, raf = 0, onRunEnd = null, runClock = ArcadeClient.clock, started = false, countdownTo = null, slot = 0, ac = null;
 const FRAME_MS = 1000 / Sim.FPS, trail = [];
 const rivals = { by: {}, me: null };           // what the phone knows about the other cars: the last two verified positions of each
+let ghost = null;                                // pass the phone: the best run so far on this track, replayed beside you { run, log, i, name, seat }
 let bumps = 0, lastLap = 1, lastInv = 1, lastWarn = 0, flashT = 0;
-const look = { hbT: -1e9, flipT: -1e9, spray: [], wasOff: false, lapF: 0, splits: [] };
+const look = { hbT: -1e9, flipT: -1e9, spray: [], wasOff: false, lapF: 0, splits: [], zoom: 1, airF: 0, pop: null };
 
 function startRun(c, frames, origin, resumeRun, mySlot, onEnd) {
   course = c; slot = mySlot; run = resumeRun ? JSON.parse(JSON.stringify(resumeRun)) : Sim.startRun(frames, c, mySlot); runLog = []; pending = []; runOrigin = origin; onRunEnd = onEnd; started = false;
   wantLvl = 0; sentLvl = run.lvl; lastSteerF = -99; hbHeld = false; hb.classList.remove("on"); trail.length = 0; bumps = run.resets; lastLap = Math.min(Sim.LAPS, Math.floor(Math.max(0, run.s) / c.total) + 1); lastInv = 1; lastWarn = 0; flashT = 0;
-  look.spray = []; look.wasOff = false; look.lapF = run.f; look.splits = []; look.flipT = look.hbT = -1e9; paintKey = ""; sl.id = null;
+  look.spray = []; look.wasOff = false; look.lapF = run.f; look.splits = []; look.zoom = 1; look.airF = 0; look.pop = null; look.flipT = look.hbT = -1e9; paintKey = ""; sl.id = null;
   wheel.set(0); setSteer(0); $("#lapBanner").className = ""; $("#lapBanner").innerHTML = "";
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
@@ -273,7 +279,7 @@ function input(code) { if (!run || run.end || !started) return; pending.push(cod
 function loop() {
   raf = requestAnimationFrame(loop);
   const now = runClock(), due = Math.floor((now - runOrigin) / FRAME_MS);
-  if (due >= 0 && !started) { started = true; sfx.go(); motorStart(); }
+  if (due >= 0 && !started) { started = true; sfx.go(); motorStart(); if (run.f === 0) lapBanner(course.name, placeOf(course).label, false); }
   if (started && run && !run.end) {
     let n = Math.min(due - run.f, 20);                                         // after a stall the run waits rather than racing ahead blind
     if (due - run.f > 20) runOrigin += (due - run.f - 20) * FRAME_MS;
@@ -281,11 +287,11 @@ function loop() {
       if (wantLvl !== sentLvl && run.f - lastSteerF >= 3) { pending.push(Sim.CODE.STEER + 10 + wantLvl); sentLvl = wantLvl; lastSteerF = run.f; }     // a steering change at most every 3 frames
       for (const code of pending) { Sim.press(run, code); runLog.push([run.f, code]); if (ac) ac.press(run.f, code); }
       pending = [];
-      const off0 = run.offFrames;
-      Sim.tick(run, course);
+      const off0 = run.offFrames, was = { air: run.air, jumps: run.jumps, pads: run.pads, cuts: run.cuts, inCut: run.inCut };
+      Sim.tick(run, course); ghostTo(run.f); feel(was);
       const isOff = run.offFrames > off0; if (isOff && !look.wasOff && run.stun === 0) { sfxL.offroad(); KIT.buzz([30, 30, 30]); } look.wasOff = isOff;
-      if (run.f % 2 === 0) { const fx = Sim.dirOf(run.h, 0), fy = Sim.dirOf(run.h, 1), latS = run.vx * -fy + run.vy * fx, lat = Math.abs(latS); if (lat > 0.16) trail.push({ x: run.x, y: run.y, a: Math.min(1, lat * 2.5), h: run.h }); if (trail.length > 150) trail.shift();
-        if ((lat > 0.16 || isOff) && !reduced && look.spray.length < 140) { const now2 = performance.now(), k = isOff ? 3 : 2; for (let i = 0; i < k; i++) { const side = i % 2 ? 1 : -1, rx = run.x - fx * 3.4 + -fy * side * 2.1, ry = run.y - fy * 3.4 + fx * side * 2.1, out = -Math.sign(latS) || side;
+      if (run.f % 2 === 0) { const fx = Sim.dirOf(run.h, 0), fy = Sim.dirOf(run.h, 1), latS = run.vx * -fy + run.vy * fx, lat = Math.abs(latS); if (lat > 0.16 && !run.air) trail.push({ x: run.x, y: run.y, a: Math.min(1, lat * 2.5), h: run.h }); if (trail.length > 150) trail.shift();
+        if ((lat > 0.16 || isOff) && !run.air && !reduced && look.spray.length < 140) { const now2 = performance.now(), k = isOff ? 3 : 2; for (let i = 0; i < k; i++) { const side = i % 2 ? 1 : -1, rx = run.x - fx * 3.4 + -fy * side * 2.1, ry = run.y - fy * 3.4 + fx * side * 2.1, out = -Math.sign(latS) || side;
           look.spray.push({ x: rx, y: ry, vx: run.vx * 30 + -fy * out * (6 + Math.random() * 8) + (Math.random() - .5) * 6, vy: run.vy * 30 + fx * out * (6 + Math.random() * 8) + (Math.random() - .5) * 6, t0: now2, life: 350 + Math.random() * 250, r: .3 + Math.random() * .5, off: isOff }); } } }
       events();
     }
@@ -295,6 +301,16 @@ function loop() {
   } else if (countdownTo) updateCount(now);
   draw(now); hud();
 }
+/* the jumps, boost pads and the shortcut: a sound, a buzz and a word by the car */
+function feel(was) {
+  if (run.jumps > was.jumps) { look.airF = run.air; sfxL.jump(); KIT.buzz(14); pop("AIR!", "#FFE45E"); }
+  if (was.air && !run.air) { sfxL.land(); KIT.buzz(20); puff(14); }
+  if (run.pads > was.pads) { sfxL.boost(); KIT.buzz([8, 20, 8]); pop("BOOST", "#FF9F43"); }
+  if (run.cuts > was.cuts) { sfxL.cut(); pop("SHORTCUT", "#FFE45E"); }
+}
+function pop(txt, col) { look.pop = { txt, col, t0: performance.now() }; }
+function puff(n) { if (reduced) return; const t0 = performance.now(); for (let i = 0; i < n; i++) { const a = i / n * 6.283; look.spray.push({ x: run.x, y: run.y, vx: run.vx * 40 + Math.cos(a) * 14, vy: run.vy * 40 + Math.sin(a) * 14, t0, life: 420, r: .7, off: true }); } }
+function ghostTo(f) { if (!ghost) return; const q = ghost; while (!q.run.end && q.run.f < f) { while (q.i < q.log.length && q.log[q.i][0] <= q.run.f) { Sim.press(q.run, q.log[q.i][1]); q.i++; } Sim.tick(q.run, course); } }
 function events() {
   if (run.resets > bumps) { bumps = run.resets; sfx.bump(); KIT.buzz([30, 30, 30]); flashT = 1; }
   const lap = Math.min(Sim.LAPS, Math.floor(Math.max(0, run.s) / course.total) + 1);
@@ -311,27 +327,18 @@ function updateCount(now) { const ms = runOrigin - now; if (ms > 0) showCount(St
 /* ---------------- drawing: the track from above, the camera turns with the car ---------------- */
 const cv = $("#cv"), g = cv.getContext("2d");
 let W = 390, H = 400, K = 5.5;
-function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); K = W / 62; }
+function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(160, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); K = Math.min(W / 62, H / 74); }
 addEventListener("resize", () => { if (screenId === "play") resize(); });
 if (window.ResizeObserver) new ResizeObserver(() => { if (screenId === "play") resize(); }).observe(cv);
 const angOf = h => Math.atan2(Sim.dirOf(h, 1), Sim.dirOf(h, 0));
 function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function trackPath() { g.beginPath(); const p = course.pts; g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); }
-/* things beside and on the road, made once per track: neon posts on both edges, snow drifts outside, scratches in the ice */
-const decorCache = new WeakMap();
-function decorOf(c) {
-  let d = decorCache.get(c); if (d) return d;
-  const rnd = KIT.seeded(c.seed ^ 0x2B1CE), P = c.pts, n = P.length, at = s => { s = ((s % c.total) + c.total) % c.total; let i = 0; while (i < n - 1 && c.cum[i + 1] <= s) i++; const a = P[i], b = P[(i + 1) % n], u = (s - c.cum[i]) / c.len[i], tx = (b[0] - a[0]) / c.len[i], ty = (b[1] - a[1]) / c.len[i]; return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, tx, ty, nx: -ty, ny: tx }; };
-  const clear = (x, y, r) => { for (let i = 0; i < n; i++) { const dx = P[i][0] - x, dy = P[i][1] - y; if (dx * dx + dy * dy < r * r) return false; } return true; };
-  const posts = [], drifts = [], scratches = [];
-  for (let s = 0, k = 0; s < c.total; s += 8, k++) for (const side of [-1, 1]) { const q = at(s), o = Sim.HALF + 1.4, x = q.x + q.nx * o * side, y = q.y + q.ny * o * side; if (clear(x, y, Sim.HALF + .6)) posts.push({ x, y, nx: q.nx * side, ny: q.ny * side, k: k + (side > 0 ? 1 : 0) }); }
-  for (let s = 0; s < c.total; s += 5) { const q = at(s + rnd() * 4), side = rnd() < .5 ? -1 : 1, r = 1.4 + rnd() * 3.4, o = Sim.HALF + 3 + r + rnd() * 9, x = q.x + q.nx * o * side, y = q.y + q.ny * o * side; if (clear(x, y, Sim.HALF + r + 1)) drifts.push({ x, y, r, a: rnd() * 6.28, e: .5 + rnd() * .4 }); }
-  for (let i = 0; i < 170; i++) { const q = at(rnd() * c.total), o = (rnd() - .5) * 2 * Sim.HALF * .85, len = 1.5 + rnd() * 5, tw = (rnd() - .5) * .5, dx = q.tx * Math.cos(tw) - q.ty * Math.sin(tw), dy = q.tx * Math.sin(tw) + q.ty * Math.cos(tw), x = q.x + q.nx * o, y = q.y + q.ny * o; scratches.push({ x, y, x2: x + dx * len, y2: y + dy * len, a: .15 + rnd() * .25 }); }
-  d = { posts, drifts, scratches }; decorCache.set(c, d); return d;
-}
-function car(x, y, h, col, alpha, hbOn) {
-  g.save(); g.translate(x, y); g.rotate(angOf(h) + Math.PI / 2); g.globalAlpha = alpha;
-  g.fillStyle = "rgba(0,0,0,.45)"; roundRect(-2.0, -3.5, 4.6, 8.6, 1.5); g.fill();                                   // drop shadow
+/* lift 0..1: how high above the ground the car is; its shadow stays behind on the ice. push 0..1: flames while a boost lasts */
+function car(x, y, h, col, alpha, hbOn, lift, push) {
+  g.save(); g.globalAlpha = alpha; lift = lift || 0;
+  g.save(); g.translate(x + lift * 2.6, y + lift * 3.4); g.rotate(angOf(h) + Math.PI / 2); g.fillStyle = "rgba(0,0,0," + (.45 - lift * .15) + ")"; roundRect(-2.0, -3.5, 4.6, 8.6, 1.5); g.fill(); g.restore();                                   // drop shadow
+  g.translate(x, y); g.rotate(angOf(h) + Math.PI / 2); g.scale(1 + lift * .28, 1 + lift * .28);
+  if (push > 0) { const f = 3 + (reduced ? 1 : Math.random() * 2.4); for (const [k, c2] of [[1, "rgba(255,159,67,.85)"], [.55, "rgba(255,247,176,.95)"]]) { g.fillStyle = c2; for (const sx of [-1.1, 1.1]) { g.beginPath(); g.moveTo(sx - .7 * k, 3.6); g.lineTo(sx, 3.6 + f * k * (.5 + push)); g.lineTo(sx + .7 * k, 3.6); g.closePath(); g.fill(); } } }
   g.fillStyle = "#05071a"; for (const [tx, ty] of [[-2.55, -3.1], [1.85, -3.1], [-2.55, 1.4], [1.85, 1.4]]) { roundRect(tx, ty, .7, 1.8, .25); g.fill(); }
   g.beginPath(); g.moveTo(-2.1, -3.2); g.quadraticCurveTo(0, -4.7, 2.1, -3.2); g.lineTo(2.2, 3.4); g.quadraticCurveTo(0, 4.5, -2.2, 3.4); g.closePath();
   g.fillStyle = col; g.fill(); g.lineWidth = .32; g.strokeStyle = "#05071a"; g.stroke();
@@ -360,63 +367,48 @@ function rivalPos(r, due) {                   // where the car was last verified
 }
 function draw(now) {
   if (!run || !course || screenId !== "play") return;
-  const pn = performance.now(), t = pn / 1000, ang = angOf(run.h), ax = W / 2, ay = H * 0.78, inv = Sim.invAt(course, run.f), flipped = inv < 0;
-  const NEON = flipped ? "255,79,163" : "55,230,255", NEON2 = flipped ? "255,140,200" : "255,228,94";
+  const pn = performance.now(), t = pn / 1000, ang = angOf(run.h), ax = W / 2, ay = H * 0.78, inv = Sim.invAt(course, run.f), flipped = inv < 0, place = placeOf(course);
   document.body.classList.toggle("flipped", flipped);
   const spd = Math.sqrt(run.vx * run.vx + run.vy * run.vy), fx0 = Sim.dirOf(run.h, 0), fy0 = Sim.dirOf(run.h, 1), slip = Math.abs(run.vx * -fy0 + run.vy * fx0);
   motorSet(Math.min(1, spd / 0.78), slip, started && !run.end && run.stun === 0);
-  const bg = g.createRadialGradient(ax, ay - H * .2, 10, ax, ay - H * .2, H * .9); bg.addColorStop(0, "#141A48"); bg.addColorStop(1, "#070A22"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.save(); g.translate(ax, ay); g.scale(K, K); g.rotate(-Math.PI / 2 - ang); g.translate(-run.x, -run.y);
-  const R2 = Math.pow(Math.hypot(W, H) / K * .62, 2), near = o => { const dx = o.x - run.x, dy = o.y - run.y; return dx * dx + dy * dy < R2; }, D = decorOf(course);
+  const bg = g.createRadialGradient(ax, ay - H * .2, 10, ax, ay - H * .2, H * .9); bg.addColorStop(0, place.bg[0]); bg.addColorStop(1, place.bg[1]); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const lift = run.air > 0 && look.airF ? Math.sin(Math.min(1, run.air / look.airF) * Math.PI) : 0, wantZoom = reduced ? 1 : 1.1 - Math.min(1.25, spd) * .2 - lift * .05;
+  look.zoom += (wantZoom - look.zoom) * .05; const Z = K * look.zoom;                                       // the camera pulls back as the car goes faster
+  g.save(); g.translate(ax, ay); g.scale(Z, Z); g.rotate(-Math.PI / 2 - ang); g.translate(-run.x, -run.y);
+  const camA = Math.cos(-Math.PI / 2 - ang), camB = Math.sin(-Math.PI / 2 - ang), near = (o, m) => { const dx = o.x - run.x, dy = o.y - run.y, px = ax + (dx * camA - dy * camB) * Z, py = ay + (dx * camB + dy * camA) * Z; m = (m || 3) * Z; return px > -m && px < W + m && py > -m && py < H + m; };
   // snow-field glints fixed to the world: they show how fast and which way the car really slides
   const gs = 12, x0 = Math.floor((run.x - 70) / gs), y0 = Math.floor((run.y - 70) / gs);
-  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) { const hx = (x0 + i) * 73856093 ^ (y0 + j) * 19349663, h1 = ((hx >>> 0) % 1000) / 1000; g.fillStyle = "rgba(180,220,255," + (.12 + h1 * .25).toFixed(3) + ")"; g.beginPath(); g.arc((x0 + i) * gs + h1 * 8, (y0 + j) * gs + ((hx >>> 10) % 8), .3 + h1 * .3, 0, 6.3); g.fill(); }
-  // snow drifts outside the road
-  for (const d of D.drifts) { if (!near(d)) continue;                                                     // soft snow mounds: bright in the middle, fading into the night
-    const dg = g.createRadialGradient(d.x - d.r * .25, d.y - d.r * .2, 0, d.x, d.y, d.r * 1.25); dg.addColorStop(0, "rgba(214,234,255,.42)"); dg.addColorStop(.55, "rgba(160,196,240,.2)"); dg.addColorStop(1, "rgba(120,160,220,0)");
-    g.fillStyle = dg; g.beginPath(); g.ellipse(d.x, d.y, d.r * 1.25, d.r * 1.25 * d.e, d.a, 0, 6.3); g.fill();
-    g.fillStyle = "rgba(240,248,255,.35)"; g.beginPath(); g.ellipse(d.x - d.r * .25, d.y - d.r * .2, d.r * .45, d.r * .2, d.a, 0, 6.3); g.fill(); }
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) { const hx = (x0 + i) * 73856093 ^ (y0 + j) * 19349663, h1 = ((hx >>> 0) % 1000) / 1000; g.fillStyle = "rgba(" + place.glint + "," + (.12 + h1 * .25).toFixed(3) + ")"; g.beginPath(); g.arc((x0 + i) * gs + h1 * 8, (y0 + j) * gs + ((hx >>> 10) % 8), .3 + h1 * .3, 0, 6.3); g.fill(); }
   g.lineJoin = "round"; g.lineCap = "round";
-  // the neon edge: a wide low glow, then a thin bright line, then the ice on top
-  trackPath(); g.strokeStyle = "rgba(" + NEON + ",.10)"; g.lineWidth = Sim.HALF * 2 + 7; g.stroke();
-  g.strokeStyle = "rgba(" + NEON + ",.35)"; g.lineWidth = Sim.HALF * 2 + 2.6; g.stroke();
-  g.strokeStyle = "rgb(" + NEON + ")"; g.lineWidth = Sim.HALF * 2 + 1; g.stroke();
-  g.strokeStyle = flipped ? "#E8C8E6" : "#B9E6FA"; g.lineWidth = Sim.HALF * 2; g.stroke();                         // the edge lights mirrored in the ice
-  g.strokeStyle = flipped ? "#E2DDF5" : "#CDEEFF"; g.lineWidth = Sim.HALF * 2 - 1.2; g.stroke();
-  g.strokeStyle = "#DDF3FF"; g.lineWidth = Sim.HALF * 2 - 2.6; g.stroke();
-  g.lineCap = "round"; for (const sc of D.scratches) { if (!near(sc)) continue; g.strokeStyle = "rgba(90,140,190," + sc.a + ")"; g.lineWidth = .14; g.beginPath(); g.moveTo(sc.x, sc.y); g.lineTo(sc.x2, sc.y2); g.stroke(); }
-  trackPath(); g.setLineDash([6, 8]); g.strokeStyle = "rgba(55,120,160,.45)"; g.lineWidth = .7; g.stroke(); g.setLineDash([]);
-  // start line, chequered
-  { const p = course.pts, a = p[0], b = p[1], l = course.len[0], tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, nx = -ty * Sim.HALF, ny = tx * Sim.HALF;
-    for (let r = 0; r < 2; r++) for (let q = 0; q < 9; q++) { if ((q + r) % 2) continue; const u = -1 + q * 2 / 9, cx = a[0] + nx * u + tx * r * 1.1, cy = a[1] + ny * u + ty * r * 1.1; g.fillStyle = "#0E1233"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + nx * 2 / 9, cy + ny * 2 / 9); g.lineTo(cx + nx * 2 / 9 + tx * 1.1, cy + ny * 2 / 9 + ty * 1.1); g.lineTo(cx + tx * 1.1, cy + ty * 1.1); g.closePath(); g.fill(); } }
-  // neon posts, drawn twice for bloom, and their streak of light on the ice
-  for (const p of D.posts) { if (!near(p)) continue; const c = p.k % 2 ? NEON2 : NEON, pulse = reduced ? 1 : .8 + .2 * Math.sin(t * 4 + p.k);
-    g.fillStyle = "rgba(" + c + ",.16)"; g.beginPath(); g.ellipse(p.x - p.nx * 2.4, p.y - p.ny * 2.4, .45, 1.8, Math.atan2(p.ny, p.nx) + Math.PI / 2, 0, 6.3); g.fill();
-    g.fillStyle = "rgba(" + c + "," + (.28 * pulse).toFixed(3) + ")"; g.beginPath(); g.arc(p.x, p.y, 1.5, 0, 6.3); g.fill();
-    g.fillStyle = "rgb(" + c + ")"; g.beginPath(); g.arc(p.x, p.y, .5, 0, 6.3); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(p.x, p.y, .22, 0, 6.3); g.fill(); }
+  drawGround(g, course, { near, flipped, still: reduced, t });
   // tyre marks
   g.lineCap = "butt"; for (let i = 1; i < trail.length; i++) { const a = trail[i - 1], b = trail[i]; if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) > 3) continue; g.strokeStyle = "rgba(14,18,51," + (0.4 * b.a * i / trail.length) + ")"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
   // other cars (translucent: they are where the server last saw them, plus a guess)
   const due = run.f;
   if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (q) { headlights(q.x, q.y, q.h, .4); car(q.x, q.y, q.h, COLORS[r.seat % 8], 0.5, false); } }
+  if (ghost && started) { car(ghost.run.x, ghost.run.y, ghost.run.h, "#EAF4FF", .42, false, 0, 0); }
   headlights(run.x, run.y, run.h, run.stun > 0 ? .3 : 1);
   // ice spray
   look.spray = look.spray.filter(p => pn - p.t0 < p.life);
   for (const p of look.spray) { const a = (pn - p.t0) / 1000, k = 1 - (pn - p.t0) / p.life; g.fillStyle = p.off ? "rgba(230,240,255," + (k * .8).toFixed(3) + ")" : "rgba(220,245,255," + (k * .7).toFixed(3) + ")"; g.beginPath(); g.arc(p.x + p.vx * a, p.y + p.vy * a, p.r * (1 + (1 - k)), 0, 6.3); g.fill(); }
   const blink = run.stun > 0 && !reduced && (run.f >> 2) % 2 === 0;
-  car(run.x, run.y, run.h, COLORS[slot % 8], blink ? 0.4 : 1, !!run.hb);
+  car(run.x, run.y, run.h, COLORS[slot % 8], blink ? 0.4 : 1, !!run.hb, lift, run.boost > 0 && !run.air ? run.boost / Sim.BOOST : 0);
   g.restore();
+  if (run.boost > 0 && !reduced) { g.strokeStyle = "rgba(255,243,196," + (.5 * run.boost / Sim.BOOST).toFixed(3) + ")"; g.lineWidth = 2; for (let i = 0; i < 14; i++) { const x = (i * 97 % 100) / 100 * W, y = ((i * 53 % 100) / 100 * H + t * 1400) % (H + 80) - 80; if (Math.abs(x - ax) < W * .16) continue; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 60); g.stroke(); } }
   // handbrake bloom
   const hk = (pn - look.hbT) / 260; if (hk >= 0 && hk < 1 && !reduced) { const bx = ax, by = ay + 3.6 * K, bl = g.createRadialGradient(bx, by, 0, bx, by, 9 * K); bl.addColorStop(0, "rgba(255,79,163," + (.45 * (1 - hk)).toFixed(3) + ")"); bl.addColorStop(1, "rgba(255,79,163,0)"); g.fillStyle = bl; g.fillRect(bx - 9 * K, by - 9 * K, 18 * K, 18 * K); }
   // names over the rival cars, in pills (in screen space so they stay upright)
   if (rivals.runners) for (const r of rivals.runners) {
     if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (!q) continue;
-    const dx = q.x - run.x, dy = q.y - run.y, a = -Math.PI / 2 - ang, sx = ax + (dx * Math.cos(a) - dy * Math.sin(a)) * K, sy = ay + (dx * Math.sin(a) + dy * Math.cos(a)) * K;
+    const dx = q.x - run.x, dy = q.y - run.y, a = -Math.PI / 2 - ang, sx = ax + (dx * Math.cos(a) - dy * Math.sin(a)) * Z, sy = ay + (dx * Math.sin(a) + dy * Math.cos(a)) * Z;
     if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
     const nm = String(rivals.names[r.seat] || "").slice(0, 8); g.font = "700 11px Rubik, sans-serif"; const tw = g.measureText(nm).width + 14;
     g.fillStyle = "rgba(11,15,43,.82)"; roundRect(sx - tw / 2, sy - 44, tw, 18, 9); g.fill(); g.strokeStyle = COLORS[r.seat % 8]; g.lineWidth = 1.5; g.stroke();
     g.textAlign = "center"; g.fillStyle = COLORS[r.seat % 8]; g.fillText(nm, sx, sy - 31);
   }
+  if (ghost && started) { const dx = ghost.run.x - run.x, dy = ghost.run.y - run.y, sx = ax + (dx * camA - dy * camB) * Z, sy = ay + (dx * camB + dy * camA) * Z;
+    if (sx > -20 && sx < W + 20 && sy > -20 && sy < H + 20 && Math.hypot(dx, dy) > 6) { const nm = ghost.name.slice(0, 10) + "'s best"; g.font = "700 11px Rubik, sans-serif"; const tw = g.measureText(nm).width + 14; g.fillStyle = "rgba(11,15,43,.7)"; roundRect(sx - tw / 2, sy - 44, tw, 18, 9); g.fill(); g.textAlign = "center"; g.fillStyle = "#EAF4FF"; g.fillText(nm, sx, sy - 31); } }
+  if (look.pop) { const k = (pn - look.pop.t0) / 800; if (k < 1) { g.save(); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.font = "26px 'Russo One', sans-serif"; g.textAlign = "center"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#0E1233"; const y = ay - 58 - (reduced ? 0 : KIT.ease.out(k) * 30); g.strokeText(look.pop.txt, ax, y); g.fillStyle = look.pop.col; g.fillText(look.pop.txt, ax, y); g.restore(); } else look.pop = null; }
   // steering flipped: magenta at the edges of the screen, and a pulse when it starts
   if (flipped) { const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, "rgba(255,79,163,0)"); vg.addColorStop(1, "rgba(255,79,163," + (reduced ? .28 : .24 + .08 * Math.sin(t * 5)).toFixed(3) + ")"); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
   const fk = (pn - look.flipT) / 600; if (fk >= 0 && fk < 1 && !reduced) { g.fillStyle = "rgba(255,79,163," + (.3 * (1 - fk)).toFixed(3) + ")"; g.fillRect(0, 0, W, H); g.save(); g.globalAlpha = 1 - fk; g.font = (90 + fk * 60) + "px 'Russo One', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.shadowColor = "#FF4FA3"; g.shadowBlur = 24; g.fillText("\u21C4", W / 2, H * .42); g.restore(); }
@@ -430,6 +422,9 @@ function miniMap(due, flipped) {
   g.beginPath(); g.moveTo(mx(p[0][0]), my(p[0][1])); for (let i = 1; i < p.length; i++) g.lineTo(mx(p[i][0]), my(p[i][1])); g.closePath(); g.lineJoin = "round";
   g.strokeStyle = flipped ? "rgba(255,79,163,.4)" : "rgba(55,230,255,.35)"; g.lineWidth = 7; g.stroke(); g.strokeStyle = "rgba(221,243,255,.92)"; g.lineWidth = 3.5; g.stroke();
   { const a = p[0], b = p[1], l = course.len[0], nx = -(b[1] - a[1]) / l * 5, ny = (b[0] - a[0]) / l * 5; g.strokeStyle = "#0E1233"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(mx(a[0]) - nx, my(a[1]) - ny); g.lineTo(mx(a[0]) + nx, my(a[1]) + ny); g.stroke(); }
+  if (course.cut) { g.beginPath(); course.cut.pts.forEach((q, i) => (i ? g.lineTo(mx(q[0]), my(q[1])) : g.moveTo(mx(q[0]), my(q[1])))); g.setLineDash([2.5, 2.5]); g.strokeStyle = "#FFE45E"; g.lineWidth = 1.8; g.stroke(); g.setLineDash([]); }
+  for (const e of course.feats) if (e.k !== "snow") { const q = Sim.pointAt(course, e.a); g.fillStyle = e.k === "boost" ? "#E8730C" : "#D0237A"; g.beginPath(); g.arc(mx(q.x), my(q.y), 1.9, 0, 6.3); g.fill(); }
+  if (ghost && started) { g.fillStyle = "#EAF4FF"; g.strokeStyle = "#0E1233"; g.lineWidth = 1.2; g.beginPath(); g.arc(mx(ghost.run.x), my(ghost.run.y), 3, 0, 6.3); g.fill(); g.stroke(); }
   if (rivals.runners) for (const r of rivals.runners) { if (r.seat === rivals.me) continue; const q = rivalPos(r, due); if (!q) continue; g.fillStyle = COLORS[r.seat % 8]; g.strokeStyle = "#0E1233"; g.lineWidth = 1.2; g.beginPath(); g.arc(mx(q.x), my(q.y), 3.2, 0, 6.3); g.fill(); g.stroke(); }
   const pr = reduced ? 0 : (performance.now() / 900) % 1; if (pr) { g.strokeStyle = "rgba(255,255,255," + (1 - pr).toFixed(3) + ")"; g.lineWidth = 1.5; g.beginPath(); g.arc(mx(run.x), my(run.y), 4 + pr * 7, 0, 6.3); g.stroke(); }
   g.fillStyle = COLORS[slot % 8]; g.strokeStyle = "#0E1233"; g.lineWidth = 1.5; g.beginPath(); g.arc(mx(run.x), my(run.y), 4.2, 0, 6.3); g.fill(); g.stroke();
@@ -452,10 +447,11 @@ function hud() {
   if (!run || !course) return;
   const sc = Sim.score(run, course), lap = Math.min(Sim.LAPS, Math.floor(Math.max(0, run.s) / course.total) + 1), pl = myPlace(), secs = (run.f / Sim.FPS).toFixed(1);
   const inv = Sim.invAt(course, run.f), w = Sim.warnAt(course, run.f), bn = course.mode === "backwards" ? "perm" : inv < 0 ? "rev" : w ? "warn" : "";
+  const gap = ghost && started ? Math.round((run.s - ghost.run.s) / 5) * 5 : null;
   paintSteer();
-  const key = sc + "|" + lap + "|" + secs + "|" + (pl ? pl.place + "/" + pl.total : "") + "|" + bn + "|" + Math.ceil(w / 60);
+  const key = sc + "|" + lap + "|" + secs + "|" + (pl ? pl.place + "/" + pl.total : "") + "|" + bn + "|" + Math.ceil(w / 60) + "|" + gap;
   if (key === lastHud) return; lastHud = key;
-  $("#hScore").textContent = sc; $("#hLap").textContent = lap; $("#hTime").textContent = secs + " s"; $("#hPos").innerHTML = pl && pl.total > 1 ? "<b>" + ord(pl.place) + "</b> of " + pl.total + " &nbsp;" : "";
+  $("#hScore").textContent = sc; $("#hLap").textContent = lap; $("#hTime").textContent = secs + " s"; $("#hPos").innerHTML = pl && pl.total > 1 ? "<b>" + ord(pl.place) + "</b> of " + pl.total + " &nbsp;" : gap != null ? "<b>" + (gap >= 0 ? "+" : "\u2212") + Math.abs(gap) + "</b> m &nbsp;" : "";
   const b = $("#banner"); b.hidden = !bn; b.className = bn; $("#wheel").classList.toggle("rev", inv < 0);
   if (bn === "warn") { b.textContent = "STEERING FLIPS IN " + Math.ceil(w / 60); b.classList.add("pulse"); }
   else if (bn === "rev") b.textContent = "⇄ FLIPPED: LEFT IS RIGHT"; else if (bn === "perm") b.textContent = "⇄ ALWAYS FLIPPED";
@@ -481,41 +477,50 @@ $("#btnHowBack").addEventListener("click", () => show(howBack));
 $("#btnStart").addEventListener("click", () => {
   lp.len = +$("#selLen").value; lp.twist = $("#selTwist").value; store.set("names", lp.names); store.set("len", lp.len); store.set("twist", lp.twist);
   const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Driver " + (i + 1));
-  local = PartyGames.createLocal(GameEngine, { players: lp.n, names, options: { length: lp.len, twist: lp.twist, grip } });
-  for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
-  turn = 0; splits = []; saveLocal(0); gate();
+  best = null; newRace(names);
 });
+/* the track comes from the seed: a new one for a new race, the same one for "Same track" (which keeps the best run as a ghost) */
+function newRace(names, seed) {
+  lp.seed = seed != null ? seed : qs.get("seed") ? +qs.get("seed") : Math.floor(Math.random() * 4294967296);
+  local = PartyGames.createLocal(GameEngine, { players: names.length, names, options: { length: lp.len, twist: lp.twist, grip }, seed: lp.seed });
+  lp.n = names.length; for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" });
+  turn = 0; splits = []; saveLocal(0); gate();
+}
 let splits = [];                                   // lap times per driver (seconds), kept by this phone
-const SAVE = "skidway.v1.save";
-function saveLocal(t) { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), turn: t, splits })); } catch (e) {} }
+let best = null;                                   // the best run so far on this track: { seat, score, log }, driven again as a ghost
+const SAVE = "skidway.v2.save";
+function saveLocal(t) { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), turn: t, splits, best, seed: lp.seed })); } catch (e) {} }
 function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} }
 /* a refresh between races comes back to the next driver's gate (a race cut short by a refresh starts again from the gate) */
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
     const g2 = PartyGames.restoreLocal(GameEngine, d.game); if (!g2) { clearSave(); return false; }
-    local = g2; lp.n = local.names.length; turn = Math.min(d.turn | 0, lp.n - 1); splits = d.splits || [];
+    local = g2; lp.n = local.names.length; turn = Math.min(d.turn | 0, lp.n - 1); splits = d.splits || []; best = d.best || null; lp.seed = d.seed; { const o = local.view(null); lp.len = o.length; lp.twist = o.twist; }
     if (local.isOver()) showResults(local.view(null), false); else gate(); return true;
   } catch (e) { clearSave(); return false; }
 }
 function courseOfView(v) { return Sim.makeCourse(v.seed, v.twist, v.grip); }
 function gate() {
   const v = local.view(0), tw = v.twist === "twist" ? " Your steering will flip a few times." : v.twist === "backwards" ? " Your steering is reversed all race." : "";
-  $("#gateWho").textContent = local.names[turn]; $("#gateArt").innerHTML = carSvg(120, COLORS[turn % 8], true); $("#gateInfo").textContent = (lp.n > 1 ? "Driver " + (turn + 1) + " of " + lp.n + ". " : "A solo run: beat your own best. ") + "Same track for everyone." + tw;
+  $("#gateWho").textContent = local.names[turn]; const c = courseOfView(v); $("#gateArt").innerHTML = '<div class="gate-row">' + carSvg(104, COLORS[turn % 8], true) + trackSvg(c, 132, 104) + "</div>"; $("#gateTrack").innerHTML = "<b>" + esc(c.name) + "</b> " + placeOf(c).label + (c.cut ? " \u00b7 has a shortcut" : "");
+  $("#gateInfo").textContent = (lp.n > 1 ? "Driver " + (turn + 1) + " of " + lp.n + ". " : "") + (best ? "Chase the ghost of " + local.names[best.seat] + "'s best run." : lp.n > 1 ? "Same track for everyone. The best run becomes a ghost to chase." : "Set a time, then race your own ghost.") + tw;
   show("gate"); $("#btnGo").focus();
 }
 $("#btnGo").addEventListener("click", () => {
   const v = local.view(0); rivals.live = false; rivals.runners = null; rivals.me = null;
   show("play"); resize(); lastHud = ""; hud();
-  runOrigin = runClock() + 3000; countdownTo = runOrigin; startRun(courseOfView(v), v.frames, runOrigin, null, turn, (r, log) => finishLocal(r, log));
+  runOrigin = runClock() + 3000; countdownTo = runOrigin; { const c = courseOfView(v); ghost = best ? { run: Sim.startRun(v.frames, c, best.seat), log: best.log, i: 0, name: local.names[best.seat], seat: best.seat } : null; }
+  startRun(courseOfView(v), v.frames, runOrigin, null, turn, (r, log) => finishLocal(r, log));
 });
 const clockOf = r => r.fin ? (r.fin / Sim.FPS).toFixed(1) + " s" : "";
 function finishLocal(r, log) {
-  countdownTo = null;
+  countdownTo = null; const beat = best && best.score;
   try { local.act(turn, { type: "tick", from: 0, upTo: r.f, log }); } catch (e) { $("#btwErr").textContent = e.message; }
   const v = local.view(null), me = v.runners[turn];
   $("#btwWho").textContent = local.names[turn] + (r.fin ? ": finished!" : ": time!");
-  splits[turn] = look.splits.slice(); saveLocal(turn + 1);
+  splits[turn] = look.splits.slice(); if (!best || me.score > best.score) best = { seat: turn, score: me.score, log }; saveLocal(turn + 1);
+  $("#btwGhost").textContent = beat == null ? "" : me.score > beat ? "New best! You beat the ghost by " + (me.score - beat) + "." : "The ghost stays ahead by " + (beat - me.score) + ".";
   KIT.countUp($("#btwNum"), 0, me.score, KIT.reduced() ? 1 : 700); $("#btwSplits").innerHTML = splitHtml(splits[turn], bestLap()); $("#btwDetail").textContent = r.fin ? "Three laps in " + clockOf(r) + ", " + r.resets + (r.resets === 1 ? " trip off the world" : " trips off the world") : "Got to lap " + me.lap + " of 3";
   const last = turn === lp.n - 1; $("#btnNext").textContent = last ? "See the standings" : "Pass the phone to " + local.names[turn + 1];
   setTimeout(() => { if (screenId === "play") show("between"); }, 700);
@@ -534,11 +539,12 @@ function showResults(v, isRoom) {
   const top = order.flat().slice(0, 3), slots = [[1, 2, .25], [0, 1, .05], [2, 3, .45]];
   $("#podium").innerHTML = slots.filter(sl2 => top[sl2[0]] != null).map(([i, p2, d]) => { const s2 = top[i], r = v.runners[s2];
     return `<div class="pod p${p2}" style="--d:${d}s"><span class="car">${carSvg(p2 === 1 ? 62 : 50, COLORS[s2 % 8], false)}</span><div class="nm">${esc(v.names[s2])}</div><div class="blk">${place[s2]}<small>${r.fin ? clockOf(r) : "lap " + r.lap}</small></div></div>`; }).join("");
-  if (!isRoom) clearSave();
+  if (!isRoom) saveLocal(lp.n);
   sfxL.fanfare();
   if (!KIT.reduced()) setTimeout(() => { if (screenId !== "results") return; const rr = $("#podium").getBoundingClientRect(); KIT.burst(rr.left + rr.width / 2, rr.top + 30, ["#37E6FF", "#FF4FA3", "#FFE45E", "#EAF4FF"], { count: 90 }); }, 650);
 }
-$("#btnAgain").addEventListener("click", () => { local.restart(); for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" }); turn = 0; splits = []; saveLocal(0); gate(); });
+$("#btnAgain").addEventListener("click", () => { best = null; newRace(local.names.slice()); });
+$("#btnSame").addEventListener("click", () => newRace(local.names.slice(), lp.seed));
 $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
 
 /* ---------------- room race: every phone races the same track at the same moment ---------------- */
@@ -569,7 +575,7 @@ function onRoomSnap(snap) {
   }
 }
 async function beginRace(snap) {
-  myRoomRun = true; const v = snap.view;
+  myRoomRun = true; ghost = null; const v = snap.view;
   if (!ac.haveClock) await ac.sync(4, 150);
   const startAt = snap.arcade && snap.arcade.startAt, c = courseOfView(v), now = runClock();
   let origin = ac.localTime(startAt), resume = null;
@@ -597,7 +603,7 @@ if (roomMode && window.RoomShell && GameEngine.id === "skidway") {
 if (roomMode || !restoreLocal()) show(roomMode ? "waiting" : "setup");
 $("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
 if (roomMode) $("#waitTitle").textContent = "Joining the room";
-window.__skidway = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; }, get wheel() { return wheel; }, get rivals() { return rivals; }, get log() { return runLog; } };
+window.__skidway = { get run() { return run; }, get course() { return course; }, get state() { return screenId; }, input, get ac() { return ac; }, get wheel() { return wheel; }, get rivals() { return rivals; }, get log() { return runLog; }, get ghost() { return ghost; } };
 </script>
 </body>
 </html>
