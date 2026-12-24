@@ -437,6 +437,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   animation: none !important;
   transition: none !important;
 }
+.keys { display: flex; flex-direction: column; gap: 9px; }
+.kb-row { display: flex; justify-content: center; gap: 4px; }
+.kb-row button { flex: 1 1 0; min-width: 0; max-width: 44px; }
+.entry-box input[hidden] { display: none; }
+.entry-box button { flex: 1; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -825,9 +830,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       </div>
       <p class="rung-err" id="rungErr" role="alert"></p>
       <p class="wet-tip" id="wetTip">Tap a block on the dashed rung, then a letter.</p>
-      <div class="keys" id="keys" aria-label="Letters">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l => `<button type="button" data-l="${l}" aria-label="${l}">${l}</button>`).join("")}</div>
+      <div class="keys" id="keys" aria-label="Letters">${["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map(row => `<div class="kb-row">${row.split("").map(l => `<button type="button" data-l="${l}" aria-label="${l}">${l}</button>`).join("")}</div>`).join("")}</div>
       <form id="stepForm" class="entry-box" autocomplete="off">
-        <input type="text" id="wordInp" class="word-input" maxlength="4" value="${esc(draftWord)}" placeholder="${esc(last)}" aria-label="Or type the next 4-letter word" autocapitalize="characters" spellcheck="false">
+        <input type="text" id="wordInp" class="word-input" hidden maxlength="4" value="${esc(draftWord)}" placeholder="${esc(last)}" aria-label="Or type the next 4-letter word" autocapitalize="characters" spellcheck="false">
         <button type="submit" id="btnStamp">Stamp</button>
       </form>
       ${v.hintUsed && v.hint ? `<div class="hint-box"><strong>Clue:</strong> ${esc(v.hint)}</div>` : ""}

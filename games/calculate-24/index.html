@@ -144,6 +144,12 @@
   .kit-tog[aria-pressed="true"]{background:var(--blue); color:#fff}
   .kit-close{width:100%; min-height:44px; margin-top:10px; border:2px solid var(--blue); border-radius:var(--wob); background:var(--paper); color:var(--blue)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+  /* Upright phones: the four cards in a 2 x 2 block, about twice the size. */
+  @media (orientation:portrait) and (min-height:700px){
+    .table{display:grid; grid-template-columns:repeat(2,minmax(0,140px)); justify-content:center; align-content:start; gap:12px}
+    .table .card:only-child{grid-column:1 / -1; width:150px; justify-self:center}
+    .card .big{font-size:clamp(56px,20vw,84px)}
+  }
 </style>
 </head>
 <body>

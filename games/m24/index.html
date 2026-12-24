@@ -557,6 +557,11 @@ html, body { overflow-x: clip; }
 .screen-enter:has(#btnStart) { animation-name: fadein; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fadein { from { opacity: 0; } }
+/* Big buzzers at the bottom edge, where the thumbs are. */
+#app:has(.buzzers) { display: flex; flex-direction: column; min-height: calc(100dvh - 90px); }
+#app > .sheet-card:has(.buzzers) { margin-top: auto; }
+.buzzers { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.buzz { width: 124px; height: 124px; font-size: 18px; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
