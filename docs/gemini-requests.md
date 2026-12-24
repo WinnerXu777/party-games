@@ -1,0 +1,34 @@
+# Art requests for Gemini (2026-12-24)
+
+Image quota is back. This is the current list, in priority order. It only includes images that a page actually shows today.
+Rules are unchanged: `AGENTS.md`, `assets/README.md`, and each game's `manifest.json` (prompt = `style` + asset `prompt`, plus `negative`).
+Start from the latest `main`. Commit a few images at a time and push, so a quota cut-off loses nothing.
+
+## 1. Home page covers (52 images)
+Each is `cover.png` in `assets/games/<id>/`. Save raw, run `python3 assets/tools/postprocess.py --dir assets/games/<id>`,
+then `python3 tools/webp-covers.py` and `node tools/scaffold-games.js`. Branch `ag/covers` (recreate it from `main`; the old one is behind).
+
+**1a. Showing a drawn placeholder (17).** Overwrite `generated/cover.png`. `node tools/covers-todo.js` does NOT list these, because a file exists.
+`auction`, `beat`, `circuit`, `clock`, `deepsea`, `fakenews`, `fib`, `hex`, `hottake`, `ladder`, `likely`, `mancala`, `quickdraw`, `skull`, `timeline`, `ultgrid`, `wager`
+
+**1b. Showing a plain tile (35).** Full prompts are in `docs/covers-next.md`.
+`odd`, `m24`, `dice`, `char`, `doodle`, `caption`, `dial`, `clue`, `bluff`, `eights`, `blind`, `missions`, `fleet`, `potato`, `minigolf`, `ballpark`, `bank`, `boomhill`, `breeze`, `brolly`, `bumpisland`, `chain`, `claim`, `drop`, `echo`, `fence`, `glowpath`, `gomoku`, `lantern`, `lonely`, `pennant`, `quiz`, `ridgeleap`, `scramble`, `skidway`
+
+Muse already has a finished cover on `ag/muse`; do not regenerate it.
+
+## 2. Muse picture cards (131 images)
+`c001`-`c005`, cover, logo and background are done on `ag/muse`. Continue on that branch: `c006`-`c060` first (55), then `c061`-`c136` (76). See `docs/muse-images.md`.
+
+## 3. Dune Derby animation (15 images, `assets/manifest.json`)
+`camels/<id>_cheer.png` and `camels/<id>_run.png` for all 7 camels (use `camels/<id>.png` as the reference), and `board/backdrop.png`.
+Branch `ag/derby`. Then `python3 assets/tools/postprocess.py`.
+
+## 4. Midnight Manor (3 images)
+`room_citang.png`, `room_jiashan.png`, `tile_hallway.png`. Branch `ag/manor`.
+
+## Not wanted yet
+Logos, backgrounds and tier 2 art for the other games, the other 8 Manor images, Dune Derby tier 3, and audio: no page reads them yet, so do not spend quota on them.
+Nothing for the Opera Stage / 3D Manor scene; it is being rebuilt in Blender.
+
+## Reply
+When a batch is pushed, add one line below with the branch, what is done, and when quota resets if it ran out.
