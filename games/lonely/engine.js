@@ -47,6 +47,9 @@
     };
   }
 
+  // every third round turns over: the highest number nobody else picked wins
+  const ruleFor = round => (round % 3 === 2 ? "high" : "low");
+
   function resolveRound(s, events) {
     const counts = {};
     for (let i = 0; i < s.n; i++) {
@@ -55,7 +58,9 @@
     }
     let winningNumber = null;
     let roundWinner = null;
-    for (let num = 1; num <= s.maxNum; num++) {
+    const high = ruleFor(s.round) === "high";
+    for (let k = 1; k <= s.maxNum; k++) {
+      const num = high ? s.maxNum + 1 - k : k;
       if (counts[num] === 1) {
         winningNumber = num;
         roundWinner = s.picks.indexOf(num);
@@ -203,6 +208,7 @@
       options: { ...state.options },
       totalRounds: state.totalRounds,
       maxNum: state.maxNum,
+      rule: ruleFor(state.round),
       round: state.round,
       phase: state.phase,
       scores: state.scores.slice(),
@@ -252,7 +258,12 @@
     return groups;
   }
 
-  function botDecide(v, level, mem, rng) {
+  function botDecide(v, ...rest) {
+    const a = lowDecide(v, ...rest);
+    return v.rule === "high" && v.phase === "pick" && a && a.n != null ? { ...a, n: v.maxNum + 1 - a.n } : a;
+  }
+
+  function lowDecide(v, level, mem, rng) {
     const rand = typeof rng === "function" ? rng : Math.random;
     if (v.phase === "reveal") return { type: "next" };
     if (v.phase !== "pick") return { type: "lock", n: 1 };
