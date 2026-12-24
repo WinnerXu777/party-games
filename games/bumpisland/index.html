@@ -440,7 +440,7 @@ addEventListener("keydown", e => {
 let doAct = null;                                    // (action) -> void: pass-the-phone or room
 function dress(v) { scene.names = v.names; scene.map = v.map; scene.each = v.each; }          // which island and which cast
 function sceneFrom(v) {
-  dress(v); scene.surprise = v.surprise; scene.got = null; scene.step = 0; scene.sliding = false; scene.sealGone = false; scene.cuts = v.cuts; scene.nextCuts = Sim.cutsAfter(v.cuts, v.surprise); scene.strong = v.strong; scene.balls = []; scene.rim = null; scene.banner = "";
+  dress(v); scene.surprise = v.surprise; scene.got = null; scene.step = 0; scene.sliding = false; scene.sealGone = false; scene.cuts = v.cuts; scene.nextCuts = Sim.cutsAfter(v.cuts, v.surprise); scene.strong = v.strong; scene.balls = []; scene.rim = null; scene.banner = ""; scene.notes = [];
   scene.shore = v.mode === "party" && !(v.sudden && v.phase === "plan") ? v.names.map((_, p) => p).filter(p => !inPlay(v).includes(p)) : [];
   scene.clock = v.phase === "plan" && roomMode ? () => clockNow() : null; scene.radius = v.radius; scene.arrows = []; scene.stars = []; scene.falls = []; scene.previews = []; scene.focus = null; scene.posts = v.posts; scene.sunk = [];
   if (v.round === 1 && v.phase === "plan") scene.trails = [];
@@ -456,7 +456,7 @@ function showPlan(v) {
     if (sel.own.length === 1) sel.plans[sel.cur] = { dir: home(sel.cur), strength: 2 };
   }
   updateSel();
-  const how = v.sudden ? "<b>Sudden death!</b> One push. Last on the ice wins." : v.round > 1 ? "Round " + v.round + ". " : sel.own.length > 1 ? "Tap one of yours, drag to aim it, then the next. " : "Drag to aim: longer is stronger. ";
+  const how = v.sudden ? "<b>Sudden death!</b> One push. Last on the ice wins." : v.round > 1 ? "Round " + v.round + ". " : sel.own.length > 1 ? "Drag from each of yours to aim. " : "Drag to aim: longer is stronger. ";
   setStatus(how + (v.surprise ? surpriseText(v.surprise) : v.sudden ? "" : v.round > 1 && v.strong.some(b => sel.own.includes(b)) ? "You ate the fish: your push is stronger." : v.round > 1 ? ISLANDS[v.map] + ": the tinted ice melts next." : ""));
 }
 const surpriseText = q => ({ fish: "Touch the <b>fish</b> first: a stronger push next round.", snow: "The <b>snow pile</b> stops the first one to reach it.", crack: "The <b>" + Sim.SIDES[q.side] + " side</b> breaks off after this push.", seal: "A <b>seal</b> slides along the dotted line." })[q.kind];

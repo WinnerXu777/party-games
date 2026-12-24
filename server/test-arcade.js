@@ -90,7 +90,7 @@ const validPartition = (g, n) => { const flat = g.flat().sort(); return flat.len
     assert(ok >= 30 && ok <= 34, "a burst of 30 plus a little refill, got " + ok); assert(slow >= 11, "the rest are asked to slow down");
     assert.strictEqual(hits.get(ip).length, before, "none of the 45 requests counted against the address");
     assert.strictEqual((await call("GET", "/api/health")).status, 200, "the same address can still use the rest of the API");
-    const x = await arcade(r.code, "wrong-token", { sync: true }); assert.strictEqual(x.status, 403); assert.strictEqual(hits.get(ip).length, before + 2, "an unknown token is an ordinary request and is counted");
+    const x = await arcade(r.code, "wrong-token", { sync: true }); assert.strictEqual(x.status, 403); assert.strictEqual(hits.get(ip).length, before + 1, "an unknown token is an ordinary request and is counted");
     r.streams.forEach(s => s.close());
     // another phone in the same room is not affected by this phone using up its budget
     const r2 = await race(2, [], 5); await ready(r2, 0); await ready(r2, 1); await running(r2, 0);

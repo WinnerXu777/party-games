@@ -581,8 +581,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   }
-  function fmtNum(n) {
-    return typeof n === "number" ? n.toLocaleString("en-US") : String(n);
+  function fmtNum(n, unit) {   // a calendar year is written 1914, not 1,914
+    return typeof n === "number" && unit !== "year" ? n.toLocaleString("en-US") : String(n);
   }
   function showErr(msg) {
     $err.textContent = msg || "";
@@ -850,9 +850,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             ${(v.slots || []).map(sl => {
               const amt = draftBets[sl.id] || 0;
               const authors = (sl.authors || []).map(pname).join(", ");
-              return `<button class="lane ${amt > 0 ? "selected" : ""}" data-slot="${esc(sl.id)}" aria-label="${esc(sl.value != null ? fmtNum(sl.value) : sl.label)}, pays ${sl.odds} to 1${amt ? ", your chips: " + amt : ""}">
+              return `<button class="lane ${amt > 0 ? "selected" : ""}" data-slot="${esc(sl.id)}" aria-label="${esc(sl.value != null ? fmtNum(sl.value, v.question && v.question.unit) : sl.label)}, pays ${sl.odds} to 1${amt ? ", your chips: " + amt : ""}">
                 <div class="lane-l">
-                  <div class="lane-val chalk">${sl.value != null ? fmtNum(sl.value) : esc(sl.label)}</div>
+                  <div class="lane-val chalk">${sl.value != null ? fmtNum(sl.value, v.question && v.question.unit) : esc(sl.label)}</div>
                   <div class="lane-sub">${authors ? "Guessed by " + esc(authors) : "If every guess is too high"}</div>
                 </div>
                 <span class="stack">${Array.from({ length: amt }, (_, k) => chipEl(me, k, sl.id === lastDrop && k === amt - 1 ? "drop" : "")).join("")}</span>
@@ -918,9 +918,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="chalkboard" id="ansBoard">
           <span class="unit-tag">${isOver ? "Final Answer" : "Official Answer"}</span>
           <div class="q-text chalk">${esc(v.question ? v.question.q : "")}</div>
-          <svg class="answer-svg" id="ansSvg" viewBox="0 0 380 92" role="img" aria-label="${esc(fmtNum(v.answer))} ${esc(v.question ? v.question.unit : "")}">
-            <text x="190" y="58" text-anchor="middle">${esc(fmtNum(v.answer))}</text>
-            <path class="ul" d="M${190 - Math.min(170, 20 + String(fmtNum(v.answer)).length * 17)},74 C150,80 240,68 ${190 + Math.min(170, 20 + String(fmtNum(v.answer)).length * 17)},76"/>
+          <svg class="answer-svg" id="ansSvg" viewBox="0 0 380 92" role="img" aria-label="${esc(fmtNum(v.answer, v.question && v.question.unit))} ${esc(v.question ? v.question.unit : "")}">
+            <text x="190" y="58" text-anchor="middle">${esc(fmtNum(v.answer, v.question && v.question.unit))}</text>
+            <path class="ul" d="M${190 - Math.min(170, 20 + String(fmtNum(v.answer, v.question && v.question.unit)).length * 17)},74 C150,80 240,68 ${190 + Math.min(170, 20 + String(fmtNum(v.answer, v.question && v.question.unit)).length * 17)},76"/>
             <text class="unit" x="190" y="90" text-anchor="middle">${esc(v.question ? v.question.unit : "")}</text>
           </svg>
         </div>
@@ -934,7 +934,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             const authors = (sl.authors || []).map(pname).join(", ");
             return `<div class="lane ${win ? "winner" : ""}" data-sid="${esc(sl.id)}">
               <div class="lane-l">
-                <div class="lane-val chalk">${sl.value != null ? fmtNum(sl.value) : esc(sl.label)}</div>
+                <div class="lane-val chalk">${sl.value != null ? fmtNum(sl.value, v.question && v.question.unit) : esc(sl.label)}</div>
                 <div class="lane-sub">${authors ? esc(authors) + (bettors ? " · " : "") : ""}${bettors ? "Bets: " + esc(bettors) : (authors ? "" : "No wagers")}</div>
               </div>
               <span class="stack">${chips.slice(0, 8).map((pl, k) => chipEl(pl, k)).join("")}${chips.length > 8 ? `<span class="n">${chips.length}</span>` : ""}</span>

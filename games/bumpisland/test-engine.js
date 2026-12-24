@@ -401,6 +401,11 @@ t("harder computers place better: hard < medium < easy (average place, lower is 
   const a = l => sum[l] / cnt[l]; console.log("       average place (0 = best): hard " + a("hard").toFixed(2) + ", medium " + a("medium").toFixed(2) + ", easy " + a("easy").toFixed(2));
   assert(a("hard") < a("medium") - 0.3 && a("medium") < a("easy") - 0.2);
 });
+t("computers pick among equally near rivals at random, so nobody is ganged up on for sitting first in the list", () => {
+  const v = E.view(fresh(4, 1), 0), sides = new Set();                 // seat 0 is at the top: seats 1 and 3 are exactly as far away
+  for (let seed = 1; seed <= 60; seed++) { const d = E.botDecide(v, "medium", {}, mulberry(seed)).moves[0].dir; if (d > 0 && d < 8) sides.add("seat 1"); if (d > 8) sides.add("seat 3"); }
+  assert.deepStrictEqual([...sides].sort(), ["seat 1", "seat 3"]);
+});
 t("Hard computers do not copy each other into a draw", () => {
   for (const n of [2, 4]) { let won = 0; for (let g = 0; g < 40; g++) { const rng = mulberry(g + 1), s = playOut(fresh(n, g + 1), (st, p) => E.botDecide(E.view(st, p), "hard", {}, rng)); if (s.winner !== null) won++; } assert(won >= 36, n + " players: only " + won + " of 40 games had a winner"); }
 });

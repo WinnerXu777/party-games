@@ -280,6 +280,7 @@ function drawPreview(pv) {
   const h = Sim.HEADINGS[pv.dir], L = pv.strength * reach * S;
   ctx.strokeStyle = "rgba(255,122,89,.35)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + h[0] * r0, y + h[1] * r0); ctx.lineTo(x + h[0] * 3 * reach * S, y + h[1] * 3 * reach * S); ctx.stroke(); ctx.setLineDash([]);
   fatArrow(x + h[0] * r0, y + h[1] * r0, x + h[0] * Math.max(L, r0 + 18), y + h[1] * Math.max(L, r0 + 18), "#FF7A59", [1, 2, 3].map(s => ({ d: s * reach * S - r0, on: s === pv.strength })));
+  if (!drag || !drag.moved) return;                    // the word only while a finger is aiming; after that the buttons say it
   const lab = ["", "Gentle", "Firm", "Big"][pv.strength], tx = x + h[0] * (3 * reach * S + 16), ty = y + h[1] * (3 * reach * S + 16);
   ctx.font = "800 13px Sniglet,Rubik,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(18,56,91,.8)"; ctx.strokeText(lab, KIT.clamp(tx, 26, W - 26), KIT.clamp(ty, 10, H - 10)); ctx.fillStyle = "#fff"; ctx.fillText(lab, KIT.clamp(tx, 26, W - 26), KIT.clamp(ty, 10, H - 10));
 }
@@ -323,7 +324,13 @@ function paintScene(now) {
     .sort((a, b) => a.y - b.y).forEach(o => o.draw());
   drawBalls(); drawRim();
   scene.notes = scene.notes.filter(n => now - n.t < 1300);
-  scene.notes.forEach(n => { const k = Math.max(0, now - n.t) / 1300; ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ctx.font = "800 17px Sniglet,Rubik,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const x = KIT.clamp(px(n.x), 70, W - 70), y = Math.max(16, py(n.y) - 34 - (KIT.reduced() ? 0 : k * 18)); ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,56,91,.85)"; ctx.strokeText(n.text, x, y); ctx.fillStyle = "#fff"; ctx.fillText(n.text, x, y); ctx.restore(); });
+  const lines = [];                                  // notes that would lie on each other move up a line
+  scene.notes.forEach(n => {
+    const k = Math.max(0, now - n.t) / 1300; ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ctx.font = "700 13px Rubik,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const w = ctx.measureText(n.text).width / 2 + 9, x = KIT.clamp(px(n.x), w + 4, W - w - 4); let y = Math.max(16, py(n.y) - 34 - (KIT.reduced() ? 0 : k * 14));
+    for (let g = 0; g < 8; g++) { const o = lines.find(l => Math.abs(l.y - y) < 24 && Math.abs(l.x - x) < l.w + w); if (!o) break; y = o.y - 25; }
+    if (y < 14) y = 14; lines.push({ x, y, w }); ctx.fillStyle = "#12385b"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w, y - 12, w * 2, 24, 12) : ctx.rect(x - w, y - 12, w * 2, 24); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(n.text, x, y + .5); ctx.restore();
+  });
   // star bursts on contact, as big as the hit
   scene.stars = scene.stars.filter(s => now - s.t < 360);
   scene.stars.forEach(s => { const k = KIT.clamp((now - s.t) / 360, 0, 1), x = px(s.x), y = py(s.y), r1 = (4 + 5 * s.p + k * (8 + 20 * s.p)) * (S / 2);

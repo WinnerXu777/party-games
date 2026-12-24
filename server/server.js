@@ -445,21 +445,32 @@ function readBody(req) {
     req.on("error", reject);
   });
 }
-const hits = new Map();
-function limited(ip) { const t = now(), a = (hits.get(ip) || []).filter(x => t - x < 60000); a.push(t); hits.set(ip, a); return a.length > 120; }
+/* Request limits, per minute. A whole party usually shares one address (and behind a host's load balancer every visitor may), so a player with a seat is
+   counted by their own token. Only making and joining rooms and requests without a good token are counted by address. */
+const PER_ADDRESS = 60, PER_PLAYER = 240;
+const hits = new Map(), used = new Map();                       // address -> times, player token -> times
+function limited(map, key, max) { const t = now(), a = (map.get(key) || []).filter(x => t - x < 60000); const over = a.length >= max; if (!over) a.push(t); map.set(key, a); return over; }
+function seated(code, tok) { const room = rooms.get(String(code || "").toUpperCase()); return !!(room && typeof tok === "string" && tok && room.players.some(p => p.token === tok)); }
+/* What a host's proxy really sends has to be seen before X-Forwarded-For can be trusted (a visitor can fake it): write it to the log a few times. */
+let addressSamples = 3;
+function sampleAddress(req) { if (addressSamples > 0 && req.headers["x-forwarded-for"]) { addressSamples--; console.log("address sample: remote " + req.socket.remoteAddress + ", x-forwarded-for " + String(req.headers["x-forwarded-for"]).slice(0, 200)); } }
 
 async function handleApi(req, res, u) {
   const ip = req.socket.remoteAddress || "?";
   if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" }); return res.end(); }
   const parts = u.pathname.split("/").filter(Boolean);                 // ["api", "rooms", CODE, action]
   const raceCall = req.method === "POST" && parts[1] === "rooms" && parts[3] === "arcade" && Arcade.known(parts[2], u.query.token);   // a player of a live race: counted per token by server/arcade.js, not per address
-  if (!raceCall && limited(ip)) return json(res, 429, { error: "Too many requests. Wait a moment." });
+  const tooMany = () => json(res, 429, { error: "Too many requests. Wait a moment." });
   try {
+    const b = req.method === "POST" ? await readBody(req) : {};
+    const tok = req.method === "GET" ? u.query.token : b.token;
+    if (raceCall || (req.method === "GET" && parts[1] === "health")) { /* not counted */ }
+    else if (parts[3] !== "join" && seated(parts[2], tok)) { if (limited(used, tok, PER_PLAYER)) return tooMany(); }
+    else { sampleAddress(req); if (limited(hits, ip, PER_ADDRESS)) return tooMany(); }
     if (req.method === "GET" && parts[1] === "health") return json(res, 200, { ok: true, games: listGames(), rooms: rooms.size });
     if (parts[1] !== "rooms") bad("Not found.", 404);
     if (req.method === "GET" && parts[3] === "stream") return openStream(req, res, parts[2], u.query);
     if (req.method !== "POST") bad("Not found.", 404);
-    const b = await readBody(req);
     if (!parts[2]) return json(res, 200, createRoom(b, ip));
     const code = parts[2];
     const h = { join: joinRoom, look: lookRoom, bot: addBot, select: selectGame, start: startRoom, act: actRoom, leave: leaveRoom, kick: kickPlayer, skip: skipRoom, skipvote: skipVoteRoom, vote: voteRoom, series: seriesRoom, arcade: (c, bb) => Arcade.handle(c, Object.assign({}, bb, { token: u.query.token || bb.token })), rematch: rematchRoom, lobby: rematchRoom }[parts[3]];
@@ -505,7 +516,7 @@ const sweep = setInterval(() => {
       if (w.length) autoplaySeats(room, w);
     }
   }
-  for (const [ip, a] of hits) { const keep = a.filter(x => t - x < 60000); if (keep.length) hits.set(ip, keep); else hits.delete(ip); }
+  for (const map of [hits, used]) for (const [k, a] of map) { const keep = a.filter(x => t - x < 60000); if (keep.length) map.set(k, keep); else map.delete(k); }
 }, 5000);
 sweep.unref();
 
