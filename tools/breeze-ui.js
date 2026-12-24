@@ -41,7 +41,7 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
       else await sleep(120);
     }
     await p.waitForSelector('#results:not([hidden])', { timeout: 20000 }); await noSide(p, 'results'); await bigTargets(p, 'results'); await p.screenshot({ path: SP + '/breeze_results.png' });
-    assert.strictEqual(await p.locator('.pgf-col').count(), 3); assert.strictEqual(rounds, 4, 'five rounds means four recaps'); assert.strictEqual(rushes, 3, 'the rush came once for each player'); console.log('pass-the-phone ok: ' + (await p.innerText('.pg-fin h2, .pg-fin h1').catch(() => '')));
+    assert.strictEqual(await p.locator('.pgf-fig').count(), 3); assert.strictEqual(rounds, 4, 'five rounds means four recaps'); assert.strictEqual(rushes, 3, 'the rush came once for each player'); console.log('pass-the-phone ok: ' + (await p.innerText('.pg-fin h2, .pg-fin h1').catch(() => '')));
   }
   await sleep(1500);
 
@@ -66,7 +66,7 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
     }
     if (all) break; await sleep(250);
   }
-  for (const p of [A, Bp]) { await p.waitForSelector('#results:not([hidden])', { timeout: 30000 }); assert.strictEqual(await p.locator('.pgf-col').count(), 3, 'three players in the results'); }
+  for (const p of [A, Bp]) { await p.waitForSelector('#results:not([hidden])', { timeout: 30000 }); assert.strictEqual(await p.locator('.pgf-fig').count(), 3, 'three players in the results'); }
   await noSide(A, 'room results'); await A.screenshot({ path: SP + '/breeze_room_results.png' });
   assert(await A.locator('[data-rs=rematch]').count(), 'the host sees Play again');
   assert.deepStrictEqual(errs, [], 'page errors: ' + errs.join(' | '));
