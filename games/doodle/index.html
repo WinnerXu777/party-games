@@ -565,6 +565,69 @@ label.fld {
 @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } }
 body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 @keyframes fadeOnly { from { opacity: 0; } }
+
+/* the drawing pad gets the whole screen: fitPad() gives the paper every pixel the rows around it leave */
+:root { --pg-act-bg: linear-gradient(transparent, rgba(174, 134, 93, .96) 34%); --fin-accent: #E8A628; --fin-on-accent: #3C2A1E; --fin-block: #F7ECDA; --fin-card: #F7ECDA; --fin-line: rgba(60, 42, 30, .45); --fin-paper: #DFC3A0; }
+body.pad-open .topbar { display: none; }
+body.pad-open .wrap { padding: 6px 8px 0; }
+.draw-page { padding: 8px 8px 6px; margin-bottom: 0; background: linear-gradient(180deg, #FFF8EA, var(--paper) 30%, #F3E5CD); }
+.draw-page::before { display: none; }
+body.pad-open .draw-page { padding-top: 8px; }
+.describe-pad { width: min(100%, calc((100dvh - 268px) * .8)) !important; max-height: none !important; margin-bottom: 0; }
+.describe-page { padding: 30px 12px 10px; margin-bottom: 0; }
+.describe-page .timer-row { margin-bottom: 6px; }
+.describe-page input { margin-bottom: 10px; }
+.draw-page .prompt-row { margin: 0 0 6px; padding: 5px 8px; min-height: 46px; }
+.draw-page .prompt-row .txt { margin: 0; font-size: clamp(16px, 4.4vw, 21px); }
+.draw-page .prompt-row .txt.long { font-size: 15px; }
+.draw-page .canvas-frame { margin: 0 auto 6px; }
+.draw-page .crayon-bar { margin: 0; }
+.draw-page .crayons { grid-template-columns: repeat(7, 1fr); }
+.draw-page .crayon-btn { height: 52px; min-height: 52px; overflow: visible; }
+.draw-page .crayon-btn .cr { height: 38px; }
+.draw-page .crayon-btn .cr::after { top: 10px; height: 18px; }
+.draw-page .crayon-btn.active { transform: translateY(-4px); }
+.size-one { width: 100%; min-width: 0; height: 46px; padding: 0; display: grid; place-items: center; background: #FFFDF8; box-shadow: 2px 2px 0 var(--ink); align-self: end; }
+.size-one .size-dot { background: var(--dot, currentColor); }
+.pg-act button.tool { min-width: 52px; padding: 0 10px; font-size: 22px; line-height: 1; }
+.pad-note { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--ink-soft); pointer-events: none; font-size: 19px; transition: opacity .25s; }
+.pad-note.off { opacity: 0; }
+.pad-lines { position: absolute; right: 8px; bottom: 6px; font-size: 15px; color: var(--ink-soft); pointer-events: none; }
+.look-ring { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 400 20px "Permanent Marker", cursive; background: radial-gradient(closest-side, #FFFDF8 72%, transparent 74%), conic-gradient(var(--red) calc(var(--k, 1) * 360deg), var(--paper-edge) 0); }
+.mode-line { margin: 0 0 10px; padding: 6px 12px; border: 2px dashed var(--ink); border-radius: 10px; background: #FFF5D6; font-size: 17px; }
+
+/* the reveal fits between the room pill and the button row, and the page is the largest thing on it */
+.book-header h2 { margin: 0; }
+.tale .leaf { margin-bottom: 8px; padding: 10px; }
+.tale .leaf .canvas-frame { border-width: 2px; max-height: none; }
+.tale .thumbs { margin-bottom: 0; }
+.dots { display: flex; gap: 5px; align-items: center; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); }
+.dots i.on { background: var(--red); }
+.missed { font-size: 16px; color: var(--ink-soft); text-align: center; margin: 6px 0 0; }
+.blank-page { height: 180px; display: grid; place-items: center; font-size: 22px; color: var(--ink-soft); }
+.mine-page { width: min(62%, 230px); margin: 6px auto 0; transform: rotate(-1.5deg); }
+@media (max-height: 760px) {
+  .wrap { padding-top: 10px; }
+  .topbar { padding: 5px 12px; }
+  .book { padding-top: 22px; }
+  .book .coil { transform: scaleY(.8); }
+  .tale .thumb { width: 50px; } .tale .thumb .t { height: 58px; font-size: 10px; }
+  .book-header { margin-bottom: 6px; }
+  .tale .author-tag { margin-bottom: 5px; }
+  .cover { min-height: calc(100dvh - 110px); }
+}
+
+/* after the show: every book on a shelf, one opens when it is tapped, and each can be kept as a picture */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.spine { position: relative; min-height: 118px; padding: 10px 6px 8px; border-radius: 4px 12px 12px 4px; color: #FFF3E6; font-family: "Patrick Hand", cursive; font-size: 17px; line-height: 1.1; background: linear-gradient(90deg, rgba(0,0,0,.24) 0 9px, transparent 9px), var(--c, #B23E33); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; overflow-wrap: anywhere; }
+.spine[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--blue); }
+.spine small { font-size: 14px; }
+.open-book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.open-book .chain-page { margin: 0; padding: 8px; animation: none; }
+.open-book .chain-page .chain-quote { font-size: 19px; overflow-wrap: anywhere; }
+.open-book .canvas-frame { width: 100%; max-height: none; border-width: 2px; margin: 0; }
+.open-book .author-tag { font-size: 14px; margin-bottom: 6px; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -603,8 +666,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <li><strong>Write:</strong> Everyone secretly writes a funny starter phrase (or picks a suggestion).</li>
       <li><strong>Draw:</strong> Pass the phone! Each player draws the phrase they were handed using wax crayons.</li>
       <li><strong>Describe:</strong> The next player sees ONLY that drawing and guesses what it shows.</li>
-      <li><strong>Storybook Reveal:</strong> Once every chain has gone around, flip through each sketchbook page by page and crown your favorite!</li>
+      <li><strong>Storybook Reveal:</strong> Once every book has gone around, its owner turns the pages one by one, and everybody gives one crown to the book they liked best.</li>
     </ol>
+    <p><strong>Three ways to play</strong></p>
+    <ul style="padding-left:20px;margin:6px 0 10px">
+      <li><strong>Normal:</strong> as above.</li>
+      <li><strong>Secret:</strong> you cannot see your own lines while you draw.</li>
+      <li><strong>Copycat:</strong> after the first drawing, everyone sees a drawing for 5 seconds and then draws it again from memory. Only the last player writes what it shows.</li>
+    </ul>
     <p class="small soft">No secrets are ever shown while passing the phone — always wait for the pass-the-phone gate!</p>
   </div>
 </div>
@@ -650,6 +719,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="./engine.js" onerror="/* Engine not wired yet — Fixture Preview Mode active */"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (() => {
@@ -773,7 +843,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   // State
   let names = ["Maya", "Leo", "Sam", "Zoe"];
-  let options = { drawSeconds: 60, writeSeconds: 40, promptSeed: "suggested" };
+  let options = { drawSeconds: 60, writeSeconds: 40, promptSeed: "suggested", mode: "normal" };
   let game = null;
   let activePlayer = 0;
   let gateFor = null; // player index waiting behind pass-the-phone gate
@@ -790,7 +860,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   let fixtureMode = false;
   let fixtureKey = null;
   let fixtureData = null;
-  let crownedChain = null;
+  let stepKey = "", lastMine = null, openBook = 0;      // the step on the screen; what this phone handed in last; the book lying open after the game
 
   // Drawing pad state
   let strokes = [];
@@ -864,12 +934,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (ms != null) return Math.max(0, Math.ceil((ms - (v.clockGraceMs || 0)) / 1000));
     return Math.ceil(v.deadline);
   }
-  function startTimer(seconds, onExpire) {
+  function startTimer(seconds, onExpire, left) {
     stopTimer();
     if (seconds == null || seconds <= 0) { timeLeft = null; return; }
     timeLeft = Math.ceil(seconds);
     timerHandle = setInterval(() => {
-      timeLeft = Math.max(0, timeLeft - 1);
+      timeLeft = left ? left() : Math.max(0, timeLeft - 1);
       const el = document.getElementById("timerVal");
       if (el) {
         el.textContent = timeLeft + "s";
@@ -886,6 +956,28 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
   function hasEngine() {
     return typeof window.GameEngine === "object" && window.GameEngine && window.GameEngine.id === GAME_ID;
+  }
+
+  const MODE = { normal: "Normal", secret: "Secret", copycat: "Copycat" };
+  const MODE_LINE = { normal: "Write, draw, describe, and round it goes.", secret: "Secret mode: nobody sees their own lines while drawing.", copycat: "Copycat mode: look for 5 seconds, then draw it from memory." };
+  const modeOf = v => (v && v.options && v.options.mode) || "normal";
+
+  /* The room server takes at most 16 KB in one message. Points that a straight line replaces are dropped (first the ones nobody could see), then the rest is packed. */
+  function thin(pts, eps) {
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]]; keep[0] = keep[pts.length - 1] = 1;
+    while (stack.length) {
+      const [a, b] = stack.pop(), dx = pts[b][0] - pts[a][0], dy = pts[b][1] - pts[a][1], len = Math.hypot(dx, dy); let far = 0, at = -1;
+      for (let i = a + 1; i < b; i++) { const px = pts[i][0] - pts[a][0], py = pts[i][1] - pts[a][1], d = len ? Math.abs(px * dy - py * dx) / len : Math.hypot(px, py); if (d > far) { far = d; at = i; } }
+      if (far > eps) { keep[at] = 1; stack.push([a, at], [at, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+  function parcel(list) {
+    for (let eps = .001; ; eps *= 1.5) {
+      const out = list.map(st => ({ color: st.color, width: st.width, p: window.GameEngine.pack(thin(st.points, eps)) }));
+      if (JSON.stringify(out).length < 15000 || eps > .06) return out;
+    }
   }
 
   const roomMode = new URLSearchParams(location.search).has("room");
@@ -933,8 +1025,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   function doAct(p, action) {
     clearErr();
     if (inGameRoom()) {
-      game.act(game.me, action);
-      if (action.type === "submitDrawing") strokes = [];
+      const main = $app.querySelector(".pg-act [data-main]"); if (main && action.type !== "crown") main.disabled = true;
+      game.room.act(action).catch(e => { showErr(e.message); if (main) main.disabled = false; });       // the drawing stays on the pad until it has arrived
       return;
     }
     if (fixtureMode) {
@@ -957,7 +1049,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         }
       } else if (action.type === "crown") {
         sfx.chime();
-        crownedChain = action.chain;
+        fixtureData.myCrown = action.chain;
         render();
       }
       return;
@@ -979,7 +1071,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           gateFor = null;
         }
       } else {
-        gateFor = null;
+        gateFor = null; activePlayer = 0;                                    // one phone, one crown for the whole table
       }
       render();
     } catch (e) {
@@ -991,7 +1083,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (!Array.isArray(events)) return;
     for (const ev of events) {
       if (ev.type === "submitted" || ev.type === "roundAdvanced" || ev.type === "revealStep") sfx.flip();
-      if (ev.type === "crowned") { sfx.chime(); crownedChain = ev.chain; }
+      if (ev.type === "crowned") sfx.chime();
       if (ev.type === "revealStep") KIT.buzz(6);
     }
   }
@@ -1009,6 +1101,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paintPage(ctx, w, h, strokeList, upto);
+  }
+  function paintPage(ctx, w, h, strokeList, upto) {
     ctx.clearRect(0, 0, w, h);
 
     // Subtle paper grain lines
@@ -1074,6 +1169,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (ex) ex.onclick = () => { stopTimer(); fixtureMode = false; fixtureData = null; gateFor = null; render(); };
   }
 
+  function startLocal() {
+    try {
+      game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+      saveLocal();
+      activePlayer = 0; gateFor = 0; strokes = []; openBook = 0; stepKey = leafKey = crownKey = "";
+      sfx.flip();
+      render();
+    } catch (e) { showErr(e.message); }
+  }
   function renderSetup() {
     stopTimer();
     $pill.textContent = "Sketchbook";
@@ -1092,6 +1196,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="sketch-card" data-sheet>
         <h2>Sketchbook Rules</h2>
         <div class="opt-grid">
+          <div>
+            <label class="fld" for="optMode">Mode</label>
+            <select id="optMode">
+              ${Object.keys(MODE).map(m => `<option value="${m}" ${options.mode === m ? "selected" : ""}>${MODE[m]}</option>`).join("")}
+            </select>
+          </div>
           <div>
             <label class="fld" for="optDraw">Draw Time</label>
             <select id="optDraw" data-sum="Draw">
@@ -1116,6 +1226,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </select>
           </div>
         </div>
+        <p class="small soft" id="modeLine" style="margin:10px 0 0">${MODE_LINE[options.mode]}</p>
       </div>
 
       ${engineReady
@@ -1125,22 +1236,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     `;
 
     PGCrew.picker($app.querySelector("[data-crew]"), { min: 4, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
+    document.getElementById("optMode").onchange = e => { options.mode = e.target.value; document.getElementById("modeLine").textContent = MODE_LINE[options.mode]; };
     document.getElementById("optDraw").onchange = e => { options.drawSeconds = +e.target.value; };
     document.getElementById("optWrite").onchange = e => { options.writeSeconds = +e.target.value; };
     document.getElementById("optSeed").onchange = e => { options.promptSeed = e.target.value; };
 
     const startBtn = document.getElementById("btnStart");
-    if (startBtn) startBtn.onclick = () => {
-      try {
-        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
-        saveLocal();
-        activePlayer = 0;
-        gateFor = 0;
-        strokes = [];
-        sfx.flip();
-        render();
-      } catch (e) { showErr(e.message); }
-    };
+    if (startBtn) startBtn.onclick = startLocal;
     const prevBtn = document.getElementById("btnPreview");
     if (prevBtn) prevBtn.onclick = () => loadFixture("write");
   }
@@ -1157,8 +1259,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
         <p>Next: <strong>${esc(taskLabel)}</strong>. Keep it shut until ${esc(pname(playerIdx))} is holding the phone.</p>
         <div class="grow"></div>
-        <button class="full" id="btnUnlock">I'm ${esc(pname(playerIdx))}: open it</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button id="btnUnlock">I'm ${esc(pname(playerIdx))}: open it</button></div>`;
     passNext = false;
     document.getElementById("btnUnlock").onclick = () => {
       sfx.page(); KIT.buzz(10);
@@ -1187,19 +1289,20 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2>Write a Starter Phrase</h2>
           ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${stepSeconds(v)}s</span></span>` : ""}
         </div>
-        <p class="small soft" style="margin-top:0">Artist: <strong><pg-face i="${activePlayer}"></pg-face>${esc(pname(activePlayer))}</strong> — invent something silly for the next player to draw!</p>
+        ${modeOf(v) !== "normal" ? `<p class="mode-line">${MODE_LINE[modeOf(v)]}</p>` : ""}
+        <p class="small soft" style="margin:0"><pg-face i="${activePlayer}"></pg-face><strong>${esc(pname(activePlayer))}</strong>, invent something silly for the next player to draw.</p>
         <label class="fld" for="phraseInp">Your secret phrase</label>
         <textarea id="phraseInp" maxlength="90" placeholder="e.g. A cat teaching morning yoga"></textarea>
-        ${options.promptSeed !== "free" ? `
+        ${((v.options || options).promptSeed) !== "free" || inGameRoom() ? `
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
             <span class="small soft">Need an idea? Tap one:</span>
-            <button class="paper-btn" id="btnShuffle" style="min-height:36px;padding:4px 10px;font-size:15px">Shuffle</button>
+            <button class="paper-btn" id="btnShuffle" style="padding:4px 12px;font-size:16px">Shuffle</button>
           </div>
           <div class="chips" id="chipBox">
             ${sug.map(s => `<button type="button" class="chip">${esc(s)}</button>`).join("")}
           </div>` : ""}
-        <button class="full" id="btnSubmitPhrase" style="margin-top:8px">Seal &amp; Pass Sketchbook</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button data-main id="btnSubmitPhrase">Seal &amp; pass the book</button></div>`;
 
     const inp = document.getElementById("phraseInp");
     const bindChips = () => {
@@ -1219,45 +1322,87 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const submit = () => {
       const txt = inp.value.trim() || sug[0] || "A happy doodle";
       stopTimer();
-      passBook();
+      passBook(); lastMine = { kind: "text", data: txt };
       doAct(activePlayer, { type: "submitText", text: txt });
     };
     document.getElementById("btnSubmitPhrase").onclick = submit;
-    if (v.deadline != null) startTimer(stepSeconds(v), submit);
+    if (v.deadline != null) startTimer(stepSeconds(v), submit, inGameRoom() ? () => stepSeconds(v) : null);
   }
 
-  function renderDraw(v) {
-    $pill.textContent = "Draw · R" + (v.round || 1);
+  /* Copycat: the drawing is on the page for five seconds. Then the engine takes it away, and the pad opens. */
+  function renderLook(v) {
+    const ms = v.lookMs || 5000;
+    $pill.textContent = "Look";
     $app.innerHTML = `
       <div class="sketch-card book draw-page">
-        <div class="coil" aria-hidden="true"></div>
+        <h2 class="sr-only">Remember this drawing</h2>
+        <div class="prompt-strip prompt-row"><div><div class="lbl">Copycat</div><div class="txt">Remember this!</div></div><span class="look-ring" id="lookRing" role="timer">${Math.ceil(ms / 1000)}</span></div>
+        <div class="canvas-frame readonly"><canvas id="lookCanvas" aria-label="The drawing to remember"></canvas></div>
+      </div>`;
+    fitPad(document.getElementById("lookCanvas"), () => v.input);
+    const t0 = performance.now(), key = stepKey;
+    let last = 0;
+    timerHandle = setInterval(() => {
+      const el = document.getElementById("lookRing"), left = Math.max(0, ms - (performance.now() - t0));
+      if (!el || key !== stepKey) return stopTimer();
+      el.style.setProperty("--k", (left / ms).toFixed(3)); const n = Math.ceil(left / 1000); if (n !== last) { last = n; el.textContent = n; if (n) KIT.tone(520, .05, "triangle", .05); }
+      if (left > 0) return;
+      stopTimer(); sfx.shut(); KIT.buzz(15);
+      if (fixtureMode) { v.iLooked = true; v.input = null; render(); return; }
+      if (inGameRoom()) game.room.act({ type: "looked" }).catch(e => showErr(e.message));                 // the page redraws when the drawing is gone from the view
+      else { try { game.act(activePlayer, { type: "looked" }); saveLocal(); render(); } catch (e) { showErr(e.message); } }
+    }, 60);
+  }
+
+  /* The paper takes all the height the other rows leave, always four to five. */
+  let refit = null;
+  function fitPad(canvas, list) {
+    const frame = canvas.parentElement, page = frame.closest(".draw-page");
+    refit = () => {
+      if (!canvas.isConnected) { refit = null; return; }
+      frame.style.width = "40px";
+      const row = $app.querySelector(".pg-act"), rest = page.getBoundingClientRect().bottom + scrollY - frame.offsetHeight, h = innerHeight - rest - (row ? row.offsetHeight : 12) - 2;
+      frame.style.width = Math.round(Math.max(150, Math.min(page.clientWidth - 16, h * .8))) + "px";
+      drawStrokesToCanvas(canvas, list());
+    };
+    refit();
+  }
+  addEventListener("resize", () => { if (refit) refit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (refit) refit(); });
+
+  function renderDraw(v) {
+    const copy = v.task === "copy", blind = modeOf(v) === "secret";
+    if (copy && !v.iLooked) { renderLook(v); return; }
+    $pill.textContent = "Draw · R" + (v.round || 1);
+    const title = copy ? "Draw it from memory" : `"${esc(v.input || "A surprise doodle")}"`;
+    $app.innerHTML = `
+      <div class="sketch-card book draw-page">
         <h2 class="sr-only">Draw this</h2>
         <div class="prompt-strip prompt-row">
-          <div><div class="lbl">Draw this</div>
-          <div class="txt">"${esc(v.input || "A surprise doodle")}"</div></div>
-          ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${stepSeconds(v)}s</span></span>` : ""}
+          <div><div class="txt${String(v.input || "").length > 48 ? " long" : ""}">${title}</div></div>
+          ${v.deadline != null ? `<span class="timer-badge" aria-live="off">⏱ <span id="timerVal">${Math.min(v.deadline, stepSeconds(v))}s</span></span>` : ""}
         </div>
         <div class="canvas-frame">
           <canvas id="drawCanvas" aria-label="Drawing pad"></canvas>
+          ${blind ? `<div class="pad-note" id="padNote">Secret mode.<br>Draw here: your lines stay invisible.</div><span class="pad-lines" id="padLines" aria-live="polite"></span>` : ""}
           <span class="brush-ring" id="brushRing" aria-hidden="true"></span>
         </div>
         <div class="crayon-bar">
-          <div class="crayons" role="radiogroup" aria-label="Crayon colors">
-            ${CRAYONS.map(c => `<button type="button" role="radio" class="crayon-btn ${activeColor === c.hex ? "active" : ""}" data-color="${c.hex}" aria-label="${c.name} crayon" aria-checked="${activeColor === c.hex}"><span class="cr" style="--c:${c.hex}"></span></button>`).join("")}
-          </div>
-          <div class="pad-tools">
-            <div class="sizes" role="radiogroup" aria-label="Brush sizes">
-              ${BRUSH_SIZES.map((s, idx) => `<button type="button" role="radio" class="size-btn ${activeSizeIdx === idx ? "active" : ""}" data-size="${idx}" aria-label="Brush size ${s.label}" aria-checked="${activeSizeIdx === idx}"><span class="size-dot" style="width:${s.px}px;height:${s.px}px;--dot:${activeColor}"></span></button>`).join("")}
-            </div>
-            <button type="button" class="paper-btn" id="btnUndo">↶ Undo</button>
-            <button type="button" class="paper-btn" id="btnClear">✕ Clear</button>
+          <div class="crayons" role="group" aria-label="Crayons">
+            ${CRAYONS.map(c => `<button type="button" class="crayon-btn ${activeColor === c.hex ? "active" : ""}" data-color="${c.hex}" aria-label="${c.name} crayon" aria-pressed="${activeColor === c.hex}"><span class="cr" style="--c:${c.hex}"></span></button>`).join("")}
+            <button type="button" class="size-one" id="btnSize"><span class="size-dot"></span></button>
           </div>
         </div>
-        <button class="full" id="btnSubmitDraw">Done Drawing!</button>
+      </div>
+      <div class="pg-act">
+        <button type="button" class="paper-btn pg-side tool" id="btnUndo" aria-label="Undo">↶</button>
+        <button type="button" class="paper-btn pg-side tool" id="btnClear" aria-label="Clear the page">✕</button>
+        <button data-main id="btnSubmitDraw">Done drawing!</button>
       </div>`;
 
-    const canvas = document.getElementById("drawCanvas");
-    drawStrokesToCanvas(canvas, strokes);
+    const canvas = document.getElementById("drawCanvas"), note = document.getElementById("padNote"), lines = document.getElementById("padLines");
+    const paint = () => { drawStrokesToCanvas(canvas, blind ? [] : strokes); if (blind) { note.classList.toggle("off", strokes.length > 0); lines.textContent = strokes.length ? strokes.length + (strokes.length === 1 ? " line" : " lines") : ""; } };
+    fitPad(canvas, () => (blind ? [] : strokes)); if (blind) paint();
 
     let drawing = false;
     let currentStroke = null;
@@ -1284,10 +1429,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       canvas.setPointerCapture(e.pointerId);
       drawing = true;
       currentStroke = { color: activeColor, width: BRUSH_SIZES[activeSizeIdx].norm, points: [getNorm(e)] };
+      if (strokes.length >= 150) strokes.pop();                             // the engine takes 150 lines
       strokes.push(currentStroke);
       sfx.crayon(); KIT.buzz(4);
       moveRing(e, true);
-      drawStrokesToCanvas(canvas, strokes);
+      paint();
     });
     canvas.addEventListener("pointermove", e => {
       moveRing(e, drawing || e.pointerType === "mouse");
@@ -1295,9 +1441,10 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       e.preventDefault();
       const pt = getNorm(e);
       const last = currentStroke.points[currentStroke.points.length - 1];
-      if (currentStroke.points.length < 399 && (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.006)) {
+      if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.006) {
+        if (currentStroke.points.length >= 399) { if (strokes.length >= 150) return; currentStroke = { color: currentStroke.color, width: currentStroke.width, points: [last] }; strokes.push(currentStroke); }   // a very long line goes on as a second one
         currentStroke.points.push(pt);
-        drawStrokesToCanvas(canvas, strokes);
+        paint();
         const now = performance.now(); if (now - scratchT > 90) { scratchT = now; sfx.scratch(); }
       }
     });
@@ -1313,221 +1460,202 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         $app.querySelectorAll(".crayon-btn").forEach(x => {
           const on = x.dataset.color === activeColor;
           x.classList.toggle("active", on);
-          x.setAttribute("aria-checked", String(on));
+          x.setAttribute("aria-pressed", String(on));
         });
-        $app.querySelectorAll(".size-dot").forEach(d => d.style.setProperty("--dot", activeColor));
+        showSize();
       };
     });
-    $app.querySelectorAll(".size-btn").forEach(b => {
-      b.onclick = () => {
-        activeSizeIdx = +b.dataset.size;
-        $app.querySelectorAll(".size-btn").forEach(x => { const on = +x.dataset.size === activeSizeIdx; x.classList.toggle("active", on); x.setAttribute("aria-checked", String(on)); });
-      };
-    });
-    document.getElementById("btnUndo").onclick = () => { strokes.pop(); drawStrokesToCanvas(canvas, strokes); };
-    document.getElementById("btnClear").onclick = () => { strokes = []; drawStrokesToCanvas(canvas, strokes); };
+    const sizeBtn = document.getElementById("btnSize");
+    function showSize() { const z = BRUSH_SIZES[activeSizeIdx], d = sizeBtn.firstElementChild; d.style.width = d.style.height = z.px + 2 + "px"; d.style.setProperty("--dot", activeColor); sizeBtn.setAttribute("aria-label", "Crayon size " + z.label + ". Tap to change"); }
+    showSize();
+    sizeBtn.onclick = () => { activeSizeIdx = (activeSizeIdx + 1) % BRUSH_SIZES.length; sfx.crayon(); KIT.buzz(6); showSize(); };
+    document.getElementById("btnUndo").onclick = () => { strokes.pop(); paint(); };
+    document.getElementById("btnClear").onclick = () => { strokes = []; paint(); };
 
     const submit = () => {
       stopTimer();
-      passBook();
-      doAct(activePlayer, { type: "submitDrawing", strokes: strokes.slice() });
+      passBook(); lastMine = { kind: "drawing", data: strokes.slice() };
+      doAct(activePlayer, { type: "submitDrawing", strokes: fixtureMode ? [] : parcel(strokes) });
     };
     document.getElementById("btnSubmitDraw").onclick = submit;
-    if (v.deadline != null) startTimer(stepSeconds(v), submit);
+    if (v.deadline != null) startTimer(stepSeconds(v), submit, inGameRoom() ? () => stepSeconds(v) : null);
   }
 
   function renderDescribe(v) {
     $pill.textContent = "Describe · R" + (v.round || 2);
+    const blank = !Array.isArray(v.input) || !v.input.length;
     $app.innerHTML = `
-      <div class="sketch-card book">
+      <div class="sketch-card book describe-page">
         <div class="coil" aria-hidden="true"></div>
         <div class="timer-row">
-          <h2>What Is This?</h2>
+          <h2 style="margin:0">What Is This?</h2>
           ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${stepSeconds(v)}s</span></span>` : ""}
         </div>
-        <div class="canvas-frame readonly">
+        <label class="sr-only" for="descInp">Describe the drawing in your own words</label>
+        <input type="text" id="descInp" maxlength="90" autocomplete="off" enterkeyhint="done" placeholder="Say what you see...">
+        ${blank ? `<div class="chain-page blank-page"><span>This page came to you empty.<br>Make something up!</span></div>` : `<div class="canvas-frame readonly describe-pad">
           <canvas id="viewCanvas" aria-label="Previous player's drawing"></canvas>
-        </div>
-        <label class="fld" for="descInp">Describe the drawing in your own words</label>
-        <input type="text" id="descInp" maxlength="90" placeholder="Write your best guess...">
-        <button class="full" id="btnSubmitDesc" style="margin-top:12px">Lock In Description</button>
-      </div>`;
+        </div>`}
+      </div>
+      <div class="pg-act"><button data-main id="btnSubmitDesc">Lock in description</button></div>`;
 
-    drawStrokesToCanvas(document.getElementById("viewCanvas"), Array.isArray(v.input) ? v.input : []);
+    if (!blank) drawStrokesToCanvas(document.getElementById("viewCanvas"), v.input);
     const inp = document.getElementById("descInp");
     inp.onkeydown = e => { if (e.key === "Enter") document.getElementById("btnSubmitDesc").click(); };
     const submit = () => {
       stopTimer();
-      passBook();
-      doAct(activePlayer, { type: "submitText", text: inp.value.trim() || "Something mysterious" });
+      passBook(); const text = inp.value.trim() || "Something mysterious"; lastMine = { kind: "text", data: text };
+      doAct(activePlayer, { type: "submitText", text });
     };
     document.getElementById("btnSubmitDesc").onclick = submit;
-    if (v.deadline != null) startTimer(stepSeconds(v), submit);
+    if (v.deadline != null) startTimer(stepSeconds(v), submit, inGameRoom() ? () => stepSeconds(v) : null);
   }
 
+  /* In a room, once this phone has handed its page in (and for guests who watch): what you sent, and how far the table is. Who is late stands in the pill. */
   function renderWaiting(v) {
     stopTimer();
-    $pill.textContent = "Waiting";
-    const sub = v.submitted || [];
-    const doneCount = sub.filter(Boolean).length;
+    $pill.textContent = v.me == null ? "Watching" : "Waiting";
+    const sub = v.submitted || names.map(() => false), done = sub.filter(Boolean).length, mine = v.me != null ? lastMine : null;
+    const doing = v.task === "draw" ? "drawing" : v.task === "copy" ? "drawing from memory" : v.task === "describe" ? "describing a drawing" : "writing a phrase";
     $app.innerHTML = `
       <div class="sketch-card center">
-        <h2>Waiting for Sketchbooks...</h2>
-        <p class="soft">${doneCount} of ${sub.length || names.length} players finished this round.</p>
-        <div class="status-list">
-          ${(sub.length ? sub : names.map(() => false)).map((done, i) => `
-            <div class="status-item ${done ? "done" : ""}">
-              <span><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
-              <span class="${done ? "badge-done" : "badge-wait"}">${done ? "✓ Ready" : "Drawing..."}</span>
-            </div>`).join("")}
-        </div>
+        <h2>${done} of ${sub.length} pages are ready</h2>
+        <p class="soft" style="margin:4px 0 8px">Page ${(v.round || 0) + 1} of ${v.totalSteps || names.length}. ${v.me == null ? `Everybody is ${doing}. The books open when they are full.` : "The others are still " + doing + "."}</p>
+        ${mine ? `<div class="small soft">${modeOf(v) === "secret" && mine.kind === "drawing" ? "So this is what you drew:" : "Your page:"}</div>
+          ${mine.kind === "text" ? `<div class="chain-quote" style="padding:18px 6px">"${esc(mine.data)}"</div>` : `<div class="canvas-frame mine-page"><canvas id="mineCanvas" aria-label="Your drawing"></canvas></div>`}` : ""}
         ${fixtureMode ? `<button class="full secondary" id="btnGoReveal">Jump to Storybook Reveal</button>` : ""}
       </div>`;
+    const c = document.getElementById("mineCanvas"); if (c) { if (modeOf(v) === "secret" && !mine.shown) { mine.shown = true; replay(c, mine.data); } else drawStrokesToCanvas(c, mine.data); }
     const go = document.getElementById("btnGoReveal");
     if (go) go.onclick = () => loadFixture("reveal");
   }
 
-  function renderReveal(v, isOver) {
-    stopTimer();
-    $pill.textContent = isOver ? "Game Over" : "Storybook";
-    const rev = v.reveal || { chainOwner: 0, items: [], index: 0 };
-    const shownCount = isOver ? rev.items.length : Math.min(rev.items.length, (rev.index || 0) + 1);
-    const visibleItems = rev.items.slice(0, shownCount);
-    const isCrowned = crownedChain === rev.chainOwner;
-    const canNext = !isOver && !(inGameRoom() && v.me !== 0);
-    const cur = visibleItems[visibleItems.length - 1];
-    const lk = rev.chainOwner + ":" + shownCount + ":" + isOver;
-    const turnNow = lk !== leafKey && !KIT.reduced();
-    const freshLeaf = lk !== leafKey;
-    leafKey = lk;
-    const ck = rev.chainOwner + ":" + crownedChain;
-    const crownNow = isCrowned && ck !== crownKey && !KIT.reduced();
-    crownKey = ck;
+  const pageHtml = (it, attr) => it.kind === "text" ? `<div class="chain-quote">"${esc(it.data)}"</div>`
+    : it.data.length ? `<div class="canvas-frame readonly" style="margin-bottom:0"><canvas ${attr} aria-label="Drawing by ${esc(pname(it.by))}"></canvas></div>` : `<div class="blank-page"><span>An empty page</span></div>`;
+  const byLine = it => `${it.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} <pg-face i="${it.by}"></pg-face>${esc(pname(it.by))}`;
 
-    if (!isOver && cur) {
-      $app.innerHTML = `
-      <div class="sketch-card book">
-        <div class="coil" aria-hidden="true"></div>
-        <div class="book-header">
-          <div>
-            <div class="small soft">Sketchbook of</div>
-            <h2><pg-face i="${rev.chainOwner}"></pg-face>${esc(pname(rev.chainOwner))}</h2>
-          </div>
-          <button type="button" class="crown-btn ${isCrowned ? "crowned" : ""}" id="btnCrown">
-            ${isCrowned ? "👑 Crowned!" : "👑 Crown Favorite"}
-          </button>
-        </div>
-        <div class="leaf-wrap">
-          <div class="chain-page leaf${turnNow ? " turn" : ""}" id="leaf" ${canNext ? 'role="button" tabindex="0" aria-label="Turn the page"' : ""}>
-            ${isCrowned ? CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`) : ""}
-            <div class="book-header" style="margin-bottom:6px"><div class="author-tag" style="margin:0">${cur.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} <pg-face i="${cur.by}"></pg-face>${esc(pname(cur.by))}</div><span class="page-no">page ${shownCount} of ${rev.items.length}</span></div>
-            ${cur.kind === "text"
-              ? `<div class="chain-quote">"${esc(cur.data)}"</div>`
-              : `<div class="canvas-frame readonly" style="margin-bottom:0"><canvas id="leafCanvas" aria-label="Drawing by ${esc(pname(cur.by))}"></canvas></div>`}
-          </div>
-        </div>
-        ${visibleItems.length > 1 ? `<div class="thumbs" aria-label="Earlier pages">${visibleItems.map((it, i) => `<div class="thumb${i === visibleItems.length - 1 ? " now" : ""}">${it.kind === "text" ? `<div class="t">${esc(it.data)}</div>` : `<canvas data-thumb="${i}" aria-hidden="true"></canvas>`}</div>`).join("")}</div>` : ""}
-        ${canNext ? `<p class="tap-hint">Tap or swipe the page to turn it</p><button class="full" id="btnRevNext">Turn the Page →</button>`
-          : `<button class="full" id="btnRevNext" disabled>Waiting for ${esc(pname(0))}…</button>`}
-      </div>`;
-      const lc = document.getElementById("leafCanvas");
-      if (lc) { if (freshLeaf) replay(lc, cur.data, null); else drawStrokesToCanvas(lc, cur.data); }
-      visibleItems.forEach((it, i) => { if (it.kind === "drawing") drawStrokesToCanvas($app.querySelector(`canvas[data-thumb="${i}"]`), it.data); });
-      if (freshLeaf) { sfx.page(); KIT.buzz(8); }
-      if (crownNow) KIT.buzz([20, 30, 40]);
-      document.getElementById("btnCrown").onclick = () => doAct(activePlayer, { type: "crown", chain: rev.chainOwner });
-      if (canNext) {
-        const go = () => doAct(activePlayer, { type: "revealNext" });
-        document.getElementById("btnRevNext").onclick = go;
-        const leaf = document.getElementById("leaf");
-        let sx = null;
-        leaf.addEventListener("pointerdown", e => { sx = e.clientX; });
-        leaf.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) < 8 || dx < -40) go(); });
-        leaf.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-      }
+  /* One page at a time, on every phone together. The owner of the book turns it. */
+  function renderReveal(v) {
+    stopTimer();
+    $pill.textContent = "Storybook";
+    const rev = v.reveal, shown = Math.min(rev.items.length, (rev.index || 0) + 1), pages = rev.items.slice(0, shown), cur = pages[shown - 1], total = rev.totalItems || rev.items.length, books = rev.totalChains || names.length;
+    const owner = rev.chainOwner, room = inGameRoom(), watching = room && v.me == null, turner = !room || v.me === owner, crowned = v.myCrown === owner;
+    const lk = owner + ":" + shown, fresh = lk !== leafKey, turnNow = fresh && !KIT.reduced(); leafKey = lk;
+    const ck = owner + ":" + v.myCrown, crownNow = crowned && ck !== crownKey && !KIT.reduced(); crownKey = ck;
+    if (!cur) return;
+    if (!fresh && $app.querySelector(".tale")) {                             // somebody gave a crown: do not disturb the page that is being drawn
+      const b = document.getElementById("btnCrown"), leaf = document.getElementById("leaf"), old = leaf.querySelector(".crown-mark");
+      if (b) { b.classList.toggle("crowned", crowned); b.setAttribute("aria-pressed", String(crowned)); b.textContent = crowned ? "👑 Crowned" : "👑 Crown it"; }
+      if (old && !crowned) old.remove(); if (!old && crowned) { leaf.insertAdjacentHTML("afterbegin", CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`)); if (crownNow) KIT.buzz([20, 30, 40]); }
       return;
     }
-
+    const lastPage = shown === total, lastBook = owner === books - 1, label = !lastPage ? "Turn the page →" : lastBook ? "Close the last book" : `Next: ${esc(pname(owner + 1))}'s book →`;
     $app.innerHTML = `
-      <div class="sketch-card book">
+      <div class="sketch-card book tale">
         <div class="coil" aria-hidden="true"></div>
         <div class="book-header">
-          <div>
-            <div class="small soft">${isOver ? "Final Storybook" : "Chain Storybook"}</div>
-            <h2><pg-face i="${rev.chainOwner}"></pg-face>${esc(pname(rev.chainOwner))}'s Chain</h2>
-          </div>
-          <button type="button" class="crown-btn ${isCrowned ? "crowned" : ""}" id="btnCrown">
-            ${isCrowned ? "👑 Crowned!" : "👑 Crown Favorite"}
-          </button>
+          <h2><pg-face i="${owner}"></pg-face>${esc(pname(owner))}'s book <span class="soft" style="font:400 16px 'Patrick Hand',cursive">${owner + 1} of ${books}</span></h2>
+          <span class="dots" role="img" aria-label="Page ${shown} of ${total}">${Array.from({ length: total }, (_, i) => `<i${i < shown ? ' class="on"' : ""}></i>`).join("")}</span>
         </div>
+        <div class="leaf-wrap">
+          <div class="chain-page leaf${turnNow ? " turn" : ""}" id="leaf" ${turner ? 'role="button" tabindex="0" aria-label="Turn the page"' : 'style="cursor:default"'}>
+            ${crowned ? CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`) : ""}
+            <div class="author-tag">${byLine(cur)}</div>
+            ${pageHtml(cur, 'id="leafCanvas"')}
+            ${cur.missed && cur.data.length ? `<p class="missed">Out of time: ${cur.kind === "drawing" ? "the drawing went on unchanged" : "the book wrote this one itself"}</p>` : ""}
+          </div>
+        </div>
+        ${shown > 1 ? `<div class="thumbs" aria-label="Earlier pages">${pages.slice(0, -1).map((it, i) => `<div class="thumb">${it.kind === "text" ? `<div class="t">${esc(it.data)}</div>` : `<canvas data-thumb="${i}" aria-hidden="true"></canvas>`}</div>`).join("")}</div>` : ""}
+        ${room && !turner && !watching ? `<p class="tap-hint" style="margin:0">${esc(pname(owner))} turns the pages</p>` : ""}
+      </div>
+      ${watching ? "" : `<div class="pg-act">
+        <button type="button" class="crown-btn${turner ? " pg-side" : ""}${crowned ? " crowned" : ""}" id="btnCrown" aria-pressed="${crowned}">${crowned ? "👑 Crowned" : "👑 Crown it"}</button>
+        ${turner ? `<button data-main id="btnRevNext">${label}</button>` : ""}</div>`}`;
+    const lc = document.getElementById("leafCanvas");
+    if (lc) {
+      const f = lc.parentElement, rest = $app.querySelector(".tale").getBoundingClientRect().bottom + scrollY - f.offsetHeight, row = $app.querySelector(".pg-act");      // as large as the screen allows
+      f.style.width = Math.round(Math.max(170, Math.min(f.parentElement.clientWidth - 20, (innerHeight - rest - (row ? row.offsetHeight : 20)) * .8))) + "px";
+      if (fresh) replay(lc, cur.data, null); else drawStrokesToCanvas(lc, cur.data);
+    }
+    pages.slice(0, -1).forEach((it, i) => { if (it.kind === "drawing") drawStrokesToCanvas($app.querySelector(`canvas[data-thumb="${i}"]`), it.data); });
+    const th = $app.querySelector(".thumbs"); if (th) th.scrollLeft = th.scrollWidth;
+    if (fresh) { sfx.page(); KIT.buzz(8); }
+    const cb = document.getElementById("btnCrown"); if (cb) cb.onclick = () => doAct(activePlayer, { type: "crown", chain: owner });
+    if (!turner) return;
+    const go = () => { const b = document.getElementById("btnRevNext"); if (b && b.disabled) return; doAct(owner, { type: "revealNext" }); }, leaf = document.getElementById("leaf");
+    document.getElementById("btnRevNext").onclick = go;
+    let sx = null;
+    leaf.addEventListener("pointerdown", e => { sx = e.clientX; });
+    leaf.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) < 8 || dx < -40) go(); });
+    leaf.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  }
 
-        ${visibleItems.map((item, idx) => `
-          <div class="chain-page" style="position:relative">
-            ${idx === 0 && isCrowned ? CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`) : ""}
-            <div class="author-tag">${item.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} <pg-face i="${item.by}"></pg-face>${esc(pname(item.by))}</div>
-            ${item.kind === "text"
-              ? `<div class="chain-quote">"${esc(item.data)}"</div>`
-              : `<div class="canvas-frame readonly" style="margin-bottom:0"><canvas data-rev-idx="${idx}" aria-label="Drawing by ${esc(pname(item.by))}"></canvas></div>`}
-          </div>`).join("")}
+  /* After the show: the podium for everybody, then all the books on a shelf. */
+  const SPINES = ["#B23E33", "#2455B8", "#2C7A4B", "#7A4094", "#A8641A", "#3C2A1E"];
+  function renderOver(v) {
+    stopTimer();
+    $pill.textContent = "The end";
+    const chains = v.chains || [v.reveal.items], best = Math.max(0, ...(v.crowns || []));
+    if (!$app.querySelector("#end")) $app.innerHTML = `<div class="sketch-card" style="padding-top:22px"><div id="end"></div></div><div class="sketch-card"><h2>All the books</h2><div class="shelf" id="shelf"></div><div class="open-book" id="openBook"></div><button class="full secondary" id="btnKeep" style="margin-top:12px">Save this book as a picture</button></div>`;
+    PGFinish.show(document.getElementById("end"), { game, title: "The last page", ranking: [names.map((_, i) => i)], together: { won: true, line: `${chains.length} books, ${chains.reduce((n, c) => n + c.length, 0)} pages` },
+      again: () => { clearSave(); startLocal(); }, setup: () => { clearSave(); game = null; gateFor = null; strokes = []; render(); } });
+    const shelf = document.getElementById("shelf");
+    if (!shelf.children.length) {
+      shelf.innerHTML = chains.map((c, i) => `<button type="button" class="spine" style="--c:${SPINES[i % SPINES.length]}" data-book="${i}"><pg-face i="${i}"></pg-face><span>${esc(pname(i))}</span>${best && v.crowns[i] ? `<small>${"👑".repeat(Math.min(3, v.crowns[i]))}${v.crowns[i] > 3 ? " " + v.crowns[i] : ""}</small>` : ""}</button>`).join("");
+      openBook = best ? v.crowns.indexOf(best) : 0;
+      const open = () => {
+        shelf.querySelectorAll(".spine").forEach((b, i) => b.setAttribute("aria-pressed", String(i === openBook)));
+        const box = document.getElementById("openBook"), c = chains[openBook];
+        box.innerHTML = c.map((it, i) => `<div class="chain-page"><div class="author-tag"><pg-face i="${it.by}"></pg-face>${esc(pname(it.by))}</div>${pageHtml(it, `data-page="${i}"`)}</div>`).join("");
+        c.forEach((it, i) => { if (it.kind === "drawing" && it.data.length) drawStrokesToCanvas(box.querySelector(`[data-page="${i}"]`), it.data); });
+      };
+      shelf.onclick = e => { const b = e.target.closest("[data-book]"); if (!b) return; openBook = +b.dataset.book; sfx.page(); open(); };
+      const keep = document.getElementById("btnKeep"); keep.onclick = async () => { keep.disabled = true; try { await saveBook(chains[openBook], openBook); } catch (e) { showErr("The picture could not be made."); } keep.disabled = false; };
+      open();
+    }
+  }
 
-        ${!isOver
-          ? `<button class="full" id="btnRevNext">Flip Next Page →</button>`
-          : `<div class="center" style="margin:12px 0">
-               <p class="marker" style="font-size:22px;color:var(--red)">That's a Wrap!</p>
-               <p class="small soft">${crownedChain != null ? `👑 ${esc(pname(crownedChain))}'s chain won the crowd crown!` : "Pick a favorite chain or start a fresh sketchbook!"}</p>
-             </div>
-             ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Play Again</button>`}`}
-      </div>`;
-
-    visibleItems.forEach((item, idx) => {
-      if (item.kind === "drawing") {
-        const c = $app.querySelector(`canvas[data-rev-idx="${idx}"]`);
-        drawStrokesToCanvas(c, Array.isArray(item.data) ? item.data : []);
+  /* one book on one picture, 1080 x 1350: the pages in reading order, as large as they fit */
+  function bookPicture(chain, owner) {
+    const W = 1080, H = 1350, M = 48, G = 20, top = 178, cap = 44, c = document.createElement("canvas"), x = c.getContext("2d"), n = chain.length; c.width = W; c.height = H;
+    const mark = size => `400 ${size}px "Permanent Marker", "Marker Felt", cursive`, hand = size => `400 ${size}px "Patrick Hand", "Comic Sans MS", cursive`;
+    x.fillStyle = "#C8A27A"; x.fillRect(0, 0, W, H); const rnd = KIT.seeded(3); x.fillStyle = "rgba(60,42,30,.09)"; for (let i = 0; i < 1600; i++) x.fillRect(rnd() * W, rnd() * H, 2, 2);
+    const fit = (t, size, font, w) => { do x.font = font(size); while (x.measureText(t).width > w && (size -= 2) > 14); return t; };
+    x.textAlign = "center"; x.fillStyle = "#3C2A1E"; x.fillText(fit(pname(owner) + "'s book", 76, mark, W - 2 * M), W / 2, 104); x.font = hand(34); x.fillText("Telephone Doodle", W / 2, 150);
+    let best = null; for (let cols = 1; cols <= 5; cols++) { const rows = Math.ceil(n / cols), w = Math.min((W - 2 * M - G * (cols - 1)) / cols, ((H - top - M - G * (rows - 1)) / rows - cap) * .8); if (!best || w > best.w) best = { cols, rows, w }; }
+    const { cols, rows, w } = best, h = w / .8, y0 = top + (H - top - M - rows * (h + cap) - (rows - 1) * G) / 2;
+    chain.forEach((it, k) => {
+      const row = Math.floor(k / cols), inRow = Math.min(cols, n - row * cols), l = (W - inRow * w - (inRow - 1) * G) / 2 + (k % cols) * (w + G), t = y0 + row * (h + cap + G);
+      if (it.kind === "drawing") { const pg = document.createElement("canvas"); pg.width = Math.round(w); pg.height = Math.round(h); paintPage(pg.getContext("2d"), pg.width, pg.height, it.data); x.drawImage(pg, l, t, w, h); }
+      else {
+        x.fillStyle = "#FFF5D6"; x.fillRect(l, t, w, h); x.fillStyle = "#3C2A1E"; let size = Math.round(w * .13), out = [];
+        for (; ; size -= 2) { x.font = mark(size); out = []; let line = ""; for (const word of it.data.split(/\s+/)) { const next = line ? line + " " + word : word; if (line && x.measureText(next).width > w - 28) { out.push(line); line = word; } else line = next; } out.push(line); if (size <= 12 || (out.length * size * 1.25 < h - 24 && out.every(q => x.measureText(q).width <= w - 20))) break; }
+        out.forEach((q, i) => x.fillText(q, l + w / 2, t + h / 2 + (i - (out.length - 1) / 2) * size * 1.25 + size * .35));
       }
+      x.strokeStyle = "#3C2A1E"; x.lineWidth = 4; x.strokeRect(l, t, w, h);
+      const who = PGCrew.at(it.by), nm = pname(it.by); fit(nm, 28, hand, w - 50); const tw = x.measureText(nm).width; if (who) PGCrew.draw(x, who, l + w / 2 - tw / 2 - 8, t + h + 24, 15, {}); x.fillStyle = "#3C2A1E"; x.fillText(nm, l + w / 2 + 14, t + h + 34);
     });
-    if (isOver && freshLeaf) {
-      sfx.chime(); KIT.buzz([30, 40, 60]);
-      setTimeout(() => { const h = $app.querySelector(".marker"); if (h) { const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top, CRAYONS.map(c => c.hex), { count: 70 }); } }, 200);
-    }
-
-    document.getElementById("btnCrown").onclick = () => doAct(activePlayer, { type: "crown", chain: rev.chainOwner });
-    const nextBtn = document.getElementById("btnRevNext");
-    if (nextBtn) {
-      if (inGameRoom() && v.me !== 0) {
-        nextBtn.disabled = true;
-        nextBtn.textContent = "Waiting for " + pname(0) + "…";
-      } else {
-        nextBtn.onclick = () => doAct(activePlayer, { type: "revealNext" });
-      }
-    }
-    const againBtn = document.getElementById("btnPlayAgain");
-    if (againBtn) againBtn.onclick = () => {
-      crownedChain = null;
-      if (game) {
-        clearSave();
-        game = null;
-        activePlayer = 0;
-        gateFor = null;
-        strokes = [];
-        render();
-      } else {
-        fixtureMode = false;
-        fixtureData = null;
-        render();
-      }
-    };
+    return c;
+  }
+  async function saveBook(chain, owner) {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const blob = await new Promise(ok => bookPicture(chain, owner).toBlob(ok, "image/png")); if (!blob) throw new Error("no picture");
+    const name = "telephone-doodle-" + (pname(owner).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-") || "book") + ".png";
+    try { const f = new File([blob], name, { type: "image/png" }); if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
   function renderView(v) {
     if (v._previewWaiting) { renderWaiting(v); return; }
-    if (inGameRoom() && typeof v.me === "number") activePlayer = v.me;
+    if (inGameRoom()) activePlayer = v.me;
 
     if (!inGameRoom() && (v.phase === "write" || v.phase === "round") && gateFor != null) {
-      const label = v.task === "draw" ? "Draw a Phrase" : v.task === "describe" ? "Describe a Drawing" : "Write a Starter Phrase";
+      const label = v.task === "copy" ? "Look for 5 Seconds, then Draw" : v.task === "draw" ? "Draw a Phrase" : v.task === "describe" ? "Describe a Drawing" : "Write a Starter Phrase";
       renderGate(gateFor, label);
       return;
     }
 
+    if (inGameRoom() && v.me == null && (v.phase === "write" || v.phase === "round")) { renderWaiting(v); return; }
     if (v.phase === "write") {
       if (inGameRoom() && v.submitted && v.submitted[activePlayer]) { renderWaiting(v); return; }
       renderWrite(v);
@@ -1535,18 +1663,24 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     }
     if (v.phase === "round") {
       if (v.submitted && v.submitted[activePlayer] && !fixtureMode) { renderWaiting(v); return; }
-      if (v.task === "draw") renderDraw(v);
+      if (v.task === "draw" || v.task === "copy") renderDraw(v);
       else renderDescribe(v);
       return;
     }
-    if (v.phase === "reveal") { renderReveal(v, false); return; }
-    if (v.phase === "over") { renderReveal(v, true); return; }
+    if (v.phase === "reveal") { renderReveal(v); return; }
+    if (v.phase === "over") { renderOver(v); return; }
     renderSetup();
   }
 
   function render() {
     renderFixtureBar();
-    const v = getActiveView(); PGMusic.at(v, { secret: ["write"], reveal: ["reveal"], tense: false });
+    const v = getActiveView(); PGMusic.at(v, { secret: ["write", "round"], reveal: ["reveal"], tense: false });
+    /* Somebody else handing in a page must not wipe a half-written phrase or break off a line: while this phone is at work, its page is left alone. */
+    const atWork = v && !v._previewWaiting && gateFor == null && (v.phase === "write" || v.phase === "round") && v.me != null && !(v.submitted || [])[v.me], step = atWork ? [v.phase, v.round, v.me, !!v.iLooked, fixtureKey].join(":") : "";
+    if (step && step === stepKey && $app.querySelector(".pg-act, .look-ring")) return;
+    if (step.split(":").slice(0, 3).join() !== stepKey.split(":").slice(0, 3).join()) strokes = [];
+    stepKey = step; refit = null; document.body.classList.toggle("pad-open", !!v && (!!step && v.task !== "write" || v.phase === "reveal"));
+    if (!v || v.phase !== "over") PGFinish.hide();
     if (!v) renderSetup();
     else renderView(v);
     const key = !v ? "setup" : v.phase + ":" + (v.round || 0) + ":" + gateFor + ":" + activePlayer;
@@ -1597,7 +1731,6 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     fixtureData = null;
     gateFor = null;
     strokes = [];
-    crownedChain = null;
     render();
   };
 
@@ -1607,6 +1740,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       names = g.names.slice();
       activePlayer = g.me;
       g.onError = showErr;
+      document.getElementById("btnRestart").hidden = true;
       g.subscribe(ev => { handleEvents(ev); render(); });
       render();
     });

@@ -10,3 +10,10 @@
 ## Done (Claude)
 
 - `deadline()` closes each step on the server's clock (draw or write time + `view().clockGraceMs`); anyone who has not submitted gets a placeholder. The page counts down from `game.clockLeft()`, so another player's submit no longer restarts it.
+
+## Round ten (Claude)
+
+- **Modes** (`options.mode`): `normal`; `secret` (the page hides your own lines while you draw, the engine only names the mode); `copycat` (write, then draw, then everybody looks at the drawing before theirs for five seconds and draws it from memory; the last page describes). `{ type: "looked" }` takes the drawing out of the view, so a reload does not show it again.
+- **Whoever owns a book turns its pages** in a room (`turn` in the reveal is the owner); every phone shows the same page. `autoNext` is left out on purpose: people laugh and talk here.
+- **Strokes are packed** (`{ color, width, p }`, four letters a point, `pack()` in the engine), because the room server refuses more than 16 KB in one message. The page drops points that nobody can see before it sends.
+- The bookshelf at the end saves each book as a 1080 × 1350 picture.
