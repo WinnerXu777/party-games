@@ -838,7 +838,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       $app.innerHTML = `
         <div class="card center pass-full">
           <div class="small swiss muted">Pass the Phone To</div>
-          <h2 style="font-size:32px;margin:4px 0 12px">${esc(pname(active))}</h2>
+          <h2 style="font-size:32px;margin:4px 0 12px"><pg-face i="${active}"></pg-face>${esc(pname(active))}</h2>
           <div class="target-box">
             <div style="text-align:left">
               <div class="small swiss muted">Round ${v.round} Target</div>
@@ -850,7 +850,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="roster">
             ${Array.from({ length: pCount }, (_, i) => `
               <span class="r-chip ${i === active ? "active" : (v.done && v.done[i]) ? "done" : ""}">
-                ${(v.done && v.done[i]) ? "✓ " : ""}${esc(pname(i))} (${v.scores[i]})
+                ${(v.done && v.done[i]) ? "✓ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(i))} (${v.scores[i]})
               </span>`).join("")}
           </div>
           ${mine ? `<button class="full" id="btnReady">${room ? "Take the Clock" : "I'm " + esc(pname(active)) + " — Take the Clock"}</button>` : `<p class="small muted">Waiting for ${esc(pname(active))} to take the clock…</p>`}
@@ -862,7 +862,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (v.phase === "turn" && !mine) {
       const active = v.turn || 0;
-      $app.innerHTML = `<div class="card center"><span class="pill">Round ${v.round}</span><h2 style="font-size:26px;margin:10px 0 4px">${esc(pname(active))} is counting…</h2><p class="small muted" style="margin:0">Target <strong style="color:var(--ink)">${fmtSec(v.targetMs)}</strong>. Times are shown when everyone has gone.</p></div>`;
+      $app.innerHTML = `<div class="card center"><span class="pill">Round ${v.round}</span><h2 style="font-size:26px;margin:10px 0 4px"><pg-face i="${active}"></pg-face>${esc(pname(active))} is counting…</h2><p class="small muted" style="margin:0">Target <strong style="color:var(--ink)">${fmtSec(v.targetMs)}</strong>. Times are shown when everyone has gone.</p></div>`;
       return;
     }
 
@@ -878,7 +878,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="card center">
           <div class="target-box">
             <div style="text-align:left">
-              <div class="small swiss muted">${esc(pname(active))}'s Attempt</div>
+              <div class="small swiss muted"><pg-face i="${active}"></pg-face>${esc(pname(active))}'s Attempt</div>
               <div class="small muted">Fades at ${fmtSec(fadeMs)}</div>
             </div>
             <div class="target-num">${fmtSec(targetMs)}</div>
@@ -1030,7 +1030,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             return `
             <div class="attempt-row res ${winSet.has(a.player) ? "winner" : ""} ${fresh ? "slide-in" : ""}" style="${delay(idx)}">
               <div class="res-top">
-                <strong>#${idx + 1} ${esc(pname(a.player))}${bull ? ' <span class="delta-pill bull">BULLSEYE</span>' : ""}</strong>
+                <strong>#${idx + 1} <pg-face i="${a.player}"></pg-face>${esc(pname(a.player))}${bull ? ' <span class="delta-pill bull">BULLSEYE</span>' : ""}</strong>
                 <span class="res-delta ${bull ? "bull" : cls}">${fmtSigned(d)}</span>
               </div>
               <div class="small muted">Stopped at ${fmtSec(a.elapsedMs)}</div>
@@ -1044,7 +1044,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2>Standings (First to ${v.targetScore || 5})</h2>
           ${ranked.map((r, idx) => `
             <div class="attempt-row ${idx === 0 && r.s > 0 ? "winner" : ""}">
-              <strong>#${idx + 1} ${esc(pname(r.i))}</strong>
+              <strong>#${idx + 1} <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</strong>
               <span class="time-mono">${r.s} pts</span>
             </div>`).join("")}
         </div>

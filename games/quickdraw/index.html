@@ -850,7 +850,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           zone: i => ({ disabled: true, state: i === res.player ? (isFalse ? "early" : "won" + (fresh ? " pop" : "")) : "quiet", ms: res.reactionMs, hint: "" }),
           core: `<div class="laser-core ${isFalse ? "" : "green"}" id="laserCore" style="${isFalse ? "" : "transform:none"}">
               <div class="core-title">${isFalse ? "FLINCH!" : "HIT!"}</div>
-              <div class="core-sub">${esc(pname(res.player))}</div>
+              <div class="core-sub"><pg-face i="${res.player}"></pg-face>${esc(pname(res.player))}</div>
             </div>`
         })}
         <div class="card center" style="border-color:${isFalse ? "var(--acc)" : "var(--green)"};${isOver ? "" : "margin-top:14px"}">
@@ -866,7 +866,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </h2>
           <p class="small muted" style="margin:0">
             ${isOver ? "" : !isFalse && res.reactionMs != null ? `Reaction time: <strong style="color:var(--ink)">${res.reactionMs} ms</strong>` : "Tapped before the true green laser fired."}
-            ${isOver && v.fastestDraw ? `Fastest draw: <strong style="color:var(--green)">${esc(pname(v.fastestDraw.player))} (${v.fastestDraw.reactionMs} ms)</strong>` : ""}
+            ${isOver && v.fastestDraw ? `Fastest draw: <strong style="color:var(--green)"><pg-face i="${v.fastestDraw.player}"></pg-face>${esc(pname(v.fastestDraw.player))} (${v.fastestDraw.reactionMs} ms)</strong>` : ""}
           </p>
         </div>
 
@@ -876,7 +876,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div class="score-row ${idx === 0 && r.s > 0 ? "win" : ""}">
               <span style="display:flex;align-items:center;gap:8px">
                 <span class="badge-num" style="color:${ZONE_COLORS[r.i % 4]}">#${idx + 1}</span>
-                <strong>${esc(pname(r.i))}</strong>
+                <strong><pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</strong>
               </span>
               <span class="neon-font" style="font-size:20px;color:${ZONE_COLORS[r.i % 4]}">${r.s}</span>
             </div>`).join("")}

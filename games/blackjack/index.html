@@ -1140,7 +1140,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return `<div class="spot ${isOut ? "out" : ""} ${turn || opts.draftSeat === i ? "turn" : ""}" style="width:${spotW}px;margin-top:${off}px">
           <div class="hands">${handsHtml}</div>
           <div class="circle" data-circle="${i}">${circle}</div>
-          <div class="who"><b>${esc(pname(v, i))}${v.me === i && inGameRoom() ? " (you)" : ""}</b><span data-stack="${i}">${v.chips[i]}</span><span> chips</span></div>
+          <div class="who"><b><pg-face i="${i}"></pg-face>${esc(pname(v, i))}${v.me === i && inGameRoom() ? " (you)" : ""}</b><span data-stack="${i}">${v.chips[i]}</span><span> chips</span></div>
         </div>`;
     }).join("");
     return `<div class="bj-table">
@@ -1164,7 +1164,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const prevBet = lastBetBySeat[seat];
       betControls = `
         <div class="panel">
-          <div class="zone-label center">${esc(pname(v, seat))}'s Wager · Stack: ${v.chips[seat]} chips</div>
+          <div class="zone-label center"><pg-face i="${seat}"></pg-face>${esc(pname(v, seat))}'s Wager · Stack: ${v.chips[seat]} chips</div>
           <div class="bet-readout" id="betVal">${betDraft} chips</div>
           <div class="center muted small">Min ${lo} · Max ${hi} · Steps of ${lo}</div>
           <div class="chip-rack">
@@ -1226,7 +1226,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const h = (v.hands[actingSeat] || []).find(x => x.state === "active");
       const many = (v.hands[actingSeat] || []).length > 1;
       bar = `<div class="playbar"><div class="playbar-in">
-        <div class="who-act"><b>${esc(pname(v, v.turn))}</b>${many ? " · hand " + ((v.hands[actingSeat] || []).indexOf(h) + 1) : ""}${h ? " · " + (h.soft && h.total < 21 ? (h.total - 10) + " / " + h.total : h.total) : ""}</div>
+        <div class="who-act"><b><pg-face i="${v.turn}"></pg-face>${esc(pname(v, v.turn))}</b>${many ? " · hand " + ((v.hands[actingSeat] || []).indexOf(h) + 1) : ""}${h ? " · " + (h.soft && h.total < 21 ? (h.total - 10) + " / " + h.total : h.total) : ""}</div>
         <div class="acts">
           <button id="btnHit" ${acts.includes("hit") ? "" : "disabled"}>Hit</button>
           <button id="btnStand" class="burg" ${acts.includes("stand") ? "" : "disabled"}>Stand</button>
@@ -1266,7 +1266,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="panel center">
         ${canContinue
           ? `<button class="full" id="btnNext">${nextLabel}</button>`
-          : `<p class="muted" style="margin:4px 0">Waiting for <strong>${esc(pname(v, leadSeat))}</strong> to start the next round…</p>`}
+          : `<p class="muted" style="margin:4px 0">Waiting for <strong><pg-face i="${leadSeat}"></pg-face>${esc(pname(v, leadSeat))}</strong> to start the next round…</p>`}
       </div>`;
 
     const nx = document.getElementById("btnNext");

@@ -805,7 +805,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="stack" data-stack="${i}">${discs || (won ? `<span class="disc up" style="--k:0">${coin("rose")}</span>` : `<span class="empty-ring"></span>`)}${st.unflipped > 1 ? `<span class="count">${st.unflipped}</span>` : ""}</div>
           ${laid ? `<div class="laid">${laid}</div>` : ""}
         </div>
-        <div class="plate">${esc(pname(i))}</div>
+        <div class="plate"><pg-face i="${i}"></pg-face>${esc(pname(i))}</div>
         <div class="meta"><span class="pts">${pts}</span><span class="pips">${pips}</span></div>
         <div class="tag">${tag}</div>`;
       if (canFlip) return `<button class="${cls}" data-mat="${i}" data-flip="${i}" aria-label="Flip the top coaster. ${esc(label)}">${inner}</button>`;
@@ -913,7 +913,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     const standing = () => `<div class="standing">
         <div class="plaque"><span class="pl-label">Bid</span><span class="pl-num" id="standNum">${v.highestBid}</span></div>
-        <p>Standing bid<br>by <b>${esc(pname(v.highestBidder))}</b></p></div>`;
+        <p>Standing bid<br>by <b><pg-face i="${v.highestBidder}"></pg-face>${esc(pname(v.highestBidder))}</b></p></div>`;
 
     if (v.phase === "bid" && room && v.turn !== mine) {
       $app.innerHTML = `
@@ -933,7 +933,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       $app.innerHTML = `
         <div class="card center">
           ${standing()}
-          <p class="eyebrow">${esc(pname(v.turn))}'s call</p>
+          <p class="eyebrow"><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}'s call</p>
           <h2>Raise or pass</h2>
           <p class="small muted" style="margin:4px 0 0">Pass, and ${esc(pname(v.highestBidder))} may have to flip ${v.highestBid} rose${v.highestBid === 1 ? "" : "s"}.</p>
           ${minBid <= maxBid ? `${plaqueHtml(maxBid, "Raise to")}
@@ -1008,9 +1008,9 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <foreignObject x="37" y="16" width="76" height="76"><div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:76px">${coin("rose")}</div></foreignObject>
           </svg>
           <p class="eyebrow" style="margin-top:6px">The parlor bows to</p>
-          <h2 class="over-title">${esc(pname(w))}</h2>
+          <h2 class="over-title"><pg-face i="${w}"></pg-face>${esc(pname(w))}</h2>
           <ol class="standings">${order.map(i => `<li>
-            <span class="nm">${esc(pname(i))}</span>
+            <span class="nm"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
             ${v.eliminated && v.eliminated[i] ? `<span class="out">wilted</span>` : ""}
             <span class="pts">${Array.from({ length: target }, (_, k) => `<i class="${v.points[i] > k ? "on" : ""}"></i>`).join("")}</span>
             <span class="pips">${Array.from({ length: 4 }, (_, k) => `<i class="${k < (v.coastersLeft[i] || 0) ? "" : "gone"}"></i>`).join("")}</span></li>`).join("")}</ol>

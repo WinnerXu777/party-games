@@ -617,7 +617,7 @@
       const isT = i === v.thief;
       const chip = document.createElement("div");
       chip.className = "score-chip" + (i === v.activeSeat ? " active" : "") + (isT ? " thief-chip" : "");
-      chip.innerHTML = `<span>${isT ? "🗝 " : "🏮 "}${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.innerHTML = `<span>${isT ? "🗝 " : "🏮 "}<pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       strip.appendChild(chip);
     }
   }
@@ -661,7 +661,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts"><span class="num">${v.scores[seat]}</span> pts</span>`;
         card.appendChild(row);
       });
@@ -752,14 +752,14 @@
     if (canAct) {
       if (isMyThief) {
         barClass += " thief";
-        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Thief):</strong> Slip to a glowing post. Keep your screen hidden!`;
+        barText = `<strong><pg-face i="${seatToAct}"></pg-face>${escapeHtml(v.names[seatToAct])} (Thief):</strong> Slip to a glowing post. Keep your screen hidden!`;
       } else {
         if (myNoise) barClass += " noise";
-        barText = `<strong>${escapeHtml(v.names[seatToAct])} (Hunter):</strong> ${myNoise ? "Your lantern hums: the Thief is within 2 steps! " : ""}Tap a glowing post to move, or your own post to hold.`;
+        barText = `<strong><pg-face i="${seatToAct}"></pg-face>${escapeHtml(v.names[seatToAct])} (Hunter):</strong> ${myNoise ? "Your lantern hums: the Thief is within 2 steps! " : ""}Tap a glowing post to move, or your own post to hold.`;
       }
     } else {
       const activeIsThief = v.activeSeat === v.thief;
-      barText = `Waiting for <strong>${escapeHtml(v.names[v.activeSeat])}</strong> (${activeIsThief ? "Thief" : "Hunter"})…`;
+      barText = `Waiting for <strong><pg-face i="${v.activeSeat}"></pg-face>${escapeHtml(v.names[v.activeSeat])}</strong> (${activeIsThief ? "Thief" : "Hunter"})…`;
     }
 
     let movesHtml = "";

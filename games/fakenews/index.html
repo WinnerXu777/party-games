@@ -690,7 +690,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       }
       $app.innerHTML = nameplate(v, "Late City") + lead(v, "Wire dispatch", "The real answer is on file. Yours does not have to be.") + `
         <div class="card">
-          <h2>${esc(pname(me))}'s Fake Headline</h2>
+          <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Fake Headline</h2>
           <p class="small muted">Sound factual and authoritative! Every rival who votes for your bluff earns you +1 point.</p>
           <label class="fld" for="fakeTxt">Your Plausible Fake Answer</label>
           <textarea id="fakeTxt" class="typed" maxlength="140" placeholder="Type a believable definition or fact..."></textarea>
@@ -799,7 +799,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <div style="margin-top:8px">
               ${ranked.map((r, idx) => `
                 <div class="score-row ${idx === 0 ? "top" : ""}">
-                  <span>${idx + 1}. ${esc(pname(r.i))}${r.d > 0 ? `<span class="delta-tag">+${r.d}</span>` : ""}</span>
+                  <span>${idx + 1}. <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}${r.d > 0 ? `<span class="delta-tag">+${r.d}</span>` : ""}</span>
                   <strong><span data-from="${r.s - r.d}" data-to="${r.s}">${r.s}</span> pts</strong>
                 </div>`).join("")}
             </div>
@@ -831,12 +831,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="card special${spin ? " spin" : ""}">
           ${nameplate(v, "Special edition")}
           <div class="extra">EXTRA! EXTRA!</div>
-          <h1 class="banner-hed">${esc(pname(win))} named chief editor</h1>
+          <h1 class="banner-hed"><pg-face i="${win}"></pg-face>${esc(pname(win))} named chief editor</h1>
           <div class="banner-dek">After ${total} stories and a newsroom full of fibs, ${esc(pname(win))} tops the masthead with ${(v.scores || [])[win] || 0} points.</div>
           <div class="kicker" style="text-align:left;margin-top:6px">Circulation figures</div>
           ${ranked.map((r, idx) => `
             <div class="leader ${idx === 0 ? "top" : ""}">
-              <span class="nm">${idx + 1}. ${esc(pname(r.i))}</span><span class="dots"></span><b data-to="${r.s}">${r.s}</b>
+              <span class="nm">${idx + 1}. <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span><span class="dots"></span><b data-to="${r.s}">${r.s}</b>
             </div>`).join("")}
           <button class="full ghost" id="btnSavePage" style="margin-top:14px">Save the front page</button>
           ${inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:14px">Start New Edition</button>`}

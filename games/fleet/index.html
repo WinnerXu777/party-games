@@ -815,7 +815,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="bp-card center pass-full" style="padding:28px 16px">
         ${compassSvg()}
         <p class="small dim" style="margin:10px 0 4px">CLASSIFIED BLUEPRINT — PASS DEVICE TO</p>
-        <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ok);margin-bottom:10px">${esc(pname(playerIdx))}</h2>
+        <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ok);margin-bottom:10px"><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</h2>
         <p class="dim" style="margin:0 0 22px">${phase === "placing" ? "Prepare to deploy your 5-ship fleet in secret." : "Your radar terminal is ready. Ensure the opposing admiral is not looking."}</p>
         <button class="full" id="btnUnlock">Confirm Identity: ${esc(pname(playerIdx))}</button>
       </div>`;
@@ -1004,7 +1004,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     });
     $app.innerHTML = `
       <div class="bp-card" style="padding:10px">
-        <h2>${esc(pname(activePlayer))} — Fleet Placement</h2>
+        <h2><pg-face i="${activePlayer}"></pg-face>${esc(pname(activePlayer))} — Fleet Placement</h2>
         <p class="place-hint">Pick a vessel, press on the chart to see it, release to drop it. Drag a ship to move it; tap it to turn it.</p>
         <div class="dock">
           ${FLEET_SPEC.map(spec => {

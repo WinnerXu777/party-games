@@ -526,7 +526,7 @@
     for (let i = 0; i < v.n; i++) {
       const row = document.createElement("div");
       row.className = "lrow" + (i === v.turn && v.phase !== "over" ? " active" : "");
-      row.innerHTML = `${flagSvg(COLORS[i % COLORS.length], "mini-flag")}<span class="nm">${escapeHtml(v.names[i])}</span><span class="dots"></span><span class="pts" data-seat="${i}">${scores[i]}</span>`;
+      row.innerHTML = `${flagSvg(COLORS[i % COLORS.length], "mini-flag")}<span class="nm"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="dots"></span><span class="pts" data-seat="${i}">${scores[i]}</span>`;
       led.appendChild(row);
     }
   }
@@ -557,7 +557,7 @@
           row.className = "rank-row" + (idx === 0 ? " first" : "");
           row.innerHTML = `<span class="rank-place">${["1st", "2nd", "3rd", "4th", "5th", "6th"][idx]}</span>
             ${flagSvg(COLORS[seat % COLORS.length], "mini-flag")}
-            <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+            <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
             <span class="rank-pts">${v.scores[seat]} points</span>`;
           card.appendChild(row);
         });

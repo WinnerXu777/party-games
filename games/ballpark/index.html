@@ -423,7 +423,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -537,7 +537,7 @@
       const g = rev.guesses[i];
       const diff = g === null ? "—" : (g === rev.answer ? "BULLSEYE!" : (g > rev.answer ? "+" : "−") + Math.abs(g - rev.answer).toLocaleString());
       return `<div class="guess-row${rev.gained[i] >= 3 ? " best" : ""} ${fresh ? "wait" : ""}">
-        <span><strong>${escapeHtml(v.names[i])}</strong></span>
+        <span><strong><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</strong></span>
         <span class="guess-val">${g === null ? "(no guess)" : g.toLocaleString()} (${diff})</span>
         <span class="guess-val" style="color:var(--gold)">+${rev.gained[i]}</span>
       </div>`;

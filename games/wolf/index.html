@@ -1006,7 +1006,7 @@
       const allowed = o.pick && isAlive && (!o.allowed || o.allowed(i));
       const cls = ["house", isAlive ? "" : "dark", o.sel === i ? "sel" : "", o.going === i ? "going" : "", o.voted && o.voted[i] ? "voted" : ""].join(" ");
       const status = o.status ? o.status(i, isAlive) : (isAlive ? "" : "Fallen");
-      const inner = `${houseSvg(i)}<span class="hn">${esc(pname(i))}</span><span class="hs">${esc(status)}</span>`;
+      const inner = `${houseSvg(i)}<span class="hn"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span><span class="hs">${esc(status)}</span>`;
       return o.pick
         ? `<button class="${cls}" data-t="${i}" ${allowed ? "" : "disabled"} aria-pressed="${o.sel === i}" aria-label="${esc(pname(i))}${status ? ", " + esc(status) : ""}">${inner}</button>`
         : `<div class="${cls}" data-h="${i}" role="img" aria-label="${esc(pname(i))}${status ? ", " + esc(status) : ""}">${inner}</div>`;
@@ -1264,7 +1264,7 @@
           <g transform="translate(58,78)">${houseSvg(playerIdx).replace('<svg viewBox="0 0 56 50" aria-hidden="true">', '').replace('</svg>', '')}</g>
         </svg>
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(title)}</div>
-        <div class="gate-name">${esc(pname(playerIdx))}</div>
+        <div class="gate-name"><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</div>
         <p class="muted" style="margin:0 0 20px;max-width:32ch">${esc(subtitle)}</p>
         <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Continue</button>
       </div>`;
@@ -1298,7 +1298,7 @@
             <h2>Waiting for the Village</h2>
             <p class="muted small">You have memorized your role. Waiting for everyone else to get ready…</p>
             <div class="roster-list">
-              ${seenArr.map((ok, i) => `<span class="chip ${ok ? "voted" : ""}">${ok ? "✓" : "○"} ${esc(pname(i))}</span>`).join("")}
+              ${seenArr.map((ok, i) => `<span class="chip ${ok ? "voted" : ""}">${ok ? "✓" : "○"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`).join("")}
             </div>
           </div>`;
         return;
@@ -1308,7 +1308,7 @@
         ? `<div class="pack-box" style="margin-top:4px;font-size:.78rem"><strong>Pack:</strong> ${v.myTeammates.map(i => esc(pname(i))).join(", ")}</div>` : "";
       $app.innerHTML = `
         <div class="center">
-          <p class="small muted" style="margin:0">Role Card for <strong style="color:var(--moon)">${esc(pname(me))}</strong></p>
+          <p class="small muted" style="margin:0">Role Card for <strong style="color:var(--moon)"><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong></p>
           ${tarotHtml(v.myRole, showFace, "", pack)}
           <div style="display:flex;flex-direction:column;gap:10px">
             ${inGameRoom() ? "" : `<button class="btn-secondary full" id="btnToggleCard" aria-pressed="${roleCardOpen}">${roleCardOpen ? "Hide Role Card" : "Tap to Reveal Role"}</button>`}
@@ -1369,7 +1369,7 @@
             <div class="vision-box">
               <div class="small muted">Seer's Vision</div>
               <strong style="font-size:1.08rem;color:var(--moon)">
-                ${esc(pname(n.seerResult.player))} is ${n.seerResult.isWolf ? "a WEREWOLF" : "INNOCENT"}
+                <pg-face i="${n.seerResult.player}"></pg-face>${esc(pname(n.seerResult.player))} is ${n.seerResult.isWolf ? "a WEREWOLF" : "INNOCENT"}
               </strong>
             </div>` : ""}
           ${housesHtml(alive, { pick: true, sel: selectedTarget, allowed: i => opts.has(i), status: (i, ok) => !ok ? "Fallen" : opts.has(i) ? (i === me ? "You" : "") : "—" })}
@@ -1458,7 +1458,7 @@
             <p class="small muted">${!alive[me] ? "You have fallen. Waiting for the surviving villagers to cast their votes…" : "Your ballot is in. Waiting for the rest of the village…"}</p>
             ${votedArr.length ? `
               <div class="roster-list">
-                ${votedArr.map((done, i) => alive[i] ? `<span class="chip ${done ? "voted" : ""}">${done ? "✓" : "○"} ${esc(pname(i))}</span>` : "").join("")}
+                ${votedArr.map((done, i) => alive[i] ? `<span class="chip ${done ? "voted" : ""}">${done ? "✓" : "○"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>` : "").join("")}
               </div>` : ""}
           </div>`;
         return;
@@ -1466,7 +1466,7 @@
       $app.innerHTML = `
         <div class="card">
           <h2>Cast Your Ballot</h2>
-          <p class="small muted">Voting as <strong style="color:var(--moon)">${esc(pname(me))}</strong>. Choose who should be exiled from the village.</p>
+          <p class="small muted">Voting as <strong style="color:var(--moon)"><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong>. Choose who should be exiled from the village.</p>
           ${housesHtml(alive, { pick: true, sel: selectedTarget, voted: votedArr, allowed: i => i !== me, status: (i, ok) => !ok ? "Fallen" : i === me ? "You" : votedArr[i] ? "✓ voted" : "" })}
           <button class="btn-primary full" id="btnCastVote" ${selectedTarget == null ? "disabled" : ""}>Seal Ballot</button>
         </div>`;
@@ -1490,7 +1490,7 @@
           <h2>Ballot Tally</h2>
           ${alive.map((_, i) => `
             <div class="tally-row" data-row="${i}">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(pname(i))}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
               <div class="tally-track"><div class="tally-fill ${i === vr.eliminated ? "elim" : ""}" data-w="${Math.round((counts[i] / maxC) * 100)}" style="width:${vrFresh ? 0 : Math.round((counts[i] / maxC) * 100)}%"></div></div>
               <strong style="text-align:right" class="tcnt">${vrFresh ? 0 : counts[i]}</strong>
             </div>`).join("")}
@@ -1498,7 +1498,7 @@
         <div class="card center" id="verdict" style="${vrFresh ? "opacity:0" : ""};transition:opacity .5s ease">
           <h2>The Village Has Spoken</h2>
           ${vr.eliminated != null ? `
-            <p style="font-size:1.15rem;color:var(--moon);margin:0"><strong>${esc(pname(vr.eliminated))}</strong> was exiled from the village.</p>
+            <p style="font-size:1.15rem;color:var(--moon);margin:0"><strong><pg-face i="${vr.eliminated}"></pg-face>${esc(pname(vr.eliminated))}</strong> was exiled from the village.</p>
             ${vr.role ? tarotHtml(vr.role, !vrFresh, "exile-card") : ""}
           ` : `
             <p style="font-size:1.05rem;color:var(--amber)">The vote ended in a tie — nobody was eliminated.</p>
@@ -1539,7 +1539,7 @@
           <h2>All Roles Revealed</h2>
           ${roles.map((r, i) => `
             <div class="reveal-row">
-              <span><strong>${esc(pname(i))}</strong> <span class="small muted">${alive[i] ? "" : "(Fallen)"}</span></span>
+              <span><strong><pg-face i="${i}"></pg-face>${esc(pname(i))}</strong> <span class="small muted">${alive[i] ? "" : "(Fallen)"}</span></span>
               <span class="role-tag ${esc(r)}">${esc(roleInfo(r).label)}</span>
             </div>`).join("")}
         </div>

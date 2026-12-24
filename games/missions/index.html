@@ -963,7 +963,7 @@
       <div class="gate-full">
         ${envelopeSvg()}
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.14em">Pass the Phone to</div>
-        <h1>${esc(pname(playerIdx))}</h1>
+        <h1><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</h1>
         <p class="muted" style="margin:0 0 20px;max-width:32ch">${esc(subtitle)}</p>
         <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Verify Clearance</button>
       </div>`;

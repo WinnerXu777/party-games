@@ -890,7 +890,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       $app.innerHTML = `
         <div class="panel center">
           <div class="small" style="font-weight:900;text-transform:uppercase;color:var(--sec)">This Round's Judge</div>
-          <h2 style="font-size:34px;margin:2px 0 8px">${esc(pname(judgeIdx))}</h2>
+          <h2 style="font-size:34px;margin:2px 0 8px"><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</h2>
           <p class="small muted" style="margin:0">Read the prompt out loud to the whole table!</p>
         </div>
         <div class="prompt-box">
@@ -900,7 +900,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         </div>
         ${isJudge
           ? `<button class="full" id="btnBeginWriting">${room ? "Start Writing Round" : "Pass Phone to Writers"}</button>`
-          : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong>${esc(pname(judgeIdx))}</strong> to start the round…</p></div>`}
+          : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</strong> to start the round…</p></div>`}
       `;
       const btn = document.getElementById("btnBeginWriting");
       if (btn) btn.onclick = () => {
@@ -930,7 +930,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
             <p class="muted">${me === judgeIdx ? "Wait while everyone writes their funniest punchline…" : "Waiting for the other writers to finish…"}</p>
           </div>` : !allIn ? `
           <div class="panel">
-            <h2>${esc(pname(me))}'s Punchline</h2>
+            <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Punchline</h2>
             <textarea id="ansInput" maxlength="${maxLen}" placeholder="Write your funniest caption here..."></textarea>
             <div class="char-row">
               <span class="small muted">Keep it snappy &amp; secret!</span>
@@ -947,8 +947,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <h2 style="font-size:20px">Submission Status</h2>
           <div class="wait-grid">
             ${scores.map((_, i) => {
-              if (i === judgeIdx) return `<span class="wait-chip judge">★ ${esc(pname(i))} (Judge)</span>`;
-              return `<span class="wait-chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+              if (i === judgeIdx) return `<span class="wait-chip judge">★ <pg-face i="${i}"></pg-face>${esc(pname(i))} (Judge)</span>`;
+              return `<span class="wait-chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
             }).join("")}
           </div>
         </div>`;
@@ -1040,7 +1040,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <div class="cover-mast"><h2>Caption Clash</h2><div class="cover-issue">ISSUE<br>#1</div></div>
           <div class="cover-art">
             <span class="champ-tag">CHAMPION!</span>
-            <div class="champ-name">${esc(pname(champ.i))}</div>
+            <div class="champ-name"><pg-face i="${champ.i}"></pg-face>${esc(pname(champ.i))}</div>
             <div class="small" style="color:#fff;font-weight:900;text-shadow:1px 1px 0 #1A1A1A">${champ.s} point${champ.s === 1 ? "" : "s"} of pure comedy</div>
             ${winAns ? `<div class="winner-quote">Last laugh: “${esc(winAns.text)}”<br><span class="small muted">by ${esc(winAuthor)}</span></div>` : ""}
           </div>
@@ -1050,7 +1050,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <h2>Final Scoreboard</h2>
           ${ranked.map((r, idx) => `
             <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
-              <span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span><strong>#${idx + 1}</strong> <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span>
               <span class="score-pts">${r.s}</span>
             </div>`).join("")}
         </div>
@@ -1067,7 +1067,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <h2>${isOver ? "Final Scoreboard" : "Scoreboard"}</h2>
           ${ranked.map((r, idx) => `
             <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
-              <span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span><strong>#${idx + 1}</strong> <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span>
               <span class="score-pts">${r.s}</span>
             </div>`).join("")}
         </div>
@@ -1076,7 +1076,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           ? (room ? "" : `<button class="full sec" id="btnNext">Play Again!</button>`)
           : (isJudge
               ? `<button class="full sec" id="btnNext">Next Round →</button>`
-              : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong>${esc(pname(judgeIdx))}</strong> to start the next round…</p></div>`)}
+              : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</strong> to start the next round…</p></div>`)}
       `;
 
       const ck = v.phase + ":" + (v.round || 0) + ":" + v.pick;

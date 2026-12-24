@@ -93,7 +93,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 #crew{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;padding:0 10px 4px}
 #crew .c{display:inline-flex;align-items:center;gap:3px;min-height:26px;padding:1px 8px 1px 5px;border-radius:999px;background:#fff;border:2px solid var(--line);font-size:12px;font-weight:700}
 #crew .c.out{opacity:.5;text-decoration:line-through}#crew .c.me{border-color:var(--ink)}
-#crew pg-face{--pgf:22px}#crew .gone{opacity:.3;filter:grayscale(1)}
+#crew pg-face{--pgf:22px;margin:0}#crew .gone{opacity:.3;filter:grayscale(1)}
 #segC button{display:flex;align-items:center;justify-content:center;gap:6px}
 @media (prefers-reduced-motion:reduce){.screen-enter,#gateArt,.berg .champ,.berg svg.ice,.list li{animation:none!important}}
 /* Landscape phones: the picture takes the left, the controls sit on the right */
@@ -434,7 +434,7 @@ function showResults(v, isRoom) {
   controls("none"); show("results"); sel.round = 0; const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "The ice has melted" : "Final standings";
   $("#resSub").textContent = v.winner != null ? v.names[v.winner] + (aliveSeat(v, v.winner) ? v.each > 1 ? " has the last team on the ice!" : " is the last blob standing!" : " was the last one to fall, and wins!") : order[0].length > 1 ? "A tie on the ice: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins.";
-  $("#resList").innerHTML = order.flat().map(s => { const own = v.blobs.filter(b => b.seat === s), up = own.filter(b => b.alive).length, sub = up ? (v.each > 1 ? up + " of " + v.each + " still on the ice" : "still on the ice") : (v.each > 1 ? "last one fell in round " : "fell in round ") + Math.max(...own.map(b => b.outRound)); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${sub}</div></span><pg-face i="${s}" mood="${place[s] === 1 ? "cheer" : "calm"}" style="--pgf:34px"></pg-face></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const own = v.blobs.filter(b => b.seat === s), up = own.filter(b => b.alive).length, sub = up ? (v.each > 1 ? up + " of " + v.each + " still on the ice" : "still on the ice") : (v.each > 1 ? "last one fell in round " : "fell in round ") + Math.max(...own.map(b => b.outRound)); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${sub}</div></span><pg-face i="${s}" mood="${place[s] === 1 ? "cheer" : "calm"}" style="--pgf:34px;margin:0"></pg-face></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const champ = order[0];
   $("#berg").innerHTML = `<div class="champ" style="display:flex;gap:2px">${champ.map(s => PGCrew.svg(PGCrew.at(s), { size: champ.length > 1 ? 88 : 124, mood: "cheer" })).join("")}</div><svg class="ice" width="220" height="70" viewBox="0 0 220 70"><ellipse cx="110" cy="58" rx="104" ry="10" fill="rgba(46,139,192,.35)"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L190 52 L120 60 L44 56Z" fill="#9AD6EA"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L170 30 L110 32 L50 30Z" fill="#F4FDFF"/><path d="M60 40 l12 6 M140 38 l-10 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;

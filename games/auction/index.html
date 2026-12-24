@@ -945,7 +945,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2>Saleroom Standings</h2>
           ${Array.from({ length: pCount }, (_, i) => `
             <div class="ledger-row">
-              <span class="p-name">${esc(pname(i))}</span>
+              <span class="p-name"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
               <span class="p-meta">
                 <span class="est-pill">${v.estate[i]} pts</span>
                 <span class="coin-pill">${purseHtml(v.coins[i], start)}</span>
@@ -984,7 +984,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="card">
           ${renderLotCard(v.lot, v.round, v.totalRounds, { compact: true })}
           <div class="purse-box">
-            <span><strong>${esc(pname(me))}</strong>'s Purse</span>
+            <span><strong><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong>'s Purse</span>
             <span class="coin-pill" style="font-size:18px">${purseHtml(purse, start)} coins</span>
           </div>
           <div class="bid-readout">
@@ -1052,7 +1052,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="envs">${order.map(i => `
             <div class="env ${fresh ? "" : "open " + roleOf(i)}" data-env="${i}">
               <div class="paper"><div class="body"></div><div class="card-in">${fresh ? 0 : v.bids[i]}</div><div class="flap"></div><div class="seal">${i + 1}</div></div>
-              <div class="who">${esc(pname(i))}</div>
+              <div class="who"><pg-face i="${i}"></pg-face>${esc(pname(i))}</div>
             </div>`).join("")}</div>
           <div class="verdict ${isCurse ? "cursedv" : ""} ${fresh ? "" : "show"}" id="verdict">
             <h2>${esc(headline)}</h2>
@@ -1067,7 +1067,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             const isCursed = out.winner === i && out.status === "cursed";
             return `<div class="ledger-row ${isWin ? "winner" : isCursed ? "elim" : ""}" data-row="${i}">
               <div>
-                <div class="p-name">${esc(pname(i))}</div>
+                <div class="p-name"><pg-face i="${i}"></pg-face>${esc(pname(i))}</div>
                 <div class="small muted">Bid ${v.bids[i]} · Paid ${out.paid ? out.paid[i] : 0}</div>
               </div>
               <div class="p-meta">
@@ -1099,7 +1099,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="outcome-banner">
           <svg class="crown" width="54" height="34" viewBox="0 0 54 34" aria-hidden="true"><path d="M4 30h46L46 8 36 18 27 4 18 18 8 8z" fill="#D4AF37" stroke="#F5E3A0" stroke-width="1.5" stroke-linejoin="round"/><circle cx="27" cy="4" r="3" fill="#F0CF65"/><circle cx="8" cy="8" r="2.4" fill="#F0CF65"/><circle cx="46" cy="8" r="2.4" fill="#F0CF65"/></svg>
           <div class="pill">Auction Concluded</div>
-          <h2>${esc(pname(v.winner))} Wins!</h2>
+          <h2><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
           <p class="small muted" style="margin:6px 0 0">
             ${(v.eliminated || []).length
               ? `Eliminated for fewest coins: ${v.eliminated.map(pname).join(", ")}.`
@@ -1112,7 +1112,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           ${ranked.map((r, idx) => `
             <div class="ledger-row ${r.i === v.winner ? "winner" : r.elim ? "elim struck" : ""}">
               <div>
-                <div class="p-name">${r.elim ? "✕ " : "#" + (idx + 1) + " "}${esc(pname(r.i))}</div>
+                <div class="p-name">${r.elim ? "✕ " : "#" + (idx + 1) + " "}<pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</div>
                 <div class="small muted">${r.elim ? "Eliminated (fewest coins)" : (r.i === v.winner ? "Grand Collector" : "Survivor")}</div>
               </div>
               <div class="p-meta">

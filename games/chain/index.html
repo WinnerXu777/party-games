@@ -507,7 +507,7 @@
       const chip = document.createElement("div");
       chip.className = "score-chip" + (done ? " done" : "");
       chip.setAttribute("aria-label", `${v.names[i]}: ${v.scores[i]} points${done ? ", done" : ""}`);
-      chip.innerHTML = `<span class="nm">${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.innerHTML = `<span class="nm"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       if (done && lastDone[i] === false) chip.classList.add("fresh");
       strip.appendChild(chip);
     }
@@ -534,7 +534,7 @@
     const top = rk[0] || [];
     const rows = rk.map((group, idx) => group.map(seat => `<div class="rank-row${idx === 0 ? " first" : ""}">
         <span class="rank-place">${roman(idx + 1)}.</span>
-        <span class="rank-name">${escapeHtml(v.names[seat])}</span>${idx === 0 ? '<span class="ribbon">Laureate</span>' : ""}
+        <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>${idx === 0 ? '<span class="ribbon">Laureate</span>' : ""}
         <span class="dots" aria-hidden="true"></span>
         <span class="rank-pts" data-to="${v.scores[seat]}">${v.scores[seat]}</span>
       </div>`).join("")).join("");
@@ -610,7 +610,7 @@
 
     area.innerHTML = spread(v, storyPage(v, v.round), `
       ${chapterHead(v.round + 1, v.totalRounds)}
-      <p class="kicker" style="margin-top:8px">${escapeHtml(v.names[seat])}, write the next line</p>
+      <p class="kicker" style="margin-top:8px"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}, write the next line</p>
       <div class="word-row" id="wordRow" aria-label="This chapter's words">${pills}</div>
       <label class="sr-only" for="txtLine">Your sentence</label>
       <textarea id="txtLine" class="story-input" maxlength="140" placeholder="…and then">${escapeHtml(draftText)}</textarea>
@@ -672,7 +672,7 @@
 
     area.innerHTML = spread(v, storyPage(v, v.round), `
       ${chapterHead(v.round + 1, v.totalRounds, "which line comes next?")}
-      <p class="kicker" style="margin-top:8px">${escapeHtml(v.names[seat])} votes · ${v.words.map(escapeHtml).join(" · ")}</p>
+      <p class="kicker" style="margin-top:8px"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])} votes · ${v.words.map(escapeHtml).join(" · ")}</p>
       <div class="rule" aria-hidden="true">❦</div>
       ${cards}`);
 
@@ -704,9 +704,9 @@
     }
     const otherRows = others.map(e => `<div class="ballot-card">
         <div class="ballot-quote">${escapeHtml(e.text)}</div>
-        <div class="ballot-foot"><span>— ${escapeHtml(v.names[e.author])}</span><span class="badge">${e.votes} vote${e.votes === 1 ? "" : "s"}</span>${e.points ? `<span class="pts-tag">+${e.points}</span>` : ""}</div>
+        <div class="ballot-foot"><span>— <pg-face i="${e.author}"></pg-face>${escapeHtml(v.names[e.author])}</span><span class="badge">${e.votes} vote${e.votes === 1 ? "" : "s"}</span>${e.points ? `<span class="pts-tag">+${e.points}</span>` : ""}</div>
       </div>`).join('<div class="orn" aria-hidden="true">·</div>');
-    const miss = rev.missing.map(s => `<div class="ballot-foot" style="margin-top:4px"><em>${escapeHtml(v.names[s])} left the page blank</em></div>`).join("");
+    const miss = rev.missing.map(s => `<div class="ballot-foot" style="margin-top:4px"><em><pg-face i="${s}"></pg-face>${escapeHtml(v.names[s])} left the page blank</em></div>`).join("");
     const last = v.round + 1 >= v.totalRounds;
 
     area.innerHTML = spread(v, storyPage(v, rev.round - 1), `

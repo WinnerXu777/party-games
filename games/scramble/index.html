@@ -368,7 +368,7 @@
     for (let i = 0; i < v.n; i++) {
       const chip = document.createElement("div");
       chip.className = "score-chip" + (v.done[i] ? " done" : "");
-      chip.innerHTML = `<span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.innerHTML = `<span><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       strip.appendChild(chip);
     }
   }
@@ -391,7 +391,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -405,7 +405,7 @@
     if (orderKey !== ok) { orderKey = ok; order = v.letters.map((_, i) => i); }
     area.innerHTML = `<div class="card">
       <div class="row" style="margin-bottom:4px;">
-        <h2 style="margin:0;">${escapeHtml(v.names[seat])}</h2>
+        <h2 style="margin:0;"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</h2>
         <span class="clockstamp" id="localClock" aria-live="off">${mode === "local" ? localSec : "45"}</span>
       </div>
       <p class="goldnote">Words with a gold <strong>${escapeHtml(String(v.gold || "").toUpperCase())}</strong> score double.</p>
@@ -494,7 +494,7 @@
         ? items.map(it => `<div class="proof ${it.unique ? "uniq" : "dup"} ${fresh ? "wait" : ""}" data-pts="${it.unique ? it.pts : 0}">${escapeHtml(it.word)}<small>${it.unique ? "+" + it.pts : "shared"}</small>${it.unique ? "" : `<span class="strike ${fresh ? "wait" : ""}"></span>`}</div>`).join("")
         : `<span class="subtitle" style="margin:0;">No words</span>`;
       return `<div class="reveal-block" data-p="${i}">
-        <div class="reveal-head"><span>${escapeHtml(v.names[i])}</span><span class="pts" data-to="${rev.gained[i]}">+${fresh ? 0 : rev.gained[i]}</span></div>
+        <div class="reveal-head"><span><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts" data-to="${rev.gained[i]}">+${fresh ? 0 : rev.gained[i]}</span></div>
         <div class="proofs" style="margin-top:0;">${chips}</div>
       </div>`;
     }).join("");

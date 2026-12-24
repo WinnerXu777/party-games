@@ -855,7 +855,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           const out = v.eliminated && v.eliminated[i];
           const hearts = v.lives ? "♥".repeat(Math.max(0, v.lives[i])) : "";
           return `<span class="p-chip ${i === active && !out ? "active" : ""} ${out ? "out" : ""}">
-            ${esc(pname(i))} ${out ? "✕" : hearts}
+            <pg-face i="${i}"></pg-face>${esc(pname(i))} ${out ? "✕" : hearts}
           </span>`;
         }).join("")}
       </div>`;
@@ -890,7 +890,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
 
         ${!mine
-          ? `<p class="small muted center">${esc(pname(active))} is ${isEcho ? "echoing the beat…" : "listening…"} You can press Play to hear it too.</p>`
+          ? `<p class="small muted center"><pg-face i="${active}"></pg-face>${esc(pname(active))} is ${isEcho ? "echoing the beat…" : "listening…"} You can press Play to hear it too.</p>`
           : !isEcho
           ? `<button class="full" id="btnStartEcho">I Heard It — Echo &amp; Extend!</button>`
           : `<p class="small muted center">${extending ? "Awesome! Tap any of the 6 pads to add a new beat for the next player." : "Tap the pads in the exact order you heard."}</p>`}
@@ -923,7 +923,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${rosterHtml}
         <div class="card center">
           <span class="pill" style="border-color:var(--danger);color:#FF9BB4">Beat Dropped!</span>
-          <h2 style="font-size:26px;color:#FF9BB4;margin:10px 0 4px">${esc(pname(m.player))} Missed</h2>
+          <h2 style="font-size:26px;color:#FF9BB4;margin:10px 0 4px"><pg-face i="${m.player}"></pg-face>${esc(pname(m.player))} Missed</h2>
           <p class="small muted" style="margin:0">${m.eliminatedNow ? "Out of lives — eliminated from the jam!" : "Lost 1 life — still in the groove!"}</p>
 
           <div class="miss-box">
@@ -950,7 +950,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       $app.innerHTML = `
         <div class="card center">
           <span class="pill">Synth Champion</span>
-          <h2 style="font-size:30px;margin:10px 0 4px">${esc(pname(v.winner))} Wins!</h2>
+          <h2 style="font-size:30px;margin:10px 0 4px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
           <p class="small muted">Longest beat chain: <strong style="color:var(--acc)">${v.longestChain || seq.length} steps</strong></p>
         </div>
 

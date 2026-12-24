@@ -794,7 +794,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div class="q-text chalk">${esc(v.question ? v.question.q : "")}</div>
         </div>
         <div class="card">
-          <h2>${esc(pname(me))}'s Secret Guess</h2>
+          <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Secret Guess</h2>
           <p class="small muted">Closest without going over wins the bonus — or make a smart ballpark anchor!</p>
           <label class="fld" for="guessInput">Your Estimate (${esc(v.question ? v.question.unit : "")})</label>
           <input type="number" id="guessInput" class="slate-input" inputmode="numeric" min="0" step="1" placeholder="Enter a whole number" style="margin-bottom:16px">
@@ -838,7 +838,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <h2>${esc(pname(me))}'s Wagers</h2>
+            <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Wagers</h2>
             <span class="pill">${remaining} token${remaining === 1 ? "" : "s"} left</span>
           </div>
           <p class="small muted" style="margin:6px 0 10px">Drag a chip onto a guess, or tap a guess to drop one. Tap a guess with chips to take them back.</p>
@@ -924,7 +924,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <text class="unit" x="190" y="90" text-anchor="middle">${esc(v.question ? v.question.unit : "")}</text>
           </svg>
         </div>
-        ${isOver ? (() => { const top = ranked[0]; return top ? `<div class="champ"><svg viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="#F5F0E1" stroke-width="3" stroke-linecap="round" filter="url(#chalkF)"><path d="M36 14h48v18a24 24 0 0 1-48 0z"/><path d="M36 20H22a12 12 0 0 0 14 16M84 20h14a12 12 0 0 1-14 16"/><path d="M60 56v14M44 84h32M48 70h24v14H48z"/></g><path d="M30 8l8 6M90 8l-8 6M60 2v8" stroke="#E5A93C" stroke-width="3" stroke-linecap="round" filter="url(#chalkF)"/></svg><div class="small muted">Pub Champion</div><div class="nm chalk">${esc(pname(top.i))}</div></div>` : ""; })() : ""}
+        ${isOver ? (() => { const top = ranked[0]; return top ? `<div class="champ"><svg viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="#F5F0E1" stroke-width="3" stroke-linecap="round" filter="url(#chalkF)"><path d="M36 14h48v18a24 24 0 0 1-48 0z"/><path d="M36 20H22a12 12 0 0 0 14 16M84 20h14a12 12 0 0 1-14 16"/><path d="M60 56v14M44 84h32M48 70h24v14H48z"/></g><path d="M30 8l8 6M90 8l-8 6M60 2v8" stroke="#E5A93C" stroke-width="3" stroke-linecap="round" filter="url(#chalkF)"/></svg><div class="small muted">Pub Champion</div><div class="nm chalk"><pg-face i="${top.i}"></pg-face>${esc(pname(top.i))}</div></div>` : ""; })() : ""}
         <div class="mat" id="revMat">
           ${(v.slots || []).map(sl => {
             const win = sl.id === v.winningSlot;
@@ -948,7 +948,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div style="margin-top:10px">
             ${ranked.map((r, idx) => `
               <div class="score-row ${idx === 0 ? "top" : ""}">
-                <span><strong>${idx + 1}. ${esc(pname(r.i))}</strong>${!isOver && r.d > 0 ? `<span class="delta">+${r.d}</span>` : ""}</span>
+                <span><strong>${idx + 1}. <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</strong>${!isOver && r.d > 0 ? `<span class="delta">+${r.d}</span>` : ""}</span>
                 <span class="stackv"><span class="chip">${chipSvg(r.i)}</span><span class="cnt" data-from="${isOver ? r.c : r.c - r.d}" data-to="${r.c}">${r.c}</span></span>
               </div>`).join("")}
           </div>
@@ -956,7 +956,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             ? (inGameRoom() ? "" : `<button class="full" id="btnPlayAgain" style="margin-top:10px">Play Another Match</button>`)
             : (canAdvance
                 ? `<button class="full" id="btnNextRound" style="margin-top:10px">Next Question</button>`
-                : `<p class="small muted center" style="margin-top:12px">Waiting for <strong>${esc(pname(0))}</strong> to continue…</p>`)}
+                : `<p class="small muted center" style="margin-top:12px">Waiting for <strong><pg-face i="${0}"></pg-face>${esc(pname(0))}</strong> to continue…</p>`)}
         </div>`;
       runReveal(v, isOver);
       const nxt = document.getElementById("btnNextRound");

@@ -20,7 +20,7 @@ const FACE = { c24: 'calculate-24', derby: 'dune-derby', manor3d: 'manor-stage-3
         const f = await p.$$eval('.pgc-face[aria-pressed=true] span', l => l.map(e => e.textContent)); assert.deepStrictEqual(f, names, 'the picker shows who played last');
         if (!await p.locator('.pg-music, .kit-card [data-k=music], [data-pg-music]').count()) fail('no Music row in the settings');
         else { const r = await p.evaluate(() => { const b = document.querySelector('.pg-music, .kit-card [data-k=music], button[data-pg-music]'); b.click(); const off = PGMusic.get().music; b.click(); return [off, PGMusic.get().music]; }); assert.deepStrictEqual(r, [false, true], 'the Music row works the shared switch'); }
-        const st = p.locator('#btnStart').first(); await st.click({ timeout: 3000 }); await p.waitForTimeout(700);
+        const st = p.locator('#btnStart, #btnStartShow').first(); await st.click({ timeout: 3000 }); await p.waitForTimeout(700);
         const seated = await p.evaluate(() => [0, 1].map(i => PGCrew.at(i).name)); assert.deepStrictEqual(seated, names.slice(0, 2), 'the game knows its players');
         if (await p.locator('.pgc').isVisible().catch(() => false)) fail('Start did not leave the setup screen');
         await side('the first screen'); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${g.id}-2.png` });

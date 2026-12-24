@@ -1215,7 +1215,7 @@ html, body { overflow-x: clip; }
         const cols = new Set(hand.map(c => c.colour)), nums = new Set(hand.map(c => c.number));
         return `<div class="mate" data-mate="${o.player}">
           <div class="mate-head">
-            <span class="tm-name">${esc(pname(o.player))}${v.turn === o.player ? ` <span class="small muted">· their turn</span>` : ""}</span>
+            <span class="tm-name"><pg-face i="${o.player}"></pg-face>${esc(pname(o.player))}${v.turn === o.player ? ` <span class="small muted">· their turn</span>` : ""}</span>
             ${canHint ? `<button class="${picking ? "ghost" : "gold"}" data-hint-to="${o.player}" aria-expanded="${picking}">${picking ? "Cancel" : "Give hint"}</button>` : ""}
           </div>
           <div class="packets">${hand.map(c => packetHtml(c, picking && hintPick ? (isMatch(c) ? "match" : "nomatch") : "")).join("")}</div>
@@ -1243,7 +1243,7 @@ html, body { overflow-x: clip; }
         ${skyHtml(v)}
         ${log.length ? `<div class="last-move">${esc(log[log.length - 1])}</div>` : ""}
         <div class="sky-panel mine">
-          <h2 style="margin-bottom:16px">${esc(pname(me))}'s packets <span class="small muted" style="font-family:Nunito">(backs only)</span></h2>
+          <h2 style="margin-bottom:16px"><pg-face i="${me}"></pg-face>${esc(pname(me))}'s packets <span class="small muted" style="font-family:Nunito">(backs only)</span></h2>
           <div class="packets" role="group" aria-label="Your hidden cards with hint marks">${myHint.map((h, i) => myPacketHtml(h, i, v, fresh[i], selectedSlot === i)).join("")}</div>
           <p class="small muted center" style="margin:10px 0 0;font-size:12px">Dots and numbers show what each card could still be.</p>
         </div>

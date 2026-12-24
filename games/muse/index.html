@@ -366,7 +366,7 @@
     const A = $("playArea");
     if (mode === "pass" && gate && cur !== null) {
       A.innerHTML = `<div class="gatefull"><div class="lit spot"><div class="frame"><div class="canvas"><span>${esc(String(v.names[cur]).trim().charAt(0).toUpperCase() || "?")}</span></div></div></div>
-        <div class="plaque"><small>${esc(T("Pass the phone to"))}</small><div class="clue">${esc(v.names[cur])}</div></div>
+        <div class="plaque"><small>${esc(T("Pass the phone to"))}</small><div class="clue"><pg-face i="${cur}"></pg-face>${esc(v.names[cur])}</div></div>
         <p class="note">${esc(v.teller === cur && v.phase === "clue" ? T("You are the Storyteller this round.") : T("Keep your pictures hidden from the others."))}</p>
         <button type="button" class="btn wide" style="max-width:360px" id="btnReady">${esc(T("I'm {name}", { name: v.names[cur] }))}</button></div>`;
       $("btnReady").onclick = () => { gate = false; draw(); };
@@ -426,7 +426,7 @@
       const order = v.names.map((n, i) => i).sort((a, b) => v.scores[b] - v.scores[a]), top = v.scores[order[0]];
       const wFresh = seqOnce("over:" + v.scores.join(","));
       A.innerHTML = `<div class="winframe lit spot"><div class="frame"><div class="canvas"><small style="letter-spacing:.16em;text-transform:uppercase;font-weight:800;font-size:11px">${esc(T("Best in show"))}</small><b>${esc(v.winners.map(i => v.names[i]).join(" & "))}</b><span style="font-family:Fraunces,serif;font-size:22px;font-weight:800">${top}</span></div></div></div>
-        <div class="say" style="text-align:center">${esc(T("{names} won!", { names: v.winners.map(i => v.names[i]).join(" & ") }))}</div><ol class="rank">${order.map((i, p) => `<li class="${v.scores[i] === top ? "win" : ""}"><span class="pl">${p + 1}</span><span>${esc(v.names[i])}</span><span class="pts">${v.scores[i]}</span></li>`).join("")}</ol>
+        <div class="say" style="text-align:center">${esc(T("{names} won!", { names: v.winners.map(i => v.names[i]).join(" & ") }))}</div><ol class="rank">${order.map((i, p) => `<li class="${v.scores[i] === top ? "win" : ""}"><span class="pl">${p + 1}</span><span><pg-face i="${i}"></pg-face>${esc(v.names[i])}</span><span class="pts">${v.scores[i]}</span></li>`).join("")}</ol>
         ${mode === "pass" ? `<button type="button" class="btn wide" id="btnAgain">${esc(T("Play again"))}</button>` : ""}`;
       if ($("btnAgain")) $("btnAgain").onclick = () => { clearSave(); st = null; $("scrPlay").hidden = true; $("roundPill").hidden = true; $("scrSetup").hidden = false; key = ""; screenKey = ""; drawSetup(); };
       if (wFresh) { sfx.win(); later(250, () => { const f = A.querySelector(".winframe"); if (f) { const b = f.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top + b.height / 3, ["#f2b84b", "#f7efe0", "#ef7b8f", "#5fd3c4"]); } }); }

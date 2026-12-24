@@ -410,7 +410,7 @@
     for (let i = 0; i < v.n; i++) {
       const chip = document.createElement("div");
       chip.className = "score-chip" + (!v.alive[i] ? " out" : v.submitted[i] ? " done" : "");
-      chip.innerHTML = `<span>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      chip.innerHTML = `<span><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       strip.appendChild(chip);
     }
   }
@@ -432,7 +432,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -547,7 +547,7 @@
     if (fresh) { entered = []; inputDone = false; }
     curPat = v.answer || pat; curSubmit = onSubmit;
     area.innerHTML = `<div class="echo-head">
-        <h2>${escapeHtml(v.names[seat])}</h2>
+        <h2><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</h2>
         <span class="pill">Round ${v.round + 1}/${v.maxRounds}</span>
       </div>
       <div class="chamber" id="chamber">${chamberSvg(String(pat.length), "STEPS")}</div>
@@ -583,7 +583,7 @@
     const rows = rev.results.map(r => {
       const label = r.status === "pass" ? `Matched! +${r.pts}` : r.status === "miss" ? "Missed (out)" : "Eliminated";
       return `<div class="res-row ${r.status}" style="--d:${(rev.results.indexOf(r) * .08).toFixed(2)}s">
-        <strong>${escapeHtml(v.names[r.seat])}</strong>
+        <strong><pg-face i="${r.seat}"></pg-face>${escapeHtml(v.names[r.seat])}</strong>
         <span>${label}</span>
       </div>`;
     }).join("");

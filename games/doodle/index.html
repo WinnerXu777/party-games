@@ -1153,7 +1153,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="grow"></div>
         <div class="label">
           <small>Sketchbook of</small>
-          <div class="nm">${esc(pname(playerIdx))}</div>
+          <div class="nm"><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</div>
         </div>
         <p>Next: <strong>${esc(taskLabel)}</strong>. Keep it shut until ${esc(pname(playerIdx))} is holding the phone.</p>
         <div class="grow"></div>
@@ -1187,7 +1187,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2>Write a Starter Phrase</h2>
           ${v.deadline != null ? `<span class="timer-badge" aria-live="polite">⏱ <span id="timerVal">${stepSeconds(v)}s</span></span>` : ""}
         </div>
-        <p class="small soft" style="margin-top:0">Artist: <strong>${esc(pname(activePlayer))}</strong> — invent something silly for the next player to draw!</p>
+        <p class="small soft" style="margin-top:0">Artist: <strong><pg-face i="${activePlayer}"></pg-face>${esc(pname(activePlayer))}</strong> — invent something silly for the next player to draw!</p>
         <label class="fld" for="phraseInp">Your secret phrase</label>
         <textarea id="phraseInp" maxlength="90" placeholder="e.g. A cat teaching morning yoga"></textarea>
         ${options.promptSeed !== "free" ? `
@@ -1377,7 +1377,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="status-list">
           ${(sub.length ? sub : names.map(() => false)).map((done, i) => `
             <div class="status-item ${done ? "done" : ""}">
-              <span>${esc(pname(i))}</span>
+              <span><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
               <span class="${done ? "badge-done" : "badge-wait"}">${done ? "✓ Ready" : "Drawing..."}</span>
             </div>`).join("")}
         </div>
@@ -1411,7 +1411,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="book-header">
           <div>
             <div class="small soft">Sketchbook of</div>
-            <h2>${esc(pname(rev.chainOwner))}</h2>
+            <h2><pg-face i="${rev.chainOwner}"></pg-face>${esc(pname(rev.chainOwner))}</h2>
           </div>
           <button type="button" class="crown-btn ${isCrowned ? "crowned" : ""}" id="btnCrown">
             ${isCrowned ? "👑 Crowned!" : "👑 Crown Favorite"}
@@ -1420,7 +1420,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="leaf-wrap">
           <div class="chain-page leaf${turnNow ? " turn" : ""}" id="leaf" ${canNext ? 'role="button" tabindex="0" aria-label="Turn the page"' : ""}>
             ${isCrowned ? CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`) : ""}
-            <div class="book-header" style="margin-bottom:6px"><div class="author-tag" style="margin:0">${cur.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} ${esc(pname(cur.by))}</div><span class="page-no">page ${shownCount} of ${rev.items.length}</span></div>
+            <div class="book-header" style="margin-bottom:6px"><div class="author-tag" style="margin:0">${cur.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} <pg-face i="${cur.by}"></pg-face>${esc(pname(cur.by))}</div><span class="page-no">page ${shownCount} of ${rev.items.length}</span></div>
             ${cur.kind === "text"
               ? `<div class="chain-quote">"${esc(cur.data)}"</div>`
               : `<div class="canvas-frame readonly" style="margin-bottom:0"><canvas id="leafCanvas" aria-label="Drawing by ${esc(pname(cur.by))}"></canvas></div>`}
@@ -1454,7 +1454,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="book-header">
           <div>
             <div class="small soft">${isOver ? "Final Storybook" : "Chain Storybook"}</div>
-            <h2>${esc(pname(rev.chainOwner))}'s Chain</h2>
+            <h2><pg-face i="${rev.chainOwner}"></pg-face>${esc(pname(rev.chainOwner))}'s Chain</h2>
           </div>
           <button type="button" class="crown-btn ${isCrowned ? "crowned" : ""}" id="btnCrown">
             ${isCrowned ? "👑 Crowned!" : "👑 Crown Favorite"}
@@ -1464,7 +1464,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${visibleItems.map((item, idx) => `
           <div class="chain-page" style="position:relative">
             ${idx === 0 && isCrowned ? CROWN.replace('class="crown-mark"', `class="crown-mark${crownNow ? " draw" : ""}"`) : ""}
-            <div class="author-tag">${item.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} ${esc(pname(item.by))}</div>
+            <div class="author-tag">${item.kind === "drawing" ? "🖍 Drawn by" : "✏ Written by"} <pg-face i="${item.by}"></pg-face>${esc(pname(item.by))}</div>
             ${item.kind === "text"
               ? `<div class="chain-quote">"${esc(item.data)}"</div>`
               : `<div class="canvas-frame readonly" style="margin-bottom:0"><canvas data-rev-idx="${idx}" aria-label="Drawing by ${esc(pname(item.by))}"></canvas></div>`}

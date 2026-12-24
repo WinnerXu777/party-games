@@ -952,13 +952,13 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <h2 style="font-size:28px;color:var(--accent);margin:4px 0 6px">
             ${v.winner === "draw" ? "Balanced Draw!" : esc(pname(v.winner)) + " Wins!"}
           </h2>
-          <p class="small soft" style="margin:0 0 12px">${esc(pname(0))}: <strong>${pits[6]}</strong> stones &nbsp;•&nbsp; ${esc(pname(1))}: <strong>${pits[13]}</strong> stones</p>
+          <p class="small soft" style="margin:0 0 12px"><pg-face i="${0}"></pg-face>${esc(pname(0))}: <strong>${pits[6]}</strong> stones &nbsp;•&nbsp; ${esc(pname(1))}: <strong>${pits[13]}</strong> stones</p>
           <button type="button" class="full" id="btnRematch">Play Again</button>
         </div>
       ` : `
         <div class="status-bar ${v.extraTurn ? "extra" : ""}">
           <div>
-            <strong class="st${v.turn}"><span class="turn-dot"></span>${esc(pname(v.turn))}'s Turn</strong>
+            <strong class="st${v.turn}"><span class="turn-dot"></span><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}'s Turn</strong>
             <div class="small soft">${v.lastMove && v.lastMove.captured > 0 ? "Captured " + v.lastMove.captured + " stones!" : (v.extraTurn ? "Landed in store — go again!" : "Tap a pit on your side to sow")}</div>
           </div>
           ${v.extraTurn ? `<span class="badge-pill">Extra Turn</span>` : `<span class="small soft disp">${v.turn === 0 ? "Jade side, sow down ↓" : "Amber side, sow up ↑"}</span>`}
@@ -968,15 +968,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="walnut-board ${isOver ? "" : "turn" + v.turn}" aria-label="Carved Walnut Mancala Board">
         <div class="store-hollow st1 ${!isOver && v.turn === 1 ? "active-store" : ""} ${winS === 13 ? "winner" : ""}" aria-label="${esc(pname(1))} Store: ${pits[13]} stones">
           ${!isOver && v.extraTurn && v.turn === 1 ? `<span class="extra-badge">Extra turn!</span>` : ""}
-          <span class="store-label">${esc(pname(1))}</span>
+          <span class="store-label"><pg-face i="${1}"></pg-face>${esc(pname(1))}</span>
           ${wellHtml(13, pits[13])}
           <span class="store-count" data-count="13">${pits[13]}</span>
         </div>
 
         <div class="pits-columns">
-          <div class="col-head hd0 ${!isOver && v.turn === 0 ? "active-col" : ""}">${esc(pname(0))} <span class="dir">↓</span></div>
+          <div class="col-head hd0 ${!isOver && v.turn === 0 ? "active-col" : ""}"><pg-face i="${0}"></pg-face>${esc(pname(0))} <span class="dir">↓</span></div>
           <div class="flow-arrow">↺</div>
-          <div class="col-head hd1 ${!isOver && v.turn === 1 ? "active-col" : ""}">${esc(pname(1))} <span class="dir">↑</span></div>
+          <div class="col-head hd1 ${!isOver && v.turn === 1 ? "active-col" : ""}"><pg-face i="${1}"></pg-face>${esc(pname(1))} <span class="dir">↑</span></div>
 
           ${rows.map(r => {
             const p0Idx = r;          // 0..5 top to bottom
@@ -1001,7 +1001,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
         <div class="store-hollow st0 ${!isOver && v.turn === 0 ? "active-store" : ""} ${winS === 6 ? "winner" : ""}" aria-label="${esc(pname(0))} Store: ${pits[6]} stones">
           ${!isOver && v.extraTurn && v.turn === 0 ? `<span class="extra-badge">Extra turn!</span>` : ""}
-          <span class="store-label">${esc(pname(0))}</span>
+          <span class="store-label"><pg-face i="${0}"></pg-face>${esc(pname(0))}</span>
           ${wellHtml(6, pits[6])}
           <span class="store-count" data-count="6">${pits[6]}</span>
         </div>

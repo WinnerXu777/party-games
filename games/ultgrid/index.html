@@ -756,14 +756,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="p-card ${!isOver && v.turn === 0 ? "active-x" : ""}">
           <div class="p-mark mx">X</div>
           <div class="p-info">
-            <div class="p-name">${esc(pname(0))}</div>
+            <div class="p-name"><pg-face i="${0}"></pg-face>${esc(pname(0))}</div>
             <div class="p-sub">${xCount} sector${xCount === 1 ? "" : "s"}</div>
           </div>
         </div>
         <div class="p-card ${!isOver && v.turn === 1 ? "active-o" : ""}">
           <div class="p-mark mo">O</div>
           <div class="p-info">
-            <div class="p-name">${esc(pname(1))}</div>
+            <div class="p-name"><pg-face i="${1}"></pg-face>${esc(pname(1))}</div>
             <div class="p-sub">${oCount} sector${oCount === 1 ? "" : "s"}</div>
           </div>
         </div>
@@ -780,7 +780,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         </div>
       ` : `
         <div class="turn-note">
-          <span>${esc(pname(v.turn))}'s Turn (${v.turn === 0 ? "X" : "O"})</span>
+          <span><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}'s Turn (${v.turn === 0 ? "X" : "O"})</span>
           <span style="color:var(--accent-deep)">${v.activeBoard != null ? "Sector: " + sectorNames[v.activeBoard] : "Any open sector"}</span>
         </div>
       `}
@@ -820,7 +820,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div><span>Sheet</span><b>UG-09</b></div>
         <div><span>Moves</span><b>${v.moveCount || 0}</b></div>
         <div><span>Scale</span><b>3:3</b></div>
-        <div class="wide"><span>Drawn by <b>${esc(pname(0))}</b> (X) &amp; <b>${esc(pname(1))}</b> (O)</span><span>${isOver ? "Approved" : "In progress"}</span></div>
+        <div class="wide"><span>Drawn by <b><pg-face i="${0}"></pg-face>${esc(pname(0))}</b> (X) &amp; <b><pg-face i="${1}"></pg-face>${esc(pname(1))}</b> (O)</span><span>${isOver ? "Approved" : "In progress"}</span></div>
       </div>
     `;
     drawOverlay(v);

@@ -865,7 +865,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#E07A5F" stroke="#F2CC8F" stroke-width="2"/>
           </svg>
           <div class="p-info">
-            <div class="p-name">${esc(pname(0))}</div>
+            <div class="p-name"><pg-face i="${0}"></pg-face>${esc(pname(0))}</div>
             <div class="p-dir">Terracotta edges</div>
           </div>
         </div>
@@ -874,7 +874,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#FDF6E3" stroke="#F2CC8F" stroke-width="2"/>
           </svg>
           <div class="p-info">
-            <div class="p-name">${esc(pname(1))}</div>
+            <div class="p-name"><pg-face i="${1}"></pg-face>${esc(pname(1))}</div>
             <div class="p-dir">Ivory edges</div>
           </div>
         </div>
@@ -882,7 +882,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
       ${v.canSwap && !isOver ? `
         <div class="swap-banner">
-          <p><strong>Pie Rule Active:</strong> ${esc(pname(1))} may place a new tile or swap and claim the opening tile.</p>
+          <p><strong>Pie Rule Active:</strong> <pg-face i="${1}"></pg-face>${esc(pname(1))} may place a new tile or swap and claim the opening tile.</p>
           <button type="button" class="cream-btn" id="btnSwap">Swap Tile ⇄</button>
         </div>
       ` : ""}
@@ -890,7 +890,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       ${isOver ? `
         <div class="card center" style="border-color:var(--gold)">
           <div class="small soft disp">Unbroken Chain</div>
-          <h2 style="font-size:28px;color:var(--text);margin:4px 0 8px">${esc(pname(v.winner))} Wins!</h2>
+          <h2 style="font-size:28px;color:var(--text);margin:4px 0 8px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v.winner))} Wins!</h2>
           <p class="small soft" style="margin:0 0 12px">Bridge forged in ${v.moveCount || 0} moves.</p>
           <button type="button" class="full" id="btnRematch">Play Again</button>
         </div>

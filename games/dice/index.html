@@ -801,7 +801,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     return `<div class="players-strip" aria-label="Seats">
       ${counts.map((c, i) => `
         <div class="p-tile ${i === v.turn && v.phase === "bidding" ? "active" : ""} ${c === 0 ? "out" : ""}">
-          <span class="plate">${esc(names[i] || ("Player " + (i + 1)))}</span>
+          <span class="plate"><pg-face i="${i}"></pg-face>${esc(names[i] || ("Player " + (i + 1)))}</span>
           <div class="mini-dice" aria-label="${c} dice">${miniDice(c)}</div>
         </div>`).join("")}
     </div>`;
@@ -895,7 +895,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
     if (flip) sfx.flip();
     return `<div class="bid-tile ${flip ? "flip" : ""}">
       <div class="lbl">${label || "Bid on the table"}</div>
-      ${v.bid ? `<div class="face-up">${v.bid.qty} × ${dieSvg(v.bid.face)}</div><div class="small muted">by <strong>${esc(names[v.bid.by] || "")}</strong></div>`
+      ${v.bid ? `<div class="face-up">${v.bid.qty} × ${dieSvg(v.bid.face)}</div><div class="small muted">by <strong><pg-face i="${v.bid.by}"></pg-face>${esc(names[v.bid.by] || "")}</strong></div>`
               : `<div class="rye" style="font-size:22px;color:var(--ivory);margin-top:4px">No bid yet: open the bidding</div>`}
     </div>`;
   }
@@ -927,7 +927,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
       $app.innerHTML = `<div class="screen-play">
         ${renderPlayersStrip(v)}
         <div class="felt-card table center">
-          <h2>${esc(pname(me))}'s Cup</h2>
+          <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Cup</h2>
           <p class="small muted">${cupLifted ? "Tap the cup to drop it back down." : "Tap the leather cup to peek at your dice."}</p>
           <div class="cup-stage ${cupLifted ? "lifted" : ""}" id="cupStage" role="button" tabindex="0" aria-pressed="${cupLifted}" aria-label="${cupLifted ? "Drop the cup" : "Lift the cup to peek"}">
             <div class="cup-wrap">${cupSvg(150)}</div>
@@ -958,7 +958,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
             <button class="ghost" id="btnPeekMine" aria-pressed="${cupLifted}">${cupLifted ? "Hide my dice" : "Peek under my cup"}</button>
             ${cupLifted && v.myDice ? `<div class="dice-row">${tumbleRow(v.myDice).replace(/die-svg tumble/g, "die-svg sm tumble")}</div>` : ""}
           </div>
-          <h2 class="center" id="turnTitle">${esc(pname(me))}'s turn</h2>
+          <h2 class="center" id="turnTitle"><pg-face i="${me}"></pg-face>${esc(pname(me))}'s turn</h2>
           <div class="builder" role="group" aria-label="Your bid">
             <div class="row1">
               <button class="ghost step" id="decQ" aria-label="One fewer" ${bidQty <= 1 ? "disabled" : ""}>−</button>
@@ -981,7 +981,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
             <div style="margin-top:14px">
               <div class="small muted">Bid history</div>
               <div class="hist-list">
-                ${v.history.map(h => `<span class="hist-chip">${esc(pname(h.by))}: <strong>${h.qty}×${h.face}</strong></span>`).join("")}
+                ${v.history.map(h => `<span class="hist-chip"><pg-face i="${h.by}"></pg-face>${esc(pname(h.by))}: <strong>${h.qty}×${h.face}</strong></span>`).join("")}
               </div>
             </div>` : ""}
         </div></div>`;
@@ -1013,7 +1013,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
           <div class="cups-grid">
             ${(rev.dice || []).map((hand, i) => `
               <div class="seat ${play ? "" : "up"} ${!play && i === rev.loser ? "loser" : ""}" data-seat="${i}">
-                <span class="plate">${esc(pname(i))}</span>
+                <span class="plate"><pg-face i="${i}"></pg-face>${esc(pname(i))}</span>
                 <div class="pot">
                   <div class="dice-row">${hand.length ? hand.map((d, k) => dieSvg(d, "sm" + (!play && hit(d) ? " hit" : "") + (!play && i === rev.loser && k === lostIdx(hand) ? " gone" : ""), ` data-hit="${hit(d) ? 1 : 0}" data-k="${k}"`)).join("") : `<span class="small muted">Out</span>`}</div>
                   ${hand.length ? `<span class="mini-cup">${cupSvg(72)}</span>` : ""}
@@ -1038,9 +1038,9 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
           <span class="pill">Last cup standing</span>
           <div class="podium"><span class="glow"></span>${RM() ? "" : sparks}
             <span class="cup-big">${cupSvg(150)}</span>
-            <div class="pedestal"><span class="plate">${esc(pname(w))}</span></div>
+            <div class="pedestal"><span class="plate"><pg-face i="${w}"></pg-face>${esc(pname(w))}</span></div>
           </div>
-          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:16px 0 4px">${esc(pname(w))} wins the table!</h2>
+          <h2 style="font-size:clamp(24px,7vw,34px);color:var(--ivory);margin:16px 0 4px"><pg-face i="${w}" mood="cheer"></pg-face>${esc(pname(w))} wins the table!</h2>
           ${rev && v.bid ? `<p class="muted small" style="margin:0">Last call: ${v.bid.qty} × ${v.bid.face}s, the table held ${rev.counted}.</p>` : ""}
         </div>
         ${renderPlayersStrip(v)}
@@ -1052,7 +1052,7 @@ body.dimmed .topbar, body.dimmed #fixBarMount, body.dimmed .rev-head, body.dimme
   }
   function verdictText(v, rev) {
     const pname = i => names[i] || ("Player " + (i + 1));
-    return v.bid ? `Bid ${v.bid.qty} × ${v.bid.face}s, the table held <strong>${rev.counted}</strong>. <strong>${esc(pname(rev.loser))}</strong> loses a die.` : "";
+    return v.bid ? `Bid ${v.bid.qty} × ${v.bid.face}s, the table held <strong>${rev.counted}</strong>. <strong><pg-face i="${rev.loser}"></pg-face>${esc(pname(rev.loser))}</strong> loses a die.` : "";
   }
   /* lift every cup in turn, light the matching dice one by one while the counter counts, stamp the verdict, roll the lost die away */
   async function runReveal(v, rev, key, hit, lostIdx) {

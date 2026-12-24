@@ -370,7 +370,7 @@
     for (let i = 0; i < v.n; i++) {
       const div = document.createElement("div");
       div.className = "score-chip" + (v.locked[i] ? " locked" : "");
-      div.innerHTML = `<span class="coin" aria-hidden="true">${ini(v.names[i])}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
+      div.innerHTML = `<span class="coin" aria-hidden="true">${ini(v.names[i])}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><pg-face i="${i}"></pg-face>${escapeHtml(v.names[i])}</span><span class="pts">${v.scores[i]}</span>`;
       if (v.locked[i]) div.title = "Locked in";
       strip.appendChild(div);
     }
@@ -420,7 +420,7 @@
     }
     const nums = Object.keys(counts).map(Number).sort((a, b) => a - b);
     let banner = rev.winningNumber !== null
-      ? `<div class="banner win ${fresh ? "wait" : ""}">${escapeHtml(v.names[rev.winner])} won +3 pts with #${rev.winningNumber}!</div>`
+      ? `<div class="banner win ${fresh ? "wait" : ""}"><pg-face i="${rev.winner}"></pg-face>${escapeHtml(v.names[rev.winner])} won +3 pts with #${rev.winningNumber}!</div>`
       : `<div class="banner none ${fresh ? "wait" : ""}">No unique number — nobody scores this round.</div>`;
 
     let rows = nums.map(num => {
@@ -454,7 +454,7 @@
         const row = document.createElement("div");
         row.className = "rank-row" + (idx === 0 ? " first" : "");
         row.innerHTML = `<span class="rank-place">#${place}</span>
-          <span class="rank-name">${escapeHtml(v.names[seat])}</span>
+          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
           <span class="rank-pts">${v.scores[seat]} pts</span>`;
         card.appendChild(row);
       });
@@ -570,7 +570,7 @@
       btns += `<button type="button" class="num-btn${selected === n ? " selected" : ""}" data-n="${n}" aria-pressed="${selected === n}">${n}</button>`;
     }
     area.innerHTML = `<div class="card">
-      <h2>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
+      <h2><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}: pick 1 to ${v.maxNum}</h2>
       <p class="subtitle" style="margin-bottom:4px;">${v.rule === "high" ? "<strong>Twist round: the HIGHEST unique number wins 3 points.</strong>" : "Lowest unique number wins 3 points."}</p>
       <div class="num-grid" id="numGrid">${btns}</div>
       <button type="button" id="btnLock" class="btn-teal" ${selected === null ? "disabled" : ""}>${selected === null ? "Tap a number" : "Lock in " + selected}</button>

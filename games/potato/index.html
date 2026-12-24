@@ -870,11 +870,11 @@ body.shake .wrap { animation: bigShake .55s linear; }
         <div class="card center pass-full">
           <div class="bomb-stage">${bombSvg(false, 150)}</div>
           <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em">${inGameRoom() ? "Starting Holder" : "Hand the Phone to"}</div>
-          <h2 style="font-size:34px;color:var(--ink);margin:4px 0 8px">${esc(pname(holderIdx))}</h2>
+          <h2 style="font-size:34px;color:var(--ink);margin:4px 0 8px"><pg-face i="${holderIdx}"></pg-face>${esc(pname(holderIdx))}</h2>
           <p class="muted" style="margin:0 0 18px">Hold tight! As soon as the fuse ignites, shout an answer and pass fast!</p>
           ${isHolder
             ? `<button class="full" id="btnLightFuse">Light the Fuse!</button>`
-            : `<p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(holderIdx))}</strong> to light the fuse…</p>`}
+            : `<p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${holderIdx}"></pg-face>${esc(pname(holderIdx))}</strong> to light the fuse…</p>`}
         </div>`;
       const btn = document.getElementById("btnLightFuse");
       if (btn) btn.onclick = () => { sfx.fizz(); KIT.buzz(20); doAct(holderIdx, { type: "start" }); };
@@ -895,7 +895,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
           ${isHolder
             ? `<button class="pass-mega" id="btnPass">PASS THE BOMB! →</button>
                <p class="small muted" style="margin:10px 0 0">Say your answer out loud first, then tap PASS!</p>`
-            : `<p class="muted" style="margin:12px 0 0"><strong>${esc(pname(holderIdx))}</strong> is holding the burning bomb!</p>`}
+            : `<p class="muted" style="margin:12px 0 0"><strong><pg-face i="${holderIdx}"></pg-face>${esc(pname(holderIdx))}</strong> is holding the burning bomb!</p>`}
         </div>`;
       const bp = document.getElementById("btnPass");
       if (justPassed) setTimeout(sfx.thud, KIT.reduced() ? 0 : 330);
@@ -922,7 +922,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
         <div class="card center ${boomFx ? "slide-up" : ""}" style="--sd:.35s">
           ${boomSvg()}
           <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em">Caught Holding the Bomb!</div>
-          <h2 style="font-size:36px;color:var(--acc);margin:4px 0">${esc(pname(victim))}</h2>
+          <h2 style="font-size:36px;color:var(--acc);margin:4px 0"><pg-face i="${victim}"></pg-face>${esc(pname(victim))}</h2>
           <p style="margin:6px 0 0"><strong>+1 Penalty Point!</strong> (${v.passes || 0} passes survived this round)</p>
           ${v.dare ? `
             <div class="dare-box">
@@ -932,7 +932,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
         </div>
         ${canAdvance
           ? `<button class="full" id="btnAfterBoom">See Scoreboard</button>`
-          : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(0))}</strong>…</p></div>`}
+          : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${0}"></pg-face>${esc(pname(0))}</strong>…</p></div>`}
       `;
       const btn = document.getElementById("btnAfterBoom");
       if (btn) btn.onclick = () => doAct(0, { type: "next" });
@@ -961,7 +961,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
           <p class="small muted" style="margin:0 0 10px">Lowest penalty score leads!</p>
           ${ranked.map((r, idx) => `
             <div class="score-row ${r.pt === best ? "leader" : ""}">
-              <span class="who"><span><strong>#${idx + 1}</strong> ${esc(pname(r.i))}</span>
+              <span class="who"><span><strong>#${idx + 1}</strong> <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span>
                 <span class="pen-stack" aria-label="${r.pt} penalty ${r.pt === 1 ? "bomb" : "bombs"}">${Array.from({ length: r.pt }, (_, k) => `<span style="--pd:${(idx * .08 + k * .06).toFixed(2)}s;display:inline-flex">${miniBomb}</span>`).join("")}</span></span>
               <span class="score-pts">${r.pt}</span>
             </div>`).join("")}
@@ -971,7 +971,7 @@ body.shake .wrap { animation: bigShake .55s linear; }
           ? (inGameRoom() ? "" : `<button class="full" id="btnNext">Play Again!</button>`)
           : (canAdvance
               ? `<button class="full" id="btnNext">Next Round →</button>`
-              : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(0))}</strong> to start the next round…</p></div>`)}
+              : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${0}"></pg-face>${esc(pname(0))}</strong> to start the next round…</p></div>`)}
       `;
       if (isOver && lastKey !== "over") setTimeout(() => { const h = $app.querySelector("h2"); if (!h) return; const r = h.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FFD93D", "#FF6B2C", "#FFFFFF", "#1A1A1A"], { count: 120 }); sfx.passPop(); }, 150);
       const btnNext = document.getElementById("btnNext");

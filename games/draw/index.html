@@ -1084,7 +1084,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       ${v.scores.map((sc, i) => {
         const isD = i === v.drawer;
         const isS = v.solved && v.solved[i];
-        return `<span class="s-pill ${isD ? "drawer" : isS ? "solved" : ""}">${isD ? "🎨 " : isS ? "✓ " : ""}${esc(pname(v, i))} · ${sc}分</span>`;
+        return `<span class="s-pill ${isD ? "drawer" : isS ? "solved" : ""}">${isD ? "🎨 " : isS ? "✓ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(v, i))} · ${sc}分</span>`;
       }).join("")}
     </div>`;
   }
@@ -1107,7 +1107,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
 
     $app.innerHTML = renderScoreStrip(v) + `
       <div class="card-panel stall">
-        <h2>选一个词来画 <span class="en">${esc(pname(v, v.drawer))}, pick a word to draw</span></h2>
+        <h2>选一个词来画 <span class="en"><pg-face i="${v.drawer}"></pg-face>${esc(pname(v, v.drawer))}, pick a word to draw</span></h2>
         <p class="muted small" style="margin:0">切勿在画板上写汉字、字母或数字。<span class="en">No characters, letters, or numbers on the canvas.</span></p>
         <div class="choice-grid">
           ${choices.map((c, idx) => `
@@ -1155,7 +1155,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
           <div class="brush" style="font-size:30px;color:var(--red-deep)">${esc(v.word || "")}</div>
         </div>`
       : `<div>
-          <div class="small muted">${esc(pname(v, v.drawer))} 正在画 · ${esc(v.category || "")} (${v.wordLength || 0} 字)</div>
+          <div class="small muted"><pg-face i="${v.drawer}"></pg-face>${esc(pname(v, v.drawer))} 正在画 · ${esc(v.category || "")} (${v.wordLength || 0} 字)</div>
           <div class="hint-slots">${hintHtml}</div>
         </div>`;
 
@@ -1199,8 +1199,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
           ${!(v.guesses && v.guesses.length)
             ? `<div class="small muted center" style="padding:8px">还没有猜词记录 · No guesses yet</div>`
             : v.guesses.slice().reverse().map(g => {
-                if (g.correct) return `<div class="feed-item correct"><span>🎉 ${esc(pname(v, g.player))} 猜对了！</span><span class="small">Correct!</span></details>`;
-                return `<div class="feed-item ${g.close ? "close" : ""}"><span><strong>${esc(pname(v, g.player))}：</strong>${esc(g.text || "")}</span>${g.close ? `<span class="small" style="color:var(--red-deep);font-weight:800">很接近 Close!</span>` : ""}</div>`;
+                if (g.correct) return `<div class="feed-item correct"><span>🎉 <pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))} 猜对了！</span><span class="small">Correct!</span></details>`;
+                return `<div class="feed-item ${g.close ? "close" : ""}"><span><strong><pg-face i="${g.player}"></pg-face>${esc(pname(v, g.player))}：</strong>${esc(g.text || "")}</span>${g.close ? `<span class="small" style="color:var(--red-deep);font-weight:800">很接近 Close!</span>` : ""}</div>`;
               }).join("")}
         </div>
       </div>`;
@@ -1317,7 +1317,7 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
         <div style="text-align:left;margin:12px 0">
           ${(v.results || []).map(r => `
             <div class="feed-item ${r.points > 0 ? "correct" : ""}" style="margin-bottom:6px">
-              <span><strong>${esc(pname(v, r.player))}</strong> ${r.drawer ? "🎨 画手 Drawer" : ("第 " + r.order + " 名猜中")}</span>
+              <span><strong><pg-face i="${r.player}"></pg-face>${esc(pname(v, r.player))}</strong> ${r.drawer ? "🎨 画手 Drawer" : ("第 " + r.order + " 名猜中")}</span>
               <span>+${r.points} 分</span>
             </div>`).join("")}
         </div>
@@ -1340,8 +1340,8 @@ body.reduced-motion .garland .lan, body.reduced-motion .lan-svg, body.reduced-mo
       <div class="card-panel stall center" style="padding:20px 16px 24px">
         <div class="winner-lan">${lanternSvg(70, true)}</div>
         <div class="small muted">游戏结束 <span class="en" style="display:inline">Game Over</span></div>
-        <h1 style="font-size:38px;color:var(--red-deep);margin:4px 0">${esc(pname(v, v.winner))} 获胜！</h1>
-        <div class="small muted" style="margin-bottom:16px">${esc(pname(v, v.winner))} wins the night market!</div>
+        <h1 style="font-size:38px;color:var(--red-deep);margin:4px 0"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v, v.winner))} 获胜！</h1>
+        <div class="small muted" style="margin-bottom:16px"><pg-face i="${v.winner}" mood="cheer"></pg-face>${esc(pname(v, v.winner))} wins the night market!</div>
         <div style="text-align:left;margin-bottom:18px">
           ${order.map((row, idx) => `
             <div class="rank-row ${idx === 0 ? "first" : ""}">

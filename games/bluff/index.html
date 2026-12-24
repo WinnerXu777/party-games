@@ -950,7 +950,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
       ${counts.map((c, i) => `
         <div class="seat ${i === v.turn && v.phase === "playing" ? "active" : ""} ${i === me ? "me" : ""} ${opts.win === i ? "win" : ""}" data-seat="${i}" role="listitem">
           ${miniFan(c)}
-          <div class="sname">${esc(pname(i))}</div>
+          <div class="sname"><pg-face i="${i}"></pg-face>${esc(pname(i))}</div>
           <div class="scount">${opts.win === i ? "★ Out of cards" : c + " " + (c === 1 ? "card" : "cards")}</div>
         </div>`).join("")}
     </div>`;
@@ -1090,15 +1090,15 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
           ${pileHtml(pileSize)}
           <div class="plaque ${claim && claim.lastCard ? "warn" : ""}">
             ${claim
-              ? `<div class="pl-lbl">${claim.lastCard ? "Last card!" : "Claimed"}</div><div class="pl-big">${claim.count} × ${esc(RANK_NAMES[String(claim.rank).toUpperCase()] || claim.rank)}</div><div class="pl-by">by <strong>${esc(pname(claim.by))}</strong></div>`
+              ? `<div class="pl-lbl">${claim.lastCard ? "Last card!" : "Claimed"}</div><div class="pl-big">${claim.count} × ${esc(RANK_NAMES[String(claim.rank).toUpperCase()] || claim.rank)}</div><div class="pl-by">by <strong><pg-face i="${claim.by}"></pg-face>${esc(pname(claim.by))}</strong></div>`
               : `<div class="pl-lbl">Fresh table</div><div class="pl-big">Any rank</div><div class="pl-by">open the round</div>`}
           </div>
-          ${claim && claim.lastCard && myTurn ? `<div class="felt-note">${esc(pname(claim.by))} played their last card. Call it, or they win.</div>` : ""}
+          ${claim && claim.lastCard && myTurn ? `<div class="felt-note"><pg-face i="${claim.by}"></pg-face>${esc(pname(claim.by))} played their last card. Call it, or they win.</div>` : ""}
         </div>
 
         <div class="hand-head">
           <h2>${room ? "Your hand" : esc(pname(me)) + "'s hand"} (${hand.length})</h2>
-          <span class="small muted" style="white-space:nowrap">${myTurn ? `Picked <strong style="color:var(--gold)">${selectedIdx.length}/${maxPlay}</strong>` : `Waiting for <strong style="color:var(--gold)">${esc(pname(v.turn))}</strong>`}</span>
+          <span class="small muted" style="white-space:nowrap">${myTurn ? `Picked <strong style="color:var(--gold)">${selectedIdx.length}/${maxPlay}</strong>` : `Waiting for <strong style="color:var(--gold)"><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}</strong>`}</span>
         </div>
         <div class="hand" role="group" aria-label="Your cards" style="width:${W}px;height:${lay.h}px">
           ${hand.map((c, idx) => {
@@ -1112,7 +1112,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
         </div>
 
         <div class="playbar"><div class="playbar-in">
-          ${!myTurn ? `<div class="rank-lock">Waiting for <strong>${esc(pname(v.turn))}</strong> to play…</div>` :
+          ${!myTurn ? `<div class="rank-lock">Waiting for <strong><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}</strong> to play…</div>` :
             lockRank ? `<div class="rank-lock">Claim must be <strong>${esc(RANK_NAMES[chosenRank] || chosenRank)}</strong>, or call the bluff</div>` :
             `<div class="rank-strip" role="group" aria-label="Choose rank to claim">
               ${(climb || ORDER).map(r => `<button class="rank-btn ${chosenRank === r ? "active" : ""}" data-rank="${r}" aria-pressed="${chosenRank === r}">${r}</button>`).join("")}
@@ -1179,7 +1179,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
           <h2 style="font-size:clamp(22px,6.5vw,30px);color:var(--ivory);margin:0 0 6px">${rev.truthful ? "Every card matched" : "Caught in a bluff"}</h2>
           <p class="muted" style="margin:0 0 14px">
             Claimed <strong style="color:var(--gold)">${v.claim ? v.claim.count + " × " + esc(RANK_NAMES[claimRank] || claimRank) : "cards"}</strong>.
-            <strong style="color:var(--ivory)">${esc(pname(rev.taker))}</strong> takes the pile${took ? ` (${took.size} ${took.size === 1 ? "card" : "cards"})` : ""} and leads next.
+            <strong style="color:var(--ivory)"><pg-face i="${rev.taker}"></pg-face>${esc(pname(rev.taker))}</strong> takes the pile${took ? ` (${took.size} ${took.size === 1 ? "card" : "cards"})` : ""} and leads next.
           </p>
           ${room && rev.taker !== v.me ? `<p class="small muted" style="margin:0">Waiting for ${esc(pname(rev.taker))} to continue.</p>` : `<button class="full" id="btnNext">Pick Up &amp; Continue</button>`}
         </div>`;
@@ -1219,7 +1219,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
         <div class="center" style="padding:8px 0 4px">
           <div class="gate-fan champ-fan" aria-hidden="true">${[["A", "spades"], ["A", "hearts"], ["A", "diamonds"]].map(([r, su], i) => `<span class="card-btn ${isRedSuit(su) ? "red" : ""}" style="transform:rotate(${(i - 1) * 16}deg);animation-delay:${i * .12}s">${cardFaceInner({ rank: r, suit: su })}</span>`).join("")}</div>
           <span class="pill">Table Champion</span>
-          <h2 style="font-size:clamp(30px,9vw,42px);color:var(--ivory);margin:10px 0 4px;text-shadow:0 4px 18px rgba(0,0,0,.6)">${esc(pname(winIdx))} Wins!</h2>
+          <h2 style="font-size:clamp(30px,9vw,42px);color:var(--ivory);margin:10px 0 4px;text-shadow:0 4px 18px rgba(0,0,0,.6)"><pg-face i="${winIdx}" mood="cheer"></pg-face>${esc(pname(winIdx))} Wins!</h2>
           <p class="muted" style="margin:0 0 16px">Emptied their hand and outfoxed the whole card room.</p>
         </div>
         ${renderSeats(v, -1, { win: winIdx })}

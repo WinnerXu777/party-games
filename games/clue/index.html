@@ -873,11 +873,11 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
         <div class="note yellow center">
           ${stickyClusterSvg()}
           <div class="small muted">Round ${round} Guesser</div>
-          <h2 style="font-size:34px;margin:4px 0">${esc(pname(guesserIdx))}</h2>
-          <p style="font-size:21px;margin:10px 0 16px"><strong>${esc(pname(guesserIdx))}, get ready!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
+          <h2 style="font-size:34px;margin:4px 0"><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</h2>
+          <p style="font-size:21px;margin:10px 0 16px"><strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}, get ready!</strong><br>Everyone else is about to see the mystery word and write one secret clue.</p>
           ${isGuesser
             ? `<button class="full" id="btnGuesserReady">${room ? "I'm Ready — Start Round" : esc(pname(guesserIdx)) + " Is Looking Away"}</button>`
-            : `<p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to confirm…</p>`}
+            : `<p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to confirm…</p>`}
         </div>`;
       const btn = document.getElementById("btnGuesserReady");
       if (btn) btn.onclick = () => doAct(guesserIdx, { type: "seen" });
@@ -897,8 +897,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
             <h2 style="font-size:18px">Board Progress</h2>
             <div class="chip-row">
               ${names.map((_, i) => {
-                if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
-                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+                if (i === guesserIdx) return `<span class="chip guesser">👀 <pg-face i="${i}"></pg-face>${esc(pname(i))} (Guesser)</span>`;
+                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
               }).join("")}
             </div>
           </div>`;
@@ -918,8 +918,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
             <h2 style="font-size:18px">Board Progress</h2>
             <div class="chip-row">
               ${names.map((_, i) => {
-                if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
-                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+                if (i === guesserIdx) return `<span class="chip guesser">👀 <pg-face i="${i}"></pg-face>${esc(pname(i))} (Guesser)</span>`;
+                return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
               }).join("")}
             </div>
           </div>`;
@@ -934,7 +934,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
 
         <div class="note yellow pinned" id="myNote">
           <span class="pin" aria-hidden="true"></span>
-          <h2>${esc(pname(me))}'s Sticky Note</h2>
+          <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Sticky Note</h2>
           <label class="small muted" for="clueInp" style="display:block;margin-bottom:6px">Write ONE single word (no spaces or duplicates!)</label>
           <input type="text" id="clueInp" maxlength="28" placeholder="One word..." autocomplete="off">
           <div class="val-hint muted" id="valHint">Single word only — letters &amp; numbers, no spaces.</div>
@@ -945,8 +945,8 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <h2 style="font-size:18px">Board Progress</h2>
           <div class="chip-row">
             ${names.map((_, i) => {
-              if (i === guesserIdx) return `<span class="chip guesser">👀 ${esc(pname(i))} (Guesser)</span>`;
-              return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} ${esc(pname(i))}</span>`;
+              if (i === guesserIdx) return `<span class="chip guesser">👀 <pg-face i="${i}"></pg-face>${esc(pname(i))} (Guesser)</span>`;
+              return `<span class="chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
             }).join("")}
           </div>
         </div>`;
@@ -1017,7 +1017,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           <div class="sticky-grid">${boardHtml}</div>
           ${isReviewer
             ? `<button class="full mint" id="btnConfirmReview">Board Ready — Call ${esc(pname(guesserIdx))}</button>`
-            : `<p class="small muted center" style="margin:8px 0 0">Waiting for <strong>${esc(pname(reviewerIdx))}</strong> to confirm the board…</p>`}
+            : `<p class="small muted center" style="margin:8px 0 0">Waiting for <strong><pg-face i="${reviewerIdx}"></pg-face>${esc(pname(reviewerIdx))}</strong> to confirm the board…</p>`}
         </div>`;
 
       if (isReviewer) {
@@ -1037,7 +1037,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
       boardKey = gk;
       $app.innerHTML = `
         <div class="note yellow">
-          <h2>${esc(pname(guesserIdx))}'s Guess</h2>
+          <h2><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}'s Guess</h2>
           <p class="small muted" style="margin:0">Here are the surviving clues (${crossedCount} duplicate${crossedCount === 1 ? "" : "s"} cancelled out):</p>
           <div class="sticky-grid">
             ${clues.length
@@ -1056,7 +1056,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
               <button class="ghost" id="btnPass">Pass (Safe)</button>
             </div>
           ` : `
-            <p class="muted center" style="margin:10px 0 0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to guess…</p>
+            <p class="muted center" style="margin:10px 0 0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to guess…</p>
           `}
         </div>`;
 
@@ -1093,7 +1093,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
               <div class="small muted">Mystery Word Revealed</div>
               <div class="mystery-word">${esc(v.word || "—")}</div>
               <p style="margin:4px 0 0;font-size:20px"><strong>${esc(badge)}</strong></p>
-              ${v.guess ? `<p class="small muted" style="margin:4px 0 0;position:relative">${esc(pname(guesserIdx))} guessed: <strong>${esc(v.guess)}</strong></p>` : ""}
+              ${v.guess ? `<p class="small muted" style="margin:4px 0 0;position:relative"><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))} guessed: <strong>${esc(v.guess)}</strong></p>` : ""}
               ${mark}
             </div>
             <div class="note back" aria-hidden="true"><span class="q">?</span></div>
@@ -1127,7 +1127,7 @@ body:has(#btnStart) .screen-enter { animation-name: fadeOnly; }
           ? (room ? "" : `<button class="full" id="btnNext">Play Again</button>`)
           : (isGuesser
               ? `<button class="full" id="btnNext">Next Mystery Card →</button>`
-              : `<div class="note center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pname(guesserIdx))}</strong> to draw the next card…</p></div>`)}
+              : `<div class="note center"><p class="small muted" style="margin:0">Waiting for <strong><pg-face i="${guesserIdx}"></pg-face>${esc(pname(guesserIdx))}</strong> to draw the next card…</p></div>`)}
       `;
 
       if (fresh) {

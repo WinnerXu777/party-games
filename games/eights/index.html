@@ -1006,7 +1006,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       <div class="players-strip">
         ${counts.map((c, i) => `
           <div class="p-booth ${i === v.turn && live(v) ? "active" : ""} ${opts.win === i ? "win" : ""}" data-booth="${i}">
-            <div class="pname">${bots[i] ? "🤖 " : ""}${esc(pname(i))}</div>
+            <div class="pname">${bots[i] ? "🤖 " : ""}<pg-face i="${i}"></pg-face>${esc(pname(i))}</div>
             <div class="pmeta">${c} ${c === 1 ? "card" : "cards"} • <strong>${scores[i] || 0} pts</strong></div>
           </div>`).join("")}
       </div>`;
@@ -1170,8 +1170,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       const r0 = (rnd() - .5) * 14, u1 = (rnd() - .5) * 18, u2 = (rnd() - .5) * 18;
       let hintHtml;
       if (hint) hintHtml = `<div class="pile-hint warn" role="status">${esc(hint)}</div>`;
-      else if (v.phase === "suitPick") hintHtml = `<div class="pile-hint">${esc(pname(v.turn))} is picking a suit…</div>`;
-      else if (!myTurn) hintHtml = `<div class="pile-hint">${esc(pname(v.turn))}'s turn</div>`;
+      else if (v.phase === "suitPick") hintHtml = `<div class="pile-hint"><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))} is picking a suit…</div>`;
+      else if (!myTurn) hintHtml = `<div class="pile-hint"><pg-face i="${v.turn}"></pg-face>${esc(pname(v.turn))}'s turn</div>`;
       else if (v.penaltyPending > 0) hintHtml = `<div class="pile-hint warn">Play a 2 to pass it on, or draw ${v.penaltyPending}</div>`;
       else if (legalSet.size) hintHtml = `<div class="pile-hint">Tap a lifted card to play it</div>`;
       else if (canDraw) hintHtml = `<div class="pile-hint">No match. Draw from the deck</div>`;
@@ -1326,7 +1326,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           ${isOver ? jukeboxIconSvg() : ""}
           <span class="pill">${isOver ? "Jukebox Champion!" : "Round Complete!"}</span>
           <h2 style="font-size:clamp(26px,8vw,38px);color:var(--ink);margin:10px 0 6px">
-            ${esc(pname(winIdx))} ${isOver ? "Wins the Diner!" : "Takes the Round!"}
+            <pg-face i="${winIdx}"></pg-face>${esc(pname(winIdx))} ${isOver ? "Wins the Diner!" : "Takes the Round!"}
           </h2>
           <p class="muted" style="margin:0 0 16px">
             ${isOver ? "Hit the target score and cleared the booths!" : "Points tallied from every opponent's leftover cards."}
@@ -1337,7 +1337,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               const pct = Math.min(100, Math.round((sc / target) * 100));
               return `<div class="score-row">
                 <div class="score-head">
-                  <strong>${i === winIdx ? "★ " : ""}${esc(pname(i))}</strong>
+                  <strong>${i === winIdx ? "★ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(i))}</strong>
                   <span><strong data-sc="${i}">${sc}</strong> / ${target} pts</span>
                 </div>
                 <div class="score-bar"><div class="score-fill" data-fill="${i}" style="width:${fresh && i === winIdx && !RM() ? 0 : pct}%"></div></div>
