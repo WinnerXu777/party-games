@@ -83,4 +83,65 @@ t("bot levels rank by strokes (hard < easy)", () => {
   }
   console.log("     strokes (54 holes): " + JSON.stringify(tot)); assert(tot.hard < tot.easy);
 });
+
+/* ---------- outlines, slopes, mills ---------- */
+const inPoly = (x, y, p) => { let h = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) h = !h; } return h; };
+const segDist = (p, w) => { const ex = w[2] - w[0], ey = w[3] - w[1], t = Math.max(0, Math.min(1, ((p[0] - w[0]) * ex + (p[1] - w[1]) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(p[0] - w[0] - t * ex, p[1] - w[1] - t * ey); };
+const onHole = (h, n) => { const x = E.newGame({ players: n || 1, options: { holes: 9 } }); x.hole = h; x.balls = x.balls.map(() => course.holes[h].tee.slice()); return x; };
+const mills = course.holes.map((c, h) => h).filter(h => course.holes[h].mills);
+t("every hole has its own outline, with the tee and a clear cup inside it", () => {
+  assert.strictEqual(new Set(course.holes.map(c => JSON.stringify(c.outline))).size, 9);
+  for (const c of course.holes) {
+    const edge = c.outline.map((p, i) => p.concat(c.outline[(i + 1) % c.outline.length])).concat(c.walls);
+    for (const w of edge) { assert(segDist(c.cup, w) > c.cupRadius + 1.6, c.name + ": an edge is too close to the cup"); assert(segDist(c.tee, w) > 1.6, c.name + ": an edge touches the tee"); }
+    assert(inPoly(c.cup[0], c.cup[1], c.outline) && inPoly(c.tee[0], c.tee[1], c.outline), c.name + ": tee or cup outside");
+  }
+});
+t("the ball bounces off the outline and never leaves it", () => {
+  const r = mul(4242);
+  for (let h = 0; h < 9; h++) for (let g = 0; g < 60; g++) {
+    let x = onHole(h);
+    while (x.phase === "aim") { x = E.act(x, 0, { type: "putt", angle: r() * 360, power: 20 + r() * 80 }).state; for (const q of x.lastShot.path) assert(inPoly(q[0], q[1], course.holes[h].outline), course.holes[h].name + ": ball outside at " + q); }
+  }
+});
+t("no hole can be holed from the tee by aiming straight at the flag", () => {
+  for (let h = 0; h < 9; h++) { const c = E.view(onHole(h), 0).course, a = Math.atan2(c.cup[1] - c.tee[1], c.cup[0] - c.tee[0]) * 180 / Math.PI; for (let p = 5; p <= 100; p++) assert.notStrictEqual(E.simulate(c, c.tee, a, p).result, "holed", c.name + " at " + p); }
+});
+t("the hard bot makes par or better on every hole", () => {
+  for (let h = 0; h < 9; h++) { let x = onHole(h); while (x.phase === "aim") x = E.act(x, 0, E.botDecide(E.view(x, 0), "hard", {}, null)).state; assert(x.scorecard[0][0] <= course.holes[h].par, course.holes[h].name + ": " + x.scorecard[0][0]); }
+});
+t("a slope bends the putt, and a ball can still stop on it", () => {
+  const c = C({ slopes: [{ area: [0, 0, 100, 160], push: [25, 0] }] }), r = E.simulate(c, [30, 140], 270, 50); assert(r.end[0] > 35 && r.result === "rolled", "bent right: " + r.end);
+  const poly = C({ slopes: [{ area: [[0, 0], [100, 0], [100, 60], [0, 60]], push: [25, 0] }] }); assert.strictEqual(E.simulate(poly, [30, 140], 270, 30).end[0], 30);
+  for (const h of course.holes) for (const s of h.slopes || []) assert(Math.hypot(s.push[0], s.push[1]) < 50, h.name + ": a ball would never stop");
+});
+t("water and sand can have any outline", () => {
+  const tri = [[0, 100], [100, 100], [50, 60]];
+  assert.strictEqual(E.simulate(C({ water: [tri] }), [50, 140], 270, 80).result, "water"); assert.strictEqual(E.simulate(C({ water: [tri] }), [5, 140], 270, 80).result, "water"); assert.notStrictEqual(E.simulate(C({ water: [tri] }), [5, 90], 270, 50).result, "water");
+  assert(E.simulate(C({ sand: [tri] }), [50, 140], 270, 60).end[1] > E.simulate(C({}), [50, 140], 270, 60).end[1] + 5);
+});
+t("a mill turns one step for each stroke of the player who is up, the same for everyone", () => {
+  assert(mills.length >= 2);
+  for (const h of mills) {
+    const m0 = course.holes[h].mills[0], at = x => E.view(x, 0).course.mills[0].angle; let x = onHole(h, 2);
+    assert.strictEqual(at(x), m0.start); x = E.act(x, 0, { type: "putt", angle: 270, power: 5 }).state;
+    assert.strictEqual(x.lastShot.mills[0], m0.start, "the shot remembers where the blades stood"); assert.strictEqual(x.turn, 1); assert.strictEqual(at(x), m0.start);
+    x = E.act(x, 1, { type: "putt", angle: 270, power: 3 }).state; assert.strictEqual(x.turn, 1); assert.strictEqual(at(x), m0.start + m0.step);
+  }
+});
+t("mill blades block the ball, and the ball gets through when they stand open", () => {
+  const mk = angle => C({ mills: [{ kind: "windmill", at: [50, 80], len: 47, blades: 2, step: 90, angle }] });
+  assert(E.simulate(mk(0), [30, 140], 270, 90).end[1] > 80); assert(E.simulate(mk(90), [30, 140], 270, 90).end[1] < 80);
+});
+t("a blade that turns onto a resting ball pushes it aside", () => {
+  let moved = 0; const r = mul(99);
+  for (const h of mills) for (let g = 0; g < 400; g++) {
+    const c = course.holes[h], m = c.mills[(r() * c.mills.length) | 0], a = r() * 6.28, d = 3 + r() * (m.len - 3), x = onHole(h, 1), spot = [m.at[0] + Math.cos(a) * d, m.at[1] + Math.sin(a) * d];
+    if (!inPoly(spot[0], spot[1], c.outline)) continue;
+    x.balls[0] = spot; const n = E.act(x, 0, { type: "putt", angle: r() * 360, power: 3 }).state, b = n.balls[0], end = n.lastShot.path[n.lastShot.path.length - 1];
+    if (Math.hypot(b[0] - end[0], b[1] - end[1]) > 0.2) moved++;
+    assert(inPoly(b[0], b[1], c.outline), c.name + ": pushed outside to " + b);
+  }
+  assert(moved > 20, "moved " + moved);
+});
 console.log(pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
