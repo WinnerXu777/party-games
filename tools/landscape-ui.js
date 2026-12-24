@@ -42,7 +42,7 @@ const GAMES = (process.env.GAMES || Object.keys(KEY).join(',')).split(',');
       assert(!r.sideways, 'sideways scroll'); assert(r.n > 0, 'main control missing');
       assert.strictEqual(r.off, 0, 'a main control is off screen'); assert.strictEqual(r.covered, 0, 'the room bar covers a main control');
     } catch (e) { errs.push(id + ' ' + w + 'x' + hgt + ': ' + e.message + ' ' + JSON.stringify(r)); }
-    await c.close(); await new Promise(r => setTimeout(r, 13000));
+    await c.close(); await new Promise(r => setTimeout(r, 500));
   }
   await br.close();
   rows.forEach(r => console.log(r.join('  ')));

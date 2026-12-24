@@ -20,6 +20,11 @@
   "use strict";
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
+  /* Questions this phone has seen before (platform/seen.js, when the page loads it): the engine gets them as options.avoid, and says afterwards what it used. */
+  const seen = Engine => (root.PGSeen && typeof Engine.used === "function" ? root.PGSeen : null);
+  const fresh = (Engine, config) => (seen(Engine) ? Object.assign({}, config, { options: Object.assign({}, config.options, { avoid: root.PGSeen.avoid(Engine.id) }) }) : config);
+  const remember = (Engine, state) => { try { if (seen(Engine) && Engine.isOver(state)) root.PGSeen.add(Engine.id, Engine.used(state)); } catch (e) { console.error(e); } };
+
   function wrap(Engine, state, rng, config) {
     const subs = new Set();
     const api = {
@@ -33,13 +38,13 @@
       isOver: () => Engine.isOver ? Engine.isOver(state) : false,
       act(p, action) {
         const r = Engine.act(state, p, action, rng);         // throws Error with a player-readable message when illegal
-        state = r.state;
+        state = r.state; remember(Engine, state);
         subs.forEach(f => { try { f(r.events || [], p, action); } catch (e) { console.error(e); } });
         return r.events || [];
       },
       subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
       save() { return JSON.stringify({ id: Engine.id, config, state }); },
-      restart() { state = Engine.newGame(config, rng); subs.forEach(f => f([{ type: "restart" }], null, null)); }
+      restart() { config = api.config = fresh(Engine, config); state = Engine.newGame(config, rng); subs.forEach(f => f([{ type: "restart" }], null, null)); }
     };
     return api;
   }
@@ -48,7 +53,11 @@
   /* ---- room client ---- */
   async function roomCall(server, path, body) {
     let r;
-    try { r = await fetch(server + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); }
+    const send = () => fetch(server + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    try {
+      r = await send();
+      if (r.status === 429) { await new Promise(done => setTimeout(done, 1100)); r = await send(); }   // refused for being too fast: try once more instead of losing the move
+    }
     catch (e) { throw new Error("Could not reach the game server. Check your connection and try again."); }
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error(j.error || "The server said no (" + r.status + ").");
@@ -56,7 +65,7 @@
   }
   function connect(server, info) {
     return new Promise((resolve, reject) => {
-      const subs = new Set(), closers = new Set(), conns = new Set();
+      const subs = new Set(), closers = new Set(), conns = new Set(), others = new Set();
       let snap = null, es = null, done = false, first = true, closed = false;
       const room = {
         code: info.code, token: info.token,
@@ -66,18 +75,23 @@
         subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
         onClose(fn) { closers.add(fn); },
         onConnection(fn) { conns.add(fn); },      // fn(true|false): stream connected / lost and retrying
+        onEvent(fn) { others.add(fn); },          // fn("react", { seat, name, look, kind }) a sticker; fn("nudge", { from }) the table is waiting for you
         act: action => roomCall(server, "/api/rooms/" + info.code + "/act", { token: info.token, action }),
         look: look => roomCall(server, "/api/rooms/" + info.code + "/look", { token: info.token, look }),        // lobby only: change your own {animal, color} (platform/crew.js); snapshot.players[seat].look
         select: gameId => roomCall(server, "/api/rooms/" + info.code + "/select", { token: info.token, gameId }),   // host only, lobby only
         series: cfg => roomCall(server, "/api/rooms/" + info.code + "/series", Object.assign({ token: info.token }, cfg)),   // host only, lobby only: {total, pool, order:"random"|"host"|"vote"} starts a series of games with a points table, {off:true} ends it. snapshot.series carries the table.
-        start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options }),
+        start: options => roomCall(server, "/api/rooms/" + info.code + "/start", { token: info.token, options: root.PGSeen && snap && snap.gameId ? Object.assign({ avoid: root.PGSeen.avoid(snap.gameId) }, options) : options }),
         addBot: level => roomCall(server, "/api/rooms/" + info.code + "/bot", { token: info.token, level }),    // host only, lobby only: add a computer player ("easy"|"medium"|"hard")
         kick: seat => roomCall(server, "/api/rooms/" + info.code + "/kick", { token: info.token, seat }),
         skip: () => roomCall(server, "/api/rooms/" + info.code + "/skip", { token: info.token }),
         skipVote: () => roomCall(server, "/api/rooms/" + info.code + "/skipvote", { token: info.token }),      // anyone, during a game: vote to skip it (tap again to take the vote back); more than half of the people end it
         vote: gameId => roomCall(server, "/api/rooms/" + info.code + "/vote", { token: info.token, gameId }),   // anyone, in the lobby of a series with order "vote": choose one of snapshot.offer.ids
         lobby: () => roomCall(server, "/api/rooms/" + info.code + "/lobby", { token: info.token }),          // host only: back to the lobby after a game
-        rematch: () => roomCall(server, "/api/rooms/" + info.code + "/lobby", { token: info.token }),
+        rematch: () => roomCall(server, "/api/rooms/" + info.code + "/rematch", { token: info.token }),      // host only, after a game: the same game again at once, same players and options
+        ready: on => roomCall(server, "/api/rooms/" + info.code + "/ready", { token: info.token, off: on === false }),      // after a game: "I'm in" for another one
+        next: o => roomCall(server, "/api/rooms/" + info.code + "/next", { token: info.token, key: snap && snap.next ? snap.next.key : undefined, wait: !!(o && o.wait) }),   // the Next button of a round that moves on by itself (snapshot.next)
+        nudge: seat => roomCall(server, "/api/rooms/" + info.code + "/nudge", { token: info.token, seat }),   // host only: buzz someone the table is waiting for
+        react: kind => roomCall(server, "/api/rooms/" + info.code + "/react", { token: info.token, kind }),   // a sticker: laugh, wow, clap, noway, sweat, heart
         leave() { const p = roomCall(server, "/api/rooms/" + info.code + "/leave", { token: info.token }).catch(() => {}); room.close(); return p; },
         close() { closed = true; if (es) es.close(); }
       };
@@ -91,6 +105,7 @@
         const events = snap.events || [];
         subs.forEach(f => { try { f(snap, events, first); } catch (e) { console.error(e); } }); first = false;
       });
+      ["react", "nudge"].forEach(name => es.addEventListener(name, ev => { const d = JSON.parse(ev.data); others.forEach(f => { try { f(name, d); } catch (e) { console.error(e); } }); }));
       es.addEventListener("kicked", () => { closed = true; es.close(); closers.forEach(f => f("You were removed from the room.")); });
       es.onerror = () => {
         if (es.readyState !== 2) conns.forEach(f => f(false));
@@ -114,7 +129,7 @@
   const PartyGames = {
     /** Start a new local (pass-the-phone) game. config = {players, names?, options?, seed?} */
     createLocal(Engine, config) {
-      const rng = config.seed != null ? mulberry32(config.seed) : Math.random;
+      const rng = config.seed != null ? mulberry32(config.seed) : Math.random; config = fresh(Engine, config);
       return seated(wrap(Engine, Engine.newGame(config, rng), rng, config));
     },
     /** Rebuild a game from game.save() output. Returns null if it does not match this engine. */

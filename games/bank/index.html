@@ -53,7 +53,7 @@
   button:disabled { opacity: .45; cursor: not-allowed; }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 
-  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 86px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 12px; }
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .games-link {
     display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
@@ -130,7 +130,8 @@
   /* scoreboard */
   .vault-rail { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 10px; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .vault-rail b { color: var(--brass); }
-  .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+  .scores-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .score-card.mine { outline: 2px solid var(--teal-hi); outline-offset: 1px; }
   .score-card {
     position: relative; background: linear-gradient(180deg, #1a171d, #131116); border: 1px solid #3a3340; border-radius: 10px; padding: 8px 8px 9px;
     display: flex; flex-direction: column; gap: 6px; min-width: 0; transition: border-color .2s, box-shadow .2s;
@@ -139,6 +140,21 @@
   .score-card.active::before { content: ""; position: absolute; top: -1px; left: 12px; right: 12px; height: 3px; border-radius: 0 0 3px 3px; background: var(--brass); }
   .sc-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .score-card .ctr { font-size: 15px; align-self: flex-start; }
+  .score-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 6px; padding: 6px 8px 7px; }
+  .score-card .ctr { font-size: 13px; align-self: center; padding: 2px; }
+  .score-card .dg.lz:first-child { display: none; }
+  .sc-bar { grid-column: 1 / -1; height: 4px !important; }
+  /* a phone with the browser's bars showing: the dice stay above the pinned buttons */
+  @media (max-height: 760px) {
+    .vault-rail { display: none; }
+    .wrap { padding-top: 6px; } .topbar { margin-bottom: 6px; }
+    .panel { padding: 10px; margin-bottom: 8px; } .panel-head { margin-bottom: 6px; }
+    .scores-grid { gap: 6px; }
+    .haul-box { padding: 5px 10px; margin-bottom: 6px; } .haul-box > div { display: flex; align-items: center; gap: 8px; } .haul-lbl { max-width: 9ch; line-height: 1.15; } .haul-box .ctr { font-size: 19px; margin: 0; } .haul-proj { margin: 0; }
+    .shelf:has(.shelf-empty) { min-height: 26px; padding-block: 2px 8px; }
+    .felt { min-height: 138px; padding: 8px 6px 10px; } .tray { padding: 8px; }
+    .banner-final { padding: 4px 10px; margin-bottom: 6px; }
+  }
   .sc-bar { position: relative; height: 6px; background: #0b0a0d; border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.8); }
   .sc-fill { height: 100%; background: linear-gradient(90deg, var(--copper-lo), var(--copper), var(--brass)); border-radius: 99px; transition: width .8s cubic-bezier(.2,.9,.25,1); }
   .bank-pop { position: absolute; right: 6px; top: -10px; font-family: "Archivo Black", sans-serif; font-size: 15px; color: var(--brass); text-shadow: 0 2px 0 #000; pointer-events: none; animation: popUp 1.4s ease-out forwards; }
@@ -233,8 +249,6 @@
   @keyframes hotIn { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1.12); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 
   .event-log { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; min-height: 20px; }
-  .actions { margin-top: 12px; }
-  .actions .row button { min-height: 50px; }
 
   .coin { position: fixed; z-index: 70; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #FFF1BF, #F3C969 45%, #9F7C24 100%); box-shadow: inset 0 -2px 0 rgba(0,0,0,.3), 0 2px 3px rgba(0,0,0,.5); }
 
@@ -277,34 +291,7 @@
   .pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .pref-row button { min-width: 84px; }
 
-  /* ---- vault opening (game over) ---- */
-  .vault-stage { display: flex; justify-content: center; padding: 6px 0 4px; perspective: 900px; }
-  .vault { position: relative; width: 220px; height: 220px; }
-  .vault-inner {
-    position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; padding: 26px;
-    background: radial-gradient(circle at 50% 45%, #FFE7A0 0%, #F3C969 22%, #8a5d1c 60%, #2a1c0d 82%);
-    box-shadow: inset 0 0 0 10px #2a2530, inset 0 0 0 13px #4a4150, inset 0 0 40px rgba(0,0,0,.7), 0 0 50px rgba(243,201,105,.35);
-  }
-  .vault-inner .crown { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #3a2508; font-weight: 700; }
-  .vault-inner .wname { font-family: "Archivo Black", sans-serif; font-size: 22px; color: #1d1206; line-height: 1.1; max-width: 160px; overflow-wrap: anywhere; }
-  .vault-inner .wscore { font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 18px; color: #3a2508; }
-  .bars { display: flex; gap: 3px; margin-top: 4px; }
-  .bars i { width: 22px; height: 10px; border-radius: 2px; background: linear-gradient(180deg, #FFF1BF, #C99634); box-shadow: 0 1px 0 #6e5016; }
-  .vault-door { position: absolute; inset: 0; transform-origin: 6px 50%; transform: rotateY(-112deg); animation: doorSwing 1.5s .45s cubic-bezier(.5,.05,.25,1) backwards; filter: drop-shadow(10px 6px 12px rgba(0,0,0,.6)); }
-  .vault-door svg { width: 100%; height: 100%; display: block; }
-  .vault-door .wheel { transform-origin: 100px 100px; animation: wheelSpin .5s ease-in backwards; }
-  @keyframes doorSwing { 0% { transform: rotateY(0); } 100% { transform: rotateY(-112deg); } }
-  @keyframes wheelSpin { 0% { transform: rotate(0); } 100% { transform: rotate(-200deg); } }
-  .vault-glow { position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, rgba(243,201,105,.35), transparent 65%); animation: glowIn 1.2s 1.1s ease-out backwards; pointer-events: none; }
-  @keyframes glowIn { from { opacity: 0; } to { opacity: 1; } }
-  .over-title { text-align: center; margin: 8px 0 12px; }
-  .over-title h1 { font-size: 28px; color: var(--brass); text-shadow: 0 3px 0 rgba(0,0,0,.5); }
-  .over-title p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  .ledger-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: linear-gradient(180deg, #1a171d, #131116); margin-bottom: 8px; border: 1px solid #3a3340; }
-  .ledger-row.win { border-color: var(--brass); background: linear-gradient(180deg, #2e2616, #1c170f); }
-  .ledger-row strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ledger-row .rank { font-family: "JetBrains Mono", monospace; color: var(--muted); margin-right: 8px; }
-  .ledger-row .ctr { font-size: 16px; flex: 0 0 auto; }
+  :root { --fin-accent: #F3C969; --fin-on-accent: #1B1508; --fin-block: #3a3340; --fin-card: #242129; --fin-line: #463D4E; --fin-paper: #18161B; --pg-act-bg: linear-gradient(transparent, #141217 45%); }
 
   .screen-enter { animation: enter .24s cubic-bezier(.2,.8,.3,1) backwards; }
   .screen-enter:has(#btnStart) { animation-name: fadein; }
@@ -416,6 +403,7 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -663,47 +651,15 @@
     document.getElementById("btnExitFix").onclick = () => { fixtureMode = false; fixtureData = null; render(); };
   }
 
-  /* ---- game over: the vault swings open ---- */
+  /* ---- game over: the vault swings open, and the shared podium follows (platform/finish.js) ---- */
   function renderOver(v, events) {
-    const pNames = v.names || names;
-    const winners = v.winners && v.winners.length ? v.winners : (typeof v.winner === "number" ? [v.winner] : []);
-    const order = pNames.map((nm, i) => ({ i, nm, score: v.scores[i] || 0, win: winners.includes(i) })).sort((a, b) => b.score - a.score);
-    const top = order[0];
-    const wname = winners.length > 1 ? winners.map(i => pNames[i]).join(" & ") : (top ? top.nm : "");
     const fresh = !!(events && events.some(e => e.type === "gameOver"));
-    $app.innerHTML = `
-      <div class="vault-stage"><div class="vault ${fresh ? "fresh" : ""}">
-        <div class="vault-glow"></div>
-        <div class="vault-inner">
-          <span class="crown">${winners.length > 1 ? "Shared vault" : "Vault opened by"}</span>
-          <span class="wname">${esc(wname)}</span>
-          <span class="wscore">${top ? top.score.toLocaleString("en") : 0}</span>
-          <div class="bars"><i></i><i></i><i></i></div>
-        </div>
-        <div class="vault-door">${vaultDoorSvg()}</div>
-      </div></div>
-      <div class="over-title"><h1>Vault Opened</h1><p>${esc(v.lastEvent)}</p></div>
-      <div class="panel">
-        <div class="panel-head"><h2>Final Ledger</h2><span class="small mono muted">Target ${v.target}</span></div>
-        ${order.map((r, k) => `
-          <div class="ledger-row ${r.win ? "win" : ""}">
-            <strong><span class="rank">${k + 1}</span>${r.win ? "★ " : ""}${esc(r.nm)}</strong>
-            ${counterHtml(r.score)}
-          </div>`).join("")}
-      </div>
-      ${inRoom() || fixtureMode ? "" : `<button class="btn-primary full" id="btnAgain">Play Again</button>`}
-    `;
-    const again = document.getElementById("btnAgain");
-    if (again) again.onclick = () => { game.restart(); shown.scores = null; shown.haul = null; saveLocal(); sfx.clunk(); render(); };
-    if (fresh) {
-      sfx.win(); KIT.buzz([30, 60, 30, 60, 120]);
-      setTimeout(() => {
-        const door = $app.querySelector(".vault");
-        if (!door) return;
-        const r = door.getBoundingClientRect();
-        KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F3C969", "#F8D986", "#E07A47", "#FFF1BF"], { count: 120 });
-      }, RM() ? 0 : 1300);
-    }
+    let end = document.getElementById("end"); if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+    const order = v.scores.map((_, i) => i).sort((a, b) => v.scores[b] - v.scores[a]), groups = [];
+    order.forEach(i => { const g = groups[groups.length - 1]; if (g && v.scores[g[0]] === v.scores[i]) g.push(i); else groups.push([i]); });
+    PGFinish.show(end, { game: fixtureMode ? null : game, ranking: groups, title: "The vault is open", score: i => v.scores[i].toLocaleString("en"),
+      again: () => { game.restart(); shown.scores = null; shown.haul = null; lastScreen = ""; saveLocal(); sfx.clunk(); render(); }, setup: () => { clearSave(); game = null; selectedIdx.clear(); render(); } });
+    if (fresh) sfx.clunk();
   }
 
   /* ---- main table ---- */
@@ -771,8 +727,8 @@
         <div class="scores-grid">
           ${pNames.map((nm, i) => {
             const pct = Math.min(100, Math.round(((scoresFrom[i] || 0) / v.target) * 100));
-            return `<div class="score-card ${i === v.turn ? "active" : ""}" data-card="${i}">
-              <span class="sc-name"><pg-face i="${i}"></pg-face>${esc(nm)}${inRoom() && i === v.me ? " (You)" : ""}</span>
+            return `<div class="score-card ${i === v.turn ? "active" : ""} ${inRoom() && i === v.me ? "mine" : ""}" data-card="${i}">
+              <span class="sc-name"><pg-face i="${i}"></pg-face>${esc(nm)}</span>
               ${counterHtml(scoresFrom[i] || 0, "ctr-" + i)}
               <div class="sc-bar" role="img" aria-label="${pct}% of target"><div class="sc-fill" style="width:${pct}%"></div></div>
             </div>`;
@@ -806,21 +762,16 @@
 
         <p class="event-log" aria-live="polite">${esc(v.lastEvent)}</p>
 
-        <div class="actions">
-          ${!isMyTurn ? `<p class="small muted" style="text-align:center;margin:0">Waiting for ${esc(activeName)}…</p>` : ""}
-          ${isMyTurn && v.phase === "ready" ? `<button class="btn-primary full" id="btnRoll" style="min-height:52px">Roll ${v.diceLeft} Dice</button>` : ""}
+      </div>
+      <div class="pg-act">
+          ${isMyTurn && v.phase === "ready" ? `<button class="btn-primary full" id="btnRoll">Roll ${v.diceLeft} Dice</button>` : ""}
           ${isMyTurn && v.phase === "picking" ? `
-            <div class="row">
               <button class="btn-teal" id="btnKeep" ${sel && sel.ok ? "" : "disabled"}>${sel && sel.ok ? "Lock +" + sel.score : "Select Scoring Dice"}</button>
-              <button class="btn-ghost" id="btnBest" style="flex:0 0 auto">Best Set</button>
-            </div>` : ""}
+              <button class="btn-ghost pg-side" id="btnBest">Best Set</button>` : ""}
           ${isMyTurn && v.phase === "choice" ? `
-            <div class="row">
               <button class="btn-primary" id="btnRollMore">Roll ${v.diceLeft} ${v.diceLeft === 1 ? "Die" : "Dice"}</button>
-              <button class="btn-bank" id="btnBank">Bank +${v.turnPoints}</button>
-            </div>` : ""}
-          ${isMyTurn && v.phase === "busted" ? `<button class="btn-danger full" id="btnNext">Busted — Pass the Tray</button>` : ""}
-        </div>
+              <button class="btn-bank" id="btnBank">Bank +${v.turnPoints}</button>` : ""}
+          ${v.phase === "busted" ? `<button class="btn-danger full" id="btnNext" data-pg-next>Pass the tray on</button>` : ""}
       </div>
     `;
     if (lastScreen !== screen) { KIT.enter($app); lastScreen = screen; }
@@ -977,7 +928,7 @@
       if (lastScreen !== "setup") { lastScreen = "setup"; KIT.enter($app); }
       PGMusic.at(null); renderSetup(); return;
     }
-    const v = inRoom() ? game.view() : game.view(null);
+    const v = game.view(inRoom() ? undefined : game.state.turn);
     if (v.phase === "over" && lastScreen !== "over") { lastScreen = "over"; KIT.enter($app); }
     renderView(v, events);
   }
