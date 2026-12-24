@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../platform/ui.css">
 <style>
   :root { --bg:#1d1527; --bg2:#2a1d38; --panel:#33244a; --line:#4b3a68; --ink:#f7efe0; --soft:#c9bcdc; --amber:#f2b84b; --teal:#5fd3c4; --rose:#ef7b8f; --paper:#f7efe0; --dark:#1d1527; }
   * { box-sizing:border-box; }
@@ -183,6 +184,20 @@
   }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .btn:active { transform:none; } }
   .hand .slot { flex-basis:min(76%, max(150px, calc((100dvh - 290px) * .66))); max-width:340px; }
+  /* all six pictures at once: two rows of three; a tap enlarges, a tap on the big one plays it */
+  .six { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:8px 0 12px; }
+  .six .slot .frame { padding:4px; transition:transform .2s ease, box-shadow .2s ease; }
+  .six .slot.on .frame { box-shadow:0 0 0 3px var(--amber), 0 10px 20px rgba(0,0,0,.6); }
+  .six .pic { cursor:pointer; } .six .pic[aria-pressed="true"] { transform:none; }
+  .zoom { position:fixed; inset:0; z-index:8800; background:rgba(15,9,24,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:56px 16px 16px; box-sizing:border-box; }
+  .zoom img { max-width:min(100%,420px); max-height:calc(100dvh - 210px); aspect-ratio:2/3; object-fit:cover; border-radius:14px; border:4px solid var(--amber); cursor:pointer; }
+  .zoom .btn { width:100%; max-width:420px; margin:0; }
+  :root { --pg-act-bg: linear-gradient(transparent, rgba(29,21,39,.96) 45%); --fin-accent:#f2b84b; --fin-on-accent:#2b1b00; --fin-card:#33244a; --fin-line:#5c4578; --fin-paper:#1d1527; }
+  .pg-act .btn { width:100%; }
+  .pg-act .btn:disabled { opacity:1; background:#4a3a5e; color:#cdbfe0; box-shadow:none; }
+  #end:empty { display:none; }
+  @media (max-height:760px) { .plaque { padding-top:6px; padding-bottom:6px; margin-bottom:8px; } .plaque .clue { font-size:19px; } .six { gap:8px; } .six .slot { width:100%; max-width:104px; justify-self:center; }
+    #playArea .say { font-size:18px; margin:0 0 4px; } #playArea .say + .note { display:none; } .clueIn { min-height:44px; margin-top:0; margin-bottom:6px; } #scoresStrip { flex-wrap:nowrap; overflow-x:auto; margin-top:0; margin-bottom:6px; } #scoresStrip .sc { flex:none; } .six + .swipe { display:none; } }
 </style>
 </head>
 <body>
@@ -209,7 +224,7 @@
 
   <section id="scrPlay" hidden>
     <div class="scores" id="scoresStrip"></div>
-    <div id="playArea"></div>
+    <div id="playArea"></div><div id="end"></div>
     <div class="err" id="errBox" role="alert"></div>
   </section>
 </main>
@@ -232,6 +247,8 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -332,7 +349,27 @@
     $("roundPill").textContent = v.phase === "over" ? T("Final") : T("Round {i} of {t}", { i: v.round + 1, t: v.totalRounds });
   }
   function handGrid(v, selectable) {
-    return `<div class="hand ${selectable ? "" : "locked"}" id="hand" role="group" aria-label="${esc(T("Your pictures"))}">${v.hand.map(id => `<div class="slot ${sel === id ? "on" : ""}" data-s="${id}"><div class="frame">${pic(id, { pressed: selectable ? String(sel === id) : null, disabled: !selectable })}</div></div>`).join("")}</div><p class="swipe">${esc(T("Swipe to see all {n} pictures", { n: v.hand.length }))}</p>`;
+    if (!v.hand) return "";
+    return `<div class="six" id="hand" role="group" aria-label="${esc(T("Your pictures"))}">${v.hand.map(id => `<div class="slot ${sel === id ? "on" : ""}" data-s="${id}"><div class="frame">${pic(id, { pressed: selectable ? String(sel === id) : null })}</div></div>`).join("")}</div><p class="swipe" style="margin-top:0">${esc(T("Tap a picture to see it large."))}</p>`;
+  }
+  let zoomEl = null;
+  function closeZoom() { if (zoomEl) { zoomEl.remove(); zoomEl = null; } }
+  function zoom(id, label, act) {
+    closeZoom();
+    zoomEl = document.createElement("div"); zoomEl.className = "zoom"; zoomEl.setAttribute("role", "dialog"); zoomEl.setAttribute("aria-label", BY[id].title);
+    zoomEl.innerHTML = `<img src="${imgSrc(id)}" data-id="${id}" alt="${esc(BY[id].title)}">${label ? `<button type="button" class="btn" id="zoomGo">${esc(label)}</button>` : ""}<button type="button" class="btn alt" id="zoomBack">${esc(T("Back"))}</button>`;
+    document.body.appendChild(zoomEl);
+    zoomEl.querySelector("#zoomBack").onclick = closeZoom;
+    if (label) { const go = () => { closeZoom(); act(); }; zoomEl.querySelector("#zoomGo").onclick = go; zoomEl.querySelector("img").onclick = go; }
+    else zoomEl.querySelector("img").onclick = closeZoom;
+  }
+  /* what a tap on the enlarged picture does right now */
+  function zoomFor(id) {
+    const press = b => { const el = $(b); if (el && !el.disabled) el.click(); };
+    if ($("btnPlay")) zoom(id, T("Play this picture"), () => { if (sel !== id) choose(id); press("btnPlay"); });
+    else if ($("btnVote")) zoom(id, T("Vote for this one"), () => { if (sel !== id) choose(id); press("btnVote"); });
+    else if ($("btnClue")) zoom(id, clueText.trim() ? T("Give the clue") : T("Use this picture"), () => { if (sel !== id) choose(id); if (clueText.trim()) press("btnClue"); else if ($("clueIn")) $("clueIn").focus(); });
+    else zoom(id, "", null);
   }
   function previewOf() { return ""; }
   const plaque = (who, clue) => `<div class="plaque"><small>${esc(who)} ${esc(T("says"))}</small><div class="clue">“${esc(clue)}”</div></div>`;
@@ -343,15 +380,13 @@
     sfx.tuck(); sl.classList.add("tuck"); setTimeout(fn, 480);
   }
   function choose(id) {
-    sel = sel === id ? null : id; sfx.pick();
+    sel = id; sfx.pick();
     document.querySelectorAll(".pic[data-c]").forEach(b => { if (b.getAttribute("aria-pressed") !== null) b.setAttribute("aria-pressed", String(b.dataset.c === sel)); });
     document.querySelectorAll(".slot[data-s]").forEach(x => x.classList.toggle("on", x.dataset.s === sel));
     document.querySelectorAll(".gallery .lit[data-c]").forEach(x => x.classList.toggle("on", x.dataset.c === sel));
     if ($("btnClue")) $("btnClue").disabled = !(sel && clueText.trim());
     if ($("btnPlay")) $("btnPlay").disabled = !sel;
     if ($("btnVote")) $("btnVote").disabled = !sel;
-    const sl = sel && document.querySelector(`.slot[data-s="${sel}"]`);
-    if (sl) sl.scrollIntoView({ behavior: KIT.reduced() ? "auto" : "smooth", inline: "center", block: "nearest" });
   }
 
   let screenKey = "";
@@ -359,37 +394,40 @@
     timers.forEach(clearTimeout); timers = [];
     const v = view(), k = v.round + ":" + v.phase + ":" + v.me;
     PGMusic.at(v, { secret: ["clue", "play", "vote"], reveal: ["reveal"], first: 0 });
-    if (k !== key) { key = k; sel = null; clueText = ""; showErr(""); }
+    if (k !== key) { key = k; sel = null; clueText = ""; showErr(""); closeZoom(); }
     const sk = k + ":" + (gate ? "g" + cur : "");
     if (sk !== screenKey) { const first = screenKey === ""; screenKey = sk; KIT.enter($("playArea")); if (!first) window.scrollTo(0, 0); }
     $("scrPlay").hidden = false;
     scores(v);
     const A = $("playArea");
+    if (v.phase !== "over") { PGFinish.hide(); $("end").textContent = ""; }
     if (mode === "pass" && gate && cur !== null) {
       A.innerHTML = `<div class="gatefull"><div class="lit spot"><div class="frame"><div class="canvas"><span>${esc(String(v.names[cur]).trim().charAt(0).toUpperCase() || "?")}</span></div></div></div>
         <div class="plaque"><small>${esc(T("Pass the phone to"))}</small><div class="clue"><pg-face i="${cur}"></pg-face>${esc(v.names[cur])}</div></div>
         <p class="note">${esc(v.teller === cur && v.phase === "clue" ? T("You are the Storyteller this round.") : T("Keep your pictures hidden from the others."))}</p>
-        <button type="button" class="btn wide" style="max-width:360px" id="btnReady">${esc(T("I'm {name}", { name: v.names[cur] }))}</button></div>`;
+        </div><div class="pg-act"><button type="button" class="btn wide" id="btnReady">${esc(T("I'm {name}", { name: v.names[cur] }))}</button></div>`;
       $("btnReady").onclick = () => { gate = false; draw(); };
       return;
     }
-    const tn = esc(v.names[v.teller]), isT = v.me === v.teller;
+    const tn = esc(v.names[v.teller]), isT = v.me === v.teller, watching = v.me == null;
+    const act = (id, label) => `<div class="pg-act"><button type="button" class="btn wide" id="${id}" ${id === "btnClue" ? (sel && clueText.trim() ? "" : "disabled") : sel ? "" : "disabled"}>${esc(T(label))}</button></div>`;
     if (v.phase === "clue") {
       if (isT) {
         A.innerHTML = `<div class="say">${esc(T("You are the Storyteller"))}</div><p class="note">${esc(T("Choose a picture, then give a clue about it: a word, a phrase, a sound. Not too obvious, not too strange."))}</p>${previewOf()}
-          <input class="clueIn" id="clueIn" maxlength="60" placeholder="${esc(T("Your clue"))}" value="${esc(clueText)}" aria-label="${esc(T("Your clue"))}"><button type="button" class="btn wide" id="btnClue" ${sel && clueText.trim() ? "" : "disabled"}>${esc(T("Give the clue"))}</button>${handGrid(v, true)}`;
+          <input class="clueIn" id="clueIn" maxlength="60" placeholder="${esc(T("Your clue"))}" value="${esc(clueText)}" aria-label="${esc(T("Your clue"))}">${handGrid(v, true)}${act("btnClue", "Give the clue")}`;
         $("clueIn").oninput = e => { clueText = e.target.value; $("btnClue").disabled = !(sel && clueText.trim()); };
         $("btnClue").onclick = () => { const c = sel, t = clueText; tuckThen(() => send({ type: "clue", card: c, text: t })); };
       } else {
-        A.innerHTML = `<div class="say">${esc(T("{name} is thinking of a clue…", { name: v.names[v.teller] }))}</div><p class="note">${esc(T("Your pictures, to look at while you wait:"))}</p>${v.hand ? handGrid(v, false) : ""}`;
+        A.innerHTML = `<div class="say">${esc(T("{name} is thinking of a clue…", { name: v.names[v.teller] }))}</div>${v.hand ? `<p class="note">${esc(T("Your pictures for this round:"))}</p>` : ""}${handGrid(v, false)}`;
       }
     } else if (v.phase === "play") {
       const head = plaque(v.names[v.teller], v.clue);
       const inN = v.answered.filter(Boolean).length;
-      if (isT) A.innerHTML = head + pile(inN, false) + `<p class="note" style="text-align:center">${esc(T("You chose your picture. Waiting for the others…"))} (${inN - 1}/${v.n - 1})</p>`;
-      else if (v.myCard) A.innerHTML = head + pile(inN, seqOnce("pile:" + v.round + ":" + v.me)) + `<p class="note" style="text-align:center">${esc(T("Your picture is in. Waiting for the others…"))} (${inN - 1}/${v.n - 1})</p>`;
+      if (isT) A.innerHTML = head + pile(inN, false) + `<p class="note" style="text-align:center">${esc(T("Your picture is on the pile."))} (${inN - 1}/${v.n - 1})</p>`;
+      else if (watching) A.innerHTML = head + pile(inN, false) + `<p class="note" style="text-align:center">${esc(T("Pictures are being chosen."))} (${inN - 1}/${v.n - 1})</p>`;
+      else if (v.myCard) A.innerHTML = head + pile(inN, seqOnce("pile:" + v.round + ":" + v.me)) + `<p class="note" style="text-align:center">${esc(T("Your picture is in."))} (${inN - 1}/${v.n - 1})</p>`;
       else {
-        A.innerHTML = head + `<p class="note">${esc(T("Choose the picture from your hand that fits best."))}</p><button type="button" class="btn wide" id="btnPlay" ${sel ? "" : "disabled"}>${esc(T("Play this picture"))}</button>${handGrid(v, true)}`;
+        A.innerHTML = head + `<p class="note">${esc(T("Choose the picture from your hand that fits best."))}</p>${handGrid(v, true)}${act("btnPlay", "Play this picture")}`;
         $("btnPlay").onclick = () => { const c = sel; tuckThen(() => send({ type: "play", card: c })); };
       }
     } else if (v.phase === "vote") {
@@ -397,10 +435,11 @@
       const left = v.answered.filter(a => !a).length;
       const hang = seqOnce("hang:" + v.round + ":" + v.me);
       const wall = (fn, cls) => `<div class="gallery ${hang ? "hang" : ""}" id="tbl">${v.table.map((id, i) => `<div class="lit ${cls ? cls(id) : ""}" data-c="${id}" style="--d:${i * 120}ms;--fx:${(i % 2 ? -40 : 40)}px;--fy:${160 - Math.floor(i / 2) * 60}px;--fr:${(i % 2 ? 9 : -9)}deg"><div class="frame">${fn(id)}</div></div>`).join("")}</div>`;
-      if (isT) A.innerHTML = head + `<p class="note">${esc(T("Everyone is voting. Waiting for {n} more…", { n: left }))}</p>` + wall(id => pic(id, { disabled: true }));
-      else if (v.myVote) A.innerHTML = head + `<p class="note">${esc(T("Vote locked in. Waiting for {n} more…", { n: left }))}</p>` + wall(id => pic(id, { disabled: true, tag: id === v.myVote ? T("Your vote") : id === v.myCard ? T("Yours") : "" }), id => id === v.myVote ? "mine" : "");
+      if (isT) A.innerHTML = head + `<p class="note">${esc(T("Everyone is voting. {n} to go.", { n: left }))}</p>` + wall(id => pic(id, { disabled: true }));
+      else if (watching) A.innerHTML = head + `<p class="note">${esc(T("Everyone is voting. {n} to go.", { n: left }))}</p>` + wall(id => pic(id, { disabled: true }));
+      else if (v.myVote) A.innerHTML = head + `<p class="note">${esc(T("Vote locked in. {n} to go.", { n: left }))}</p>` + wall(id => pic(id, { disabled: true, tag: id === v.myVote ? T("Your vote") : id === v.myCard ? T("Yours") : "" }), id => id === v.myVote ? "mine" : "");
       else {
-        A.innerHTML = head + `<p class="note">${esc(T("Which one is the Storyteller's? You can't vote for your own."))}</p>` + wall(id => pic(id, { pressed: id === v.myCard ? null : String(sel === id), disabled: id === v.myCard, tag: id === v.myCard ? T("Yours") : "" })) + `<button type="button" class="btn wide" id="btnVote" ${sel ? "" : "disabled"}>${esc(T("Vote for this one"))}</button>`;
+        A.innerHTML = head + `<p class="note">${esc(T("Which one is the Storyteller's? You can't vote for your own."))}</p>` + wall(id => pic(id, { pressed: id === v.myCard ? null : String(sel === id), disabled: id === v.myCard, tag: id === v.myCard ? T("Yours") : "" })) + act("btnVote", "Vote for this one");
         $("btnVote").onclick = () => send({ type: "vote", card: sel });
       }
       if (hang) v.table.forEach((_, i) => later(i * 120 + 200, sfx.hang));
@@ -411,7 +450,7 @@
       const ini = i => esc(String(v.names[i]).trim().charAt(0).toUpperCase() || "?");
       A.innerHTML = `<div class="say">${esc(msg)}</div>${plaque(v.names[r.teller], r.clue)}
         <div class="gallery">${r.cards.map(c => { const isT2 = c.card === r.tellerCard; return `<div class="cell"><div class="lit ${isT2 ? (rFresh ? "" : "spot") : (rFresh ? "" : "dim")}" data-r="${c.card}">${isT2 ? `<span class="badge-st ${rFresh ? "wait" : ""}">${esc(T("Storyteller's"))}</span>` : ""}<div class="frame">${pic(c.card, { disabled: true })}</div><div class="tokens">${c.voters.map(i => `<span class="tok ${rFresh ? "wait" : ""}" style="background:${TOK[i % TOK.length]}" title="${who(i)}">${ini(i)}</span>`).join("")}</div></div><div class="who" style="margin-top:14px">${who(c.owner)}${r.delta[c.owner] ? ` <span class="plus">+${r.delta[c.owner]}</span>` : ""}<small>${c.voters.length ? esc(T("Votes")) + ": " + c.voters.map(who).join(", ") : esc(T("No votes"))}</small></div></div>`; }).join("")}</div>
-        ${mode === "room" && v.me !== 0 ? `<p class="note">${esc(T("Waiting for {name} to continue.", { name: v.names[0] }))}</p>` : `<button type="button" class="btn wide" id="btnNext">${esc(v.round + 1 >= v.totalRounds ? T("See the final scores") : T("Next round"))}</button>`}`;
+        <div class="pg-act"><button type="button" class="btn wide" id="btnNext" data-pg-next>${esc(v.round + 1 >= v.totalRounds ? T("See the final scores") : T("Next round"))}</button></div>`;
       if ($("btnNext")) $("btnNext").onclick = () => send({ type: "next" });
       if (rFresh) {
         let t = 300;
@@ -428,14 +467,21 @@
       const wFresh = seqOnce("over:" + v.scores.join(","));
       A.innerHTML = `<div class="winframe lit spot"><div class="frame"><div class="canvas"><small style="letter-spacing:.16em;text-transform:uppercase;font-weight:800;font-size:11px">${esc(T("Best in show"))}</small><b>${esc(v.winners.map(i => v.names[i]).join(" & "))}</b><span style="font-family:Fraunces,serif;font-size:22px;font-weight:800">${top}</span></div></div></div>
         <div class="say" style="text-align:center">${esc(T("{names} won!", { names: v.winners.map(i => v.names[i]).join(" & ") }))}</div><ol class="rank">${order.map((i, p) => `<li class="${v.scores[i] === top ? "win" : ""}"><span class="pl">${p + 1}</span><span><pg-face i="${i}"></pg-face>${esc(v.names[i])}</span><span class="pts">${v.scores[i]}</span></li>`).join("")}</ol>
-        ${mode === "pass" ? `<button type="button" class="btn wide" id="btnAgain">${esc(T("Play again"))}</button>` : ""}`;
-      if ($("btnAgain")) $("btnAgain").onclick = () => { clearSave(); st = null; $("scrPlay").hidden = true; $("roundPill").hidden = true; $("scrSetup").hidden = false; key = ""; screenKey = ""; drawSetup(); };
+        `;
+      PGFinish.show($("end"), {
+        game: mode === "room" ? room : null, quiet: true, score: i => v.scores[i] + " pts",
+        ranking: mode === "room" ? undefined : E.ranking(st), awards: mode === "room" ? undefined : E.awards(st),
+        again: () => { PGFinish.hide(); $("btnStart").click(); },
+        setup: () => { PGFinish.hide(); $("btnQuit").click(); }
+      });
       if (wFresh) { sfx.win(); later(250, () => { const f = A.querySelector(".winframe"); if (f) { const b = f.getBoundingClientRect(); KIT.burst(b.left + b.width / 2, b.top + b.height / 3, ["#f2b84b", "#f7efe0", "#ef7b8f", "#5fd3c4"]); } }); }
     }
   }
   document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest(".pic[data-c]"); if (!b || b.disabled || b.getAttribute("aria-pressed") === null) return;
-    choose(b.dataset.c);
+    const b = e.target.closest && e.target.closest(".pic[data-c]"); if (!b) return;
+    const pickable = !b.disabled && b.getAttribute("aria-pressed") !== null;
+    if (pickable) choose(b.dataset.c);
+    if (pickable || b.closest(".six")) zoomFor(b.dataset.c);
   });
   // settings
   $("btnSettings").innerHTML = KIT.GEAR;

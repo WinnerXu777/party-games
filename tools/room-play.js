@@ -15,9 +15,11 @@ const MOVES = {
     if (!await pb.count()) return false; const bb = await p.locator('#board').boundingBox(); if (!bb) return false; const k = 1 + Math.floor(Math.random() * 13);
     await p.mouse.click(bb.x + bb.width * (0.1 + 0.8 * Math.random()), bb.y + bb.height * (0.1 + 0.8 * Math.random())); return false; },
   muse: async p => { const nx = p.locator('#btnNext'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
+    if (await p.locator('.zoom').count()) { const go = p.locator('#zoomGo'); await (await go.count() ? go : p.locator('#zoomBack')).click(); return true; }
     const c = p.locator('.pic[aria-pressed]:not([disabled])'); if (!await c.count()) return false;
     await c.nth(Math.floor(Math.random() * await c.count())).click();
     if (await p.locator('#clueIn').count()) { await p.locator('#clueIn').fill('a quiet door'); const b = p.locator('#btnClue:not([disabled])'); if (await b.count()) { await b.click(); return true; } return false; }
+    const z = p.locator('#zoomGo'); if (await z.count()) { await z.click(); return true; }
     const b = p.locator('#btnPlay:not([disabled]), #btnVote:not([disabled])'); if (await b.count()) { await b.first().click(); return true; } return false; },
   lonely: async p => { const nx = p.locator('#btnNextRound'); if (await nx.count() && await nx.isVisible()) { await nx.click(); return true; }
     const n = p.locator('#numGrid [data-n]:not([disabled])'); const k = await n.count(); if (!k) return false;
