@@ -5,14 +5,15 @@
 **Players:** 1 to 6   **Modes:** pass the phone, own phones (room code, later)
 **Owner split:** Antigravity builds `games/minigolf/index.html`, art, fixtures and content. Claude writes `games/minigolf/engine.js` and its tests. Read `docs/game-contract.md` first.
 
-Eighteen tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.
+Eighteen tiny holes with walls, sand, water and bumpers. Aim and putt; fewest strokes wins.
 
 ## Rules (what the engine implements)
 
-- Nine holes, each a small top-down course in a 100 by 160 unit space. Each has a tee, a cup, walls the ball bounces off, and some have sand (slows the ball a lot), water (the ball returns to where it was hit from, plus one penalty stroke), round bumpers (bounce away fast) and a moving windmill blade (optional later).
-- Players take turns, one putt each, in order. On your turn you set a direction (angle) and power (0 to 100) and putt. The engine simulates the whole shot with fixed time steps (no randomness) and returns the path so the page can animate it.
+- Eighteen holes, nine in the Garden (by day) and nine at the Night Fair, each a small top-down course in a 100 by 160 unit space (a hole may be taller, course.h). A round is 3, 6 or 9 holes in one place or in both, or all 18. Holes have walls, and some have sand (slows the ball a lot), water (the ball returns to where it was hit from, plus one penalty stroke), bumpers, slopes, ice, windmills and gates, drawbridges, pipes, loops and a second, easier cup that costs extra strokes.
+- On a turn you set a direction (angle) and power (0 to 100) and putt. The engine simulates the whole shot with fixed time steps (no randomness) and returns the path so the page can animate it.
 - The ball goes in if it reaches the cup at a speed below the cup limit; a faster ball skips over. A hole ends for a player when the ball is in. A player may take at most 8 strokes on a hole (then it counts 8 and they are picked up).
-- On each hole the player with the farthest ball goes next (the engine decides who is up). Everyone starts a hole from the tee.
+- options.play 'turns' (one phone, or a single player): one ball at a time, the farthest from the cup next. 'together' (the default for two or more players in a room): everybody putts whenever they are ready and balls never touch. Each hole has 60 seconds; whoever is not in by then scores one stroke more than they took, and at least two over par.
+- Mills and drawbridges move one step for each stroke a player has taken on the hole, so everyone meets the same sequence.
 - Score is total strokes over the holes, lowest wins; each hole also shows par. Ties share the win. A solo player plays against par.
 
 ## Theme: Putt garden
@@ -34,7 +35,7 @@ This theme belongs to this game alone. The home page is white; do not use its lo
 
 - Setup (players, holes)
 - Course view with a drag-to-aim line from the ball (angle and power), a Putt button, other players' balls in their colours, strokes and par at the top
-- Shot animation following lastShot.path (also for other players' putts in a room)
+- Shot animation following lastShot.path, or each of shots[] in together
 - Hole scorecard after each hole
 - Final scorecard with a winner
 - How to play
@@ -46,21 +47,23 @@ Also: a how-to-play sheet, a settings sheet (sound on/off, reduced motion respec
 Config passed to `newGame`:
 
 ```
-{ players, names, options: { holes: 9, course: 'garden' } }
+{ players, names, options: { holes: 9 (3, 6, 9 or 18), course: 'garden' ('garden', 'fair' or 'both'; 18 is always both), play: 'together' ('together' or 'turns'; one player is always 'turns') } }
 ```
 
-Phases: aim (current player picks angle and power) → rolling (the page animates the path returned by the putt) → holeOver (hole scorecard) → over
+Phases: aim (turns: the current player putts; together: everybody who is not in) → holeOver (hole scorecard, after the page has animated the last putt) → over
 
 `view(state, p)` returns (fields marked private are only present for the player who may see them):
 
 ```
-{ phase, hole, holes, me, turn, course: { w, h, par, tee:[x,y], cup:[x,y], cupRadius, walls:[[x1,y1,x2,y2]], sand:[[x,y,w,h]], water:[[x,y,w,h]], bumpers:[[x,y,r]] }, balls: [[x,y]|null] per player (null = holed), strokes: [] this hole, scorecard: [[strokes per hole]], par: [], lastShot?: { player, path: [[x,y]] sampled every 2 steps, result: 'rolled'|'water'|'holed'|'out' }, winner? }
+{ id, phase, hole, holes, me, turn (turns only), names, options: { holes, course, play }, course: { name, place: 'garden'|'fair', no: 0 to 17, scene, w, h, par, tee:[x,y], cup:[x,y], cupRadius, ballRadius, walls:[[x1,y1,x2,y2]], sand: [rect [x,y,w,h] or corner points], water: [same], bumpers:[[x,y,r]], outline:[[x,y]], slopes:[{ area, push:[ax,ay] }], bridges:[[x,y,w,h]] (drawing only), ice: [areas], pipes:[{ in, r, out, dir }], loops:[{ in, out, half, min }], decks:[{ area, down, next }] (drawbridges), drums, mills:[{ kind:'windmill'|'gate', at, len, blades, step, angle }], cup2?:{ at, extra } }, balls: [[x,y]|null] per player (null = holed), strokes: [] this hole, done: [bool], scorecard: [[strokes per hole]], pars: [], totals: [], lastShot? (turns only): { player, path: [[x,y]] one point every dt seconds, dt (1/30), bounces: [{ i (path index), kind:'wall'|'bumper'|'pipe'|'loop', n? (which bumper or pipe) }], result: 'rolled'|'water'|'holed'|'out', strokes, extra? (went in cup2), mills?: [angles during the putt], decks?: [down during the putt] }, winner?, awards? (over) }. In 'together' there is no turn and no lastShot; instead shots: [last putt of each seat or null] (the lastShot fields plus n, which counts up over the whole game, and last on the final putt of a hole), inOrder: [seats in the order they holed out], late: [bool], horn: seat|null, trails (holeOver: per seat, the lines each ball took), and myMills / myDecks for where the mills and drawbridges stand for this player (GameEngine.courseOf(view) puts them into course).
 ```
 
 Actions accepted by `act(state, p, action)`:
 
-- { type:'putt', angle, power } (angle in degrees 0 to 360, 0 = right, 90 = down; power 0 to 100) (aim, current player only)
+- { type:'putt', angle, power } (angle in degrees 0 to 360, 0 = right, 90 = down; power 0 to 100) (aim; turns: current player only; together: anybody not yet in)
 - { type:'next' } (after holeOver)
+- { type:'horn' } (together: once a hole, for a player whose ball is in)
+- { type:'timeUp' } (together: the hole's clock only, from deadline(state); never a player)
 
 Events returned from `act` (for animation; the UI must also render correctly from `view()` alone):
 
@@ -68,8 +71,10 @@ Events returned from `act` (for animation; the UI must also render correctly fro
 - `bounced {x, y}`
 - `splash {player}`
 - `holed {player, strokes}`
+- `horn {player}`
+- `timeUp {late: [seats]}`
 - `holeOver {hole}`
-- `gameOver {winner}`
+- `gameOver {winner, tie}`
 
 Hidden information: Nothing is hidden. Everyone sees every ball and every shot.
 
@@ -77,7 +82,7 @@ The shapes above are the contract. Claude implements the engine to match. Build 
 
 ## Content to write
 
-- content/courses.json: 9 original holes in the format described under view.course (coordinate space w=100, h=160, y grows downward). Hole 1 is a straight gentle hole; the last is the hardest. Keep every hole solvable in par strokes; Claude's tests simulate a computer player on every hole, so a hole that cannot be holed in 8 strokes by it will be sent back.
+- content/courses.json: 18 original holes, nine with place 'garden' and nine with place 'fair', in the format described under view.course (coordinate space w=100, h=160 unless the hole says otherwise, y grows downward). Each place runs from easy to hard. Keep every hole solvable; Claude's tests simulate a computer player on every hole, so a hole that cannot be holed in 8 strokes by it will be sent back.
 
 ## Art
 
