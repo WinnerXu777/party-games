@@ -1160,7 +1160,7 @@
       "status": "playable",
       "path": "games/minigolf/",
       "brief": "games/minigolf/BRIEF.md",
-      "pitch": "Eighteen tiny holes with walls, sand, water and bumpers. Take turns to aim and putt. Fewest strokes wins.",
+      "pitch": "Eighteen tiny holes with walls, sand, water and bumpers. Aim and putt; fewest strokes wins.",
       "modes": [
         "pass",
         "room"
@@ -1208,6 +1208,21 @@
               "label": "Both: day into night"
             }
           ]
+        },
+        {
+          "key": "play",
+          "label": "How we play",
+          "players": 2,
+          "choices": [
+            {
+              "v": "together",
+              "label": "Everybody at once"
+            },
+            {
+              "v": "turns",
+              "label": "One at a time"
+            }
+          ]
         }
       ],
       "theme": {
@@ -1216,7 +1231,7 @@
         "ink": "#1F3D2B",
         "accent": "#FF7A3D"
       },
-      "minutes": 15,
+      "minutes": 8,
       "mood": [
         "fast"
       ],
@@ -1224,13 +1239,13 @@
         "set": {
           "holes": 3
         },
-        "minutes": 5
+        "minutes": 3
       },
       "start": 2,
       "one": true,
       "content": "any",
       "nameZh": "推杆花园",
-      "pitchZh": "十八个迷你球洞，有围墙、沙坑、水池和弹跳器。轮流瞄准推杆，杆数最少者获胜。"
+      "pitchZh": "十八个迷你球洞，有围墙、沙坑、水池和弹跳器。瞄准推杆，杆数最少者获胜。"
     },
     {
       "id": "draw",
