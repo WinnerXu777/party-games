@@ -242,6 +242,28 @@ const until = (s, fn, ms = 2000) => new Promise((res, rej) => {
     assert.strictEqual(r.status, 200, JSON.stringify(r.body)); return seat;
   };
   const view = (R, who) => new Promise((res, rej) => stream(R.code, R.T[who].token).then(s => until(s, x => true).then(x => { s.close(); res(x); }, rej), rej));
+  /* ---------- the request limit: a whole party shares one address, so a player with a seat is counted by their token ---------- */
+  await test("limit: 8 players on one address, a move a second each for a minute, are never refused", async () => {
+    const R = await mkRoom(["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"]); hits.clear();
+    let refused = 0;
+    for (let sec = 0; sec < 60; sec++) for (const who of R.T) if ((await call("POST", "/api/rooms/" + R.code + "/act", { token: who.token, action: { type: "x" } })).status === 429) refused++;
+    assert.strictEqual(refused, 0);
+    assert.strictEqual(hits.size, 0, "players' moves are not counted against the address");
+  });
+  await test("limit: one phone is stopped after 240 requests a minute and the others are not", async () => {
+    const R = await mkRoom(["Hal", "Gus"]), act = w => call("POST", "/api/rooms/" + R.code + "/act", { token: R.T[w].token, action: { type: "x" } });
+    let first = 0; for (let i = 1; i <= 241 && !first; i++) if ((await act(0)).status === 429) first = i;
+    assert.strictEqual(first, 241); assert.notStrictEqual((await act(1)).status, 429);
+  });
+  await test("limit: making and joining rooms and bad tokens are counted per address, 60 a minute", async () => {
+    const R = await mkRoom(["Hal", "Gus"]); hits.clear();
+    const kinds = [() => call("POST", "/api/rooms", { name: "A" }), () => call("POST", "/api/rooms/" + R.code + "/join", { name: "B", token: R.T[0].token }), () => call("POST", "/api/rooms/" + R.code + "/act", { token: "nope" })];
+    for (let i = 0; i < 60; i++) assert.notStrictEqual((await kinds[i % 3]()).status, 429, "request " + (i + 1));
+    for (const k of kinds) assert.strictEqual((await k()).status, 429);
+    assert.strictEqual((await call("GET", "/api/health")).status, 200, "the health check is never refused");
+    assert.notStrictEqual((await call("POST", "/api/rooms/" + R.code + "/act", { token: R.T[0].token, action: { type: "x" } })).status, 429, "a seated player carries on");
+    hits.clear();
+  });
   await test("series: only the host sets it up, and bad settings are refused in plain words", async () => {
     const R = await mkRoom(["Hal", "Gus"]);
     assert.strictEqual((await setSeries(R, 1, SERIES)).status, 403);
