@@ -682,6 +682,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -1313,8 +1314,16 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
 
-    if (v.phase === "roundOver" || v.phase === "over") {
-      const isOver = v.phase === "over";
+    if (v.phase === "over") {
+      let end = document.getElementById("end"); if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+      const sc = v.scores || [];
+      PGFinish.show(end, { game: fixtureMode ? null : game, score: i => (sc[i] || 0) + " pts",
+        setup: () => { saveLocal(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); sfx.card_deal(); viewer = bots.findIndex(b => !b); const pub = game.view(null); if (bots[pub.turn]) { gateFor = null; render(); runBots(); } else { gateFor = humanCount() > 1 ? pub.turn : null; render(); } } } });
+      return;
+    }
+    if (v.phase === "roundOver") {
+      const isOver = false;
       const scores = v.scores || names.map(() => 0);
       const winIdx = typeof v.winner === "number" ? v.winner : (typeof v.roundWinner === "number" ? v.roundWinner : 0);
       const target = options.targetScore || 100;
@@ -1345,19 +1354,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             }).join("")}
           </div>
 
-          ${room ? (isOver ? "" : (v.roundWinner === v.me ? `<button class="full" id="btnNext">Deal Next Round</button>` : `<p class="muted small">Waiting for ${esc(pname(v.roundWinner))} to deal the next round.</p>`))
-                 : `<button class="full" id="btnNext">${isOver ? "Play a New Match" : "Deal Next Round"}</button>`}
+          <div class="pg-act"><button class="full" id="btnNext" data-pg-next>Deal Next Round</button></div>
         </div>`;
 
       const nb = document.getElementById("btnNext");
-      if (nb) nb.onclick = () => {
-        if (isOver) {
-          if (game) { game.restart(); saveLocal(); sfx.card_deal(); viewer = bots.findIndex(b => !b); const pub = game.view(null); if (bots[pub.turn]) { gateFor = null; render(); runBots(); } else { gateFor = humanCount() > 1 ? pub.turn : null; render(); } }
-          else { fixtureMode = false; fixtureData = null; render(); }
-        } else {
-          doAct(typeof v.turn === "number" ? v.turn : 0, { type: "next" });
-        }
-      };
+      if (nb) nb.onclick = () => doAct(typeof v.turn === "number" ? v.turn : 0, { type: "next" });
       if (fresh) {
         const ro = has("roundOver");
         const fill = $app.querySelector(`[data-fill="${winIdx}"]`), num = $app.querySelector(`[data-sc="${winIdx}"]`);

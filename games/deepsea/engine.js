@@ -469,6 +469,37 @@ function botDecide(v, level, mem, rng) {
   return null;
 }
 
+/* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+   The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+function counted(s0, p, a, rng) {
+  const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+  const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+  const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+  tally(s0, r.state, p, a, r.events || [], stats, add, most);
+  return { state: Object.assign({}, r.state, { stats }), events: r.events };
+}
+function prizes(s) {
+  const st = s.stats || [], out = [];
+  return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+}
+function tally(s0, s, p, a, ev, st, add, most) {
+  ev.forEach(e => {
+    if (e.type === "treasureTaken") add(e.player, "taken");
+    if (e.type === "treasureDropped") add(e.player, "dropped");
+    if (e.type === "diveEnded") e.gained.forEach((g, i) => { most(i, "haul", g); if ((s.lastSummary.drownedDivers || []).includes(i)) add(i, "drowned"); else add(i, "home"); });
+  });
+}
+function awards(s) {
+  const z = prizes(s);
+  z.top("haul", 8, "Best dive", "Brought up {n} points in one dive");
+  z.top("home", 3, "Always makes it", "Got back to the sub {n} times out of 3");
+  z.top("taken", 4, "Magpie", "Picked up {n} treasures");
+  z.top("dropped", 2, "Travels light", "Put {n} treasures back");
+  z.top("drowned", 2, "Just one more", "Ran out of air {n} times");
+  return z.out;
+}
+const autoNext = s => (s.phase === "diveEnd" ? { key: "dive" + s.dive, seat: 0, action: { type: "nextDive" }, after: 2000 } : null);
+
 const GameEngine = {
   id: "deepsea",
   minPlayers: 2,
@@ -476,7 +507,9 @@ const GameEngine = {
   newGame,
   view,
   actions,
-  act,
+  act: counted,
+  awards,
+  autoNext,
   isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.divers.map(d => d.banked);                                         // higher is better

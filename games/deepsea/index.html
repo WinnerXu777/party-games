@@ -356,6 +356,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -593,8 +594,15 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
     $pill.textContent = `Dive ${v.dive || 1}/${v.totalDives || 3}`;
     anim = anim || {};
 
-    if (v.phase === "diveEnd" || v.phase === "over") {
-      const isOver = v.phase === "over";
+    if (v.phase === "over") {
+      let end = document.getElementById("end"); if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+      PGFinish.show(end, { game: fixtureMode ? null : game, title: "Expedition complete", score: i => ((v.divers[i] || {}).banked || 0) + " pts",
+        setup: () => { clearSave(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); render(); } } });
+      return;
+    }
+    if (v.phase === "diveEnd") {
+      const isOver = false;
       const canAdvance = !inGameRoom() || game.me === 0;
       const sum = v.lastSummary || { reason: "", safeDivers: [], drownedDivers: [], gained: [] };
       const ranked = (v.divers || []).map((d, i) => ({ i, banked: d.banked || 0, gained: (sum.gained && sum.gained[i]) || 0, safe: (sum.safeDivers || []).includes(i) || (!(sum.drownedDivers || []).includes(i) && d.safe) })).sort((a, b) => b.banked - a.banked);
@@ -611,9 +619,7 @@ label.fld { display: block; font-size: 12px; font-weight: 800; color: var(--mut)
             </div>`).join("")}
           ${isOver
             ? (inGameRoom() ? "" : `<button class="full" id="btnAgain" style="margin-top:12px">Launch New Expedition</button>`)
-            : (canAdvance
-                ? `<button class="full" id="btnNextDive" style="margin-top:12px">Begin Dive ${(v.dive || 1) + 1}</button>`
-                : `<p class="small muted" style="margin-top:12px">Waiting for <strong><pg-face i="${0}"></pg-face>${esc(pname(0))}</strong> to start the next dive…</p>`)}
+            : `<div class="pg-act"><button class="full" id="btnNextDive" data-pg-next>Begin Dive ${(v.dive || 1) + 1}</button></div>`}
         </div>`;
       const nxt = document.getElementById("btnNextDive");
       if (nxt) nxt.onclick = () => doAct(0, { type: "nextDive" });

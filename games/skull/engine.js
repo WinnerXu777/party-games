@@ -197,9 +197,40 @@ function botDecide(v, level, mem, rng) {
   return { type: "placeCoaster", card: bluff ? "skull" : hand.includes("rose") ? "rose" : "skull" };
 }
 
+/* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+   The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+function counted(s0, p, a, rng) {
+  const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+  const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+  const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+  tally(s0, r.state, p, a, r.events || [], stats, add, most);
+  return { state: Object.assign({}, r.state, { stats }), events: r.events };
+}
+function prizes(s) {
+  const st = s.stats || [], out = [];
+  return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+}
+function tally(s0, s, p, a, ev, st, add, most) {
+  ev.forEach(e => {
+    if (e.type === "bidMade") most(e.player, "bid", e.amount);
+    if (e.type === "coasterFlipped" && e.card === "skull" && e.target !== e.challenger) add(e.target, "traps");
+    if (e.type === "coasterFlipped" && e.card === "skull" && e.target === e.challenger) add(e.challenger, "own");
+    if (e.type === "challengeResolved" && e.succeeded) { add(e.challenger, "made"); most(e.challenger, "flips", s0.bid); }
+  });
+}
+function awards(s) {
+  const z = prizes(s);
+  z.top("flips", 4, "Nerves of steel", "Turned over {n} roses in a row");
+  z.top("traps", 1, "Set the trap", "Caught others with the skull {n} times");
+  z.top("bid", 4, "Big talker", "Bid as high as {n}");
+  z.top("own", 1, "Own goal", "Flipped their own skull {n} times");
+  return z.out;
+}
+const autoNext = s => (s.phase === "result" ? { key: "round" + s.round, seat: s.turn, action: { type: "next" }, after: 2200 } : null);
+
 const GameEngine = {
   id: "skull", minPlayers: 3, maxPlayers: 6,
-  newGame, view, actions, act, isOver: s => s.phase === "over",
+  newGame, view, actions, act: counted, awards, autoNext, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.points;                                         // higher is better
     const out = [];

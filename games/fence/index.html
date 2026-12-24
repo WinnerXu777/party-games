@@ -204,6 +204,7 @@
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
 <script>
@@ -504,8 +505,7 @@
           ${renderBoardSvg(v, isMyTurn, fx)}
         </div>
 
-        ${v.phase === "over" && !inRoom() ? `
-          <button class="btn-primary full" id="btnAgain" style="margin-top:12px">Play Again</button>` : ""}
+        ${v.phase === "over" ? `<div id="end"></div>` : ""}
       </div>
     `;
 
@@ -521,8 +521,9 @@
       }, 650);
     }
 
-    const again = document.getElementById("btnAgain");
-    if (again) again.onclick = () => { if (fixtureView) return; game.restart(); saveLocal(); render(); };
+    if (v.phase === "over") PGFinish.show(document.getElementById("end"), { game: fixtureView ? null : game, score: i => (v.scores[i] || 0) + " fields",
+      setup: () => { saveLocal(); game = null; render(); },
+      again: () => { if (fixtureView) return; $app.innerHTML = ""; game.restart(); saveLocal(); render(); } });
   }
 
   let lastScreen = "";

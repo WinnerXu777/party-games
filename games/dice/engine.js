@@ -148,9 +148,43 @@ function botDecide(v, level, mem, rng) {
   const b = top[0]; return { type: "bid", qty: b.qty, face: b.face };
 }
 
+/* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+   The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+function counted(s0, p, a, rng) {
+  const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+  const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+  const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+  tally(s0, r.state, p, a, r.events || [], stats, add, most);
+  return { state: Object.assign({}, r.state, { stats }), events: r.events };
+}
+function prizes(s) {
+  const st = s.stats || [], out = [];
+  return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+}
+function tally(s0, s, p, a, ev, st, add, most) {
+  if (a && a.type === "bid") most(p, "bid", a.qty);
+  ev.forEach(e => {
+    if (e.type !== "revealed") return;
+    if (e.loser !== p) add(p, "calls"); else add(p, "miscalls");
+    if (e.loser === s0.bid.by) add(e.loser, "caught"); else add(s0.bid.by, "stood");
+    if (e.counted === s0.bid.qty) add(s0.bid.by, "exact");
+  });
+}
+function awards(s) {
+  const z = prizes(s);
+  z.top("exact", 1, "Dead on", "Bid the exact count {n} times");
+  z.top("calls", 2, "Lie detector", "Called {n} bluffs correctly");
+  z.top("stood", 2, "Solid as a rock", "Had {n} bids challenged and they held");
+  z.top("bid", 6, "Big talker", "Bid as high as {n} dice");
+  z.top("caught", 2, "Caught out", "Had {n} bids called and lost");
+  z.top("miscalls", 2, "Quick to doubt", "Called a true bid {n} times");
+  return z.out;
+}
+const autoNext = s => (s.phase === "reveal" ? { key: "cups" + s.round, seat: s.turn, action: { type: "next" }, after: 2200 + 170 * ((s.reveal && s.reveal.counted) || 0) + 140 * s.n } : null);
+
 const GameEngine = {
   id: "dice", minPlayers: 2, maxPlayers: 8,
-  newGame, view, actions, act, isOver: s => s.phase === "over",
+  newGame, view, actions, act: counted, awards, autoNext, isOver: s => s.phase === "over",
   ranking: s => {
     const val = s.counts;                                         // higher is better
     const gone = new Set([].concat(...(s.outOrder || []))), out = [];

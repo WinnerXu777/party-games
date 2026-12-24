@@ -277,6 +277,7 @@
 <script src="./engine.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
@@ -656,25 +657,10 @@
       if (rk.length && v.scores[s] === v.scores[rk[rk.length - 1][0]]) rk[rk.length - 1].push(s);
       else rk.push([s]);
     }
-    const card = $("overCard");
-    card.innerHTML = crest;
-    rk.forEach((group, idx) => {
-      group.forEach(seat => {
-        const row = document.createElement("div");
-        row.className = "rank-row" + (idx === 0 ? " first" : "");
-        row.innerHTML = `<span class="rank-place">#${idx + 1}</span>
-          <span class="rank-name"><pg-face i="${seat}"></pg-face>${escapeHtml(v.names[seat])}</span>
-          <span class="rank-pts"><span class="num">${v.scores[seat]}</span> pts</span>`;
-        card.appendChild(row);
-      });
-    });
-    $("btnAgain").style.display = mode === "room" ? "none" : "block";
-    if (fresh) {
-      card.querySelectorAll(".num").forEach(n => KIT.countUp(n, 0, Number(n.textContent), 900));
-      sfx.bell();
-      const r = card.querySelector(".over-crest").getBoundingClientRect();
-      setTimeout(() => KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4B942", "#FFD77A", "#D9822B", "#DCE8E6"], { count: 90 }), 250);
-    }
+    $("btnAgain").style.display = "none";
+    PGFinish.show($("overCard"), { game: mode === "room" ? room.g : null, ranking: rk, awards: E.awards ? E.awards(state || {}) : null, score: i => v.scores[i] + " pts",
+      setup: () => $("btnAgain").click(), again: () => { $("btnAgain").click(); $("btnStart").click(); } });
+    if (fresh) sfx.bell();
   }
 
   // round end: lanterns flare and spotlight the thief, or fog swallows the cloak
@@ -725,9 +711,7 @@
         <p style="font-weight:700;color:var(--amber);margin:0 0 10px;">${headline}</p>
         <div class="map-box" id="mapBox">${buildMapSvg(v, [], from)}<div class="stamp ${o.caught ? "caught" : "escaped"}"${seenLive ? " hidden" : ""}>${o.caught ? "Caught!" : "Escaped"}</div></div>
         ${gainedRows}
-        ${canNext
-          ? `<button type="button" id="btnNextRound" class="btn-primary" style="margin-top:8px;">${v.round + 1 >= v.totalRounds ? "Final Standings" : "Next Round"}</button>`
-          : `<p class="subtitle" style="text-align:center;margin-top:10px;">Waiting for ${escapeHtml(v.names[0])}…</p>`}
+        <div class="pg-act"><button type="button" id="btnNextRound" class="btn-primary" data-pg-next>${v.round + 1 >= v.totalRounds ? "Final Standings" : "Next Round"}</button></div>
       </div>`;
       const box = $("mapBox"), svg = box.querySelector("svg");
       moveCam(svg, null, WHOLE.slice());   // pull back for the result
@@ -886,7 +870,7 @@
     inRoom = window.RoomShell.boot("lantern", function (g) {
       mode = "room";
       clearTimeout(botTimer);
-      room = { act: function (a) { return g.act(g.me, a); } };
+      room = { g: g, act: function (a) { return g.act(g.me, a); } };
       g.onError = function (msg) { showErr(msg); };   // the room shell: onError is a property, updates arrive through subscribe()
       var onUpdate = function (fn) { g.subscribe(function () { fn(g.view(g.me)); }); fn(g.view(g.me)); };
       onUpdate(v => {

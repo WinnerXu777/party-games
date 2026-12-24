@@ -669,6 +669,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -1181,7 +1182,7 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
             Claimed <strong style="color:var(--gold)">${v.claim ? v.claim.count + " × " + esc(RANK_NAMES[claimRank] || claimRank) : "cards"}</strong>.
             <strong style="color:var(--ivory)"><pg-face i="${rev.taker}"></pg-face>${esc(pname(rev.taker))}</strong> takes the pile${took ? ` (${took.size} ${took.size === 1 ? "card" : "cards"})` : ""} and leads next.
           </p>
-          ${room && rev.taker !== v.me ? `<p class="small muted" style="margin:0">Waiting for ${esc(pname(rev.taker))} to continue.</p>` : `<button class="full" id="btnNext">Pick Up &amp; Continue</button>`}
+          <div class="pg-act"><button class="full" id="btnNext" data-pg-next>Pick Up &amp; Continue</button></div>
         </div>`;
       const nb = document.getElementById("btnNext");
       if (nb) nb.onclick = () => doAct(typeof v.turn === "number" ? v.turn : 0, { type: "next" });
@@ -1214,30 +1215,10 @@ body.reduced-motion .flip-wrap { transform: rotateY(180deg) !important; }
     }
 
     if (v.phase === "over") {
-      const winIdx = typeof v.winner === "number" ? v.winner : 0;
-      $app.innerHTML = `
-        <div class="center" style="padding:8px 0 4px">
-          <div class="gate-fan champ-fan" aria-hidden="true">${[["A", "spades"], ["A", "hearts"], ["A", "diamonds"]].map(([r, su], i) => `<span class="card-btn ${isRedSuit(su) ? "red" : ""}" style="transform:rotate(${(i - 1) * 16}deg);animation-delay:${i * .12}s">${cardFaceInner({ rank: r, suit: su })}</span>`).join("")}</div>
-          <span class="pill">Table Champion</span>
-          <h2 style="font-size:clamp(30px,9vw,42px);color:var(--ivory);margin:10px 0 4px;text-shadow:0 4px 18px rgba(0,0,0,.6)"><pg-face i="${winIdx}" mood="cheer"></pg-face>${esc(pname(winIdx))} Wins!</h2>
-          <p class="muted" style="margin:0 0 16px">Emptied their hand and outfoxed the whole card room.</p>
-        </div>
-        ${renderSeats(v, -1, { win: winIdx })}
-        ${room ? "" : `<button class="full" id="btnAgain" style="margin-top:8px">Deal a New Table</button>`}`;
-      const ag = document.getElementById("btnAgain");
-      if (ag) ag.onclick = () => {
-        if (game) { game.restart(); saveLocal(); sfx.card_deal(); gateFor = 0; render(); }
-        else { fixtureMode = false; fixtureData = null; render(); }
-      };
-      if (has("gameOver")) {
-        setTimeout(() => {
-          const s = $app.querySelector(".seat.win");
-          if (!s) return;
-          const r = s.getBoundingClientRect();
-          KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#E8C77A", "#F7E7C6", "#B02432", "#5B1A2B", "#F0D48E"], { count: 130 });
-        }, 250);
-        KIT.buzz([30, 50, 30, 50, 100]);
-      }
+      let end = document.getElementById("end"); if (!end) { $app.innerHTML = `<div id="end"></div>`; end = $app.firstChild; }
+      PGFinish.show(end, { game: fixtureMode ? null : game, score: i => v.handCounts[i] ? v.handCounts[i] + " cards left" : "out of cards",
+        setup: () => { saveLocal(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); sfx.card_deal(); gateFor = 0; render(); } } });
     }
   }
 

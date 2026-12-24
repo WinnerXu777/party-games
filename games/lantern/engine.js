@@ -530,6 +530,35 @@
     return botDecide(view(state, p), "medium", {}, rng);
   }
 
+
+  /* ---------- the ending's small prizes and the pause that moves on by itself (docs/game-contract.md, "Room extras") ----------
+     The counters live beside the game in state.stats and never go into a view. A game saved before they existed starts them at nothing. */
+  function counted(s0, p, a, rng) {
+    const r = act(s0, p, a, rng), stats = Array.from({ length: s0.n }, (_, i) => Object.assign({}, (s0.stats || [])[i]));
+    const add = (i, k, x) => { if (stats[i]) stats[i][k] = (stats[i][k] || 0) + (x == null ? 1 : x); };
+    const most = (i, k, x) => { if (stats[i] && x > (stats[i][k] || 0)) stats[i][k] = x; };
+    tally(s0, r.state, p, a, r.events || [], stats, add, most);
+    return { state: Object.assign({}, r.state, { stats }), events: r.events };
+  }
+  function prizes(s) {
+    const st = s.stats || [], out = [];
+    return { out, top(key, least, title, detail) { const m = Math.max(0, ...st.map(x => x[key] || 0)); if (m >= least) st.forEach((x, i) => { if ((x[key] || 0) === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); } };
+  }
+  function tally(s0, s, p, a, ev, st, add, most) {
+    ev.forEach(e => {
+      if (e.type !== "roundOver") return;
+      if (e.caught) { add(e.catcher, "catches"); most(e.thief, "evaded", e.turnsSurvived); } else { add(e.thief, "escapes"); most(e.thief, "evaded", e.turnsSurvived); }
+    });
+  }
+  function awards(s) {
+    const z = prizes(s);
+    z.top("escapes", 1, "Gone like smoke", "Got away {n} times as the thief");
+    z.top("catches", 1, "Sharp eyes", "Caught the thief {n} times");
+    z.top("evaded", 3, "Slippery", "Stayed hidden for {n} turns");
+    return z.out;
+  }
+  const autoNext = s => (s.phase === "roundOver" ? { key: "round" + s.round, seat: 0, action: { type: "next" }, after: 1800 } : null);
+
   return {
     id: "lantern",
     minPlayers: 3,
@@ -538,7 +567,9 @@
     movesFrom,
     newGame,
     actions,
-    act,
+    act: counted,
+    awards,
+    autoNext,
     view,
     isOver,
     waitingOn,

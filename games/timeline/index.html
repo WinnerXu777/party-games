@@ -417,6 +417,7 @@ body.reduced-motion .heart.crack { display: none; }
 <script src="./engine.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -680,7 +681,7 @@ body.reduced-motion .heart.crack { display: none; }
       const winnerName = esc(pname(v.winner != null ? v.winner : 0));
       $app.innerHTML = `
         ${rosterHtml(v, fresh && lp.correct === false ? lp.player : null)}
-        ${isOver ? `<div class="plaque" id="plaque"><div class="sub">Curator of the Year</div><div class="eng">${winnerName}</div><div class="sub">${(v.scores || [])[v.winner || 0] || 0} exhibits placed</div></div>` : ""}
+        ${isOver ? `<div id="end"></div>` : ""}
         <div class="center" style="margin:4px 0 6px">
           <span class="verdict ${lp.correct ? "ok" : "bad"} ${fresh ? "" : "show"}" id="verdict">${lp.correct ? "Exact chronology · +1 ★" : "Out of order · −1 ♥"}</span>
         </div>
@@ -691,9 +692,10 @@ body.reduced-motion .heart.crack { display: none; }
               : exhibitHtml(tl[idx], idx)).join("")}
           </div>
         </div>
-        ${isOver
-          ? `<button class="full" id="btnAgain">Start New Archive</button>`
-          : ((!room || v.me === v.turn || fixtureMode) ? `<button class="full" id="btnNext">Next Curator</button>` : `<p class="small muted center">Waiting for ${esc(pname(v.turn))}…</p>`)}`;
+        ${isOver ? "" : `<div class="pg-act"><button class="full" id="btnNext" data-pg-next>Next Curator</button></div>`}`;
+      if (isOver) PGFinish.show(document.getElementById("end"), { game: fixtureMode ? null : game, quiet: true, score: i => ((v.scores || [])[i] || 0) + " placed",
+        setup: () => { clearSave(); game = null; fixtureMode = false; render(); },
+        again: () => { if (game) { $app.innerHTML = ""; game.restart(); saveLocal(); render(); } } });
       const nxt = document.getElementById("btnNext");
       if (nxt) nxt.onclick = () => doAct(v.turn, { type: "next" });
       const again = document.getElementById("btnAgain");
