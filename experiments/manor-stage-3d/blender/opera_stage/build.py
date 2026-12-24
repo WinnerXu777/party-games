@@ -57,12 +57,29 @@ def statistics():
     return dict(rendered_faces=n, instances=k, unique_faces=sum(len(m.polygons) for m in bpy.data.meshes), materials=len(bpy.data.materials))
 
 
-def render(path):
-    t = time.time(); bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True); print(f"rendered {path} in {time.time() - t:.0f}s", flush=True)
+def render(path, after=None):
+    t = time.time(); tmp = path[:-4] + ".part.png"; bpy.context.scene.render.filepath = tmp; bpy.ops.render.render(write_still=True); after and after(tmp); os.replace(tmp, path); print(f"rendered {path} in {time.time() - t:.0f}s", flush=True)
 
 
-def pano_camera(res):
-    sc = bpy.context.scene; d = bpy.data.cameras.new("pano"); d.type = "PANO"; d.panorama_type = "EQUIRECTANGULAR"; d.clip_end = 1000; o = bpy.data.objects.new("cam_pano", d); sc.collection.objects.link(o); o.rotation_euler = (math.pi / 2, 0, 0); sc.camera = o; sc.render.resolution_x, sc.render.resolution_y = res, res // 2; return o
+def pano_camera(res, pad=0):
+    """Equirectangular camera facing north. pad: extra columns past due south on both sides, which join_seam blends together."""
+    sc = bpy.context.scene; d = bpy.data.cameras.new("pano"); d.type = "PANO"; d.panorama_type = "EQUIRECTANGULAR"; d.clip_end = 1000; o = bpy.data.objects.new("cam_pano", d); sc.collection.objects.link(o); o.rotation_euler = (math.pi / 2, 0, 0); sc.camera = o; d.longitude_max = math.pi * (1 + 2 * pad / res); d.longitude_min = -d.longitude_max; sc.render.resolution_x, sc.render.resolution_y = res + 2 * pad, res // 2; return o
+
+
+def join_seam(path, pad):
+    """Cross-fade the overlapping columns so that bloom and denoising match where the left and right edges meet."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(path).convert("RGB"), np.float32); w = a.shape[1] - 2 * pad; f = (0.5 + 0.5 * (np.arange(pad) + 0.5) / pad)[None, :, None]; b = a[:, pad:pad + w].copy()
+    b[:, :pad] = b[:, :pad] * f + a[:, pad + w:] * (1 - f); b[:, -pad:] = b[:, -pad:] * f[:, ::-1] + a[:, :pad] * (1 - f[:, ::-1])
+    Image.fromarray((b + 0.5).astype(np.uint8)).save(path)
+
+
+def pano_look():
+    """Panoramas have no picture edge, so no vignette; a little brighter than the stills because the viewer shows them on phones."""
+    sc = bpy.context.scene; sc.view_settings.exposure += 0.45
+    for n in sc.compositing_node_group.nodes:
+        if n.type == "MATH" and n.operation == "MULTIPLY_ADD": n.inputs[1].default_value, n.inputs[2].default_value = 0.0, 1.0
 
 
 def depth_mode():
@@ -76,7 +93,7 @@ def depth_mode():
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--light", default="night", choices=["night", "day"]); a("--render"); a("--pano"); a("--depth"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--open", help="render from a saved .blend instead of building"); a("--no-save", action="store_true"); o = ap.parse_args(argv)
+    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--light", default="night", choices=["night", "day"]); a("--render"); a("--pano"); a("--depth"); a("--resume", action="store_true", help="skip panoramas already in OUT"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--open", help="render from a saved .blend instead of building"); a("--no-save", action="store_true"); o = ap.parse_args(argv)
     out = os.path.abspath(o.out); os.makedirs(out, exist_ok=True)
     if o.open: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.open))
     else: build_scene(out, o.light)
@@ -86,12 +103,13 @@ def main(argv):
     if o.render:
         from opera_stage.lighting import CAMERAS
         for c in CAMERAS if o.render == "all" else o.render.split(","): sc.camera = bpy.data.objects["cam_" + c]; render(os.path.join(out, f"{c}{tag}.png"))
+    todo = lambda names, kind: [p for p in (PANO if names == "all" else names.split(",")) if not (o.resume and os.path.exists(os.path.join(out, f"{kind}_{p}.png")))]
     if o.pano:
-        cam = pano_camera(o.width)
-        for p in PANO if o.pano == "all" else o.pano.split(","): cam.location = PANO[p]; render(os.path.join(out, f"pano_{p}.png"))
+        pad = o.width // 32; cam = pano_camera(o.width, pad); pano_look()
+        for p in todo(o.pano, "pano"): cam.location = PANO[p]; render(os.path.join(out, f"pano_{p}.png"), lambda f: join_seam(f, pad))
     if o.depth:
         cam = pano_camera(o.width); d = depth_mode()
-        for p in PANO if o.depth == "all" else o.depth.split(","): cam.location = PANO[p]; d.inputs[1].default_value = PANO[p]; render(os.path.join(out, f"depth_{p}.png"))
+        for p in todo(o.depth, "depth"): cam.location = PANO[p]; d.inputs[1].default_value = PANO[p]; render(os.path.join(out, f"depth_{p}.png"))
 
 
 if __name__ == "__main__": main(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
