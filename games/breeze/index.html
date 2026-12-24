@@ -74,6 +74,7 @@ body{background:radial-gradient(120% 60% at 50% 0%,#FFF9E8,var(--bg) 70%)}
 :root{--fin-accent:#2F9E5A;--fin-on-accent:#fff;--fin-block:#D9EFC2;--fin-card:#FFFFFF;--fin-line:rgba(59,42,26,.25);--fin-paper:#FBF6E4}
 /* the rush: only the clock and one button */
 #board.two{grid-template-columns:1fr 1fr;gap:4px 6px}#board.two li{min-width:0;padding:2px 6px;font-size:14px}#board.two li>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}      /* five players or more: two columns, so that the range stays large */
+.pg-watching #ctlNext .pg-act{display:none}
 #ctlPlan.rush .aimrow,#ctlPlan.rush .nudge{display:none}#ctlPlan.rush .lockrow{grid-template-columns:1fr}
 /* settings sheet */
 .kit-sheet{position:fixed;inset:0;z-index:60;background:rgba(59,42,26,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -89,7 +90,7 @@ body{background:radial-gradient(120% 60% at 50% 0%,#FFF9E8,var(--bg) 70%)}
 @media (orientation: landscape) and (max-height: 520px) {
   .top{padding-top:3px;padding-bottom:3px}.chip{min-height:36px}.top h1{font-size:20px}
   .screen{max-width:none}
-  html body:has(#play:not([hidden])){padding-bottom:0}#ctl:has(#ctlNext:not([hidden])){padding-bottom:64px}
+  html body:has(#play:not([hidden])){padding-bottom:0}#ctl:has(#ctlNext:not([hidden])){padding-bottom:64px}#ctlNext .pg-act{left:auto;right:0;width:min(344px,48vw)}
   #play{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);grid-template-rows:auto minmax(0,1fr);column-gap:12px;max-width:none;padding:0 12px}
   #cv{grid-column:1;grid-row:1 / span 2;min-height:0;height:100%}
   #status{grid-column:2;grid-row:1;min-height:0;padding:2px 4px 4px;font-size:15px}

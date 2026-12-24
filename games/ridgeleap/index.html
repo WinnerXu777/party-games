@@ -557,7 +557,7 @@ function showResults(v) {
   const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   const rows = order.flat().map(s => { const r = v.runners[s]; return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.z} m, ${r.stars} stars, ${r.perfects} perfect, ${r.out ? "out of feathers" : r.dnf ? "did not finish" : r.feathers + " feathers left"}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   show("results"); if (!theGame) clearSave();
-  PGFinish.show($("#end"), { game: theGame || local, title: "Sky crossed", score: s => v.scores[s] + (v.scores[s] === 1 ? " point" : " points"), details: `<ol class="list" id="resList">${rows}</ol>`, again: runAgain,
+  PGFinish.show($("#end"), { game: theGame || local, title: "Sky crossed", score: s => v.scores[s] + " pts", details: `<ol class="list" id="resList">${rows}</ol>`, again: runAgain,
     setup: () => { clearSave(); setupUi(); show("setup"); } });
 }
 function runAgain() { local.restart(); for (let i = 0; i < lp.n; i++) local.act(i, { type: "ready" }); course = Sim.makeCourse(local.view(0).seed); turn = 0; saveLocal(0); gate(); }

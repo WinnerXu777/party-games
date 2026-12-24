@@ -105,7 +105,7 @@ function drawFaces(list) {
   const R = 16, gap = Math.min(48, (H - 90) / Math.max(1, Math.ceil(list.length / 2))), by = list.slice().sort((a, b) => a.x - b.x || a.y - b.y), half = Math.ceil(by.length / 2), mid = list.reduce((a, m) => a + m.y, 0) / (list.length || 1);
   [by.slice(0, half), by.slice(half)].forEach((side, d) => {
     side.sort((a, b) => a.y - b.y); const n = side.length, top = KIT.clamp(mid - (n - 1) * gap / 2, 34, Math.max(34, H - 44 - (n - 1) * gap));
-    side.forEach((m, i) => { m.fx = d ? W - R - 8 : R + 8; m.fy = top + i * gap; m.d = d; });
+    side.forEach((m, i) => { m.fx = KIT.clamp(px(targetNow().x) + (d ? 1 : -1) * 56 * S * cam.z, R + 8, W - R - 8); m.fy = top + i * gap; m.d = d; });
   });
   list.forEach(m => { const x = m.fx + (m.d ? -R : R); for (const [w, c] of [[3.4, "rgba(255,255,255,.85)"], [1.8, hue(m.seat)]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, m.fy); ctx.lineTo(m.x, m.y); ctx.stroke(); } ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(m.x, m.y, 3.4, 0, 7); ctx.fill(); ctx.fillStyle = hue(m.seat); ctx.beginPath(); ctx.arc(m.x, m.y, 2.2, 0, 7); ctx.fill(); });
   list.forEach(m => { PGCrew.ball(ctx, PGCrew.at(m.seat), m.fx, m.fy, R + 2, { mood: m.pts >= 10 ? "cheer" : m.pts ? "calm" : "sulk" });

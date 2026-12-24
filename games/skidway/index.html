@@ -560,7 +560,7 @@ function showResults(v) {
   const best = bestLap(), lapsOf = s => (splits[s] || []).map(x => Math.abs(x - best) < 1e-6 ? `<span class="best">${x.toFixed(1)} ★</span>` : x.toFixed(1)).join(" · ");
   const rows = order.flat().map(s => { const r = v.runners[s], laps = lapsOf(s); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b><pg-face i="${s}"></pg-face>${esc(v.names[s])}</b><div class="sub">${r.fin ? "finished in " + clockOf(r) : r.dnf ? "did not finish, lap " + r.lap : "lap " + r.lap + " when time ran out"}${laps ? "<br>laps: " + laps + " s" : ""}</div></span><span class="pts">${v.scores[s]}</span></li>`; }).join("");
   show("results"); if (!theGame) saveLocal(lp.n);
-  PGFinish.show($("#end"), { game: theGame || local, title: "Chequered flag", score: s => v.scores[s] + (v.scores[s] === 1 ? " point" : " points"), details: `<ol class="list" id="resList">${rows}</ol>`, again: runAgain,
+  PGFinish.show($("#end"), { game: theGame || local, title: "Chequered flag", score: s => v.scores[s] + " pts", details: `<ol class="list" id="resList">${rows}</ol>`, again: runAgain,
     setup: () => { clearSave(); setupUi(); show("setup"); } });
   $("#btnSame").hidden = !!theGame;                                            // on one phone: a rematch on the very same track
 }

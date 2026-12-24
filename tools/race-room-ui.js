@@ -30,8 +30,11 @@ const post = (p, b) => fetch(B + p, { method: "POST", headers: { "Content-Type":
     assert.deepStrictEqual(fit, [], id + ": layout"); assert((await p.evaluate(() => window.__most)) >= 1, id + ": the other runners are drawn on the course");
     await p.waitForSelector("#results:not([hidden])", { timeout: 90000 }); assert.strictEqual(await p.locator("#resList li").count(), 4, id + ": four runners in the results"); await sleep(6000); await shot("end");
     const inView = sel => p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return r.width > 0 && r.bottom <= innerHeight + 1 && r.top >= 0; }, sel); assert(await inView("[data-rs=rematch]"), id + ": Play again is in reach"); assert(await p.locator(".pgf-aw li").count() >= 1, id + ": somebody gets an award");
-    await w.waitForSelector("#results:not([hidden]) .pg-fin", { timeout: 5000 }); await w.close(); await wc.close();
-    assert.deepStrictEqual(errs, [], id + ": page errors"); console.log("ok", id, "most others in view:", await p.evaluate(() => window.__most)); await ctx.close();
+    await w.waitForSelector("#results:not([hidden]) .pg-fin", { timeout: 5000 }); await w.close(); await wc.close(); await post("/api/rooms/" + code + "/leave", { token: lou.token });
+    /* Play again: a new race starts on the same page, and the server hears from this phone again */
+    await p.click("[data-rs=rematch]"); await p.waitForSelector("#play:not([hidden])", { timeout: 20000 }); await p.waitForFunction(h => window[h].run && window[h].run.f > 120, hook, { timeout: 20000 }); await sleep(1500);
+    const heard = await p.evaluate(h => window[h].ac.acked, hook); assert(heard > 60, id + ": the second race is reported too: " + heard);
+    assert.deepStrictEqual(errs, [], id + ": page errors"); console.log("ok", id); await ctx.close();
   }
   await b.close();
 })().catch(e => { console.error("FAIL", e.message); process.exit(1); });

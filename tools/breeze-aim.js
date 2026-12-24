@@ -8,7 +8,7 @@ const B = process.env.BASE || 'http://localhost:8791', sleep = ms => new Promise
   const open = async opts => {
     const ctx = await br.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opts || {})), p = await ctx.newPage(); await people(ctx, ['Ann', 'Bo', 'Cy']);
     p.on('pageerror', e => errs.push(String(e)));
-    await p.goto(B + '/games/breeze/?speed=8'); await seats(p, 3); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await p.click('#btnGo'); await p.waitForSelector('#ctlPlan:not([hidden])');
+    await p.goto(B + '/games/breeze/?speed=8'); await seats(p, 3); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await p.click('#btnGo'); await p.waitForSelector('#ctlPlan:not([hidden])'); await p.waitForFunction(() => __breeze.scene.cross);
     return p;
   };
   const cross = p => p.evaluate(() => { const c = __breeze.scene.cross, s = __breeze.sel; return { x: c.x, y: c.y, bx: s.x, by: s.y, held: s.held }; });

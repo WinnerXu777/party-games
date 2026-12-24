@@ -14,7 +14,7 @@ function rushShoot(x, y) {
 }
 function tickRush() {
   if (!rush.on) { if (!rush.done) scene.clock = 0; return; }
-  const at = scene.clock = Math.max(0, rushTick()), left = Math.max(0, Math.ceil((Sim.RUSH - at) / Sim.HZ)); cam.x = cam.y = 0; cam.z = 1;
+  const at = scene.clock = Math.max(0, rushTick()), left = Math.max(0, Math.ceil((Sim.RUSH - at) / (rate() * 1000))); cam.x = cam.y = 0; cam.z = 1;
   if (rush.want && at >= Math.max(0, rush.last + Sim.RELOAD)) rushShoot(rush.want[0], rush.want[1]);
   while (rush.fly.length && at >= rush.fly[0].land) {
     const f = rush.fly.shift(), a = rush.arrows[f.i], got = Sim.rush(scene.round, rush.arrows).hits.find(h => h[0] === f.i), now = performance.now();
