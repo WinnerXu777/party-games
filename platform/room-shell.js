@@ -38,7 +38,7 @@
 .rs-faces{display:flex;flex:none}.rs-f{position:relative;width:24px;height:24px;margin-left:-3px}.rs-f:first-child{margin-left:0}.rs-f .pgc-svg{display:block;width:24px;height:24px}.rs-f.wait .pgc-svg{filter:grayscale(1);opacity:.62}.rs-f u{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:#2fbf71;display:grid;place-items:center;text-decoration:none}.rs-f.wait u{background:#fff}.rs-f u svg{width:8px;height:8px;display:block}
 .rs-f.late{animation:rs-wob .5s ease-in-out infinite alternate}@keyframes rs-wob{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}.rs-shake{animation:rs-shake .5s 2}@keyframes rs-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #rs-re{flex:none;width:38px;padding:0;display:grid;place-items:center}#rs-re[hidden]{display:none}
-body.rs-room{padding-top:calc(46px + env(safe-area-inset-top))}body.rs-room .topbar{position:relative!important;top:0!important}body.rs-room .sky{top:46px}html body.racing.rs-room{padding-bottom:0!important}
+body.rs-room{padding-top:calc(46px + env(safe-area-inset-top))}body.rs-room .topbar{position:relative!important;top:0!important}@media (min-height:701px){body.rs-room .sky{top:46px}}html body.racing.rs-room{padding-bottom:0!important}
 #rs-tray,#rs-panel{position:fixed;z-index:9050;left:8px;right:8px;top:calc(48px + env(safe-area-inset-top));margin:0 auto;width:fit-content;max-width:min(calc(100vw - 16px),440px);background:#17171c;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.5);font:500 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#rs-tray[hidden],#rs-panel[hidden]{display:none}
 .rs-stk{display:flex;gap:2px;padding:6px;justify-content:center}.rs-stk button{width:52px;height:56px;min-height:56px;padding:2px;margin:0;border:0;border-radius:12px;background:none;box-shadow:none;cursor:pointer;flex:0 1 52px;min-width:44px}.rs-stk button:active{transform:scale(.9)}.rs-stk.rest{opacity:.45}.rs-stk .pgc-svg{width:100%;height:auto;display:block}
 #rs-panel{width:min(calc(100vw - 16px),440px);max-height:calc(100dvh - 60px);overflow:auto;padding:12px 14px 14px}#rs-panel h3{margin:0 0 4px;font:inherit;font-size:16px;font-weight:700;color:inherit}#rs-panel p{margin:8px 0;font-size:14px;opacity:.8;color:inherit}
@@ -53,7 +53,7 @@ body.rs-room{padding-top:calc(46px + env(safe-area-inset-top))}body.rs-room .top
 .rs-tap{display:inline-block;margin-left:8px;font-size:.8em;opacity:.85;font-variant-numeric:tabular-nums}.rs-hold{flex:0 0 auto!important;font:600 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:44px;padding:0 16px;margin:8px auto 0;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:#26262e;color:#fff;cursor:pointer}.pg-act>.rs-hold{margin:0;min-height:52px}
 body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar{display:none}
 #rs-watch{position:fixed;inset:0;z-index:7000;overflow:auto;padding:70px 18px 190px;background:#17171c;color:#fff;font:500 17px/1.4 system-ui,sans-serif}#rs-watch h2{margin:0 0 10px;font-size:24px}
-@media (orientation:landscape) and (max-height:520px){#rs-bar{top:auto;right:auto;bottom:calc(6px + env(safe-area-inset-bottom));max-width:min(48vw,400px)}#rs-tray,#rs-panel{top:auto;bottom:calc(48px + env(safe-area-inset-bottom));right:auto;max-width:min(50vw,440px)}#rs-panel{max-height:calc(100dvh - 58px)}body.rs-room{padding-top:0;padding-bottom:58px}body.rs-room .sky{top:0}#rs-end{left:50%;right:0}.rs-pop{top:20px}}
+@media (orientation:landscape) and (max-height:520px){#rs-bar{top:auto;right:auto;bottom:calc(6px + env(safe-area-inset-bottom));max-width:min(48vw,400px)}#rs-tray,#rs-panel{top:auto;bottom:calc(48px + env(safe-area-inset-bottom));right:auto;max-width:min(50vw,440px)}#rs-panel{max-height:calc(100dvh - 58px)}body.rs-room{padding-top:0;padding-bottom:58px}#rs-end{left:50%;right:0}.rs-pop{top:20px}}
 #rs-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9100;display:none;justify-content:center;font:500 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#rs-sheet.open{display:flex}
 #rs-sheet .rs-card{width:min(100%,460px);max-height:82vh;overflow:auto;background:#17171c;color:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.45)}
 #rs-sheet h3{margin:0 0 2px;font-size:18px}#rs-sheet .rs-sub{margin:0 0 10px;opacity:.75;font-size:13px}
@@ -77,7 +77,7 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
     out.mine = wait.includes(me);
     const turn = wait.length === 1 && v.turn === wait[0], here = snap.players.map((p, i) => i).filter(i => !snap.players[i].left);
     out.faces = turn ? (out.mine ? [] : [{ seat: wait[0], wait: true }]) : here.map(i => ({ seat: i, wait: wait.includes(i) }));
-    out.text = out.mine ? T("Your turn") : wait.length === 1 ? T("Waiting for {name}", { name: nm(wait[0]) }) : wait.length === 2 && out.faces.length < 5 ? T("Waiting for {a} and {b}", { a: nm(wait[0]), b: nm(wait[1]) }) : T("Waiting for {n}", { n: wait.length });
+    out.text = out.mine ? T("Your turn") : wait.length === 1 ? T("Waiting for {name}", { name: nm(wait[0]) }) : wait.length === 2 && (nm(wait[0]) + nm(wait[1])).length <= (out.faces.length < 4 ? 14 : 8) ? T("Waiting for {a} and {b}", { a: nm(wait[0]), b: nm(wait[1]) }) : T("Waiting for {n}", { n: wait.length });
     return out;
   }
   const LATE_MS = 15000, TICK = '<svg viewBox="0 0 10 10"><path d="M1.5 5.4 4 8 8.6 2.4" fill="none" stroke="#fff" stroke-width="2"/></svg>', PEN = '<svg viewBox="0 0 10 10"><path d="M1 9 2 6.2 7.4 .8 9.2 2.6 3.8 8z" fill="#33363f"/></svg>';
@@ -86,7 +86,7 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
   const isLate = seat => since.has(seat) && Date.now() - since.get(seat) >= LATE_MS;
   function paintBar(snap) {
     if (!bar) {
-      css(); bar = document.createElement("div"); bar.id = "rs-bar"; document.body.appendChild(bar); document.body.classList.add("rs-room");
+      css(); bar = document.createElement("div"); bar.id = "rs-bar"; document.body.appendChild(bar); document.body.classList.add("rs-room"); document.body.classList.toggle("pg-watching", !!snap.watching);
       bar.innerHTML = '<button type="button" id="rs-pill" data-rs="panel" aria-haspopup="dialog" aria-expanded="false"></button><button type="button" id="rs-re" data-rs="tray" aria-expanded="false" hidden></button>';
     }
     const pill = bar.firstChild, m = pillModel(snap), sr = snap.series, wait = snap.status === "playing" ? snap.waiting || [] : [], host = snap.host === snap.you, crew = crewNow(snap);
@@ -335,6 +335,26 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
     return api;
   }
 
+  /* Everything the shell draws round a room, whoever owns the page. */
+  function look(snap) {
+    lastSnap = snap; lastAt = Date.now(); paintBar(snap);
+    const mine = snap.status === "playing" && !(snap.arcade && snap.arcade.startAt != null) && (snap.waiting || []).includes(snap.you);
+    if (mine && wasMine === false && root.PGMusic) { root.PGMusic.sfx.tick(); root.PGMusic.buzz(20); }                        // a soft tick: it is your turn
+    wasMine = mine; setTimeout(paintEnd, 0);
+  }
+  function wire() {
+    room.onConnection(v => { conn = v; if (room) paintBar(room.snapshot); });
+    room.onEvent((name, d) => { if (name === "react") popSticker(d); else if (name === "nudge") nudged(d); });
+    if (root.PGMusic && root.PGMusic.at) { const at = root.PGMusic.at; root.PGMusic.at = (v, o) => { secretPhase = !!(v && o && o.secret && o.secret.includes(v.phase)); return at(v, o); }; }
+    let queued = false; new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; if (room && lastSnap) { paintNext(); paintEnd(); } }); } }).observe(document.body, { childList: true, subtree: true });   // the page redraws itself whenever it likes
+    if (root.PGLang) root.PGLang.onChange(() => { if (room) { look(room.snapshot); if (sheetOpen) paintSheet(room.snapshot); } });
+  }
+  /* For a page with its own room code (Midnight Manor, Dune Derby): call it once with the room from resumeRoom(). It adds the pill, stickers, nudges, the buttons after the game
+     and the board for somebody who watches (board: true), and leaves everything else to the page. */
+  function attach(r, o) {
+    room = r; const number = r.snapshot.game, step = snap => { if (snap.status === "lobby") return; if (snap.game !== number) return root.location.reload(); look(snap); if (o && o.board && snap.watching) watchBoard(snap); };
+    wire(); r.subscribe(step); step(r.snapshot);
+  }
   function boot(gameId, onGame) {
     const code = (q.get("room") || "").toUpperCase(); if (!code || !PG) return false;
     (async () => {
@@ -346,30 +366,20 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
       const game = adapter(room), number = snap0.game, face = s => JSON.stringify([s.view, s.status, s.you, s.host, s.players, s.arcade]); let drawn = "", first = true, seats = "";
       const seat = () => { if (!root.PGCrew || !root.PGCrew.seat) return; const c = game.crew, sig = JSON.stringify(c); if (sig !== seats) { seats = sig; root.PGCrew.seat(c); } };
       seat(); if (root.PGMusic) root.PGMusic.room(game);                 // the tune plays on the host's phone only
-      room.onConnection(v => { conn = v; if (room) paintBar(room.snapshot); });
-      room.onEvent((name, d) => { if (name === "react") popSticker(d); else if (name === "nudge") nudged(d); });
-      if (root.PGMusic && root.PGMusic.at) { const at = root.PGMusic.at; root.PGMusic.at = (v, o) => { secretPhase = !!(v && o && o.secret && o.secret.includes(v.phase)); return at(v, o); }; }
-      const look = snap => {
-        lastSnap = snap; lastAt = Date.now(); paintBar(snap);
-        const mine = snap.status === "playing" && !(snap.arcade && snap.arcade.startAt != null) && (snap.waiting || []).includes(snap.you);
-        if (mine && wasMine === false && root.PGMusic) { root.PGMusic.sfx.tick(); root.PGMusic.buzz(20); }                        // a soft tick: it is your turn
-        wasMine = mine; setTimeout(paintEnd, 0);
-      };
-      let queued = false; new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; if (room && lastSnap) { paintNext(); paintEnd(); } }); } }).observe(document.body, { childList: true, subtree: true });   // the page redraws itself whenever it likes
+      wire();
       room.onClose(msg => { toast(msg || T("The room closed.")); PG.clearSession(); room = null; setTimeout(() => root.location.replace(LOBBY), 1200); });
       room.subscribe((snap, events) => {
         if (snap.status === "lobby" || snap.gameId !== gameId) return goLobby(snap.code);
         if (snap.game !== number) return root.location.reload();            // the host played again: the page starts afresh, with nothing left over from the last game
-        seat(); look(snap); if (sheetOpen) paintSheet(snap); 
+        seat(); look(snap); if (sheetOpen) paintSheet(snap); if (document.getElementById("rs-watch")) watchBoard(snap);
         const now = face(snap); if (!first && ((events && events.length) || now !== drawn)) game._emit(events); drawn = now;       // a tap on Next, a vote or a new watcher changes only the pill: the page is left alone, animations and all
         if (root.PGFinish) root.PGFinish.refresh();
       });
       look(room.snapshot); drawn = face(room.snapshot);
-      if (root.PGLang) root.PGLang.onChange(() => { if (room) { look(room.snapshot); if (sheetOpen) paintSheet(room.snapshot); } });
       try { onGame(game); } catch (e) { if (!game.watching) throw e; watchBoard(room.snapshot); }
       first = false;
     })();
     return true;
   }
-  root.RoomShell = { boot, toast, sheetModel, pillModel, endRow, clockText, secret(on) { secretSet = on !== false; if (lastSnap) paintStickers(); } };
+  root.RoomShell = { boot, attach, toast, sheetModel, pillModel, endRow, clockText, secret(on) { secretSet = on !== false; if (lastSnap) paintStickers(); } };
 })(typeof window !== "undefined" ? window : globalThis);

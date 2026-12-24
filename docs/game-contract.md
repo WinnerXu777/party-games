@@ -146,7 +146,7 @@ Third, second and first hop onto their blocks with a drum roll (about four secon
 Somebody who joins during a game watches it: they get `view(state, null)`, twelve at most, and a seat when the next game is set up. In the snapshot `you` is `null` and `watching` is `true`; on the page `game.me` is `null` and `game.watching` is `true`. So:
 
 - `view(state, null)` must hold nothing that any player is not allowed to see, and must not pretend to be a seat (`me: state.turn` is wrong). `tools/test-table.js` checks every engine.
-- The page must be able to draw it: no hand, no buttons, just the table. If it throws, the shell shows a plain board with the players instead. Say what is going on ("3 of 5 have locked in a number").
+- The page must be able to draw it: no hand, no buttons, just the table (`body` has the class `pg-watching`, so CSS can hide a pad of controls). If it throws, the shell shows a plain board with the players instead. Say what is going on ("3 of 5 have locked in a number").
 
 ### Stickers and secrets
 

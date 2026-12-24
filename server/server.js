@@ -494,7 +494,7 @@ function readBody(req) {
 const PER_ADDRESS = 60, PER_PLAYER = 240;
 const hits = new Map(), used = new Map();                       // address -> times, player token -> times
 function limited(map, key, max) { const t = now(), a = (map.get(key) || []).filter(x => t - x < 60000); const over = a.length >= max; if (!over) a.push(t); map.set(key, a); return over; }
-function seated(code, tok) { const room = rooms.get(String(code || "").toUpperCase()); return !!(room && typeof tok === "string" && tok && room.players.some(p => p.token === tok)); }
+function seated(code, tok) { const room = rooms.get(String(code || "").toUpperCase()); return !!(room && typeof tok === "string" && tok && room.players.concat(room.watchers).some(p => p.token === tok)); }
 /* What a host's proxy really sends has to be seen before X-Forwarded-For can be trusted (a visitor can fake it): write it to the log a few times. */
 let addressSamples = 3;
 function sampleAddress(req) { if (addressSamples > 0 && req.headers["x-forwarded-for"]) { addressSamples--; console.log("address sample: remote " + req.socket.remoteAddress + ", x-forwarded-for " + String(req.headers["x-forwarded-for"]).slice(0, 200)); } }

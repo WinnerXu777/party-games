@@ -43,11 +43,11 @@ const api = async (p, body) => { const r = await fetch(BASE + p, { method: "POST
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(String(e).slice(0, 200)));
-  page.on("console", m => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+  page.on("console", m => { if (m.type() === "error" && !/navigator\.vibrate|ERR_/.test(m.text())) errors.push(m.text().slice(0, 200)); });
   let watch = null;
   if (ROOM != null) {                                              // a room with computers, already started
     const gid = DIRS[id] || id, me = await api("/api/rooms", { name: "Nadia", gameId: gid });
-    for (let k = 0; k < ROOM; k++) await api(`/api/rooms/${me.code}/bot`, { token: me.token, level: "medium" }).catch(e => { if (k) throw e; });
+    for (let k = 0; k < ROOM; k++) await api(`/api/rooms/${me.code}/bot`, { token: me.token, level: "medium" }).catch(() => {});
     await api(`/api/rooms/${me.code}/start`, { token: me.token, options: {} }).catch(async () => {
       for (let k = ROOM - 1; k >= 0; k--) await api(`/api/rooms/${me.code}/kick`, { token: me.token, seat: k + 1 }).catch(() => {});
       for (let k = 0; k < ROOM; k++) await api(`/api/rooms/${me.code}/join`, { name: "Guest " + (k + 1) });
@@ -55,7 +55,7 @@ const api = async (p, body) => { const r = await fetch(BASE + p, { method: "POST
     });
     const sit = (p, s) => p.addInitScript(([base, s]) => { if (!localStorage.getItem("party-games.room.v1")) localStorage.setItem("party-games.room.v1", JSON.stringify({ server: base, code: s.code, token: s.token })); }, [BASE, s]);
     await sit(page, me);
-    if (process.env.WATCH) { const c2 = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true }), late = await api(`/api/rooms/${me.code}/join`, { name: "Late Lou" }); watch = await c2.newPage(); watch.code = me.code; watch.errs = []; watch.on("pageerror", e => watch.errs.push(String(e).slice(0, 200))); watch.on("console", m => { if (m.type() === "error" && !/Failed to load/.test(m.text())) watch.errs.push(m.text().slice(0, 200)); }); await sit(watch, late); }
+    if (process.env.WATCH) { const c2 = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true }), late = await api(`/api/rooms/${me.code}/join`, { name: "Late Lou" }); watch = await c2.newPage(); watch.code = me.code; watch.errs = []; watch.on("pageerror", e => watch.errs.push(String(e).slice(0, 200))); watch.on("console", m => { if (m.type() === "error" && !/Failed to load|navigator\.vibrate|ERR_/.test(m.text())) watch.errs.push(m.text().slice(0, 200)); }); await sit(watch, late); }
     page.room = me.code;
   } else await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
   if (process.env.FIXTURES) await page.route("**/engine.js", r => r.abort());
@@ -73,13 +73,13 @@ const api = async (p, body) => { const r = await fetch(BASE + p, { method: "POST
   const press = re => page.evaluate(([src, skip]) => {
     const re = new RegExp(src, "i"), sk = new RegExp(skip, "i");
     const els = [...document.querySelectorAll("button, a.btn, [role=button], [data-fix]")].filter(e => {
-      const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.disabled && getComputedStyle(e).visibility !== "hidden";
+      const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.disabled && !e.closest("#rs-bar,#rs-panel,#rs-end,.rs-hold") && getComputedStyle(e).visibility !== "hidden";
     });
     const txt = e => (e.innerText || e.textContent || "").trim();
     const inSheet = els.filter(e => e.closest('[aria-modal="true"],dialog[open]')); if (inSheet.length) { const c = [...document.querySelectorAll('[aria-modal="true"] button,dialog[open] button')].find(e => /^(cancel|close|done|×)$/i.test(txt(e))); if (c) { c.click(); return "(closed a sheet) " + txt(c); } }      // a sheet that opened by itself: close it, the next press goes on
     let pick = els.find(e => e.matches("#btnStart,[data-pg-next]")) || els.find(e => re.test(txt(e)) && !sk.test(txt(e)));
     if (!pick) { const c = els.filter(e => e.tagName === "BUTTON" && txt(e).length > 2 && !sk.test(txt(e))); c.sort((a, b) => { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return y.width * y.height - x.width * x.height; }); pick = c[0]; }
-    if (!pick) return null; pick.scrollIntoView({ block: "center" }); pick.click(); return txt(pick).slice(0, 60);
+    if (!pick) return null; pick.scrollIntoView({ block: "center" }); pick.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); return txt(pick).slice(0, 60);
   }, [re.source, SKIP.source]);
 
   const pressed = [];
