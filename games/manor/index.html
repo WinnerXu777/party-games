@@ -209,6 +209,8 @@ body.reduced-motion .shoji{display:none}
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../platform/config.js"></script>
 <script src="../../platform/transport.js"></script>
+<script src="../../platform/lang.js"></script>
+<script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
 <script src="./engine.js"></script>
@@ -669,7 +671,9 @@ async function bootOnline() {
   if (s && param) {
     ui.busy = "Reconnecting to your room…"; render();
     let notes = null; try { notes = JSON.parse(localStorage.getItem(RKEY) || "null"); } catch (e) {}
-    try { attach(await PG.resumeRoom({ server: s.server, code: s.code, token: s.token }), s.server, notes && notes.code === s.code ? notes.nbs : []); return; }
+    let room; try { room = await PG.resumeRoom({ server: s.server, code: s.code, token: s.token }); } catch (e) {}
+    if (room && room.snapshot.watching) { if (room.snapshot.status === "lobby") return goLobby(s.code); room.subscribe(S => { if (S.status === "lobby") goLobby(S.code); }); RoomShell.attach(room, { board: true }); return; }      // came late: watches, and plays the next game
+    try { if (!room) throw new Error("gone"); attach(room, s.server, notes && notes.code === s.code ? notes.nbs : []); return; }
     catch (e) { PG.clearSession(); ui.busy = ""; toast("That room has ended."); history.replaceState(null, "", location.pathname); render(); }
   }
 }

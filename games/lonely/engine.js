@@ -258,6 +258,36 @@
     return groups;
   }
 
+  /* The reveal: everybody has the same Next button, and it presses itself once the numbers have landed (docs/game-contract.md, "Room extras"). */
+  function autoNext(state) {
+    if (state.phase !== "reveal") return null;
+    const counts = {}; state.picks.forEach(v => { if (v != null) counts[v] = (counts[v] || 0) + 1; });
+    const clashes = Object.values(counts).filter(c => c > 1).length;
+    return { key: "reveal" + state.round, seat: 0, action: { type: "next" }, after: 1000 + state.n * 380 + clashes * 320 };
+  }
+
+  /* Small prizes for the ending, best first. Everything comes from the rounds that were played, so an old save works too. */
+  function awards(state) {
+    const out = [], hist = state.history, seats = Array.from({ length: state.n }, (_, i) => i);
+    const add = (seat, title, detail, vars) => out.push({ seat, title, detail, vars: vars || {} });
+    const picks = i => hist.map(h => h.picks[i]), clash = i => hist.filter(h => h.picks[i] != null && h.picks.filter(x => x === h.picks[i]).length > 1).length;
+    const top = (score, least) => { const v = seats.map(score), m = Math.max(...v); return m >= least ? seats.filter(i => v[i] === m).map(i => [i, m]) : []; };
+    const most = arr => { const c = {}; let n = 0, w = null; arr.forEach(x => { if (x == null) return; c[x] = (c[x] || 0) + 1; if (c[x] > n) { n = c[x]; w = x; } }); return [w, n]; };
+    const wins = hist.filter(h => h.winner != null);
+    if (hist.length < 3) return out;
+    const streak = i => { let b = 0, r = 0; hist.forEach(h => { r = h.winner === i ? r + 1 : 0; b = Math.max(b, r); }); return b; };
+    top(streak, 2).forEach(([i, m]) => add(i, "On a roll", "Won {n} rounds in a row", { n: m }));
+    top(clash, 2).forEach(([i, m]) => add(i, "Never alone", "Same number as somebody else {n} times", { n: m }));
+    seats.filter(i => clash(i) === 0).forEach(i => add(i, "Lone wolf", "Nobody ever picked the same number"));
+    seats.map(i => [i, most(picks(i))]).filter(x => x[1][1] >= Math.max(3, Math.ceil(hist.length / 2))).sort((a, b) => b[1][1] - a[1][1]).forEach(([i, m]) => add(i, "Creature of habit", "Chose {num} in {n} rounds", { num: m[0], n: m[1] }));
+    const bold = wins.filter(h => ruleFor(h.round - 1) === "low").sort((a, b) => b.winningNumber - a.winningNumber)[0];
+    if (bold && bold.winningNumber > 2) add(bold.winner, "Brave and right", "Won a lowest round with {num}", { num: bold.winningNumber });
+    seats.filter(i => new Set(picks(i)).size >= Math.min(hist.length, state.maxNum) - 1).forEach(i => add(i, "Hard to read", "Used {n} different numbers", { n: new Set(picks(i)).size }));
+    /* One off: the round went to a neighbouring number that was picked by somebody else. */
+    top(i => wins.filter(h => h.winner !== i && Math.abs(h.picks[i] - h.winningNumber) === 1).length, 2).forEach(([i, m]) => add(i, "So close", "One number away {n} times", { n: m }));
+    return out;
+  }
+
   function botDecide(v, ...rest) {
     const a = lowDecide(v, ...rest);
     return v.rule === "high" && v.phase === "pick" && a && a.n != null ? { ...a, n: v.maxNum + 1 - a.n } : a;
@@ -372,6 +402,8 @@
     view,
     isOver,
     waitingOn,
+    autoNext,
+    awards,
     ranking,
     onlineOptions: ["rounds"],
     autoplay,

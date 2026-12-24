@@ -14,6 +14,29 @@
 /* leave room under the last option so the fixed button never covers it */
 body:has(#btnStart) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 
+/* The pinned action row: the page's one main button stays at the bottom of the screen on every phone, however long the page is.
+     <div class="pg-act"><button class="btn-primary" id="btnNext">Next round</button></div>
+   One main button, two at most when they are one choice (Roll / Bank). Add class pg-side to a smaller helper button beside it, and <p class="pg-act-note"> for one short line above.
+   The buttons keep the game's own look. Only one row should be on the screen at a time. platform/finish.js measures the row and keeps that much room at the end of the page;
+   without it, room for one row is kept. --pg-act-bg gives the row a background (a gradient from transparent to the page's colour works well). */
+.pg-act {
+  position: fixed; z-index: 40; bottom: 0;
+  left: max(0px, calc(50% - 280px)); right: max(0px, calc(50% - 280px));
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 10px;
+  margin: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--pg-act-bg, none); pointer-events: none;
+}
+.pg-act[hidden], .pg-act:empty { display: none; }
+.pg-act > * { pointer-events: auto; }
+.pg-act > button, .pg-act > a { flex: 1 1 0; width: auto; min-width: 0; min-height: 52px; margin: 0; }
+.pg-act > .pg-side { flex: 0 0 auto; }
+.pg-act > .pg-act-note { flex: 1 0 100%; margin: 0; padding: 4px 10px; font-size: 14px; line-height: 1.35; text-align: center; color: #fff; background: rgba(18, 18, 24, .86); border-radius: 10px; }
+body:has(.pg-act) { padding-bottom: var(--pg-act-pad, calc(80px + env(safe-area-inset-bottom, 0px))); }
+/* a screen that slides in would carry its fixed row along with it: such a screen only fades in */
+.screen-enter:has(.pg-act) { animation-name: pg-fade; }
+@keyframes pg-fade { from { opacity: 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .pg-act { left: 50%; right: 0; padding-top: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } .pg-act > button, .pg-act > a { min-height: 44px; } }
+
 /* the − and + player-count buttons: at least a thumb wide */
 #decP, #incP { min-width: 44px; min-height: 44px; }
 
@@ -66,6 +89,6 @@ html.has-setup-sheet body:has(#btnStart) { padding-bottom: calc(148px + env(safe
 /* Error messages float over the page, so it does not jump down when one appears. */
 #errBox.show, #errBanner.show {
   position: fixed; left: max(12px, calc(50% - 260px)); right: max(12px, calc(50% - 260px));
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 95; margin: 0; pointer-events: none;
+  bottom: calc(max(var(--pg-act-pad, 0px), 72px) + 12px + env(safe-area-inset-bottom, 0px)); z-index: 95; margin: 0; pointer-events: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
 }
