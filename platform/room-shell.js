@@ -84,6 +84,7 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
   const since = new Map();                                                 // seat -> since when the table has been waiting for it, on this phone's clock
   const crewNow = snap => (root.PGCrew ? root.PGCrew.forRoom(snap.players) : null);
   const isLate = seat => since.has(seat) && Date.now() - since.get(seat) >= LATE_MS;
+  const tickClock = () => { const el = document.querySelector("#rs-bar .rs-clock"); if (el) el.textContent = clockText(+el.dataset.left - (Date.now() - +el.dataset.at)); };   // the server says how long was left when the snapshot arrived; the phone only counts down from there
   function paintBar(snap) {
     if (!bar) {
       css(); bar = document.createElement("div"); bar.id = "rs-bar"; document.body.appendChild(bar); document.body.classList.add("rs-room"); document.body.classList.toggle("pg-watching", !!snap.watching);
@@ -93,9 +94,10 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
     [...since.keys()].forEach(k => { if (!wait.includes(k)) since.delete(k); }); wait.forEach(k => { if (!since.has(k)) since.set(k, Date.now()); });
     const game = sr && T("Game {i}/{t}", { i: m.over ? Math.max(sr.played, 1) : Math.min(sr.played + 1, sr.total), t: sr.total });
     const faces = crew && m.faces.length ? `<span class="rs-faces" aria-hidden="true">${m.faces.map(f => { const late = f.wait && isLate(f.seat) && f.seat !== snap.you; return `<span class="rs-f${f.wait ? " wait" : ""}${late ? " late" : ""}"${late && host && !snap.players[f.seat].bot ? ` data-nudge="${f.seat}"` : ""}>${root.PGCrew.svg(crew[f.seat], { size: 24, mood: f.wait ? "calm" : "cheer" })}<u>${f.wait ? PEN : TICK}</u></span>`; }).join("")}</span>` : "";
-    const html = `<b>${esc(snap.code)}</b>` + (conn ? "" : `<span class="rs-off">${T("Reconnecting…")}</span>`) + (game ? `<span class="rs-g">${esc(game)}</span>` : "") + faces + (snap.clock && !m.over ? `<span class="rs-clock" aria-hidden="true" data-left="${Math.round(snap.clock.msLeft)}" data-at="${Date.now()}">${clockText(snap.clock.msLeft)}</span>` : "") + (m.text && conn ? `<span class="rs-st" role="status">${esc(m.text)}</span>` : "") + '<i class="rs-dn"></i>';
+    const html = `<b>${esc(snap.code)}</b>` + (conn ? "" : `<span class="rs-off">${T("Reconnecting…")}</span>`) + (game ? `<span class="rs-g">${esc(game)}</span>` : "") + faces + (snap.clock && !m.over ? `<span class="rs-clock" aria-hidden="true" data-left="${Math.round(snap.clock.msLeft)}" data-at="${lastAt}"></span>` : "") + (m.text && conn ? `<span class="rs-st" role="status">${esc(m.text)}</span>` : "") + '<i class="rs-dn"></i>';
     pill.classList.toggle("rs-mine", m.mine);
     if (pill._html !== html) { pill.innerHTML = html; pill._html = html; }
+    tickClock();
     paintPanel(); paintNext(); paintStickers();
   }
 
@@ -260,7 +262,7 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
     if (snap.status === "over" && sr && sr.counted !== null) { const key = sr.counted ? "g" + sr.played : "nc"; if (shownFor !== key) { shownFor = key; sheetOpen = true; } }
     paintSheet(snap);
   }
-  setInterval(() => { const el = document.querySelector("#rs-bar .rs-clock"); if (el) el.textContent = clockText(+el.dataset.left - (Date.now() - +el.dataset.at)); }, 250);   // the server says how long is left; the phone only counts down
+  setInterval(tickClock, 250);
   setInterval(() => { if (!room || !lastSnap) return; if (lastSnap.next) paintNext(); }, 100);
   setInterval(() => { if (room && lastSnap && lastSnap.status === "playing") paintBar(lastSnap); }, 1000);      // faces start to wobble, and the sticker button follows the keyboard
   document.addEventListener("focusin", () => { if (room && lastSnap) paintStickers(); }); document.addEventListener("focusout", () => setTimeout(() => { if (room && lastSnap) paintStickers(); }, 0));
@@ -337,7 +339,8 @@ body:has([aria-modal="true"].open,[aria-modal="true"].show,dialog[open]) #rs-bar
 
   /* Everything the shell draws round a room, whoever owns the page. */
   function look(snap) {
-    lastSnap = snap; lastAt = Date.now(); paintBar(snap);
+    if (snap !== lastSnap) lastAt = Date.now();                             // drawing the same snapshot again (a change of language) must not wind the clocks back
+    lastSnap = snap; paintBar(snap);
     const mine = snap.status === "playing" && !(snap.arcade && snap.arcade.startAt != null) && (snap.waiting || []).includes(snap.you);
     if (mine && wasMine === false && root.PGMusic) { root.PGMusic.sfx.tick(); root.PGMusic.buzz(20); }                        // a soft tick: it is your turn
     wasMine = mine; setTimeout(paintEnd, 0);
