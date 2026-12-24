@@ -28,7 +28,7 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
     await p.screenshot({ path: SP + '/brolly_gate.png' });
     for (let t = 0; t < 2; t++) {
       await p.click('#btnGo'); await p.waitForSelector('#play:not([hidden])'); await p.waitForFunction(() => __brolly.run && __brolly.run.f > 30, null, { timeout: 8000 });
-      await noSide(p, 'play'); await bigTargets(p, 'play'); if (t === 0) { await p.screenshot({ path: SP + '/brolly_play.png' }); await p.keyboard.press('Space'); }
+      await noSide(p, 'play'); await bigTargets(p, 'play'); await p.setViewportSize({ width: 360, height: 740 }); await sleep(150); await noSide(p, 'play at 360'); await p.setViewportSize({ width: 390, height: 844 }); if (t === 0) { await p.screenshot({ path: SP + '/brolly_play.png' }); await p.keyboard.press('Space'); }
       await p.evaluate(botScript(t === 0 ? 'hard' : 'easy'));
       await p.waitForSelector('#between:not([hidden])', { timeout: 20000 }); await noSide(p, 'between');
       const s = +(/(\d+) points/.exec(await p.innerText('#btwScore')) || [])[1]; assert(s > 0, 'a score is shown for runner ' + (t + 1));

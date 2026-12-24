@@ -17,6 +17,10 @@ Sports day: sprint down a track by tapping in time with the footstep drum. The b
 - The beat comes from the frame counter, never from audio: **sound is only decoration** and is off by default. The page stamps each tap with the frame of the touch event itself (not the frame it is drawing), so a slow frame never costs a perfect. A phone with a slow speaker loses nothing.
 - Pass-the-phone: each runner takes a turn on the same drum and hurdles and the scores are compared at the end. Room: everyone runs together; a countdown ends at the same instant on every phone and the standings pills show everyone's last verified score.
 
+## Music and crowd (`band.js`, the page only)
+
+The brass band's tune is composed from `course.beats` and the seed, so every note falls on a beat or halfway to the next, also when the drum changes tempo. The race starts with the drums alone. Every ten perfect taps bring in one more instrument: tuba, trombones, trumpet, piccolo, cymbals. A missed beat sends them all home but the drums. The stands fill up, the cheering gets louder and people line the track as the run without a miss gets longer. Notes are handed to the speaker 170 ms ahead so they sound on the beat. The settings sheet has its own Music switch. None of this touches the score.
+
 ## Theme: Autumn sports day
 
 Warm peach sky, a row of orange and gold autumn trees, a terracotta running track with chalk lines, bunting along both sides, a sprinter seen from behind. Chunky slab lettering (Alfa Slab One), friendly body text (Mulish).

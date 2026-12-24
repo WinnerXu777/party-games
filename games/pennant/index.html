@@ -154,8 +154,9 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <ul><li>You see the track from behind your runner. <b>White lines</b> and <b>hurdles</b> run toward your runner's feet. That is the drum: <b>tap when a line reaches the yellow bar</b>. Tap anywhere, the big button, or press the space bar.</li>
     <li><b>Perfect</b> (within a twelfth of a second) speeds you up. <b>Good</b> (within a sixth) keeps the pace but not the speed. Too early, too late or tapping all the time slows you down.</li>
     <li>On a <b>hurdle</b> your tap is the jump. Miss a hurdle and you clip it: you lose most of your speed for half a second.</li>
+    <li>The <b>brass band</b> plays to the same drum. Every <b>ten perfect taps</b> bring in another instrument and a bigger crowd. Miss a beat and only the drums are left.</li>
     <li>The drum <b>changes tempo</b> a few times in a race. Watch the lines, not your memory.</li>
-    <li>Score = metres run, plus 5 for every fifth perfect in a row. Sound is only decoration (switch it off with the gear button): the lines and the ring at your feet are the real beat, so a phone with a slow speaker loses nothing.</li></ul></div>
+    <li>Score = metres run, plus 5 for every fifth perfect in a row. Sound is only decoration (switch the music or all sound off with the gear button): the lines and the ring at your feet are the real beat, so a phone with a slow speaker loses nothing.</li></ul></div>
   <button class="btn" id="btnHowBack">Back</button>
 </section>
 <div id="toast" role="status" hidden></div>
@@ -166,6 +167,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
+<script src="./band.js"></script>
 <script>
 "use strict";
 const Sim = PennantSim, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -190,7 +192,7 @@ const rivals = { runners: null, names: [], me: null, live: false };
 
 function startRun(c, frames, origin, resumeRun, mySlot, onEnd) {
   course = c; slot = mySlot; run = resumeRun ? JSON.parse(JSON.stringify(resumeRun)) : Sim.startRun(frames); runLog = []; pending = []; runOrigin = origin; onRunEnd = onEnd; started = false;
-  beatHeard = run.next; flash = shake = 0; $("#bTap").classList.remove("on");
+  beatHeard = run.next; band.start(c, run.next); flash = shake = 0; $("#bTap").classList.remove("on");
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 /* A tap is stamped with the frame it really happened in (from the event's own timestamp), not with the frame the page happens to be drawing when it
@@ -210,10 +212,11 @@ function loop() {
     if (due - run.f > 20) runOrigin += (due - run.f - 20) * FRAME_MS;
     for (; n > 0 && !run.end; n--) {
       if (pending.length > 1) pending.sort((a, b) => a - b);
-      while (pending.length && pending[0] <= run.f) { pending.shift(); Sim.press(run, course, Sim.CODE.TAP); runLog.push([run.f, Sim.CODE.TAP]); if (ac) ac.press(run.f, Sim.CODE.TAP); if (run.hitK === 2) { sfx.perfect(); KIT.buzz(6); sparkle(W / 2, GND); } }
-      const cl = run.clip; Sim.tick(run, course); if (run.clip > cl) { sfx.clip(); KIT.buzz([40, 30, 40]); shake = reduced || KIT.reduced() ? 0 : 1; }
-      while (beatHeard < course.beats.length && course.beats[beatHeard] <= run.f) { if (course.beats[beatHeard] === run.f) { (course.hurdle[beatHeard] ? sfx.hurdle : sfx.beat)(); flash = 1; } beatHeard++; }
+      while (pending.length && pending[0] <= run.f) { pending.shift(); Sim.press(run, course, Sim.CODE.TAP); runLog.push([run.f, Sim.CODE.TAP]); if (ac) ac.press(run.f, Sim.CODE.TAP); if (run.hitK === 2) { band.perfect(); sfx.perfect(); KIT.buzz(6); sparkle(W / 2, GND); } }
+      const cl = run.clip, ms = run.miss; Sim.tick(run, course); if (run.miss > ms) band.miss(); if (run.clip > cl) { sfx.clip(); KIT.buzz([40, 30, 40]); shake = reduced || KIT.reduced() ? 0 : 1; }
+      while (beatHeard < course.beats.length && course.beats[beatHeard] <= run.f) { if (course.beats[beatHeard] === run.f) flash = 1; beatHeard++; }
     }
+    if (!run.end) band.feed(course, runOrigin, now, FRAME_MS, run.max);
     showCount(run.f < 36 ? "Go" : null);
     if (ac && ac.started) ac.report(run.f);
     if (run.end && onRunEnd) { const cb = onRunEnd; onRunEnd = null; window.__pennantLast = { score: Sim.score(run), f: run.f, dist: run.dist, perfect: run.perfect }; cb(run, runLog); }
@@ -255,6 +258,7 @@ function runner(x, y, S, col, air, hurt, phase) {          // a sprinter seen fr
   g.lineCap = "round"; g.strokeStyle = "#FFD9B0"; g.lineWidth = lw;                                                      // legs
   g.beginPath(); g.moveTo(-S * 0.09, -S * 0.42); g.lineTo(-S * 0.09 - stride * S * 0.1, -S * (up ? 0.12 : 0.02 + (stride > 0 ? 0.1 : 0))); g.stroke();
   g.beginPath(); g.moveTo(S * 0.09, -S * 0.42); g.lineTo(S * 0.09 + stride * S * 0.1, -S * (up ? 0.2 : 0.02 + (stride < 0 ? 0.1 : 0))); g.stroke();
+  g.fillStyle = "#FFF8E1"; roundRect(-S * 0.18, -S * 0.46, S * 0.36, S * 0.17, S * 0.05); g.fill(); g.lineWidth = 2; g.strokeStyle = "rgba(0,0,0,.35)"; g.stroke(); g.fillStyle = col; g.fillRect(-S * 0.18, -S * 0.4, S * 0.045, S * 0.09); g.fillRect(S * 0.135, -S * 0.4, S * 0.045, S * 0.09);      // shorts
   g.fillStyle = col; roundRect(-S * 0.2, -S * 0.78, S * 0.4, S * 0.4, S * 0.1); g.fill(); g.lineWidth = 2; g.strokeStyle = "rgba(0,0,0,.45)"; g.stroke();            // shirt
   g.fillStyle = "#222"; g.font = "800 " + Math.round(S * 0.2) + "px Mulish, sans-serif"; g.textAlign = "center"; g.fillText(String(slot + 1), 0, -S * 0.5);
   g.strokeStyle = "#FFD9B0"; g.lineWidth = lw * 0.85;                                                                    // arms
@@ -278,10 +282,11 @@ function draw(now) {
     g.fillStyle = c; g.beginPath(); g.arc(x + sw, HOR - 12 - h * 0.4, h * 0.5, 0, 6.3); g.arc(x + sw - h * .3, HOR - 8 - h * 0.3, h * 0.32, 0, 6.3); g.arc(x + sw + h * .32, HOR - 9 - h * 0.35, h * 0.3, 0, 6.3); g.fill();
     g.fillStyle = "rgba(255,240,200,.3)"; g.beginPath(); g.arc(x + sw - h * .15, HOR - 16 - h * 0.55, h * 0.18, 0, 6.3); g.fill(); }
   drawLeaves(now, W, HOR);
-  for (let i = 0; i < W / 7; i++) { const cx = i * 7 + 3, hop = reduced ? 0 : Math.max(0, Math.sin(t * 6 + i * 1.3)) * 1.5; g.fillStyle = ["#4a3b52", "#5a4632", "#3e4d5c", "#6a3d33"][i % 4]; g.beginPath(); g.arc(cx, HOR - 6 - hop, 2.6, 0, 6.3); g.fill(); g.fillRect(cx - 2.5, HOR - 4 - hop, 5, 4 + hop); }
+  const kb = Math.max(0, run.next - (course.beats[run.next] > f ? 1 : 0)), bob = run.end ? now / 300 : f < course.beats[0] ? 0 : kb + Math.min(1, (f - course.beats[kb]) / course.bp[kb]), pn0 = performance.now();
+  band.stands(g, W, HOR, pn0, bob);
   g.fillStyle = "#EDE2C4"; g.fillRect(0, HOR - 2, W, 2.5); for (let x = 0; x < W; x += 14) g.fillRect(x, HOR - 6, 1.5, 6);
   // field and track
-  g.fillStyle = "#3F8A4A"; g.fillRect(-10, HOR, W + 20, H - HOR + 10);
+  g.fillStyle = "#3F8A4A"; g.fillRect(-10, HOR, W + 20, H - HOR + 10); for (let i = 0; i < 26; i++) { const D = Math.floor(run.dist / 5) * 5 + i * 5, d0 = (D - run.dist) / 40; if (!((D / 5) & 1) || d0 > 3) continue; const y0 = yAt(Math.max(-.12, d0)), y1 = yAt(Math.max(-.12, d0 + 5 / 40)); g.fillStyle = "rgba(255,255,220,.07)"; g.fillRect(-10, y1, W + 20, y0 - y1); }
   const dd = run.dist, farHalf = W * 0.018, botY = H + 4, botHalf = halfAtY(botY);
   g.fillStyle = "#C8553D"; g.beginPath(); g.moveTo(W / 2 - farHalf, HOR); g.lineTo(W / 2 + farHalf, HOR); g.lineTo(W / 2 + botHalf, botY); g.lineTo(W / 2 - botHalf, botY); g.closePath(); g.fill();
   for (let i = 0; i < 14; i++) {                                                          // darker bands every 12 m: they stream past at the runner's real speed
@@ -305,6 +310,7 @@ function draw(now) {
       for (let k = 1; k < 6; k++) { const u = k / 6, px = a + (c2 - a) * u, py = b + (d2 - b) * u + 3 * s, w = 9 * (s + sn) / 2 + 2, fl = reduced ? 0 : Math.sin(t * 7 + k * 1.3 + i) * w * .25; g.fillStyle = FLAGS[(k + i) % 6]; g.beginPath(); g.moveTo(px - w * 0.5, py); g.lineTo(px + w * 0.5, py); g.lineTo(px + fl, py + w * 1.2); g.closePath(); g.fill(); }
     }
   }
+  band.fans(g, W, dd, bob, yAt, Z, halfAtY, H); band.draw(g, W, HOR, H, pn0, bob);
   // the drum: a chalk line for every beat, a hurdle on the hurdle beats, all running toward the runner's feet
   const lo = Math.max(0, run.next - 2);
   for (let k = Math.min(course.beats.length - 1, run.next + 12); k >= lo; k--) {
@@ -328,7 +334,7 @@ function draw(now) {
   const since = f - run.jump, air = since >= 0 && since < 24 ? 4 * (since / 24) * (1 - since / 24) * H * 0.16 : 0, hurt = f - run.clipF < 30 && !reduced ? ((f - run.clipF) % 8 < 4 ? 1 : -1) : 0;
   runner(W / 2, GND + 6, H * 0.26, COLORS[slot % 8], air, hurt, reduced ? -.8 : [-.8, -.2, .8, .2][Math.floor(run.dist * 1.7) % 4]);
   // the finish tape: it comes toward the runner in the last second, and breaks at the end
-  { const left = run.max - f, pnow = performance.now(); if (run.end && !look.endT) { look.endT = pnow; sfx.ribbon(); } if (!run.end) look.endT = 0;
+  { const left = run.max - f, pnow = performance.now(); if (run.end && !look.endT) { look.endT = pnow; sfx.ribbon(); band.finale(); } if (!run.end) look.endT = 0;
     if (left < LOOK && !run.end) { const d = left / LOOK, y = yAt(d), hh = halfAtY(y); g.strokeStyle = "#E4572E"; g.lineWidth = Math.max(2, 6 / Z(d)); g.beginPath(); g.moveTo(W / 2 - hh * 1.1, y - H * .12 / Z(d)); g.lineTo(W / 2 + hh * 1.1, y - H * .12 / Z(d)); g.stroke(); }
     else if (look.endT) { const k = Math.min(1, (pnow - look.endT) / 800), y = GND - H * .12, hh = halfAtY(GND); g.strokeStyle = "#E4572E"; g.lineWidth = 6; g.lineCap = "round";
       for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(W / 2 + sd * hh * 1.1, y); g.quadraticCurveTo(W / 2 + sd * hh * (.6 + k * .2), y + k * 40, W / 2 + sd * hh * (.05 + k * .5), y + (reduced ? 30 : k * 70 + Math.sin(pnow / 60) * 6 * (1 - k))); g.stroke(); } } }

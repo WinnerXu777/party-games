@@ -7,36 +7,62 @@
 const Sim = root.BoomSim || (typeof require === "function" ? require("./sim.js") : null);
 if (!Sim) throw new Error("Boomhill needs sim.js");
 
-const MAX_SEATS = 8, SHOTS_EACH = 12, MODES = ["turns", "volley"];
+const MAX_SEATS = 8, SHOTS_EACH = 12, MODES = ["turns", "volley"], MAX_CRATES = 3;
+const LOOT = ["boulder", "split", "digger", "bounce", "repair"], REPAIR = 25;
 const clone = o => JSON.parse(JSON.stringify(o));
+const ammoAtStart = () => { const a = {}; Sim.LIMITED.forEach(w => { a[w] = Sim.WEAPONS[w].ammo; }); return a; };
 const isInt = x => typeof x === "number" && Number.isInteger(x);
 
 function newGame(config, rng) {
   const r = typeof rng === "function" ? rng : () => 0.5, n = Math.max(2, Math.min(MAX_SEATS, (config && config.players | 0) || 2));
   const names = ((config && config.names) || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
   const mode = MODES.includes(config && config.options && config.options.mode) ? config.options.mode : "turns";
-  const terrain = Sim.makeTerrain(r), xs = Sim.slots(n, r), cap = mode === "turns" ? SHOTS_EACH * n : SHOTS_EACH, winds = [];
+  const land = Sim.makeLand(r, config && config.land), wet = Sim.flood(land.g, land.water, land.lake), xs = Sim.slots(n, r).map(x => { for (let d = 0; d < Sim.W; d++) for (const q of [x - d, x + d]) if (q >= 5 && q < Sim.W - 5 && !wet[q]) return q; return x; }), cap = mode === "turns" ? SHOTS_EACH * n : SHOTS_EACH, winds = [], drops = [];
   for (let i = 0; i <= cap; i++) winds.push(Math.floor(r() * 11) - 5);
-  return { n, names, options: { mode }, mode, terrain, tanks: xs.map(x => ({ x, hp: Sim.HP, alive: true, boulders: Sim.WEAPONS.boulder.ammo })), winds, cap, step: 0, fired: 0,
+  for (let i = 0; i < SHOTS_EACH; i++) drops.push({ x: 8 + Math.floor(r() * (Sim.W - 16)), loot: LOOT[Math.floor(r() * LOOT.length)] });
+  return { n, names, options: { mode }, mode, kind: land.kind, terrain: land.g, hi: land.hi, lo: land.lo, ends: land.ends, water: land.water, lake: land.lake, crates: [], drops, dropped: 0,
+    tanks: xs.map(x => ({ x, y: Sim.topAt(land, x), hp: Sim.HP, alive: true, ammo: ammoAtStart() })), winds, cap, step: 0, fired: 0,
     turn: 0, plans: Array(n).fill(null), outAt: Array(n).fill(null), phase: "aim", last: null, winner: null };
 }
 
 const alive = s => s.tanks.map((t, i) => i).filter(i => s.tanks[i].alive);
 const windNow = s => s.winds[Math.min(s.step, s.winds.length - 1)];
 
+const landOf = s => ({ g: s.terrain, hi: s.hi, lo: s.lo, ends: s.ends });
+const underWater = (s, t, wet) => (wet || Sim.flood(s.terrain, s.water, s.lake))[t.x] && t.y + 2 < s.water;
+/* every shot is: drive (all tanks that fire, in seat order), open the crates you reached, then the shells fly, then the water and the next crate */
 function resolve(s, shots, events) {
-  const before = s.terrain, wind = windNow(s), res = Sim.volley(s.terrain, s.tanks, shots, wind);
-  s.terrain = res.terrain; s.fired += 1;
-  shots.forEach(sh => { if (sh.weapon === "boulder") s.tanks[sh.seat].boulders -= 1; });
-  s.last = { n: s.fired, wind, before, shots: res.shots };
-  s.tanks.forEach((t, i) => { if (!t.alive) return; t.hp = Math.max(0, t.hp - res.damage[i]); if (t.hp === 0) { t.alive = false; s.outAt[i] = s.step + 1; } });
+  const land = landOf(s), before = s.terrain, beforeHi = s.hi, beforeLo = s.lo, wind = windNow(s), drives = [], opened = [], crates0 = s.crates.map(c => ({ x: c.x, y: c.y }));
+  const open = (i, seat, how) => { const c = s.crates[i], t = s.tanks[seat]; s.crates.splice(i, 1); if (c.loot === "repair") t.hp = Math.min(Sim.HP, t.hp + REPAIR); else t.ammo[c.loot] += 1; opened.push({ seat, x: c.x, y: c.y, loot: c.loot, how }); };
+  shots.forEach(sh => {
+    if (!sh.drive) return; const t = s.tanks[sh.seat], path = Sim.drive(land, t.x, t.y, sh.drive, s.tanks.filter((q, j) => j !== sh.seat && q.alive).map(q => [q.x, q.y]));
+    if (path.length < 2) return; const e = path[path.length - 1]; t.x = e[0]; t.y = e[1]; drives.push({ seat: sh.seat, path });
+    for (let i = s.crates.length - 1; i >= 0; i--) if (path.some(q => Math.abs(q[0] - s.crates[i].x) <= Sim.CRATE_R && Math.abs(q[1] - s.crates[i].y) <= 8)) open(i, sh.seat, "drive");
+  });
+  const from = s.tanks.map(t => [t.x, t.y]), res = Sim.volley(s.terrain, s.tanks, shots, wind, land);
+  s.terrain = res.terrain; s.hi = res.hi; s.lo = res.lo; s.fired += 1; s.tanks.forEach((t, i) => { t.y = res.ys[i]; });
+  shots.forEach(sh => { if (sh.weapon !== "shell") s.tanks[sh.seat].ammo[sh.weapon] -= 1; });
+  res.shots.forEach(q => { if (!q.impact) return; for (let i = s.crates.length - 1; i >= 0; i--) { const dx = s.crates[i].x - q.impact[0], dy = s.crates[i].y + 2 - q.impact[1]; if (dx * dx + dy * dy <= (q.radius + 2) * (q.radius + 2)) open(i, q.seat, "shot"); } });
+  s.crates.forEach(c => { c.y = Sim.restAt(s.terrain, s.hi, s.lo, c.x, c.y); });
+  s.tanks.forEach((t, i) => { if (!t.alive) return; t.hp = Math.max(0, t.hp - res.damage[i]); });
+  const wet = Sim.flood(s.terrain, s.water, s.lake), soaked = []; if (s.water) shots.forEach(sh => { const t = s.tanks[sh.seat]; if (t.alive && t.hp > 0 && underWater(s, t, wet)) { t.hp = Math.max(0, t.hp - Sim.FLOOD_DMG); soaked.push({ seat: sh.seat, dmg: Sim.FLOOD_DMG }); } });
+  s.last = { n: s.fired, wind, before, beforeHi, beforeLo, crates: crates0, drives, from, opened, soaked, shots: res.shots };
+  s.tanks.forEach((t, i) => { if (t.alive && t.hp === 0) { t.alive = false; s.outAt[i] = s.step + 1; } });
   s.step += 1;
   events.push({ type: "shots", n: s.fired, wind, shots: res.shots.map(q => ({ seat: q.seat, weapon: q.weapon, impact: q.impact, hits: q.hits })) });
+  opened.forEach(o => events.push({ type: "crate", seat: o.seat, loot: o.loot }));
   const left = alive(s);
   if (left.length <= 1 || s.step >= s.cap) {
     s.phase = "over"; const g = ranking(s)[0]; s.winner = g.length === 1 ? g[0] : null; events.push({ type: "over", winner: s.winner });
-  } else if (s.mode === "turns") { let t = s.turn; do { t = (t + 1) % s.n; } while (!s.tanks[t].alive); s.turn = t; }
+  } else {
+    if (s.mode === "turns") { let t = s.turn; do { t = (t + 1) % s.n; } while (!s.tanks[t].alive); s.turn = t; }
+    if (s.step % (2 * (s.mode === "turns" ? s.n : 1)) === 0 && s.crates.length < MAX_CRATES && s.dropped < s.drops.length) dropCrate(s);        // every other round
+  }
   s.plans = Array(s.n).fill(null);
+}
+function dropCrate(s) {
+  const d = s.drops[s.dropped++], wet = Sim.flood(s.terrain, s.water, s.lake), taken = x => wet[x] || s.tanks.some(t => t.alive && Math.abs(t.x - x) <= Sim.CRATE_R + 1) || s.crates.some(c => Math.abs(c.x - x) < 8);
+  for (let q = 0; q < Sim.W; q++) for (const x of [d.x + q, d.x - q]) if (x >= 5 && x < Sim.W - 5 && !taken(x)) { s.crates.push({ x, y: Sim.topAt(landOf(s), x), loot: d.loot }); s.last.drop = { x, y: s.crates[s.crates.length - 1].y }; return; }
 }
 
 function ranking(s) {                       // survivors by hit points, then the dead, the later the better; equal values share a place
@@ -54,9 +80,10 @@ function act(state, p, action) {
   if (!s.tanks[p].alive) throw new Error("Your tank is destroyed. Watch the rest from the hill.");
   if (!isInt(action.angle) || action.angle < 0 || action.angle > 180) throw new Error("The angle is 0 to 180 degrees.");
   if (!isInt(action.power) || action.power < 10 || action.power > 100) throw new Error("The power is 10 to 100.");
-  if (!Sim.WEAPONS[action.weapon]) throw new Error("Choose the shell or the boulder.");
-  if (action.weapon === "boulder" && s.tanks[p].boulders < 1) throw new Error("You are out of boulders. Use the shell.");
-  const shot = { seat: p, angle: action.angle, power: action.power, weapon: action.weapon };
+  if (!Sim.WEAPONS[action.weapon]) throw new Error("Choose one of your weapons.");
+  if (action.weapon !== "shell" && s.tanks[p].ammo[action.weapon] < 1) throw new Error(action.weapon === "boulder" ? "You are out of boulders. Use the shell." : "You have none of those left. Use the shell.");
+  if (action.drive !== undefined && (!isInt(action.drive) || Math.abs(action.drive) > Sim.DRIVE)) throw new Error("A tank can drive at most " + Sim.DRIVE + " steps before it fires.");
+  const shot = { seat: p, angle: action.angle, power: action.power, weapon: action.weapon, drive: action.drive || 0 };
   if (s.mode === "turns") {
     if (p !== s.turn) throw new Error("It is not your turn. Wait for " + s.names[s.turn] + ".");
     resolve(s, [shot], events);
@@ -68,11 +95,11 @@ function act(state, p, action) {
   return { state: s, events };
 }
 
-const tankView = (s, i) => ({ seat: i, x: s.tanks[i].x, y: s.terrain[s.tanks[i].x], hp: s.tanks[i].hp, alive: s.tanks[i].alive, boulders: s.tanks[i].boulders });
+const tankView = (s, i) => ({ seat: i, x: s.tanks[i].x, y: s.tanks[i].y, hp: s.tanks[i].hp, alive: s.tanks[i].alive, ammo: Object.assign({}, s.tanks[i].ammo), wet: !!(s.water && underWater(s, s.tanks[i])) });
 function view(s, p) {
   const me = isInt(p) && p >= 0 && p < s.n ? p : null, over = s.phase === "over";
-  const v = { phase: s.phase, mode: s.mode, step: s.step, cap: s.cap, me, names: s.names.slice(), w: Sim.W, terrain: s.terrain.slice(), tanks: s.tanks.map((_, i) => tankView(s, i)), wind: windNow(s),
-    planned: s.mode === "volley" ? s.plans.map(Boolean) : Array(s.n).fill(false), mine: s.mode === "volley" && me !== null && s.plans[me] ? { angle: s.plans[me].angle, power: s.plans[me].power, weapon: s.plans[me].weapon } : null };
+  const v = { phase: s.phase, mode: s.mode, step: s.step, cap: s.cap, me, names: s.names.slice(), w: Sim.W, kind: s.kind, terrain: s.terrain.slice(), hi: s.hi.slice(), lo: s.lo.slice(), ends: s.ends, water: s.water, lake: s.lake.slice(), crates: s.crates.map(c => ({ x: c.x, y: c.y })), tanks: s.tanks.map((_, i) => tankView(s, i)), wind: windNow(s),
+    planned: s.mode === "volley" ? s.plans.map(Boolean) : Array(s.n).fill(false), mine: s.mode === "volley" && me !== null && s.plans[me] ? { angle: s.plans[me].angle, power: s.plans[me].power, weapon: s.plans[me].weapon, drive: s.plans[me].drive } : null };
   if (s.mode === "turns" && !over) v.turn = s.turn;
   if (s.last) v.last = clone(s.last);
   if (over) { v.winner = s.winner; v.ranking = ranking(s); }
@@ -88,7 +115,7 @@ function guess(tanks, me) {                 // a plausible default shot toward t
 function actions(s, p) {
   if (!isInt(p) || p < 0 || p >= s.n || s.phase === "over" || !s.tanks[p].alive) return [];
   if (s.mode === "turns" ? p !== s.turn : s.plans[p]) return [];
-  const out = []; for (const weapon of ["shell", "boulder"]) { if (weapon === "boulder" && s.tanks[p].boulders < 1) continue; for (let a = 0; a <= 180; a += 10) for (let pw = 20; pw <= 100; pw += 20) out.push({ type: "fire", angle: a, power: pw, weapon }); }
+  const out = []; for (const weapon of Object.keys(Sim.WEAPONS)) { if (weapon !== "shell" && s.tanks[p].ammo[weapon] < 1) continue; for (let a = 0; a <= 180; a += 10) for (let pw = 20; pw <= 100; pw += 20) out.push({ type: "fire", angle: a, power: pw, weapon }); }
   return out;
 }
 function waitingOn(s) {
@@ -98,23 +125,33 @@ function waitingOn(s) {
 const autoplay = (s, p) => s.phase === "over" || !s.tanks[p].alive ? null : guess(s.tanks, p);
 
 /* ---------------- computer players ----------------
-   Every level can see the terrain, the tanks and the wind in its view. Easy aims roughly at the nearest rival. Medium simulates 25 random
-   shots and fires the best. Hard simulates every angle (steps of 3) and power (steps of 5) with both weapons and fires the best. */
+   Every level can see the ground, the tanks and the wind in its view. Easy aims roughly at the nearest rival. Medium simulates 25 random shots and fires
+   the best. Hard simulates every angle (steps of 3) and power (steps of 5) with the shell and the boulder, and a coarser set for the special weapons.
+   Medium and hard drive to a crate that is close enough, and out of the water. */
 const BOT_LEVELS = ["easy", "medium", "hard"];
+function botDrive(v, tanks, me) {
+  const t = v.tanks[me], land = { g: v.terrain, hi: v.hi, lo: v.lo }, others = tanks.filter((q, j) => j !== me && q.alive).map(q => [q.x, q.y]), end = dx => { const p = Sim.drive(land, t.x, t.y, dx, others); return p[p.length - 1]; };
+  const c = v.crates.filter(q => Math.abs(q.x - t.x) <= Sim.DRIVE + Sim.CRATE_R).sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
+  if (c && Math.abs(c.x - t.x) > 0) { const dx = Math.max(-Sim.DRIVE, Math.min(Sim.DRIVE, c.x - t.x)), e = end(dx); if (Math.abs(e[0] - c.x) <= Sim.CRATE_R && Math.abs(e[1] - c.y) <= 8) return dx; }
+  if (t.wet) { const wet = Sim.flood(v.terrain, v.water, v.lake); let best = 0, by = t.y; for (let dx = -Sim.DRIVE; dx <= Sim.DRIVE; dx++) { const e = end(dx); if (e[1] > by || (!wet[e[0]] && by < v.water)) { by = e[1]; best = dx; } } return best; }
+  return 0;
+}
 function botDecide(v, level, mem, rng) {
-  const rnd = typeof rng === "function" ? rng : () => 0.5, me = v.me, tanks = v.tanks.map(t => ({ x: t.x, hp: t.hp, alive: t.alive }));
-  const fire = (angle, power, weapon) => ({ type: "fire", angle, power, weapon });
+  const rnd = typeof rng === "function" ? rng : () => 0.5, me = v.me, tanks = v.tanks.map(t => ({ x: t.x, y: t.y, hp: t.hp, alive: t.alive })), up = { hi: v.hi, lo: v.lo, ends: v.ends };
+  const go = level === "easy" ? 0 : botDrive(v, tanks, me); if (go) { const p = Sim.drive({ g: v.terrain, hi: v.hi, lo: v.lo }, tanks[me].x, tanks[me].y, go, tanks.filter((q, j) => j !== me && q.alive).map(q => [q.x, q.y])), e = p[p.length - 1]; tanks[me].x = e[0]; tanks[me].y = e[1]; }
+  const fire = (angle, power, weapon) => ({ type: "fire", angle, power, weapon, drive: go }), have = Sim.LIMITED.filter(w => v.tanks[me].ammo[w] > 0);
   const near = nearestRival(tanks, me), dir = near < 0 || tanks[near].x > tanks[me].x ? 1 : -1;
-  if (level === "easy") return fire(Math.max(0, Math.min(180, (dir > 0 ? 45 : 135) + Math.floor(rnd() * 41) - 20)), 40 + Math.floor(rnd() * 61), v.tanks[me].boulders > 0 && rnd() < 0.2 ? "boulder" : "shell");
+  if (level === "easy") return fire(Math.max(0, Math.min(180, (dir > 0 ? 45 : 135) + Math.floor(rnd() * 41) - 20)), 40 + Math.floor(rnd() * 61), have.length && rnd() < 0.25 ? have[Math.floor(rnd() * have.length)] : "shell");
   const evalShot = (angle, power, weapon) => {
-    const r = Sim.volley(v.terrain, tanks, [{ seat: me, angle, power, weapon }], v.wind); let sc = 0;
-    for (const h of r.shots[0].hits) { const t = tanks[h.seat]; if (h.seat === me) sc -= 1.5 * Math.min(h.dmg, t.hp) + (h.dmg >= t.hp ? 200 : 0); else sc += Math.min(h.dmg, t.hp) + (h.dmg >= t.hp ? 40 : 0); }
+    const r = Sim.volley(v.terrain, tanks, [{ seat: me, angle, power, weapon }], v.wind, up); let sc = 0; const got = tanks.map(() => 0);
+    for (const q of r.shots) for (const h of q.hits) got[h.seat] += h.dmg;
+    got.forEach((d, j) => { if (!d) return; const t = tanks[j]; if (j === me) sc -= 1.5 * Math.min(d, t.hp) + (d >= t.hp ? 200 : 0); else sc += Math.min(d, t.hp) + (d >= t.hp ? 40 : 0); });
     return sc + rnd() * 0.01;
   };
-  const weapons = v.tanks[me].boulders > 0 ? ["shell", "boulder"] : ["shell"]; let best = null, bs = -Infinity;
-  const consider = (a, p, w) => { const sc = evalShot(a, p, w); if (sc > bs) { bs = sc; best = fire(a, p, w); } };
+  const weapons = ["shell"].concat(have); let best = null, bs = -Infinity;
+  const consider = (a, p, w) => { const sc = evalShot(a, p, w) - (w === "shell" ? 0 : 4); if (sc > bs) { bs = sc; best = fire(a, p, w); } };
   if (level === "medium") { for (let i = 0; i < 25; i++) consider(Math.floor(rnd() * 181), 30 + Math.floor(rnd() * 71), weapons[Math.floor(rnd() * weapons.length)]); }
-  else for (const w of weapons) for (let a = 0; a <= 180; a += 3) for (let p = 20; p <= 100; p += 5) consider(a, p, w);
+  else for (const w of weapons) { const fine = w === "shell" || w === "boulder"; for (let a = 0; a <= 180; a += fine ? 3 : 6) for (let p = 20; p <= 100; p += fine ? 5 : 10) consider(a, p, w); }
   return best;
 }
 

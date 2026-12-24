@@ -202,6 +202,27 @@ test("view: runners are public, `mine` is only your own verified state, and the 
   assert(!("turn" in v0), "no `turn` key: the room bar must not say whose turn it is");
 });
 
+test("kittens: one floats down now and then, sways, and is worth 15", () => {
+  for (let seed = 1; seed <= 30; seed++) { const n = S.makeCourse(seed).spawns.filter(q => q.k === 4 && q.f < 3000).length; assert(n >= 2 && n <= 4, "seed " + seed + ": " + n); }
+  const c = { spawns: [{ f: 5, k: 4, x: 3.5, vy: S.KINDS[4].vy }], gusts: [] }, r = S.startRun(600); let lo = 9, hi = 0;
+  while (!r.cats && r.f < 500) { S.tick(r, c); for (const o of r.objs) { lo = Math.min(lo, o.x); hi = Math.max(hi, o.x); } }
+  assert.strictEqual(r.cats, 1); assert(hi - lo > 1.5, "it sways"); assert.strictEqual(S.score(r), Math.floor(r.f / 60) + 15); assert.strictEqual(r.lives, 3);
+});
+
+test("weather: gusts blow only in the storm, are announced one second ahead and push the umbrella off your finger", () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 20; seed++) { const c = S.makeCourse(seed), len = 3600; let warned = 0;
+    for (let f = 0; f < len; f++) { const w = S.windAt(c, f, len), q = S.warnAt(c, f, len); if (q) { warned++; assert.strictEqual(w, 0); assert(q.in >= 1 && q.in <= S.WARN); }
+      else if (w) { seen++; assert.strictEqual(S.weatherAt(f, len), 1); assert.strictEqual(warned, S.WARN, "seed " + seed + " frame " + f); assert(Math.abs(w) <= S.PUSH); } else if (seen && c.gusts.every(g => g.a !== f)) warned = 0; } }
+  assert(seen > 2000);
+  const c = { spawns: [], gusts: [{ a: 400, b: 530, dir: 1 }] }, r = S.startRun(1200); S.advance(r, c, [], 390); assert.strictEqual(r.u, 3.5); S.advance(r, c, [], 460); assert(Math.abs(r.u - 3.5 - S.PUSH) < 1e-9); S.advance(r, c, [], 560); assert.strictEqual(r.u, 3.5);
+});
+
+test("weather: under the rainbow there are no flowerpots and half the hail turns to coins", () => {
+  const mk = f => ({ gusts: [], spawns: [0, 1, 2, 3].map(i => ({ f: f + i, k: 1, x: 1, vy: 7.5 })).concat([{ f: f + 4, k: 2, x: 3, vy: 4.2 }]) }), kinds = f => { const r = S.startRun(1000), c = mk(f); S.advance(r, c, [], f + 6); return r.objs.map(o => o.k); };
+  assert.deepStrictEqual(kinds(500), [1, 1, 1, 1, 2]); assert.deepStrictEqual(kinds(800), [3, 3]);
+});
+
 test("options: race length is clamped, and only `length` may be set online", () => {
   assert.strictEqual(game(1, 3).frames, 300); assert.strictEqual(game(1, 500).frames, 5400); assert.strictEqual(game(1, undefined).frames, 3600);
   assert.deepStrictEqual(E.onlineOptions, ["length"]);

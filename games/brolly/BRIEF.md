@@ -13,8 +13,10 @@ Rain, hail and falling flowerpots: slide your umbrella along a rooftop ledge, ca
 - A front view of a rooftop ledge, 7 columns wide. Things appear at the top (from the clouds) and fall. Your umbrella is at the bottom and slides along the ledge at up to 9 columns a second toward the position you choose (25 positions, a quarter of a column apart).
 - **Hail**: small and fast. **Flowerpots**: big (two columns wide) and slow, never two close together that would shut the whole ledge. **Coins**: worth 3 points, caught by the umbrella. Everything falls faster as the race goes on (up to 45% faster after a minute).
 - Anything but a coin that touches the umbrella costs one of your **3 raincoats**. You flash for one second afterwards and things bounce off harmlessly. With no raincoat left your run ends where you stand.
+- **Weather**: the first 28% of the run is drizzle, then a **storm** up to 78%, then a **rainbow**. In the storm gusts push the umbrella up to 1.3 columns off your finger for about two seconds; a yellow sign shows the side one second before. Under the rainbow no more pots fall and half of the hail turns into coins (the rest is gone).
+- **Kitten on a balloon**: two to four in a run, slow, swaying from side to side, worth **15 points**.
 - **Tap** (or the OPEN UMBRELLA button, or space) opens the umbrella for one second: it blocks everything and scoops coins from 1.4 columns away instead of 0.6. After opening it needs 5 seconds before it can open again.
-- Score = whole seconds survived + 3 per coin + 40 per raincoat left when time is up (only if you were still dry at the end). Equal scores share a place.
+- Score = whole seconds survived + 3 per coin + 15 per kitten + 40 per raincoat left when time is up (only if you were still dry at the end). Equal scores share a place.
 - Race length is the host's choice: 30, 45 or 60 seconds (`options.length`, 5 to 90 allowed by the engine).
 - Pass-the-phone: each player takes a turn on the same weather and the scores are compared at the end. Room: everyone plays together; a countdown ends at the same instant on every phone.
 
@@ -60,7 +62,7 @@ Phases: ready → running → over. There is no `turn` key on purpose: everyone 
 { id, phase, me, n, names, fps: 60, frames, length,
   seed,                         // null in `ready`; the weather's seed once the race is running
   ready: [bool],                // who has loaded the page (ready phase)
-  runners: [{ seat, name, secs, score, coins, lives, hits, f, done, dnf, out }],   // public: everyone's verified progress
+  runners: [{ seat, name, secs, score, coins, cats, lives, hits, f, done, dnf, out }],   // public: everyone's verified progress
   mine,                         // your own verified run state (null for the public view and before the race), so a reloaded phone can carry on
   ranking?, scores? }           // only in `over`: ranking = number[][] best first, ties share a group
 ```
@@ -77,4 +79,4 @@ Hidden information: none, except that the seed is withheld until the race is on.
 
 ## Art
 
-`assets/games/brolly/manifest.json` lists optional sprites and backgrounds. The page draws everything with shapes so the game plays with none of them; each image that lands in `assets/games/brolly/generated/` should replace its shape (wire them in `drawObj()` and `drawUmbrella()` in `index.html`; keep a front view with the light from above).
+`assets/games/brolly/manifest.json` lists optional sprites and backgrounds. The page draws everything with shapes so the game plays with none of them; each image that lands in `assets/games/brolly/generated/` should replace its shape (wire them in `drawObjL()` and `drawRunner()` in `look.js`; the sky, roofs, rain, gusts and kitten are in `weather.js`; keep a front view with the light from above).

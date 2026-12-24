@@ -68,6 +68,8 @@ const KIT = (() => {
 const sfxL = {
   jump: () => KIT.tone(330, .16, "triangle", .07, 0, 660),
   ember: () => { KIT.tone(880, .08, "sine", .06, 0, 1320); KIT.tone(1760, .1, "sine", .03, .05); },
+  slide: () => KIT.noise(.32, .1, 1400, 0, "bandpass", 350),
+  place: k => ({ side: [659, 880, 1175], crystal: [1319, 1568, 2093, 2637], river: [392, 523, 659], temple: [196, 294, 392], cave: [330, 440, 554] }[k] || [440, 554]).forEach((f, i) => KIT.tone(f, k === "crystal" ? .5 : .4, k === "temple" ? "triangle" : "sine", .045, i * .09)),
   oil: () => { KIT.tone(520, .26, "triangle", .07, 0, 1040); KIT.tone(780, .2, "sine", .04, .08); },
   crash: () => { KIT.noise(.4, .25, 1200, 0, "lowpass", 90); KIT.tone(110, .3, "sawtooth", .07, 0, 45); [0, .05, .11].forEach(d => KIT.noise(.06, .12, 4000, d, "highpass", 2000)); },
   land: () => KIT.noise(.08, .06, 600, 0, "lowpass", 120),

@@ -75,6 +75,10 @@ const sfxL = {
   finalLap: () => [784, 988, 1175, 1568].forEach((f, i) => KIT.tone(f, .14, "square", .035, i * .07)),
   bump: () => { KIT.noise(.3, .2, 900, 0, "lowpass", 90); KIT.tone(140, .24, "sawtooth", .07, 0, 60); },
   offroad: () => KIT.noise(.25, .12, 500, 0, "lowpass", 120),
+  jump: () => { KIT.tone(260, .32, "triangle", .07, 0, 780); KIT.noise(.2, .06, 1800, 0, "highpass", 600); },
+  land: () => { KIT.noise(.22, .2, 700, 0, "lowpass", 90); KIT.tone(110, .16, "sine", .1, 0, 55); },
+  boost: () => { KIT.tone(180, .4, "sawtooth", .06, 0, 900); KIT.noise(.35, .09, 900, 0, "bandpass", 3200); },
+  cut: () => { KIT.tone(988, .1, "triangle", .06); KIT.tone(1319, .16, "triangle", .06, .08); },
   hb: () => KIT.noise(.18, .08, 3000, 0, "highpass", 1200),
   fin: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .24, "triangle", .07, i * .1)); },
   fanfare: () => { [523, 659, 784, 1046].forEach((f, i) => KIT.tone(f, .26, "triangle", .07, i * .12)); KIT.tone(1318, .5, "sine", .04, .5); }

@@ -28,7 +28,10 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
     await p.screenshot({ path: SP + '/glow_gate.png' });
     for (let t = 0; t < 2; t++) {
       await p.click('#btnGo'); await p.waitForSelector('#play:not([hidden])'); await p.waitForFunction(() => __glow.run && __glow.run.f > 30, null, { timeout: 8000 });
-      await noSide(p, 'play'); await bigTargets(p, 'play'); if (t === 0) { await p.screenshot({ path: SP + '/glow_play.png' }); await p.keyboard.press('ArrowLeft'); }
+      await noSide(p, 'play'); await bigTargets(p, 'play'); if (t === 0) { await p.screenshot({ path: SP + '/glow_play.png' }); await p.keyboard.press('ArrowLeft');
+        await p.locator('#bSlide').dispatchEvent('pointerdown'); await p.waitForFunction(() => __glow.run.slide > 0, null, { timeout: 2000 }); await p.waitForFunction(() => __glow.run.slide === 0, null, { timeout: 3000 });
+        const c = await p.locator('#cv').boundingBox(), x = c.x + c.width / 2, y = c.y + c.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 60, { steps: 4 }); await p.waitForFunction(() => __glow.run.slide > 0, null, { timeout: 2000 }); await p.mouse.up();
+        console.log('the slide button and a swipe down both slide'); }
       await p.evaluate(botScript(t === 0 ? 'hard' : 'easy'));
       await p.waitForSelector('#between:not([hidden])', { timeout: 20000 }); await noSide(p, 'between');
       const s = +(/(\d+) points/.exec(await p.innerText('#btwScore')) || [])[1]; assert(s > 0, 'a score is shown for runner ' + (t + 1));
@@ -36,7 +39,7 @@ const botScript = level => `(${BOT(level).toString().replace('LEVEL', JSON.strin
       await p.click('#btnNext');
       if (t === 0) { await p.waitForSelector('#gate:not([hidden])'); assert(/Bo/.test(await p.innerText('#gateWho'))); }
     }
-    await p.waitForSelector('#results:not([hidden])'); await noSide(p, 'results'); await p.screenshot({ path: SP + '/glow_results.png' });
+    await p.waitForSelector('#results:not([hidden])'); await noSide(p, 'results'); await p.screenshot({ path: SP + '/glow_results.png' }); await p.setViewportSize({ width: 360, height: 740 }); await noSide(p, 'results at 360');
     const rows = await p.locator('#resList li').count(); assert.strictEqual(rows, 2); const pts = (await p.locator('#resList .pts').allInnerTexts()).map(Number);
     assert(pts[0] >= pts[1], 'results are sorted best first'); await bigTargets(p, 'results');
     console.log('pass-the-phone ok: scores', pts.join(', '));

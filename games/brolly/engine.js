@@ -28,7 +28,7 @@ function newGame(config, rng) {
 const finalScore = (s, i) => Sim.score(s.runs[i]);
 function runner(s, i) {
   const r = s.runs[i];
-  return { seat: i, name: s.names[i], secs: Math.floor(r.f / Sim.FPS), score: finalScore(s, i), coins: r.coins, lives: r.lives, hits: r.hits, f: r.f, done: s.done[i], dnf: s.dnf[i], out: r.end === 2 };
+  return { seat: i, name: s.names[i], secs: Math.floor(r.f / Sim.FPS), score: finalScore(s, i), coins: r.coins, cats: r.cats || 0, lives: r.lives, hits: r.hits, f: r.f, done: s.done[i], dnf: s.dnf[i], out: r.end === 2 };
 }
 
 function ranking(s) {                    // best score first; equal scores share a place
