@@ -1,5 +1,13 @@
 # Round eight: art (2026-12-24)
 
+## Resume here (checked 2026-12-24 13:40 UTC)
+10 covers are in and passed review. Do not redo them: `auction`, `beat`, `circuit`, `clock`, `deepsea`, `fakenews`, `fib`, `hex`, `hottake`, `ladder`.
+Left: 191 images, in this order.
+1. Rest of 1a (7): `likely`, `mancala`, `quickdraw`, `skull`, `timeline`, `ultgrid`, `wager`
+2. All of 1b (35), then section 2 (131), section 3 (15), section 4 (3).
+
+Quota was expected back about 17:48 UTC on 2026-12-24. Pull `ag/round-eight` first. Do not merge to `main`.
+
 Image quota is back. This is the current list, in priority order. It only includes images that a page actually shows today.
 Rules are unchanged: `AGENTS.md`, `assets/README.md`, and each game's `manifest.json` (prompt = `style` + asset `prompt`, plus `negative`).
 Do all of this on branch `ag/round-eight` (it starts from `main` and already includes `ag/muse`). This replaces the branch names in other docs. Commit a few images at a time and push, so a quota cut-off loses nothing.
