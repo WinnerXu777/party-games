@@ -38,7 +38,7 @@ input[type=text]{min-height:44px;border-radius:12px;border:2px solid var(--line)
 #status{padding:2px 14px 4px;font-weight:700;min-height:2.7em;text-align:center}
 #cv{flex:1 1 auto;min-height:150px;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #ctl{padding:6px 14px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
-#ctlPlan{display:grid;gap:8px}#ctlNext .btn{width:100%}
+#ctlPlan{display:grid;gap:8px}#ctlNext .btn{width:100%}#ctlSnow .dirrow .btn{min-height:54px;color:#fff;font-size:20px;border:0;background:var(--coral)}#resBest{margin:0;text-align:center;font-weight:700}
 .dirrow{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center}
 .dirrow button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:700}
 #dirName{text-align:center;font-weight:700}
@@ -82,7 +82,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 .kit-tog[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .kit-close{margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700}
 #btnSet{padding:0}
-#segMap{display:grid;grid-template-columns:repeat(4,1fr)}#segMap button{padding:4px 2px;font-size:14px}#segMap svg{display:block;margin:0 auto 2px}
+#segMap{display:grid;grid-template-columns:repeat(3,1fr)}#segMap button{padding:4px 2px;font-size:14px}#segMap svg{display:block;margin:0 auto 2px}
 .seg button[disabled]{opacity:.35;cursor:not-allowed}
 .opt{margin-top:12px}.opt .note{margin:4px 0 0}
 /* teams: characters, then strengths, then turn, lock in, turn */
@@ -120,7 +120,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
   <div class="hero"><div class="big">Last blob on the ice</div><p class="lead">Everyone secretly picks a push, and all pushes happen at once. The floe melts a ring every round.</p></div>
   <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div>
     <div class="opt"><b>Characters each</b><div class="seg" id="segE" role="group" aria-label="Characters each" style="margin-top:8px"></div><p class="note" id="eachNote"></p></div>
-    <div class="opt"><b>Island</b><div class="seg" id="segMap" role="group" aria-label="Island" style="margin-top:8px"></div></div></div>
+    <div class="opt"><b>Island</b><div class="seg" id="segMap" role="group" aria-label="Island" style="margin-top:8px"></div></div>
+    <div class="opt"><b>Rules</b><div class="seg" id="segR" role="group" aria-label="Rules" style="margin-top:8px"><button type="button" data-r="party">Party</button><button type="button" data-r="classic">Classic</button></div><p class="note" id="rulesNote"></p></div></div>
   <p class="note" style="margin:0">One phone, passed around: each player plans in secret. Want everyone on their own phone? Open the room lobby from the home page.</p>
   <button class="btn" id="btnStart">Start</button>
   <button class="btn alt" id="btnHow">How to play</button>
@@ -141,6 +142,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
       <div class="planrow"><div class="seg" id="segS" role="group" aria-label="Push strength"><button data-s="0" hidden>Stay</button><button data-s="1">Gentle</button><button data-s="2">Firm</button><button data-s="3">Big</button></div>
       <button class="btn" id="btnLock">Lock in</button></div>
     </div>
+    <div id="ctlSnow" hidden><div class="dirrow"><button id="bSpotL" aria-label="Next place anticlockwise"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="transform:scaleX(-1)"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M18.5 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" id="btnThrow">Roll it in</button><button id="bSpotR" aria-label="Next place clockwise"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M18.5 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
     <div id="ctlNext" hidden><button class="btn" id="btnNext">Next round</button></div>
   </div>
 </section>
@@ -148,6 +150,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <section class="screen" id="results" hidden>
   <div class="hero"><div class="big" id="resTitle">Final standings</div><p class="lead" id="resSub"></p></div>
   <div class="berg" id="berg" aria-hidden="true"></div>
+  <p id="resBest" hidden></p>
   <ol class="list" id="resList"></ol>
   <div id="resActions" class="row"><button class="btn" id="btnAgain" style="flex:1">Play again</button><button class="btn alt" id="btnChange" style="flex:1">Change players</button></div>
 </section>
@@ -161,9 +164,12 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
     <ul><li>Everyone <b>secretly picks a direction and a strength</b> (Gentle, Firm or Big), then taps Lock in. Drag anywhere on the ice: the way you drag is the way you push, and a longer drag pushes harder. You can also tap a spot, or use the turn buttons.</li>
     <li>When the last player has locked in, <b>all pushes happen at once</b>. Blobs slide on the slippery ice and bump into each other.</li>
     <li>If the middle of your blob slides off the ice, you are <b>out</b>. After every round the floe melts a ring, so stay near the middle.</li>
-    <li>The last player on the ice wins. If everyone left falls in the same round, <b>whoever fell last wins</b>. After round 8 the game ends.</li>
+    <li>The last player on the ice wins. If everyone left falls in the same round, <b>whoever fell last wins</b>. If that is too close to call, they play one last push on a small floe.</li>
+    <li><b>A surprise every round</b> (Party rules), shown before you choose. The <b>fish</b>: touch it first and you push harder next round. The <b>snow pile</b> stops the first one to reach it. A <b>crack</b>: that side breaks off after the round. The <b>seal</b> slides along its dotted line and bumps whoever it meets.</li>
+    <li><b>Out, but not done</b> (Party rules): once a round, roll a snowball in from the rim. It nudges the first one it meets.</li>
+    <li><b>In a room</b> you have ten seconds to choose, a little longer in the first round. Whoever is late stands still.</li>
     <li><b>Teams:</b> with 2 or 3 characters each, tap one of yours, drag to aim it, then do the next. Characters you do not aim stand still and block. You are in the game while any of them is on the ice.</li>
-    <li><b>Islands:</b> the round floe, the long floe (the ends are safer than the sides) and pinball ice, whose posts throw you back harder than you came.</li></ul></div>
+    <li><b>Islands:</b> the round floe, the long floe (the ends are safer than the sides) pinball ice, whose posts throw you back harder than you came, the ring with a hole in the middle, and the twin floes, whose bridge sinks in round three.</li></ul></div>
   <button class="btn" id="btnHowBack">Back</button>
 </section>
 <div id="toast" role="status" hidden></div>
@@ -194,13 +200,16 @@ function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "
 const mood = (v, secret) => PGMusic.scene({ quiet: secret && !roomMode, tense: v && v.phase !== "over" && (v.round >= 6 || v.names.length > 2 && v.names.filter((_, p) => aliveSeat(v, p)).length <= 2) });
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 const setStatus = html => { $("#status").innerHTML = html; };
-const ISLANDS = { round: "Round floe", long: "Long floe", pinball: "Pinball ice" };
+const ISLANDS = { round: "Round floe", long: "Long floe", pinball: "Pinball ice", ring: "The ring", twin: "Twin floes" };
+/* who the game waits for: everyone with a character on the ice, or the players of a sudden death about to start */
+const inPlay = v => v.phase === "bump" && v.sudden ? v.sudden : v.names.map((_, p) => p).filter(p => aliveSeat(v, p));
 const aliveSeat = (v, p) => p != null && v.blobs.some(b => b.seat === p && b.alive);
 const label = (v, id) => v.names[v.blobs[id].seat] + (v.each > 1 ? " " + v.blobs[id].num : "");
 const nameList = (names, seats) => seats.map(s => esc(names[s])).join(" and ") || "nobody";
 
 /* ---------------- the scene: everything the canvas shows ---------------- */
-const scene = { map: "round", each: 1, radius: Sim.R0, nextR: null, blobs: [], posts: [], sunk: [], postHits: {}, arrows: [], previews: [], names: [], stars: [], falls: [], splash: [], trails: [], meltFx: null, camR: 0, camT: Sim.R0 + 6, cam: { x: 0, y: 0, zoom: 1 }, focus: null, shake: null };
+const scene = { map: "round", each: 1, radius: Sim.R0, nextR: null, blobs: [], posts: [], sunk: [], postHits: {}, arrows: [], previews: [], names: [], stars: [], falls: [], splash: [], trails: [], meltFx: null, camR: 0, camT: Sim.R0 + 6, cam: { x: 0, y: 0, zoom: 1 }, focus: null, shake: null,
+  cuts: [], nextCuts: [], surprise: null, got: null, step: 0, sliding: false, sealGone: false, strong: [], shore: [], balls: [], rim: null, notes: [], banner: "", clock: null };
 KIT.load("bumpisland.v1"); PGMusic.join("bumpisland", { prefs: KIT.P, effects: ["boing", "win"] });
 const camFor = r => Math.max(r, 64) + 6;            // the camera zooms in as the floe shrinks, so blobs grow
 const cv = $("#cv"), ctx = cv.getContext("2d");
@@ -233,9 +242,11 @@ function crew(v, gone) {                              // gone: characters that h
 /* ---------------- the bump: reveal the plans, play the frames, melt a ring ---------------- */
 let animating = false, shownRound = 0, animToken = 0;
 function bumpSummary(v) {
-  const last = v.last, pairs = []; last.hits.forEach(h => { if (h.b == null) return; const k = label(v, h.a) + " and " + label(v, h.b); if (!pairs.includes(k)) pairs.push(k); });
+  const last = v.last, pairs = [], extra = []; if (last.got) extra.push(label(v, last.got.blob) + (last.surprise.kind === "fish" ? " got the fish." : " ran into the snow."));
+  last.balls.filter(b => b.hit != null).slice(0, 2).forEach(b => extra.push(v.names[b.seat] + "'s snowball hit " + label(v, b.hit) + ".")); if (v.sudden && v.phase === "bump") return "Too close to call! " + v.sudden.map(p => v.names[p]).join(" and ") + ": one last push on a small floe.";
+  last.hits.forEach(h => { if (h.b == null) return; const k = label(v, h.a) + " and " + label(v, h.b); if (!pairs.includes(k)) pairs.push(k); });
   const fell = last.outs.filter(o => !o.shrunk).map(o => label(v, o.blob)), melted = last.outs.filter(o => o.shrunk).map(o => label(v, o.blob));
-  return (pairs.length ? "Bump: " + pairs.slice(0, 3).join(", ") + (pairs.length > 3 ? " and more" : "") + ". " : "No bumps. ") + (fell.length ? fell.join(" and ") + " slid into the sea. " : "") + (melted.length ? "The melt took " + melted.join(" and ") + "." : "");
+  return (pairs.length ? "Bump: " + pairs.slice(0, 3).join(", ") + (pairs.length > 3 ? " and more" : "") + ". " : "No bumps. ") + (fell.length ? fell.join(" and ") + " slid into the sea. " : "") + (melted.length ? "The melt took " + melted.join(" and ") + ". " : "") + extra.join(" ");
 }
 /* each blob's path as points in time: the sampled frames plus the exact spot of every hit, so a bounce turns where the two really touched */
 function pathsOf(last) {
@@ -255,31 +266,41 @@ function quietFrom(last, paths) {
   return s;
 }
 const FREEZE = 70, STEP_MS = 1000 / 60;               // the longest hit freeze; one step of the simulation at normal speed
-function playBump(v, done) {
+/* replay: { from, to, text } shows only the slide between two steps, slowly (the best hit of the game) */
+function playBump(v, done, replay) {
   const last = v.last, token = ++animToken, red = reduced || KIT.reduced(), who = v.blobs.map(b => ({ id: b.blob, seat: b.seat, num: b.num })), paths = pathsOf(last), quiet = quietFrom(last, paths);
-  animating = true; mood(v); dress(v); scene.previews = []; scene.stars = []; scene.falls = []; scene.splash = []; scene.meltFx = null; scene.focus = null; scene.radius = last.radius; scene.nextR = last.nextRadius;
-  scene.posts = Sim.postsFor(v.map, who.length, last.radius); scene.camT = camFor(last.radius);
+  animating = true; mood(v); dress(v); scene.map = last.map; scene.cuts = last.cuts; scene.nextCuts = last.nextCuts; scene.surprise = last.surprise; scene.got = last.got; scene.step = 0; scene.sliding = false; scene.sealGone = false; scene.strong = last.strong; scene.balls = last.balls; scene.rim = null; scene.clock = null; scene.notes = []; scene.banner = replay ? "Best hit" : "";
+  scene.shore = v.mode === "party" && !last.sudden ? v.names.map((_, p) => p).filter(p => last.start.every((b, i) => i % v.names.length !== p || !b.alive)) : [];
+  scene.previews = []; scene.stars = []; scene.falls = []; scene.splash = []; scene.meltFx = null; scene.focus = null; scene.radius = last.radius; scene.nextR = last.nextRadius;
+  scene.posts = Sim.postsFor(last.map, who.length, last.radius); scene.camT = camFor(last.radius);
   scene.trails = scene.trails.filter(t => t.fade > .3); scene.trails.forEach(t => { t.fade *= .5; t.upto = Infinity; });
-  const REVEAL = (red ? 400 : 1200) / SPEED, WIND = (red ? 0 : 300) / SPEED, MELT = (red ? 300 : 800) / SPEED;
+  const POP = 600 / SPEED, order = last.plans.map((p, i) => i).filter(i => last.plans[i]).sort((a, b) => last.plans[a].strength - last.plans[b].strength || a - b), popped = {};      // the pushes appear one by one, weakest first
+  const REVEAL = (red ? 400 : 1400) / SPEED, WIND = (red ? 0 : 300) / SPEED, MELT = (red ? 300 : 800) / SPEED;
   const fell = {}, shrunk = {}, gone = {}; last.outs.forEach(o => { if (o.shrunk) shrunk[o.blob] = true; else fell[o.blob] = o.step; }); last.start.forEach((b, i) => { if (!b.alive) gone[i] = true; });
-  const slides = last.outs.filter(o => !o.shrunk), ko = v.phase === "over" && !red && slides.length && slides.length === last.outs.length ? slides.reduce((a, o) => o.step > a.step ? o : a) : null;   // the last knock-out of the game
+  const slides = last.outs.filter(o => !o.shrunk), ko = v.phase === "over" && !red && !replay && slides.length && slides.length === last.outs.length ? slides.reduce((a, o) => o.step > a.step ? o : a) : null;   // the last knock-out of the game
   const dirOf = i => last.plans[i] ? Sim.HEADINGS[last.plans[i].dir] : null, standing = list => list.map((b, i) => Object.assign({}, who[i], { x: b.x, y: b.y, alive: b.alive })).filter(b => b.alive);
-  const jelly = {}, spin = {}; let phase = "reveal", t0 = performance.now(), prev = t0, step = 0, fired = 0, freeze = 0, frozen = 0, trails = [], koSaid = false;
+  const jelly = {}, spin = {}; let phase = "reveal", t0 = performance.now(), prev = t0, step = 0, fired = 0, freeze = 0, frozen = 0, trails = [], koSaid = false, met = false;
+  const flown = last.balls.map(() => false);
   crew(v, gone);
   const outward = (x, y) => { const d = Math.hypot(x, y) || 1; return [x / d, y / d]; };
   const go = (p, now) => { phase = p; t0 = now; };
   function hitFx(h, now) {
     const p = KIT.clamp(h.v / 1.9, .15, 1), hold = Math.min(FREEZE * KIT.clamp(h.v / .9, .3, 1), Math.max(0, 420 - frozen)) / SPEED;    // many small hits in a row must not stall the picture
-    freeze = Math.max(freeze, hold); frozen += hold * SPEED; const t = now + freeze, post = h.b == null;
-    const ax = post ? h.post[0] - h.pa[0] : h.pb[0] - h.pa[0], ay = post ? h.post[1] - h.pa[1] : h.pb[1] - h.pa[1], d = Math.hypot(ax, ay) || 1, ux = ax / d, uy = ay / d;
+    freeze = Math.max(freeze, hold); frozen += hold * SPEED; const t = now + freeze, post = h.b == null, wall = h.post || h.seal;
+    const ax = post ? wall[0] - h.pa[0] : h.pb[0] - h.pa[0], ay = post ? wall[1] - h.pa[1] : h.pb[1] - h.pa[1], d = Math.hypot(ax, ay) || 1, ux = ax / d, uy = ay / d;
     [h.a, h.b].forEach(i => { if (i == null) return; jelly[i] = { t, ax: ux, ay: uy, p: .45 + .55 * p }; if (Math.abs(h.spin) > .4) spin[i] = { t, turns: Math.sign(h.spin) * (Math.abs(h.spin) > 1.1 ? 2 : 1) }; });
     scene.stars.push({ x: h.pa[0] + ux * Sim.BLOB_R, y: h.pa[1] + uy * Sim.BLOB_R, t: now, rot: Math.random(), p });
     if (!scene.shake || now - scene.shake.t > 120 || p > scene.shake.p) scene.shake = { t: now, p, ax: ux, ay: uy };
-    if (post) { scene.postHits[h.post[0] + "," + h.post[1]] = now; sfx.ding(p); } else sfx.bonk(p);
+    if (h.seal) { sfx.bonk(p); sfx.seal(); } else if (post) { scene.postHits[h.post[0] + "," + h.post[1]] = now; sfx.ding(p); } else sfx.bonk(p);
     KIT.buzz([Math.round(8 + 32 * p)]);
   }
   /* how fast the picture runs, against the clock: slow on the last knock-out, quick once everything only creeps */
-  const rate = s => ko && s > ko.step - 14 && s < ko.step + 3 ? .28 : s > quiet ? 1 + 2.5 * KIT.clamp((s - quiet) / 15, 0, 1) : 1;
+  /* the fish, the snow pile and the snowballs, at the moment they are met */
+  function extras(now) {
+    scene.step = step; if (last.got && !met && step >= last.got.step) { met = true; const fish = last.surprise.kind === "fish"; if (fish) sfx.yum(); else sfx.puff(); KIT.buzz(15); scene.notes.push({ x: last.surprise.x, y: last.surprise.y, text: fish ? "Stronger next round!" : "Stopped!", t: now }); }
+    last.balls.forEach((b, i) => { if (flown[i] || step < b.end) return; flown[i] = true; if (b.hit == null) return; sfx.puff(); const x = b.x + b.vx * b.end, y = b.y + b.vy * b.end; scene.stars.push({ x, y, t: now, rot: 0, p: .4 }); scene.notes.push({ x, y, text: esc(v.names[b.seat]) + "'s snowball", t: now }); });
+  }
+  const rate = s => replay ? .38 : ko && s > ko.step - 14 && s < ko.step + 3 ? .28 : s > quiet ? 1 + 2.5 * KIT.clamp((s - quiet) / 15, 0, 1) : 1;
   function slide(now, dt) {
     if (freeze > 0) { const u = Math.min(freeze, dt); freeze -= u; dt -= u; }
     while (dt > 0 && step < Sim.STEPS) {
@@ -288,7 +309,7 @@ function playBump(v, done) {
       while (fired < last.hits.length && last.hits[fired].step <= step) hitFx(last.hits[fired++], now);
       if (freeze > 0) { const u = Math.min(freeze, dt); freeze -= u; dt -= u; }
     }
-    trails.forEach(t => { t.upto = Math.min(step, t.end); });
+    extras(now); trails.forEach(t => { t.upto = Math.min(step, t.end); });
     if (ko) { const p = spotAt(paths[ko.blob], Math.min(step, ko.step)); if (step > ko.step - 26) scene.focus = { x: p.x * .8, y: p.y * .8, zoom: 1.7 }; if (step > ko.step - 14 && !koSaid) { koSaid = true; sfx.last(); } }
     const blobs = [];
     last.start.forEach((b, i) => {
@@ -303,30 +324,33 @@ function playBump(v, done) {
     scene.blobs = blobs;
   }
   function startMelt(now) {
-    go("melt", now); scene.focus = null; const smaller = last.nextRadius < last.radius;
+    go("melt", now); scene.focus = null; scene.sealGone = true; const cut = last.nextCuts.length > last.cuts.length ? last.nextCuts[last.nextCuts.length - 1] : null, smaller = last.nextRadius < last.radius || !!cut;
     if (smaller) {
-      const keep = Sim.postsFor(v.map, who.length, last.nextRadius).map(String); scene.sunk = scene.posts.filter(p => !keep.includes(String(p))); scene.posts = scene.posts.filter(p => keep.includes(String(p)));
-      scene.meltFx = { t: now, ms: MELT, from: last.radius, to: last.nextRadius }; scene.radius = last.nextRadius; sfx.crack();
+      const keep = Sim.postsFor(last.map, who.length, last.nextRadius).map(String); scene.sunk = scene.posts.filter(p => !keep.includes(String(p))); scene.posts = scene.posts.filter(p => keep.includes(String(p)));
+      scene.meltFx = { t: now, ms: MELT, from: last.radius, to: last.nextRadius, cut, cuts: last.cuts }; scene.cuts = last.nextCuts; scene.radius = last.nextRadius; sfx.crack();
     }
     scene.nextR = null;
     last.end.forEach((b, i) => { if (!b.alive) gone[i] = true; if (shrunk[i] && !red) { const o = outward(b.x, b.y); scene.falls.push(Object.assign({}, who[i], { x: b.x, y: b.y, ox: o[0], oy: o[1], t: now + 200 })); } });
-    crew(v, gone); setStatus(red ? esc(bumpSummary(v)) : smaller ? "The ice melts a ring..." : "");
+    crew(v, gone); setStatus(red ? esc(bumpSummary(v)) : cut ? "The " + Sim.SIDES[cut[0]] + " side breaks off!" : smaller ? "The ice melts a ring..." : "");
   }
   function tick(now) {
     if (token !== animToken) return;
     const t = Math.max(0, now - t0), dt = KIT.clamp(now - prev, 0, 250); prev = now;
     if (phase === "reveal") {
       scene.blobs = standing(last.start).map(b => Object.assign(b, { look: dirOf(b.id) }));
-      scene.arrows = last.plans.map((p, i) => p ? { seat: who[i].seat, x: last.start[i].x, y: last.start[i].y, dx: Sim.HEADINGS[p.dir][0] * p.strength * REACH, dy: Sim.HEADINGS[p.dir][1] * p.strength * REACH } : null).filter(Boolean);
+      const gap = order.length > 1 ? POP / (order.length - 1) : 0; if (!red) order.forEach((i, k) => { if (!popped[i] && t >= k * gap) { popped[i] = true; sfx.pop(last.plans[i].strength + k * .4); } });
+      scene.arrows = last.plans.map((p, i) => p ? { t0: red ? null : t0 + order.indexOf(i) * gap, seat: who[i].seat, x: last.start[i].x, y: last.start[i].y, dx: Sim.HEADINGS[p.dir][0] * p.strength * REACH * (last.strong.includes(i) ? Sim.STRONGER : 1), dy: Sim.HEADINGS[p.dir][1] * p.strength * REACH * (last.strong.includes(i) ? Sim.STRONGER : 1) } : null).filter(Boolean);
       setStatus("Everyone's push, revealed!");
       if (t >= REVEAL) { scene.arrows = []; if (red) startMelt(now); else { sfx.push(); go("wind", now); } }
     } else if (phase === "wind") {
       const q = Math.sin(Math.min(1, t / WIND) * Math.PI / 2);
       scene.blobs = standing(last.start).map(b => { const h = dirOf(b.id) || [0, 0]; return Object.assign(b, { x: b.x - h[0] * 2.4 * q, y: b.y - h[1] * 2.4 * q, look: dirOf(b.id), sq: { ax: h[0], ay: h[1], k: .8 * q } }); });
       setStatus("Ready...");
-      if (t >= WIND) { trails = last.start.map((b, i) => b.alive ? { pts: paths[i], upto: 0, end: fell[i] != null ? fell[i] : Infinity, fade: 1 } : null).filter(Boolean); scene.trails = scene.trails.concat(trails); setStatus("Bump!"); go("slide", now); }
+      if (t >= WIND) { trails = last.start.map((b, i) => b.alive ? { pts: paths[i], upto: 0, end: fell[i] != null ? fell[i] : Infinity, fade: 1 } : null).filter(Boolean); scene.trails = scene.trails.concat(trails); setStatus("Bump!"); scene.sliding = true; if (last.surprise && last.surprise.kind === "seal") sfx.seal(); go("slide", now); }
     } else if (phase === "slide") {
-      slide(now, dt); if (ko && koSaid) setStatus("Last one off..."); if (step >= Sim.STEPS && !scene.falls.some(f => now - f.t < 500)) startMelt(now);
+      slide(now, dt);
+      if (replay) { const h = spotAt(paths[replay.at], Math.min(step, replay.to)); scene.focus = { x: h.x * .8, y: h.y * .8, zoom: 1.45 }; if (step >= replay.to + 14 || skipReplay) { scene.focus = null; scene.banner = ""; animating = false; done(); return; } }
+      else if (ko && koSaid) setStatus("Last one off..."); if (step >= Sim.STEPS && !scene.falls.some(f => now - f.t < 500)) startMelt(now);
     } else {
       scene.blobs = standing(last.end);
       if (t >= MELT) {
@@ -335,14 +359,26 @@ function playBump(v, done) {
     }
     requestAnimationFrame(tick);
   }
+  if (replay) {                                       // straight into the slide, a moment before the hit
+    step = Math.max(0, replay.from - 26); while (fired < last.hits.length && last.hits[fired].step <= step) fired++; if (last.got && last.got.step <= step) met = true;
+    trails = last.start.map((b, i) => b.alive ? { pts: paths[i], upto: 0, end: fell[i] != null ? fell[i] : Infinity, fade: 1 } : null).filter(Boolean); scene.trails = trails.slice(); scene.arrows = []; scene.sliding = true; skipReplay = false; phase = "slide"; setStatus(replay.text);
+    last.outs.forEach(o => { if (!o.shrunk && o.step <= step) gone[o.blob] = true; });
+  }
   requestAnimationFrame(tick);
+}
+/* the best hit of the game: the push that sent the most rivals into the water */
+let skipReplay = false;
+const bestText = v => { const b = v.best; return v.names[b.seat] + (b.ball ? "'s snowball knocks " : " knocks ") + b.victims.map(p => v.names[p]).join(" and ") + " into the sea."; };
+function endShow(v, done) {
+  const b = v.best; if (!b || reduced || KIT.reduced() || (b.last.round === v.last.round && b.victims.length < 2)) return done();      // the last knock-out was already shown slowly
+  const hit = b.last.outs.find(o => o.seat === b.victims[0] && !o.shrunk); playBump(Object.assign({}, v, { last: b.last }), done, { from: b.from, to: b.to, at: hit.blob, text: esc(bestText(v)) });
 }
 
 /* ---------------- aiming ----------------
    sel.plans holds a push per character. With one character it always has one; in a team a character without a push stands still. */
 const sel = { active: false, round: 0, seat: 0, own: [], cur: 0, plans: {} };
 const push = () => sel.plans[sel.cur] || null, blobOf = id => scene.blobs.find(b => b.id === id);
-const home = id => Sim.towardCentre(blobOf(id) || { x: 0, y: 0 });
+const home = id => { const b = blobOf(id) || { x: 0, y: 0 }; return scene.map === "ring" || scene.map === "twin" ? Sim.safest(b, scene.nextR || scene.radius, scene.map, scene.nextCuts) : Sim.towardCentre(b); };
 function setPush(p) { sel.plans[sel.cur] = p; updateSel(); }
 function updateSel() {
   const p = push(), team = sel.own.length > 1, ready = sel.own.some(id => sel.plans[id]);
@@ -366,12 +402,16 @@ function ownAt(e) {                                   // the character of mine u
   sel.own.forEach(id => { const b = blobOf(id); if (!b) return; const d = Math.hypot(e.clientX - r.left - px(b.x), e.clientY - r.top - py(b.y)); if (d < bd) { bd = d; best = id; } }); return best;
 }
 let drag = null;
+function rimAt(e) { const r = cv.getBoundingClientRect(); let best = 0, bd = Infinity; for (let i = 0; i < 8; i++) { const p = Sim.rimSpot(i, scene.radius, scene.map), d = Math.hypot(e.clientX - r.left - px(p[0]), e.clientY - r.top - py(p[1])); if (d < bd) { bd = d; best = i; } } return best; }
+const setSpot = i => { if (scene.rim && scene.rim.spot !== i) { scene.rim.spot = i; KIT.buzz(6); sfx.pop(0); } };
 cv.addEventListener("pointerdown", e => {
+  if (animating) { skipReplay = true; return; } if (scene.rim) { cv.setPointerCapture && cv.setPointerCapture(e.pointerId); drag = null; setSpot(rimAt(e)); return; }
   if (!sel.active) return; cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
   const hit = sel.own.length > 1 ? ownAt(e) : null; if (hit !== null && hit !== sel.cur) { sel.cur = hit; KIT.buzz(8); updateSel(); }
   drag = { x: e.clientX, y: e.clientY, was: push(), moved: false, picked: hit !== null };
 });
 cv.addEventListener("pointermove", e => {
+  if (scene.rim) { if (e.buttons) setSpot(rimAt(e)); return; }
   if (!drag || !sel.active) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, L = Math.hypot(dx, dy), p = push();
   if (!drag.moved && L < 10) return; drag.moved = true;
   const dir = headingOf(dx, dy), strength = KIT.clamp(Math.round(L / (REACH * fitS(scene.camR || scene.camT) * .55)), 1, 3);
@@ -385,7 +425,12 @@ $("#bRotL").addEventListener("click", () => turn(15));
 $("#bRotR").addEventListener("click", () => turn(1));
 $("#segS").addEventListener("click", e => { const b = e.target.closest("button[data-s]"); if (b) power(+b.dataset.s); });
 $("#segC").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return; sel.cur = +b.dataset.id; updateSel(); const n = $(`#segC [data-id="${sel.cur}"]`); n && n.focus(); });
+$("#bSpotL").addEventListener("click", () => scene.rim && setSpot((scene.rim.spot + 7) % 8));
+$("#bSpotR").addEventListener("click", () => scene.rim && setSpot((scene.rim.spot + 1) % 8));
+function roll() { if (!scene.rim || $("#btnThrow").disabled) return; $("#btnThrow").disabled = true; sfx.lock(); KIT.buzz(10); if (roomMode) lastSpot = scene.rim.spot; doAct({ type: "snow", spot: scene.rim.spot }); }
+$("#btnThrow").addEventListener("click", roll);
 addEventListener("keydown", e => {
+  if (screenId === "play" && scene.rim && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { setSpot((scene.rim.spot + (e.key === "ArrowLeft" ? 7 : 1)) % 8); e.preventDefault(); return; }
   if (screenId !== "play" || !sel.active) return;
   if (e.key === "ArrowLeft") { turn(15); e.preventDefault(); } else if (e.key === "ArrowRight") { turn(1); e.preventDefault(); }
   else if (e.key >= "0" && e.key <= "3") power(+e.key); else if (e.key === "Enter" && document.activeElement === cv) { lock(); e.preventDefault(); }
@@ -395,12 +440,14 @@ addEventListener("keydown", e => {
 let doAct = null;                                    // (action) -> void: pass-the-phone or room
 function dress(v) { scene.names = v.names; scene.map = v.map; scene.each = v.each; }          // which island and which cast
 function sceneFrom(v) {
-  dress(v); scene.radius = v.radius; scene.arrows = []; scene.stars = []; scene.falls = []; scene.previews = []; scene.focus = null; scene.posts = v.posts; scene.sunk = [];
+  dress(v); scene.surprise = v.surprise; scene.got = null; scene.step = 0; scene.sliding = false; scene.sealGone = false; scene.cuts = v.cuts; scene.nextCuts = Sim.cutsAfter(v.cuts, v.surprise); scene.strong = v.strong; scene.balls = []; scene.rim = null; scene.banner = "";
+  scene.shore = v.mode === "party" && !(v.sudden && v.phase === "plan") ? v.names.map((_, p) => p).filter(p => !inPlay(v).includes(p)) : [];
+  scene.clock = v.phase === "plan" && roomMode ? () => clockNow() : null; scene.radius = v.radius; scene.arrows = []; scene.stars = []; scene.falls = []; scene.previews = []; scene.focus = null; scene.posts = v.posts; scene.sunk = [];
   if (v.round === 1 && v.phase === "plan") scene.trails = [];
-  scene.nextR = v.phase === "plan" && v.round < Sim.MAX_ROUNDS ? Sim.radiusFor(v.round + 1) : null; scene.camT = camFor(v.radius);
+  scene.nextR = v.phase === "plan" && v.round < Sim.MAX_ROUNDS && !v.sudden ? Sim.radiusFor(v.round + 1) : null; scene.camT = camFor(v.radius);
   scene.blobs = v.blobs.filter(b => b.alive).map(b => ({ id: b.blob, seat: b.seat, num: b.num, x: b.x, y: b.y, me: b.seat === v.me })); crew(v);
 }
-function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; }
+function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; $("#ctlSnow").hidden = which !== "snow"; sel.active = which === "plan"; }
 function showPlan(v) {
   mood(v, true);
   show("play"); sceneFrom(v); controls("plan"); drag = null;
@@ -409,23 +456,39 @@ function showPlan(v) {
     if (sel.own.length === 1) sel.plans[sel.cur] = { dir: home(sel.cur), strength: 2 };
   }
   updateSel();
-  setStatus(ISLANDS[v.map] + ", round " + v.round + " of up to " + v.rounds + ". " + (sel.own.length > 1 ? "Tap one of yours, drag to aim it, then the next." : "Drag anywhere to aim: longer is stronger. The dashed ring melts next."));
+  const how = v.sudden ? "<b>Sudden death!</b> One push. Last on the ice wins." : v.round > 1 ? "Round " + v.round + ". " : sel.own.length > 1 ? "Tap one of yours, drag to aim it, then the next. " : "Drag to aim: longer is stronger. ";
+  setStatus(how + (v.surprise ? surpriseText(v.surprise) : v.sudden ? "" : v.round > 1 && v.strong.some(b => sel.own.includes(b)) ? "You ate the fish: your push is stronger." : v.round > 1 ? ISLANDS[v.map] + ": the tinted ice melts next." : ""));
 }
+const surpriseText = q => ({ fish: "Touch the <b>fish</b> first: a stronger push next round.", snow: "The <b>snow pile</b> stops the first one to reach it.", crack: "The <b>" + Sim.SIDES[q.side] + " side</b> breaks off after this push.", seal: "A <b>seal</b> slides along the dotted line." })[q.kind];
+/* out of the game, but not done: a snowball a round */
+let lastSpot = 0;
+function showThrow(v) {
+  mood(v, true); show("play"); sceneFrom(v); controls("snow"); drag = null; if (sel.round !== v.round || sel.seat !== v.me) { sel.round = v.round; sel.seat = v.me; sel.own = []; sel.plans = {}; }
+  scene.rim = { seat: v.me, spot: lastSpot }; $("#btnThrow").disabled = false; setStatus("You are out, but not done: choose where your <b>snowball</b> rolls in.");
+}
+/* the time left to choose, from the server's clock (rooms only) */
+let shell = null, late = 0;
+function clockNow() { const c = theRoom && theRoom.snapshot && theRoom.snapshot.clock; if (!c || !shell || !/^(choose|balls)/.test(c.key)) return null; return { left: shell.clockLeft() || 0, ms: c.ms }; }
+setInterval(() => {
+  const c = screenId === "play" && !animating && scene.clock && scene.clock(); if (!c || c.left <= 0) { late = 0; return; }
+  const sec = Math.ceil(c.left / 1000); if (sec <= 3 && sec !== late) { late = sec; sfx.late(4 - sec); KIT.buzz(8 * (4 - sec)); } if (sec > 3) late = 0;
+  if (c.left < 700) { if (sel.active) lock(); else if (scene.rim) { roll(); } }                       // what you aimed so far still counts
+}, 100);
 function lock() {
   if (!sel.active || $("#btnLock").disabled) return; $("#btnLock").disabled = true; sfx.lock(); KIT.buzz(10);
   doAct({ type: "plan", moves: sel.own.filter(id => sel.plans[id]).map(id => ({ blob: id, dir: sel.plans[id].dir, strength: sel.plans[id].strength })) });
 }
 $("#btnLock").addEventListener("click", lock);
-const waitingFor = v => v.names.map((_, p) => p).filter(p => aliveSeat(v, p) && !v.planned[p]);
+const waitingFor = v => inPlay(v).filter(p => !v.planned[p]);
 function showWaitingPlan(v) {
   show("play"); sceneFrom(v); controls("none");
   const w = waitingFor(v);
-  setStatus((aliveSeat(v, v.me) ? "Locked in. " : "You are out: watch from the shore. ") + (w.length ? "Waiting for " + nameList(v.names, w) + "." : ""));
+  setStatus((aliveSeat(v, v.me) ? "Locked in. " : v.thrown != null ? "Your snowball is ready. " : v.sudden ? "Sudden death! " : "You are out: watch from the shore. ") + (w.length ? "Waiting for " + nameList(v.names, w) + "." : v.mode === "party" ? "Waiting for the last snowball." : ""));
 }
 function showRecap(v, isRoom) {
   mood(v);
   show("play"); sceneFrom(v); controls("none");
-  const alive = !isRoom || aliveSeat(v, v.me), head = v.last ? esc(bumpSummary(v)) : "Everyone is still on the ice.", waiting = waitingFor(v);
+  const alive = !isRoom || inPlay(v).includes(v.me), head = v.last ? esc(bumpSummary(v)) : "Everyone is still on the ice.", waiting = waitingFor(v);
   if (!isRoom || (alive && !v.planned[v.me])) { controls("next"); setStatus(head); }
   else setStatus(head + (waiting.length ? " Waiting for " + nameList(v.names, waiting) + "." : ""));
 }
@@ -433,8 +496,9 @@ function showResults(v, isRoom) {
   mood(v);
   controls("none"); show("results"); sel.round = 0; const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "The ice has melted" : "Final standings";
-  $("#resSub").textContent = v.winner != null ? v.names[v.winner] + (aliveSeat(v, v.winner) ? v.each > 1 ? " has the last team on the ice!" : " is the last blob standing!" : " was the last one to fall, and wins!") : order[0].length > 1 ? "A tie on the ice: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins.";
+  $("#resSub").textContent = v.winner != null ? v.names[v.winner] + (aliveSeat(v, v.winner) ? v.sudden ? " wins the sudden death!" : v.each > 1 ? " has the last team on the ice!" : " is the last blob standing!" : " was the last one to fall, and wins!") : order[0].length > 1 ? "A tie on the ice: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins.";
   $("#resList").innerHTML = order.flat().map(s => { const own = v.blobs.filter(b => b.seat === s), up = own.filter(b => b.alive).length, sub = up ? (v.each > 1 ? up + " of " + v.each + " still on the ice" : "still on the ice") : (v.each > 1 ? "last one fell in round " : "fell in round ") + Math.max(...own.map(b => b.outRound)); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${sub}</div></span><pg-face i="${s}" mood="${place[s] === 1 ? "cheer" : "calm"}" style="--pgf:34px;margin:0"></pg-face></li>`; }).join("");
+  $("#resBest").hidden = !v.best; if (v.best) $("#resBest").textContent = "Best hit, round " + v.best.last.round + ": " + bestText(v);
   $("#resActions").hidden = isRoom;
   const champ = order[0];
   $("#berg").innerHTML = `<div class="champ" style="display:flex;gap:2px">${champ.map(s => PGCrew.svg(PGCrew.at(s), { size: champ.length > 1 ? 88 : 124, mood: "cheer" })).join("")}</div><svg class="ice" width="220" height="70" viewBox="0 0 220 70"><ellipse cx="110" cy="58" rx="104" ry="10" fill="rgba(46,139,192,.35)"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L190 52 L120 60 L44 56Z" fill="#9AD6EA"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L170 30 L110 32 L50 30Z" fill="#F4FDFF"/><path d="M60 40 l12 6 M140 38 l-10 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -445,9 +509,9 @@ function showResults(v, isRoom) {
 
 /* ---------------- pass the phone ---------------- */
 const opts = store.get("opts", {}) || {}, pick = (x, list, d) => list.includes(x) ? x : d;
-let local = null, lp = { n: pick(opts.n, [2, 3, 4, 5, 6, 7, 8], 3), each: pick(opts.each, [1, 2, 3], 1), map: pick(opts.map, Sim.MAPS, "surprise"), names: [] }, queue = [], qi = 0;
-const MAP_ART = { surprise: '<text x="13" y="16" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor" font-family="Sniglet,sans-serif">?</text>', round: '<circle cx="13" cy="10" r="8"/>', long: '<ellipse cx="13" cy="10" rx="5.6" ry="9"/>', pinball: '<circle cx="13" cy="10" r="8"/><g fill="#FF7A59" stroke="none"><circle cx="13" cy="6.4" r="1.9"/><circle cx="9.8" cy="12" r="1.9"/><circle cx="16.2" cy="12" r="1.9"/></g>' };
-const MAP_NAME = { surprise: "Surprise", round: "Round", long: "Long", pinball: "Pinball" };
+let local = null, lp = { n: pick(opts.n, [2, 3, 4, 5, 6, 7, 8], 3), each: pick(opts.each, [1, 2, 3], 1), map: pick(opts.map, Sim.MAPS, "surprise"), mode: pick(opts.mode, ["party", "classic"], "party"), names: [] }, queue = [], qi = 0;
+const MAP_ART = { surprise: '<text x="13" y="16" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor" font-family="Sniglet,sans-serif">?</text>', round: '<circle cx="13" cy="10" r="8"/>', long: '<ellipse cx="13" cy="10" rx="5.6" ry="9"/>', pinball: '<circle cx="13" cy="10" r="8"/><g fill="#FF7A59" stroke="none"><circle cx="13" cy="6.4" r="1.9"/><circle cx="9.8" cy="12" r="1.9"/><circle cx="16.2" cy="12" r="1.9"/></g>', ring: '<path fill-rule="evenodd" d="M13 2a8 8 0 1 0 .01 0ZM13 7.4a2.6 2.6 0 1 1-.01 0Z"/>', twin: '<path d="M12 8.6a4.2 4.2 0 1 1 2 0v2.8a4.2 4.2 0 1 1-2 0Z"/>' };
+const MAP_NAME = { surprise: "Surprise", round: "Round", long: "Long", pinball: "Pinball", ring: "Ring", twin: "Twin floes" };
 const mostEach = n => Math.min(3, Math.floor(8 / n));
 let who = null;                                                                 // the shared player picker (not in a room)
 function setupUi() {
@@ -456,15 +520,17 @@ function setupUi() {
   $("#segE").innerHTML = [1, 2, 3].map(k => `<button type="button" data-e="${k}" aria-pressed="${k === each}" ${k > mostEach(lp.n) ? "disabled" : ""}>${k}</button>`).join("");
   $("#eachNote").textContent = mostEach(lp.n) > 1 ? (each > 1 ? "Aim each one, or leave some as blockers. You are in while any of them stands." : "More characters, more bumps: up to " + mostEach(lp.n) + " each with " + lp.n + " players.") : "Teams need 4 players or fewer: the ice holds 8.";
   $("#segMap").innerHTML = ["surprise"].concat(Sim.MAPS).map(m => `<button type="button" data-m="${m}" aria-pressed="${m === lp.map}"><svg width="26" height="20" viewBox="0 0 26 20" fill="#DDF3FA" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${MAP_ART[m].replace("<text ", '<text stroke="none" ')}</svg>${MAP_NAME[m]}</button>`).join("");
+  $$("#segR button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === lp.mode)); $("#rulesNote").textContent = lp.mode === "party" ? "A surprise every round, and players who are out throw snowballs." : "Just pushes and melting ice.";
 }
+$("#segR").addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (b) { lp.mode = b.dataset.r; setupUi(); } });
 $("#segE").addEventListener("click", e => { const b = e.target.closest("button[data-e]"); if (!b || b.disabled) return; lp.each = +b.dataset.e; setupUi(); $(`#segE [data-e="${lp.each}"]`).focus(); });
 $("#segMap").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; lp.map = b.dataset.m; setupUi(); $(`#segMap [data-m="${lp.map}"]`).focus(); });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
-const SAVE = "bumpisland.v2.save";                   // v2: games with teams and islands; a v1 save cannot be continued
+const SAVE = "bumpisland.v3.save";                   // v3: games with surprises and snowballs; an older save cannot be continued
 function saveLocal() { try { if (local) localStorage.setItem(SAVE, JSON.stringify({ game: local.save(), queue, qi })); } catch (e) {} }
 function clearSave() { try { localStorage.setItem(SAVE, "null"); } catch (e) {} }
-function localAct(a) { try { local.act(queue[qi], a); } catch (err) { toast(err.message); updateSel(); return; } afterLock(); }
+function localAct(a) { try { local.act(queue[qi], a); } catch (err) { toast(err.message); $("#btnThrow").disabled = false; updateSel(); return; } afterLock(); }
 function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
@@ -475,22 +541,22 @@ function restoreLocal() {
 }
 function newLocal() {
   const names = lp.names.slice(); store.set("names", names);
-  local = PartyGames.createLocal(E, { players: names.length, names, options: { each: lp.each, map: lp.map } });
+  local = PartyGames.createLocal(E, { players: names.length, names, options: { each: lp.each, map: lp.map, mode: lp.mode } });
   doAct = localAct; scene.camR = 0;
   startRound();
 }
-$("#btnStart").addEventListener("click", () => { store.set("opts", { n: lp.n, each: lp.each, map: lp.map }); newLocal(); });
-function startRound() { const v = local.view(null); queue = v.names.map((_, p) => p).filter(p => aliveSeat(v, p)); qi = 0; saveLocal(); gate(); }
-function gate() { const v = local.view(null); mood(v, true); $("#gateWho").textContent = v.names[queue[qi]]; $("#gateWho").style.color = hue(queue[qi]); $("#gateArt").innerHTML = PGCrew.svg(PGCrew.at(queue[qi]), { size: 132 }); $("#gateInfo").textContent = "Round " + v.round + ". Player " + (qi + 1) + " of " + queue.length + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
-$("#btnGo").addEventListener("click", () => showPlan(local.view(queue[qi])));
+$("#btnStart").addEventListener("click", () => { store.set("opts", { n: lp.n, each: lp.each, map: lp.map, mode: lp.mode }); newLocal(); });
+function startRound() { const v = local.view(null); queue = v.names.map((_, p) => p).filter(p => aliveSeat(v, p) || local.view(p).canThrow); qi = 0; saveLocal(); gate(); }
+function gate() { const v = local.view(null); mood(v, true); $("#gateWho").textContent = v.names[queue[qi]]; $("#gateWho").style.color = hue(queue[qi]); $("#gateArt").innerHTML = PGCrew.svg(PGCrew.at(queue[qi]), { size: 132 }); $("#gateInfo").textContent = !aliveSeat(v, queue[qi]) ? "You are out, but you still have a snowball. Everyone else look away." : (v.sudden ? "Sudden death" : "Round " + v.round) + ". Player " + (qi + 1) + " of " + queue.length + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
+$("#btnGo").addEventListener("click", () => { const v = local.view(queue[qi]); (v.canThrow ? showThrow : showPlan)(v); });
 function afterLock() {
   qi++; saveLocal(); if (qi < queue.length) { gate(); return; }
   const v = local.view(null);
-  show("play"); controls("none"); playBump(v, () => { if (local.isOver()) { showResults(local.view(null), false); } else { showRecap(local.view(null), false); } });
+  show("play"); controls("none"); playBump(v, () => { if (local.isOver()) { const w = local.view(null); endShow(w, () => showResults(w, false)); } else { showRecap(local.view(null), false); } });
 }
 $("#btnNext").addEventListener("click", () => {
   if (!local) { doAct({ type: "next" }); return; }
-  { const v = local.view(null); v.names.forEach((_, p) => { if (aliveSeat(v, p)) try { local.act(p, { type: "next" }); } catch (e) {} }); } startRound();
+  { const v = local.view(null); inPlay(v).forEach(p => { try { local.act(p, { type: "next" }); } catch (e) {} }); } startRound();
 });
 $("#btnAgain").addEventListener("click", () => { newLocal(); });
 $("#btnChange").addEventListener("click", () => { clearSave(); setupUi(); show("setup"); });
@@ -501,18 +567,18 @@ function route(v) {
   if (!v) return;
   if (v.last && v.last.round !== shownRound && (v.phase === "bump" || v.phase === "over")) {
     shownRound = v.last.round; show("play"); controls("none");
-    playBump(v, () => route(theRoom.snapshot.view)); return;
+    playBump(v, () => { const w = theRoom.snapshot.view; if (w && w.phase === "over" && w.last.round === shownRound) endShow(w, () => route(theRoom.snapshot.view)); else route(w); }); return;
   }
   if (v.phase === "over") return showResults(v, true);
   const alive = aliveSeat(v, v.me);
-  if (v.phase === "plan") { if (alive && !v.mine) showPlan(v); else showWaitingPlan(v); }
+  if (v.phase === "plan") { if (alive && !v.mine) showPlan(v); else if (v.canThrow) { if (scene.rim && sel.round === v.round && screenId === "play") return; showThrow(v); } else showWaitingPlan(v); }
   else showRecap(v, true);
 }
 function onRoomSnap(snap) { latest = snap; if (!snap.view || animating) return; route(snap.view); }
 if (roomMode && window.RoomShell) {
   RoomShell.boot("bumpisland", g => {
-    theRoom = g.room;
-    doAct = a => { theRoom.act(a).catch(err => { toast(err.message); if (sel.active) updateSel(); }); };
+    theRoom = g.room; shell = g;
+    doAct = a => { theRoom.act(a).catch(err => { toast(err.message); $("#btnThrow").disabled = false; if (sel.active) updateSel(); }); };
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");

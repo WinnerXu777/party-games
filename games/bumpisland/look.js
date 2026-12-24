@@ -75,6 +75,11 @@ const sfx = {
   crack: () => { PGMusic.sfx.creak(); setTimeout(() => PGMusic.sfx.crack(), 160); },
   push: () => KIT.noise(.35, .08, 1800, 0, "bandpass", 500),
   lock: () => KIT.tone(700, .08, "triangle", .05, 0, 900),
+  pop: k => KIT.tone(380 + 90 * k, .09, "triangle", .06, 0, 560 + 130 * k),
+  late: k => { KIT.noise(.1 + .05 * k, .1 * k, 5200, 0, "highpass", 2200); KIT.tone(110 - 12 * k, .18, "sine", .05 * k, 0, 50); },      // the ice cracks louder in the last three seconds
+  yum: () => [660, 880, 1175].forEach((f, i) => KIT.tone(f, .14, "triangle", .07, i * .07)),
+  puff: () => KIT.noise(.22, .16, 1500, 0, "lowpass", 300),
+  seal: () => { KIT.tone(240, .16, "sawtooth", .05, 0, 330); KIT.tone(250, .2, "sawtooth", .05, .2, 190); },
   jingle: () => PGMusic.sfx.win()
 };
 const RND = KIT.seeded(41);
@@ -103,25 +108,94 @@ function drawSea(now) {
 }
 function poly(x, y, r, n, ph) { ctx.beginPath(); for (let i = 0; i < n; i++) { const a = ph + i / n * 6.283, q = r * (.75 + .25 * Math.sin(i * 2.3 + ph)); i ? ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : ctx.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); }
 
+/* the outline of the island at a radius, moved by dx, dy on the screen. Every part winds the same way, so filling it joins them; the hole winds the other way. */
+function floePath(radius, dx, dy) {
+  const p = new Path2D(), x = CX + (dx || 0), y = CY + (dy || 0), R = Math.max(0, radius) * S;
+  if (scene.map === "twin") {
+    for (const d of [-1, 1]) { p.moveTo(x + Sim.TWIN_R * R, y + d * Sim.TWIN_C * R); p.arc(x, y + d * Sim.TWIN_C * R, Sim.TWIN_R * R, 0, 6.2832); }
+    if (Sim.bridgeAt(radius, "twin")) { const w = Sim.BRIDGE_W * S, h = .3 * R; p.moveTo(x - w, y - h); p.lineTo(x + w, y - h); p.lineTo(x + w, y + h); p.lineTo(x - w, y + h); p.closePath(); }
+  } else { p.ellipse(x, y, R * shp()[0], R * shp()[1], 0, 0, 6.2832); if (scene.map === "ring") { p.moveTo(x + Sim.HOLE * R, y); p.arc(x, y, Sim.HOLE * R, 0, 6.2832, true); } }
+  return p;
+}
+/* keep to the side of every cut that is still ice (or, with only, to the piece beyond that one) */
+function clipCuts(cuts, dy, only) {
+  (only ? [only] : cuts || []).forEach(c => { const far = 9999, q = c[1] * S, b = new Path2D(), k = only ? -1 : 1, d = dy || 0;
+    if (c[0] === 0) k > 0 ? b.rect(-far, CY - q + d, 2 * far, far) : b.rect(-far, CY - q + d - far, 2 * far, far);
+    else if (c[0] === 2) k > 0 ? b.rect(-far, CY + q + d - far, 2 * far, far) : b.rect(-far, CY + q + d, 2 * far, far);
+    else if (c[0] === 1) k > 0 ? b.rect(CX + q - far, -far, far, 2 * far) : b.rect(CX + q, -far, far, 2 * far);
+    else k > 0 ? b.rect(CX - q, -far, far, 2 * far) : b.rect(CX - q - far, -far, far, 2 * far);
+    ctx.clip(b); });
+}
+/* a jagged line right across the picture, at a cut */
+const ZIG = Array.from({ length: 41 }, () => RND() * 2 - 1);
+function cutLine(c) { const q = c[1] * S, flat = c[0] % 2 === 0, sg = c[0] === 0 || c[0] === 3 ? -1 : 1; ctx.beginPath(); ZIG.forEach((z, i) => { const a = (i / 40 - .5) * 2.8 * scene.radius * S * 1.3, x = flat ? CX + a : CX + sg * q + z * 2.6, y = flat ? CY + sg * q + z * 2.6 : CY + a; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); }
 function drawFloe(radius, nextR) {
-  const Rp = radius * S, T = Math.max(4, 3.2 * S); if (Rp <= 0) return;
-  const Ry = Rp * shp()[1], fill = (r, y, c) => { ctx.fillStyle = c; ctx.beginPath(); oval(r, CX, y); ctx.fill(); };
-  fill(radius + 3 / S, CY + T + 6, "rgba(5,35,60,.35)");
-  const side = ctx.createLinearGradient(0, CY, 0, CY + Ry + T); side.addColorStop(0, "#9AD6EA"); side.addColorStop(1, "#4FA3C7"); fill(radius, CY + T, side);
-  const ice = ctx.createRadialGradient(CX - Rp * .25, CY - Ry * .35, Rp * .05, CX, CY, Math.max(Rp, Ry)); ice.addColorStop(0, "#FFFFFF"); ice.addColorStop(.7, "#E6F8FD"); ice.addColorStop(1, "#C3E9F5"); fill(radius, CY, ice);
-  ctx.save(); ctx.beginPath(); oval(radius, CX, CY); ctx.clip();
-  if (nextR != null && nextR < radius) {
-    ctx.fillStyle = "rgba(46,139,192,.13)"; ctx.beginPath(); oval(radius, CX, CY); oval(nextR, CX, CY, 0, 7, true); ctx.fill("evenodd");
-    ctx.strokeStyle = "rgba(30,100,150,.45)"; ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]); ctx.beginPath(); oval(nextR, CX, CY); ctx.stroke(); ctx.setLineDash([]);
+  const Rp = radius * S, T = Math.max(4, 3.2 * S); if (Rp <= 0) return; const Ry = Rp * shp()[1], top = floePath(radius), cuts = scene.cuts;
+  const layer = (dy, fn) => { ctx.save(); clipCuts(cuts, dy); fn(); ctx.restore(); };
+  layer(T + 6, () => { ctx.fillStyle = "rgba(5,35,60,.35)"; ctx.fill(floePath(radius + 3 / S, 0, T + 6)); });
+  layer(T, () => { const side = ctx.createLinearGradient(0, CY, 0, CY + Ry + T); side.addColorStop(0, "#9AD6EA"); side.addColorStop(1, "#4FA3C7"); ctx.fillStyle = side; for (let d = T; d > 0; d -= 2) ctx.fill(floePath(radius, 0, d)); });
+  const ice = ctx.createRadialGradient(CX - Rp * .25, CY - Ry * .35, Rp * .05, CX, CY, Math.max(Rp, Ry)); ice.addColorStop(0, "#FFFFFF"); ice.addColorStop(.7, "#E6F8FD"); ice.addColorStop(1, "#C3E9F5");
+  layer(0, () => {
+    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3; ctx.stroke(top); ctx.fillStyle = ice; ctx.fill(top);       // the rim is stroked first, so the joins of the parts stay hidden under the ice
+    if (nextR != null && (nextR < radius || scene.nextCuts.length > cuts.length)) {                                          // what is still there next round stays white, the rest is tinted
+      ctx.fillStyle = "rgba(46,139,192,.2)"; ctx.fill(top); ctx.save(); clipCuts(scene.nextCuts); const nx = floePath(nextR);
+      ctx.strokeStyle = "rgba(30,100,150,.6)"; ctx.lineWidth = 3; ctx.setLineDash([7, 5]); ctx.stroke(nx); ctx.setLineDash([]); ctx.fillStyle = ice; ctx.fill(nx); ctx.restore();
+    }
+    ctx.clip(top); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const cx = p => px(p[0] * shp()[0]), cy = p => py(p[1] * shp()[1]);
+    CRACKS.forEach(c => { ctx.strokeStyle = "rgba(120,190,220,.45)"; ctx.lineWidth = 1.2; ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(cx(p), cy(p)) : ctx.moveTo(cx(p), cy(p))); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = .8; ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(cx(p) + .8, cy(p) + .8) : ctx.moveTo(cx(p) + .8, cy(p) + .8)); ctx.stroke(); });
+    cuts.forEach(c => { cutLine(c); ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = "rgba(40,120,170,.4)"; ctx.lineWidth = 1.5; ctx.stroke(); });
+    const sp = scene.surprise; if (sp && sp.kind === "crack" && scene.nextCuts.length > cuts.length) { const c = [sp.side, sp.at]; cutLine(c); ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = "#1B6A9A"; ctx.lineWidth = 2.6; ctx.stroke(); }
+    scene.trails.forEach(drawTrail);
+  });
+}
+
+/* ---------- the surprise of the round ---------- */
+function fishShape(x, y, k, tilt) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt || 0); ctx.scale(k, k); ctx.fillStyle = "#FF7A59"; ctx.strokeStyle = "#12385B"; ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(13, -6); ctx.lineTo(12, 0); ctx.lineTo(13, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(-2, 0, 10, 6.4, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#FFD0B8"; ctx.beginPath(); ctx.ellipse(-2, 2.6, 6.5, 2.6, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-7, -1.6, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = "#12385B"; ctx.beginPath(); ctx.arc(-7.4, -1.6, 1.1, 0, 7); ctx.fill(); ctx.restore();
+}
+function sealShape(x, y, dx, now) {
+  const r = Sim.SEAL_R * S, w = KIT.reduced() ? 0 : Math.sin(now / 130) * .1; ctx.save(); ctx.translate(x, y); ctx.fillStyle = "rgba(18,56,91,.22)"; ctx.beginPath(); ctx.ellipse(0, r * .75, r * 1.5, r * .35, 0, 0, 7); ctx.fill();
+  if (dx < 0) ctx.scale(-1, 1); ctx.fillStyle = "#7C93A8"; ctx.strokeStyle = "#12385B"; ctx.lineWidth = Math.max(1.4, r * .11); ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(-r * 1.1, r * .3); ctx.quadraticCurveTo(-r * 1.9, -r * .5 + w * r * 3, -r * 1.75, r * .15); ctx.quadraticCurveTo(-r * 2, r * .7, -r * 1.05, r * .6); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-r * 1.3, r * .55); ctx.bezierCurveTo(-r * .9, -r * .7, r * .1, -r * .4, r * .3, -r * .75); ctx.bezierCurveTo(r * .6, -r * 1.35, r * 1.5, -r * 1.1, r * 1.35, -r * .35); ctx.bezierCurveTo(r * 1.3, r * .5, r * .7, r * .75, -r * .2, r * .75); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#C9D8E4"; ctx.beginPath(); ctx.ellipse(r * 1.12, -r * .42, r * .36, r * .26, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#12385B"; ctx.beginPath(); ctx.arc(r * 1.4, -r * .55, r * .13, 0, 7); ctx.arc(r * .82, -r * .78, r * .12, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(r * .2, r * .55); ctx.rotate(.5 + w * 3); ctx.fillStyle = "#6A8197"; ctx.beginPath(); ctx.ellipse(0, r * .15, r * .2, r * .5, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); ctx.restore();
+}
+function drawSurprise(now) {                          // what lies on the ice; the seal comes later, with the blobs
+  const sp = scene.surprise; if (!sp) return; const taken = scene.got && scene.step >= scene.got.step, k = S / 2.1;
+  if (sp.kind === "fish" && !taken) { const b = KIT.reduced() ? 0 : Math.sin(now / 300) * 2; ctx.fillStyle = "rgba(255,179,0,.25)"; ctx.beginPath(); ctx.arc(px(sp.x), py(sp.y), (Sim.FISH_R + 4) * S + b, 0, 7); ctx.fill(); fishShape(px(sp.x), py(sp.y) + b * .5, Math.max(.9, k), -.25); }
+  if (sp.kind === "snow") { const x = px(sp.x), y = py(sp.y), r = Sim.PILE_R * S * (taken ? .62 : 1.15); ctx.fillStyle = "rgba(18,56,91,.2)"; ctx.beginPath(); ctx.ellipse(x, y + r * .45, r * 1.25, r * .4, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#5FA9CC"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - r * 1.15, y + r * .5); ctx.quadraticCurveTo(x - r * 1.05, y - r * .1, x - r * .55, y - r * .15); ctx.quadraticCurveTo(x - r * .35, y - r * .9, x + r * .1, y - r * .8); ctx.quadraticCurveTo(x + r * .55, y - r * .75, x + r * .6, y - r * .15); ctx.quadraticCurveTo(x + r * 1.1, y, x + r * 1.15, y + r * .5); ctx.quadraticCurveTo(x, y + r * .8, x - r * 1.15, y + r * .5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = "rgba(95,169,204,.35)"; ctx.beginPath(); ctx.ellipse(x + r * .35, y + r * .3, r * .5, r * .2, 0, 0, 7); ctx.fill(); }
+  if (sp.kind === "seal" && !scene.sliding) {
+    const L = 165, a = [px(sp.x), py(sp.y)], b = [px(sp.x + sp.vx * L), py(sp.y + sp.vy * L)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, w = Sim.SEAL_R * S;
+    ctx.strokeStyle = "rgba(124,147,168,.22)"; ctx.lineWidth = 2 * w; ctx.lineCap = "butt"; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = "#4E6A82"; ctx.lineWidth = 2.4; ctx.setLineDash([3, 7]); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 3; for (const u of [.3, .5, .7]) { const x = a[0] + ux * d * u, y = a[1] + uy * d * u; ctx.beginPath(); ctx.moveTo(x - ux * 7 - uy * 6, y - uy * 7 + ux * 6); ctx.lineTo(x, y); ctx.lineTo(x - ux * 7 + uy * 6, y - uy * 7 - ux * 6); ctx.stroke(); }
   }
-  ctx.lineCap = "round"; ctx.lineJoin = "round";
-  const cx = p => px(p[0] * shp()[0]), cy = p => py(p[1] * shp()[1]);
-  CRACKS.forEach(c => { ctx.strokeStyle = "rgba(120,190,220,.45)"; ctx.lineWidth = 1.2; ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(cx(p), cy(p)) : ctx.moveTo(cx(p), cy(p))); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = .8; ctx.beginPath(); c.forEach((p, i) => i ? ctx.lineTo(cx(p) + .8, cy(p) + .8) : ctx.moveTo(cx(p) + .8, cy(p) + .8)); ctx.stroke(); });
-  scene.trails.forEach(drawTrail);
-  ctx.restore();
-  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 3; ctx.beginPath(); oval(radius - 1.5 / S, CX, CY, Math.PI * .9, Math.PI * 1.9); ctx.stroke();
-  ctx.strokeStyle = "rgba(40,120,170,.35)"; ctx.lineWidth = 1.5; ctx.beginPath(); oval(radius, CX, CY); ctx.stroke();
+}
+function sealAt() { const sp = scene.surprise; if (!sp || sp.kind !== "seal" || scene.sealGone) return null; const st = scene.sliding ? scene.step : 0, x = sp.x + sp.vx * st, y = sp.y + sp.vy * st, m = Sim.SEAL_R + 6; return scene.sliding ? { x, y } : { x: KIT.clamp(x, (m * S - CX) / S, (W - m * S - CX) / S), y: KIT.clamp(y, (m * S - CY) / S, (H - m * S - CY) / S) }; }
+
+/* ---------- players who are out: a small iceberg each at the edge, and their snowballs ---------- */
+const BERGS = [[.09, .93], [.91, .93], [.09, .09], [.3, .96], [.7, .96], [.3, .05], [.09, .8]];
+function drawShore(now) {
+  scene.shore.forEach((seat, i) => { const q = BERGS[i % BERGS.length], r = 14, x = KIT.clamp(q[0] * W, 24, W - 24), y = KIT.clamp(q[1] * H, 30, H - 24) + (KIT.reduced() ? 0 : Math.sin(now / 800 + i) * 2);
+    ctx.fillStyle = "rgba(5,40,70,.3)"; ctx.beginPath(); ctx.ellipse(x, y + 17, 24, 6, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#9AD6EA"; ctx.beginPath(); ctx.moveTo(x - 22, y + 8); ctx.lineTo(x + 22, y + 8); ctx.lineTo(x + 15, y + 19); ctx.lineTo(x - 13, y + 19); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#F4FDFF"; ctx.beginPath(); ctx.ellipse(x, y + 8, 22, 6, 0, 0, 7); ctx.fill();
+    PGCrew.draw(ctx, PGCrew.at(seat), x, y - 4, r, { mood: "calm" }); });
+}
+function ballAt(x, y, seat, k) { const r = Sim.BALL_R * S * 1.5 * (k || 1); ctx.fillStyle = "rgba(18,56,91,.22)"; ctx.beginPath(); ctx.ellipse(x + 1, y + r * .8, r, r * .4, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.strokeStyle = hue(seat); ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); }
+function drawBalls() { scene.balls.forEach(b => { if (scene.step >= b.end) return; ballAt(px(b.x + b.vx * scene.step), py(b.y + b.vy * scene.step), b.seat); }); }
+function drawRim() {                                  // choosing where the snowball comes from
+  const q = scene.rim; if (!q) return; for (let i = 0; i < 8; i++) { const p = Sim.rimSpot(i, scene.radius, scene.map), x = px(p[0]), y = py(p[1]), on = i === q.spot;
+    if (on) { ctx.strokeStyle = "rgba(255,122,89,.8)"; ctx.lineWidth = 3; ctx.setLineDash([4, 7]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(px(-p[0]), py(-p[1])); ctx.stroke(); ctx.setLineDash([]); ballAt(x, y, q.seat, 1.5); }
+    else { ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.strokeStyle = "#2E8BC0"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); ctx.stroke(); } }
+}
+/* the time left to choose: a ring that shrinks, red in the last three seconds */
+function drawClock(now) {
+  const c = scene.clock && scene.clock(); if (!c) return; const x = W - 30, y = 30, k = KIT.clamp(c.left / c.ms, 0, 1), hot = c.left <= 3000, sec = Math.ceil(c.left / 1000), r = 20 + (hot && !KIT.reduced() ? 2.5 * (1 - (c.left % 1000) / 1000) : 0);
+  ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.fill(); ctx.strokeStyle = "rgba(18,56,91,.15)"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.strokeStyle = hot ? "#E23B2E" : "#2E8BC0"; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + k * 6.2832); ctx.stroke(); ctx.fillStyle = hot ? "#E23B2E" : "#12385B"; ctx.font = "800 17px Sniglet,Rubik,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(sec, x, y + 1);
 }
 /* the scrape a sliding blob leaves in the ice: a wide pale groove with a bright edge. tr.upto: how much of the path has been slid so far */
 function drawTrail(tr) {
@@ -146,6 +220,12 @@ function drawPost(p, now) {
 /* the outer ring breaks into chunks that drift out and sink */
 function drawMelt(m, now) {
   const k = KIT.clamp((now - m.t) / m.ms, 0, 1); if (k >= 1) return;
+  if (m.cut) {                                         // the piece that broke off drifts away and sinks
+    const d = KIT.ease.out(k) * 16 * S, v = [[0, -1], [1, 0], [0, 1], [-1, 0]][m.cut[0]]; ctx.save(); ctx.globalAlpha = 1 - k * k; ctx.translate(v[0] * d, v[1] * d + k * 4); clipCuts(null, 0, m.cut); clipCuts(m.cuts); ctx.fillStyle = "#7FC3DD"; ctx.fill(floePath(m.from, 0, 5)); ctx.fillStyle = "#DDF5FC"; ctx.fill(floePath(m.from)); ctx.restore();
+  }
+  if (m.from <= m.to) return;
+  if (scene.map === "twin") { ctx.save(); clipCuts(scene.cuts); ctx.globalAlpha = 1 - k; ctx.fillStyle = "#7FC3DD"; ctx.fill(floePath(m.from, 0, 4 + k * 6)); ctx.fillStyle = "#DDF5FC"; ctx.fill(floePath(m.from, 0, k * 6)); ctx.restore(); return; }
+  ctx.save(); clipCuts(scene.cuts);
   for (let i = 0; i < MELT_N; i++) {
     const a0 = i / MELT_N * 6.283 + MELT_J[i][0], a1 = (i + 1) / MELT_N * 6.283 + MELT_J[(i + 1) % MELT_N][0] - .03, am = (a0 + a1) / 2, d = KIT.ease.out(k) * (8 + MELT_J[i][1] * 8) * S;
     ctx.save(); ctx.globalAlpha = 1 - k * k; ctx.translate(CX + Math.cos(am) * d * shp()[0], CY + Math.sin(am) * d * shp()[1] + k * 6);
@@ -154,6 +234,7 @@ function drawMelt(m, now) {
     ctx.fillStyle = "#DDF5FC"; ctx.beginPath(); oval(m.from, 0, 0, a0, a1); oval(m.to, 0, 0, a1, a0, true); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
+  ctx.restore();
 }
 
 function drawBlob(b) {
@@ -168,7 +249,7 @@ function drawBlob(b) {
   if (b.rot) ctx.rotate(b.rot);
   if (b.me) { ctx.strokeStyle = b.on ? "#FF7A59" : "#12385B"; ctx.lineWidth = b.on ? 4 : 2.5; ctx.setLineDash(b.on ? [] : [5, 4]); ctx.beginPath(); ctx.arc(0, 0, r + 6, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   // the player's animal is the blob. It squeezes its eyes shut in the water and when it is hit, enjoys a fast slide, and sweats on ice that is about to melt
-  const melts = scene.nextR != null && Math.hypot(b.x / shp()[0], b.y / shp()[1]) > scene.nextR;
+  const melts = scene.nextR != null && !Sim.onIce(b, scene.nextR, scene.map, scene.nextCuts);
   PGCrew.draw(ctx, PGCrew.at(b.seat), (b.look ? b.look[0] : 0) * r * .06, (b.look ? b.look[1] : 0) * r * .06, r * 1.02, { mood: b.wet || b.sq && Math.abs(b.sq.k) > .3 ? "dizzy" : b.st && b.st.k > .45 ? "cheer" : melts ? "sweat" : "calm" });
   if (scene.each > 1) {                                // teams: a tag carries the character's number
     ctx.fillStyle = "#fff"; ctx.strokeStyle = "#12385B"; ctx.lineWidth = Math.max(1.2, r * .07); ctx.beginPath(); ctx.arc(r * .72, r * .62, r * .42, 0, 7); ctx.fill(); ctx.stroke();
@@ -178,7 +259,8 @@ function drawBlob(b) {
   if ((b.alpha == null || b.alpha > .5) && !(scene.each > 1 && r < 15)) {      // name pill (a crowded team game on a short phone goes by colour: the row on top is the key)
     const nm = (scene.names[b.seat] || "").slice(0, 8); ctx.font = "700 12px Rubik,system-ui,sans-serif"; const w = ctx.measureText(nm).width + 12, ty = Math.max(12, y - r * (scene.each > 1 ? 1.62 : 1.45) - 12);
     ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, ty - 9, w, 18, 9) : ctx.rect(x - w / 2, ty - 9, w, 18); ctx.fill();
-    ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = "#12385B"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(nm, x, ty + .5);
+    if (scene.strong.includes(b.id)) fishShape(x + w / 2 + 10, ty, .8, -.2);           // ate the fish: pushes harder
+    ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, ty - 9, w, 18, 9) : ctx.rect(x - w / 2, ty - 9, w, 18); ctx.stroke(); ctx.fillStyle = "#12385B"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(nm, x, ty + .5);
   }
 }
 
@@ -191,14 +273,14 @@ function fatArrow(x0, y0, x1, y1, color, notches) {
   if (notches) notches.forEach(n => { const nx = x0 + Math.cos(a) * n.d, ny = y0 + Math.sin(a) * n.d; ctx.fillStyle = n.on ? "#FF7A59" : "#fff"; ctx.strokeStyle = "#12385B"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(nx, ny, n.on ? 6 : 4.5, 0, 7); ctx.fill(); ctx.stroke(); });
 }
 function drawPreview(pv) {
-  const me = scene.blobs.find(b => b.id === pv.id); if (!me) return; const x = px(me.x), y = py(me.y), r0 = Sim.BLOB_R * VIS * S + 8;
-  if (!pv.on) { if (pv.dir != null) { const h = Sim.HEADINGS[pv.dir], L = Math.max(pv.strength * REACH * S, r0 + 18); ctx.save(); ctx.globalAlpha = .75; fatArrow(x + h[0] * r0, y + h[1] * r0, x + h[0] * L, y + h[1] * L, hue(me.seat)); ctx.restore(); } return; }
+  const me = scene.blobs.find(b => b.id === pv.id), reach = REACH * (scene.strong.includes(pv.id) ? Sim.STRONGER : 1); if (!me) return; const x = px(me.x), y = py(me.y), r0 = Sim.BLOB_R * VIS * S + 8;
+  if (!pv.on) { if (pv.dir != null) { const h = Sim.HEADINGS[pv.dir], L = Math.max(pv.strength * reach * S, r0 + 18); ctx.save(); ctx.globalAlpha = .75; fatArrow(x + h[0] * r0, y + h[1] * r0, x + h[0] * L, y + h[1] * L, hue(me.seat)); ctx.restore(); } return; }
   for (let k = 0; k < 16; k++) { const h = Sim.HEADINGS[k]; ctx.fillStyle = k === pv.dir ? "#FF7A59" : "rgba(18,56,91,.35)"; ctx.beginPath(); ctx.arc(x + h[0] * r0, y + h[1] * r0, k === pv.dir ? 4.5 : 2.4, 0, 7); ctx.fill(); }
   if (pv.dir == null) return;                          // a team character that stands still so far
-  const h = Sim.HEADINGS[pv.dir], L = pv.strength * REACH * S;
-  ctx.strokeStyle = "rgba(255,122,89,.35)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + h[0] * r0, y + h[1] * r0); ctx.lineTo(x + h[0] * 3 * REACH * S, y + h[1] * 3 * REACH * S); ctx.stroke(); ctx.setLineDash([]);
-  fatArrow(x + h[0] * r0, y + h[1] * r0, x + h[0] * Math.max(L, r0 + 18), y + h[1] * Math.max(L, r0 + 18), "#FF7A59", [1, 2, 3].map(s => ({ d: s * REACH * S - r0, on: s === pv.strength })));
-  const lab = ["", "Gentle", "Firm", "Big"][pv.strength], tx = x + h[0] * (3 * REACH * S + 16), ty = y + h[1] * (3 * REACH * S + 16);
+  const h = Sim.HEADINGS[pv.dir], L = pv.strength * reach * S;
+  ctx.strokeStyle = "rgba(255,122,89,.35)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + h[0] * r0, y + h[1] * r0); ctx.lineTo(x + h[0] * 3 * reach * S, y + h[1] * 3 * reach * S); ctx.stroke(); ctx.setLineDash([]);
+  fatArrow(x + h[0] * r0, y + h[1] * r0, x + h[0] * Math.max(L, r0 + 18), y + h[1] * Math.max(L, r0 + 18), "#FF7A59", [1, 2, 3].map(s => ({ d: s * reach * S - r0, on: s === pv.strength })));
+  const lab = ["", "Gentle", "Firm", "Big"][pv.strength], tx = x + h[0] * (3 * reach * S + 16), ty = y + h[1] * (3 * reach * S + 16);
   ctx.font = "800 13px Sniglet,Rubik,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(18,56,91,.8)"; ctx.strokeText(lab, KIT.clamp(tx, 26, W - 26), KIT.clamp(ty, 10, H - 10)); ctx.fillStyle = "#fff"; ctx.fillText(lab, KIT.clamp(tx, 26, W - 26), KIT.clamp(ty, 10, H - 10));
 }
 
@@ -218,12 +300,13 @@ function paintScene(now) {
   const melting = scene.meltFx && now - scene.meltFx.t < scene.meltFx.ms;
   if (scene.meltFx) drawMelt(scene.meltFx, now);
   drawFloe(melting ? scene.meltFx.to : scene.radius, scene.nextR);
+  drawSurprise(now); drawShore(now);
   // splashes: ripples and droplets
   scene.splash = scene.splash.filter(s => now - s.t < 1100);
   scene.splash.forEach(s => { const k = (now - s.t) / 1100, x = px(s.x), y = py(s.y);
     for (let i = 0; i < 3; i++) { const q = k * 1.4 - i * .2; if (q <= 0 || q >= 1) continue; ctx.strokeStyle = "rgba(255,255,255," + (.8 * (1 - q)).toFixed(2) + ")"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y, (4 + q * 26) * S * .6, (4 + q * 26) * S * .3, 0, 0, 7); ctx.stroke(); }
     if (k < .5) s.drops.forEach(d => { const q = k / .5; ctx.fillStyle = "rgba(230,248,255," + (1 - q) + ")"; ctx.beginPath(); ctx.arc(x + d[0] * q * 30, y - d[1] * 40 * q + 60 * q * q, 2.4, 0, 7); ctx.fill(); }); });
-  for (const a of scene.arrows) fatArrow(px(a.x), py(a.y), px(a.x + a.dx), py(a.y + a.dy), hue(a.seat));
+  for (const a of scene.arrows) { const u = a.t0 == null ? 1 : KIT.clamp((now - a.t0) / (180 / SPEED), 0, 1), k = u <= 0 ? 0 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * (u - 1) * (u - 1); if (k > 0) fatArrow(px(a.x), py(a.y), px(a.x + a.dx * k), py(a.y + a.dy * k), hue(a.seat)); }
   scene.previews.filter(p => !p.on).forEach(drawPreview); scene.previews.filter(p => p.on).forEach(drawPreview);
   // falling blobs: teeter, then drop and drift
   scene.falls = scene.falls.filter(f => now - f.t < 1000);
@@ -236,7 +319,11 @@ function paintScene(now) {
   const sinkK = melting ? (now - scene.meltFx.t) / scene.meltFx.ms : 1;
   scene.blobs.map(b => ({ y: b.y, draw: () => drawBlob(b) }))
     .concat(scene.posts.map(p => ({ y: p[1], draw: () => drawPost(p, now) })), sinkK < 1 ? scene.sunk.map(p => ({ y: p[1], draw: () => drawPost(Object.assign(p.slice(), { sink: sinkK }), now) })) : [])
+    .concat(sealAt() ? [{ y: sealAt().y, draw: () => { const q = sealAt(); sealShape(px(q.x), py(q.y), scene.surprise.vx, now); } }] : [])
     .sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  drawBalls(); drawRim();
+  scene.notes = scene.notes.filter(n => now - n.t < 1300);
+  scene.notes.forEach(n => { const k = Math.max(0, now - n.t) / 1300; ctx.save(); ctx.globalAlpha = k > .7 ? (1 - k) / .3 : 1; ctx.font = "800 17px Sniglet,Rubik,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; const x = KIT.clamp(px(n.x), 70, W - 70), y = Math.max(16, py(n.y) - 34 - (KIT.reduced() ? 0 : k * 18)); ctx.lineWidth = 5; ctx.strokeStyle = "rgba(18,56,91,.85)"; ctx.strokeText(n.text, x, y); ctx.fillStyle = "#fff"; ctx.fillText(n.text, x, y); ctx.restore(); });
   // star bursts on contact, as big as the hit
   scene.stars = scene.stars.filter(s => now - s.t < 360);
   scene.stars.forEach(s => { const k = KIT.clamp((now - s.t) / 360, 0, 1), x = px(s.x), y = py(s.y), r1 = (4 + 5 * s.p + k * (8 + 20 * s.p)) * (S / 2);
@@ -244,4 +331,6 @@ function paintScene(now) {
     for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + s.rot, q = i % 2 ? r1 * .45 : r1; i ? ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : ctx.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
     ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); });
   ctx.restore();
+  if (scene.banner) { ctx.font = "800 20px Sniglet,Rubik,sans-serif"; const w = ctx.measureText(scene.banner).width + 30; ctx.fillStyle = "#FF7A59"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W / 2 - w / 2, 8, w, 34, 17) : ctx.rect(W / 2 - w / 2, 8, w, 34); ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(scene.banner, W / 2, 26); }
+  drawClock(now);
 }
