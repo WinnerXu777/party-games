@@ -89,6 +89,7 @@ function drawBalloon(x, y, r, c, pts, now, i) {
   ctx.font = Math.max(11, r * .9 * z).toFixed(1) + "px 'Titan One',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(59,42,26,.45)"; ctx.strokeText(String(pts), px(x), py(y + .6)); ctx.fillStyle = "#fff"; ctx.fillText(String(pts), px(x), py(y + .6));
 }
 function drawTarget(now, r, T) {
+  if (isRush(r)) { drawRush(now, r); return; }
   const z = S * cam.z, k = r.size / 10, sh = "rgba(30,60,20,.26)";
   if (r.kind === "ring") {
     blob(3, BASE + 3, 44 * k, 4.4, sh); line(0, -16, 4, BASE + 5, 2.4, "#7A5230"); [-1, 1].forEach(d => line(d * 24 * k, 8, d * 36 * k, BASE + 2, 3, "#8E6238")); face(0, 0, r.size); sign(-46, 44, r.range + " m");
@@ -120,7 +121,7 @@ function drawTarget(now, r, T) {
 
 /* ---- the bow in the archer's hands. The sight ring is part of the bow, so the whole bow rises and falls with the breath. ---- */
 function drawBow(now) {
-  if (!sel.active && !scene.loose) return;
+  if ((!sel.active && !scene.loose) || isRush(scene.round)) return;
   const up = scene.bowUp = KIT.clamp((scene.bowUp || 0) + (sel.drawn || scene.loose ? .09 : -.09), 0, 1), e = KIT.reduced() ? (sel.drawn ? 1 : 0) : KIT.ease.out(up), u = Math.min(S, 3.4), c = scene.cross || { x: 0, y: 26 }, x = px(c.x), y = py(c.y) + (1 - e) * 74 * u, col = hue(sel.seat);
   ctx.save(); ctx.translate(x, y); if (e < 1) { ctx.translate(30 * u, 60 * u); ctx.rotate((1 - e) * .38); ctx.translate(-30 * u, -60 * u); }
   const X = 27 * u, bow = (w, st) => { ctx.strokeStyle = st; ctx.lineWidth = w * u; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(X + 13 * u, -92 * u); ctx.bezierCurveTo(X + 9 * u, -70 * u, X - 5 * u, -46 * u, X, -16 * u); ctx.lineTo(X, 26 * u); ctx.bezierCurveTo(X - 5 * u, 56 * u, X + 9 * u, 80 * u, X + 13 * u, 102 * u); ctx.stroke(); };
