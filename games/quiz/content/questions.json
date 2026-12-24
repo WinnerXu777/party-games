@@ -3998,5 +3998,3505 @@
       "活动程序输入"
     ],
     "answer": 0
+  },
+  {
+    "id": "q201",
+    "category": "science",
+    "difficulty": 1,
+    "en": "What is the chemical symbol for hydrogen?",
+    "zh": "氢的化学元素符号是什么？",
+    "choicesEn": [
+      "He",
+      "Al",
+      "H",
+      "Ne"
+    ],
+    "choicesZh": [
+      "He",
+      "Al",
+      "H",
+      "Ne"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q202",
+    "category": "science",
+    "difficulty": 1,
+    "en": "What is the chemical symbol for helium?",
+    "zh": "氦的化学元素符号是什么？",
+    "choicesEn": [
+      "Ti",
+      "He",
+      "Rn",
+      "U"
+    ],
+    "choicesZh": [
+      "Ti",
+      "He",
+      "Rn",
+      "U"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q203",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for lithium?",
+    "zh": "锂的化学元素符号是什么？",
+    "choicesEn": [
+      "Ti",
+      "Ne",
+      "B",
+      "Li"
+    ],
+    "choicesZh": [
+      "Ti",
+      "Ne",
+      "B",
+      "Li"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q204",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for beryllium?",
+    "zh": "铍的化学元素符号是什么？",
+    "choicesEn": [
+      "Be",
+      "Li",
+      "Kr",
+      "Mn"
+    ],
+    "choicesZh": [
+      "Be",
+      "Li",
+      "Kr",
+      "Mn"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q205",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for boron?",
+    "zh": "硼的化学元素符号是什么？",
+    "choicesEn": [
+      "Mg",
+      "As",
+      "Pt",
+      "B"
+    ],
+    "choicesZh": [
+      "Mg",
+      "As",
+      "Pt",
+      "B"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q206",
+    "category": "science",
+    "difficulty": 1,
+    "en": "What is the chemical symbol for carbon?",
+    "zh": "碳的化学元素符号是什么？",
+    "choicesEn": [
+      "K",
+      "Si",
+      "Cr",
+      "C"
+    ],
+    "choicesZh": [
+      "K",
+      "Si",
+      "Cr",
+      "C"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q207",
+    "category": "science",
+    "difficulty": 1,
+    "en": "What is the chemical symbol for nitrogen?",
+    "zh": "氮的化学元素符号是什么？",
+    "choicesEn": [
+      "C",
+      "Rn",
+      "Cl",
+      "N"
+    ],
+    "choicesZh": [
+      "C",
+      "Rn",
+      "Cl",
+      "N"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q208",
+    "category": "science",
+    "difficulty": 1,
+    "en": "What is the chemical symbol for oxygen?",
+    "zh": "氧的化学元素符号是什么？",
+    "choicesEn": [
+      "O",
+      "Cr",
+      "As",
+      "W"
+    ],
+    "choicesZh": [
+      "O",
+      "Cr",
+      "As",
+      "W"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q209",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for fluorine?",
+    "zh": "氟的化学元素符号是什么？",
+    "choicesEn": [
+      "Zn",
+      "He",
+      "Ra",
+      "F"
+    ],
+    "choicesZh": [
+      "Zn",
+      "He",
+      "Ra",
+      "F"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q210",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for neon?",
+    "zh": "氖的化学元素符号是什么？",
+    "choicesEn": [
+      "Ne",
+      "F",
+      "K",
+      "Mg"
+    ],
+    "choicesZh": [
+      "Ne",
+      "F",
+      "K",
+      "Mg"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q211",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for magnesium?",
+    "zh": "镁的化学元素符号是什么？",
+    "choicesEn": [
+      "Ca",
+      "F",
+      "Cl",
+      "Mg"
+    ],
+    "choicesZh": [
+      "Ca",
+      "F",
+      "Cl",
+      "Mg"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q212",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for aluminium?",
+    "zh": "铝的化学元素符号是什么？",
+    "choicesEn": [
+      "H",
+      "I",
+      "Mg",
+      "Al"
+    ],
+    "choicesZh": [
+      "H",
+      "I",
+      "Mg",
+      "Al"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q213",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for silicon?",
+    "zh": "硅的化学元素符号是什么？",
+    "choicesEn": [
+      "F",
+      "Rn",
+      "Ni",
+      "Si"
+    ],
+    "choicesZh": [
+      "F",
+      "Rn",
+      "Ni",
+      "Si"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q214",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for phosphorus?",
+    "zh": "磷的化学元素符号是什么？",
+    "choicesEn": [
+      "Na",
+      "Rn",
+      "Co",
+      "P"
+    ],
+    "choicesZh": [
+      "Na",
+      "Rn",
+      "Co",
+      "P"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q215",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for sulfur?",
+    "zh": "硫的化学元素符号是什么？",
+    "choicesEn": [
+      "U",
+      "Pb",
+      "Rn",
+      "S"
+    ],
+    "choicesZh": [
+      "U",
+      "Pb",
+      "Rn",
+      "S"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q216",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for chlorine?",
+    "zh": "氯的化学元素符号是什么？",
+    "choicesEn": [
+      "Co",
+      "Cl",
+      "P",
+      "Cr"
+    ],
+    "choicesZh": [
+      "Co",
+      "Cl",
+      "P",
+      "Cr"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q217",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for argon?",
+    "zh": "氩的化学元素符号是什么？",
+    "choicesEn": [
+      "U",
+      "Ag",
+      "Hg",
+      "Ar"
+    ],
+    "choicesZh": [
+      "U",
+      "Ag",
+      "Hg",
+      "Ar"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q218",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the chemical symbol for potassium?",
+    "zh": "钾的化学元素符号是什么？",
+    "choicesEn": [
+      "Zn",
+      "N",
+      "Co",
+      "K"
+    ],
+    "choicesZh": [
+      "Zn",
+      "N",
+      "Co",
+      "K"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q219",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for calcium?",
+    "zh": "钙的化学元素符号是什么？",
+    "choicesEn": [
+      "K",
+      "O",
+      "Ca",
+      "Xe"
+    ],
+    "choicesZh": [
+      "K",
+      "O",
+      "Ca",
+      "Xe"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q220",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for titanium?",
+    "zh": "钛的化学元素符号是什么？",
+    "choicesEn": [
+      "C",
+      "Ti",
+      "Be",
+      "O"
+    ],
+    "choicesZh": [
+      "C",
+      "Ti",
+      "Be",
+      "O"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q221",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for chromium?",
+    "zh": "铬的化学元素符号是什么？",
+    "choicesEn": [
+      "Ti",
+      "Ni",
+      "W",
+      "Cr"
+    ],
+    "choicesZh": [
+      "Ti",
+      "Ni",
+      "W",
+      "Cr"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q222",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for manganese?",
+    "zh": "锰的化学元素符号是什么？",
+    "choicesEn": [
+      "B",
+      "Mn",
+      "Al",
+      "P"
+    ],
+    "choicesZh": [
+      "B",
+      "Mn",
+      "Al",
+      "P"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q223",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the chemical symbol for iron?",
+    "zh": "铁的化学元素符号是什么？",
+    "choicesEn": [
+      "O",
+      "Be",
+      "Zn",
+      "Fe"
+    ],
+    "choicesZh": [
+      "O",
+      "Be",
+      "Zn",
+      "Fe"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q224",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for cobalt?",
+    "zh": "钴的化学元素符号是什么？",
+    "choicesEn": [
+      "Li",
+      "Co",
+      "P",
+      "Rn"
+    ],
+    "choicesZh": [
+      "Li",
+      "Co",
+      "P",
+      "Rn"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q225",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for nickel?",
+    "zh": "镍的化学元素符号是什么？",
+    "choicesEn": [
+      "S",
+      "Fe",
+      "Cl",
+      "Ni"
+    ],
+    "choicesZh": [
+      "S",
+      "Fe",
+      "Cl",
+      "Ni"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q226",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for copper?",
+    "zh": "铜的化学元素符号是什么？",
+    "choicesEn": [
+      "Cu",
+      "Cr",
+      "Al",
+      "B"
+    ],
+    "choicesZh": [
+      "Cu",
+      "Cr",
+      "Al",
+      "B"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q227",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for zinc?",
+    "zh": "锌的化学元素符号是什么？",
+    "choicesEn": [
+      "Zn",
+      "Al",
+      "K",
+      "N"
+    ],
+    "choicesZh": [
+      "Zn",
+      "Al",
+      "K",
+      "N"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q228",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for arsenic?",
+    "zh": "砷的化学元素符号是什么？",
+    "choicesEn": [
+      "As",
+      "Ni",
+      "W",
+      "N"
+    ],
+    "choicesZh": [
+      "As",
+      "Ni",
+      "W",
+      "N"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q229",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for bromine?",
+    "zh": "溴的化学元素符号是什么？",
+    "choicesEn": [
+      "He",
+      "Hg",
+      "Pb",
+      "Br"
+    ],
+    "choicesZh": [
+      "He",
+      "Hg",
+      "Pb",
+      "Br"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q230",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for krypton?",
+    "zh": "氪的化学元素符号是什么？",
+    "choicesEn": [
+      "Ca",
+      "Kr",
+      "S",
+      "Au"
+    ],
+    "choicesZh": [
+      "Ca",
+      "Kr",
+      "S",
+      "Au"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q231",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the chemical symbol for silver?",
+    "zh": "银的化学元素符号是什么？",
+    "choicesEn": [
+      "Ag",
+      "W",
+      "Na",
+      "Al"
+    ],
+    "choicesZh": [
+      "Ag",
+      "W",
+      "Na",
+      "Al"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q232",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the chemical symbol for tin?",
+    "zh": "锡的化学元素符号是什么？",
+    "choicesEn": [
+      "Sn",
+      "Ni",
+      "O",
+      "Fe"
+    ],
+    "choicesZh": [
+      "Sn",
+      "Ni",
+      "O",
+      "Fe"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q233",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for iodine?",
+    "zh": "碘的化学元素符号是什么？",
+    "choicesEn": [
+      "Kr",
+      "F",
+      "Pb",
+      "I"
+    ],
+    "choicesZh": [
+      "Kr",
+      "F",
+      "Pb",
+      "I"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q234",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for xenon?",
+    "zh": "氙的化学元素符号是什么？",
+    "choicesEn": [
+      "Cl",
+      "Ti",
+      "Xe",
+      "H"
+    ],
+    "choicesZh": [
+      "Cl",
+      "Ti",
+      "Xe",
+      "H"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q235",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for platinum?",
+    "zh": "铂的化学元素符号是什么？",
+    "choicesEn": [
+      "Pt",
+      "Kr",
+      "W",
+      "Br"
+    ],
+    "choicesZh": [
+      "Pt",
+      "Kr",
+      "W",
+      "Br"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q236",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the chemical symbol for mercury?",
+    "zh": "汞的化学元素符号是什么？",
+    "choicesEn": [
+      "Hg",
+      "Be",
+      "W",
+      "Si"
+    ],
+    "choicesZh": [
+      "Hg",
+      "Be",
+      "W",
+      "Si"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q237",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the chemical symbol for lead?",
+    "zh": "铅的化学元素符号是什么？",
+    "choicesEn": [
+      "Zn",
+      "He",
+      "Pb",
+      "Co"
+    ],
+    "choicesZh": [
+      "Zn",
+      "He",
+      "Pb",
+      "Co"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q238",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for radon?",
+    "zh": "氡的化学元素符号是什么？",
+    "choicesEn": [
+      "N",
+      "Rn",
+      "Si",
+      "Zn"
+    ],
+    "choicesZh": [
+      "N",
+      "Rn",
+      "Si",
+      "Zn"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q239",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for radium?",
+    "zh": "镭的化学元素符号是什么？",
+    "choicesEn": [
+      "Ag",
+      "N",
+      "Ra",
+      "Mn"
+    ],
+    "choicesZh": [
+      "Ag",
+      "N",
+      "Ra",
+      "Mn"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q240",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the chemical symbol for uranium?",
+    "zh": "铀的化学元素符号是什么？",
+    "choicesEn": [
+      "Cu",
+      "U",
+      "Ar",
+      "He"
+    ],
+    "choicesZh": [
+      "Cu",
+      "U",
+      "Ar",
+      "He"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q241",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Spain?",
+    "zh": "西班牙的首都是哪座城市？",
+    "choicesEn": [
+      "Madrid",
+      "Lisbon",
+      "Stockholm",
+      "Bucharest"
+    ],
+    "choicesZh": [
+      "马德里",
+      "里斯本",
+      "斯德哥尔摩",
+      "布加勒斯特"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q242",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Portugal?",
+    "zh": "葡萄牙的首都是哪座城市？",
+    "choicesEn": [
+      "Moscow",
+      "Paris",
+      "Zagreb",
+      "Lisbon"
+    ],
+    "choicesZh": [
+      "莫斯科",
+      "巴黎",
+      "萨格勒布",
+      "里斯本"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q243",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Germany?",
+    "zh": "德国的首都是哪座城市？",
+    "choicesEn": [
+      "Athens",
+      "Berlin",
+      "Dublin",
+      "Stockholm"
+    ],
+    "choicesZh": [
+      "雅典",
+      "柏林",
+      "都柏林",
+      "斯德哥尔摩"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q244",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Austria?",
+    "zh": "奥地利的首都是哪座城市？",
+    "choicesEn": [
+      "Vienna",
+      "Stockholm",
+      "Lisbon",
+      "Kyiv"
+    ],
+    "choicesZh": [
+      "维也纳",
+      "斯德哥尔摩",
+      "里斯本",
+      "基辅"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q245",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Greece?",
+    "zh": "希腊的首都是哪座城市？",
+    "choicesEn": [
+      "Copenhagen",
+      "Moscow",
+      "Athens",
+      "Budapest"
+    ],
+    "choicesZh": [
+      "哥本哈根",
+      "莫斯科",
+      "雅典",
+      "布达佩斯"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q246",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Norway?",
+    "zh": "挪威的首都是哪座城市？",
+    "choicesEn": [
+      "Paris",
+      "Bucharest",
+      "Oslo",
+      "Sofia"
+    ],
+    "choicesZh": [
+      "巴黎",
+      "布加勒斯特",
+      "奥斯陆",
+      "索非亚"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q247",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Sweden?",
+    "zh": "瑞典的首都是哪座城市？",
+    "choicesEn": [
+      "Helsinki",
+      "Warsaw",
+      "Stockholm",
+      "Prague"
+    ],
+    "choicesZh": [
+      "赫尔辛基",
+      "华沙",
+      "斯德哥尔摩",
+      "布拉格"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q248",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Finland?",
+    "zh": "芬兰的首都是哪座城市？",
+    "choicesEn": [
+      "Prague",
+      "Helsinki",
+      "Bucharest",
+      "Sofia"
+    ],
+    "choicesZh": [
+      "布拉格",
+      "赫尔辛基",
+      "布加勒斯特",
+      "索非亚"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q249",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Denmark?",
+    "zh": "丹麦的首都是哪座城市？",
+    "choicesEn": [
+      "Stockholm",
+      "Oslo",
+      "Dublin",
+      "Copenhagen"
+    ],
+    "choicesZh": [
+      "斯德哥尔摩",
+      "奥斯陆",
+      "都柏林",
+      "哥本哈根"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q250",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Ireland?",
+    "zh": "爱尔兰的首都是哪座城市？",
+    "choicesEn": [
+      "Dublin",
+      "Oslo",
+      "Lisbon",
+      "Helsinki"
+    ],
+    "choicesZh": [
+      "都柏林",
+      "奥斯陆",
+      "里斯本",
+      "赫尔辛基"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q251",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Iceland?",
+    "zh": "冰岛的首都是哪座城市？",
+    "choicesEn": [
+      "Stockholm",
+      "Amsterdam",
+      "Reykjavik",
+      "Budapest"
+    ],
+    "choicesZh": [
+      "斯德哥尔摩",
+      "阿姆斯特丹",
+      "雷克雅未克",
+      "布达佩斯"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q252",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Poland?",
+    "zh": "波兰的首都是哪座城市？",
+    "choicesEn": [
+      "Zagreb",
+      "Berlin",
+      "Paris",
+      "Warsaw"
+    ],
+    "choicesZh": [
+      "萨格勒布",
+      "柏林",
+      "巴黎",
+      "华沙"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q253",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Czechia?",
+    "zh": "捷克的首都是哪座城市？",
+    "choicesEn": [
+      "Prague",
+      "Budapest",
+      "Brussels",
+      "Paris"
+    ],
+    "choicesZh": [
+      "布拉格",
+      "布达佩斯",
+      "布鲁塞尔",
+      "巴黎"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q254",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Hungary?",
+    "zh": "匈牙利的首都是哪座城市？",
+    "choicesEn": [
+      "Lisbon",
+      "Stockholm",
+      "Budapest",
+      "Moscow"
+    ],
+    "choicesZh": [
+      "里斯本",
+      "斯德哥尔摩",
+      "布达佩斯",
+      "莫斯科"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q255",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Romania?",
+    "zh": "罗马尼亚的首都是哪座城市？",
+    "choicesEn": [
+      "Berlin",
+      "Lisbon",
+      "Warsaw",
+      "Bucharest"
+    ],
+    "choicesZh": [
+      "柏林",
+      "里斯本",
+      "华沙",
+      "布加勒斯特"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q256",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Bulgaria?",
+    "zh": "保加利亚的首都是哪座城市？",
+    "choicesEn": [
+      "Reykjavik",
+      "Vienna",
+      "Sofia",
+      "Berlin"
+    ],
+    "choicesZh": [
+      "雷克雅未克",
+      "维也纳",
+      "索非亚",
+      "柏林"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q257",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Croatia?",
+    "zh": "克罗地亚的首都是哪座城市？",
+    "choicesEn": [
+      "Sofia",
+      "Copenhagen",
+      "Zagreb",
+      "Reykjavik"
+    ],
+    "choicesZh": [
+      "索非亚",
+      "哥本哈根",
+      "萨格勒布",
+      "雷克雅未克"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q258",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Russia?",
+    "zh": "俄罗斯的首都是哪座城市？",
+    "choicesEn": [
+      "Oslo",
+      "Helsinki",
+      "Paris",
+      "Moscow"
+    ],
+    "choicesZh": [
+      "奥斯陆",
+      "赫尔辛基",
+      "巴黎",
+      "莫斯科"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q259",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Türkiye?",
+    "zh": "土耳其的首都是哪座城市？",
+    "choicesEn": [
+      "Ankara",
+      "Jakarta",
+      "Beijing",
+      "Manila"
+    ],
+    "choicesZh": [
+      "安卡拉",
+      "雅加达",
+      "北京",
+      "马尼拉"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q260",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of China?",
+    "zh": "中国的首都是哪座城市？",
+    "choicesEn": [
+      "Jakarta",
+      "Beijing",
+      "Amman",
+      "Muscat"
+    ],
+    "choicesZh": [
+      "雅加达",
+      "北京",
+      "安曼",
+      "马斯喀特"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q261",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of South Korea?",
+    "zh": "韩国的首都是哪座城市？",
+    "choicesEn": [
+      "Astana",
+      "Beirut",
+      "New Delhi",
+      "Seoul"
+    ],
+    "choicesZh": [
+      "阿斯塔纳",
+      "贝鲁特",
+      "新德里",
+      "首尔"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q262",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Thailand?",
+    "zh": "泰国的首都是哪座城市？",
+    "choicesEn": [
+      "Riyadh",
+      "Bangkok",
+      "New Delhi",
+      "Astana"
+    ],
+    "choicesZh": [
+      "利雅得",
+      "曼谷",
+      "新德里",
+      "阿斯塔纳"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q263",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Vietnam?",
+    "zh": "越南的首都是哪座城市？",
+    "choicesEn": [
+      "Kathmandu",
+      "Hanoi",
+      "Tehran",
+      "Ulan Bator"
+    ],
+    "choicesZh": [
+      "加德满都",
+      "河内",
+      "德黑兰",
+      "乌兰巴托"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q264",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Indonesia?",
+    "zh": "印度尼西亚的首都是哪座城市？",
+    "choicesEn": [
+      "Hanoi",
+      "Jakarta",
+      "New Delhi",
+      "Beijing"
+    ],
+    "choicesZh": [
+      "河内",
+      "雅加达",
+      "新德里",
+      "北京"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q265",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Philippines?",
+    "zh": "菲律宾的首都是哪座城市？",
+    "choicesEn": [
+      "Astana",
+      "New Delhi",
+      "Muscat",
+      "Manila"
+    ],
+    "choicesZh": [
+      "阿斯塔纳",
+      "新德里",
+      "马斯喀特",
+      "马尼拉"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q266",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of India?",
+    "zh": "印度的首都是哪座城市？",
+    "choicesEn": [
+      "New Delhi",
+      "Hanoi",
+      "Seoul",
+      "Manila"
+    ],
+    "choicesZh": [
+      "新德里",
+      "河内",
+      "首尔",
+      "马尼拉"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q267",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Pakistan?",
+    "zh": "巴基斯坦的首都是哪座城市？",
+    "choicesEn": [
+      "Islamabad",
+      "Seoul",
+      "Kathmandu",
+      "Hanoi"
+    ],
+    "choicesZh": [
+      "伊斯兰堡",
+      "首尔",
+      "加德满都",
+      "河内"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q268",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Nepal?",
+    "zh": "尼泊尔的首都是哪座城市？",
+    "choicesEn": [
+      "Kathmandu",
+      "Astana",
+      "Muscat",
+      "Seoul"
+    ],
+    "choicesZh": [
+      "加德满都",
+      "阿斯塔纳",
+      "马斯喀特",
+      "首尔"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q269",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Iran?",
+    "zh": "伊朗的首都是哪座城市？",
+    "choicesEn": [
+      "Tehran",
+      "Baghdad",
+      "Beijing",
+      "Islamabad"
+    ],
+    "choicesZh": [
+      "德黑兰",
+      "巴格达",
+      "北京",
+      "伊斯兰堡"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q270",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Iraq?",
+    "zh": "伊拉克的首都是哪座城市？",
+    "choicesEn": [
+      "Baghdad",
+      "Ankara",
+      "Ulan Bator",
+      "Tehran"
+    ],
+    "choicesZh": [
+      "巴格达",
+      "安卡拉",
+      "乌兰巴托",
+      "德黑兰"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q271",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Saudi Arabia?",
+    "zh": "沙特阿拉伯的首都是哪座城市？",
+    "choicesEn": [
+      "Riyadh",
+      "Muscat",
+      "New Delhi",
+      "Hanoi"
+    ],
+    "choicesZh": [
+      "利雅得",
+      "马斯喀特",
+      "新德里",
+      "河内"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q272",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Jordan?",
+    "zh": "约旦的首都是哪座城市？",
+    "choicesEn": [
+      "Amman",
+      "Seoul",
+      "Beijing",
+      "Astana"
+    ],
+    "choicesZh": [
+      "安曼",
+      "首尔",
+      "北京",
+      "阿斯塔纳"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q273",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Lebanon?",
+    "zh": "黎巴嫩的首都是哪座城市？",
+    "choicesEn": [
+      "Beirut",
+      "Baghdad",
+      "Riyadh",
+      "New Delhi"
+    ],
+    "choicesZh": [
+      "贝鲁特",
+      "巴格达",
+      "利雅得",
+      "新德里"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q274",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Egypt?",
+    "zh": "埃及的首都是哪座城市？",
+    "choicesEn": [
+      "Cairo",
+      "Addis Ababa",
+      "Rabat",
+      "Dakar"
+    ],
+    "choicesZh": [
+      "开罗",
+      "亚的斯亚贝巴",
+      "拉巴特",
+      "达喀尔"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q275",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Morocco?",
+    "zh": "摩洛哥的首都是哪座城市？",
+    "choicesEn": [
+      "Dakar",
+      "Addis Ababa",
+      "Rabat",
+      "Tunis"
+    ],
+    "choicesZh": [
+      "达喀尔",
+      "亚的斯亚贝巴",
+      "拉巴特",
+      "突尼斯市"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q276",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Algeria?",
+    "zh": "阿尔及利亚的首都是哪座城市？",
+    "choicesEn": [
+      "Algiers",
+      "Harare",
+      "Accra",
+      "Rabat"
+    ],
+    "choicesZh": [
+      "阿尔及尔",
+      "哈拉雷",
+      "阿克拉",
+      "拉巴特"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q277",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Tunisia?",
+    "zh": "突尼斯的首都是哪座城市？",
+    "choicesEn": [
+      "Cairo",
+      "Tunis",
+      "Algiers",
+      "Dakar"
+    ],
+    "choicesZh": [
+      "开罗",
+      "突尼斯市",
+      "阿尔及尔",
+      "达喀尔"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q278",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Ethiopia?",
+    "zh": "埃塞俄比亚的首都是哪座城市？",
+    "choicesEn": [
+      "Dakar",
+      "Harare",
+      "Cairo",
+      "Addis Ababa"
+    ],
+    "choicesZh": [
+      "达喀尔",
+      "哈拉雷",
+      "开罗",
+      "亚的斯亚贝巴"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q279",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Ghana?",
+    "zh": "加纳的首都是哪座城市？",
+    "choicesEn": [
+      "Cairo",
+      "Accra",
+      "Kampala",
+      "Addis Ababa"
+    ],
+    "choicesZh": [
+      "开罗",
+      "阿克拉",
+      "坎帕拉",
+      "亚的斯亚贝巴"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q280",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Senegal?",
+    "zh": "塞内加尔的首都是哪座城市？",
+    "choicesEn": [
+      "Tunis",
+      "Addis Ababa",
+      "Accra",
+      "Dakar"
+    ],
+    "choicesZh": [
+      "突尼斯市",
+      "亚的斯亚贝巴",
+      "阿克拉",
+      "达喀尔"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q281",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Uganda?",
+    "zh": "乌干达的首都是哪座城市？",
+    "choicesEn": [
+      "Harare",
+      "Cairo",
+      "Tunis",
+      "Kampala"
+    ],
+    "choicesZh": [
+      "哈拉雷",
+      "开罗",
+      "突尼斯市",
+      "坎帕拉"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q282",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Zimbabwe?",
+    "zh": "津巴布韦的首都是哪座城市？",
+    "choicesEn": [
+      "Tunis",
+      "Harare",
+      "Cairo",
+      "Rabat"
+    ],
+    "choicesZh": [
+      "突尼斯市",
+      "哈拉雷",
+      "开罗",
+      "拉巴特"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q283",
+    "category": "geography",
+    "difficulty": 1,
+    "en": "What is the capital city of Mexico?",
+    "zh": "墨西哥的首都是哪座城市？",
+    "choicesEn": [
+      "Mexico City",
+      "Quito",
+      "Havana",
+      "Montevideo"
+    ],
+    "choicesZh": [
+      "墨西哥城",
+      "基多",
+      "哈瓦那",
+      "蒙得维的亚"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q284",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Cuba?",
+    "zh": "古巴的首都是哪座城市？",
+    "choicesEn": [
+      "Montevideo",
+      "Caracas",
+      "Havana",
+      "Mexico City"
+    ],
+    "choicesZh": [
+      "蒙得维的亚",
+      "加拉加斯",
+      "哈瓦那",
+      "墨西哥城"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q285",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Jamaica?",
+    "zh": "牙买加的首都是哪座城市？",
+    "choicesEn": [
+      "Lima",
+      "Kingston",
+      "Santiago",
+      "Bogotá"
+    ],
+    "choicesZh": [
+      "利马",
+      "金斯敦",
+      "圣地亚哥",
+      "波哥大"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q286",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Argentina?",
+    "zh": "阿根廷的首都是哪座城市？",
+    "choicesEn": [
+      "Havana",
+      "Montevideo",
+      "Buenos Aires",
+      "Bogotá"
+    ],
+    "choicesZh": [
+      "哈瓦那",
+      "蒙得维的亚",
+      "布宜诺斯艾利斯",
+      "波哥大"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q287",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Chile?",
+    "zh": "智利的首都是哪座城市？",
+    "choicesEn": [
+      "Santiago",
+      "Asunción",
+      "Mexico City",
+      "Quito"
+    ],
+    "choicesZh": [
+      "圣地亚哥",
+      "亚松森",
+      "墨西哥城",
+      "基多"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q288",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Peru?",
+    "zh": "秘鲁的首都是哪座城市？",
+    "choicesEn": [
+      "Asunción",
+      "Lima",
+      "Kingston",
+      "Buenos Aires"
+    ],
+    "choicesZh": [
+      "亚松森",
+      "利马",
+      "金斯敦",
+      "布宜诺斯艾利斯"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q289",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Colombia?",
+    "zh": "哥伦比亚的首都是哪座城市？",
+    "choicesEn": [
+      "Kingston",
+      "Asunción",
+      "Bogotá",
+      "Buenos Aires"
+    ],
+    "choicesZh": [
+      "金斯敦",
+      "亚松森",
+      "波哥大",
+      "布宜诺斯艾利斯"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q290",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Venezuela?",
+    "zh": "委内瑞拉的首都是哪座城市？",
+    "choicesEn": [
+      "Montevideo",
+      "Asunción",
+      "Lima",
+      "Caracas"
+    ],
+    "choicesZh": [
+      "蒙得维的亚",
+      "亚松森",
+      "利马",
+      "加拉加斯"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q291",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Ecuador?",
+    "zh": "厄瓜多尔的首都是哪座城市？",
+    "choicesEn": [
+      "Buenos Aires",
+      "Santiago",
+      "Quito",
+      "Havana"
+    ],
+    "choicesZh": [
+      "布宜诺斯艾利斯",
+      "圣地亚哥",
+      "基多",
+      "哈瓦那"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q292",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Uruguay?",
+    "zh": "乌拉圭的首都是哪座城市？",
+    "choicesEn": [
+      "Bogotá",
+      "Buenos Aires",
+      "Montevideo",
+      "Mexico City"
+    ],
+    "choicesZh": [
+      "波哥大",
+      "布宜诺斯艾利斯",
+      "蒙得维的亚",
+      "墨西哥城"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q293",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Paraguay?",
+    "zh": "巴拉圭的首都是哪座城市？",
+    "choicesEn": [
+      "Bogotá",
+      "Santiago",
+      "Asunción",
+      "Buenos Aires"
+    ],
+    "choicesZh": [
+      "波哥大",
+      "圣地亚哥",
+      "亚松森",
+      "布宜诺斯艾利斯"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q294",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of New Zealand?",
+    "zh": "新西兰的首都是哪座城市？",
+    "choicesEn": [
+      "Muscat",
+      "Havana",
+      "Budapest",
+      "Wellington"
+    ],
+    "choicesZh": [
+      "马斯喀特",
+      "哈瓦那",
+      "布达佩斯",
+      "惠灵顿"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q295",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Fiji?",
+    "zh": "斐济的首都是哪座城市？",
+    "choicesEn": [
+      "Algiers",
+      "Suva",
+      "Baghdad",
+      "Lisbon"
+    ],
+    "choicesZh": [
+      "阿尔及尔",
+      "苏瓦",
+      "巴格达",
+      "里斯本"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q296",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Mongolia?",
+    "zh": "蒙古的首都是哪座城市？",
+    "choicesEn": [
+      "Ulan Bator",
+      "Beirut",
+      "Amman",
+      "Hanoi"
+    ],
+    "choicesZh": [
+      "乌兰巴托",
+      "贝鲁特",
+      "安曼",
+      "河内"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q297",
+    "category": "geography",
+    "difficulty": 3,
+    "en": "What is the capital city of Kazakhstan?",
+    "zh": "哈萨克斯坦的首都是哪座城市？",
+    "choicesEn": [
+      "Amman",
+      "Astana",
+      "Bangkok",
+      "Hanoi"
+    ],
+    "choicesZh": [
+      "安曼",
+      "阿斯塔纳",
+      "曼谷",
+      "河内"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q298",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Ukraine?",
+    "zh": "乌克兰的首都是哪座城市？",
+    "choicesEn": [
+      "Stockholm",
+      "Kyiv",
+      "Brussels",
+      "Helsinki"
+    ],
+    "choicesZh": [
+      "斯德哥尔摩",
+      "基辅",
+      "布鲁塞尔",
+      "赫尔辛基"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q299",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Netherlands?",
+    "zh": "荷兰的首都是哪座城市？",
+    "choicesEn": [
+      "Athens",
+      "Zagreb",
+      "Helsinki",
+      "Amsterdam"
+    ],
+    "choicesZh": [
+      "雅典",
+      "萨格勒布",
+      "赫尔辛基",
+      "阿姆斯特丹"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q300",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Belgium?",
+    "zh": "比利时的首都是哪座城市？",
+    "choicesEn": [
+      "Paris",
+      "Copenhagen",
+      "Brussels",
+      "Stockholm"
+    ],
+    "choicesZh": [
+      "巴黎",
+      "哥本哈根",
+      "布鲁塞尔",
+      "斯德哥尔摩"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q301",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Qatar?",
+    "zh": "卡塔尔的首都是哪座城市？",
+    "choicesEn": [
+      "Muscat",
+      "Doha",
+      "Beirut",
+      "New Delhi"
+    ],
+    "choicesZh": [
+      "马斯喀特",
+      "多哈",
+      "贝鲁特",
+      "新德里"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q302",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "What is the capital city of Oman?",
+    "zh": "阿曼的首都是哪座城市？",
+    "choicesEn": [
+      "Astana",
+      "Muscat",
+      "Riyadh",
+      "Amman"
+    ],
+    "choicesZh": [
+      "阿斯塔纳",
+      "马斯喀特",
+      "利雅得",
+      "安曼"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q303",
+    "category": "math",
+    "difficulty": 1,
+    "en": "What is 7 × 8?",
+    "zh": "7 × 8 等于多少？",
+    "choicesEn": [
+      "51",
+      "56",
+      "59",
+      "63"
+    ],
+    "choicesZh": [
+      "51",
+      "56",
+      "59",
+      "63"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q304",
+    "category": "math",
+    "difficulty": 1,
+    "en": "What is 9 × 6?",
+    "zh": "9 × 6 等于多少？",
+    "choicesEn": [
+      "53",
+      "61",
+      "62",
+      "54"
+    ],
+    "choicesZh": [
+      "53",
+      "61",
+      "62",
+      "54"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q305",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 12 × 11?",
+    "zh": "12 × 11 等于多少？",
+    "choicesEn": [
+      "132",
+      "128",
+      "140",
+      "133"
+    ],
+    "choicesZh": [
+      "132",
+      "128",
+      "140",
+      "133"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q306",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 13 × 7?",
+    "zh": "13 × 7 等于多少？",
+    "choicesEn": [
+      "97",
+      "91",
+      "86",
+      "96"
+    ],
+    "choicesZh": [
+      "97",
+      "91",
+      "86",
+      "96"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q307",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 15 × 15?",
+    "zh": "15 × 15 等于多少？",
+    "choicesEn": [
+      "225",
+      "230",
+      "234",
+      "217"
+    ],
+    "choicesZh": [
+      "225",
+      "230",
+      "234",
+      "217"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q308",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 14 × 6?",
+    "zh": "14 × 6 等于多少？",
+    "choicesEn": [
+      "92",
+      "85",
+      "82",
+      "84"
+    ],
+    "choicesZh": [
+      "92",
+      "85",
+      "82",
+      "84"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q309",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 16 × 8?",
+    "zh": "16 × 8 等于多少？",
+    "choicesEn": [
+      "128",
+      "126",
+      "122",
+      "132"
+    ],
+    "choicesZh": [
+      "128",
+      "126",
+      "122",
+      "132"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q310",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 17 × 5?",
+    "zh": "17 × 5 等于多少？",
+    "choicesEn": [
+      "92",
+      "85",
+      "87",
+      "91"
+    ],
+    "choicesZh": [
+      "92",
+      "85",
+      "87",
+      "91"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q311",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is the square root of 49?",
+    "zh": "49 的平方根是多少？",
+    "choicesEn": [
+      "7",
+      "16",
+      "5",
+      "4"
+    ],
+    "choicesZh": [
+      "7",
+      "16",
+      "5",
+      "4"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q312",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is the square root of 144?",
+    "zh": "144 的平方根是多少？",
+    "choicesEn": [
+      "6",
+      "10",
+      "12",
+      "15"
+    ],
+    "choicesZh": [
+      "6",
+      "10",
+      "12",
+      "15"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q313",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is the square root of 196?",
+    "zh": "196 的平方根是多少？",
+    "choicesEn": [
+      "7",
+      "14",
+      "11",
+      "19"
+    ],
+    "choicesZh": [
+      "7",
+      "14",
+      "11",
+      "19"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q314",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is the square root of 225?",
+    "zh": "225 的平方根是多少？",
+    "choicesEn": [
+      "15",
+      "8",
+      "22",
+      "6"
+    ],
+    "choicesZh": [
+      "15",
+      "8",
+      "22",
+      "6"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q315",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is the square root of 289?",
+    "zh": "289 的平方根是多少？",
+    "choicesEn": [
+      "11",
+      "10",
+      "18",
+      "17"
+    ],
+    "choicesZh": [
+      "11",
+      "10",
+      "18",
+      "17"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q316",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is the square root of 361?",
+    "zh": "361 的平方根是多少？",
+    "choicesEn": [
+      "25",
+      "14",
+      "19",
+      "18"
+    ],
+    "choicesZh": [
+      "25",
+      "14",
+      "19",
+      "18"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q317",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is the square root of 441?",
+    "zh": "441 的平方根是多少？",
+    "choicesEn": [
+      "21",
+      "25",
+      "18",
+      "17"
+    ],
+    "choicesZh": [
+      "21",
+      "25",
+      "18",
+      "17"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q318",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 25% of 80?",
+    "zh": "80 的 25% 是多少？",
+    "choicesEn": [
+      "22",
+      "18",
+      "20",
+      "26"
+    ],
+    "choicesZh": [
+      "22",
+      "18",
+      "20",
+      "26"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q319",
+    "category": "math",
+    "difficulty": 1,
+    "en": "What is 10% of 350?",
+    "zh": "350 的 10% 是多少？",
+    "choicesEn": [
+      "27",
+      "36",
+      "35",
+      "39"
+    ],
+    "choicesZh": [
+      "27",
+      "36",
+      "35",
+      "39"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q320",
+    "category": "math",
+    "difficulty": 1,
+    "en": "What is 50% of 126?",
+    "zh": "126 的 50% 是多少？",
+    "choicesEn": [
+      "63",
+      "59",
+      "54",
+      "57"
+    ],
+    "choicesZh": [
+      "63",
+      "59",
+      "54",
+      "57"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q321",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 20% of 45?",
+    "zh": "45 的 20% 是多少？",
+    "choicesEn": [
+      "9",
+      "13",
+      "10",
+      "4"
+    ],
+    "choicesZh": [
+      "9",
+      "13",
+      "10",
+      "4"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q322",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 75% of 64?",
+    "zh": "64 的 75% 是多少？",
+    "choicesEn": [
+      "48",
+      "41",
+      "57",
+      "47"
+    ],
+    "choicesZh": [
+      "48",
+      "41",
+      "57",
+      "47"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q323",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 15% of 60?",
+    "zh": "60 的 15% 是多少？",
+    "choicesEn": [
+      "9",
+      "13",
+      "14",
+      "7"
+    ],
+    "choicesZh": [
+      "9",
+      "13",
+      "14",
+      "7"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q324",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 30% of 90?",
+    "zh": "90 的 30% 是多少？",
+    "choicesEn": [
+      "35",
+      "27",
+      "32",
+      "25"
+    ],
+    "choicesZh": [
+      "35",
+      "27",
+      "32",
+      "25"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q325",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 5% of 240?",
+    "zh": "240 的 5% 是多少？",
+    "choicesEn": [
+      "5",
+      "12",
+      "21",
+      "4"
+    ],
+    "choicesZh": [
+      "5",
+      "12",
+      "21",
+      "4"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q326",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 3 + 4 × 5?",
+    "zh": "3 + 4 × 5 等于多少？",
+    "choicesEn": [
+      "17",
+      "23",
+      "14",
+      "31"
+    ],
+    "choicesZh": [
+      "17",
+      "23",
+      "14",
+      "31"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q327",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 2 + 9 × 6?",
+    "zh": "2 + 9 × 6 等于多少？",
+    "choicesEn": [
+      "56",
+      "64",
+      "48",
+      "61"
+    ],
+    "choicesZh": [
+      "56",
+      "64",
+      "48",
+      "61"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q328",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 8 + 5 × 7?",
+    "zh": "8 + 5 × 7 等于多少？",
+    "choicesEn": [
+      "43",
+      "34",
+      "35",
+      "45"
+    ],
+    "choicesZh": [
+      "43",
+      "34",
+      "35",
+      "45"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q329",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 6 + 6 × 9?",
+    "zh": "6 + 6 × 9 等于多少？",
+    "choicesEn": [
+      "61",
+      "52",
+      "60",
+      "66"
+    ],
+    "choicesZh": [
+      "61",
+      "52",
+      "60",
+      "66"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q330",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 4 + 11 × 3?",
+    "zh": "4 + 11 × 3 等于多少？",
+    "choicesEn": [
+      "37",
+      "42",
+      "46",
+      "31"
+    ],
+    "choicesZh": [
+      "37",
+      "42",
+      "46",
+      "31"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q331",
+    "category": "math",
+    "difficulty": 2,
+    "en": "What is 9 + 3 × 8?",
+    "zh": "9 + 3 × 8 等于多少？",
+    "choicesEn": [
+      "33",
+      "38",
+      "39",
+      "37"
+    ],
+    "choicesZh": [
+      "33",
+      "38",
+      "39",
+      "37"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q332",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is 2 to the power of 8?",
+    "zh": "2 的 8 次方是多少？",
+    "choicesEn": [
+      "251",
+      "256",
+      "255",
+      "265"
+    ],
+    "choicesZh": [
+      "251",
+      "256",
+      "255",
+      "265"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q333",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is 3 to the power of 4?",
+    "zh": "3 的 4 次方是多少？",
+    "choicesEn": [
+      "88",
+      "80",
+      "89",
+      "81"
+    ],
+    "choicesZh": [
+      "88",
+      "80",
+      "89",
+      "81"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q334",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is 5 to the power of 3?",
+    "zh": "5 的 3 次方是多少？",
+    "choicesEn": [
+      "124",
+      "125",
+      "118",
+      "117"
+    ],
+    "choicesZh": [
+      "124",
+      "125",
+      "118",
+      "117"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q335",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is 2 to the power of 10?",
+    "zh": "2 的 10 次方是多少？",
+    "choicesEn": [
+      "1023",
+      "1029",
+      "1024",
+      "1025"
+    ],
+    "choicesZh": [
+      "1023",
+      "1029",
+      "1024",
+      "1025"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q336",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is 4 to the power of 4?",
+    "zh": "4 的 4 次方是多少？",
+    "choicesEn": [
+      "257",
+      "256",
+      "252",
+      "264"
+    ],
+    "choicesZh": [
+      "257",
+      "256",
+      "252",
+      "264"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q337",
+    "category": "math",
+    "difficulty": 3,
+    "en": "What is 6 to the power of 3?",
+    "zh": "6 的 3 次方是多少？",
+    "choicesEn": [
+      "220",
+      "216",
+      "210",
+      "213"
+    ],
+    "choicesZh": [
+      "220",
+      "216",
+      "210",
+      "213"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q338",
+    "category": "math",
+    "difficulty": 1,
+    "en": "How many sides does a pentagon have?",
+    "zh": "五边形有几条边？",
+    "choicesEn": [
+      "3",
+      "5",
+      "1",
+      "2"
+    ],
+    "choicesZh": [
+      "3",
+      "5",
+      "1",
+      "2"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q339",
+    "category": "math",
+    "difficulty": 1,
+    "en": "How many sides does a octagon have?",
+    "zh": "八边形有几条边？",
+    "choicesEn": [
+      "8",
+      "11",
+      "3",
+      "16"
+    ],
+    "choicesZh": [
+      "8",
+      "11",
+      "3",
+      "16"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q340",
+    "category": "math",
+    "difficulty": 2,
+    "en": "How many sides does a decagon have?",
+    "zh": "十边形有几条边？",
+    "choicesEn": [
+      "6",
+      "10",
+      "4",
+      "15"
+    ],
+    "choicesZh": [
+      "6",
+      "10",
+      "4",
+      "15"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q341",
+    "category": "math",
+    "difficulty": 1,
+    "en": "How many sides does a heptagon have?",
+    "zh": "七边形有几条边？",
+    "choicesEn": [
+      "11",
+      "4",
+      "7",
+      "12"
+    ],
+    "choicesZh": [
+      "11",
+      "4",
+      "7",
+      "12"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q342",
+    "category": "math",
+    "difficulty": 2,
+    "en": "How many sides does a dodecagon have?",
+    "zh": "十二边形有几条边？",
+    "choicesEn": [
+      "21",
+      "17",
+      "12",
+      "10"
+    ],
+    "choicesZh": [
+      "21",
+      "17",
+      "12",
+      "10"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q343",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the atomic number of helium?",
+    "zh": "氦的原子序数是多少？",
+    "choicesEn": [
+      "1",
+      "3",
+      "2",
+      "5"
+    ],
+    "choicesZh": [
+      "1",
+      "3",
+      "2",
+      "5"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q344",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the atomic number of lithium?",
+    "zh": "锂的原子序数是多少？",
+    "choicesEn": [
+      "2",
+      "4",
+      "6",
+      "3"
+    ],
+    "choicesZh": [
+      "2",
+      "4",
+      "6",
+      "3"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q345",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of nitrogen?",
+    "zh": "氮的原子序数是多少？",
+    "choicesEn": [
+      "6",
+      "8",
+      "4",
+      "7"
+    ],
+    "choicesZh": [
+      "6",
+      "8",
+      "4",
+      "7"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q346",
+    "category": "science",
+    "difficulty": 2,
+    "en": "What is the atomic number of oxygen?",
+    "zh": "氧的原子序数是多少？",
+    "choicesEn": [
+      "7",
+      "9",
+      "8",
+      "5"
+    ],
+    "choicesZh": [
+      "7",
+      "9",
+      "8",
+      "5"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q347",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of neon?",
+    "zh": "氖的原子序数是多少？",
+    "choicesEn": [
+      "10",
+      "9",
+      "11",
+      "7"
+    ],
+    "choicesZh": [
+      "10",
+      "9",
+      "11",
+      "7"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q348",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of calcium?",
+    "zh": "钙的原子序数是多少？",
+    "choicesEn": [
+      "19",
+      "21",
+      "17",
+      "20"
+    ],
+    "choicesZh": [
+      "19",
+      "21",
+      "17",
+      "20"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q349",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of iron?",
+    "zh": "铁的原子序数是多少？",
+    "choicesEn": [
+      "25",
+      "27",
+      "26",
+      "23"
+    ],
+    "choicesZh": [
+      "25",
+      "27",
+      "26",
+      "23"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q350",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of copper?",
+    "zh": "铜的原子序数是多少？",
+    "choicesEn": [
+      "29",
+      "28",
+      "30",
+      "26"
+    ],
+    "choicesZh": [
+      "29",
+      "28",
+      "30",
+      "26"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q351",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of silver?",
+    "zh": "银的原子序数是多少？",
+    "choicesEn": [
+      "46",
+      "48",
+      "44",
+      "47"
+    ],
+    "choicesZh": [
+      "46",
+      "48",
+      "44",
+      "47"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q352",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of gold?",
+    "zh": "金的原子序数是多少？",
+    "choicesEn": [
+      "78",
+      "80",
+      "76",
+      "79"
+    ],
+    "choicesZh": [
+      "78",
+      "80",
+      "76",
+      "79"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q353",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of uranium?",
+    "zh": "铀的原子序数是多少？",
+    "choicesEn": [
+      "91",
+      "92",
+      "93",
+      "89"
+    ],
+    "choicesZh": [
+      "91",
+      "92",
+      "93",
+      "89"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q354",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of titanium?",
+    "zh": "钛的原子序数是多少？",
+    "choicesEn": [
+      "22",
+      "21",
+      "23",
+      "19"
+    ],
+    "choicesZh": [
+      "22",
+      "21",
+      "23",
+      "19"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q355",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of silicon?",
+    "zh": "硅的原子序数是多少？",
+    "choicesEn": [
+      "13",
+      "14",
+      "15",
+      "11"
+    ],
+    "choicesZh": [
+      "13",
+      "14",
+      "15",
+      "11"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q356",
+    "category": "science",
+    "difficulty": 3,
+    "en": "What is the atomic number of zinc?",
+    "zh": "锌的原子序数是多少？",
+    "choicesEn": [
+      "29",
+      "31",
+      "30",
+      "27"
+    ],
+    "choicesZh": [
+      "29",
+      "31",
+      "30",
+      "27"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q357",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'Gone with the Wind' released?",
+    "zh": "电影《乱世佳人》是哪一年上映的？",
+    "choicesEn": [
+      "1935",
+      "1939",
+      "1943",
+      "1947"
+    ],
+    "choicesZh": [
+      "1935",
+      "1939",
+      "1943",
+      "1947"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q358",
+    "category": "arts",
+    "difficulty": 3,
+    "en": "In which year was the film 'Ben-Hur' released?",
+    "zh": "电影《宾虚》是哪一年上映的？",
+    "choicesEn": [
+      "1959",
+      "1955",
+      "1963",
+      "1967"
+    ],
+    "choicesZh": [
+      "1959",
+      "1955",
+      "1963",
+      "1967"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q359",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'The Sound of Music' released?",
+    "zh": "电影《音乐之声》是哪一年上映的？",
+    "choicesEn": [
+      "1961",
+      "1969",
+      "1973",
+      "1965"
+    ],
+    "choicesZh": [
+      "1961",
+      "1969",
+      "1973",
+      "1965"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q360",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'The Godfather' released?",
+    "zh": "电影《教父》是哪一年上映的？",
+    "choicesEn": [
+      "1972",
+      "1968",
+      "1976",
+      "1980"
+    ],
+    "choicesZh": [
+      "1972",
+      "1968",
+      "1976",
+      "1980"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q361",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'Rocky' released?",
+    "zh": "电影《洛奇》是哪一年上映的？",
+    "choicesEn": [
+      "1972",
+      "1980",
+      "1976",
+      "1984"
+    ],
+    "choicesZh": [
+      "1972",
+      "1980",
+      "1976",
+      "1984"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q362",
+    "category": "arts",
+    "difficulty": 3,
+    "en": "In which year was the film 'Gandhi' released?",
+    "zh": "电影《甘地传》是哪一年上映的？",
+    "choicesEn": [
+      "1982",
+      "1978",
+      "1986",
+      "1990"
+    ],
+    "choicesZh": [
+      "1982",
+      "1978",
+      "1986",
+      "1990"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q363",
+    "category": "arts",
+    "difficulty": 3,
+    "en": "In which year was the film 'Rain Man' released?",
+    "zh": "电影《雨人》是哪一年上映的？",
+    "choicesEn": [
+      "1988",
+      "1984",
+      "1992",
+      "1996"
+    ],
+    "choicesZh": [
+      "1988",
+      "1984",
+      "1992",
+      "1996"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q364",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'Schindler's List' released?",
+    "zh": "电影《辛德勒的名单》是哪一年上映的？",
+    "choicesEn": [
+      "1993",
+      "1989",
+      "1997",
+      "2001"
+    ],
+    "choicesZh": [
+      "1993",
+      "1989",
+      "1997",
+      "2001"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q365",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'Forrest Gump' released?",
+    "zh": "电影《阿甘正传》是哪一年上映的？",
+    "choicesEn": [
+      "1994",
+      "1990",
+      "1998",
+      "2002"
+    ],
+    "choicesZh": [
+      "1994",
+      "1990",
+      "1998",
+      "2002"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q366",
+    "category": "arts",
+    "difficulty": 1,
+    "en": "In which year was the film 'Titanic' released?",
+    "zh": "电影《泰坦尼克号》是哪一年上映的？",
+    "choicesEn": [
+      "2001",
+      "1993",
+      "1997",
+      "1989"
+    ],
+    "choicesZh": [
+      "2001",
+      "1993",
+      "1997",
+      "1989"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q367",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'Gladiator' released?",
+    "zh": "电影《角斗士》是哪一年上映的？",
+    "choicesEn": [
+      "2000",
+      "2004",
+      "1996",
+      "1992"
+    ],
+    "choicesZh": [
+      "2000",
+      "2004",
+      "1996",
+      "1992"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q368",
+    "category": "arts",
+    "difficulty": 2,
+    "en": "In which year was the film 'The Lord of the Rings: The Return of the King' released?",
+    "zh": "电影《指环王：王者无敌》是哪一年上映的？",
+    "choicesEn": [
+      "2007",
+      "2003",
+      "1999",
+      "1995"
+    ],
+    "choicesZh": [
+      "2007",
+      "2003",
+      "1999",
+      "1995"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q369",
+    "category": "tech",
+    "difficulty": 3,
+    "en": "In which year did the first Space Shuttle fly?",
+    "zh": "航天飞机首次飞行是哪一年？",
+    "choicesEn": [
+      "1981",
+      "1977",
+      "1985",
+      "1989"
+    ],
+    "choicesZh": [
+      "1981",
+      "1977",
+      "1985",
+      "1989"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q370",
+    "category": "tech",
+    "difficulty": 3,
+    "en": "In which year did Valentina Tereshkova become the first woman in space?",
+    "zh": "瓦莲京娜·捷列什科娃成为首位女宇航员是哪一年？",
+    "choicesEn": [
+      "1959",
+      "1963",
+      "1967",
+      "1971"
+    ],
+    "choicesZh": [
+      "1959",
+      "1963",
+      "1967",
+      "1971"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q371",
+    "category": "tech",
+    "difficulty": 3,
+    "en": "In which year did Alexei Leonov make the first spacewalk?",
+    "zh": "阿列克谢·列昂诺夫完成首次太空行走是哪一年？",
+    "choicesEn": [
+      "1961",
+      "1969",
+      "1965",
+      "1973"
+    ],
+    "choicesZh": [
+      "1961",
+      "1969",
+      "1965",
+      "1973"
+    ],
+    "answer": 2
+  },
+  {
+    "id": "q372",
+    "category": "tech",
+    "difficulty": 3,
+    "en": "In which year did New Horizons fly past Pluto?",
+    "zh": "新视野号飞掠冥王星是哪一年？",
+    "choicesEn": [
+      "2018",
+      "2012",
+      "2009",
+      "2015"
+    ],
+    "choicesZh": [
+      "2018",
+      "2012",
+      "2009",
+      "2015"
+    ],
+    "answer": 3
+  },
+  {
+    "id": "q373",
+    "category": "tech",
+    "difficulty": 3,
+    "en": "In which year did the Philae probe land on a comet?",
+    "zh": "菲莱着陆器降落在彗星上是哪一年？",
+    "choicesEn": [
+      "2014",
+      "2017",
+      "2011",
+      "2008"
+    ],
+    "choicesZh": [
+      "2014",
+      "2017",
+      "2011",
+      "2008"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "q374",
+    "category": "tech",
+    "difficulty": 2,
+    "en": "In which year did the Ingenuity helicopter first fly on Mars?",
+    "zh": "机智号直升机首次在火星飞行是哪一年？",
+    "choicesEn": [
+      "2024",
+      "2021",
+      "2018",
+      "2015"
+    ],
+    "choicesZh": [
+      "2024",
+      "2021",
+      "2018",
+      "2015"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "q375",
+    "category": "geography",
+    "difficulty": 2,
+    "en": "How tall is the Burj Khalifa, to the nearest metre?",
+    "zh": "哈利法塔高约多少米？",
+    "choicesEn": [
+      "828 m",
+      "628 m",
+      "728 m",
+      "928 m"
+    ],
+    "choicesZh": [
+      "828米",
+      "628米",
+      "728米",
+      "928米"
+    ],
+    "answer": 0
   }
 ]
