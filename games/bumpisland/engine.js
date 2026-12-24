@@ -145,13 +145,16 @@ function headingToward(dx, dy) {
   for (let k = 0; k < 16; k++) { const d = dx * Sim.HEADINGS[k][0] + dy * Sim.HEADINGS[k][1]; if (d > bd + 1e-9) { bd = d; best = k; } }
   return best;
 }
-function nearestRival(blobs, i) {
-  let best = -1, bd = Infinity;
-  blobs.forEach((b, j) => { if (b.seat === blobs[i].seat || !b.alive) return; const d = (b.x - blobs[i].x) * (b.x - blobs[i].x) + (b.y - blobs[i].y) * (b.y - blobs[i].y); if (d < bd) { bd = d; best = j; } });
-  return best;
+/* The nearest rival; rivals within 1 unit of it count as just as near and one is picked at random (at the start several are, and always taking
+   the first in the list ganged every computer up on the first two players). */
+function nearestRival(blobs, i, rnd) {
+  const d = blobs.map(b => b.seat === blobs[i].seat || !b.alive ? Infinity : Math.sqrt((b.x - blobs[i].x) * (b.x - blobs[i].x) + (b.y - blobs[i].y) * (b.y - blobs[i].y)));
+  const least = d.reduce((a, x) => Math.min(a, x), Infinity); if (least === Infinity) return -1;
+  const near = d.map((_, j) => j).filter(j => d[j] <= least + 1);
+  return near[Math.min(near.length - 1, Math.floor(rnd() * near.length))];
 }
-function aimPlan(blobs, i, strength) {
-  const j = nearestRival(blobs, i);
+function aimPlan(blobs, i, strength, target) {
+  const j = target[i];
   return j < 0 ? { dir: Sim.towardCentre(blobs[i]), strength: 1 } : { dir: headingToward(blobs[j].x - blobs[i].x, blobs[j].y - blobs[i].y), strength };
 }
 function botDecide(v, level, mem, rng) {
@@ -166,18 +169,19 @@ function botDecide(v, level, mem, rng) {
     own.forEach(i => { plans[i] = rnd() < 0.35 ? { dir: Sim.towardCentre(blobs[i]), strength: 1 } : { dir: Math.floor(rnd() * 16), strength: 1 + Math.floor(rnd() * 2) }; });
     return pl(plans);
   }
+  const target = blobs.map((_, i) => nearestRival(blobs, i, rnd));   // one choice per character for this decision
   if (level === "medium") {
     own.forEach(i => {
-      const home = { dir: Sim.towardCentre(blobs[i]), strength: 1 }, tries = [aimPlan(blobs, i, rnd() < 0.5 ? 3 : 2), aimPlan(blobs, i, 1), home];
+      const home = { dir: Sim.towardCentre(blobs[i]), strength: 1 }, tries = [aimPlan(blobs, i, rnd() < 0.5 ? 3 : 2, target), aimPlan(blobs, i, 1, target), home];
       const fine = tries.map(p => {
-        const still = run(blobs.map((_, k) => k === i ? p : null)), back = run(blobs.map((b, k) => k === i ? p : b.alive && b.seat !== v.me ? aimPlan(blobs, k, 2) : null));
+        const still = run(blobs.map((_, k) => k === i ? p : null)), back = run(blobs.map((b, k) => k === i ? p : b.alive && b.seat !== v.me ? aimPlan(blobs, k, 2, target) : null));
         return { p, ok: safe(still[i]) && safe(back[i]), kills: still.some((b, k) => blobs[k].alive && blobs[k].seat !== v.me && !safe(b)) };
       }).filter(t => t.ok);
       const best = fine.find(t => t.kills) || fine[0]; plans[i] = best ? best.p : home;
     });
     return pl(plans);
   }
-  const guesses = [2, 3].map(st => blobs.map((b, i) => b.alive && b.seat !== v.me ? aimPlan(blobs, i, st) : null));
+  const guesses = [2, 3].map(st => blobs.map((b, i) => b.alive && b.seat !== v.me ? aimPlan(blobs, i, st, target) : null));
   own.forEach(i => {
     const tried = [];
     for (let dir = 0; dir < 16; dir++) for (let strength = 1; strength <= 3; strength++) {

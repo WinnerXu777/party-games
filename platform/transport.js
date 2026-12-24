@@ -53,7 +53,11 @@
   /* ---- room client ---- */
   async function roomCall(server, path, body) {
     let r;
-    try { r = await fetch(server + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }); }
+    const send = () => fetch(server + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    try {
+      r = await send();
+      if (r.status === 429) { await new Promise(done => setTimeout(done, 1100)); r = await send(); }   // refused for being too fast: try once more instead of losing the move
+    }
     catch (e) { throw new Error("Could not reach the game server. Check your connection and try again."); }
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok) throw new Error(j.error || "The server said no (" + r.status + ").");
