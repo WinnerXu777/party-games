@@ -189,7 +189,7 @@ function drawBlob(b) {
   else [-1, 1].forEach(s => { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(s * r * .3, -r * .18, r * .2, r * .24, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#12385B"; ctx.beginPath(); ctx.arc(s * r * .3 + lx, -r * .16 + ly, r * .11, 0, 7); ctx.fill(); });
   ctx.fillStyle = "rgba(255,110,120,.35)"; ctx.beginPath(); ctx.ellipse(-r * .58, r * .05, r * .14, r * .08, 0, 0, 7); ctx.ellipse(r * .58, r * .05, r * .14, r * .08, 0, 0, 7); ctx.fill();
   ctx.restore();
-  if (b.alpha == null || b.alpha > .5) {               // name pill
+  if ((b.alpha == null || b.alpha > .5) && !(scene.each > 1 && r < 15)) {      // name pill (a crowded team game on a short phone goes by colour: the row on top is the key)
     const nm = (scene.names[b.seat] || "").slice(0, 8); ctx.font = "700 12px Rubik,system-ui,sans-serif"; const w = ctx.measureText(nm).width + 12, ty = Math.max(12, y - r * (scene.each > 1 ? 1.62 : 1.45) - 12);
     ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, ty - 9, w, 18, 9) : ctx.rect(x - w / 2, ty - 9, w, 18); ctx.fill();
     ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = "#12385B"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(nm, x, ty + .5);

@@ -9,12 +9,13 @@ Little penguins slide around on a round ice floe that melts a ring at a time. Ev
 
 ## Rules (what the engine and the simulation implement)
 
-- A round floe (radius 100 units, 12 smaller after every round). Each blob starts evenly spaced on a ring (radius 60) and is the same size and weight as every other.
-- **Plan:** every player still on the ice secretly picks one of 16 directions and a push strength of 1, 2 or 3 (the strength is how far you slide: about 25, 50 or 75 units on open ice). Plans stay hidden until the last player has locked in.
-- **Bump:** all pushes happen at the same instant and the floe is simulated for 3 seconds in fixed steps (slippery friction, blobs knock into each other, equal weight). Anyone whose centre leaves the floe is out and stays out.
-- **Melt:** after the bump the floe loses a ring; anyone now beyond the edge is out as well. After round 8 the game ends.
-- **Result:** the last blob standing wins. If everyone left falls in the same round, they tie. Otherwise places follow how late you fell; equal rounds share the place (and the Series points).
-- Players who are out watch the rest. A player who is away is moved one step toward the middle after a while so nobody is stuck.
+- **Cast:** each player has 1, 2 or 3 characters, with at most 8 on the ice (3 each with 2 players, 2 each with 3 or 4, else 1; a higher wish is lowered). All characters have the same size and weight. They start evenly spaced on a ring of radius 45, players taking turns around it.
+- **Islands:** round floe (radius 100 units, 12 smaller after every round); long floe (a tall oval, 0.8 as wide and 1.3 as tall, starting spots drawn at random because the ends are safer); pinball ice (a circle with ice posts that throw a blob back harder than it came; a post sinks when the melt reaches it). Surprise picks one at random.
+- **Plan:** every player still on the ice secretly picks one of 16 directions and a push strength of 1, 2 or 3 (about 31, 62 or 93 units on open ice) for at least one of their characters. The others stand still and block. Plans stay hidden until the last player has locked in.
+- **Bump:** all pushes happen at the same instant and the floe is simulated for 3 seconds in fixed steps (slippery friction, equal weight). A hit gives back more than it took (1.3) and even a soft touch shoves (at least 0.6 units a step each). Anyone whose centre leaves the floe is out and stays out.
+- **Melt:** after the bump the floe loses a ring; anyone now beyond the edge is out as well, the outermost first. After round 8 the game ends.
+- **Result:** the last player with anyone on the ice wins. If the last ones fall in the same round, whoever fell last wins; only a fall at exactly the same moment is a tie. Places follow the moment each player lost their last character.
+- Players who are out watch the rest. A player who is away has their outermost character moved one step toward the middle after a while so nobody is stuck.
 
 ## Theme: Floe party
 
@@ -33,9 +34,10 @@ This theme belongs to this game alone. Do not reuse it in another game, and do n
 
 ## Screens
 
-- Setup (pass-the-phone): 2 to 8 players with names, How to play
-- "Pass the phone to <name>" gate, then that player's plan screen (own blob highlighted, a ring of 16 directions to tap or drag, three strength buttons, a faint preview of the push, Lock in) and a gate to the next
-- The bump: everyone's pushes revealed as arrows, then the animation from `last.frames`, sparks on collisions, splashes on falls, the floe then melts a ring
+- Setup (pass-the-phone): 2 to 8 players with names, characters each, island, How to play. In a room the lobby offers the same two options
+- "Pass the phone to <name>" gate, then that player's plan screen (own blob highlighted, a ring of 16 directions to tap or drag, three strength buttons, a faint preview of the push, Lock in; with a team: tap or drag one of your characters, or use the character buttons, and Stay) and a gate to the next
+- A row on top shows who is left: one chip a player, one dot a character
+- The bump: everyone's pushes revealed as arrows, then the animation from `last.frames`, freeze, shake, stars and sound as strong as the hit, scraped trails, splashes on falls, slow motion and a zoom on the last knock-out, the floe then melts a ring
 - Round recap and a "Next round" button (room: waits until everyone still playing has tapped it)
 - Final standings with the winner
 - Room only: the plan screen shows who has locked in; players who are out see a spectator view
@@ -47,27 +49,28 @@ Controls: tap or drag on the direction ring, three 64 px strength buttons, Lock 
 Config passed to `newGame`:
 
 ```
-{ players: 2..8, names }
+{ players: 2..8, names, options: { each: 1 | 2 | 3, map: 'round' | 'long' | 'pinball' (anything else: a surprise) } }
 ```
 
-Phases: plan -> bump -> plan ... -> over. There is no `turn` key on purpose: everyone plans at once.
+Phases: plan -> bump -> plan ... -> over. There is no `turn` key on purpose: everyone plans at once. Blob `i` belongs to seat `i % players`, so with one character each blob and seat are the same number.
 
 `view(state, p)` (p = seat, or null for the public view):
 
 ```
-{ phase, round, rounds: 8, radius, me, names,
-  blobs: [{ seat, x, y, alive, outRound }],      // the floe is centred on (0, 0), y down
-  planned: [bool],                               // plan phase: who has locked in; bump phase: who has tapped Next
-  mine: { dir, strength } | null,                // your own plan, plan phase only
-  last?: { round, radius, nextRadius, start, end, plans: [{dir, strength}|null], outs: [{seat, step, shrunk}], frames },   // the last bump, public
+{ phase, round, rounds: 8, radius, map, each, posts: [[x, y, r]], me, names,
+  blobs: [{ blob, seat, num: 1..3, x, y, alive, outRound }],      // the floe is centred on (0, 0), y down
+  planned: [bool],                               // per seat. plan phase: who has locked in; bump phase: who has tapped Next
+  mine: [{ blob, dir, strength }] | null,        // your own plan, plan phase only
+  last?: { round, radius, nextRadius, start, end, plans: [{dir, strength}|null] per blob, outs: [{blob, seat, step, shrunk}], frames,
+           hits: [{ step, a, b, v, spin, pa, pb, post? }] },      // the last bump, public. b is null for a hit on a post
   winner?, ranking? }                            // only in `over`
 ```
 
-`last.frames` has one entry every 3 steps (61 entries), each `[[x, y] per seat]`, for animating; `plans` are revealed there for the first time.
+`last.frames` has one entry every 3 steps (61 entries), each `[[x, y] per blob]`, for animating; `plans` are revealed there for the first time. `hits` gives each contact its step, its closing speed `v`, its sideways speed `spin` and where both blobs were.
 
 Actions accepted by `act(state, p, action)`:
 
-- `{ type: 'plan', dir: 0..15, strength: 1..3 }`: 0 is straight up, then clockwise in 22.5 degree steps
+- `{ type: 'plan', moves: [{ blob, dir: 0..15, strength: 1..3 }] }`: 0 is straight up, then clockwise in 22.5 degree steps. A player with one character left may send `{ type: 'plan', dir, strength }`
 - `{ type: 'next' }`: leave the bump screen (the next round starts when everyone still playing has sent it)
 
 Events: `locked {seat}` (never says what), `bump {round, plans, outs}`, `round {round, radius}`, `over {winner}`.

@@ -73,7 +73,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 .berg svg.ice{display:block;margin-top:-14px;animation:bob 3s ease-in-out infinite}
 .berg .nm{font:800 22px Sniglet,sans-serif;color:var(--coral)}
 .list li{animation:enter .3s ease backwards}
-#btnAgain{font-size:22px}
+#btnAgain{font-size:20px}#resActions .btn{padding:0 8px;min-width:0}
 .kit-sheet{position:fixed;inset:0;z-index:60;background:rgba(18,56,91,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .kit-card{width:100%;max-width:420px;background:#F2FBFE;border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:4px}
 .kit-card h2{color:var(--coral);font-size:24px}
@@ -303,7 +303,7 @@ function playBump(v, done) {
     scene.blobs = blobs;
   }
   function startMelt(now) {
-    go("melt", now); const smaller = last.nextRadius < last.radius;
+    go("melt", now); scene.focus = null; const smaller = last.nextRadius < last.radius;
     if (smaller) {
       const keep = Sim.postsFor(v.map, who.length, last.nextRadius).map(String); scene.sunk = scene.posts.filter(p => !keep.includes(String(p))); scene.posts = scene.posts.filter(p => keep.includes(String(p)));
       scene.meltFx = { t: now, ms: MELT, from: last.radius, to: last.nextRadius }; scene.radius = last.nextRadius; sfx.crack();
