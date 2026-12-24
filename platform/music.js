@@ -2,6 +2,7 @@
 
      <script src="../../platform/music.js"></script>
      PGMusic.use("bumpisland");          // which game this page is. The tune starts by itself after the first tap (phones do not allow sound before one).
+     PGMusic.use("bumpisland", { effects: ["cheer", "win"] })    // the same, and gets the bigger effects this page will play ready early
      PGMusic.adopt(KIT.P);               // after KIT.load(): the game's own sound and vibration switches now read and write the shared setting
      PGMusic.addRow($(".kit-card"));     // puts a Music row in the game's own settings sheet, in the game's own style
      PGMusic.room(game);                 // in a room (inside RoomShell.boot's callback): music plays on the host's phone only
@@ -13,6 +14,7 @@
      PGMusic.stop() / play("lounge")     // stop the tune, or play a tune by its own name
 
      PGMusic.sfx.boing(0.8)              // effects: see the list under EFFECTS. They obey the Effects switch and need no set-up
+     PGMusic.beat()                      // the beat being heard now, for things that bob along with the tune; null when nothing plays
      PGMusic.buzz(20)                    // vibration, obeying the Vibration switch
      PGMusic.get() -> { music, effects, vibration }     PGMusic.set({ music: false })     PGMusic.onChange(fn)
 
@@ -398,7 +400,7 @@
       kill() { try { out.disconnect(); wetIn.disconnect(); } catch (e) {} }
     };
   }
-  const steady = (t0, bpm) => ({ at: b => t0 + b * 60 / bpm });
+  const steady = (t0, bpm) => ({ at: b => t0 + b * 60 / bpm, beat: t => (t - t0) * bpm / 60 });
   /* The race's own beats: list[k] is the moment of beat k in milliseconds after `origin`, on the page's clock (now()). The audio clock and the page's clock
      drift and jitter against each other, so the difference between them is followed slowly, and jumps only when the phone really was away. */
   function onBeats(ctx, list, origin, nowMs) {
@@ -413,7 +415,8 @@
     for (let v = 0; v < o.voices; v++) {
       const f0 = o.lo * Math.pow(o.hi / o.lo, r()), st = r() * o.spread * SR | 0, len = Math.min(n - st, (o.dur - o.spread) * (.7 + .3 * r()) * SR | 0), amp = [], k = 1 + (r() - .5) * .16; let ph = r();
       for (let h = 1; h <= 11; h++) { const f = f0 * h, F = (c, w) => Math.exp(-Math.pow((f - c * k) / w, 2)); amp.push((F(o.f1, 160) + .55 * F(o.f2, 220) + .08) / Math.sqrt(h)); }
-      for (let i = 0; i < len; i++) { const x = i / len, bend = o.bend(x); ph += f0 * bend * (1 + .012 * sin(x * 7 + v * .37)) / SR; let s = 0; for (let h = 0; h < 11; h++) s += amp[h] * sin(ph * (h + 1)); d[st + i] += s * Math.min(1, x * 9) * Math.pow(1 - x, .8); }
+      const w = new Float32Array(WN + 1); amp.forEach((a, h) => { for (let i = 0; i < WN; i++) w[i] += a * sin(i * (h + 1) / WN); }); w[WN] = w[0];   // one turn of this voice's wave, worked out once
+      let step = 0, env = 0; for (let i = 0; i < len; i++) { if (!(i & 15)) { const x = i / len; step = f0 * o.bend(x) * (1 + .012 * sin(x * 7 + v * .37)) / SR; env = Math.min(1, x * 9) * Math.pow(1 - x, .8); } ph += step; if (ph >= 1) ph -= 1; const j = ph * WN | 0; d[st + i] += (w[j] + (w[j + 1] - w[j]) * (ph * WN - j)) * env; }
     }
     const b = new Float32Array(n); for (let i = 0; i < n; i++) b[i] = r() * 2 - 1; lowpass(b, o.f2 * 1.6); highpass(b, 350); peak(d, 1); peak(b, o.air); for (let i = 0; i < n; i++) d[i] += b[i] * Math.min(1, i / n * 8) * Math.pow(1 - i / n, 1.4);
     return tail(peak(d), .1);
@@ -509,6 +512,10 @@
     return E;
   }
 
+  /* The recordings an effect needs, for the ones slow enough to make a phone stumble if they were first drawn in the middle of a game: use("skidway", { effects: ["win"] }) draws them early. */
+  const NEEDS = { ooh: [["ooh"]], cheer: [["cheer"], ["applause"]], applause: [["applause"]], win: [["trumpet", 70], ["trumpet", 74], ["trumpet", 77], ["horns", 58], ["horns", 62], ["horns", 65], ["cymbal"], ["bassdrum"]], gong: [["bell", 45], ["bell", 52]], good: [["vibes", 76], ["vibes", 83]], bad: [["reed", 58], ["reed", 54]], drumroll: [["march"], ["snare"], ["cymbal"], ["kick"]],
+    coin: [84, 86, 88, 91, 93, 96, 98, 100, 103, 105, 108, 112].map(m => ["celesta", m]), putt: [["marimba", 74]], thud: [["celesta", 91], ["wood"]], heartbeat: [["heart"]], boing: [["softkick"]], blast: [], drum: [["bassdrum"], ["march"]] };
+
   /* ================================================================ the switchboard ================================================================ */
   const ZH = { "Music": "音乐", "Effects": "音效", "Vibration": "振动", "Music plays on the host's phone.": "音乐在房主的手机上播放。" };
   function make(dep) {
@@ -535,7 +542,13 @@
       if (O.ctx.state !== "running" && !hidden) { woke = Date.now(); const p = O.ctx.resume(); if (p && p.then) p.then(sync, () => {}); }
       sync();
     }
+    let early = [], warming = false;
+    function warm() {                                                       // a few milliseconds of drawing at a time, once the tune itself is under way
+      if (warming || !early.length || !O) return; warming = true; const out = O;
+      (function work() { if (O !== out || !early.length) { warming = false; return; } if (!begin.busy) { const x = early.shift(); out.buffer(x[0], x.length > 1 ? x[1] : null); } setTimeout(work, 40); })();
+    }
     function sync() {
+      warm();
       if (O) O.fx.gain.setTargetAtTime(S.effects ? 1 : 0, O.ctx.currentTime, .02);
       if (!mayPlay()) { making++; if (cur) end(.12); return; }
       if (!running()) return;
@@ -577,7 +590,7 @@
     const api = {
       GAMES, TRACKS, make,
       get: () => ({ music: S.music, effects: S.effects, vibration: S.vibration }), set, onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-      use(gameId) { api.play(Object.prototype.hasOwnProperty.call(GAMES, gameId) ? GAMES[gameId] : null); },
+      use(gameId, o) { ((o && o.effects) || []).forEach(k => { early.push(...(NEEDS[k] || [])); }); api.play(Object.prototype.hasOwnProperty.call(GAMES, gameId) ? GAMES[gameId] : null); },
       play(name) { want = TRACKS[name] ? name : null; ended = false; follow = null; tenseOn = false; sync(); },
       stop() { want = null; follow = null; sync(); },
       tense(v) { tenseOn = v !== false && !!v; if (cur) cur.tense(tenseOn); },
@@ -588,6 +601,8 @@
         if (g && g.room && g.room.snapshot) { const r = g.room, look = () => { const s = r.snapshot, v = s && s.host === s.you ? "host" : "guest"; if (v !== room) { room = v; changed(); } }; look(); if (r.subscribe) r.subscribe(look); return; }
         const v = g === null ? "none" : g ? "host" : "guest"; if (v !== room) { room = v; changed(); }
       },
+      /* the beat being heard now, counted from the start of the tune (12.5 is half way from beat 12 to 13), or null: for things that move with the music */
+      beat() { if (!cur || !running() || !cur.clock.beat) return null; const b = cur.clock.beat(O.ctx.currentTime - Math.min(.25, O.ctx.outputLatency || 0)); return b < 0 ? null : b; },
       buzz(p) { try { if (S.vibration && win.navigator && win.navigator.vibrate) win.navigator.vibrate(p); } catch (e) {} },
       /* a game's own switches object ({ sound, vibrate }) becomes a view of the shared setting. A game the player had muted before this file existed mutes the shared setting, once. */
       adopt(P) {
@@ -603,7 +618,7 @@
       },
       sfx: null,
       state: () => ({ playing: !!cur && running(), track: want, room, level: level(), tense: tenseOn, following: !!follow, context: O ? O.ctx.state : "none", at: cur ? cur.at : 0 }),
-      _compile: compile, _sample: sample, _needed: needed, _voices: VOICES, _drums: DRUMS, _output: output, _player: player, _steady: steady, _onBeats: onBeats, _effects: effects,
+      _compile: compile, _sample: sample, _needed: needed, _voices: VOICES, _drums: DRUMS, _output: output, _player: player, _steady: steady, _onBeats: onBeats, _effects: effects, _needs: NEEDS,
       /* a tune, or one effect, worked out into a buffer: for the tests */
       render(name, o) { o = o || {}; const sec = o.seconds || 20, ctx = new (win.OfflineAudioContext || win.webkitOfflineAudioContext)(2, sec * 44100, 44100), out = output(ctx); if (o.fx) { o.fx(effects(() => out)); } else { out.music.gain.value = MUSIC_LEVEL; const tr = TRACKS[name], p = player(out, tr, steady(.05, tr.bpm)); p.fade(1, .001); if (o.tense) p.tense(true); p.pump(.6); for (let t = .5; t < sec; t += .5) ctx.suspend(t).then(() => { p.pump(t + .6); ctx.resume(); }); } return ctx.startRendering(); }
     };

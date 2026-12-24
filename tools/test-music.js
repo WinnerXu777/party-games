@@ -62,4 +62,7 @@ test("the notes in the file match what the page can ask for", () => {
   const src = fs.readFileSync(path.join(__dirname, "../platform/music.js"), "utf8"), doc = src.slice(src.indexOf("One-shots:"), src.indexOf("0 is silence"));
   Object.keys(M.sfx).forEach(k => assert(new RegExp("\\b" + k + "\\(").test(doc), "not in the list at EFFECTS: " + k));
 });
+test("the effects that can be made ready early exist, and so do their instruments", () => {
+  Object.entries(M._needs).forEach(([k, l]) => { assert(M.sfx[k], k); l.forEach(x => assert(x.length > 1 ? M._voices[x[0]] : M._drums[x[0]], k + " " + x)); });
+});
 console.log((n - bad) + "/" + n + " music tests passed"); process.exit(bad ? 1 : 0);

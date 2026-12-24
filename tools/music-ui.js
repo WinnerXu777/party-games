@@ -13,9 +13,7 @@ const TAP = () => { const c = AudioNode.prototype.connect; AudioNode.prototype.c
   const jobs = {
     async 'starts on the first tap, ducks, goes quiet and stops when hidden'() {
       const p = await open('/AGENTS.md'); await p.evaluate(() => PGMusic.use('bumpisland')); await p.waitForTimeout(300); assert.strictEqual((await st(p)).context, 'none', 'nothing before a tap');
-      await p.evaluate(() => { window.__gap = 0; let l = performance.now(); setInterval(() => { const n = performance.now(); __gap = Math.max(__gap, n - l); l = n; }, 5); });
-      await p.mouse.click(200, 400); await wait(p, () => PGMusic.state().playing); assert(await p.evaluate(() => __loud(1500)) > .01, 'it can be heard');
-      assert(await p.evaluate(() => __gap) < 120, 'making the instruments must not freeze the page: longest gap ' + await p.evaluate(() => __gap));
+      await p.mouse.click(200, 400); await wait(p, () => PGMusic.state().playing); assert(await p.evaluate(() => __loud(1500)) > .01, 'it can be heard'); const [b0, b1] = await p.evaluate(async () => { const a = PGMusic.beat(); await new Promise(r => setTimeout(r, 1000)); return [a, PGMusic.beat()]; }); assert(Math.abs(b1 - b0 - 2) < .4, 'beat() runs at 120 a minute: ' + (b1 - b0));
       await p.evaluate(() => PGMusic.duck(400)); assert(Math.abs((await st(p)).level - .28 * .3) < 1e-6); await p.waitForTimeout(500); assert(Math.abs((await st(p)).level - .28) < 1e-6, 'and comes back by itself');
       await p.evaluate(() => PGMusic.quiet(true)); await p.waitForTimeout(1800); assert(await p.evaluate(() => __loud(500)) < .002, 'silent while someone reads a secret'); const at = (await st(p)).at;
       await p.evaluate(() => PGMusic.quiet(false)); await p.waitForTimeout(700); assert(await p.evaluate(() => __loud(700)) > .01); assert((await st(p)).at > at, 'it carried on, it did not start again');
@@ -49,6 +47,11 @@ const TAP = () => { const c = AudioNode.prototype.connect; AudioNode.prototype.c
   [0, 1, 2].forEach(g => { jobs['tunes, part ' + (g + 1) + ': heard, not clipped, and the tense layer adds something'] = async () => {
     const p = await open('/AGENTS.md'); for (const n of names.filter((_, i) => i % 3 === g)) { const r = await p.evaluate(async n => { const f = async tense => { const b = await PGMusic.render(n, { seconds: 10, tense }), d = b.getChannelData(0); let m = 0, s = 0; for (const x of d) { m = Math.max(m, Math.abs(x)); s += x * x; } return { m, r: Math.sqrt(s / d.length) }; }; return [await f(false), await f(true)]; }, n);
       assert(r[0].r > .012 && r[0].r < .1 && r[1].m < .98 && r[1].r > r[0].r && r[1].r < r[0].r * 2.2, n + ' ' + JSON.stringify(r)); } }; });
+  { // alone, so that nothing else slows it: making the instruments and the early effects must not freeze the page
+    const p = await open('/AGENTS.md'); await p.evaluate(() => { PGMusic.use('bumpisland', { effects: ['cheer', 'ooh', 'win', 'coin'] }); window.__gap = 0; let l = performance.now(); setInterval(() => { const n = performance.now(); __gap = Math.max(__gap, n - l); l = n; }, 5); });
+    await p.mouse.click(200, 400); await wait(p, () => PGMusic.state().playing); await p.waitForTimeout(2500); const g = await p.evaluate(() => __gap), t = await p.evaluate(() => { const t = performance.now(); PGMusic.sfx.win(); PGMusic.sfx.cheer(1); return performance.now() - t; });
+    if (g > 120 || t > 25) errs.push('too slow: longest pause ' + Math.round(g) + ' ms, a fanfare took ' + Math.round(t) + ' ms to start'); else console.log('ok   never freezes the page: longest pause', Math.round(g), 'ms, fanfare and cheer start in', Math.round(t), 'ms'); await p.close();
+  }
   const res = await Promise.all(Object.entries(jobs).map(async ([k, f]) => { try { await f(); console.log('ok  ', k); return 0; } catch (e) { console.log('FAIL', k, '\n     ', e.message); return 1; } }));
   await br.close(); if (errs.length) console.log('page errors:', errs); const bad = res.reduce((a, b) => a + b, 0) + errs.length; console.log(bad ? 'music ui: ' + bad + ' failed' : 'music ui ok'); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
