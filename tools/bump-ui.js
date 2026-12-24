@@ -5,7 +5,7 @@
    Checks: no sideways scroll, every button at least 44 px, plans are secret in the room (the other phone never receives them before the bump),
    and the game reaches the results on every phone. Pages run animations at ?speed=8. Screenshots go to the OS temp folder.
    The server allows 120 requests a minute per address, so leave a pause between runs. */
-const { chromium } = require('playwright'), assert = require('assert');
+const { chromium } = require('playwright'), assert = require('assert'), { people, seats } = require('./lib/players.js');
 const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir(), sleep = ms => new Promise(r => setTimeout(r, ms));
 const post = async (path, body) => { const r = await fetch(B + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(path + ' ' + r.status + ' ' + JSON.stringify(j)); return j; };
 (async () => {
@@ -20,9 +20,9 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
 
   /* ---- pass the phone: Ann, Bo and Cy ---- */
   {
-    const p = await mk('pass');
+    const p = await mk('pass', ctx => people(ctx, ['Ann', 'Bo', 'Cy']));
     await p.goto(B + '/games/bumpisland/?speed=8'); await noSide(p, 'setup'); await bigTargets(p, 'setup');
-    await p.click('#segN button[data-n="3"]'); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
+    await seats(p, 3); await p.click('#btnStart'); await p.waitForSelector('#gate:not([hidden])'); await noSide(p, 'gate'); assert(/Ann/.test(await p.innerText('#gateWho')));
     await p.screenshot({ path: SP + '/bump_gate.png' });
     let rounds = 0, shot = false;
     for (let guard = 0; guard < 80; guard++) {
@@ -48,7 +48,7 @@ const post = async (path, body) => { const r = await fetch(B + path, { method: '
   /* ---- teams at 360 px, on every island ---- */
   const teamGame = async (name, n, each, map, reduce) => {
     const p = await mk(name); await p.setViewportSize({ width: 360, height: 640 }); if (reduce) await p.emulateMedia({ reducedMotion: 'reduce' });
-    await p.goto(B + '/games/bumpisland/?speed=8'); await p.click('#segN button[data-n="' + n + '"]'); await p.click('#segE button[data-e="' + each + '"]'); await p.click('#segMap button[data-m="' + map + '"]');
+    await p.goto(B + '/games/bumpisland/?speed=8'); await seats(p, n); await p.click('#segE button[data-e="' + each + '"]'); await p.click('#segMap button[data-m="' + map + '"]');
     await noSide(p, name + ' setup'); await bigTargets(p, name + ' setup'); await p.screenshot({ path: SP + '/bump_' + name + '_setup.png' }); await p.click('#btnStart');
     let shot = false, moved = 0;
     for (let guard = 0; guard < 300; guard++) {

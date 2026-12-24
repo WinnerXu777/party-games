@@ -20,7 +20,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .top h1{font-size:24px;flex:1;text-align:center;color:var(--coral);text-shadow:0 2px 0 #fff}
 .chip{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-weight:700}
 .screen{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;max-width:520px;width:100%;margin:0 auto}
-.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px}
+.card{--pgc-accent:var(--blue);--pgc-tile:#fff;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px}
 .lead{margin:0;opacity:.9}.note{font-size:13px;opacity:.75}
 .btn{min-height:54px;border-radius:16px;border:0;padding:0 16px;white-space:nowrap;font-family:Sniglet,Rubik,sans-serif;font-weight:800;font-size:20px;color:#fff;background:var(--coral);box-shadow:0 5px 0 #c4482b}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c4482b}
@@ -82,7 +82,6 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 .kit-tog[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .kit-close{margin-top:8px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700}
 #btnSet{padding:0}
-#segN{display:grid;grid-template-columns:repeat(4,1fr)}
 #segMap{display:grid;grid-template-columns:repeat(4,1fr)}#segMap button{padding:4px 2px;font-size:14px}#segMap svg{display:block;margin:0 auto 2px}
 .seg button[disabled]{opacity:.35;cursor:not-allowed}
 .opt{margin-top:12px}.opt .note{margin:4px 0 0}
@@ -94,10 +93,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 #crew{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;padding:0 10px 4px}
 #crew .c{display:inline-flex;align-items:center;gap:3px;min-height:26px;padding:1px 8px 1px 5px;border-radius:999px;background:#fff;border:2px solid var(--line);font-size:12px;font-weight:700}
 #crew .c.out{opacity:.5;text-decoration:line-through}#crew .c.me{border-color:var(--ink)}
-#crew i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
-#crew i.gone{background:none!important;border-style:dashed;opacity:.45}
-#segC button{display:flex;align-items:center;justify-content:center;gap:6px}#segC i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
-#segC button[aria-pressed=true] i{border-color:#fff}
+#crew pg-face{--pgf:22px}#crew .gone{opacity:.3;filter:grayscale(1)}
+#segC button{display:flex;align-items:center;justify-content:center;gap:6px}
 @media (prefers-reduced-motion:reduce){.screen-enter,#gateArt,.berg .champ,.berg svg.ice,.list li{animation:none!important}}
 /* Landscape phones: the picture takes the left, the controls sit on the right */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -116,15 +113,14 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <header class="top">
   <a class="chip" id="gamesLink" href="../../" aria-label="Back to all games">Games</a>
   <h1>Bump Island</h1>
-  <button class="chip" id="btnSet" type="button" aria-label="Settings: sound and vibration"></button>
+  <button class="chip" id="btnSet" type="button" aria-label="Settings: music, effects and vibration"></button>
 </header>
 
 <section class="screen" id="setup">
   <div class="hero"><div class="big">Last blob on the ice</div><p class="lead">Everyone secretly picks a push, and all pushes happen at once. The floe melts a ring every round.</p></div>
-  <div class="card"><b>Players</b><div class="seg" id="segN" role="group" aria-label="How many players" style="margin-top:8px"></div>
+  <div class="card"><b>Players</b><div id="who" style="margin-top:10px"></div>
     <div class="opt"><b>Characters each</b><div class="seg" id="segE" role="group" aria-label="Characters each" style="margin-top:8px"></div><p class="note" id="eachNote"></p></div>
-    <div class="opt"><b>Island</b><div class="seg" id="segMap" role="group" aria-label="Island" style="margin-top:8px"></div></div>
-    <div class="names opt" id="names"></div></div>
+    <div class="opt"><b>Island</b><div class="seg" id="segMap" role="group" aria-label="Island" style="margin-top:8px"></div></div></div>
   <p class="note" style="margin:0">One phone, passed around: each player plans in secret. Want everyone on their own phone? Open the room lobby from the home page.</p>
   <button class="btn" id="btnStart">Start</button>
   <button class="btn alt" id="btnHow">How to play</button>
@@ -175,6 +171,8 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>
 <script src="../../platform/room-shell.js"></script>
+<script src="../../platform/crew.js"></script>
+<script src="../../platform/music.js"></script>
 <script src="./sim.js"></script>
 <script src="./engine.js"></script>
 <script src="./look.js"></script>
@@ -183,7 +181,7 @@ body:has(#setup[hidden]):not(.rs-room){padding-bottom:0}   /* the space kept for
 const Sim = BumpSim, E = GameEngine, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const roomMode = new URLSearchParams(location.search).has("room");
 const SPEED = Math.max(1, Math.min(8, +new URLSearchParams(location.search).get("speed") || 1));       // ?speed=4 : faster animations for testing
-const COLORS = ["#FF5A4F", "#FFB300", "#35B36B", "#8E5BE6", "#F25BA6", "#1F4E9C", "#12A59B", "#9A6A3A"];
+const hue = seat => PGCrew.at(seat).color;             // each player's own colour and animal, from the shared crew
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("bumpisland.v1." + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("bumpisland.v1." + k, JSON.stringify(v)); } catch (e) {} } };
@@ -192,6 +190,8 @@ matchMedia("(prefers-reduced-motion: reduce)").addEventListener && matchMedia("(
 
 let screenId = "setup";
 function show(id) { const changed = id !== screenId; ["setup", "gate", "play", "results", "waiting", "how"].forEach(x => { $("#" + x).hidden = x !== id; }); screenId = id; if (id === "play") resize(); if (changed && id !== "play") KIT.enter($("#" + id)); }
+/* the music: silent while the phone is passed and a push is aimed in secret (everyone aims at once in a room, so it plays on there), and tense from round 6 or once only two are left */
+const mood = (v, secret) => PGMusic.scene({ quiet: secret && !roomMode, tense: v && v.phase !== "over" && (v.round >= 6 || v.names.length > 2 && v.names.filter((_, p) => aliveSeat(v, p)).length <= 2) });
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
 const setStatus = html => { $("#status").innerHTML = html; };
 const ISLANDS = { round: "Round floe", long: "Long floe", pinball: "Pinball ice" };
@@ -201,7 +201,7 @@ const nameList = (names, seats) => seats.map(s => esc(names[s])).join(" and ") |
 
 /* ---------------- the scene: everything the canvas shows ---------------- */
 const scene = { map: "round", each: 1, radius: Sim.R0, nextR: null, blobs: [], posts: [], sunk: [], postHits: {}, arrows: [], previews: [], names: [], stars: [], falls: [], splash: [], trails: [], meltFx: null, camR: 0, camT: Sim.R0 + 6, cam: { x: 0, y: 0, zoom: 1 }, focus: null, shake: null };
-KIT.load("bumpisland.v1");
+KIT.load("bumpisland.v1"); PGMusic.join("bumpisland", { prefs: KIT.P, effects: ["boing", "win"] });
 const camFor = r => Math.max(r, 64) + 6;            // the camera zooms in as the floe shrinks, so blobs grow
 const cv = $("#cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, S = 1, CX = 0, CY = 0;
@@ -225,7 +225,7 @@ let REACH = 0; { let v = Sim.PUSH, d = 0; for (let i = 0; i < Sim.STEPS; i++) { 
 function crew(v, gone) {                              // gone: characters that have fallen so far while the bump is playing
   const html = v.names.map((n, p) => {
     const own = v.blobs.filter(b => b.seat === p), up = own.filter(b => gone ? !gone[b.blob] : b.alive).length;
-    return `<span class="c${up ? "" : " out"}${p === v.me ? " me" : ""}" aria-label="${esc(n)}: ${up} on the ice">${own.map(b => `<i class="${(gone ? gone[b.blob] : !b.alive) ? "gone" : ""}" style="background:${COLORS[p % 8]}"></i>`).join("")}${esc(n.slice(0, v.names.length > 5 ? 5 : 8))}</span>`;
+    return `<span class="c${up ? "" : " out"}${p === v.me ? " me" : ""}" aria-label="${esc(n)}: ${up} on the ice">${own.map(b => `<pg-face i="${p}" class="${(gone ? gone[b.blob] : !b.alive) ? "gone" : ""}"></pg-face>`).join("")}${esc(n.slice(0, v.names.length > 5 ? 5 : 8))}</span>`;
   }).join("");
   if (crew.html !== html) $("#crew").innerHTML = crew.html = html;
 }
@@ -257,7 +257,7 @@ function quietFrom(last, paths) {
 const FREEZE = 70, STEP_MS = 1000 / 60;               // the longest hit freeze; one step of the simulation at normal speed
 function playBump(v, done) {
   const last = v.last, token = ++animToken, red = reduced || KIT.reduced(), who = v.blobs.map(b => ({ id: b.blob, seat: b.seat, num: b.num })), paths = pathsOf(last), quiet = quietFrom(last, paths);
-  animating = true; dress(v); scene.previews = []; scene.stars = []; scene.falls = []; scene.splash = []; scene.meltFx = null; scene.focus = null; scene.radius = last.radius; scene.nextR = last.nextRadius;
+  animating = true; mood(v); dress(v); scene.previews = []; scene.stars = []; scene.falls = []; scene.splash = []; scene.meltFx = null; scene.focus = null; scene.radius = last.radius; scene.nextR = last.nextRadius;
   scene.posts = Sim.postsFor(v.map, who.length, last.radius); scene.camT = camFor(last.radius);
   scene.trails = scene.trails.filter(t => t.fade > .3); scene.trails.forEach(t => { t.fade *= .5; t.upto = Infinity; });
   const REVEAL = (red ? 400 : 1200) / SPEED, WIND = (red ? 0 : 300) / SPEED, MELT = (red ? 300 : 800) / SPEED;
@@ -348,7 +348,7 @@ function updateSel() {
   const p = push(), team = sel.own.length > 1, ready = sel.own.some(id => sel.plans[id]);
   $("#segS [data-s='0']").hidden = !team; $("#segC").hidden = !team; $("#ctlPlan").classList.toggle("team", team);
   $$("#segS button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.s === (p ? p.strength : 0)));
-  if (team) $("#segC").innerHTML = sel.own.map(id => { const b = blobOf(id), q = sel.plans[id]; return `<button type="button" data-id="${id}" aria-pressed="${id === sel.cur}"><i style="background:${COLORS[b.seat % 8]}"></i>${b.num}: ${q ? COMPASS[q.dir] + " " + "\u25CF".repeat(q.strength) : "stays"}</button>`; }).join("");
+  if (team) $("#segC").innerHTML = sel.own.map(id => { const b = blobOf(id), q = sel.plans[id]; return `<button type="button" data-id="${id}" aria-pressed="${id === sel.cur}"><pg-face i="${b.seat}"></pg-face>${b.num}: ${q ? COMPASS[q.dir] + " " + "\u25CF".repeat(q.strength) : "stays"}</button>`; }).join("");
   $("#dirName").textContent = p ? "Heading " + COMPASS[p.dir] : "Drag to aim, or stay put";
   $("#btnLock").textContent = team ? "Lock in all" : "Lock in"; $("#btnLock").disabled = !ready;
   scene.previews = sel.active ? sel.own.map(id => Object.assign({ id, on: id === sel.cur }, sel.plans[id] || { dir: null })) : [];
@@ -402,6 +402,7 @@ function sceneFrom(v) {
 }
 function controls(which) { $("#ctlPlan").hidden = which !== "plan"; $("#ctlNext").hidden = which !== "next"; sel.active = which === "plan"; }
 function showPlan(v) {
+  mood(v, true);
   show("play"); sceneFrom(v); controls("plan"); drag = null;
   if (sel.round !== v.round || sel.seat !== v.me) {
     sel.round = v.round; sel.seat = v.me; sel.own = v.blobs.filter(b => b.seat === v.me && b.alive).map(b => b.blob); sel.cur = sel.own[0]; sel.plans = {};
@@ -422,19 +423,21 @@ function showWaitingPlan(v) {
   setStatus((aliveSeat(v, v.me) ? "Locked in. " : "You are out: watch from the shore. ") + (w.length ? "Waiting for " + nameList(v.names, w) + "." : ""));
 }
 function showRecap(v, isRoom) {
+  mood(v);
   show("play"); sceneFrom(v); controls("none");
   const alive = !isRoom || aliveSeat(v, v.me), head = v.last ? esc(bumpSummary(v)) : "Everyone is still on the ice.", waiting = waitingFor(v);
   if (!isRoom || (alive && !v.planned[v.me])) { controls("next"); setStatus(head); }
   else setStatus(head + (waiting.length ? " Waiting for " + nameList(v.names, waiting) + "." : ""));
 }
 function showResults(v, isRoom) {
+  mood(v);
   controls("none"); show("results"); sel.round = 0; const order = v.ranking, place = {}; let pl = 1; order.forEach(grp => { grp.forEach(s => { place[s] = pl; }); pl += grp.length; });
   $("#resTitle").textContent = isRoom ? "The ice has melted" : "Final standings";
   $("#resSub").textContent = v.winner != null ? v.names[v.winner] + (aliveSeat(v, v.winner) ? v.each > 1 ? " has the last team on the ice!" : " is the last blob standing!" : " was the last one to fall, and wins!") : order[0].length > 1 ? "A tie on the ice: " + order[0].map(s => v.names[s]).join(" and ") + "." : v.names[order[0][0]] + " wins.";
-  $("#resList").innerHTML = order.flat().map(s => { const own = v.blobs.filter(b => b.seat === s), up = own.filter(b => b.alive).length, sub = up ? (v.each > 1 ? up + " of " + v.each + " still on the ice" : "still on the ice") : (v.each > 1 ? "last one fell in round " : "fell in round ") + Math.max(...own.map(b => b.outRound)); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${sub}</div></span><span style="color:${COLORS[s % 8]}">●</span></li>`; }).join("");
+  $("#resList").innerHTML = order.flat().map(s => { const own = v.blobs.filter(b => b.seat === s), up = own.filter(b => b.alive).length, sub = up ? (v.each > 1 ? up + " of " + v.each + " still on the ice" : "still on the ice") : (v.each > 1 ? "last one fell in round " : "fell in round ") + Math.max(...own.map(b => b.outRound)); return `<li class="${s === v.me ? "me" : ""}"><span class="pl">${place[s]}</span><span><b>${esc(v.names[s])}</b><div class="sub">${sub}</div></span><pg-face i="${s}" mood="${place[s] === 1 ? "cheer" : "calm"}" style="--pgf:34px"></pg-face></li>`; }).join("");
   $("#resActions").hidden = isRoom;
   const champ = order[0];
-  $("#berg").innerHTML = `<div class="champ" style="display:flex;gap:2px">${champ.map(s => blobSvg(COLORS[s % 8], champ.length > 1 ? 74 : 104)).join("")}</div><svg class="ice" width="220" height="70" viewBox="0 0 220 70"><ellipse cx="110" cy="58" rx="104" ry="10" fill="rgba(46,139,192,.35)"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L190 52 L120 60 L44 56Z" fill="#9AD6EA"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L170 30 L110 32 L50 30Z" fill="#F4FDFF"/><path d="M60 40 l12 6 M140 38 l-10 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+  $("#berg").innerHTML = `<div class="champ" style="display:flex;gap:2px">${champ.map(s => PGCrew.svg(PGCrew.at(s), { size: champ.length > 1 ? 88 : 124, mood: "cheer" })).join("")}</div><svg class="ice" width="220" height="70" viewBox="0 0 220 70"><ellipse cx="110" cy="58" rx="104" ry="10" fill="rgba(46,139,192,.35)"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L190 52 L120 60 L44 56Z" fill="#9AD6EA"/><path d="M14 20 L40 8 L92 12 L130 4 L180 10 L206 22 L170 30 L110 32 L50 30Z" fill="#F4FDFF"/><path d="M60 40 l12 6 M140 38 l-10 9" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
   if (!isRoom) clearSave();
   sfx.jingle();
   if (!(reduced || KIT.reduced())) setTimeout(() => { if (screenId !== "results") return; const r = $("#berg").getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + 30, ["#FF7A59", "#2E8BC0", "#FFB300", "#fff", "#DDF3FA"]); KIT.buzz([20, 40, 20]); }, 500);
@@ -442,23 +445,18 @@ function showResults(v, isRoom) {
 
 /* ---------------- pass the phone ---------------- */
 const opts = store.get("opts", {}) || {}, pick = (x, list, d) => list.includes(x) ? x : d;
-let local = null, lp = { n: pick(opts.n, [2, 3, 4, 5, 6, 7, 8], 3), each: pick(opts.each, [1, 2, 3], 1), map: pick(opts.map, Sim.MAPS, "surprise"), names: store.get("names", ["Ann", "Bo", "Cy", "Di", "Ed", "Flo", "Gus", "Hal"]) }, queue = [], qi = 0;
+let local = null, lp = { n: pick(opts.n, [2, 3, 4, 5, 6, 7, 8], 3), each: pick(opts.each, [1, 2, 3], 1), map: pick(opts.map, Sim.MAPS, "surprise"), names: [] }, queue = [], qi = 0;
 const MAP_ART = { surprise: '<text x="13" y="16" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor" font-family="Sniglet,sans-serif">?</text>', round: '<circle cx="13" cy="10" r="8"/>', long: '<ellipse cx="13" cy="10" rx="5.6" ry="9"/>', pinball: '<circle cx="13" cy="10" r="8"/><g fill="#FF7A59" stroke="none"><circle cx="13" cy="6.4" r="1.9"/><circle cx="9.8" cy="12" r="1.9"/><circle cx="16.2" cy="12" r="1.9"/></g>' };
 const MAP_NAME = { surprise: "Surprise", round: "Round", long: "Long", pinball: "Pinball" };
 const mostEach = n => Math.min(3, Math.floor(8 / n));
 function setupUi() {
   const each = Math.min(lp.each, mostEach(lp.n));
-  $("#segN").innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === lp.n}">${n}</button>`).join("");
   $("#segE").innerHTML = [1, 2, 3].map(k => `<button type="button" data-e="${k}" aria-pressed="${k === each}" ${k > mostEach(lp.n) ? "disabled" : ""}>${k}</button>`).join("");
   $("#eachNote").textContent = mostEach(lp.n) > 1 ? (each > 1 ? "Aim each one, or leave some as blockers. You are in while any of them stands." : "More characters, more bumps: up to " + mostEach(lp.n) + " each with " + lp.n + " players.") : "Teams need 4 players or fewer: the ice holds 8.";
   $("#segMap").innerHTML = ["surprise"].concat(Sim.MAPS).map(m => `<button type="button" data-m="${m}" aria-pressed="${m === lp.map}"><svg width="26" height="20" viewBox="0 0 26 20" fill="#DDF3FA" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${MAP_ART[m].replace("<text ", '<text stroke="none" ')}</svg>${MAP_NAME[m]}</button>`).join("");
-  drawNames();
 }
-function drawNames() { $("#names").innerHTML = Array.from({ length: lp.n }, (_, i) => `<label class="f">Player ${i + 1}<input type="text" maxlength="10" data-i="${i}" value="${esc(lp.names[i] || "")}" autocomplete="off"></label>`).join(""); }
-$("#segN").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return; lp.n = +b.dataset.n; setupUi(); $(`#segN [data-n="${lp.n}"]`).focus(); });
 $("#segE").addEventListener("click", e => { const b = e.target.closest("button[data-e]"); if (!b || b.disabled) return; lp.each = +b.dataset.e; setupUi(); $(`#segE [data-e="${lp.each}"]`).focus(); });
 $("#segMap").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b) return; lp.map = b.dataset.m; setupUi(); $(`#segMap [data-m="${lp.map}"]`).focus(); });
-$("#names").addEventListener("input", e => { lp.names[+e.target.dataset.i] = e.target.value; });
 let howBack = "setup";
 $("#btnHow").addEventListener("click", () => { howBack = screenId; show("how"); }); $("#btnHowBack").addEventListener("click", () => show(howBack));
 const SAVE = "bumpisland.v2.save";                   // v2: games with teams and islands; a v1 save cannot be continued
@@ -469,19 +467,19 @@ function restoreLocal() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE) || "null"); if (!d) return false;
     const g = PartyGames.restoreLocal(E, d.game); if (!g || g.isOver()) { clearSave(); return false; }
-    local = g; doAct = localAct; queue = d.queue || []; qi = d.qi | 0; const v = local.view(null); lp.n = v.names.length;
+    local = g; doAct = localAct; queue = d.queue || []; qi = d.qi | 0; const v = local.view(null); lp.n = v.names.length; lp.names = v.names.slice();
     if (v.phase === "bump") showRecap(v, false); else if (qi < queue.length) gate(); else startRound(); return true;
   } catch (e) { clearSave(); return false; }
 }
 function newLocal() {
-  const names = Array.from({ length: lp.n }, (_, i) => (lp.names[i] || "").trim() || "Player " + (i + 1));
-  local = PartyGames.createLocal(E, { players: lp.n, names, options: { each: lp.each, map: lp.map } });
+  const names = lp.names.slice(); store.set("names", names);
+  local = PartyGames.createLocal(E, { players: names.length, names, options: { each: lp.each, map: lp.map } });
   doAct = localAct; scene.camR = 0;
   startRound();
 }
-$("#btnStart").addEventListener("click", () => { store.set("names", lp.names); store.set("opts", { n: lp.n, each: lp.each, map: lp.map }); newLocal(); });
+$("#btnStart").addEventListener("click", () => { store.set("opts", { n: lp.n, each: lp.each, map: lp.map }); newLocal(); });
 function startRound() { const v = local.view(null); queue = v.names.map((_, p) => p).filter(p => aliveSeat(v, p)); qi = 0; saveLocal(); gate(); }
-function gate() { const v = local.view(null); $("#gateWho").textContent = v.names[queue[qi]]; $("#gateWho").style.color = COLORS[queue[qi] % 8]; $("#gateArt").innerHTML = blobSvg(COLORS[queue[qi] % 8], 120); $("#gateInfo").textContent = "Round " + v.round + ". Player " + (qi + 1) + " of " + queue.length + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
+function gate() { const v = local.view(null); mood(v, true); $("#gateWho").textContent = v.names[queue[qi]]; $("#gateWho").style.color = hue(queue[qi]); $("#gateArt").innerHTML = PGCrew.svg(PGCrew.at(queue[qi]), { size: 132 }); $("#gateInfo").textContent = "Round " + v.round + ". Player " + (qi + 1) + " of " + queue.length + ". Everyone else look away."; show("gate"); $("#btnGo").focus(); }
 $("#btnGo").addEventListener("click", () => showPlan(local.view(queue[qi])));
 function afterLock() {
   qi++; saveLocal(); if (qi < queue.length) { gate(); return; }
@@ -516,9 +514,9 @@ if (roomMode && window.RoomShell) {
     theRoom.subscribe(snap => onRoomSnap(snap)); onRoomSnap(theRoom.snapshot);
   });
   $("#setup").hidden = true; show("waiting");
-} else setupUi();
+} else PGCrew.picker($("#who"), { min: 2, max: 8, seats: lp.n, onChange: c => { lp.names = c.players.map(p => p.name); lp.n = lp.names.length; setupUi(); } });
 if (!roomMode && !restoreLocal()) show("setup");
-$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet"));
+$("#btnSet").innerHTML = KIT.GEAR; KIT.settings($("#btnSet")); PGMusic.addRow($(".kit-card"));
 window.__bump = { get screen() { return screenId; }, get animating() { return animating; }, get scene() { return scene; }, get sel() { return sel; }, get local() { return local; }, get room() { return theRoom; } };
 </script>
 </body>

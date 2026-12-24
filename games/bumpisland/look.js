@@ -64,18 +64,18 @@ const KIT = (() => {
   return { settings, GEAR, P, load, save, reduced, buzz, audio, tone, noise, clamp, ease, tween, countUp, seeded, shade, burst, enter };
 })();
 
-/* ---- Bump Island: the sea, the cracked floe, the blobs and the bump effects. Shares the page's globals (scene, ctx, W, H, S, CX, CY, px, py, COLORS, Sim, REACH). ---- */
+/* ---- Bump Island: the sea, the cracked floe, the blobs and the bump effects. Shares the page's globals (scene, ctx, W, H, S, CX, CY, px, py, hue, Sim, REACH). ---- */
 const VIS = 1.25;                                  // blobs are drawn a little larger than their physics radius so faces and hats read at phone size
 const sfx = {
   /* p: how hard, 0 to 1. A thump that gets lower and louder, and a spring that rings longer. */
-  bonk: p => { KIT.tone(300 - 170 * p, .1 + .1 * p, "square", .025 + .05 * p, 0, 120 - 60 * p); KIT.tone(260, .14 + .2 * p, "sine", .04 + .07 * p, .02, 420 + 420 * p); if (p > .6) KIT.noise(.12, .16 * p, 1400, 0, "lowpass", 200); },
+  bonk: p => PGMusic.sfx.boing(p),
   ding: p => { KIT.tone(700 + 200 * p, .22 + .15 * p, "triangle", .05 + .05 * p, 0, 1250 + 300 * p); KIT.tone(1500, .1, "sine", .03, .01, 1900); },
   last: () => KIT.tone(500, .7, "sine", .06, 0, 90),
-  splash: () => { KIT.noise(.55, .22, 2400, 0, "lowpass", 200); KIT.tone(520, .18, "sine", .05, .02, 180); },
-  crack: () => { [0, .07, .15].forEach(d => KIT.noise(.08, .18, 5000, d, "highpass", 2500)); KIT.tone(90, .3, "sine", .08, 0, 50); },
+  splash: () => PGMusic.sfx.splash(),
+  crack: () => { PGMusic.sfx.creak(); setTimeout(() => PGMusic.sfx.crack(), 160); },
   push: () => KIT.noise(.35, .08, 1800, 0, "bandpass", 500),
   lock: () => KIT.tone(700, .08, "triangle", .05, 0, 900),
-  jingle: () => { [523, 659, 784, 659, 1046].forEach((f, i) => KIT.tone(f, .22, "triangle", .07, i * .11)); }
+  jingle: () => PGMusic.sfx.win()
 };
 const RND = KIT.seeded(41);
 const CRACKS = Array.from({ length: 22 }, () => { const a = RND() * 6.283, d = Math.sqrt(RND()) * 95, pts = [[Math.cos(a) * d, Math.sin(a) * d]]; let h = RND() * 6.283; for (let k = 0; k < 3 + (RND() * 3 | 0); k++) { h += (RND() - .5) * 1.3; const p = pts[pts.length - 1]; pts.push([p[0] + Math.cos(h) * (5 + RND() * 9), p[1] + Math.sin(h) * (5 + RND() * 9)]); } return pts; });
@@ -158,7 +158,7 @@ function drawMelt(m, now) {
 
 function drawBlob(b) {
   const r = Sim.BLOB_R * S * VIS * (b.scale == null ? 1 : b.scale); if (r < 1) return;
-  const x = px(b.x), y = py(b.y), c = COLORS[b.seat % 8];
+  const x = px(b.x), y = py(b.y), c = hue(b.seat);
   ctx.save(); ctx.globalAlpha = b.alpha == null ? 1 : b.alpha;
   if (!b.wet) { ctx.fillStyle = "rgba(18,56,91,.22)"; ctx.beginPath(); ctx.ellipse(x + r * .08, y + r * .72, r * .9, r * .32, 0, 0, 7); ctx.fill(); }
   ctx.translate(x, y);
@@ -167,27 +167,13 @@ function drawBlob(b) {
   if (b.sq && b.sq.k) press(b.sq, -.45, .28);           // squashed against whatever it hit; below zero it springs out again
   if (b.rot) ctx.rotate(b.rot);
   if (b.me) { ctx.strokeStyle = b.on ? "#FF7A59" : "#12385B"; ctx.lineWidth = b.on ? 4 : 2.5; ctx.setLineDash(b.on ? [] : [5, 4]); ctx.beginPath(); ctx.arc(0, 0, r + 6, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
-  // body: a soft pastel blob with a dark outline
-  const g = ctx.createRadialGradient(-r * .35, -r * .45, r * .1, 0, 0, r * 1.1); g.addColorStop(0, "#FFFFFF"); g.addColorStop(.55, KIT.shade(c, .62)); g.addColorStop(1, KIT.shade(c, .3));
-  ctx.fillStyle = g; ctx.strokeStyle = "#12385B"; ctx.lineWidth = Math.max(1.5, r * .1);
-  ctx.beginPath(); ctx.moveTo(0, -r); ctx.bezierCurveTo(r * .78, -r, r * 1.05, -r * .25, r * 1.02, r * .3); ctx.bezierCurveTo(r * .98, r * .92, -r * .98, r * .92, -r * 1.02, r * .3); ctx.bezierCurveTo(-r * 1.05, -r * .25, -r * .78, -r, 0, -r); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.ellipse(-r * .45, -r * .45, r * .2, r * .11, -.7, 0, 7); ctx.fill();
-  // scarf
-  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-r * .98, r * .22); ctx.quadraticCurveTo(0, r * .5, r * .98, r * .22); ctx.lineTo(r * .96, r * .46); ctx.quadraticCurveTo(0, r * .74, -r * .96, r * .46); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(r * .45, r * .5); ctx.lineTo(r * .72, r * .95); ctx.lineTo(r * .42, r * .98); ctx.lineTo(r * .25, r * .55); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = Math.max(1, r * .07); ctx.beginPath(); ctx.moveTo(-r * .5, r * .44); ctx.lineTo(-r * .5, r * .6); ctx.moveTo(-r * .2, r * .5); ctx.lineTo(-r * .2, r * .66); ctx.stroke();
-  // bobble hat
-  ctx.fillStyle = KIT.shade(c, -.12); ctx.beginPath(); ctx.ellipse(0, -r * .72, r * .58, r * .42, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(-r * .6, -r * .76, r * 1.2, r * .16);
-  if (scene.each > 1) {                                // teams: the bobble carries the character's number
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#12385B"; ctx.lineWidth = Math.max(1.2, r * .07); ctx.beginPath(); ctx.arc(0, -r * 1.14, r * .4, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#12385B"; ctx.font = "800 " + Math.max(9, r * .62).toFixed(1) + "px Rubik,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.num, 0, -r * 1.12);
-  } else { ctx.beginPath(); ctx.arc(0, -r * 1.18, r * .17, 0, 7); ctx.fill(); }
-  // eyes look where the blob is pushed
-  const lx = (b.look ? b.look[0] : 0) * r * .09, ly = (b.look ? b.look[1] : 0) * r * .09;
-  if (b.wet) { ctx.strokeStyle = "#12385B"; ctx.lineWidth = Math.max(1.2, r * .08); ctx.beginPath(); [-1, 1].forEach(s => { ctx.moveTo(s * r * .32 - r * .1, -r * .2 - r * .1); ctx.lineTo(s * r * .32 + r * .1, -r * .2 + r * .1); ctx.moveTo(s * r * .32 + r * .1, -r * .2 - r * .1); ctx.lineTo(s * r * .32 - r * .1, -r * .2 + r * .1); }); ctx.stroke(); }
-  else [-1, 1].forEach(s => { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(s * r * .3, -r * .18, r * .2, r * .24, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#12385B"; ctx.beginPath(); ctx.arc(s * r * .3 + lx, -r * .16 + ly, r * .11, 0, 7); ctx.fill(); });
-  ctx.fillStyle = "rgba(255,110,120,.35)"; ctx.beginPath(); ctx.ellipse(-r * .58, r * .05, r * .14, r * .08, 0, 0, 7); ctx.ellipse(r * .58, r * .05, r * .14, r * .08, 0, 0, 7); ctx.fill();
+  // the player's animal is the blob. It squeezes its eyes shut in the water and when it is hit, enjoys a fast slide, and sweats on ice that is about to melt
+  const melts = scene.nextR != null && Math.hypot(b.x / shp()[0], b.y / shp()[1]) > scene.nextR;
+  PGCrew.draw(ctx, PGCrew.at(b.seat), (b.look ? b.look[0] : 0) * r * .06, (b.look ? b.look[1] : 0) * r * .06, r * 1.02, { mood: b.wet || b.sq && Math.abs(b.sq.k) > .3 ? "dizzy" : b.st && b.st.k > .45 ? "cheer" : melts ? "sweat" : "calm" });
+  if (scene.each > 1) {                                // teams: a tag carries the character's number
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#12385B"; ctx.lineWidth = Math.max(1.2, r * .07); ctx.beginPath(); ctx.arc(r * .72, r * .62, r * .42, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#12385B"; ctx.font = "800 " + Math.max(9, r * .62).toFixed(1) + "px Rubik,system-ui,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.num, r * .72, r * .65);
+  }
   ctx.restore();
   if ((b.alpha == null || b.alpha > .5) && !(scene.each > 1 && r < 15)) {      // name pill (a crowded team game on a short phone goes by colour: the row on top is the key)
     const nm = (scene.names[b.seat] || "").slice(0, 8); ctx.font = "700 12px Rubik,system-ui,sans-serif"; const w = ctx.measureText(nm).width + 12, ty = Math.max(12, y - r * (scene.each > 1 ? 1.62 : 1.45) - 12);
@@ -206,7 +192,7 @@ function fatArrow(x0, y0, x1, y1, color, notches) {
 }
 function drawPreview(pv) {
   const me = scene.blobs.find(b => b.id === pv.id); if (!me) return; const x = px(me.x), y = py(me.y), r0 = Sim.BLOB_R * VIS * S + 8;
-  if (!pv.on) { if (pv.dir != null) { const h = Sim.HEADINGS[pv.dir], L = Math.max(pv.strength * REACH * S, r0 + 18); ctx.save(); ctx.globalAlpha = .75; fatArrow(x + h[0] * r0, y + h[1] * r0, x + h[0] * L, y + h[1] * L, COLORS[me.seat % 8]); ctx.restore(); } return; }
+  if (!pv.on) { if (pv.dir != null) { const h = Sim.HEADINGS[pv.dir], L = Math.max(pv.strength * REACH * S, r0 + 18); ctx.save(); ctx.globalAlpha = .75; fatArrow(x + h[0] * r0, y + h[1] * r0, x + h[0] * L, y + h[1] * L, hue(me.seat)); ctx.restore(); } return; }
   for (let k = 0; k < 16; k++) { const h = Sim.HEADINGS[k]; ctx.fillStyle = k === pv.dir ? "#FF7A59" : "rgba(18,56,91,.35)"; ctx.beginPath(); ctx.arc(x + h[0] * r0, y + h[1] * r0, k === pv.dir ? 4.5 : 2.4, 0, 7); ctx.fill(); }
   if (pv.dir == null) return;                          // a team character that stands still so far
   const h = Sim.HEADINGS[pv.dir], L = pv.strength * REACH * S;
@@ -237,7 +223,7 @@ function paintScene(now) {
   scene.splash.forEach(s => { const k = (now - s.t) / 1100, x = px(s.x), y = py(s.y);
     for (let i = 0; i < 3; i++) { const q = k * 1.4 - i * .2; if (q <= 0 || q >= 1) continue; ctx.strokeStyle = "rgba(255,255,255," + (.8 * (1 - q)).toFixed(2) + ")"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y, (4 + q * 26) * S * .6, (4 + q * 26) * S * .3, 0, 0, 7); ctx.stroke(); }
     if (k < .5) s.drops.forEach(d => { const q = k / .5; ctx.fillStyle = "rgba(230,248,255," + (1 - q) + ")"; ctx.beginPath(); ctx.arc(x + d[0] * q * 30, y - d[1] * 40 * q + 60 * q * q, 2.4, 0, 7); ctx.fill(); }); });
-  for (const a of scene.arrows) fatArrow(px(a.x), py(a.y), px(a.x + a.dx), py(a.y + a.dy), COLORS[a.seat % 8]);
+  for (const a of scene.arrows) fatArrow(px(a.x), py(a.y), px(a.x + a.dx), py(a.y + a.dy), hue(a.seat));
   scene.previews.filter(p => !p.on).forEach(drawPreview); scene.previews.filter(p => p.on).forEach(drawPreview);
   // falling blobs: teeter, then drop and drift
   scene.falls = scene.falls.filter(f => now - f.t < 1000);
@@ -258,16 +244,4 @@ function paintScene(now) {
     for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + s.rot, q = i % 2 ? r1 * .45 : r1; i ? ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : ctx.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
     ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); });
   ctx.restore();
-}
-
-/* inline SVG blob for the gate and the podium */
-function blobSvg(color, size, wet) {
-  const pale = KIT.shade(color, .62), hat = KIT.shade(color, -.12);
-  return `<svg width="${size}" height="${size}" viewBox="-30 -36 60 66" aria-hidden="true"><ellipse cx="1" cy="22" rx="22" ry="6" fill="rgba(18,56,91,.22)"/>
-  <path d="M0 -24 C19 -24 25 -6 24.5 7 C23.5 22 -23.5 22 -24.5 7 C-25 -6 -19 -24 0 -24Z" fill="${pale}" stroke="#12385B" stroke-width="2.4"/>
-  <ellipse cx="-11" cy="-11" rx="5" ry="2.6" fill="#fff" opacity=".8" transform="rotate(-40 -11 -11)"/>
-  <path d="M-23.5 5 Q0 12 23.5 5 L23 11 Q0 18 -23 11Z" fill="${color}"/><path d="M11 12 L17 23 L10 23.5 L6 13Z" fill="${color}"/>
-  <path d="M-14 -17 A14 10 0 0 1 14 -17Z" fill="${hat}"/><rect x="-14.5" y="-19" width="29" height="4" rx="2" fill="#fff" opacity=".9"/><circle cx="0" cy="-28" r="4" fill="#fff"/>
-  ${wet ? '<path d="M-10 -7 l5 5 m0 -5 l-5 5 M5 -7 l5 5 m0 -5 l-5 5" stroke="#12385B" stroke-width="2" stroke-linecap="round"/>' : '<ellipse cx="-7" cy="-4" rx="4.8" ry="5.8" fill="#fff"/><ellipse cx="7" cy="-4" rx="4.8" ry="5.8" fill="#fff"/><circle cx="-7" cy="-3.5" r="2.6" fill="#12385B"/><circle cx="7" cy="-3.5" r="2.6" fill="#12385B"/>'}
-  <ellipse cx="-14" cy="1" rx="3.4" ry="2" fill="rgba(255,110,120,.4)"/><ellipse cx="14" cy="1" rx="3.4" ry="2" fill="rgba(255,110,120,.4)"/></svg>`;
 }

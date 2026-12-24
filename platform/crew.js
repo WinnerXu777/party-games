@@ -5,10 +5,15 @@
    Choosing who plays (a setup screen; pass-the-phone games):
      const pick = PGCrew.picker($("#who"), { min: 2, max: 8, onChange: v => { $("#btnStart").disabled = !v.valid; } });
      pick.players                          // [{ id, name, animal, color }] in turn order, colours and names all different. Give .map(p => p.name) to createLocal
+     PGCrew.picker(el, { min: 3, max: 8, seats: 4, onChange })     // with seats, a group that just wants to start gets "Player 1" to "Player 4" and a − / + to change how many
+                                           // there are: valid is then always true. Tapping one of them gives that player a name and a face.
    In a room, everyone chose their animal on their own phone (in the lobby):
      const crew = game.crew                        // from RoomShell; the same as PGCrew.forRoom(snapshot.players). In seat order, and the same on every phone
    For a game saved before the crew existed, there are only names:
      const crew = PGCrew.forNames(game.names)
+   The players of the game on this page, whichever way it was started. transport.js and room-shell.js fill it in, so a game only reads it:
+     PGCrew.at(seat)                       // { name, animal, color }
+     <pg-face i="2" mood="cheer"></pg-face>       // that player's face in the page's own markup, one line of text high (--pgf changes it); it follows PGCrew.at by itself
 
    Drawing (who: anything with an animal and a color):
      PGCrew.svg(who, { size: 48, mood: "cheer" })               // markup for a page
@@ -172,6 +177,7 @@
   const ZH = { "Fox": "狐狸", "Panda": "熊猫", "Frog": "青蛙", "Rabbit": "兔子", "Cat": "小猫", "Penguin": "企鹅", "Dog": "小狗", "Owl": "猫头鹰", "Pig": "小猪", "Lion": "狮子", "Duck": "小鸭", "Elephant": "大象",
     "Red": "红色", "Sky blue": "天蓝", "Yellow": "黄色", "Green": "绿色", "Violet": "紫色", "Orange": "橙色", "Pink": "粉色", "Teal": "青色", "Lime": "黄绿", "Dark blue": "深蓝", "Magenta": "洋红", "Brown": "棕色",
     "Who is playing?": "谁来玩？", "Add": "添加", "Edit": "编辑", "Done": "完成", "Add each person who is playing.": "把每位玩家都加进来。", "Tap everyone who is playing, in turn order.": "按出场顺序点选玩家。", "Pick {n} more.": "还要再选 {n} 位。", "{n} playing. Turns go in the order shown.": "{n} 人参加，按编号顺序轮流。", "This game takes up to {n} players.": "这个游戏最多 {n} 位玩家。", "Tap someone to change them.": "点选要修改的玩家。",
+    "Player {n}": "玩家 {n}", "Players": "玩家人数", "One player fewer": "减少一位玩家", "One more player": "增加一位玩家", "Name player {n}": "给第 {n} 位玩家起名", "Tap a face to name a player.": "点头像给玩家起名。", "Turns go in the order shown.": "按编号顺序轮流。",
     "New player": "新玩家", "Change {name}": "修改 {name}", "Name": "名字", "Animal": "动物", "Colour": "颜色", "Save": "保存", "Cancel": "取消", "Remove {name}": "移除 {name}", "{name}, player {n}": "{name}，第 {n} 位", "Choose your character": "选择你的角色", "Change": "更换" };
   pure.zh = ZH;
   if (typeof document === "undefined") { if (typeof module !== "undefined" && module.exports) module.exports = pure; return; }
@@ -189,6 +195,8 @@
 .pgc-face .pgc-svg{width:54px;height:54px;opacity:.5;filter:saturate(.35);transition:transform .16s,opacity .16s,filter .16s}.pgc-face[aria-pressed=true]{border-color:var(--a)}.pgc-face[aria-pressed=true] .pgc-svg,.pgc-editing .pgc-face .pgc-svg{opacity:1;filter:none}.pgc-face[aria-pressed=true] .pgc-svg{transform:scale(1.08)}
 .pgc-face span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.25}.pgc-face[aria-pressed=true] span{font-weight:700}.pgc-face b{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;display:grid;place-items:center;font-size:14px;line-height:1;background:var(--pc);color:var(--pi);box-shadow:0 0 0 2px #fff}
 .pgc-add{border:2px dashed currentColor;opacity:.85}.pgc-add i{display:grid;place-items:center;width:54px;height:54px;font-style:normal;font-size:34px;line-height:1;font-weight:400}.pgc-foot{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:4px}.pgc-foot p{flex:1;margin:0;font-size:14px;line-height:1.35}.pgc-foot button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.pgc-guest{border-style:dashed}.pgc-step{display:flex;align-items:center;flex:none}.pgc-step output{min-width:26px;text-align:center;font-weight:700;font-size:18px}.pgc-foot .pgc-step button{width:44px;height:44px;padding:0;border:2px solid var(--a);border-radius:50%;text-decoration:none;font-size:22px;line-height:1}.pgc-foot .pgc-step button:disabled{opacity:.35;cursor:default}
+pg-face{display:inline-block;width:var(--pgf,1.7em);height:var(--pgf,1.7em);vertical-align:-.5em;flex:none;line-height:0}pg-face .pgc-svg{width:100%;height:100%;display:block}
 .pgc button:focus-visible,.pgc-ed :focus-visible{outline:3px solid #2F7DF6;outline-offset:2px}
 .pgc-ed{--tint:#fff;--side:18px;width:min(100%,420px);max-width:none;max-height:none;margin:auto auto 0;padding:74px 0 0;border:0;background:none;color:#2B2033;font:500 16px/1.35 inherit;font-family:inherit;overflow:visible}.pgc-ed::backdrop{background:rgba(24,14,38,.55)}
 .pgc-ed form{position:relative;margin:0;padding:52px var(--side) calc(16px + env(safe-area-inset-bottom));background:var(--tint);border-radius:26px 26px 0 0;max-height:calc(100dvh - 84px);overflow:auto;display:grid;gap:14px}.pgc-peek{position:absolute;left:0;right:0;top:4px;z-index:1;height:120px;display:flex;justify-content:center;pointer-events:none}
@@ -225,34 +233,65 @@
     dl.showModal(); h2.tabIndex = -1; h2.style.outline = "none"; h2.focus();                     // not the name box: on a phone the keyboard would cover the animals
   }
 
+  let seatsNow = 0;                                                        // how many are playing on this page; setup screens redraw themselves and make a new picker
   function picker(el, o) {
     o = Object.assign({ min: 1, max: 8 }, o || {}); css(); let sel = me.last().slice(0, o.max), editing = false, note = "";
+    const open = o.seats > 0; if (open) seatsNow = Math.min(o.max, Math.max(o.min, sel.length, seatsNow || (sel.length ? 0 : o.seats)));
     const box = document.createElement("div"); box.className = "pgc"; box.setAttribute("role", "group"); el.replaceChildren(box);
-    const api = {
-      get players() { return cast(sel.map(id => me.get(id)).filter(Boolean)); }, get valid() { return sel.length >= o.min && sel.length <= o.max; },
-      setRange(min, max) { o.min = min; o.max = max; if (sel.length > max) sel = sel.slice(0, max); note = ""; paintP(); tell(); },
-      destroy() { off(); box.remove(); }
+    const guests = () => (open ? Math.max(0, seatsNow - sel.length) : 0);
+    const seated = () => {
+      const l = sel.map(id => me.get(id)).filter(Boolean), k = l.length; for (let i = 0, n = guests(); i < n; i++) l.push({ id: null, name: T("Player {n}", { n: k + i + 1 }), animal: null, color: null });
+      const looks = pure.forRoom(l.map((m, i) => ({ name: m.name, look: i < k ? m : null }))); return cast(l.map((m, i) => (i < k ? m : Object.assign({}, looks[i], { id: null }))));
     };
-    const tell = () => { me.setLast(sel); if (o.onChange) o.onChange(api); };
+    const api = {
+      get players() { return seated(); }, get valid() { const n = sel.length + guests(); return n >= o.min && n <= o.max; },
+      setRange(min, max) { o.min = min; o.max = max; if (sel.length > max) sel = sel.slice(0, max); if (open) seatsNow = Math.min(max, Math.max(min, seatsNow)); note = ""; paintP(); tell(); },
+      destroy() { off(); offLang(); box.remove(); }
+    };
+    const say = () => { shownCast = api.players; if (o.onChange) o.onChange(api); }, tell = () => { me.setLast(sel); say(); };
     function paintP() {
-      const had = box.contains(document.activeElement) ? document.activeElement.dataset.k : null, list = me.list(), n = sel.length, shown = api.players;
+      const had = box.contains(document.activeElement) ? document.activeElement.dataset.k : null, list = me.list(), n = sel.length, shown = api.players, all = shown.length, fixed = o.min === o.max;
       box.classList.toggle("pgc-editing", editing); box.setAttribute("aria-label", T("Who is playing?"));
-      const hint = note || (editing ? T("Tap someone to change them.") : !list.length ? T("Add each person who is playing.") : !n ? T("Tap everyone who is playing, in turn order.") : n < o.min ? T("Pick {n} more.", { n: o.min - n }) : T("{n} playing. Turns go in the order shown.", { n }));
-      box.innerHTML = `<div class="pgc-grid">${list.map(m => { const i = sel.indexOf(m.id), who = i < 0 ? m : shown[i]; return `<button type="button" class="pgc-face" data-k="${m.id}" aria-pressed="${i >= 0}" aria-label="${esc(editing ? T("Change {name}", { name: m.name }) : i < 0 ? m.name : T("{name}, player {n}", { name: m.name, n: i + 1 }))}" style="--pc:${who.color};--pi:${ink(who.color)}">${svg(who, { size: 54 })}<span>${esc(m.name)}</span>${i >= 0 && !editing ? `<b>${i + 1}</b>` : ""}</button>`; }).join("")}` +
-        `${me.full ? "" : `<button type="button" class="pgc-face pgc-add" data-k="+"><i aria-hidden="true">+</i><span>${esc(T("Add"))}</span></button>`}</div><div class="pgc-foot"><p role="status">${esc(hint)}</p>${list.length ? `<button type="button" data-k="edit" aria-pressed="${editing}">${esc(T(editing ? "Done" : "Edit"))}</button>` : ""}</div>`;
-      if (had) { const b = box.querySelector(`[data-k="${had}"]`); if (b) b.focus({ preventScroll: true }); }
+      const hint = note || (editing ? T("Tap someone to change them.") : open ? T(all > n ? "Tap a face to name a player." : "Turns go in the order shown.") : !list.length ? T("Add each person who is playing.") : !n ? T("Tap everyone who is playing, in turn order.") : n < o.min ? T("Pick {n} more.", { n: o.min - n }) : T("{n} playing. Turns go in the order shown.", { n }));
+      const step = open && !fixed ? `<div class="pgc-step"><button type="button" data-k="-" aria-label="${esc(T("One player fewer"))}"${all <= o.min ? " disabled" : ""}>−</button><output aria-label="${esc(T("Players"))}">${all}</output><button type="button" data-k="more" aria-label="${esc(T("One more player"))}"${all >= o.max ? " disabled" : ""}>+</button></div>` : "";
+      const face = (k, who, name, i, cls, label) => `<button type="button" class="pgc-face${cls}" data-k="${k}" aria-pressed="${i >= 0}" aria-label="${esc(label)}" style="--pc:${who.color};--pi:${ink(who.color)}">${svg(who, { size: 54 })}<span>${esc(name)}</span>${i >= 0 && !editing ? `<b>${i + 1}</b>` : ""}</button>`;
+      box.innerHTML = `<div class="pgc-grid">${list.map(m => { const i = sel.indexOf(m.id); return face(m.id, i < 0 ? m : shown[i], m.name, i, "", editing ? T("Change {name}", { name: m.name }) : i < 0 ? m.name : T("{name}, player {n}", { name: m.name, n: i + 1 })); }).join("")}` +
+        `${shown.slice(n).map((g, j) => face("g" + j, g, g.name, n + j, " pgc-guest", T("Name player {n}", { n: n + j + 1 }))).join("")}${me.full ? "" : `<button type="button" class="pgc-face pgc-add" data-k="+"><i aria-hidden="true">+</i><span>${esc(T("Add"))}</span></button>`}</div><div class="pgc-foot">${step}<p role="status">${esc(hint)}</p>${list.length ? `<button type="button" data-k="edit" aria-pressed="${editing}">${esc(T(editing ? "Done" : "Edit"))}</button>` : ""}</div>`;
+      if (had) { const b = box.querySelector(`[data-k="${had}"]:not([disabled])`); if (b) b.focus({ preventScroll: true }); }
     }
+    const join = (id, grow) => { if (sel.length >= o.max) { note = T("This game takes up to {n} players.", { n: o.max }); return false; } sel.push(id); if (open) seatsNow = Math.max(seatsNow, sel.length); return true; };
     box.addEventListener("click", e => {
       const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; note = "";
       if (k === "edit") { editing = !editing; paintP(); return; }
-      if (k === "+") return edit(null, m => { if (m && sel.length < o.max) { sel.push(m.id); paintP(); tell(); } });
+      if (k === "+" || /^g\d+$/.test(k)) return edit(null, m => { if (m && join(m.id)) { paintP(); tell(); } });
+      if (k === "more" || k === "-") { const was = guests(); seatsNow += k === "-" ? -1 : 1; if (k === "-" && !was) sel.pop(); paintP(); tell(); return; }
       if (editing) return edit(k, () => {});
-      const i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else if (sel.length < o.max) sel.push(k); else note = T("This game takes up to {n} players.", { n: o.max });
-      paintP(); if (!note) tell();
+      const i = sel.indexOf(k), ok = i < 0 ? join(k) : (sel.splice(i, 1), open && (seatsNow = Math.max(o.min, seatsNow - 1)), true);
+      paintP(); if (ok) tell();
     });
-    const off = me.onChange(() => { const was = sel.length; sel = sel.filter(id => me.get(id)); if (!me.list().length) editing = false; paintP(); if (sel.length !== was || editing) { if (o.onChange) o.onChange(api); } });
-    if (root.PGLang && root.PGLang.onChange) root.PGLang.onChange(paintP);
-    paintP(); if (o.onChange) o.onChange(api); return api;
+    const gone = () => { if (box.isConnected) return false; off(); offLang(); return true; };       // the page drew over it: stop listening
+    const off = me.onChange(() => { if (gone()) return; const was = sel.length; sel = sel.filter(id => me.get(id)); if (!me.list().length) editing = false; paintP(); if (sel.length !== was || editing) say(); });
+    const offLang = (root.PGLang && root.PGLang.onChange && root.PGLang.onChange(() => { if (!gone()) { paintP(); say(); } })) || (() => {});
+    paintP(); say(); return api;
   }
-  root.PGCrew = Object.assign(pure, { crew: me, list: me.list, picker, edit });
+
+  /* ================================================================ the players of the game on this page ================================================================ */
+  let shownCast = [], table = [];
+  /* names in seat order, or the crew of a room. A name from the picker, or of someone in the crew, brings that person's animal and colour along. */
+  function seat(list) {
+    const same = n => m => m.name.toLowerCase() === tidy(n).toLowerCase(), has = Array.isArray(list) ? list : [];
+    table = has.length && typeof has[0] === "object" ? has.slice() : pure.forRoom(has.map(n => ({ name: String(n), look: shownCast.find(same(n)) || me.list().find(same(n)) || null })));
+    document.querySelectorAll("pg-face").forEach(f => f.paint && f.paint()); return table;
+  }
+  const at = i => table[i] || pure.forRoom([{ name: "Player " + (i + 1), look: null }])[0];
+  if (root.customElements && !customElements.get("pg-face")) customElements.define("pg-face", class extends HTMLElement {
+    static get observedAttributes() { return ["i", "mood"]; }
+    connectedCallback() { this.paint(); }
+    attributeChangedCallback() { if (this.isConnected) this.paint(); }
+    paint() {
+      css(); const w = table[+this.getAttribute("i")], sig = w ? w.animal + w.color + (this.getAttribute("mood") || "") : ""; if (sig === this._sig) return; this._sig = sig;
+      this.setAttribute("aria-hidden", "true"); this.innerHTML = w ? svg(w, { mood: this.getAttribute("mood") || "calm" }) : "";
+    }
+  });
+  root.PGCrew = Object.assign(pure, { crew: me, list: me.list, picker, edit, seat, at });
 })(typeof window !== "undefined" ? window : globalThis);

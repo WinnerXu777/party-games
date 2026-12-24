@@ -5,7 +5,11 @@
      PGMusic.use("bumpisland", { effects: ["cheer", "win"] })    // the same, and gets the bigger effects this page will play ready early
      PGMusic.adopt(KIT.P);               // after KIT.load(): the game's own sound and vibration switches now read and write the shared setting
      PGMusic.addRow($(".kit-card"));     // puts a Music row in the game's own settings sheet, in the game's own style
-     PGMusic.room(game);                 // in a room (inside RoomShell.boot's callback): music plays on the host's phone only
+     PGMusic.room(game);                 // in a room: music plays on the host's phone only. room-shell.js already calls this
+   The short way, for most games:
+     PGMusic.join("auction", { prefs: [prefs, KIT.P], effects: ["win"] })     // adopt() for each object, then use()
+     PGMusic.addSwitch($("toggleSound"))                                      // a Music row in a settings sheet of the game's own, copied from its sound row
+     PGMusic.scene({ quiet: v.phase === "bid", tense: v.round === v.rounds, reveal: v.phase === "reveal" && v.round })    // on every redraw; any of the three may be left out
 
      PGMusic.tense(true)                 // last round or low time: the tense layer fades in over the same tune. tense(false) fades it out
      PGMusic.duck(true) / duck(false)    // a reveal: the music drops to 30%. duck(1800) does it for 1.8 seconds
@@ -517,11 +521,11 @@
     coin: [84, 86, 88, 91, 93, 96, 98, 100, 103, 105, 108, 112].map(m => ["celesta", m]), putt: [["marimba", 74]], thud: [["celesta", 91], ["wood"]], heartbeat: [["heart"]], boing: [["softkick"]], blast: [], drum: [["bassdrum"], ["march"]] };
 
   /* ================================================================ the switchboard ================================================================ */
-  const ZH = { "Music": "音乐", "Effects": "音效", "Vibration": "振动", "Music plays on the host's phone.": "音乐在房主的手机上播放。" };
+  const ZH = { "Music": "音乐", "Effects": "音效", "Vibration": "振动", "Music plays on the host's phone.": "音乐在房主的手机上播放。", "One switch for every game on this phone": "这部手机上所有游戏共用", "On": "开", "Off": "关" };
   function make(dep) {
     const win = dep.win || {}, doc = win.document, st = dep.storage, AC = win.AudioContext || win.webkitAudioContext, listeners = new Set();
     const pageNow = dep.now || (() => (win.performance ? win.performance.timeOrigin + win.performance.now() : Date.now()));
-    let saved = null, O = null, cur = null, want = null, making = 0, ended = false, follow = null, tenseOn = false, quietOn = false, duckOn = false, duckT = 0, timer = null, hidden = !!(doc && doc.hidden), woke = -1e9, nextAccent = 0;
+    let shownReveal = null, saved = null, O = null, cur = null, want = null, making = 0, ended = false, follow = null, tenseOn = false, quietOn = false, duckOn = false, duckT = 0, timer = null, hidden = !!(doc && doc.hidden), woke = -1e9, nextAccent = 0;
     let room = /[?&]room=/.test(dep.search || "") ? "wait" : "none";
     const S = { music: true, effects: true, vibration: true };
     function read() { try { const j = JSON.parse(st.getItem(KEY) || "null"); if (j) { saved = j; ["music", "effects", "vibration"].forEach(k => { if (typeof j[k] === "boolean") S[k] = j[k]; }); } } catch (e) {} }
@@ -591,7 +595,7 @@
       GAMES, TRACKS, make,
       get: () => ({ music: S.music, effects: S.effects, vibration: S.vibration }), set, onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
       use(gameId, o) { ((o && o.effects) || []).forEach(k => { early.push(...(NEEDS[k] || [])); }); api.play(Object.prototype.hasOwnProperty.call(GAMES, gameId) ? GAMES[gameId] : null); },
-      play(name) { want = TRACKS[name] ? name : null; ended = false; follow = null; tenseOn = false; sync(); },
+      play(name) { want = TRACKS[name] ? name : null; ended = false; follow = null; tenseOn = false; shownReveal = null; sync(); },
       stop() { want = null; follow = null; sync(); },
       tense(v) { tenseOn = v !== false && !!v; if (cur) cur.tense(tenseOn); },
       duck(v) { clearTimeout(duckT); duckOn = typeof v === "number" ? v > 0 : v !== false; if (typeof v === "number" && v > 0) duckT = setTimeout(() => { duckOn = false; setLevel(.3); }, v); setLevel(duckOn ? .06 : .3); },
@@ -608,6 +612,25 @@
       adopt(P) {
         if (!saved) { const p = {}; if (P.sound === false) { p.effects = false; p.music = false; } if (P.vibrate === false) p.vibration = false; set(p); }
         [["sound", "effects"], ["vibrate", "vibration"], ["music", "music"]].forEach(x => Object.defineProperty(P, x[0], { configurable: true, enumerable: true, get: () => S[x[1]], set: v => set({ [x[1]]: v !== false }) })); return P;
+      },
+      /* the usual start of a game page: its tune, and its own switches joined to the shared setting */
+      join(gameId, o) { [].concat(o.prefs || []).forEach(P => api.adopt(P)); api.use(gameId, o); },
+      /* where the game is now, said on every redraw: quiet while someone reads or writes a secret, tense for the last round or low time, and a new reveal key drops the music while people look */
+      scene(v) {
+        v = v || {}; if (!!v.quiet !== quietOn) api.quiet(!!v.quiet); if (!!v.tense !== tenseOn) api.tense(!!v.tense);
+        const r = v.reveal == null || v.reveal === false ? null : String(v.reveal); if (r !== shownReveal) { shownReveal = r; if (r !== null) api.duck(3500); }
+      },
+      /* a settings sheet with its own look: copies the row of its sound switch into a Music row above it */
+      addSwitch(btn) {
+        const row = btn && btn.parentElement; if (!row || row.previousElementSibling && row.previousElementSibling.dataset.pgMusic) return;
+        const copy = row.cloneNode(true), b = copy.querySelector("#" + btn.id), lab = copy.firstElementChild; copy.dataset.pgMusic = "1"; copy.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); b.classList.add("pg-music");
+        const name = lab.querySelector("strong") || lab, sub = lab.querySelector(".small,small"), both = /[\u4e00-\u9fff]/.test(name.textContent) && /[a-z]/i.test(name.textContent);
+        if (sub && name !== lab) sub.textContent = "";
+        const paint = () => {
+          if (!copy.isConnected && paint.seen) { listeners.delete(paint); return; } paint.seen = copy.isConnected; const word = both ? ZH.Music + " Music" : L("Music");
+          name.textContent = word; b.setAttribute("aria-label", word); const was = /[\u4e00-\u9fff]/.test(btn.textContent) && /[a-z]/i.test(btn.textContent); b.textContent = was ? (S.music ? "开 On" : "关 Off") : L(S.music ? "On" : "Off");
+          if (btn.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(S.music)); if (btn.classList.contains("toggle-pill")) b.classList.toggle("on", S.music); if (sub && name !== lab) sub.textContent = L(guest() ? "Music plays on the host's phone." : "One switch for every game on this phone"); };
+        b.onclick = e => { e.stopPropagation(); set({ music: !S.music }); }; row.parentNode.insertBefore(copy, row); paint(); listeners.add(paint); if (win.PGLang && win.PGLang.onChange) win.PGLang.onChange(paint);
       },
       addRow(card) {                                                         // the settings sheet every game has (.kit-row, .kit-tog): its own click code then works on the new row, thanks to adopt()
         if (!card || card.querySelector('[data-k="music"]')) return; const first = card.querySelector(".kit-row"), row = doc.createElement("div"); row.className = "kit-row";

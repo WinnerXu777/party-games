@@ -108,15 +108,18 @@
     });
   }
 
+  /* The page loaded platform/crew.js: the players of this game get their animals and colours (PGCrew.at(seat), <pg-face i="0">). */
+  function seated(game) { if (root.PGCrew && root.PGCrew.seat && game && game.names) root.PGCrew.seat(game.names); return game; }
+
   const PartyGames = {
     /** Start a new local (pass-the-phone) game. config = {players, names?, options?, seed?} */
     createLocal(Engine, config) {
       const rng = config.seed != null ? mulberry32(config.seed) : Math.random;
-      return wrap(Engine, Engine.newGame(config, rng), rng, config);
+      return seated(wrap(Engine, Engine.newGame(config, rng), rng, config));
     },
     /** Rebuild a game from game.save() output. Returns null if it does not match this engine. */
     restoreLocal(Engine, json) {
-      try { const d = JSON.parse(json); if (d.id !== Engine.id) return null; return wrap(Engine, d.state, Math.random, d.config); } catch (e) { return null; }
+      try { const d = JSON.parse(json); if (d.id !== Engine.id) return null; return seated(wrap(Engine, d.state, Math.random, d.config)); } catch (e) { return null; }
     },
     /** Old name some pages still call: same as restoreLocal. */
     loadLocal(Engine, json) { return PartyGames.restoreLocal(Engine, json); },

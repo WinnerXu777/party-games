@@ -165,12 +165,14 @@
       try { room = await PG.resumeRoom({ server: s.server, code: s.code, token: s.token }); }
       catch (e) { PG.clearSession(); return root.location.replace(LOBBY); }
       const snap0 = room.snapshot; if (snap0.status === "lobby" || snap0.gameId !== gameId) return goLobby(code);
-      const game = adapter(room); let first = true;
+      const game = adapter(room); let first = true, seats = "";
+      const seat = () => { if (!root.PGCrew || !root.PGCrew.seat) return; const c = game.crew, sig = JSON.stringify(c); if (sig !== seats) { seats = sig; root.PGCrew.seat(c); } };
+      seat(); if (root.PGMusic) root.PGMusic.room(game);                 // the tune plays on the host's phone only
       room.onConnection(v => { conn = v; if (room) paintBar(room.snapshot); });
       room.onClose(msg => { toast(msg || T("The room closed.")); PG.clearSession(); room = null; setTimeout(() => root.location.replace(LOBBY), 1200); });
       room.subscribe((snap, events) => {
         if (snap.status === "lobby" || snap.gameId !== gameId) return goLobby(snap.code);
-        paintBar(snap); trackSheet(snap); if (!first) game._emit(events);
+        seat(); paintBar(snap); trackSheet(snap); if (!first) game._emit(events);
       });
       paintBar(room.snapshot); trackSheet(room.snapshot);
       if (root.PGLang) root.PGLang.onChange(() => { if (room) { paintBar(room.snapshot); trackSheet(room.snapshot); } });
