@@ -10,8 +10,14 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 |---|---|
 | [setting.md](setting.md) | The manor, the six suspects, the tone. Shared with the board game |
 | [one-too-many.md](one-too-many.md) | Game 1, **One Too Many 多一个人**, room by room. Being built now |
+| [one-long-night.md](one-long-night.md) | **The plan:** one long night, one task each, one answer at the gate. Not built yet |
+| [the-gate.md](the-gate.md) | How a night ends: the ideas that survived, for Caleb to pick from |
+| [antigravity-round-two.md](antigravity-round-two.md) | Antigravity's ideas for the long night. What was taken is listed in one-long-night.md |
+| [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md) | What of Antigravity's 126 task ideas is worth using, and as what |
 | [tasks.md](tasks.md) | Every errand, played now or planned, room by room |
 | [connected-manor.md](connected-manor.md) | How the regions become one manor |
+| [living-quarters.md](living-quarters.md) | **The plan** for the family house: living room, bedrooms, servants. Ready to model |
+| [new-rooms.md](new-rooms.md) | Rooms that are free to model, for a friend with their own Claude |
 | [objects.md](objects.md) | What can be touched, and how a room says so |
 | [computer-version.md](computer-version.md) | Ideas too big for phones: the open manor on a computer |
 | [two-houses.md](two-houses.md) | **Two Houses 阴阳宅**, the next game or an expansion |

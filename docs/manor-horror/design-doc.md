@@ -8,17 +8,19 @@ The short version, and where the full design lives. Each fact is written in one 
 
 - Really, really scary, and scariness is never traded for more tasks or replay.
 - Several players working together, escape room style, played without talking.
-- A different night each time: three nights with different tasks, drawn from one connected manor.
+- A different night each time, drawn from one connected manor. Since 25 December: **one long night** instead of three, with one long task for each player and one answer at the gate: who is no longer human, or nobody? Right, you go home. Wrong, you stay and it goes home in your place. No points ([one-long-night.md](one-long-night.md), not built yet).
 - Phone first. Ideas too big for a phone are kept for a computer version.
 
 ## The pages
 
 | For | Read |
 | --- | --- |
-| Rules of a night, opening, endings | [one-too-many.md](one-too-many.md) |
+| Rules of a night as played today, opening, endings | [one-too-many.md](one-too-many.md) |
+| The plan for one long night, with ideas for helping and pretending to help | [one-long-night.md](one-long-night.md) |
 | Setting, suspects, tone | [setting.md](setting.md) |
-| Errands, room by room | [tasks.md](tasks.md). Antigravity's larger pool is a proposal on branch `ag/round-eleven-tasks-brainstorm` (`antigravity-tasks-brainstorm.md`) |
+| Errands, room by room | [tasks.md](tasks.md). Antigravity's larger pool (branch `ag/round-eleven-tasks-brainstorm`) is sorted in [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md), proposals until Caleb picks |
 | How the regions join | [connected-manor.md](connected-manor.md) |
+| Living room, bedrooms and servants' room: who lived here, map, rooms, how the work is split | [living-quarters.md](living-quarters.md), ready to model |
 | What can be touched, and the data a room must give | [objects.md](objects.md) |
 | What the 3D scenes can and cannot do | [scenes.md](scenes.md) |
 | Ideas kept for a computer version | [computer-version.md](computer-version.md) |

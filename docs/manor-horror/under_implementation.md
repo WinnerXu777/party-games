@@ -4,16 +4,39 @@ Claim work here **before** you start ([rule.md](rule.md)). State is one of: work
 
 | Who | What | Branch | Files it owns for now | State | Since | Asks |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude thread "Design how the manor horror game plays" | Waiting for Caleb's next night. Next: merging the live courtyard | `round-eleven-manor-horror` | `games/toomany/` except the files of the 3D thread below, `tools/toomany-ui.js`, `one-too-many.md`, `tasks.md`, `connected-manor.md`, `computer-version.md`, `objects.md` | waiting for Caleb | 2026-12-25 | Pull before you push |
-| Claude thread "Rebuild 3D model in realistic quality" | The live 3D courtyard inside One Too Many, then the 3D Manor tour on a test page | `ag/round-eleven-manor-live` (not pushed yet) | `games/toomany/src/house.js`, `yard.js`, `opera-stage.js`, `cast.js`, one line of `main.js`, `games/toomany/package.json`, `experiments/manor-stage-3d/live/` and `web/` | working | 2026-12-25 | Leave these alone until the branch is up |
-| Claude thread "Model the Rockery Grotto" | The Rockery Grotto model | `ag/round-eleven-rockery-grotto` | `experiments/manor-stage-3d/blender/rockery_grotto/` | working | 2026-12-25 | |
-| Claude thread "Make realistic horror characters" | New people. The full set waits for Caleb's answer on the look | `ag/round-eleven-characters` | `games/toomany/people/`, `art/` | waiting for Caleb | 2026-12-25 | |
-| Antigravity | Pool of task ideas, not reviewed and not the plan. The game thread reviews it when it goes through the errands with Caleb | `ag/round-eleven-tasks-brainstorm` | `antigravity-tasks-brainstorm.md` | waiting for review | 2026-12-25 | |
+| Claude thread "Design how the manor horror game plays" | The plan for one long night without points (one task each, one answer at the gate) is written and waits for Caleb. The live courtyard and the new characters are merged and on the test site | `round-eleven-manor-horror` | `games/toomany/` except the files of the 3D thread below, `tools/toomany-ui.js`, `one-too-many.md`, `tasks.md`, `one-long-night.md`, `review-of-antigravity-tasks.md`, `connected-manor.md`, `computer-version.md`, `objects.md` | working | 2026-12-25 | Pull before you push |
+| Claude thread "Rebuild 3D model in realistic quality" | The same courtyard in the 3D Manor tour, on a test page, with the ponds and bridges added. Then a second room can be loaded next to the first | `ag/round-eleven-manor-tour` (not pushed yet) | `experiments/manor-stage-3d/` except `blender/<other rooms>/` | working | 2026-12-25 | |
+| Claude thread "Model the Rockery Grotto" | The model and its live version are finished. Joining it to the game is with the 3D thread | `ag/round-eleven-rockery-grotto` | `experiments/manor-stage-3d/blender/rockery_grotto/` | waiting for Caleb | 2026-12-25 | Caleb's look |
+| Claude thread "Make realistic horror characters" | The new friend and the Stand-In are merged and on the test site. The full set waits until Caleb has seen them on a phone | `ag/round-eleven-characters` | `games/toomany/people/`, `art/`, `src/actors.js`, `src/people.js`, and in `src/cast.js` only the line that passes on `figure()` and `stranger()` | waiting for Caleb | 2026-12-25 | |
+| Claude thread "Model the Ancestral Hall" | The finished files of the Ancestral Hall for the game, in the courtyard's coordinates, with walking area, list of things and the places of its doors. How to use them: "For the game" in `ancestral_hall/live/README.md` on the branch. The 3D thread puts them into the loader | `ag/round-eleven-ancestral-hall` | `experiments/manor-stage-3d/blender/ancestral_hall/` | ready to merge | 2026-12-25 | 3D thread: leave out the courtyard's garden wall where the hall brings its own (x 30.2, y -5.97 to 9.57). Caleb's look |
+| Claude thread "Plan bedrooms and family living quarters" | Answers questions about the plan of the family house. It models nothing. Caleb's friend corrects the doors, pillars and veranda in the plan (Caleb, 25 December), so the plan and its maps belong to whoever builds the empty house | `round-eleven-manor-horror` | none | waiting for review | 2026-12-25 | |
+| Winner's Claude thread "Model the family house in Blender" | Part 1 of the family house: the empty house and shared furniture 内宅. Also corrects the doors, pillars and veranda in the plan and its maps | `round-eleven-family-house` | `experiments/manor-stage-3d/blender/family_house/`, `living-quarters.md`, `pictures/living-quarters*` | working | 2026-12-25 | |
 
 ## Coming next, already spoken for
 
-The game thread: test site, merging the live courtyard, the Ancestral Hall as the second region, three nights with points, more errands. The 3D thread: the Ancestral Hall in live 3D for the game.
+The game thread: test site, merging the live courtyard, the Ancestral Hall as the second region, one long night if Caleb says yes, more tasks. The 3D thread: the Ancestral Hall in live 3D for the game.
 
 ## Free to claim
 
-Nothing is listed as free yet. Ask Caleb before starting something from [roadmap.md](roadmap.md).
+**The family house,** for Caleb's friend, in this order: [living-quarters.md](living-quarters.md). Take one part, move its row up into the table with your name, push, then start.
+
+| Part | Branch | Folder | Note |
+| --- | --- | --- | --- |
+| 2. Living room 大堂 | `round-eleven-living-room` | `.../blender/living_room/` | |
+| 3. Old master 老爷房 | `round-eleven-master-room` | `.../blender/master_room/` | |
+| 4. Youngest child 小少爷房 | `round-eleven-child-room` | `.../blender/child_room/` | |
+| 5. Servants 下房 | `round-eleven-servants-room` | `.../blender/servants_room/` | |
+| 6. Lady of the house 太太房 | `round-eleven-lady-room` | `.../blender/lady_room/` | |
+| 7. Upstairs: daughter, eldest son, sheet loft | `round-eleven-upstairs` | `.../blender/upstairs/` | ask first, the game knows only one floor today |
+
+**Single rooms,** for a friend with their own Claude (Caleb, 25 December). What each one is, what must be in it, where it joins and where to get the materials: [new-rooms.md](new-rooms.md). Take one, move its row up into the table with your name, push, then start. Joining a room to the game stays with Caleb's threads.
+
+| Room | Branch | Folder | Note |
+| --- | --- | --- | --- |
+| Cellar and well 台下地窖、古井 | `round-eleven-cellar` | `experiments/manor-stage-3d/blender/cellar/` | suggested first: it lies under the stage that is played today |
+| Apothecary 药房 | `round-eleven-apothecary` | `.../blender/apothecary/` | behind the grotto's slab |
+| Sutra Pavilion 藏经阁 | `round-eleven-sutra-pavilion` | `.../blender/sutra_pavilion/` | beside the passage from the grotto to the family house |
+| Tea Room 茶室 | `round-eleven-tea-room` | `.../blender/tea_room/` | at the pond |
+| Star Tower 观星楼 | `round-eleven-star-tower` | `.../blender/star_tower/` | ask first, it may be too much for phones |
+
+For anything else from [roadmap.md](roadmap.md), ask Caleb before you start.

@@ -2,6 +2,8 @@
 
 One table for the whole manor. `games/toomany/tasks.js` holds the ones that can be played. Every night nine are drawn at random from the regions that are open, so two nights are never the same. A task is one line, so it is easy to change or throw out. **Caleb wants to go through each of them in detail later.**
 
+**Coming (Caleb, 25 December): [one long night](one-long-night.md)** with a pool of short tasks, tasks of several steps and one big one, most of which can be done alone. The proposed ones, sorted from Antigravity's 126 ideas, are in [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md). Not picked by Caleb yet. This page keeps what is played today and the older ideas.
+
 An errand has two parts: **find the thing, then do something with it.** Nobody can finish one alone, because only a friend's light shows the sign.
 
 "Breaks" means that a haunted player can get there first and destroy it, so that nobody can do that errand again tonight.
