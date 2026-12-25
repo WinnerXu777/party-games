@@ -1,0 +1,3 @@
+# g.sh SHOTS gh W H DPR
+cd /home/user/w/gh/app && npx esbuild src/main.js --bundle --format=esm --alias:three=./node_modules/three --outfile=/tmp/gh.bundle.js --legal-comments=eof --log-level=error && cd /home/user/w/gh && rm -f $1_$2_*.jpg && Q="?gh=$2" timeout 280 node game.mjs $1.js $1_$2 ${3:-390} ${4:-664} ${5:-1} 2>&1 | grep -v "GPU stall" | cut -c1-700 | head -12; /home/user/bl/bin/python -c "
+from PIL import Image; import glob; f=sorted(glob.glob('$1_$2_*.jpg')); ims=[Image.open(x) for x in f]; w,h=ims[0].size; W=Image.new('RGB',(w*len(ims),h)); [W.paste(m,(i*w,0)) for i,m in enumerate(ims)]; W.save('$1_$2.jpg',quality=92); print(W.size)"

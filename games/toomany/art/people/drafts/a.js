@@ -1,0 +1,7 @@
+(async () => { const T = __toomany, H = T.H, me = H.me, cam = H.view, G = T.ghost, S = T.spook, out = [], k = new URLSearchParams(location.search).get('gh'), LA = T.LIGHT ? T.LIGHT.lamp.value : null;
+  const go = (n, dt = 0.05) => { for (let i = 0; i < n; i++) { H.advance(dt); } }, shot = (f = 1) => { const o = cam.fov; cam.fov = f * o; H.advance(0.001); H.live.length = 0; H.live.push(S.sc); H.draw(); H.draw(); H.draw(); cam.fov = o; out.push(H.renderer.domElement.toDataURL('image/jpeg', 0.92)); };
+  const see = (x, y, yaw, pitch = 0) => { me.x = x; me.y = y; me.z = H.floorZ(x, y); me.vx = me.vy = 0; me.glide = null; me.still = true; cam.yaw = yaw; cam.pitch = pitch; };
+  const c = k[0] === 'c', bend = (nod, roll, turn = 0) => { const b = S.body.at; b.neck.rotation.set(nod * 0.5, turn * 0.4, roll * 0.5); b.head.rotation.set(nod * 0.5, turn * 0.6, roll * 0.5); S.g.updateMatrixWorld(true); };
+  const stand = (x, y, how) => S.put(x, y, H.floorZ(x, y), Math.PI, c ? 0 : how);
+  see(0, -7, 0, -0.05); go(4); stand(-0.1, -3.4, 1); if (k[0] === 'b') bend(0.6, 0.35); if (c) bend(0, 0.3); shot(0.45); stand(0, -5.4, 1); if (k[0] === 'b') bend(0.1, 0.4); shot(0.6); see(0, -7, 0, 0.0);
+  const near = d => { T.face(d); S.put(0, -7 + d, me.z + 1.65 - (k[0] === 'b' ? 1.57 : 1.55), Math.PI, c ? 0 : 2); if (k[0] === 'b') bend(-0.1, 0.42); if (c) bend(0, 0.35); S.on = true; }; near(0.5); shot(0.8); near(0.44); shot(0.42); return out; })()
