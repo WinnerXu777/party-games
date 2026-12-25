@@ -1,8 +1,8 @@
 # People in the manor: how they are made
 
-Branch `ag/round-eleven-characters`, not for main. State, 25 December 2026: the Stand-In and one friend are rebuilt and shown to Caleb, who has not answered yet. The full set (more friends, seated guests, loose parts) waits for that. No real phone has been tried.
+Branch `ag/round-eleven-characters`, not for main. State, 25 December 2026: the friend and the Stand-In are in One Too Many, on top of the live courtyard. Caleb has seen pictures of them but has not yet seen them move, and has not said whether this is the look for everyone. The full set (more friends, seated guests, loose parts) waits for that. No real phone has been tried.
 
-Pictures: `/mnt/project-files/manor-characters/` (`early/` is the version Caleb called fake, `better/` the new figures in the present game, `new-courtyard/` in the manor's live courtyard, `latest/` the same with softer hair and a better grip).
+Pictures: `/mnt/project-files/manor-characters/` (`early/` is the version Caleb called fake, `better/` the new figures in the old picture rooms, `new-courtyard/` and `latest/` in the manor's live courtyard, `in-game/` from the game itself).
 
 ## What made the first ones look fake
 
@@ -26,31 +26,30 @@ Pictures: `/mnt/project-files/manor-characters/` (`early/` is the version Caleb 
 
 ## In the game
 
-```js
-import * as A from './actors.js';
-const ghost = await A.standIn(), pal = await A.friend('#3b2824', '#44100e');      // .root, .body.pose({ raise, offer, reach }), .shade, .turn(a, nod) for the Stand-In
-A.enter(room, { lampPars, fogPars, tonePars });                                   // only in a room drawn live (loadRoom); enter(null) goes back to the picture rooms
-pal.shade.draw(renderer, scene, new THREE.Vector3(x, 0.9, z), 1.1);               // before each picture; a smaller reach gives sharper shadows close up
-A.floorShadow(pal.shade);                                                         // picture rooms only: the shadow on the pictured floor
-```
+`src/people.js` moves them, `src/actors.js` is what they are made of. `cast.js` passes on `figure(slot)` and `stranger()`, so the rest of the game calls them as before.
 
-The present game does not use them yet: `figure()` in `people.js` still draws the earlier friends.
+- **A friend, the ghost that copies one, and the friends in the endings** are all `figure()`. The copy is the same figure with the same colors, so nothing gives it away that the rules do not intend. The robe and the sash take the player's color.
+- **The Stand-In** is `stranger()`: whoever stands where nobody should. `put(x, y, z, a, how)`, with `how` 0 for its back, 1 still and looking from under its brows, 2 right in front of you.
+- **Light:** the shader uses `LIGHT.glsl` and `LIGHT.uniforms` like everything in `cast.js`, so it follows the live rooms and, with `?look=pictures`, the picture rooms.
+- **Shadows on themselves:** one map of 1024 per figure, drawn once in each picture and only within 6 m. `scene.onBeforeRender` does it, so nobody has to call anything.
+- **Shadows on the room:** the rough copy throws them (layer 1). Its materials say `userData.glows`, so that `throws()` of the room does not add the fine one as well.
+- **Far away:** beyond 8 m the rough copy is drawn.
+- **Files:** the body arrives after the page has started. Until then only the friend's light walks about.
 
 | | Friend | Stand-In |
 |---|---|---|
-| Triangles | 24,493 | 27,311 |
-| Shape, packed | 299 KB | 298 KB |
+| Triangles, near | 24,494 | 24,872 |
+| Triangles, beyond 8 m | about 6,100 | about 7,500 |
+| Orders to draw, near, with its own shadow | about 16 | about 11 |
+| Shape, packed | 525 KB (320 KB before it could walk) | 299 KB |
 
-Both with all textures: 3.2 MB. For comparison, Epic gives its MetaHumans on phones a head of 2,500 points and hair made of flat cards ([Epic's table](https://dev.epicgames.com/documentation/en-us/metahuman/platform-support-and-lod-specifications-for-metahumans)); ours are of the same order.
+Both with all textures: about 4 MB. The live rooms ask for about 25,000 triangles a person at most. For comparison, Epic gives its MetaHumans on phones a head of 2,500 points and hair made of flat cards ([Epic's table](https://dev.epicgames.com/documentation/en-us/metahuman/platform-support-and-lod-specifications-for-metahumans)); ours are of the same order.
 
-### What the full set has to offer
+### What a figure answers to
 
-The opening and the endings (`opening.js`, `endings.js` on branch `claude/project-thread-l4ybcg`) already drive the earlier figures. The new ones must answer to the same calls:
-
-- A friend: `move(x, y, a)`, `tup` 0 or 1 (lantern held up), `lit`, `walk` 0 to 1, `slot` (its lamp in `LIGHT.lamp`), `on`, `fresh`, `sc` (its scene), `hide()`.
-- New: `unmask(k, bare)`. In two endings a friend's head falls and the body stays standing. `k` from 0 to 1 is the fall, `bare = true` shows the body without a head, `unmask(0)` puts it back. Head, eyes, lashes, hat and veil are separate parts already; the neck needs an end that can be seen from above. Until a figure has `unmask`, `endings.js` hides the old hat and veil itself.
-- The front row in the yard: `turn(k, eye)`, the heads turn by `k` from 0 to 1 towards `eye = { x, y }`.
-- The stranger: `put(x, y, z, a, style)`.
+- A friend: `move(x, y, a)`, `tup` 0 or 1 (lantern held up), `lit`, `walk` 0 to 1, `slot` (its lamp in `LIGHT.lamp`), `on`, `fresh`, `sc` (its scene), `dress(name, color)`, `step(dt, t, floorZ, eye)`, `hide()`.
+- `unmask(k, bare)`: the head falls and the body stays standing. `k` from 0 to 1 is the fall, `bare = true` shows the body without a head, name or color, `unmask(0)` puts everything back.
+- Still to come with the full set: the front row, `turn(k, eye)`, and the sleeve. Both are still the old ones in `cast.js`.
 - The puppets on the cloth stay exactly as they are (Caleb).
 
 ## What light does for them
@@ -62,18 +61,21 @@ The opening and the endings (`opening.js`, `endings.js` on branch `claude/projec
 ## Known faults
 
 - The friend's painted hair looks painted when the hat is lifted.
-- With the lantern raised, the white collar shows a ragged edge under the robe, and a bent arm pokes through the veil.
-- The friend has no walking or sitting pose yet, and wears one hat and one length of veil.
-- About 17 parts for a friend, each drawn twice. They must be joined before several stand together.
+- With the lantern raised, a bent arm pokes through the veil.
+- Every friend wears the same hat and the same length of veil. Only color and name tell them apart.
+- No sitting pose for the new friend.
+- A hand close to a lantern is too bright.
+- Speed on a real phone is not known.
 
 ## Rebuilding
 
-Python with `bpy numpy scipy pillow numba meshoptimizer embreex`; the simulated robes and the results are kept in `/mnt/project-files/manor-characters/build/` (`g2.npz` Stand-In, `r2.npz` friend).
+Python with `bpy numpy scipy pillow numba meshoptimizer embreex`; the simulated robes and the results are kept in `/mnt/project-files/manor-characters/build/` (`g2.npz` Stand-In, `r3.npz` friend with the walk).
 
 ```
 cd games/toomany/art/people
 export ICT=/path/to/ICT-FaceKit/FaceXModel  ICT_CACHE=/tmp/ict.npz
 python robe.py OUT.npz stand_in 8        # or friend; 8 is the size of the mesh in millimetres
+python walk.py OUT.npz                   # friend only: how the robe swings in a walk, added to the same file
 python fabric.py ../../people/v2 SCANS
 python build.py stand_in OUT.npz DIR     # writes stand_in_raw.glb, .json and textures
 node pack.mjs ghost DIR/stand_in_raw.glb ../../people/v2/stand_in.glb      # friend: node pack.mjs friend ...

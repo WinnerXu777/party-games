@@ -7,7 +7,7 @@ const TRIS = {                                                                  
   guest: { robe: 2900, under: 80, under2: 80, collar: 110, collar2: 120, sash: 200, hands: 760, shoeL: 130, shoeR: 130, head: 1500, bun: 90 },
   stand_in: { robe: 5600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 400, hands: 2300, shoeL: 300, shoeR: 300, head: 4600, eyes: 364, hair: 2400, sleeveL: 1500, sleeveR: 1500 },
   friend: { under: 160, under2: 160, sash: 1100, knot: 400, end0: 200, end1: 200, hands: 3600, shoeL: 260, shoeR: 260, hat: 900, veil: 4400, eyeL: 200, eyeR: 200 },
-  ghost: { under: 160, under2: 160, wet: 0, eyeL: 130, eyeR: 130, back: 900, lash: 360 }
+  ghost: { robe: 7100, face: 5500, under: 160, under2: 160, wet: 0, eyeL: 130, eyeR: 130, back: 800, lash: 360 }
 };
 const FAR = {                                                                     // the same points with fewer triangles, for more than 8 metres away; 0: left out there
   friend: { robe: 2200, under: 60, under2: 60, sash: 260, knot: 90, end0: 40, end1: 40, face: 900, back: 160, lash: 0, eyeL: 24, eyeR: 24, hands: 700, shoeL: 60, shoeR: 60, hat: 300, veil: 1100 },

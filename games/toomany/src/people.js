@@ -1,5 +1,6 @@
 // The people of the house as the game moves them: a friend with hat, veil and lantern (or what looks like one), and the Stand-In. What they are made of is in actors.js.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LIGHT, clamp, lerp, wrap } from './house.js';
 import { halo, label, cloth } from './cast.js';
 import { friend, standIn } from './actors.js';
@@ -12,7 +13,7 @@ const lathe = (points, seg) => new THREE.LatheGeometry(points.map(p => new THREE
 let LAMP = null; function lampShapes() {
   if (LAMP) return LAMP; const rows = 60, pts = []; for (let i = 0; i <= rows; i++) { const v = i / rows, a = (v - 0.5) * 2, r = 0.045 + 0.083 * Math.pow(Math.max(1 - Math.abs(a) ** 2.6, 0), 0.62), rib = Math.abs(Math.sin(v * Math.PI * 12)); pts.push([r - 0.0042 * (1 - rib) ** 1.6 + 0.0010, a * 0.145]); }
   const ring = (r, h) => lathe([[r * 0.55, -h], [r, -h], [r * 1.06, 0], [r, h], [r * 0.55, h]], 20);
-  return (LAMP = { paper: lathe(pts, 40).rotateY(Math.PI / 2).scale(0.92, 0.94, 0.92), cap: ring(0.050, 0.011), string: new THREE.CylinderGeometry(0.0014, 0.0014, 1, 4).translate(0, -0.5, 0), rod: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0, 0.16), V(), V(0, 0.002, -0.25), V(0, 0.018, -0.50)]), 16, 0.0068, 7),
+  return (LAMP = { paper: lathe(pts, 40).rotateY(Math.PI / 2).scale(0.92, 0.94, 0.92), caps: mergeGeometries([ring(0.050, 0.011).translate(0, 0.150, 0), ring(0.050, 0.011).translate(0, -0.150, 0), new THREE.CylinderGeometry(0.0014, 0.0014, 0.085, 4).translate(0, 0.193, 0)]), rod: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0, 0.16), V(), V(0, 0.002, -0.25), V(0, 0.018, -0.50)]), 16, 0.0068, 7),
     tassel: lathe([[0.001, 0], [0.007, -0.002], [0.009, -0.012], [0.006, -0.02], [0.010, -0.03], [0.012, -0.10], [0.013, -0.15], [0.0, -0.15]], 12) });
 }
 function paper(tex) {                                                              // brightest where you look straight at the flame, deep orange towards the rim. c: the colour of the light, which the game changes
@@ -22,10 +23,11 @@ function paper(tex) {                                                           
         vec3 hue = c / max(max(c.r, c.g), max(c.b, 0.01)), deep = hue * hue * vec3(0.62, 0.62, 0.55), hot = mix(hue, vec3(1.0, 0.86, 0.66), 0.45); vec3 on = (deep * wide + hot * vec3(1.35, 1.02, 0.72) * core) * (0.45 + 0.75 * t.r) * (0.62 + 0.38 * smoothstep(0.0, 0.55, rib)); on *= mix(vec3(1.0), vec3(0.62, 0.05, 0.03), t.g); on = on / (1.0 + 0.28 * max(on.r, on.g));
         vec3 off = seen(mix(vec3(0.42, 0.30, 0.17), vec3(0.30, 0.03, 0.02), t.g) * t.r, lampLight(w, k, 0.18), w); gl_FragColor = vec4(mix(off, on * glow, step(0.001, glow)), 1.0); }` });
 }
+const quiet = m => { m.userData.glows = true; return m; };                         // the room makes no shadow of it by itself
 function lantern(body, info, tex, tie) {
-  const S = lampShapes(), wood = cloth('#1d120a'), rod = new THREE.Group(), hang = new THREE.Group(), flame = new THREE.Group(), lamp = paper(tex), tassel = cloth(tie), air = halo(1.25); mesh(S.rod, wood, 0, rod); hang.position.set(0, 0.018, -0.50); rod.add(hang); mesh(S.string, wood, 0, hang).scale.y = 0.075;
-  flame.position.y = -0.235; hang.add(flame); mesh(S.paper, lamp, 0, flame); mesh(S.cap, wood, 0.150, flame); mesh(S.cap, wood, -0.150, flame); mesh(S.tassel, tassel, -0.160, flame); flame.add(air); body.root.add(rod);
-  rod.traverse(o => { if (o.isMesh && !o.material.userData.glows) o.layers.enable(1); });
+  const S = lampShapes(), wood = quiet(cloth('#1d120a')), rod = new THREE.Group(), hang = new THREE.Group(), flame = new THREE.Group(), lamp = paper(tex), tassel = quiet(cloth(tie)), air = halo(1.25); mesh(S.rod, wood, 0, rod).layers.enable(1);      // its shadow is the only one of the lantern that shows
+  hang.position.set(0, 0.018, -0.50); rod.add(hang);
+  flame.position.y = -0.235; hang.add(flame); mesh(S.paper, lamp, 0, flame); mesh(S.caps, wood, 0, flame); mesh(S.tassel, tassel, -0.160, flame); flame.add(air); body.root.add(rod);
   const h = info.bones.indexOf('handR'), grip = V(...info.grip).sub(info.places[h]), along = V(...info.along), q = new THREE.Quaternion(), p = new THREE.Quaternion(), to = V(), at = V();
   return { rod, flame, lamp, tassel, air, hold(lift, swing, roll) {                // the wrist turns so that the fist closes round the rod; the lantern hangs straight down
     const bone = body.bones[h]; body.root.updateWorldMatrix(true, true); body.root.getWorldQuaternion(p).invert(); bone.parent.getWorldQuaternion(q).premultiply(p); to.set(0, Math.sin(lift + 0.38), -Math.cos(lift + 0.38)).applyQuaternion(q.clone().invert()); bone.quaternion.setFromUnitVectors(along, to);
