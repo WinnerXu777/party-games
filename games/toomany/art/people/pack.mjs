@@ -6,7 +6,7 @@ const TRIS = {                                                                  
   player: { robe: 6600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 420, end0: 100, end1: 100, hands: 2300, shoeL: 300, shoeR: 300, face: 2300, eyes: 168, hat: 900, hat1: 900, hat2: 900, hat3: 850, straw: 1700, veil: 2300 },
   guest: { robe: 2900, under: 80, under2: 80, collar: 110, collar2: 120, sash: 200, hands: 760, shoeL: 130, shoeR: 130, head: 1500, bun: 90 },
   stand_in: { robe: 5600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 400, hands: 2300, shoeL: 300, shoeR: 300, head: 4600, eyes: 364, hair: 2400, sleeveL: 1500, sleeveR: 1500 },
-  friend: { under: 160, under2: 160, sash: 1100, knot: 400, end0: 200, end1: 200, hands: 2600, shoeL: 260, shoeR: 260, hat: 900, veil: 4400, eyeL: 200, eyeR: 200 },
+  friend: { under: 160, under2: 160, sash: 1100, knot: 400, end0: 200, end1: 200, hands: 3600, shoeL: 260, shoeR: 260, hat: 900, veil: 4400, eyeL: 200, eyeR: 200 },
   ghost: { under: 180, under2: 180, wet: 0, eyeL: 200, eyeR: 200 }
 };
 const [,, who, from, to] = process.argv; await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready, MeshoptDecoder.ready]);

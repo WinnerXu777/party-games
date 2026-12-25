@@ -1,6 +1,7 @@
 """Loose hair: locks that start on the scalp, fall under their own weight, slide over the head, the shoulders and the robe, and are drawn as narrow bands with single hairs cut out of them."""
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 
 from tailor import normals
@@ -24,8 +25,10 @@ def fall(roots, way, solid, long, rng, step=.012, lift=.004, weight=.30, wave=.0
 
 def bands(X, N, wide, seg, tiles, rng, twist=.35, up=None):
     """Each strand becomes a band wide metres across with seg pieces; v runs from root (1) to tip (0) in one of the strips of the drawing."""
-    n, m = X.shape[:2]; i = (np.linspace(0, 1, seg + 1) ** 1.35 * (m - 1)).round().astype(int); i = np.maximum.accumulate(np.maximum(i, np.arange(seg + 1))); P = X[:, i]; T = np.gradient(X, axis=1)[:, i]; T /= np.linalg.norm(T, axis=2, keepdims=True) + 1e-9; M = N[:, i]; S = np.cross(T, M); S /= np.linalg.norm(S, axis=2, keepdims=True) + 1e-9; a = (rng.normal(0, twist, n)[:, None] + rng.normal(0, twist, n)[:, None] * np.linspace(0, 1, seg + 1))[..., None]; S = S * np.cos(a) + np.cross(T, S) * np.sin(a); M = np.cross(S, T); t = i / (m - 1); w = (np.asarray(wide)[:, None] * np.interp(t, [0, .08, .7, 1], [.55, 1, .95, .45]))[..., None] / 2
-    V = np.stack([P - S * w, P + S * w], 2).reshape(-1, 3); Nn = np.repeat(M, 2, axis=1).reshape(-1, 3); Tn = np.repeat(T, 2, axis=1).reshape(-1, 3); k = rng.integers(0, tiles, n); fl = rng.random(n) < .5; u0 = (k + .02) / tiles; u1 = (k + .98) / tiles; u0, u1 = np.where(fl, u1, u0), np.where(fl, u0, u1); uv = np.stack([np.stack([np.repeat(u0[:, None], seg + 1, 1), np.repeat(1 - t[None], n, 0)], 2), np.stack([np.repeat(u1[:, None], seg + 1, 1), np.repeat(1 - t[None], n, 0)], 2)], 2).reshape(-1, 2)
+    n, m = X.shape[:2]; X = np.concatenate([X[:, :1], gaussian_filter1d(X, 1.8, axis=1, mode="nearest")[:, 1:]], 1); N = gaussian_filter1d(N, 1.8, axis=1, mode="nearest"); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9; T0 = np.gradient(X, axis=1); T0 /= np.linalg.norm(T0, axis=2, keepdims=True) + 1e-9
+    bend = np.linalg.norm(np.gradient(T0, axis=1), axis=2); dens = np.cumsum(.05 + gaussian_filter1d(bend, 1.2, axis=1) + .10 * (np.arange(m) < m * .12), axis=1); dens = (dens - dens[:, :1]) / (dens[:, -1:] - dens[:, :1]); i = np.stack([np.interp(np.linspace(0, 1, seg + 1), q, np.arange(m)) for q in dens])      # the pieces are short where a lock bends, long where it hangs
+    lo = np.minimum(i.astype(int), m - 2); fr = (i - lo)[..., None]; r = np.arange(n)[:, None]; at = lambda A: A[r, lo] * (1 - fr) + A[r, lo + 1] * fr; P = at(X); T = at(T0); T /= np.linalg.norm(T, axis=2, keepdims=True) + 1e-9; M = at(N); S = np.cross(T, M); S /= np.linalg.norm(S, axis=2, keepdims=True) + 1e-9; t = i / (m - 1); a = (rng.normal(0, twist, n)[:, None] + rng.normal(0, twist, n)[:, None] * t)[..., None]; S = S * np.cos(a) + np.cross(T, S) * np.sin(a); M = np.cross(S, T); w = (np.asarray(wide)[:, None] * np.interp(t, [0, .08, .7, 1], [.55, 1, .95, .45]))[..., None] / 2
+    V = np.stack([P - S * w, P + S * w], 2).reshape(-1, 3); Nn = np.repeat(M, 2, axis=1).reshape(-1, 3); Tn = np.repeat(T, 2, axis=1).reshape(-1, 3); k = rng.integers(0, tiles, n); fl = rng.random(n) < .5; u0 = (k + .02) / tiles; u1 = (k + .98) / tiles; u0, u1 = np.where(fl, u1, u0), np.where(fl, u0, u1); uv = np.stack([np.stack([np.repeat(u0[:, None], seg + 1, 1), 1 - t], 2), np.stack([np.repeat(u1[:, None], seg + 1, 1), 1 - t], 2)], 2).reshape(-1, 2)
     b = (np.arange(n)[:, None] * (seg + 1) + np.arange(seg)[None]).ravel() * 2; tri = np.stack([b, b + 1, b + 3, b, b + 3, b + 2], 1).reshape(-1, 3); return V, Nn, Tn, uv, tri
 
 
