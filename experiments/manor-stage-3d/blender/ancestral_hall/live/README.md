@@ -25,7 +25,7 @@ lamp-lit evening (`--set lamps`). The finished files are in the project files un
 
 `python game.py ...` (its first lines show the call, 3 minutes) makes the same room once more in the axes that all rooms of the manor share: x east, y north, zero in the middle of the courtyard. The hall stands at (36.4, 1.8, 0.45), turned
 by -90 degrees. There is nothing left to turn in the page, and the moon is the courtyard's own. The set is 12 MB and holds `room.bin`, both lights, both skies, `walk.json`, `objects.json`, `doors.json` and `add/`, the texture layers that the courtyard does
-not have. The finished files are in the project files under `ancestral-hall/game/v1/`.
+not have. The finished files are in [`set/`](set/) beside this page.
 
 | Way | Where | |
 | --- | --- | --- |

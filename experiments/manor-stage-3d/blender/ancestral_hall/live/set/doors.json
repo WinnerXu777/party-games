@@ -1,0 +1,145 @@
+{
+ "axes": "x east, y north, z up, metres, zero in the middle of the courtyard",
+ "hall": {
+  "at": [
+   36.4,
+   1.8,
+   0.45
+  ],
+  "turned_degrees": -90
+ },
+ "sky_from": [
+  32.4,
+  1.8,
+  1.65
+ ],
+ "doors": [
+  {
+   "id": "moon gate",
+   "leads": "courtyard",
+   "line": [
+    [
+     30.2,
+     3.02,
+     0.0
+    ],
+    [
+     30.2,
+     0.58,
+     0.0
+    ]
+   ],
+   "to": "west",
+   "middle": [
+    30.2,
+    1.8,
+    1.18
+   ],
+   "radius": 1.22,
+   "wall": 0.34,
+   "leaves": [],
+   "note": "a round opening without leaves; 0.6 m wide at the ground, 2.4 m at the waist. The hall brings the wall it is in, from y = -5.97 to 9.57 and 3.4 m high, and the path from x = 26.0 to the gate: leave the courtyard's own garden wall out between those two"
+  },
+  {
+   "id": "front door",
+   "leads": "forecourt",
+   "line": [
+    [
+     38.2,
+     3.71,
+     0.45
+    ],
+    [
+     38.2,
+     -0.11,
+     0.45
+    ]
+   ],
+   "to": "west",
+   "leaves": {
+    "hall.door1": [
+     38.226,
+     3.682,
+     0.654
+    ],
+    "hall.door2": [
+     38.226,
+     2.465,
+     0.654
+    ],
+    "hall.door3": [
+     38.226,
+     2.409,
+     0.654
+    ],
+    "hall.door4": [
+     38.226,
+     1.191,
+     0.654
+    ],
+    "hall.door5": [
+     38.226,
+     1.135,
+     0.654
+    ],
+    "hall.door6": [
+     38.226,
+     -0.082,
+     0.654
+    ]
+   },
+   "open": [
+    "hall.door3",
+    "hall.door4"
+   ],
+   "opening": [
+    2.43,
+    1.17
+   ],
+   "note": "six leaves; the middle two start open and leave 1.26 m"
+  },
+  {
+   "id": "side door",
+   "leads": "lane",
+   "line": [
+    [
+     44.59,
+     7.42,
+     0.45
+    ],
+    [
+     45.51,
+     7.42,
+     0.45
+    ]
+   ],
+   "to": "north",
+   "leaves": {
+    "hall.sideDoor": [
+     44.59,
+     7.42,
+     0.57
+    ]
+   }
+  },
+  {
+   "id": "lane end",
+   "leads": "grotto",
+   "line": [
+    [
+     48.0,
+     9.36,
+     0.31
+    ],
+    [
+     48.0,
+     7.64,
+     0.31
+    ]
+   ],
+   "to": "east",
+   "leaves": [],
+   "note": "1.72 m wide, 2.02 m high. Closed by the part side_lane_end until the Rockery Grotto is loaded behind it: room.part('side_lane_end').show(false)"
+  }
+ ]
+}
