@@ -179,38 +179,6 @@ def smooth(pts, n=16):
         p0, p1, p2, p3 = P[i - 1], P[i], P[(i + 1) % m], P[(i + 2) % m]; out.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t ** 2 + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
     return [tuple(q) for q in np.vstack(out)]
 
-def portrait(name, robe, trim, lady=False, ruined=None, seed=0, w=1100, h=1800):
-    """Seated ancestor portrait on silk: frontal, symmetrical, formal robes. ruined: 'scratched' or 'stained' takes the face away."""
-    a = Art(w, h, "#a98a5c"); m = w / 2; r = np.random.default_rng(seed); K = "#241a14"
-    P = lambda pts, c, gold=False, ln=4: (a.poly(smooth(pts), c, gold), a.line(smooth(pts) + smooth(pts)[:1], ln, K, False))
-    mir = lambda pts: [(m + x * sg, y) for sg, seq in ((1, pts), (-1, pts[::-1])) for x, y in seq]
-    a.rect(0, h * 0.86, w, h, "#7a4a30"); [a.line([(0, h * 0.86 + k * 46), (w, h * 0.86 + k * 46)], 5, "#c39a4e", False) for k in range(6)]; [cloud_(a, x, h * 0.93, 34) for x in range(80, w, 156)]      # carpet
-    P(mir([(0, 560), (250, 566), (300, 620), (300, 900), (290, 1290), (0, 1290)]), "#5e3420"); a.line([(m - 330, 640), (m - 300, 610), (m + 300, 610), (m + 330, 640)], 26, "#3b1f12", False)             # chair back
-    P(mir([(0, 610), (120, 640), (225, 730), (330, 960), (420, 1180), (350, 1260), (330, 1500), (345, 1600), (0, 1612)]), robe)                                                                 # robe with wide sleeves
-    for sg in (-1, 1): a.line([(m + sg * 190, 760), (m + sg * 236, 960), (m + sg * 170, 1130), (m + sg * 40, 1190)], 7, K, False); P([(m + sg * 60, 1105), (m + sg * 250, 1060), (m + sg * 415, 1185), (m + sg * 330, 1290), (m + sg * 120, 1255)], trim); a.line([(m + sg * 90, 1400), (m + sg * 120, 1590)], 5, K, False)
-    a.rect(m - 330, 1540, m + 330, 1592, trim); [cloud_(a, m + x, 1560, 20) for x in range(-290, 300, 82)]; P(mir([(0, 1112), (95, 1116), (110, 1176), (60, 1216), (0, 1220)]), "#d9c7a6")            # joined sleeves
-    a.rect(m - 118, 830, m + 118, 1066, "#1c2f52"); a.d.rectangle([m - 118, 830, m + 118, 1066], outline=rgb(a.GOLD), width=8); X.flower(a, m, 948, 84, ("#a23424", "#2a6a58", "#c9a24a"), (12, 9, 6), lw=3)  # rank badge
-    for sx in (-1, 1): cloud_(a, m + sx * 74, 862, 18); cloud_(a, m + sx * 74, 1032, 18)
-    P([(m - 74, 596), (m + 74, 596), (m + 26, 742), (m, 772), (m - 26, 742)], "#e3d6b8"); P(mir([(0, 1600), (60, 1604), (112, 1650), (50, 1690), (0, 1680)]), "#17141a")                               # collar, shoes
-    P(mir([(0, 326), (92, 338), (128, 420), (118, 520), (70, 594), (0, 616)]), "#d8bd95")                                                                                                   # head
-    if ruined != "scratched":
-        for sg in (-1, 1): a.line([(m + sg * 26, 430), (m + sg * 54, 420), (m + sg * 84, 432)], 6, K, False); a.line([(m + sg * 28, 458), (m + sg * 52, 450), (m + sg * 78, 460)], 5, K, False); a.disc(m + sg * 53, 459, 7, K); a.line([(m + sg * 12, 512), (m + sg * 20, 516)], 4, K, False)
-        a.line([(m - 4, 450), (m - 10, 500), (m, 520), (m + 10, 516)], 4, "#7a5636", False); a.line([(m - 30, 552), (m, 556), (m + 30, 552)], 7, "#8a3a2a", False)
-        if not lady: [a.line([(m + q * 9, 566), (m + q * 14, 660 + 20 * (3 - abs(q)))], 5, "#7e7466", False) for q in range(-3, 4)]; [a.line([(m + sg * 14, 536), (m + sg * 58, 560), (m + sg * 70, 610)], 5, "#7e7466", False) for sg in (-1, 1)]
-    if lady: P(mir([(0, 236), (110, 262), (168, 350), (138, 400), (96, 352), (0, 340)]), "#1a1416"); [a.disc(m + x, 268 + abs(x) * 0.42, 17, a.GOLD, True) for x in range(-120, 121, 40)]; [a.line([(m + sg * 150, 372), (m + sg * 156, 520)], 6) for sg in (-1, 1)]
-    else: P(mir([(0, 222), (92, 236), (112, 300), (124, 352), (0, 340)]), "#1a1416"); [P([(m + sg * 118, 316), (m + sg * 300, 300), (m + sg * 330, 324), (m + sg * 300, 344), (m + sg * 118, 344)], "#1a1416") for sg in (-1, 1)]; a.disc(m, 268, 18, "#a33a2a")
-    im = np.asarray(a.im, np.float32) / 255; b = fbm(h, w, 2.8, seed + 40); f = fbm(h, w, 1.3, seed + 41); weave = 0.97 + 0.03 * np.sin(np.arange(h) * 1.9)[:, None] * np.sin(np.arange(w) * 1.9)[None]; run = ss(fbm(h, w, 2.3, seed + 42, 0.35, 7.0), 0.58, 0.88)
-    im = im * ((0.66 + 0.34 * b) * (0.88 + 0.2 * f) * weave)[..., None]; im = im * (1 - 0.5 * run[..., None]) + 0.5 * run[..., None] * rgbf("#4a3520"); Y, X_ = np.mgrid[0:h, 0:w].astype(np.float32)
-    if ruined == "stained":                                        # damp has eaten the face
-        d = np.hypot((X_ - m) / 190, (Y - 470) / 215) + 0.55 * (fbm(h, w, 2.0, seed + 43) - 0.5); k = ss(d, 1.05, 0.50)[..., None]; im = im * (1 - k) + k * rgbf("#1c130c") * (0.6 + 0.8 * f[..., None])
-    if ruined == "scratched":
-        q = Image.new("L", (w, h), 0); d = ImageDraw.Draw(q)
-        for _ in range(70): x, y = m + r.normal(0, 52), 470 + r.normal(0, 70); t = r.normal(1.15, 0.22); L = r.uniform(60, 190); d.line([(x - L * math.cos(t), y - L * math.sin(t)), (x + L * math.cos(t), y + L * math.sin(t))], fill=int(r.uniform(120, 255)), width=int(r.integers(2, 7)))
-        k = (np.asarray(q.filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255)[..., None]; im = im * (1 - k) + k * rgbf("#d9c49a") * (0.75 + 0.4 * f[..., None])
-    a.im = Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8)); a.gm = Image.fromarray((np.asarray(a.gm, np.float32) * 0.5).astype(np.uint8)); return a.save(name)
-
-def cloud_(a, x, y, s): X.cloud(a, x, y, s, "#d9b468", False)
-
 def ledger(w=1500, h=1000):
     """Two pages of the family register: columns of names joined by red descent lines, one name struck out."""
     a = Art(w, h, "#d8c49a"); r = np.random.default_rng(3); K = "#241c18"; rows = (170, 400, 630, 850); a.line([(w / 2, 0), (w / 2, h)], 6, "#8a744c", False)
@@ -236,6 +204,5 @@ def paint_all(folder):
     X.OUT = folder; os.makedirs(folder, exist_ok=True); J = {
         "tablets": ("tablets.png", tablet_atlas), "founder": ("founder.png", founder), "motto": ("motto.png", lambda: plaque(MOTTO, "motto.png")), "name_board": ("name_board.png", lambda: plaque(FAMILY + "氏宗祠", "name_board.png")),
         "couplet_r": ("hall_couplet_r.png", lambda: couplet(COUPLET[0], "hall_couplet_r.png")), "couplet_l": ("hall_couplet_l.png", lambda: couplet(COUPLET[1], "hall_couplet_l.png")), "lantern": ("mourning_lantern.png", mourning_lantern),
-        "portrait_a": ("portrait_a.png", lambda: portrait("portrait_a.png", "#26365a", "#8a2f22", False, None, 1)), "portrait_b": ("portrait_b.png", lambda: portrait("portrait_b.png", "#7a231a", "#23406a", True, "stained", 2)), "portrait_c": ("portrait_c.png", lambda: portrait("portrait_c.png", "#2c4a3e", "#7a2a1c", False, "scratched", 3)),
         "ledger": ("ledger.png", ledger), "money": ("spirit_money.png", spirit_money), "porcelain": ("porcelain.png", X.porcelain)}
     return {k: os.path.join(folder, f) if os.path.exists(os.path.join(folder, f)) else make() for k, (f, make) in J.items()}

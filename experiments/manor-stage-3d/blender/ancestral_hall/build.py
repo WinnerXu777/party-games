@@ -29,10 +29,10 @@ PANO = {  # viewpoints for 360-degree pictures: x, y, eye height. The four corne
 
 
 def build_scene(out):
-    from ancestral_hall import artwork, furnishings, hall, light, papercraft, surfaces
+    from ancestral_hall import artwork, furnishings, hall, light, papercraft, portraits, surfaces
     from opera_stage import kit
-    t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); art = artwork.paint_all(os.path.join(out, "textures")); surfaces.make_all(art); papercraft.materials(os.path.join(out, "textures")); hall.REL.update(artwork.reliefs()); print(f"artwork and materials {time.time() - t:.0f}s", flush=True)
-    hall.build(art); print(f"hall {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True); surfaces.settle_dust(os.path.join(out, "textures")); print(f"wear {time.time() - t:.0f}s", flush=True)
+    t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); tex = os.path.join(out, "textures"); art = artwork.paint_all(tex) | portraits.paint(tex); surfaces.make_all(art); papercraft.materials(tex); hall.REL.update(artwork.reliefs()); print(f"artwork and materials {time.time() - t:.0f}s", flush=True)
+    hall.build(art); print(f"hall {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True); surfaces.settle_dust(tex); print(f"wear {time.time() - t:.0f}s", flush=True)
     light.world(); light.moonlight(); light.lamps(furnishings.LIGHTS); light.cameras(); light.haze(); light.finish()
     kit.MATERIALS["flame"].cycles.emission_sampling = "NONE"; bpy.context.view_layer.layer_collection.children["Templates"].exclude = True
     print(f"built in {time.time() - t:.0f}s: {len(bpy.data.objects)} objects, {sum(len(m.polygons) for m in bpy.data.meshes):,} unique faces", flush=True)
