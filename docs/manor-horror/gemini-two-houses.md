@@ -499,3 +499,130 @@ Every puzzle below is tested against all six checks from the brief. Where an ear
 1. **Debt-Bearer close-up (`bridge_lookback`):** Bamboo-hatted pale void seen 1 metre behind you if you turn >120° on the East Bridge (P3).
 2. **Coffin lid underside scratch/bolt overlay (`coffin_in_lid`):** Flat scratch marks, landmark labels, and 4 sliding bolts overlaid onto the already-built `coffin_in` view (P5).
 *(Every other door, drawer, lid, cloth, tablet writing, shadow, and lamp flame uses existing built states or cheap live overlays from `scenes.md`.)*
+
+---
+
+## 7. Words on the screen
+
+*Every line below is strictly ≤ 24 Chinese characters and ≤ 90 English characters.*
+
+### Start & Split
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `title` | 阴阳宅 | Two Houses |
+| `start_lead` | 听说戏台子夜会自己亮，你们推门来看。 | You heard the old stage lights itself at midnight. You step in together. |
+| `book_sign` | 名册已摊开。签下名字，一起跨过门槛。 | The guest book lies open. Sign your names and cross the gate together. |
+| `split_dark` | 门合上了。院子漆黑冰冷，朋友都不见了。 | The gate shuts. The courtyard is dark and cold. Your friends are gone. |
+| `split_lit` | 门合上了。满院灯火通明，热茶尚温，空无一人。 | The gate shuts. Every lamp burns bright. The tea is hot. Nobody is here. |
+| `split_talk` | 你们在同一座宅子里。出声告诉彼此你看到了什么。 | You stand in the same house. Speak aloud and tell each other what you see. |
+
+### Puzzle 1 — The Cold Seats (寒席)
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `p1_dir` | 面向戏台，从鼓乐厢往弦乐厢数。 | Facing the stage, count from the Drum Wing toward the String Wing. |
+| `p1_dark_note` | 剪坐前排鹤桌亮烛；绫坐前排铃桌红签。 | Scissors: Front Crane, lit candle. Sash: Front Bell, red slip. |
+| `p1_lit_note` | 茶坐后排松桌亮烛；算坐后排月桌红签。 | Teacup: Back Pine, lit candle. Abacus: Back Moon, red slip. |
+| `p1_hint1` | 纸条上写的，不是你手里的座位。 | Your note names your friends' seats, not your own. |
+| `p1_hint2` | 面向戏台，从鼓乐厢数到弦乐厢。 | Facing the stage, count from the Drum Wing to the Strings. |
+| `p1_hint3` | 一盏灯在亮处摇晃，一道刻纹在暗处泛光。 | One candle flickers in the light; one wood mark glints in the dark. |
+| `p1_err` | 坐错了。门外有个戴斗笠的影子跨进了院子。 | Wrong seats. A bamboo-hatted figure steps inside the garden gate. |
+| `p1_stuck` | 强登戏台：红绳断了，暗处多了道红印。 | Force the rope: the cord snaps. A faint red stroke marks the hall. |
+| `p1_scare_lit` | 后排一张木凳自己拉开了，正好在你朋友站处。 | A back-row stool pulls itself out right where your friend stands. |
+
+### Puzzle 2 — The Ghost-Door Duet (鬼门合奏)
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `p2_dark_bill` | 笠配筝鼓；扇配琵琶板；灯配胡琴鼓。 | Hat: Zither + Drum. Fan: Pipa + Clapper. Lantern: Fiddle + Drum. |
+| `p2_lit_rule1` | 出将动：亮处先奏弦，暗处后击鼓板。 | Drum-side door stirs: Lit plays strings first, Dark answers second. |
+| `p2_lit_rule2` | 入相动：暗处先敲且鼓板互换，弦不变。 | String-side door stirs: Dark strikes first and swaps Drum/Clapper. |
+| `p2_hint1` | 下手前，先看清是哪一道门帘在动。 | Watch which stage curtain stirs before either hand moves. |
+| `p2_hint2` | 入相门要暗处先敲，而且鼓和板要互换。 | String-side door means Dark strikes first and swaps Drum and Clapper. |
+| `p2_hint3` | 一只淡影悬在了此刻该先响的乐器上方。 | A pale hand hovers over the instrument that must sound first. |
+| `p2_err` | 音乱了。本折重来，台前多了一个静立的人影。 | Wrong cue. This round resets. A still figure steps onto the stage. |
+| `p2_stuck` | 跳过此折：桥闩落下，那影子已站到了桥头。 | Skip this cue: the bridge unbars, and the figure moves to the landing. |
+| `p2_scare_lit` | 窗纸后的影子停下，缓缓转头正对着你。 | The shadow behind the paper window stops and turns straight toward you. |
+| `p2_scare_dark` | 大鼓凭空闷响一声。一旁的铜锣轻轻晃了晃。 | The great drum booms by itself. Beside it, the silent gong sways. |
+
+### Puzzle 3 — Do Not Look Back (别回头)
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `p3_gate_rule` | 目视月门，过桥莫回头。 | Keep your eyes on the Moon Gate. Do not look back on the bridge. |
+| `p3_rail_rule` | 若笠面朝向彼方，彼需遮灯，汝先迈步。 | If its hat faces them, they must Lower Lantern while you step first. |
+| `p3_stones` | 戏台侧 · 中央 · 大门侧 | Stage-side · Middle · Gate-side |
+| `p3_crack_tag` | 水下空石（亮处不可踩） | Hollow beneath the lit night |
+| `p3_hint1` | 每夜自见一处断路，又替彼方见一处杀机。 | Each night sees one ruin for itself, and one snare for the other. |
+| `p3_hint2` | 暗处水底蓝纹挡亮路，亮处笠客挡暗路。 | Dark's blue crack blocks Lit; Lit's hatted figure blocks Dark. |
+| `p3_hint3` | 它正盯着暗处！叫他们遮灯，你先迈步。 | It is staring at Dark! Tell them to lower their lantern; step first. |
+| `p3_err_stone` | 踏空了。灯暗了一瞬，你退回上一格。 | Misstep. Your lantern dims, and you stumble back one stone. |
+| `p3_err_turn` | 你回头了。斗笠就在你肩后一尺处。 | You looked back. The bamboo hat stands one foot behind your shoulder. |
+| `p3_stuck` | 闭目过桥：冷风卷过月门，它跟进了前院。 | Cross in the dark: cold wind carries you through. It follows inside. |
+
+### Puzzle 4 — Burn It to Send It (焚纸寄阴) & The Twist
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `p4_dark_rule` | 三处各焚一红印；祠堂之物与戏台同纹。 | Burn one Red Seal per room. Hall slip shares Stage slip's mark. |
+| `p4_dark_rim` | 炉沿刻字：后廊侧祠堂 · 中戏台 · 白绫侧院。 | Censer rim: Curtain-side Hall, Center Stage, Sash-side Courtyard. |
+| `p4_lit_prompt` | 炉中飘出烧过的纸片。按三处摆入供碗。 | Burned slips rise whole from the censer. Place them in the three bowls. |
+| `p4_hint1` | 暗处入火之纸，会在亮处香炉里完好重现。 | Paper burned in the dark arrives whole inside the lit censer. |
+| `p4_hint2` | 先去掉两张黑印，再核对戏台与祠堂的刻纹。 | Drop the two Black Seals first, then match Stage and Hall marks. |
+| `p4_hint3` | 庭院红印纸边泛起火星。问清三碗顺序。 | The Courtyard slip glows at its edge. Ask which room fits each bowl. |
+| `p4_err` | 炉灰吹冷，供纸散尽。窗纸外立着戴笠的影。 | The ash blows cold. Outside the lattice, a hatted shadow draws near. |
+| `p4_stuck` | 撬开暗格：木匣弹出，牌位上红字又深一分。 | Crack the drawer: it slides open, and the red ink on the shrine deepens. |
+| `p4_twist_rim` | 焚纸入炉，唯亡者得收。 | Paper burned in the censer only reaches the dead. |
+| `p4_twist_lit` | 第四张焦纸自己浮出，写着你们的名字。 | A fourth burned slip rises on its own. Your own names are written on it. |
+| `p4_twist_tab` | 抬头看牌位：你们的名字已在红墨里显形。 | Look up at the tablets: your own names are written there in red ink. |
+| `p4_drawer_note` | 主未入棺，红布不揭。屏后一灯不灭，子夜不散。 | No lid shut, no cloth lifted. While one lamp burns behind, midnight stays. |
+
+### Puzzle 5 — Knocking From Underneath (入棺听叩)
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `p5_coffin_hat` | 棺内空荡，只放着一顶旧斗笠。 | The coffin is hollow and empty, holding only an old bamboo hat. |
+| `p5_dark_dir` | 棺盖内侧：头朝牌位，脚朝大门，后廊与白绫。 | Lid underside: Head to Shrine, Foot to Doors, Curtain and Sash walls. |
+| `p5_dark_smudge` | 此角墨污难辨——听棺底。 | This corner is smudged black—count what knocks beneath you. |
+| `p5_lit_prompt` | 棺盖四角钉着铜钉。问棺内人顺序与叩数。 | Four brass nails seal the lid. Ask inside for the order and knocks. |
+| `p5_hint1` | 别说左右，只说头脚与后廊白绫。 | Do not say left or right—use Head, Foot, Curtain wall, and Sash wall. |
+| `p5_hint2` | 棺内看顺序与叩数，棺外看四角图案。 | Inside reads order and counts; outside reads which symbol sits where. |
+| `p5_hint3` | 棺底传来的那几声，就是这一角的叩数。 | The knocks coming from underneath you are the count for this corner. |
+| `p5_err` | 栓子卡死了。二十息后方能重叩。 | The bolt jams tight. Wait twenty seconds before knocking again. |
+| `p5_stuck` | 撬棺而出：红布滑落，大门外脚步已到堂前。 | Pry the lid: the red cloth drops, and footsteps reach the hall doors. |
+| `p5_scare_dark` | 咚……咚……咚……声音从你背下的棺底传来。 | Thud... thud... thud... The knocking comes from underneath your back. |
+| `p5_red_off` | 红布滑落。二号牌位渗出红字：沈老爷。 | The red cloth falls. Red ink bleeds onto Tablet 2: Old Master Shen. |
+
+### Puzzle 6 — The Unpaid Ledger (易名出宅) & Passage Lamp
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `p6_lamp_dark` | 屏后漆黑，墙架上独有一盏油灯还亮着。 | Behind the screen, one lone oil lamp still burns on the wall shelf. |
+| `p6_lamp_lit` | 满堂灯火通明，唯有屏后墙架这盏灯冰凉未点。 | Every lamp in the hall burns bright—except this one cold shelf lamp. |
+| `p6_dark_rules` | 主在火纹；生在水纹邻主；毕在木纹。 | Master: Flame. Living: Wave next to Master. Closing: Tree. |
+| `p6_lit_rules` | 主高烛有烟；生矮烛；毕冷灰且靠后廊。 | Master: Tall + Smoke. Living: Short. Closing: Cold Ash, Curtain-side. |
+| `p6_hint1` | 先定主位，生位与毕位都从主位算起。 | Find the Master's seat first; the other two measure from it. |
+| `p6_hint2` | 屏后编号从后廊一到白绫七，前后同号。 | Numbers 1 to 7 run Curtain to Sash on both front and back. |
+| `p6_hint3` | 主位已在四号发红，查它左右的水纹。 | Tablet 4 glows red for Master; check the Wave signs right beside it. |
+| `p6_err` | 牌位震颤！笠客踏入祠堂正门。 | The shrine trembles! The Debt-Bearer steps through the main hall doors. |
+| `p6_err2` | 再错一次，红墨干透，亮处再也出不去。 | One more mistake and the red ink dries forever on the lit side. |
+| `p6_stuck` | 强开侧门：门为你开了，但牌位上的名字还在。 | Force side door: it opens for you, while their names stay on the shrine. |
+| `p6_scare_dark` | 透屏缝望去，它正站在你朋友身后逐一吹烛。 | Through the crack, it stands right behind your friends snuffing candles. |
+| `p6_scare_lit` | 堂内空无一人，身旁的蜡烛却从左到右逐一熄灭。 | The hall is empty, yet each candle beside you hisses out one by one. |
+| `p6_lamp_act_d` | 吹灭长明灯 | Blow out the passage lamp |
+| `p6_lamp_act_l` | 按住冷灯 | Hold the cold passage lamp |
+
+### Endings
+
+| Key | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| `win_title` | 走出深宅 | Out of the Manor |
+| `win_dark` | 你们一起踏进了冰冷的暗巷。身后大门合上。 | You step into the cold dark lane together. The side door shuts behind you. |
+| `win_lit` | 门合上那刻，门缝里屏后那盏灯，竟然还亮着。 | As the door shuts, through the crack, one lamp still burns behind the shrine. |
+| `lose_title` | 留客 | Kept Inside |
+| `lose_dark` | 侧门开了。你跑进冷巷，回头见祠堂灯火通明。 | The side door opens. You run into the cold lane. Behind you, the hall glows warm. |
+| `lose_lit` | 侧门锁死了。灯很暖，院里新茶正热，牌位刻着你。 | The door locks shut. The lamps are warm. Fresh tea pours. Your name stays carved. |
+| `sec_title` | 子夜散场 | Midnight Ends |
+| `sec_merge` | 满堂金灯齐灭。黑暗里，朋友的灯笼出现在身旁。 | Every golden lamp goes out at once. In the dark, your friends' lanterns appear beside you. |
+| `sec_both` | 你们第一次并肩走出侧门。巷墙外天色微白。 | For the first time, you walk out the side door side by side. Pale dawn breaks. |
