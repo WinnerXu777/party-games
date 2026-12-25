@@ -1,6 +1,6 @@
 // One Too Many: the page. The rules are in ../engine.js, the words in ../words.js, the house in house.js, the people in cast.js, the sounds in sound.js.
 import * as THREE from 'three';
-import { createHouse, LIGHT, EYE, clamp, wrap, lerp, reduce } from './house.js';
+import { createHouse, LIGHT, LAMPS, EYE, clamp, wrap, lerp, reduce } from './house.js';
 import { operaStage } from './opera-stage.js';
 import { figure, gateDoor, placeCards, audience, stranger, cloth, paper, halo, picture } from './cast.js';
 import { createSound } from './sound.js';
@@ -308,18 +308,18 @@ function peek(place, prop, mine) {
 }
 /* ---------------------------------------------------------------- the opening: the way in and the shadow play on the old stage (opening.js) */
 let theatre, yardFront, film = null; const Y = window.TooManyTale; Y.join(W, L);
-const FROM = [[-0.45, -9.2], [0.45, -9.2], [-1.3, -9.7], [1.3, -9.7]];              // where everybody stands when the last picture of the opening fades
+const FROM = [[-0.45, -9.2], [0.45, -9.2], [-1.3, -9.7], [1.3, -9.7], [-0.45, -10.2], [0.45, -10.2], [-2.1, -9.4], [2.1, -9.4]];              // where everybody stands when the last picture of the opening fades
 const others = () => v.names.map((_, i) => i).filter(i => i !== me && !v.away[i]).slice(0, 3);
 function tale(from) {
   const mine = me === null ? 0 : me, X = filmSounds(sound), o = others(), show = l => { H.live.length = 0; l.forEach(s => { if (s) H.live.push(s); }); }; X.soft = soft; quiet(true); if (ghost.on) ghost.hide(); door.shut = false;
   const bill = createPlaybill({ t: T, onSkip: () => act({ type: 'skip' }) });
-  film = createOpening({ H, theatre, bill, t: T, gate, people: people.filter(f => !v.away[f.seat]), front: yardFront, hand, scenes: show, extras: () => [about && about.sc, incense && incense.sc], colours: puppets(crew[mine].color, o.map(i => crew[i].color)), mine: name(mine), others: o.map(name), players: v.n, night: v.options.level || 0, soft, watching: me === null, wait: Y.wait,
+  film = createOpening({ H, theatre, bill, t: T, gate, people: people.filter(f => !v.away[f.seat]).slice(0, 3), front: yardFront, hand, scenes: show, extras: () => [about && about.sc, incense && incense.sc], colours: puppets(crew[mine].color, o.map(i => crew[i].color)), mine: name(mine), others: o.map(name), players: v.n, night: v.options.level || 0, soft, watching: me === null, wait: Y.wait,
     from, score: player(openingScore(sound, X, v.names.map((_, i) => 4.5 + i * 0.3).concat(6.2))), seen: () => { if (me !== null && phase === 'tale') act({ type: 'skip' }); } });
   film.X = X; play(() => { bill.skip(v.skipped && me !== null ? v.skipped.map((x, i) => x || v.away[i]) : null, me !== null && v.skipped && v.skipped[me]); if (!film.step()) begin(); });
 }
 /* the film is over: here is the yard, and here is your first errand */
 function begin() {
-  film.stop(); film.X.hush(); film = null; gate.open = gate.to = 1; gate.lamps.forEach(l => { l.v = l.to = 1; }); const [x, y] = FROM[(me || 0) % 4]; my.x = x; my.y = y; cam.yaw = 0; endScene(); sound.mood(0.5, 1, 1.5); const t0 = now(); play(t => { black(1 - clamp(t / 700, 0, 1)); if (t > 700) endScene(); }); quiet(false);
+  film.stop(); film.X.hush(); film = null; gate.open = gate.to = 1; gate.lamps.forEach(l => { l.v = l.to = 1; }); const [x, y] = FROM[me || 0]; my.x = x; my.y = y; cam.yaw = 0; endScene(); sound.mood(0.5, 1, 1.5); const t0 = now(); play(t => { black(1 - clamp(t / 700, 0, 1)); if (t > 700) endScene(); }); quiet(false);
 }
 
 /* ---------------------------------------------------------------- how it ends, and what really happened */
@@ -372,7 +372,7 @@ function enter(p, first) {                                                      
 }
 function refresh(events, first) {
   pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
-  if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).slice(0, me === null ? 4 : 3).map(i => { const f = figure(slot++); f.seat = i; return f; }); ghost = figure(4); ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
+  if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).map(i => { const f = figure(slot++); f.seat = i; return f; }); ghost = figure(LAMPS - 1); ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
   if (!bar) bar = createBar(); people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', crew[f.seat].cloth));      // no name over anybody's head before the end
   $('raise').classList.toggle('dead', me !== null && v.out[me]); painted(); story();
   if (v.phase === 'book' && !first) bookNow(); if (inside && !first && pv && v.fright > pv.fright && v.phase !== 'over') frightened(v.haunted && !pv.haunted); if (v.phase !== phase && inside) enter(v.phase, first);
@@ -484,10 +484,10 @@ async function load(place) {
     for (const n of [...operaStage.nodes].sort((a, b) => near(a) - near(b))) for (const u of [operaStage.pics(n.id), operaStage.depths(n.id)]) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch { /* it is asked for again when somebody walks there */ } } for (const id of ['courtyard', 'court_w', 'court_e', 'path']) fetch(operaStage.lit(id), { priority: 'low' }).catch(() => {}); }, 2500);     // the whole house, while they are still at the gate
   H.hooks.step = s => { sound.step(null, s === 'wood', 0.7); if (director) director.step({ x: my.x, y: my.y }, cam.yaw); }; H.hooks.frame = (dt, t) => { steer(dt); frame(dt, t); }; house._ready = true; if (!phase || phase === 'book') H.ahead(SEAT);
 }
-const SPOTS = { book: [[-0.7, -14.6], [0.7, -14.6], [-0.7, -15.5], [0.7, -15.5]] };
+const SPOTS = { book: [[-0.7, -14.6], [0.7, -14.6], [-0.7, -15.5], [0.7, -15.5], [-1.5, -14.9], [1.5, -14.9], [-1.5, -15.7], [1.5, -15.7]] };
 const inRoom = window.RoomShell.boot('toomany', async g => {
   game = g; g.onError = m => say(m, 3500); v = g.view(); const seat = g.watching ? 0 : g.me; let at = null; try { const s = JSON.parse(sessionStorage.getItem('toomany.at') || 'null'); if (s && s.code === g.room.code && s.game === g.room.snapshot.game) at = s; } catch { /* private mode */ }
-  const atGate = v.phase === 'book' || v.phase === 'gate'; if (!at) { const [x, y] = SPOTS.book[seat % 4]; at = atGate ? { x, y, a: 0 } : { x: x * 2, y: -9 - (seat >> 1), a: 0 }; }
+  const atGate = v.phase === 'book' || v.phase === 'gate'; if (!at) { const [x, y] = SPOTS.book[seat]; at = atGate ? { x, y, a: 0 } : { x: x * 2, y: -9 - (seat >> 1), a: 0 }; }
   await load(at); refresh([], true); g.subscribe(ev => refresh(ev, false)); g.room.onEvent(heard); H.run(); if (v.phase !== 'over') setTimeout(beyond, 1500);
   if (v.phase === 'over') { inside = true; $('front').classList.add('gone'); return enter('over', 0); }
   if (me === null) { $('front').classList.add('gone'); wake(); return goIn(); }
@@ -498,7 +498,7 @@ if (!inRoom) {
   $('meter').hidden = true; $('fsay').innerHTML = `<p>${T('needRoom')}</p>`; const a = document.createElement('a'), b = document.createElement('button'); a.className = 'btn main'; a.href = '../../lobby/?game=toomany'; a.textContent = T('toRoom'); b.className = 'btn'; b.textContent = T('alone'); $('fsay').after(a, b);
   b.onclick = async () => {
     b.remove(); a.remove(); wake(); $('meter').hidden = false; $('fsay').textContent = T('loading'); me = 0; v = { n: 1, watch: 0, outfits: [0], names: [''], guests: 2, out: [false], away: [false], done: [], props: [], opened: [], phase: 'alone', copyAs: null, options: {}, seed: Math.floor(Math.random() * 1e9) };
-    ghost = figure(4); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); say(T('walkHint'), 6000); task('', T('aloneTask'));
+    ghost = figure(LAMPS - 1); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); say(T('walkHint'), 6000); task('', T('aloneTask'));
   };
 }
 window.__toomany = { tale, rehearse(r, what) { if (film) { film.stop(); film = null; } if (closing) { closing.stop(); closing = null; } over = true; finale(r, () => {}, what); }, get closing() { return closing; }, get film() { return film; }, get theatre() { return theatre; }, get v() { return v; }, stage(d) { about = decor([Object.assign({ line: "b_one", who: 0, k: 7 }, d)], heads, k => T(k, { name: "Bo" })); drawList(); }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? sceneTime() : -1; }, freeze(t) { if (t === null && frozen !== null) sceneAt = now() - Math.min(frozen, now() - sceneAt); frozen = t; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, H, LIGHT, setRaise, stick, face, peek, box: () => box, sound, get game() { return game; }, get director() { return director; }, get door() { return door; }, breath, holding, get hush() { return hush; }, get seen() { return seen; }, get aimed() { return aimed; }, get peeking() { return peeking; }, get marks() { return marks; }, left, frightened };

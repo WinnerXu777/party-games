@@ -30,7 +30,8 @@ export function createYard({ renderer, camera, room: files, beyond = null, LIGHT
   /* Your own light, or if it is out the strongest of the others, throws the shadows. Gives back how much light of the others is round you. */
   function lamps() {
     const L = LIGHT.lamp.value; let k = 0; if (L[0].w <= 0) L.forEach((l, i) => { if (l.w > L[k].w) k = i; });
-    const l = L[k]; room.uniforms.uLamp.value.set(l.x, l.y, l.z, Math.max(0, l.w) * (k ? THEIRS : OWN)); let i = 0, near = 0; L.forEach((m, j) => { if (j === k || i > 3) return; const q = others[i++].set(m.x, m.y, m.z, Math.max(0, m.w) * THEIRS); near += q.w / (1 + camera.position.distanceToSquared(q) / 4); }); room.others(others); return near;
+    const l = L[k]; room.uniforms.uLamp.value.set(l.x, l.y, l.z, Math.max(0, l.w) * (k ? THEIRS : OWN)); const from = m => m.w / (1 + (camera.position.x - m.x) ** 2 + (camera.position.y - m.y) ** 2 + (camera.position.z - m.z) ** 2); let near = 0;
+    const l4 = L.filter((m, j) => j !== k && m.w > 0).sort((a, b) => from(b) - from(a)); others.forEach((q, i) => { const m = l4[i]; if (!m) { q.w = 0; return; } q.set(m.x, m.y, m.z, m.w * THEIRS); near += q.w / (1 + camera.position.distanceToSquared(q) / 4); }); room.others(others); return near;      // the room takes four more lanterns: the four that you see best
   }
   /* Whoever sits down brings a seat: the stools of the room that stand there are out of sight as long as the scene is drawn (userData.seats, a list of [x, y]). */
   let away = [], sat = null;

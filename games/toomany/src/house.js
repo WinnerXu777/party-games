@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { createYard } from './yard.js';
 import { dreadUniforms, DREAD_GLSL } from './dread.js';
 
-export const EYE = 1.65, LAMPS = 5;
+export const EYE = 1.65, LAMPS = window.TooManyOutfits.most() + 1;      // a lantern for everybody and one for the ghost
 const DW = 1024, DH = 512, TS = 64, RADIUS = 0.28, SPEED = 2.1;
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
