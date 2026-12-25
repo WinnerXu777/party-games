@@ -1,0 +1,3 @@
+// static: /games.. and /experiments.. from the repo, the rest from here
+const http=require('http'),fs=require('fs'),path=require('path');const R='/home/user/party-games',T={'.js':'text/javascript','.html':'text/html','.webp':'image/webp','.json':'application/json','.ttf':'font/ttf'};
+http.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.startsWith('/panos/'))u='/games/toomany'+u;const f=(u.startsWith('/games')||u.startsWith('/experiments')?R:__dirname)+u;fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':T[path.extname(f)]||'application/octet-stream'});s.end(d)})}).listen(8801);
