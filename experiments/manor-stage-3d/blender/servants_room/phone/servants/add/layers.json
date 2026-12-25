@@ -1,0 +1,16 @@
+{
+ "shared": {
+  "col": 36,
+  "art": 19
+ },
+ "col": [
+  "servants_calico",
+  "servants_papers",
+  "servants_reed"
+ ],
+ "art": [
+  "servants_calico",
+  "servants_papers",
+  "servants_reed"
+ ]
+}

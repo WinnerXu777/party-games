@@ -1,0 +1,7 @@
+{"pieces": [
+  ["servants\\.dice", 0.0002, 1.0],
+  ["servants\\.(bell_tag|coins|comb|sole|incense|lamp|alley_slat|clapper|knife_roll|cup\\d)", 0.0006, 1.0],
+  ["servants\\.(stage_shoe|curtain_feet|sugar_dish|nut_dish|oil_lamp|chopstick|small_box|bat|tongs|bowl\\d|wash_tub|sock|low_table|sandals|ladle|teapot$)", 0.0010, 1.0],
+  ["servants\\.(stove_opening|stove_god|pegs|straw|water_vat|low_cupboard|apron|washing|bundle|bowl_lid|teapot|garlic|paper_lantern|bell_board)", 0.0015, 1.0],
+  ["servants\\.(laundry_basket|bed$|firewood|broom|straw_mat|bed\\.quilt|middle_curtain)", 0.0024, 1.0]
+]}
