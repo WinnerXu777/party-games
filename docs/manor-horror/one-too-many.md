@@ -10,12 +10,24 @@ The rules are in `games/toomany/engine.js`, the errands in `games/toomany/tasks.
 
 1. **Guest book and opening.** Everybody signs. There is one name too many in the book. Then the opening film: through the gate, and the old stage lights itself for a shadow play (see "The opening and the endings").
 2. **Search, about five minutes.** Everybody has a secret errand: find a thing, then do something with it. **You only see your sign in a friend's light,** so nobody can finish alone.
-3. **The ghost** looks like one of your friends, and like somebody else on another phone. It walks only while nobody looks at it, and goes for the loneliest. When it stands beside you the music thins and the screen goes dim: keep the phone still.
+3. **The ghost** looks like one of your friends, and like somebody else on another phone. It walks only while nobody looks at it, and goes for the loneliest. As it comes nearer, its own music takes over and the picture loses everything but red. When it stands beside you, keep the phone still.
 4. **Whoever is caught is haunted.** Only their own phone says so. They work for the ghost from now on. With 2 players it wears off after 45 seconds.
 5. **Home.** Once enough signs are done, everybody meets at the gate. With 3 or 4 players there is a head count: hold your lantern out at whoever you think is haunted. The most lanterns stay behind.
 6. **The ending.** First what happens to you, in the yard, then the truth on the stage as a shadow play, then the last page with what really happened, minute by minute.
 
 **Won:** enough signs, and nobody haunted goes home with you. **Lost:** the incense burns out, every lantern is out, a haunted friend leaves with you, or with 2 players it has you both.
+
+## The map, asking for help, and the ghost coming near
+
+Asked for by Caleb after playing a night (25 December).
+
+- **The map** is at the top left. Press it and it grows; press again and it shrinks. You can walk while it is open. It draws itself from the floor of the room and its `box`, `map` and `areas` in `tasks.js`, so a new room needs no picture. A call from another room is shown at the door that leads there.
+- **It never shows where friends walk.** The ghost looks like a friend. A figure in the house without a dot on the map would give it away at once.
+- **Ask for help** puts the spot where you pressed on everybody's map for 20 seconds, with a bell, a line of text and a golden mark. It can be pressed again after 25 seconds, also without a light. The button glows when you have found your thing and nobody lights it. The haunted hear every call and may call as well: a trap looks like any other call.
+- **The ghost comes near:** from about 7 metres on, the slow strings give way to bowed notes that climb, opera clappers that quicken to a roll, small gongs, and your heart. The picture darkens, loses its colors until only red is left, trembles, and closes in from the edges. When it stands beside you the clappers stop dead. Code: `src/approach.js`, `src/dread.js`. The haunted do not feel any of this.
+- **A start of fright:** jump or shake the phone at any time and the ghost comes straight to you, with its music and picture at once. It still listens first: hold still and it goes by. Right after a shock a small start is enough. Only you are told. Once in 40 seconds at most. A phone without a motion sensor takes a sudden pull at the picture instead, only right after a shock.
+- In 700 simulated nights each, one start every three minutes per player lowers the chance to win by 5 to 7 points (2 players 74 to 69 %, 3: 78 to 72 %, 4: 77 to 70 %).
+- Not tried on real phones yet: how hard a start has to be (`START` in `main.js`), and the music by ear.
 
 ## What the haunted can do
 

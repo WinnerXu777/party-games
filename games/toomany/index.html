@@ -69,7 +69,7 @@
   #fin h2, #fin .pgf-stage, #fin .pgf-rest, #fin .pgf-win { display: none; } #rs-end { display: none !important; }
   #fin .pgf-more, #fin .pg-fin-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #raise { bottom: calc(56px + env(safe-area-inset-bottom)); } #head { top: 8px; } body.map #head { left: 100px; right: 100px; } #ask { left: auto; margin: 0; right: calc(126px + env(safe-area-inset-right)); bottom: calc(67px + env(safe-area-inset-bottom)); } #map.big { left: calc(150px + env(safe-area-inset-left)); top: 6px; width: calc((100vh - 12px) * .83); } }
+  @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #raise { bottom: calc(56px + env(safe-area-inset-bottom)); } #stick { bottom: calc(54px + env(safe-area-inset-bottom)); } #head { top: 8px; } body.map #head { left: 100px; right: 100px; } #ask { left: auto; margin: 0; right: calc(126px + env(safe-area-inset-right)); bottom: calc(67px + env(safe-area-inset-bottom)); } #map.big { left: calc(150px + env(safe-area-inset-left)); top: 6px; width: calc((100vh - 12px) * .83); } }
   @media (prefers-reduced-motion: reduce) { #way i, #stick.show, #raise.show, #ask.show, #map.called { animation: none; } #map.called { border-color: var(--from, #ffd27a); } #stick.show, #raise.show, #ask.show { border-color: #ffd27a; } .page li.odd b { animation: none; } #words p.new { animation: none; } }
 </style>
 </head>

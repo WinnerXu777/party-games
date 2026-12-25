@@ -7,6 +7,7 @@
 // chooses, and the phone remembers it; a phone that cannot load the 3D starts again with the pictures.
 import * as THREE from 'three';
 import { createYard } from './yard.js';
+import { dreadUniforms, DREAD_GLSL } from './dread.js';
 
 export const EYE = 1.65, LAMPS = 5;
 const DW = 1024, DH = 512, TS = 64, RADIUS = 0.28, SPEED = 2.1;
@@ -148,18 +149,20 @@ function aim(L, h, alpha) {                                                     
 
 // The finishing pass on the whole picture: halation, mist, vignette, grain, and what fear does to the eyes (uFear), the blackouts (uBlack) and the white of a shock (uFlash).
 const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture }, uTime: { value: 0 }, uAnim: { value: reduce ? 0 : 1 }, uAspect: { value: 1 }, uTan: { value: 1 },
-    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) }, uFear: { value: 0 }, uBlack: { value: 0 }, uMist: { value: yard ? 0 : 1 }, uMurder: LIGHT.murder },
+    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) }, uFear: { value: 0 }, uBlack: { value: 0 }, uMist: { value: yard ? 0 : 1 }, uEyes: { value: yard ? 1 : 0 }, uMurder: LIGHT.murder, ...dreadUniforms() },
   vertexShader: `varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; uniform float uFear, uBlack, uMist, uMurder; varying vec2 vUv;
+    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; uniform float uFear, uBlack, uMist, uEyes, uMurder; varying vec2 vUv;
+    ${DREAD_GLSL}
     const float PI = 3.14159265359;
     float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
       return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
     void main(){
-      vec2 off = (vUv - 0.5) * uFear * 0.012 * (1.0 + 0.4 * sin(uTime * 3.0));                  // colours part a little at the edges
-      vec3 col = vec3(texture2D(tRT, vUv + off).r, texture2D(tRT, vUv).g, texture2D(tRT, vUv - off).b);
-      vec3 glow = textureLod(tRT, vUv, 3.0).rgb * 0.6 + textureLod(tRT, vUv, 5.0).rgb * 0.4;
+      vec2 at = dreadUv(vUv, uTime), off = (vUv - 0.5) * (uFear * 0.012 * (1.0 + 0.4 * sin(uTime * 3.0)) + uDread * uBeat * uShake * 0.02);                  // colours part a little at the edges
+      vec3 col = vec3(texture2D(tRT, at + off).r, texture2D(tRT, at).g, texture2D(tRT, at - off).b);
+      vec3 glow = textureLod(tRT, at, 3.0).rgb * 0.6 + textureLod(tRT, at, 5.0).rgb * 0.4;
+      col *= pow(min(1.0, 0.15 / dot(textureLod(tRT, vec2(0.5), 12.0).rgb, vec3(0.3, 0.59, 0.11))), 0.6 * uEyes);      // eyes in a bright corner shut a little: a pale wall close to a lantern stays a wall
       vec2 nd = vUv * 2.0 - 1.0; vec3 d = normalize(uRot * normalize(vec3(nd.x * uAspect * uTan, nd.y * uTan, -1.0)));
       vec2 uv = vec2(0.5 + atan(d.x, -d.z) / (2.0 * PI), 0.5 + asin(clamp(d.y, -1.0, 1.0)) / PI); float lat = asin(clamp(d.y, -1.0, 1.0));
       col += max(glow - 0.30, 0.0) * vec3(0.40, 0.24, 0.12);                                   // halation round the flames
@@ -167,7 +170,7 @@ const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture 
       float m = vn(vec2(uv.x * 14.0 + uTime * 0.012 * uAnim, uv.y * 40.0)) * 0.6 + vn(vec2(uv.x * 31.0 - uTime * 0.02 * uAnim, uv.y * 70.0)) * 0.4;
       col += (vec3(0.0035, 0.0045, 0.008) + glow * 0.10) * m * band * uMist * (1.0 - uMurder);     // mist, seen where a lantern is; the live yard has its own
       vec2 sc = gl_FragCoord.xy / uRes - 0.5; col *= 1.0 - (0.8 + 1.1 * uFear) * dot(sc, sc);   // vignette
-      col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), uFear * 0.45) * (1.0 - uBlack);
+      col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), uFear * 0.45); col = dreadColor(col, vUv) * (1.0 - uBlack);
       gl_FragColor = vec4(max(col, 0.0), 1.0);
       #include <colorspace_fragment>
       gl_FragColor.rgb += (h21(gl_FragCoord.xy + fract(uTime * uAnim) * 91.0) - 0.5) * (0.018 + 0.03 * uFear) * (1.0 - 0.7 * uBlack);   // film grain, which also dithers away banding
