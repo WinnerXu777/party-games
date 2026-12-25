@@ -21,6 +21,7 @@
     "Land": "地形", "Open country": "开阔地", "River valley": "河谷", "Crescent": "月牙", "Two islands": "双岛", "Ground": "地面", "Mixed (gold, forest and mountains)": "混合（金矿、森林和山）", "Plain": "平地", "Fits the table": "按人数", "Small": "小", "Large": "大",
     "Longest pattern": "最长回合", "8 rounds": "8 轮", "6 rounds (quick)": "6 轮（快）", "10 rounds (long)": "10 轮（长）", "15 by 15": "15 × 15", "13 by 13 (quick)": "13 × 13（快）", "19 by 19 (long)": "19 × 19（长）", "Swap rule (the second player may take over Black after the first stone)": "换手规则（第一子后后手可改执黑）",
     "Map": "地图", "Village": "村庄", "Harbour (ferry)": "港口（渡船）", "Hill Town (one-way stairs)": "山城（单向台阶）", "Night Market (crowds hide footprints)": "夜市（人群掩盖脚印）", "Turns as Storyteller": "讲述者轮次", "One each": "每人一次", "Two each (long)": "每人两次（长）",
+    "Loud shocks": "突然的惊吓", "Off (still creepy)": "关（照样吓人）",
     "Steering twist": "转向花样", "Surprise flips (left and right swap now and then)": "突然反向（左右不时互换）", "Off (normal steering)": "关（正常转向）", "Always reversed": "一直反向", "Race limit": "比赛时限", "60 seconds (quick)": "60 秒（快）", "120 seconds (long)": "120 秒（长）", "Choose your character": "选择你的角色",
     "Seer": "预言家", "Doctor": "医生", "Show the role of whoever is out": "公开出局者的身份", "Wins needed": "获胜局数", "5 (quick)": "5（快）", "10 (long)": "10（长）",
     "Dice each": "每人骰子数", "5 dice": "5 颗", "3 dice (quick)": "3 颗（快）", "Ones are wild": "1 点可当任意点", "Each turn lasts": "每回合时长", "60 seconds": "60 秒", "90 seconds": "90 秒", "45 seconds (quick)": "45 秒（快）",

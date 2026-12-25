@@ -78,6 +78,48 @@
       "pitchZh": "夜里漫步庄园戏台的 360 度实景：按住摇杆在 13 个视点间走动，拖动环顾四周，还有灯笼闪烁、萤火虫飘舞和古筝声。"
     },
     {
+      "id": "toomany",
+      "name": "One Too Many",
+      "min": 2,
+      "max": 4,
+      "status": "playable",
+      "path": "games/toomany/",
+      "pitch": "A horror escape room for friends, each on their own phone. You walk into the manor together, and one lantern too many walks with you.",
+      "modes": [
+        "room"
+      ],
+      "theme": {
+        "name": "One lamp in the dark",
+        "bg": "#120B0D",
+        "ink": "#F4EBD9",
+        "accent": "#D9A441"
+      },
+      "roomOptions": [
+        {
+          "key": "scares",
+          "label": "Loud shocks",
+          "choices": [
+            {
+              "v": "full",
+              "label": "On"
+            },
+            {
+              "v": "soft",
+              "label": "Off (still creepy)"
+            }
+          ]
+        }
+      ],
+      "minutes": 10,
+      "mood": [
+        "think"
+      ],
+      "noBots": true,
+      "content": "any",
+      "nameZh": "多一个人",
+      "pitchZh": "和朋友一起玩的恐怖密室，每人一部手机。你们一起走进宅子，可跟进来的灯笼多了一盏。"
+    },
+    {
       "id": "manor",
       "name": "Midnight Manor",
       "min": 2,

@@ -92,6 +92,7 @@
         next: o => roomCall(server, "/api/rooms/" + info.code + "/next", { token: info.token, key: snap && snap.next ? snap.next.key : undefined, wait: !!(o && o.wait) }),   // the Next button of a round that moves on by itself (snapshot.next)
         nudge: seat => roomCall(server, "/api/rooms/" + info.code + "/nudge", { token: info.token, seat }),   // host only: buzz someone the table is waiting for
         react: kind => roomCall(server, "/api/rooms/" + info.code + "/react", { token: info.token, kind }),   // a sticker: laugh, wow, clap, noway, sweat, heart
+        where(p) { return fetch(server + "/api/rooms/" + info.code + "/where", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ token: info.token }, p)) }).catch(() => {}); },   // games where people walk through the same place: { x, y, a, r }. Never retried: the next one replaces it (server/where.js). Everybody else's come in as onEvent("where", ...)
         leave() { const p = roomCall(server, "/api/rooms/" + info.code + "/leave", { token: info.token }).catch(() => {}); room.close(); return p; },
         close() { closed = true; if (es) es.close(); }
       };
@@ -105,7 +106,7 @@
         const events = snap.events || [];
         subs.forEach(f => { try { f(snap, events, first); } catch (e) { console.error(e); } }); first = false;
       });
-      ["react", "nudge"].forEach(name => es.addEventListener(name, ev => { const d = JSON.parse(ev.data); others.forEach(f => { try { f(name, d); } catch (e) { console.error(e); } }); }));
+      ["react", "nudge", "where"].forEach(name => es.addEventListener(name, ev => { const d = JSON.parse(ev.data); others.forEach(f => { try { f(name, d); } catch (e) { console.error(e); } }); }));
       es.addEventListener("kicked", () => { closed = true; es.close(); closers.forEach(f => f("You were removed from the room.")); });
       es.onerror = () => {
         if (es.readyState !== 2) conns.forEach(f => f(false));

@@ -13,7 +13,7 @@ self.addEventListener("fetch", e => {
   const media = /\.(png|webp|jpe?g|svg|gif|ico|woff2?)$/i.test(url.pathname) || /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   if (media) {
-    const same = url.origin === location.origin && !/\/manor-stage-3d\/panos\//.test(url.pathname);   // the 3D Manor pictures are big and never change in place: once cached, never re-download them                                                          // our own images refresh in the background; fonts (versioned addresses) stay as cached
+    const same = url.origin === location.origin && !/\/(manor-stage-3d|toomany)\/panos\//.test(url.pathname);   // the 3D Manor pictures are big and never change in place: once cached, never re-download them                                                          // our own images refresh in the background; fonts (versioned addresses) stay as cached
     e.respondWith(caches.open(MEDIA).then(async c => {
       const hit = await c.match(req);
       const net = fetch(req).then(r => { if (r.ok || r.type === "opaque") c.put(req, r.clone()); return r; });

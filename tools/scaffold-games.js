@@ -645,7 +645,9 @@ const G = [
 const PLAYABLE = [
   {id: "derby", name: "Dune Derby", min: 2, max: 6, status: "playable", path: "games/dune-derby/", pitch: "Bet on camels as they race round the dunes. Two rogue camels run the wrong way.", modes: ["pass", "room"], theme: {bg: "#F4A768", ink: "#2B1A12", accent: "#FFC24D"}},
   {id: "c24", name: "Calculate 24", min: 1, max: 6, status: "playable", path: "games/calculate-24/", pitch: "Make 24 from four numbers using plus, minus, times and divide.", modes: ["solo"], theme: {bg: "#FFFEFA", ink: "#2B5BD7", accent: "#D63B3B"}},
-  {id: "manor3d", name: "3D Manor", min: 1, max: 6, status: "playable", path: "experiments/manor-stage-3d/", pitch: "Walk the manor's opera stage at night in 360 degrees. Hold the joystick to stroll between 13 viewpoints, drag to look around, and listen: lanterns flicker, fireflies drift and a zither plays.", modes: ["solo"], cover: "assets/games/manor3d/generated/cover.webp", theme: {name: "Lacquer and lantern", bg: "#1B1215", ink: "#F4EBD9", accent: "#D9A441"}}
+  {id: "manor3d", name: "3D Manor", min: 1, max: 6, status: "playable", path: "experiments/manor-stage-3d/", pitch: "Walk the manor's opera stage at night in 360 degrees. Hold the joystick to stroll between 13 viewpoints, drag to look around, and listen: lanterns flicker, fireflies drift and a zither plays.", modes: ["solo"], cover: "assets/games/manor3d/generated/cover.webp", theme: {name: "Lacquer and lantern", bg: "#1B1215", ink: "#F4EBD9", accent: "#D9A441"}},
+  {id: "toomany", name: "One Too Many", min: 2, max: 4, status: "playable", path: "games/toomany/", pitch: "A horror escape room for friends, each on their own phone. You walk into the manor together, and one lantern too many walks with you.", modes: ["room"], theme: {name: "One lamp in the dark", bg: "#120B0D", ink: "#F4EBD9", accent: "#D9A441"},
+    roomOptions: [{key: "scares", label: "Loud shocks", choices: [{v: "full", label: "On"}, {v: "soft", label: "Off (still creepy)"}]}]}
 ];
 
 /* ---------------- generators ---------------- */
@@ -854,7 +856,7 @@ function main() {
   /* What the home page shelves and the lobby tiles show. Each row: minutes at the usual settings, moods, the quick settings and how long they take.
      The minutes are estimates, not measurements. Moods: laugh, think, fast, bluff, draw, table (cards and boards). */
   const INFO = {
-    derby: [15, "table bluff"], c24: [5, "think"], manor3d: [5, ""], manor: [30, "think table bluff", {dice: 2}, 20],
+    derby: [15, "table bluff"], c24: [5, "think"], manor3d: [5, ""], toomany: [10, "think"], manor: [30, "think table bluff", {dice: 2}, 20],
     odd: [12, "laugh bluff"], wolf: [20, "bluff laugh"], m24: [8, "think fast", {targetWins: 5}, 6], dice: [15, "bluff table", {startDice: 3}, 8],
     spies: [15, "think bluff"], char: [15, "laugh", {rounds: 1}, 8], doodle: [15, "draw laugh", {drawSeconds: 45}, 10], caption: [12, "laugh", {targetScore: 3}, 7],
     dial: [15, "think laugh", {targetScore: 5}, 8], clue: [15, "think", {rounds: 7}, 8], bluff: [10, "bluff table"], eights: [15, "table", {targetScore: 1}, 5],

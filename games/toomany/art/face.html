@@ -1,0 +1,69 @@
+<!doctype html><!-- The two faces of the game, drawn with a small ray marcher (no model, no photo): ?calm eyes shut, ?scare eyes open. art/face.js saves them as pictures. -->
+<body style="margin:0;background:#000"><canvas id="c" width="768" height="960"></canvas><script>
+const scare = location.search.includes("scare"), gl = document.getElementById("c").getContext("webgl2", { preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false });
+const fs = `#version 300 es
+precision highp float; out vec4 O; uniform vec2 R; uniform float S;
+float el(vec3 p, vec3 r){ float k0 = length(p / r), k1 = length(p / (r * r)); return k0 * (k0 - 1.0) / k1; }
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+float cap(vec3 p, vec3 a, vec3 b, float r, float q){ vec3 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - mix(r, q, h); }
+float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float ns(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+const vec3 EYE = vec3(0.285, 0.10, 0.0);
+float skin(vec3 p){
+  vec3 q = vec3(abs(p.x), p.yz); float d = el(p - vec3(0, 0.18, -0.05), vec3(0.67, 0.86, 0.82));
+  d = smin(d, el(p - vec3(0, -0.42, 0.10), vec3(0.45, 0.60, 0.60)), 0.30);                                            // jaw
+  d = smin(d, el(p - vec3(0, -0.92, 0.44), vec3(0.13, 0.12, 0.16)), 0.22);                                  // chin
+  d = smin(d, el(q - vec3(0.35, -0.13, 0.52), vec3(0.17, 0.13, 0.13)), 0.24);                                          // cheekbones
+  d = smax(d, -el(q - vec3(0.29, 0.10, 0.86), vec3(0.23, 0.13 + 0.07 * S, 0.17 + 0.03 * S)), 0.17);                               // sockets
+  d = smin(d, cap(p, vec3(0, 0.16, 0.72), vec3(0, -0.20, 0.90), 0.04, 0.056), 0.13);                                  // nose
+  d = smin(d, length(q - vec3(0.060, -0.215, 0.80)) - 0.036, 0.06); d = smax(d, -(length(q - vec3(0.040, -0.252, 0.84)) - 0.017), 0.03);
+  d = smin(d, el(p - vec3(0, -0.47, 0.60), vec3(0.24, 0.16, 0.16)), 0.12);                                             // muzzle
+  float open = 0.004 + 0.020 * S * smoothstep(0.30, 0.05, abs(p.x)); vec3 m = p - vec3(0, -0.505 - 0.02 * S, 0.74 - 0.55 * p.x * p.x * S); m.y += (0.10 - 2.1 * S) * m.x * m.x;
+  float lips = el(m, vec3(0.125 + 0.16 * S, 0.058 - 0.008 * S, 0.085)); d = smin(d, lips, 0.035);
+  d = smax(d, -el(m - vec3(0, 0, 0.05), vec3(0.105 + 0.17 * S, open, 0.24)), 0.014);
+  return d;
+}
+float eyes(vec3 p){ vec3 q = vec3(abs(p.x), p.yz); return length(q - vec3(0.285, 0.10, 0.565)) - 0.158; }
+float lids(vec3 p){ vec3 q = vec3(abs(p.x), p.yz) - vec3(0.285, 0.10, 0.565); float shell = abs(length(q) - 0.170) - 0.010; float gap = mix(0.0, 0.092, S); float y = q.y + 0.02 * (1.0 - S) - 0.10 * q.x * (1.0 - S) + 0.9 * q.x * q.x * (1.0 - S);
+  return S > 0.5 ? smax(shell, gap - abs(y), 0.012) : shell - 0.004 * smoothstep(0.02, 0.0, abs(y + 0.045)); }
+float hair(vec3 p){ vec3 q = vec3(abs(p.x), p.yz); float d = el(p - vec3(0, 0.24, -0.14), vec3(0.76, 0.92, 0.90)); float cut = el(p - vec3(0, -0.10, 0.95), vec3(0.50, 0.74, 0.90)); d = smax(d, -cut, 0.04);
+  float w = 0.05 * sin(p.y * 3.1 + sign(p.x)) + 0.03 * sin(p.y * 7.0 + p.x * 4.0);
+  vec3 h = vec3(q.x + w, clamp(p.y, -2.2, 0.35), q.z); float fall = length((h - vec3(0.60 - 0.05 * p.y, h.y, 0.28)) / vec3(0.17, 1.0, 0.42)) * 0.17 - 0.17; d = smin(d, max(fall, p.y - 0.4), 0.10);                    // it hangs down past the shoulders
+  for (int i = 0; i < 5; i++) { float k = float(i), x = -0.42 + 0.23 * k + 0.05 * sin(k * 5.1) + 0.05 * sin(p.y * (2.0 + k * 0.4) + k * 2.0); if (k == 2.0) x += 0.13; float z = 0.80 - 0.75 * x * x - 0.16 * p.y * p.y + 0.06; d = min(d, max(length(vec2(p.x - x, p.z - z)) - 0.0065 * (1.0 + 0.5 * sin(k * 3.0)), max(p.y - 0.62, -0.75 - 0.16 * k + 0.5 * step(2.5, k) - p.y))); }
+  return d + 0.0022 * sin(atan(p.x, p.z + 0.2) * 150.0 + 9.0 * ns(p * 3.0)) + 0.010 * ns(vec3(p.x * 26.0, p.y * 1.3, p.z * 26.0)); }
+float neck(vec3 p){ return smin(cap(p, vec3(0, -0.6, -0.1), vec3(0, -1.6, -0.2), 0.27, 0.30), el(p - vec3(0, -1.85, -0.3), vec3(1.1, 0.42, 0.5)), 0.2); }
+vec2 map(vec3 p){ vec2 r = vec2(smin(skin(p), neck(p), 0.06), 0.0); float l = lids(p); if (l < r.x + 0.0) r = vec2(smin(l, r.x, 0.02), l < r.x - 0.004 ? 3.0 : 0.0); else r.x = smin(l, r.x, 0.02);
+  float e = eyes(p); if (e < r.x) r = vec2(e, 1.0); float h = hair(p); if (h < r.x) r = vec2(h, 2.0); return r; }
+vec3 nrm(vec3 p){ vec2 e = vec2(0.0015, 0); return normalize(vec3(map(p + e.xyy).x - map(p - e.xyy).x, map(p + e.yxy).x - map(p - e.yxy).x, map(p + e.yyx).x - map(p - e.yyx).x)); }
+float shadow(vec3 p, vec3 l, float far){ float t = 0.03, s = 1.0; for (int i = 0; i < 40; i++) { float h = map(p + l * t).x; s = min(s, 9.0 * h / t); t += clamp(h, 0.015, 0.12); if (s < 0.01 || t > far) break; } return clamp(s, 0.0, 1.0); }
+float ao(vec3 p, vec3 n){ float a = 0.0, k = 1.0; for (int i = 1; i <= 5; i++) { float h = 0.045 * float(i); a += (h - map(p + n * h).x) * k; k *= 0.75; } return clamp(1.0 - 2.4 * a, 0.0, 1.0); }
+void main(){
+  vec2 u = (gl_FragCoord.xy - 0.5 * R) / R.y * 2.0; float tilt = S > 0.5 ? 0.24 : 0.0; u = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * u;
+  vec3 ro = vec3(0, -0.05 - 0.10 * S, 4.3), rd = normalize(vec3(u * 0.345, -1.0)); float t = 2.6; vec2 h; bool hit = false;
+  for (int i = 0; i < 160; i++) { h = map(ro + rd * t); if (h.x < 0.0008) { hit = true; break; } t += h.x * 0.8; if (t > 7.0) break; }
+  if (!hit) { O = vec4(0); return; }
+  float mouth = 1.0; vec3 p = ro + rd * t, n = nrm(p), q = vec3(abs(p.x), p.yz), v = -rd, base; float gloss = 0.12, tight = 18.0;
+  if (h.y == 2.0) { float f = ns(vec3(p.x * 60.0, p.y * 1.6, p.z * 60.0)); base = vec3(0.010, 0.009, 0.011) * (0.4 + f); gloss = 0.10 * f * f; tight = 30.0; }
+  else if (h.y == 1.0) { vec3 c = vec3(0.285, 0.10, 0.565); vec2 g = (q - c).xy - vec2(-0.008, -0.004); float r = length(g); base = mix(vec3(0.004), vec3(0.40, 0.385, 0.35), smoothstep(0.026, 0.034, r)); base *= 1.0 - 0.6 * smoothstep(0.10, 0.15, r); base = mix(base, vec3(0.35, 0.03, 0.02), 0.45 * smoothstep(0.55, 0.62, ns(p * vec3(18, 60, 18))) * smoothstep(0.10, 0.14, r)); gloss = 0.9; tight = 220.0; }
+  else {
+    base = mix(vec3(0.74, 0.70, 0.64), vec3(0.70, 0.71, 0.70), S) * (0.93 + 0.10 * ns(p * 26.0));                                                       // powder
+    float crack = smoothstep(0.035, 0.0, abs(ns(p * 7.0) - 0.5)) * smoothstep(0.45, 0.7, ns(p * 2.3 + 4.0)); base *= 1.0 - 0.30 * crack;
+    float rouge = exp(-pow(length((q.xy - vec2(0.36, 0.05)) / vec2(0.24, 0.30)), 2.6)); base = mix(base, vec3(0.62, 0.10, 0.10), (0.72 - 0.52 * S) * rouge * step(0.0, p.z));
+    float eyeY = q.y - (0.10 - 0.05 + 0.10 * (q.x - 0.285) + 0.10 * S), liner = smoothstep(0.022, 0.006, abs(q.y - 0.055 - 0.35 * max(q.x - 0.30, 0.0) - 0.0)) * smoothstep(0.10, 0.15, q.x) * smoothstep(0.60, 0.44, q.x) * step(0.3, p.z);
+    base = mix(base, vec3(0.012), liner * (1.0 - S)); if (h.y == 3.0 || S > 0.5) base = mix(base, vec3(0.05, 0.012, 0.012), S * smoothstep(0.24, 0.15, length((q.xy - vec2(0.285, 0.10)) * vec2(1.0, 1.25))) * step(0.3, p.z));
+    float by = q.y - (0.36 + 0.10 * S * (1.0 - q.x * 1.6) + 0.10 * sin(clamp((q.x - 0.10) / 0.42, 0.0, 1.0) * 3.14159) * 0.9), brow = smoothstep(0.030, 0.012, abs(by) + 0.018 * smoothstep(0.35, 0.55, q.x)) * smoothstep(0.09, 0.14, q.x) * smoothstep(0.56, 0.46, q.x) * step(0.2, p.z); base = mix(base, vec3(0.012), brow * 0.95);
+    vec3 m = p - vec3(0, -0.505 - 0.02 * S, 0.74); float lip = smoothstep(1.12, 0.96, length(vec2(m.x / (0.113 + 0.175 * S), (m.y + (0.10 - 2.1 * S) * m.x * m.x + 0.022 * smoothstep(0.05, 0.0, abs(m.x)) * step(0.0, m.y)) / (0.052 - 0.006 * S)))) * step(0.55, p.z); base = mix(base, vec3(0.36, 0.012, 0.018), lip); if (lip > 0.5) { gloss = 0.35; tight = 60.0; }
+    float my = m.y + (0.10 - 2.1 * S) * m.x * m.x; mouth = 1.0 - smoothstep(0.012 + 0.016 * S, 0.002 + 0.010 * S, abs(my)) * step(abs(m.x), 0.10 + 0.17 * S) * step(0.4, p.z); base = mix(base, vec3(0.003, 0.0, 0.0), smoothstep(0.012 + 0.016 * S, 0.002 + 0.010 * S, abs(my)) * step(abs(m.x), 0.10 + 0.17 * S) * step(0.4, p.z));
+  }
+  vec3 lp = vec3(0.45, -2.3, 2.5), l = normalize(lp - p), rl = normalize(vec3(-0.9, 0.55, -0.55)), fl = normalize(vec3(-0.5, 0.5, 0.9));
+  float a = ao(p, n), sh = shadow(p + n * 0.004, l, 2.0), df = max(dot(n, l) * 0.86 + 0.14, 0.0), sp = pow(max(dot(n, normalize(l + v)), 0.0), tight) * gloss;
+  vec3 c = base * (vec3(1.0, 0.66, 0.42) * df * mix(vec3(0.10, 0.03, 0.02), vec3(1.0), sh) * (1.15 - 0.2 * S) * smoothstep(1.5, -0.9, p.y) + vec3(0.05, 0.065, 0.10) * (0.5 + 0.5 * n.y) * a + vec3(0.10, 0.12, 0.17) * max(dot(n, fl), 0.0) * a * 0.55) * mix(0.35, 1.0, a) + vec3(1.0, 0.7, 0.45) * sp * sh * 1.2 + vec3(0.25, 0.34, 0.55) * pow(1.0 - max(dot(n, v), 0.0), 3.0) * max(dot(n, rl) + 0.3, 0.0) * 0.5; c *= mouth;
+  c *= smoothstep(-1.75, -0.95, p.y); c = c / (1.0 + 0.35 * c); O = vec4(pow(c, vec3(1.0 / 2.2)), smoothstep(-1.9, -1.2, p.y));
+}`;
+const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
+const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a, 0, 1); }")); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); gl.useProgram(p);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, "a"); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.uniform2f(gl.getUniformLocation(p, "R"), 768, 960); gl.uniform1f(gl.getUniformLocation(p, "S"), scare ? 1 : 0);
+gl.enable(gl.SCISSOR_TEST); for (let y = 0; y < 960; y += 40) { gl.scissor(0, y, 768, 40); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); } window.done = 1;
+</script></body>

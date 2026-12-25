@@ -1,0 +1,7 @@
+{
+  "name": "one-too-many",
+  "private": true,
+  "description": "One Too Many. `npm i && npm run build` bundles src/ and three.js into toomany.bundle.js (the page loads only that). Tests: node test-engine.js, node test-words.js, node ../../server/test-where.js",
+  "scripts": { "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=toomany.bundle.js --legal-comments=eof" },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "0.187.0" }
+}
