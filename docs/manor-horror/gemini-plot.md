@@ -115,3 +115,40 @@ Status: in progress
 1. **The Mid-Game Reversal (Recontextualizing everything you did):** Players spend the first two-thirds of the game believing the manor's prompts (*Sign the book → Leave the front row empty → Play the opening rhythm*) are a ritual to **escape**. The reveal hits when they realize they have actually been **finishing Master Pei's unfinished Replacement Opera for the Stand-In**—which is why the Stand-In's delay shrinks after every puzzle you "solve," and why one of your names suddenly appears twice in the Guest Book.
 2. **The Finale Multi-Phone Twist:** Just when players think they know how to beat it (*"Easy, make your friend raise their lantern and spot the slow one!"*), the delay drops to zero AND every phone shows a *different* friend doubled—forcing real-world triangulation across screens.
 3. **The Hidden Redemption (Rare Secret Ending):** Because the tragedy started when the closing gong (`散场锣`) was never struck, players who actually understand the story can break the cycle **without** blowing out anyone's lantern—by returning to the drum wing to strike the closing gong and letting the Stand-In finally take a bow and leave through `入相`.
+
+---
+
+## Part II — The Chosen Story, Worked Out
+
+### 1. The Whole Truth (One Page)
+
+**The night.** Ten years ago, on a moonless night, **Old Master Pei (裴老爷)** gathered six guests at Midnight Manor (`子夜深宅`) for a midnight opera (`子夜阴戏`). Every one of the six carried a secret debt or grievance against him, and Master Pei knew someone under his roof meant to kill him before dawn. Too proud to call off the night and too fearful to sit in the open courtyard, he tried an old Jiangnan taboo: a **Replacement Opera (`替命戏`)**. While Master Pei lay silent inside an unsealed coffin in the Ancestral Hall (feigning death so ill fortune would pass him by), Secretary Bai secretly hired a **seventh guest**—a destitute, unnamed opera understudy (**the Stand-In / 替角**)—dressed them in a plain robe and low bamboo hat, blotted their line in the Guest Book (`名册`) with black ink so no real name appeared on the roll, and gave them one rule: *carry a lantern, sit in the back row, never speak, and shadow the living half a step behind until the closing gong (`散场`).*
+
+**The opera and why it stopped.** The troupe opened **《点卯》 (*The Roll Call*)**, a midnight *yin* opera with the **front row of five tea tables left empty for the dead** and the living seated behind them. The golden screen behind the stage read *"戏台小天地，天地大戏台"* (*The stage is a small world; the world is a great stage*). The opening drum (`开台`) sounded, opening the ghost doors (`出将` / `入相`) to invite the unseen audience in. Before the first act ended—long before the closing gong (`散场锣`) could send the dead back through `入相`—every lantern in the courtyard blew out at once.
+
+**Who died.** In the pitch dark, one of the six guests struck down **the Stand-In**, mistaking the bamboo hat and plain robe for Old Master Pei. When a lantern finally relit, the six lifted the hat and saw a stranger—just as Master Pei stepped out of the Ancestral Hall alive. Every suspect had crept away into a different room with a hidden object meant for Pei; none knew which of the six had actually dealt the blow, and none dared call the magistrate. In mutual terror, Master Pei and the six made a silent pact: seal the nameless Stand-In inside the Ancestral Hall coffin, set up a **blank spirit tablet covered with cloth** (since nobody knew their name), lock the manor, and swear never to speak of the seventh guest.
+
+**What each of the six suspects saw, and did not say:**
+- **红袖夫人 Lady Hongxiu:** Saw a figure slip out of the back row just before the lanterns died—kept silent because she had hidden the **embroidery scissors (`鸳鸯剪`)** and **white silk sash (`白绫`)** in the Tea Room and Star Tower.
+- **金掌柜 Shopkeeper Jin:** Counted the gate lamps twice and saw **seven** light up instead of six—kept silent because he had been in the Counting House with his **iron abacus (`铁算盘`)**, destroying ledgers he owed Pei.
+- **白师爷 Secretary Bai:** Hired the Stand-In, let them through the gate, and smeared ink over the seventh line in the Guest Book—kept silent because exposing the Stand-In would expose his role in the forbidden rite.
+- **青竹郎中 Doctor Qingzhu:** Checked the body's wrist in the dark and knew immediately it was a young stranger, not Master Pei—kept silent because his **poisoned teacup (`毒茶盏`)** was already cooling in the Apothecary.
+- **蓝镖头 Captain Lan:** Barred the courtyard gate from inside the moment the lamps failed—unknowingly trapping the Stand-In inside and driving the musicians out before the closing gong could be struck.
+- **紫衫书生 Scholar Zishan:** Hid behind the stage curtain in the wings and heard the Stand-In whisper one broken line of *The Roll Call* in the dark—kept silent because he had stolen the **jade ruyi (`玉如意`)** from the Sutra Pavilion and touched the **bronze incense burner (`铜香炉`)** while hiding in the Ancestral Hall.
+
+**What has gone on in the house since.** Master Pei abandoned the manor that week and died years later in another town, turning round in empty rooms to ask who was walking half a step behind him. The six suspects spread six conflicting rumors to cover their own tracks—which is why every retelling of the murder (every game of `子夜深宅`) draws a **different culprit, weapon, and room**, and why even the house itself can never settle on one answer. Inside the locked manor, the midnight opera never received its closing gong. The front row is still waiting. And the nameless Stand-In—trapped without a name in the Guest Book or a name on its tablet—keeps obeying its last order whenever living visitors step across the gate: *follow a living guest half a step behind, learn their rhythm until the gap disappears, write their name twice in the book, and walk out into the night as them.*
+
+---
+
+### 2. Why the Players Come Tonight
+
+Two sentences on screen at the very start—letting real friends stay completely themselves, with zero invented character sheets:
+
+- **Chinese:**
+  > 听说深宅戏台子夜会自己亮灯，你们结伴进来看看。
+  > 刚跨过门槛，门在身后合上了，名册上已有你们的名字。
+- **English:**
+  > You came with friends at midnight to see if the old opera stage really lights itself.
+  > The gate shut behind you—and the guest book already holds your names.
+
+*(Design note: This replaces the open placeholder in `setting.md` with something every friend group immediately buys—urban exploration on a midnight dare—while making the pre-filled Guest Book hit in the very first ten seconds.)*
