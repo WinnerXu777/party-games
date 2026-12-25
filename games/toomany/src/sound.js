@@ -46,6 +46,7 @@ export function createSound() {
     setOn(v) { on = !!v; if (ctx) ramp(master.gain, on ? 0.9 : 0, 0.2); }, setSoft(v) { soft = !!v; }, listener(x, y, yaw) { me = { x, y, yaw }; },
     get ctx() { return ctx; },                                                     // for the scores of the opening and the endings (score.js)
     pause() { if (ctx) ctx.suspend().catch(() => {}); }, resume() { if (ctx && on) ctx.resume().catch(() => {}); },
+    get room() { return ok() ? { ctx, dry, wet, noise } : null; },                  // for the music of the ghost (approach.js)
     /* a: 1 the house breathes as usual, 0 it holds its breath: no music, no wind, nothing but you */
     thin(a) { air = a; }, song(v) { tuneTo = v; },
     mood(tension, crickets, s = 2) { if (!ctx) return; ramp(music.gain, 0.34 * tuneTo * air * air, s); crickets *= air; ramp(wind.gain, (0.10 + 0.10 * tension) * (0.12 + 0.88 * air), s); ramp(droneG.gain, (0.012 + 0.16 * tension * tension) * air, s); ramp(cric.gain, crickets * 0.028, crickets ? s : 0.12); },

@@ -13,6 +13,7 @@ import { filmSounds, player, openingScore } from './score.js';
 import { crew as puppets, leather } from './acts.js';
 import { createEnding } from './endings.js';
 import { createMinimap } from './minimap.js';
+import { createApproach } from './approach.js';
 import { signs, finds, burner, decor, closet, severed, signPicture } from './props.js';
 
 const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.TooManyScares, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
@@ -53,7 +54,7 @@ const quiet = on => body.classList.toggle('quiet', !!on);
 
 /* ---------------------------------------------------------------- the guest book */
 const SCRAWL = ['彡冫爿亍', '丬乂廴彳', '匸冂卩丨'];
-const goals = () => `<div class="goals"><h2>${T('goal')}</h2><p>${T('goal1')}</p><p>${T('goal2')}</p><p>${T('goal3')}</p><p>${T('goal4')}</p><p>${T('goal5')}</p><p>${v.n === 2 ? T('goal6two') : T('goal6', { n: 2 })}</p></div>`;                 // what the group is here to do, and what it can lose
+const goals = () => `<div class="goals"><h2>${T('goal')}</h2><p>${T('goal1')}</p><p>${T('goal2')}</p><p>${T('goal3')}</p><p>${T('goal4')}</p><p>${T('goal7')}</p><p>${T('goal5')}</p><p>${v.n === 2 ? T('goal6two') : T('goal6', { n: 2 })}</p></div>`;                 // what the group is here to do, and what it can lose
 function bookPage(o) {
   const li = v.names.map((n, i) => `<li><b>${esc(name(i))}</b><span>${T(o.end ? (v.left[i] ? 'stayed' : 'gone') : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
   const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T(o.end ? 'gone' : 'arrived')}</span></li>`;
@@ -106,8 +107,8 @@ function frame(dt, t) {
   if (live(ghost)) { ghost.lit = ghost.wantLit && now() >= darkUntil; if (ghost.step(dt, t, H.floorZ, eye) && ghost.walk > 0.15 && v.hunting) sound.step(ghost, ghost.z > 0.3, 1.3); }
   hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / 330000 : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
   const u = H.post, near = live(ghost) ? gap(ghost, my.x, my.y) : 99, dark = mineOut(); u.uFear.value += (clamp((dark ? 0.75 : 0) + (near < 3 && v.hunting ? 0.22 : 0) + (v && v.haunted ? 0.16 : 0), 0, 1) - u.uFear.value) * Math.min(1, dt * 1.5); LIGHT.dim.value += ((dark ? 1.9 : 1) - LIGHT.dim.value) * Math.min(1, dt * 0.8);
-  if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.42, home: 0.6, count: 0.75 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(Math.max(dark ? 0.8 : phase === 'count' ? 0.5 : late > 0.6 ? 0.35 : 0, creeping())); }
-  oddities(eye); hunted(eye, dt); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
+  if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.42, home: 0.6, count: 0.75 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'count' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
+  oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
 }
 function doorLamps() {
   if (phase !== 'gate' || !v) return; let k = 0; const at = P.doorstep, on = (x, y, r) => r && x >= at.x0 && x <= at.x1 && y >= at.y0 && y <= at.y1;
@@ -116,7 +117,6 @@ function doorLamps() {
 }
 /* ---- the hunt: it comes for you while nobody looks. Its steps can be heard, and the heart beats when it is close and out of sight. */
 let director = null, sawIt = false;
-const creeping = () => { if (!v || !v.hunting || !live(ghost) || me === null || v.haunted) return 0; const d = gap(ghost, my.x, my.y); return toward(ghost) > 0.6 && d < 6.5 ? clamp(1.15 - d / 6.5, 0, 1) : 0; };
 function hunted(eye, dt) {
   if (!v || !v.hunting || me === null) return; const others = people.filter(live), near = Math.min(99, ...others.map(f => gap(f, eye.x, eye.y)));
   if (!director) director = createDirector({ now, sound, spook, redraw: drawList, floorZ: H.floorZ, standable: H.standable, soft: () => soft });
@@ -125,7 +125,7 @@ function hunted(eye, dt) {
   if (!door.shut && !scene && now() > doorBusy + 1500 && eye.y > -9.4 && others.length === v.names.filter((_, i) => i !== me && !v.away[i]).length && others.every(f => f.ty > -9.4)) { door.shut = true; gate.to = 0; setTimeout(() => sound.creak({ x: 0, y: -11.2 }, others.every(f => f.ty > eye.y) ? 2 : 1), 200); setTimeout(() => { sound.gong({ x: 0, y: -11.2 }, 0.5); sound.knock({ x: 0, y: -11.2 }, 1, 2); say(T('shutGate'), 4500); }, 2700); }
 }
 let shockAt = -1e9; const quietFor = () => now() - shockAt, jolt = p => { if (navigator.vibrate) navigator.vibrate(p); };
-const shock = (vel, kind) => { shockAt = now(); if (director) director.rest(20000); if (soft) sound.whisper({ side: 0 }, 0.8, 8); else { sound.shock(vel, kind); jolt([120, 30, 260]); } };
+const shock = (vel, kind) => { shockAt = now(); if (director) director.rest(20000); if (soft) sound.whisper({ side: 0 }, 0.8, 8); else { sound.shock(vel, kind); if (!breath.feels) jolt([120, 30, 260]); } };      // no buzzing when the hand is being felt: the phone would shake itself
 /* It stands in front of you, and then it is dark. The wind and a friend's breath do the same, so that a scream proves nothing; only the words afterwards differ. */
 function frightened(owned) {
   const after = () => { black(0); endScene(); setTask(); if (!owned) say(T('outMine'), 6000); }; if (director) director.rest(20000); sound.silence(0.02);
@@ -138,17 +138,28 @@ function frightened(owned) {
 }
 function words(...l) { const el = $('words'); el.hidden = !l.length; el.innerHTML = l.map((x, i) => `<p class="${i === l.length - 1 ? 'new' : ''}">${esc(x)}</p>`).join(''); }
 /* How much of the house has gone quiet, 0 to 1. It begins a long way off, so that you feel it before you know what it is: the music thins, the picture dims, then only a heart is left. */
-let hush = 0; const breath = createBreath({ now });
+/* how near it is, from 0 to 1: the music of the ghost, the picture and your heart all follow it */
+/* A start of fright. A hard shake counts at any time; right after a shock a smaller start is enough. A phone that feels nothing takes a sudden pull at the picture instead, and only right after a shock.
+   Walking, turning and lifting the lantern never count. What it means is decided in engine.js: the ghost comes, and holding still saves you. */
+const START = { shake: 12, start: 5.5, ms: 2200, pull: 1.0, pullMs: 1300 }; let yawThen = 0, shockSeen = -1e9;
+function startled() {
+  if (shockAt !== shockSeen) { shockSeen = shockAt; yawThen = cam.yaw; } if (!v || !v.hunting || me === null || over || film || v.sniff || v.out[me] || now() - flinchSent < 4000) return; const t = quietFor(), fresh = t > 120 && t < START.ms;
+  if (breath.feels ? breath.jerk > (fresh ? START.start : START.shake) : t > 120 && t < START.pullMs && Math.abs(wrap(cam.yaw - yawThen)) > START.pull) { flinchSent = now(); act({ type: 'flinch' }); }
+}
+let flinchSent = -1e9, hush = 0, beatAt = 0, troupe = null, flinchAt = -1e9; const breath = createBreath({ now });
 function hushed(dt) {
-  const near = v && v.hunting && me !== null && !v.haunted && live(ghost) ? gap(ghost, my.x, my.y) : 99, to = v && v.sniff ? 1 : clamp((9.5 - near) / 7.5, 0, 0.9); hush += (to - hush) * Math.min(1, dt * (to > hush ? 0.9 : 0.55)); sound.thin(1 - hush); sound.song(phase === 'over' || phase === 'count' || scene ? 0 : 1);
-  if (!scene && !over) black(0.46 * hush * hush); breath.learn(hush < 0.3 && !my.walk && !ptr.size && !raised && stick.id === null && !tilt.on);
+  const on = v && v.hunting && me !== null && !v.haunted, d = on && live(ghost) ? gap(ghost, my.x, my.y) : 99, still = !!(v && v.sniff), comes = on && !v.out[me] && v.flinch > serverNow() ? 0.62 + 0.3 * clamp((now() - flinchAt) / 3500, 0, 1) : 0, to = still ? 1 : Math.max(comes, clamp((7.4 - d) / 5.7, 0, 0.95)); hush += (to - hush) * Math.min(1, dt * (comes ? 3.5 : to > hush ? 1.5 : 0.6)); if (hush < 0.01 && !to) hush = 0; sound.thin(clamp(1 - hush * 2.2, 0, 1)); sound.song(phase === 'over' || phase === 'count' || scene ? 0 : 1);
+  const u = H.post, room = sound.room; u.uDread.value = scene && !peeking || over ? 0 : hush; u.uShake.value = reduce ? 0 : soft ? 0.4 : 1; u.uBeat.value *= Math.exp(-dt * 5.5); if (room && (!troupe || troupe.ctx !== room.ctx)) { troupe = createApproach(room); troupe.ctx = room.ctx; }
+  if (room) { troupe.setSoft(soft); troupe.step(room.ctx.currentTime, scene && !peeking || over ? 0 : hush, still && !scene, live(ghost) ? Math.sin(Math.atan2(ghost.x - my.x, ghost.y - my.y) - cam.yaw) : 0); }
+  if (hush > 0.12 && !over && now() > beatAt) { beatAt = now() + lerp(1050, 430, hush); u.uBeat.value = 1; if (room) troupe.beat(room.ctx.currentTime, 0.25 + 0.6 * hush); }
+  breath.learn(hush < 0.3 && !my.walk && !ptr.size && !raised && stick.id === null && !tilt.on);
 }
 /* It listens beside you. The ring closes while you keep still; one tremble is a warning, the second is heard. */
 const holding = { on: false, at: 0, warned: 0, bad: 0, finger: null, x: 0, y: 0, sent: false, seen: 0 };
 function hold() {
   if (v && v.sniff && scene && peeking) endScene(); const h = holding, el = $('hold'), ms = v && v.sniff && !scene ? v.sniff : 0, line = el.querySelector('p');
   if (!ms) { if (h.on) { h.on = false; el.hidden = true; body.classList.remove('holding'); } return; }
-  if (!h.on) { Object.assign(h, { on: true, at: now(), warned: 0, bad: 0, finger: null, sent: false, byHand: breath.sensor }); h.seen++; el.hidden = false; el.className = h.byHand ? '' : 'finger'; body.classList.add('holding'); line.textContent = T(h.byHand ? 'hold' : 'holdFinger'); setRaise(false); if (director) director.rest(15000); sound.heart(1); setTimeout(() => sound.breath({ side: my.x % 1 > 0.5 ? 1 : -1 }, 1.1), 900); }
+  if (!h.on) { Object.assign(h, { on: true, at: now(), warned: 0, bad: 0, finger: null, sent: false, byHand: breath.sensor }); h.seen++; el.hidden = false; el.className = h.byHand ? '' : 'finger'; body.classList.add('holding'); line.textContent = T(h.byHand ? 'hold' : 'holdFinger'); setRaise(false); if (director) director.rest(15000); setTimeout(() => sound.breath({ side: my.x % 1 > 0.5 ? 1 : -1 }, 1.1), 900); }
   const t = now() - h.at - E.HUNT.grace, k = clamp(t / ms, 0, 1); $('ring').style.strokeDashoffset = String(1 - k); if (t < 0) return;
   const shaking = h.byHand ? breath.level > breath.limit : h.finger === null; if (!shaking) { h.bad = 0; el.classList.toggle('warn', now() - h.warned < 700); return; }
   if (!h.bad) h.bad = now(); el.classList.add('warn'); if (!h.warned) { h.warned = now(); line.textContent = T('tremble'); sound.creak({ side: 0.4 }, 0.5); } else if (now() - h.warned > 1100 && now() - h.bad > 250 && !h.sent) { h.sent = true; send(true); }
@@ -338,7 +349,7 @@ function refresh(events, first) {
   people.forEach(f => f.dress(name(f.seat), crew[f.seat].color)); $('raise').classList.toggle('dead', me !== null && v.out[me]); painted();
   if (v.phase === 'book' && !first) bookNow(); if (inside && !first && pv && v.fright > pv.fright && v.phase !== 'over') frightened(v.haunted && !pv.haunted); if (v.phase !== phase && inside) enter(v.phase, first);
   if (inside && !over) { for (const e of events || []) event(e); if (!first && pv && pv.haunted && !v.haunted) { say(T('freeMine'), 6500); sound.flare(null, 1.2); } }
-  if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; setTask(); life(); help(); body.classList.toggle('haunted', !!v.haunted);
+  if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T('flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); body.classList.toggle('haunted', !!v.haunted);
 }
 let heldOff = false;
 /* tonight's things: the same on every phone, from the seed of the night */

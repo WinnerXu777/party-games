@@ -2,6 +2,7 @@
    They walk in straight lines, through tables too, so distances are a little short. */
 "use strict";
 const E = require("../../../games/toomany/engine.js"), SKILL = { first: { hold: 0.6, back: 0.10, see: 0.02, count: 0.4, wait: 0.55, walk: 1.2, slow: 3 }, usual: { hold: 0.75, back: 0.17, see: 0.045, count: 0.55, wait: 0.8, walk: 1.6, slow: 1.8 }, expert: { hold: 0.9, back: 0.26, see: 0.08, count: 0.7, wait: 0.95, walk: 1.9, slow: 1 } };
+E.NIGHT.tale = 0;                                                                // no opening film
 const DT = 250, D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), to = (p, q) => Math.atan2(q.x - p.x, q.y - p.y), pick = a => a[Math.floor(Math.random() * a.length)], R = Math.random;
 function night(n, sk, o = {}) {
   let s = E.newGame({ players: n, names: [], options: { level: o.level || 0 } }, R), t = 1e6; const ev = {}, W = { t, pos: [], trail: Array.from({ length: n }, () => []), g: null, mem: {} };
@@ -12,6 +13,7 @@ function night(n, sk, o = {}) {
     W.t += DT; W.g = E.where.copy(s, W, DT, R); const a = E.where.tick(s, W, DT); if (a) act(null, a); if (s.phase !== "search") break;
     for (const b of B) {
       const p = W.pos[b.i], x = E.where.extra(s, W, b.i) || {}, signs = (x.m || []).map(m => ({ id: m[0], who: m[1], verb: E.TASKS[E.KINDS[m[2]]].steps[m[8]], r: E.PLACES[s.signs.find(z => z.id === m[0]).place].r, place: s.signs.find(z => z.id === m[0]).place, x: m[3], y: m[4], wet: m[7] })), evil = s.haunted[b.i], others = B.filter(q => q !== b), sees = q => E.sees(p, s.out[b.i], q.x, q.y); p.r = false; p.s = false;
+      if (o.flinch && R() < o.flinch * DT / 60000) act(b.i, { type: "flinch" });      // starts of fright a minute
       if (s.sniff && s.sniff.seat === b.i) { if (b.hold === null) b.hold = R() < sk.hold; else if (!b.hold && R() < 0.1) p.s = true; continue; } b.hold = null;
       let goal = null, face = null, stay = false; const mine = signs.find(z => z.who === b.i && !(z.wet && R() < 0.02 * sk.wait)), dark = others.filter(q => s.out[q.i]).sort((c, d) => D(p, W.pos[c.i]) - D(p, W.pos[d.i]))[0], close = others.slice().sort((c, d) => D(p, W.pos[c.i]) - D(p, W.pos[d.i]))[0], pc = W.pos[close.i];
       if (evil && !o.calm) {
@@ -39,5 +41,5 @@ function night(n, sk, o = {}) {
   return Object.assign(res, { won: s.result && s.result.won, why: s.result ? s.result.why : "?" });
 }
 module.exports = { night, SKILL };
-if (require.main === module) { const N = +process.argv[2] || 200, only = +process.argv[3] || 0, calm = process.argv.includes("--calm"), nosecret = process.argv.includes("--nosecret"), level = +(process.argv.find(a => a.startsWith("--level=")) || "--level=0").slice(8), sks = Object.keys(SKILL).filter(k => process.argv.includes(k)); for (const n of only ? [only] : [2, 3, 4]) for (const k of sks.length ? sks : ["usual"]) { const r = Array.from({ length: N }, () => night(n, SKILL[k], { calm, level, nosecret })), pc = (f, a = r) => Math.round(100 * a.filter(f).length / Math.max(1, a.length)) + "%", av = f => (r.reduce((a, x) => a + (f(x) || 0), 0) / N).toFixed(1), why = {}; r.forEach(x => { why[x.why] = (why[x.why] || 0) + 1; });
+if (require.main === module) { const N = +process.argv[2] || 200, only = +process.argv[3] || 0, calm = process.argv.includes("--calm"), nosecret = process.argv.includes("--nosecret"), flinch = +(process.argv.find(a => a.startsWith("--flinch=")) || "--flinch=0").split("=")[1], level = +(process.argv.find(a => a.startsWith("--level=")) || "--level=0").slice(8), sks = Object.keys(SKILL).filter(k => process.argv.includes(k)); for (const n of only ? [only] : [2, 3, 4]) for (const k of sks.length ? sks : ["usual"]) { const r = Array.from({ length: N }, () => night(n, SKILL[k], { calm, level, nosecret, flinch })), pc = (f, a = r) => Math.round(100 * a.filter(f).length / Math.max(1, a.length)) + "%", av = f => (r.reduce((a, x) => a + (f(x) || 0), 0) / N).toFixed(1), why = {}; r.forEach(x => { why[x.why] = (why[x.why] || 0) + 1; });
   console.log(`${n}p ${k} friends win ${pc(x => x.won)}, after a change of sides ${pc(x => x.won, r.filter(x => x.turned))} · ${av(x => x.mins)} min · changes sides ${pc(x => x.turned)} · haunted at the end ${pc(x => x.haunted)} · signs ${av(x => x.count)} · ${["sniff", "hush", "lanternOut", "saved", "wrong", "sent", "wiped", "green", "burn", "lured", "opened", "shattered", "secret", "lost"].map(e => e + " " + av(x => x.ev[e])).join(", ")} · ${JSON.stringify(why)}`); } }
