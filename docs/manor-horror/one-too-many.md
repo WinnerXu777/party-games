@@ -17,6 +17,17 @@ Rules of the copy in this draft:
 
 **When you get something wrong** one player's lantern goes out. That player sees almost nothing and hears things the others do not. A friend has to walk over and relight it. Nobody is ever out of the game.
 
+## What changed with the Stand-In story (2026-12-25)
+
+Built this way; the text below is the first draft it came from. The reasons are in `review-of-gemini-plot.md`.
+
+- The copy is the Stand-In. In the drum puzzle it lifts its lantern 1.3, 0.8, then 0.4 seconds late. In the last room it is exactly on time, so people have to ask each other where they stand. After a wrong choice it is late again.
+- Once a night, when nobody else is near, it lights the lantern of the player in the dark. The message names the friend it looks like.
+- The drum puzzle uses the drum and the clapper (板). The gong stays silent.
+- Secret ending: in the last room everybody sits down in the back row and one player strikes the gong. The only hint is the line after the second tune.
+- Lost: only the player who was replaced reads "They walked out together. The one beside them moves just like you." Won: one player sees a lantern still burning in the front row.
+- All text is in `games/toomany/words.js`.
+
 ## The first version (being built)
 
 Opera Stage only, about ten minutes. This is what is being built now. It is a first draft: the plot may change it.

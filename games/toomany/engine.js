@@ -63,6 +63,8 @@
     s.tunes = [tune(), tune()]; while (s.tunes[0].join() === s.tunes[1].join()) s.tunes[1] = tune();
     s.door = rng() < 0.5 ? 0 : 1; s.got = [];
   }
+  /* Each slip is on its own player's phone; while they are away somebody still here holds it, and gives it back when they return. */
+  function dealClues(s) { const a = here(s); if (a.length) s.clues.forEach(c => { if (c.home === undefined) c.home = c.holder; c.holder = c.home; if (s.away[c.home]) { const o = a.filter(i => i !== c.about); c.holder = o.length ? o[(c.about + 1) % o.length] : a[0]; } }); }
   /* Who listens, who drums and who watches in this round. With two people nobody watches, so there is one tune only. */
   function jobs(s) {
     const a = s.order.filter(i => !s.away[i]), k = a.length; if (!k) return { hear: null, beat: null, watch: [] };
@@ -115,15 +117,15 @@
       if (!s.away[p]) {
         s.away[p] = true; s.taken[p] = null; s.marks[p] = null; events.push({ type: "away", seat: p });
         const a = here(s);
-        if (a.length) s.clues.forEach(c => { if (s.away[c.holder]) { const o = a.filter(i => i !== c.about); c.holder = o.length ? o[(c.about + 1) % o.length] : a[0]; } });     // somebody still here reads their clues out
+        dealClues(s);
         if (a.length && a.every(i => s.out[i])) { s.out.fill(false); events.push({ type: "allDark" }); }
         if (s.phase === "drum") s.got = [];
         settle(s, events, rng);
       }
       return { state: s, events };
     }
-    if (t === "back") { if (s.away[p]) { s.away[p] = false; s.signed[p] = true; if (s.phase === "drum") s.got = []; events.push({ type: "back", seat: p }); } return { state: s, events }; }
-    if (s.away[p]) s.away[p] = false;
+    if (t === "back") { if (s.away[p]) { s.away[p] = false; s.signed[p] = true; dealClues(s); if (s.phase === "drum") s.got = []; events.push({ type: "back", seat: p }); } return { state: s, events }; }
+    if (s.away[p]) { s.away[p] = false; dealClues(s); }
 
     if (t === "sign") {
       if (s.phase !== "book") fail("The guest book is closed.");
@@ -186,7 +188,7 @@
       n: s.n, names: s.names.slice(), options: Object.assign({}, s.options), phase: s.phase, me: seat ? p : null, guests: s.n + 1,
       signed: s.signed.slice(), away: s.away.slice(), out: s.out.slice(), mistakes: s.mistakes, dread: s.dread,
       copyAs: seat ? copyAs(s, p) : null,
-      tags: s.tags.slice(), taken: s.taken.map(x => x && Object.assign({}, x)), clues: seat && s.phase === "seats" ? s.clues.filter(c => c.holder === p).map(c => { const o = Object.assign({}, c); delete o.holder; return o; }) : [],
+      tags: s.tags.slice(), taken: s.taken.map(x => x && Object.assign({}, x)), clues: seat && s.phase === "seats" ? s.clues.filter(c => c.holder === p).map(c => { const o = Object.assign({}, c); delete o.holder; delete o.home; return o; }) : [],
       round: s.round, rounds: TUNES.length, jobs: j, need: j ? TUNES[s.round] : 0, got: j ? s.got.length : 0,
       tunes: j && seat && p === j.hear ? (oneTune(s) ? [s.tunes[0].slice()] : s.tunes.map(t => t.slice())) : null,
       door: j && seat && j.watch.includes(p) ? s.door : null,

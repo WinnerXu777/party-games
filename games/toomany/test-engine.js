@@ -70,6 +70,7 @@ test("somebody leaves: the night goes on in every phase", () => {
     playTune(g); g.do(2, { type: "back" }); assert.equal(E.jobs(g.s).watch.length, 1); playTune(g); g.do(2, { type: "away" }); playTune(g); g.do(null, { type: "time" }); [0, 1].forEach(p => { assert.notEqual(E.view(g.s, p).copyAs, 2); g.do(p, { type: "mark", who: "copy" }); }); assert(g.s.result.won);
   }
 });
+test("who comes back gets the own slips back", () => { const g = night(3, 5); toSeats(g); const was = JSON.stringify([0, 1, 2].map(p => E.view(g.s, p).clues)); g.do(1, { type: "away" }); assert.notEqual(JSON.stringify([0, 1, 2].map(p => E.view(g.s, p).clues)), was); g.do(1, { type: "back" }); assert.equal(JSON.stringify([0, 1, 2].map(p => E.view(g.s, p).clues)), was); assert(!was.includes("home")); });
 test("one person left alone can still finish", () => { const g = night(2, 2); toSeats(g); g.do(1, { type: "away" }); assert.equal(E.view(g.s, 0).clues.length, 4); sit(g, 0, g.s.right[0]); g.do(null, { type: "time" }); for (let i = 0; i < 3; i++) playTune(g); g.do(null, { type: "time" }); g.do(0, { type: "mark", who: "copy" }); assert(g.s.result.won); });
 
 /* ---- the copy's walk ---- */

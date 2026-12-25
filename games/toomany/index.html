@@ -52,7 +52,7 @@
   #fin h2, #fin .pgf-stage, #fin .pgf-rest, #fin .pgf-win { display: none; } body:not(.ending) #rs-end { display: none !important; }
   #fin .pgf-more, #fin .pg-fin-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #head { top: 8px; } }
+  @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #raise { bottom: calc(56px + env(safe-area-inset-bottom)); } #head { top: 8px; } }
   @media (prefers-reduced-motion: reduce) { .page li.odd b { animation: none; } #tune b.pop { animation: none; opacity: 1; } }
 </style>
 </head>
