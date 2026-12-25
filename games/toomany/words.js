@@ -42,7 +42,7 @@
 
     /* the last lantern */
     darkCount: ["Count the knocks.", "数一数敲门声。"], lastBook: ["You have played its show to the end. Now it only needs a name.", "你们替它把戏唱完了。它只差一个名字。"], twice: ["{name} is written twice.", "{name}写了两遍。"],
-    lastTask: ["One lantern here is not a friend. Tap it and blow it out.", "有一盏灯不是朋友。点它，吹灭它。"], lastHint: ["It is not late any more. Ask each other where you stand.", "它已经不慢了。问问彼此站在哪里。"], gongDead: ["The gong gives no sound. The audience is not seated.", "锣没有响。看戏的人还没坐下。"], lastWait: ["You have chosen. {k} of {n} have.", "你选好了。{n} 人里有 {k} 人选好了。"],
+    lastTask: ["One lantern here is not a friend. Tap it and blow it out.", "有一盏灯不是朋友。点它，吹灭它。"], lastHint: ["It is not late any more. Ask each other where you stand.", "它已经不慢了。问问彼此站在哪里。"], lastHint2: ["It thinks it has won. Raise your lanterns again and watch who is late.", "它得意了。再举一次灯，看谁慢了。"], gongDead: ["The gong gives no sound. The audience is not seated.", "锣没有响。看戏的人还没坐下。"], lastWait: ["You have chosen. {k} of {n} have.", "你选好了。{n} 人里有 {k} 人选好了。"],
     ask: ["Is this really {name}?", "这真的是{name}吗？"], blow: ["No. Blow it out", "不是。吹灭"], leave: ["Yes. Leave it", "是。放过"], change: ["Choose again", "重新选"], blewWrong: ["That was {name}. The real one.", "那是{name}。真的那个。"], lastTry: ["Once more. You will not get a third.", "再选一次。没有第三次了。"],
 
     /* the ways out */

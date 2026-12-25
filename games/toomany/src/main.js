@@ -40,8 +40,8 @@ const quiet = on => body.classList.toggle('quiet', !!on);
 /* ---------------------------------------------------------------- the guest book */
 const SCRAWL = ['彡冫爿亍', '丬乂廴彳', '匸冂卩丨'];
 function bookPage(o) {
-  const li = v.names.map((n, i) => `<li><b>${esc(name(i))}</b><span>${T(o.end ? 'arrived' : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
-  const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T('arrived')}</span></li>`;
+  const li = v.names.map((n, i) => `<li><b>${esc(name(i))}</b><span>${T(o.end ? 'gone' : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
+  const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T(o.end ? 'gone' : 'arrived')}</span></li>`;
   $('book').innerHTML = `<div class="page"><h1>名册<small>${T('bookTitle')}</small></h1><p class="lead">${o.lead}</p><ol>${li}${odd}</ol>${o.button ? `<button class="btn main" id="sign">${o.button}</button>` : ''}${o.fine ? `<p class="fine">${o.fine}</p>` : ''}</div>`;
   $('book').hidden = false; $('book').classList.remove('gone'); $('book').classList.toggle('clear', !!o.clear);
 }
@@ -207,7 +207,7 @@ function setTask() {
   if (scene || !v) return; if (now() < doorBusy) return task(''); if (v.phase === 'gate') return task(T('gateTask'), T('gateRule'));
   if (phase === 'seats') return v.taken[me] ? task(T('seated')) : task(T('seatTask'), T('seatRule'));
   if (phase === 'drum' && me !== null) { const j = v.jobs, r = T('round', { i: v.round + 1, n: v.rounds }) + '. '; return j.hear === me ? task(r + T('hearTask'), T(v.tunes && v.tunes.length > 1 ? 'hearHow' : 'hearHow2')) : j.beat === me ? task(r + T('beatTask'), T('beatHow', { n: v.need })) : task(r + T('watchTask'), T('watchHow')); }
-  if (phase === 'last') return task(T('lastTask'), T('lastHint')); task('');
+  if (phase === 'last') return task(T('lastTask'), T(v.triesLeft < 2 ? 'lastHint2' : 'lastHint')); task('');
 }
 function enter(p, late) {                                                         // a new part of the night. late: ms since it began, for a phone that comes in half way
   const was = phase; phase = p; phaseAt = now() - late; nextOdd = Math.max(nextOdd, now() + 25000);
