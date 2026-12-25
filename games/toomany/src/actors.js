@@ -51,10 +51,13 @@ export const COMMON = `
     return lit / 14.0; }
   void axes(vec3 n, vec2 uv, out vec3 T, out vec3 B){ vec3 p1 = dFdx(vW), p2 = dFdy(vW), a = cross(p2, n), b = cross(n, p1); float d = dot(p1, a); vec2 u1 = dFdx(uv), u2 = dFdy(uv); d = d < 0.0 ? -1.0 : 1.0; T = (a * u1.x + b * u2.x) * d; B = (a * u1.y + b * u2.y) * d; T /= max(length(T), 1e-12); B /= max(length(B), 1e-12); }
   float ggx(float nh, float a){ float a2 = a * a, d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.14159 * d * d); }
+  #ifndef ROOM
   vec3 film(vec3 c){ c = max(c, 0.0); float m = max(c.r, max(c.g, c.b)); float k = m > 0.35 ? 0.35 + 0.62 * (1.0 - exp(-(m - 0.35) / 0.62)) : m; vec3 r = c * (k / max(m, 1e-5)); return mix(r, vec3(k), 0.35 * smoothstep(0.55, 1.4, m)); }      // bright places roll off instead of burning out
+  #endif
   const vec3 FLAMEC = vec3(1.0, 0.62, 0.34);`;
 
 const FRAG = `
+  /*PLACE*/
   ${COMMON}
   uniform sampler2D tMap, tDetail, tWear, tWeave, tOpen; uniform vec3 uColor, uInner, uTrim; uniform float uRough, uSheen, uThrough, uShow, uOpen, uBump; uniform vec2 uSize; uniform vec4 uTile;
   #ifdef AO_VERTEX
@@ -102,11 +105,24 @@ const FRAG = `
     #endif
   #endif
     float nv = clamp(dot(n, e), 0.03, 1.0);
+  #ifdef ROOM
+    vec3 D = uAmbient * uBaked * (0.62 + 0.38 * n.y) * ao, S = D * pow(1.0 - nv, 4.0) * (1.0 - rough); float mo = max(dot(n, uMoonDir), 0.0); if (mo > 0.0) D += uMoonColor * mo * ao * moonOn(vW + g * 0.05);
+  #else
     vec3 D = vec3(0.0135, 0.0195, 0.0345) * uDim * (0.55 + 0.45 * n.y) * ao, S = vec3(0.0025, 0.0036, 0.0064) * uDim * pow(1.0 - nv, 4.0) * ao * (1.0 - rough);
+  #endif
     for (int i = 0; i < ${LAMPS}; i++) {
-      if (uLamp[i].w <= 0.0) continue; vec3 v = uLamp[i].xyz - vW; float d2 = dot(v, v), dl = sqrt(d2); vec3 l = v / dl, L = FLAMEC * uLamp[i].w / (0.42 + d2 * (1.0 + 0.035 * d2)); float sh = i == uKey ? shadow(vW, g, 1.0) : mix(ao, 1.0, 0.4);
+      if (uLamp[i].w <= 0.0) continue; vec3 v = uLamp[i].xyz - vW; float d2 = dot(v, v), dl = sqrt(d2); vec3 l = v / dl; float sh = i == uKey ? shadow(vW, g, 1.0) : mix(ao, 1.0, 0.4);
+  #ifdef ROOM
+      vec3 L = uLampColor * uLamp[i].w / (0.03 + d2); if (i == 0) sh *= lampShadow(vW + l * min(0.75, 0.6 * dl), g);
+  #else
+      vec3 L = FLAMEC * uLamp[i].w / (0.42 + d2 * (1.0 + 0.035 * d2));
+  #endif
       float nl = dot(n, l), gl = dot(g, l); vec3 h = normalize(l + e); float nh = clamp(dot(n, h), 0.0, 1.0), lh = clamp(dot(l, h), 0.0, 1.0), up = clamp(nl, 0.0, 1.0);
+  #ifdef ROOM
+      D += uLampColor * uLamp[i].w * 0.055 / (d2 + 2.0) * ao * (0.75 + 0.25 * nl);
+  #else
       D += L * FLAMEC * 0.050 * (0.60 - 0.40 * n.y) * ao * ao;                                  // what the floor and the walls send back
+  #endif
   #ifdef FACE
       float sl = dot(soft, l); vec3 wrap = vec3(0.17, 0.07, 0.035), s3 = clamp((vec3(mix(gl, sl, 0.35), mix(sl, nl, 0.35), mix(sl, nl, 0.7)) + wrap) / (1.0 + wrap), 0.0, 1.0); vec3 sc = mix(vec3(sh), vec3(sqrt(sh), sh, sh * sh), 0.22); D += L * s3 * sc * mix(vec3(ao), vec3(1.0), vec3(0.80, 0.62, 0.55));      // light creeps round under the skin, red the farthest
       float a1 = rough * rough, f = 0.028 + 0.972 * pow(1.0 - lh, 5.0), vis = 0.25 / mix(nv, 1.0, 0.35); S += L * f * up * sh * vis * 3.14159 * (0.72 * ggx(nh, clamp(a1 + FLAME_A / dl, 0.05, 1.0)) + 0.28 * ggx(nh, clamp(a1 * 0.45 + FLAME_A / dl, 0.03, 1.0))) * smoothstep(0.0, 0.6, ao);
@@ -120,7 +136,11 @@ const FRAG = `
   #endif
     }
     vec3 st = normalize(vec3(0.0, 3.4, -7.0) - vW); vec3 M = vec3(1.0, 0.60, 0.32) * (0.13 + 0.75 * max(dot(n, st), 0.0) + 0.10 * max(n.y, 0.0) + 0.85 * pow(1.0 - nv, 2.6)) * ao;
+  #ifdef ROOM
+    gl_FragColor = vec4(film(inAir(mix(c * D + S, c * M, uMurder) * uShow, vW, uMine, uLampColor)), alpha);
+  #else
     gl_FragColor = vec4(film(mix(c * D + S, c * M, uMurder) * uShow), alpha);
+  #endif
   }`.replaceAll('FLAME_A', (FLAME / 2.4).toFixed(4));
 
 const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); blank.needsUpdate = true; const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
@@ -136,12 +156,31 @@ export class Shade {
     const was = renderer.getRenderTarget(), auto = renderer.autoClear; renderer.autoClear = true; renderer.setRenderTarget(this.rt); scene.overrideMaterial = null; c.layers.set(5); renderer.render(scene, c); renderer.setRenderTarget(was); renderer.autoClear = auto;
   }
 }
+
+/* A room that is drawn live (loadRoom of the manor) brings its own lantern colour, mist, moon and film curve, and figures must share them or they look pasted in.
+   enter(room, { lampPars, fogPars, tonePars }) once, before the figures are made or after. In such a room LIGHT.lamp holds the room's own strengths (0.72 for your lantern, which is number 0).
+   enter(null) goes back to the rooms made of pictures. */
+const every = new Set(); let place = null;
+export function enter(room, glsl) {
+  place = room && { u: room.uniforms, text: `
+  #define ROOM
+  precision highp samplerCubeShadow; precision highp sampler2DShadow;
+  ${glsl.lampPars.replace(/\buLamp\b/g, 'uMine')} ${glsl.fogPars} ${glsl.tonePars}
+  uniform vec3 uAmbient, uMoonDir, uMoonColor; uniform float uBaked; uniform sampler2DShadow tMoon; uniform mat4 uMoonMatrix;
+  float moonOn(vec3 w){ vec3 p = (uMoonMatrix * vec4(w, 1.0)).xyz; if (any(greaterThan(abs(p - 0.5), vec3(0.5)))) return 1.0; float s = 0.0; for (int i = 0; i < 4; i++) { float a = float(i) * 1.5708 + 0.6; s += texture(tMoon, vec3(p.xy + vec2(cos(a), sin(a)) / 1400.0, p.z - 0.001)); } return s * 0.25; }` };
+  for (const m of every) settle(m);
+}
+function settle(m) {
+  m.fragmentShader = m.userData.text.replace('/*PLACE*/', place ? place.text : ''); if (place) { for (const k of ['uLampColor', 'uLampAt', 'tLamp', 'uLampClip', 'uFogColor', 'uFog', 'uGlow', 'uExposure', 'uFlash', 'uAmbient', 'uBaked', 'uMoonDir', 'uMoonColor', 'tMoon', 'uMoonMatrix']) m.uniforms[k] = place.u[k]; m.uniforms.uMine = place.u.uLamp; } m.needsUpdate = true;
+}
+/* a scene of figures for room.casters: the lantern's shadow cube sees their shadow shapes, not the figures themselves */
+export function casts(scene) { scene.onBeforeRender = (r, s, c) => { const t = r.getRenderTarget(); s.userData.cube = !!(t && t.isWebGLCubeRenderTarget); if (s.userData.cube) c.layers.set(5); }; scene.onAfterRender = (r, s, c) => { if (s.userData.cube) c.layers.set(0); }; return scene; }
 const HOLE = 'uniform sampler2D tMap; varying vec2 vUv; void main(){ vec4 m = texture2D(tMap, vUv); if (KEEP < 0.4) discard; gl_FragColor = vec4(1.0); }';
 export function stuff(kind, o, shade) {
   const defines = {}; for (const k of kind.split(' ')) defines[k] = 1; const v = (x, d) => ({ value: x ?? d });
   const m = new THREE.ShaderMaterial({ defines, vertexShader: VERT, fragmentShader: FRAG, side: o.side ?? THREE.FrontSide, alphaToCoverage: !!defines.HAIR, transparent: !!defines.VEIL, depthWrite: !defines.VEIL,
     uniforms: { uLamp: LIGHT.lamp, uMurder: LIGHT.murder, uDim: LIGHT.dim, ...shade.u, uColor: { value: new THREE.Color(o.color || '#ffffff') }, uInner: { value: new THREE.Color(o.inner || o.color || '#ffffff') }, uTrim: { value: new THREE.Color(o.trim || o.color || '#ffffff') }, uRough: v(o.rough, 0.85), uSheen: v(o.sheen, 0.5), uThrough: v(o.through, 0), uShow: v(1), uOpen: v(o.cover, 1), uBump: v(o.bump, 4.2), uPull: v(o.pull, 0), uSize: { value: new THREE.Vector2(...(o.size || [1, 1])) }, uTile: { value: new THREE.Vector4(...(o.tile || [4, 1, 0.4, 0])) }, tMap: v(o.map, white), tDetail: v(o.detail, blank), tWear: v(o.wear, blank), tWeave: v(o.weave, blank), tOpen: v(o.open, white) } });
-  m.userData.hole = defines.HAIR ? (defines.LASH ? 'm.r' : 'm.a') : null; return m;
+  m.userData.text = FRAG; every.add(m); if (place) settle(m); m.userData.hole = defines.HAIR ? (defines.LASH ? 'm.r' : 'm.a') : null; return m;
 }
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
