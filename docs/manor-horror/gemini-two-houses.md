@@ -130,3 +130,89 @@ It is **not** the Stand-In, and **never** one of the six suspects. It is the **D
   2. In Puzzle 1, the Lit Side wasn't "helping set the banquet"—they were laying place cards in the **front row kept for the dead**.
   3. In Puzzle 4, every time the Dark Side burned paper in the censer to help their friends, **they were burning funerary offerings (`烧纸`) to them**, teaching the house to ink the Lit Side's names onto the ancestral tablets.
   4. The side door in the Ancestral Hall opens into the living lane **for the Dark Side alone**—unless, in Act II (Puzzles 5–6), both sides climb into Shen's empty coffin, pull the red cloth off his hidden tablet, move Old Master Shen's name back onto the shrine, and clear the Lit Side's names before the door shuts.
+
+---
+
+## 4. The way through
+
+### Player split (2, 3, and 4 players)
+
+| Group size | Dark Side (*Yang* — Tonight) | Lit Side (*Yin* — Murder Night) | What the second player on a side does |
+|---|---|---|---|
+| **2 players** | 1 player (Dark-1) | 1 player (Lit-1) | Each player sees all clues for their own night and operates all stations on their side. |
+| **3 players** | **2 players** (Dark-1, Dark-2) | **1 player** (Lit-1) | Dark-1 and Dark-2 split the Dark Side's clues and stations (never duplicating one screen): e.g., separate table emblems (P1), Drum vs. Stage Cue-Board (P2), Dark-broken vs. Lit-crack lantern sight (P3), Register vs. Censer burning (P4), Inside Coffin vs. Exterior Trestle Order (P5), Passage Signs vs. Passage Door/Lamp (P6). Lit-1 feels genuinely alone in the bright empty banquet. |
+| **4 players** | **2 players** (Dark-1, Dark-2) | **2 players** (Lit-1, Lit-2) | Both sides split clues and physical stations evenly—four distinct voices talking in every puzzle, zero spectators. |
+
+*(Dropout safeguard: if any phone disconnects for more than 20 seconds, its unique clues and buttons automatically merge onto its same-side partner's phone, or—if an entire side disconnects—the room pauses cleanly with a "Wait for reconnection" prompt.)*
+
+---
+
+### Full game map (30–40 minutes for 4 players)
+
+```text
+[0:00–2:30]   GARDEN GATE — Guest Book & The Split
+                  │  (Crossing the gate splits the group into Dark & Lit)
+                  ▼
+[2:30–7:30]   OPERA STAGE: COURTYARD (9 Tea Tables)
+              ► Puzzle 1: The Cold Seats (寒席)
+                  │  Opens: Stage Steps
+                  ▼
+[7:30–13:30]  OPERA STAGE: STAGE, DRUM WING & STRING WING
+              ► Puzzle 2: The Ghost-Door Duet (鬼门合奏)
+                  │  Opens: East Bridge Bar
+                  ▼
+[13:30–14:30] ── BREATHER 1: Comparing notes & stepping onto East Bridge ──
+                  ▼
+[14:30–19:30] EAST STONE BRIDGE (over the Black Pond)
+              ► Puzzle 3: Do Not Look Back (别回头)
+                  │  Opens: Moon Gate → Ancestral Hall Forecourt
+                  ▼
+[19:30–21:00] ── BREATHER 2: Moon Gate & pushing open Hall Front Doors ──
+                  ▼
+[21:00–27:30] ANCESTRAL HALL: SHRINE, CENSER & FAMILY REGISTER
+              ► Puzzle 4: Burn It to Send It (焚纸寄阴)
+                  │  Opens: Hidden Shrine Drawer (shrine_drawer)
+                  │  ★ MID-GAME TWIST: 4th burned slip + Lit names appear on tablets ★
+                  ▼
+[27:30–28:30] ── PARALLEL EXPLORATION: Inspect Coffin + Peek into Passage ──
+                  ▼
+[28:30–34:30] ANCESTRAL HALL: THE HOLLOW COFFIN
+              ► Puzzle 5: Knocking From Underneath (入棺听叩)
+                  │  Opens: Coffin Lid (coffin=open) & lifts Red Cloth (cloth=off) on T2
+                  ▼
+[34:30–39:00] ANCESTRAL HALL: SEVEN TABLETS & PASSAGE BEHIND SHRINE
+              ► Puzzle 6: The Unpaid Ledger (易名出宅)
+                  │  Opens: Passage Doors (passage=open) & Side Door (side=open)
+                  ▼
+[39:00–40:00] SIDE DOOR & PASSAGE LAMP — Climax & Endings
+              ► Normal Win / Loss / Secret Ending (熄长明灯)
+```
+
+---
+
+### Parallel work, tension curve & breathers
+
+| Phase | Time | Tension | What happens emotionally (and where players laugh/breathe) |
+|---|---|---|---|
+| **Gate & Split** | 0–2.5 min | Low → Curious | Friends laugh signing the book, then gasp and talk over each other when half say "Wait, why are all the lights ON for me?!" |
+| **P1: Cold Seats** | 2.5–7.5 min | Warm → Uneasy | Playful banter mapping the 9 tables; first eerie chill when a stool pulls itself out right where a Dark friend stands. |
+| **P2: Ghost-Door Duet** | 7.5–13.5 min | Rising | Crisp call-and-response teamwork across the stage; sudden jolt in Round 3 when a shadow turns straight to the window and an unplayed drum booms. |
+| **Breather 1** | 13.5–14.5 min | **Exhale / Laugh** | Players catch their breath comparing the phantom drumbeat as the East Bridge opens. |
+| **P3: Do Not Look Back** | 14.5–19.5 min | **High (Peak 1)** | Intense trust test over black water: footsteps right behind you, friends shouting which stone is clear, and the terrifying temptation to turn the phone around. |
+| **Breather 2** | 19.5–21 min | **Exhale / Wonder** | Pushing open the Ancestral Hall doors together; quiet awe exploring the shrine, tablets, red cloth, coffin, and register. |
+| **P4: Burn It to Send It** | 21–27.5 min | Steady → **Shock** | Satisfying deduction with the six suspect tokens—until the 4th slip rises out of the censer with the Lit players' own names and the **Yin-House Inversion** shatters what everyone thought was happening. |
+| **Parallel Prep** | 27.5–28.5 min | Dread (active) | While Dark-1 unlocks the coffin clasp from `shrine_drawer`, Dark-2 can peek behind the left silk curtain into the passage and spot the lone burning `passage_lamp` while Lit checks the same cold shelf from the hall. |
+| **P5: Inside the Coffin** | 28.5–34.5 min | **Very High (Peak 2)** | Claustrophobic, urgent teamwork to free the trapped friend before the Debt-Bearer closes in; peak horror when knocks answer from *underneath* the coffin floor. |
+| **P6: The Unpaid Ledger** | 34.5–40 min | **Climax (Peak 3)** | Race to rewrite Old Master Shen's seat behind the shrine while the Debt-Bearer enters the main hall; triumphant escape—or the breathtaking discovery of the Passage Lamp Secret Ending. |
+
+---
+
+### Audit: Fixing every wait longer than 20 seconds
+
+| Potential >20s wait | Why it would happen | Fix built into the design |
+|---|---|---|
+| **P2 (2-player Lit walking Stage ↔ String Wing)** | In a 2-player game, walking between the courtyard stage view and the String Wing three times per round would leave Dark idle for 25–30s. | The String Wing archway has a clear sightline to both stage curtains (`出将`/`入相`) and paper windows, plus a **"Replay Shadow"** chime button right beside the strings (~3s turnaround). |
+| **P3 (Crossing the East Bridge one side at a time)** | If Dark crossed all 5 bays first and Lit waited to cross afterward, one side would sit physically stationary for ~2.5 minutes. | Both sides advance **simultaneously bay by bay** (Bay 1 → Bay 5). Every single bay requires BOTH sides to read a hazard and step onto a stone together (~15s per bay). |
+| **P4 (Lit waiting while Dark burns 3 slips)** | If all 3 slips arrived only after Dark finished burning all 3, Lit would wait ~30s with nothing to handle. | Each slip appears whole in Lit's censer **1 second after Dark burns it**, so Lit inspects and places Slip 1 into its shrine bowl while Dark selects and burns Slip 2. |
+| **P5 (Dark-2 idle while Dark-1 is inside the coffin)** | In 3- and 4-player games, once Dark-1 lies inside `coffin_in`, Dark-2 could become a passive onlooker outside the lid. | In 3- and 4-player games, Steps 2 & 4 of the 4-symbol order appear ONLY on Dark-2's exterior coffin trestle (while Lit holds Steps 1 & 3), and Dark-2 tracks the Debt-Bearer's approach across Lit's hall. Every latch needs Dark-1, Dark-2, and Lit within 15 seconds. |
+| **P6 (Dark walking back and forth behind the shrine)** | If Dark had to read carvings inside the back passage and then walk all the way around to the front of the shrine to place each tablet seal, each trip would take ~25s. | Dark slides the three wooden seal-slips directly into matching numbered slots (`1–7`) on the **back** of the tablet screen right inside the passage—zero round-trips, both sides act in lockstep. |
