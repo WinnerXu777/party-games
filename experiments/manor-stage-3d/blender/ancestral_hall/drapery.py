@@ -63,3 +63,10 @@ def sash(name, length, cloth, width, nu, nv, offset, beam):
     """Long strip, gathered into loose pleats, thrown over a beam: X along the strip."""
     U, V = np.meshgrid(np.linspace(-0.5, 0.5, nu + 1), np.linspace(-0.5, 0.5, nv + 1), indexing="ij"); r = np.random.default_rng(8); x = U * length + offset; drop = np.clip(np.abs(x) - 0.17, 0, None); pose = np.stack([np.clip(x, -0.17, 0.17), V * width * (1 + 0.5 * np.clip(drop / 2, 0, 1)), 0.03 - drop + 0.022 * np.sin(V * 9 * PI) * (np.abs(x) < 0.17) + r.normal(0, 0.001, U.shape)], -1)
     pose[..., 0] += np.sign(x) * (np.abs(x) > 0.17) * (0.03 + 0.026 * np.sin(V * 9 * PI)); rest = np.stack([U * length, V * cloth, 0 * U], -1); return as_geo(settle(name, pose.reshape(-1, 3), rest.reshape(-1, 3), nu, nv, np.zeros(U.size, bool), 60, [beam], bend=0.2, gap=0.008, damping=2.0), nu, nv, length, cloth)
+
+def heap(name, length, width, lay=0.5, seed=3):
+    """A length of cloth that has slid down and lies in loose layers, folded over itself as it came."""
+    from opera_stage.kit import T, rbox
+    nu, nv = int(length / 0.028), int(width / 0.045); U, V = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(-0.5, 0.5, nv + 1), indexing="ij"); r = np.random.default_rng(seed); s = U * length; k = np.floor(s / lay); f = s / lay - k; x = (np.where(k % 2 < 1, f, 1 - f) - 0.5) * lay * (1 + 0.25 * np.sin(k * 1.9 + seed)); turn = 0.55 * np.sin(k * 1.3 + seed) + 0.4
+    y = V * width * 0.62 + 0.05 * np.sin(k * 2.1 + seed) + 0.02 * np.sin(s * 11); z = 0.03 + 0.045 * s / lay + 0.03 * np.sin(V * 11 + s * 6) + r.normal(0, 0.002, U.shape); pose = np.stack([x * np.cos(turn) - y * np.sin(turn), x * np.sin(turn) + y * np.cos(turn), z], -1).reshape(-1, 3); rest = np.stack([s, V * width, 0 * U], -1).reshape(-1, 3)
+    return as_geo(settle(name, pose, rest, nu, nv, np.zeros(U.size, bool), 45, [rbox(3, 3, 0.04, 0.004).at(T(0, 0, -0.022))], bend=0.08, damping=3.0, gap=0.005), nu, nv, length, width)

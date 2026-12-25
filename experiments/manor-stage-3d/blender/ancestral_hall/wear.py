@@ -93,7 +93,7 @@ def standing_on(table, height):
     """(x, y, radius) in the table's own coordinates of everything that stands on it."""
     out = []; back = table.matrix_world.inverted(); hx, hy = max(abs(c[0]) for c in table.bound_box), max(abs(c[1]) for c in table.bound_box)
     for ob in sorted(bpy.context.view_layer.objects, key=lambda o: o.name):
-        if ob.type != "MESH" or ob is table or ob.name in LOOSE or not len(ob.data.vertices): continue
+        if ob.type != "MESH" or ob is table or ob.name in LOOSE or ob.hide_render or not len(ob.data.vertices): continue
         P = world_faces(ob)[0]
         if not len(P): continue
         low = P[:, 2].min() - table.matrix_world.translation.z - height
@@ -111,12 +111,12 @@ def floor_wear(out, feet, path=WALK):
     if os.path.exists(a) and os.path.exists(b): return a, b
     x0, y0, x1, y1 = FLOOR; w = 4096; k = w / (x1 - x0); h = int((y1 - y0) * k); r = np.random.default_rng(77); gx, gy = np.meshgrid(x0 + (np.arange(w) + 0.5) / k, y1 - (np.arange(h) + 0.5) / k); gx, gy = gx.astype(np.float32), gy.astype(np.float32); at = lambda x, y: ((x - x0) * k, (y1 - y) * k)
     def dist(draw):                                                # distance in metres to whatever draw paints, worked out at quarter size
-        q = 4; im = Image.new("L", (w // q, h // q), 255); draw(ImageDraw.Draw(im), lambda x, y: tuple(v / q for v in at(x, y))); d = ndi.distance_transform_edt(np.asarray(im) > 0) * q / k; return np.asarray(Image.fromarray(d.astype(np.float32)).resize((w, h), Image.BILINEAR))
+        q = 4; im = Image.new("L", (w // q, h // q), 255); draw(ImageDraw.Draw(im), lambda x, y: tuple(v / q for v in at(x, y))); d = ndi.gaussian_filter(ndi.distance_transform_edt(np.asarray(im) > 0), 1.6) * q / k; return np.asarray(Image.fromarray(d.astype(np.float32)).resize((w, h), Image.BILINEAR))
     def furniture(d, p): [d.polygon([p(*q) for q in f], fill=0) for f in feet]
     big, mid, fine, grit = fbm(h, w, 2.6, 1), fbm(h, w, 1.9, 2, 12), fbm(h, w, 1.0, 3, 60), fbm(h, w, 0.3, 4, 300)
     walk = dist(lambda d, p: [d.line([p(*q) for q in line], fill=0, width=1) for line in path]) + 0.07 * mid; stuff = dist(furniture); wall = np.minimum(np.minimum(gx - (-5.52), 5.52 - gx), np.minimum(np.abs(gy - 1.8), 9.58 - gy)) + 0.02 * mid
     polish = np.exp(-(np.clip(walk, 0, None) / 0.42) ** 2) * (0.80 + 0.12 * mid); inside = step(gy, 1.8, 1.95)
-    dust = 0.30 + 0.62 * np.exp(-np.clip(wall, 0, None) / 0.20) + 0.42 * np.exp(-np.clip(stuff, 0, None) / 0.10) - 0.55 * polish + 0.10 * big; dust = np.where(stuff <= 0, 0.72 + 0.1 * mid, dust); dust *= 0.55 + 0.45 * inside
+    dust = 0.30 + 0.62 * np.exp(-np.clip(wall, 0, None) / 0.20) + 0.42 * np.exp(-np.clip(stuff, 0, None) / 0.10) - 0.55 * polish + 0.10 * big; under = 1 - step(stuff, 0.008, 0.030); dust = dust * (1 - under) + (0.10 + 0.05 * mid) * under; dust *= 0.55 + 0.45 * inside
     def sweeps(d, s):                                              # the last time it was swept: short bristle arcs
         for _ in range(170):
             cx, cy = at(r.uniform(-5.2, 5.2), r.uniform(2.0, 9.4)); a0 = r.uniform(0, 360); R = r.uniform(0.35, 0.75) * k

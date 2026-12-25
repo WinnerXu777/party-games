@@ -104,7 +104,7 @@ def head():
 
 def figure(tag, out=None):
     from .furnishings import bent
-    w = WHO[tag]; sx = w["side"]; r = np.random.default_rng(3 + sx); b = Builder(f"paper_{tag}"); cloth, face_, soul = "robe_" + tag, "head_" + tag, "soul_" + tag; trim = "craft_gold" if tag == "boy" else "craft_green"; Z0, ZH = 0.075, 0.89; b.add(rbox(0.46, 0.36, 0.05, 0.004, 2), "plank", T(0, 0, 0.025))
+    w = WHO[tag]; sx = w["side"]; r = np.random.default_rng(3 + sx); b = Builder(f"paper_{tag}"); top, hat, pole = (Builder(f"paper_{tag}_{k}") for k in ("head", "hat", "banner")); cloth, face_, soul = "robe_" + tag, "head_" + tag, "soul_" + tag; trim = "craft_gold" if tag == "boy" else "craft_green"; Z0, ZH = 0.075, 0.89; b.add(rbox(0.46, 0.36, 0.05, 0.004, 2), "plank", T(0, 0, 0.025))
     for s in (-1, 1): b.add(ball(0.040, 0.078, 0.036, 18, 12), "craft_black", T(s * 0.062, -0.060 - 0.012 * (s > 0), 0.075), Rz(-s * 0.12)); b.add(tube([(s * 0.062 + 0.040 * math.cos(a), -0.060 - 0.012 * (s > 0) + 0.078 * math.sin(a), 0.056) for a in G(0, 2 * PI, 30)], 0.006, 5, caps=False), "white_paper")
     ks = [(0.075, 0.195, 0.150, 1.0), (0.20, 0.182, 0.142, 0.85), (0.40, 0.155, 0.118, 0.5), (0.60, 0.130, 0.097, 0.12), (0.63, 0.127, 0.095, 0.0), (0.72, 0.138, 0.098, 0), (0.84, 0.152, 0.094, 0), (0.90, 0.146, 0.086, 0), (0.935, 0.105, 0.070, 0), (0.962, 0.052, 0.048, 0)]; K = np.array(ks); jit = r.normal(0, 1, 15)
     def body(U, V):
@@ -127,17 +127,20 @@ def figure(tag, out=None):
             b.add(ball(0.021, 0.030, 0.0095, 16, 10), "white_paper", T(*h))
             for q in range(4): o = (q - 1.5) * 0.0115; b.add(tube(bent(h + [o, -0.018, 0.001], h + [o * 1.25, -0.046, 0.000 - 0.002 * abs(q - 1.5)], h + [o * 1.4, -0.070 + 0.004 * abs(q - 1.2), 0.009 + 0.003 * q], n=8), [0.0060, 0.0058, 0.0056, 0.0053, 0.0050, 0.0046, 0.0040, 0.0022], 7), "white_paper")
             b.add(tube(bent(h + [-s * 0.016, 0.004, 0.003], h + [-s * 0.032, -0.012, 0.010], h + [-s * 0.034, -0.030, 0.018], n=7), [0.0068, 0.0066, 0.0062, 0.0058, 0.0052, 0.0044, 0.0024], 7), "white_paper")
-    g, uv = head(); U, V = g.uv.T; g.uv = np.stack(uv(U, V), 1); M = T(0, -0.004, 1.135) @ Rz(0.05 * sx) @ Rx(0.06) @ Ry(0.045 * sx); b.add(g, face_, M @ S(0.105, 0.103, 0.136), rnd=0.0)
+    b_, b = b, top; g, uv = head(); U, V = g.uv.T; g.uv = np.stack(uv(U, V), 1); M = T(0, -0.004, 1.135) @ Rz(0.05 * sx) @ Rx(0.06) @ Ry(0.045 * sx); b.add(g, face_, M @ S(0.105, 0.103, 0.136), rnd=0.0)
     for s in (-1, 1): b.add(ball(0.010, 0.020, 0.030, 14, 10), "white_paper", M @ T(s * 0.101, 0.010, -0.012) @ Ry(s * 0.18)); b.add(tube([(0.004 * s, 0.014 * math.cos(a) , 0.022 * math.sin(a)) for a in G(-0.6, 3.6, 12)], 0.0028, 5), "white_paper", M @ T(s * 0.108, 0.010, -0.010) @ Ry(s * 0.18))
     if tag == "boy":
+        b.add(revolve([(0.1060, 0.0), (0.1060, 0.016), (0.092, 0.060), (0.050, 0.086), (0, 0.092)], 40), "craft_black", M @ T(0, 0.004, 0.050)); b = hat         # shaved crown under the cap, inked black
         seg = 48; cap = revolve(list(zip(np.r_[0.1115, 0.1135 * np.cos(G(0, PI / 2, 16)) ** 0.62], np.r_[0.0, 0.014 + 0.098 * np.sin(G(0, PI / 2, 16))])), 72, wob=lambda th: 1 + 0.018 * np.abs(np.cos(th * 3))); b.add(cap, "craft_black", M @ T(0, 0.004, 0.050)); b.add(ball(0.015, 0.015, 0.013, 14, 10), "craft_red", M @ T(0, 0.004, 0.168)); b.add(revolve([(0.1140, 0.0), (0.1165, 0.002), (0.1165, 0.018), (0.1140, 0.020)], seg), "craft_gold", M @ T(0, 0.004, 0.049)); b.add(rbox(0.024, 0.004, 0.024, 0.002), "craft_red", M @ T(0, -0.1145, 0.072))
     else:
         for s in (-1, 1):
             for k in range(3): a = G(0, 2 * PI * 0.97, 30); b.add(tube(np.stack([(0.030 - 0.009 * k) * np.cos(a), (0.030 - 0.009 * k) * np.sin(a), 0 * a + 0.010 * k], 1), 0.0125, 8), "craft_black", M @ T(s * 0.084, 0.012, 0.118) @ Ry(s * 0.62))
             b.add(revolve([(0.040, -0.004), (0.0445, 0.0), (0.040, 0.004)], 24), "craft_red", M @ T(s * 0.080, 0.012, 0.112) @ Ry(s * 0.62)); [b.add(sheet(lambda U, V: (s * (0.108 + 0.018 * q) + (U - 0.5) * 0.011 + 0.006 * np.sin(V * 9 + q), -0.030 - 0.006 * q + 0.004 * np.sin(V * 6), 0.10 - V * (0.15 + 0.03 * q)), 1, 12), "craft_red", M) for q in (0, 1)]
         for k in range(5): b.add(revolve([(0, 0.004), (0.006, 0.003), (0.011, 0.0)], 10, wob=lambda th: 1 + 0.25 * np.cos(5 * th)), ("craft_red", "craft_pink", "craft_gold")[k % 3], M @ Rz((k - 2) * 0.26) @ T(0, -0.098, 0.082) @ Rx(1.15))
-    b.add(tube([(sx * 0.115, -0.170, 0.05), (sx * 0.1165, -0.172, 0.9), (sx * 0.121, -0.176, 1.90)], [0.0092, 0.0086, 0.0070], 9), "bamboo_split"); [b.add(revolve([(0.0088, -0.003), (0.0100, 0), (0.0088, 0.003)], 9), "bamboo_split", T(sx * 0.116, -0.171, z)) for z in (0.42, 0.93, 1.38, 1.72)]; px, py = sx * 0.119, -0.174
+    b = pole; b.add(tube([(sx * 0.115, -0.170, 0.05), (sx * 0.1165, -0.172, 0.9), (sx * 0.121, -0.176, 1.90)], [0.0092, 0.0086, 0.0070], 9), "bamboo_split"); [b.add(revolve([(0.0088, -0.003), (0.0100, 0), (0.0088, 0.003)], 9), "bamboo_split", T(sx * 0.116, -0.171, z)) for z in (0.42, 0.93, 1.38, 1.72)]; px, py = sx * 0.119, -0.174
     b.add(tube([(px, py, 1.84), (px + sx * 0.11, py - 0.008, 1.90), (px + sx * 0.26, py - 0.010, 1.87)], 0.0045, 6), "bamboo_split"); cx = px + sx * 0.17
     curl = lambda V: 0.045 * np.clip(1 - V * 3.5, 0, 1) ** 2; g = sheet(lambda U, V: (cx + (U - 0.5) * 0.17 * (1 - 0.06 * (1 - V)) + 0.010 * np.sin(V * 5 + sx) * (1 - V), py - 0.010 + 0.022 * np.sin(V * 6 + sx) * (1 - V) + 0.010 * np.sin(U * 5 + V * 9) - curl(V) * (U - 0.2), 1.872 - (1 - V) * 0.98 + 0.4 * curl(V)), 14, 60); b.add(g, soul); b.add(tube([(cx - 0.088, py - 0.010, 1.872), (cx + 0.088, py - 0.010, 1.872)], 0.0045, 6), "bamboo_split")
     for q in (-1, 0, 1): L = 0.30 - 0.05 * abs(q) - 0.09 * (q == sx); g = sheet(lambda U, V: (cx + (U - 0.5) * 0.030 + q * 0.052 + 0.012 * np.sin(V * 5 + q * 2) * (1 - V), py - 0.012 + 0.022 * math.sin(sx) + 0.028 * np.sin(V * 6 + q) * (1 - V), 0.905 - (1 - V) * L), 3, 18); g.uv = np.stack([0.1 + 0.8 * g.uv[:, 0], 0.012 + 0.10 * g.uv[:, 1]], 1); b.add(g, soul)
-    return b
+    neck = (0, -0.002, 0.985); out = {f"paper_{tag}": (b_, (0, 0, 0), None), f"paper_{tag}_head": (top, neck, f"paper_{tag}")}
+    if tag == "boy": out[f"paper_{tag}_hat"] = (hat, tuple((M @ np.array([0, 0.004, 0.050, 1.0]))[:3]), f"paper_{tag}_head")
+    out[f"paper_{tag}_banner"] = (pole, tuple(grip), f"paper_{tag}"); return out
