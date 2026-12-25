@@ -14,11 +14,11 @@ Sorted most important first: real errors and mismatches, then split names, then 
 
 | Key | Line now (EN / ZH) | Your line (EN / ZH) | Why |
 | --- | --- | --- | --- |
-| `left` | `{name} is no longer here.` / `{name}不在了。` | `{name} left the house.` / `{name}离开了宅子。` | In Chinese, `不在了` strongly means "died"; misleading when a player disconnects |
+| `left` | `{name} is no longer here.` / `{name}不在了。` | `{name} is gone for now.` / `{name}暂时不见了。` | In Chinese, `不在了` strongly means "died", and "left the house" sounds like escaping; `暂时不见了` avoids both |
 | `thing_door` | `a stage door` / `上场门` | `a stage door` / `戏台后门` | Factual mismatch: the two doors are `出将` (entrance) and `入相` (exit); `上场门` is wrong for `入相` |
 | `help_stare` | `Stand close, drag it to the middle of the picture and keep it there. Do not raise your lantern.` / `走近，把它拖到画面正中，一直看着。不要举灯。` | `Stand close, turn to face it in the center, and keep looking. Do not raise your lantern.` / `走近，转动画面让它在正中，一直盯着。别举灯。` | Unclear to newcomers: "drag it" makes players try to drag the 3D object instead of turning the camera |
-| `goal7` | `If you jump or shake the phone, it hears you and comes at once.` / `你一抖手机，鬼就听见，马上过来。` | `Jump or shake the phone, and it hears you at once.` / `一惊手抖或晃手机，鬼就听见，马上过来。` | Two languages differ: Chinese omits being startled (`jump`) and sounds only like deliberate shaking |
-| `flinched` | `It heard you jump. It is coming. Hold still.` / `它听见你吓了一跳。它来了。别动。` | `It heard you jump. It is coming. Hold still.` / `它听见你手抖了。它来了，别动。` | Translated Chinese: you cannot "hear someone be startled" (`听见你吓了一跳`) |
+| `goal7` | `If you jump or shake the phone, it hears you and comes at once.` / `你一抖手机，鬼就听见，马上过来。` | `Jump or shake the phone, and it hears you at once.` / `你吓得一抖，或者晃了手机，鬼就听见了。` | Two languages differ: Chinese omits being startled (`jump`); spoken phrasing reads naturally in the dark |
+| `flinched` | `It heard you jump. It is coming. Hold still.` / `它听见你吓了一跳。它来了。别动。` | `It heard you jump. It is coming. Hold still.` / `它听见你的动静了。它来了，别动。` | Translated Chinese: you cannot "hear someone be startled" (`听见你吓了一跳`) |
 | `motionNote` | `Your phone may ask to feel your hand move. Say yes.` / `手机可能会请求感应动作，请允许。` | `Your phone may ask to use motion sensors. Tap Allow.` / `手机可能会请求动作感应权限，请点允许。` | Unclear to newcomers: "feel your hand move" obscures the browser's motion permission popup |
 | `helpEvil` | `Find out what they are looking for, get there first and break it. Dark buttons do harm. Do it where nobody looks.` / `弄清他们在找什么，抢先一步弄碎它。中间的暗色按钮会捣乱。趁没人看见再动手。` | `Find their errand first and break it. Dark buttons in the middle do harm. Wait till nobody looks.` / `先找到他们的差事并弄碎。中间的暗色按钮用来捣乱，趁没人看见再按。` | Two languages differ (Chinese names "in the middle", English omits it) and too long (113 chars) |
 | `area_left` | `Left wing` / `左侧台` | `Left wing` / `左厢` | Same room has three Chinese names (`左侧台`, `鼓乐厢`, `左厢`); unify to `左厢` |
@@ -37,7 +37,7 @@ Sorted most important first: real errors and mismatches, then split names, then 
 | `doBlow` | `Breathe` / `吹气` | `Blow` / `吹灯` | Unclear sabotage button label; `Blow` / `吹灯` tells a newly haunted player what it does at a glance |
 | `doWipe` | `Wipe` / `抹` | `Wipe` / `抹掉` | Single-character `抹` is cryptic; two-character `抹掉` matches `砸碎` and `扇火` |
 | `doCall` | `Lure` / `招` | `Lure` / `招鬼` | Single-character `招` is cryptic; `招鬼` matches `callTip` and other two-character buttons |
-| `doLie` | `Paint` / `画` | `Fake` / `画假` | Single-character `画` is vague; `Fake` / `画假` clarifies it paints a trap sign |
+| `doLie` | `Paint` / `画` | `Fake` / `假记号` | Single-character `画` is vague; `Fake` / `假记号` clarifies it paints a trap sign |
 | `loading` | `Finding the way to the gate…` / `正在寻找去大门的路……` | `Finding the way to the gate…` / `正在赶往宅门……` | Translated-sounding Chinese; shorter and more atmospheric |
 | `broken` | `The house could not be loaded. Check your connection and reload.` / `宅子没能打开。请检查网络后重新加载。` | `The house could not be loaded. Check your connection and reload.` / `宅门打不开。请检查网络后刷新。` | Natural Chinese (`刷新`), matches `noGl`'s `宅门打不开` |
 | `evilTask` | `Stop them, and look busy.` / `拖垮他们，装作很忙。` | `Stop them, and look busy.` / `拦住他们，装作在忙。` | `拖垮` means "bankrupt/exhaust"; `拦住` fits stopping their errands |
