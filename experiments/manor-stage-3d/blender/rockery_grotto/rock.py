@@ -1,7 +1,7 @@
-"""The rockery itself: where the caves run, and the stone round them.
+"""Where the caves run, and the shape of the rockery round them.
 
-The caves are drawn as centre lines with a half width, a ceiling height and a floor level (PATHS) plus a few wider rooms (ROOMS). From these a
-signed distance volume is built (below 0 = stone), broken up into stacked Taihu stones with joints, scooped and pierced, and turned into one mesh.
+The caves are drawn as centre lines with a half width, a ceiling height and a floor level (PATHS) plus a few wider rooms (ROOMS). shape() turns them into
+two volumes: the bare rockery, and the space that has to stay free. stones.py stacks the scanned stones against these; core() is the rubble behind them.
 
 Local axes: the way in faces -Y (from the Ancestral Hall's side lane), +X is the pond, floor at Z = 0, metres. See README.md for the plan.
 """
@@ -85,7 +85,7 @@ def sample(F, P, size):
     n = F.shape[0]; return ndimage.map_coordinates(F, (np.asarray(P) / size * n).T % n, order=1, mode="grid-wrap")
 
 
-# ------------------------------------------------------------------ stacked stones
+# ------------------------------------------------------------------ the shape and its core
 class Cells:
     """Jittered seeds in space: which stone a point belongs to and how far it is from the joint."""
     def __init__(self, size, seed, jitter=0.42):
@@ -93,14 +93,9 @@ class Cells:
         self.seeds = (lo / self.size + g + 0.5 + r.uniform(-jitter, jitter, g.shape)); self.tree = cKDTree(self.seeds); self.tone = r.random(len(self.seeds)); self.push = r.normal(0, 1, len(self.seeds))
     def at(self, P): d, i = self.tree.query(P / self.size, k=2, workers=-1); return d[:, 0], (d[:, 1] - d[:, 0]) / 2, i[:, 0]
 
-STONES = Cells((0.86, 0.80, 0.58), 5); SCOOPS = Cells((0.34, 0.34, 0.27), 6); CHIPS = Cells((0.135, 0.135, 0.11), 7); WARP = [field(96, 4.0, 300 + k) for k in range(3)]; FINE = field(96, 3.6, 310); PATCH = field(96, 4.5, 311)
+SCOOPS = Cells((0.34, 0.34, 0.27), 6); CHIPS = Cells((0.135, 0.135, 0.11), 7); WARP = [field(96, 4.0, 300 + k) for k in range(3)]; FINE = field(96, 3.6, 310)
 
 def bend(P): return P + 0.13 * np.stack([sample(w, P, 5.0) for w in WARP], 1)
-
-def pockets(n=520, seed=12):
-    """Water-worn hollows: position and radius, dense enough that some break through."""
-    r = np.random.default_rng(seed); lo, hi = np.array([b[0] for b in BOX]), np.array([b[1] for b in BOX]); return r.uniform(lo, hi, (n * 9, 3)), r.uniform(0.05, 0.15, n * 9)
-
 
 def shape(step=0.05):
     """The rockery without any stone texture. Returns two volumes and their axes: signed distance to the stone (below 0 = stone), and a second one that is

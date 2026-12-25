@@ -31,18 +31,6 @@ def blank_mask(n=1024):
 
 
 # ------------------------------------------------------------------ stone and water
-def grotto_rock(name="grotto_rock"):
-    """Stacked Taihu limestone: every stone its own grey, lime mortar and dirt in the joints, black hollows, drip marks, a tide line at the pond."""
-    n = Nodes(name); W = n.world(); s = n.sep(W); st = n.attr("stone", "Factor"); jo = n.attr("joint", "Factor"); a = n.noise(W, 2.1, 6.0, 0.62); b = n.noise(W, 17.0, 5.0, 0.64); g = n.noise(W, 120.0, 3.0, 0.6); up = n.up()
-    c = n.mix("#4a4d49", "#a09f92", n.rng(n.add(n.mul(a, 0.55), n.mul(b, 0.45)), 0.30, 0.70)); c = n.value(c, n.rng(st, 0, 1, 0.62, 1.28, False), n.rng(n.math("FRACT", n.mul(st, 7.3)), 0, 1, 0.5, 1.7, False), n.rng(n.math("FRACT", n.mul(st, 3.9)), 0, 1, 0.482, 0.512, False))
-    vein = n.mul(n.rng(n.math("ABSOLUTE", n.math("SUBTRACT", n.noise(W, 1.3, 2.0, 0.5, 0.4), 0.5)), 0.0, 0.006, 1.0, 0.0), n.rng(a, 0.50, 0.62)); c = n.mix(c, "#b9b6a8", n.mul(vein, 0.40)); c = n.value(c, n.rng(g, 0.3, 0.7, 0.88, 1.10))
-    pt = n.new("ShaderNodeNewGeometry").outputs["Pointiness"]; c = n.value(c, n.rng(pt, 0.455, 0.545, 0.40, 1.28)); mortar = n.mul(n.rng(jo, 0.10, 0.75), n.rng(n.noise(W, 5.0, 4.0), 0.38, 0.55)); c = n.mix(c, "#8b8472", n.mul(mortar, 0.38)); c = n.mix(c, "#1f1e1a", n.mul(n.rng(jo, 0.55, 1.0), 0.60))
-    run = n.rng(n.noise(n.comb(n.mul(s[0], 4.2), n.mul(s[1], 4.2), n.mul(s[2], 0.55)), 1.0, 5.0, 0.62), 0.52, 0.72); c = n.mix(c, n.value(c, 0.34, 1.0), n.mul(run, 0.85))                                                      # water that ran down the walls
-    calc = n.mul(n.rng(n.noise(n.comb(n.mul(s[0], 6.0), n.mul(s[1], 6.0), n.mul(s[2], 0.8)), 1.0, 5.0, 0.6), 0.62, 0.74), n.rng(s[2], 0.7, 2.2)); c = n.mix(c, "#cfcabb", n.mul(calc, 0.42))                                       # pale lime left by drips
-    near = n.rng(s[0], 1.9, 3.6); tide = n.mul(n.rng(s[2], 0.45, -0.15), near); c = n.mix(c, "#1b2416", n.mul(tide, 0.85))
-    low = n.add(n.mul(n.rng(s[2], 1.1, 0.0), 0.35), n.mul(n.rng(up, 0.2, 0.85), 0.55)); mo = n.mul(low, n.rng(n.add(n.mul(n.noise(W, 1.7, 6.0, 0.68), 0.75), n.mul(b, 0.25)), 0.47, 0.60)); c = n.mix(c, n.mix("#22301a", "#51602f", n.noise(W, 75.0, 2.0)), mo)
-    wet = n.math("MAXIMUM", n.mul(run, 0.75), tide); rg = n.lerp(n.add(0.58, n.mul(b, 0.22)), 0.20, wet); rg = n.lerp(rg, 0.95, mo); return n.finish(n.principled(color=c, rough=rg, spec=0.45, normal=n.bump(n.add(n.add(n.mul(a, 0.8), n.mul(b, 0.60)), n.add(n.mul(g, 0.12), n.mul(n.math("SQRT", n.voronoi(n.vmath("ADD", W, n.vmath("MULTIPLY", n.noise(W, 9.0, 3.0, out="Color"), (0.08, 0.08, 0.08))), 26.0)), 0.30))), 0.034)))
-
 def scan_rock(name, pics):
     """One sheet of scanned stones, brought to a common weathered grey. On top of the photograph: dirt where stones meet, moss where rain falls, damp towards the pond."""
     n = Nodes(name); uv = n.uv(); W = n.world(); s = n.sep(W); rnd = n.new("ShaderNodeObjectInfo").outputs["Random"]; up = n.up()
@@ -119,7 +107,7 @@ def footprint(name="wet_print"):
 
 
 def make_all(art):
-    grotto_rock(); rubble(); pond_water(); carved_red(); mirror(); footprint(); bronze("old_bronze"); taihu(); ground(); old_plaster(); clay()
+    rubble(); pond_water(); carved_red(); mirror(); footprint(); bronze("old_bronze"); taihu(); ground(); old_plaster(); clay()
     dressed("paver", "rock_08", 1.5, (0.80, 0.92, 1.10), 0.55, 0.95, 0.30, (0.40, 1.0), 0.45, 1.0); dressed("bluestone", "rock_08", 1.5, (0.74, 0.90, 1.12), 0.55, 0.85, 0.15, (0.35, 0.95), 0.35, 0.45); dressed("granite", "rock_01", 1.2, (0.98, 1.0, 1.08), 0.5, 1.15, 0.15, (0.4, 1.0), 0.5)
     dressed("table_stone", "rock_01", 1.1, (0.95, 1.0, 1.10), 0.5, 1.10, 0.10, (0.35, 0.95), 0.12, worn=0.75); dressed("slab", "rock_boulder_dry", 1.7, (0.92, 0.94, 0.92), 0.7, 0.62, 0.05, (0.45, 1.0), 0.25); dressed("stele_stone", "rock_boulder_dry", 1.7, (0.90, 0.97, 1.06), 0.55, 0.62, 0.05, (0.4, 1.0), 0.35)
     dressed("touched", "rock_boulder_dry", 1.7, (1.0, 0.98, 0.90), 0.7, 1.05, 0.05, (0.15, 0.55), 0.0)                                            # carving that hands have polished
