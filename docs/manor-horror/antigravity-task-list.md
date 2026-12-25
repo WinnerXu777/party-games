@@ -1,8 +1,8 @@
 # Task list for Antigravity: One Too Many
 
-25 December 2026, from Winner's side. Eight tasks, in this order. Finish one, push it, then start the next **without waiting for a review**. Winner's Claude reviews each one on its own, and Caleb decides what is used.
+25 December 2026, from Winner's side. Ten tasks, in this order (9 and 10 were added at 18:50 UTC). Finish one, push it, then start the next **without waiting for a review**. Winner's Claude reviews each one on its own, and Winner or Caleb decides what is used.
 
-Every task is **one document**. No game code, no models, no pictures. Everything here is a proposal until Caleb picks it.
+Tasks 1 to 9 are **one document** each. No game code, no models, no pictures. Only task 10 is a model.
 
 | No. | Task | Branch | Document in `docs/manor-horror/` |
 | --- | --- | --- | --- |
@@ -14,13 +14,15 @@ Every task is **one document**. No game code, no models, no pictures. Everything
 | 6 | A sheet for the first real test evening | `ag/round-eleven-playtest-sheet` | `antigravity-playtest-sheet.md` |
 | 7 | Plan for the cellar and the well | `ag/round-eleven-cellar-plan` | `antigravity-cellar-plan.md` |
 | 8 | Review of the empty family house | `ag/round-eleven-family-house-review` | `antigravity-family-house-review.md` |
+| 9 | Plan for the rooms upstairs | `ag/round-eleven-upstairs-plan` | `antigravity-upstairs-plan.md` |
+| 10 | Model the cellar and the well, **only after Winner writes "cellar: go"** | `round-eleven-cellar` | none, see the task |
 
-**Task 8 can jump the queue.** Before each new task, fetch and look at `origin/round-eleven-family-house`. As soon as `experiments/manor-stage-3d/blender/family_house/` there holds a `README.md` and an `objects.json`, do task 8 next. If it is still missing when everything else is done, say so and stop.
+**Task 8 can jump the queue.** Before each new task, fetch and look at `origin/round-eleven-family-house`. As soon as `experiments/manor-stage-3d/blender/family_house/` there holds a `README.md` and an `objects.json`, do task 8 next. If it is still missing when task 9 is done, say so and stop.
 
 ## Rules for all of them
 
 - Read `rule.md` first. Then read what the task names, always the live copy on `origin/round-eleven-manor-horror`.
-- Make each branch fresh from `origin/round-eleven-manor-horror`. Change only your one document there. Never push to `main`.
+- Make each branch fresh from `origin/round-eleven-manor-horror`. Change only your one document there (task 10: only your one folder). Never push to `main`.
 - Straight to `round-eleven-manor-horror` go only your row in `under_implementation.md` (which task you are on, which are waiting for review) and one line per finished task at the top of "Pushed lately" in `current-stage.md`. Fetch before each of these pushes and never force-push.
 - If somebody else has claimed a task in the meantime, skip it and say so.
 - What `brief-family-house-finds.md` says under "What is fixed" holds for every task, and so do these: never name a killer, never explain the bolts, nothing about the closing gong, no child hurt or dead, no paper bride or ghost wedding, nothing hanging that looks like a person.
@@ -84,13 +86,13 @@ What the house does by itself while players are in the living room, the old mast
 
 ## 7. Plan for the cellar and the well
 
-The cellar is the first free room in `new-rooms.md`. Nobody has claimed the modelling, and you do not claim it either. You write the plan a modeller needs, in the way `living-quarters.md` does it.
+The cellar is the first free room in `new-rooms.md`. It is kept for you: if the plan is good, you model it in task 10. Write the plan in the way `living-quarters.md` does it, so that somebody else could build it too.
 
 - Read: `new-rooms.md`, `living-quarters.md` (as the example, and for the back yard), `connected-manor.md`, `objects.md`, and `experiments/manor-stage-3d/ROOMS.md` for the sizes phones can take.
 - In the plan: what the place was used for and what it gives away without explaining, what is in it, two ways out, the list of things to touch that meets the numbers in `objects.md`, three scares, three task steps, and what a phone has to carry.
 - A table of boxes in metres, in the courtyard's axes: walls, height, steps, trapdoor, well. Check the numbers against `new-rooms.md` and the back yard, and show how you worked them out. Somebody must be able to stand up straight wherever players walk.
 - The best thing about the cellar is that you see your friends' lanterns through the boards above you. Build the plan around that.
-- List what only Caleb can decide.
+- List what Winner has to decide.
 
 ## 8. Review of the empty family house
 
@@ -99,11 +101,30 @@ The cellar is the first free room in `new-rooms.md`. Nobody has claimed the mode
 - Report each problem with: which part, what the plan says, what is there, how bad it is (blocks the rooms, should be fixed, small). Say plainly what you could not check.
 - Do not touch the files on that branch and do not propose a different design.
 
-## Not on the list: waiting for Caleb
+## 9. Plan for the rooms upstairs
 
-Do not start these.
+The daughter's room, the eldest son's room and the sheet loft. **A plan only.** Nobody models upstairs yet, because the game knows one floor.
 
-- Choosing the best 10 to 15 of the 126 task ideas.
-- Anything about how a night ends, and the new opening and ending texts that depend on it.
-- Modelling a 3D room. The cellar would be the first try.
-- The rooms upstairs.
+- Read: `living-quarters.md` (rooms 6 to 8, "The boxes", "Part 7: ask first"), `objects.md`, `connected-manor.md`.
+- Keep the boxes, doors and "Must have" lists as they are. Fill in what a modeller still has to guess: where each piece of furniture stands, in metres in the house axes, and the free way of 1 m from door to door.
+- For each room: the things to touch with their states, hiding places, four finds in the form of task 1, two scares in the form of task 2, and one long task that leads through all three rooms.
+- The loft: how the rows of sheets stand so that shadows work and nobody gets lost. Sheets hang on low washing lines, and none may look like a person hanging.
+- What the player sees and hears on the stairs and at the door on top, since the upper floor will be a place of its own for the game.
+- Triangles and megabytes for each room, within the limits for upstairs.
+
+## 10. Model the cellar and the well
+
+**Wait for the words "cellar: go" from Winner.** They come after the review of task 7. If everything else is done first, stop and wait.
+
+- Read: `new-rooms.md`, your reviewed plan, `experiments/manor-stage-3d/ROOMS.md` and `MATERIALS.md`, and the Counting House on `ag/round-eleven-counting-house` as the measure of quality.
+- First check that you can run Blender and the shared tools. If not, say what is missing and stop. Do not make a replacement in another way.
+- Branch `round-eleven-cellar`, folder `experiments/manor-stage-3d/blender/cellar/`. Change nothing outside it. The back yard and the rim of the well belong to the family house.
+- **Step A, a sample:** the whole cellar in rough shapes with the right measures, and one corner finished, with real materials and lantern light, seen through the gaps in the boards. Push it, save three pictures by lantern light in the folder, and **stop for a review.**
+- Step B, the full room, only after that review. It is done when it meets the list at the end of `new-rooms.md`.
+- Free materials with a written licence only. The large Blender file does not go into the repo: give it to Winner.
+
+## Settled by Winner, and what stays closed
+
+`picks-from-winners-side.md`, next to this page, holds the picks on the 126 task ideas and on how a night ends. Use them as background, for example in task 3, which should not repeat one of the twelve.
+
+Do not start these: building tasks or the ending in the game (Caleb's game thread has claimed that), new texts for the opening and the endings, and modelling upstairs.
