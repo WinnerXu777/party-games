@@ -7,6 +7,10 @@ Last updated: 25 December 2026.
 - The first night of One Too Many on the Opera Stage, for 2 to 4 players, in English and Chinese. Opening film, seven endings, a small map, asking for help, music and picture that follow the ghost, and a flinch that calls it. Details: [one-too-many.md](one-too-many.md).
 - Tested by the engine, task, word and position tests and in a simulated phone browser. Caleb has played a night. Sound has not been judged by ear, and the motion sensor and the speed, including the newer 3D, have not been checked on a real phone.
 
+## For Caleb's side: the new look of the players
+
+- Winner decided: no names during the night. Everybody wears the same dark robe, with a cloth over the face and a sash in one of four colours. The colours to use and exactly what the figure needs are in [player-look.md](player-look.md). Winner's side changes the page and the gate, and no character file.
+
 ## On the test site
 
 - Build: `124af68`, since 25 December 2026, 12:31 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
