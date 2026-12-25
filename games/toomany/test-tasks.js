@@ -30,4 +30,8 @@ test("every night that is drawn can be won, whatever the haunted break, wipe or 
     assert.equal(s.phase, "home", "seed " + seed + " with " + n);
   } assert(broken > 100 && early > 100, broken + " shattered, " + early + " broken in secret");
 });
+test("every open region has names for all its ground, and a door leads towards every other room", () => {
+  for (const k of reached) { const [i, j] = k.split(",").map(Number), a = T.area("stage", i * G, j * G); assert(a !== "stage" && W["area_" + a], "no name for " + i * G + ", " + j * G); } assert.equal(T.area("stage", ...T.PLACES.drum.at), "left"); assert.equal(T.area("stage", ...T.PLACES.zither.at), "right"); assert.equal(T.area("stage", 0, -13), "gate");
+  assert.deepEqual(T.door("stage", "hall"), { x: 9.9, y: 1.8 }); assert.equal(T.door("stage", "stage"), null); const R = T.REGIONS, old = [R.hall, R.grotto]; R.hall = { doors: [["stage", 0, 0], ["grotto", 5, 5]] }; R.grotto = { doors: [["hall", 1, 1]] }; assert.deepEqual(T.door("stage", "grotto"), { x: 9.9, y: 1.8 }); assert.deepEqual(T.door("grotto", "stage"), { x: 1, y: 1 }); assert.deepEqual(T.door("hall", "grotto"), { x: 5, y: 5 }); [R.hall, R.grotto] = old;
+});
 console.log(passed + " passed");
