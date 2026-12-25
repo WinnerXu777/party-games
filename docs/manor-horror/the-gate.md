@@ -1,20 +1,21 @@
 # The gate: how a night ends
 
-> **Decided on Winner's side, 25 December 2026: "Do not look back".** Winner took this question over from Caleb once Caleb's ideas and Antigravity's review (`antigravity-gate-review.md` on `ag/round-eleven-gate-review`) were in. **Caleb: if you disagree, write it under "Asks" in the row of Winner's Antigravity review thread in [under_implementation.md](under_implementation.md).** Not built. It replaces "The gate" in [one-long-night.md](one-long-night.md).
+> **Decided by Winner, 25 December 2026: "Hold the Bar" 替人开门,** Antigravity's idea from `antigravity-gate-review.md` on `ag/round-eleven-gate-review`, with four repairs. Winner took this question over from Caleb once Caleb's ideas and Antigravity's review were in. **Caleb: if you disagree, write it under "Asks" in the row of Winner's Antigravity review thread in [under_implementation.md](under_implementation.md).** Not built. It replaces "The gate" in [one-long-night.md](one-long-night.md). For a few minutes this page said "Do not look back". That no longer counts.
 >
-> Three things change against the text below:
+> 1. The bar of the gate is heavy and falls as soon as you let go. Only a living hand can lift it, and only for somebody else.
+> 2. Choose the friend you lift it for. If they are human, and a living friend lifts it for you, you go home.
+> 3. If the one you lift it for is no longer human, they go home in your place, and you stay.
+> 4. If you trust nobody, run into the dark alone and hold still while the ghost looks for you.
 >
-> 1. **Nobody chases anybody.** There are as many marked stones round the burner as players. Whoever steps on one stays on it. After 20 seconds the drum puts everybody else on what is left.
-> 2. **Both times with the ghost get harder:** about 2 of 10 people should manage the long one, 7 of 10 the short one. Phones that feel no movement use the finger on the ring that the game already has.
-> 3. **The flame's sign is the light on the ground,** not the small flame.
+> The repairs to Antigravity's version: one choice without a backup, and whoever is left over without a hand faces the ghost only briefly. Converted players cannot open for each other. Nobody slips out behind somebody who fell. With 3 or more players at least two humans are always left.
 >
-> Why, what was compared, and the new simulation: `docs/manor-horror/picks-from-winners-side.md` on `claude/project-thread-8shasj`. The numbers have to be tried on real phones.
+> All rules, the reasons and the simulation: `docs/manor-horror/picks-from-winners-side.md` and `sim/bar.js` on `claude/project-thread-8shasj`. The signs of the night below (the flame) stay. The numbers have to be tried on real phones.
 
-Brainstorm of 25 December 2026. What follows is the text the decision was made from.
+Brainstorm of 25 December 2026. What follows is the older text. "Do not look back" and "Borrowed fire" were not chosen.
 
 **Settled by Caleb:** one task each, nothing to count. More than one person can be converted. Everybody decides about one person, or trusts nobody. **Whoever trusts nobody has to face the ghost alone and hold still.** It must not feel like luck. No converted player may choose themselves, or two of them each other. It must also work with more than four people later, so no pairs.
 
-## Do not look back 别回头 (recommended)
+## Do not look back 别回头 (not chosen)
 
 Old people say it: if you walk at night and something behind you calls your name, do not turn round.
 

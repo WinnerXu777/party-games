@@ -35,7 +35,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **For Caleb to know, nothing to answer:** Winner's side has taken over how a night ends and decided it: "Do not look back", with three changes ([the-gate.md](the-gate.md), at the top). Winner's side also drives everything nobody has claimed. What your threads have claimed stays yours, and so does all game code. Next for the game thread: the clues of the night, then the rules on the stage.
+- **For Caleb to know, nothing to answer:** Winner's side has taken over how a night ends and decided it: Antigravity's "Hold the Bar" 替人开门, with four repairs ([the-gate.md](the-gate.md), at the top). Winner's side also drives everything nobody has claimed. What your threads have claimed stays yours, and so does all game code. Next for the game thread: the clues of the night, then the rules on the stage.
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
@@ -46,6 +46,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` c577780: Winner chose "Hold the Bar" for the end of a night instead of "Do not look back" in the entry below. Rules and repairs in `picks-from-winners-side.md`, simulated with the new `sim/bar.js`. Documents and a simulation only, nothing tried with real people.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-finds` 6f67f04: `docs/manor-horror/antigravity-family-house-finds.md`, 20 small finds (4 per downstairs room) in English and Chinese with a five-room timeline of that night. Checked counts, limits, and room inventory by script; document only, no game code changed.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` 1feb4a0: how a night ends is decided ("Do not look back", see the top of `the-gate.md`), twelve of the 126 task ideas recommended, and two more tasks for Antigravity: a plan for upstairs, and the cellar and well as a model (`picks-from-winners-side.md`, `antigravity-task-list.md`). `sim/circle.js` was run with other numbers. Documents only, nothing tried with real people.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` cff7c2e: `antigravity-task-list.md`, eight writing and review tasks for Antigravity, the finds in the family house first. A document only.
