@@ -4,6 +4,8 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 
 **Branch:** `round-eleven-manor-horror` (game and design). It is not merged to `main`, and it should not be until Caleb says so.
 
+**Working on it?** Read [rule.md](rule.md) first, then [current-stage.md](current-stage.md) and [under_implementation.md](under_implementation.md). The order of work is in [roadmap.md](roadmap.md), and [design-doc.md](design-doc.md) says in short what is being built.
+
 | File | What it holds |
 |---|---|
 | [setting.md](setting.md) | The manor, the six suspects, the tone. Shared with the board game |
@@ -26,7 +28,4 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 
 ## State
 
-- Opera Stage (戏台): the 3D scene is finished and live as the 3D Manor tour.
-- Ancestral Hall (祠堂), Rockery Grotto (假山) and Counting House (账房): modelled on their own `ag/round-eleven-...` branches, not yet in the game.
-- One Too Many: the first night on the new plan (Opera Stage only) can be played on the test site. The opening film and the endings are being built in their own thread.
-- Plot: Caleb chose Gemini's Stand-In story (无名替角) with the changes in the review. The old master is 沈老爷, because the tablets in the hall carry the name 沈. Next, Gemini works on Two Houses.
+See [current-stage.md](current-stage.md).

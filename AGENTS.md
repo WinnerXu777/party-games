@@ -2,6 +2,8 @@
 
 Two collaborators share this repo. Read `docs/game-contract.md` first.
 
+**Working on the horror game (One Too Many, `games/toomany/`, the manor rooms)?** Follow [`docs/manor-horror/rule.md`](docs/manor-horror/rule.md) instead of the ownership and branch rules below. It applies to this game only.
+
 - **Claude** owns: the home page (`index.html`), Calculate 24, Dune Derby, `platform/`, every `games/<id>/engine.js`, engine tests, and anything server-side.
 - **Antigravity** owns: the frontend and art of the games listed in `games.json` with `"status": "soon"`: `games/<id>/index.html` and friends, `games/<id>/fixtures/`, `games/<id>/content/`, and everything under `assets/games/<id>/`.
 
