@@ -38,7 +38,7 @@ Run these in this folder. OUT is any folder outside the repo.
 P build.py --tex TEX --out OUT                                                      # 7 s: OUT/family_house.blend, textures packed into it
 P live/phone.py --blend OUT/family_house.blend --tex TEX --node NPM --out OUT/phone  # 80 s on 4 cores, no graphics card: the phone's files, one folder for each room
 P live/check.py --raw OUT/work/raw --objects OUT/phone/whole/objects.json --walk OUT/work/walk.json      # 10 s: does everything open, is there room, can people walk
-node live/shoot.js OUT/phone/whole PICTURES live/pictures.json                       # pictures by lantern light, 2 s each. Add "all 1280 720 2" for sharp ones, or names,with,commas
+node live/shoot.js OUT/phone/whole PICTURES live/pictures.json                       # pictures by lantern light, 2 s each. Add "all 1280 720 2" for sharp ones, or names,with,commas. "lit": ["living.lantern1.candle"] in a picture lights a lamp
 ```
 
 - `P live/walk.py` writes `live/walk.json` again. Needed after a change of the layout only.

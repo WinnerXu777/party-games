@@ -55,7 +55,7 @@ def main():
     parts = [dict(p, k=i + 1, **{a: b for a, b in known.get(p["id"], {}).items() if a not in p}) for i, p in enumerate(json.loads(str(d["parts"])))]; parts = [p for p in parts if zone in ("whole", zone_of(p["id"])) and not p["id"].startswith(("house.shade", "house.stop."))]; groups, objects = {}, {}
     for p in parts: groups.setdefault(p.get("of", p["id"]), []).append(dict(known[p["id"]], **{k: v for k, v in p.items() if k != "start"}))
     for id, L in groups.items():
-        L.sort(key=lambda p: (bool(p.get("hidden")), p["id"] != id)); seen = [p for p in L if not p.get("hidden")]; lo, hi = np.min([p["lo"] for p in seen], 0), np.max([p["hi"] for p in seen], 0); mid = (lo + hi) / 2; can, start, look, holds = [], starts([known[p["id"]] for p in L]), [], []; tall = hi[2] - lo[2] > 1.0
+        L.sort(key=lambda p: (bool(p.get("hidden")), p["id"] != id)); seen = [p for p in L if not p.get("hidden")] or L; lo, hi = np.min([p["lo"] for p in seen], 0), np.max([p["hi"] for p in seen], 0); mid = (lo + hi) / 2; can, start, look, holds = [], starts([known[p["id"]] for p in L]), [], []; tall = hi[2] - lo[2] > 1.0
         for p in L:
             c = list(p.get("can", [])); f = (faces(P, p["k"], p) or faces(P, p["k"], p, 0.09, 0.7)) if "mark" in c and not p.get("hidden") else []
             if "mark" in c and not f and not p.get("hidden"): c.remove("mark")                                             # a frame or a leg has no room for writing
