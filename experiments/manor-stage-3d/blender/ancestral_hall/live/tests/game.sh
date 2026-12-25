@@ -1,0 +1,1 @@
+cd /home/user/work; venv/bin/python /home/user/party-games/experiments/manor-stage-3d/blender/ancestral_hall/live/game.py --tools T --raw liveout/raw --tex liveout/tex --node node --lights liveout/lights.json --objects liveout/objects.json --sky moon=liveout/data/sky_moon.webp lamps=liveout/data/sky_lamps.webp --basisu /home/user/work/basisu.sh --out set

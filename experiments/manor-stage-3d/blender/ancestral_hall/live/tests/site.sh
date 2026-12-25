@@ -1,0 +1,2 @@
+cd /home/user/work/liveout; ../venv/bin/python ../T/pack.py --room room.npz --tex tex --node /home/user/work/node --out data --sets moon,lamps --materials /home/user/party-games/experiments/manor-stage-3d/blender/ancestral_hall/live/materials.json --about /home/user/party-games/experiments/manor-stage-3d/blender/ancestral_hall/live/about.json | tail -1
+../venv/bin/python /home/user/party-games/experiments/manor-stage-3d/blender/ancestral_hall/live/site.py --data data --tex tex --raw raw --objects objects.json --node /home/user/work/node --tools ../T --out ../site
