@@ -139,6 +139,7 @@
         "ink": "#FFE9B8",
         "accent": "#FFB347"
       },
+      "cover": "assets/games/odd/generated/cover.webp",
       "content": "both",
       "nameZh": "谁是异类",
       "pitchZh": "每个人拿到同一个秘密词语，只有一个人拿到相近的另一个词。轮流说一个词当线索，再投票找出异类。"
@@ -186,6 +187,7 @@
         "ink": "#1B2333",
         "accent": "#2B5BD7"
       },
+      "cover": "assets/games/m24/generated/cover.webp",
       "content": "any",
       "nameZh": "24 点竞速",
       "pitchZh": "大家看到同样的四张牌，最先算出 24 的人赢下这一轮。"
@@ -209,6 +211,7 @@
         "ink": "#F4D58D",
         "accent": "#F4D58D"
       },
+      "cover": "assets/games/dice/generated/cover.webp",
       "content": "any",
       "nameZh": "吹牛骰子",
       "pitchZh": "每人秘密摇骰子，轮流叫出全桌某个点数的个数，或者喊“你在吹牛”。"
@@ -1621,7 +1624,7 @@
         "ink": "#2B2118",
         "accent": "#E76F51"
       },
-      "cover": "assets/games/likely/generated/cover.png",
+      "cover": "assets/games/likely/generated/cover.webp",
       "content": "en",
       "nameZh": "谁最可能",
       "pitchZh": "出现一个轻松的“最……”题目，大家秘密投票给房间里的某个人，宝丽来风格的柱状图揭晓谁得票最多。"
@@ -1686,7 +1689,7 @@
         "ink": "#F6EBD8",
         "accent": "#52B788"
       },
-      "cover": "assets/games/mancala/generated/cover.png",
+      "cover": "assets/games/mancala/generated/cover.webp",
       "content": "any",
       "nameZh": "卵石坑",
       "pitchZh": "经典的六坑播棋，核桃木棋盘配光滑的河石。逆时针播种，在自己的仓里连环再走，还能隔着棋盘吃子。"
@@ -1811,7 +1814,7 @@
         "ink": "#E6F1FF",
         "accent": "#FF2E63"
       },
-      "cover": "assets/games/quickdraw/generated/cover.png",
+      "cover": "assets/games/quickdraw/generated/cover.webp",
       "content": "any",
       "nameZh": "快枪对决",
       "pitchZh": "把手机平放在桌子中间，每人守一个角落。只在真正的绿色信号亮起时才点，别被假闪光骗了！"
@@ -2036,7 +2039,7 @@
         "ink": "#F9EFE6",
         "accent": "#E05263"
       },
-      "cover": "assets/games/skull/generated/cover.png",
+      "cover": "assets/games/skull/generated/cover.webp",
       "content": "any",
       "nameZh": "荆棘与玫瑰",
       "pitchZh": "每人有三个玫瑰杯垫和一个荆棘杯垫。把杯垫面朝下放好，再叫出你能翻开几个而不碰到荆棘。"
@@ -2097,7 +2100,7 @@
           ]
         }
       ],
-      "cover": "assets/games/timeline/generated/cover.png",
+      "cover": "assets/games/timeline/generated/cover.webp",
       "content": "en",
       "nameZh": "编年线",
       "pitchZh": "轮流把一项发明、一部电影或一个历史事件放到共享时间线上正确的位置，放错就失去一条命。"
@@ -2142,7 +2145,7 @@
         "ink": "#1B263B",
         "accent": "#D94E3B"
       },
-      "cover": "assets/games/ultgrid/generated/cover.png",
+      "cover": "assets/games/ultgrid/generated/cover.webp",
       "content": "any",
       "nameZh": "终极九宫格",
       "pitchZh": "九个嵌套的井字棋盘排成 3×3。你下的位置决定对手下一步要去哪个小棋盘。连赢三个小棋盘者夺得大棋盘。"
@@ -2165,7 +2168,7 @@
         "ink": "#F5F0E1",
         "accent": "#E5A93C"
       },
-      "cover": "assets/games/wager/generated/cover.png",
+      "cover": "assets/games/wager/generated/cover.webp",
       "content": "en",
       "nameZh": "估数下注",
       "pitchZh": "大家猜一个令人意外的数字事实，猜测值在“下注垫”上排好序，再用筹码押哪个最接近且不超过。"
