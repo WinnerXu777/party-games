@@ -1,4 +1,4 @@
-"""The ghost's own head: nobody's face.  python build_blank.py stand_in ROBE.pkl OUT, or vanish ROBE.npz OUT"""
+"""The ghost's own head: nobody's face.  python build_blank.py stand_in ROBE.pkl OUT, or bare ROBE.npz COVER.pkl OUT (COVER: written by build.py)"""
 import json
 import os
 import pickle
@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
 import moves as M
-from build import HERE, Head, collars, eyes, hairline, one, robe_weights, scalp
+from build import HERE, Head, collars, hairline, one, robe_weights, scalp
 from build_player import NAMES, PARENT, SIZE, Rig, fingers, game, limb
 from dress import _which, frame, lighter, openness, tangent
 from fast import Place, _cells, _fbm
@@ -112,19 +112,17 @@ def stand_in(robe, out):
     json.dump(dict(size=SIZE, robe=r["size"].tolist(), bones=NAMES, poses={}, eye=(game(head.at) * SIZE).round(4).tolist()), open(f"{out}/stand_in.json", "w")); g.save(f"{out}/stand_in.glb"); print("done")
 
 
-def vanish(robe, out):
-    """A friend's living face that goes away: shut (the eyes close), then gone (nothing is left). It is worn by the friend of build.py in place of its own face"""
+def bare(robe, cover, out):
+    """What is under the cloth of the one who is no friend: the head of build.py's friend without a face, the band, and the cloth on its way down"""
+    import pickle
     from build import calm as straight
-    from skull import split
-    os.makedirs(out, exist_ok=True); H = Human(PLAYER); rig = Rig(H, M.STAND); g = Glb(); g.skeleton(NAMES, PARENT, game(rig.places) * SIZE); cloth = straight(dict(np.load(robe))); x, tris = cloth["x"].astype(float), cloth["tris"]; N = normals(x, tris); who = np.load(f"{HERE}/fit.npz")["player"]; live = Scan(who, {}, EAST); shut = Scan(who, {"eyeBlink": 1.0, "mouthPress": .3}, EAST); _, M_, d = pulled("player"); head = Head(live, rig, (x, N)); seat = Seat(head, (x, N)); no = np.full(len(live.v), -1); no[M_.use] = np.arange(len(M_.use)); t0 = no[triangles(live.quads("M_Face")[0])]; t, e = split(t0, len(M_.use)); fine = lambda a: np.concatenate([a, (a[e[:, 0]] + a[e[:, 1]]) / 2])
-    row = {(int(a), int(b)): M_.n0 + i for i, (a, b) in enumerate(np.sort(M_.mid, 1))}; ge = np.sort(M_.g[e], 1); to = np.concatenate([M_.g, [a if a == b else row.get((int(a), int(b)), int(a)) for a, b in ge]]); v, P0, uv0, q, idx = live.part("M_Face"); at = np.full(len(live.v), -1); at[idx[::-1]] = np.arange(len(idx))[::-1]; uv = fine(uv0[at[M_.use]]); P = fine(live.P[M_.use])      # to: which point of the sewn skin each point of the open face becomes
-    X, S, C = seat(fine(live.v[M_.use]), P), seat(fine(shut.v[M_.use]), P), seat(d["calm"][to] / 1000, P); nX, nS, nC = (normals(a, t) for a in (X, S, C)); o = (P[:, 2] < -.140) & (np.hypot(P[:, 0], P[:, 1] - .075) > .074); show = t[~o[t].all(1)]; low = lighter(X, nX, show, 6500, extra=[nC, (C - X) * 6], weight=.5); us = np.unique(low); mp = np.full(len(X), -1); mp[us] = np.arange(len(us)); g.mesh("face", game(X[us]) * SIZE, game(nX[us]), mp[low], seat.weights(P[us]), uv[us], None, {"shut": (game(S[us] - X[us]) * SIZE, game(nS[us] - nX[us])), "gone": (game(C[us] - X[us]) * SIZE, game(nC[us] - nX[us]))}); print("face", len(low), flush=True)
-    sk = Skin(live, n=2048, seed=9); sk.living(tone="#c99a7b", age=.30, beard=.45, brows=1.0, blood=.9); scalp(sk, bare=1); half = lambda a: a.reshape(1024, 2, 1024, 2, 3).mean((1, 3)); save(f"{out}/vanish_l_c.webp", half(bleed(np.clip(sk.c, 0, 1), sk.m)), True, quality=92, method=4); save(f"{out}/vanish_l_n.webp", half(slopes(sk.h, sk.S, sk.m, sk.r, 2048, uv[us], X[us], nX[us], mp[low], uv, t, nX)), quality=92, method=4)
-    F = type("F", (), dict(t=t, P=P * 1000)); s = Dead(F, uv, {**{k: d[k][to] for k in ("calm", "wail", "hollow1", "hollow2", "gap2")}, "bare": np.zeros(len(P))}, 2048); c, r, h = s.calm(); w = type("W", (), {})(); w.P, w.c, w.r, w.h = s.P, c, r, h; w.fbm = lambda size, k_, o_=4, q_=None: s.pl.fbm(size, k_, o_, q_); scalp(w, bare=1); save(f"{out}/vanish_a_c.webp", half(bleed(np.clip(w.c, 0, 1).astype(np.float32), s.m)), True, quality=92, method=4); save(f"{out}/vanish_a_n.webp", half(slopes(w.h, s.A, s.m, w.r, 2048, uv[us], C[us], nC[us], mp[low], uv, t, nC)), quality=92, method=4)
-    for k, Y, n_ in (("l", X, nX), ("a", C, nC)): ao = openness(Y, n_, [(Y, t), (x, tris)], 140, 900, .003); pl = Place(uv, t, 256, ao[:, None]); r = bleed(pl.at[0], pl.m)[..., 0]; save(f"{out}/vanish_{k}_o.webp", np.stack([r, 0 * r, 0 * r], -1), quality=92)
-    back = head.R @ [0, .024, 0]; mesh = g.mesh; g.mesh = lambda name, v_, n_, t_, w_, u_: mesh(name, v_, n_, t_, w_, u_, None, {"gone": (np.tile(game(back[None]) * SIZE, (len(v_), 1)), 0 * n_)}); eyes(g, head, (0, -.03)); g.mesh = mesh
-    v, P1, uv1, q, idx = live.part("M_EyeLashes", offset=(6, 0)); tl = triangles(q); a, b = seat(v, P1), seat(shut.v[idx], P1); n_ = np.tile(head.R @ [0, -.94, .34], (len(a), 1)); tl = lighter(a, n_, tl, 520, weight=.5); u = np.unique(tl); mesh("lash", game(a[u]) * SIZE, game(n_[u]), np.searchsorted(u, tl), one(len(u), "head"), uv1[u], None, {"shut": (game(b[u] - a[u]) * SIZE, 0 * n_[u]), "gone": (np.tile(game(back[None]) * SIZE, (len(u), 1)), 0 * n_[u])})
-    json.dump(dict(size=SIZE, bones=NAMES, poses={}), open(f"{out}/vanish.json", "w")); g.save(f"{out}/vanish.glb"); print("done")
+    import cover as C
+    os.makedirs(out, exist_ok=True); H = Human(PLAYER); rig = Rig(H, M.STAND); g = Glb(); g.skeleton(NAMES, PARENT, game(rig.places) * SIZE); cloth = straight(dict(np.load(robe))); x, tris = cloth["x"].astype(float), cloth["tris"]; N = normals(x, tris); scan, M_, d = pulled("player"); head = Head(scan, rig, (x, N)); seat = Seat(head, (x, N)); K = pickle.load(open(cover, "rb")); c, (hx, hn, ht) = K["cloth"], K["hood"]
+    v, P0, uv0, q, idx = scan.part("M_Face"); at = np.full(len(scan.v), -1); at[idx[::-1]] = np.arange(len(idx))[::-1]; uv = M_.fine(np.stack([np.bincount(M_.g, uv0[at[M_.use], i]) / M_.c for i in range(2)], 1)); P = M_.P / 1000; t = M_.t; X = seat(d["calm"] / 1000, P); nX = normals(X, t); o = (P[:, 2] < -.140) & (np.hypot(P[:, 0], P[:, 1] - .075) > .074); show = t[~o[t].all(1)]; low = lighter(X, nX, show, 6000, weight=.5); us = np.unique(low); mp = np.full(len(X), -1); mp[us] = np.arange(len(us)); g.mesh("face", game(X[us]) * SIZE, game(nX[us]), mp[low], seat.weights(P[us]), uv[us]); d["bare"] = np.zeros(len(P)); s = Dead(M_, uv, d, 2048); col, r, h = s.calm(); half = lambda a: a.reshape(1024, 2, 1024, 2, 3).mean((1, 3))
+    save(f"{out}/bare_c.webp", half(bleed(np.clip(col, 0, 1).astype(np.float32), s.m)), True, quality=90, method=4); save(f"{out}/bare_n.webp", half(slopes(h, s.A, s.m, r, 2048, uv[us], X[us], nX[us], mp[low], uv, t, nX)), quality=90, method=4); ao = openness(X, nX, [(X, t), (hx, ht), (x, tris)], 160, 900, .003); pl = Place(uv, t, 256, ao[:, None]); r = bleed(pl.at[0], pl.m)[..., 0]; save(f"{out}/bare_o.webp", np.stack([r, 0 * r, 0 * r], -1), quality=92); print("face", len(low), flush=True)
+    eye = head.at; k = hx[:, 2] > eye[2] - .15; near = (np.abs(x[:, 0]) < .17) & (x[:, 2] > eye[2] - .66) & (x[:, 2] < eye[2] - .13); hu = np.unique(head.tris); hu = hu[scan.P[hu, 2] > -.17]; *solid, grid = C.outline(np.concatenate([head.x[hu], hx[k], x[near]]), X[P[:, 2] > -.17], eye); keys = C.slip(c, solid, grid, eye); fwd = lambda n: n * np.sign((n @ [0, -1, 0]).sum()); n0 = fwd(normals(c["x"], c["t"])); flip = np.sign((normals(c["x"], c["t"]) @ [0, -1, 0]).sum()); ct = c["t"] if flip > 0 else c["t"][:, ::-1]
+    lt = lighter(c["x"], n0, ct, 2600, weight=.6, extra=[keys[i] for i in (1, 3, 5, 7, 9, 11)]); u = np.unique(lt); g.mesh("cloth", game(c["x"][u]) * SIZE, game(n0[u]), np.searchsorted(u, lt), one(len(u), "chest"), c["uv"][u], np.stack([np.full(len(u), .92), np.zeros(len(u)), np.clip(c["hem"][u] / .03, 0, 1)], 1), {f"slip{i}": (game(q[u] - c["x"][u]) * SIZE, game((normals(q, ct) - n0)[u])) for i, q in enumerate(keys)})
+    (bx, bn), bt, bw, bu, bo = K["rest"]; g.mesh("band", game(bx) * SIZE, game(bn), bt, bw, bu, bo); json.dump(dict(size=SIZE, bones=NAMES, poses={}, keys=C.KEYS), open(f"{out}/bare.json", "w")); g.save(f"{out}/bare.glb"); print("done")
 
 
-if __name__ == "__main__": {"stand_in": stand_in, "vanish": vanish}[sys.argv[1]](*sys.argv[2:4])
+if __name__ == "__main__": {"stand_in": stand_in, "bare": bare}[sys.argv[1]](*sys.argv[2:])

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-export const LONG = 0.74;                                                          // the step the robe was simulated with, in metres
+export const LONG = 0.74, ROBE = 0.661;                                            // a full step in metres, and the one the robe was simulated with
 const HEEL = 0.060, BALL = 0.137, WALKS = 0.16, BACK = 0.029;                      // from the ankle to the heel and to the ball of the foot; slower than this is standing; how far the ankles are behind the middle of the body
 /* Longer steps when somebody is faster, but not in proportion: length grows with speed to the power of 0.45 to 0.73 (Wu and others 2019, doi 10.1038/s41598-019-54271-2). A little shorter than bare legs would take, because of the robe */
 export const stride = v => Math.min(0.86, 0.545 * Math.pow(Math.max(v, 0.02), 0.52));
