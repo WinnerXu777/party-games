@@ -2,7 +2,7 @@
 
 Branch `ag/round-eleven-characters`, not for main. State, 25 December 2026: the Stand-In and one friend are rebuilt and shown to Caleb, who has not answered yet. The full set (more friends, seated guests, loose parts) waits for that. No real phone has been tried.
 
-Pictures: `/mnt/project-files/manor-characters/` (`early/` is the version Caleb called fake, `better/` the new figures in the present game, `new-courtyard/` in the manor's live courtyard).
+Pictures: `/mnt/project-files/manor-characters/` (`early/` is the version Caleb called fake, `better/` the new figures in the present game, `new-courtyard/` in the manor's live courtyard, `latest/` the same with softer hair and a better grip).
 
 ## What made the first ones look fake
 
@@ -38,8 +38,8 @@ The present game does not use them yet: `figure()` in `people.js` still draws th
 
 | | Friend | Stand-In |
 |---|---|---|
-| Triangles | 23,492 | 26,791 |
-| Shape, packed | 293 KB | 296 KB |
+| Triangles | 24,493 | 27,311 |
+| Shape, packed | 299 KB | 298 KB |
 
 Both with all textures: 3.2 MB. For comparison, Epic gives its MetaHumans on phones a head of 2,500 points and hair made of flat cards ([Epic's table](https://dev.epicgames.com/documentation/en-us/metahuman/platform-support-and-lod-specifications-for-metahumans)); ours are of the same order.
 
@@ -51,8 +51,8 @@ Both with all textures: 3.2 MB. For comparison, Epic gives its MetaHumans on pho
 
 ## Known faults
 
-- Hair that lies on the shoulders bends in straight pieces.
-- The friend's hands are still the older, smooth ones, and the friend's painted hair looks painted when the hat is lifted.
+- The friend's painted hair looks painted when the hat is lifted.
+- With the lantern raised, the white collar shows a ragged edge under the robe, and a bent arm pokes through the veil.
 - The friend has no walking or sitting pose yet, and wears one hat and one length of veil.
 - About 17 parts for a friend, each drawn twice. They must be joined before several stand together.
 
