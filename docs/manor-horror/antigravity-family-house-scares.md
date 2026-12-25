@@ -1,12 +1,14 @@
 # Scares for the five rooms of the family house 内宅异象
 
-Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across the five downstairs rooms (three per room: quiet, different on each phone, stronger). Built against `living-quarters.md`, `scenes.md`, `objects.md`, and `games/toomany/scares.js` on `origin/round-eleven-manor-horror`.
+Proposal by Antigravity, 25 December 2026 (revised per `review-of-antigravity-round-one.md`, A2). Fifteen self-running scares across the five downstairs rooms (three per room: quiet, different on each phone, stronger). Built against `living-quarters.md`, `scenes.md`, `objects.md`, and `games/toomany/scares.js` on `origin/round-eleven-manor-horror`.
+
+**Global rule for all five loud scares:** Never trigger a loud scare for a player who is in the last part of a task (`Face it`), where they must hold still and a startle would unfairly summon the ghost.
 
 ## Three best points
 
 1. **Per-phone scares breed suspicion without proving conversion:** Every room has one scare showing different truth on two phones side by side (turning portrait, breathing bolster, rocking horse, feet under a curtain, mismatching mirror), sparking honest arguments without leaking roles.
 2. **Discrete `objects.md` nodes and states only (zero physics):** Every scare names exact movable parts, hinges, slides, poses, and flat swap planes so modellers in parts 2–6 know what to separate, and every state reads cleanly on its own.
-3. **Silent-phone and toggle-safe:** Exactly five scares are loud (`LOUD_GAP = 45 s`, matching `scares.js`), none matters for a task, and every loud scare has a visual cue and quiet fallback when shocks are switched off.
+3. **Silent-phone, toggle-safe, and fair:** Exactly five scares are loud (`LOUD_GAP = 45 s`, suppressed during `Face it`), none matters for a task, and every loud scare has a visual cue and quiet fallback when shocks are switched off.
 
 ## Upgrades to `living-quarters.md` scares (5 of 5 allowed)
 
@@ -31,20 +33,20 @@ Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across th
 
 ### living.portrait_gaze (Different on each phone · New)
 - **Room:** Living (`living.`) · **Loud:** no
-- **Sees / hears:** Silent. As Phone A's lantern sweeps the six portraits, one painted face turns sideways toward a friend standing in the room. On Phone B it looks straight ahead.
-- **When:** Two players in the living room, second watch or later, when Phone A lights the portraits.
+- **Sees / hears:** Silent. Always on the **same one portrait** (`living.portrait3`, beside the side table): as Phone A's lantern sweeps across it, the painted face turns sideways toward a friend standing in the room. On Phone B it looks straight ahead. Only one portrait needs two textures.
+- **When:** Two players in the living room, second watch or later, when Phone A lights `living.portrait3`.
 - **Phones:** One phone only (random target; never tied to conversion).
-- **Parts & states:** `living.portrait1..6.canvas` (flat swap plane: `pose 0` straight, `pose 1` eyes/head turned side).
+- **Parts & states:** `living.portrait3.canvas` (one flat swap plane: `pose 0` straight, `pose 1` head and eyes turned sideways). The other five portraits are static.
 - **Frequency:** Once per night per phone.
 - **Wrong belief:** Player A assumes the house is warning them that Player B is converted.
 
 ### living.clock_strike (Stronger · New · Loud 1/5)
-- **Room:** Living (`living.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: door opens, pendulum swings quietly).
-- **Sees / hears:** The unwound side-table clock lets out one harsh brass chime (`metal`, loud); its door snaps open, hands jerk to 12:00, pendulum swings hard 4 s then freezes, and standing lanterns dip briefly.
-- **When:** Second or third watch, player within 3 m of side table with back turned.
+- **Room:** Living (`living.`) · **Loud:** **yes** (optional shock, never tied to a task; suppressed during any player's `Face it`; silent fallback: door opens, pendulum swings quietly).
+- **Sees / hears:** The unwound side-table clock lets out one harsh brass chime (`metal`, loud); its door snaps open, hands jerk to 12:00, pendulum swings hard 4 s then freezes, and standing lanterns dip briefly. **If somebody has already stopped the clock tonight, it stays silent for the rest of the night.**
+- **When:** Second or third watch, player within 3 m of side table with back turned, only while the clock has not been stopped and no player in the room is in `Face it`.
 - **Phones:** All phones in living room (muffled next door).
-- **Parts & states:** `living.clock.door` (`leaf: shut/open`, left hinge); `living.clock.pendulum` (`pose 0` still, `pose 1` ±0.25 rad); `living.clock.hands` (`pose 0` 11:55, `pose 1` 12:00).
-- **Frequency:** Once per night (`LOUD_GAP = 45 s`).
+- **Parts & states:** `living.clock.door` (`leaf: shut/open`, left hinge); `living.clock.pendulum` (`pose 0` still, `pose 1` ±0.25 rad, `pose 2` stopped/wedged); `living.clock.hands` (`pose 0` 11:55, `pose 1` 12:00).
+- **Frequency:** Once per night (`LOUD_GAP = 45 s`, never if stopped).
 - **Wrong belief:** A friend failed a task or rang the clock to summon the ghost.
 
 ## 2. Old Master Shen's bedroom 老爷房
@@ -68,9 +70,9 @@ Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across th
 - **Wrong belief:** Player A swears someone is in the bed while Player B sees nothing and thinks Player A is stalling.
 
 ### master.peephole_eye (Stronger · New · Loud 2/5)
-- **Room:** Old master (`master.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: distant silhouette across the living room, no knock).
+- **Room:** Old master (`master.`) · **Loud:** **yes** (optional shock, never tied to a task; suppressed during `Face it`; silent fallback: distant silhouette across the living room, no knock).
 - **Sees / hears:** On the second peep behind the canopy bed, the hole blacks out for 0.5 s, then a pale eye and wide hat brim press right against the far side, paired with one sharp knock (`wood`, loud) and a night-lamp flicker.
-- **When:** Second peephole look, second watch or later.
+- **When:** Second peephole look, second watch or later, not in `Face it`.
 - **Phones:** Peeker gets eye + knock; any friend in the living room hears a knock from an empty wall.
 - **Parts & states:** `master.peephole.view` (flat swap plane: `pose 0` empty room, `pose 1` far figure, `pose 2` close eye); `master.night_lamp` (`flame: lit/out`).
 - **Frequency:** Once per night (`LOUD_GAP = 45 s`).
@@ -99,9 +101,9 @@ Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across th
 - **Wrong belief:** The trailing player thinks their friend brushed it on purpose or is lying about nothing moving.
 
 ### child.rattle_lid (Stronger · New · Loud 3/5)
-- **Room:** Child (`child.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: lid lifts 0.04 m and settles shut silently).
+- **Room:** Child (`child.`) · **Loud:** **yes** (optional shock, never tied to a task; suppressed during `Face it`; silent fallback: lid lifts 0.04 m and settles shut silently).
 - **Sees / hears:** While the toy chest is shut, the rattle drum beats twice sharply (`wood`+`paper`, loud) from *inside* the closed box and the lid jolts 0.06 m and clacks shut — even while the real rattle drum sits visibly outside. Opening shows the box empty.
-- **When:** Second or third watch, player's back turned to toy chest.
+- **When:** Second or third watch, player's back turned to toy chest, not in `Face it`.
 - **Phones:** All phones in the child's room.
 - **Parts & states:** `child.toy_chest.lid` (`leaf: shut/open`, rear hinge + `pose 1` 0.08 rad jolt); `child.rattle_drum` (`pose 0` still, `pose 1` spun 0.5 rad).
 - **Frequency:** Once per night (`LOUD_GAP = 45 s`).
@@ -111,12 +113,12 @@ Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across th
 
 ### servants.seventh_quilt (Quiet · New)
 - **Room:** Servants (`servants.`) · **Loud:** no
-- **Sees / hears:** Silent. After a player rolls the seventh quilt neatly, leaving the room empty for 30 s spreads it flat again with a fresh pillow hollow and shoes turned toward the bed.
+- **Sees / hears:** Silent. After a player rolls the seventh quilt neatly, leaving the room empty for 30 s spreads it flat again visually with a fresh pillow hollow and shoes turned toward the bed. **Visual only: a finished task step stays finished and never resets progress.**
 - **When:** Room empty >= 30 s after rolling, or at watch change.
 - **Phones:** All phones (shared state).
 - **Parts & states:** Shared `quilt` (`rolled`/`spread`/`thrown_back`), `pillow` (`flat`/`hollow`), `shoes` (`pose 0` away, `pose 1` toward bed).
 - **Frequency:** Up to twice per night.
-- **Wrong belief:** A converted friend slipped down the alley and deliberately undid their step.
+- **Wrong belief:** A converted friend slipped down the alley and tried to undo their work.
 
 ### servants.curtain_shadow (Different on each phone · New)
 - **Room:** Servants (`servants.`) · **Loud:** no
@@ -128,11 +130,11 @@ Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across th
 - **Wrong belief:** Player A backs away insisting someone hides behind the curtain while Player B opens it to an empty bed and thinks Player A stalled them.
 
 ### servants.all_bells (Stronger · Upgrades the bells · Loud 4/5)
-- **Room:** Servants (`servants.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: only the extra bell swings hard in silence).
-- **Sees / hears:** Every bell on the board clatters together (`metal`, loud) for 3 s, then stops dead — leaving **only the extra nameless bell** swinging slowly for 5 s more.
-- **When:** Second or third watch, player near bell board or stove opening.
+- **Room:** Servants (`servants.`) · **Loud:** **yes** (optional shock, never tied to a task; suppressed during `Face it`; silent fallback: only the sixth extra bell swings hard in silence).
+- **Sees / hears:** All **six bells** on the board (master, lady, child, daughter, eldest son, plus one extra) clatter together (`metal`, loud) for 3 s, then stop dead — leaving **only the sixth extra bell** swinging slowly for 5 s more.
+- **When:** Second or third watch, player near bell board or stove opening, not in `Face it`.
 - **Phones:** All phones in servants' room (faint rattle in alley).
-- **Parts & states:** `servants.bell_board.bell1..7` (each bell a separate child hinged at top loop: `pose 0` still, `pose 1` ±0.10 rad, `pose 2` ±0.35 rad).
+- **Parts & states:** `servants.bell_board.bell1..6` (six bells, each a separate child hinged at top loop: `pose 0` still, `pose 1` ±0.10 rad, `pose 2` ±0.35 rad).
 - **Frequency:** Once per night (`LOUD_GAP = 45 s`).
 - **Wrong belief:** A converted friend in the alley yanked all cords to ruin the bells as a tracking tool.
 
@@ -157,9 +159,9 @@ Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across th
 - **Wrong belief:** Two friends argue over what the glass showed and suspect each other of lying to hide conversion.
 
 ### lady.shrine_flame (Stronger · New · Loud 5/5)
-- **Room:** Lady (`lady.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: candle lights and dies silently and drawer eases open).
+- **Room:** Lady (`lady.`) · **Loud:** **yes** (optional shock, never tied to a task; suppressed during `Face it`; silent fallback: candle lights and dies silently and drawer eases open).
 - **Sees / hears:** The cold shrine candle flares tall (`flame: lit`) while the player faces the clothes chest; 2 s later a sharp exhale (`cloth`, loud) blows past their ear, snuffing the candle, dipping their lantern brightness for 1 s (never extinguishing it), and sliding the jewel box's bottom drawer 0.12 m open.
-- **When:** Second or third watch, player between dressing table and shrine shelf.
+- **When:** Second or third watch, player between dressing table and shrine shelf, not in `Face it`.
 - **Phones:** All phones in the room see candle + drawer; exhale plays loudest on nearest player.
 - **Parts & states:** `lady.shrine_candle` (`flame: out/lit`, light node); `lady.jewel_box.drawer3` (`leaf: shut/open`, slide `[0, -0.12, 0]`).
 - **Frequency:** Once per night (`LOUD_GAP = 45 s`).
@@ -169,17 +171,16 @@ Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across th
 
 | Room | Separate movable / swap nodes needed |
 | --- | --- |
-| Living | `stool6` (slide), `bowl6.chopsticks` (pose), `portrait1..6.canvas` (swap), `clock.door`/`pendulum`/`hands` (hinge/pivots) |
+| Living | `stool6` (slide), `bowl6.chopsticks` (pose), `portrait3.canvas` (1 swap plane), `clock.door`/`pendulum`/`hands` (hinge/pivots) |
 | Master | `medicine_chest.drawer1` (slide), `herb_packet1` (place), `bolster` (breath pivot), `cap`, `peephole.view` (swap), `night_lamp` (flame) |
 | Child | `drawing_wall.panel` (swap), `rocking_horse` (floor pivot), `toy_chest.lid` (hinge+jolt), `rattle_drum` (spin) |
-| Servants | Shared `quilt`/`pillow`/`shoes`, `middle_curtain` (slide), `curtain_feet` (floor toggle), `bell_board.bell1..7` (top pivots) |
+| Servants | Shared `quilt`/`pillow`/`shoes`, `middle_curtain` (slide), `curtain_feet` (floor toggle), `bell_board.bell1..6` (6 top pivots) |
 | Lady | `key_cupboard.door` (hinge), `key_untagged` (hook pivot), `mirror.cloth` (leaf), `mirror.glass` (swap), `shrine_candle` (flame), `jewel_box.drawer3` (slide) |
 
 ## What I checked and what I am unsure of
 
-**Checked:** 15 scares (3 per room: quiet, per-phone, stronger); 5 loud shocks max (none tied to tasks, `LOUD_GAP = 45 s`, silent fallbacks); 5 upgrades of `living-quarters.md` scares max; all parts exist in `living-quarters.md` "Must have" or shared furniture; zero scares prove conversion; no child hurt/dead; nothing hanging like a person; no killer named, no bolts explained, no closing gong; under 3,000 words.
+**Checked (A2):** All 5 review points applied — `living.clock_strike` stays silent once stopped; `servants.seventh_quilt` is visual only and never undoes task progress; `living.portrait_gaze` uses one portrait (`living.portrait3.canvas`); all 5 loud scares suppressed during a player's `Face it` part; `servants.bell_board` settled at 6 bells (`bell1..6`). Still 15 scares, 5 loud max, 5 upgrades max, under 3,000 words.
 
 **Unsure of:**
 1. **`servants.curtain_feet` prop:** If modellers want zero extra geometry, shared `shoes` from Part 1 can sit locally behind the curtain hem instead.
-2. **Exact bell count on `servants.bell_board`:** Downstairs has 4 bedrooms (+ living room) and upstairs has 2 bedrooms, so the board could have 5, 6, or 7 bells including the extra one; `bell1..7` is a placeholder until Part 5 fixes the count.
-3. **Peephole geometry (`master.peephole_eye`):** If live 3D uses a true cut hole into the living room rather than a flat swap plane, `pose 2` simply toggles a flat close-eye card directly on the living-room face of the hole for the peeking phone only.
+2. **Peephole geometry (`master.peephole_eye`):** If live 3D uses a true cut hole into the living room rather than a flat swap plane, `pose 2` simply toggles a flat close-eye card directly on the living-room face of the hole for the peeking phone only.
