@@ -11,6 +11,15 @@ Last updated: 25 December 2026.
 
 - Winner decided: no names during the night. Everybody wears the same dark robe, with a cloth over the face and a sash in one of four colours, and one of two opera headdresses once they are ready (up to eight players). The colours to use and exactly what the figure needs are in [player-look.md](player-look.md). Winner's side changes the page and the gate, and no character file.
 
+## The long night (Winner's side, 25 December 2026)
+
+On `claude/project-thread-hbl56k`, not merged and not on the test site yet: **one long night in three watches with "Hold the Bar" at the gate, and the whole manor joined.** The garden and the Ancestral Hall are open from the start, the family house from the second watch, the Rockery Grotto from the third. 37 errands in eight stories. No names during the night, a colour instead. What it is: `one-long-night.md` on that branch. How the rooms are joined: `experiments/manor-stage-3d/ROOMS.md` there.
+
+- All five rooms downstairs are approved by Winner and open. The Rockery Grotto has two sizes: the full one for computers, a lighter one for phones, with the same ground and the same things.
+- Caleb's characters (421293e) are merged there: outfits with two headdresses, up to eight players, the new walk and the catch.
+- Not tried on a real phone. About 60 MB in all, most of it loaded while people already walk. Memory is the main risk.
+- **For Caleb's side:** no character file was changed. In `src/main.js`, `frame()` also makes a living flame tremble, and there is a figure for every other player, up to seven; the ghost has the last lamp (`LAMPS - 1`). The films show three friends at most.
+
 ## On the test site
 
 - Build: `124af68`, since 25 December 2026, 12:31 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
