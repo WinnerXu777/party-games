@@ -25,6 +25,7 @@ Last updated: 25 December 2026.
 | `ag/round-eleven-ancestral-hall` | Ancestral Hall 祠堂, live 3D, with a set of files for the game | Ready to join, not yet in the game |
 | `ag/round-eleven-counting-house` | Counting House 账房 | No |
 | `ag/round-eleven-rockery-grotto` | Rockery Grotto 假山 | No |
+| `round-eleven-family-house` | The empty family house 内宅 with files for the phone, the shared furniture and the tools for its rooms | No |
 | `ag/round-eleven-characters` | The game with the new people (friends, the copy, the Stand-In) and how they are made | Yes |
 | `ag/round-eleven-tasks-brainstorm` | Antigravity's pool of task ideas, reviewed | Ideas only |
 | `ag/round-eleven-manor-plot`, `ag/round-eleven-two-houses` | Gemini's story drafts. Their reviews are on the game branch | Story used or kept for Two Houses |
@@ -46,6 +47,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Winner's family house thread, `round-eleven-family-house` 2021f88: the empty family house 内宅 and its shared furniture, finished as far as part 1 goes. Five rooms, veranda, alley with both stairs, back yard with the well, front of the upper floor; 200 things, 115 moving parts, 12 hiding places, two of them for a person. Seven sets of files for the phone, one for each room, together 242,346 triangles and 4.7 MB, with the courtyard's textures only. The README says how to start a room. Tested by script: every door, lid and bolt through its whole way, every hiding place empty and large enough, 1.5 m of free way from door to door; and a small furnished trial room through all the steps. Pictures by lantern light in a simulated browser. Not tested: a real phone, the house in the game or next to the courtyard. The files for the yard, veranda and alley have 1.44 MB instead of the planned 1.2.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-scares` fac9207: A2 repair — `living.clock_strike` silent once stopped, `servants.seventh_quilt` visual only, `living.portrait_gaze` uses one portrait (`portrait3`), all 5 loud scares suppressed during `Face it`, `bell_board` settled at 6 bells. Document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-finds` bcf05de: A1 repair — updated `lady.leave_slip` English line to `"Leave the trunks. Go before it is too late."` Document only.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` e7b2edc: review of Antigravity's tasks 1 to 7 and 9 (`review-of-antigravity-round-one.md`) and its list for round two (`antigravity-task-list-two.md`). For the game thread: 26 of the 30 text changes in `antigravity-word-check.md` are good, the review has better versions of the other four, and sounds in the game go through walls today. Documents only.
