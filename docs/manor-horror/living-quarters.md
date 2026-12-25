@@ -61,7 +61,7 @@ The room where the family ate and sat. It takes the place of the Grand Hall on t
 - **Lived in:** a large canopy bed with curtains, a water pipe, spectacles on an open almanac with days crossed out, a medicine chest.
 - **Personal:** three bolts inside, one newer than the other. Seven packets from the doctor, none of them opened. He trusted nobody.
 - **Scary:** somebody lies in the bed with his face to the wall. It is a bolster in his robe, with his cap on. The real sleeping place is a thin mat **behind** the bed, with a hole in the wall at eye height that looks into the living room. Look through it once and the living room is empty. Look again. On one phone the bolster breathes.
-- **Must have:** canopy bed with curtains that open and a crawl space behind it, bolster and robe, wardrobe (a person fits), medicine chest with drawers, peephole, bed step with shoes, night lamp.
+- **Must have:** canopy bed with curtains that open and a crawl space behind it, bolster and robe, wardrobe (a person fits), medicine chest with drawers, peephole, bed step with shoes, night lamp. The bed stands against the living room wall and starts about 1.5 m in from the front door, so that the door can open.
 - **Errands:** pull back the quilt and take his cap (short). Lie down behind the bed and watch the living room until somebody walks through it (short, frightening with a friend in there).
 
 ### 3. The youngest child's bedroom 小少爷房
@@ -205,16 +205,18 @@ House axes in metres: the middle of the front is (0, 0, 0), x east, y north, z u
 
 | Room | Inside, x | Inside, y | Front door, x | Back door, x | Side door, y |
 | --- | --- | --- | --- | --- | --- |
-| Servants | -14.5 to -9.4 | 0.7 to 6.7 | -12.4 to -11.2 | -13.9 to -12.9 | |
-| Lady | -9.2 to -4.1 | 0.7 to 6.7 | -7.2 to -6.0 | -8.9 to -7.9 | to the living room, 5.3 to 6.3 |
+| Servants | -14.5 to -9.4 | 0.7 to 6.7 | -11.2 to -10.0 | -13.9 to -12.9 | |
+| Lady | -9.2 to -4.1 | 0.7 to 6.7 | -5.9 to -4.7 | -8.9 to -7.9 | to the living room, 5.3 to 6.3 |
 | Living room | -3.9 to 3.9 | 0.7 to 6.7 | -1.2 to 1.2 | 2.3 to 3.3 | to both sides, 5.3 to 6.3 |
-| Old master | 4.1 to 9.2 | 0.7 to 6.7 | 6.0 to 7.2 | 7.9 to 8.9 | to the living room and to the child, 5.3 to 6.3 |
-| Youngest child | 9.4 to 14.5 | 0.7 to 6.7 | 11.2 to 12.4 | 12.9 to 13.9 | to the old master, 5.3 to 6.3 |
-| Veranda | -14.6 to 14.6 | -0.9 to 0.45 | | | open to the yard |
+| Old master | 4.1 to 9.2 | 0.7 to 6.7 | 4.7 to 5.9 | 7.9 to 8.9 | to the living room and to the child, 5.3 to 6.3 |
+| Youngest child | 9.4 to 14.5 | 0.7 to 6.7 | 10.0 to 11.2 | 12.9 to 13.9 | to the old master, 5.3 to 6.3 |
+| Veranda | -14.6 to 14.6 | -1.0 to 0.45 | | | open to the yard |
 | Alley | -14.5 to 14.5 | 6.9 to 8.9 | | | east end, 7.4 to 8.6 |
-| Daughter | -12.9 to -7.3 | 1.6 to 6.7 | -10.7 to -9.5 | -12.2 to -11.2 | to the loft, 4.9 to 5.9 |
+| Daughter | -12.9 to -7.3 | 1.6 to 6.7 | -9.3 to -8.1 | -12.2 to -11.2 | to the loft, 4.9 to 5.9 |
 | Sheet loft | -7.1 to 7.1 | 1.6 to 6.7 | -0.8 to 0.8 | -0.6 to 0.6 | to both sides, 4.9 to 5.9 |
-| Eldest son | 7.3 to 12.9 | 1.6 to 6.7 | 9.5 to 10.7 | 11.2 to 12.2 | to the loft, 4.9 to 5.9 |
+| Eldest son | 7.3 to 12.9 | 1.6 to 6.7 | 8.1 to 9.3 | 11.2 to 12.2 | to the loft, 4.9 to 5.9 |
+
+**Pillars of the front** (corrected with Caleb, 25 December: they stood in front of the bedroom doors). Downstairs twelve, 2.65 m apart from x -14.6 to 14.6, at y -0.75, which leaves 1.0 m to walk between them and the wall. Upstairs ten, 2.89 m apart from x -13 to 13, at y 0.15. Both rows stand 0.75 m further forward than in `far_hall`. Every front door lies between two pillars.
 
 Upstairs the floor is at 4.15. Two people must be able to pass each other in every room: at least 1 m free from door to door.
 
