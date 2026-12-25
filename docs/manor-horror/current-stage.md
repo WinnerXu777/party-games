@@ -14,6 +14,49 @@ Last updated: 25 December 2026.
 - New to try: **the courtyard in live 3D.** The first visit loads about 22 MB. The ? button shows how many pictures a second the phone draws. `?look=pictures` goes back to the old version and `?look=live` to the new one.
 - Still to judge from the build before: the map, "Ask for help", the music and picture when the ghost comes near, and flinching or shaking the phone.
 
+## Handed over to Winner's side (Caleb, 25 December 2026)
+
+Caleb hands One Too Many over to Winner's side and keeps only the characters. The end of a night is "Hold the Bar" ([the-gate.md](the-gate.md)). Nothing was merged for this handover, and none of the live 3D has been tried on a real phone.
+
+| What | Branch | Works | Unfinished or broken | Next step |
+| --- | --- | --- | --- | --- |
+| The game: rules, page, server positions, tests | `round-eleven-manor-horror` (last change to the game af23dcf) | One short night on the Opera Stage for 2 to 4 people, with film, seven endings, map, asking for help, flinching and the live courtyard. All four rule tests pass. The test site runs this | The ghost still steps into furniture about once in 800 steps. Sound not judged by ear, motion sensor not tried | Play a night on real phones. ? shows the pictures per second |
+| One long night | same branch, `one-long-night.md`, `sim/long.js`, `sim/one-task.js` | A plan and simulations | **No code.** The page still tells of accusing at the gate; "at most one converted", the gate, the three sentences and the opening are out of date | Rewrite those parts for Hold the Bar, then build the rules on the stage as a short night |
+| Opening and endings | in the game already. `claude/project-thread-l4ybcg` 1a0ce35 only adds the films and their source | 72 seconds of opening, seven endings, English and Chinese | The endings follow the old lantern count. Nothing starts a second night with the short opening | For Hold the Bar change `engine.js` first, then `src/endings.js` and `src/truth.js` |
+| 3D Manor tour | `ag/round-eleven-manor-tour` 66113ba | Finished: courtyard, stage, bridges, ponds, trees. Passed in a simulated phone browser | Never on the test site. About 1.1 million triangles beside a pond, so check the speed there first | Merge it and rebuild the game's bundle: both use `live/live.js` |
+| Joining the hall and the grotto to the game | none. `ag/round-eleven-second-room` was never made | A plan only: `experiments/manor-stage-3d/ROOMS.md` on the tour branch | No code. The two stage doors to the family house are not started either | The five things the loader needs, in that file. The hall first, then the grotto |
+| Ancestral Hall 祠堂 | `ag/round-eleven-ancestral-hall` 74ea3a9 | Model, live version and the files for the game (12 MB), 222 things to touch | Not tried next to the courtyard. About 530,000 triangles. The round gate has no doors to hide the loading. The bamboo of the yard is missing live. Caleb has not judged its look | "For the game" in `ancestral_hall/live/README.md` |
+| Rockery Grotto 假山 | `ag/round-eleven-rockery-grotto` e565744 | Model, live version and web files (22 MB), 201 things to touch, 16 hiding places | Seen only in a desktop browser. Caleb has not judged it, nor the idea that the dressing place belongs to the Stand-In | "For the game" in `rockery_grotto/live/README.md` |
+| Counting House 账房 | `ag/round-eleven-counting-house` ce8367b (WIP) | Model and live version, 836 things | The build and test scripts still contain paths of the machine they were made on. Speed not measured. The dust on the floor is missing live | Load it as a room with the shared tools in `experiments/manor-stage-3d/live/` |
+| Family house 内宅 | plan on the game branch, `living-quarters.md` | The plan is finished, Winner's side already models it | The game knows only one floor, so upstairs waits | Goes on as it is |
+| Older or small | `ag/round-eleven-manor-live` 37fcd0b, `ag/round-eleven-manor-look` 1c9e2a4, `round-eleven-antigravity-brief` e0fe065, `ag/round-eleven-brainstorm-two` cb62a98 | All four are already in the game branch | Antigravity's second brainstorm is not reviewed | |
+| Check that the ghost walks round furniture | `round-eleven-ghost-check` 3fd6880 | `node docs/manor-horror/sim/ghost-ways.js 60 234` | One new file, not on the game branch | Take it over if it is useful |
+
+**Decided by Caleb**
+
+- One long night instead of three. One harder task with steps for each player, and more tasks than players. If a task is broken, its owner gets another one. It can be done alone; help makes it easier and usually brings the helper nothing.
+- No points, no counting, no percentages shown to players. No win as a team: everybody survives for themselves.
+- One decision, at the very end. Nobody who is converted is found out early. More than one can be converted, and they do not know how many. They can pretend to help, waste time and break things.
+- Everybody chooses one person they believe, or nobody. Nobody can choose themselves, and two converted players cannot get each other out. Whoever trusts nobody faces the ghost alone and holds still. It must not feel like luck and has to work for more than four later, so no pairs.
+- A converted player leaves only in the place of somebody who stays. Whoever is lost becomes the new ghost. If nobody stays, the converted player is stuck.
+- The shadow play 戏 in the opening stays exactly as it is. The opening gets longer and teaches the rules by example. The night starts when the whole team skips, or when the film ends.
+- The ghost has no face of its own. Loud shocks can be switched off, so no rule may depend on one.
+- Every room in live 3D, as many things to touch as possible, phones first. Nothing on `main` or the live site without Caleb's yes.
+
+**The characters stay with Caleb** (`ag/round-eleven-characters` 2915eb6, WIP). The friend and the Stand-In of the game work. The new walk, the robe and the ghost without a face are unfinished and not used yet. Please stay out of these files: `games/toomany/people/`, `games/toomany/art/`, `games/toomany/src/actors.js`, `people.js` and `gait.js`, `docs/manor-horror/characters.md`, and in `src/cast.js` the line that passes on `figure()` and `stranger()`. In `src/main.js` the character work will also need the two `step()` calls in `frame()` and the catch in `face()`. It asks first.
+
+**Good to know**
+
+- After a change in `games/toomany/src/`: `npm i && npm run build` in `games/toomany`. After a change to the ground or furniture of the courtyard: `node tools/toomany-ground.js`. A whole night in a simulated phone: `node tools/toomany-ui.js 4 390 664 --zh --quick`, 5 to 8 minutes, needs Playwright.
+- The test site belongs to Caleb's account and is deployed by hand. Winner's side cannot do it, so agree with Caleb who does, or set up another one.
+
+**Big files that are not in the repo.** The game needs none of them. They are in Caleb's private project files, so ask Caleb if you want one:
+
+- Ancestral Hall: `ancestral-hall/ancestral_hall.blend`. Its build scripts are on its branch.
+- Rockery Grotto: `rockery-grotto/rockery_grotto.blend`, `scans/`, `stones.npz`. Counting House: `counting-house/`, with the Blender file, web files (21 MB) and scans. Courtyard: `manor-look/`, with model, scans and textures. These three can be rebuilt from the repo.
+- Characters: `manor-characters/`.
+- The scans are free from Poly Haven (CC0), and also in the Drive folder "Manor scanned materials (Poly Haven, CC0)". The family house goes into "partgameassets/family-house" on Drive.
+
 ## Which branch holds what
 
 | Branch | Holds | In the game? |
