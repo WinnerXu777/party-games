@@ -237,7 +237,7 @@ All four sit in or on lady's room "Must have" items (`living-quarters.md`). None
 - Where: tucked over the empty brass hooks inside the key cupboard; open the key cupboard and read.
 - Looks like: torn square of stiff letter paper, 11 × 9 cm, written swiftly with thick dry strokes in two columns.
 - On the thing (Chinese): 箱笼都别带 趁早走
-- Line, English: Leave the trunks behind. Go while it is still early.
+- Line, English: Leave the trunks. Go before it is too late.
 - Line, Chinese: 箱笼都别带了，趁早走。
 - Action: open, read
 - What it tells: Explains why clothes, melon seeds, and toys still sit undisturbed across the house — the meticulous lady abandoned every possession the week they fled. Two readings: she wanted the family out before dark, or she felt something watching them pack.
