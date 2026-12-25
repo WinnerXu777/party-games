@@ -47,6 +47,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Antigravity, `ag/round-eleven-room-sheets` 4ea63a9: B1 — `docs/manor-horror/antigravity-room-sheets.md`, one self-contained deduplicated parts sheet per downstairs room (68 unified rows across Living, Master, Child, Servants, Lady) with cm sizes, states, hiding places, tags, `living-quarters.md` gap audits, and name-unification table. Checked by script; document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-sounds` 11a2022: A7 repair — restricted optional recordings strictly to CC0 1.0 and aligned sounds with A2 (stopped clock stays silent, six bells settled, loud shocks suppressed during `Face it`). Document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-word-check` b556ce0: A6 repair — updated `left`, `flinched`, `goal7`, and `doLie` per review and re-verified all 30 rows programmatically against `test-words.js`. Document only.
 - 2026-12-25, Winner's family house thread, `round-eleven-family-house` e04c630: four repairs from Antigravity's review of the empty house: bolted doors say in `needs` that they are bolted, the outer doors say what they block, 1.0 m of free way on the veranda, a candle sounds like wood. With gzip the yard, veranda and alley are 1.12 MB, within their limit. All checks run again. Not tested: a real phone, the house in the game.
