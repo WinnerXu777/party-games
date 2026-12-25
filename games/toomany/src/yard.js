@@ -14,7 +14,7 @@ const GLSL = `${lampPars} ${morePars} ${fogPars} ${tonePars}
     if (m > 0.0) { vec3 p = (uMoonMatrix * vec4(w + n * 0.04, 1.0)).xyz; float s = 0.0; for (int i = 0; i < 4; i++) s += texture(tMoon, vec3(p.xy + (vec2(i & 1, i >> 1) - 0.5) / 1400.0, p.z - 0.001)); L += uMoonColor * m * s * 0.25; }
     if (uLamp.w > 0.0) { vec3 v = uLamp.xyz - w; float d2 = dot(v, v), c = dot(n, v) / sqrt(d2), k = around + (1.0 - around) * c; L += uLampColor * uLamp.w * ((k > 0.0 ? k * lampShadow(w, n) / (d2 + 0.03) : 0.0) + 0.055 / (d2 + 2.0) * (0.75 + 0.25 * c)); }
     for (int i = 0; i < 4; i++) if (uMore[i].w > 0.0) { vec3 v = uMore[i].xyz - w; float d2 = dot(v, v), c = dot(n, v) / sqrt(d2); L += uLampColor * uMore[i].w * (max(around + (1.0 - around) * c, 0.0) / (d2 + 0.03) + 0.055 / (d2 + 2.0)); }
-    return L; }
+    return L / (1.0 + 0.32 * uExposure * L.r); }                                      // close to a lantern cloth keeps its colour instead of turning white: friends are told apart by it
   vec3 seen(vec3 a, vec3 L, vec3 w){ return film(inAir(a * L, w, uLamp, uLampColor)); }`;
 const SHARED = ['uLamp', 'uLampColor', 'uLampAt', 'tLamp', 'uLampClip', 'uMore', 'uPaneAt', 'uPaneX', 'uPaneY', 'uPaneColor', 'uFogColor', 'uFog', 'uGlow', 'uExposure', 'uFlash', 'tMoon', 'uMoonMatrix', 'uMoonDir', 'uMoonColor'];
 
@@ -43,7 +43,7 @@ export function createYard({ renderer, camera, room: files, LIGHT }) {
     /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
     draw(target, scenes) {
       const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, NIGHT, dim = LIGHT.dim.value);
-      const want = 1 / (1 + 0.7 * lamps()); eyes += (want - eyes) * Math.min(1, ms / 350); room.uniforms.uExposure.value = NIGHT.exposure * eyes;      // among many lanterns the eyes shut a little, and the dark beyond gets darker
+      const want = 1 / (1 + 1.1 * lamps()); eyes += (want - eyes) * Math.min(1, ms / 350); room.uniforms.uExposure.value = NIGHT.exposure * eyes;      // among many lanterns the eyes shut a little, and the dark beyond gets darker
       stools(scenes); casters.length = 0; for (const s of scenes) if (s.userData.casts) { if (!seen.has(s)) { seen.add(s); throws(s); } casters.push(s); }
       const l = room.uniforms.uLamp.value, jump = Math.hypot(l.x - was.x, l.y - was.y, l.z - was.z) > 0.4; was.set(l.x, l.y, l.z);      // a cut in the film, or a scene that puts you somewhere else: all the shadows at once
       room.step(ms); room.update(camera, { sides: jump ? 6 : sides, near }); all.children = [room.group, ...scenes]; room.group.parent = all;      // one picture in one go: every pass more costs a phone dearly
