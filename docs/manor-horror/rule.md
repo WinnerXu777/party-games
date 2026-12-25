@@ -9,9 +9,9 @@ The aim: nobody builds the same thing twice, and everybody knows what was pushed
 | File | Answers | Changes when |
 | --- | --- | --- |
 | [rule.md](rule.md) | How do we work together? | Rarely. Ask Caleb first |
-| [design-doc.md](design-doc.md) | What are we building? | A design is decided |
-| [roadmap.md](roadmap.md) | In what order? | Caleb changes the order, or a step is done |
-| [current-stage.md](current-stage.md) | What works today, and what was pushed lately? | After every push |
+| [design-doc.md](design-doc.md) and the pages it lists | What are we building? | The same day Caleb decides or changes a plan |
+| [roadmap.md](roadmap.md) | In what order? | Caleb changes the order, a plan is added, or a step is built |
+| [current-stage.md](current-stage.md) | What works today, and what was pushed lately? | After every push, every merge into the game, and every new build on the test site |
 | [under_implementation.md](under_implementation.md) | Who is doing what right now? | Before you start and when you stop |
 
 The live copy of all five is on the branch **`round-eleven-manor-horror`**. Copies on other branches go stale. From any branch, read the live ones like this:
@@ -20,6 +20,19 @@ The live copy of all five is on the branch **`round-eleven-manor-horror`**. Copi
 git fetch origin round-eleven-manor-horror
 git show origin/round-eleven-manor-horror:docs/manor-horror/under_implementation.md
 ```
+
+## Keep these files true (Caleb, 25 December)
+
+New plan, new implementation or new build: the files are updated **with it, not later**. Work is not finished while they still say something else.
+
+| When | Update |
+| --- | --- |
+| Caleb decides or changes a plan | The design page it belongs to (the list is in `design-doc.md`), and `roadmap.md` if it adds a step or changes the order. Write what was decided and the date. Ideas Caleb has not picked are marked as ideas |
+| You start, stop or finish something | Your row in `under_implementation.md` |
+| Something new works and is pushed | "Pushed lately" and "What works" in `current-stage.md`, the state in `roadmap.md`, and the design page if it works differently from what was planned |
+| A new build is on the test site | "On the test site" in `current-stage.md`: commit and what is new to try |
+
+If the page belongs to somebody else, write the change under "Asks" in their row. The thread "Design how the manor horror game plays" checks all of them at every merge.
 
 ## Before you start: claim it
 
@@ -33,7 +46,7 @@ The claim counts once it is pushed. Never force-push.
 ## While you work
 
 - Branch off `round-eleven-manor-horror`: `ag/round-eleven-<topic>` for Antigravity, `round-eleven-<topic>` for everyone else. Older branches keep their names, and some cloud threads' branches also start with `ag/`, so the name does not say who owns a branch. `under_implementation.md` does.
-- Push only to your own branch. The only things anybody pushes straight to `round-eleven-manor-horror` are status rows in these files. Caleb's thread "Design how the manor horror game plays" also commits game code there and merges everybody else's.
+- Push only to your own branch. The only things anybody pushes straight to `round-eleven-manor-horror` are updates to these files. Caleb's thread "Design how the manor horror game plays" also commits game code there and merges everybody else's.
 - One owner for a file at a time. If you need a change in somebody else's files, write it in their row under "Asks".
 - Do not commit `games/toomany/toomany.bundle.js` on your own branch. It is built from `src/` and two builds never merge. Whoever merges builds it (`npm i && npm run build` in `games/toomany/`).
 - A new idea goes into a doc first, and is built only after Caleb picks it.
