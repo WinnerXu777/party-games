@@ -1,0 +1,82 @@
+# Two Houses 阴阳宅 — Story & Puzzles Design
+
+Status: in progress
+
+---
+
+## 1. Going wide
+
+### A. What is really going on between the two nights? (17 ideas)
+
+1. **The Paper-Mansion Inversion (阳灯是阴宅):** The dark, cold present is the living world (*yang*), and the warm, lamp-lit murder night is the dead house (*yin*)—which is why burning paper in the Dark censer reaches the Lit Side, exactly like joss paper burned for the dead.
+2. **Old Master Shen's Unpaid Debt (沈老爷的欠命):** Even if the Stand-In left in peace in *One Too Many*, Old Master Shen cheated fate by hiding behind the shrine, veiling his own tablet in red, and leaving his coffin empty; the house stays split until a living soul pays his debt.
+3. **The Living Mourners and the Dead Guests (丧主与赴宴者):** A traditional funeral separates the mourning family in the dim hall from the dead invited to feast; entering at midnight casts the Dark Side as the mourners and the Lit Side as the seated dead without telling either side.
+4. **The Mirror Ledger (阴阳双册):** Crossing the gate enters half the friends into the Guest Book (*yang*, at the gate) and half into the Family Register (*yin*, in the Ancestral Hall); every puzzle the group thinks is "unlocking the exit" is secretly carving the Lit Side's names deeper onto the Shen tablets.
+5. **The Minute That Never Ended (子时未过):** The murder struck at the exact hinge of midnight, and because the inquest never closed, that single warm minute hangs trapped behind the manor's paper screens; anyone still inside when the lamp goes out stays in that minute forever.
+6. **Inside the Six Lies (六谎锁宅):** All six suspects lied about the murder night, claiming nothing happened in their room; the Lit Side is walking inside the suspects' spotless cover-up (hot tea, bright lamps, no crime), while the Dark Side walks in what really remains.
+7. **The Unclaimed Coffin (空棺待主):** The hollow coffin in the Ancestral Hall was built for Old Master Shen and still has no occupant; the house splits every visiting group so one half can perform the burial rites while the other half is guided toward filling the box.
+8. **The One Lamp Behind the Shrine (屏后长明灯):** Old Master Shen lit a single life-lamp behind the shrine screen on the murder night so his own midnight would never finish; as long as that one flame burns in the dark, the lit night stays open like a wound across the manor.
+9. **The Debt-Bearer on the Seam (笠客索命):** What stalks the friends is not the Stand-In and not one of the six suspects, but the faceless Midnight Caller in a wide bamboo hat that came for Old Master Shen, took the wrong guest in the dark, and still walks the seam looking for the unpaid seat.
+10. **The Two Ghost Doors (出将入相):** Entering the manor gate dropped half the friends through the living entrance (*Chujiàng*) and half through the dead exit (*Rùxiàng*); both sides walk the same rooms on opposite sides of the curtain.
+11. **The Borrowed Flame (借阳火):** The warm golden lamps of the Lit Side are not fed by oil—they are burning the Lit players' own living warmth, draining them gently into the house while they believe they are on the "safe" side.
+12. **The House Eats in Pairs (成双不成单):** The Ancestral Hall's side door can only open for the living if an equal weight stays behind on the Lit Side; escaping is easy if the Dark Side abandons their friends, and hard if they want to bring everyone back.
+13. **Ten Minutes Before, Ten Years After (十年前的十分钟):** The Lit Side stands ten minutes before the murder blow and the Dark Side stands ten years after; every mistake ticks the Lit Side closer to the stroke of midnight.
+14. **The Veiled Tablet Swap (错牌位):** Covering Old Master Shen's tablet with a red cloth and blacking out his name in the register broke the house's boundary; the manor automatically fills blank tablets with whoever walks into the Lit night.
+15. **The Fake Funeral (活人办活丧):** Old Master Shen staged his own false burial in the Ancestral Hall while hiding behind the shrine; the Lit Side is trapped inside the staged banquet while the Dark Side is in the rotting aftermath.
+16. **The Unfinished Act Two (替命戏下半场):** *One Too Many* was only the Stand-In's audition on stage; *Two Houses* is the house's own substitution machinery (*Yin-Yang Swap*), still armed and running automatically even after the Stand-In bows and leaves.
+17. **The Coroner Who Never Came (未结之案):** The Shen manor sealed itself waiting for an inquest that never arrived; neither night can close until someone finishes the missing rite—exposing the hidden master and balancing the coffin.
+
+---
+
+### B. Puzzles that only work across two nights (24 ideas)
+
+1. **Front Row vs. Back Row Tea Tables (寒席):** Dark sees carved wood icons on all nine courtyard tables and places tags only on the Back Row; Lit sees table candles and silk slips and places tags only on the Front Row; every clue links a Dark-only mark to a Lit-only light.
+2. **The Ghost-Door Duet (鬼门合奏):** Lit watches silhouettes and stirring curtains (*出将* / *入相*) on the bright stage and plays the String Wing; Dark holds the dusty playbill in the Drum Wing and answers on Drum or Clapper, with the curtain side reversing who goes first and swapping the strike.
+3. **Do Not Look Back Across the East Bridge (别回头):** Both sides cross the five bays of the East Bridge together, facing the Moon Gate. Dark sees collapsed stones (for Dark) and submerged cracks (for Lit); Lit sees white mourning ash (for Lit) and the Debt-Bearer blocking a stone (for Dark). Turn your phone back toward the stage and it stands right behind you.
+4. **Burn It to Send It (焚纸寄阴):** Dark holds six suspect-object paper slips and the Family Register's room pairs; Lit sees the shrine seals and three offering bowls. Burning three slips in the Dark censer sends them whole into the Lit censer to be placed in the right bowls—and reveals why burning paper reached them.
+5. **Knocking From Underneath (入棺听叩):** One Dark player lies inside the hollow coffin (`coffin_in`) and the lid shuts. Lit sees four symbols and their order on the exterior lid and shrine strip; Dark sees the knock counts scratched on the lid's underside (anchored to Head/Foot and Sash/Passage) and slides each interior bolt after Lit knocks—until knocks come from *underneath* the coffin floor.
+6. **The Seven Tablets & Back-Wall Passage (易名出宅):** Dark walks behind the shrine by the glow of the single burning passage lamp, reading carved signs on the backs of the seven blank tablets; Lit reads candle heights and incense smoke in front of the same seven tablets; together they move Old Master Shen's uncovered seal into its true seat and clear the Lit players' names off the shrine.
+7. **Snuffing the Passage Lamp (熄长明灯):** Hidden finale action: on the Dark Side, one lamp burns behind the shrine; on the Lit Side, that exact shelf lamp is the only unlit lamp in the house. Lit holds the cold lamp while Dark blows out the burning flame, collapsing both nights into one.
+8. **Bamboo Shadows on the Lattice (竹影门扇):** On the Dark Side, moonlight throws bamboo shadows across specific leaves of the 14-panel Ancestral Hall door; on the Lit Side, interior candles throw indoor silhouettes onto the same paper panels; matching the overlapping shadows unbars the front latch.
+9. **The Stool That Pulls Itself Out (虚席对坐):** When a Dark player sits at a specific courtyard table, a wooden stool slides out on the Lit Side; Lit must use those unseen movements to trace a path across the courtyard without stepping on reserved dead seats.
+10. **The Four-Corner Roll Call Across Nights (阴阳四角):** Dark places lanterns in two empty corners of the Ancestral Hall; on the Lit Side, cold shadows stretch from those exact corners to point at a third corner where Lit must ring a small brass bell.
+11. **The Silent Watch-Count (跨夜打更):** Lit watches incense sticks burn down to specific watch-marks (*一更*–*五更*) on the stage; Dark beats the matching watch count on the Drum and Clapper without letting the count reach midnight (*三更*).
+12. **Lantern Pools in a Blackout (借灯行路):** The warm lamps on the Lit Side suddenly gutter out for one sequence; only the Dark Side's moving hand lanterns bleed dim pools of light onto the Lit Side's floor, guiding Lit around hazards one step at a time.
+13. **The Six Lies Elimination (六谎缺一):** Dark reads three torn confessions in the Family Register; Lit inspects the six suspect objects laid out fresh in the hall; cross-referencing both nights never names a killer, but proves which *seventh* seat has no alibi at all.
+14. **Two Sides of the Passage Door (屏后对叩):** Dark stands in the narrow passage behind the shrine while Lit stands on the hall side of the locked passage door; alternating knocks on marked wooden ribs release paired latches on both nights.
+15. **Paper Servants Pointing (纸人指路):** A paper tag pinned to the paper boy on Dark gives half a directional riddle; a matching tag on the paper girl on Lit gives the other half, pointing toward the hidden shrine drawer.
+16. **The Red Cloth Four-Ward Lift (四印揭布):** Lit cannot touch the red cloth over `name_tablet_2` directly; Dark must shield three specific shrine candles while Lit places incense in the matching censer holes before the cloth drops.
+17. **The Reversed Ghost-Door Walk (反穿鬼门):** Dark walks in through *Chujiàng* while Lit walks out through *Rùxiàng* at the same moment; each sees the sleeve of the other's robe brush the curtain from the opposite night.
+18. **The Step-Three Gap (三阶缺位):** The Ancestral Hall's third tablet step has a physical gap and one tablet faces away (`tablet_2_10`); Lit sees the missing ancestor's title on a fresh silk banner while Dark reads the weathered carving behind the turned tablet to find the drawer code.
+19. **The Guest Book vs. Family Register (双册对名):** Dark reads the arrival order in the gate Guest Book while Lit reads the rank order on the Ancestral Hall's Family Register; comparing who is missing from each book reveals the sequence of tablets.
+20. **The Censer Ash Reflection (炉灰显字):** Looking down into the bronze censer on the Dark Side shows reflection ripples whenever a Lit player stands in front of a specific tablet; Lit walks along the shrine while Dark calls out which tablet ripples.
+21. **The Pond Reflection Crossing (黑水倒影):** From the West Bridge, Dark shines a lantern onto the black pond to reveal inverted marks painted under the East Bridge arch, while Lit crosses the East Bridge using those inverted directions.
+22. **The Unstruck Gong Echo (无声余震):** Striking the wooden clapper on Dark makes one of the three string instruments on Lit vibrate visibly with dust; Lit plucks that instrument to reveal which stage curtain holds the true cue.
+23. **The Weighted Silk Sash (梁上白绫):** Lit counts knot intervals hanging along the white silk sash over the right-hand beam; Dark matches those intervals to the carved beads on the shrine rim to slide open the hidden drawer.
+24. **The Split Side-Door Bar (阴阳同启):** To open the walled-lane side door for both nights at once, Dark holds the iron bar lifted while Lit slides the wooden latch—if Dark releases early or walks out before Lit's name is cleared, only Dark escapes.
+
+---
+
+### C. Pick, attack, and repair
+
+#### The Pick
+- **Story core:** Combine **#1 (Paper-Mansion Inversion)** + **#2 & #8 (Old Master Shen's Unpaid Debt & the One Lamp Behind the Shrine)** + **#4 (Mirror Ledger)** + **#9 (The Debt-Bearer on the Seam)**.
+  - *In one sentence:* Old Master Shen dodged his own midnight death by hiding behind the shrine, veiling his tablet in red, and leaving one life-lamp burning in the dark; when the friends cross the gate, the house splits them into the living present (Dark) and Shen's unfinished Yin death-banquet (Lit), slowly writing the Lit Side's names onto the shrine tablets until the Dark Side unwittingly confirms them as dead by burning paper offerings to them.
+- **Six-puzzle spine:** **#1 (Cold Seats)** → **#2 (Ghost-Door Duet)** → **#3 (Do Not Look Back on the East Bridge)** → **#4 (Burn It to Send It — triggers the Twist!)** → **#5 (Knocking From Underneath in the Coffin)** → **#6 (The Seven Tablets & Passage Behind the Shrine)**, capped by **#7 (Snuffing the Passage Lamp)** as the hidden Secret Ending.
+
+#### Attacking the Pick
+1. **Attack 1 — Does it contradict *One Too Many* or fail if the Stand-In went in peace?**
+   - *Vulnerability:* If players already freed the Stand-In by striking the closing gong in *One Too Many*, why is the house still haunted?
+   - *Repair:* The Stand-In was only the **victim** of Old Master Shen's trap, not its engine. Even after the Stand-In bows and leaves, Old Master Shen's own cheat is still running: his coffin is still empty, his tablet (`name_tablet_2`) is still veiled in red, his name is still blacked out in the register, and his single life-lamp (`passage_lamp`) still burns behind the shrine. The Debt-Bearer (`笠客`) is the unpaid midnight debt itself—never any of the six suspects, and never the Stand-In.
+2. **Attack 2 — Is "Lit = Dead" too close to the original draft's passive twist ("the lit side have been dead since that night")?**
+   - *Vulnerability:* Telling half the players "you've been dead for years" breaks the opening ("you walked in together tonight") and kills their agency.
+   - *Repair:* The Lit Side were **alive** when they walked through the gate tonight! Crossing the threshold placed them into **the Yin House's unpaid seats**—not permanently dead yet, because the coffin lid is unsealed and the passage lamp holds the seam open. The gut-punch of the Twist is twofold: (a) they realize the "safe warm past" is actually the Yin House, proven by the folklore rule they *just used* (burning paper only reaches the dead), and (b) every puzzle in Act II is now a desperate rescue to move Old Master Shen's name back onto the shrine and pull the Lit Side out before the side door shuts them inside forever.
+3. **Attack 3 — Do any puzzles require expensive new 3D renders or break `scenes.md`?**
+   - *Vulnerability:* Moving cups/stools on the courtyard tables, changing robes on the costume rack, or animating the white silk sash would require many new rendered panoramas.
+   - *Repair:* Dropped costume-rack robes, movable cups, and animated sashes completely. All six puzzles use ONLY existing open/shut states (`doors`, `drawer`, `coffin`, `cloth`, `passage`, `side`) plus cheap live overlays (flat tags, place cards, writing on the 7 blank tablets, candle/lantern light, silhouettes on paper screens, directional sound, player positions and gaze). Only **1 close-up face** (for looking back on the bridge) and **1 lid-underside scratch overlay** (on the already-built `coffin_in` view) are needed—well within the 4-picture limit.
+4. **Attack 4 — Do any puzzles fail with 2 players, 3 players, or a 0.5-second network delay?**
+   - *Vulnerability:* Real-time musical timing on the stage or twitch dodging on the East Bridge breaks with 0.5-second lag; a 3-player group (2 Dark, 1 Lit) risks leaving the second Dark player with nothing to do.
+   - *Repair:* Made both the Ghost-Door Duet and the East Bridge strictly **turn-based** (zero sub-second timing). In every puzzle, when a side has 2 players (e.g., 2 Dark in a 3-player game, or 2 Dark + 2 Lit in a 4-player game), the side's clues and physical stations split cleanly between the two players so nobody ever stands guard with nothing to do.
+5. **Attack 5 — Could someone misunderstand "Burn It to Send It" if they don't know Chinese funerary customs?**
+   - *Vulnerability:* Players unfamiliar with burning joss paper (*烧纸*) might not grasp why fire reaching the Lit Side proves the Lit Side is in the Yin House.
+   - *Repair:* State the rule cleanly in one short, chilling line carved on the censer right when the fourth slip arrives: *"Paper burned in the censer only reaches the dead."* (`焚纸入炉，唯亡者得收。`) Both English-only and Chinese-only players feel the chill immediately, with zero cultural homework required.
