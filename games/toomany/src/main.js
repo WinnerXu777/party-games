@@ -171,7 +171,7 @@ function help() {
   const el = $('help'), on = helpOpen && !!v && !over && !scene && !v.sniff; el.hidden = !on; $('how').setAttribute('aria-expanded', String(on)); if (!on) return; const e = v.errand, p = (...l) => l.map(x => `<p>${esc(x)}</p>`).join(''), out = me !== null && v.out[me]; let h = '';
   if (phase === 'gate') h = p(T('helpGate'), T('helpWalk')); else if (phase === 'home') h = p(T('helpHome')); else if (phase === 'count') h = p(T('helpCount'));
   else if (phase === 'search' && e) { const t = K.TASKS[e.task], step = t.steps[e.step]; h = `<h3>${esc(step === 'open' || !t.prop ? T('find', { thing: T('thing_' + e.task) }) : T('verb_' + step))}</h3>` + (out && !v.haunted ? p(T('helpOut')) : `<div class="sign"><img alt="" src="${signPicture(ICON(e.task, e.step), crew[me].color)}"><p>${esc(T(v.haunted ? 'helpSignEvil' : 'helpSign'))}</p></div>` + p(T('helpAsk')) + (v.haunted ? p(T('helpEvil'), v.n === 2 ? T('helpEvil2two') : T('helpEvil2')) : p(T('help_' + step), T(v.out.some((o, i) => o && !v.away[i]) ? 'helpLight' : 'helpGhost')))); } else h = p(T('helpWalk'));
-  h = `<h2>${T('helpNow')}</h2>${h}<button class="btn" id="rules">${T('helpRules')}</button>`; if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  h = `<h2>${T('helpNow')}</h2>${h}<button class="btn" id="rules">${T('helpRules')}</button><p class="speed">${T(H.room ? 'speed3d' : 'speedPics', { n: H.speed().perSecond, k: Math.round(H.speed().sharpness * 10) / 10 })}</p>`; if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 
 /* ---- the clock and the names */
