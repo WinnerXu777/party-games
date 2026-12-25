@@ -12,7 +12,7 @@ import bpy, numpy as np
 from mathutils import Euler, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(os.path.dirname(HERE))]
 from layout import ATLAS, CARVED  # noqa: E402
-SKIP = re.compile(r"^(tpl_|haze|side_lane_end)"); FAR = re.compile(r"^bamboo")               # templates only through their copies; the bamboo stands in the picture all the way round
+SKIP = re.compile(r"^(tpl_|haze)"); FAR = re.compile(r"^bamboo")               # templates only through their copies; the bamboo stands in the picture all the way round
 SOFT = re.compile(r"hall\.cushion")                                                           # plaited rush
 INSIDE = (-5.75, 0.0, 5.75, 9.9, 4.6)                                  # plaster within these walls has seen smoke, not rain
 
@@ -131,7 +131,8 @@ def main():
     total = 0; used = set()
     for k, (d, mats) in data.items():
         d, mats = indoors(soft(d) if SOFT.match(k) else d, mats); d = mend(k, dict(d), mats, inst[k]); used |= {mats[i] for i in np.unique(d["mat"])}; np.savez(os.path.join(o.out, k + ".npz"), M=np.array(inst[k], np.float32), mats=np.array(mats), **d); total += len(inst[k]) * len(d["tri"])
-    parts = part_list(things, box, obs, hidden); dump = lambda a, f: json.dump(a, open(os.path.join(o.out, f), "w"), ensure_ascii=False); dump(parts, "parts.json"); dump(dict(pieces=rules(box), turn="groups"), "rules.json"); mine = json.load(open(os.path.join(HERE, "materials.json"))) | json.load(open(os.path.join(o.tools, "materials.json")))
+    parts = part_list(things, box, obs, hidden); lo, hi = box["side_lane_end"]; parts.append(dict(id="side_lane_end", thing="", lo=lo.round(4).tolist(), hi=hi.round(4).tolist(), pivot=((lo + hi) / 2).round(4).tolist(), can=[], start={}))      # closes the lane until the Rockery Grotto is loaded behind it: room.part("side_lane_end").show(false)
+    dump = lambda a, f: json.dump(a, open(os.path.join(o.out, f), "w"), ensure_ascii=False); dump(parts, "parts.json"); dump(dict(pieces=rules(box), turn="groups"), "rules.json"); mine = json.load(open(os.path.join(HERE, "materials.json"))) | json.load(open(os.path.join(o.tools, "materials.json")))
     solid = [[*b[0][:2].round(3).tolist(), *b[1][:2].round(3).tolist()] for k, b in box.items() if k not in hidden and b[0][2] < 0.7 and b[1][2] > 0.35 and max(b[1][:2] - b[0][:2]) > 0.2 and k.startswith(("hall.", "coffin_trestle")) and not re.search(r"door|sash|heap|web|curtain|tile|brick|panel|cloth|Hat|niche", k, re.I)]; dump(solid, "solid.json")
     print(f"{len(data)} meshes, {total:,} triangles, {len(parts)} parts ({sum('hidden' in p for p in parts)} out of sight, {sum('on' in p for p in parts)} ride on another), nodes without a part: {[k for k in box if k.startswith('hall.') and k not in {p['id'] for p in parts}]}, materials without an entry: {sorted(used - set(mine))}")
 

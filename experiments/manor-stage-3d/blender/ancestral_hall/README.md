@@ -33,7 +33,8 @@ by -90 degrees: over the east bridge, through the moon gate (which fills the gar
 | Where | What |
 |---|---|
 | y -6.2 to -0.9 | Forecourt: moon gate, wet paving, bamboo that throws its shadow on the paper doors |
-| y -16 to -6.4 | Collection `Beyond the gate`: a stand-in for the bridge and garden. Hide it when the Opera Stage is loaded beside the hall |
+| y -10.3 to -6.4 | The path from the bridge's last slabs to the moon gate |
+| y -20 to -10.3 | Collection `Beyond the gate`: a stand-in for the bridge and garden. Hide it when the Opera Stage is loaded beside the hall |
 | y 1.8 | Door wall: 14 lattice leaves; the middle pair stands open |
 | y 1.8 to 7.8, x -5.5 to 5.5 | The hall. Four corners are free to stand in, with at least 1 m to walk along the walls between them (the back wall by way of the passage) |
 | y 6.4 to 7.75 | Shrine with five steps of tablets, closed at the back by a board screen |
@@ -50,7 +51,7 @@ Every thing a person would call by its own name is its own object, every moving 
 everything that opens (see `docs/manor-horror/objects.md` for the agreement with the game). Nodes are named `hall.<thing>.<part>`, for example `hall.coffin.lid`.
 
 `objects.py` holds one table of all things. The build uses it to name the nodes, measures hinges, sizes and free space on the finished model, and writes
-`objects.json` beside the blend; a copy of the latest one is in this folder. 222 things, 327 parts. To add a thing: build it, then add one line to the table.
+`objects.json` beside the blend; a copy of the latest one is in this folder. 222 things, 328 parts. To add a thing: build it, then add one line to the table.
 
 | Action | Things |
 |---|---|
@@ -79,7 +80,7 @@ The family name 沈 and all names on the tablets are made up; change `FAMILY` in
 
 ## Drawn live, for phones
 
-`live/` makes a light copy for the browser: walk round with a lantern, touch everything. The model here keeps all its detail. See `live/README.md`.
+`live/` makes a light copy for the browser: walk round with a lantern, touch everything. `live/game.py` makes the copy that stands next to the courtyard in the game. The model here keeps all its detail. See `live/README.md`.
 
 ## Wear and age
 

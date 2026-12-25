@@ -221,9 +221,10 @@ def walls():
         for y0, y1 in zip(np.linspace(-0.6, 10.0, 25)[:-1], np.linspace(-0.6, 10.0, 25)[1:]):
             z0 = 0.0
             if door and y1 > door[0] + 1e-6 and y0 < door[1] - 1e-6: y0, y1 = (y0, y1); z0 = door[2]
-            a, d = roof_z(y0) + 0.22, roof_z(y1) + 0.22; v = [(sx * x, y, z) for x in (5.60, 5.86) for y, z in ((y0, z0), (y1, z0), (y1, d), (y0, a))]; g = Geo(v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1)] if sx > 0 else [(3, 2, 1, 0), (4, 5, 6, 7), (1, 5, 4, 0)]); hole = next((q for q in CAVITIES.values() if q[0] == sx and abs(STRIP(q[1]) - y0) < 1e-6), None)
-            if hole: _, _, h0, h1, _ = hole; x_ = sx * 5.60; face = lambda z0_, z1_, z2_, z3_: Geo([(x_, y0, z0_), (x_, y1, z1_), (x_, y1, z2_), (x_, y0, z3_)], [(0, 1, 2, 3) if sx > 0 else (3, 2, 1, 0)]); g.q = g.q[1:]; b.add(face(z0, z0, h0, h0), "plaster"); b.add(face(h1, h1, d, a), "plaster")
+            a, d = roof_z(y0) + 0.22, roof_z(y1) + 0.22; v = [(sx * x, y, z) for x in (5.60, 5.86) for y, z in ((y0, z0), (y1, z0), (y1, d), (y0, a))]; g = Geo(v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1)] if sx < 0 else [(3, 2, 1, 0), (4, 5, 6, 7), (1, 5, 4, 0)]); hole = next((q for q in CAVITIES.values() if q[0] == sx and abs(STRIP(q[1]) - y0) < 1e-6), None)
+            if hole: _, _, h0, h1, _ = hole; x_ = sx * 5.60; face = lambda z0_, z1_, z2_, z3_: Geo([(x_, y0, z0_), (x_, y1, z1_), (x_, y1, z2_), (x_, y0, z3_)], [(0, 1, 2, 3) if sx < 0 else (3, 2, 1, 0)]); g.q = g.q[1:]; b.add(face(z0, z0, h0, h0), "plaster"); b.add(face(h1, h1, d, a), "plaster")
             b.add(g, "plaster")
+        a = roof_z(-0.6) + 0.22; b.add(Geo([(sx * 5.60, -0.6, 0), (sx * 5.86, -0.6, 0), (sx * 5.86, -0.6, a), (sx * 5.60, -0.6, a)], [(0, 1, 2, 3) if sx > 0 else (3, 2, 1, 0)]), "plaster", rnd=0.5)      # the wall's front end
         if door:                                                   # jambs cut to the exact opening
             for y0, y1 in ((np.linspace(-0.6, 10.0, 25)[19], door[0]), (door[1], np.linspace(-0.6, 10.0, 25)[23])):
                 if y1 > y0: b.add(rbox(0.26, y1 - y0, door[2], 0.004), "plaster", T(sx * 5.73, (y0 + y1) / 2, door[2] / 2))
@@ -285,7 +286,7 @@ def doors():
         for i in range(n):
             left = i % 2 == 0; ang = {("centre", 2): 1.30, ("centre", 3): -1.12, ("centre", 1): -0.05, ("right", 1): -0.16}.get((tag, i), 0.0); hx = x + i * w + (0.002 if left else w - 0.002); leaf(f"door_{tag}_{i + 1}", w - 0.004, H, "step" if n == 6 else "grid", c, (hx, y, sill + 0.004), ang, 1 if left else -1)
     b.build(c)
-    s = Builder("side_door_frame"); x = -5.70; y0, y1, h = 8.13, 9.17, 2.16; [s.add(rbox(0.32, 0.11, h + 0.2, 0.014, 2), "frame", T(x, q, h / 2 - 0.1)) for q in (y0, y1)]; s.add(rbox(0.32, 1.30, 0.14, 0.014, 2), "frame", T(x, 8.65, h + 0.02)); s.add(rbox(0.32, 1.0, 0.26, 0.014, 2), "bluestone", T(x, 8.65, -0.02)); s.build(c)
+    s = Builder("side_door_frame"); x = -5.70; y0, y1, h = 8.13, 9.17, 2.16; [s.add(rbox(0.36, 0.11, h + 0.2, 0.014, 2), "frame", T(x, q, h / 2 - 0.1)) for q in (y0, y1)]; s.add(rbox(0.36, 1.30, 0.14, 0.014, 2), "frame", T(x, 8.65, h + 0.02)); s.add(rbox(0.36, 1.0, 0.26, 0.014, 2), "bluestone", T(x, 8.65, -0.02)); s.build(c)
     d = Builder("side_door"); w = 0.92; H = 2.0                    # plank door on its own hinge, ajar
     for k in range(4): d.add(rbox(w / 4 - 0.003, 0.045, H, 0.005), "plank", T(w * (k + 0.5) / 4, 0, H / 2))
     for z in (0.32, 1.02, 1.72): d.add(rbox(w - 0.04, 0.035, 0.09, 0.008), "plank", T(w / 2, 0.038, z)); [d.add(kit.ball(0.013, 0.013, 0.008, 10, 5), "iron", T(w * (k + 0.5) / 4, -0.024, z), Rx(PI / 2)) for k in range(4)]
@@ -361,11 +362,11 @@ def forecourt():
         d = r.uniform(0.42, 0.60); x = -7.4 - r.uniform(0, 0.6)
         while x < 7.6: w = r.uniform(0.7, 1.3); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y + d / 2, g0 - 0.06 + r.normal(0, 0.003)) @ Rx(r.normal(0, 0.003)) @ Ry(r.normal(0, 0.003))); x += w
         y += d
-    b.add(rbox(30, 14, 0.1, 0.01), "soil", T(0, -6, g0 - 0.13)); b.build(c)
-    w = Builder("moon_gate_wall"); R = 1.22; zc = g0 + 1.18; h = 3.4; n = 60; a = np.linspace(0, 2 * PI, n + 1); X = 7.6
+    b.add(rbox(15.4, 7.6, 0.1, 0.01), "soil", T(0, -2.5, g0 - 0.13)); b.build(c)
+    w = Builder("moon_gate_wall"); R = 1.22; zc = g0 + 1.18; h = 3.4; X = 7.6; up, down = math.atan2(h - 1.18, 2.2), math.atan2(1.28, 2.2); a = np.unique(np.r_[np.linspace(0, 2 * PI, 61), up, PI - up, PI + down, 2 * PI - down]); n = len(a) - 1      # with the four corners of the panel round the opening
     def outer(t): u, v = math.cos(t), math.sin(t); k = min((2.2 / abs(u)) if abs(u) > 1e-6 else 9e9, ((h + g0 - zc) / v) if v > 1e-6 else 9e9, ((zc - g0 + 0.1) / -v) if v < -1e-6 else 9e9); return u * k, v * k
     ring = [(R * math.cos(t), max(R * math.sin(t), g0 - zc + 0.03)) for t in a]; out = [outer(t) for t in a]
-    for f in (-1, 1): v = [(p[0], f * 0.17, p[1]) for p in ring] + [(p[0], f * 0.17, p[1]) for p in out]; q = [(k, k + 1, k + 2 + n, k + 1 + n) for k in range(n)]; w.add(Geo(v, [t[::-1] for t in q] if f > 0 else q), "plaster", T(0, -6.2, zc))
+    for f in (-1, 1): v = [(p[0], f * 0.17, p[1]) for p in ring] + [(p[0], f * 0.17, p[1]) for p in out]; q = [(k, k + 1, k + 2 + n, k + 1 + n) for k in range(n)]; w.add(Geo(v, [t[::-1] for t in q] if f < 0 else q), "plaster", T(0, -6.2, zc))
     w.add(revolve([(R + 0.13, -0.21), (R + 0.02, -0.21), (R - 0.01, -0.18), (R - 0.01, 0.18), (R + 0.02, 0.21), (R + 0.13, 0.21)], 72).at(Rx(PI / 2)), "bluestone", T(0, -6.2, zc))
     for sx in (-1, 1): w.add(rbox(X - 2.2, 0.34, h, 0.01), "plaster", T(sx * (X + 2.2) / 2, -6.2, g0 + h / 2)); w.add(rbox(0.34, 9.0, h, 0.01), "plaster", T(sx * X, -1.9, g0 + h / 2))
     w.add(rbox(2 * X + 0.5, 0.62, 0.10, 0.02), "roof_tile", T(0, -6.2, g0 + h + 0.05)); w.add(rbox(2 * X + 0.5, 0.20, 0.30, 0.05, 2), "roof_tile", T(0, -6.2, g0 + h + 0.38)); tl = []
@@ -386,19 +387,23 @@ def side_lane():
         y += d
     b.add(rbox(1.9, 5.4, 0.1, 0.01), "soil", T(-6.7, 9.0, -0.27)); b.add(rbox(0.34, 9.6, 3.4, 0.01), "plaster", T(-7.6, 7.4, 1.25)); b.add(rbox(0.62, 9.6, 0.10, 0.02), "roof_tile", T(-7.6, 7.4, 3.0)); b.add(rbox(0.22, 9.6, 0.26, 0.05, 2), "roof_tile", T(-7.6, 7.4, 3.16))
     b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(-6.7, 6.5, 1.25)); [b.add(rbox(w, 0.30, h, 0.006), "plaster", T(x, 11.6, z)) for w, h, x, z in ((0.10, 3.4, -7.60, 1.25), (0.10, 3.4, -5.80, 1.25), (1.72, 0.93, -6.7, 2.485))]        # an opening 1.70 m wide and 2.02 m high for the Rockery Grotto's west gate
+    b.add(rbox(0.30, 1.76, 3.4, 0.01), "plaster", T(-5.75, 10.86, 1.25), rnd=0.5); b.add(rbox(0.56, 1.76, 0.10, 0.02), "roof_tile", T(-5.75, 10.86, 3.0), rnd=0.5); b.add(rbox(0.20, 1.76, 0.26, 0.05, 2), "roof_tile", T(-5.75, 10.86, 3.16), rnd=0.5)      # from the hall's corner to the end of the lane
     p = Builder("side_lane_end"); p.add(rbox(1.72, 0.24, 2.59, 0.006), "plaster", T(-6.7, 11.62, 0.735)); p.build(C("Beyond the gate"))       # stands in for that gate while the grotto is not loaded
     b.add(rbox(0.40, 1.10, 0.14, 0.014, 2), "bluestone", T(-6.06, 8.65, -0.09)); b.build(c)
 
+PATH_END = -10.3                                                    # x = 26.1 on the Opera Stage's axes, where the slabs of its bridge end
+
 def beyond_gate():
-    """What shows through the moon gate when the Opera Stage is not loaded: the end of its east bridge, then a dark garden wall. Hide this collection once the two scenes are joined."""
-    c = C("Beyond the gate"); b = Builder("bridge_end"); r = np.random.default_rng(31); y = -6.45
+    """What shows through the moon gate. `gate_path` belongs to the hall: it leads from the gate to the last slabs of the Opera Stage's east bridge. `bridge_end` stands in for the bridge and a dark garden wall while the Opera Stage is not loaded: hide the collection `Beyond the gate` once the two scenes are joined."""
+    c = C("Beyond the gate"); far = Builder("bridge_end"); near = Builder("gate_path"); at = lambda y: near if y > PATH_END else far; r = np.random.default_rng(31); y = -6.45
     while y > -13.0:
         d = r.uniform(0.42, 0.60); x = -1.35
-        while x < 1.35: w = min(r.uniform(0.7, 1.1), 1.40 - x); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y - d / 2, -0.51 + r.normal(0, 0.003))); x += w
+        while x < 1.35: w = min(r.uniform(0.7, 1.1), 1.40 - x); at(y - d / 2).add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y - d / 2, -0.51 + r.normal(0, 0.003))); x += w
         y -= d
     for sx in (-1, 1):
-        for k in range(6): b.add(rbox(0.16, 0.16, 0.86, 0.02, 2), "bluestone", T(sx * 1.48, -7.0 - 1.15 * k, -0.02)); b.add(rbox(0.21, 0.21, 0.10, 0.03, 2), "bluestone", T(sx * 1.48, -7.0 - 1.15 * k, 0.45))
-        for k in range(5): b.add(rbox(0.07, 1.0, 0.36, 0.01), "bluestone", T(sx * 1.48, -7.575 - 1.15 * k, -0.18)); b.add(rbox(0.10, 1.0, 0.09, 0.02), "bluestone", T(sx * 1.48, -7.575 - 1.15 * k, 0.18))
+        for k in range(6): b = at(-7.0 - 1.15 * k); b.add(rbox(0.16, 0.16, 0.86, 0.02, 2), "bluestone", T(sx * 1.48, -7.0 - 1.15 * k, -0.02)); b.add(rbox(0.21, 0.21, 0.10, 0.03, 2), "bluestone", T(sx * 1.48, -7.0 - 1.15 * k, 0.45))
+        for k in range(5): b = at(-8.15 - 1.15 * k); b.add(rbox(0.07, 1.0, 0.36, 0.01), "bluestone", T(sx * 1.48, -7.575 - 1.15 * k, -0.18)); b.add(rbox(0.10, 1.0, 0.09, 0.02), "bluestone", T(sx * 1.48, -7.575 - 1.15 * k, 0.18))
+    near.add(rbox(3.3, 4.1, 0.1, 0.01), "soil", T(0, -8.35, -0.62), rnd=0.5); far.add(rbox(30, 6.5, 0.1, 0.01), "soil", T(0, -9.6, -0.64), rnd=0.5); near.build(C("Forecourt")); b = far
     b.add(rbox(30, 7.0, 0.1, 0.01), "soil", T(0, -16.3, -0.58)); b.add(rbox(26, 0.34, 3.2, 0.01), "plaster", T(0, -16.0, 1.1)); b.add(rbox(26.4, 0.62, 0.10, 0.02), "roof_tile", T(0, -16.0, 2.75)); b.add(rbox(26.4, 0.22, 0.26, 0.05, 2), "roof_tile", T(0, -16.0, 2.9)); b.build(c)
 
 def bamboo():

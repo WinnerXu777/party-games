@@ -1,7 +1,7 @@
 # The Ancestral Hall drawn live
 
 Turns the Blender scene into the small files that the shared `experiments/manor-stage-3d/live/live.js` draws (branch `ag/round-eleven-manor-look`, c6e665f or later; the standard for all
-rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 327 parts, 3,478,943 triangles down to 480,000 (565,000 once large faces are divided for the baked light), 19.5 MB with textures.
+rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 328 parts, 3,479,803 triangles down to 481,000 (561,000 once large faces are divided for the baked light), 19.4 MB with textures.
 
 ```
 # T: experiments/manor-stage-3d/live of the branch ag/round-eleven-manor-look, c6e665f or later
@@ -20,6 +20,23 @@ python site.py     --data data --tex tex --raw raw --objects LIVE/objects.json -
 
 NODE is a folder with the npm packages `three`, `meshoptimizer` and `esbuild`. The `basisu` of npm (1.15) works when `-tex_array` is taken out of its arguments. `lamps.json` is the
 lamp-lit evening (`--set lamps`). The finished files are in the project files under `ancestral-hall/live/`.
+
+## For the game: next to the courtyard
+
+`python game.py ...` (its first lines show the call, 3 minutes) makes the same room once more in the axes that all rooms of the manor share: x east, y north, zero in the middle of the courtyard. The hall stands at (36.4, 1.8, 0.45), turned
+by -90 degrees. There is nothing left to turn in the page, and the moon is the courtyard's own. The set is 12 MB and holds `room.bin`, both lights, both skies, `walk.json`, `objects.json`, `doors.json` and `add/`, the texture layers that the courtyard does
+not have. The finished files are in the project files under `ancestral-hall/game/v1/`.
+
+| Way | Where | |
+| --- | --- | --- |
+| Moon gate, to the courtyard | x 30.2, y 0.58 to 3.02, ground 0 | A round opening without leaves. The hall brings its wall (y -5.97 to 9.57) and the path from x 26.0, where the slabs of the east bridge end. The courtyard's garden wall has to leave that stretch out |
+| Front doors | x 38.2, y -0.11 to 3.71, floor 0.45 | Six leaves; the middle two start open, y 1.17 to 2.43 |
+| Side door, to the lane | y 7.42, x 44.59 to 45.51 | One leaf, ajar |
+| End of the lane, to the Rockery Grotto | x 48.0, y 7.64 to 9.36, ground 0.31 | Closed by the part `side_lane_end` until the grotto is loaded: `room.part('side_lane_end').show(false)` |
+
+- Texture layers 0 to 16 of colour and relief are the courtyard's scans in the same order. A higher number in `room.bin` is that number minus 17 in `add/`. `art` is the hall's alone.
+- The sky is a picture taken from one point: set `uSkyAt` to `sky_from` of `doors.json`, or the bamboo stands in the wrong place.
+- The stand-in for the bridge (`bridge_end`) is left out here; the walk page above still has it.
 
 ## What is what
 
