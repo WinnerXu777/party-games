@@ -1,23 +1,23 @@
 # Long tasks in the family house 内宅长差事
 
-Proposal by Antigravity, 25 December 2026. Six multi-room long tasks for One Long Night, built for the **Hold the Bar** (`替人开门`) ending in `the-gate.md` and `picks-from-winners-side.md`. Checked against `living-quarters.md`, `one-long-night.md`, `the-gate.md`, `review-of-antigravity-tasks.md`, `tasks.md`, and `picks-from-winners-side.md` on `origin/round-eleven-manor-horror` / `claude/project-thread-8shasj`.
+Proposal by Antigravity, 25 December 2026. Six multi-room long tasks built for **Hold the Bar** (`替人开门`) from `the-gate.md` and `picks-from-winners-side.md`. Checked against `living-quarters.md`, `one-long-night.md`, `review-of-antigravity-tasks.md`, and `tasks.md`.
 
 ## Three best points
 
-1. **Every task is built for Hold the Bar:** Finishing is required to go home (for humans and converted players alike), and each task creates tight co-presence moments — carrying through the dark alley, watching the peephole, holding still at a mirror — where two friends naturally watch whether each other's lantern flame shivers when the ghost passes.
-2. **Plausible deniability on every sabotage:** Every spoiler (bolting a bedroom door for 10 s, moving a carried piece, rattling a bell cord, breaking a vessel) has an identical honest clumsy-friend twin, keeping the final bar choice uncertain.
-3. **All five rooms linked under 12 seconds per leg:** Every task spans 2–3 rooms of the family house using only "Must have" and shared furniture from `living-quarters.md`, with no walk between consecutive steps exceeding 12 s (at 2.1 m/s; well below the 25 s limit) and zero repeats of the twelve picked tasks.
+1. **Built for Hold the Bar:** Finishing is required to go home, and each task creates close moments (alley carries, peephole watch, mirror stare) where friends check whether each other's lantern flame shivers when the ghost passes.
+2. **Plausible deniability everywhere:** Every spoiler (bolting a bedroom door for 10 s, moving a carried piece, tugging a bell cord, breaking a vessel) matches an honest clumsy friend.
+3. **All five rooms under 12 s per leg:** Each task uses 2–3 rooms and only `living-quarters.md` "Must have" or shared items, max walk ~12 s (limit 25 s), zero repeats of the 12 picked tasks.
 
 ## Room coverage and walk times
 
-| Task | Rooms used | Longest walk between steps (at 2.1 m/s) |
+| Task | Rooms | Longest walk (2.1 m/s) |
 | --- | --- | --- |
-| 1. The Empty Place 留着的位子 | Servants, Living | ~14 m via alley (~7 s) |
-| 2. The Master's Cap 老爷的瓜皮帽 | Lady, Master, Living | ~13 m via veranda (~6 s) |
-| 3. The Missing Puppet 少了一个皮影 | Child, Servants | ~24 m via alley (~12 s) |
-| 4. The Quiet Bells 止铃 | Servants, Lady | ~6 m via alley (~3 s) |
-| 5. The Stopped Clock 停钟 | Living, Master, Lady | ~7 m via side doors (~3.5 s) |
-| 6. The Covered Glass 揭镜 | Lady, Master, Child | ~19 m via veranda (~9 s) |
+| 1. The Empty Place 留着的位子 | Servants, Living | ~14 m (~7 s) |
+| 2. The Master's Cap 老爷的瓜皮帽 | Lady, Master, Living | ~13 m (~6 s) |
+| 3. The Missing Puppet 少了一个皮影 | Child, Servants | ~24 m (~12 s) |
+| 4. The Quiet Bells 止铃 | Servants, Lady | ~6 m (~3 s) |
+| 5. The Stopped Clock 停钟 | Living, Master, Lady | ~7 m (~3.5 s) |
+| 6. The Covered Glass 揭镜 | Lady, Master, Child | ~19 m (~9 s) |
 
 ---
 
