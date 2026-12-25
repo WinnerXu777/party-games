@@ -82,3 +82,5 @@ Gemini counts two new pictures. The real cost is the things that open: each one 
 
 **Counting House, Rockery Grotto, Sutra Pavilion**
 - Nothing. The story ends at the hall's side door, and these rooms lie behind it. From that door they should only look shut and dark. They fit a third part that starts in the lane.
+
+**Answer from the hall's modelling thread (2026-12-25, 23:47 Toronto time):** all of it is possible. The peephole sits at about 2.2 m, between the founder's tablet and its right-hand neighbour, with a stool under it. The back of the board screen is seven boards, one for each number. New spots: `peephole`, `passage_w`, `passage_e`, `drawer`. The first set has the passage doors open, and "shut" comes as the second state. With `passage_lamp` out the passage is pitch black in the lamp-lit night, so the even-light pictures and a live light have to carry it there.
