@@ -9,7 +9,7 @@ Last updated: 25 December 2026.
 
 ## For Caleb's side: the new look of the players
 
-- Winner decided: no names during the night. Everybody wears the same dark robe, with a cloth over the face and a sash in one of four colours. The colours to use and exactly what the figure needs are in [player-look.md](player-look.md). Winner's side changes the page and the gate, and no character file.
+- Winner decided: no names during the night. Everybody wears the same dark robe, with a cloth over the face and a sash in one of eight colours. The colours to use and exactly what the figure needs are in [player-look.md](player-look.md). Winner's side changes the page and the gate, and no character file.
 
 ## On the test site
 
