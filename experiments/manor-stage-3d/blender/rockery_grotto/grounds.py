@@ -12,15 +12,16 @@ from ancestral_hall.furnishings import put
 from ancestral_hall.hall import poses
 from opera_stage import architecture as OA, garden, kit
 from opera_stage.kit import Builder, Geo, T, S, Rx, Ry, Rz, ball, extrude, join, place, rbox, revolve, scatter, sheet, tube
-from . import rock
+from . import rock, stones
+from .wear import weather
 from .surfaces import NAME
 
 PI = math.pi
 C = kit.collection
 WATER = rock.WATER
-SLAB = np.array([-3.20, 5.93]); SLAB_N = kit.unit([0.62, 0.78])      # the hidden slab: middle of its foot, and the way it faces
+SLAB, SLAB_N = np.array(rock.SLAB), np.array(rock.SLAB_N)
 GATE_X, GATE_Z = -9.30, 0.42
-TREE = None                                                        # the rock as a search tree, for setting things on its surface
+TREE = SKIN = PL = CRUMBS = None                                                        # the rock as a search tree, for setting things on its surface
 
 
 def ray(origin, direction, far=20.0):
@@ -61,7 +62,7 @@ def doors():
     wall(w, (-9.45, 0), (22.0, 0), 3.30, tl, gap=(9.45 - 0.60, 9.45 + 0.60, 2.22)); wall(w, (GATE_X, -0.1), (GATE_X, 18.4), 3.30, tl, gap=(9.10 - 0.68, 9.10 + 0.68, GATE_Z + 2.30)); wall(w, (22.0, 0), (22.0, 24.0), 3.6, tl, -1.0); wall(w, (22.0, 24.0), (4.0, 24.0), 3.6, tl, -1.0)
     scatter("wall_coping", OA.TPL["cover"], tl, c); w.build(c); f = Builder("door_frames")
     for sx in (-1, 1): f.add(rbox(0.13, 0.40, 2.30, 0.014, 2, "z"), "granite", T(sx * 0.565, 0, 1.10)); f.add(rbox(0.13, 0.40, 2.36, 0.014, 2, "z"), "granite", T(GATE_X, 9.0 + sx * 0.645, GATE_Z + 1.13) @ Rz(PI / 2))
-    f.add(rbox(1.50, 0.42, 0.18, 0.016, 2), "granite", T(0, 0, 2.20)); f.add(rbox(1.24, 0.44, 0.14, 0.016, 2), "bluestone", T(0, 0, -0.045)); f.add(rbox(1.66, 0.42, 0.18, 0.016, 2), "granite", T(GATE_X, 9.0, GATE_Z + 2.32) @ Rz(PI / 2)); f.add(rbox(1.40, 0.44, 0.16, 0.016, 2), "bluestone", T(GATE_X, 9.0, GATE_Z - 0.055) @ Rz(PI / 2)); f.build(D)
+    f.add(rbox(1.50, 0.42, 0.18, 0.016, 2), "granite", T(0, 0, 2.20)); f.add(rbox(1.24, 0.44, 0.14, 0.016, 2), "bluestone", T(0, 0, -0.045)); f.add(rbox(1.66, 0.42, 0.18, 0.016, 2), "granite", T(GATE_X, 9.0, GATE_Z + 2.32) @ Rz(PI / 2)); f.add(rbox(1.40, 0.44, 0.16, 0.016, 2), "bluestone", T(GATE_X, 9.0, GATE_Z - 0.055) @ Rz(PI / 2)); weather(f.build(D), 0.06, 0.003, 0.012)
     o = plank_leaf("west_door", 0.99, 2.06, D, (-0.495, 0.13, 0.035)); poses(o, open=(o.location, (0, 0, 1.78)), shut=(o.location, (0, 0, 0))); o.rotation_euler = (0, 0, 1.78)
     for tag, sy in (("l", -1), ("r", 1)): o = plank_leaf(f"north_gate_{tag}", 0.572, 2.16, D, (GATE_X + 0.13, 9.0 + sy * 0.575, GATE_Z + 0.035), -sy); poses(o, open=(o.location, (0, 0, PI / 2 + sy * 1.75)), shut=(o.location, (0, 0, PI / 2))); o.rotation_euler = (0, 0, PI / 2)
 
@@ -69,9 +70,9 @@ def hidden_slab():
     """The way to the Apothecary: a dressed slab with a gourd on it (the doctor's sign), which slides sideways into the rock."""
     c = C("Hidden way"); a = math.atan2(SLAB_N[1], SLAB_N[0]) + PI / 2; M = T(*SLAB, 0) @ Rz(a); b = Builder("tunnel_frame"); r = np.random.default_rng(3)
     for sx in (-1, 1): b.add(rbox(0.30, 0.44, 2.10, 0.035, 2, "z"), "slab", M, T(sx * 0.635, 0.08, 1.02))
-    b.add(rbox(1.70, 0.46, 0.36, 0.04, 2), "slab", M, T(0, 0.08, 2.14)); b.add(rbox(1.10, 0.36, 0.12, 0.02, 2), "bluestone", M, T(0, 0.06, -0.055)); b.build(c)
+    b.add(rbox(1.70, 0.46, 0.36, 0.04, 2), "slab", M, T(0, 0.08, 2.14)); b.add(rbox(1.10, 0.36, 0.12, 0.02, 2), "bluestone", M, T(0, 0.06, -0.055)); weather(b.build(c), 0.045, 0.008, 0.022)
     g = artwork.Relief(0.50, 0.86, 0.003); g.dome(0, -0.17, 0.165, 0.165, 0, 0, 0.022); g.dome(0, 0.075, 0.105, 0.105, 0, 0, 0.020); g.stem([(0, 0.17), (0.01, 0.23), (0.05, 0.28), (0.11, 0.27)], 0.012, 0.007); g.leaf(0.04, 0.27, 0.13, 2.6); g.leaf(0.03, 0.26, 0.12, 0.2); g.curl(-0.11, 0.21, 0.045, 0.3, 1.4, 0.006); g.ring(0, -0.02, 0.36, 0.006); hall.REL["gourd"] = g
-    s = Builder("tunnel_slab"); s.add(rbox(1.02, 0.11, 1.95, 0.016, 2, "z"), "slab", T(0, 0, 0.98), rnd=0.35); s.add(hall.relief("gourd", 2), "slab", T(0, -0.054, 1.22), rnd=0.35); o = s.build(c); shut = SLAB + 0.02 * SLAB_N; side = np.array([math.cos(a), math.sin(a)]); op = shut - side * 0.86; rot = (0, 0, a); poses(o, shut=((*shut, 0.0), rot), open=((*op, 0.0), rot)); o.location = (*shut, 0.0); o.rotation_euler = rot
+    s = Builder("tunnel_slab"); s.add(rbox(1.02, 0.11, 1.95, 0.016, 2, "z"), "slab", T(0, 0, 0.98), rnd=0.35); s.add(hall.relief("gourd", 2), "slab", T(0, -0.054, 1.22), rnd=0.35); o = weather(s.build(c), 0.03, 0.004, 0.014, lambda x, y, z: np.hypot(x, z - 1.2) < 0.42); shut = SLAB + 0.02 * SLAB_N; side = np.array([math.cos(a), math.sin(a)]); op = shut - side * 0.86; rot = (0, 0, a); poses(o, shut=((*shut, 0.0), rot), open=((*op, 0.0), rot)); o.location = (*shut, 0.0); o.rotation_euler = rot
     t = Builder("tunnel_steps"); P = rock.CURVES["tunnel"]; n = 7; q = np.linspace(0.36, 0.80, n + 1)
     for k in range(n): i = int(q[k] * (len(P) - 1)); u = P[min(i + 3, len(P) - 1), :2] - P[i, :2]; t.add(rbox(1.5, 0.44, 0.30, 0.02, 2), "bluestone", T(P[i, 0], P[i, 1], -0.165 * (k + 1) - 0.15) @ Rz(math.atan2(u[1], u[0]) + PI / 2) @ Rx(r.normal(0, 0.01)))
     t.build(c)
@@ -80,17 +81,18 @@ def name_stone():
     """留音, cut into a smoothed stone over the mouth of the cave and filled with red."""
     g = artwork.Relief(1.16, 0.56, 0.003); g.text(NAME[::-1], 0.42, cx=-0.25, h=0.010, dx=0.50); hall.REL["name"] = g; r = np.random.default_rng(9); b = Builder("name_stone")
     hits = [ray((0.30 + u, 1.0, 2.96 + v), (0, 1, 0)) for u in np.linspace(-0.7, 0.7, 9) for v in np.linspace(-0.35, 0.35, 5)]; y = np.percentile([h[0][1] for h in hits if h], 6)                                        # it stands clear of the rock round it
-    a = np.linspace(0, 2 * PI, 40)[:-1]; o = [(0.70 * math.copysign(abs(math.cos(t)) ** 0.45, math.cos(t)) * (1 + r.normal(0, 0.012)), 0.355 * math.copysign(abs(math.sin(t)) ** 0.45, math.sin(t)) * (1 + r.normal(0, 0.02))) for t in a]; b.add(extrude(o, 0.60, 0.03), "stele_stone", T(0, 0.30, 0)); b.add(hall.relief("name", 1), "cinnabar", T(0, -0.0005, 0)); put(b, "Garden walls", (0.30, y - 0.05, 2.96), (0.07, 0, 0.0), 40)
+    a = np.linspace(0, 2 * PI, 40)[:-1]; o = [(0.70 * math.copysign(abs(math.cos(t)) ** 0.45, math.cos(t)) * (1 + r.normal(0, 0.012)), 0.355 * math.copysign(abs(math.sin(t)) ** 0.45, math.sin(t)) * (1 + r.normal(0, 0.02))) for t in a]; b.add(extrude(o, 0.60, 0.03), "stele_stone", T(0, 0.30, 0)); b.add(hall.relief("name", 1), "cinnabar", T(0, -0.0005, 0)); o = put(b, "Garden walls", (0.30, y - 0.05, 2.96), (0.07, 0, 0.0), 40); weather(o, 0.04, 0.012, 0.030, lambda x, y, z: (y < 0.004) & (np.abs(x) < 0.52) & (np.abs(z) < 0.24))
 
 
 # ------------------------------------------------------------------ floors
 def floors():
     c = C("Floors"); b = Builder("flagstones"); r = np.random.default_rng(6)
     for q in rock.flagstones(): m = q.mean(0); g = extrude(q - m, 0.10, 0.009).at(Rx(-PI / 2)); b.add(g, "paver", T(m[0], m[1], -0.050 + r.normal(0, 0.0035)) @ Rx(r.normal(0, 0.006)) @ Ry(r.normal(0, 0.006)))
-    b.build(c, 40); p = Builder("steps_to_the_gate")
+    weather(b.build(c, 40), 0.075, 0.0028, 0.011); p = Builder("steps_to_the_gate")
     for k in range(2): [p.add(rbox(0.31, 1.15, 0.18, 0.016, 2, "y"), "bluestone", T(-7.90 - 0.28 * k, 9.0 + sy * 0.58, 0.14 * (k + 1) - 0.09 + r.normal(0, 0.002))) for sy in (-1, 1)]
     for i in range(2): [p.add(rbox(0.50, 0.80, 0.18, 0.016, 2), "bluestone", T(-8.54 - 0.505 * i, 9.0 + sy * 0.81, GATE_Z - 0.09 + r.normal(0, 0.002))) for sy in (-1, 0, 1)]
-    p.build(c); s = Builder("floor_bed"); s.add(rbox(2.4, 1.0, 0.1, 0.01), "soil", T(0, 0.55, -0.10)); s.build(c)
+    weather(p.build(c), 0.05, 0.004, 0.018); n = 0.07; X, Y = np.meshgrid(np.arange(-7.9, 3.2, n), np.arange(0.12, 16.6, n), indexing="ij"); ok = rock.inside(X, Y, 0.55) | ((np.abs(X) < 1.2) & (Y < 0.9)); Z = -0.013 + 0.007 * rock.sample(rock.FINE, np.column_stack([X.ravel(), Y.ravel(), 0 * X.ravel()]), 1.1).reshape(X.shape)
+    i = np.arange(X.size).reshape(X.shape); q = ok[:-1, :-1] & ok[1:, :-1] & ok[1:, 1:] & ok[:-1, 1:]; s = Builder("floor_bed"); s.add(Geo(np.stack([X, Y, Z], -1).reshape(-1, 3), np.stack([i[:-1, :-1][q], i[1:, :-1][q], i[1:, 1:][q], i[:-1, 1:][q]], 1)), "bed", rnd=0.0); s.build(c, 80)
 
 def shore(B):
     """Rounded stones along the water's edge, with a flat landing stone where the boat lies."""
@@ -100,7 +102,7 @@ def shore(B):
         y += r.uniform(0.25, 0.36)
     for _ in range(26): y = r.uniform(8.2, 12.4); s = r.uniform(0.10, 0.30); L[int(r.integers(4))].append(T(float(rock.shoreline(y)) + r.uniform(0.18, 0.42), y, WATER + r.uniform(-0.10, 0.02)) @ Rz(r.uniform(0, 6)) @ S(s, s, s * 0.7))
     for k in range(4): scatter(f"shore_stones_{k}", B[k], L[k], c)
-    b = Builder("landing_stone"); b.add(rbox(0.52, 0.80, 0.16, 0.025, 2, "y"), "bluestone", T(2.93, 11.40, -0.065)); b.add(revolve([(0, -0.1), (0.075, -0.1), (0.070, 0.16), (0.090, 0.20), (0.085, 0.27), (0.05, 0.31), (0, 0.32)], 20), "granite", T(2.83, 11.93, 0)); b.build(c)
+    b = Builder("landing_stone"); b.add(rbox(0.52, 0.80, 0.16, 0.025, 2, "y"), "bluestone", T(2.93, 11.40, -0.065)); b.add(revolve([(0, -0.1), (0.075, -0.1), (0.070, 0.16), (0.090, 0.20), (0.085, 0.27), (0.05, 0.31), (0, 0.32)], 20), "granite", T(2.83, 11.93, 0)); weather(b.build(c), 0.04, 0.005, 0.02)
 
 
 # ------------------------------------------------------------------ pond and far bank
@@ -139,15 +141,20 @@ def ivy_templates(tc):
 
 def greenery(K, I, species):
     """Ivy and ferns where the sky reaches the rock, roots through the hole in the roof, and bamboo in the forecourt."""
-    c = C("Greenery"); r = np.random.default_rng(23); me = bpy.data.objects["rockery"].data; n = len(me.polygons); P = np.empty(n * 3, np.float32); N = P.copy(); me.polygons.foreach_get("center", P); me.polygons.foreach_get("normal", N); P, N = P.reshape(-1, 3), N.reshape(-1, 3); q = r.permutation(n); P, N = P[q], N[q]
+    c = C("Greenery"); r = np.random.default_rng(23); P, N, A = SKIN; q = r.choice(len(P), 200000, p=A / A.sum()); P, N = P[q], N[q]
     court = (np.hypot((P[:, 0] - 0.2) / 2.9, (P[:, 1] - 1.7) / 2.5) < 1) & (P[:, 1] > 0.3); cl = (P[:, 0] < -4.5) & (np.abs(P[:, 1] - 9.0) < 1.6); sk = np.hypot(P[:, 0] - 0.75, P[:, 1] - 10.1) < 1.15; gate = (P[:, 0] > 5.6) & (np.abs(P[:, 1] - 10.5) < 2.4); M = {k: [] for k in ("ivy_0", "ivy_1", "ivy_2", "fern")}
     def hang(mask, count, lens):
         for i in np.flatnonzero(mask)[:count]: k = int(r.choice(3, p=lens)); M[f"ivy_{k}"].append(T(*(P[i] + N[i] * 0.03)) @ Rz(r.uniform(0, 6)) @ Rx(r.normal(0, 0.06)) @ S(r.uniform(0.8, 1.25)))
     hang(court & (P[:, 2] > 2.0) & (N[:, 2] < 0.7), 150, (0.45, 0.4, 0.15)); hang(cl & (P[:, 2] > 2.6), 130, (0.4, 0.4, 0.2)); hang(sk & (P[:, 2] > 3.75) & (P[:, 2] < 5.0), 42, (0.3, 0.45, 0.25)); hang(gate & (P[:, 2] > 1.7) & (P[:, 2] < 3.2), 90, (0.45, 0.4, 0.15))
     ledge = (N[:, 2] > 0.45) & (P[:, 2] > 0.12) & (P[:, 2] < 3.4)
     for mask, m in ((court & ledge, 46), (cl & ledge, 40), ((P[:, 0] > 2.6) & (P[:, 2] < 0.9) & ledge, 10)): M["fern"] += [T(*P[i]) @ Rz(r.uniform(0, 6)) @ S(r.uniform(0.6, 1.2)) for i in np.flatnonzero(mask)[:m]]
+    ferns = M.pop("fern")
     for k, m in M.items(): scatter(k + "_all", I[k], m, c)
-    x, y = r.uniform(-9, 3.2, 40000), r.uniform(0.25, 3.6, 40000); y[20000:] = r.uniform(7.9, 10.2, 20000); x[20000:] = r.uniform(-7.7, -4.6, 20000); ok = rock.inside(x, y, -0.02) & ~rock.inside(x, y, -0.20) & (np.abs(x) > 0.75) ; i = np.flatnonzero(ok)[:240]; scatter("edge_grass", K["grass_clump"], [T(x[k], y[k], -0.03) @ Rz(r.uniform(0, 6)) @ S(r.uniform(0.35, 0.85)) for k in i], c)
+    for j, o in enumerate(PL["fern_02"]): scatter(f"ferns_{j + 1}", o, [m @ S(0.62) for m in ferns[j::4]], c)
+    x, y = r.uniform(-9, 3.2, 40000), r.uniform(0.25, 3.6, 40000); y[20000:] = r.uniform(7.9, 10.2, 20000); x[20000:] = r.uniform(-7.7, -4.6, 20000); ok = rock.inside(x, y, -0.02) & ~rock.inside(x, y, -0.20) & (np.abs(x) > 0.75) ; i = np.flatnonzero(ok)[:300]; Q = [T(x[k], y[k], -0.012) @ Rz(r.uniform(0, 6)) @ S(r.uniform(0.6, 1.3)) for k in i]; [scatter(f"edge_grass_{j + 1}", o, Q[j:200:4], c) for j, o in enumerate(PL["grass_medium_02"])]; [scatter(f"edge_weeds_{j + 1}", o, Q[200 + j::4], c) for j, o in enumerate(PL["weed_plant_02"])]
+    x, y = r.uniform(-7.4, 3.0, 60000), r.uniform(0.3, 16.0, 60000); ok = rock.inside(x, y, 0.10) & ~rock.inside(x, y, -0.24); i = np.flatnonzero(ok)[:420]; L = [[] for _ in range(5)]                    # broken stone that fell from the walls and gathers at their foot
+    for k in i: w = 0.035 + 0.15 * r.random() ** 3; L[int(r.integers(5))].append(T(x[k], y[k], 0.16 * w) @ Rz(r.uniform(0, 6.3)) @ Rx(r.normal(0, 0.4)) @ S(w / 1.3))
+    for j in range(5): scatter(f"fallen_stones_{j + 1}", CRUMBS[j], L[j], c)
     b = Builder("hanging_roots")
     for k in range(13):
         a = k * 2 * PI / 13 + r.normal(0, 0.2); o = np.array([0.80 + 0.55 * math.cos(a), 10.15 + 0.55 * math.sin(a), 4.35]); pts, rad, _ = garden.limb(o, [r.normal(0, 0.2), r.normal(0, 0.2), -1], r.uniform(0.7, 1.7), r.uniform(0.008, 0.020), 0.0025, 12, 0.22, -0.02, r); b.add(tube(pts, rad, 7), "root")
@@ -175,9 +182,13 @@ def beyond(species):
     for sp, x, y, s in (("bamboo_0", -13.6, 7.4, 0.8), ("bamboo_1", -13.5, 11.3, 0.9)): place("path_" + sp, species[sp], T(x, y, GATE_Z - 0.1) @ Rz(y) @ S(s), c)
 
 
-def build(step=0.045):
-    global TREE
-    tc = C("Templates"); ob = rock.build_mesh("rockery", C("Rockery"), step); me = ob.data; v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); f = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", f); TREE = BVHTree.FromPolygons(v.reshape(-1, 3).tolist(), f.reshape(-1, 3).tolist(), all_triangles=True)
-    K = garden.foliage_templates(tc); I = ivy_templates(tc); B = [garden.boulder(f"tpl_boulder_{k}", tc, 200 + k) for k in range(4)]; species = {}
+def eyes():
+    """Points people look from: a net over the floor at two heights, plus the boat and the ground outside the gate."""
+    x, y = [q.ravel() for q in np.meshgrid(np.arange(-8.4, 3.2, 0.45), np.arange(0.3, 16.2, 0.45), indexing="ij")]; k = rock.inside(x, y, -0.36); p = [(a, b, h) for a, b in zip(x[k], y[k]) for h in (0.75, 1.62)]; return np.array(p + [(4.4, 11.4, 0.95), (4.9, 10.4, 0.6), (5.6, 10.5, 0.8), (0, -0.8, 1.6), (-8.6, 9.0, 2.0), (-8.0, 9.0, 1.8), (-4.0, 5.0, 1.2)])
+
+def build(step=0.05, cache=None):
+    global TREE, SKIN, PL, CRUMBS
+    tc = C("Templates"); c = C("Rockery"); stones.load(tc); d, keep, ax = rock.shape(step); stones.stack(stones.Field(d, ax), stones.Field(keep, ax), eyes(), cache=cache); co = rock.core("rockery_core", c, d, ax); stones.lay(c); TREE, SKIN = stones.surface(co); PL = stones.plants(tc); CRUMBS = stones.crumbs(tc)
+    K = garden.foliage_templates(tc); I = ivy_templates(tc); B = [S["ob"] for S in stones.STONES[6:10]]; species = {}
     for name, fn, a in (("willow", garden.willow, (5,)), ("maple", garden.broadleaf, (21, "maple", 4.4)), ("bamboo_0", garden.bamboo_clump, (51, 13)), ("bamboo_1", garden.bamboo_clump, (52, 13))): c = bpy.data.collections.new(name); tc.children.link(c); fn(name, c, K, *a); species[name] = c
     doors(); hidden_slab(); name_stone(); floors(); shore(B); pond(K, B, species); greenery(K, I, species); beyond(species)

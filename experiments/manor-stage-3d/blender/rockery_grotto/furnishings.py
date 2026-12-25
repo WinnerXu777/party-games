@@ -11,6 +11,7 @@ from opera_stage import garden, kit, props as OP
 from opera_stage.kit import Builder, Geo, T, S, Rx, Ry, Rz, around, ball, extrude, join, rbox, revolve, scatter, sheet, tube
 from . import rock
 from .grounds import facing, ray
+from .wear import weather
 
 PI = math.pi
 C = kit.collection
@@ -27,7 +28,7 @@ def stele():
     top = [(-W / 2, 0), (W / 2, 0), (W / 2, H - 0.26)] + [(W / 2 * math.cos(t), H - 0.26 + 0.26 * math.sin(t)) for t in np.linspace(0, PI, 25)[1:-1]] + [(-W / 2, H - 0.26)]; b.add(extrude(top, 0.17, 0.014, "z"), "stele_stone", T(0, 0, 0.25), rnd=0.5)
     x, z = W / 2 - 0.035, H - 0.32; rim = [(-x, 0.06), (x, 0.06), (x, z)] + [(x * math.cos(t), z + 0.225 * math.sin(t)) for t in np.linspace(0, PI, 25)[1:-1]] + [(-x, z)]; b.add(tube([(p, -0.088, q + 0.25) for p, q in rim], 0.011, 8, closed=True), "stele_stone", rnd=0.5)
     for s in (-1, 1): sp = kit.spiral(s * 0.10, H + 0.11, 0.070, 0.012, PI if s > 0 else 0, 1.4 * s, 30); sp[:, 1] = -0.088; b.add(tube(sp, 0.009, 7), "stele_stone", rnd=0.5)
-    put(b, "Grotto things", (0.0, 7.00, 0.0)); f = Builder("stele_face"); y = -0.0862; w, h = 0.66, 1.06; f.add(Geo([(-w / 2, y, 0.33), (w / 2, y, 0.33), (w / 2, y, 0.33 + h), (-w / 2, y, 0.33 + h)], [(0, 1, 2, 3)], uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), "ink_stone", rnd=0.4); put(f, "Grotto things", (0.0, 7.00, 0.0))
+    weather(put(b, "Grotto things", (0.0, 7.00, 0.0)), 0.035, 0.003, 0.016); f = Builder("stele_face"); y = -0.0862; w, h = 0.66, 1.06; f.add(Geo([(-w / 2, y, 0.33), (w / 2, y, 0.33), (w / 2, y, 0.33 + h), (-w / 2, y, 0.33 + h)], [(0, 1, 2, 3)], uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), "ink_stone", rnd=0.4); put(f, "Grotto things", (0.0, 7.00, 0.0))
 
 def court_lantern():
     a, p = garden.stone_lantern(C("Templates")); x, y = 1.72, 1.50
@@ -43,7 +44,7 @@ def niche_lamps():
 
 # ------------------------------------------------------------------ the cave: table, stools, water
 def stone_table():
-    b = Builder("stone_table"); b.add(revolve([(0, 0), (0.27, 0), (0.28, 0.02), (0.26, 0.06), (0.20, 0.12), (0.155, 0.22), (0.145, 0.36), (0.165, 0.50), (0.23, 0.60), (0.29, 0.63), (0, 0.63)], 48, wob=lambda t: 1 + 0.035 * np.cos(8 * t)), "table_stone"); b.add(revolve([(0, 0.625), (0.47, 0.625), (0.50, 0.632), (0.515, 0.650), (0.515, 0.690), (0.505, 0.705), (0.49, 0.710), (0, 0.710)], 72), "table_stone"); put(b, "Grotto things", (*TABLE, 0))
+    b = Builder("stone_table"); b.add(revolve([(0, 0), (0.27, 0), (0.28, 0.02), (0.26, 0.06), (0.20, 0.12), (0.155, 0.22), (0.145, 0.36), (0.165, 0.50), (0.23, 0.60), (0.29, 0.63), (0, 0.63)], 48, wob=lambda t: 1 + 0.035 * np.cos(8 * t)), "table_stone"); b.add(revolve([(0, 0.625), (0.47, 0.625), (0.50, 0.632), (0.515, 0.650), (0.515, 0.690), (0.505, 0.705), (0.49, 0.710), (0, 0.710)], 72), "table_stone"); weather(put(b, "Grotto things", (*TABLE, 0)), 0.030, 0.0012, 0.009, lambda x, y, z: (z > 0.705) & (np.hypot(x, y) < 0.44))
     g = Builder("go_board"); w = 0.55; g.add(rbox(w, w, 0.045, 0.006, 2), "stele_stone", T(0, 0, 0.0225)); g.add(Geo([(-w / 2 + 0.008, -w / 2 + 0.008, 0.0456), (w / 2 - 0.008, -w / 2 + 0.008, 0.0456), (w / 2 - 0.008, w / 2 - 0.008, 0.0456), (-w / 2 + 0.008, w / 2 - 0.008, 0.0456)], [(0, 1, 2, 3)], uv=[(0, 0), (1, 0), (1, 1), (0, 1)]), "go_grid"); z = 0.710; put(g, "Grotto things", (*TABLE, z), (0, 0, 0.22))
     r = np.random.default_rng(19); m = w / 2 - 0.008; s = 2 * m * 0.89 / 18; used = {}; heads = [(4, 4), (14, 13), (4, 13), (13, 5), (9, 10)]                      # a game broken off in the middle: groups of both colours grown from five places
     for k in range(210):
@@ -61,8 +62,8 @@ def stools():
         b = Builder(name); r, h = 0.185, 0.44; b.add(revolve([(0, 0), (r * 0.80, 0), (r * 0.86, 0.012), (r * 0.84, 0.035), (r * 0.95, h * 0.25), (r, h * 0.5), (r * 0.95, h * 0.75), (r * 0.84, h - 0.035), (r * 0.86, h - 0.012), (r * 0.80, h), (0, h + 0.002)], 44), "table_stone")
         for z in (h * 0.15, h * 0.85): b.add(join([ball(0.0095, seg=8, rings=5).at(T(r * 0.905 * math.cos(k * PI / 11), r * 0.905 * math.sin(k * PI / 11), z)) for k in range(22)]), "table_stone", rnd=0.5)
         return b
-    for k in range(6): a = PI / 6 + k * PI / 3; d = 0.93 + (0.10 if k == 4 else 0.0); put(stool(f"stool_{k + 1}"), "Grotto things", (TABLE[0] + d * math.cos(a), TABLE[1] + d * math.sin(a), 0), (0, 0, k * 1.3))
-    put(stool("stool_7"), "Grotto things", (2.45, 8.72, 0), (0, 0, 0.7)); mask()
+    for k in range(6): a = PI / 6 + k * PI / 3; d = 0.93 + (0.10 if k == 4 else 0.0); weather(put(stool(f"stool_{k + 1}"), "Grotto things", (TABLE[0] + d * math.cos(a), TABLE[1] + d * math.sin(a), 0), (0, 0, k * 1.3)), 0.022, 0.0012, 0.006)
+    weather(put(stool("stool_7"), "Grotto things", (2.45, 8.72, 0), (0, 0, 0.7)), 0.022, 0.0012, 0.006); mask()
 
 def mask():
     """素面: an opera mask with its white base coat and no paint. It lies on the seventh stool, leaning on nothing, eyes to the cave."""
@@ -126,7 +127,7 @@ def dressing_place(out):
     import os
     drapery.OUT = os.path.join(out, "cloth"); X, Y = NOOK; H = 0.74; t = Builder("dressing_table"); t.add(rbox(1.04, 0.46, 0.075, 0.016, 2, "x"), "table_stone", T(0, 0, H - 0.0375))
     for s in (-1, 1): t.add(rbox(0.20, 0.36, H - 0.075, 0.03, 3, "z"), "slab", T(s * 0.36, 0.02, (H - 0.075) / 2))
-    put(t, "Dressing place", (X, Y, 0)); b = Builder("bronze_mirror"); R = 0.185; b.add(revolve([(0, 0.016), (R - 0.02, 0.016), (R, 0.012), (R + 0.010, 0.0), (R, -0.010), (R - 0.012, -0.012), (R - 0.016, -0.006), (0, -0.006)], 72).at(Rx(PI / 2) @ S(1, 1, -1)), "old_bronze", T(0, 0, 0.30), Rx(-0.16)); b.add(ball(0.02), "old_bronze", T(0, 0.02, 0.30))
+    weather(put(t, "Dressing place", (X, Y, 0)), 0.035, 0.003, 0.016, lambda x, y, z: (z > H - 0.004) & (np.abs(x) < 0.47) & (np.abs(y) < 0.19)); b = Builder("bronze_mirror"); R = 0.185; b.add(revolve([(0, 0.016), (R - 0.02, 0.016), (R, 0.012), (R + 0.010, 0.0), (R, -0.010), (R - 0.012, -0.012), (R - 0.016, -0.006), (0, -0.006)], 72).at(Rx(PI / 2) @ S(1, 1, -1)), "old_bronze", T(0, 0, 0.30), Rx(-0.16)); b.add(ball(0.02), "old_bronze", T(0, 0.02, 0.30))
     for s in (-1, 1): b.add(tube(bent((s * 0.20, 0.09, 0.005), (s * 0.19, 0.03, 0.10), (s * 0.215, 0.0, 0.24), (s * 0.205, 0.0, 0.32), (s * 0.225, -0.005, 0.37)), 0.0095, 8), "rack_wood"); b.add(tube([(s * 0.20, 0.09, 0.012), (s * 0.20, -0.09, 0.012)], 0.011, 8), "rack_wood")
     b.add(tube([(-0.20, 0.02, 0.10), (0.20, 0.02, 0.10)], 0.0085, 8), "rack_wood"); put(b, "Dressing place", (X, Y + 0.08, H), (0, 0, 0)); f = Builder("mirror_face"); f.add(revolve([(0, 0.0), (R - 0.016, 0.0)], 72).at(Rx(PI / 2)), "mirror_face", T(0, -0.0095, 0.30), Rx(-0.16)); o = put(f, "Dressing place", (X, Y + 0.08, H))
     b = Builder("makeup_box"); w, d, h = 0.26, 0.17, 0.105; b.add(rbox(w, d, 0.010, 0.003), "box_red", T(0, 0, 0.005)); [b.add(rbox(w, 0.009, h, 0.002, 1, "x"), "box_red", T(0, s * (d / 2 - 0.0045), h / 2)) for s in (-1, 1)]; [b.add(rbox(0.009, d, h, 0.002, 1, "y"), "box_red", T(s * (w / 2 - 0.0045), 0, h / 2)) for s in (-1, 1)]; [b.add(rbox(0.006, d - 0.01, 0.075, 0.002, 1, "y"), "lacquer_black", T(x, 0, 0.045)) for x in (-0.045, 0.045)]

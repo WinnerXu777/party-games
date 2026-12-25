@@ -35,6 +35,7 @@ HOLES = [  # through the wall between the gallery and the cave: ends, radius at 
     ((0.95, 5.35, 1.7), (2.4, 6.1, 1.75), 0.26, 0.12)]
 SKYLIGHT = ((0.95, 10.25, 3.0), (0.25, 9.85, 6.2), 0.62)            # through the roof above the table, leaning towards the moon
 NICHES = [("mouth", (0.6, 4.5), 1), ("gallery", (-3.15, 7.45), 1), ("gallery", (-3.65, 9.62), -1), ("gallery", (-3.55, 10.95), 1), ("gallery", (-0.75, 13.25), 1), ("right", (1.75, 6.75), -1), ("chamber", (1.9, 13.0), 0), ("chamber", (0.0, 7.8), 0)]      # hollows for the oil lamps: passage or room, nearest point, side (1 left, -1 right on the way in)
+SLAB, SLAB_N = (-3.20, 5.93), (0.6222, 0.7828)                       # the hidden slab: middle of its foot, and the way it faces
 SHORE = 3.02                                                       # the floor of the cave ends here and the water begins
 
 
@@ -101,9 +102,10 @@ def pockets(n=520, seed=12):
     r = np.random.default_rng(seed); lo, hi = np.array([b[0] for b in BOX]), np.array([b[1] for b in BOX]); return r.uniform(lo, hi, (n * 9, 3)), r.uniform(0.05, 0.15, n * 9)
 
 
-def volume(step=0.045):
-    """Signed distance to the stone on a regular grid, and the grid's axes."""
-    ax = [np.arange(a, b, step, dtype=np.float32) for a, b in BOX]; X, Y = np.meshgrid(ax[0], ax[1], indexing="ij"); Z = ax[2][None, None, :]; X3, Y3 = X[..., None], Y[..., None]; shape = (len(ax[0]), len(ax[1]), len(ax[2])); cave = np.full(shape, 9.0, np.float32); hull = cave.copy(); foot = {}
+def shape(step=0.05):
+    """The rockery without any stone texture. Returns two volumes and their axes: signed distance to the stone (below 0 = stone), and a second one that is
+    above 0 wherever nothing may stand: the clear way for people, the peepholes, the hole in the roof, the lamp hollows, the slab and the garden walls."""
+    ax = [np.arange(a, b, step, dtype=np.float32) for a, b in BOX]; X, Y = np.meshgrid(ax[0], ax[1], indexing="ij"); Z = ax[2][None, None, :]; X3, Y3 = X[..., None], Y[..., None]; dims = (len(ax[0]), len(ax[1]), len(ax[2])); cave = np.full(dims, 9.0, np.float32); hull = cave.copy(); foot = {}
     for k in PATHS:
         f = foot[k] = [q[..., None].astype(np.float32) for q in footprint(k, X, Y)]; cave = smin(cave, arch(*f, Z), 0.30)
         if k == "cleft": top = 4.9 - 0.30 * np.clip(-X3 - 5.5, 0, 9); hull = smin(hull, arch(f[0], f[1], top, -2.0 + 0 * f[3], Z, 1.15), 0.5)
@@ -118,38 +120,29 @@ def volume(step=0.045):
         else: hull = smin(hull, dome(k, X3, Y3, Z, 1.05, 1.15, -2.0), 0.5)
     for x, y, r, top in ((-1.7, 4.2, 0.75, 5.0), (2.35, 4.4, 0.80, 4.5), (-0.3, 8.6, 1.0, 5.3), (3.9, 7.7, 0.9, 5.0), (-1.9, 10.6, 0.9, 5.6), (3.2, 13.3, 1.0, 4.9), (-4.9, 12.3, 0.9, 4.6), (6.6, 8.6, 0.55, 3.6), (6.7, 12.3, 0.6, 3.9)):      # peaks (峰石)
         hull = smin(hull, np.hypot(np.hypot(X3 - x - 0.12 * Z, Y3 - y), np.maximum(Z - (top - r), 0)) - r * (1.15 - 0.09 * Z), 0.35)
-    d = smax(hull, -cave, 0.16); del cave, hull
-    band = np.abs(d) < 0.55; idx = np.argwhere(band); P = np.column_stack([ax[k][idx[:, k]] for k in range(3)]).astype(np.float64); v = d[band].astype(np.float64); print(f"  stone volume {shape}, {len(P):,} points near a surface", flush=True)
-    Q = bend(P); _, e, i = STONES.at(Q); roof = np.clip((P[:, 2] - 1.9) / 0.5, 0, 1); hang = np.clip(STONES.push[i] - 0.7, 0, 1.6) * 0.16 * roof
-    v -= 0.17 * (1 - (1 - np.clip(e / 0.21, 0, 1)) ** 2.2) + np.clip(STONES.push[i], -1.6, 1.6) * 0.055 + hang - 0.12                                              # each stone swells between its joints and stands a little proud or shy
-    f, _, _ = SCOOPS.at(Q); w = np.clip(0.55 + 0.9 * sample(PATCH, P, 6.0), 0, 1); v += 0.085 * w * (1 - np.clip(f / 0.62, 0, 1) ** 2)                                  # hollows worn by water, with sharp ridges left between them
-    f, _, _ = CHIPS.at(Q + 0.02 * np.stack([sample(q, P, 1.3) for q in WARP], 1)); v += 0.026 * np.clip(1.25 - w, 0, 1) * (1 - np.clip(f / 0.60, 0, 1) ** 2) - 0.014 * np.abs(sample(FINE, P, 2.4)) + 0.010 * sample(FINE, P, 0.9)
-    c, r = pockets(); dp, ip = cKDTree(c).query(P, k=1, workers=-1); v = smax(v, -(dp - r[ip] * (0.75 + 0.5 * w)), 0.05)
-    d[band] = v; del P, Q, v, idx
-    def drill(a, b, r0, r1, power, size, k):                        # a round hole, wider at its ends; worked out only in the box around it
-        lo, hi = np.minimum(a, b) - 2.2 * r0, np.maximum(a, b) + 2.2 * r0; s = tuple(slice(*np.searchsorted(ax[j], (lo[j], hi[j]))) for j in range(3)); G = np.stack(np.meshgrid(*[ax[j][s[j]] for j in range(3)], indexing="ij"), -1).astype(np.float64)
-        q, t = segment(G, a, b); g = G.reshape(-1, 3); q = q - (r1 + (r0 - r1) * np.abs(2 * t - 1) ** power) * (1 + 0.11 * sample(FINE, g, size).reshape(t.shape)) + 0.012 * sample(FINE, g, 0.7).reshape(t.shape) + 0.020 * np.abs(sample(FINE, g, 2.0)).reshape(t.shape); d[s] = smax(d[s], -q, k)
-    for h in HOLES: drill(*h, 1.7, 1.6, 0.05)
-    drill(*SKYLIGHT, SKYLIGHT[2] * 0.85, 1.0, 3.0, 0.10)
+    d = smax(hull, -cave, 0.16); del cave, hull; keep = np.full(dims, -9.0, np.float32)
+    def box(lo, hi): s = tuple(slice(*np.searchsorted(ax[j], (lo[j], hi[j]))) for j in range(3)); return s, np.stack(np.meshgrid(*[ax[j][s[j]] for j in range(3)], indexing="ij"), -1).astype(np.float64)
+    def drill(a, b, r0, r1, power, clear):                          # a round hole, wider at its ends
+        s, G = box(np.minimum(a, b) - 2.2 * r0, np.maximum(a, b) + 2.2 * r0); q, t = segment(G, a, b); q = (r1 + (r0 - r1) * np.abs(2 * t - 1) ** power) - q; d[s] = smax(d[s], q, 0.05); keep[s] = np.maximum(keep[s], q - clear)
+    for h in HOLES: drill(*h, 1.7, 0.0)
+    drill(*SKYLIGHT, SKYLIGHT[2] * 0.85, 1.0, 0.08)
     for j in range(len(NICHES)):
-        p, u = niche(j); s = tuple(slice(*np.searchsorted(ax[q], (p[q] - 0.7, p[q] + 0.7))) for q in range(3)); G = np.stack(np.meshgrid(*[ax[q][s[q]] for q in range(3)], indexing="ij"), -1) - p; out = G @ u; q = np.sqrt((np.linalg.norm(G - out[..., None] * u - G[..., 2:] * np.array([0, 0, 1.0]), axis=-1) / 0.21) ** 2 + (np.minimum(out, 0) / 0.24) ** 2 + (np.maximum(G[..., 2] - 0.10, 0) / 0.26) ** 2); d[s] = smax(d[s], -np.maximum(np.maximum((q - 1) * 0.21 + 0.012 * sample(FINE, (G + p).reshape(-1, 3), 0.8).reshape(q.shape), -G[..., 2]), out - 0.6), 0.03)
-    for k in WALK: D, _, _, zf = foot[k]; free = np.hypot(D, np.maximum(Z - zf - 1.55, 0) * 1.15) - 0.55; d = smax(d, -np.maximum(free, zf - 0.05 - Z), 0.07)     # the clear way for people
+        p, u = niche(j); s, G = box(p - 0.7, p + 0.7); G = G - p; out = G @ u; q = np.sqrt((np.linalg.norm(G - out[..., None] * u - G[..., 2:] * np.array([0, 0, 1.0]), axis=-1) / 0.21) ** 2 + (np.minimum(out, 0) / 0.24) ** 2 + (np.maximum(G[..., 2] - 0.10, 0) / 0.26) ** 2); q = -np.maximum(np.maximum((q - 1) * 0.21, -G[..., 2]), out - 0.6); d[s] = smax(d[s], q, 0.03); keep[s] = np.maximum(keep[s], q)
+    for k in WALK: D, _, _, zf = foot[k]; free = -np.maximum(np.hypot(D, np.maximum(Z - zf - 1.55, 0) * 1.15) - 0.55, zf + 0.02 - Z); d = smax(d, free, 0.07); np.maximum(keep, free, out=keep)     # the clear way for people
     for k in ("court", "chamber"):                                  # and level ground in the open places
-        cx, cy, rx, ry = ROOMS[k][:4]; e = (np.hypot((X3 - cx) / (rx - 0.30), (Y3 - cy) / (ry - 0.30)) - 1) * (ry - 0.30); d = smax(d, -np.maximum(np.maximum(e, X3 - shoreline(Y3)), np.maximum(-0.05 - Z, Z - 1.9)), 0.07)
-    d = np.maximum(d, -(Z + 1.40)); solid, _ = ndimage.label(d < 0); size = np.bincount(solid.ravel()); size[0] = 0; crumbs = (solid > 0) & (solid != size.argmax()); d[crumbs] = np.maximum(-d[crumbs], 0.02)     # no loose crumbs floating in the air
-    air, _ = ndimage.label(d >= 0); size = np.bincount(air.ravel()); size[0] = 0; shut = (air > 0) & (air != size.argmax()); d[shut] = np.minimum(-d[shut], -0.02); return d, ax                                   # and no bubbles inside the stone
+        cx, cy, rx, ry = ROOMS[k][:4]; e = (np.hypot((X3 - cx) / (rx - 0.30), (Y3 - cy) / (ry - 0.30)) - 1) * (ry - 0.30); free = -np.maximum(np.maximum(e, X3 - shoreline(Y3)), np.maximum(0.02 - Z, Z - 1.9)); d = smax(d, free, 0.07); np.maximum(keep, free, out=keep)
+    D = X3 - SLAB[0], Y3 - SLAB[1]; across = D[0] * SLAB_N[1] - D[1] * SLAB_N[0]; out = D[0] * SLAB_N[0] + D[1] * SLAB_N[1]; np.maximum(keep, -np.maximum(np.maximum(np.abs(across) - 0.74, Z - 2.22), np.maximum(-0.12 - out, out - 0.8)), out=keep)     # the slab and its frame stay in view
+    np.maximum(keep, np.maximum(-0.02 - Y3, -9.20 - X3), out=keep); d = np.maximum(d, -(Z + 1.40)); return d.astype(np.float32), keep, ax
 
 
-def build_mesh(name, coll, step=0.045):
-    """The rockery as one smooth-shaded mesh. Its attributes tell the shader which stone a point belongs to (stone) and how near the joint is (joint)."""
+def core(name, coll, d, ax):
+    """What lies behind the scanned stones: the same shape drawn back by a hand's breadth, lumpy with rubble. Only its gaps are ever seen."""
     import bpy
     from skimage.measure import marching_cubes
-    d, ax = volume(step); d = np.pad(d, 1, constant_values=1.0); v, f, _, _ = marching_cubes(d, 0.0); v = (v - 1) * step + np.array([a[0] for a in ax]); f = f[:, ::-1]
-    c = v[f].mean(1); buried = (c[:, 2] < -0.30) & (c[:, 0] < 2.4) & (np.hypot(c[:, 0] + 4.2, c[:, 1] - 4.6) > 2.6); f = f[~buried]; used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); v, f = v[used], re[f]     # nobody sees the underside
-    _, e, i = STONES.at(bend(v)); near = 1 - np.clip(e / 0.055, 0, 1)
+    q = d[::2, ::2, ::2]; a = [k[::2] for k in ax]; idx = np.argwhere(np.abs(q) < 0.6); P = np.column_stack([a[k][idx[:, k]] for k in range(3)]).astype(np.float64); f, _, _ = SCOOPS.at(bend(P)); g, _, _ = CHIPS.at(P); q = q + 0.10; q[tuple(idx.T)] += 0.07 * (np.clip(f / 0.6, 0, 1) ** 2 - 0.5) + 0.03 * (np.clip(g / 0.6, 0, 1) ** 2 - 0.5) + 0.03 * sample(FINE, P, 1.6)
+    q = np.pad(q, 1, constant_values=1.0); step = float(a[0][1] - a[0][0]); v, f, _, _ = marching_cubes(q, 0.0); v = (v - 1) * step + np.array([k[0] for k in a]); f = f[:, ::-1]; c = v[f].mean(1); f = f[~((c[:, 2] < -0.30) & (c[:, 0] < 2.4) & (np.hypot(c[:, 0] + 4.2, c[:, 1] - 4.6) > 2.6))]; used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); v, f = v[used], re[f]
     me = bpy.data.meshes.new(name); me.vertices.add(len(v)); me.vertices.foreach_set("co", v.astype(np.float32).ravel()); me.loops.add(len(f) * 3); me.loops.foreach_set("vertex_index", f.astype(np.int32).ravel()); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(len(f), dtype=np.int32) * 3); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); me.update(calc_edges=True)
-    for k, a in (("stone", STONES.tone[i]), ("joint", near)): me.attributes.new(k, "FLOAT", "POINT").data.foreach_set("value", a.astype(np.float32))
-    me.materials.append(kit.MATERIALS["grotto_rock"]); me.validate(); ob = bpy.data.objects.new(name, me); coll.objects.link(ob); print(f"  rockery: {len(f):,} faces", flush=True); return ob
+    me.materials.append(kit.MATERIALS["rubble"]); me.validate(); ob = bpy.data.objects.new(name, me); coll.objects.link(ob); print(f"  core of the rockery: {len(f):,} faces", flush=True); return ob
 
 
 # ------------------------------------------------------------------ floor

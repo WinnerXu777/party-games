@@ -35,7 +35,7 @@ def build_scene(out, step):
     from opera_stage import kit
     from rockery_grotto import furnishings, grounds, light, surfaces
     t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); surfaces.make_all(surfaces.paint_all(os.path.join(out, "textures"))); print(f"materials {time.time() - t:.0f}s", flush=True)
-    grounds.build(step); print(f"rock and garden {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True)
+    grounds.build(step, os.path.join(out, "stones.npz")); print(f"rock and garden {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True)
     light.world(); light.moonlight(); light.lamps(hall_things.LIGHTS); light.cameras(); light.finish()
     for m in ("flame", "lantern_paper"): kit.MATERIALS[m].cycles.emission_sampling = "NONE"
     bpy.context.view_layer.layer_collection.children["Templates"].exclude = True; print(f"built in {time.time() - t:.0f}s: {len(bpy.data.objects)} objects, {sum(len(m.polygons) for m in bpy.data.meshes):,} unique faces", flush=True)
@@ -50,7 +50,7 @@ def set_state(spec):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--step", type=float, default=0.036, help="grain of the rock in metres; 0.06 for a quick draft"); a("--render", default=""); a("--pano", default="", help="360-degree pictures from PANO, or all"); a("--depth", default="", help="matching 16-bit depth"); a("--resume", action="store_true"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--hide", default="", help="collections or objects to leave out, e.g. 'Only tonight,River lamps'"); a("--exposure", type=float); a("--tag", default=""); o = ap.parse_args(argv)
+    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--step", type=float, default=0.05, help="grain of the volume the stones are stacked against, in metres"); a("--render", default=""); a("--pano", default="", help="360-degree pictures from PANO, or all"); a("--depth", default="", help="matching 16-bit depth"); a("--resume", action="store_true"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--hide", default="", help="collections or objects to leave out, e.g. 'Only tonight,River lamps'"); a("--exposure", type=float); a("--tag", default=""); o = ap.parse_args(argv)
     out = os.path.abspath(o.out); os.makedirs(out, exist_ok=True)
     if o.open: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.open))
     else: build_scene(out, o.step)
