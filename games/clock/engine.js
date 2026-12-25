@@ -20,17 +20,20 @@ function newGame(config, rng) {
   const o = { targetScore: Math.max(1, Math.min(15, +c.targetScore | 0 || 5)), fadeAfterMs: Math.max(0, Math.min(6000, +c.fadeAfterMs | 0)), minTargetMs: Math.max(2000, +c.minTargetMs | 0 || 4000), maxTargetMs: Math.min(30000, +c.maxTargetMs | 0 || 12000) };
   o.twists = c.twists !== false && c.twists !== "false";
   if (o.maxTargetMs < o.minTargetMs) o.maxTargetMs = o.minTargetMs;
-  return { n, names, options: o, round: 1, phase: "ready", turn: 0, targetMs: pickTarget(o, rng), attempts: Array(n).fill(null), firsts: Array(n).fill(null), scores: Array(n).fill(0), roundWinners: [], bullseye: false, bestDelta: null, winner: null };
+  o.passPhone = !!c.passPhone;                  // one phone goes round in turns; phones of their own all press at once
+  const together = !o.passPhone;
+  return { n, names, options: o, together, history: [], round: 1, phase: together ? "turn" : "ready", turn: together ? null : 0, targetMs: pickTarget(o, rng), attempts: Array(n).fill(null), firsts: Array(n).fill(null), scores: Array(n).fill(0), roundWinners: [], bullseye: false, bestDelta: null, winner: null };
 }
 
 function view(s, p) {
   const seat = p != null && p >= 0 && p < s.n ? p : null, live = s.phase === "ready" || s.phase === "turn";
-  const v = { id: "clock", phase: s.phase, round: s.round, me: seat, turn: live ? s.turn : null, names: s.names.slice(), options: clone(s.options), targetMs: s.targetMs, twist: twistFor(s), splitMs: twistFor(s) === "split" ? splitMs(s) : null, fadeAfterMs: s.options.fadeAfterMs, done: s.attempts.map(a => a != null), scores: s.scores.slice(), targetScore: s.options.targetScore };
+  const v = { id: "clock", phase: s.phase, round: s.round, me: seat, turn: live ? s.turn : null, names: s.names.slice(), options: clone(s.options), targetMs: s.targetMs, together: !!s.together, twist: twistFor(s), splitMs: twistFor(s) === "split" ? splitMs(s) : null, fadeAfterMs: s.options.fadeAfterMs, done: s.attempts.map(a => a != null), scores: s.scores.slice(), targetScore: s.options.targetScore };
   if (s.phase === "result" || s.phase === "over") { v.attempts = s.attempts.map((e, i) => ({ player: i, elapsedMs: e, firstMs: s.firsts[i], deltaMs: missMs(s, i) })); v.roundWinners = s.roundWinners.slice(); v.bullseye = s.bullseye; }
   if (s.phase === "over") { v.bestDeltaMs = clone(s.bestDelta); v.winner = s.winner; }
   return v;
 }
 function actions(s, p) {
+  if (s.together && s.phase === "turn") return p >= 0 && p < s.n && s.attempts[p] == null ? [{ type: "stop", elapsedMs: s.targetMs }, { type: "stop", elapsedMs: Math.max(1, s.targetMs - 500) }] : [];
   if (s.phase === "ready") return p === s.turn ? [{ type: "beginTurn" }] : [];
   if (s.phase === "turn") return p === s.turn ? [{ type: "stop", elapsedMs: s.targetMs }, { type: "stop", elapsedMs: Math.max(1, s.targetMs - 500) }] : [];
   if (s.phase === "result") return [{ type: "next" }];
@@ -41,6 +44,7 @@ function score(s, events) {
   s.roundWinners = deltas.map((d, i) => (d === best ? i : -1)).filter(i => i >= 0); s.bullseye = best <= BULLSEYE_MS;
   s.roundWinners.forEach(i => { s.scores[i] += s.bullseye ? 2 : 1; });
   deltas.forEach((d, i) => { if (!s.bestDelta || d < s.bestDelta.deltaMs) s.bestDelta = { player: i, deltaMs: d }; });
+  s.history = (s.history || []).concat([s.attempts.map((x, i) => ({ miss: deltas[i], late: x - s.targetMs }))]);
   s.phase = "result"; s.turn = null; events.push({ type: "roundScored", winners: s.roundWinners.slice(), bullseye: s.bullseye, deltas });
 }
 function act(state, p, a, rng) {
@@ -55,10 +59,13 @@ function act(state, p, a, rng) {
       s.winner = lead.length === 1 ? lead[0] : (s.bestDelta && lead.includes(s.bestDelta.player) ? s.bestDelta.player : lead[0]);
       s.phase = "over"; events.push({ type: "matchOver", winner: s.winner }); return { state: s, events };
     }
-    s.round++; s.phase = "ready"; s.turn = 0; s.attempts = Array(s.n).fill(null); s.firsts = Array(s.n).fill(null); s.roundWinners = []; s.bullseye = false; s.targetMs = pickTarget(s.options, rng);
+    s.round++; s.phase = s.together ? "turn" : "ready"; s.turn = s.together ? null : 0; s.attempts = Array(s.n).fill(null); s.firsts = Array(s.n).fill(null); s.roundWinners = []; s.bullseye = false; s.targetMs = pickTarget(s.options, rng);
     return { state: s, events };
   }
-  if (p !== s.turn) throw new Error("It is " + s.names[s.turn] + "'s turn.");
+  if (s.together) {
+    if (!(p >= 0 && p < s.n)) throw new Error("You are watching this one.");
+    if (s.attempts[p] != null) throw new Error("Your time is already in.");
+  } else if (p !== s.turn) throw new Error("It is " + s.names[s.turn] + "'s turn.");
   if (s.phase === "ready") { if (a.type !== "beginTurn") throw new Error("Start your turn first."); s.phase = "turn"; events.push({ type: "turnStarted", player: s.turn, targetMs: s.targetMs }); return { state: s, events }; }
   if (a.type !== "stop") throw new Error("Stop the clock.");
   const e = Number(a.elapsedMs);
@@ -66,10 +73,28 @@ function act(state, p, a, rng) {
   const f = Number(a.firstMs);
   s.firsts[p] = twistFor(s) === "split" && isFinite(f) && f > 0 ? Math.round(Math.min(f, e)) : null;
   s.attempts[p] = Math.round(Math.min(e, MAX_ELAPSED)); events.push({ type: "clockStopped", player: p });
-  if (s.attempts.every(x => x != null)) score(s, events); else { s.turn = s.attempts.findIndex(x => x == null); s.phase = "ready"; }
+  if (s.attempts.every(x => x != null)) score(s, events); else if (!s.together) { s.turn = s.attempts.findIndex(x => x == null); s.phase = "ready"; }
   return { state: s, events };
 }
-const waitingOn = s => (s.phase === "over" ? [] : s.phase === "result" ? [0] : [s.turn]);
+const waitingOn = s => (s.phase === "over" ? [] : s.phase === "result" ? [0] : s.together ? s.attempts.map((x, i) => (x == null ? i : -1)).filter(i => i >= 0) : [s.turn]);
+const autoNext = s => (s.phase === "result" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 4000 } : null);
+function awards(s) {
+  const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const sec = ms => (ms / 1000).toFixed(2);
+  const give = (vals, pick, title, detail, fmt) => {
+    const list = vals.filter(x => x != null);
+    if (!list.length) return;
+    const m = pick(...list);
+    vals.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: fmt ? fmt(m) : m } }); });
+  };
+  give(seats.map(i => Math.min(...h.map(r => r[i].miss))), Math.min, "Closest stop", "Missed by only {n} s", sec);
+  give(seats.map(i => h.filter(r => r[i].miss <= BULLSEYE_MS).length || null), Math.max, "Bullseye", "Within a tenth of a second: {n}", null);
+  if (h.length >= 2) give(seats.map(i => h.reduce((a, r) => a + r[i].miss, 0) / h.length), Math.min, "Steady hand", "Out by {n} s on average", sec);
+  give(seats.map(i => (h.length >= 2 && h.every(r => r[i].late < 0) ? h.length : null)), Math.max, "Eager thumb", "Early all {n} times", null);
+  give(seats.map(i => (h.length >= 2 && h.every(r => r[i].late > 0) ? h.length : null)), Math.max, "No hurry", "Late all {n} times", null);
+  return out;
+}
 const autoplay = (s, p) => (s.phase === "ready" ? { type: "beginTurn" } : s.phase === "turn" ? { type: "stop", elapsedMs: s.targetMs, firstMs: splitMs(s) } : { type: "next" });
 
 /* computer players count in their heads: their error grows with the length of the target. */
@@ -94,7 +119,7 @@ const GameEngine = {
     if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
     return out.filter(g => g.length);
   },
-  waitingOn, autoplay, onlineOptions: ["targetScore", "fadeAfterMs", "twists"], botLevels: ["easy", "medium", "hard"], botDecide
+  waitingOn, autoplay, autoNext, awards, onlineOptions: ["targetScore", "fadeAfterMs", "twists"], botLevels: ["easy", "medium", "hard"], botDecide
 };
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;

@@ -27,7 +27,8 @@ function newGame(config, rng) {
   const firstTeam = rnd(rng) < 0.5 ? "red" : "blue";
   const otherTeam = firstTeam === "red" ? "blue" : "red";
 
-  const pool = shuffle(wordList(), rng).slice(0, 25);
+  const all = wordList(), skip = new Set(o.avoid || []), fresh = all.filter((_, i) => !skip.has(i));
+  const pool = shuffle(fresh.length >= 25 ? fresh : all, rng).slice(0, 25);
   while (pool.length < 25) pool.push("WORD" + (pool.length + 1));
   const roles = shuffle(
     Array(9).fill(firstTeam)
@@ -39,7 +40,8 @@ function newGame(config, rng) {
   const grid = pool.map((w, i) => ({ word: String(w).toUpperCase(), key: roles[i], revealed: false }));
 
   return {
-    n, names, options: { wordPack: o.wordPack || "general" },
+    n, names, options: { wordPack: o.wordPack || "general", timer: +o.timer === 90 ? 90 : 0 },
+    log: [], turns: 0,
     teams, spymasters,
     phase: "teamSetup",
     turnTeam: firstTeam,
@@ -85,7 +87,8 @@ function view(s, p) {
     turnTeam: s.turnTeam,
     clue: s.clue ? clone(s.clue) : null,
     guessesLeft: s.guessesLeft,
-    grid, remaining: remainingCounts(s)
+    grid, remaining: remainingCounts(s),
+    log: clone(s.log || []), timer: (s.options && s.options.timer) || 0
   };
   if (s.phase === "over") { v.winner = s.winner; v.winReason = s.winReason; }
   return v;
@@ -133,6 +136,15 @@ function act(state, p, a) {
     throw new Error("Start the match or choose spymasters.");
   }
 
+  if (a.type === "timeUp") {                                   // the clock: whoever's turn it was, it passes
+    if (p !== null) throw new Error("Only the clock can end a turn that way.");
+    if (s.phase !== "spymasterClue" && s.phase !== "guessing") throw new Error("Nothing is timed now.");
+    passTurn(s);
+    events.push({ type: "turnEnded" });
+    return { state: s, events };
+  }
+  if (p === null) throw new Error("Choose a move.");
+
   if (s.phase === "spymasterClue") {
     if (a.type !== "clue") throw new Error("The spymaster must give a clue.");
     if (p !== s.spymasters[s.turnTeam]) throw new Error("Only the " + s.turnTeam + " spymaster can give a clue.");
@@ -152,6 +164,7 @@ function act(state, p, a) {
     s.clue = { word: rawWord.toUpperCase(), count };
     s.guessesLeft = count === 0 ? 9 : count + 1;
     s.phase = "guessing";
+    s.log.push({ team: s.turnTeam, word: s.clue.word, count, by: p, guesses: [] });
     events.push({ type: "clueGiven", team: s.turnTeam, word: s.clue.word, count });
     return { state: s, events };
   }
@@ -160,8 +173,7 @@ function act(state, p, a) {
     if (s.teams[p] !== s.turnTeam) throw new Error("It is the " + s.turnTeam + " team's turn.");
     if (s.spymasters[s.turnTeam] === p) throw new Error("Spymasters cannot guess words.");
     if (a.type === "endTurn") {
-      s.turnTeam = s.turnTeam === "red" ? "blue" : "red";
-      s.clue = null; s.guessesLeft = 0; s.phase = "spymasterClue";
+      passTurn(s);
       events.push({ type: "turnEnded" });
       return { state: s, events };
     }
@@ -171,6 +183,7 @@ function act(state, p, a) {
       const cell = s.grid[idx];
       if (cell.revealed) throw new Error("That word has already been revealed.");
       cell.revealed = true;
+      if (s.log.length) s.log[s.log.length - 1].guesses.push({ word: cell.word, as: cell.key, by: p });
       events.push({ type: "revealed", index: idx, as: cell.key });
 
       if (cell.key === "assassin") {
@@ -192,13 +205,11 @@ function act(state, p, a) {
       if (cell.key === s.turnTeam) {
         s.guessesLeft--;
         if (s.guessesLeft <= 0) {
-          s.turnTeam = s.turnTeam === "red" ? "blue" : "red";
-          s.clue = null; s.guessesLeft = 0; s.phase = "spymasterClue";
+          passTurn(s);
           events.push({ type: "turnEnded" });
         }
       } else {
-        s.turnTeam = s.turnTeam === "red" ? "blue" : "red";
-        s.clue = null; s.guessesLeft = 0; s.phase = "spymasterClue";
+        passTurn(s);
         events.push({ type: "turnEnded" });
       }
       return { state: s, events };
@@ -207,6 +218,34 @@ function act(state, p, a) {
   }
 
   throw new Error("Choose a move.");
+}
+
+function passTurn(s) {
+  s.turnTeam = s.turnTeam === "red" ? "blue" : "red";
+  s.clue = null; s.guessesLeft = 0; s.phase = "spymasterClue";
+  s.turns = (s.turns || 0) + 1;
+}
+
+function deadline(s) {
+  if (!s.options.timer || (s.phase !== "spymasterClue" && s.phase !== "guessing")) return null;
+  return { key: s.phase + (s.turns || 0), ms: s.options.timer * 1000, action: { type: "timeUp" } };
+}
+
+function used(s) {
+  const at = new Map(wordList().map((w, i) => [String(w).toUpperCase(), i]));
+  return s.grid.map(c => at.get(c.word)).filter(i => i != null);
+}
+
+function awards(s) {
+  const log = s.log || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const guesses = log.reduce((a, c) => a.concat(c.guesses.map(g => Object.assign({ team: c.team }, g))), []);
+  top(seats.map(i => log.filter(c => c.by === i).reduce((t, c) => t + c.guesses.filter(g => g.as === c.team).length, 0)), 2, "Codemaster", "Clues that uncovered {n} agents");
+  top(seats.map(i => guesses.filter(g => g.by === i && g.as === g.team).length), 2, "Field genius", "Found {n} agents");
+  top(seats.map(i => Math.max(0, ...log.filter(c => c.by === i).map(c => c.count))), 3, "Big swing", "One clue for {n} words");
+  top(seats.map(i => guesses.filter(g => g.by === i && g.as !== g.team && g.as !== "bystander" && g.as !== "assassin").length), 1, "Friendly fire", "Handed the other side {n} agents");
+  seats.forEach(i => { if (guesses.some(g => g.by === i && g.as === "assassin")) out.push({ seat: i, title: "Tripped the wire", detail: "Found the assassin", vars: {} }); });
+  return out;
 }
 
 function waitingOn(s) {
@@ -230,7 +269,7 @@ const GameEngine = {
     const win = s.teams.map((t, i) => (t === s.winner ? i : -1)).filter(i => i >= 0), lose = s.teams.map((_, i) => i).filter(i => !win.includes(i));
     return lose.length && win.length ? [win, lose] : [s.teams.map((_, i) => i)];
   },
-  waitingOn, autoplay, onlineOptions: ["wordPack"]
+  waitingOn, autoplay, deadline, used, awards, onlineOptions: ["wordPack", "timer"]
 };
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;

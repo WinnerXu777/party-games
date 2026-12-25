@@ -499,6 +499,16 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .screen-enter:has(#btnStart) { animation-name: fadein; }
 @keyframes panelIn { from { opacity: 0; transform: translateY(10px) rotate(-1deg); } }
 @keyframes fadein { from { opacity: 0; } }
+.pg-act > button.full { font-size: 24px; }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(255,246,220,.96) 45%); --fin-accent: #FFD93D; --fin-on-accent: #1A1A1A; --fin-card: #FFFDF5; --fin-line: #1A1A1A; --fin-paper: #FFF6DC; }
+.reading { min-height: 220px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.reading .winner-quote { font-size: 22px; }
+.speech-btn.own { opacity: .55; }
+.speech-btn.mine-vote { outline: 4px solid var(--sec); }
+.double-tag { display: inline-block; background: var(--acc); border: 2.5px solid var(--ink); border-radius: 8px; padding: 2px 10px; font-weight: 900; margin: 0 0 8px; }
+.opt-row { display: flex; gap: 8px; }
+.opt-row button[aria-pressed="true"] { background: var(--sec); color: #fff; }
+@media (max-height: 760px) { .prompt-box { padding-top: 10px; padding-bottom: 10px; } .prompt-copy { font-size: 20px; } textarea { min-height: 76px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -568,6 +578,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 <script src="./engine.js" onerror="window.__captionNoEngine=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -686,7 +698,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
   function findNextWriter(v) {
     const sub = v.submitted || [];
     for (let i = 0; i < sub.length; i++) {
-      if (i !== v.judge && !sub[i]) return i;
+      if ((i !== v.judge || v.voting === "all") && !sub[i]) return i;
     }
     return null;
   }
@@ -697,7 +709,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
     if (inGameRoom()) return game.view();
     const pub = game.view(null);
     if (pub.phase === "writing" && gateFor == null) return game.view(activeWriter);
-    if (pub.phase === "judging" && gateFor == null) return game.view(pub.judge);
+    if (pub.phase === "judging" && gateFor == null) return game.view(pub.voting === "all" ? activeWriter : pub.judge);
     return pub;
   }
 
@@ -737,6 +749,9 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         const nw = findNextWriter(nextPub);
         activeWriter = nw != null ? nw : 0;
         gateFor = nw;
+      } else if (nextPub.phase === "judging" && nextPub.voting === "all") {
+        const nv = nextPub.voted.indexOf(false);
+        activeWriter = nv; gateFor = nv;
       } else if (nextPub.phase === "judging") {
         gateFor = nextPub.judge;
       } else {
@@ -810,6 +825,11 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <option value="5" ${options.targetScore === 5 ? "selected" : ""}>5 Points (Standard)</option>
           <option value="7" ${options.targetScore === 7 ? "selected" : ""}>7 Points (Epic)</option>
         </select>
+        <label class="small" for="optVoting" style="display:block;font-weight:900;margin:12px 0 4px">Who picks the winner</label>
+        <select id="optVoting">
+          <option value="judge" ${options.voting !== "all" ? "selected" : ""}>A judge (takes turns)</option>
+          <option value="all" ${options.voting === "all" ? "selected" : ""}>Everybody votes</option>
+        </select>
         <div class="small" style="font-weight:900;margin-top:12px">Prompt Packs</div>
         <div class="pack-chips" data-sum-chips="packs">
           ${allPacks.map(pk => `<button type="button" class="pack-chip ${options.packs.includes(pk) ? "on" : ""}" data-pack="${pk}">${pk[0].toUpperCase() + pk.slice(1)}</button>`).join("")}
@@ -824,6 +844,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
     PGCrew.picker($app.querySelector("[data-crew]"), { min: 3, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
     document.getElementById("optTarget").onchange = e => { options.targetScore = +e.target.value; };
+    document.getElementById("optVoting").onchange = e => { options.voting = e.target.value; };
     $app.querySelectorAll("[data-pack]").forEach(b => {
       b.onclick = () => {
         const pk = b.dataset.pack;
@@ -855,8 +876,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
         <svg class="splash-burst" viewBox="0 0 340 130" role="img" aria-label="${esc(title)}"><polygon points="170,4 196,30 238,10 240,40 300,26 284,58 336,66 290,84 320,114 264,104 252,128 214,108 170,126 126,108 88,128 76,104 20,114 50,84 4,66 56,58 40,26 100,40 102,10 144,30" fill="#E5383B" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/><text x="170" y="78" text-anchor="middle" font-size="${title.length > 18 ? 28 : 34}" fill="#FFD93D" stroke="#1A1A1A" stroke-width="1.4">${esc(title.toUpperCase())}!</text></svg>
         <pg-face class="pg-gate" i="${playerIdx}"></pg-face><div class="gate-who">${esc(who)}</div>
         <p style="margin:0 0 18px">${esc(subtitle)}</p>
-        <button class="full sec" id="btnUnlock">I'm ${esc(who)} — Show Screen</button>
-      </div>`;
+        </div>
+      <div class="pg-act"><button class="full sec" id="btnUnlock">I'm ${esc(who)} — Show Screen</button></div>`;
     document.getElementById("btnUnlock").onclick = () => {
       sfx.pop(); KIT.buzz(10);
       gateFor = null;
@@ -876,7 +897,8 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
       if (v.phase === "writing") {
         renderGate(gateFor, "Secret Caption Turn", "Pass the phone so nobody peeks at your punchline!");
       } else {
-        renderGate(gateFor, "Judge's Turn", "All captions are in! Hand the phone to the Judge to read them aloud.");
+        if (v.voting === "all") renderGate(gateFor, "Secret Vote", "Vote for the funniest caption. Not your own!");
+        else renderGate(gateFor, "Judge's Turn", "All captions are in! Hand the phone to the Judge to read them aloud.");
       }
       return;
     }
@@ -894,9 +916,10 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           <div class="prompt-copy">${esc(v.prompt || "")}</div>
           <div class="speed" aria-hidden="true"></div>
         </div>
+        ${v.double ? `<p class="center"><span class="double-tag">Match point: this round counts double!</span></p>` : ""}
         ${isJudge
-          ? `<button class="full" id="btnBeginWriting">${room ? "Start Writing Round" : "Pass Phone to Writers"}</button>`
-          : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</strong> to start the round…</p></div>`}
+          ? `<div class="pg-act"><button class="full" id="btnBeginWriting">${room ? "Start Writing Round" : "Pass Phone to Writers"}</button></div>`
+          : ""}
       `;
       const btn = document.getElementById("btnBeginWriting");
       if (btn) btn.onclick = () => {
@@ -908,22 +931,24 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
     if (v.phase === "writing") {
       const me = room ? game.me : activeWriter;
+      const watching = room && me == null, all = v.voting === "all";
       const maxLen = options.answerChars || 80;
       const allIn = submitted.every((ok, i) => i === judgeIdx || ok);
-      const myDone = room && (me === judgeIdx || submitted[me]);
+      const myDone = watching || (room && ((!all && me === judgeIdx) || submitted[me]));
+      const writers = submitted.filter((_, i) => all || i !== judgeIdx);
       $pill.textContent = "Writing";
 
       $app.innerHTML = `
         <div class="prompt-box">
-          <span class="prompt-label">PROMPT · JUDGE: ${esc(pname(judgeIdx))}</span>
+          <span class="prompt-label">${all ? "EVERYBODY WRITES" : "PROMPT · JUDGE: " + esc(pname(judgeIdx))}</span>
           <div class="prompt-copy">${esc(v.prompt || "")}</div>
           <div class="speed" aria-hidden="true"></div>
         </div>
 
         ${myDone ? `
           <div class="panel center">
-            <h2>${me === judgeIdx ? "You're the Judge!" : "Caption Locked In!"}</h2>
-            <p class="muted">${me === judgeIdx ? "Wait while everyone writes their funniest punchline…" : "Waiting for the other writers to finish…"}</p>
+            <h2>${watching ? "Captions are being written" : !all && me === judgeIdx ? "You're the Judge!" : "Caption Locked In!"}</h2>
+            <p class="muted">${writers.filter(Boolean).length} of ${writers.length} captions are in.</p>
           </div>` : !allIn ? `
           <div class="panel">
             <h2><pg-face i="${me}"></pg-face>${esc(pname(me))}'s Punchline</h2>
@@ -932,22 +957,22 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
               <span class="small muted">Keep it snappy &amp; secret!</span>
               <span class="char-count" id="charCnt">0 / ${maxLen}</span>
             </div>
-            <button class="full" id="btnSubmitAns">Lock In Caption!</button>
-          </div>` : `
+          </div>
+          <div class="pg-act"><button class="full" id="btnSubmitAns">Lock In Caption!</button></div>` : `
           <div class="panel center">
             <h2>All Captions Are In!</h2>
-            <p class="muted">Waiting for the Judge to start reading...</p>
+            <p class="muted">Time to read them out.</p>
           </div>`}
 
-        <div class="panel blue">
+        ${room ? "" : `<div class="panel blue">
           <h2 style="font-size:20px">Submission Status</h2>
           <div class="wait-grid">
             ${scores.map((_, i) => {
-              if (i === judgeIdx) return `<span class="wait-chip judge">★ <pg-face i="${i}"></pg-face>${esc(pname(i))} (Judge)</span>`;
+              if (i === judgeIdx && !all) return `<span class="wait-chip judge">★ <pg-face i="${i}"></pg-face>${esc(pname(i))} (Judge)</span>`;
               return `<span class="wait-chip ${submitted[i] ? "done" : ""}">${submitted[i] ? "✓" : "…"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`;
             }).join("")}
           </div>
-        </div>`;
+        </div>`}`;
 
       const inp = document.getElementById("ansInput");
       const cnt = document.getElementById("charCnt");
@@ -964,7 +989,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           const txt = inp.value.trim();
           if (!txt) { showErr("Write a funny answer before locking it in!"); return; }
           if (animating) return;
-          const pan = subBtn.closest(".panel");
+          const pan = inp.closest(".panel");
           sfx.thwip(); KIT.buzz(15);
           if (KIT.reduced() || !pan) { doAct(me, { type: "submit", text: txt }); return; }
           animating = true; subBtn.disabled = true;
@@ -978,123 +1003,119 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 
     if (v.phase === "judging") {
       const answers = v.answers || [];
-      $pill.textContent = "Judging";
+      const all = v.voting === "all";
+      $pill.textContent = all ? "Voting" : "Judging";
 
+      // first the captions come one at a time, two seconds each, on every phone
+      const readKey = v.round + ":" + answers.map(a => a.id + a.text).join("|");
+      if (reading.key !== readKey) {
+        clearTimeout(reading.timer);
+        reading = { key: readKey, k: KIT.reduced() || fixtureMode ? answers.length : 0, timer: 0 };
+      }
+      if (reading.k < answers.length) {
+        const a = answers[reading.k];
+        $app.innerHTML = `
+          <div class="prompt-box"><span class="prompt-label">CAPTION ${reading.k + 1} OF ${answers.length}</span><div class="prompt-copy">${esc(v.prompt || "")}</div></div>
+          <div class="panel reading"><div class="winner-quote">“${esc(a.text)}”</div></div>`;
+        clearTimeout(reading.timer);
+        reading.timer = setTimeout(() => { reading.k++; sfx.pop(); render(); }, 2000);
+        return;
+      }
+
+      const voter = all ? (room ? game.me : activeWriter) : judgeIdx;
+      const canPick = all ? voter != null && v.myVote == null : isJudge;
       // the bubbles sit round the prompt: half above it (tails down), half below (tails up)
       const top = Math.ceil(answers.length / 2);
       const bubble = (a, k, pos, solo) => `
-              <button type="button" class="speech-btn ${pos}${solo ? " solo" : ""} ${selectedAnswerId === a.id ? "selected" : ""}" data-aid="${esc(a.id)}" ${isJudge ? "" : "disabled"} aria-label="Caption ${k + 1}: ${esc(a.text)}${selectedAnswerId === a.id ? ". Tap again to crown it" : ""}">
-                “${esc(a.text)}”${selectedAnswerId === a.id ? `<span class="again">Tap again to crown!</span>` : ""}
+              <button type="button" class="speech-btn ${pos}${solo ? " solo" : ""} ${selectedAnswerId === a.id ? "selected" : ""} ${v.myAnswer === a.id ? "own" : ""} ${v.myVote === a.id ? "mine-vote" : ""}" data-aid="${esc(a.id)}" ${canPick && v.myAnswer !== a.id ? "" : "disabled"} aria-label="Caption ${k + 1}: ${esc(a.text)}">
+                “${esc(a.text)}”${v.myAnswer === a.id ? `<span class="again">Yours</span>` : ""}
               </button>`;
       const above = answers.slice(0, top), below = answers.slice(top);
       $app.innerHTML = `
         <div class="panel" style="padding:12px 12px 4px">
-          <h2 style="font-size:22px;margin-bottom:2px">${isJudge ? "Tap a bubble, tap again to crown it" : "Judge Is Picking…"}</h2>
-          <p class="small muted" style="margin:0 0 12px">${isJudge ? "Read them all out loud. Nobody knows who wrote what!" : `Waiting for ${esc(pname(judgeIdx))} to crown the winning punchline!`}</p>
+          <h2 style="font-size:22px;margin-bottom:2px">${all ? (canPick ? `${room ? "" : esc(pname(voter)) + ", vote"}${room ? "Vote for the funniest" : ""}` : "Votes are coming in") : isJudge ? "Pick the funniest" : "The judge is picking…"}</h2>
+          <p class="small muted" style="margin:0 0 12px">${v.double ? "This round counts double. " : ""}Nobody knows who wrote what.</p>
           <div class="judge-stage" id="judgeStage">
             ${above.map((a, k) => bubble(a, k, "above", above.length % 2 && k === above.length - 1)).join("")}
             <div class="prompt-box prompt-mid">
-              <span class="prompt-label">JUDGE ${esc(pname(judgeIdx))} PICKS!</span>
+              <span class="prompt-label">${all ? "EVERYBODY VOTES" : "JUDGE " + esc(pname(judgeIdx)) + " PICKS!"}</span>
               <div class="prompt-copy">${esc(v.prompt || "")}</div>
             </div>
             ${below.map((a, k) => bubble(a, top + k, "below", below.length % 2 && k === below.length - 1)).join("")}
           </div>
-        </div>`;
+        </div>
+        ${canPick ? `<div class="pg-act"><button class="full" id="btnPick" ${selectedAnswerId ? "" : "disabled"}>${selectedAnswerId ? (all ? "Vote for this one" : "Crown this one!") : "Tap a caption"}</button></div>` : ""}`;
 
-      if (isJudge) {
+      if (canPick) {
         $app.querySelectorAll("[data-aid]").forEach(b => {
-          b.onclick = () => {
-            if (animating) return;
-            if (selectedAnswerId !== b.dataset.aid) { sfx.pop(); KIT.buzz(8); selectedAnswerId = b.dataset.aid; render(); const nb = $app.querySelector(`[data-aid="${CSS.escape(b.dataset.aid)}"]`); if (nb) nb.focus(); return; }
-            // second tap: the winner zooms forward with a POW, the rest fade back
-            const aid = b.dataset.aid;
-            sfx.winnerPow(); KIT.buzz([30, 40, 60]);
-            if (KIT.reduced()) { doAct(judgeIdx, { type: "pick", answerId: aid }); return; }
-            animating = true;
-            const st = document.getElementById("judgeStage"); st.classList.add("picked"); b.classList.add("win");
-            b.insertAdjacentHTML("beforeend", `<span class="pow-float">${burstSvg("POW!", 0, 0, 40)}</span>`);
-            const r = b.getBoundingClientRect(); wordConfetti(r.left + r.width / 2, r.top + r.height / 2, 7);
-            setTimeout(() => { animating = false; doAct(judgeIdx, { type: "pick", answerId: aid }); }, 1100);
-          };
+          b.onclick = () => { if (animating || b.disabled) return; sfx.pop(); KIT.buzz(8); selectedAnswerId = b.dataset.aid; render(); };
         });
+        document.getElementById("btnPick").onclick = () => {
+          if (animating || !selectedAnswerId) return;
+          const aid = selectedAnswerId, b = $app.querySelector(`[data-aid="${CSS.escape(aid)}"]`);
+          KIT.buzz([30, 40, 60]);
+          if (KIT.reduced() || all || !b) { doAct(voter, { type: "pick", answerId: aid }); return; }
+          sfx.winnerPow();
+          animating = true;
+          document.getElementById("judgeStage").classList.add("picked"); b.classList.add("win");
+          b.insertAdjacentHTML("beforeend", `<span class="pow-float">${burstSvg("POW!", 0, 0, 40)}</span>`);
+          const r = b.getBoundingClientRect(); wordConfetti(r.left + r.width / 2, r.top + r.height / 2, 7);
+          setTimeout(() => { animating = false; doAct(voter, { type: "pick", answerId: aid }); }, 1100);
+        };
       }
       return;
     }
 
-    if (v.phase === "roundResult" || v.phase === "over") {
-      const isOver = v.phase === "over";
+    if (v.phase === "over") {
+      $pill.textContent = "Champion!";
+      const winAns = (v.answers || []).find(a => a.id === v.pick);
+      let end = document.getElementById("end");
+      if (!end) { $app.innerHTML = `${winAns ? `<div class="winner-quote">Last laugh: “${esc(winAns.text)}”<br><span class="small muted">by ${esc(pname(winAns.by != null ? winAns.by : v.winnerAuthor))}</span></div>` : ""}<div id="end"></div>`; end = document.getElementById("end"); }
+      PGFinish.show(end, {
+        game: fixtureMode ? null : game, score: i => scores[i] + (scores[i] === 1 ? " point" : " points"),
+        again: () => { game.restart(); saveLocal(); gateFor = null; render(); },
+        setup: () => { clearSave(); game = null; gateFor = null; render(); }
+      });
+      return;
+    }
+
+    if (v.phase === "roundResult") {
       const answers = v.answers || [];
-      const winAns = answers.find(a => a.id === v.pick);
-      const winAuthor = typeof v.winnerAuthor === "number" ? pname(v.winnerAuthor) : "Mystery Author";
+      const winners = v.winners && v.winners.length ? answers.filter(a => v.winners.includes(a.id)) : answers.filter(a => a.id === v.pick);
+      const authorOf = a => (a && a.by != null ? a.by : v.winnerAuthor);
       const ranked = scores.map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s);
       const topScore = ranked[0] ? ranked[0].s : 0;
-      $pill.textContent = isOver ? "Champion!" : "Round Winner";
-
-      const champ = isOver ? ranked[0] : null;
-      $app.innerHTML = isOver ? `
-        <div class="cover">
-          <div class="cover-mast"><h2>Caption Clash</h2><div class="cover-issue">ISSUE<br>#1</div></div>
-          <div class="cover-art">
-            <span class="champ-tag">CHAMPION!</span>
-            <div class="champ-name"><pg-face i="${champ.i}"></pg-face>${esc(pname(champ.i))}</div>
-            <div class="small" style="color:#fff;font-weight:900;text-shadow:1px 1px 0 #1A1A1A">${champ.s} point${champ.s === 1 ? "" : "s"} of pure comedy</div>
-            ${winAns ? `<div class="winner-quote">Last laugh: “${esc(winAns.text)}”<br><span class="small muted">by ${esc(winAuthor)}</span></div>` : ""}
-          </div>
-          <div class="cover-foot"><span>Collector's edition</span><span>${ranked.length} heroes</span></div>
-        </div>
-        <div class="panel">
-          <h2>Final Scoreboard</h2>
-          ${ranked.map((r, idx) => `
-            <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
-              <span><strong>#${idx + 1}</strong> <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span>
-              <span class="score-pts">${r.s}</span>
-            </div>`).join("")}
-        </div>
-        ${room ? "" : `<button class="full sec" id="btnNext">Play Again!</button>`}` : `
+      $pill.textContent = "Round Winner";
+      $app.innerHTML = `
         <div class="pow-stage">
-          ${powBurstSvg(isOver ? "CHAMP!" : "POW!")}
-          <div class="small" style="font-weight:900;text-transform:uppercase;color:var(--sec)">${isOver ? "Winning Punchline &amp; Match Victor" : "Round Winner (+1 Point)"}</div>
-          <h2 style="font-size:36px;margin-top:2px">${esc(winAuthor)}</h2>
-          ${winAns ? `<div class="winner-quote">“${esc(winAns.text)}”</div>` : ""}
+          ${powBurstSvg("POW!")}
+          <div class="small" style="font-weight:900;text-transform:uppercase;color:var(--sec)">Round Winner (+${v.double ? 2 : 1})</div>
+          <h2 style="font-size:32px;margin-top:2px">${winners.map(a => `<pg-face i="${authorOf(a)}"></pg-face>${esc(pname(authorOf(a)))}`).join(" &amp; ")}</h2>
+          ${winners.map(a => `<div class="winner-quote">“${esc(a.text)}”</div>`).join("")}
           <p class="small muted" style="margin:4px 0 0">Prompt: ${esc(v.prompt || "")}</p>
         </div>
-
         <div class="panel">
-          <h2>${isOver ? "Final Scoreboard" : "Scoreboard"}</h2>
+          <h2>Scoreboard</h2>
           ${ranked.map((r, idx) => `
             <div class="score-row ${r.s === topScore && r.s > 0 ? "leader" : ""}">
               <span><strong>#${idx + 1}</strong> <pg-face i="${r.i}"></pg-face>${esc(pname(r.i))}</span>
               <span class="score-pts">${r.s}</span>
             </div>`).join("")}
         </div>
-
-        ${isOver
-          ? (room ? "" : `<button class="full sec" id="btnNext">Play Again!</button>`)
-          : (isJudge
-              ? `<button class="full sec" id="btnNext">Next Round →</button>`
-              : `<div class="panel center"><p class="small muted" style="margin:0">Waiting for Judge <strong><pg-face i="${judgeIdx}"></pg-face>${esc(pname(judgeIdx))}</strong> to start the next round…</p></div>`)}
-      `;
-
-      const ck = v.phase + ":" + (v.round || 0) + ":" + v.pick;
-      if (ck !== celebrated) {
-        celebrated = ck;
-        if (isOver) setTimeout(() => { const n = $app.querySelector(".champ-name"); if (n) { const r = n.getBoundingClientRect(); wordConfetti(r.left + r.width / 2, r.top + r.height / 2, 10); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FFD93D", "#E5383B", "#2F6FED", "#FFFDF5"], { count: 40 }); } }, 450);
-      }
-      const btnNext = document.getElementById("btnNext");
-      if (btnNext) btnNext.onclick = () => {
-        if (isOver && game) { game.restart(); saveLocal(); gateFor = null; render(); }
-        else doAct(judgeIdx, { type: "next" });
-      };
+        <div class="pg-act"><button class="full sec" id="btnNext" data-pg-next>Next Round →</button></div>`;
+      document.getElementById("btnNext").onclick = () => doAct(judgeIdx, { type: "next" });
     }
   }
 
-  let celebrated = "";
+  let reading = { key: "", k: 0, timer: 0 };
   function render() {
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView(); PGMusic.at(v, { secret: ["writing"], reveal: ["roundResult"] });
     const key = !v ? "setup" : v.phase + ":" + (gateFor != null ? "gate" + gateFor : "") + ":" + (v.phase === "writing" ? activeWriter : "") + (v.round || "");
+    if (v && v.phase !== "judging") clearTimeout(reading.timer);
+    if (!v || v.phase !== "over") PGFinish.hide();
     if (!v) renderSetup();
     else renderView(v);
     if (key !== lastScreen) { lastScreen = key; KIT.enter($app); }
@@ -1153,6 +1174,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
           game = restored; names = restored.names.slice();
           const pub = game.view(null);
           if (pub.phase === "writing") { const nw = findNextWriter(pub); activeWriter = nw != null ? nw : 0; gateFor = nw; }
+          else if (pub.phase === "judging" && pub.voting === "all") { activeWriter = gateFor = pub.voted.indexOf(false); }
           else if (pub.phase === "judging") gateFor = pub.judge;
         }
       }

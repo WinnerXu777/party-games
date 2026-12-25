@@ -21,7 +21,7 @@ function drawPrompt(s, rng) {
   if (!pool.length) { s.used = []; pool = all; }
   const pick = pool[Math.floor(rnd(rng) * pool.length)];
   const idx = all.indexOf(pick);
-  if (idx >= 0) s.used.push(idx);
+  if (idx >= 0) { s.used.push(idx); (s.drawn = s.drawn || []).push(idx); }
   return pick || { prompt: "Walking a giant invisible dog", category: "actions", difficulty: "easy" };
 }
 
@@ -57,7 +57,7 @@ function newGame(config, rng) {
     team: turnOrder[0].team, actor: turnOrder[0].actor,
     currentPrompt: null, skipsLeft: skips, turnScore: 0,
     guessedPrompts: [], scores: Array(teams).fill(0),
-    used: [], winner: null
+    used: Array.isArray(o.avoid) ? o.avoid.filter(Number.isInteger) : [], drawn: [], log: [], winner: null
   };
   return s;
 }
@@ -143,6 +143,7 @@ function act(state, p, a, rng) {
       return { state: s, events };
     }
     if (a.type === "timeUp") {
+      (s.log = s.log || []).push({ actor: s.actor, team: s.team, score: s.turnScore, skips: s.options.skips - s.skipsLeft });
       s.phase = "turnResult";
       s.currentPrompt = null;
       events.push({ type: "turnEnded", score: s.turnScore });
@@ -179,6 +180,28 @@ function waitingOn(s) {
   return [s.actor];
 }
 
+function autoNext(s) {
+  return s.phase === "turnResult" ? { key: "t" + s.turnIndex, seat: s.actor, action: { type: "next" }, after: 5000 } : null;
+}
+
+const used = s => (s.drawn || []).slice();
+
+function ranking(s) {
+  const out = [], order = s.scores.map((_, t) => t).sort((a, b) => s.scores[b] - s.scores[a] || a - b);
+  order.forEach(t => { const g = out[out.length - 1]; if (g && s.scores[g.team] === s.scores[t]) g.seats.push(...s.teamRosters[t]); else out.push({ team: t, seats: s.teamRosters[t].slice() }); });
+  return out.map(g => g.seats.sort((a, b) => a - b));
+}
+
+function awards(s) {
+  const log = s.log || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  const sum = (i, k) => log.filter(r => r.actor === i).reduce((t, r) => t + r[k], 0);
+  top(seats.map(i => sum(i, "score")), 2, "Scene stealer", "Got {n} prompts across");
+  top(seats.map(i => Math.max(0, ...log.filter(r => r.actor === i).map(r => r.score))), 3, "Hot streak", "{n} in a single turn");
+  top(seats.map(i => sum(i, "skips")), 3, "Picky performer", "Skipped {n} prompts");
+  return out;
+}
+
 function autoplay(s) {
   if (s.phase === "teamSetup" || s.phase === "turnResult") return { type: "next" };
   if (s.phase === "ready") return { type: "start" };
@@ -196,7 +219,7 @@ const GameEngine = {
   id: "char", deadline, minPlayers: 4, maxPlayers: 20,
   newGame, view, actions, act, isOver: s => s.phase === "over",
   series: false,
-  waitingOn, autoplay, onlineOptions: ["teams", "turnSeconds", "rounds", "skips"]
+  waitingOn, autoplay, autoNext, used, ranking, awards, onlineOptions: ["teams", "turnSeconds", "rounds", "skips"]
 };
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;

@@ -48,6 +48,8 @@
       attempts: new Array(n).fill(null), // boolean (matched) or null
       streaks: new Array(n).fill(0),
       scores: new Array(n).fill(0),
+      still: new Array(n).fill(0),
+      ghostRound: new Array(n).fill(-1),
       lastReveal: null,
       winners: []
     };
@@ -75,7 +77,8 @@
     const results = [];
     for (let i = 0; i < s.n; i++) {
       if (!s.alive[i]) {
-        results.push({ seat: i, status: "out", pts: 0 });
+        const still = (s.ghostRound || [])[i] === s.round && (s.still || [])[i] > 0;
+        results.push({ seat: i, status: still ? "still" : "out", pts: 0 });
         continue;
       }
       if (s.attempts[i] === true) {
@@ -151,6 +154,23 @@
 
     if (!Number.isInteger(p) || p < 0 || p >= state.n) throw new Error("Unknown player.");
 
+    /* a player who is out may echo along for themselves: a perfect row counts "still got it" and changes nothing else */
+    if (action.type === "ghost") {
+      if (s.alive[p]) throw new Error("Only players who are out tap along.");
+      if (s.phase !== "echo" && s.phase !== "reveal") throw new Error("Wait for the next round.");
+      s.ghostRound = (s.ghostRound || new Array(s.n).fill(-1)).slice();
+      s.still = (s.still || new Array(s.n).fill(0)).slice();
+      if (s.ghostRound[p] === s.round) throw new Error("This round is already counted.");
+      s.ghostRound[p] = s.round;
+      const pat = answerFor(s);
+      if (Array.isArray(action.seq) && action.seq.length === pat.length && pat.every((x, i) => Number(action.seq[i]) === x)) {
+        s.still[p]++;
+        if (s.phase === "reveal" && s.lastReveal) s.lastReveal = { ...s.lastReveal, results: s.lastReveal.results.map(r => (r.seat === p ? { ...r, status: "still" } : r)) };
+        events.push({ type: "stillGotIt", player: p });
+      }
+      return { state: s, events };
+    }
+
     if (action.type === "echo") {
       if (s.phase !== "echo") throw new Error("Echo entry is closed.");
       if (!s.alive[p]) throw new Error("You have been eliminated.");
@@ -223,6 +243,8 @@
       mySubmitted: isSeat ? state.submitted[p] : false,
       streaks: state.streaks.slice(),
       scores: state.scores.slice(),
+      still: (state.still || []).slice(),
+      ghostDone: isSeat ? (state.ghostRound || [])[p] === state.round : false,
       seat: isSeat ? p : null,
       lastReveal: isRevealOrOver && state.lastReveal
         ? { ...state.lastReveal, results: state.lastReveal.results.map(r => ({ ...r })) }
@@ -235,6 +257,18 @@
 
   function isOver(state) {
     return state.phase === "over";
+  }
+
+  function autoNext(state) {
+    return state.phase === "reveal" ? { key: "r" + state.round, seat: 0, action: { type: "next" }, after: 3000 } : null;
+  }
+  function awards(state) {
+    const out = [], seats = Array.from({ length: state.n }, (_, i) => i);
+    const give = (vals, least, title, detail) => { const m = Math.max(...vals); if (m >= least) vals.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+    give(seats.map(i => (state.streaks[i] ? START_LEN + state.streaks[i] - 1 : 0)), START_LEN + 1, "Elephant memory", "Echoed {n} pads in a row");
+    give(seats.map(i => (state.still || [])[i] || 0), 1, "Still got it", "Perfect rows after going out: {n}");
+    give(seats.map(i => state.streaks[i] || 0), 2, "Survivor", "Rounds matched: {n}");
+    return out;
   }
 
   function ranking(state) {
@@ -279,6 +313,8 @@
     deadline,
     ranking,
     onlineOptions: ["maxRounds"],
+    autoNext,
+    awards,
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide

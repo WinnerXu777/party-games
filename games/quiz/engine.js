@@ -47,7 +47,8 @@
     const lang = VALID_LANGS.includes(reqLang) ? reqLang : "both";
 
     const bank = BANK.length ? BANK : loadBank();
-    const deck = shuffle(bank, rng).slice(0, Math.min(totalRounds, bank.length)).map(q => {   // shuffle each question's four choices too, so the right answer is not always in the same place
+    const avoid = new Set((config && config.options && config.options.avoid) || []), fresh = bank.filter((q, i) => !avoid.has(i));
+    const deck = shuffle(fresh.length >= totalRounds ? fresh : bank, rng).slice(0, Math.min(totalRounds, bank.length)).map(q => {   // shuffle each question's four choices too, so the right answer is not always in the same place
       const order = shuffle([0, 1, 2, 3], rng);
       return Object.assign({}, q, { choicesEn: order.map(i => q.choicesEn[i]), choicesZh: order.map(i => q.choicesZh[i]), answer: order.indexOf(q.answer) });
     });
@@ -61,6 +62,8 @@
       round: 0,
       deck, // private: contains .answer
       scores: new Array(n).fill(0),
+      history: [],   // one entry per question: who was right, and how fast
+      streak: new Array(n).fill(0),
       phase: "question", // question | reveal | over
       answers: new Array(n).fill(null), // { choice, ms } | null
       lastReveal: null,
@@ -108,6 +111,9 @@
         s.scores[leader] -= take; s.scores[i] += take; gained[leader] -= take; gained[i] += take;
       }
     }
+    const right = picks.map(c => c === q.answer);
+    s.streak = right.map((r, i) => (r ? ((s.streak || [])[i] || 0) + 1 : 0));
+    s.history = (s.history || []).concat({ right, times: times.slice(), streak: s.streak.slice() });
     s.lastReveal = { answer: q.answer, picks, times, gained };
     s.phase = "reveal";
     events.push({ type: "revealed", round: s.round + 1, answer: q.answer, gained: gained.slice() });
@@ -229,7 +235,8 @@
       answered: state.answers.map(a => a !== null),
       myChoice: (seat != null && state.answers[seat] != null) ? state.answers[seat].choice : null,
       winner: state.winner,
-      winners: state.winners.slice()
+      winners: state.winners.slice(),
+      streak: (state.streak || []).slice()
     };
 
     if (state.phase === "reveal" || state.phase === "over") {
@@ -303,6 +310,30 @@
     return botDecide(view(state, p), "medium", {}, rng);
   }
 
+  function autoNext(state) {
+    return state.phase === "reveal" ? { key: "r" + state.round, seat: 0, action: { type: "next" }, after: 2600 } : null;
+  }
+
+  function used(state) {
+    const bank = BANK.length ? BANK : loadBank(), at = new Map(bank.map((q, i) => [q.id, i]));
+    return (state.deck || []).slice(0, state.round + 1).map(q => at.get(q.id)).filter(i => i != null);
+  }
+
+  function awards(state) {
+    const out = [], h = state.history || [], seats = Array.from({ length: state.n }, (_, i) => i);
+    if (!h.length) return out;
+    const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+    top(seats.map(i => Math.max(...h.map(r => r.streak[i]))), 3, "On fire", "{n} right answers in a row");
+    top(seats.map(i => h.filter(r => r.right[i]).length), 2, "Walking encyclopedia", "Got {n} questions right");
+    let best = null;
+    h.forEach(r => seats.forEach(i => { if (r.right[i] && (!best || r.times[i] < best.ms)) best = { i, ms: r.times[i] }; }));
+    if (best) out.push({ seat: best.i, title: "Lightning fingers", detail: "Right in {s} seconds", vars: { s: (best.ms / 1000).toFixed(1) } });
+    top(seats.map(i => h.filter(r => r.times[i] != null && !r.right[i]).length), 3, "Confidently wrong", "Locked in {n} wrong answers");
+    const back = seats.filter(i => h.length >= 4 && !h[0].right[i] && !h[1].right[i] && h[h.length - 1].right[i]);
+    back.forEach(i => out.push({ seat: i, title: "Strong finish", detail: "Slow start, right at the end", vars: {} }));
+    return out;
+  }
+
   return {
     id: "quiz",
     minPlayers: 2,
@@ -315,6 +346,9 @@
     waitingOn,
     ranking,
     onlineOptions: ["rounds", "lang"],
+    autoNext,
+    awards,
+    used,
     autoplay,
     botLevels: ["easy", "medium", "hard"],
     botDecide

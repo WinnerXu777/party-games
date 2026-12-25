@@ -766,6 +766,10 @@ body.reduced-motion .scene .rain { animation: none; }
   }
   .scene .rain { animation: none; }
 }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(8,30,36,.95) 45%); --fin-accent: #FFB347; --fin-on-accent: #2a1a05; --fin-card: #123a43; --fin-line: #2d6672; --fin-paper: #0d2a31; }
+.pg-act button.full { width: 100%; }
+#end:empty { display: none; }
+@media (max-height: 760px) { .timer-ring { transform: scale(.8); margin: -10px auto; } .card { padding-top: 12px; padding-bottom: 12px; margin-bottom: 10px; } .secret-word { font-size: 34px; } .cf-foot { margin-bottom: 0; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -797,6 +801,7 @@ body.reduced-motion .scene .rain { animation: none; }
   <div class="err" id="errBox" role="alert"></div>
   <div id="fixBarMount"></div>
   <div id="app"></div>
+  <div id="end"></div>
 </main>
 
 <!-- How to Play and Settings sheets: filled in by paintStatic() so they follow the site language -->
@@ -810,6 +815,8 @@ body.reduced-motion .scene .rain { animation: none; }
 <script src="./content/words-zh.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="./look.js"></script>
 <script>
@@ -835,7 +842,7 @@ body.reduced-motion .scene .rain { animation: none; }
     "Pass the phone to": "把手机递给", "I'm {name} — Ready": "我是 {name}，准备好了",
     "Make sure nobody else is peeking at the screen.": "确认没有别人偷看屏幕。", "Cast your secret vote for who you think is the Odd One.": "秘密投票，选出你认为的异类。", "You were caught! Take your one shot to guess the table's word.": "你被抓到了！用你唯一的一次机会猜大家的词。",
     "Round {n}": "第 {n} 轮", "Deal": "发词", "Clues": "线索", "Discuss": "讨论", "Vote": "投票", "Guess": "猜词", "Reveal": "揭晓", "End": "结束",
-    "Word Memorized!": "词语已记住！", "Waiting for {names} to inspect their dossier…": "等待 {names} 查看他们的档案……", "everyone else": "其他所有人",
+    "Word Memorized!": "词语已记住！", "{name} is speaking.": "{name} 正在发言。", "Words are being handed out": "正在发放词语", "Everyone is reading their secret word.": "大家正在查看自己的秘密词语。", "The vote is on": "正在投票", "The players are choosing a suspect.": "玩家们正在挑选嫌疑人。", "{name} opens the vote.": "由 {name} 开启投票。", "Still looking: {names}": "还在查看：{names}", "Still voting: {names}": "还没投票：{names}", "{n} points": "{n} 分", "Waiting for {names} to inspect their dossier…": "等待 {names} 查看他们的档案……", "everyone else": "其他所有人",
     "Agent dossier for {name}": "{name} 的特工档案", "Top Secret Word": "绝密词语", "CLASSIFIED": "保密", "Hide Word": "盖住词语", "Hold or Tap to Reveal": "按住或点击查看",
     "Memorize your word. You don't know if you match the group or if you're the Odd One!": "记住你的词。你不知道自己和大家是同一个词，还是那个异类！", "Got It — I'm Ready": "记住了，我准备好了", "Got It — Hide & Pass": "记住了，盖住并传递",
     "Clue Round {n}": "第 {n} 轮线索", "Now speaking (say ONE word out loud)": "现在发言（大声说出一个词）", "{n}s": "{n} 秒", "Clue Spoken — Next": "说完了，下一位", "Listening to <strong>{name}</strong>…": "正在听 <strong>{name}</strong> 发言……",
@@ -1165,7 +1172,7 @@ body.reduced-motion .scene .rain { animation: none; }
           <div>
             <label class="fld" for="optTarget">${T("Target Score")}</label>
             <select id="optTarget">
-              <option value="6" ${options.targetScore === 6 ? "selected" : ""}>${T("{n} pts (Quick)", { n: 6 })}</option>
+              <option value="5" ${options.targetScore === 5 ? "selected" : ""}>${T("{n} pts (Quick)", { n: 5 })}</option>
               <option value="10" ${options.targetScore === 10 ? "selected" : ""}>${T("{n} pts (Standard)", { n: 10 })}</option>
               <option value="15" ${options.targetScore === 15 ? "selected" : ""}>${T("{n} pts (Long)", { n: 15 })}</option>
             </select>
@@ -1237,6 +1244,16 @@ body.reduced-motion .scene .rain { animation: none; }
 
     $pill.textContent = T("Round {n}", { n: v.round || 1 }) + " · " + T(PHASE_LABEL[v.phase] || v.phase);
 
+    if (room && game.me == null && (v.phase === "deal" || v.phase === "vote")) {
+        $app.innerHTML = `
+          <div class="card center">
+            <h2>${T(v.phase === "deal" ? "Words are being handed out" : "The vote is on")}</h2>
+            <p class="muted">${T(v.phase === "deal" ? "Everyone is reading their secret word." : "The players are choosing a suspect.")}</p>
+            ${lineupHtml(pNames.length, {})}
+          </div>`;
+        return;
+    }
+
     if (v.phase === "deal") {
       const me = currentPlayerIndex(v);
       if (room && v.seen && v.seen[me]) {
@@ -1244,7 +1261,7 @@ body.reduced-motion .scene .rain { animation: none; }
         $app.innerHTML = `
           <div class="card center">
             <h2>${T("Word Memorized!")}</h2>
-            <p class="muted">${T("Waiting for {names} to inspect their dossier…", { names: esc(waitingNames.join(", ") || T("everyone else")) })}</p>
+            <p class="muted">${T("Still looking: {names}", { names: esc(waitingNames.join(", ") || T("everyone else")) })}</p>
           </div>`;
         return;
       }
@@ -1263,7 +1280,7 @@ body.reduced-motion .scene .rain { animation: none; }
           ${room ? "" : `<button class="peek-btn full" id="btnPeek" aria-pressed="${wordVisible}">${T(wordVisible ? "Hide Word" : "Hold or Tap to Reveal")}</button>`}
           <p class="cf-foot">${T("Memorize your word. You don't know if you match the group or if you're the Odd One!")}</p>
         </div>
-        <button class="full" id="btnSeen">${T(room ? "Got It — I'm Ready" : "Got It — Hide & Pass")}</button>`;
+        <div class="pg-act"><button class="full" id="btnSeen">${T(room ? "Got It — I'm Ready" : "Got It — Hide & Pass")}</button></div>`;
       const btnPeek = document.getElementById("btnPeek");
       if (btnPeek) btnPeek.onclick = () => { wordVisible = !wordVisible; sfx.click(); render(); };
       const win = document.getElementById("cfWin");
@@ -1298,10 +1315,9 @@ body.reduced-motion .scene .rain { animation: none; }
             <div class="timer-num" id="timerNum">${T("{n}s", { n: dur })}</div>
           </div>
           ${lineupHtml((v.scores || names).length, { highlight: turn, done: i => i < turn })}
-          ${myTurn
-            ? `<button class="full" id="btnClueDone">${T("Clue Spoken — Next")}</button>`
-            : `<p class="small muted" style="margin:8px 0 0">${T("Listening to <strong>{name}</strong>…", { name: esc(pname(turn)) })}</p>`}
-        </div>`;
+          ${myTurn ? "" : `<p class="small muted" style="margin:8px 0 0">${T("{name} is speaking.", { name: esc(pname(turn)) })}</p>`}
+        </div>
+        ${myTurn ? `<div class="pg-act"><button class="full" id="btnClueDone">${T("Clue Spoken — Next")}</button></div>` : ""}`;
       startTimer(dur);
       const b = document.getElementById("btnClueDone");
       if (b) b.onclick = () => doAct(turn, { type: "clueDone" });
@@ -1325,10 +1341,9 @@ body.reduced-motion .scene .rain { animation: none; }
             <div class="timer-num" id="timerNum">${T("{n}s", { n: dur })}</div>
           </div>
           ${lineupHtml((v.scores || names).length, {})}
-          ${canAdvance
-            ? `<button class="full" id="btnStartVote" style="margin-top:10px">${T("Ready — Start Voting")}</button>`
-            : `<p class="small muted" style="margin-top:10px">${T("Waiting for <strong>{name}</strong> to open voting…", { name: esc(pname(0)) })}</p>`}
-        </div>`;
+          ${canAdvance ? "" : `<p class="small muted" style="margin-top:10px">${T("{name} opens the vote.", { name: esc(pname(0)) })}</p>`}
+        </div>
+        ${canAdvance ? `<div class="pg-act"><button class="full" id="btnStartVote">${T("Ready — Start Voting")}</button></div>` : ""}`;
       startTimer(dur);
       const b = document.getElementById("btnStartVote");
       if (b) b.onclick = () => doAct(0, { type: "startVote" });
@@ -1343,7 +1358,7 @@ body.reduced-motion .scene .rain { animation: none; }
         $app.innerHTML = `
           <div class="card center">
             <h2>${T("Vote Locked!")}</h2>
-            <p class="muted">${T("Waiting for {names} to cast their vote…", { names: esc(waitingNames.join(", ") || T("everyone else")) })}</p>
+            <p class="muted">${T("Still voting: {names}", { names: esc(waitingNames.join(", ") || T("everyone else")) })}</p>
           </div>`;
         return;
       }
@@ -1352,8 +1367,8 @@ body.reduced-motion .scene .rain { animation: none; }
           <h2>${T("Cast Your Vote")}</h2>
           <p class="small muted">${T("Voting as <strong style=\"color:var(--ink)\">{name}</strong>. Pick who you suspect is the Odd One Out (you cannot vote for yourself).", { name: esc(pname(me)) })}</p>
           ${lineupHtml(count, { mode: "vote", me, selected: selectedVote, note: i => esc(T(i === me ? "You" : (selectedVote === i ? "Suspect" : "Tap to pick"))) })}
-          <button class="full" id="btnConfirmVote" ${selectedVote == null ? "disabled" : ""}>${T("Lock In Vote")}</button>
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="full" id="btnConfirmVote" ${selectedVote == null ? "disabled" : ""}>${T("Lock In Vote")}</button></div>`;
       $app.querySelectorAll(".suspect[data-target]").forEach(b => {
         b.onclick = () => {
           const t = +b.dataset.target; selectedVote = t; sfx.click(); KIT.buzz(10);
@@ -1393,8 +1408,8 @@ body.reduced-motion .scene .rain { animation: none; }
           <div class="sug-row">
             ${suggestions.map(w => `<button class="sug-btn" data-w="${esc(w)}">${esc(w)}</button>`).join("")}
           </div>
-          <button class="full" id="btnSubmitGuess">${T("Submit Final Guess")}</button>
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="full" id="btnSubmitGuess">${T("Submit Final Guess")}</button></div>`;
       const inp = document.getElementById("guessInp");
       $app.querySelectorAll(".sug-btn").forEach(b => { b.onclick = () => { inp.value = b.dataset.w; inp.focus(); }; });
       document.getElementById("btnSubmitGuess").onclick = () => doAct(caughtIdx, { type: "guess", word: inp.value.trim() });
@@ -1428,8 +1443,8 @@ body.reduced-motion .scene .rain { animation: none; }
           </div>
         </div>
 
-        <div class="card">
-          <h2>${T(isOver ? "Final standings" : "Scoreboard")}</h2>
+        ${isOver ? "" : `        <div class="card">
+          <h2>${T("Scoreboard")}</h2>
           ${sorted.map((row, rank) => `
             <div class="score-row ${row.s === topScore && row.s > 0 ? "leader" : ""}">
               <span><strong>#${rank + 1}</strong> <pg-face i="${row.i}"></pg-face>${esc(pname(row.i))}</span>
@@ -1437,17 +1452,12 @@ body.reduced-motion .scene .rain { animation: none; }
             </div>`).join("")}
         </div>
 
-        ${isOver
-          ? (room ? "" : `<button class="full" id="btnNext">${T("Play Again")}</button>`)
-          : (canAdvance
-              ? `<button class="full" id="btnNext">${T("Next Round")}</button>`
-              : `<div class="card center"><p class="small muted" style="margin:0">${T("Waiting for <strong>{name}</strong> to deal the next round…", { name: esc(pname(0)) })}</p></div>`)}
+        <div class="pg-act"><button class="full" id="btnNext" data-pg-next>${T("Next Round")}</button></div>`}
       `;
       runReveal(v, isOver);
       const btnNext = document.getElementById("btnNext");
       if (btnNext) btnNext.onclick = () => {
-        if (isOver && game) { game.restart(); saveLocal(); gateFor = 0; render(); }
-        else doAct(0, { type: "next" });
+        doAct(0, { type: "next" });
       };
     }
   }
@@ -1500,6 +1510,17 @@ body.reduced-motion .scene .rain { animation: none; }
     }
   }
 
+  function ending(v) {
+    const end = document.getElementById("end");
+    if (!v || v.phase !== "over" || fixtureMode) { PGFinish.hide(); end.textContent = ""; return; }
+    const local = !inGameRoom();
+    PGFinish.show(end, {
+      game, score: i => T("{n} points", { n: (v.scores || [])[i] || 0 }),
+      again: () => { PGFinish.hide(); game.restart(); saveLocal(); gateFor = 0; render(); },
+      setup: local ? () => { document.getElementById("btnRestart").click(); } : undefined
+    });
+  }
+
   function render() {
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
@@ -1509,6 +1530,7 @@ body.reduced-motion .scene .rain { animation: none; }
     if (!v) renderSetup();
     else renderView(v);
     afterRender();
+    ending(v);
   }
 
   // Sheets & Controls

@@ -57,6 +57,10 @@
       scores: new Array(n).fill(0), lastResult: null, winners: []
     };
     s.deck = shuffle(CARDS.map(c => c.id), s);
+    /* pictures seen in recent games go to the bottom of the deck (cards are drawn from the end) */
+    const avoid = new Set(((config && config.options && config.options.avoid) || []).map(i => CARDS[i] && CARDS[i].id));
+    s.deck = s.deck.filter(id => avoid.has(id)).concat(s.deck.filter(id => !avoid.has(id)));
+    s.history = [];
     s.hands = Array.from({ length: n }, () => draw(s, HAND));
     s.first = Math.floor(rand() * n);
     s.teller = tellerOf(s, 0);
@@ -111,6 +115,7 @@
     delta.forEach((d, i) => { s.scores[i] += d; });
     s.lastResult = { teller: s.teller, clue: s.clue, tellerCard: s.tellerCard, outcome, cards, delta };
     s.phase = "reveal";
+    (s.history = s.history || []).push({ teller: s.teller, outcome, delta: delta.slice(), cards: cards.map(c => ({ card: c.card, owner: c.owner, voters: c.voters.slice() })), tellerCard: s.tellerCard });
     events.push({ type: "reveal", outcome });
   }
   function finishRound(s, events) {
@@ -229,6 +234,23 @@
     return groups;
   }
 
+  function autoNext(s) {
+    return s.phase === "reveal" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 7000 } : null;
+  }
+  function used(s) {
+    const seen = new Set((s.history || []).reduce((a, r) => a.concat(r.cards.map(c => c.card)), []));
+    return CARDS.map((c, i) => (seen.has(c.id) ? i : -1)).filter(i => i >= 0);
+  }
+  function awards(s) {
+    const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+    const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+    top(seats.map(i => h.filter(r => r.teller === i && r.outcome === "mixed").length), 1, "Perfect pitch", "Gave a clue that was just right");
+    top(seats.map(i => h.reduce((t, r) => t + r.cards.filter(c => c.owner === i && r.teller !== i).reduce((a, c) => a + c.voters.length, 0), 0)), 2, "Master forger", "Fooled {n} votes onto their picture");
+    top(seats.map(i => h.filter(r => r.teller !== i && r.cards.some(c => c.card === r.tellerCard && c.voters.includes(i))).length), 2, "Mind reader", "Found the Storyteller's picture {n} times");
+    top(seats.map(i => h.filter(r => r.teller === i && r.outcome === "none").length), 1, "Deep mystery", "A clue nobody could crack");
+    return out;
+  }
+
   /* ---------- computer players ----------
      A computer cannot look at a picture. It knows each picture's three secret tags and recognises a clue only when a word of the
      clue matches a tag, so it plays best against short single-word clues and guesses when the clue is poetic. */
@@ -275,7 +297,7 @@
   }
 
   return {
-    id: "muse", minPlayers: MIN, maxPlayers: MAX, newGame, actions, act, view, isOver, waitingOn, deadline, ranking,
+    id: "muse", minPlayers: MIN, maxPlayers: MAX, newGame, actions, act, view, isOver, waitingOn, deadline, ranking, autoNext, used, awards,
     onlineOptions: ["laps"], autoplay, botLevels: ["easy", "medium", "hard"], botDecide, cards: CARDS
   };
 });

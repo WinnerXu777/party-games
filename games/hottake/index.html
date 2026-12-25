@@ -561,6 +561,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 .mini-meter .nd { stroke: #fff; stroke-width: 3.5; transform-origin: 60px 60px; transform: rotate(var(--a)); }
 @media (prefers-reduced-motion: no-preference) { .mini-meter .nd { animation: miniSway 2.6s ease-in-out infinite alternate; } }
 @keyframes miniSway { from { transform: rotate(calc(var(--a) - 18deg)); } to { transform: rotate(calc(var(--a) + 18deg)); } }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(17,9,36,.9) 45%); --fin-accent: #FF9F1C; --fin-on-accent: #1a0d02; --fin-card: #221540; --fin-line: #4a3578; --fin-paper: #110924; }
+.stance-col { display: grid; gap: 10px; }
+.stance-col .stance-btn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 58px; font-size: 18px; }
+.web { position: relative; width: 100%; max-width: 320px; aspect-ratio: 1; margin: 0 auto; }
+.web svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.web span { position: absolute; transform: translate(-50%, -50%); text-align: center; font-size: 13px; font-weight: 800; line-height: 1.1; }
+.web span pg-face { display: block; margin: 0 auto; width: 34px; height: 34px; font-size: 26px; }
+@media (max-height: 760px) { .take-stage { padding: 12px !important; } .take-quote { font-size: 22px !important; } .stance-col .stance-btn { min-height: 52px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -637,6 +645,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -932,6 +942,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   // a small meter on the voting screens, so the needle stays in the room between the opening and the reveal
   const miniMeter = frac => `<svg class="mini-meter" viewBox="0 0 120 68" aria-hidden="true"><path d="M10 60A50 50 0 0 1 35 17" stroke="#2DD4A0" /><path d="M39 15A50 50 0 0 1 81 15" stroke="#F5A524" /><path d="M85 17A50 50 0 0 1 110 60" stroke="#FF5C7A" /><line class="nd" x1="60" y1="60" x2="60" y2="20" style="--a:${Math.round(-70 + 140 * frac)}deg"/><circle cx="60" cy="60" r="6"/></svg>`;
 
+  let stepFor = "";
   function renderGate(v, pNames) {
     $pill.textContent = `TAKE ${v.round}/${v.totalRounds}`;
     $app.innerHTML = `
@@ -940,8 +951,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <span class="gate-tag">Pass the Mic</span>
         <pg-face class="pg-gate" i="${gateFor}"></pg-face><h2>${esc(pNames[gateFor])}</h2>
         <p>Hand the phone to <strong>${esc(pNames[gateFor])}</strong> to secretly lock in their stance and majority prediction.</p>
-        <button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Step Up to the Mic</button>
-      </div></div>`;
+      </div></div>
+      <div class="pg-act"><button class="full" id="btnReady">I'm ${esc(pNames[gateFor])} — Step Up to the Mic</button></div>`;
     document.getElementById("btnReady").onclick = () => {
       gateFor = null;
       sfx.chime();
@@ -959,73 +970,62 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         ${miniMeter(0.5)}
       </div>
       <div class="card center">
-        <p class="muted" style="margin:0 0 14px">Don't give away your answer yet! Everyone will secretly pick their stance AND guess the room majority.</p>
-        ${canAdvance
-          ? `<button class="full" id="btnStartLock">Open the Voting Booth</button>`
-          : `<p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[0])}</strong> to open the voting booth…</p>`}
-      </div>`;
+        <p class="muted" style="margin:0">Keep your answer to yourself. Everyone says what they think, then guesses what most people said.</p>
+      </div>
+      ${canAdvance ? `<div class="pg-act"><button class="full" id="btnStartLock">Open the Voting Booth</button></div>` : ""}`;
     const btn = document.getElementById("btnStartLock");
     if (btn) btn.onclick = () => doAct(0, { type: "startLock" });
   }
 
   function renderLock(v, pNames) {
     const me = inGameRoom() ? game.me : (typeof v.me === "number" ? v.me : (typeof v.turn === "number" ? v.turn : 0));
-    $pill.textContent = `LOCK • ${pNames[me]}`;
+    const watching = inGameRoom() && me == null;
+    $pill.textContent = watching ? "LOCKING IN" : `LOCK • ${pNames[me]}`;
     const chips = pNames.map((n, i) => {
       const cls = v.locked && v.locked[i] ? "done" : (i === me ? "cur" : "");
       return `<span class="chip ${cls}"><pg-face i="${i}"></pg-face>${esc(n)}${v.locked && v.locked[i] ? " ✓" : ""}</span>`;
     }).join("");
 
-    if (inGameRoom() && v.locked && v.locked[me]) {
-      const waitingNames = pNames.filter((_, i) => !v.locked[i]);
+    if (watching || (inGameRoom() && v.locked && v.locked[me])) {
       $app.innerHTML = `
-        <div class="chips">${chips}</div>
+        <div class="take-stage" style="padding:18px 14px"><div class="take-quote">“${esc(v.take)}”</div></div>
         <div class="card center">
-          <h2>Pick Locked!</h2>
-          <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to lock in…</p>
+          <h2>${watching ? "The room is locking in" : "Pick Locked!"}</h2>
+          <p class="muted" style="margin:0">${(v.locked || []).filter(Boolean).length} of ${pNames.length} are in.</p>
         </div>`;
       return;
     }
 
+    const step = stepFor === v.round + ":" + me && selStance ? 2 : 1;
+    const sel = step === 1 ? selStance : selPredict;
     $app.innerHTML = `
-      ${miniMeter((v.locked || []).filter(Boolean).length / Math.max(1, pNames.length))}
-      <div class="chips">${chips}</div>
       <div class="take-stage" style="padding:18px 14px">
         <div class="take-quote" style="font-size:clamp(22px,6vw,29px)">“${esc(v.take)}”</div>
       </div>
-
       <div class="card">
-        <p class="choice-label">1. Your Stance, ${esc(pNames[me])}</p>
-        <div class="stance-row">
+        <p class="choice-label">${step === 1 ? "What do you think, " + esc(pNames[me]) + "?" : "What did most people say?"}</p>
+        <div class="stance-col">
           ${STANCES.map(s => `
-            <button type="button" class="stance-btn ${s.key} ${selStance === s.key ? "selected" : ""}" data-stance="${s.key}" aria-pressed="${selStance === s.key}">
-              ${ICON[s.key]}
-              <span>${s.label}</span>
-            </button>`).join("")}
-        </div>
-
-        <p class="choice-label">2. What Will the Room Majority Pick?</p>
-        <div class="stance-row" style="margin-bottom:0">
-          ${STANCES.map(s => `
-            <button type="button" class="stance-btn ${s.key} ${selPredict === s.key ? "selected" : ""}" data-predict="${s.key}" aria-pressed="${selPredict === s.key}">
+            <button type="button" class="stance-btn ${s.key} ${sel === s.key ? "selected" : ""}" data-pick="${s.key}" aria-pressed="${sel === s.key}">
               ${ICON[s.key]}
               <span>${s.label}</span>
             </button>`).join("")}
         </div>
       </div>
+      <div class="pg-act">
+        ${step === 2 ? `<button class="ghost pg-side" id="btnBack">Back</button>` : ""}
+        <button class="full" id="btnLock" ${sel ? "" : "disabled"}>${step === 1 ? "Next: guess the room" : "Lock it in"}</button>
+      </div>`;
 
-      <button class="full" id="btnLock" ${(!selStance || !selPredict) ? "disabled" : ""}>
-        ${(!selStance || !selPredict) ? "Pick Both Stance & Prediction" : "Lock In My Broadcast Pick"}
-      </button>`;
-
-    $app.querySelectorAll("[data-stance]").forEach(b => {
-      b.onclick = () => { selStance = b.dataset.stance; sfx.lock(); KIT.buzz(6); render(); };
+    $app.querySelectorAll("[data-pick]").forEach(b => {
+      b.onclick = () => { if (step === 1) selStance = b.dataset.pick; else selPredict = b.dataset.pick; sfx.lock(); KIT.buzz(6); render(); };
     });
-    $app.querySelectorAll("[data-predict]").forEach(b => {
-      b.onclick = () => { selPredict = b.dataset.predict; sfx.lock(); KIT.buzz(6); render(); };
-    });
+    const back = document.getElementById("btnBack");
+    if (back) back.onclick = () => { stepFor = ""; render(); };
     document.getElementById("btnLock").onclick = () => {
+      if (step === 1) { if (selStance) { stepFor = v.round + ":" + me; render(); } return; }
       if (!selStance || !selPredict) return;
+      stepFor = "";
       doAct(me, { type: "lock", stance: selStance, predict: selPredict });
     };
   }
@@ -1103,9 +1103,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         }).join("")}
       </div>
 
-      ${canAdvance
-        ? `<button class="full" id="btnNext">${v.round >= v.totalRounds ? "Final Broadcast Standings" : "Next Hot Take"}</button>`
-        : `<div class="card center"><p class="small muted" style="margin:0">Waiting for <strong>${esc(pNames[0])}</strong> to continue…</p></div>`}`;
+      <div class="pg-act"><button class="full" id="btnNext" data-pg-next>${v.round >= v.totalRounds ? "Final Broadcast Standings" : "Next Hot Take"}</button></div>`;
 
     if (animNeedle) {
       const nd = document.getElementById("needle"), box = document.getElementById("dialBox");
@@ -1129,55 +1127,36 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (btn) btn.onclick = () => doAct(0, { type: "next" });
   }
 
+  /* who thinks alike: a line between two people for the takes they answered the same way, thicker for more */
+  function alikeWeb(history, pNames) {
+    const n = pNames.length, at = i => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [50 + 38 * Math.cos(a), 50 + 38 * Math.sin(a)]; };
+    const pairs = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push([i, j, history.filter(r => r.stances[i] === r.stances[j]).length]);
+    const max = Math.max(1, ...pairs.map(p => p[2])), min = history.length / 3;
+    const lines = pairs.filter(p => p[2] > min || p[2] === max).map(([i, j, c]) => { const p = at(i), q = at(j); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#FF9F1C" stroke-linecap="round" stroke-width="${.4 + 3.6 * c / max}" opacity="${.25 + .7 * c / max}"/>`; }).join("");
+    return `<div class="web" role="img" aria-label="Who thinks alike"><svg viewBox="0 0 100 100" aria-hidden="true">${lines}</svg>${pNames.map((nm, i) => { const [x, y] = at(i); return `<span style="left:${x}%;top:${y}%"><pg-face i="${i}"></pg-face>${esc(nm)}</span>`; }).join("")}</div>`;
+  }
+
   function renderOver(v, pNames) {
     $pill.textContent = "SIGN OFF";
     const scores = v.scores || pNames.map(() => 0);
-    const ranked = pNames.map((n, i) => ({ name: n, score: scores[i] || 0 }))
-      .sort((a, b) => b.score - a.score);
-    const top = ranked[0] ? ranked[0].score : 0;
-    const champs = ranked.filter(r => r.score === top).map(r => r.name).join(" & ");
-
-    const first = !overShown; overShown = true;
-    $app.innerHTML = `
-      <div class="take-stage ${first && !KIT.reduced() ? "tune" : ""}">
-        <span class="pack-badge">Studio Champion</span>
-        <div class="take-quote" style="color:var(--acc);font-size:clamp(34px,9vw,46px)">${esc(champs)}</div>
-        <p class="muted" style="margin:6px 0 0"><span data-cu="${top}">${top}</span> room-reading point${top === 1 ? "" : "s"}!</p>
-      </div>
-
-      <div class="card">
-        <h2>Final Ratings</h2>
-        ${ranked.map((r, idx) => `
-          <div class="p-row">
-            <strong>#${idx + 1} ${esc(r.name)}</strong>
-            <span class="pts-badge"><span data-cu="${r.score}">${r.score}</span> pts</span>
-          </div>`).join("")}
-      </div>
-
-      ${inGameRoom() ? "" : `<button class="full" id="btnPlayAgain">Start a New Broadcast</button>`}`;
-    if (first) {
-      $app.querySelectorAll("[data-cu]").forEach(el => KIT.countUp(el, 0, +el.dataset.cu, 900));
-      PGMusic.sfx.win(); KIT.buzz([30, 40, 60]);
-      KIT.noise(1.4, 0.05, 1800, 0.2, "bandpass", 900);
-      setTimeout(() => { const t = $app.querySelector(".take-stage"); if (t) { const r = t.getBoundingClientRect(); KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#FF9F1C", "#38D39F", "#FF5C77", "#FFF6E5"], { count: 110 }); } }, 300);
+    let end = document.getElementById("end");
+    if (!end) {
+      $app.innerHTML = `<div id="end"></div><div class="card"><h2>Who thinks alike</h2><p class="small muted">Thicker lines mean more takes answered the same way.</p>${alikeWeb(v.history || [], pNames)}</div>`;
+      end = document.getElementById("end");
     }
-
-    const btnAgain = document.getElementById("btnPlayAgain");
-    if (btnAgain) btnAgain.onclick = () => {
-      overShown = false;
-      if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
-      clearSave();
-      game = null;
-      gateFor = null;
-      render();
-    };
+    PGFinish.show(end, {
+      game: fixtureMode ? null : game, score: i => (scores[i] || 0) + (scores[i] === 1 ? " point" : " points"),
+      again: () => { game.restart(); gateFor = null; saveLocal(); render(); },
+      setup: () => { clearSave(); game = null; gateFor = null; render(); }
+    });
   }
 
   function render() {
     renderFixtureBar();
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
-    const v = getActiveView(); PGMusic.at(v, { secret: ["take"], reveal: ["reveal"] });
+    const v = getActiveView(); if (!v || v.phase !== "over") PGFinish.hide(); PGMusic.at(v, { secret: ["take"], reveal: ["reveal"] });
     if (!v) { renderSetup(); afterRender("setup"); return; }
     const pNames = playerNames(v);
     if (!inGameRoom() && gateFor != null && v.phase === "lock") {

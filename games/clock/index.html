@@ -414,6 +414,12 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 .twist { margin: 8px 0; padding: 8px 10px; border: 1.5px dashed currentColor; border-radius: 10px; font-size: 13.5px; }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
+<style>
+  :root { --pg-act-bg: linear-gradient(transparent, #161A1E 45%); --fin-accent: #E63946; --fin-on-accent: #fff; --fin-paper: #161A1E; }
+  .pg-act button.pusher, .pg-act button.full { margin: 0; width: 100%; }
+  #end:empty { display: none; }
+  @media (max-height: 760px) { .card { padding-top: 10px; padding-bottom: 10px; margin-bottom: 8px; } .chrono-wrap { width: min(232px, 62vw) !important; margin-left: auto; margin-right: auto; } .target-box { margin-bottom: 6px; } .twist { margin: 4px 0; font-size: 13px; } }
+</style>
 </head>
 <body>
 
@@ -430,6 +436,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   <div id="fixMount"></div>
   <div class="err" id="errBox" role="alert"></div>
   <div id="app"></div>
+  <div id="end"></div>
 </main>
 
 <div class="sheet-bg" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -441,6 +448,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     <ul>
       <li><strong>Target Time:</strong> Each round reveals a precision target (for example, <strong>7.00s</strong>).</li>
       <li><strong>Start the Sweep:</strong> Tap <strong>Start</strong> to launch the Swiss chronograph. After <strong>2.00 seconds</strong>, the red hand and readout fade completely invisible!</li>
+      <li><strong>One phone or many:</strong> With one phone, pass it round in turns. In a room everybody presses at the same time and the times are shown together.</li>
       <li><strong>Count in Your Head:</strong> Tap <strong>Stop</strong> at the exact moment you think the target time has elapsed.</li>
       <li><strong>Scoring:</strong> Closest player wins the round (<strong>+1 pt</strong>). Nail it within <strong>±0.10s</strong> for a <strong>Swiss Bullseye (+2 pts)</strong>! First to the target score wins.</li>
     </ul>
@@ -477,13 +485,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="../../platform/room-shell.js"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
   "use strict";
 
-  const SAVE_KEY = "partygames.clock.v1";
+  const SAVE_KEY = "partygames.clock.v2";
   const PHASES = ["ready", "turn", "result", "over"];
   const $app = document.getElementById("app");
   const $pill = document.getElementById("phasePill");
@@ -808,7 +818,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const startBtn = document.getElementById("btnStart");
     if (startBtn) startBtn.onclick = () => {
       try {
-        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options } });
+        game = PartyGames.createLocal(window.GameEngine, { players: names.length, names: names.slice(), options: { ...options, passPhone: true } });
         saveLocal();
         render();
       } catch (e) { showErr(e.message); }
@@ -853,21 +863,32 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
                 ${(v.done && v.done[i]) ? "✓ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(i))} (${v.scores[i]})
               </span>`).join("")}
           </div>
-          ${mine ? `<button class="full" id="btnReady">${room ? "Take the Clock" : "I'm " + esc(pname(active)) + " — Take the Clock"}</button>` : `<p class="small muted">Waiting for ${esc(pname(active))} to take the clock…</p>`}
-        </div>`;
+          ${mine ? "" : `<p class="small muted">${esc(pname(active))} takes the clock next.</p>`}
+        </div>
+        ${mine ? `<div class="pg-act"><button class="full" id="btnReady">${room ? "Take the Clock" : "I'm " + esc(pname(active)) + " — Take the Clock"}</button></div>` : ""}`;
       const rb = document.getElementById("btnReady");
       if (rb) rb.onclick = () => { sfx.pusher(); doAct(active, { type: "beginTurn" }); };
       return;
     }
 
-    if (v.phase === "turn" && !mine) {
+    if (v.phase === "turn" && v.together && (v.me == null || v.done[v.me])) {
+      resetStopwatch();
+      const got = v.me != null && myStop && myStop.round === v.round ? myStop : null;
+      $app.innerHTML = `<div class="card center"><span class="pill">Round ${v.round}</span>
+        ${got ? `<div class="result-chip ${got.miss <= 100 ? "bull" : closeClass(got.miss)}"><div class="small swiss">Your time is in</div><div class="big">${fmtSigned(got.ms - v.targetMs)}</div><div class="sub">Stopped at <strong style="color:var(--ink)">${fmtSec(got.ms)}</strong> · target ${fmtSec(v.targetMs)}</div></div>`
+          : `<h2 style="font-size:26px;margin:10px 0 4px">${v.me == null ? "Everybody is counting" : "Your time is in"}</h2><p class="small muted" style="margin:0">Target <strong style="color:var(--ink)">${fmtSec(v.targetMs)}</strong></p>`}
+        <div class="roster">${v.done.map((d, i) => `<span class="r-chip ${d ? "done" : ""}">${d ? "✓ " : ""}<pg-face i="${i}"></pg-face>${esc(pname(i))} (${v.scores[i]})</span>`).join("")}</div></div>`;
+      return;
+    }
+
+    if (v.phase === "turn" && !v.together && !mine) {
       const active = v.turn || 0;
       $app.innerHTML = `<div class="card center"><span class="pill">Round ${v.round}</span><h2 style="font-size:26px;margin:10px 0 4px"><pg-face i="${active}"></pg-face>${esc(pname(active))} is counting…</h2><p class="small muted" style="margin:0">Target <strong style="color:var(--ink)">${fmtSec(v.targetMs)}</strong>. Times are shown when everyone has gone.</p></div>`;
       return;
     }
 
     if (v.phase === "turn") {
-      const active = v.turn || 0;
+      const active = v.together ? v.me : v.turn || 0;
       const targetMs = v.targetMs || 7000;
       const fadeMs = v.twist === "blind" ? 0 : v.fadeAfterMs || 2000;
       const rate = v.twist === "double" ? 2 : 1;                                       // dial milliseconds per real millisecond
@@ -878,8 +899,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
         <div class="card center">
           <div class="target-box">
             <div style="text-align:left">
-              <div class="small swiss muted"><pg-face i="${active}"></pg-face>${esc(pname(active))}'s Attempt</div>
-              <div class="small muted">Fades at ${fmtSec(fadeMs)}</div>
+              <div class="small swiss muted"><pg-face i="${active}"></pg-face>${esc(pname(active))}${v.together ? " · round " + v.round : "'s Attempt"}</div>
+              <div class="small muted">${fadeMs ? "Fades at " + fmtSec(fadeMs) : "Hidden from the start"}</div>
             </div>
             <div class="target-num">${fmtSec(targetMs)}</div>
           </div>
@@ -895,9 +916,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           </div>
 
           <div id="swResultArea" aria-live="polite"></div>
-
-          <button class="pusher" id="btnPusher">START CLOCK</button>
-        </div>`;
+        </div>
+        <div class="pg-act" id="actRow"><button class="pusher" id="btnPusher">START CLOCK</button></div>`;
 
       const $wrap = document.getElementById("swWrap");
       const $hand = document.getElementById("swHandGroup");
@@ -960,6 +980,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           updateDial(swElapsedMs, true);
           document.getElementById("swMarks").innerHTML = missMarks(targetMs, swElapsedMs);
           $pusher.style.display = "none";
+          if (v.together) { myStop = { round: v.round, ms: swElapsedMs, miss: absDelta }; doAct(v.me, { type: "stop", elapsedMs: swElapsedMs, firstMs }); return; }
           const cls = closeClass(absDelta);
           $resArea.innerHTML = `
             <div class="result-chip slide-in ${bull ? "bull" : cls}">
@@ -967,10 +988,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               <div class="big">${fmtSigned(delta)}</div>
               <div class="sub">Stopped at <strong style="color:var(--ink)">${fmtSec(swElapsedMs)}</strong> · target ${fmtSec(targetMs)}</div>
             </div>
-            <div class="${fixtureMode ? "btn-row" : ""}">
-              ${fixtureMode ? `<button class="ghost" id="btnRetryLocal">Try Again</button>` : ""}
-              <button class="full" id="btnLockTime">${fixtureMode ? "See Results" : "Lock In &amp; Pass"}</button>
-            </div>`;
+`;
+          $pusher.insertAdjacentHTML("afterend", `${fixtureMode ? `<button class="ghost pg-side" id="btnRetryLocal">Try Again</button>` : ""}<button class="full" id="btnLockTime">${fixtureMode ? "See Results" : "Lock In &amp; Pass"}</button>`);
           if (bull) {
             const r = $wrap.getBoundingClientRect();
             setTimeout(() => KIT.burst(r.left + r.width / 2, r.top + r.height / 2, ["#F4C430", "#F2F4F7", "#C3CAD2"], { count: 70 }), 250);
@@ -982,6 +1001,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             updateDial(0, true);
             document.getElementById("swMarks").innerHTML = "";
             $resArea.innerHTML = "";
+            document.querySelectorAll("#btnRetryLocal, #btnLockTime").forEach(x => x.remove());
             $pusher.style.display = "";
             $pusher.textContent = "START CLOCK";
             $pusher.classList.remove("stop-mode");
@@ -995,6 +1015,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     if (v.phase === "result" || v.phase === "over") {
       resetStopwatch();
       const isOver = v.phase === "over";
+      if (isOver && !fixtureMode) {
+        $app.innerHTML = "";
+        PGFinish.show(document.getElementById("end"), {
+          game, score: i => v.scores[i] + " pts",
+          again: () => { PGFinish.hide(); document.getElementById("end").textContent = ""; game.restart(); saveLocal(); render(); },
+          setup: () => { PGFinish.hide(); document.getElementById("end").textContent = ""; document.getElementById("btnRestart").click(); }
+        });
+        return;
+      }
       const attempts = (v.attempts || []).filter(a => a && a.elapsedMs != null).slice().sort((a, b) => a.deltaMs - b.deltaMs);
       const winSet = new Set(v.roundWinners || []);
       const ranked = (v.scores || []).map((s, i) => ({ i, s })).sort((a, b) => b.s - a.s);
@@ -1049,7 +1078,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             </div>`).join("")}
         </div>
 
-        ${room && isOver ? "" : `<button class="full" id="btnNext">${isOver ? "Play Again" : "Next Round"}</button>`}`;
+        <div class="pg-act"><button class="full" id="btnNext" ${isOver ? "" : "data-pg-next"}>${isOver ? "Play Again" : "Next Round"}</button></div>`;
 
       if (fresh) {
         attempts.forEach((a, idx) => setTimeout(() => sfx.tick(), (KIT.reduced() ? 0 : ((n - 1 - idx) * 180 + 150))));
@@ -1066,15 +1095,21 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       if (nb) nb.onclick = () => {
         if (isOver && game) { game.restart(); saveLocal(); render(); }
         else if (isOver) { fixtureMode = false; fixtureData = null; render(); }
-        else doAct(0, { type: "next" });
+        else doAct(room ? game.me : 0, { type: "next" });
       };
     }
   }
 
+  let myStop = null;
   function render() {
     renderFixtureBar();
     const v = getActiveView();
-    const key = v ? v.phase + v.round + (v.phase === "ready" || v.phase === "turn" ? ":" + v.turn : "") : "setup";
+    const mine = v && v.together && v.me != null;
+    const key = v ? v.phase + v.round + (v.phase === "ready" || v.phase === "turn" ? ":" + v.turn + (mine && v.done[v.me] ? "in" : "") : "") : "setup";
+    if (!v || v.phase !== "over") { PGFinish.hide(); document.getElementById("end").textContent = ""; }
+    // somebody else pressing must not stop my own running dial
+    if (mine && v.phase === "turn" && !v.done[v.me] && key === lastScreen && document.getElementById("swWrap")) return;
+    resetStopwatch();
     if (!v) renderSetup();
     else renderView(v);
     if (key !== lastScreen) KIT.enter($app);
@@ -1120,7 +1155,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
   }
 
   const inRoom = roomMode && window.GameEngine && window.GameEngine.id === "clock" && window.RoomShell &&
-    RoomShell.boot("clock", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { (ev || []).forEach(e => { if (e.type === "roundScored" && e.bullseye) sfx.bullseye(); }); resetStopwatch(); render(); }); render(); });
+    RoomShell.boot("clock", g => { game = g; names = g.names.slice(); g.onError = showErr; g.subscribe(ev => { (ev || []).forEach(e => { if (e.type === "roundScored" && e.bullseye) sfx.bullseye(); }); render(); }); render(); });
   if (!inRoom) render();
 })();
 </script>

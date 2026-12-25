@@ -11,10 +11,11 @@ function newGame(config, rng) {
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Player " + (names.length + 1));
   const opts = { lives: [1, 2, 3].includes(+o.lives) ? +o.lives : 1, startLength: [1, 2].includes(+o.startLength) ? +o.startLength : 1, bpm: Math.max(60, Math.min(200, +o.bpm | 0 || 120)), resetOnMiss: o.resetOnMiss === true || o.resetOnMiss === "true" };
   const sequence = []; for (let i = 0; i < opts.startLength; i++) sequence.push(pad(rng));
-  return { n, names, outOrder: [], options: opts, phase: "listen", round: 1, turn: 0, sequence, progress: 0, lives: Array(n).fill(opts.lives), eliminated: Array(n).fill(false), longestChain: sequence.length, lastMiss: null, winner: null };
+  return { n, names, outOrder: [], options: opts, phase: "listen", round: 1, turn: 0, sequence, progress: 0, lives: Array(n).fill(opts.lives), eliminated: Array(n).fill(false), longestChain: sequence.length, still: Array(n).fill(0), ghostRound: Array(n).fill(0), echoed: Array(n).fill(0), added: Array(n).fill(0), lastMiss: null, winner: null };
 }
 function view(s, p) {
-  const v = { id: "beat", phase: s.phase, round: s.round, me: p != null && p >= 0 && p < s.n ? p : null, turn: s.phase === "over" ? null : s.turn, names: s.names.slice(), options: clone(s.options), sequence: s.sequence.slice(), progress: s.progress, lives: s.lives.slice(), eliminated: s.eliminated.slice(), bpm: s.options.bpm, longestChain: s.longestChain };
+  const v = { id: "beat", phase: s.phase, round: s.round, me: p != null && p >= 0 && p < s.n ? p : null, turn: s.phase === "over" ? null : s.turn, names: s.names.slice(), options: clone(s.options), sequence: s.sequence.slice(), progress: s.progress, lives: s.lives.slice(), eliminated: s.eliminated.slice(), bpm: s.options.bpm, longestChain: s.longestChain, still: (s.still || []).slice() };
+  v.ghostDone = v.me != null && (s.ghostRound || [])[v.me] === s.round;
   if (s.phase === "miss" && s.lastMiss) v.lastMiss = clone(s.lastMiss);
   if (s.phase === "over") { v.winner = s.winner; if (s.lastMiss) v.lastMiss = clone(s.lastMiss); }
   return v;
@@ -31,6 +32,16 @@ function nextAlive(s, from) { for (let k = 1; k <= s.n; k++) { const i = (from +
 function act(state, p, a, rng) {
   if (state.phase === "over") throw new Error("The jam is over.");
   if (!a) throw new Error("Choose a move.");
+  /* a player who is out may echo along for themselves; a perfect row counts "still got it" once a beat and changes nothing else */
+  if (a.type === "ghost") {
+    if (!state.eliminated[p]) throw new Error("Only players who are out tap along.");
+    if (state.phase !== "listen" && state.phase !== "echo") throw new Error("Wait for the next beat.");
+    if ((state.ghostRound || [])[p] === state.round) throw new Error("That beat is already counted.");
+    const ok = Array.isArray(a.seq) && a.seq.length === state.sequence.length && state.sequence.every((x, i) => Number(a.seq[i]) === x);
+    if (!ok) throw new Error("Not quite that beat.");
+    const s = clone(state); s.ghostRound = (s.ghostRound || Array(s.n).fill(0)); s.still = (s.still || Array(s.n).fill(0)); s.ghostRound[p] = s.round; s.still[p]++;
+    return { state: s, events: [{ type: "stillGotIt", player: p, length: s.sequence.length }] };
+  }
   if (p !== state.turn && state.phase !== "miss") throw new Error("It is " + state.names[state.turn] + "'s turn.");
   const s = clone(state), events = [];
   if (s.phase === "listen") { if (a.type !== "startEcho") throw new Error("Listen, then start your echo."); s.phase = "echo"; s.progress = 0; return { state: s, events }; }
@@ -43,7 +54,7 @@ function act(state, p, a, rng) {
   if (a.type !== "tap") throw new Error("Tap a pad.");
   const pd = Number(a.pad); if (!Number.isInteger(pd) || pd < 0 || pd >= PADS) throw new Error("Tap one of the six pads.");
   if (s.progress >= s.sequence.length) {                                              // the whole beat is echoed: this pad extends it
-    s.sequence.push(pd); events.push({ type: "beatExtended", player: p, pad: pd, newLength: s.sequence.length });
+    s.sequence.push(pd); if (s.added) { s.added[p]++; s.echoed[p] = Math.max(s.echoed[p], s.sequence.length - 1); } events.push({ type: "beatExtended", player: p, pad: pd, newLength: s.sequence.length });
     s.longestChain = Math.max(s.longestChain, s.sequence.length); s.turn = nextAlive(s, p); s.phase = "listen"; s.progress = 0; s.round++; return { state: s, events };
   }
   const expected = s.sequence[s.progress];
@@ -52,6 +63,15 @@ function act(state, p, a, rng) {
   s.lastMiss = { player: p, expected, actual: pd, eliminatedNow: out }; events.push({ type: "padMissed", player: p, expected, actual: pd, eliminatedNow: out });
   if (s.options.resetOnMiss) s.sequence = [pad(rng)]; else if (s.sequence.length > 2) s.sequence = s.sequence.slice(0, s.sequence.length - 1);
   s.phase = "miss"; s.progress = 0; return { state: s, events };
+}
+const autoNext = s => (s.phase === "miss" ? { key: "m" + s.round, seat: s.turn, action: { type: "continue" }, after: 3000 } : null);
+function awards(s) {
+  const out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  const give = (vals, least, title, detail) => { const m = Math.max(...vals); if (m >= least) vals.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  give(seats.map(i => (s.still || [])[i] || 0), 1, "Still got it", "Perfect rows after going out: {n}");
+  give(seats.map(i => (s.echoed || [])[i] || 0), 3, "Elephant memory", "Echoed {n} pads in a row");
+  give(seats.map(i => (s.added || [])[i] || 0), 2, "Beat maker", "Pads added to the beat: {n}");
+  return out;
 }
 const waitingOn = s => (s.phase === "over" ? [] : [s.turn]);
 function autoplay(s, p) { return actions(s, p)[0]; }
@@ -78,7 +98,7 @@ const GameEngine = {
     (s.outOrder || []).slice().reverse().forEach(grp => { const g = grp.filter(i => i !== s.winner); if (g.length) out.push(g.slice().sort((a, b) => a - b)); });   // last one out ranks highest
     return out.filter(g => g.length);
   },
-  waitingOn, autoplay, onlineOptions: ["lives", "bpm"], botLevels: ["easy", "medium", "hard"], botDecide
+  waitingOn, autoplay, autoNext, awards, onlineOptions: ["lives", "bpm"], botLevels: ["easy", "medium", "hard"], botDecide
 };
 root.GameEngine = GameEngine;
 if (typeof module !== "undefined" && module.exports) module.exports = GameEngine;

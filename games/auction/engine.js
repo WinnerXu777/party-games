@@ -19,7 +19,8 @@ function newGame(config, rng) {
   const names = (config.names || []).slice(0, n); while (names.length < n) names.push("Bidder " + (names.length + 1));
   const coins = Math.max(20, Math.min(500, +o.startingCoins | 0 || 100)), rounds = Math.max(3, Math.min(12, Math.min(+o.rounds | 0 || 8, pool.length)));
   // a balanced mix: roughly half luxury, a quarter cursed, a quarter mystery, in random order
-  const by = k => shuffle(pool.filter(l => l.kind === k), rng), lux = by("luxury"), cur = by("cursed"), mys = by("mystery");
+  const skip = new Set((config.options && config.options.avoid) || []), share = { luxury: rounds - 2 * Math.round(rounds / 4), cursed: Math.round(rounds / 4), mystery: Math.round(rounds / 4) };
+  const by = k => { const all = pool.filter(l => l.kind === k), fresh = all.filter(l => !skip.has(pool.indexOf(l))); return shuffle(fresh.length >= share[k] ? fresh : all, rng); }, lux = by("luxury"), cur = by("cursed"), mys = by("mystery");
   const nc = Math.round(rounds / 4), nm = Math.round(rounds / 4), nl = rounds - nc - nm;
   const lots = shuffle([].concat(lux.slice(0, nl), cur.slice(0, nc), mys.slice(0, nm)), rng).map(l => ({ name: l.name, kind: l.kind, value: l.value, blurb: l.blurb }));
   // the Midnight Lot breaks up the run: in a full-length sale one mystery crate counts double and comes up halfway
@@ -27,7 +28,7 @@ function newGame(config, rng) {
     const i = lots.findIndex(l => l.kind === "mystery");
     if (i >= 0) { const g = lots.splice(i, 1)[0]; g.value *= 2; g.grand = true; lots.splice(Math.floor(rounds / 2), 0, g); }
   }
-  return { n, names, options: { startingCoins: coins, rounds }, lots, coins: Array(n).fill(coins), collections: Array.from({ length: n }, () => []), round: 1, phase: "reveal", bids: Array(n).fill(null), outcome: null, eliminated: [], winner: null };
+  return { n, names, options: { startingCoins: coins, rounds }, history: [], lots, coins: Array(n).fill(coins), collections: Array.from({ length: n }, () => []), round: 1, phase: "reveal", bids: Array(n).fill(null), outcome: null, eliminated: [], winner: null };
 }
 
 const auctioneer = s => (s.round - 1) % s.n;
@@ -65,6 +66,7 @@ function resolve(s, events) {
   }
   paid.forEach((c, i) => { s.coins[i] -= c; });
   s.outcome = { status, winner, paid, revealedValue: lot.value }; s.phase = "gavel";
+  s.history = (s.history || []).concat([{ status, winner, paid: paid.slice(), value: lot.value, kind: lot.kind }]);
   events.push({ type: "gavelFall", status, winner, revealedValue: lot.value });
 }
 
@@ -157,6 +159,26 @@ function botDecide(v, level, mem, rng) {
   return ret(Math.min(bid, cap, value * 0.97));
 }
 
+/* The pauses that only need pressing on: the lot on the block, and the fall of the gavel. */
+function autoNext(s) {
+  if (s.phase === "reveal") return { key: "l" + s.round, seat: auctioneer(s), action: { type: "openBidding" }, after: 2500 };
+  if (s.phase === "gavel") return { key: "g" + s.round, seat: auctioneer(s), action: { type: "next" }, after: 3000 + s.n * 700 };
+  return null;
+}
+const used = s => { const seen = new Set(s.lots.slice(0, s.round).map(l => l.name)); return allLots().map((l, i) => (seen.has(l.name) ? i : -1)).filter(i => i >= 0); };
+function awards(s) {
+  const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const spent = seats.map(i => sum(h.map(r => r.paid[i]))), curses = seats.map(i => h.filter(r => r.status === "cursed" && r.winner === i).length);
+  const give = (vals, pick, least, title, detail) => { const list = vals.filter(x => x != null); if (!list.length) return; const m = pick(...list); if (pick === Math.max && m < least) return; vals.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  give(seats.map(i => Math.max(0, ...h.filter(r => r.status === "sold" && r.winner === i).map(r => r.paid[i]))), Math.max, 1, "Highest hammer", "Paid {n} coins for one lot");
+  give(spent, Math.max, 1, "Big spender", "Spent {n} coins in all");
+  give(curses, Math.max, 1, "Curse magnet", "Cursed relics taken home: {n}");
+  give(seats.map(i => h.filter(r => r.status === "sold" && r.winner === i && r.kind === "mystery").length), Math.max, 1, "Crate digger", "Mystery crates won: {n}");
+  give(s.coins.slice(), Math.max, 1, "Deep pockets", "Left with {n} coins");
+  give(seats.map(i => (curses[i] ? null : spent[i])), Math.min, 0, "Careful hand", "Never cursed, spent only {n}");
+  return out;
+}
 const GameEngine = {
   id: "auction", minPlayers: 3, maxPlayers: 8,
   newGame, view, actions, act, isOver: s => s.phase === "over",
@@ -168,7 +190,7 @@ const GameEngine = {
     if (w === 0 || w > 0) { out.forEach(g => { const k = g.indexOf(w); if (k >= 0) g.splice(k, 1); }); out.unshift([w]); }
     return out.filter(g => g.length);
   },
-  waitingOn, autoplay, onlineOptions: ["rounds", "startingCoins"],
+  waitingOn, autoplay, autoNext, used, awards, onlineOptions: ["rounds", "startingCoins"],
   botLevels: ["easy", "medium", "hard"], botDecide, botObserve
 };
 root.GameEngine = GameEngine;

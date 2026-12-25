@@ -25,7 +25,11 @@ function shuffle(arr, rng) {
   return a;
 }
 
-function buildDeck(wordPack, rng, lang) {
+/* every pair of a language in one list: the positions that used() and options.avoid speak of */
+const allPairs = lang => { const packs = dataFor(lang).packs || {}; return Object.keys(packs).reduce((a, k) => a.concat(Array.isArray(packs[k]) ? packs[k] : []), []); };
+const pairKey = (a, b) => [String(a), String(b)].sort().join("|");
+
+function buildDeck(wordPack, rng, lang, avoid) {
   const packs = dataFor(lang).packs || {};
   const list = [];
   if (wordPack && wordPack !== "general" && Array.isArray(packs[wordPack])) {
@@ -38,7 +42,9 @@ function buildDeck(wordPack, rng, lang) {
     }
   }
   if (!list.length) list.push(...(FALLBACK[lang] || FALLBACK.en));
-  return shuffle(list, rng);
+  const all = allPairs(lang), skip = new Set((avoid || []).map(i => all[i]).filter(Boolean).map(p => pairKey(p[0], p[1])));
+  const fresh = list.filter(p => !skip.has(pairKey(p[0], p[1])));
+  return shuffle(fresh.length >= 10 ? fresh : list, rng);
 }
 
 function normWord(w) {
@@ -61,14 +67,14 @@ function newGame(config, rng) {
   const n = Math.max(3, Math.min(10, (config && config.players) | 0 || 3));
   const rawNames = (config && config.names) || [];
   const names = Array.from({ length: n }, (_, i) => (rawNames[i] && String(rawNames[i]).trim()) || ("Player " + (i + 1)));
-  const o = Object.assign({ wordPack: "general", targetScore: 10, clueRounds: 2, lang: "en" }, config && config.options);
+  const o = Object.assign({ wordPack: "general", targetScore: 5, clueRounds: 2, lang: "en" }, config && config.options);
   const lang = LANGS.includes(o.lang) ? o.lang : "en";
   const packs = dataFor(lang).packs || {};
   const wordPack = (o.wordPack === "general" || Array.isArray(packs[o.wordPack])) ? o.wordPack : "general";
-  const targetScore = Math.max(3, Math.min(25, Number(o.targetScore) || 10));
+  const targetScore = Math.max(3, Math.min(25, Number(o.targetScore) || 5));
   const clueRounds = Math.max(1, Math.min(3, Number(o.clueRounds) || 2));
 
-  const dealt = dealRound(n, buildDeck(wordPack, rng, lang), wordPack, rng, lang);
+  const dealt = dealRound(n, buildDeck(wordPack, rng, lang, config && config.options && config.options.avoid), wordPack, rng, lang);
   return {
     n,
     names,
@@ -84,6 +90,7 @@ function newGame(config, rng) {
     clueRound: 1,
     votes: Array(n).fill(null),
     scores: Array(n).fill(0),
+    history: [],
     deadline: null
   };
 }
@@ -245,7 +252,7 @@ function act(s, p, a, rng) {
       events.push({ type: "revealed", odd: s.odd, votes: votes.slice() });
       events.push({ type: "scored", deltas: deltas.slice() });
       return {
-        state: Object.assign({}, s, { phase: "result", votes, scores, turn: 0, deadline: null }),
+        state: Object.assign({}, s, { phase: "result", votes, scores, turn: 0, deadline: null, history: record(s, votes, false, null) }),
         events
       };
     }
@@ -266,7 +273,7 @@ function act(s, p, a, rng) {
     }
     const scores = s.scores.map((sc, i) => sc + deltas[i]);
     return {
-      state: Object.assign({}, s, { phase: "result", scores, turn: 0, deadline: null }),
+      state: Object.assign({}, s, { phase: "result", scores, turn: 0, deadline: null, history: record(s, s.votes, true, correct) }),
       events: [
         { type: "guessResult", correct },
         { type: "revealed", odd: s.odd, votes: s.votes.slice() },
@@ -298,6 +305,28 @@ function act(s, p, a, rng) {
   }
 
   throw new Error("Unknown action for Odd One Out.");
+}
+
+const record = (s, votes, caught, guessed) => (s.history || []).concat([{ round: s.round, odd: s.odd, words: pairKey(s.tableWord, s.oddWord), votes: votes.slice(), caught, guessed }]);
+
+function autoNext(s) {
+  return s.phase === "result" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 3200 } : null;
+}
+
+function used(s) {
+  const at = new Map(allPairs(s.options.lang).map((p, i) => [pairKey(p[0], p[1]), i]));
+  return (s.history || []).map(r => r.words).concat(pairKey(s.tableWord, s.oddWord)).map(k => at.get(k)).filter((i, k, a) => i != null && a.indexOf(i) === k);
+}
+
+function awards(s) {
+  const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  top(seats.map(i => h.filter(r => r.odd !== i && r.votes[i] === r.odd).length), 1, "Sharp eye", "Odd one spotted: {n}");
+  top(seats.map(i => h.filter(r => r.odd === i && !r.caught).length), 1, "Deep cover", "Slipped away as the odd one");
+  top(seats.map(i => h.filter(r => r.odd === i && r.guessed).length), 1, "Last-second escape", "Guessed the word after being caught");
+  top(seats.map(i => h.reduce((t, r) => t + (r.odd === i ? 0 : r.votes.filter(x => x === i).length), 0)), 2, "Usual suspect", "Took {n} votes while innocent");
+  return out;
 }
 
 function autoplay(s, p) {
@@ -386,6 +415,9 @@ const GameEngine = {
   waitingOn,
   autoplay,
   onlineOptions: ["wordPack", "targetScore", "clueRounds", "lang"],
+  autoNext,
+  used,
+  awards,
   botLevels: ["easy", "medium", "hard"],
   botDecide,
   botObserve

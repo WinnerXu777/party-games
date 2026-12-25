@@ -447,6 +447,14 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(30,20,12,.95) 45%); --fin-accent: #E5A93C; --fin-on-accent: #1d1406; --fin-card: #2c3a30; --fin-line: #55705c; --fin-paper: #1d2a22; }
+.mat.many { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mat.many .lane { min-height: 56px; padding: 5px 6px; gap: 4px; margin: 0; min-width: 0; }
+.mat.many .lane-val { font-size: 18px; line-height: 1.1; }
+.mat.many .lane-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+.mat.many .lane-sub { font-size: 11px; line-height: 1.2; }
+.mat.many .odds { font-size: 13px; }
+@media (max-height: 760px) { .chalkboard { padding: 8px 10px; margin-bottom: 8px; } .q-text { font-size: 17px; } .lane { min-height: 46px; padding-top: 4px; padding-bottom: 4px; } .lane-val { font-size: 21px; } .card { padding: 10px 12px; } .answer-svg { max-height: 68px; } .card > p.small { display: none; } .rack { padding-top: 4px; padding-bottom: 4px; min-height: 0; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -514,6 +522,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 <script src="./engine.js" onerror="window.__NO_ENGINE=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -757,8 +767,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <div aria-hidden="true" style="display:flex;justify-content:center;gap:4px;margin:6px 0 10px">${chipEl(idx, 0).replace("transform:translateY(0px);", "position:static;width:34px;height:34px;display:inline-block;")}${chipEl(idx, 0).replace("transform:translateY(0px);", "position:static;width:34px;height:34px;display:inline-block;")}</div>
           <p class="chalk">${esc(subtitle)}</p>
         </div>
-        <button class="full" id="btnUnlock">I'm ${esc(who)} — Ready</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button class="full" id="btnUnlock">I'm ${esc(who)} — Ready</button></div>`;
     document.getElementById("btnUnlock").onclick = () => { gateFor = null; sfx.tap(); render(); };
   }
 
@@ -775,16 +785,15 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (v.phase === "guess") {
       const me = inGameRoom() ? game.me : (typeof v.me === "number" ? v.me : (v.turn || 0));
-      if (inGameRoom() && v.submitted && v.submitted[me]) {
-        const waitingNames = names.filter((_, i) => !v.submitted[i]);
+      if (inGameRoom() && v.submitted && (me == null || v.submitted[me])) {
         $app.innerHTML = `
           <div class="chalkboard">
             <span class="unit-tag">Answer in ${esc(v.question && v.question.unit ? v.question.unit : "units")}</span>
             <div class="q-text chalk">${esc(v.question ? v.question.q : "")}</div>
           </div>
           <div class="card center">
-            <h2>Guess Locked!</h2>
-            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to submit their guess…</p>
+            <h2>${me == null ? "Everyone is guessing" : "Guess Locked!"}</h2>
+            <p class="muted">${v.submitted.filter(Boolean).length} of ${names.length} guesses are in.</p>
           </div>`;
         return;
       }
@@ -798,8 +807,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
           <p class="small muted">Closest without going over wins the bonus — or make a smart ballpark anchor!</p>
           <label class="fld" for="guessInput">Your Estimate (${esc(v.question ? v.question.unit : "")})</label>
           <input type="number" id="guessInput" class="slate-input" inputmode="numeric" min="0" step="1" placeholder="Enter a whole number" style="margin-bottom:16px">
-          <button class="full" id="btnLockGuess">Lock In Guess</button>
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="full" id="btnLockGuess">Lock In Guess</button></div>`;
       const inp = document.getElementById("guessInput");
       document.getElementById("btnLockGuess").onclick = () => {
         const raw = inp.value.trim();
@@ -816,17 +825,17 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
 
     if (v.phase === "bet") {
       const me = inGameRoom() ? game.me : (typeof v.me === "number" ? v.me : (v.turn || 0));
-      if (inGameRoom() && v.submitted && v.submitted[me]) {
-        const waitingNames = names.filter((_, i) => !v.submitted[i]);
+      if (inGameRoom() && v.submitted && (me == null || v.submitted[me])) {
         $app.innerHTML = `
           <div class="chalkboard">
             <span class="unit-tag">${esc(v.question ? v.question.unit : "")}</span>
             <div class="q-text chalk">${esc(v.question ? v.question.q : "")}</div>
           </div>
           <div class="card center">
-            <h2>Wagers Locked!</h2>
-            <p class="muted">Waiting for ${esc(waitingNames.join(", ") || "everyone else")} to place their bets…</p>
-          </div>`;
+            <h2>${me == null ? "Chips are going down" : "Wagers Locked!"}</h2>
+            <p class="muted">${v.submitted.filter(Boolean).length} of ${names.length} have placed their bets.</p>
+          </div>
+          <div class="mat ${(v.slots || []).length > 5 ? "many" : ""}">${(v.slots || []).map(sl => `<div class="lane"><div class="lane-l"><div class="lane-val chalk">${sl.value != null ? fmtNum(sl.value, v.question && v.question.unit) : esc(sl.label)}</div><div class="lane-sub">${esc((sl.authors || []).map(pname).join(", "))}</div></div><span class="odds chalk">${sl.odds}:1</span></div>`).join("")}</div>`;
         return;
       }
       const totalPlaced = Object.values(draftBets).reduce((a, b) => a + b, 0);
@@ -846,7 +855,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <span class="lbl">Your chips</span>
             ${[0, 1].map(k => `<span class="rchip ${k < remaining ? "" : "empty"}" data-rchip="${k}">${chipSvg(me)}</span>`).join("")}
           </div>
-          <div class="mat" id="mat">
+          <div class="mat ${(v.slots || []).length > 5 ? "many" : ""}" id="mat">
             ${(v.slots || []).map(sl => {
               const amt = draftBets[sl.id] || 0;
               const authors = (sl.authors || []).map(pname).join(", ");
@@ -860,8 +869,8 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
               </button>`;
             }).join("")}
           </div>
-          <button class="full" id="btnLockBets" ${totalPlaced === 0 && !fixtureMode ? "disabled" : ""}>Lock In Wagers (${totalPlaced}/2)</button>
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="full" id="btnLockBets" ${totalPlaced === 0 && !fixtureMode ? "disabled" : ""}>Lock In Wagers (${totalPlaced}/2)</button></div>`;
       lastDrop = null;
       const addChip = id => {
         const used = Object.values(draftBets).reduce((a, b) => a + b, 0);
@@ -910,9 +919,19 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
       return;
     }
 
-    if (v.phase === "reveal" || v.phase === "over") {
-      const isOver = v.phase === "over";
-      const canAdvance = !inGameRoom() || game.me === 0;
+    if (v.phase === "over") {
+      let end = document.getElementById("end");
+      if (!end) { $app.innerHTML = `<div class="chalkboard"><span class="unit-tag">Last answer: ${esc(fmtNum(v.answer, v.question && v.question.unit))} ${esc(v.question ? v.question.unit : "")}</span><div class="q-text chalk">${esc(v.question ? v.question.q : "")}</div></div><div id="end"></div>`; end = document.getElementById("end"); }
+      PGFinish.show(end, {
+        game: fixtureMode ? null : game, score: i => v.chips[i] + " chips",
+        again: () => { game.restart(); gateFor = null; saveLocal(); render(); },
+        setup: () => { clearSave(); game = null; gateFor = null; render(); }
+      });
+      return;
+    }
+
+    if (v.phase === "reveal") {
+      const isOver = false;
       const ranked = (v.chips || []).map((c, i) => ({ i, c, d: (v.deltas && v.deltas[i]) || 0 })).sort((a, b) => b.c - a.c);
       $app.innerHTML = `
         <div class="chalkboard" id="ansBoard">
@@ -924,8 +943,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
             <text class="unit" x="190" y="90" text-anchor="middle">${esc(v.question ? v.question.unit : "")}</text>
           </svg>
         </div>
-        ${isOver ? (() => { const top = ranked[0]; return top ? `<div class="champ"><svg viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="#F5F0E1" stroke-width="3" stroke-linecap="round" filter="url(#chalkF)"><path d="M36 14h48v18a24 24 0 0 1-48 0z"/><path d="M36 20H22a12 12 0 0 0 14 16M84 20h14a12 12 0 0 1-14 16"/><path d="M60 56v14M44 84h32M48 70h24v14H48z"/></g><path d="M30 8l8 6M90 8l-8 6M60 2v8" stroke="#E5A93C" stroke-width="3" stroke-linecap="round" filter="url(#chalkF)"/></svg><div class="small muted">Pub Champion</div><div class="nm chalk"><pg-face i="${top.i}"></pg-face>${esc(pname(top.i))}</div></div>` : ""; })() : ""}
-        <div class="mat" id="revMat">
+        <div class="mat ${(v.slots || []).length > 5 ? "many" : ""}" id="revMat">
           ${(v.slots || []).map(sl => {
             const win = sl.id === v.winningSlot;
             const bets = (v.bets || []).filter(b => b.slotId === sl.id);
@@ -952,20 +970,11 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
                 <span class="stackv"><span class="chip">${chipSvg(r.i)}</span><span class="cnt" data-from="${isOver ? r.c : r.c - r.d}" data-to="${r.c}">${r.c}</span></span>
               </div>`).join("")}
           </div>
-          ${isOver
-            ? (inGameRoom() ? "" : `<button class="full" id="btnPlayAgain" style="margin-top:10px">Play Another Match</button>`)
-            : (canAdvance
-                ? `<button class="full" id="btnNextRound" style="margin-top:10px">Next Question</button>`
-                : `<p class="small muted center" style="margin-top:12px">Waiting for <strong><pg-face i="${0}"></pg-face>${esc(pname(0))}</strong> to continue…</p>`)}
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="full" id="btnNextRound" data-pg-next>Next Question</button></div>`;
       runReveal(v, isOver);
       const nxt = document.getElementById("btnNextRound");
       if (nxt) nxt.onclick = () => doAct(0, { type: "next" });
-      const again = document.getElementById("btnPlayAgain");
-      if (again) again.onclick = () => {
-        if (fixtureMode) { fixtureMode = false; fixtureData = null; render(); return; }
-        clearSave(); game = null; render();
-      };
     }
   }
 
@@ -1016,6 +1025,7 @@ body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::aft
     const restartBtn = document.getElementById("btnRestart");
     if (restartBtn) restartBtn.style.display = inGameRoom() ? "none" : "";
     const v = getActiveView(); PGMusic.at(v, { secret: ["guess"], reveal: ["reveal"] });
+    if (!v || v.phase !== "over") PGFinish.hide();
     if (!v) renderSetup();
     else renderView(v);
     const key = (fixtureMode ? "fx" : "") + (v ? v.phase + ":" + v.round + ":" + (gateFor == null ? "" : gateFor) + ":" + (v.turn == null ? "" : v.turn) : "setup");

@@ -22,10 +22,13 @@ function shuffle(arr, rng) {
   return a;
 }
 
-function buildPrompts(categories, rng) {
+function buildPrompts(categories, rng, avoid) {
   const all = Array.isArray(PROMPT_DATA.prompts) ? PROMPT_DATA.prompts : [];
   const cats = Array.isArray(categories) && categories.length ? categories : ["everyday", "food", "places"];
-  const filtered = all.filter(p => cats.includes(p.category)).map(p => p.prompt);
+  const skip = new Set(avoid || []);
+  const inCats = all.map((p, i) => ({ p, i })).filter(x => cats.includes(x.p.category));
+  const fresh = inCats.filter(x => !skip.has(x.i));
+  const filtered = (fresh.length >= 30 ? fresh : inCats).map(x => x.p.prompt);
   const pool = filtered.length ? filtered : all.map(p => p.prompt);
   return shuffle(pool.length ? pool : ["Name a fruit", "Name something in a kitchen"], rng);
 }
@@ -53,7 +56,7 @@ function newGame(config, rng) {
   const dares = o.dares === true || o.dares === "true";
   const categories = Array.isArray(o.categories) && o.categories.length ? o.categories.slice() : ["everyday", "food", "places"];
 
-  const promptDeck = buildPrompts(categories, rng);
+  const promptDeck = buildPrompts(categories, rng, config && config.options && config.options.avoid);
   const dareDeck = buildDares(rng);
   const prompt = promptDeck.pop();
 
@@ -73,7 +76,10 @@ function newGame(config, rng) {
     elapsedMs: 0,
     boomOn: null,
     dare: null,
-    penalty: Array(n).fill(0)
+    penalty: Array(n).fill(0),
+    heldFrom: 0,
+    holds: [],
+    asked: [prompt]
   };
 }
 
@@ -101,6 +107,7 @@ function view(s, p) {
   };
   if (s.boomOn !== null && (s.phase === "boom" || s.phase === "roundResult" || s.phase === "over")) {
     v.boomOn = s.boomOn;
+    v.heldMs = s.heldMs || 0;
   }
   if (s.phase === "boom") {
     v.dare = s.dare || null;
@@ -138,7 +145,7 @@ function act(s, p, a, rng) {
   if (a.type === "start") {
     if (s.phase !== "ready") throw new Error("The fuse is already burning.");
     if (p !== s.holder) throw new Error("Only the player holding the bomb can light the fuse.");
-    const ns = Object.assign({}, s, { phase: "burning", elapsedMs: 0, passes: 0, dir: 1, twist: "" });
+    const ns = Object.assign({}, s, { phase: "burning", heldFrom: 0, elapsedMs: 0, passes: 0, dir: 1, twist: "" });
     return { state: ns, events: [{ type: "fuseLit" }] };
   }
 
@@ -161,6 +168,8 @@ function act(s, p, a, rng) {
         elapsedMs,
         penalty,
         boomOn: s.holder,
+        heldMs: elapsedMs - (s.heldFrom || 0),
+        holds: (s.holds || []).concat({ p: s.holder, ms: elapsedMs - (s.heldFrom || 0), boom: true }),
         dare,
         dareDeck
       });
@@ -190,6 +199,9 @@ function act(s, p, a, rng) {
       dir,
       twist,
       passes: s.passes + 1,
+      holds: (s.holds || []).concat({ p: s.holder, ms: s.elapsedMs - (s.heldFrom || 0) }),
+      heldFrom: s.elapsedMs,
+      asked: (s.asked || []).concat(drawn.prompt),
       prompt: drawn.prompt,
       promptDeck: drawn.deck
     });
@@ -221,6 +233,9 @@ function act(s, p, a, rng) {
         fuseMs: pickFuseMs(s.options.fuseMin, s.options.fuseMax, rng),
         elapsedMs: 0,
         boomOn: null,
+        heldMs: 0,
+        heldFrom: 0,
+        asked: (s.asked || []).concat(drawn.prompt),
         dare: null
       });
       return { state: ns, events: [] };
@@ -275,6 +290,27 @@ function botDecide(v, level, mem, rng) {
   return null;
 }
 
+function used(s) {
+  const said = new Set(s.asked || []), all = PROMPT_DATA.prompts || [];
+  return all.map((p, i) => (said.has(p.prompt) ? i : -1)).filter(i => i >= 0);
+}
+function awards(s) {
+  const holds = s.holds || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!holds.length) return out;
+  const mine = i => holds.filter(h => h.p === i);
+  const give = (vals, pick, title, detail, key) => {
+    const list = vals.filter(x => x != null);
+    if (!list.length) return;
+    const m = pick(...list);
+    vals.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: key(m) } }); });
+  };
+  const sec = ms => Math.max(1, Math.round(ms / 1000));
+  give(seats.map(i => (s.penalty[i] === 0 ? mine(i).length || null : null)), Math.max, "Never burnt", "Passed it on {n} times and was never caught", x => x);
+  give(seats.map(i => { const h = mine(i).filter(x => !x.boom); return h.length >= 2 ? h.reduce((a, x) => a + x.ms, 0) / h.length : null; }), Math.min, "Quickest hands", "Passed in about {n} s", sec);
+  give(seats.map(i => (mine(i).length ? Math.max(...mine(i).map(x => x.ms)) : null)), Math.max, "Iron grip", "Held it for {n} s in one go", sec);
+  give(seats.map(i => mine(i).length || null), Math.max, "Hot hands", "Times holding the bomb: {n}", x => x);
+  return out;
+}
 const GameEngine = {
   id: "potato",
   minPlayers: 3,
@@ -292,6 +328,8 @@ const GameEngine = {
   },
   waitingOn,
   autoplay,
+  used,
+  awards,
   onlineOptions: ["rounds", "dares"],
   botLevels: ["easy", "medium", "hard"],
   botDecide

@@ -565,6 +565,19 @@
       transition: none !important;
     }
   }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(30,20,10,.92) 45%); --fin-accent: #F4E7C8; --fin-on-accent: #26201B; --fin-card: #3a3128; --fin-line: #6d5c46; --fin-paper: #26201B; }
+  .pg-act button.full { width: 100%; }
+  .pg-act .btn-ghost { background: #F4E7C8; color: #26201B; }
+  .case-log { margin-top: 10px; text-align: left; font-size: .9rem; }
+  .case-log summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+  .case-log ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .case-log li { border-left: 4px solid var(--red); padding-left: 8px; }
+  .case-log li.blue { border-color: var(--blue); }
+  .case-log .g { display: inline-block; margin-right: 8px; }
+  .turn-clock { font-weight: 700; text-align: center; margin: 4px 0; }
+  .turn-clock.low { color: var(--red); }
+  #end:empty { display: none; }
+  @media (max-height: 760px) { .dossier-card { padding-top: 10px; padding-bottom: 10px; margin-bottom: 10px; } .word-tile { min-height: 46px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -587,6 +600,7 @@
     <div id="errBox" class="err-banner" role="alert" aria-live="assertive"></div>
     <div id="fixBarMount"></div>
     <div id="app"></div>
+    <div id="end"></div>
   </main>
 
   <!-- How to Play Sheet -->
@@ -637,6 +651,8 @@
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -967,6 +983,13 @@
             <option value="general" selected>General (400 words)</option>
           </select>
         </div>
+        <div class="opt-row">
+          <label for="optTimer"><strong>Turn Timer</strong></label>
+          <select id="optTimer" style="width:auto;min-width:140px">
+            <option value="0" ${!options.timer ? "selected" : ""}>Off</option>
+            <option value="90" ${options.timer === 90 ? "selected" : ""}>90 seconds</option>
+          </select>
+        </div>
       </div>
 
       ${ready
@@ -976,6 +999,7 @@
     `;
 
     PGCrew.picker($app.querySelector("[data-crew]"), { min: 4, max: 10, seats: names.length, onChange: c => { names = c.players.map(p => p.name); } });
+    document.getElementById("optTimer").onchange = e => { options.timer = +e.target.value; };
     document.getElementById("optTeams").onchange = e => { options.teams = e.target.value; };
     const st = document.getElementById("btnStart");
     if (st) st.onclick = () => {
@@ -1004,11 +1028,9 @@
           <div class="big-stamp" style="color:${isRed ? "var(--red)" : "var(--blue)"}">Eyes Only</div>
           <h2>Pass the phone to the ${isRed ? "Red" : "Blue"} Spymaster</h2>
           <p class="muted">All field operatives must look away. The secret key stays hidden until the Spymaster holds to peek.</p>
-          <button class="${isRed ? "btn-red" : "btn-blue"} full" id="btnUnlockGate" style="margin-top:14px">
-            I'm the ${isRed ? "Red" : "Blue"} Spymaster — Open Dossier
-          </button>
         </div>
-      </div>`;
+      </div>
+      <div class="pg-act"><button class="${isRed ? "btn-red" : "btn-blue"} full" id="btnUnlockGate">I'm the ${isRed ? "Red" : "Blue"} Spymaster — Open Dossier</button></div>`;
     document.getElementById("btnUnlockGate").onclick = () => { gateForTeam = null; sfx.stamp(); render(); };
   }
 
@@ -1034,7 +1056,7 @@
           ${paperclipSvg()}
           <span class="stamp">Briefing</span>
           <h2>Team &amp; Spymaster Setup</h2>
-          <p class="small muted">First team has 9 agents, the other has 8. ${canControl ? "Appoint spymasters or start the board." : "Waiting for host to deal the board…"}</p>
+          <p class="small muted">First team has 9 agents, the other has 8. ${canControl ? "Appoint spymasters or start the board." : "The host deals the board."}</p>
           <div class="teams-grid">
             <div class="team-col red">
               <strong style="color:var(--red)">RED AGENCY</strong>
@@ -1053,8 +1075,8 @@
                 </div>`).join("")}
             </div>
           </div>
-          ${canControl ? `<button class="btn-ink full" id="btnAssign">Assign Teams &amp; Deal Board</button>` : ""}
-        </div>`;
+        </div>
+        ${canControl ? `<div class="pg-act"><button class="btn-ink full" id="btnAssign">Assign Teams &amp; Deal Board</button></div>` : ""}`;
       if (canControl) {
         $app.querySelectorAll("[data-sm-team]").forEach(b => {
           b.onclick = () => doAct(0, { type: "chooseSpymaster", team: b.dataset.smTeam, player: +b.dataset.smIdx });
@@ -1067,7 +1089,8 @@
     if (v.phase === "spymasterClue") {
       $pill.textContent = (isRedTurn ? "Red" : "Blue") + " Clue";
       const grid = v.grid || [];
-      const isMyClueTurn = !inGameRoom() || (v.role === "spymaster" && v.team === v.turnTeam);
+      const watching = inGameRoom() && v.me == null;
+      const isMyClueTurn = !inGameRoom() || (!watching && v.role === "spymaster" && v.team === v.turnTeam);
       const showKeyOnGrid = (inGameRoom() && v.role === "spymaster") || peeking;
       const errMsg = clueWordInput ? validateClue(clueWordInput, grid) : "";
       const canSubmit = clueWordInput.trim().length > 0 && !errMsg;
@@ -1084,7 +1107,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>
               ${peeking ? "KEY VISIBLE — RELEASE TO HIDE" : "HOLD TO PEEK AT SECRET KEY"}
             </button>
-            <p class="small muted center" style="margin:6px 0 0">■ red · ◆ blue · ○ bystander · ☠ assassin</p>` : `<p class="small muted" style="margin:4px 0 10px">You are a <strong>${esc(v.team)} ${esc(v.role)}</strong>.</p>`}
+            <p class="small muted center" style="margin:6px 0 0">■ red · ◆ blue · ○ bystander · ☠ assassin</p>` : `<p class="small muted" style="margin:4px 0 10px">${watching ? "You are watching." : `You are a <strong>${esc(v.team)} ${esc(v.role)}</strong>.`}</p>`}
 
           <div class="grid-5x5" role="group" aria-label="Word grid">
             ${grid.map((cell, idx) => tileHtml(cell, idx, { key: showKeyOnGrid })).join("")}
@@ -1099,11 +1122,11 @@
               </select>
             </div>
             <div class="val-hint" id="clueErr">${esc(errMsg)}</div>
-            <button class="${isRedTurn ? "btn-red" : "btn-blue"} full" id="btnSendClue" ${canSubmit ? "" : "disabled"}>
-              Stamp Clue &amp; Hand to Operatives
-            </button>`
-          : `<p class="center small muted" style="margin:12px 0 0">Waiting for the <strong>${isRedTurn ? "Red" : "Blue"} Spymaster</strong> to transmit a clue…</p>`}
-        </div>`;
+            `
+          : `<p class="center small muted" style="margin:12px 0 0">The <strong>${isRedTurn ? "Red" : "Blue"} Spymaster</strong> is preparing a clue.</p>`}
+          ${logHtml(v)}
+        </div>
+        ${isMyClueTurn ? `<div class="pg-act"><button class="${isRedTurn ? "btn-red" : "btn-blue"} full" id="btnSendClue" ${canSubmit ? "" : "disabled"}>Stamp Clue &amp; Hand to Operatives</button></div>` : ""}`;
 
       const holdBtn = document.getElementById("btnHoldPeek");
       if (holdBtn) {
@@ -1150,7 +1173,7 @@
       $pill.textContent = (isRedTurn ? "Red" : "Blue") + " Guessing";
       const grid = v.grid || [];
       const clue = v.clue || { word: "—", count: 0 };
-      const canGuess = !inGameRoom() || (v.role === "operative" && v.team === v.turnTeam);
+      const canGuess = !inGameRoom() || (v.me != null && v.role === "operative" && v.team === v.turnTeam);
       const showKey = inGameRoom() && v.role === "spymaster";
 
       $app.innerHTML = `
@@ -1170,10 +1193,10 @@
           <div class="grid-5x5" role="group" aria-label="Word grid">
             ${grid.map((cell, idx) => tileHtml(cell, idx, { button: true, key: showKey, disabled: !canGuess })).join("")}
           </div>
-          ${canGuess
-            ? `<button class="btn-ghost full" id="btnEndTurn">End Turn Early</button>`
-            : `<p class="center small muted" style="margin:8px 0 0">Waiting for ${isRedTurn ? "Red" : "Blue"} operatives to guess…</p>`}
-        </div>`;
+          ${canGuess ? "" : `<p class="center small muted" style="margin:8px 0 0">${isRedTurn ? "Red" : "Blue"} operatives are choosing.</p>`}
+          ${logHtml(v)}
+        </div>
+        ${canGuess ? `<div class="pg-act"><button class="btn-ghost full" id="btnEndTurn">End Turn Early</button></div>` : ""}`;
 
       const revNow = grid.filter(c => c.revealedAs).length;
       typeClue(String(clue.word || ""), [v.turnTeam, clue.word, clue.count, revNow - ((+clue.count === 0 ? 9 : +clue.count + 1) - (+v.guessesLeft || 0))].join(":"));
@@ -1205,22 +1228,50 @@
           <div class="grid-5x5">
             ${grid.map((cell, idx) => tileHtml(cell, idx, { all: true })).join("")}
           </div>
-          ${inGameRoom() ? "" : `<button class="${winRed ? "btn-red" : "btn-blue"} full" id="btnPlayAgain">Open New Case</button>`}
+          ${logHtml(v)}
         </div>`;
-      const pa = document.getElementById("btnPlayAgain");
-      if (pa) pa.onclick = () => {
-        if (game) { clearSave(); game = null; gateForTeam = null; render(); }
-        else { fixtureMode = false; fixtureData = null; render(); }
-      };
+      PGFinish.show(document.getElementById("end"), {
+        game, score: i => (i % 2 === 0 ? "Red" : "Blue") + " Agency",
+        again: () => { PGFinish.hide(); document.getElementById("btnRestart").click(); }
+      });
     }
+  }
+
+  /* every clue so far and what was guessed from it, for both teams */
+  let logOpen = false;
+  function logHtml(v) {
+    const log = v.log || [];
+    if (!log.length) return "";
+    return `<details class="case-log" ${logOpen ? "open" : ""}><summary>Past clues (${log.length})</summary><ol>${log.slice().reverse().map(c => `<li class="${esc(c.team)}"><strong>${c.team === "red" ? "★" : "◆"} ${esc(c.word)} ${esc(c.count)}</strong><br>${c.guesses.map(g => `<span class="g">${esc(g.word)} ${g.as === c.team ? "✓" : g.as === "assassin" ? "☠" : "✕"}</span>`).join("") || '<span class="muted">no guesses</span>'}</li>`).join("")}</ol></details>`;
+  }
+  document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("case-log")) logOpen = e.target.open; }, true);
+
+  /* on one phone there is no server clock, so the page keeps the 90 seconds itself; in a room the pill counts down */
+  let turnKey = "", turnEnds = 0, turnTick = null;
+  function turnClock(v) {
+    clearInterval(turnTick); turnTick = null;
+    const el = document.getElementById("turnClock");
+    if (el) el.remove();
+    if (!v || inGameRoom() || fixtureMode || !game || !v.timer || (v.phase !== "spymasterClue" && v.phase !== "guessing") || gateForTeam) return;
+    const key = v.phase + ":" + (v.log || []).length + ":" + v.turnTeam;
+    if (key !== turnKey) { turnKey = key; turnEnds = Date.now() + v.timer * 1000; }
+    const box = document.createElement("p"); box.id = "turnClock"; box.className = "turn-clock"; $app.prepend(box);
+    const paint = () => {
+      const left = Math.max(0, Math.ceil((turnEnds - Date.now()) / 1000));
+      box.textContent = left + "s"; box.classList.toggle("low", left <= 10);
+      if (!left) { clearInterval(turnTick); turnKey = ""; doAct(null, { type: "timeUp" }); }
+    };
+    turnTick = setInterval(paint, 500); paint();
   }
 
   let lastKey = "";
   function render() {
     renderFixtureBar();
-    const v = getActiveView(); PGMusic.at(v, v && { secret: ["spymasterClue"], tense: Math.min(v.remaining.red, v.remaining.blue) <= 2 });
+    const v = getActiveView();
+    if (!v || v.phase !== "over") { PGFinish.hide(); document.getElementById("end").textContent = ""; } PGMusic.at(v, v && { secret: ["spymasterClue"], tense: Math.min(v.remaining.red, v.remaining.blue) <= 2 });
     if (!v) renderSetup();
     else renderView(v);
+    turnClock(v);
     fitWords();
     flipIdx = null;
     showStamp();

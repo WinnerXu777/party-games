@@ -29,7 +29,8 @@ function newGame(config, rng) {
   const names = Array.from({ length: n }, (_, i) => (rawNames[i] && String(rawNames[i]).trim()) || ("Player " + (i + 1)));
   const o = Object.assign({ rounds: 7, startingChips: 4 }, config && config.options);
   const pool = QUESTIONS.length ? QUESTIONS : [{ q: "How many keys are on a standard grand piano?", answer: 88, unit: "keys" }];
-  const deck = shuffle(pool, rng);
+  const avoid = new Set(o.avoid || []), fresh = pool.filter((c, i) => !avoid.has(i));
+  const deck = shuffle(fresh.length >= 15 ? fresh : pool, rng);
   const reqRounds = Number(o.rounds) || 7;
   const totalRounds = Math.max(1, Math.min(deck.length, Math.min(15, reqRounds)));
   const startingChips = Math.max(0, Math.min(20, Number(o.startingChips) || 4));
@@ -48,6 +49,7 @@ function newGame(config, rng) {
     betsByPlayer: Array(n).fill(null),
     winningSlot: null,
     deltas: null,
+    history: [],
     chips: Array(n).fill(startingChips)
   };
 }
@@ -255,7 +257,9 @@ function act(s, p, a) {
         betsByPlayer,
         winningSlot: winSlot.id,
         deltas,
-        chips
+        chips,
+        history: (s.history || []).concat({ deltas: deltas.slice(), closest: winSlot.authors.slice(), won: betsByPlayer.map(list => list.some(b => b.slotId === winSlot.id)),
+          odds: winSlot.odds, low: winSlot.value === null, exact: s.guesses.map(g => g === ans) })
       });
       return { state: ns, events };
     }
@@ -356,6 +360,26 @@ function botDecide(v, level, mem, rng) {
   return null;
 }
 
+function autoNext(s) {
+  return s.phase === "reveal" ? { key: "r" + s.round, seat: 0, action: { type: "next" }, after: 4000 } : null;
+}
+
+function used(s) {
+  return (s.cards || []).slice(0, s.round).map(c => QUESTIONS.findIndex(q => q.q === c.q)).filter(i => i >= 0);
+}
+
+function awards(s) {
+  const out = [], h = s.history || [], seats = Array.from({ length: s.n }, (_, i) => i);
+  if (!h.length) return out;
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  top(seats.map(i => h.filter(r => r.exact[i]).length), 1, "Spot on", "Exact answers guessed: {n}");
+  top(seats.map(i => h.filter(r => r.closest.includes(i)).length), 2, "Sharp guesser", "Had the winning guess {n} times");
+  top(seats.map(i => h.filter(r => r.won[i]).length), 3, "Lucky chips", "Bet on the right square {n} times");
+  top(seats.map(i => Math.max(...h.map(r => r.deltas[i]))), 6, "Big payday", "Won {n} chips in one round");
+  top(seats.map(i => h.filter(r => !r.won[i]).length), 4, "Heart over head", "Bet on the wrong square {n} times");
+  return out;
+}
+
 const GameEngine = {
   id: "wager",
   minPlayers: 3,
@@ -374,6 +398,9 @@ const GameEngine = {
   waitingOn,
   autoplay,
   onlineOptions: ["rounds", "startingChips"],
+  autoNext,
+  awards,
+  used,
   botLevels: ["easy", "medium", "hard"],
   botDecide
 };

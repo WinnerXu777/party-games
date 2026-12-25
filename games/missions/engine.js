@@ -36,7 +36,8 @@ function newGame(config, rng) {
     crew: [], votes: Array(n).fill(null), voted: Array(n).fill(false),
     voteApproved: null,
     missionPlays: {}, missionResults: [], failVotes: null,
-    rejections: 0, winner: null, winReason: null
+    rejections: 0, winner: null, winReason: null,
+    log: []
   };
 }
 
@@ -130,6 +131,7 @@ function act(state, p, a) {
       const yes = s.votes.filter(Boolean).length;
       s.voteApproved = yes > s.n / 2;
       events.push({ type: "voteRevealed", votes: s.votes.slice(), approved: s.voteApproved });
+      s.log.push({ type: "vote", leader: s.leader, crew: s.crew.slice(), votes: s.votes.slice(), approved: s.voteApproved });
       if (!s.voteApproved) {
         s.rejections++;
         if (s.rejections >= 5) {
@@ -174,6 +176,7 @@ function act(state, p, a) {
       const passed = fails < needed;
       s.failVotes = fails;
       s.missionResults.push(passed ? "success" : "fail");
+      s.log.push({ type: "mission", crew: s.crew.slice(), sabotaged: s.crew.filter(c => s.missionPlays[c] === false) });
       events.push({ type: "missionResult", success: passed, fails });
       const winsLoyal = s.missionResults.filter(r => r === "success").length;
       const winsSab = s.missionResults.filter(r => r === "fail").length;
@@ -210,6 +213,23 @@ function waitingOn(s) {
   if (s.phase === "vote") return s.voted.map((x, i) => (!x ? i : -1)).filter(i => i >= 0);
   if (s.phase === "mission") return s.crew.filter(c => !Object.prototype.hasOwnProperty.call(s.missionPlays, c));
   return [];
+}
+
+function autoNext(s) {
+  if (s.phase !== "voteResult" && s.phase !== "missionResult") return null;
+  return { key: s.phase + s.missionNo + "." + s.rejections + "." + s.leader, seat: s.leader, action: { type: "next" }, after: s.phase === "voteResult" ? 3500 : 6500 };
+}
+
+function awards(s) {
+  const log = s.log || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i), votes = log.filter(r => r.type === "vote"), runs = log.filter(r => r.type === "mission");
+  const sab = i => s.roles[i] === "saboteur";
+  const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
+  top(seats.map(i => runs.filter(r => r.sabotaged.includes(i)).length), 1, "Chief wrecker", "Played {n} sabotage cards");
+  seats.forEach(i => { if (sab(i) && runs.some(r => r.crew.includes(i)) && !runs.some(r => r.sabotaged.includes(i))) out.push({ seat: i, title: "Deep sleeper", detail: "A saboteur who never once sabotaged", vars: {} }); });
+  top(seats.map(i => sab(i) ? 0 : votes.filter(r => !r.votes[i] && r.crew.some(sab)).length), 1, "Sharp nose", "Rejected {n} crews with a saboteur on board");
+  top(seats.map(i => runs.filter(r => r.crew.includes(i)).length), 2, "Field agent", "Went on {n} missions");
+  top(seats.map(i => votes.filter(r => r.votes[i]).length), 3, "Team player", "Approved {n} crews");
+  return out;
 }
 
 function autoplay(s, p) {
@@ -308,6 +328,7 @@ const GameEngine = {
     const win = s.roles.map((r, i) => ((r === "saboteur") === (s.winner === "saboteurs")) ? i : -1).filter(i => i >= 0), lose = s.roles.map((_, i) => i).filter(i => !win.includes(i));
     return lose.length && win.length ? [win, lose] : [s.roles.map((_, i) => i)];
   },
+  hideWaiting: s => s.phase === "mission", autoNext, awards,
   waitingOn, autoplay, onlineOptions: [],   // assassinTwist is stored but not played yet (no Commander role): not offered until it is
   botLevels: ["easy", "medium", "hard"], botDecide, botObserve
 };

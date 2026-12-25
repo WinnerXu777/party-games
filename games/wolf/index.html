@@ -688,6 +688,19 @@
       transition: none !important;
     }
   }
+:root { --pg-act-bg: linear-gradient(transparent, rgba(13,13,38,.95) 45%); --fin-accent: #F4EFD0; --fin-on-accent: #1B1B4B; --fin-card: #25225E; --fin-line: #4a4690; --fin-paper: #16163a; }
+.pg-act button.full { width: 100%; }
+.pg-act .btn-ghost { background: #16163a; }
+.pg-act .two { display: flex; gap: 10px; }
+.pg-act .two > :first-child { flex: 3 1 0; letter-spacing: .01em; white-space: nowrap; }
+.pg-act .two > :last-child { flex: 1 1 0; }
+.whisper-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.whisper-row button { padding: 0; min-height: 52px; text-transform: capitalize; }
+.whisper-heard { border: 1px dashed rgba(157,229,255,.55); border-radius: 12px; padding: 8px 12px; margin: 0 0 12px; color: #9DE5FF; font-style: italic; text-align: center; }
+.night-stage .houses { margin-top: 10px; }
+.pg-act > div { flex: 1 1 100%; min-width: 0; }
+#end:empty { display: none; }
+@media (max-height: 760px) { .card { padding-top: 12px; padding-bottom: 12px; margin-bottom: 10px; } .moon-pulse { display: none; } .gate-full .big-moon { width: 100px; height: 100px; } .moon-timer svg { max-height: 80px; } .tarot { transform: scale(.86); margin-top: -22px; margin-bottom: -22px; } }
 </style>
 <link rel="stylesheet" href="../../platform/ui.css">
 </head>
@@ -719,6 +732,7 @@
     <div id="errBox" class="err-banner" role="alert" aria-live="assertive"></div>
     <div id="fixBarMount"></div>
     <div id="app"></div>
+  <div id="end"></div>
   </main>
 
   <!-- How to Play Sheet -->
@@ -777,6 +791,8 @@
 <script src="./engine.js" onerror="window.__engineMissing=true"></script>
 <script src="../../platform/crew.js"></script>
 <script src="../../platform/music.js"></script>
+<script src="../../platform/seen.js"></script>
+<script src="../../platform/finish.js"></script>
 <script src="./look.js"></script>
 <script>
 (function () {
@@ -1266,10 +1282,12 @@
         <div class="small muted" style="text-transform:uppercase;letter-spacing:.12em">${esc(title)}</div>
         <div class="gate-name"><pg-face i="${playerIdx}"></pg-face>${esc(pname(playerIdx))}</div>
         <p class="muted" style="margin:0 0 20px;max-width:32ch">${esc(subtitle)}</p>
-        <button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Continue</button>
-      </div>`;
+      </div>
+      <div class="pg-act"><button class="btn-primary full" id="btnUnlock">I am ${esc(pname(playerIdx))} — Continue</button></div>`;
     document.getElementById("btnUnlock").onclick = () => { gateFor = null; render(); };
   }
+
+  const heard = v => (v.whispers || []).length ? `<div class="whisper-heard">From beyond, the fallen whisper: <strong>${v.whispers.map(esc).join(", ")}</strong></div>` : "";
 
   function renderView(v) {
     stopTimer();
@@ -1287,6 +1305,18 @@
       return;
     }
 
+    const watching = inGameRoom() && game.me == null || (roomMode && game && game.watching);
+    if (watching && (v.phase === "roleReveal" || v.phase === "vote")) {
+      $pill.textContent = v.phase === "vote" ? "Village Vote" : "Secret Roles";
+      $app.innerHTML = `
+        <div class="card center">
+          <h2>${v.phase === "vote" ? "The Village Votes" : "Roles Are Being Dealt"}</h2>
+          <p class="muted small">${v.phase === "vote" ? "The living are sealing their ballots." : "Each villager is reading a secret card."}</p>
+          ${housesHtml(alive)}
+        </div>`;
+      return;
+    }
+
     if (v.phase === "roleReveal") {
       const me = typeof v.me === "number" ? v.me : 0;
       const info = roleInfo(v.myRole);
@@ -1295,8 +1325,8 @@
       if (inGameRoom() && seenArr[me]) {
         $app.innerHTML = `
           <div class="card center">
-            <h2>Waiting for the Village</h2>
-            <p class="muted small">You have memorized your role. Waiting for everyone else to get ready…</p>
+            <h2>Role Memorized</h2>
+            <p class="muted small">Night falls when everyone has seen their card.</p>
             <div class="roster-list">
               ${seenArr.map((ok, i) => `<span class="chip ${ok ? "voted" : ""}">${ok ? "✓" : "○"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>`).join("")}
             </div>
@@ -1310,11 +1340,9 @@
         <div class="center">
           <p class="small muted" style="margin:0">Role Card for <strong style="color:var(--moon)"><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong></p>
           ${tarotHtml(v.myRole, showFace, "", pack)}
-          <div style="display:flex;flex-direction:column;gap:10px">
-            ${inGameRoom() ? "" : `<button class="btn-secondary full" id="btnToggleCard" aria-pressed="${roleCardOpen}">${roleCardOpen ? "Hide Role Card" : "Tap to Reveal Role"}</button>`}
-            <button class="btn-primary full" id="btnSeen">${inGameRoom() ? "Ready for Nightfall" : "Memorized — Hide &amp; Pass"}</button>
-          </div>
-        </div>`;
+          ${inGameRoom() ? "" : `<button class="btn-secondary full" id="btnToggleCard" aria-pressed="${roleCardOpen}">${roleCardOpen ? "Hide Role Card" : "Tap to Reveal Role"}</button>`}
+        </div>
+        <div class="pg-act"><button class="btn-primary full" id="btnSeen">${inGameRoom() ? "Ready for Nightfall" : "Memorized — Hide &amp; Pass"}</button></div>`;
       const btnToggle = document.getElementById("btnToggleCard");
       const flip = () => {
         roleCardOpen = !roleCardOpen; sfx.flip(); if (roleCardOpen) sfx.chime(); KIT.buzz(12);
@@ -1333,18 +1361,28 @@
       $pill.textContent = "Night · " + (n.step || "sleep");
 
       if (!n.youActNow) {
+        /* every phone at the table has something to tap, so a tap in the dark gives nobody away */
+        const inRoomSeat = inGameRoom() && !watching && typeof v.me === "number", dead = inRoomSeat && !alive[v.me];
         $app.innerHTML = `
-          <div class="card night-stage">
+          <div class="card night-stage center">
             <div class="moon-pulse" aria-hidden="true">
               <svg width="64" height="64" viewBox="0 0 64 64">
                 <path d="M38 10A22 22 0 1 0 52 44A17 17 0 1 1 38 10Z" fill="#F4EFD0"/>
               </svg>
             </div>
-            <h2>Everyone Close Your Eyes</h2>
-            <p class="muted">The moon hangs high over the village. Wait quietly for the narrator to call your role.</p>
-            <div class="chip" style="display:inline-block;margin-top:8px">${esc(stepLabels[n.step] || "Night falls...")}</div>
+            <h2>${dead ? "Speak from Beyond" : "Everyone Close Your Eyes"}</h2>
+            ${dead
+              ? (v.canWhisper
+                ? `<p class="muted small">Send the living one word. They hear it at dawn, unsigned.</p>
+                   <div class="whisper-row">${["doubt", "trust", "left", "right"].map(w => `<button class="btn-secondary" data-whisper="${w}">${w}</button>`).join("")}</div>`
+                : `<p class="muted">${v.whisperSent ? "Your word is on the wind." : "The night goes on without you."}</p>`)
+              : inRoomSeat
+                ? `<p class="muted small">Sleepless? Tap the house you suspect. Only you can see it.</p>${housesHtml(alive, { pick: true, sel: selectedTarget, allowed: i => i !== v.me && alive[i], status: (i, ok) => !ok ? "Fallen" : i === v.me ? "You" : "" })}`
+                : `<p class="muted">The moon hangs high over the village.</p><div class="chip" style="display:inline-block;margin-top:8px">${esc(stepLabels[n.step] || "Night falls...")}</div>`}
             ${fixtureMode ? `<button class="btn-secondary full" style="margin-top:18px" id="btnNextFix">Continue to Dawn</button>` : ""}
           </div>`;
+        if (inRoomSeat && !dead) bindPick(() => {});
+        $app.querySelectorAll("[data-whisper]").forEach(x => { x.onclick = () => doAct(v.me, { type: "whisper", word: x.dataset.whisper }); });
         const b = document.getElementById("btnNextFix");
         if (b) b.onclick = () => loadFixture("dawn");
         return;
@@ -1373,11 +1411,11 @@
               </strong>
             </div>` : ""}
           ${housesHtml(alive, { pick: true, sel: selectedTarget, allowed: i => opts.has(i), status: (i, ok) => !ok ? "Fallen" : opts.has(i) ? (i === me ? "You" : "") : "—" })}
-          <div style="display:flex;flex-direction:column;gap:10px">
-            <button class="btn-primary full" id="btnPick" ${selectedTarget == null ? "disabled" : ""}>Confirm Choice</button>
-            <button class="btn-ghost full" id="btnSkip">Skip Night Action</button>
-          </div>
-        </div>`;
+        </div>
+        <div class="pg-act"><div class="two">
+          <button class="btn-primary full" id="btnPick" ${selectedTarget == null ? "disabled" : ""}>Confirm Choice</button>
+          <button class="btn-ghost full" id="btnSkip">Skip</button>
+        </div></div>`;
       bindPick(() => { document.getElementById("btnPick").disabled = false; });
       document.getElementById("btnPick").onclick = () => doAct(me, { type: "nightPick", target: selectedTarget });
       document.getElementById("btnSkip").onclick = () => doAct(me, { type: "nightSkip" });
@@ -1386,7 +1424,7 @@
 
     if (v.phase === "dawn") {
       const d = v.dawn || { died: [], saved: false };
-      const canAdvance = !inGameRoom() || v.me === leadSeat;
+      const canAdvance = true;
       $pill.textContent = "Dawn";
       const dawnFresh = seqOnce("dawn:" + (v.round || "") + ":" + (d.died || []).join(",") + ":" + alive.filter(Boolean).length);
       $app.innerHTML = `
@@ -1394,6 +1432,7 @@
           <h1 style="font-family:var(--font-disp);color:var(--moon);letter-spacing:.06em;margin:0;text-shadow:0 2px 14px rgba(255,190,120,.6)">Daybreak</h1>
           <p class="muted" style="margin:4px 0 0">Everyone open your eyes.</p>
         </section>
+        ${heard(v)}
         <div class="card dawn-card center">
           ${d.died && d.died.length > 0 ? `
             <h2>A Shadow Visited the Village</h2>
@@ -1404,12 +1443,10 @@
             <p style="font-size:1.05rem;color:var(--sage)">${d.saved ? "The Doctor's lantern held the wolves at bay — nobody died last night!" : "A quiet night passed — nobody died."}</p>
           `}
           ${housesHtml(alive.map((ok, i) => ok || !(dawnFresh && (d.died || []).includes(i))), { going: null })}
-          ${canAdvance
-            ? `<button class="btn-primary full" id="btnAdvance" style="margin-top:12px">Begin Day Discussion</button>`
-            : `<p class="small muted" style="margin-top:12px">Waiting for ${esc(pname(leadSeat))} to begin day discussion…</p>`}
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="btn-primary full" id="btnAdvance" data-pg-next>Begin Day Discussion</button></div>`;
       const btnAdv = document.getElementById("btnAdvance");
-      if (btnAdv) btnAdv.onclick = () => doAct(leadSeat, { type: "advance" });
+      if (btnAdv) btnAdv.onclick = () => doAct(inGameRoom() ? game.me : leadSeat, { type: "advance" });
       if (dawnFresh) {
         sfx.dawn();
         (d.died || []).forEach(i => {
@@ -1436,11 +1473,11 @@
             </svg>
             <div class="mt" id="timerVal">${formatTime(dur)}</div>
           </div>
+          ${heard(v)}
           ${housesHtml(alive)}
-          ${canCallVote
-            ? `<button class="btn-primary full" id="btnStartVote" style="margin-top:12px">Call the Vote</button>`
-            : `<p class="small muted" style="margin-top:12px">Waiting for ${esc(pname(leadSeat))} to call the vote…</p>`}
-        </div>`;
+          ${canCallVote ? "" : `<p class="small muted" style="margin-top:12px">${esc(pname(leadSeat))} calls the vote.</p>`}
+        </div>
+        ${canCallVote ? `<div class="pg-act"><button class="btn-primary full" id="btnStartVote">Call the Vote</button></div>` : ""}`;
       startTimer(dur);
       const btnStartVote = document.getElementById("btnStartVote");
       if (btnStartVote) btnStartVote.onclick = () => doAct(leadSeat, { type: "startVote" });
@@ -1455,7 +1492,7 @@
         $app.innerHTML = `
           <div class="card center">
             <h2>${!alive[me] ? "Watching in Silence" : "Ballot Sealed"}</h2>
-            <p class="small muted">${!alive[me] ? "You have fallen. Waiting for the surviving villagers to cast their votes…" : "Your ballot is in. Waiting for the rest of the village…"}</p>
+            <p class="small muted">${!alive[me] ? "You have fallen. The living are voting." : "Your ballot is in. The count comes when all are sealed."}</p>
             ${votedArr.length ? `
               <div class="roster-list">
                 ${votedArr.map((done, i) => alive[i] ? `<span class="chip ${done ? "voted" : ""}">${done ? "✓" : "○"} <pg-face i="${i}"></pg-face>${esc(pname(i))}</span>` : "").join("")}
@@ -1468,8 +1505,8 @@
           <h2>Cast Your Ballot</h2>
           <p class="small muted">Voting as <strong style="color:var(--moon)"><pg-face i="${me}"></pg-face>${esc(pname(me))}</strong>. Choose who should be exiled from the village.</p>
           ${housesHtml(alive, { pick: true, sel: selectedTarget, voted: votedArr, allowed: i => i !== me, status: (i, ok) => !ok ? "Fallen" : i === me ? "You" : votedArr[i] ? "✓ voted" : "" })}
-          <button class="btn-primary full" id="btnCastVote" ${selectedTarget == null ? "disabled" : ""}>Seal Ballot</button>
-        </div>`;
+        </div>
+        <div class="pg-act"><button class="btn-primary full" id="btnCastVote" ${selectedTarget == null ? "disabled" : ""}>Seal Ballot</button></div>`;
       bindPick(() => { document.getElementById("btnCastVote").disabled = false; });
       document.getElementById("btnCastVote").onclick = () => doAct(me, { type: "vote", target: selectedTarget });
       return;
@@ -1477,7 +1514,6 @@
 
     if (v.phase === "voteResult") {
       const vr = v.voteResult || { votes: {}, eliminated: null };
-      const canNext = !inGameRoom() || v.me === leadSeat;
       const counts = alive.map(() => 0);
       if (vr.votes) {
         Object.values(vr.votes).forEach(t => { if (typeof t === "number" && counts[t] != null) counts[t]++; });
@@ -1504,11 +1540,9 @@
             <p style="font-size:1.05rem;color:var(--amber)">The vote ended in a tie — nobody was eliminated.</p>
           `}
         </div>
-        ${canNext
-          ? `<button class="btn-primary full" id="btnNextNight">Night Falls Again</button>`
-          : `<p class="small muted center" style="margin-top:8px">Waiting for ${esc(pname(leadSeat))} to continue…</p>`}`;
+        <div class="pg-act"><button class="btn-primary full" id="btnNextNight" data-pg-next>Night Falls Again</button></div>`;
       const btnNext = document.getElementById("btnNextNight");
-      if (btnNext) btnNext.onclick = () => doAct(leadSeat, { type: "advance" });
+      if (btnNext) btnNext.onclick = () => doAct(inGameRoom() ? game.me : leadSeat, { type: "advance" });
       if (vrFresh) {
         const live = alive.map(() => 0);
         const order = Object.values(vr.votes || {}).filter(t => typeof t === "number");
@@ -1543,15 +1577,20 @@
               <span class="role-tag ${esc(r)}">${esc(roleInfo(r).label)}</span>
             </div>`).join("")}
         </div>
-        ${inGameRoom() ? "" : `<button class="btn-primary full" id="btnPlayAgain">Play Another Night</button>`}`;
-      const btnAgain = document.getElementById("btnPlayAgain");
-      if (btnAgain) {
-        btnAgain.onclick = () => {
-          if (game) { game.restart(); saveLocal(); gateFor = findNextActingPlayer(game.view(null)); render(); }
-          else { fixtureMode = false; fixtureData = null; render(); }
-        };
-      }
+        `;
     }
+  }
+
+  /* the shared ending under the revealed roles: the winning side on the podium, each player's card as their score */
+  function ending(v) {
+    const end = document.getElementById("end");
+    if (!v || v.phase !== "over" || fixtureMode) { PGFinish.hide(); end.textContent = ""; return; }
+    const roles = v.rolesRevealed || [];
+    PGFinish.show(end, {
+      game, score: i => roleInfo(roles[i]).label,
+      again: () => { PGFinish.hide(); game.restart(); saveLocal(); gateFor = findNextActingPlayer(game.view(null)); render(); },
+      setup: inGameRoom() ? undefined : () => { document.getElementById("btnRestart").click(); }
+    });
   }
 
   let seqTimers = [];
@@ -1559,7 +1598,7 @@
   function render() {
     seqTimers.forEach(clearTimeout); seqTimers = [];
     renderFixtureBar();
-    const v = getActiveView(); PGMusic.at(v, v && { secret: ["roleReveal", "night"], reveal: ["dawn", "voteResult"], key: v.day, tense: v.phase === "vote" });
+    const v = getActiveView(); setTimeout(() => ending(getActiveView()), 0); PGMusic.at(v, v && { secret: ["roleReveal", "night"], reveal: ["dawn", "voteResult"], key: v.day, tense: v.phase === "vote" });
     if (!v) renderSetup();
     else renderView(v);
     const ph = v ? v.phase : "setup";
