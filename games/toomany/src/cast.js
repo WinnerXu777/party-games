@@ -51,37 +51,7 @@ export function label(lines, o = {}) {                                          
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-/* A friend, or what looks like one. put() places it, look() dresses it. */
-export function figure(slot) {
-  const sc = new THREE.Scene(), g = new THREE.Group(), body = new THREE.Group(), arm = new THREE.Group(); sc.add(g); g.add(body);
-  const M = { robe: cloth('#5a6474', { folds: 1 }), sash: cloth('#a33'), skin: cloth('#cfae90'), hat: cloth('#6e5636', { folds: 0.7 }), veil: cloth('#ddd', { alpha: 0.92, gauze: 1, folds: 0.6 }), lamp: paper(), dark: cloth('#1c120c'), shade: new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.45, depthWrite: false }) };
-  const disc = mesh(GEO.disc, M.shade, 0, 0.015, 0, g); disc.rotation.x = -Math.PI / 2;
-  mesh(GEO.robe, M.robe, 0, 0, 0, body); mesh(GEO.sash, M.sash, 0, 0, 0, body); mesh(GEO.head, M.dark, 0, 1.62, 0, body);
-  const l = mesh(GEO.sleeve, M.robe, -0.235, 1.08, -0.06, body); l.rotation.set(0.34, 0, -0.10); mesh(GEO.hand, M.skin, -0.25, 0.81, -0.15, body);
-  arm.position.set(0.20, 1.31, -0.02); body.add(arm); const s = mesh(GEO.sleeve, M.robe, 0, -0.23, 0, arm); s.scale.set(0.92, 1, 0.92); mesh(GEO.hand, M.skin, 0, -0.50, 0, arm);
-  const rod = new THREE.Group(); rod.position.set(0, -0.50, 0); arm.add(rod); mesh(GEO.pole, M.dark, 0, 0, -0.24, rod).rotation.x = Math.PI / 2;
-  const hang = new THREE.Group(); hang.position.set(0, 0, -0.50); rod.add(hang); const flame = mesh(GEO.lamp, M.lamp, 0, -0.19, 0, hang), air = halo(1.25); flame.add(air); mesh(GEO.cap, M.dark, 0, -0.05, 0, hang); mesh(GEO.cap, M.dark, 0, -0.33, 0, hang); const tas = mesh(GEO.tassel, M.sash, 0, -0.42, 0, hang); tas.rotation.x = Math.PI;
-  mesh(GEO.hat, M.hat, 0, 0, 0, body); const veil = mesh(GEO.veil, M.veil, 0, 0, 0, body); veil.renderOrder = 2;
-  const tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: true, depthWrite: false })); tag.scale.set(0.86, 0.27, 1); tag.position.y = 2.14; tag.renderOrder = 3; g.add(tag);
-  const f = { sc, g, on: false, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, z: 0, up: 0, tup: 0, lit: true, walk: 0, stride: 0, name: '', color: '', slot, seated: 0, bow: 0, fresh: true, flicker: true, tag,
-    dress(name, color) { if (name === f.name && color === f.color) return; f.name = name; f.color = color; const c = new THREE.Color(color), h = {}; c.getHSL(h); M.sash.uniforms.c.value.setHSL(h.h, Math.min(1, h.s * 1.05), 0.40); M.robe.uniforms.c.value.setHSL(h.h, h.s * 0.42, 0.17); M.veil.uniforms.c.value.setHSL(h.h, h.s * 0.22, 0.40);
-      if (tag.material.map) tag.material.map.dispose(); tag.material.map = label([{ t: name, size: 74, color }], { w: 512, h: 160, y: 22 }); tag.material.needsUpdate = true; },
-    move(x, y, a) { f.tx = x; f.ty = y; f.ta = a; if (f.fresh || Math.hypot(x - f.x, y - f.y) > 6) { f.x = x; f.y = y; f.a = a; f.fresh = false; } },
-    /* glide towards the last place we heard of; returns true when a foot comes down */
-    step(dt, t, floorZ, eye) {
-      const k = 1 - Math.exp(-dt / 0.19), px = f.x, py = f.y; f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; f.a = wrap(f.a + wrap(f.ta - f.a) * k); f.up += (f.tup - f.up) * (1 - Math.exp(-dt / 0.13));
-      const d = Math.hypot(f.x - px, f.y - py), v = clamp(d / Math.max(dt, 1e-3) / 2, 0, 1); f.walk += (v - f.walk) * Math.min(1, dt * 7); const was = Math.floor(f.stride / 0.78); f.stride += d; f.z = floorZ(f.x, f.y);
-      g.position.set(f.x, f.z - 0.42 * f.seated, -f.y); g.rotation.y = -f.a; body.position.y = Math.abs(Math.sin(f.stride * Math.PI / 0.78)) * 0.028 * f.walk; body.rotation.z = Math.sin(f.stride * Math.PI / 0.78) * 0.022 * f.walk; body.rotation.x = -0.05 * f.walk - 0.62 * f.bow;
-      arm.rotation.set(lerp(0.62, 2.35, f.up) + 0.05 * Math.sin(t * 1.3 + slot), 0, lerp(0.16, 0.05, f.up)); rod.rotation.x = -arm.rotation.x + lerp(0.15, 0.55, f.up); hang.rotation.x = -rod.rotation.x - arm.rotation.x + 0.10 * f.walk * Math.sin(f.stride * 5); hang.rotation.z = 0.05 * Math.sin(t * 1.7 + slot * 2);
-      const gut = f.flicker ? 0.93 + 0.05 * Math.sin(t * 9.1 + slot * 4) + 0.04 * Math.sin(t * 15.7 + slot) : 1; M.lamp.uniforms.glow.value = f.lit ? 1.15 * gut : 0; air.visible = f.lit;
-      g.updateMatrixWorld(true); const L = LIGHT.lamp.value[slot]; if (f.on && f.lit) { const p = V(0, 0, 0).applyMatrix4(flame.matrixWorld); L.set(p.x, p.y, p.z, 4.6 * gut * (1 + 0.5 * f.up)); } else L.w = 0;
-      const e = eye ? Math.hypot(f.x - eye.x, f.y - eye.y) : 5, s2 = clamp(e / 4.5, 0.55, 1.9); tag.scale.set(0.86 * s2, 0.27 * s2, 1); tag.position.y = 2.02 + 0.13 * s2; tag.material.opacity = f.tagged === false ? 0 : clamp((13 - e) / 4, 0, 1) * (f.lit ? 0.95 : 0.35);
-      body.visible = disc.visible = e > 0.85; if (eye && f.on) { const p = flame.matrixWorld.elements; hang.visible = Math.hypot(p[12] - eye.x, p[14] + eye.y) > 0.5; }     // nobody wants to look out through a friend's hat
-      return Math.floor(f.stride / 0.78) !== was;
-    },
-    hide() { f.on = false; f.fresh = true; LIGHT.lamp.value[slot].w = 0; } };
-  return f;
-}
+export { figure } from './people.js';                                               // a friend, or what looks like one
 
 /* The two leaves of the garden gate and the row of small lamps over it, one for each guest the house expects. */
 export function gateDoor(guests) {
