@@ -12,6 +12,7 @@ The order of work. What works today is in [current-stage.md](current-stage.md), 
 | 6 | The Rockery Grotto, which closes the ring of regions | Modelled, not in the game |
 | 7 | **One long night** in three watches instead of three nights (Caleb, 25 December): a pool of tasks, own survival, one vote at the end. First its rules on the stage as a short night, then with the hall | Plan written and simulated ([one-long-night.md](one-long-night.md)). Waits for Caleb's yes. If yes, its rules come before step 4 |
 | Any time | Realistic characters in place of the present figures | Two shown to Caleb, waiting for an answer |
+| Any time | New rooms, modelled by a friend: cellar and well, Apothecary, Sutra Pavilion, Tea Room, Grand Hall, Star Tower ([new-rooms.md](new-rooms.md)) | Free to claim |
 | Later | Two Houses 阴阳宅, which ends in the Ancestral Hall. The Sutra Pavilion | Two Houses rules started, then set aside |
 | Later | The computer version ([computer-version.md](computer-version.md)) | Nothing built |
 

@@ -14,6 +14,7 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 | [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md) | What of Antigravity's 126 task ideas is worth using, and as what |
 | [tasks.md](tasks.md) | Every errand, played now or planned, room by room |
 | [connected-manor.md](connected-manor.md) | How the regions become one manor |
+| [new-rooms.md](new-rooms.md) | Six rooms that are free to model, for a friend with their own Claude |
 | [objects.md](objects.md) | What can be touched, and how a room says so |
 | [computer-version.md](computer-version.md) | Ideas too big for phones: the open manor on a computer |
 | [two-houses.md](two-houses.md) | **Two Houses 阴阳宅**, the next game or an expansion |

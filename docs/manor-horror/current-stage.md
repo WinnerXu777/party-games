@@ -9,8 +9,9 @@ Last updated: 25 December 2026.
 
 ## On the test site
 
-- Build: `bdbbdf0`, since 25 December 2026, 10:49 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
-- New to try: the map at the top left, "Ask for help", the music and picture when the ghost comes near, and flinching or shaking the phone.
+- Build: `3a30f37`, since 25 December 2026, 11:31 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
+- New to try: **the courtyard in live 3D.** The first visit loads about 22 MB. The ? button shows how many pictures a second the phone draws. `?look=pictures` goes back to the old version and `?look=live` to the new one.
+- Still to judge from the build before: the map, "Ask for help", the music and picture when the ghost comes near, and flinching or shaking the phone.
 
 ## Which branch holds what
 
@@ -43,6 +44,8 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, 3D thread and game thread, `round-eleven-manor-horror` 3a30f37: the courtyard in live 3D is in the game, and the ? panel shows its speed. Tested in a simulated phone browser: whole nights with 4 players in Chinese and with 2 sideways, rules, words, positions. Not tested: a real phone.
+- 2026-12-25, game thread: list of new rooms that a friend can model ([new-rooms.md](new-rooms.md)).
 - 2026-12-25, grotto thread, `ag/round-eleven-rockery-grotto` c00b494: the Rockery Grotto is now drawn live with the manor's shared tools (new `rockery_grotto/live/`, the old `live.py` is gone). Not merged to `main`, not tried on a real phone.
 - 2026-12-25, brief thread, `round-eleven-antigravity-brief`: `brief-round-two.md`, the brief for Antigravity's round two brainstorm. A document only.
 - 2026-12-25, game thread, `round-eleven-manor-horror`: plan for one long night, review of Antigravity's 126 task ideas, a simulation of the plan (`sim/long.js`). Documents only, the game is unchanged.
