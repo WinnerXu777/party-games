@@ -1,0 +1,239 @@
+"""The building: timber frame, roof, walls, lattice doors, the shrine and the way round behind it, and the forecourt.
+
+Local axes: the front doors face -Y, X = 0 runs through the middle of the hall, floor at Z = 0, metres.
+In the manor the hall stands east of the Opera Stage at the end of the east bridge, front doors facing west (see MANOR in build.py).
+
+    y -6.0  garden wall with the moon gate            y 6.4-7.75  shrine, closed at the back by a board screen
+    y -0.9  edge of the veranda                       y 7.8-9.5   passage behind the shrine
+    y  1.8  door wall                                 x -5.6, y 8.65  side door (towards the Counting House)
+"""
+import math
+import numpy as np
+from opera_stage import architecture as OA, kit
+from opera_stage.kit import Builder, Geo, T, S, Rx, Ry, Rz, around, beam, extrude, join, place, rbox, revolve, scatter, sheet, tube
+
+PI = math.pi
+rng = np.random.default_rng(41)
+XF, XG = 2.2, 5.6                                                  # inner frames, gable walls
+YS = (0.0, 1.8, 7.8, 9.6)                                          # column lines
+PURLINS = [(-0.92, 3.33), (0.0, 3.72), (1.8, 4.57), (3.3, 5.42), (4.8, 6.47), (6.3, 5.42), (7.8, 4.57), (9.6, 3.72), (10.5, 3.33)]
+REL = {}                                                           # carved reliefs, filled by build.py
+C = kit.collection
+
+
+# ------------------------------------------------------------------ carving and shaped timber
+def relief(name, step=2, pierce=True, back=0.012, scale=1.0, seg=None):
+    """Carved panel from a height field: front face at -Y, solid sides, pierced where the height is zero. seg cuts out a part (x0, x1)."""
+    R = REL[name]; H = R.H[::step, ::step] * scale; x, z = R.x[::step], R.z[::step]
+    if seg: k = (x >= seg[0]) & (x <= seg[1]); H, x = H[:, k], x[k]
+    nz, nx = H.shape; solid = H > 2e-4 if pierce else np.ones_like(H, bool); X, Z = np.meshgrid(x, z); idx = np.arange(nx * nz).reshape(nz, nx); q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1); keep = solid[:-1, :-1] & solid[:-1, 1:] & solid[1:, 1:] & solid[1:, :-1]
+    front = np.stack([X, -H, Z], -1).reshape(-1, 3); e = np.clip(H / max(H.max(), 1e-6), 0, 1).ravel(); F = q[keep]; vs, qs, es = [front], [F], [e]
+    if pierce:                                                     # walls round every hole, down to the back
+        E = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); key = np.sort(E, 1); u, inv, cnt = np.unique(key[:, 0] * nx * nz + key[:, 1], return_inverse=True, return_counts=True); B = E[cnt[inv.ravel()] == 1]; bk = front.copy(); bk[:, 1] = back; vs.append(bk); es.append(e * 0); m = len(front); qs.append(np.stack([B[:, 1], B[:, 0], B[:, 0] + m, B[:, 1] + m], 1))
+    v, f, e = np.vstack(vs), np.vstack(qs), np.concatenate(es); used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); return Geo(v[used], re[f], edge=e[used])
+
+def moon_beam(L, h, d, crown=0.05):
+    """月梁: crescent beam along X, back arched, ends drawn down and rounded, a carved groove at each shoulder."""
+    t = np.linspace(-1, 1, 33); top = h / 2 + crown * (1 - np.abs(t) ** 2.6) - 0.16 * h * np.clip((np.abs(t) - 0.86) / 0.14, 0, 1) ** 2; low = -h / 2 + crown * 1.3 * (1 - np.abs(t) ** 6) ; pts = [(a * L / 2, b) for a, b in zip(t, low)] + [(a * L / 2, b) for a, b in zip(t[::-1], top[::-1])]; G = [extrude(pts, d, 0.022)]
+    for sg in (-1, 1):
+        for f in (-1, 1):
+            a = np.linspace(0, 1, 14); P = np.stack([sg * (L / 2 - 0.10 - 0.34 * a), np.full(14, f * (d / 2 + 0.001)), -h * 0.30 + h * 0.62 * np.sin(a * PI / 2) - 0.02], 1); G.append(tube(P, np.linspace(0.011, 0.004, 14), 6)); s = kit.spiral(sg * (L / 2 - 0.13), -h * 0.20, 0.05, 0.010, 0 if sg < 0 else PI, 1.3 * sg, 18); s[:, 1] = f * (d / 2 + 0.001); G.append(tube(s, 0.007, 6))
+    return join(G)
+
+def poses(ob, **states):
+    """Fixed positions a game can switch between, kept on the object itself: name=(location, rotation). Used by build.py --state."""
+    for k, (loc, rot) in states.items(): ob["pose_" + k] = [float(v) for v in (*loc, *rot)]
+
+def post(b, x, y, z1, r=0.19, mat="post", z0=0.0):
+    n = len(b.items); OA.column(b, x, y, z0, z1, r, mat, "bluestone", 0.32); b.items[n:] = [i for i in b.items[n:] if i[1] != "gold"]
+
+def roof_z(y):
+    p = np.array(PURLINS); return np.interp(y, p[:, 0], p[:, 1])
+
+
+# ------------------------------------------------------------------ frame and roof
+def frames():
+    """抬梁式: columns, crescent beams, carved hump blocks, purlins, ties and braces."""
+    c = C("Hall frame"); b = Builder("columns")
+    for sx in (-1, 1):
+        for x in (XF, XG):
+            for y in YS: post(b, sx * x, y, roof_z(y) - 0.10, 0.195 if x == XF else 0.17)
+    b.build(c); b = Builder("beams"); hump = relief("hump", 2)
+    for x in (-XG, -XF, XF, XG):
+        w = 0.26 if abs(x) == XF else 0.20; F = T(x, 0, 0) @ Rz(PI / 2)
+        b.add(moon_beam(5.96, 0.44, w, 0.06), "timber", F, T(4.8, 0, 4.16)); b.add(moon_beam(3.10, 0.34, w * 0.9, 0.04), "timber", F, T(4.8, 0, 5.03)); b.add(rbox(0.86, w * 0.8, 0.26, 0.05, 3), "timber", F, T(4.8, 0, 5.34)); b.add(rbox(0.30, w * 0.8, 0.92, 0.03, 2, "z"), "timber", F, T(4.8, 0, 5.86))
+        for y in (3.3, 6.3): b.add(rbox(0.66, w * 0.85, 0.24, 0.05, 3), "timber", F, T(y, 0, 4.52)); b.add(rbox(0.32, w * 0.95, 0.34, 0.02, 2), "timber", F, T(y, 0, 4.76)); b.add(rbox(0.30, w, 0.18, 0.02, 2), "timber", F, T(y, 0, 5.24))
+        for y0, y1 in ((0, 1.8), (7.8, 9.6)): b.add(moon_beam(y1 - y0 - 0.02, 0.30, w * 0.8, 0.05), "timber", F, T((y0 + y1) / 2, 0, 3.36)); b.add(rbox(0.26, w * 0.7, 0.34, 0.05, 3), "timber", F, T((y0 + y1) / 2, 0, 3.74))
+        for f in (-1, 1) if abs(x) == XF else (-1 if x > 0 else 1,):                                       # carved humps show on both faces
+            for y, z, s in ((3.3, 4.53, 1.0), (6.3, 4.53, 1.0), (4.8, 5.36, 1.15)): b.add(hump, "carved", T(x, y, z), Rz(PI / 2 * f), T(0, -w * 0.43, 0), S(s))
+    b.build(c); b = Builder("purlins_and_ties"); brace = relief("brace", 2, back=0.030, scale=1.6)
+    for y, z in PURLINS[1:-1]:
+        for x0, x1 in ((-XG - 0.1, -XF), (-XF, XF), (XF, XG + 0.1)): L = x1 - x0; b.add(revolve([(0.0, 0), (0.112, 0), (0.118, 0.02), (0.118, L - 0.02), (0.112, L), (0, L)], 22).at(Ry(PI / 2)), "timber", T(x0, y, z)); b.add(rbox(L, 0.07, 0.17, 0.01), "timber", T((x0 + x1) / 2, y, z - 0.21))
+    for y, z, h in ((0.0, 3.30, 0.34), (1.8, 4.05, 0.30), (7.8, 4.05, 0.30), (9.6, 3.30, 0.30)):
+        for x0, x1 in ((-XG, -XF), (-XF, XF), (XF, XG)):
+            L = x1 - x0; b.add(rbox(L, 0.13, h, 0.018, 2), "timber", T((x0 + x1) / 2, y, z))
+            for sg, x in ((1, x0 + 0.18), (-1, x1 - 0.18)):
+                if y in (0.0, 1.8, 7.8): s = 1.0 if L > 4 else 0.8; b.add(brace, "carved", T(x + sg * 0.34 * s, y - 0.02, z - h / 2 - 0.20 * s) @ S(sg * s, 1, s))
+    b.build(c)
+
+def roof():
+    """Round rafters with thin grey bricks between them (望砖), limewashed joints, and clay tiles outside."""
+    c = C("Hall roof"); P = np.array(PURLINS); b = Builder("rafters"); pitch = 0.212; xs = np.arange(-5.62, 5.63, pitch); bricks = []; lift = 0.165
+    for k in range(len(P) - 1):
+        (y0, z0), (y1, z1) = P[k], P[k + 1]; L = math.hypot(y1 - y0, z1 - z0); u = np.array([0, y1 - y0, z1 - z0]) / L; nrm = np.array([0, -u[2], u[1]]); M0 = kit.frame(np.array([0, y0, z0]), (1, 0, 0), u, nrm)
+        for x in xs: b.add(revolve([(0.0, -0.03), (0.040, -0.03), (0.043, 0.0), (0.043, L + 0.03), (0, L + 0.03)], 10).at(Rx(-PI / 2)), "rafter", M0 @ T(x + rng.normal(0, 0.004), 0, lift) @ Rz(rng.normal(0, 0.002)))
+        m = int(L / 0.108)
+        for i in range(m):
+            for x in xs[:-1] + pitch / 2: bricks.append(M0 @ T(x + rng.normal(0, 0.003), (i + 0.5) * L / m, lift + 0.053 + abs(rng.normal(0, 0.0016))) @ Rz(rng.normal(0, 0.012)) @ Ry(rng.normal(0, 0.012)))
+    b.build(c); t = Builder("tpl_roof_brick"); t.add(rbox(pitch - 0.006, 0.104, 0.018, 0.003), "roof_brick", rnd=0); tb = t.build(C("Templates")); scatter("roof_bricks", tb, bricks, c)
+    s = Builder("roof_deck")                                       # mortar bed above the bricks keeps the sky out
+    for k in range(len(P) - 1): (y0, z0), (y1, z1) = P[k], P[k + 1]; s.add(sheet(lambda U, V: ((U - 0.5) * 11.5, y0 + (y1 - y0) * V, z0 + (z1 - z0) * V + lift + 0.085), 1, 1), "lime")
+    s.build(c); OA.tile_templates(C("Templates")); cov, pan, cap, drp = [], [], [], []; q = np.linspace(P[0, 0] - 0.10, 4.8, 200); z = roof_z(np.maximum(q, P[0, 0])) + 0.32 - 0.41 * np.clip(P[0, 0] - q, 0, 1); A = np.r_[0, np.cumsum(np.hypot(np.diff(q), np.diff(z)))]
+    for i in range(55):
+        for cover in (True, False):
+            x = -5.72 + (i + (0 if cover else 0.5)) * 0.2118
+            for j, a in enumerate(np.arange(0, A[-1], 0.165)):
+                y = np.interp(a, A, q); y2 = np.interp(a + 0.05, A, q); z0, z2 = np.interp(y, q, z), np.interp(y2, q, z); u = kit.unit([0, y2 - y, z2 - z0]) if y2 > y else u; w = rng.normal(0, 1, 3); F = kit.frame(np.array([x + 0.004 * w[0], y, z0 + (0.05 if cover else 0)]), (1, 0, 0), u, np.cross((1, 0, 0), u)) @ Rx(-0.07) @ Rz(0.02 * w[1]) @ Ry(0.02 * w[2])
+                (cov if cover else pan).append(F)
+                if j == 0: (cap if cover else drp).append(F @ T(0, -0.045, 0))
+    for nm, l in (("cover", cov), ("pan", pan), ("eave_cover", cap), ("drip", drp)): scatter("hall_tiles_" + nm, OA.TPL[nm], l, c)
+    r = Builder("hall_ridge"); r.add(rbox(11.8, 0.24, 0.42, 0.03, 2), "roof_tile", T(0, 4.8, 6.92)); r.add(rbox(11.9, 0.34, 0.09, 0.03, 2), "roof_tile", T(0, 4.8, 7.16)); r.build(c)
+
+
+# ------------------------------------------------------------------ floor and walls
+def floors():
+    c = C("Hall shell"); b = Builder("floor_bricks"); s = 0.44; nx, ny = 25, 22; r = np.random.default_rng(6)
+    for i in range(nx):
+        for j in range(ny):
+            x = (i - (nx - 1) / 2) * s; y = 0.36 + (j + 0.5) * s * 0.955; M = T(x, y, -0.03 + r.normal(0, 0.0013)) @ Rx(r.normal(0, 0.0018)) @ Ry(r.normal(0, 0.0018)); w, d = s - 0.004, s * 0.955 - 0.004
+            if r.random() < 0.10:                                  # cracked across: two or three pieces a hair apart
+                a = r.uniform(-0.35, 0.35); n = 7; t = np.linspace(-0.5, 0.5, n); k = a * t * 2 * d / 2 + r.normal(0, 0.012, n); L = [(t_ * w, k_) for t_, k_ in zip(t, k)]
+                for sg in (-1, 1): pts = [(px, pz + sg * 0.0016) for px, pz in L] + ([(w / 2, d / 2), (-w / 2, d / 2)] if sg > 0 else [(w / 2, -d / 2), (-w / 2, -d / 2)]); g = extrude(pts, 0.06, 0.003); b.add(g.at(Rx(-PI / 2) @ S(1, 1, -1)), "floor_brick", M, T(0, 0, r.normal(0, 0.0012)), Rx(r.normal(0, 0.004)))
+            else: b.add(rbox(w, d, 0.06, 0.0035, 2), "floor_brick", M)
+    b.add(rbox(11.2, 9.6, 0.05, 0.01), "soil", T(0, 4.9, -0.066)); b.build(c)
+    p = Builder("veranda_and_steps")
+    for i in range(7): p.add(rbox(1.62, 0.60, 0.16, 0.014, 2), "bluestone", T(-4.92 + i * 1.64, 0.02, -0.080 + r.normal(0, 0.001))); p.add(rbox(1.62, 0.56, 0.16, 0.014, 2), "bluestone", T(-4.92 + i * 1.64, -0.57, -0.082 + r.normal(0, 0.001)))
+    p.add(rbox(11.5, 1.1, 0.40, 0.02), "granite", T(0, -0.32, -0.36))
+    for k in range(3): [p.add(rbox(1.30, 0.36, 0.15, 0.016, 2, "x"), "bluestone", T(sx * 0.655, -1.02 - 0.32 * k, -0.075 - 0.15 * k + 0.0)) for sx in (-1, 1)]
+    p.build(c)
+
+def walls():
+    """Limewashed gable walls in the timber frame, a brick dado, the back wall, and the opening for the side door."""
+    c = C("Hall shell"); b = Builder("gable_walls"); t = Builder("wall_timbers"); Y = np.array(PURLINS)
+    for sx in (-1, 1):
+        door = (8.13, 9.17, 2.16) if sx < 0 else None; ys = np.r_[-0.6, Y[1:-1, 0], 10.0]
+        for y0, y1 in zip(np.linspace(-0.6, 10.0, 25)[:-1], np.linspace(-0.6, 10.0, 25)[1:]):
+            z0 = 0.0
+            if door and y1 > door[0] + 1e-6 and y0 < door[1] - 1e-6: y0, y1 = (y0, y1); z0 = door[2]
+            a, d = roof_z(y0) + 0.22, roof_z(y1) + 0.22; v = [(sx * x, y, z) for x in (5.60, 5.86) for y, z in ((y0, z0), (y1, z0), (y1, d), (y0, a))]; g = Geo(v, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1)] if sx > 0 else [(3, 2, 1, 0), (4, 5, 6, 7), (1, 5, 4, 0)]); b.add(g, "plaster")
+        if door:                                                   # jambs cut to the exact opening
+            for y0, y1 in ((np.linspace(-0.6, 10.0, 25)[19], door[0]), (door[1], np.linspace(-0.6, 10.0, 25)[23])):
+                if y1 > y0: b.add(rbox(0.26, y1 - y0, door[2], 0.004), "plaster", T(sx * 5.73, (y0 + y1) / 2, door[2] / 2))
+        for y in (3.3, 4.8, 6.3): t.add(rbox(0.10, 0.20, roof_z(y) - 0.2, 0.012, 1, "z"), "timber", T(sx * 5.57, y, (roof_z(y) - 0.2) / 2))
+        for z, y0, y1 in ((0.10, 1.8, 7.8), (1.02, 1.8, 7.8), (2.60, 1.8, 7.8), (3.36, 0.0, 9.6)): t.add(rbox(0.12, y1 - y0, 0.17, 0.012), "timber", T(sx * 5.57, (y0 + y1) / 2, z))
+        for y0, y1 in ((1.98, 3.2), (3.4, 4.7), (4.9, 6.2), (6.4, 7.62)): t.add(rbox(0.05, y1 - y0, 0.80, 0.006, 1, "y"), "plank", T(sx * 5.585, (y0 + y1) / 2, 0.55))
+        b.add(rbox(0.30, 1.6, 1.0, 0.02), "bluestone", T(sx * 5.75, -0.2, -0.05))
+    for sx, y0, y1 in ((1, 1.7, 9.85), (-1, 1.7, 8.09), (-1, 9.21, 9.85)): b.add(rbox(0.34, y1 - y0, 0.24, 0.012, 2), "bluestone", T(sx * 5.625, (y0 + y1) / 2, 0.045))       # stone footing
+    b.add(rbox(11.2, 0.30, 0.24, 0.012, 2), "bluestone", T(0, 9.735, 0.045)); b.add(rbox(11.6, 0.26, 4.0, 0.004), "plaster", T(0, 9.90, 1.98)); t.add(rbox(11.1, 0.10, 0.14, 0.01), "timber", T(0, 9.74, 0.08)); b.build(c); t.build(c)
+
+
+# ------------------------------------------------------------------ lattice doors
+def leaf(name, w, h, pattern, coll, loc, angle=0.0, sg=1, lattice_h=0.60):
+    """One 槅扇 leaf hung on its left edge (sg = 1) or right edge (sg = -1): paper lattice over carved panels. The object turns on its own hinge."""
+    b = Builder(name); f = 0.062; d = 0.052; X = sg * w / 2; hl = h * lattice_h; zl = h - f - hl / 2; b.items = []
+    for x in (f / 2, w - f / 2): b.add(rbox(f, d, h, 0.007, 2), "door_wood", T(sg * x, 0, h / 2))
+    zs = [f / 2, h - f / 2, h - f - hl - f / 2, h - f - hl - f * 1.5 - 0.17, h - f - hl - f * 2.5 - 0.17 - (h - 4 * f - hl - 0.17)]
+    for z in zs[:4]: b.add(rbox(w - 2 * f, d * 0.96, f, 0.006, 2), "door_wood", T(X, 0, z))
+    b.add(OA.lattice(w - 2 * f + 0.02, hl, pattern, 0.016, 0.026, 0.022), "door_wood", T(X, -0.004, zl)); b.add(sheet(lambda U, V: ((U - 0.5) * (w - 2 * f), 0.013 + 0.0025 * np.sin(U * 9 + V * 23) + 0.002 * np.sin(V * 31), (V - 0.5) * hl), 12, 30), "door_paper", T(X, 0, zl))
+    zw = h - f - hl - f - 0.085; hw = 0.17; zp = (h - f - hl - 2 * f - hw + f) / 2; hp = h - f - hl - 2 * f - hw - f
+    for g, z, H_, W0, H0 in ((relief("door_waist", 3, False), zw, hw, 0.56, 0.17), (relief("door_skirt", 3, False), zp, hp, 0.56, 0.62)):
+        M = T(X, -0.010, z) @ S((w - 2 * f + 0.004) / W0, 1.0, (H_ + 0.004) / H0); b.add(g, "carved_dark", M); b.add(g, "carved_dark", T(X, 0.010, z) @ Rz(PI) @ S((w - 2 * f + 0.004) / W0, 1.0, (H_ + 0.004) / H0))
+    for z in (h * 0.44,): b.add(revolve([(0, 0.0), (0.022, 0.0), (0.024, 0.004), (0.010, 0.010), (0, 0.012)], 16).at(Rx(PI / 2)), "iron", T(sg * (w - f / 2), -d / 2, z)); b.add(tube([(sg * (w - f / 2) + 0.032 * math.sin(t), -d / 2 - 0.012, z - 0.032 + 0.032 * math.cos(t)) for t in np.linspace(0, 2 * PI, 18)], 0.0035, 6), "iron")
+    ob = b.build(coll, 40); ob.location = loc; ob.rotation_euler = (0, 0, angle); poses(ob, open=(loc, (0, 0, angle or 1.25 * sg)), shut=(loc, (0, 0, 0))); return ob
+
+def doors():
+    c = C("Doors"); b = Builder("door_frames"); y = 1.8; H = 2.86
+    for x0, x1, n, tag in ((-XF, XF, 6, "centre"), (-XG, -XF, 4, "left"), (XF, XG, 4, "right")):
+        a, z = x0 + 0.20, x1 - 0.20; L = z - a; m = (a + z) / 2; sill = 0.20 if n == 6 else 0.14
+        b.add(rbox(L, 0.11, sill, 0.016, 2), "frame", T(m, y, sill / 2)); b.add(rbox(L, 0.13, 0.14, 0.012), "frame", T(m, y, sill + H + 0.08)); b.add(rbox(L, 0.12, 0.10, 0.012), "frame", T(m, y, 3.86)); [b.add(rbox(0.09, 0.12, 3.8, 0.010), "frame", T(q, y, 1.95)) for q in (a + 0.045, z - 0.045)]
+        z0, z1 = sill + H + 0.15, 3.81; k = 3 if n == 6 else 2                                             # fixed transom lights
+        for i in range(k): w = (L - 0.18) / k; q = a + 0.09 + (i + 0.5) * w; b.add(OA.lattice(w - 0.02, z1 - z0, "ice", 0.015, 0.024, 0.030), "door_wood", T(q, y, (z0 + z1) / 2)); b.add(sheet(lambda U, V: ((U - 0.5) * (w - 0.03), 0 * U + 0.012, (V - 0.5) * (z1 - z0 - 0.02)), 8, 6), "door_paper", T(q, y, (z0 + z1) / 2))
+        w = (L - 0.18) / n; x = a + 0.09
+        for i in range(n):
+            left = i % 2 == 0; ang = {("centre", 2): 1.30, ("centre", 3): -1.12, ("centre", 1): -0.05, ("right", 1): -0.16}.get((tag, i), 0.0); hx = x + i * w + (0.002 if left else w - 0.002); leaf(f"door_{tag}_{i + 1}", w - 0.004, H, "step" if n == 6 else "grid", c, (hx, y, sill + 0.004), ang, 1 if left else -1)
+    b.build(c)
+    s = Builder("side_door_frame"); x = -5.70; y0, y1, h = 8.13, 9.17, 2.16; [s.add(rbox(0.32, 0.11, h, 0.014, 2), "frame", T(x, q, h / 2)) for q in (y0, y1)]; s.add(rbox(0.32, 1.30, 0.14, 0.014, 2), "frame", T(x, 8.65, h + 0.02)); s.add(rbox(0.32, 1.0, 0.13, 0.014, 2), "bluestone", T(x, 8.65, 0.045)); s.build(c)
+    d = Builder("side_door"); w = 0.92; H = 2.0                    # plank door on its own hinge, ajar
+    for k in range(4): d.add(rbox(w / 4 - 0.003, 0.045, H, 0.005), "plank", T(w * (k + 0.5) / 4, 0, H / 2))
+    for z in (0.32, 1.02, 1.72): d.add(rbox(w - 0.04, 0.035, 0.09, 0.008), "plank", T(w / 2, 0.038, z)); [d.add(kit.ball(0.013, 0.013, 0.008, 10, 5), "iron", T(w * (k + 0.5) / 4, -0.024, z), Rx(PI / 2)) for k in range(4)]
+    d.add(revolve([(0, 0), (0.045, 0), (0.048, 0.006), (0.020, 0.020), (0, 0.022)], 20).at(Rx(PI / 2)), "iron", T(w - 0.10, -0.022, 1.02)); d.add(tube([(w - 0.10 + 0.05 * math.sin(t), -0.044, 0.975 + 0.05 * math.cos(t)) for t in np.linspace(0, 2 * PI, 24)], 0.006, 8), "iron"); o = d.build(c); o.location = (-5.62, 8.19, 0.12); o.rotation_euler = (0, 0, PI / 2 - 0.62); poses(o, open=(o.location, (0, 0, PI / 2 - 0.62)), shut=(o.location, (0, 0, PI / 2)))
+
+
+# ------------------------------------------------------------------ shrine and screen
+def shrine():
+    """神龛: carved and gilded shrine between the rear columns, open at the front, closed behind by the board screen (太师壁) that hides the passage."""
+    c = C("Shrine"); b = Builder("shrine_case"); W = 3.94; y0, y1 = 6.42, 7.72; zt = 3.16; m = (y0 + y1) / 2; D = y1 - y0
+    b.add(around(W / 2, D / 2, [(0.09, 0), (0.09, 0.07), (0.05, 0.09), (0.05, 0.12), (0.015, 0.15), (0.0, 0.17), (0.0, 0.47), (0.02, 0.49), (0.05, 0.52), (0.06, 0.56), (0.06, 0.60), (-0.3, 0.60)], 1.0), "frame", T(0, m, 0)); pl = relief("plinth", 2, False)
+    for k in (-1, 1): b.add(pl, "gilt_dark", T(k * 1.28, y0 - 0.004, 0.32) @ S(1.06, 1, 0.80))
+    dr = Builder("shrine_drawer"); dw, dd = 1.20, 0.42; dr.add(rbox(dw, 0.026, 0.275, 0.006), "frame", T(0, 0.0, 0.32)); dr.add(pl, "gilt_dark", T(0, -0.013, 0.32) @ S(1.0, 1, 0.76)); [dr.add(rbox(0.018, dd, 0.20, 0.003), "plank", T(sx * (dw / 2 - 0.05), dd / 2, 0.31)) for sx in (-1, 1)]; dr.add(rbox(dw - 0.1, 0.018, 0.20, 0.003), "plank", T(0, dd, 0.31)); dr.add(rbox(dw - 0.1, dd, 0.014, 0.003), "plank", T(0, dd / 2, 0.215))      # hidden drawer behind the middle carving
+    do = dr.build(c); do.location = (0, y0 - 0.016, 0); poses(do, shut=((0, y0 - 0.016, 0), (0, 0, 0)), open=((0, y0 - 0.30, 0), (0, 0, 0)))
+    for sx in (-1, 1):
+        for y in (y0 + 0.05, y1 - 0.05): b.add(rbox(0.11, 0.11, zt - 0.6, 0.014, 2), "frame", T(sx * (W / 2 - 0.06), y, (zt + 0.6) / 2))
+        b.add(rbox(0.05, D - 0.2, zt - 0.6, 0.006, 1, "z"), "red_old", T(sx * (W / 2 - 0.05), m, (zt + 0.6) / 2)); b.add(relief("side", 2), "gilt", T(sx * (W / 2 - 0.29), y0 + 0.03, 1.70) @ S(1.0, 1.3, 1.02)); b.add(rbox(0.05, 0.06, zt - 0.6, 0.008), "frame", T(sx * (W / 2 - 0.47), y0 + 0.04, (zt + 0.6) / 2))
+    b.add(relief("valance", 2, back=0.02), "gilt", T(0, y0 + 0.02, zt - 0.28) @ S(0.96, 1.5, 1.0)); b.add(rbox(W, D, 0.06, 0.01), "frame", T(0, m, zt + 0.03)); b.add(rbox(W - 0.2, 0.05, 0.05, 0.01), "gilt", T(0, y0 + 0.02, zt - 0.51))
+    b.add(around(W / 2, D / 2, [(0.0, 0), (0.05, 0.02), (0.07, 0.07), (0.05, 0.10), (0.06, 0.13), (0.16, 0.20), (0.19, 0.26), (0.19, 0.30), (0.0, 0.32)], 1.0), "frame", T(0, m, zt + 0.02)); b.add(relief("valance", 2, back=0.02), "gilt_dark", T(0, y0 - 0.10, zt + 0.50) @ S(1.02, 1.5, 0.72))
+    b.add(rbox(W - 0.1, 0.05, zt - 0.6, 0.006, 1, "z"), "red_old", T(0, y1 - 0.03, (zt + 0.6) / 2)); b.build(c)
+    s = Builder("shrine_steps")
+    for k, (z, y) in enumerate(TIERS): s.add(rbox(W - 0.24, y1 - y + 0.10, 0.035, 0.007, 2), "red_old", T(0, (y1 + y - 0.10) / 2, z - 0.018)); s.add(rbox(W - 0.24, 0.022, 0.27, 0.004), "red_old", T(0, y - 0.085, z - 0.17)); s.add(rbox(W - 0.24, 0.012, 0.014, 0.003), "gilt", T(0, y - 0.105, z - 0.018))
+    s.build(c); p = Builder("back_screen"); n = 7; w = 2 * (XF - 0.17) / n
+    for k in range(n): p.add(rbox(w - 0.006, 0.045, 3.86, 0.005), "plank", T(-XF + 0.17 + (k + 0.5) * w, 7.80, 1.95))
+    for z in (0.09, 1.3, 2.6, 3.84): p.add(rbox(2 * XF - 0.3, 0.09, 0.13, 0.012), "timber", T(0, 7.83, z))
+    p.build(c)
+
+TIERS = [(0.74 + 0.31 * k, 6.70 + 0.215 * k) for k in range(5)]    # height and front line of each step of the shrine
+
+def partitions():
+    """Side bays between hall and passage: left, a plain opening behind a silk hanging; right, four closed lattice leaves."""
+    c = C("Doors"); b = Builder("passage_frames"); y = 7.8
+    for sx, a, z in ((-1, -XG + 0.17, -XF - 0.17), (1, XF + 0.17, XG - 0.17)):
+        L = z - a; m = (a + z) / 2; b.add(rbox(L, 0.12, 0.14, 0.012), "frame", T(m, y, 2.96)); b.add(OA.lattice(L - 0.02, 0.84, "meander", 0.018, 0.03, 0.04), "door_wood", T(m, y, 3.46))
+        if sx < 0:
+            for x0, x1 in ((a, a + 0.86), (z - 0.86, z)):
+                for k in range(3): b.add(rbox(0.284, 0.04, 2.86, 0.005), "plank", T(x0 + 0.143 + k * 0.287, y, 1.45))
+                b.add(rbox(0.08, 0.12, 2.90, 0.010), "frame", T(x1 if x0 == a else x0, y, 1.45))
+        else: [leaf(f"passage_door_{i + 1}", L / 4 - 0.004, 2.80, "grid", c, (a + i * L / 4 + (0.002 if i % 2 == 0 else L / 4 - 0.002), y, 0.06), 0.0, 1 if i % 2 == 0 else -1) for i in range(4)]; b.add(rbox(L, 0.10, 0.06, 0.01), "frame", T(m, y, 0.03))
+    b.build(c)
+
+
+# ------------------------------------------------------------------ forecourt
+def forecourt():
+    """Small walled court with the moon gate (月洞门) that opens on the east bridge of the Opera Stage."""
+    c = C("Forecourt"); b = Builder("forecourt_paving"); r = np.random.default_rng(17); g0 = -0.45
+    y = -6.2
+    while y < -0.95:
+        d = r.uniform(0.42, 0.60); x = -7.4 - r.uniform(0, 0.6)
+        while x < 7.6: w = r.uniform(0.7, 1.3); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y + d / 2, g0 - 0.06 + r.normal(0, 0.003)) @ Rx(r.normal(0, 0.003)) @ Ry(r.normal(0, 0.003))); x += w
+        y += d
+    b.add(rbox(30, 14, 0.1, 0.01), "soil", T(0, -6, g0 - 0.13)); b.build(c)
+    w = Builder("moon_gate_wall"); R = 1.22; zc = g0 + 1.18; h = 3.4; n = 60; a = np.linspace(0, 2 * PI, n + 1); X = 7.6
+    def outer(t): u, v = math.cos(t), math.sin(t); k = min((2.2 / abs(u)) if abs(u) > 1e-6 else 9e9, ((h + g0 - zc) / v) if v > 1e-6 else 9e9, ((zc - g0 + 0.1) / -v) if v < -1e-6 else 9e9); return u * k, v * k
+    ring = [(R * math.cos(t), max(R * math.sin(t), g0 - zc + 0.03)) for t in a]; out = [outer(t) for t in a]
+    for f in (-1, 1): v = [(p[0], f * 0.17, p[1]) for p in ring] + [(p[0], f * 0.17, p[1]) for p in out]; q = [(k, k + 1, k + 2 + n, k + 1 + n) for k in range(n)]; w.add(Geo(v, [t[::-1] for t in q] if f > 0 else q), "plaster", T(0, -6.2, zc))
+    w.add(revolve([(R + 0.13, -0.21), (R + 0.02, -0.21), (R - 0.01, -0.18), (R - 0.01, 0.18), (R + 0.02, 0.21), (R + 0.13, 0.21)], 72).at(Rx(PI / 2)), "bluestone", T(0, -6.2, zc))
+    for sx in (-1, 1): w.add(rbox(X - 2.2, 0.34, h, 0.01), "plaster", T(sx * (X + 2.2) / 2, -6.2, g0 + h / 2)); w.add(rbox(0.34, 9.0, h, 0.01), "plaster", T(sx * X, -1.9, g0 + h / 2))
+    w.add(rbox(2 * X + 0.5, 0.62, 0.10, 0.02), "roof_tile", T(0, -6.2, g0 + h + 0.05)); w.add(rbox(2 * X + 0.5, 0.20, 0.30, 0.05, 2), "roof_tile", T(0, -6.2, g0 + h + 0.38)); tl = []
+    for i in range(72):
+        for sg in (-1, 1): F = T(-7.6 + i * 0.212, -6.2, g0 + h + 0.38) @ (np.eye(4) if sg < 0 else Rz(PI)) @ Rx(0.5); tl += [F @ T(0, -0.36 + 0.17 * q, 0.03) for q in range(2)]
+    scatter("moon_gate_coping", OA.TPL["cover"], tl, c); w.build(c)
+
+def bamboo():
+    """Bamboo against the left garden wall: the moon throws its shadow on the paper doors."""
+    from opera_stage import garden
+    import bpy
+    tc = C("Templates"); K = garden.foliage_templates(tc); c = C("Forecourt")
+    for k, (x, y, s, a) in enumerate(((-5.6, -3.9, 0.92, 0.3), (-6.6, -2.6, 0.80, 2.0), (5.9, -4.6, 0.85, 4.0))):
+        col = bpy.data.collections.new(f"bamboo_{k}"); tc.children.link(col); garden.bamboo_clump(f"bamboo_{k}", col, K, 71 + k, 13); place(f"bamboo_{k}", col, T(x, y, -0.45) @ Rz(a) @ S(s), c)
+
+
+def build(art):
+    frames(); roof(); floors(); walls(); doors(); shrine(); partitions(); forecourt(); bamboo()

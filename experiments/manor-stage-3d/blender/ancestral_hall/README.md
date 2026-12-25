@@ -1,0 +1,55 @@
+# Ancestral Hall (祠堂)
+
+The room east of the Opera Stage on the Midnight Manor map, modelled for Blender 5.2 in the same style and with the same mesh kit
+(`../opera_stage`). First version: the model is complete enough to walk through, the look is still being tuned.
+
+```
+python3 -m venv venv && venv/bin/pip install "bpy==5.2.*" numpy scipy scikit-image pillow
+venv/bin/python build.py --out /tmp/hall                                                   # a minute: ancestral_hall.blend, textures packed
+venv/bin/python build.py --open /tmp/hall/ancestral_hall.blend --out /tmp/hall --render enter,altar_near
+venv/bin/python build.py --open ... --out ... --render enter --lamps off                   # hand lantern and faint moon only
+venv/bin/python build.py --open ... --out ... --render enter --lamps even                  # flat neutral light, no flames: for a game that lights the picture itself
+venv/bin/python build.py --open ... --out ... --render coffin --state coffin=shut,doors=shut
+```
+
+## Layout
+
+Metres, floor at 0, front doors facing -Y, X = 0 through the middle. In the Opera Stage's axes the hall stands at (36.4, 1.8, 0.45) turned
+by -90 degrees: over the east bridge, through the moon gate (which fills the garden wall at x = 30), doors facing west.
+
+| Where | What |
+|---|---|
+| y -6.2 to -0.9 | Forecourt: moon gate, wet paving, bamboo that throws its shadow on the paper doors |
+| y 1.8 | Door wall: 14 lattice leaves; the middle pair stands open |
+| y 1.8 to 7.8, x -5.5 to 5.5 | The hall. Four corners are free to stand in; 1.2 m to pass between the coffin and the right wall |
+| y 6.4 to 7.75 | Shrine with five steps of tablets, closed at the back by a board screen |
+| y 7.8 to 9.6 | Passage behind the shrine: in on the left through the silk curtains, out by the side door (x -5.6, y 8.65) |
+
+## Things a game can use
+
+Every object has its own name and turns or slides about its own hinge or base.
+
+| Object | States or use |
+|---|---|
+| `door_centre_3`, `door_centre_4` | `--state doors=open/shut` |
+| `side_door` | `side=open/shut` |
+| `passage_door_2`, `passage_door_3` | `passage=open/shut`, the right-hand way behind the shrine |
+| `coffin_lid` | `coffin=open/shut`. The coffin is hollow and empty |
+| `shrine_drawer` | `drawer=open/shut`, hidden behind the middle carving under the shrine |
+| `tablet_red_cloth` | `cloth=on/off`, over `name_tablet_2` |
+| `name_tablet_1` to `_7` | Large tablets with empty flat fronts, for names written in play |
+| `tablet_<step>_<n>`, `tablet_founder` | The other ancestors. Step 3 has a gap; `tablet_2_10` faces away; `tablet_4_09` has no name |
+| `bronze_censer`, `incense_sticks` | The opening is 25 cm across |
+| `white_silk_sash`, `white_silk_swag` | The sash hangs over the right-hand beam |
+| `family_register` | One name is blacked out |
+| `candle_left`, `candle_right`, `oil_lamp_1` to `_4`, `lantern_left`, `lantern_right` | Flames and their lamps are apart, in the collections `Candles` and `Lamps` |
+| `cushion_1` to `_3`, `chair`, `brazier`, `paper_boy`, `paper_girl`, `wine_cup_*`, `dish_*`, `rice_bowl` | Loose props |
+
+Open and shut positions are stored on each object as the custom properties `pose_open` and `pose_shut`.
+
+The family name 沈 and all names on the tablets are made up; change `FAMILY` in `artwork.py` to rename the house.
+
+## Files
+
+`artwork.py` paints the pictures and the carving height fields, `surfaces.py` the materials, `hall.py` the building, `furnishings.py` the props,
+`drapery.py` settles the cloth with Blender's solver and caches it, `light.py` the light and cameras, `build.py` the command line.
