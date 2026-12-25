@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); CELL = 4.0
 
 
 def oct8(n):
-    n = n / np.abs(n).sum(1, keepdims=True); x, y = n[:, 0], n[:, 1]; s = lambda v: np.where(v >= 0, 1.0, -1.0); low = n[:, 2] < 0
+    w = np.abs(n).sum(1, keepdims=True); n = np.where(w > 1e-6, n / np.maximum(w, 1e-6), [0, 1, 0]); x, y = n[:, 0], n[:, 1]; s = lambda v: np.where(v >= 0, 1.0, -1.0); low = n[:, 2] < 0      # at the tip of a shard both sides cancel out: up
     return np.stack([np.where(low, (1 - np.abs(y)) * s(x), x), np.where(low, (1 - np.abs(x)) * s(y), y)], 1)
 
 
@@ -22,7 +22,7 @@ def table(names, mats, layers):
     lin = lambda h: [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]; rows = []
     for n in names:
         m = mats[n]; art = bool(m.get("art")); L = m["col"]; tint = [c / 0.25 for c in lin(m["hex"])] if m.get("hex") else [1, 1, 1]; e = m.get("edge") or ["#000000", 0]; g = m.get("glow") or ["#000000", 0]
-        rows.append([[layers["col"].index(L), layers["art" if art else "nrm"].index(L), 2.0 if m.get("strip") else float(art), m.get("bump", 1)], [*tint, m.get("sat", 1)], [*m.get("rough", [1, 0]), m.get("moss", 0), m.get("wet", 0)], [*lin(e[0]), e[1]], [*[c * g[1] for c in lin(g[0])], m.get("sheen", 0)]])
+        rows.append([[layers["col"].index(L), layers["art" if art else "nrm"].index(L), 3.0 if m.get("cut") else 2.0 if m.get("strip") else float(art), m.get("bump", 1)], [*tint, m.get("sat", 1)], [*m.get("rough", [1, 0]), m.get("moss", 0), m.get("wet", 0)], [*lin(e[0]), e[1]], [*[c * g[1] for c in lin(g[0])], m.get("sheen", 0)]])
     return rows
 
 
@@ -34,6 +34,7 @@ def main():
         a, b = np.array(flip(p["lo"])), np.array(flip(p["hi"])); p.update(lo=np.minimum(a, b).tolist(), hi=np.maximum(a, b).tolist(), pivot=flip(p["pivot"]))
         for k in ("hinge", "slide"):
             if k in p: p[k] = dict(p[k], axis=flip(p[k]["axis"])) if k == "hinge" else flip(p[k])
+        if "poses" in p: p["poses"] = {v: dict(quat=[*flip(q["quat"][:3]), q["quat"][3]], move=flip(q["move"])) for v, q in p["poses"].items()}
     if parts: mid = np.array([[0, 0, 0]] + [(np.array(p["lo"]) + p["hi"]) / 2 for p in parts]); q = part[T[:, 0]]; c = np.where(q[:, None] > 0, mid[q], c)
     key = np.floor((c - lo) / [CELL, 100, CELL]).astype(np.int64); code = key[:, 0] * 1000 + key[:, 2]; order = np.argsort(code, kind="stable"); T = T[order]; code = code[order]; cut = np.flatnonzero(np.r_[True, code[1:] != code[:-1], True]); uv = np.maximum(d["uv"], 0); step = max(float(uv.max()) / 65535, 1 / 4096)
     u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8); s8 = lambda a: np.clip(np.round(a * 127), -127, 127).astype(np.int8); q = np.round((P - lo) / size * 65535).astype(np.uint16); mr = d["mat"].astype(np.uint16) + (u8(d["rnd"]).astype(np.uint16) << 8)
@@ -45,6 +46,6 @@ def main():
         blob = b""; head["parts"] = {}
         for k in parts: b = open(f"{tmp}/{k}.enc", "rb").read(); head["parts"][k] = [len(blob), len(b)]; blob += b + b"\0" * (-len(b) % 4)
         h = json.dumps(head, separators=(",", ":")).encode(); h += b" " * (-len(h) % 4); open(os.path.join(o.out, name), "wb").write(struct.pack("<I", len(h)) + h + blob); print(name, round((len(blob) + len(h)) / 1e6, 2), "MB")
-    about = json.load(open(o.about)) if o.about else {}; write("room.bin", dict(**{k: about[k] for k in ("probe", "box", "moon") if k in about}, vertices=n, indices=total, lo=lo.tolist(), size=size, uv=step, cells=cells, things=parts, materials=table(names, mats, json.load(open(os.path.join(o.tex, "layers.json"))))), ["idx", "geo", "nor"]); [write(f"light_{s}.bin", dict(vertices=n, scale=scales[s]), [s]) for s in sets]; print(f"{n:,} vertices, {len(T):,} triangles, {len(cells)} blocks, {total // 3 - len(T):,} triangles in the rough version; on the graphics chip {(n * 28 + total * 4) / 1e6:.0f} MB")
+    about = json.load(open(o.about)) if o.about else {}; write("room.bin", dict(**{k: about[k] for k in ("probe", "box", "moon", "moonDir") if k in about}, vertices=n, indices=total, lo=lo.tolist(), size=size, uv=step, cells=cells, things=parts, materials=table(names, mats, json.load(open(os.path.join(o.tex, "layers.json"))))), ["idx", "geo", "nor"]); [write(f"light_{s}.bin", dict(vertices=n, scale=scales[s]), [s]) for s in sets]; print(f"{n:,} vertices, {len(T):,} triangles, {len(cells)} blocks, {total // 3 - len(T):,} triangles in the rough version; on the graphics chip {(n * 28 + total * 4) / 1e6:.0f} MB")
 
 if __name__ == "__main__": main()

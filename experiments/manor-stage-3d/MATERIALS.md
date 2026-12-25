@@ -2,8 +2,8 @@
 
 Real surfaces, photographed and measured, that the manor's rooms are covered with. Every room and the characters can use them.
 
-- **Google Drive:** the folder [Manor scanned materials (Poly Haven, CC0)](https://drive.google.com/drive/folders/1c6n5OQsxOVKeE1lfMnjXmX9jK5JmH9gw). It holds the 16 materials that are in use. Drive's connection takes at most about 7 MB a file, so most of them are split into parts. Unzip all parts of one material into the same folder.
-- **Project files:** `/mnt/project-files/manor-look/scans/` holds all 22, one zip for each material. The 6 spare ones are only here.
+- **Google Drive:** the folder [Manor scanned materials (Poly Haven, CC0)](https://drive.google.com/drive/folders/1c6n5OQsxOVKeE1lfMnjXmX9jK5JmH9gw). It holds all 34: 16 in use in the courtyard, 6 spare ones, 9 for the Rockery Grotto and 3 for the Counting House. Drive's connection takes at most about 7 MB a file, so most of them are split into parts. Unzip all parts of one material into the same folder.
+- **Project files:** `/mnt/project-files/manor-look/scans/` holds the same ones, one zip for each material. The other rooms' are in `/mnt/project-files/rockery-grotto/scans/` and `/mnt/project-files/counting-house/scans/`.
 - **Made ready for the 3D view:** `/mnt/project-files/manor-look/textures/` (`col.ktx2`, `nrm.ktx2`, `art.ktx2`, `layers.json`). `live/materials.py` makes these from the zips.
 
 **Licence:** all of them are [CC0](https://polyhaven.com/license). They may be used for anything, also commercially, and no credit is needed. Nothing here was paid for. They were downloaded on 25 December 2026 as 2K JPG.
@@ -37,12 +37,12 @@ Each zip has four pictures and a README: the colour (`_diff`), the direction the
 
 | Material | Made by | Used as | One repeat | Google Drive | Project files |
 | --- | --- | --- | --- | --- | --- |
-| [Bark Willow](https://polyhaven.com/a/bark_willow) | Dario Barresi, Dimitrios Savva | spare, not used yet | 1 m | not in Drive | `scans/bark_willow.zip` (14 MB) |
-| [Clay Plaster](https://polyhaven.com/a/clay_plaster) | Amal Kumar | spare, not used yet | 2 m | not in Drive | `scans/clay_plaster.zip` (8 MB) |
-| [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) | Amal Kumar | spare, not used yet | 1.85 m | not in Drive | `scans/damaged_plaster.zip` (10 MB) |
-| [Dark Wood](https://polyhaven.com/a/dark_wood) | Dario Barresi, Dimitrios Savva, Rico Cilliers | spare, not used yet | 2 m | not in Drive | `scans/dark_wood.zip` (10 MB) |
-| [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Rob Tuytel | spare, not used yet | 3 m | not in Drive | `scans/mossy_rock.zip` (13 MB) |
-| [Quatrefoil Jacquard Fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) | colormass, Rico Cilliers | spare, not used yet | 0.2838 m | not in Drive | `scans/quatrefoil_jacquard_fabric.zip` (14 MB) |
+| [Bark Willow](https://polyhaven.com/a/bark_willow) | Dario Barresi, Dimitrios Savva | spare, not used yet | 1 m | [part 1](https://drive.google.com/file/d/16fvBtSyv-VECc_UGF5EEEWWngBjolNxW/view), [part 2](https://drive.google.com/file/d/1hPb0Ii3CL8HUNZ_-gFCIrahPD8wOmT6Y/view), [part 3](https://drive.google.com/file/d/1WVfQ9YhqtwtghzLGR7KD0vZ8eaUwhMxE/view) | `scans/bark_willow.zip` (14 MB) |
+| [Clay Plaster](https://polyhaven.com/a/clay_plaster) | Amal Kumar | spare, not used yet | 2 m | [part 1](https://drive.google.com/file/d/1Hz4UYStsg77tghWMZ1Zigo1qFQsXeLST/view), [part 2](https://drive.google.com/file/d/1RTpt23ednh_N-38TG0UWNAVHxM5e0mDF/view) | `scans/clay_plaster.zip` (8 MB) |
+| [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) | Amal Kumar | spare, not used yet | 1.85 m | [part 1](https://drive.google.com/file/d/1dgoubwACwpQ9rX4m_MliPY5u7rOBxqLD/view), [part 2](https://drive.google.com/file/d/1c7XyzXY9NABJLF0Guagapv7pwJRCmWY-/view) | `scans/damaged_plaster.zip` (10 MB) |
+| [Dark Wood](https://polyhaven.com/a/dark_wood) | Dario Barresi, Dimitrios Savva, Rico Cilliers | spare, not used yet | 2 m | [part 1](https://drive.google.com/file/d/1EvD_moL58zDFQQ5mHOpRpPC0IBk_4dNm/view), [part 2](https://drive.google.com/file/d/1J-2V5hSpC70pkP0VmNgJ7CumL5IeuDvM/view) | `scans/dark_wood.zip` (10 MB) |
+| [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Rob Tuytel | spare, not used yet | 3 m | [part 1](https://drive.google.com/file/d/1BSYyn2XjueowX4QnX79-vlmCWz-QCiJj/view), [part 2](https://drive.google.com/file/d/1SXYJwsL0DwnPnFuImM5DoWur5OwDBVUI/view), [part 3](https://drive.google.com/file/d/1md72pLcZHfvoDEtKmrFAgaIJIUV9tcNZ/view) | `scans/mossy_rock.zip` (13 MB) |
+| [Quatrefoil Jacquard Fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) | colormass, Rico Cilliers | spare, not used yet | 0.2838 m | [part 1](https://drive.google.com/file/d/14wfN_n73ChlV-MsRHzAlbw4G6oMHbwbU/view), [part 2](https://drive.google.com/file/d/1eMzAV3uazUxuzGowwz2YqMAh_3bWwVve/view), [part 3](https://drive.google.com/file/d/188cvxJbbHB2iQ0a8Z7qhKGVR_H1_Cqmo/view) | `scans/quatrefoil_jacquard_fabric.zip` (14 MB) |
 
 ## Painted by our own scripts
 
@@ -54,3 +54,15 @@ A room that adds a material adds a row here, with its source, its licence and wh
 
 | Material | Source and licence | Room | Saved in |
 | --- | --- | --- | --- |
+| [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) | Poly Haven, CC0 | Rockery Grotto: the rockery's stones (models with their own picture sheet) | Drive: [file](https://drive.google.com/file/d/1db6cZCRm-9Wg-OAYxa9u35Mbkfr3yuJ_/view); `/mnt/project-files/rockery-grotto/scans/rock_moss_set_01.zip` (3 MB) |
+| [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Poly Haven, CC0 | Rockery Grotto: the rockery's stones (models with their own picture sheet) | Drive: [file](https://drive.google.com/file/d/1JMIq2-4IuSv_mI2GXA-8kdZVgV9gsXUB/view); `/mnt/project-files/rockery-grotto/scans/rock_moss_set_02.zip` (4 MB) |
+| [Brown Mud Rocks 01](https://polyhaven.com/a/brown_mud_rocks_01) | Poly Haven, CC0 | Rockery Grotto: rubble between and behind the stones | Drive: [file](https://drive.google.com/file/d/1yY1OOliImhz5_zca3Nb1tYDtM01OEGXX/view); `/mnt/project-files/rockery-grotto/scans/brown_mud_rocks_01.zip` (3 MB) |
+| [Rock 08](https://polyhaven.com/a/rock_08) | Poly Haven, CC0 | Rockery Grotto: paving, cut stone | Drive: [part 1](https://drive.google.com/file/d/1fD0k9Q_uEtVdVePG5tsseGZIrUF39RLd/view), [part 2](https://drive.google.com/file/d/1bAjQ41jsl44pp4Wgxvka2QWO_tLQm6ub/view); `/mnt/project-files/rockery-grotto/scans/rock_08.zip` (7 MB) |
+| [Rock 01](https://polyhaven.com/a/rock_01) | Poly Haven, CC0 | Rockery Grotto: table, stools, granite | Drive: [file](https://drive.google.com/file/d/1eLWUB49HAKF8opAMFKu2Kgul4PFSpfRF/view); `/mnt/project-files/rockery-grotto/scans/rock_01.zip` (2 MB) |
+| [Mud Forest](https://polyhaven.com/a/mud_forest) | Poly Haven, CC0 | Rockery Grotto: soil in joints and beds | Drive: [part 1](https://drive.google.com/file/d/12DRtRqyEdqv2XgB1Nmpq0H2kJUasCJOM/view), [part 2](https://drive.google.com/file/d/1pUK7PWdGipBiDMqwkJkNji6x0Z9YzZH3/view); `/mnt/project-files/rockery-grotto/scans/mud_forest.zip` (11 MB) |
+| [Fern 02](https://polyhaven.com/a/fern_02) | Poly Haven, CC0 | Rockery Grotto: ferns (model) | Drive: [file](https://drive.google.com/file/d/1KvoOGVCs3-eGt5qc6Q8DSdbkyTi6218P/view); `/mnt/project-files/rockery-grotto/scans/fern_02.zip` (1 MB) |
+| [Weed Plant 02](https://polyhaven.com/a/weed_plant_02) | Poly Haven, CC0 | Rockery Grotto: weeds (model) | Drive: [file](https://drive.google.com/file/d/15dqII8paSeFB5A1Afbd-AZL8ohJUpfBB/view); `/mnt/project-files/rockery-grotto/scans/weed_plant_02.zip` (2 MB) |
+| [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) | Poly Haven, CC0 | Rockery Grotto: grass (model) | Drive: [file](https://drive.google.com/file/d/1uQowAUf1pBlqwN7T3E_fpUmXfGPuUV6b/view); `/mnt/project-files/rockery-grotto/scans/grass_medium_02.zip` (1 MB) |
+| [Grey Plaster 02](https://polyhaven.com/a/grey_plaster_02) | Poly Haven (Rob Tuytel), CC0 | Counting House: layer `old_plaster`, one repeat 2.4 m | Drive: [part 1](https://drive.google.com/file/d/1yscXKsqlpvWmzqUpzqYynWDvLnGSAYoJ/view), [part 2](https://drive.google.com/file/d/1ipinlNr8zPmLGZT8a0HOwmQGTXyPq8Iq/view); `/mnt/project-files/counting-house/scans/grey_plaster_02.zip` (7 MB) |
+| [Old Wood Floor](https://polyhaven.com/a/old_wood_floor) | Poly Haven (Guillaume Monsergent), CC0 | Counting House: layer `old_wood`, one repeat 2.2 m | Drive: [part 1](https://drive.google.com/file/d/1mqSOPCZcMKoLC_Bn3VzOGpHcKgWSrxcB/view), [part 2](https://drive.google.com/file/d/10Gf7doXhVWVvJSCV80pUtsK7cmH71el8/view); `/mnt/project-files/counting-house/scans/old_wood_floor.zip` (9 MB) |
+| [Rough Linen](https://polyhaven.com/a/rough_linen) | Poly Haven (colormass, Rico Cilliers), CC0 | Counting House: layer `linen`, one repeat 0.30 m | Drive: [part 1](https://drive.google.com/file/d/1oHFEIn_z7NEueWtI46RLH1W9110K7vPB/view), [part 2](https://drive.google.com/file/d/1pKxnto5h5Zg_u8Fn-Y7RToMORmy-cSOC/view), [part 3](https://drive.google.com/file/d/10TlrapZhw8Yg7N2BSwl2yVGx02TNWTA5/view); `/mnt/project-files/counting-house/scans/rough_linen.zip` (13 MB) |

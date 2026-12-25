@@ -26,8 +26,10 @@ So the rooms are now real geometry, covered with scanned materials, and drawn li
 2. **Real sizes.** Metres, and the repeat of each scan as listed in MATERIALS.md.
 3. **No sharp edges.** Every edge that light can catch gets a bevel of 2 to 6 mm. Without it wood looks like plastic.
 4. **Nothing is straight or the same twice.** Turn stools a few degrees, let tiles sit unevenly. Every separate piece also gets its own shade by itself (`rnd`).
-5. **Everything is a part.** One thing is one object and one moving piece is one node with its origin on the hinge, as in objects.md. Furniture that opens has an inside. Hidden things stay in the model: `"hidden": true` starts a part out of sight.
-6. **Hollows get dark with depth.** Caves, drawers and the space under a roof must be darker than contact shading alone makes them. The light baked by `bake.py` does this; a room that brings its own shading has to do it too.
+5. **Everything is a part.** One thing is one object and one moving piece is one node with its origin on the hinge, as in objects.md. Furniture that opens has an inside. Hidden things stay in the model: `"hidden": true` starts a part out of sight. In the Blender script `Builder.part()` begins a new thing and says what it can do (see below).
+6. **Look at each scan by lantern, from close by.** Indoors `peeling_painted_wall` and `wood_table_worn` look like leather on bars, counters and desks; `fine_grained_wood` reads as old wood there (found in the Counting House).
+7. **No piece inside out.** Blender's pictures hide it, but the baked light goes to the wrong side and the piece turns dark. `mesh.py` turns such pieces: a closed shape is judged by its volume, an open one by the side that visitors see. A shape whose parts disagree cannot be saved that way, so fix the function that makes it (`kit.extrude` had its sides turned inward until 25 December 2026).
+8. **Hollows get dark with depth.** Caves, drawers and the space under a roof must be darker than contact shading alone makes them. The light baked by `bake.py` does this; a room that brings its own shading has to do it too.
 
 ## Settings that are final
 
@@ -70,15 +72,40 @@ P mesh.py       --raw RAW --tex TEX --rules room.json --node N --walk walk.json 
 P bake.py ao    --room room.npz
 P bake.py light --room room.npz --set moon --look looks/moon.json --lights lights.json --tex TEX
 P pack.py       --room room.npz --tex TEX --node N --out WEB --sets moon
+P objects.py    --room room.npz --raw RAW --walk walk.json --out objects.json      the list for the game (courtyard)
 ```
 
-The courtyard takes about five minutes for all of it, on four processor cores and without a graphics card. Only the picture of the far surroundings (`backdrop.py`, `skypic.py`) needs longer, about ten minutes for each look.
+The courtyard takes about six minutes for all of it, on four processor cores and without a graphics card. Only the picture of the far surroundings (`backdrop.py`, `skypic.py`) needs longer, about ten minutes for each look.
 
 - **A room of its own materials:** `--materials room_materials.json` in `mesh.py`, `bake.py` and `pack.py` is laid over the shared table. Example: the Counting House.
-- **Things you can touch:** either rules that find them in the exported pieces (`opera_parts.json`), or a finished list by object name made from `objects.json` (Counting House, `blender/counting_house/live/export.py`). The second way is the better one for a new room.
+- **Things you can touch:** see the next section.
 - **Indoors:** `--about about.json` says where reflections are taken from, the box of the walls and the ground the moon reaches. `"through": 0.55` in a material is paper that lets light through. A fifth number in `walkable` is the height of the floor.
+- **From the Ancestral Hall:** `"cut": true` in a material makes holes where the picture has nothing, such as cobwebs; they throw no shadow. `"loose": 2.5` lets carvings with a depth picture be simplified more. `"moonDir"` in `about.json` is for a room that stands turned against the courtyard. `"gain"` in a look makes its lamps stronger. `"turn": "groups"` in the mesh rules judges every connected piece of surface by itself when looking for faces that are inside out. In the page, `room.set('hall.door3', 'open', 1500)` puts a whole thing into a state of its list, and `.pose('1')` moves a part to one of its `poses`.
 - **Looking at it:** `sh build.sh`, then open `live/trial.html` from a local server. `?look=tour` is the evening.
 - **Finished files:** the courtyard's are in `/mnt/project-files/manor-look/`: `web/`, `textures/`, `model/`.
+
+## Making things you can touch
+
+Say it where the thing is modelled. Everything added after `part()` belongs to it, until the next `part()`:
+
+```python
+b.part("stage.chestW", name=["costume chest", "戏箱"], can=["open", "search", "mark"], sound="wood", holds=[kit.room_in(M, (0, 0, .23), (.86, .48, .32))])
+b.add(...)                                                                 # the box, hollow, with a finished inside
+b.part("stage.chestW.lid", can=["open"], hinge=kit.turn_about(M, (0, .3, .42), (1, 0, 0), 1.75))
+b.add(...)                                                                 # the lid; its origin is put on the hinge
+b.part()                                                                   # back to the building
+```
+
+- Each one becomes a Blender object with that name. `export.py` writes them to `things.json`, `mesh.py` keeps them apart in the light copy, and `objects.py` makes the list for the game: hinges, hiding places, clear pieces of wall, floor and furniture for writing, and free spots to put something down. The last two are found by looking at the finished room with rays, so they stay right when the model changes.
+- `slide=[x, y, z]` for things that slide, `on="stage.judge"` for what lies on something and moves with it. A box on a chest lid swings up with the lid, so the game takes it off first (`needs` in the list, `.on(null)` in the page).
+- `hidden=True, shown=["broken"]` for the broken version. `kit.shards()` breaks any turned pot into curved pieces. Cups, plates and pots share spare sets (`stage.broken.cup1` and so on) that are moved to the spot.
+- A loose floor slab needs a real hole under it: leave the slab out of the floor and give it a `.hollow`.
+- Flames need nothing special in the model: name the thing `…candle…` or `…lantern…` with `can=["light"]`. `objects.json` then says where the flame is and how strong (`light`), and `.glow()` lights it.
+- Two other ways lead to the same result: rules that find things in the exported pieces (`opera_parts.json`: tea sets, stools, lanterns; the options are explained at the top of `parts.py`, for example how to keep a cup apart from the plate it stands on), and a finished list by object name (Counting House, `blender/counting_house/live/export.py`).
+
+The courtyard has 327 things in `blender/opera_stage/objects.json`, with 268 moving pieces: 12 open, 42 can be searched, 134 taken, 76 moved, 64 broken, 34 lit, 4 read, 11 struck, and 123 take writing. It has 31 hiding places (5 big enough for a person), 77 spots to put something down, and 170 clear pieces of wall, floor and furniture. The model it comes from keeps every part at full detail.
+
+`live/touch.js` turns such a list into something to try: tap a thing in `live/trial.html`, see its name and use it. The game needs its own version, because there the server decides what may happen.
 
 ## Using a room in the game or the film
 
@@ -92,7 +119,9 @@ room.others([{ x, y, z, w }, ...]);                                        // up
 room.pane({ at: [0, 2.77, -4.6], w: 4.4, h: 3.7, color: [.12, .058, .02] });   // a glowing sheet that lights the yard; pane(null) puts it out
 room.casters.push(people);                                                 // scenes that also throw shadows from your lantern
 
-room.part('stage.table3.stool1').turn(0.4, 600);                           // also .slide(m, ms) .move(x, y, z, ms) .show(bool) .home(ms), and .at for where it is now
+room.part('stage.front3.stool1').turn(0.4, 600);                           // also .slide(m, ms) .move(east, up, south, ms) .show(bool) .home(ms), and .at for where it is now, in the same axes. What stands on a thing moves and hides with it, until .on(null)
+room.part('stage.judge.candleE').glow(0.5, 400);                           // lights a candle or a lantern: 0.5 at night, 0 puts it out. A flame that is out is not drawn. For the light it throws, add it to others(): w .12 for a candle, .45 for a lantern
+const { part, far } = room.pick(camera, x, y);                             // what was tapped (x, y from -1 to 1; part is null for the building) and how many metres away it is
 room.step(ms); room.update(camera, { sides: phone ? 2 : 6 });              // before drawing each picture
 ```
 
@@ -100,7 +129,7 @@ x is east, y is up, z is south (`walk.json` and `objects.json`: x east, y north,
 
 A moved thing takes its light and its shadow with it. Moving parts cost no extra draw calls, so a room may have as many as it likes: the Counting House has 1,472.
 
-**People in the room.** They must share its light or they look pasted in. `live.js` exports the pieces of shader for that: `lampPars` (`lampShadow(w, n)`, your lantern with the room's own shadows), `morePars` (the others' lanterns and the glowing sheet). At night the light from the sky on a figure is about `uAmbient`, tinted blue, and the exposure and film curve must be the room's. 15,000 to 30,000 triangles for each figure is a guess that fits beside the room; it has not been measured on a phone.
+**People in the room.** They must share its light or they look pasted in. `live.js` exports the pieces of shader for that: `lampPars` (`lampShadow(w, n)`, your lantern with the room's own shadows), `morePars` (the others' lanterns and the glowing sheet), `fogPars` (the mist) and `tonePars` (exposure and film curve). At night the light from the sky on a figure is about `uAmbient`, tinted blue. The characters' thread has done this in `games/toomany/src/actors.js` on `ag/round-eleven-characters` (`enter(room, { lampPars, fogPars, tonePars })`), and its figures sit in the courtyard without looking pasted in. A friend has 23,492 triangles and the Stand-In 26,791, about 300 KB each, and 3.2 MB for both with their textures. Each figure takes about 17 draw calls and as many again for its shadow, so its parts should be joined before several people stand in one room.
 
 ## What it costs
 
@@ -108,8 +137,10 @@ Courtyard, night look, measured on the files and counted in the picture from its
 
 | | Pictures (old) | Live 3D |
 | --- | --- | --- |
-| Download | about 14 MB | 27 MB, about 23 MB when the server compresses it |
-| Graphics memory, calculated | about 200 MB | about 160 MB |
-| Triangles, draw calls | | about 680,000 and 29, without the shadows |
+| Download | about 14 MB | 26 MB, about 21 MB when the server compresses it |
+| Graphics memory, calculated | about 200 MB | about 155 MB |
+| Triangles, draw calls | | about 680,000 and 31, without the shadows |
+
+Known flaw: fine dotted lines on the stage carpet, above the gaps between the floorboards. They go away with edge smoothing off, so they come from the smoothing in the test computer's software drawing. Look for them on a real phone.
 
 To be measured on real phones: pictures per second (`live/trial.html` shows it). Under 30, first lower the sharpness, then the lantern's shadows to 256 pixels, then the triangles.

@@ -1,7 +1,7 @@
 // A page to walk round the live courtyard: left thumb walks, right thumb looks. ?look=tour shows it lamp-lit, ?q=1..3 sets the sharpness.
 // Another page can use it too (page/index.html): it sets window.LIVE = { base, tex, basis, query } before loading this.
 import * as THREE from 'three';
-import { loadRoom } from './live.js';
+import { loadRoom } from './live.js'; import { touching } from './touch.js';
 const Q = new URLSearchParams(window.LIVE?.query ?? location.search), $ = id => document.getElementById(id), cfg = window.LIVE || { base: Q.get('base') || 'data/', tex: Q.get('tex') || 'data/', basis: Q.get('basis') || 'data/basis/' }, tour = Q.get('look') === 'tour', clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TOUCH = matchMedia('(pointer:coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); renderer.autoClear = false; renderer.info.autoReset = false;
 const camera = new THREE.PerspectiveCamera(75, 1, 0.06, 200); camera.rotation.order = 'YXZ'; const scene = new THREE.Scene();
@@ -37,6 +37,9 @@ const floor = (x, y) => { let z = 0; if (W) for (const h of W.heights) { const r
 const keys = new Set(), stick = { id: null, x: 0, y: 0 }, turn = { id: null, x: 0, y: 0 }; addEventListener('keydown', e => keys.add(e.key.toLowerCase())); addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 const cv = $('c'); cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); if (TOUCH && e.clientX < innerWidth * 0.45 && stick.id === null) { Object.assign(stick, { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }); $('stick').style.cssText = `display:block;left:${e.clientX - 52}px;top:${e.clientY - 52}px`; } else Object.assign(turn, { id: e.pointerId, x: e.clientX, y: e.clientY }); });
 cv.addEventListener('pointermove', e => { if (e.pointerId === stick.id) { stick.x = clamp((e.clientX - stick.ox) / 42, -1, 1); stick.y = clamp((e.clientY - stick.oy) / 42, -1, 1); $('stick').firstChild.style.transform = `translate(${stick.x * 30}px,${stick.y * 30}px)`; } else if (e.pointerId === turn.id) { const k = camera.fov * Math.PI / 180 / innerHeight * 1.15; view.yaw -= (e.clientX - turn.x) * k; view.pitch = clamp(view.pitch + (e.clientY - turn.y) * k, -1.3, 1.3); turn.x = e.clientX; turn.y = e.clientY; } });
+let hands = null; try { hands = await touching({ room, url: cfg.things || Q.get('things') || 'data/objects.json', view, floor, night: LOOK.lamp > 0 }); } catch { /* a room without a list */ }
+let tap = null; cv.addEventListener('pointerdown', e => { tap = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });      // a short touch that hardly moves is a tap on a thing
+cv.addEventListener('pointerup', e => { if (hands && tap && e.timeStamp - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 9) hands.tap(camera, e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); tap = null; });
 const up = e => { if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; $('stick').style.display = 'none'; $('stick').firstChild.style.transform = ''; } if (e.pointerId === turn.id) turn.id = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 let last = 0, ms = 16, slow = 0, said = 0;
 function frame(now) {
@@ -45,5 +48,5 @@ function frame(now) {
   if (real < 2000 && !document.hidden) { ms += (real - ms) * (real > 100 ? 0.3 : 0.05); if (ms < 24) slow = now; if (now - slow > 2500 && ratio > 1 && !Q.get('q')) { ratio = ratio > 1.5 ? 1.5 : 1; slow = now; ms = 16; size(); } }
   if (now - said > 500) { said = now; $('info').textContent = `${(1000 / ms).toFixed(0)} pictures a second\nsharpness ${ratio} of ${devicePixelRatio}, ${(renderer.info.render.triangles / 1e6).toFixed(2)} million triangles`; } requestAnimationFrame(frame);
 }
-window.T = { room, U, view, LOOK, look, renderer, camera, size, set ratio(r) { ratio = r; size(); }, shot(v) { Object.assign(view, v); view.z = floor(view.x, view.y); pose(); draw(); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; } };
+window.T = { hands, room, U, view, LOOK, look, renderer, camera, size, set ratio(r) { ratio = r; size(); }, shot(v) { Object.assign(view, v); view.z = floor(view.x, view.y); pose(); draw(); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; } };
 view.z = floor(view.x, view.y); pose(); draw(); $('say').style.opacity = 0; if (!Q.has('still')) requestAnimationFrame(t => { last = t; slow = t; requestAnimationFrame(frame); });

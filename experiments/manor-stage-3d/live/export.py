@@ -1,7 +1,14 @@
-"""Take the pieces of a manor scene that a visitor can come near, as plain triangle arrays for the live version."""
-import bpy, sys, os, re, numpy as np
+"""Take the pieces of a manor scene that a visitor can come near, as plain triangle arrays for the live version.
+
+    python export.py SCENE.blend RAW
+
+Objects made with Builder.part() (blender/opera_stage/kit.py) are things of their own: things.json lists them with their hinges. Hidden ones, such as the shards of a vase, are exported too.
+"""
+import bpy, sys, os, re, json, numpy as np
 BLEND, OUT = sys.argv[-2:]
-bpy.ops.wm.open_mainfile(filepath=BLEND); dg = bpy.context.evaluated_depsgraph_get(); os.makedirs(OUT, exist_ok=True)
+bpy.ops.wm.open_mainfile(filepath=BLEND); things = {o.name: json.loads(o["thing"]) for o in bpy.data.objects if "thing" in o}
+for k in things: bpy.data.objects[k].hide_viewport = False
+dg = bpy.context.evaluated_depsgraph_get(); os.makedirs(OUT, exist_ok=True)
 SKIP = re.compile(r"^(far_hall|moon|pine_|bamboo_|willow|maple|reeds|lotus|turf|tpl_|boulders|camellia|lilyturf|ground|pond_water)")
 SOLO_FAR = {"scholar_rock.002", "scholar_rock.005", "scholar_rock.006", "scholar_rock.007", "scholar_rock.012", "scholar_rock.013", "stone_lantern.003", "stone_lantern.004", "stone_lantern.007", "stone_lantern.008", "stone_lantern.009", "stone_lantern.010"} | {f"stone_lantern_paper.{i:03d}" for i in (2, 3, 6, 7, 8, 9)}
 
@@ -45,4 +52,4 @@ for i in dg.object_instances:
 for k, (d, mats) in seen.items():
     np.savez(os.path.join(OUT, k + ".npz"), M=np.array(inst[k], np.float32), mats=np.array(mats), **d); solo += len(inst[k]) * len(d["tri"])
     print(f"{k:28} x{len(inst[k]):5} {len(d['tri']):8} tris")
-print("total", solo)
+json.dump(things, open(os.path.join(OUT, "things.json"), "w"), indent=0, ensure_ascii=False); print("total", solo, "triangles,", len(things), "things")

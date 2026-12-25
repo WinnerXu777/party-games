@@ -39,23 +39,23 @@ ul{margin:0;padding-left:1.1em;max-width:66ch}li{margin-bottom:7px}
     <h1>The courtyard is now real 3D, not photos</h1>
     <p>Drag across the picture. Both sides are what a phone screen shows, at full sharpness.</p>
     <div class="views" id="views"></div>
-    <div class="go"><button id="night">Walk round at night, with the lantern</button><button id="evening">Walk round on the lamp-lit evening</button><small>Downloads about 27 MB, so Wi-Fi is best. Left thumb walks, right thumb looks. On a computer: W A S D and drag.</small></div>
+    <div class="go"><button id="night">Walk round at night, with the lantern</button><button id="evening">Walk round on the lamp-lit evening</button><small>Downloads about 26 MB, so Wi-Fi is best. Left thumb walks, right thumb looks, and a tap on a thing shows what you can do with it. On a computer: W A S D, drag and click.</small></div>
   </div>
 </div>
 <section><h2>What it costs a phone</h2>
 <table><thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody>
-<tr><th>Download, once</th><td>14 MB</td><td>27 MB (about 23 MB on our own site)</td></tr>
-<tr><th>Graphics memory</th><td>about 200 MB</td><td>about 160 MB</td></tr>
+<tr><th>Download, once</th><td>14 MB</td><td>26 MB (about 21 MB on our own site)</td></tr>
+<tr><th>Graphics memory</th><td>about 200 MB</td><td>about 155 MB</td></tr>
 <tr><th>Work in every picture</th><td>a photo bent over a rough shape</td><td>about 680,000 triangles, plus the lantern's shadows</td></tr>
 <tr><th>Making it again after a change</th><td>every photo spot rendered again</td><td>about 5 minutes, or 15 if the garden outside changes too</td></tr>
 </tbody></table>
 <p style="margin-top:12px;color:var(--soft)">Speed is not measured on a real phone yet. While you walk, the top left corner shows pictures a second: 50 or more is smooth, under 30 means it needs to be lighter.</p></section>
 <div class="two">
-<section><h2>What changed</h2><ul><li>Walk freely and look at things up close. Nothing tears between photo spots any more.</li><li>The stone, wood, lacquer, plaster and cloth come from scans of real surfaces.</li><li>Your lantern throws real shadows and shines on wet stone, brass and lacquer.</li><li>Moonlight falls into the yard with sharp shadows of the roofs.</li><li>164 things can move by themselves: stools, cups, teapots, trays, candles and lanterns.</li></ul></section>
-<section><h2>Still to do here</h2><ul><li>Doors, curtains, instruments, robes and loose tiles do not move yet.</li><li>The horror game's own table cards, sounds and figures are not in this version.</li><li>The other rooms still have to be made this way.</li></ul></section>
+<section><h2>What changed</h2><ul><li>Walk freely and look at things up close. Nothing tears between photo spots any more.</li><li>The stone, wood, lacquer, plaster and cloth come from scans of real surfaces.</li><li>Your lantern throws real shadows and shines on wet stone, brass and lacquer.</li><li>Moonlight falls into the yard with sharp shadows of the roofs.</li><li>Nearly everything is a separate thing. Tap to open chests, stage doors, curtains and loose slabs, slide robes, fold screens, light candles and lanterns, take or break the china.</li></ul></section>
+<section><h2>Still to do here</h2><ul><li>Instruments and doors make no sound yet, and the walk does not know that an open lid is in the way.</li><li>The horror game's own table cards, sounds and figures are not in this version.</li><li>The other rooms still have to be made this way.</li></ul></section>
 </div>
 </main>
-<div id="live"><canvas id="c"></canvas><div id="say"><span id="what">Lighting the lantern</span><div id="bar"><i></i></div></div><div id="info"></div><div id="how">Left thumb walks, right thumb looks</div><button id="leave">Back</button><div id="stick"><i></i></div></div>
+<div id="live"><canvas id="c"></canvas><div id="say"><span id="what">Lighting the lantern</span><div id="bar"><i></i></div></div><div id="info"></div><div id="how">Left thumb walks, right thumb looks, tap a thing to use it</div><button id="leave">Back</button><div id="stick"><i></i></div></div>
 <script>
 {
 const $ = id => document.getElementById(id), V = [['Evening, by the steps', 'tour_courtwalk'], ['Evening, front of the stage', 'tour_court'], ['Evening, from the gate', 'tour_gate'], ['Night, by the steps', 'tm_courtwalk'], ['Night, front of the stage', 'tm_court'], ['Night, on stage', 'tm_stage']];

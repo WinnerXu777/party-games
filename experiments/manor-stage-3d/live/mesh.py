@@ -11,11 +11,11 @@ from parts import collect, materials
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def simplify(pieces, node):
+def simplify(pieces, node, loose):
     d = tempfile.mkdtemp(); jobs = []
     for k, p in pieces.items():
         f = os.path.join(d, k + ".bin"); v = np.column_stack([p["pos"], p["nor"], p["uv"], p["rnd"], p["edge"]]).astype(np.float32); open(f, "wb").write(v.tobytes() + p["tri"].astype(np.uint32).tobytes() + p["mat"].astype(np.uint32).tobytes())
-        jobs.append(dict(name=k, file=f, nv=len(v), nt=len(p["tri"]), error=p["error"], nw=p["nw"], uvw=0.05 if p["art"] else 0, prune=p["error"] > 0.006))
+        jobs.append(dict(name=k, file=f, nv=len(v), nt=len(p["tri"]), error=p["error"], nw=p["nw"], uvw=0.05 if p["art"] else 0, prune=p["error"] > 0.006, loose=loose))
     n = 4; ps = []
     for i in range(n): j = os.path.join(d, f"job{i}.json"); json.dump(jobs[i::n], open(j, "w")); ps.append(subprocess.Popen(["node", os.path.join(HERE, "simplify.mjs"), j], env=dict(os.environ, NODE_MODULES_AT=node), stdout=subprocess.DEVNULL))
     if any(p.wait() for p in ps): raise SystemExit("simplify failed")
@@ -81,6 +81,12 @@ def seen(V, T, walk, rounds=130, facing=None):
     full = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]; size = np.linalg.norm(np.cross(*full), axis=1) / 2; touched = np.zeros(len(V), int); np.add.at(touched, T[vis].ravel(), 1); got = (touched[T] > 0).sum(1); return vis | ((got >= 2) & (size < 0.02)) | ((got >= 1) & (size >= 0.05))      # and those round them that chance missed, so that no holes show
 
 
+def volume(V, T, N, q, n):
+    """Is each piece (q: its number for every triangle) a closed shape, and how much does it hold? Less than nothing: it is inside out."""
+    P = V[T, :3]; g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); g *= np.sign((g * N).sum(1))[:, None]; add = lambda x: np.bincount(q, x, n); area = np.maximum(add(np.linalg.norm(g, axis=1)), 1e-12); mid = P.mean(1); c = np.stack([add(mid[:, i]) for i in range(3)], 1) / np.maximum(add(np.ones(len(q))), 1)[:, None]
+    gap = np.linalg.norm(np.stack([add(g[:, i]) for i in range(3)], 1), axis=1); vol = add(((mid - c[q]) * g).sum(1)) / 6; return (gap < 0.02 * area) & (np.abs(vol) > 1e-3 * (area / 2) ** 1.5), vol      # the arrows of a closed shape add up to nothing
+
+
 def main():
     ap = argparse.ArgumentParser(); [ap.add_argument(f, required=True) for f in ("--raw", "--tex", "--rules", "--node", "--out")]; ap.add_argument("--walk", help="walk.json: leave out what nobody can see"); ap.add_argument("--parts", help="<room>_parts.json: what can move"); ap.add_argument("--materials", help="a room's own materials, laid over materials.json"); o = ap.parse_args()
     layers = json.load(open(os.path.join(o.tex, "layers.json"))); mats = {k: m for k, m in materials(o.materials).items() if m["col"] in layers["col"]}; names = list(mats); rules = json.load(open(o.rules)); metres = np.array([layers["metres"].get(mats[n]["col"], 1.0) * mats[n].get("scale", 1.0) for n in names]); tiling = np.array([not mats[n].get("art") for n in names])
@@ -94,7 +100,7 @@ def main():
         if not keep.any(): continue
         if "crop" in rules and re.match(rules["crop"][0], k): c = d["pos"][d["tri"]].mean(1); b = rules["crop"][1]; keep &= (c[:, 0] > b[0]) & (c[:, 0] < b[2]) & (c[:, 1] > b[1]) & (c[:, 1] < b[3])
         d["tri"], d["mat"] = d["tri"][keep], ids[d["mat"][keep]]; d.update(error=err, nw=min(0.02, err * 4), art=not tiling[d["mat"]].any()); pieces[k] = d
-    simplify(pieces, o.node); [narrow(p) for p in pieces.values() if len(p["tri"])]; VV, TT, MM, LL, OO, off = [], [], [], [], [], 0; bits, where = [], []; rng = np.random.default_rng(4)
+    simplify(pieces, o.node, {i: mats[n]["loose"] for i, n in enumerate(names) if "loose" in mats[n]}); [narrow(p) for p in pieces.values() if len(p["tri"])]; VV, TT, MM, LL, OO, off = [], [], [], [], [], 0; bits, where = [], []; rng = np.random.default_rng(4)
     for oi, (k, p) in enumerate(pieces.items()):
         if not len(p["tri"]): continue
         uv = texture(p, metres, tiling); t = p["tri"].ravel(); key = np.column_stack([t, np.round(uv.reshape(-1, 3) * 2048).astype(np.int64), np.repeat(p["mat"], 3)]); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); vi = t[first]; T = inv.reshape(-1, 3)
@@ -108,11 +114,14 @@ def main():
             VV.append(np.column_stack([W3, N, u, q, e, np.zeros(len(pos))])); TT.append((T[:, ::-1] if np.linalg.det(A) < 0 else T) + off); MM.append(p["mat"]); LL.append(np.full(len(T), rule(k)[2])); OO.append(np.full(len(T), oi)); off += len(pos)
     V, T, M, L = np.vstack(VV), np.vstack(TT), np.concatenate(MM), np.concatenate(LL); n0 = len(T); keys = list(pieces); before = np.bincount(np.concatenate(OO), minlength=len(keys)); W = np.concatenate(MM) + 1000 * np.concatenate(OO)
     parts = []
-    if o.parts: of, parts = collect(bits, json.load(open(o.parts)), names); wh = np.concatenate(where); V[:, 11] = np.where(wh >= 0, of[wh], 0); print(len(parts), "things that can move,", f"{(V[T[:, 0], 11] > 0).sum():,} triangles")
-    if o.walk:                                                                                                                                    # pieces modelled inside out are turned: nobody may see the back of a surface
-        N3 = V[T, 3:6].sum(1); f = seen(V[:, :3], T, o.walk, 14, N3); wh = np.concatenate(where); q = wh[T[:, 0]]; k = q >= 0; n = np.bincount(q[k], f[k], len(bits)); a = np.bincount(q[k], np.abs(f[k]), len(bits)); bad = (a > 3) & (n < -0.5 * a); w2 = np.append(bad, False)[wh]; V[w2, 3:6] *= -1; print(bad.sum(), "pieces were inside out")
+    if o.parts: of, parts = collect(bits, json.load(open(o.parts)), names, json.load(open(own)) if os.path.exists(own := os.path.join(o.raw, "things.json")) else None); wh = np.concatenate(where); V[:, 11] = np.where(wh >= 0, of[wh], 0); print(len(parts), "things that can move,", f"{(V[T[:, 0], 11] > 0).sum():,} triangles")
+    if o.walk and rules.get("turn") != "groups":                                                                                                                                    # pieces modelled inside out are turned: nobody may see the back of a surface. A closed shape is judged by its volume, an open one by the side that visitors see
+        N3 = V[T, 3:6].sum(1); f = seen(V[:, :3], T, o.walk, 14, N3); wh = np.concatenate(where); q = wh[T[:, 0]]; k = q >= 0; n = np.bincount(q[k], f[k], len(bits)); a = np.bincount(q[k], np.abs(f[k]), len(bits)); closed, vol = volume(V, T[k], N3[k], q[k], len(bits)); bad = np.where(closed, vol < 0, (a > 3) & (n < -0.5 * a)); w2 = np.append(bad, False)[wh]; V[w2, 3:6] *= -1; print(bad.sum(), "pieces were inside out")
+    elif o.walk:                                                                                                                                  # "turn": "groups" in the rules: every connected piece of surface by itself, for a room whose pieces disagree within themselves (Ancestral Hall)
+        N3 = V[T, 3:6].sum(1); f = seen(V[:, :3], T, o.walk, 60, N3); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; c, wh = connected_components(coo_matrix((np.ones(len(T) * 2), (T[:, :2].T.ravel(), T[:, 1:].T.ravel())), shape=(len(V),) * 2), directed=False); q = wh[T[:, 0]]; n = np.bincount(q, f, c); a = np.bincount(q, np.abs(f), c); bad = (a > 3) & (n < -0.5 * a); V[bad[wh], 3:6] *= -1; print(bad.sum(), "faces or groups of faces were inside out")
     g = np.cross(V[T[:, 1], :3] - V[T[:, 0], :3], V[T[:, 2], :3] - V[T[:, 0], :3]); T = np.where(((g * V[T, 3:6].sum(1)).sum(1) < 0)[:, None], T[:, ::-1], T)
     full = (V[:, :3].astype(np.float32), T.astype(np.uint32), np.concatenate(MM).astype(np.int32), V[T[:, 0], 11])
+    no = np.array([bool(mats[n].get("cut")) for n in names])[full[2]] | np.array([False] + [bool(p.get("hidden")) for p in parts])[np.round(full[3]).astype(int)]; full = (full[0], *(a[~no] for a in full[1:]))      # cobwebs, and what starts out of sight, keep no light away
     if o.walk: mv = V[T[:, 0], 11] > 0; s = mv.copy(); s[~mv] = seen(V[:, :3], T[~mv], o.walk);       # things that move stay whole, and what lies behind them stays too
     if o.walk: T, W, L = T[s], W[s], L[s]; print(f"{n0:,} triangles, {s.sum():,} can be seen")
     P = V[T, :3]; e = np.linalg.norm(P - np.roll(P, -1, 1), axis=2).max(1); h = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / np.maximum(e, 1e-9); L = np.where(h < 0.07, 99.0, L)   # slivers do not ask for more points
