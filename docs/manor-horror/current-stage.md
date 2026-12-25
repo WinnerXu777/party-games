@@ -46,6 +46,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Antigravity, `ag/round-eleven-family-house-finds` 6f67f04: `docs/manor-horror/antigravity-family-house-finds.md`, 20 small finds (4 per downstairs room) in English and Chinese with a five-room timeline of that night. Checked counts, limits, and room inventory by script; document only, no game code changed.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` 1feb4a0: how a night ends is decided ("Do not look back", see the top of `the-gate.md`), twelve of the 126 task ideas recommended, and two more tasks for Antigravity: a plan for upstairs, and the cellar and well as a model (`picks-from-winners-side.md`, `antigravity-task-list.md`). `sim/circle.js` was run with other numbers. Documents only, nothing tried with real people.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` cff7c2e: `antigravity-task-list.md`, eight writing and review tasks for Antigravity, the finds in the family house first. A document only.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` e61b82c: `brief-family-house-finds.md`, the brief for 20 things to find in the family house, in English and Chinese. A document only.
