@@ -35,6 +35,10 @@ const NODES = [
     blurb: 'Stools for the players, a zither on its trestles, and a pipa resting on its stand.' },
   { id: 'bridge',    zh: '东桥',   en: 'East Bridge', main: 1, snd: 'bridge', p: [19.0, 1.8],  cz: 1.65, yaw: -Math.PI / 2,
     blurb: 'The pond is black glass; the courtyard glows across the water.' },
+  { id: 'hall_gate', zh: '月门',   en: 'Moon Gate',   snd: 'bridge', p: [28.0, 1.8],  cz: 1.65, yaw: Math.PI / 2, far: 1,
+    blurb: 'A round gate in the garden wall. Paper windows glow behind it.' },
+  { id: 'hall',      zh: '祠堂',   en: 'Ancestral Hall', main: 1, snd: 'wingE', p: [39.3, 1.8], cz: 2.1, yaw: Math.PI / 2, far: 1,
+    blurb: 'Rows of name tablets, white cloth, and two paper servants who keep the dead company.' },
   { id: 'bridge_w',  zh: '西桥',   en: 'West Bridge', main: 1, snd: 'bridge', p: [-19.0, 1.8], cz: 1.65, yaw: Math.PI / 2,
     blurb: 'The same pond from the other side. Lantern light shivers on the water.' },
   // intermediate viewpoints (no name of their own: `of` is the place they belong to). They are what keeps the picture good while you walk.
@@ -59,7 +63,8 @@ const NODES = [
   { id: 'n19', of: 'court_e', p: [9.0, -5.0], cz: 1.65, yaw: 0 },
   { id: 'n20', of: 'gate', p: [0, -12.4], cz: 1.65, yaw: 0 },
 ];
-const BYID = Object.fromEntries(NODES.map(n => [n.id, n]));
+const BEYOND = NODES.filter(n => n.far); for (const n of BEYOND) NODES.splice(NODES.indexOf(n), 1);      // places that exist in the real 3D only and open once they have arrived
+const BYID = Object.fromEntries([...NODES, ...BEYOND].map(n => [n.id, n]));
 const MAIN = NODES.filter(n => n.main);
 const zoneOf = n => BYID[n.of] || n;
 const EYE = 1.65, DW = 1024, DH = 512, TS = 64, RADIUS = 0.28, SPEED = 2.1;
@@ -375,7 +380,7 @@ function glide(x, y, yaw) {
   if (me.glide && me.glide.t0 != null) return; dismissHint();
   const d = Math.hypot(x - me.x, y - me.y), to = NODES.reduce((a, b) => Math.hypot(b.p[0] - x, b.p[1] - y) < Math.hypot(a.p[0] - x, a.p[1] - y) ? b : a);
   want(to.id).catch(() => {}); busy(to);                                         // fetch the picture of the place first and set off once it is here, so you never arrive in a half-drawn view
-  me.glide = { to, asked: performance.now(),  x0: me.x, y0: me.y, x1: x, y1: y, ya: view.yaw, yb: yaw == null ? null : view.yaw + wrap(yaw - view.yaw), t0: null, ms: reduce ? 1 : clamp(400 + d * 110, 500, 2200) };
+  me.glide = { to, asked: performance.now(),  x0: me.x, y0: me.y, x1: x, y1: y, ya: view.yaw, yb: yaw == null ? null : view.yaw + wrap(yaw - view.yaw), t0: null, ms: reduce || (x > 30.2) !== (me.x > 30.2) ? 1 : clamp(400 + d * 110, 500, 2200) };
 }
 function busy(to) {                                                               // the chip (or the map) pulses while its picture is on the way
   chips.querySelectorAll('.btn').forEach(b => b.classList.toggle('busy', !!to && b.dataset.id === to.id)); map.classList.toggle('busy', !!to && !to.main);
@@ -424,15 +429,16 @@ function onZone() {
 
 // ---------------------------------------------------------------- UI: chips, mini-map
 const chips = $('chips');
-MAIN.forEach((n, i) => {
+const chip = (n, i) => {
   const b = document.createElement('button'); b.className = 'btn'; b.dataset.id = n.id; b.title = `${n.en} (${i + 1})`;
   b.innerHTML = `<b>${n.zh}</b><small>${n.en}</small>`; b.onclick = e => { glide(n.p[0], n.p[1], n.yaw); if (e.detail) canvas.focus({ preventScroll: true }); }; chips.appendChild(b);        // after a click or tap (not the Enter key) W A S D keep working
-});
-const map = $('map'), mctx = map.getContext('2d'), MB = { x0: -27, x1: 27, y0: -19, y1: 15 };
+}; MAIN.forEach(chip);
+const map = $('map'), mctx = map.getContext('2d'), MB = { x0: -27, x1: 27, y0: -19, y1: 15 }; let hallHere = false;
 const mx = x => (x - MB.x0) / (MB.x1 - MB.x0) * map.width, my = y => (1 - (y - MB.y0) / (MB.y1 - MB.y0)) * map.height;
 const rect = (x0, y0, x1, y1, c) => { mctx.fillStyle = c; mctx.fillRect(mx(x0), my(y1), mx(x1) - mx(x0), my(y0) - my(y1)); };
 function drawMap() {
-  mctx.clearRect(0, 0, map.width, map.height); rect(-27, -19, 27, 15, '#150e10');
+  mctx.clearRect(0, 0, map.width, map.height); rect(MB.x0, MB.y0, MB.x1, MB.y1, '#150e10');
+  if (hallHere) { rect(24, 0.6, 30.2, 3, '#6b665b'); rect(30.4, -4, 34.6, 7.4, '#4b463e'); rect(34.6, -3.9, 46.2, 7.5, '#5a3a22'); rect(43.2, 7.7, 48, 9.3, '#4b463e'); mctx.fillStyle = 'rgba(244,235,217,.55)'; mctx.font = '600 16px "Noto Serif SC",serif'; mctx.textAlign = 'center'; mctx.fillText('祠堂', mx(40.4), my(4.5)); }
   rect(-22, -13, -11, 4, '#16303a'); rect(11, -13, 22, 4, '#16303a');
   rect(-11, -11.5, 11, 12, '#4b463e'); rect(-4.4, 4.8, 4.4, 10.7, '#7a1d17');
   rect(-10.3, 5, -4.6, 11, '#5a3a22'); rect(4.6, 5, 10.3, 11, '#5a3a22');
@@ -580,10 +586,15 @@ function frame(now) {
   applyView(); draw(); drawMap(); requestAnimationFrame(frame);
 }
 
+async function openHall() {
+  const w = await manor.hall(); for (const k of ['walkable', 'heights', 'colliders']) WALK[k].push(...w[k]);
+  hallHere = true; MB.x1 = 49; MB.y0 = -24.6; MB.y1 = 23.3; NODES.push(...BEYOND); for (const n of BEYOND) if (n.main) { MAIN.push(n); chip(n, MAIN.length - 1); }
+}
+
 // ---------------------------------------------------------------- start
 (async function start() {
   try { WALK = await (await fetch('walk.json')).json(); } catch (e) { console.warn('walk.json', e); }
-  const hashId = (location.hash || '').slice(1), n0 = BYID[hashId] || BYID.gate;
+  const hashId = (location.hash || '').slice(1), n0 = NODES.find(n => n.id === hashId) || BYID.gate;
   me.x = n0.p[0]; me.y = n0.p[1]; me.z = floorZ(me.x, me.y); view.yaw = n0.yaw; nearest = n0; applyView();
   if (LIVE) {
     try { manor = await createManor({ renderer, camera, progress: k => { $('meter').style.width = `${Math.round(k * 95)}%`; } }); }
@@ -592,7 +603,8 @@ function frame(now) {
   try {
     const r = ranked().slice(0, 3); await want(r[0].n.id); $('meter').style.width = '60%'; await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {})));
     sound.setScene(zoneOf(nearest).snd); onZone(); resizeFov(); resize(); $('load').classList.add('gone'); started = true; requestAnimationFrame(frame);
+    if (manor) openHall().catch(e => console.warn('the Ancestral Hall could not be loaded, its gate stays shut', e));
     if (matchMedia('(pointer:fine)').matches) canvas.focus({ preventScroll: true });   // so W A S D work straight away on a keyboard
   } catch (e) { fail('The panorama images are missing. Render them with blender/opera_stage/build.py --pano (see README).'); console.error(e); }
 })();
-window.__tour = { get manor() { return manor; }, renderer, camera, draw, applyView, set clock(v) { clock = v; }, me, view, NODES, quality, get drawn() { return layers.map(L => L.g.instanceCount); }, stick, sound, assets, glide, standable, floorZ, get nearest() { return nearest; }, get started() { return started; } };
+window.__tour = { get manor() { return manor; }, renderer, camera, draw, applyView, set clock(v) { clock = v; }, me, view, NODES, quality, get drawn() { return layers.map(L => L.g.instanceCount); }, stick, sound, assets, glide, standable, floorZ, get nearest() { return nearest; }, get started() { return started; }, get hall() { return hallHere; } };
