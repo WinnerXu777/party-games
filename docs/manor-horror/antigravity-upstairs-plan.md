@@ -213,17 +213,17 @@ Shared materials only (`web/tex/v1/`); custom art (5 embroidery steps, 6 masks, 
 
 ## One long task across all three rooms: The Seventh Mask 第七张面具
 
-For **Hold the Bar** (`替人开门`). **6 steps**, 3 randomized hiding places, climax last. Walk between adjacent rooms: ~10–18 m (5–9 s at 2.1 m/s).
+For **Hold the Bar** (`替人开门`). **6 steps**, 3 randomized stage hiding places, climax last. *Why it lies there:* The eldest son hid his blank practice mask backstage in the costume wing so his father would not find it before the play.
 
-**Find it (First watch — Daughter / Loft / Eldest son)**
-1. Search the daughter's room (`daughter.wardrobe`, `daughter.thread_box`, or under `daughter.bed` mattress — house picks one) for the silk mask wrap.
-   - EN: Search the daughter's room for the silk mask wrap. / ZH: 在小姐房里找找包面具的丝帕。
-2. Search upstairs (one of three places: `loft.basket_w`, `loft.basket_e`, or under `son.loose_board`) for the blank practice mask.
-   - EN: Search the loft and eldest son's room for the blank mask. / ZH: 在晾衣楼和大少爷房找找那张素面具。
+**Find it (First watch — Stage)**
+1. Search backstage (one of three `PLACES`: `robesW`, `chestW`, or `judge` — house picks one) for the blank practice mask wrapped in silk.
+   - EN: Search backstage for the blank practice mask. / ZH: 在戏台后台找找那张素面具。
+2. Lift the blank mask and carry it to the stage back door (`doorOut`/`doorIn`) ready for the second watch.
+   - EN: Carry the blank mask to the stage back door. / ZH: 拿着素面具走到戏台后门，等开门。
 
-**Bring it (Second watch — Loft -> Eldest son)**
-3. Carry the blank mask through the tall sheet rows across the loft to the eldest son's door.
-   - EN: Carry the blank mask through the sheet loft to the east door. / ZH: 护着素面具穿过晾衣楼，带去东边侧门。
+**Bring it (Second watch — Stage → Upstairs Loft → Eldest son, ~34 m / 16 s)**
+3. Enter the house, climb the alley stair to the sheet loft, and carry the blank mask through the tall sheet rows to the eldest son's door.
+   - EN: Carry the blank mask up through the sheet loft to the east door. / ZH: 护着素面具上楼穿过晾衣楼，带去东边侧门。
 4. Hang the blank mask on the empty seventh hook of `son.mask_wall`.
    - EN: Hang the mask on the empty seventh hook. / ZH: 把面具挂到面具墙第七个空钩上。
 
@@ -240,7 +240,7 @@ For **Hold the Bar** (`替人开门`). **6 steps**, 3 randomized hiding places, 
 
 ## What I checked and what I am unsure of
 
-**Checked (A5):** Applied all four review points — sheet rails raised to `1.90 m` with `2.40 m` wide sheets (`>= 2.2 m`); `daughter.book_marker` uses `哥哥`; renamed `loft.pole_mark`; reworked the upstairs long task to 6 steps, 3 randomized hiding places, climax strictly last. Boxes, doors, `4.15 m` floor, `>= 1.3 m` lanes, `<= 230k` tris / `3.30 MB`, 12 finds, and 6 scares verified; under 3,000 words.
+**Checked (A5 + Round Three A1):** Applied all Round Two A5 repairs plus Round Three A1 — moved the upstairs long task's First-watch "Find it" strictly onto stage `PLACES` (`robesW`, `chestW`, `judge`) with a one-line story reason so no step enters the house before the second watch. Boxes, doors, `4.15 m` floor, `>= 1.3 m` lanes, `<= 230k` tris / `3.30 MB`, 12 finds, 6 scares, and word count under 3,000 verified.
 
 **Unsure of:**
 1. **Stair top landings:** `family_house` (`2021f88`) places both alley stairs at `x = ±4.6..±9.2, y = 8.0..8.9` with top doors at `x = ±9.98, y = 8.45`; align Part 7 upstairs back landings to those exact door coordinates when Part 7 is built.
