@@ -48,6 +48,8 @@
   #front h1 { font: 400 3.6rem/1 "Ma Shan Zheng", "Noto Serif SC", serif; color: var(--gold); margin: 0; } #front { text-align: center; } #front div { display: grid; gap: 14px; max-width: 24rem; justify-items: center; } #front p { margin: 0; text-wrap: balance; } #meter { width: 200px; height: 3px; background: #33231f; border-radius: 3px; overflow: hidden; } #meter i { display: block; height: 100%; width: 4%; background: var(--gold); transition: width .5s; }
   #games { position: fixed; z-index: 21; left: 10px; top: calc(8px + env(safe-area-inset-top)); } body.rs-room #games { display: none; } body:not(.rs-room) #head { top: calc(66px + env(safe-area-inset-top)); } body.rs-room { padding-top: 0 !important; }
   #end { position: relative; z-index: 30; min-height: 100%; background: #120b0d; padding: calc(56px + env(safe-area-inset-top)) 16px 20px; }
+  #verdict { max-width: 26rem; margin: 0 auto 18px; text-align: center; } #verdict h1 { margin: 0 0 6px; font: 400 clamp(2rem, 9vw, 2.9rem)/1.1 "Crimson Pro", "Ma Shan Zheng", "Noto Serif SC", serif; color: var(--gold); text-wrap: balance; } html[lang^="zh"] #verdict h1 { font-family: "Ma Shan Zheng", serif; } #verdict > p { margin: 0 0 16px; font-size: 1.2rem; text-wrap: balance; } #verdict .page { margin: 0 auto; text-align: left; padding: 12px 20px 16px; } #verdict .page ol { margin: 0; border-top: 0; }
+  #fin h2, #fin .pgf-stage, #fin .pgf-rest, #fin .pgf-win { display: none; } body:not(.ending) #rs-end { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #head { top: 8px; } }
   @media (prefers-reduced-motion: reduce) { .page li.odd b { animation: none; } #tune b.pop { animation: none; opacity: 1; } }
@@ -64,7 +66,7 @@
 <div class="hud" id="stick" role="application" aria-label="Walk: hold and push"><i></i></div>
 <div class="cover" id="book" hidden></div>
 <div class="cover" id="front"><div><h1>多一个人</h1><p id="fsay"></p><div id="meter"><i></i></div></div></div>
-<div id="end" hidden></div>
+<div id="end" hidden><div id="verdict"></div><div id="fin"></div></div>
 <script src="./engine.js"></script>
 <script src="../../platform/transport.js"></script>
 <script src="../../platform/lang.js"></script>

@@ -416,7 +416,7 @@ function startDemo() {
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-a]"); if (!a) return;
   switch (a.dataset.a) {
-    case "create": enter(PG.createRoom({ server, name: name(), look: myLook() })); break;
+    case "create": { const want = new URLSearchParams(location.search).get("game"); enter(PG.createRoom({ server, name: name(), look: myLook() })).then(() => { if (want && meta(want) && room) return room.select(want); }).catch(() => {}); break; }                // lobby/?game=ID: a game's own page sent them here, so it is picked already
     case "face": chooseFace(); break;
     case "join": if (!/^[A-Z0-9]{4}$/.test(form.code)) { toast("Type the four-letter room code from your friend."); break; } enter(PG.joinRoom({ server, code: form.code, name: name(), look: myLook() })); break;
     case "recheck": server = undefined; paint(); PG.detectServer().then(b => { server = b; paint(); }); break;

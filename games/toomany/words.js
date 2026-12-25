@@ -12,7 +12,7 @@
 
     /* the guest book */
     bookTitle: ["Guest book", "名册"], bookLead: ["You came to see if the old stage really lights itself. Your names are already in the book.", "听说这戏台子夜自己会亮，你们来看看。名字却已经在册上了。"],
-    bookExtra: ["Somebody blotted out the last line.", "最后一行，被人用墨涂掉了。"], arrived: ["arrived", "已到"], notYet: ["at the gate", "在门外"],
+    bookExtra: ["Somebody blotted out the last line.", "最后一行，被人用墨涂掉了。"], arrived: ["arrived", "已到"], gone: ["left", "已离开"], notYet: ["at the gate", "在门外"],
     sign: ["Sign your name", "签下名字"], signed: ["Signed. Waiting for the others.", "已签名。等其他人。"],
     warn: ["Best in the dark, with headphones or loud phones. Stay within hearing of each other.", "关灯玩，声音开大。大家要能听见彼此说话。"], back: ["You were gone for a while. The others are still inside.", "你离开了一会儿。其他人还在里面。"], goIn: ["Go back in", "回到宅子里"],
 

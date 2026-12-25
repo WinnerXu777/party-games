@@ -88,6 +88,7 @@
       "modes": [
         "room"
       ],
+      "cover": "assets/games/toomany/generated/cover.webp",
       "theme": {
         "name": "One lamp in the dark",
         "bg": "#120B0D",

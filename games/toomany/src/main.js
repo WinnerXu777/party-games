@@ -161,14 +161,16 @@ async function theEnd(replay) {
   if (!replay) {
     if (r.won) { if (live(ghost)) { ghost.wantLit = false; sound.puff(ghost, 1.4); } sound.silence(0.05); await wait(1500); if (!soft) { play(t => { cue(0, t, () => { sound.sting(1); if (navigator.vibrate) navigator.vibrate(300); }); if (t < 420) face(0.7 - t / 3000); else { spook.on = false; LIGHT.lamp.value[1].w = 0; black(1); drawList(); } }); } await wait(1300); }
     else { darkUntil = now() + 60000; sound.puff(null, 1); sound.silence(0.2); await wait(1800); sound.creak({ x: 0, y: -11 }, 1); await wait(2600); sound.knock({ side: 0 }, v.guests, 1); await wait(600 + v.guests * 420); }
-    bookPage({ clear: true, end: true, lead: title, odd: r.won ? false : name(r.gone !== null ? r.gone : v.wearsMine || 0), read: true, fine: line }); black(r.won ? 0 : 0.7); await wait(4600);
+    bookPage({ clear: true, end: true, lead: title, odd: r.won ? false : name(r.gone !== null ? r.gone : r.wears[me === null ? 0 : me]), read: true, fine: line }); black(r.won ? 0 : 0.7); await wait(4600);
   }
   finish(r, title, line);
 }
 function finish(r, title, line) {
   shutBook(); body.classList.add('ending', 'idle'); $('end').hidden = false; H.pause && H.pause(); sound.setOn(false);
   const details = v.names.map((_, a) => `<p>${esc(T('onPhone', { a: name(a), b: name(r.wears[a]) }))}</p>`).join('');
-  window.PGFinish.show($('end'), { game, title, together: { won: r.won, line }, details, quiet: true });
+  const row = (n, odd) => `<li class="${odd ? 'odd read' : ''}"><b>${esc(n)}</b><span>${T('gone')}</span></li>`, twice = r.won ? null : r.gone !== null ? r.gone : r.wears[me === null ? 0 : me];
+  $('verdict').innerHTML = `<h1>${esc(title)}</h1><p>${esc(line)}</p><div class="page"><ol>${v.names.map((_, i) => row(name(i))).join('')}${twice === null ? '' : row(name(twice), true)}</ol></div>`;
+  window.PGFinish.show($('fin'), { game, title, together: { won: r.won, line }, details, quiet: true });
 }
 
 /* The closing gong was struck and everybody sits: the lights come up once more, softly. It bows to the front row and leaves by the right-hand door. */
@@ -176,7 +178,7 @@ async function closing(replay) {
   if (!replay) {
     const d = { x: 2.62, y: 10.0 }, seat = [-0.9, 0.9, -2.4, 2.4][me === null ? 0 : me % 4]; my.still = true; H.wantLit(3);
     await new Promise(done => play(t => {
-      if (t < 1500) black(clamp(t / 1300, 0, 1)); cue(1500, t, () => { my.sit = true; my.x = seat; my.y = -4.9; cam.yaw = Math.atan2(-seat, 12); cam.pitch = 0; H.glide(my.x, my.y, cam.yaw, 10); people.forEach(f => { f.on = false; }); if (!ghost.on) { ghost.on = true; } ghost.fresh = true; ghost.move(0, 6.6, Math.PI); ghost.tup = 0; ghost.wantLit = true; ghost.tagged = false; ghost.dress(' ', '#8d8677'); front.on = true; front.turn(0, my); drawList(); });
+      if (t < 1500) black(clamp(t / 1300, 0, 1)); cue(1500, t, () => { my.sit = true; my.x = seat > 0 ? 1.6 : -1.6; my.y = Math.abs(seat) > 1 ? -2.6 : -1.6; cam.yaw = Math.atan2(-my.x, 8.4); cam.pitch = 0; H.glide(my.x, my.y, cam.yaw, 10); people.forEach(f => { f.on = false; }); if (!ghost.on) { ghost.on = true; } ghost.fresh = true; ghost.move(0, 6.6, Math.PI); ghost.tup = 0; ghost.wantLit = true; ghost.tagged = false; ghost.dress(' ', '#8d8677'); front.on = true; front.turn(0, my); drawList(); });
       if (t > 2300 && t < 14500) { black(clamp(1 - (t - 2300) / 1800, 0, 1)); LIGHT.murder.value = clamp((t - 2300) / 2600, 0, 0.62); }
       cue(3600, t, () => say(T('closed1'), 4200)); if (t > 4600 && t < 8400) ghost.bow = Math.sin(clamp((t - 4600) / 3800, 0, 1) * Math.PI); cue(8400, t, () => { ghost.bow = 0; });
       if (t > 8600 && t < 12600) { const k = clamp((t - 8600) / 3600, 0, 1); ghost.move(d.x * k, 6.6 + (d.y - 6.6) * k, Math.atan2(d.x, d.y - 6.6)); } cue(9400, t, () => say(T('closed2'), 3600));
@@ -267,6 +269,7 @@ if ('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches
 $('tilt').onclick = async () => { if (tilt.on) { tilt.on = false; removeEventListener('deviceorientation', onTilt); } else { try { if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return; } catch { return; } tilt.on = true; tilt.y0 = null; addEventListener('deviceorientation', onTilt); } $('tilt').setAttribute('aria-pressed', String(tilt.on)); };
 $('snd').onclick = async () => { if (!sound.ready) await sound.start(); sound.setOn(!sound.on); $('snd').setAttribute('aria-pressed', String(sound.on)); try { localStorage.setItem('toomany.sound', sound.on ? 'on' : 'off'); } catch { /* private mode */ } };
 $('slips').onclick = () => { slipsOpen = !slipsOpen; setSlips(); }; $('slips').onkeydown = e => { if (e.key === 'Enter') $('slips').onclick(); };
+addEventListener('pointerup', () => { if (inside && !over && sound.on && !sound.ready) sound.start(); });      // a phone may stop the sound (a call, the lock screen); the next touch brings it back
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
 const fixed = () => { $('raise').textContent = T('raise'); $('tilt').textContent = T('tilt'); if (!house._ready) $('fsay').textContent = T('loading'); }; fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); });
 

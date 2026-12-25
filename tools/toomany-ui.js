@@ -41,7 +41,7 @@ function rightSeats(views) {                                                    
   await on(() => __toomany.v.out.some(Boolean)); const dark = (await V()).out.indexOf(true); await sleep(3500); log("lantern out:", names[dark]); await shot("lantern-out"); if (dark > 0) { const f = F[dark]; await f.go(-3.2, -5.6); await put(-3.2, -6.9, 0); await p.waitForSelector("#b1", { timeout: 9000 }); await shot("relight"); await p.click("#b1"); } else { const m = await p.evaluate(() => [__toomany.H.me.x, __toomany.H.me.y]); await F[1].go(m[0] + 1, m[1]); await F[1].act({ type: "relight", target: 0 }); } await on(() => !__toomany.v.out.some(Boolean));
   const seen = await p.evaluate(() => __toomany.ghost.on); log("copy in the courtyard:", seen); }
   late = true; await sitMe(right[0]); for (let i = 1; i < N; i++) await sitF(i, right[i]);
-  await phase("show"); for (const [ms, what] of [[3400, "show-blaze"], [8300, "show-heads"]]) { await on(q => __toomany.sceneT >= q, ms, 12000); await shot(what); }
+  await phase("show"); for (const [ms, what] of [[3400, "show-blaze"], [7700, "show-heads"]]) { await on(q => __toomany.sceneT >= q, ms, 12000); await shot(what); }
   /* three tunes: whatever this phone's job is */
   await phase("drum"); await sleep(2500);
   for (let r = 0; r < 3; r++) {
