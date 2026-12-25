@@ -46,6 +46,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Antigravity, `ag/round-eleven-playtest-sheet` 75c6922: `docs/manor-horror/antigravity-playtest-sheet.md`, spoiler-free bilingual playtest sheet (under 2 pages per language) for the first real-phone evening, with ordered prep, silent observer guide, 10 open questions, report table, and separate observer-only spoiler box. Checked by script; document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-word-check` 707cf45: `docs/manor-horror/antigravity-word-check.md`, full audit of `words.js` (154 keys) and `tale.js` (43 keys) with 30 proposed improvements verified programmatically against `test-words.js` (0 real mistakes in `tale.js`). Document only, no game files changed.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-sounds` 9acf0f3: `docs/manor-horror/antigravity-family-house-sounds.md`, 52 sounds across all 8 family-house areas (47 `sound.js`/synth, 5 optional CC0 recordings, 10 marked most important, every sound paired with a visual cue). Checked by script; document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-tasks` bf2f336: `docs/manor-horror/antigravity-family-house-tasks.md`, six 3-part multi-room long tasks (54 bilingual step lines) across all five family-house rooms built for Hold the Bar, max walk ~12 s. Checked counts and rules by script; document only.
