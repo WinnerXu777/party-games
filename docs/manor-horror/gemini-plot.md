@@ -301,3 +301,101 @@ The Full Game keeps **Steps 1–3** of the Opera Stage (building the mystery and
   2. **Fail twice:** Blow out a real friend's lantern twice → **Losing Ending (`顶名`)**.
   3. **Close the Opera (`补锣`):** Having uncovered the blank tablet in the Ancestral Hall AND read the Round 2 stage clue, choose mercy and ritual order instead of panic—one player returns to the Drum Wing to strike the **closing gong (`散场锣`)** while the others face the stage and lower their lanterns → **Rare Secret Ending (`补锣`)**!
 - **Tension:** **Maximum Paranoia → Cathartic Resolution (or Haunting Aftertaste).**
+
+---
+
+### 4. The Words on Screen
+
+Every line below is capped at **≤ 24 Chinese characters** and **≤ 90 English characters** (including punctuation and spaces), written to be read in two seconds on a phone in the dark.
+
+#### Opening & Guest Book (`名册`)
+| Moment | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| Intro 1 | 听说深宅戏台子夜自亮，你们结伴趁夜进来看看。 | They say the empty opera stage lights itself at midnight. You came with friends to see. |
+| Intro 2 | 门在身后合上了，名册上早已写着你们的名字。 | The gate shut behind you. Your names are already in the guest book. |
+| Book header | 子夜点卯名册。未入册者，不得过门。 | Midnight Roll. No unnamed guest may pass the gate. |
+| Smeared line | （墨迹未干，字迹模糊，辨不出姓名） | (Wet black ink—the last line is blotted beyond reading.) |
+| Drip (1 phone) | 墨迹正往下渗。好像有人刚添了一笔。 | The ink is still dripping. Someone just added a stroke. |
+| Book in Step 4 | 墨迹散开了。{Name}的名字写了两次。 | The blot has cleared. {Name}'s name is written twice. |
+
+#### The Gate (`大门`)
+| Moment | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| Threshold prompt | 同立门槛，齐举手灯，点卯开门。 | Stand at the threshold and raise your lanterns together. |
+| Lamps lit | 灯已点齐。还有一盏未亮。 | Every guest's lamp is lit. One extra lamp hangs dark. |
+| Extra lamp lights | 多出那一盏，自己亮了。门开了。 | The extra lamp lights by itself. The gate swings open. |
+
+#### Seat Rule (`入席`) & Four Seat Clues (`梅兰竹菊`)
+| Moment | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| Seat rule | 前排留空，那是死人的席。活人只坐后排。 | Leave the front row empty for the dead. Sit only in the back row. |
+| Front-row mistake | 这把凳子是凉的。前排已经有人了。 | This stool is cold. The front row is already taken. |
+| Clue 1 (梅 Plum) | 给{P1}：坐梅字席，离戏台别太近。 | For {P1}: take the Plum table. Stay clear of the front row. |
+| Clue 2 (兰 Orchid) | 给{P2}：坐兰字席，记住别回头数人。 | For {P2}: take the Orchid table. Do not look back to count. |
+| Clue 3 (竹 Bamboo) | 给{P3}：坐竹字席，那晚灯从这里先灭。 | For {P3}: take the Bamboo table. The lamps died here first. |
+| Clue 4 (菊 Chrys.) | 给{P4}：坐菊字席，金掌柜曾在这数过两次。 | For {P4}: take the Chrysanthemum table. Jin counted twice here. |
+| All seated flash | 戏灯全亮了。前排坐满了人。 | The stage blazes gold. Every seat in the front row is full. |
+
+#### Before the Tune (`开台`)
+| Moment | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| Roles prompt | 琴房听拍，戏台看帘，鼓房敲板。 | Listen in the string wing. Watch the curtains. Beat the drum. |
+| Door rule | 哪道鬼门帘动，哪道拍子才是真的。 | Only the stirring ghost door plays the true rhythm. |
+| Round 1 screen | 开台鼓响，请客入席。 | The opening drum sounds. The unseen guests step in. |
+| Round 2 screen | 未敲散场锣，客不得归。 | Without the closing gong, no guest may leave. |
+| Round 3 screen | 后排尚欠一席。替角已学会步子。 | One back-row seat is still owed. The Stand-In knows your steps. |
+
+#### Lantern Out (`灯灭`) & Three Things Heard Only in the Dark
+| Moment | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| Lantern out | 你的灯灭了。别乱走，喊朋友来借火。 | Your lantern is out. Stay still and call a friend to relight you. |
+| Dark whisper 1 | 「别怕，我走得已经和你一样快了。」 | "Don't worry. I match your steps now." |
+| Dark whisper 2 | 「那晚灯灭时，我也没看清是谁。」 | "When the lamps went out that night, I never saw who it was." |
+| Dark whisper 3 | 「把名字借我一晚，我替你出门。」 | "Lend me your name tonight. I will walk out for you." |
+| False relight | 灯重新亮了。可你朋友还没走过来。 | Your lantern lights again—before your friend even reaches you. |
+
+#### Ancestral Hall Tablets & Four Corners (Full Game)
+| Moment | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| Lady Hongxiu | 红袖：灯灭前有人离席，我袖中藏着剪。 | Hongxiu: Someone left their seat first. I hid my scissors and said nothing. |
+| Shopkeeper Jin | 金掌柜：门灯亮了七盏，我只敢记作六。 | Jin: Seven gate lamps lit that night. I wrote down six and burned my page. |
+| Secretary Bai | 白师爷：是我涂了第七行。无名方能替命。 | Bai: I blotted line seven. A stand-in must carry no name of its own. |
+| Doctor Qingzhu | 青竹：暗中搭脉才知，死的并非裴老爷。 | Qingzhu: I felt the pulse in the dark. It was not Master Pei who died. |
+| Captain Lan | 蓝镖头：我闩了院门，拦住了没敲的散场锣。 | Lan: I barred the gate in panic, locking out the closing gong. |
+| Scholar Zishan | 紫衫：帘后听见半句戏词，可我手握玉如意。 | Zishan: I heard half an opera line from the dark, holding the jade ruyi. |
+| Covered tablet | 牌位无字。湿墨正一笔一笔写出你的名字。 | The tablet is blank. Wet ink begins writing your name, stroke by stroke. |
+| Four Corners R3 | 这一圈，没人敲两下。四个角都站满了。 | Nobody knocked twice. Every corner has someone standing in it now. |
+
+#### The Last Choice (`吹灯` / `补锣`) & Every Ending
+| Moment | Chinese (≤ 24 chars) | English (≤ 90 chars) |
+|---|---|---|
+| Final prompt | 多了一个人。盯住他，齐吹灭他的灯。 | There is one too many. Lock eyes on it and blow out its lamp. |
+| Book margin hint | 若不吹灯，鼓房铜锣尚在。 | Or leave the lamps lit. The gong still hangs in the drum wing. |
+| Wrong choice (1st) | 灯灭的是你朋友。黑暗里有声音在笑。 | That was your friend's lamp. Something sighs in the dark. |
+| **Win** (all phones) | 多出的灯灭了，墨迹退去。门外只剩你们。 | The extra lamp dies. The blot fades. Only your names walk out. |
+| **Win** (1 phone) | 门合上前，你看见前排还有一盏灯亮着。 | Before the gate shuts, one lantern still burns in the front row. |
+| **Loss** (others) | 门开了。出门的名册上，多了一个名字。 | The gate opens. The book lists one name too many walking out. |
+| **Loss** (victim) | 他们走出去了。跟着走的那个，很像你。 | They walked out together. The one beside them moves just like you. |
+| **Secret** (line 1) | 散场锣响。那人停下脚步，朝前排深深一揖。 | The closing gong rings. It stops copying you and bows to the front row. |
+| **Secret** (line 2) | 它跨入「入相」门。名册墨迹化作两字：戏毕。 | It steps through Exit. The ink blot clears to two words: Play Over. |
+| **Secret** (line 3) | 门开了。所有人名字刚好，院里彻底安静了。 | The gate opens. Every phone agrees. The courtyard is finally quiet. |
+
+---
+
+### 5. Endings
+
+#### Ending 1 — Win: *Curtain Call* (`散场`)
+- **Trigger:** During the final standoff (`吹灯`), all living players triangulate the Stand-In (the one figure whose robe/name disagrees across phones), pin it in view, and blow out its lantern together (with at most one wrong guess earlier).
+- **What happens:** For one silent heartbeat before its lamp dies, the figure's bamboo hat tilts up—on every phone, its hand lantern briefly displays **that player's own name** in pale ink—then goes dark. The figure vanishes. The Guest Book clears to your exact names. The gate opens and you walk out.
+- **The lingering chill:** As the screen fades out, **one player's phone only** shows the final extra line (*"Before the gate shuts, one lantern still burns in the front row"*) and plays one tiny wooden clack. You survived—but the closing gong was never struck, so the opera is still waiting for the next group.
+
+#### Ending 2 — Loss: *Taken Name* (`顶名`)
+- **Trigger:** Players blow out a real friend's lantern **twice** during the final standoff (or in the Full Game, fail to stop walking in Four Corners twice and lose the final check).
+- **What happens:** No scream, no jump scare. The courtyard gate swings open smoothly—*too easily*. The figures walk out together under the gate lamps.
+- **The worst thought:** On all other phones, the Guest Book lists `N + 1` names (with one friend's name written twice, side by side, identically). On **that friend's phone only**, the camera slowly turns back toward the empty courtyard as the gate latches, showing: *"They walked out together. The one beside them moves just like you."*
+
+#### Ending 3 — Rare Secret Ending: *The Closing Gong* (`补锣`)
+- **Trigger:**
+  - **In v1 (Opera Stage only):** During Step 4 (`吹灯`), **before** blowing out the Stand-In's lantern (and without triggering a loss), players act on the two clues planted fairly in the game—the Round 2 stage screen (*"Without the closing gong, no guest may leave"*) and the Guest Book margin (*"Or leave the lamps lit. The gong still hangs in the drum wing"*). One player walks back up the stone steps into the Drum Wing and taps the **Gong**, while all other players stand facing the Opera Stage and **lower their lanterns** (using the existing lantern toggle).
+  - **In the Full Game:** Same action, plus players must have lifted the cloth on the blank tablet in the Ancestral Hall so they know the Stand-In died without a name or send-off.
+- **What happens:** A single warm, resonant gong stroke rolls across the black pond. Every stage lamp glows soft amber—not blinding, just gentle. The Stand-In stops mimicking your friends' clothes; its robe turns plain, uncolored linen. It walks unhurriedly up the stone steps, turns once toward the empty front row to give a slow opera bow (`谢幕`), and steps through **`入相` (the Exit door)**. Its lantern dims by itself. In the Guest Book, the smeared seventh line dries into two neat brush characters: **「戏毕」 (*Play Over*)**. The gate opens—and for the first time all night, **every single phone shows the exact same words and hears total, peaceful silence.**
