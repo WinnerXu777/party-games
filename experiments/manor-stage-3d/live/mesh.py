@@ -7,7 +7,7 @@ that baked light has enough points. `rules` holds the allowed error in metres pe
 """
 import argparse, glob, json, os, re, subprocess, tempfile
 import numpy as np
-from parts import collect
+from parts import collect, materials
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -70,7 +70,7 @@ def seen(V, T, walk, rounds=130, facing=None):
     from embreex.rtcore_scene import EmbreeScene; from embreex.mesh_construction import TriangleMesh
     rng = np.random.default_rng(1); w = json.load(open(walk)); R = np.array(w["walkable"], float); area = (R[:, 2] - R[:, 0]) * (R[:, 3] - R[:, 1]); P = V[T].astype(np.float32); sc = EmbreeScene(); TriangleMesh(sc, P); vis = np.zeros(len(T), bool); front = np.zeros(len(T))
     def eyes(n):
-        r = R[rng.choice(len(R), n, p=area / area.sum())]; p = np.column_stack([r[:, 0] + rng.random(n) * (r[:, 2] - r[:, 0]), r[:, 1] + rng.random(n) * (r[:, 3] - r[:, 1]), 0.9 + 1.1 * rng.random(n)])
+        r = R[rng.choice(len(R), n, p=area / area.sum())]; p = np.column_stack([r[:, 0] + rng.random(n) * (r[:, 2] - r[:, 0]), r[:, 1] + rng.random(n) * (r[:, 3] - r[:, 1]), 0.9 + 1.1 * rng.random(n)]); p[:, 2] += r[:, 4] if R.shape[1] > 4 else 0      # a fifth number: the height of the floor, for a loft
         for h in w["heights"]:
             q = h["rect"]; i = (p[:, 0] >= q[0]) & (p[:, 0] <= q[2]) & (p[:, 1] >= q[1]) & (p[:, 1] <= q[3]); t = np.clip((p[:, 1] - h["y0"]) / (h["y1"] - h["y0"]), 0, 1) if h.get("ramp") else 0; p[i, 2] += (h["z0"] + (h["z1"] - h["z0"]) * t)[i] if h.get("ramp") else h["z"]
         return p
@@ -82,8 +82,8 @@ def seen(V, T, walk, rounds=130, facing=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(); [ap.add_argument(f, required=True) for f in ("--raw", "--tex", "--rules", "--node", "--out")]; ap.add_argument("--walk", help="walk.json: leave out what nobody can see"); ap.add_argument("--parts", help="<room>_parts.json: what can move"); o = ap.parse_args()
-    mats = json.load(open(os.path.join(HERE, "materials.json"))); names = list(mats); layers = json.load(open(os.path.join(o.tex, "layers.json"))); rules = json.load(open(o.rules)); metres = np.array([layers["metres"].get(mats[n]["col"], 1.0) * mats[n].get("scale", 1.0) for n in names]); tiling = np.array([not mats[n].get("art") for n in names])
+    ap = argparse.ArgumentParser(); [ap.add_argument(f, required=True) for f in ("--raw", "--tex", "--rules", "--node", "--out")]; ap.add_argument("--walk", help="walk.json: leave out what nobody can see"); ap.add_argument("--parts", help="<room>_parts.json: what can move"); ap.add_argument("--materials", help="a room's own materials, laid over materials.json"); o = ap.parse_args()
+    layers = json.load(open(os.path.join(o.tex, "layers.json"))); mats = {k: m for k, m in materials(o.materials).items() if m["col"] in layers["col"]}; names = list(mats); rules = json.load(open(o.rules)); metres = np.array([layers["metres"].get(mats[n]["col"], 1.0) * mats[n].get("scale", 1.0) for n in names]); tiling = np.array([not mats[n].get("art") for n in names])
     rule = lambda k: next((r for r in rules["pieces"] if re.match(r[0], k)), [".", 0.004, 0.6]); pieces = {}
     for f in sorted(glob.glob(os.path.join(o.raw, "*.npz"))):
         k = os.path.basename(f)[:-4]; d = dict(np.load(f)); err = rule(k)[1]

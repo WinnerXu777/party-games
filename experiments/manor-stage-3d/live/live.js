@@ -27,6 +27,16 @@ export const lampPars = `
     for (int i = 0; i < 8; i++) { float r = sqrt((float(i) + 0.5) / 8.0) * 0.016, f = float(i) * 2.399963 + phi; vec3 q = dir + (t * cos(f) + b * sin(f)) * r, m = abs(q); s += texture(tLamp, vec4(q, a + k / max(max(m.x, m.y), m.z))); }
     return s / 8.0;
   }`;
+export const morePars = `
+  uniform vec4 uMore[4]; uniform vec3 uPaneAt, uPaneX, uPaneY, uPaneColor;              // other people's lanterns (xyz, strength; no shadows of their own), and one glowing sheet such as a lit paper screen: middle, half its width, half its height
+  vec3 lampLight(vec3 at, float power, vec3 w, vec3 N, vec3 n, vec3 V, vec3 diff, vec3 F0, float a, float ao){ vec3 L = at - w; float d2 = dot(L, L), d = sqrt(d2); L /= d; float nl = dot(n, L); vec3 c = diff * power * 0.055 / (d2 + 2.0) * ao * (0.75 + 0.25 * nl);
+    if (nl <= 0.0) return c; float al = min(1.0, a + 0.10 / (2.5 * d + 0.1)), nh = max(dot(n, normalize(V + L)), 0.0), q = nh * nh * (al * al - 1.0) + 1.0; return c + power / (d2 + 0.03) * nl * smoothstep(-0.05, 0.12, dot(N, L)) * mix(ao, 1.0, 0.5) * (diff + F0 * (a * a) / (q * q) * 0.25 / (nl * 0.5 + 0.5)); }
+  vec3 paneLight(vec3 w, vec3 n, vec3 V, vec3 diff, vec3 F0, float a, float ao, float shade){                     // a rectangle that shines to both sides
+    vec3 z = normalize(cross(uPaneX, uPaneY)), c = uPaneAt - w, p0 = normalize(c - uPaneX - uPaneY), p1 = normalize(c + uPaneX - uPaneY), p2 = normalize(c + uPaneX + uPaneY), p3 = normalize(c - uPaneX + uPaneY), f = vec3(0.0);
+    #define SIDE(A, B) { vec3 x = cross(A, B); float k = length(x); f += k > 1e-5 ? x / k * acos(clamp(dot(A, B), -1.0, 1.0)) : vec3(0.0); }
+    SIDE(p0, p1) SIDE(p1, p2) SIDE(p2, p3) SIDE(p3, p0) f *= 0.15915494; if (dot(f, c) < 0.0) f = -f; float l = length(f), form = max((l * l + dot(f, n)) / (l + 1.0), 0.0);
+    vec3 r = reflect(-V, n); float t = dot(c, z) / (abs(dot(r, z)) < 1e-4 ? 1e-4 : dot(r, z)), seen = 0.0; if (t > 0.0) { vec3 q = r * t - c; float hx = length(uPaneX), hy = length(uPaneY), b = 0.02 + a * t * 1.6; vec2 u = abs(vec2(dot(q, uPaneX) / hx, dot(q, uPaneY) / hy)), h = vec2(hx, hy); vec2 e = smoothstep(h + b, h - b, u) * min(vec2(1.0), h / b); seen = e.x * e.y; }
+    return uPaneColor * (diff * form * mix(ao, 1.0, 0.25) * shade + (F0 + (1.0 - F0) * pow(1.0 - max(dot(n, V), 0.0), 5.0) * (1.0 - a)) * seen * sqrt(ao) * mix(shade, 1.0, 0.5)); }`;
 const fogPars = `
   uniform vec3 uFogColor; uniform float uFog, uGlow;
   vec3 inAir(vec3 c, vec3 w, vec4 lamp, vec3 lampColor){                               // mist between you and the surface, and the light of the lantern hanging in it
@@ -65,7 +75,7 @@ const FRAG = `
   precision highp sampler2DArray; precision highp samplerCubeShadow; precision highp sampler2DShadow;
   in vec3 vW, vR, vN, vT, vE, vD; in vec2 vEdge; flat in int vMat; flat in float vRnd; layout(location = 0) out vec4 frag;
   uniform samplerCube tProbe; uniform vec3 uProbeAt, uBoxLo, uBoxHi; uniform sampler2DArray tCol, tNrm, tArt; uniform sampler2D tTable, tSky; uniform sampler2DShadow tMoon; uniform mat4 uMoonMatrix; uniform vec3 uMoonDir, uMoonColor; uniform float uSkyScale, uSkyGain, uBaked, uEmit, uWet, uOpen; uniform int uView;
-  ${lampPars} ${fogPars} ${tonePars}
+  ${lampPars} ${morePars} ${fogPars} ${tonePars} uniform float uPaneShade;
   const vec3 LUM = vec3(0.2126, 0.7152, 0.0722); const float STONE = 0.0, MOSS = 16.0;
   vec3 sky(vec3 d, float lod){ vec2 uv = vec2(0.5 + atan(d.x, -d.z) / 6.2831853, 0.5 - asin(clamp(d.y, -1.0, 1.0)) / 3.14159265); vec3 c = textureLod(tSky, uv, lod).rgb; return c * c * uSkyScale * uSkyGain; }
   vec3 around(vec3 r, float rough){                                                    // what the wet stone and the lacquer mirror: the courtyard as seen from its middle, its walls taken as a box
@@ -112,6 +122,8 @@ const FRAG = `
       if (m4.w > 0.0) lit += diff * I * m4.w * 0.35 * pow(1.0 - nv, 3.0) * clamp(gl + 0.5, 0.0, 1.0);              // velvet and silk catch the light at the rim
       c1 += lit * uLampColor;
     }
+    for (int i = 0; i < 4; i++) if (uMore[i].w > 0.0) c1 += lampLight(uMore[i].xyz, uMore[i].w, vW, N, n, V, diff, F0, a, ao) * uLampColor;
+    if (uPaneColor.r > 0.0) c1 += paneLight(vW, n, V, diff, F0, a, ao, uPaneShade > 0.0 ? mix(1.0, lampShadow(vW, N), uPaneShade) : 1.0);
     c1 += m4.rgb * uEmit * (art ? (t * 1.6 + 0.03) * (0.22 + 1.1 * nv * nv) * (0.45 + 0.55 * smoothstep(0.0, 0.5, abs(sin(turnU * 75.398)))) : vec3(1.0));      // a lit silk lantern: brightest in the middle, dark along its 24 ribs
     if (uView == 1) c1 = base; else if (uView == 2) c1 = vec3(ao); else if (uView == 3) c1 = n * 0.5 + 0.5; else if (uView == 4) c1 = E; else if (uView == 5) c1 = vec3(rough);
     if (uView == 9) { frag = vec4(min(inAir(c1, vW, vec4(0.0), vec3(0.0)), vec3(60.0)), 1.0); return; }
@@ -148,6 +160,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     tCol: { value: col }, tNrm: { value: nrm }, tArt: { value: art }, tTable: { value: tTable }, tParts: { value: tParts }, tProbe: { value: null }, uProbeAt: { value: new THREE.Vector3(...(h.probe || [0, 1.7, 3])) }, uBoxLo: { value: new THREE.Vector3(...(h.box ? h.box[0] : [-10.4, -0.05, -4.6])) }, uBoxHi: { value: new THREE.Vector3(...(h.box ? h.box[1] : [10.4, 7, 11.4])) }, uAmbient: { value: new THREE.Color(0.0008, 0.0011, 0.0017) }, tSky: { value: S }, uSkyScale: { value: 1 }, uSkyGain: { value: 1 }, uSkyAt: { value: new THREE.Vector3(0, 1.65, 3) }, uUv: { value: h.uv }, uLightScale: { value: baked ? baked.head.scale : 0.02 }, uBaked: { value: 1 }, uOpen: { value: 0.05 },
     uEmit: { value: 0 }, uWet: { value: 1 }, uView: { value: 0 }, uExposure: { value: 1 }, uFlash: { value: 0 }, uFogColor: { value: new THREE.Color(0, 0, 0) }, uFog: { value: 0.012 }, uGlow: { value: 0.004 },
     uLamp: { value: new THREE.Vector4(0, 2, 0, 0) }, uLampColor: { value: new THREE.Color(1, 0.5, 0.19) }, tLamp: { value: null }, uLampAt: { value: DIR.map(() => new THREE.Vector3(1e3, 0, 0)) }, uLampClip: { value: new THREE.Vector2(0.09, 26) },
+    uMore: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)) }, uPaneAt: { value: new THREE.Vector3() }, uPaneX: { value: new THREE.Vector3(1, 0, 0) }, uPaneY: { value: new THREE.Vector3(0, 1, 0) }, uPaneColor: { value: new THREE.Color(0, 0, 0) }, uPaneShade: { value: 0 },
     uMoonDir: { value: new THREE.Vector3(-0.416, 0.399, -0.817).normalize() }, uMoonColor: { value: new THREE.Color(0, 0, 0) }, tMoon: { value: null }, uMoonMatrix: { value: new THREE.Matrix4() },
   };
   const surface = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide }), depthOnly = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts }, vertexShader: `${PARTS} in float aPart; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'layout(location = 0) out vec4 frag; void main(){ frag = vec4(1.0); }', side: THREE.DoubleSide, colorWrite: false });
@@ -176,26 +189,32 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   const mirror = () => { const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear]; if (!still) lampShadow(); U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; probeCam.position.copy(U.uProbeAt.value); probeCam.update(renderer, stage); U.uView.value = v; U.uLamp.value.w = w; U.tProbe.value = probe.texture; if (up) up.add(group); else stage.remove(group); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; };
   const moon = new THREE.WebGLRenderTarget(2048, 2048, { format: THREE.RedFormat, depthTexture: compare(new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType)) }); U.tMoon.value = moon.depthTexture;
   const moonShadow = () => {
-    const d = U.uMoonDir.value, mid = new THREE.Vector3(0, 2, 2), c = new THREE.OrthographicCamera(-24, 24, 15, -15, 1, 90); c.position.copy(mid).addScaledVector(d, 45); c.lookAt(mid); c.updateMatrixWorld(); c.updateProjectionMatrix(); depth(moon, 0, c);
+    const d = U.uMoonDir.value, [at, wide, high] = h.moon || [[0, 2, 2], 24, 15], mid = new THREE.Vector3(...at), c = new THREE.OrthographicCamera(-wide, wide, high, -high, 1, 90); c.position.copy(mid).addScaledVector(d, 45); c.lookAt(mid); c.updateMatrixWorld(); c.updateProjectionMatrix(); depth(moon, 0, c);
     U.uMoonMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   };
 
-  // things that move. part('stage.table1.stool2').turn(0.4) | .slide(1) | .move(dx, dy, dz) | .show(false); a second number is the time it takes in ms. part.at tells where its middle is now
+  // things that move; what lies on them or in them (spec.on) goes with them. part('stage.table1.stool2').turn(0.4) | .slide(1) | .move(dx, dy, dz) | .show(false); a second number is the time it takes in ms. part.at tells where its middle is now
   const byId = new Map(), going = new Set(); let moonOld = false; const mat = new THREE.Matrix4(), to = new THREE.Matrix4(), axis = new THREE.Vector3(), ease = t => t * t * (3 - 2 * t);
   parts.forEach((spec, i) => {
-    const lo = new THREE.Vector3(...spec.lo), hi = new THREE.Vector3(...spec.hi), mid = lo.clone().add(hi).multiplyScalar(0.5), block = blocks.find(b => b.userData.box.containsPoint(mid) && b.userData.box.intersectsBox(new THREE.Box3(lo, hi))) || blocks[0], s = { turn: 0, slide: 0, x: 0, y: 0, z: 0, show: 1 }, pv = spec.pivot, run = new Map(), rest = new THREE.Box3(lo, hi), now = new THREE.Box3();
+    const lo = new THREE.Vector3(...spec.lo), hi = new THREE.Vector3(...spec.hi), mid = lo.clone().add(hi).multiplyScalar(0.5), block = blocks.find(b => b.userData.box.containsPoint(mid) && b.userData.box.intersectsBox(new THREE.Box3(lo, hi))) || blocks[0], s = { turn: 0, slide: 0, x: 0, y: 0, z: 0, show: spec.hidden ? 0 : 1 }, own = new THREE.Matrix4(), pv = spec.pivot, run = new Map(), rest = new THREE.Box3(lo, hi), now = new THREE.Box3();
     const put = () => {
-      axis.set(...(spec.hinge ? spec.hinge.axis : [0, 1, 0])).normalize(); mat.makeRotationAxis(axis, s.turn); if (s.show <= 0) mat.makeScale(1e-6, 1e-6, 1e-6); const d = spec.slide || [0, 0, 0];
-      to.makeTranslation(pv[0] + s.x + d[0] * s.slide, pv[1] + s.y + d[1] * s.slide, pv[2] + s.z + d[2] * s.slide).multiply(mat).multiply(mat.clone().makeTranslation(-pv[0], -pv[1], -pv[2])); const e = to.elements, o = (i + 1) * 16; now.copy(rest).applyMatrix4(to);
+      axis.set(...(spec.hinge ? spec.hinge.axis : [0, 1, 0])).normalize(); mat.makeRotationAxis(axis, s.turn); const d = spec.slide || [0, 0, 0];
+      to.makeTranslation(pv[0] + s.x + d[0] * s.slide, pv[1] + s.y + d[1] * s.slide, pv[2] + s.z + d[2] * s.slide).multiply(mat).multiply(mat.makeTranslation(-pv[0], -pv[1], -pv[2])); if (me.under) to.premultiply(me.under.own); own.copy(to); if (s.show <= 0) to.multiply(mat.makeScale(1e-6, 1e-6, 1e-6)); const e = to.elements, o = (i + 1) * 16; now.copy(rest).applyMatrix4(to);
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) where[o + r * 4 + c] = e[c * 4 + r]; where[o + 15] = Math.min(1, now.min.distanceTo(rest.min) / 0.6); where[o + 12] = where[o + 13] = where[o + 14] = 0; tParts.needsUpdate = true; moonOld = true; still = '';
-      const all = block.userData.box.clone().union(now); block.userData.reach = (block.userData.reach || block.userData.box.clone()).union(all); block.geometry.boundingBox = block.userData.reach.clone().applyMatrix4(place.clone().invert()); block.geometry.boundingBox.getBoundingSphere(block.geometry.boundingSphere);
+      const all = block.userData.box.clone().union(now); block.userData.reach = (block.userData.reach || block.userData.box.clone()).union(all); block.geometry.boundingBox = block.userData.reach.clone().applyMatrix4(place.clone().invert()); block.geometry.boundingBox.getBoundingSphere(block.geometry.boundingSphere); for (const k of me.load) k.put();
     };
     const go = (k, v, ms) => { if (!ms) { run.delete(k); s[k] = v; put(); } else { run.set(k, { a: s[k], b: v, t: 0, ms }); going.add(me); } return me; };
-    const me = { id: spec.id, spec, state: s, turn: (v, ms) => go('turn', v, ms), slide: (v, ms) => go('slide', v, ms), show: v => go('show', v ? 1 : 0), move: (x, y, z, ms) => { go('x', x, ms); go('y', y, ms); return go('z', z, ms); }, home: ms => { for (const k of ['turn', 'slide', 'x', 'y', 'z']) go(k, 0, ms); return go('show', 1); },
+    const me = { id: spec.id, spec, state: s, own, put, under: null, load: [], turn: (v, ms) => go('turn', v, ms), slide: (v, ms) => go('slide', v, ms), show: v => go('show', v ? 1 : 0), move: (x, y, z, ms) => { go('x', x, ms); go('y', y, ms); return go('z', z, ms); }, on(other) { if (me.under) me.under.load.splice(me.under.load.indexOf(me), 1); me.under = other || null; if (other) other.load.push(me); put(); return me; }, home: ms => { for (const k of ['turn', 'slide', 'x', 'y', 'z']) go(k, 0, ms); return go('show', 1); },
       get at() { return mid.clone().applyMatrix4(to.set(...where.slice((i + 1) * 16, (i + 1) * 16 + 12), 0, 0, 0, 1)); }, step(ms) { for (const [k, r] of run) { r.t += ms; s[k] = r.a + (r.b - r.a) * ease(Math.min(1, r.t / r.ms)); if (r.t >= r.ms) run.delete(k); } put(); return run.size; } };
     byId.set(spec.id, me);
   });
+  const rides = (a, b) => { for (; b; b = b.under) if (b === a) return true; return false; };
+  for (const p of byId.values()) { const q = byId.get(p.spec.on); if (q && !rides(p, q)) { p.under = q; q.load.push(p); } } for (const p of byId.values()) if (p.spec.hidden) p.put();
   return { group, blocks, uniforms: U, parts: byId, part: id => byId.get(id), step(ms) { for (const p of going) if (!p.step(ms)) going.delete(p); if (moonOld && U.uMoonColor.value.b > 0) { moonOld = false; this.moonShadow(); } }, casters, surface, mirror, moonShadow, lampShadow, head: h,
+    // the lanterns of the others: up to four of { x, y, z, w } (w = strength, 0 = out), as in LIGHT.lamp of the game
+    others(list) { U.uMore.value.forEach((m, i) => { const l = list[i]; if (l) m.set(l.x, l.y, l.z, l.w); else m.w = 0; }); },
+    // a glowing sheet, for example the paper screen of the shadow play. at: its middle; w, h: its size; color: [r, g, b], how bright one patch of it is; turn: radians round the vertical. shade 0..1: the shadows of `uLamp` are used for it as well, for a scene in which the lantern hangs in the middle of the sheet. pane(null) puts it out
+    pane(o) { if (!o) { U.uPaneColor.value.setRGB(0, 0, 0); return; } const { at, w, h, color, turn = 0, shade = 0 } = o; U.uPaneAt.value.set(...at); U.uPaneX.value.set(Math.cos(turn) * w / 2, 0, -Math.sin(turn) * w / 2); U.uPaneY.value.set(0, h / 2, 0); U.uPaneColor.value.setRGB(...color); U.uPaneShade.value = shade; },
     // call this before drawing each frame. `sides`: how many of the six sides of the lantern's shadow to draw anew this time (2 is enough on a phone); blocks further than `near` metres are drawn in their rougher version
     update(camera = null, { sides = 6, near = 9 } = {}) {
       const L = U.uLamp.value, p = v.set(L.x, L.y, L.z); if (!still) { lampShadow(); still = 'yes'; } else if (L.w > 0 && (casters.length || U.uLampAt.value.some(a => a.distanceToSquared(p) > 2.5e-5))) lampShadow(sides);

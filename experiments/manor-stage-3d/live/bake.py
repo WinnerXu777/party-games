@@ -53,10 +53,10 @@ def fill(d, v, good, rounds=6):
     return v[:, 0] if one else v
 
 
-def surfaces(d, tex):
+def surfaces(d, tex, mats):
     """The average colour of every material, for the light that bounces."""
     from PIL import Image
-    mats = json.load(open(os.path.join(HERE, "materials.json"))); lin = lambda s: np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4); out = []
+    lin = lambda s: np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4); out = []
     for n in d["names"]:
         m = mats[str(n)]; out.append(lin(np.array([int(m["hex"][i:i + 2], 16) for i in (1, 3, 5)]) / 255.0) if m.get("hex") else lin(np.asarray(Image.open(os.path.join(tex, "png", f"c_{m['col']}.png")).convert("RGB").resize((32, 32), Image.BOX), float) / 255).mean((0, 1)))
     return np.clip(np.array(out), 0, 0.8)
@@ -95,24 +95,29 @@ def direct_part(a):
 
 def gather_part(a):
     """Light from the sky and from lit surfaces, over the half sphere above each point."""
-    V, T, B, P, N, look, seed, rays = a; sc = trace(V, T); g = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); rng = np.random.default_rng(seed); E = np.zeros((len(P), 3)); D = np.zeros((len(P), 3)); t, b = frame(N); r0 = rng.random((len(P), 2)); LUM = np.array([.2126, .7152, .0722])
+    V, T, B, B2, P, N, look, seed, rays = a; sc = trace(V, T); g = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); rng = np.random.default_rng(seed); E = np.zeros((len(P), 3)); D = np.zeros((len(P), 3)); t, b = frame(N); r0 = rng.random((len(P), 2)); LUM = np.array([.2126, .7152, .0722])
     for i in range(rays):
-        u = (i + r0[:, 0]) / rays; f = 2 * np.pi * (i * 0.61803399 + r0[:, 1]); r = np.sqrt(u); z = np.sqrt(1 - u); side = t * (r * np.cos(f))[:, None] + b * (r * np.sin(f))[:, None]; q = (side + N * z[:, None]).astype(np.float32); h = sc.run(P, q); L = np.zeros((len(P), 3)); k = h >= 0; L[~k] = sky(q[~k], look); j = h[k]; front = (g[j] * q[k]).sum(1) < 0; L[k] = B[j] * front[:, None]; E += L; D += side * ((L @ LUM) / np.maximum(z, 0.25))[:, None]
+        u = (i + r0[:, 0]) / rays; f = 2 * np.pi * (i * 0.61803399 + r0[:, 1]); r = np.sqrt(u); z = np.sqrt(1 - u); side = t * (r * np.cos(f))[:, None] + b * (r * np.sin(f))[:, None]; q = (side + N * z[:, None]).astype(np.float32); h = sc.run(P, q); L = np.zeros((len(P), 3)); k = h >= 0; L[~k] = sky(q[~k], look); j = h[k]; front = (g[j] * q[k]).sum(1) < 0; L[k] = np.where(front[:, None], B[j], B2[j]); E += L; D += side * ((L @ LUM) / np.maximum(z, 0.25))[:, None]
     return E / rays, D / rays
 
 
 def light(o):
     """The light of one evening on every vertex: lamps straight from the lamps, then sky and one bounce over all surfaces, about a minute for a million vertices."""
-    from multiprocessing import Pool; from mesh import split
-    d = dict(np.load(o.room)); t0 = time.time(); look = json.load(open(o.look)); lamps = [l for l in json.load(open(o.lights)) if not any(re.match(p, l["name"]) for p in look["leave_out"])] if look["lamps"] else []; col = surfaces(d, o.tex); m = d["solidM"]; keep = ~np.isin(m, [i for i, n in enumerate(d["names"]) if str(n) in ("lantern_silk", "lantern_paper", "window_paper", "flame")])
+    from multiprocessing import Pool; from mesh import split; from parts import materials
+    d = dict(np.load(o.room)); t0 = time.time(); look = json.load(open(o.look)); lamps = [l for l in json.load(open(o.lights)) if not any(re.match(p, l["name"]) for p in look["leave_out"])] if look["lamps"] else []; mats = materials(o.materials); col = surfaces(d, o.tex, mats); m = d["solidM"]; keep = ~np.isin(m, [i for i, n in enumerate(d["names"]) if "glow" in mats[str(n)]]); through = np.array([mats[str(n)].get("through", 0) for n in d["names"]])      # what glows lets the light of its flame out; `through`: paper that shows the light behind it
     V = np.column_stack([d["solidV"], np.zeros_like(d["solidV"])]).astype(np.float64); V, T, m = split(V, d["solidT"][keep].astype(np.int64), m[keep], np.full(keep.sum(), 0.8)); V = V[:, :3].astype(np.float32); C = V[T].mean(1); G = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); G /= np.maximum(np.linalg.norm(G, axis=1, keepdims=True), 1e-12)
     sun = dict(kind="sun", name="moon", dir=look["moon"]["dir"], color=look["moon"]["color"], power=1.0, pos=[0, 0, 0]); parts = lambda n: np.array_split(np.arange(n), 4); N = d["nor"].astype(np.float32); inside = d["inside"]
     with Pool(4) as pool:
-        S = (C + G * 0.004).astype(np.float32); r = pool.map(direct_part, [(V, T, S[c], G[c], lamps + [sun], i, 1) for i, c in enumerate(parts(len(S)))]); lit = np.concatenate([x[0] for x in r]); amb = np.array(look["zenith"]) * 0.35 + lit.mean(0) * 0.25; B = (col[m] * (lit + amb)).astype(np.float32); print(f"{len(T):,} surfaces lit at {time.time() - t0:.0f}s", flush=True)
+        S = (C + G * 0.004).astype(np.float32); r = pool.map(direct_part, [(V, T, S[c], G[c], lamps + [sun], i, 1) for i, c in enumerate(parts(len(S)))]); lit = np.concatenate([x[0] for x in r]); amb = np.array(look["zenith"]) * 0.35 + lit.mean(0) * 0.25; thin = np.flatnonzero(through[m] > 0); behind = np.zeros_like(lit)
+        if len(thin): r = pool.map(direct_part, [(V, T, (C[thin[c]] - G[thin[c]] * 0.004).astype(np.float32), -G[thin[c]], lamps + [sun], 90 + i, 1) for i, c in enumerate(parts(len(thin)))]); behind[thin] = np.concatenate([x[0] for x in r])
+        k = through[m][:, None]; B = (col[m] * (lit + amb + k * behind)).astype(np.float32); B2 = (np.where(k > 0, col[m] * (behind + amb + k * lit), 0)).astype(np.float32); print(f"{len(T):,} surfaces lit at {time.time() - t0:.0f}s", flush=True)
         P = points(d, 2, 3); E = D = 0; k = ~np.isnan(d["rescue"][:, 0]); [p.__setitem__(k, d["rescue"][k]) for p in P]
         for k, p in enumerate(P):
-            r = pool.map(gather_part, [(V, T, B, p[c], N[c], look, 10 * k + i, o.rays // 2) for i, c in enumerate(parts(len(p)))]); E = E + np.concatenate([x[0] for x in r]) / 2; D = D + np.concatenate([x[1] for x in r]) / 2
+            r = pool.map(gather_part, [(V, T, B, B2, p[c], N[c], look, 10 * k + i, o.rays // 2) for i, c in enumerate(parts(len(p)))]); E = E + np.concatenate([x[0] for x in r]) / 2; D = D + np.concatenate([x[1] for x in r]) / 2
             if lamps: r = pool.map(direct_part, [(V, T, p[c], N[c], lamps, 50 + 10 * k + i, 2) for i, c in enumerate(parts(len(p)))]); E = E + np.concatenate([x[0] for x in r]) / 2; D = D + np.concatenate([x[1] for x in r]) / 2
+        thin = np.flatnonzero(through[d["mat"]] > 0)
+        if len(thin):
+            p, q = P[0][thin] - N[thin] * 0.008, -N[thin]; r = pool.map(gather_part, [(V, T, B, B2, p[c], q[c], look, 70 + i, o.rays) for i, c in enumerate(parts(len(p)))]); s = pool.map(direct_part, [(V, T, p[c], q[c], lamps + [sun], 80 + i, 4) for i, c in enumerate(parts(len(p)))]); E[thin] += through[d["mat"][thin]][:, None] * (np.concatenate([x[0] for x in r]) + np.concatenate([x[0] for x in s]))
     print(f"{len(N):,} vertices lit at {time.time() - t0:.0f}s", flush=True); finish(o, d, np.column_stack([E, D]).astype(np.float32))
 
 
@@ -125,4 +130,4 @@ def finish(o, d, v):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); a = ap.add_argument; a("what", choices=["ao", "light"]); a("--room", required=True); a("--lights"); a("--look", help="looks/<set>.json"); a("--tex"); a("--set", default="moon"); a("--rays", type=int, default=0); a("--far", type=float, default=2.2); a("--smooth", type=int, default=2); o = ap.parse_args(); o.rays = o.rays or {"ao": 40, "light": 64}[o.what]; globals()[o.what](o)
+    ap = argparse.ArgumentParser(); a = ap.add_argument; a("what", choices=["ao", "light"]); a("--room", required=True); a("--lights"); a("--look", help="looks/<set>.json"); a("--tex"); a("--set", default="moon"); a("--rays", type=int, default=0); a("--far", type=float, default=2.2); a("--smooth", type=int, default=2); a("--materials"); o = ap.parse_args(); o.rays = o.rays or {"ao": 40, "light": 64}[o.what]; globals()[o.what](o)

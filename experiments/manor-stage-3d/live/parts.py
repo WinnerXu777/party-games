@@ -7,13 +7,25 @@ A rule: id       name of the thing, room.object or room.object.part. {o} counts 
         objects  pattern for the names of the Blender objects to look in         mats / z   only pieces of these materials / within these heights (metres)
         box      only pieces whose middle lies in this box                       join       pieces closer than this belong together (metres); null = everything found is one thing
         pivot    "top", "bottom", "middle", or a point [x, y, z]                 hinge, slide   axis and largest turn, or the way it slides, as in docs/manor-horror/objects.md
+
+A room with its own list of things (docs/manor-horror/objects.md) can pass finished parts instead of rules: entries with `lo` and `hi`, whose id is the name of the Blender object.
 """
-import re
+import json, os, re
 import numpy as np
+
+
+def materials(extra=None):
+    """The table of all rooms, with a room's own entries laid over it."""
+    m = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "materials.json"))); m.update(json.load(open(extra)) if extra else {}); return m
+
+
+def given(pieces, parts):
+    n = {p["id"]: i + 1 for i, p in enumerate(parts)}; return np.array([n.get(p[0], 0) for p in pieces]), parts
 
 
 def collect(pieces, rules, names):
     """pieces: list of (object name, lo, hi, material index). Returns the number of each piece's part (0 = never moves) and the list of parts."""
+    if rules and "lo" in rules[0]: return given(pieces, rules)
     of = np.zeros(len(pieces), int); out = []; lo = np.array([p[1] for p in pieces]); hi = np.array([p[2] for p in pieces]); mid = (lo + hi) / 2; obj = [p[0] for p in pieces]; mat = [names[p[3]] for p in pieces]
     for r in rules:
         ok = np.array([of[i] == 0 and re.fullmatch(r["objects"], obj[i]) is not None and ("mats" not in r or re.fullmatch(r["mats"], mat[i]) is not None) for i in range(len(pieces))])
