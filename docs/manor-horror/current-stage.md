@@ -47,6 +47,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Antigravity, `ag/round-eleven-family-house-art` 5e8177d: B2 — `docs/manor-horror/pictures/family-house-art/`: 12 PNGs (4 child wall drawings, 1 blank-faced wide-hat shadow puppet, 6 darkened-silk ancestor portraits + 1 eyes-turned twin for `portrait3`) + `README.md`. Every PNG longest side 1024 px, < 1 MB, zero text/seals/frames, visually inspected.
 - 2026-12-25, Antigravity, `ag/round-eleven-room-sheets` 4ea63a9: B1 — `docs/manor-horror/antigravity-room-sheets.md`, one self-contained deduplicated parts sheet per downstairs room (68 unified rows across Living, Master, Child, Servants, Lady) with cm sizes, states, hiding places, tags, `living-quarters.md` gap audits, and name-unification table. Checked by script; document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-sounds` 11a2022: A7 repair — restricted optional recordings strictly to CC0 1.0 and aligned sounds with A2 (stopped clock stays silent, six bells settled, loud shocks suppressed during `Face it`). Document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-word-check` b556ce0: A6 repair — updated `left`, `flinched`, `goal7`, and `doLie` per review and re-verified all 30 rows programmatically against `test-words.js`. Document only.
