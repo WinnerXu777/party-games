@@ -39,3 +39,6 @@ furniture to walk round (`colliders`, from `raw/solid.json`). `SCANS` are the Po
 - `about.json`: where the reflections are taken from, the box of the walls, and the ground the moon's shadows have to cover.
 
 Not in the live version: the dust drifts. The cobwebs are the layer `ch_web`, drawn by `web()` in `textures.py`, with `"cut": true` in `materials.json`.
+
+`test/` holds the scripts this room was built and checked with. They still have the paths of the machine they ran on (`/tmp/live`, `/tmp/ch3`), so change those first. `run.sh` does
+all steps above in order, `shoot.js` takes pictures, `touchtest.js` runs all 841 actions and checks which ground can be reached, `tapshape.js` checks that a tap leaves the picture as it is.
