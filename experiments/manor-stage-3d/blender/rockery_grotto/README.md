@@ -98,6 +98,22 @@ npx @gltf-transform/cli webp grotto.glb a.glb --quality 82 && npx @gltf-transfor
 - In the Opera Stage's axes the strip x 48 to 56, y 18.3 to 21 stays free for the path from the north gate. The Counting House keeps to x < 48.
 - `gateWest=shut` closes the grotto off with no light behind the door, for scenes that end in the lane.
 
+## Scans
+
+Also used, from the manor's shared list (`MATERIALS.md` on `ag/round-eleven-manor-look`): Rock Boulder Dry, Concrete Moss, Worn Mossy Plasterwall. Only this room uses these:
+
+| Material | Source and licence | Room | Saved in |
+| --- | --- | --- | --- |
+| [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) | Poly Haven, CC0 | Rockery Grotto: the rockery's stones (models with their own picture sheet) | `/mnt/project-files/rockery-grotto/scans/rock_moss_set_01.zip` (3 MB) |
+| [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Poly Haven, CC0 | Rockery Grotto: the rockery's stones (models with their own picture sheet) | `/mnt/project-files/rockery-grotto/scans/rock_moss_set_02.zip` (4 MB) |
+| [Brown Mud Rocks 01](https://polyhaven.com/a/brown_mud_rocks_01) | Poly Haven, CC0 | Rockery Grotto: rubble between and behind the stones | `/mnt/project-files/rockery-grotto/scans/brown_mud_rocks_01.zip` (3 MB) |
+| [Rock 08](https://polyhaven.com/a/rock_08) | Poly Haven, CC0 | Rockery Grotto: paving, cut stone | `/mnt/project-files/rockery-grotto/scans/rock_08.zip` (7 MB) |
+| [Rock 01](https://polyhaven.com/a/rock_01) | Poly Haven, CC0 | Rockery Grotto: table, stools, granite | `/mnt/project-files/rockery-grotto/scans/rock_01.zip` (2 MB) |
+| [Mud Forest](https://polyhaven.com/a/mud_forest) | Poly Haven, CC0 | Rockery Grotto: soil in joints and beds | `/mnt/project-files/rockery-grotto/scans/mud_forest.zip` (11 MB) |
+| [Fern 02](https://polyhaven.com/a/fern_02) | Poly Haven, CC0 | Rockery Grotto: ferns (model) | `/mnt/project-files/rockery-grotto/scans/fern_02.zip` (1 MB) |
+| [Weed Plant 02](https://polyhaven.com/a/weed_plant_02) | Poly Haven, CC0 | Rockery Grotto: weeds (model) | `/mnt/project-files/rockery-grotto/scans/weed_plant_02.zip` (2 MB) |
+| [Grass Medium 02](https://polyhaven.com/a/grass_medium_02) | Poly Haven, CC0 | Rockery Grotto: grass (model) | `/mnt/project-files/rockery-grotto/scans/grass_medium_02.zip` (1 MB) |
+
 ## Files
 
 `rock.py` says where the caves run and what must stay free, `stones.py` loads the scans and stacks them, `wear.py` chips and wears cut stone, `scans.py` fetches
