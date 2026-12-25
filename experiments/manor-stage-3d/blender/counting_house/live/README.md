@@ -1,10 +1,10 @@
 # The Counting House drawn live
 
-Turns the Blender scene into the small files that the shared `experiments/manor-stage-3d/live/live.js` draws (branch `ag/round-eleven-manor-look`, from 6c780cf on; the standard
-for all rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 1,472 parts, 536,343 triangles, about 20 MB with textures.
+Turns the Blender scene into the small files that the shared `experiments/manor-stage-3d/live/live.js` draws (branch `ag/round-eleven-manor-look`, from c6e665f on; the standard
+for all rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 1,472 parts, 536,755 triangles, about 20 MB with textures.
 
 ```
-T=../../../live                                                               # the shared tools; pick.patch has to be applied to a copy until it is part of them
+T=../../../live                                                               # the shared tools of that branch, unchanged
 python sky.py      data/sky_moon.webp                                         # the night sky
 python export.py   --tools $T --blend counting_house.blend --objects objects.json --out raw   # 8 s
 python textures.py --tools $T --scans SCANS --art ART --basisu basisu --out tex               # 3 min, only when a scan or picture changes
@@ -19,12 +19,10 @@ The page needs `page.html` as `index.html`, `page.bundle.js`, and `data/` with `
 furniture to walk round (`colliders`, from `raw/solid.json`). `SCANS` are the Poly Haven scans of `MATERIALS.md`; this room adds Grey Plaster 02, Old Wood Floor and Rough Linen
 (CC0, saved in the project files under `counting-house/scans/`). Its own paper and the cut side of a stack of pages are drawn by `textures.py`.
 
-`pick.patch` for `live.js`: `room.pick(camera, x, y)` says which part is under a point of the picture and how far away it is, for tapping. It also takes the reflections from the
-full version of the room; the shadows leave the blocks in their rough version, and indoors a reflection made from that puts a white shine on tables that no light explains.
-
 ## What is what
 
-- `things.js` drives the room from `objects.json` alone: open, shut, move, light, take, break, mend, put back. The game can use it as it is.
+- `things.js` drives the room from `objects.json` alone: open, shut, move, light, take, break, mend, put back. `T.lights(eye)` gives the light of every candle and lantern that
+  burns, nearest first, for `room.others()`. The game can use it as it is.
 - `page.js`: walking, looking, tapping, and a lantern that does not go through furniture. Light and exposure are the numbers of `ROOMS.md`. The only light of its own is
   `room.pane`, a faint one for the row of paper windows. With the lantern out, the eyes slowly get used to the dark. `window.T` is for tests and pictures.
 
@@ -40,4 +38,4 @@ full version of the room; the shadows leave the blocks in their rough version, a
 - `walk.json`: a fifth number in `walkable` is the height of the floor there, for a loft or an upper storey. Neighbouring areas have to overlap a little, or nobody gets across.
 - `about.json`: where the reflections are taken from, the box of the walls, and the ground the moon's shadows have to cover.
 
-Not in the live version: the cobwebs and the dust drifts, because the shader cannot leave holes yet.
+Not in the live version: the dust drifts. The cobwebs are the layer `ch_web`, drawn by `web()` in `textures.py`, with `"cut": true` in `materials.json`.
