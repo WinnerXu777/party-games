@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { loadRoom, throws, lampPars, morePars, fogPars, tonePars } from '../../../experiments/manor-stage-3d/live/live.js';
 import { NIGHT, wear } from '../../../experiments/manor-stage-3d/live/look.js';
+import { BRIDGES, GROUND, joinGarden, joinHall } from '../../../experiments/manor-stage-3d/live/beyond.js';
 
 const TOUCH = matchMedia('(pointer:coarse)').matches, OWN = NIGHT.lamp / 5.2, THEIRS = 0.45 / 4.6;      // LIGHT.lamp gives your lantern 5.2 and a friend's 4.6. The room counts the same light in another unit
 
@@ -16,14 +17,16 @@ const GLSL = `${lampPars} ${morePars} ${fogPars} ${tonePars}
     for (int i = 0; i < 4; i++) if (uMore[i].w > 0.0) { vec3 v = uMore[i].xyz - w; float d2 = dot(v, v), c = dot(n, v) / sqrt(d2); L += uLampColor * uMore[i].w * (max(around + (1.0 - around) * c, 0.0) / (d2 + 0.03) + 0.055 / (d2 + 2.0)); }
     return L / (1.0 + 0.32 * uExposure * L.r); }                                      // close to a lantern cloth keeps its colour instead of turning white: friends are told apart by it
   vec3 seen(vec3 a, vec3 L, vec3 w){ return film(inAir(a * L, w, uLamp, uLampColor)); }`;
+const FAR = [['far_c_moon', [0, 1.65, 3], 0.29], ['far_e_moon', [19, 1.65, -1.8], 0.29]], OWNED = ['tMoon', 'uMoonMatrix'];      // OWNED: the Ancestral Hall has its own
 const SHARED = ['uLamp', 'uLampColor', 'uLampAt', 'tLamp', 'uLampClip', 'uMore', 'uPaneAt', 'uPaneX', 'uPaneY', 'uPaneColor', 'uFogColor', 'uFog', 'uGlow', 'uExposure', 'uFlash', 'tMoon', 'uMoonMatrix', 'uMoonDir', 'uMoonColor'];
 
 /* room: { base, tex, basis }, where its files are (opera-stage.js). LIGHT: the lanterns of house.js. */
-export function createYard({ renderer, camera, room: files, LIGHT }) {
-  const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
+export function createYard({ renderer, camera, room: files, beyond = null, LIGHT }) {
+  const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, look = NIGHT, garden = null, pond = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
   const shared = Object.fromEntries(SHARED.map(k => [k, { value: null }])); LIGHT.glsl = GLSL; LIGHT.uniforms = { ...shared, uMurder: LIGHT.murder, uDim: LIGHT.dim };      // figures are made before the room has arrived: they get its numbers later
-  renderer.domElement.addEventListener('webglcontextrestored', () => { if (room) { room.moonShadow(); room.mirror(); } });      // a phone may drop the shadows and reflections in the background
+  renderer.domElement.addEventListener('webglcontextrestored', () => { if (room) settle(); });      // a phone may drop the shadows and reflections in the background
 
+  const settle = () => { room.casters.length = 0; room.moonShadow(garden ? GROUND : undefined); room.mirror(); };      // nobody who happens to stand about belongs in these pictures
   /* Your own light, or if it is out the strongest of the others, throws the shadows. Gives back how much light of the others is round you. */
   function lamps() {
     const L = LIGHT.lamp.value; let k = 0; if (L[0].w <= 0) L.forEach((l, i) => { if (l.w > L[k].w) k = i; });
@@ -38,11 +41,16 @@ export function createYard({ renderer, camera, room: files, LIGHT }) {
   return {
     get room() { return room; },
     async load(progress) {
-      room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress }); wear(room, NIGHT); room.moonShadow(); room.mirror(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => room.uniforms[k].value });
+      room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress, cut: BRIDGES }); wear(room, look); settle(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => (OWNED.includes(k) ? room.here(camera.position.x) : room.uniforms)[k].value });
+    },
+    /* the garden and the Ancestral Hall, while everybody already walks about in the courtyard */
+    async further() {
+      const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, LIGHT.dim.value); settle();
+      await joinHall(room, { base: beyond.hall, look: NIGHT }); settle();
     },
     /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
     draw(target, scenes) {
-      const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, NIGHT, dim = LIGHT.dim.value);
+      const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, look, dim = LIGHT.dim.value); if (garden) garden.time = pond.time = now / 1000;
       const want = 1 / (1 + 1.1 * lamps()); eyes += (want - eyes) * Math.min(1, ms / 350); room.uniforms.uExposure.value = NIGHT.exposure * eyes;      // among many lanterns the eyes shut a little, and the dark beyond gets darker
       stools(scenes); casters.length = 0; for (const s of scenes) if (s.userData.casts) { if (!seen.has(s)) { seen.add(s); throws(s); } casters.push(s); }
       const l = room.uniforms.uLamp.value, jump = Math.hypot(l.x - was.x, l.y - was.y, l.z - was.z) > 0.4; was.set(l.x, l.y, l.z);      // a cut in the film, or a scene that puts you somewhere else: all the shadows at once
@@ -50,6 +58,6 @@ export function createYard({ renderer, camera, room: files, LIGHT }) {
       renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(all, camera);
     },
     /* the phone cannot keep up: fewer sides of the shadow a frame, and the rougher shapes from closer by. false: nothing left to save here */
-    slower() { if (sides > 2) sides = 2; else if (near > 5) { sides = 1; near = 5; } else return false; return true; }
+    slower() { if (sides > 2) sides = 2; else if (pond && pond.mirrors) pond.mirrors = false; else if (near > 5) { sides = 1; near = 5; } else return false; return true; }
   };
 }

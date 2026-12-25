@@ -190,7 +190,7 @@ function cutOut({ index, cells, spot, nor, lit, lo, size }, boxes) {
   return { index: new Uint32Array(out), cells: done, spot: more(spot, S), nor: more(nor, N), lit: more(lit, L) };
 }
 
-export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null, without = [] }) {
+export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null, without = [], cut = [] }) {
   await MeshoptDecoder.ready; const share = [0.35, 0.2, 0.22, 0.18, 0.05], done = share.map(() => 0), tell = i => x => { done[i] = x; if (progress) progress(share.reduce((a, s, k) => a + s * done[k], 0)); }, scan = async (f, i) => { return texture(renderer, basis, await grab(tex + f, tell(i), keep)); };      // the shares are about how big the five files are
   const [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin', tell(0), keep), light ? read(`${base}light_${light}.bin`, tell(1), keep) : null, scan('col.ktx2', 2), scan('nrm.ktx2', 3), scan('art.ktx2', 4), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
   const h = room.head, n = h.vertices, most = renderer.capabilities.getMaxAnisotropy();
@@ -226,7 +226,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     }
     return { blocks: out, place };
   }
-  const first = lay(room, baked, light, surface, without);
+  const first = lay(room, baked, light, surface, without, 0, cut);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: SKYV, fragmentShader: SKYF, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth })); dome.frustumCulled = false; dome.renderOrder = 1; group.add(dome); const airy = [dome], shade = [], before = [];      // airy: out of the way while shadows are drawn; shade: scenes that throw a shadow in the moonlight only; before: called with the camera before each picture
 
   const range = (m, k) => m.geometry.setDrawRange(...m.userData[k]);      // 'full', or the rougher version of the same block
@@ -257,7 +257,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   // A room with things and materials of its own, in the same axes, is joined the same way (the Ancestral Hall). add: the folder of its texture layers (layers.json: shared, how many layers at the start of its numbering are the first ones here); its things then answer to part(), set() and pick() like all others.
   // gate: { x, y0, y1, top, wall }: the only way in lies in a wall that runs north and south at x, open from y0 to y1 and up to `top`, and one sees over it at `wall`. What this wall hides is not drawn, on either side of it. opens: true takes away the plugs that `cut` left in the parts before it. sky: its own far picture beyond the gate, { url, at, top, far }
   async function join({ base, light: set = light, keep = false, progress = () => {}, without = [], cut = [], add = null, gate = null, opens = false, sky = null, moonSize = 1024 }) {
-    const [file, more, extra, far] = await Promise.all([read(base + 'room.bin', x => progress(x * 0.6), keep), read(`${base}light_${set}.bin`, x => progress(0.6 + x * 0.2), keep), add ? layers(add, keep) : null, sky ? grab(sky.url, () => {}, keep).then(async b => { const u = URL.createObjectURL(new Blob([b])); try { return await new THREE.TextureLoader().loadAsync(u); } finally { URL.revokeObjectURL(u); } }) : null]), H = file.head, mats = H.materials.map(r => r.flat()), after = parts.length;
+    const [file, more, extra, far] = await Promise.all([read(base + 'room.bin', x => progress(x * 0.6), keep), read(`${base}light_${set}.bin`, x => progress(0.6 + x * 0.2), keep), add ? layers(add, keep) : null, sky ? grab(sky.url, () => {}, keep).then(async b => { const u = URL.createObjectURL(new Blob([b])); try { return await new THREE.TextureLoader().loadAsync(u); } finally { URL.revokeObjectURL(u); } }) : null]), H = file.head, mats = H.materials.map(r => r.flat()), after = parts.length, older = blocks.slice();
     if (extra) {                                                                       // its own layers go behind the ones that are here, and its materials learn the new numbers
       const { shared, had } = extra; for (const r of mats) { if (r[0] >= shared) r[0] += had.col - shared; if (r[2] > 0.5) r[1] += had.art; else if (r[1] >= shared) r[1] += had.nrm - shared; }
     }
@@ -266,7 +266,7 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     const own = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: Z, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, alphaToCoverage: mats.some(r => r[2] > 2.5) }); joined.push(table, own); still = '';
     const list = H.things || []; if (list.length) { parts.push(...list); U.tParts.value = rows(); }
     const laid = lay(file, more, set, own, without, after, cut), z = room ? zone(Z, laid.blocks, moonSize, H.moon) : null; if (!room) zones[0].blocks.push(...laid.blocks); if (list.length) stir(list, after, laid, z || zones[0]); if (z) z.gate = gate;
-    if (opens) for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].userData.plug) { const b = blocks[i]; blocks.splice(i, 1); group.remove(b); for (const q of zones) if (q.blocks.includes(b)) q.blocks.splice(q.blocks.indexOf(b), 1); }
+    if (opens) for (const b of older) if (b.userData.plug && b.parent) { blocks.splice(blocks.indexOf(b), 1); group.remove(b); for (const q of zones) if (q.blocks.includes(b)) q.blocks.splice(q.blocks.indexOf(b), 1); }
     if (far) { far.flipY = false; far.wrapS = THREE.RepeatWrapping; far.colorSpace = THREE.NoColorSpace; far.anisotropy = 2; joined.push(far); beyond.push({ gate, t: far, at: new THREE.Vector3(...sky.at), top: sky.top || 1, far: sky.far || 45 }); }
     return laid.blocks;
   }

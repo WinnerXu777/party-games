@@ -20,17 +20,20 @@ const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.To
 const under = (big, k) => (T(k) === big ? '' : T(k));     // in Chinese the small word under a big character would only repeat it
 const T = (k, v) => (L ? L.t(W[k][0], v) : W[k][0].replace(/\{(\w+)\}/g, (m, x) => (v && x in v ? v[x] : m)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), wait = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
+const WEAR = window.TooManyOutfits;
 const q = new URLSearchParams(location.search), sound = createSound();
 let house, game = null, v = null, me = null, crew = [], people = [], ghost = null, gate, cards, front, spook, hand, faces, marks, things, incense, about = null, box, heads;
 let raised = false, phase = '', phaseAt = 0, darkUntil = 0, sent = '', sentAt = 0, inside = false, over = false, soft = false;
-const now = () => performance.now(), name = i => (game ? game.names[i] : ''), mineOut = () => !!v && me !== null && v.out[me] || now() < darkUntil;
+const now = () => performance.now(), real = i => (game ? game.names[i] : ''), wear = i => WEAR.outfit(v.outfits[i]), wearName = i => T(wear(i).word), name = i => (!game || !v ? '' : v.phase === 'over' ? real(i) : wearName(i)),      // name: what the others may call somebody. Until the night is over that is only an outfit
+   mineOut = () => !!v && me !== null && v.out[me] || now() < darkUntil;
 
 const zh = () => !!L && L.get() === 'zh'; let skew = 0; const serverNow = () => Date.now() + skew, left = () => (v ? Math.max(0, v.ends - serverNow()) : 0), clock = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };      // the night runs on the server's time
 
 /* ---------------------------------------------------------------- the picture of the house */
 try { house = createHouse({ canvas: $('c'), scene: operaStage }); } catch (e) { $('fsay').textContent = T('noGl'); $('meter').hidden = true; throw e; }
 const H = house, cam = H.view, my = H.me;
-const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; H.gates.push(door, { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
+const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; const east = { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }; let loaded = false, eastTold = false;      // the way over the bridge to the Ancestral Hall: loaded, once this phone has the rooms there
+H.gates.push(door, east, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
 const lampAt = new THREE.Vector3(), green = {}, greenOf = i => i !== null && green[i] > now(), choked = i => !!v && i !== null && !!v.ash && v.ash[i] > serverNow(), bloody = i => !!v && i !== null && !!v.cut && v.cut[i] > serverNow(), paperOf = i => (greenOf(i) ? '#3dff6a' : bloody(i) ? '#c01208' : choked(i) ? '#7a5a44' : '#ff8a35');      // a call burns green, blood sticks to whoever broke something, and the ash of the burner clings to whoever fanned it: all three can be seen by anybody who looks
 function handLantern() {                                                          // the lantern you carry yourself, at the lower right of the picture, above the button that raises it
   const sc = new THREE.Scene(), g = new THREE.Group(), glow = paper(), dark = cloth('#1c120c'); sc.add(g);
@@ -56,7 +59,7 @@ const quiet = on => body.classList.toggle('quiet', !!on);
 const SCRAWL = ['彡冫爿亍', '丬乂廴彳', '匸冂卩丨'];
 const goals = () => `<div class="goals"><h2>${T('goal')}</h2><p>${T('goal1')}</p><p>${T('goal2')}</p><p>${T('goal3')}</p><p>${T('goal4')}</p><p>${T('goal7')}</p><p>${T('goal5')}</p><p>${v.n === 2 ? T('goal6two') : T('goal6', { n: 2 })}</p></div>`;                 // what the group is here to do, and what it can lose
 function bookPage(o) {
-  const li = v.names.map((n, i) => `<li><b>${esc(name(i))}</b><span>${T(o.end ? (v.left[i] ? 'stayed' : 'gone') : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
+  const li = v.names.map((n, i) => `<li><b>${esc(real(i))}</b><span>${T(o.end ? (v.left[i] ? 'stayed' : 'gone') : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
   const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T(o.end ? 'gone' : 'arrived')}</span></li>`;
   $('book').innerHTML = `<div class="page"><h1>名册<small>${under('名册', 'bookTitle')}</small></h1><p class="lead">${o.lead}</p>${o.goals ? goals() : ''}${o.goals === 'only' ? '' : `<ol>${li}${odd}</ol>`}${o.button ? `<button class="btn main" id="sign">${o.button}</button>` : ''}${o.fine ? `<p class="fine">${o.fine}</p>` : ''}</div>`;
   $('book').hidden = false; $('book').classList.remove('gone'); $('book').classList.toggle('clear', !!o.clear);
@@ -77,7 +80,8 @@ const way = $('way'), wv = new THREE.Vector3();
 function wayTo() {
   if (!v || me === null || scene || !inside || over || mineOut()) return null; const c = asks().filter(a => a.seat !== me && !v.out[a.seat]).sort((a, b) => b.until - a.until)[0], d = c && (c.region === region() ? c : K.door(region(), c.region)); if (d && gap(d, my.x, my.y) > 2.2) return { x: d.x, y: d.y, z: H.floorZ(d.x, d.y) + 2.2, near: 2.2, name: c.name };      // where somebody has asked for help
   const q = v.haunted ? -1 : v.out.findIndex((o, i) => o && i !== me && !v.away[i]), f = q >= 0 && people.find(z => z.seat === q);
-  if (live(f)) return { x: f.x, y: f.y, z: f.z + 2.2, near: 1.9 }; if (phase === 'gate' || phase === 'home') return { x: 0, y: -12.6, z: 1.9, near: 1.3 }; return null;
+  const through = (p, r) => { const d = r === region() ? null : K.door(region(), r); return d ? { x: d.x, y: d.y, z: H.floorZ(d.x, d.y) + 2.0, near: 0.5 } : p; };      // the next door on the way there
+  if (live(f)) return through({ x: f.x, y: f.y, z: f.z + 2.2, near: 1.9 }, E.regionOf(f)); if (phase === 'gate' || phase === 'home') return through({ x: 0, y: -12.6, z: 1.9, near: 1.3 }, 'stage'); return null;
 }
 function showWay() {
   const q = wayTo(), d = q ? gap(q, my.x, my.y) : 0; way.hidden = !q || d < q.near; if (way.hidden) return;
@@ -92,7 +96,7 @@ const mapWord = () => $('map').setAttribute('aria-label', T(map && map.big ? 'ma
 const stuck = () => { const e = v.errand; return v.out[me] || !!e && !mineNow().length && K.TASKS[e.task].steps[e.step] !== 'open' && (K.TASKS[e.task].prop ? v.props : K.TASKS[e.task].on.map(id => ({ place: id }))).some(z => here(z.place)); };
 function mapping() {
   const on = inside && !!v && me !== null && !scene && !over && ['search', 'home', 'gate'].includes(phase); if ($('map').hidden === on) { $('map').hidden = !on; body.classList.toggle('map', on); if (!on && map) map.setBig(false); } if (!map) { map = createMinimap({ button: $('map'), H, K, t: T, onSize: mapWord }); mapWord(); }
-  if (on) { map.step(now(), { me: { x: my.x, y: my.y, a: cam.yaw }, region: region(), asks: asks(), gate: phase === 'search' ? null : { x: 0, y: -12.6 } }); $('map').classList.toggle('called', now() - calledAt < 5000 && calledAt > 0); }
+  if (on) { map.step(now(), { me: { x: my.x, y: my.y, a: cam.yaw }, region: region(), asks: asks(), gate: phase === 'search' ? null : K.door(region(), 'stage') || { x: 0, y: -12.6 } }); $('map').classList.toggle('called', now() - calledAt < 5000 && calledAt > 0); }
   const b = $('ask'), can = on && phase === 'search' && now() >= doorBusy; b.hidden = !can; if (!can) return; const a = v.asks[me], s = a ? Math.max(0, Math.ceil((a.again - serverNow()) / 1000)) : 0, w = s ? T('waitS', { n: s }) : T('ask'); if (b.textContent !== w) b.textContent = w; b.disabled = !!s; b.classList.toggle('show', !s && stuck());
 }
 $('ask').addEventListener('click', () => { send(); act({ type: 'ask' }); });
@@ -108,7 +112,15 @@ function frame(dt, t) {
   hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / 330000 : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
   const u = H.post, near = live(ghost) ? gap(ghost, my.x, my.y) : 99, dark = mineOut(); u.uFear.value += (clamp((dark ? 0.75 : 0) + (near < 3 && v.hunting ? 0.22 : 0) + (v && v.haunted ? 0.16 : 0), 0, 1) - u.uFear.value) * Math.min(1, dt * 1.5); LIGHT.dim.value += ((dark ? 1.9 : 1) - LIGHT.dim.value) * Math.min(1, dt * 0.8);
   if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.42, home: 0.6, count: 0.75 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'count' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
-  oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
+  eastward(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
+}
+/* once every phone has the rooms beyond the bridge (engine.js WIDE), the way there is open */
+function eastward() {
+  if (east.shut && loaded && v && v.wide) east.shut = false; if (east.shut || eastTold || phase !== 'search' || scene || now() - phaseAt < 9000 || now() < sayUntil + 400) return;
+  eastTold = true; say(T('wideOpen'), 5500); sound.creak({ x: 10.4, y: 1.8 }, 1.3);
+}
+async function beyond() {                                                         // a phone that cannot have them stays quiet, and the night is played in the courtyard
+  try { loaded = await H.further(); } catch (e) { console.warn('the rooms beyond the bridge did not load', e); } if (loaded && me !== null && v.phase !== 'over') act({ type: 'far' });
 }
 function doorLamps() {
   if (phase !== 'gate' || !v) return; let k = 0; const at = P.doorstep, on = (x, y, r) => r && x >= at.x0 && x <= at.x1 && y >= at.y0 && y <= at.y1;
@@ -182,7 +194,7 @@ function timer() {
 }
 function life() {                                                                 // who is here, and whose lantern burns
   const el = $('life'), on = ['search', 'home', 'count'].includes(phase) && !scene; el.hidden = !on; if (!on) return;
-  const h = v.names.map((_, i) => (v.away[i] ? '' : `<span class="${v.out[i] ? 'dark' : ''}"><i class="${v.out[i] ? 'off' : ''}"></i><b style="color:${crew[i].color}">${esc(name(i))}</b></span>`)).join(''); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  const h = v.names.map((_, i) => i).sort((a, b) => v.outfits[a] - v.outfits[b]).map(i => (v.away[i] ? '' : `<span class="${v.out[i] ? 'dark ' : ''}${i === me ? 'me' : ''}"><i class="${v.out[i] ? 'off' : ''}"></i><b style="color:${crew[i].color}"><u>${wear(i).sign}</u> ${esc(name(i))}</b></span>`)).join(''); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 /* Tell the server where we are: four times a second while we move, at once when the lantern goes up or down. */
 function send(tremble) {
@@ -196,7 +208,7 @@ function heard(kind, d) {                                                       
   if (kind !== 'where' || !house || !v || film) return; const here = new Set(); if (d.t) { const k = d.t - Date.now(); skew = !skew || Math.abs(k - skew) > 1500 ? k : skew + (k - skew) * 0.1; }
   for (const [seat, x, y, a, r] of d.f) { const f = people.find(z => z.seat === seat); if (!f || v.away[seat]) continue; here.add(seat); if (!f.on) { f.fresh = true; f.on = true; } f.move(x, y, a); f.tup = r; }
   for (const f of people) if (f.on && !here.has(f.seat)) f.hide(); if (over) return;
-  if (d.g && v.copyAs !== null && v.hunting) { const [x, y, a, r, lit] = d.g; if (!ghost.on) { ghost.fresh = true; ghost.on = true; } ghost.move(x, y, a); ghost.tup = r; ghost.wantLit = !!lit; ghost.tagged = !!lit; ghost.dress(name(v.copyAs), crew[v.copyAs].color); } else if (ghost.on) ghost.hide();
+  if (d.g && v.copyAs !== null && v.hunting) { const [x, y, a, r, lit] = d.g; if (!ghost.on) { ghost.fresh = true; ghost.on = true; } ghost.move(x, y, a); ghost.tup = r; ghost.wantLit = !!lit; ghost.tagged = !!lit; ghost.dress('', crew[v.copyAs].cloth); } else if (ghost.on) ghost.hide();
   const e = d.e || {}; seen = (e.m || []).map(([id, who, k, x, y, z, p, wet, step]) => ({ id, who, task: E.KINDS[k], x, y, z, p, wet, step })); aimed = e.p || null; things.prints(e.k || [], H.floorZ); things.glimmer(e.s || []); scent = e.s || []; painted(); aiming(); drawList();
 }
 /* what is painted where: signs in somebody's light, and a small golden seal on everything that has been finished */
@@ -309,7 +321,7 @@ function verdict() {
 }
 function truth() {
   const r = v.result, rows = r.story.filter(x => W['t_' + x.k]).map(x => `<li><i>${clock(x.t)}</i><span>${esc(T('t_' + x.k, { a: x.seat === null ? '' : name(x.seat), b: x.by === undefined ? '' : name(x.by), thing: x.task ? T('thing_' + x.task) : '' }))}</span></li>`); if (!r.ever.some(Boolean)) rows.unshift(`<li><i></i><span>${T('calm')}</span></li>`);
-  return `<div class="page truth"><h2>${T('truth')}</h2><ul>${rows.join('')}</ul><p>${v.names.map((_, a) => (v.away[a] ? '' : esc(T('look', { a: name(a), b: name(r.wears[a]) })))).filter(Boolean).join(zh() ? '' : ' ')}</p></div>`;
+  return `<div class="page truth"><p class="wore">${v.names.map((_, i) => i).sort((a, b) => v.outfits[a] - v.outfits[b]).map(i => `<b style="color:${crew[i].color}">${wear(i).sign} ${esc(T('wore', { who: wearName(i), name: real(i) }))}</b>`).join('<br>')}</p><h2>${T('truth')}</h2><ul>${rows.join('')}</ul><p>${v.names.map((_, a) => (v.away[a] ? '' : esc(T('look', { a: name(a), b: name(r.wears[a]) })))).filter(Boolean).join(zh() ? '' : ' ')}</p></div>`;
 }
 /* What this phone sees of the end, and then the truth on the old stage (endings.js). what: only for the test page */
 let closing = null;
@@ -340,13 +352,15 @@ function enter(p, first) {                                                      
   if (p === 'gate' && was === 'book') { shutBook(); body.classList.remove('idle'); learn = 0; learnAt = 0; from = null; }
   if (p === 'tale') { shutBook(); body.classList.remove('idle'); learn = 0; learnAt = 0; from = null; const gone = (serverNow() - (v.began || serverNow())) / 1000, start = v.options.level ? FILM.SHORT : 0; tale(start + (gone > 2 ? gone : 0)); }
   if (was === 'tale' && film) film.leave();
+  if (p === 'search' && me !== null && was !== 'search') { const s = T('tonightYou', { who: wearName(me) }), at = () => (scene || film ? setTimeout(at, 500) : phase === 'search' && say(s, 6000)); setTimeout(at, 1200); }
   if (p === 'home') { if (scene) endScene(); door.shut = false; gate.to = 1; if (was) { say(T('needMet'), 6000); sound.gong({ x: 0, y: -11 }, 1.4); sound.creak({ x: 0, y: -11.2 }, 1.3); } }
   if (p === 'count') { if (scene) endScene(); sound.silence(0.3); sound.gong({ x: 0, y: -11 }, 1); } if (p === 'over') theEnd(first || !was);
 }
 function refresh(events, first) {
-  pv = v; v = game.view(); me = game.watching ? null : game.me; crew = game.crew || v.names.map((_, i) => ({ color: ['#EE4F3C', '#3E9BF3', '#F6C318', '#22A56C'][i] })); soft = v.options.scares === 'soft';
+  pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
   if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).slice(0, me === null ? 4 : 3).map(i => { const f = figure(slot++); f.seat = i; return f; }); ghost = figure(4); ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
-  people.forEach(f => f.dress(name(f.seat), crew[f.seat].color)); $('raise').classList.toggle('dead', me !== null && v.out[me]); painted();
+  people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', crew[f.seat].cloth));      // no name over anybody's head before the end
+  $('raise').classList.toggle('dead', me !== null && v.out[me]); painted();
   if (v.phase === 'book' && !first) bookNow(); if (inside && !first && pv && v.fright > pv.fright && v.phase !== 'over') frightened(v.haunted && !pv.haunted); if (v.phase !== phase && inside) enter(v.phase, first);
   if (inside && !over) { for (const e of events || []) event(e); if (!first && pv && pv.haunted && !v.haunted) { say(T('freeMine'), 6500); sound.flare(null, 1.2); } }
   if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T('flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); body.classList.toggle('haunted', !!v.haunted);
@@ -362,7 +376,7 @@ function event(e) {
   if (e.type === 'signed' && !mine) sound.pluck(2, { side: 0 }, 0.4);
   if (e.type === 'doorOpens') { doorBusy = now() + 5200; task('', ''); setTimeout(setTask, 5300); say(T('gateOpens'), 3600); sound.silence(0.3); const l = gate.lamps[gate.lamps.length - 1]; gate.lamps.forEach(x => { if (x !== l) x.to = 1; }); setTimeout(() => { l.to = 1; sound.flare({ x: 0, y: -11.4 }, 1); }, 1100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.5 }, false, 2), 2100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.0 }, false, 2.4), 2700); setTimeout(() => { gate.to = 1; sound.creak({ x: 0, y: -11.2 }, 1.3); }, 3000); setTimeout(() => { door.shut = false; }, 4600); }
   if (e.type === 'opened') { const [x, y] = K.PLACES[e.place].at; if (!mine) e.place.startsWith('chest') ? sound.lid({ x, y }, 1.3) : sound.rustle({ x, y }, 1.3); else if (!scene) { const p = e.found && v.props.find(z => z.place === e.place); peek(e.place, e.bust ? 'splinters' : p ? p.prop : null, !!p && !!pv && !!pv.errand && pv.errand.step === 0 && !!v.errand && v.errand.step > 0 && v.errand.task === pv.errand.task); } }
-  if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else sound.knock(at, 1, k); }
+  if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'bell') { sound.bell(at, k * 1.4); sound.gong(at, k * 0.35); } else sound.knock(at, 1, k); }
   if (e.type === 'mark') { sound.seal(near, 1); setTimeout(() => { if (phase === 'search' && !scene) say(mine ? T('nextOne') : T('doneOther', { name: name(e.seat) }), 3200); }, mine ? 0 : 300); }
   if (e.type === 'lured') { sound.scrape(near, 1.2); if (mine) { say(T('lured'), 5500); sound.whisper({ side: 1 }, 0.9, 10); } }
   if (e.type === 'shattered') { sound.shatter(near, 1.6); const z = 1.3 + H.floorZ(e.x, e.y); things.shatter(e.x, e.y, z, H.floorZ(e.x, e.y), e.task); const lost = mine; setTimeout(() => say(T(lost ? 'shatteredMine' : 'shattered'), lost ? 6000 : 3500), 500); }
@@ -413,7 +427,7 @@ const fixed = () => { mapWord(); $('raise').textContent = T('raise'); $('tilt').
 /* ---------------------------------------------------------------- begin */
 const fonts = document.fonts ? Promise.race([Promise.all(['400 100px "Ma Shan Zheng"', '600 60px "Noto Serif SC"'].map(f => document.fonts.load(f, '梅兰竹菊虚席留座'))).catch(() => {}), wait(3500)]) : null;
 async function load(place) {
-  if (place) { my.x = place.x; my.y = place.y; cam.yaw = place.a || 0; }
+  if (place) { const far = place.x > 9.9; my.x = far ? 9.2 : place.x; my.y = far ? 1.8 : place.y; cam.yaw = place.a || 0; }      // the hall is not there yet when the page starts again
   try { const maps = await Promise.all(['calm', 'scare'].map(k => picture(`img/face-${k}.webp`))); await fonts; faces = maps; heads = maps.map(severed); front = audience(P.front, maps[0]); spook = stranger(maps); hand = handLantern(); theatre = createTheatre(H, { sheet: map => cloth('#fff', { map }), scare: maps[1].image }); yardFront = audience(P.front.filter(f => f.x), maps[0]); box = closet({ face: maps, head: heads }, (at, w) => { LIGHT.lamp.value[0].set(at.x, at.y, at.z, w); }, () => T(S.LINES[(v.seed + looks) % (S.LINES.length - 1)], { name: name(me === null ? 0 : (me + 1) % v.n) })); await H.begin(x => { $('meter').firstElementChild.style.width = 100 * x + '%'; }); } catch (e) { console.error(e); $('fsay').textContent = T('broken'); $('meter').hidden = true; throw e; }
   if (!H.room) setTimeout(async () => { const near = n => Math.min(...[[0, -14.5], [0.5, -9], [0, -2.5]].map(([x, y]) => Math.hypot(n.p[0] - x, n.p[1] - y)));      // the way of the opening first
     for (const n of [...operaStage.nodes].sort((a, b) => near(a) - near(b))) for (const u of [operaStage.pics(n.id), operaStage.depths(n.id)]) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch { /* it is asked for again when somebody walks there */ } } for (const id of ['courtyard', 'court_w', 'court_e', 'path']) fetch(operaStage.lit(id), { priority: 'low' }).catch(() => {}); }, 2500);     // the whole house, while they are still at the gate
@@ -423,7 +437,7 @@ const SPOTS = { book: [[-0.7, -14.6], [0.7, -14.6], [-0.7, -15.5], [0.7, -15.5]]
 const inRoom = window.RoomShell.boot('toomany', async g => {
   game = g; g.onError = m => say(m, 3500); v = g.view(); const seat = g.watching ? 0 : g.me; let at = null; try { const s = JSON.parse(sessionStorage.getItem('toomany.at') || 'null'); if (s && s.code === g.room.code && s.game === g.room.snapshot.game) at = s; } catch { /* private mode */ }
   const atGate = v.phase === 'book' || v.phase === 'gate'; if (!at) { const [x, y] = SPOTS.book[seat % 4]; at = atGate ? { x, y, a: 0 } : { x: x * 2, y: -9 - (seat >> 1), a: 0 }; }
-  await load(at); refresh([], true); g.subscribe(ev => refresh(ev, false)); g.room.onEvent(heard); H.run();
+  await load(at); refresh([], true); g.subscribe(ev => refresh(ev, false)); g.room.onEvent(heard); H.run(); if (v.phase !== 'over') setTimeout(beyond, 1500);
   if (v.phase === 'over') { inside = true; $('front').classList.add('gone'); return enter('over', 0); }
   if (me === null) { $('front').classList.add('gone'); wake(); return goIn(); }
   if (v.phase === 'book') { $('front').classList.add('gone'); bookNow(); }

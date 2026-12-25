@@ -9,18 +9,18 @@
      - calls where.copy(), where.tick() and where.extra() below a few times a second: how the ghost walks, what happens because people stand somewhere
        or because time has passed, and what each phone may see just now. All they remember is in the `world` they are given. */
 (function (root, factory) {
-  const node = typeof module === "object" && module.exports, api = factory(node ? require("./tasks.js") : root.TooManyTasks, node ? require("./tale.js") : root.TooManyTale, node ? require("./ground.js") : root.TooManyGround);
+  const node = typeof module === "object" && module.exports, api = factory(node ? require("./tasks.js") : root.TooManyTasks, node ? require("./tale.js") : root.TooManyTale, node ? require("./ground.js") : root.TooManyGround, node ? require("./outfits.js") : root.TooManyOutfits);
   if (node) module.exports = api; else root.GameEngine = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (T, FILM, LAND) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (T, FILM, LAND, WEAR) {
   "use strict";
 
   /* Metres, x east, y north (towards the stage). The places and the errands are in tasks.js. */
-  const { REGIONS, PLACES, TASKS } = T, OPEN = Object.keys(REGIONS).filter(k => REGIONS[k].open), KINDS = Object.keys(TASKS), xy = ([x, y]) => ({ x, y });
+  const { REGIONS, PLACES, TASKS } = T, OPEN = Object.keys(REGIONS).filter(k => REGIONS[k].open), KINDS = Object.keys(TASKS), distant = k => !!REGIONS[k].far, xy = ([x, y]) => ({ x, y });
   const PLACE = {
     gateY: -11.2, doorstep: { x0: -1.9, y0: -13.9, x1: 1.9, y1: -11.6 }, burner: { x: 0, y: -7.4, r: 1.5 },
     tables: [-4.8, -1.6, 1.6, 4.8].map(x => ({ x, y: -3.6 })), front: [-6.4, -3.2, 0, 3.2, 6.4].map(x => ({ x, y: -0.2 }))      // tea tables: the back row, and the front row that is kept for the dead
   };
-  const at3 = id => { const [x, y, z] = PLACES[id].at; return { x, y, z }; }, spots = k => TASKS[k].on.filter(id => OPEN.includes(PLACES[id].region)), regionOf = p => OPEN.find(k => { const b = REGIONS[k].box; return p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]; }) || OPEN[0];
+  const at3 = id => { const [x, y, z] = PLACES[id].at; return { x, y, z }; }, spots = (k, wide) => TASKS[k].on.filter(id => OPEN.includes(PLACES[id].region) && (wide || !distant(PLACES[id].region))), regionOf = p => OPEN.find(k => { const b = REGIONS[k].box; return p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]; }) || OPEN[0];
   /* How hard a night is: 0 for a group that is new to it. need: how many errands the friends must finish */
   const LEVELS = [{ ms: 330000, need: { 2: 2, 3: 4, 4: 6 }, ghost: 0.75, harm: 1.5 }, { ms: 300000, need: { 2: 3, 3: 5, 4: 8 }, ghost: 1, harm: 1 }, { ms: 290000, need: { 2: 4, 3: 6, 4: 10 }, ghost: 1.2, harm: 0.9 }];
   /* tale: how long the opening film may last (tale.js), on the first night and on the later ones. It shows the way in through the gate, so the search begins right after it. 0: there is no film, and everybody meets at the gate first. */
@@ -35,6 +35,8 @@
   const HELP = { ms: 20000, again: 25000 };
   /* A start of fright: whoever jumps or shakes the phone is heard, and the ghost comes to them at once. It is a trial, not a sentence: it still listens first, and whoever holds still is passed by. ms: how long it keeps looking for them; again: before the same person is heard again; near, speed: it begins closer than usual and runs */
   const FLINCH = { ms: 14000, again: 40000, near: 4, speed: 3.4 };
+  /* The rooms beyond the courtyard. A phone says "far" once it has loaded them, and when all have, the way there opens for everybody at the same moment (s.wide). kinds: how many of their errands join tonight's; ms: more time for the longer ways; home: and to get back to the gate; late: with less than this left nobody is sent there any more */
+  const WIDE = { kinds: 4, ms: 60000, home: 25000, late: 110000 };
   const REACH = 2.0, HOLD_MS = 2600;
 
   const fail = msg => { throw new Error(msg); };
@@ -46,10 +48,10 @@
   /* ---------------------------------------------------------------- a new night */
   function newGame(config, rng) {
     const n = Math.max(2, Math.min(4, (config && config.players) | 0 || 2)), given = (config && config.names) || [], o = (config && config.options) || {}, zero = () => Array(n).fill(0), no = () => Array(n).fill(false);
-    const s = {
-      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full", level: [0, 1, 2].includes(+o.level) ? +o.level : 0 }, phase: "book", clock: 0, seed: Math.floor(rng() * 1e9),                       // seed: what lies about the house tonight, the same on every phone (scares.js)
+    const s = {                                                                       // outfits: what each of them wears tonight (outfits.js). It is all the others know of them before the end
+      n, names: range(n).map(i => (given[i] && String(given[i]).trim()) || "Player " + (i + 1)), options: { scares: o.scares === "soft" ? "soft" : "full", level: [0, 1, 2].includes(+o.level) ? +o.level : 0 }, phase: "book", outfits: WEAR.deal(n, rng), clock: 0, seed: Math.floor(rng() * 1e9),                       // seed: what lies about the house tonight, the same on every phone (scares.js)
       signed: no(), skipped: no(), away: no(), out: no(), wears: range(n).map(i => pick(range(n).filter(j => j !== i), rng)),                                // wears: whom the ghost looks like, on each phone
-      pool: draw(rng), broken: [], opened: [], signs: [], done: [], count: 0, next: 1, need: 0, began: 0, ends: 0, stoked: no(), asks: Array(n).fill(null), flinch: null, calm: zero(),
+      pool: draw(rng), far: no(), wide: false, broken: [], opened: [], signs: [], done: [], count: 0, next: 1, need: 0, began: 0, ends: 0, stoked: no(), asks: Array(n).fill(null), flinch: null, calm: zero(),
       haunted: no(), until: 0, safe: zero(), ever: no(), ready: { blow: 0, wipe: 0, call: 0, lie: 0 }, lies: 0, burnt: false, ash: zero(), cut: zero(), angry: null, prints: null, judged: 0,
       sniff: null, held: zero(), fright: zero(), visits: 0, passes: 0, sent: 0, left: no(), story: [], result: null,
       tally: { relit: zero(), signs: zero(), saved: zero(), harm: zero() }
@@ -58,11 +60,14 @@
     return s;
   }
   /* Which errands there are tonight. Always more than can be shattered and more than there are players, so that everybody can always be given another one. */
-  function draw(rng) { const a = KINDS.filter(k => spots(k).length); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, NIGHT.pool); }
+  function shuffle(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const draw = rng => shuffle(KINDS.filter(k => spots(k).length), rng).slice(0, NIGHT.pool), drawFar = rng => shuffle(KINDS.filter(k => !spots(k).length && spots(k, true).length), rng).slice(0, WIDE.kinds);
+  /* Every phone has the far rooms: their errands join tonight's, and the night gets longer. */
+  function widen(s, events, rng) { const a = here(s); if (s.wide || !a.length || !["book", "tale", "gate", "search"].includes(s.phase) || !a.every(i => s.far[i])) return; s.wide = true; s.pool = s.pool.concat(drawFar(rng)); if (s.phase === "search") s.ends += WIDE.ms; events.push({ type: "wide" }); }
   /* The next errand of a player: another thing, a good way off, where nothing else is painted. */
   const sign = (s, who, task, place, more) => { const z = Object.assign({ id: s.next++, who, task, place }, at3(place), { step: 0, hits: 0 }, more); s.signs.push(z); return z; };
   function newSign(s, who, rng, from) {
-    const list = strict => s.pool.filter(k => !s.broken.includes(k) && !s.signs.some(z => z.task === k && !z.lie) && !(strict && from && from.task === k)).map(k => [k, spots(k).filter(id => !s.signs.some(z => z.place === id) && !(TASKS[k].steps[0] === "open" && s.opened.includes(id)) && !(strict && s.done.some(z => z.place === id)))]).filter(x => x[1].length);
+    const wide = s.wide && s.ends - s.clock > WIDE.late, list = strict => s.pool.filter(k => !s.broken.includes(k) && !s.signs.some(z => z.task === k && !z.lie) && !(strict && from && from.task === k)).map(k => [k, spots(k, wide).filter(id => !s.signs.some(z => z.place === id) && !(TASKS[k].steps[0] === "open" && s.opened.includes(id)) && !(strict && s.done.some(z => z.place === id)))]).filter(x => x[1].length);
     let l = list(true); if (!l.length) { s.opened = []; l = list(false); } const far = !from ? l : l.map(([k, a]) => [k, a.filter(id => dist(at3(id), from) > 6)]).filter(x => x[1].length), [k, a] = pick(far.length ? far : l, rng), place = pick(a, rng); s.done = s.done.filter(z => z.place !== place); sign(s, who, k, place);
   }
   /* A sign has been done. Nothing is counted for the haunted, and careful friends may notice. */
@@ -80,13 +85,13 @@
   function darken(s, q, events, dir) { if (s.out[q]) return; s.out[q] = true; if (s.sniff && s.sniff.seat === q) s.sniff = null; events.push({ type: "lanternOut", seat: q, dir: dir === undefined ? null : Math.round(dir * 100) / 100 }); }
   function free(s, q) { s.haunted[q] = false; s.until = 0; s.angry = null; }
   function finish(s, won, why, events) { s.phase = "over"; s.sniff = null; s.result = { won, why, haunted: range(s.n).filter(i => s.haunted[i]), left: range(s.n).filter(i => s.left[i]) }; events.push({ type: "over" }); }
-  function search(s, events, rng) { s.phase = "search"; s.began = s.clock; s.ends = s.clock + LEVELS[s.options.level].ms; here(s).forEach(i => newSign(s, i, rng)); events.push({ type: "phase", phase: "search" }); }
+  function search(s, events, rng) { s.phase = "search"; s.began = s.clock; s.ends = s.clock + LEVELS[s.options.level].ms + (s.wide ? WIDE.ms : 0); here(s).forEach(i => newSign(s, i, rng)); events.push({ type: "phase", phase: "search" }); }
   function settle(s, events, rng) {                                               // after anything that may have completed a step
     const a = here(s); if (!a.length || s.phase === "over") return; if (s.sniff && (s.phase !== "search" || !a.includes(s.sniff.seat) || s.out[s.sniff.seat])) s.sniff = null;
     if (s.phase === "book" && a.every(i => s.signed[i])) { const film = NIGHT.tale ? NIGHT.tale[s.options.level] : 0; s.phase = film ? "tale" : "gate"; s.began = s.clock; s.ends = s.clock + film; events.push({ type: "phase", phase: s.phase }); }
     if (s.phase === "tale" && a.every(i => s.skipped[i])) search(s, events, rng);
     if (s.phase !== "search") return;
-    if (s.count >= s.need) { s.phase = "home"; s.ends = s.clock + NIGHT.gather; s.out.fill(false); s.signs = []; s.asks.fill(null); s.sniff = s.angry = null; if (a.length === 2) s.haunted.fill(false); events.push({ type: "phase", phase: "home" }); return; }
+    if (s.count >= s.need) { s.phase = "home"; s.ends = s.clock + NIGHT.gather + (s.wide ? WIDE.home : 0); s.out.fill(false); s.signs = []; s.asks.fill(null); s.sniff = s.angry = null; if (a.length === 2) s.haunted.fill(false); events.push({ type: "phase", phase: "home" }); return; }
     if (a.every(i => s.out[i])) { tell(s, "dark", null); finish(s, false, "dark", events); }
   }
   /* The ghost has touched somebody. Their lantern dies, and unless somebody is haunted already, so do their good intentions. Only their own phone says so. */
@@ -129,10 +134,11 @@
     }
     if (!Number.isInteger(p) || p < 0 || p >= s.n) fail("Unknown player.");
     if (t === "away") {
-      if (!s.away[p]) { s.away[p] = true; if (s.haunted[p]) free(s, p); s.signs = s.signs.filter(z => z.who !== p); s.asks[p] = null; events.push({ type: "away", seat: p }); if (here(s).length && here(s).every(i => s.out[i])) s.out.fill(false); settle(s, events, rng); }
+      if (!s.away[p]) { s.away[p] = true; if (s.haunted[p]) free(s, p); s.signs = s.signs.filter(z => z.who !== p); s.asks[p] = null; events.push({ type: "away", seat: p }); if (here(s).length && here(s).every(i => s.out[i])) s.out.fill(false); widen(s, events, rng); settle(s, events, rng); }
       return done();
     }
     if (s.away[p]) { s.away[p] = false; s.signed[p] = s.skipped[p] = true; s.out[p] = false; if (s.phase === "search") newSign(s, p, rng); events.push({ type: "back", seat: p }); } if (t === "back") return done();
+    if (t === "far") { if (!s.far[p]) { s.far[p] = true; widen(s, events, rng); } return done(); }
     if (t === "sign") { if (s.phase !== "book") fail("The guest book is closed."); if (!s.signed[p]) { s.signed[p] = true; events.push({ type: "signed", seat: p }); settle(s, events, rng); } return done(); }
     if (t === "skip") { if (s.phase === "tale" && !s.skipped[p]) { s.skipped[p] = true; events.push({ type: "skipped", seat: p }); settle(s, events, rng); } return done(); }      // when everybody has skipped the film, it is over
 
@@ -165,7 +171,7 @@
       ghostly(); wait("call"); if (!me) fail("Walk somewhere first."); s.ready.call = s.clock + slow(s, HARM.call); s.tally.harm[p]++; s.angry = { x: me.x, y: me.y, until: s.clock + HARM.calls }; tell(s, "call", p); events.push({ type: "green", seat: p });
     } else if (t === "lie") {
       ghostly(); wait("lie"); if (!s.lies) fail("There is no paint left."); const o = here(s).filter(i => i !== p), wants = i => (s.signs.find(z => z.who === i && !z.lie) || {}).task;
-      let put = null; for (const k of KINDS) for (const id of spots(k)) if (TASKS[k].steps[0] !== "open" && near(me, at3(id), PLACES[id].r) && !s.signs.concat(s.done).some(z => z.place === id)) { const w = o.find(i => wants(i) === k), c = { k, id, w, d: dist(me, at3(id)) - (w === undefined ? 0 : 9) }; if (!put || c.d < put.d) put = c; } if (!put) fail("Not here.");      // best on a thing that a friend is looking for
+      let put = null; for (const k of KINDS) for (const id of spots(k, s.wide)) if (TASKS[k].steps[0] !== "open" && near(me, at3(id), PLACES[id].r) && !s.signs.concat(s.done).some(z => z.place === id)) { const w = o.find(i => wants(i) === k), c = { k, id, w, d: dist(me, at3(id)) - (w === undefined ? 0 : 9) }; if (!put || c.d < put.d) put = c; } if (!put) fail("Not here.");      // best on a thing that a friend is looking for
       const who = put.w === undefined ? pick(o, rng) : put.w; s.lies--; s.ready.lie = s.clock + slow(s, HARM.lie); s.tally.harm[p]++; sign(s, who, put.k, put.id, { lie: true }); tell(s, "lie", who, p, put.k); events.push({ type: "hush" });
     } else if (t === "burn") {
       ghostly(); if (s.burnt) fail("Only once a night."); if (!near(me, PLACE.burner, PLACE.burner.r)) fail("Walk up to the incense first.");
@@ -180,7 +186,7 @@
     const seat = Number.isInteger(p) && p >= 0 && p < s.n, evil = seat && s.haunted[p] && s.phase !== "over";
     return {
       n: s.n, names: s.names.slice(), options: Object.assign({}, s.options), phase: s.phase, me: seat ? p : null, guests: s.n + 1, signed: s.signed.slice(), skipped: s.skipped.slice(), away: s.away.slice(), out: s.out.slice(),
-      hunting: s.phase === "search", seed: s.seed, pool: s.pool.slice(), began: s.began, ends: s.ends, count: s.count, need: s.need, done: s.done.map(z => Object.assign({}, z)), errand: seat && s.phase === "search" ? s.signs.filter(z => z.who === p && !z.lie).map(z => ({ task: z.task, step: z.step }))[0] || null : null, opened: s.opened.slice(), props: s.signs.filter(z => z.step > 0 && TASKS[z.task].prop).map(z => ({ id: z.id, prop: TASKS[z.task].prop, x: z.x, y: z.y, place: z.place })), level: s.options.level, ash: s.ash.slice(), cut: s.cut.slice(), asks: s.asks.map(a => a && Object.assign({}, a)), breaks: evil ? NIGHT.breaks[s.n] - s.broken.length : 0, left: s.left.slice(),
+      outfits: s.outfits.slice(), hunting: s.phase === "search", seed: s.seed, pool: s.pool.slice(), wide: s.wide, began: s.began, ends: s.ends, count: s.count, need: s.need, done: s.done.map(z => Object.assign({}, z)), errand: seat && s.phase === "search" ? s.signs.filter(z => z.who === p && !z.lie).map(z => ({ task: z.task, step: z.step }))[0] || null : null, opened: s.opened.slice(), props: s.signs.filter(z => z.step > 0 && TASKS[z.task].prop).map(z => ({ id: z.id, prop: TASKS[z.task].prop, x: z.x, y: z.y, place: z.place })), level: s.options.level, ash: s.ash.slice(), cut: s.cut.slice(), asks: s.asks.map(a => a && Object.assign({}, a)), breaks: evil ? NIGHT.breaks[s.n] - s.broken.length : 0, left: s.left.slice(),
       copyAs: seat ? copyAs(s, p) : null, sniff: seat && s.sniff && s.sniff.seat === p ? s.sniff.ms : 0, fright: seat ? s.fright[p] : 0, flinch: seat && s.flinch && s.flinch.seat === p ? s.flinch.until : 0, stoked: seat ? s.stoked[p] : true,
       haunted: evil, until: evil ? s.until : 0, ready: evil ? Object.assign({}, s.ready) : null, lies: evil ? s.lies : 0, burnt: evil ? s.burnt : false,
       result: s.result ? Object.assign({ wears: s.wears.slice(), ever: s.ever.slice(), story: s.story.map(x => Object.assign({}, x)) }, JSON.parse(JSON.stringify(s.result))) : null
@@ -216,10 +222,10 @@
   }
   /* ---- the ghost */
   /* The wings are rooms of their own: from the yard you cannot see into them, from the stage you can, when you are near. */
-  const room = p => (p.y > 4.2 && p.x < -4.2 ? "drums" : p.y > 4.2 && p.x > 4.2 ? "strings" : p.y > 4.6 ? "deck" : "yard");
+  const NOOK = ["drums", "strings", "behind"], room = p => (p.x > 30.2 ? (p.x > 44.2 ? "behind" : p.x > 38.2 ? "altar" : "court2") : p.y > 4.2 && p.x < -4.2 ? "drums" : p.y > 4.2 && p.x > 4.2 ? "strings" : p.y > 4.6 ? "deck" : "yard");
   function sees(q, dark, x, y) {
     const d = Math.hypot(x - q.x, y - q.y); if (d > (dark ? HUNT.darkSight : HUNT.sight) || regionOf(q) !== regionOf({ x, y })) return false; const a = room(q), b = room({ x, y });
-    if (a !== b && (a === "drums" || a === "strings" || b === "drums" || b === "strings") && d > (a === "deck" || b === "deck" ? 7 : 3)) return false;
+    if (a !== b && (NOOK.includes(a) || NOOK.includes(b)) && d > (a === "deck" || b === "deck" ? 7 : 3)) return false; if (a !== b && a !== "behind" && b !== "behind" && (a === "altar" || b === "altar")) { const k = (38.2 - q.x) / (x - q.x), at = q.y + (y - q.y) * k; if (at < 1.15 || at > 2.45) return false; }      // from the forecourt one sees into the Ancestral Hall through its open door only
     return turnTo(q, { x, y }) < (q.h || HUNT.half) + 0.05 + (d < 1.5 ? 0.3 : 0);
   }
   function copy(s, world, dt, rng) {
@@ -300,7 +306,7 @@
     const a = here(s), clock = s.clock + 1500 + Math.floor(rng() * 4000), step = (seat, action) => ({ seat, action: Object.assign({ clock }, action) }), on = lit(s), bad = s.haunted.indexOf(true), spot = q => range(s.n).map(i => ({ x: q.x + 0.3 * i, y: q.y, a: 0 }));
     if (s.phase === "book") return step(pick(a.filter(i => !s.signed[i]), rng), { type: "sign" }); if (s.phase === "tale") return step(null, { type: "told" }); if (s.phase === "gate") return step(null, { type: "doorOpens" });
     if (s.phase === "home") return step(null, { type: "gather" }); if (s.phase === "count") return step(null, { type: "out", aims: range(s.n).map(i => (rng() < 0.4 ? null : pick(range(s.n).filter(j => j !== i), rng))) });
-    if (clock >= s.ends) return step(null, { type: "time" }); if (s.sniff) return step(null, rng() < 0.5 ? { type: "passed" } : { type: "taken", target: s.sniff.seat }); const dark = a.find(i => s.out[i]), k = rng();
+    if (clock >= s.ends) return step(null, { type: "time" }); if (s.sniff) return step(null, rng() < 0.5 ? { type: "passed" } : { type: "taken", target: s.sniff.seat }); const dark = a.find(i => s.out[i]), k = rng(), slow = a.find(i => !s.far[i]); if (slow !== undefined && rng() < 0.2) return step(slow, { type: "far" });
     if (dark !== undefined && on.length && k < 0.4) return step(on[0], { type: "relight", target: dark, at: spot({ x: 0, y: 0 }) });
     if (k < 0.5) { const q = on.filter(i => !s.haunted[i]); if (q.length) return step(null, { type: "sniff", target: pick(q, rng) }); } if (k < 0.56) return step(null, { type: "wind" }); if (k < 0.6) return step(null, { type: "point", target: pick(a, rng), by: a });
     if (bad >= 0 && k < 0.7) { if (clock >= s.ready.call) return step(bad, { type: "call", at: spot({ x: 3, y: 0 }) }); if (s.done.length && clock >= s.ready.wipe) return step(bad, { type: "wipe", at: spot(s.done[0]).map(q => ({ x: s.done[0].x, y: q.y, a: 0 })) }); }
@@ -317,6 +323,6 @@
       add(c.relit, 1, "Keeper of the flame", "Relit {n} lanterns"); add(c.saved, 1, "Won a friend back", "Drove the ghost out {n} times"); add(c.signs, 2, "Knows the house", "Finished {n} signs"); add(c.harm, 2, "A straight face", "Did {n} things nobody should have seen");
       return out;
     },
-    where: { ms: 250, copy, tick, extra }, PLACE, PLACES, TASKS, KINDS, REGIONS, NIGHT, LEVELS, HUNT, TURN, HARM, HELP, FLINCH, STOKE, REACH, HOLD_MS, sees, turnTo, shown, verb, regionOf, draw, rehearse
+    where: { ms: 250, copy, tick, extra }, PLACE, PLACES, TASKS, KINDS, REGIONS, NIGHT, LEVELS, HUNT, TURN, HARM, HELP, FLINCH, WIDE, STOKE, REACH, HOLD_MS, sees, turnTo, shown, verb, regionOf, draw, rehearse
   };
 });

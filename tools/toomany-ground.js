@@ -1,7 +1,12 @@
-/* Writes the ground of One Too Many's regions from the models' walk.json into games/toomany/ground.js. node tools/toomany-ground.js [--check] */
+/* Writes two things from the models' own files. node tools/toomany-ground.js [--check]
+     experiments/manor-stage-3d/beyond.json     the ground east of the courtyard as the tour and the game walk it: the end of the bridge, the path, the Ancestral Hall. Its shut doors stand in the way, the lane to the grotto is closed
+     games/toomany/ground.js                    the ground of One Too Many's regions, for the rules */
 "use strict";
-const fs = require("fs"), path = require("path"), FILE = path.join(__dirname, "../games/toomany/ground.js"), FROM = { stage: "../experiments/manor-stage-3d/walk.json" };
+const fs = require("fs"), path = require("path"), at = f => path.join(__dirname, "..", f), read = f => JSON.parse(fs.readFileSync(at(f))), M = "experiments/manor-stage-3d/", { REGIONS } = require("../games/toomany/tasks.js");
 const r = v => Math.round(v * 100) / 100, o = (a, b) => [Math.min(a, b), Math.max(a, b)], one = c => { if (c.t === "c") return [c.x, c.y, c.r].map(r); const [x0, x1] = o(c.x0, c.x1), [y0, y1] = o(c.y0, c.y1); return [x0, y0, x1, y1].map(r); };
-const all = {}; for (const [k, f] of Object.entries(FROM)) { const w = JSON.parse(fs.readFileSync(path.join(__dirname, f))); all[k] = { walk: w.walkable, solid: w.colliders.map(one) }; }
-const line = "  const GROUND = " + JSON.stringify(all) + ";", old = fs.readFileSync(FILE, "utf8"), now = old.replace(/^  const GROUND = .*$/m, () => line);
-if (process.argv.includes("--check")) { if (now !== old) { console.log("ground.js is out of date: node tools/toomany-ground.js"); process.exitCode = 1; } } else fs.writeFileSync(FILE, now);
+const stage = read(M + "walk.json"), hall = read(M + "web/hall/v1/walk.json"), things = read(M + "web/hall/v1/objects.json").objects, OPEN = ["hall.door3", "hall.door4", "hall.passageDoor2", "hall.passageDoor3"], leaves = things.filter(t => /^hall\.(d|passageD)oor[WE]?\d$/.test(t.id) && !OPEN.includes(t.id));      // OPEN: the same doors as in live/beyond.js
+const lane = b => b[1] > 7.5 || b[3] > 7.8 && b[0] > 40, beyond = { walkable: [[24.3, 1.0, 26.35, 2.6], ...hall.walkable.filter(b => !lane(b))], heights: hall.heights, colliders: [...hall.colliders, ...leaves.map(({ at: [x, y], size: [w, d] }) => ({ t: "r", x0: r(x - w / 2), y0: r(y - d / 2), x1: r(x + w / 2), y1: r(y + d / 2) }))] };
+const touches = (b, c) => (c.length === 3 ? c[0] + c[2] > b[0] && c[0] - c[2] < b[2] && c[1] + c[2] > b[1] && c[1] - c[2] < b[3] : c[2] > b[0] && c[0] < b[2] && c[3] > b[1] && c[1] < b[3]);
+const all = { stage: { walk: stage.walkable, solid: stage.colliders.map(one) } }; for (const k of ["garden", "hall"]) { const b = REGIONS[k].box, w = [stage, beyond]; all[k] = { walk: w.flatMap(q => q.walkable).filter(c => touches(b, c)), solid: w.flatMap(q => q.colliders.map(one)).filter(c => touches(b, c)) }; }
+const FILE = "games/toomany/ground.js", line = "  const GROUND = " + JSON.stringify(all) + ";", out = { [M + "beyond.json"]: JSON.stringify(beyond) + "\n", [FILE]: fs.readFileSync(at(FILE), "utf8").replace(/^  const GROUND = .*$/m, () => line) };
+for (const [f, text] of Object.entries(out)) { if (!process.argv.includes("--check")) fs.writeFileSync(at(f), text); else if (!fs.existsSync(at(f)) || fs.readFileSync(at(f), "utf8") !== text) { console.log(f + " is out of date: node tools/toomany-ground.js"); process.exitCode = 1; } }

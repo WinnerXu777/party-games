@@ -1,6 +1,6 @@
 /* node games/toomany/test-engine.js : the rules of the night, the ghost's walk, and what each phone may know. The errands have their own test, test-tasks.js. */
 "use strict";
-const assert = require("assert"), E = require("./engine.js"), S = require("./scares.js"), { NIGHT, HARM, TURN, LEVELS, HUNT } = E, FILM = require("./tale.js"); assert.deepEqual(NIGHT.tale, [FILM.long, FILM.short, FILM.short]); NIGHT.tale = 0;      // most tests begin at the gate
+const assert = require("assert"), E = require("./engine.js"), S = require("./scares.js"), W = require("./words.js"), { NIGHT, HARM, TURN, LEVELS, HUNT } = E, FILM = require("./tale.js"); assert.deepEqual(NIGHT.tale, [FILM.long, FILM.short, FILM.short]); NIGHT.tale = 0;      // most tests begin at the gate
 const dice = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 let n = 0; const test = (name, f) => { try { f(); n++; } catch (e) { console.error("FAILED: " + name); console.error(e); process.exitCode = 1; } };
 const far = { x: 0, y: -10, a: 0, r: false };
@@ -16,6 +16,11 @@ function night(k, seed, o) {
   return g;
 }
 const inHouse = (k, seed, o) => night(k, seed, o).search();
+
+test("outfits instead of names: all different, dealt anew each night, and an outline in the dark never points at one person", () => {
+  const O = require("./outfits.js"), rng = dice(4), all = new Set(), split = new Set(); for (let i = 0; i < 400; i++) for (const k of [2, 3, 4]) { const o = O.deal(k, rng); assert.equal(new Set(o).size, k); assert(o.every(x => x < 4), "no headdress before the figures have one"); all.add(o[0]); } assert.equal(all.size, 4); assert.equal(O.most(), 4); assert.deepEqual(night(3, 5).s.outfits.length, 3);
+  O.READY.hats = true; try { for (let i = 0; i < 400; i++) for (let k = 2; k <= 8; k++) { const o = O.deal(k, rng), f = o.filter(x => x < 4).length; assert.equal(new Set(o).size, k); assert(k <= 4 ? f === 0 || f === k : f >= 2 && k - f >= 2, k + ": " + o); split.add(k + "/" + f); o.forEach(x => assert(W[O.outfit(x).word])); } } finally { O.READY.hats = false; } assert(split.has("6/2") && split.has("6/4") && split.has("8/4"));
+});
 
 for (const k of [2, 3, 4]) test(k + " players: enough signs, then the gate, and home", () => {
   for (let seed = 1; seed < 30; seed++) {
@@ -41,7 +46,7 @@ test("lanterns held out: the haunted come back, a wrong guess costs time and a l
   const two = inHouse(2, 6).haunt(1); assert(two.s.until > 0); two.do(null, { type: "wears off" }); assert(!two.s.haunted[1]); two.haunt(0); two.do(null, { type: "taken", target: 1 }); assert.equal(two.s.result.why, "both");
 });
 test("shattering what a friend has found: loud, for good, one more sign, and another errand at once", () => {
-  const g = inHouse(3, 8).haunt(2), z = g.give(0, "mirror", "chestE", 1), need = g.s.need; g.stand(2, z); assert(g.do(2, { type: "wipe" }).includes("shattered")); assert.equal(g.s.need, need + 1); assert(g.sign(0) && g.sign(0).task !== "mirror"); assert(g.s.cut[2] > g.clock && E.view(g.s, 0).cut[2] > g.clock, "blood on the lantern is for everybody to see"); assert.throws(() => g.do(2, { type: "wipe" }), /Not yet/);
+  const g = inHouse(3, 10).haunt(2), z = g.give(0, "mirror", "chestE", 1), need = g.s.need; g.stand(2, z); assert(g.do(2, { type: "wipe" }).includes("shattered")); assert.equal(g.s.need, need + 1); assert(g.sign(0) && g.sign(0).task !== "mirror"); assert(g.s.cut[2] > g.clock && E.view(g.s, 0).cut[2] > g.clock, "blood on the lantern is for everybody to see"); assert.throws(() => g.do(2, { type: "wipe" }), /Not yet/);
   for (let i = 0; i < 40; i++) { if (g.s.phase !== "search") break; g.s.need = 99; g.mark(i % 2); assert(!g.s.signs.some(q => q.task === "mirror" && !q.lie), "never again tonight"); }
 });
 test("breaking it in secret: only the breaker and the one who opens the closet ever learn of it", () => {

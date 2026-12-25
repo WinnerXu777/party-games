@@ -41,7 +41,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.autoClear
 const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); camera.rotation.order = 'YXZ';
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, samples: 0,
   generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
-const yard = scene.room && chosen() !== 'pictures' ? createYard({ renderer, camera, room: scene.room, LIGHT }) : null; if (yard) { rt.samples = 4; camera.near = 0.06; camera.far = 220; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); }
+const yard = scene.room && chosen() !== 'pictures' ? createYard({ renderer, camera, room: scene.room, beyond: scene.beyond, LIGHT }) : null; if (yard) { rt.samples = 4; camera.near = 0.06; camera.far = 220; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); }
 
 
 // The geometry: every depth sample becomes its own small tile of surface (a "patch"). Neighbours that belong to the same surface share corners, neighbours across an
@@ -296,7 +296,7 @@ async function wantLit(n = 2) {                                                 
 function dropLit() { for (const a of assets.values()) if (a.lit) { a.lit.dispose(); a.lit = null; } }
 
 // ---------------------------------------------------------------- the world: where you can stand
-let WALK = { walkable: [], heights: [], colliders: [] };
+let busy = false, WALK = { walkable: [], heights: [], colliders: [] };
 const inWalk = (x, y) => WALK.walkable.some(r => x >= r[0] + 0.1 && x <= r[2] - 0.1 && y >= r[1] + 0.1 && y <= r[3] - 0.1);
 const gates = [];                                                                // things that can be shut: { shut, x0, y0, x1, y1 }
 function blocked(x, y) {
@@ -356,7 +356,7 @@ function updateZone() {
 const quality = { layers: 3, auto: true, ms: 16, since: 0 }; let pictureMs = 16;
 function pace(ms, now) {
   if (ms < 1000) pictureMs += (ms - pictureMs) * 0.05;
-  if (!quality.auto || ms > 250) { quality.since = now; return; }                 // a pause (tab hidden, picture arriving) is not slowness
+  if (!quality.auto || busy || ms > 250) { quality.since = now; return; }                 // a pause (tab hidden, picture arriving) is not slowness
   quality.ms += (ms - quality.ms) * 0.05;
   if (quality.ms < 36) { quality.since = now; return; }
   if (now - quality.since < 3000) return;
@@ -406,5 +406,9 @@ async function begin(progress) {
   if (progress) progress(1);
   resizeFov(); resize(); if (yard) draw(); running = true; lastT = performance.now();      // the first picture is slow (the phone prepares its shaders), so it is drawn behind the curtain
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
+/* the rest of the manor, while the night is already on: false where there are only pictures of the courtyard. What it brings to walk on counts from then on */
+async function further() {
+  if (!yard || !scene.beyond) return false; const more = await fetch(scene.beyond.walk).then(r => { if (!r.ok) throw new Error('no ' + scene.beyond.walk); return r.json(); }); busy = true; try { await yard.further(); } finally { busy = false; lastT = performance.now(); } for (const k of ['walkable', 'heights', 'colliders']) WALK[k].push(...more[k]); return true;
+}
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, further, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
 }

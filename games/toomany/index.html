@@ -52,8 +52,10 @@
   #hold { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 24px calc(150px + env(safe-area-inset-bottom)); touch-action: none; } #hold[hidden] { display: none; } #hold:not(.finger) { pointer-events: none; }
   #hold svg { width: 132px; height: 132px; transform: rotate(-90deg); } #hold circle { fill: none; stroke: rgba(240,217,164,.22); stroke-width: 3; } #hold #ring { stroke: #f0d9a4; stroke-dasharray: 1; stroke-dashoffset: 1; } #hold.warn #ring { stroke: #e5533f; } #hold.finger circle:first-child { fill: rgba(240,217,164,.10); } #hold p { margin: 0; font-size: 1.15rem; text-align: center; text-wrap: balance; text-shadow: 0 0 8px #000; max-width: 20rem; }
   body.holding #head, body.holding #map, body.holding #ask, body.holding #stick, body.holding #raise, body.holding #do, body.holding #way { opacity: 0; pointer-events: none; }
-  #life { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: .92rem; text-shadow: 0 0 4px #000, 0 1px 3px #000; } #life span { display: inline-flex; align-items: center; gap: 5px; } #life b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 7rem; } #life i { flex: none; width: 9px; height: 11px; border-radius: 45%; background: #ffae57; box-shadow: 0 0 7px #ff8a35; } #life i.off { background: #3a2a24; box-shadow: none; border: 1px solid #8a6a55; } #life .dark { opacity: .6; }
+  #life { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: .92rem; text-shadow: 0 0 4px #000, 0 1px 3px #000; } #life span { display: inline-flex; align-items: center; gap: 5px; } #life b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 7rem; } #life i { flex: none; width: 9px; height: 11px; border-radius: 45%; background: #ffae57; box-shadow: 0 0 7px #ff8a35; } #life u { text-decoration: none; font-size: .8em; } #life .me b { border-bottom: 2px solid; } #life i.off { background: #3a2a24; box-shadow: none; border: 1px solid #8a6a55; } #life .dark { opacity: .6; }
   body.idle #life { display: none; }
+  body:not(.ending) #rs-panel .rs-p > span + span, body:not(.ending) #rs-panel .rs-p > svg { display: none; }      /* during the night the room's list tells neither who has just lost the connection nor what colour somebody has in the waiting room */
+  .truth .wore { line-height: 1.7; }
   body.idle #stick, body.idle #raise, body.idle #map, body.idle #ask { display: none; }
 
   .cover { position: fixed; inset: 0; z-index: 20; background: #0a0709; display: grid; place-items: center; padding: calc(56px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); transition: opacity .9s; overflow: auto; } .cover.gone { opacity: 0; pointer-events: none; }
@@ -94,6 +96,7 @@
 <div class="cover" id="front"><div><h1>多一个人</h1><p id="fsay"></p><div id="meter"><i></i></div></div></div>
 <div id="end" hidden><div id="verdict"></div><div id="fin"></div></div>
 <script src="./tale.js"></script>
+<script src="./outfits.js"></script>
 <script src="./tasks.js"></script>
 <script src="./ground.js"></script>
 <script src="./scares.js"></script>
