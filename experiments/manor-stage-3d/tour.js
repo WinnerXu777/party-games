@@ -1,10 +1,12 @@
 // Free-walk tour of the Opera Stage.
-// Each viewpoint is a Blender Cycles 360° render plus a depth map of the same view (panos/v2/pano_<id>.webp, depth_<id>.webp).
+// It comes in two looks. `live` (manor.js): the whole place as real 3D, drawn live. `pictures`: the older way below, for devices that cannot load or draw the 3D. ?look=live or ?look=pictures chooses one, and the page remembers it.
+// Pictures: each viewpoint is a Blender Cycles 360° render plus a depth map of the same view (panos/v2/pano_<id>.webp, depth_<id>.webp).
 // The depth map turns the picture into real geometry (small patches of surface, each at its own distance), so when you walk away
 // from the spot where it was taken the picture parallaxes correctly. The nearest viewpoints are blended, and where one of them
 // has nothing to show (stretched surfaces, things it could not see) another fills in.
 import * as THREE from 'three';
 import { createSound } from './audio.js';
+import { createManor } from './manor.js';
 
 // World axes: x east, y north (metres, same as the Blender scene). Three.js: x east, y up, -z north.
 // cz = height of the camera that took the picture (absolute); main = shown as a chip; snd = which sound mix plays here.
@@ -73,9 +75,12 @@ const canvas = $('c');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
 catch (e) { fail('This browser could not start WebGL, so the 3D tour cannot run.'); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.autoClear = false;
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } }, asked = new URLSearchParams(location.search).get('look');
+if (/^(live|pictures)$/.test(asked || '')) store('manor3d.look', asked);
+let LIVE = (asked || store('manor3d.look')) !== 'pictures', manor = null;
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LIVE ? 2 : 1.5)); renderer.autoClear = false;
 const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); camera.rotation.order = 'YXZ';
-const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, depthBuffer: true,
+const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, samples: LIVE ? 4 : 0,
   generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
 
 // The geometry: every depth sample becomes its own small tile of surface (a "patch"). Neighbours that belong to the same surface share corners, neighbours across an
@@ -174,7 +179,7 @@ function aim(L, h, alpha) {                                                     
 const FF = 70, ffSeed = new Float32Array(FF * 4), ffGeo = new THREE.BufferGeometry();
 for (let i = 0; i < FF; i++) { ffSeed[i * 4] = Math.random() * 6.283; ffSeed[i * 4 + 1] = -10 + Math.random() * 20; ffSeed[i * 4 + 2] = 0.5 + Math.random() * 2.8; ffSeed[i * 4 + 3] = -12 + Math.random() * 17; }
 ffGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FF * 3), 3)); ffGeo.setAttribute('seed', new THREE.BufferAttribute(ffSeed, 4));
-const ffMat = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uH: { value: 800 }, uOn: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+const ffMat = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uH: { value: 800 }, uOn: { value: 1 } }, transparent: true, depthTest: LIVE, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `attribute vec4 seed; uniform float uTime, uH; varying float vB;
     void main(){
       vec3 p = vec3(seed.y + sin(uTime * 0.21 + seed.x * 5.0) * 1.6 + sin(uTime * 0.7 + seed.w) * 0.4, seed.z + sin(uTime * 0.33 + seed.x * 3.0) * 0.5, -seed.w + cos(uTime * 0.17 + seed.x * 7.0) * 1.6 + cos(uTime * 0.6 + seed.y) * 0.4);
@@ -187,10 +192,10 @@ const ffScene = new THREE.Scene(); const ffPts = new THREE.Points(ffGeo, ffMat);
 
 // The finishing pass on the whole picture: halation round the lamps, flickering flames, twinkling stars, drifting mist, vignette, grain.
 const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture }, uTime: { value: 0 }, uAnim: { value: reduce ? 0 : 1 }, uAspect: { value: 1 }, uTan: { value: 1 },
-    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) } },
+    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) }, uMist: { value: LIVE ? 0.3 : 1 } },      // the real 3D has mist of its own between things
   vertexShader: `varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; varying vec2 vUv;
+    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; uniform float uMist; varying vec2 vUv;
     const float PI = 3.14159265359;
     float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -210,7 +215,7 @@ const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture 
       col *= 1.0 + uAnim * dark * smoothstep(0.25, 0.6, lum) * (1.0 - warm) * smoothstep(0.12, 0.3, lat) * 0.6 * sin(uTime * (2.0 + tw * 4.0) + tw * 40.0);
       float band = exp(-pow((lat - 0.03) / 0.13, 2.0));
       float m = vn(vec2(uv.x * 14.0 + uTime * 0.012 * uAnim, uv.y * 40.0)) * 0.6 + vn(vec2(uv.x * 31.0 - uTime * 0.02 * uAnim, uv.y * 70.0)) * 0.4;
-      col += vec3(0.020, 0.025, 0.038) * m * band * 0.8;                                       // mist
+      col += vec3(0.020, 0.025, 0.038) * m * band * 0.8 * uMist;                                       // mist
       vec2 sc = gl_FragCoord.xy / uRes - 0.5; col *= 1.0 - 0.7 * dot(sc, sc);                  // vignette
       gl_FragColor = vec4(max(col, 0.0), 1.0);
       #include <colorspace_fragment>
@@ -320,6 +325,7 @@ async function loadDepth(id) {
   return { tex, corners };
 }
 function want(id) {
+  if (manor) return Promise.resolve(null);                                        // real 3D needs no pictures
   let a = assets.get(id);
   if (a) { if (!a.failed || performance.now() - a.failed < 30000) return a.p; assets.delete(id); }      // a failed load is retried after 30 s, not every frame
   a = { ready: false, failed: 0, color: null, depth: null }; assets.set(id, a);
@@ -378,7 +384,7 @@ function stepMove(dt) {
   if (me.glide && me.glide.t0 == null) {
     const g = me.glide, a = assets.get(g.to.id);
     if (keyWalk.size || Math.hypot(stick.x, stick.y) > 0.12) { me.glide = null; busy(null); }                        // you would rather walk
-    else if ((a && (a.ready || a.failed)) || performance.now() - g.asked > 15000) { g.t0 = performance.now(); g.x0 = me.x; g.y0 = me.y; g.ya = view.yaw; if (g.yb != null) g.yb = g.ya + wrap(g.yb - g.ya); busy(null); }
+    else if (manor || (a && (a.ready || a.failed)) || performance.now() - g.asked > 15000) { g.t0 = performance.now(); g.x0 = me.x; g.y0 = me.y; g.ya = view.yaw; if (g.yb != null) g.yb = g.ya + wrap(g.yb - g.ya); busy(null); }
   }
   if (me.glide && me.glide.t0 != null) {                                                                // a glide (chips, map): fly along a straight line, no collision
     const g = me.glide, t = clamp((performance.now() - g.t0) / g.ms, 0, 1), e = ease(t), px = me.x, py = me.y;
@@ -535,10 +541,12 @@ function pace(ms, now) {
   if (quality.ms < 36) { quality.since = now; return; }
   if (now - quality.since < 3000) return;
   quality.since = now; quality.ms = 16;
-  if (renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); } else if (quality.layers > 2) quality.layers = 2;
+  if (manor) { const r = renderer.getPixelRatio(); if (r > 1.5) renderer.setPixelRatio(1.5); else if (manor.slower()) return; else if (r > 1) renderer.setPixelRatio(1); else if (r > 0.8) renderer.setPixelRatio(0.8); else return; resize(); }
+  else if (renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); } else if (quality.layers > 2) quality.layers = 2;
 }
 const _rot = new THREE.Matrix3();
 function draw() {
+  if (manor) { manor.draw(rt, clock, ffScene); return finish(); }
   // up to three viewpoints near enough to have assets, blended by distance (nearest on top) over the nearest one drawn as a closed skin
   const r = ranked(), have = []; for (const x of r) { const a = assets.get(x.n.id); if (a && a.ready) have.push({ n: x.n, a, w: 1 / Math.pow(0.4 + x.d, 12) }); if (have.length === quality.layers) break; }
   if (!have.length) return;
@@ -550,7 +558,9 @@ function draw() {
   for (const h of have.slice().reverse()) {                                     // lowest weight first
     const L = layers[li++]; sum += h.w; aim(L, h, h.w / sum); renderer.clearDepth(); renderer.render(L.sc, camera);
   }
-  renderer.render(ffScene, camera);
+  renderer.render(ffScene, camera); finish();
+}
+function finish() {
   _rot.setFromMatrix4(camera.matrixWorld); postMat.uniforms.uRot.value.copy(_rot); postMat.uniforms.uTan.value = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(postScene, postCam);
 }
@@ -575,10 +585,14 @@ function frame(now) {
   try { WALK = await (await fetch('walk.json')).json(); } catch (e) { console.warn('walk.json', e); }
   const hashId = (location.hash || '').slice(1), n0 = BYID[hashId] || BYID.gate;
   me.x = n0.p[0]; me.y = n0.p[1]; me.z = floorZ(me.x, me.y); view.yaw = n0.yaw; nearest = n0; applyView();
+  if (LIVE) {
+    try { manor = await createManor({ renderer, camera, progress: k => { $('meter').style.width = `${Math.round(k * 95)}%`; } }); }
+    catch (e) { console.warn('the 3D could not be loaded, showing the pictures instead', e); LIVE = false; ffMat.depthTest = false; postMat.uniforms.uMist.value = 1; }
+  }
   try {
     const r = ranked().slice(0, 3); await want(r[0].n.id); $('meter').style.width = '60%'; await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {})));
     sound.setScene(zoneOf(nearest).snd); onZone(); resizeFov(); resize(); $('load').classList.add('gone'); started = true; requestAnimationFrame(frame);
     if (matchMedia('(pointer:fine)').matches) canvas.focus({ preventScroll: true });   // so W A S D work straight away on a keyboard
   } catch (e) { fail('The panorama images are missing. Render them with blender/opera_stage/build.py --pano (see README).'); console.error(e); }
 })();
-window.__tour = { me, view, NODES, quality, get drawn() { return layers.map(L => L.g.instanceCount); }, stick, sound, assets, glide, standable, floorZ, get nearest() { return nearest; }, get started() { return started; } };
+window.__tour = { get manor() { return manor; }, renderer, camera, draw, applyView, set clock(v) { clock = v; }, me, view, NODES, quality, get drawn() { return layers.map(L => L.g.instanceCount); }, stick, sound, assets, glide, standable, floorZ, get nearest() { return nearest; }, get started() { return started; } };

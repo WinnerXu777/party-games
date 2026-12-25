@@ -2,7 +2,7 @@
 
 The standard for every room, first worked out on the Opera Stage courtyard. The tools are in `live/`, the materials in [MATERIALS.md](MATERIALS.md), and the agreement on things you can touch is `docs/manor-horror/objects.md` (on `round-eleven-manor-horror`).
 
-Status, 25 December 2026: Caleb chose this look for every room, the 3D Manor tour and One Too Many. The courtyard is in the game on `ag/round-eleven-manor-live` (see "A room in One Too Many" below). Nothing is on the real site until Caleb says so. No real phone has been measured yet; the numbers for phones are calculated.
+Status, 25 December 2026: Caleb chose this look for every room, the 3D Manor tour and One Too Many. The courtyard is in the game (see "A room in One Too Many" below), and the tour shows it with its garden ("A garden, trees and water"). Nothing is on the real site until Caleb says so. No real phone has been measured yet; the numbers for phones are calculated.
 
 ## What made the old version look fake
 
@@ -139,6 +139,36 @@ A moved thing takes its light and its shadow with it. Moving parts cost no extra
 - **People and props** take `...LIGHT.uniforms` as uniforms and `${LIGHT.glsl}` in their shader: `lampLight(place, facing, wrap)` is how much light falls there, with the shadows of the room, and `seen(color, light, place)` is how that looks through the mist and the film. A scene with `userData.casts = true` throws shadows, one with `userData.seats = [[x, y], ...]` puts away the stools that stand there. A material with `userData.glows` throws none.
 - **Files:** finished sets are in `web/<room>/v1/`, the scans in `web/tex/v1/`. The page keeps them on the phone (`keep: true`) and a second visit downloads nothing, so never change a file in place: put a new set into `v2/` and change the address in `opera-stage.js`. The `.bin` files are packed with gzip, which the page undoes.
 - **A slow phone** first loses sharpness (2, 1.5), then shadow updates and detail nearby, then more sharpness (1.2, 1, 0.8). `H.speed()` tells the pictures per second.
+
+## A garden, trees and water (the tour)
+
+The tour shows the same courtyard with its garden, ponds, bridges and trees. The garden is a second part, drawn together with the room: same textures, same light, its own files in `web/garden/v1/`.
+
+```
+P export.py   SCENE.blend RAW_GARDEN garden.json                                                   only what "export" in the rules names
+P mesh.py     --raw RAW_GARDEN --tex TEX --rules garden.json --materials garden_materials.json --node N --walk walk.json --beside opera.npz --out garden.npz
+P bake.py, pack.py                                                                                 as for a room, with --materials garden_materials.json
+P trees.py    SCENE.blend TREES --walk walk.json          then  P treepic.py TREES --basisu BASISU --out WEB --scale 0.8
+P backdrop.py SCENE.blend far_c.exr --only "far_hall.*|moon|ground" --inside -45 -45 45 45 --set lamps --at 0 -3 1.65 --halo 0.1 3.5 0.45 --hills     then  P skypic.py far_c.exr far_c.webp
+```
+
+- **`--beside room.npz`:** the room next door keeps light away and hides things, but is not drawn a second time. Both must begin with the same materials, so a new part only adds materials at the end of the list.
+- **Rules for open ground** (`garden.json`): `crops` keeps what lies in a box (or, with `"out"`, outside it), `always` names large simple surfaces that must never be left out, `small` treats small carved things on a big object (petals on a bridge post) as an object of their own that stays whole.
+- **Trees** are flat pictures that turn towards the visitor, each rendered in its own place and light. That works because nobody can get closer than about three metres to one. They throw moon shadows and stand in the mist.
+- **The far background** is taken from three places, and the two nearest are mixed, so that the hall behind the stage stays where it belongs when you walk from bridge to bridge.
+- **Water** is a real mirror while you stand near a pond (the scene drawn once more from below, in its rougher version), and shows only the sky from further away.
+- **One version of everything:** when a part brings a better version of something the room already has, name the place in `"instead"` in its rules and give the same boxes to the page: `loadRoom({ ..., without: [[x0, y0, x1, y1]] })`. The room then draws nothing there. The bridges are done that way.
+- **What it costs** at phone size: 0.54 to 0.71 million triangles and about 100 to 150 draw calls in the courtyard, 1.13 million and 362 on a bridge with the mirror, 0.54 million and 183 there without it. All files of the garden together are 5.5 MB.
+
+```js
+const room = await loadRoom({ ..., sky: null, keep: true, without: BRIDGES });
+await room.join({ base: 'web/garden/v1/', light: 'lamps', keep: true });                           // a second part in the same coordinates, with the same textures
+await room.surroundings([{ url, at: [x, up, z], top }, ...], 36);                                    // far pictures; top: the "scale" that skypic.py prints; 36: how far away the hall is
+const garden = await planted(room, { url, list, basis, keep }), pond = watered(room, { height: -0.62, areas });      // live/garden.js; set .time of both before each picture
+room.moonShadow([[0, 0, 1], 31, 20]);                                                               // the ground the moon's shadows cover: middle, half width, half height
+```
+
+`manor.js` does all this for the tour. A room with textures and things of its own cannot be joined this way yet.
 
 ## What it costs
 

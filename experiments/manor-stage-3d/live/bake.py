@@ -50,6 +50,8 @@ def fill(d, v, good, rounds=6):
     v = np.array(v, float); one = v.ndim == 1; v = v[:, None] if one else v; T = d["tri"].astype(np.int64); a = np.concatenate([T[:, 0], T[:, 1], T[:, 2]]); b = np.concatenate([T[:, 1], T[:, 2], T[:, 0]]); a, b = np.concatenate([a, b]), np.concatenate([b, a]); g = good.copy()
     for _ in range(rounds):
         w = np.bincount(a, g[b], len(v)); s = np.stack([np.bincount(a, g[b] * v[b, i], len(v)) for i in range(v.shape[1])], 1); new = ~g & (w > 0); v[new] = s[new] / w[new, None]; g |= new
+    if (~g).any() and g.any():                                      # whole surfaces with no good point of their own, such as petals carved into a stone bud: the nearest good point that faces the same way
+        from scipy.spatial import cKDTree; at = lambda k: np.column_stack([d["pos"][k], d["nor"][k] * 0.15]); src = np.flatnonzero(g); k = np.flatnonzero(~g); v[k] = v[src[cKDTree(at(src)).query(at(k))[1]]]
     return v[:, 0] if one else v
 
 

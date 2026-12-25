@@ -1,0 +1,6 @@
+{
+"plaster": {"col": "plaster", "hex": "#a5a29a", "sat": 0.45, "bump": 0.8, "rough": [1, 0], "moss": 0.35, "scale": 2.3},
+"earth": {"col": "ground", "hex": "#2c2819", "sat": 0.8, "bump": 1.5, "rough": [1, 0], "moss": 0.95},
+"lotus": {"col": "hessian", "hex": "#2e5a33", "sat": 0.15, "bump": 0.35, "rough": [0, 0.42]},
+"petal": {"col": "slab", "hex": "#c4637c", "sat": 0, "bump": 0.05, "rough": [0, 0.6], "sheen": 0.4}
+}
