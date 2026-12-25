@@ -5,7 +5,7 @@
 | Question | Result | Kind |
 | --- | --- | --- |
 | The best of Antigravity's 126 task ideas | the twelve below | recommendation, the task list belongs to the game thread |
-| How a night ends | "Do not look back", with three changes | recommendation, the plan for the night belongs to the game thread |
+| How a night ends | "Do not look back", with three changes | **decided.** Winner took this question over on 25 December, after Caleb's ideas and Antigravity's review were in. Building it stays with the game thread |
 | A 3D room by Antigravity | yes, the cellar and well, plan first | decided, it was free to claim |
 | The rooms upstairs | plan them now, build them later | decided |
 
@@ -57,7 +57,7 @@ Compared: "Do not look back" and "Borrowed fire" in [the-gate.md](the-gate.md), 
 | 6, 3 | **78 %** / 71 % | 50 % / 63 % |
 | 8, 4 | **76 %** / 71 % | 48 % / 64 % |
 
-6,000 rounds each, `SHORT` 0.70 and `LONG` 0.20. For the stones the simulation takes the worst case, an order left to pure chance. **What stays open:** when only one friend is left (2 players with 1 converted, 3 with 2, 4 with 3), looking back is still the best choice, about 70 %. The game does not tell them that they are alone, so this may be fine. Whether real people manage 2 and 7 of 10 has to be tried on phones.
+6,000 rounds each, `SHORT` 0.70 and `LONG` 0.20. For the stones the simulation takes the worst case, an order left to pure chance. **What stays weak:** when only one friend is left (2 players with 1 converted, 3 with 2, 4 with 3), looking back is still the best choice, about 70 %. The game does not tell them that they are alone, so this may be fine. Whether real people manage 2 and 7 of 10 has to be tried on phones.
 
 ## The cellar and well
 

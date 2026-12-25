@@ -50,7 +50,7 @@ What the house does by itself while players are in the living room, the old mast
 
 ## 3. Long tasks in the family house
 
-- Read: `one-long-night.md`, `the-gate.md`, `review-of-antigravity-tasks.md` and `tasks.md`. Caleb has not settled the ending of the night yet, so your tasks must work with any ending.
+- Read: `one-long-night.md`, `the-gate.md`, `review-of-antigravity-tasks.md` and `tasks.md`. The night ends with "Do not look back", as decided at the top of `the-gate.md`: whoever has not finished cannot go home.
 - **Six tasks,** each in the three parts **find it, bring it, face it,** about three steps in each part. No points and no marks.
 - Each uses at least two rooms of the family house, and the walk between two steps stays under 25 seconds. All six together use all five rooms.
 - For each: the steps, one line for the page per step in English and Chinese, what a friend makes easier, how a converted player can spoil it, what that looks like when an honest clumsy friend does it, and what happens if the thing is broken.
@@ -125,6 +125,6 @@ The daughter's room, the eldest son's room and the sheet loft. **A plan only.** 
 
 ## Settled by Winner, and what stays closed
 
-`picks-from-winners-side.md`, next to this page, holds the picks on the 126 task ideas and on how a night ends. Use them as background, for example in task 3, which should not repeat one of the twelve.
+`picks-from-winners-side.md`, next to this page, holds the picks on the 126 task ideas and the decision on how a night ends ("Do not look back"). Use them as background, for example in task 3, which should not repeat one of the twelve.
 
-Do not start these: building tasks or the ending in the game (Caleb's game thread has claimed that), new texts for the opening and the endings, and modelling upstairs.
+Do not start these: building tasks or the ending in the game (that is game code, with Caleb's game thread), new texts for the opening and the endings, and modelling upstairs.
