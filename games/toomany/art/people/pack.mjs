@@ -1,16 +1,18 @@
 // Makes the built figures small enough for a phone: fewer triangles where nobody sees them, then packed numbers.
 //   npm i --no-save @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer      (in games/toomany)
-//   node art/people/pack.mjs player|guest|friend|blank|bare RAW.glb OUT.glb      (friend: build.py; blank, the Stand-In, and bare, what is under the cloth of the one who is no friend: build_blank.py; 0 leaves a part out)
+//   node art/people/pack.mjs player|guest|friend|blank|bare|crown RAW.glb OUT.glb      (friend: build.py; crown, both headdresses: headdress.py; blank, the Stand-In, and bare, what is under the cloth of the one who is no friend: build_blank.py; 0 leaves a part out)
 import { NodeIO, Logger } from '@gltf-transform/core'; import { KHRONOS_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions'; import { quantize, reorder, compactPrimitive } from '@gltf-transform/functions'; import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 const TRIS = {                                                                    // how many triangles each part may keep
   player: { robe: 6600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 420, end0: 100, end1: 100, hands: 2300, shoeL: 300, shoeR: 300, face: 2300, eyes: 168, hat: 900, hat1: 900, hat2: 900, hat3: 850, straw: 1700, veil: 2300 },
   guest: { robe: 2900, under: 80, under2: 80, collar: 110, collar2: 120, sash: 200, hands: 760, shoeL: 130, shoeR: 130, head: 1500, bun: 90 },
   friend: { under: 160, under2: 160, sash: 1100, knot: 400, end0: 260, hands: 3600, shoeL: 260, shoeR: 260, mask: 3600, hood: 2600 },
   blank: { robe: 7100, face: 8200, under: 160, under2: 160, back: 800, teeth: 2800, gums: 800, hands: 3600 },
-  bare: { face: 5000, cloth: 2600, band: 1100 }
+  bare: { face: 5000, cloth: 2600, band: 1100 },
+  crown: { cap: 700, gold: 3000, silk: 900, plume: 720, wing: 420 }
 };
 const FAR = {                                                                     // the same points with fewer triangles, for more than 8 metres away; 0: left out there
   friend: { robe: 2200, under: 60, under2: 60, sash: 260, knot: 90, end0: 50, hands: 700, shoeL: 60, shoeR: 60, mask: 700, hood: 420 },
+  crown: { cap: 240, gold: 620, silk: 160, plume: 360, wing: 120 },
   blank: { robe: 2600, under: 60, under2: 60, face: 1300, back: 160, hands: 700, hair: 3600 }
 };
 const [,, who, from, to] = process.argv; await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready, MeshoptDecoder.ready]);

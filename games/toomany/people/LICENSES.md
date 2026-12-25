@@ -25,3 +25,5 @@ Heads (friend, stand_in): made from ICT-FaceKit, https://github.com/ICT-VGL/ICT-
     SOFTWARE.
 
 Bodies and hands: MakeHuman base mesh, targets and rig, CC0. Cloth scans: Poly Haven, CC0. The character on the lantern: Ma Shan Zheng, SIL Open Font License 1.1.
+
+Headdresses, the feather, the skin of the ghost and the sound of the catch: made for this game, by code, from nothing else.

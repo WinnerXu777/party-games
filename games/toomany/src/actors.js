@@ -30,6 +30,9 @@ const VERT = `
   #ifdef SWAY
   uniform vec3 uSway;
   #endif
+  #ifdef WAG
+  uniform vec3 uWag;
+  #endif
   void main(){
     #include <beginnormal_vertex>
     #include <morphnormal_vertex>
@@ -46,6 +49,9 @@ const VERT = `
   #endif
   #ifdef HANG
     { float k = color.g * color.g; transformed.z += k * (0.018 * uBlow.x + (0.003 + 0.009 * uBlow.x) * sin(uv.x * 9.0 + uBlow.y * 4.2)); transformed.x += k * (0.002 + 0.006 * uBlow.x) * sin(uv.y * 5.0 + uBlow.y * 3.1); }      // the lower end of the cloth swings; green of the corner: how freely it hangs
+  #endif
+  #ifdef WAG
+    transformed += uWag * color.g;                                                             // feathers and wings of a headdress follow the head late (people.js, wear); green of the corner: how far
   #endif
     vec4 w = modelMatrix * vec4(transformed, 1.0); vW = w.xyz; vN = mat3(modelMatrix) * objectNormal; vUv = uv;
   #ifdef AO_VERTEX
@@ -112,6 +118,9 @@ const FRAG = `
   #endif
     axes(g, vUv, T, B); vec2 s = (d.rg - 0.5) * uBump; n = normalize(g + T * s.x + B * s.y); vec3 soft = normalize(g + (T * s.x + B * s.y) * 0.45); rough = clamp(d.b * uRough, 0.12, 1.0);
   #endif
+  #ifdef PLUME
+    vec4 m = texture2D(tMap, vUv); alpha = clamp((m.a - 0.45) / max(fwidth(m.a), 0.0001) + 0.5, 0.0, 1.0); if (alpha < 0.02) discard; c = m.rgb * uColor;
+  #endif
   #ifdef MAPPED
     vec3 d = texture2D(tDetail, vUv).rgb; c = texture2D(tMap, vUv).rgb * uColor; axes(g, vUv, T, B); n = normalize(g + (T * (d.r - 0.5) + B * (d.g - 0.5)) * uBump);
   #endif
@@ -126,6 +135,11 @@ const FRAG = `
   #ifdef HAIR
     vec4 m = texture2D(tMap, vUv); float keep = m.a, px = fwidth(keep); alpha = clamp((keep - 0.38) / max(px, 0.0001) + 0.5, 0.0, 1.0); if (alpha < 0.02) discard; axes(g, vUv, T, B); T = B; c = uColor * (0.35 + 1.3 * m.r); 
     ao = vC.r * (0.45 + 0.55 * m.b); n = normalize(vN);
+  #endif
+  #ifdef GILT
+    vec3 f0 = c * 1.6; c *= 0.45;                                       // gold leaf: it gives back the flame in its own color
+  #else
+    const vec3 f0 = vec3(0.04);
   #endif
     float nv = clamp(dot(n, e), 0.03, 1.0), reach = 0.0;
   #ifdef ROOM
@@ -152,7 +166,7 @@ const FRAG = `
   #elif defined(HAIR)
       D += L * clamp(nl * 0.75 + 0.25, 0.0, 1.0) * sh * ao * 0.55; float jit = (m.g - 0.5) * 0.30; S += L * sh * ao * clamp(nl * 0.6 + 0.4, 0.0, 1.0) * (0.25 + 1.5 * m.r) * (hairShine(T, l, e, -0.09 + jit, 110.0) * vec3(0.060) + hairShine(T, l, e, 0.14 + jit, 20.0) * vec3(0.026, 0.017, 0.012)) * uSheen;
   #else
-      D += L * (clamp((nl + 0.08) / 1.08, 0.0, 1.0) * sh + thin * max(-gl, 0.0) * mix(0.4, 1.0, sh)) * mix(ao, 1.0, 0.65); float a1 = clamp(rough * rough + FLAME_A / dl, 0.05, 1.0); S += L * ggx(nh, a1) * (0.04 + 0.96 * pow(1.0 - lh, 5.0)) * up * sh * 0.25 / mix(nv, 1.0, 0.6) * 3.14159 * 0.8;
+      D += L * (clamp((nl + 0.08) / 1.08, 0.0, 1.0) * sh + thin * max(-gl, 0.0) * mix(0.4, 1.0, sh)) * mix(ao, 1.0, 0.65); float a1 = clamp(rough * rough + FLAME_A / dl, 0.05, 1.0); S += L * ggx(nh, a1) * (f0 + (1.0 - f0) * pow(1.0 - lh, 5.0)) * up * sh * 0.25 / mix(nv, 1.0, 0.6) * 3.14159 * 0.8;
       float sn = 1.0 - nh * nh; S += c * L * uSheen * pow(max(sn, 0.01), 1.6) * clamp((nl + 0.25) / 1.25, 0.0, 1.0) * mix(sh, 1.0, 0.1) / (4.0 * (nv + 0.30)) * ao;                       // loose fibres that catch the light at the edges
   #endif
     }
@@ -187,12 +201,12 @@ export class Shade {
   }
 }
 
-/* kind: words that switch parts of the shader on. CLOTH (DYED: in a player's color, HANG: over a face, SWAY: the skirt), FACE (MELT: two skins), MAPPED, HAIR; AO_VERTEX: how open a place is comes with its corner; CUT: a neck that ends */
+/* kind: words that switch parts of the shader on. CLOTH (DYED: in a player's color, HANG: over a face, SWAY: the skirt, GILT: gold), PLUME, FACE (MELT: two skins), MAPPED, HAIR; AO_VERTEX: how open a place is comes with its corner; WAG: it follows the head late; CUT: a neck that ends */
 function stuff(kind, o, shade) {
   const defines = {}; for (const k of kind.split(' ')) defines[k] = 1; const v = (x, d) => ({ value: x ?? d });
-  const m = new THREE.ShaderMaterial({ defines, vertexShader: VERT, fragmentShader: prelude() + FRAG, side: o.side ?? THREE.FrontSide, alphaToCoverage: !!defines.HAIR, 
+  const m = new THREE.ShaderMaterial({ defines, vertexShader: VERT, fragmentShader: prelude() + FRAG, side: o.side ?? THREE.FrontSide, alphaToCoverage: !!(defines.HAIR || defines.PLUME),
     uniforms: { ...LIGHT.uniforms, ...shade.u, uColor: { value: new THREE.Color(o.color || '#ffffff') }, uInner: { value: new THREE.Color(o.inner || o.color || '#ffffff') }, uTrim: { value: new THREE.Color(o.trim || o.color || '#ffffff') }, uRough: v(o.rough, 0.85), uSheen: v(o.sheen, 0.5), uThrough: v(o.through, 0), uShow: v(1), uCold: v(o.cold, 0), uBump: v(o.bump, 4.2), uPull: v(o.pull, 0), uSize: { value: new THREE.Vector2(...(o.size || [1, 1])) }, uTile: { value: new THREE.Vector4(...(o.tile || [4, 1, 0.4, 0])) },
-      uCut: o.cut || { value: new THREE.Vector2() }, uBlow: o.blow || { value: new THREE.Vector2() }, ...(o.sway ? { uSway: o.sway } : {}), tMap: v(o.map, white), tDetail: v(o.detail, blank), tWear: v(o.wear, blank), tWeave: v(o.weave, blank), tOpen: v(o.open, white), ...(defines.MELT ? { tMap2: v(o.map2, white), tDetail2: v(o.detail2, blank), tOpen2: v(o.open2, white), uMelt: { value: new THREE.Vector2() } } : {}) } });
+      uCut: o.cut || { value: new THREE.Vector2() }, uBlow: o.blow || { value: new THREE.Vector2() }, ...(o.sway ? { uSway: o.sway } : {}), ...(o.wag ? { uWag: o.wag } : {}), tMap: v(o.map, white), tDetail: v(o.detail, blank), tWear: v(o.wear, blank), tWeave: v(o.weave, blank), tOpen: v(o.open, white), ...(defines.MELT ? { tMap2: v(o.map2, white), tDetail2: v(o.detail2, blank), tOpen2: v(o.open2, white), uMelt: { value: new THREE.Vector2() } } : {}) } });
   m.userData.hole = defines.HAIR ? 'm.a' : null; m.userData.glows = true; return m;                                  // glows: the room makes no shadow of it by itself. The rough shapes below do that, for a fraction of the triangles
 }
 
@@ -215,7 +229,7 @@ const model = (name, join) => once(name + '.glb', async () => {
 
 /* ---------------------------------------------------------------- a body: bones, the shapes cloth takes in each pose, a rougher copy for far away, and its own shadow */
 const HOLE = 'uniform sampler2D tMap; varying vec2 vUv; void main(){ vec4 m = texture2D(tMap, vUv); if (KEEP < 0.4) discard; gl_FragColor = vec4(1.0); }', solid = { value: 0 }, _q = new THREE.Quaternion();
-const plain = (map, hole, sway) => { const m = new THREE.ShaderMaterial({ defines: sway ? { SWAY: 1 } : {}, vertexShader: VERT, uniforms: { uPull: solid, tMap: map, ...(sway ? { uSway: sway } : {}) }, fragmentShader: hole ? HOLE.replace('KEEP', hole) : 'void main(){ gl_FragColor = vec4(1.0); }', side: THREE.DoubleSide }); m.userData.glows = true; return m; };
+const plain = (map, hole, sway, wag) => { const m = new THREE.ShaderMaterial({ defines: { ...(sway ? { SWAY: 1 } : {}), ...(wag ? { WAG: 1, AO_VERTEX: 1 } : {}) }, vertexShader: VERT, uniforms: { uPull: solid, tMap: map, ...(sway ? { uSway: sway } : {}), ...(wag ? { uWag: wag } : {}) }, fragmentShader: hole ? HOLE.replace('KEEP', hole) : 'void main(){ gl_FragColor = vec4(1.0); }', side: THREE.DoubleSide }); m.userData.glows = true; return m; };
 class Body {
   constructor(m, dress) {                                                         // dress: name of a part -> its material
     const { info, parts } = m; this.m = m; this.bones = info.bones.map((n, i) => { const b = new THREE.Bone(); b.name = n; const p = info.parents[i]; b.position.copy(info.places[i]); if (p >= 0) b.position.sub(info.places[p]); return b; }); info.parents.forEach((p, i) => { if (p >= 0) this.bones[p].add(this.bones[i]); });
@@ -263,7 +277,7 @@ export async function friend() {
   const [m, T] = await Promise.all([model('friend', FRIEND), all({ rn: ['friend_robe_n'], rd: ['friend_robe_d'], weave: ['weave_linen', false, true], handC: ['hands_c', true], handN: ['hands_n'], lantern: ['lantern', false, true] })]);
   const shade = new Shade(), two = THREE.DoubleSide, cut = { value: new THREE.Vector2(0, 0) }, blow = { value: new THREE.Vector2(0, 0) }, sway = { value: new THREE.Vector3() }, dye = { value: new THREE.Color('#44100e') }, cloth = (color, tile, o = {}) => stuff(o.kind || 'CLOTH', { color, detail: calm, wear: clean, weave: T.weave, tile, side: two, rough: 0.85, sheen: 0.45, ...o }, shade), dyed = m => { for (const u of ['uColor', 'uInner', 'uTrim']) m.uniforms[u] = dye; return m; };
   const top = cut => ({ hood: cloth('#17161a', [5, 2.2, 0.9, 0], { kind: 'CLOTH AO_VERTEX CUT', inner: '#0a090b', cut }), mask: dyed(cloth('#44100e', [6, 1.4, 0.7, 0], { kind: 'CLOTH AO_VERTEX DYED HANG', rough: 0.92, sheen: 0.25, through: 0.10, blow })) });
-  const M = { robe: cloth('#17161a', [4.2, 2.4, 1.0, 0], { kind: 'CLOTH SWAY', sway, detail: T.rn, wear: T.rd, size: m.info.robe, inner: '#141317', trim: '#0c0b0e', sheen: 0.7, pull: 0.008 }), under: cloth('#a89d8c', [6, 1.2, 0.5, 0]), sash: dyed(cloth('#44100e', [7, 1.1, 0.6, 0], { kind: 'CLOTH AO_VERTEX DYED SWAY', sway, rough: 0.7, pull: 0.009 })), hands: stuff('FACE', { map: T.handC, detail: T.handN, rough: 0.52, bump: 3.2, color: '#d3bcae', pull: 0.008 }, shade), shoe: cloth('#0d0c0f', [9, 1, 0.3, 0]), ...top(cut) };
+  const M = { robe: cloth('#17161a', [4.2, 2.4, 1.0, 0], { kind: 'CLOTH SWAY', sway, detail: T.rn, wear: T.rd, size: m.info.robe, inner: '#141317', trim: '#0c0b0e', sheen: 0.7, pull: 0.008 }), under: cloth('#3b3733', [6, 1.2, 0.5, 0]), sash: dyed(cloth('#44100e', [7, 1.1, 0.6, 0], { kind: 'CLOTH AO_VERTEX DYED SWAY', sway, rough: 0.7, pull: 0.009 })), hands: stuff('FACE', { map: T.handC, detail: T.handN, rough: 0.52, bump: 3.2, color: '#d3bcae', pull: 0.008 }, shade), shoe: cloth('#0d0c0f', [9, 1, 0.3, 0]), ...top(cut) };
   const body = new Body(m, M); return { root: body.root, body, shade, M, info: m.info, shading, cut: cut.value, blow: blow.value, sway: sway.value, dye: dye.value, top, lantern: T.lantern };
 }
 
@@ -271,6 +285,18 @@ export async function friend() {
 export async function bare(A) {
   const [m, T] = await Promise.all([model('bare', {}), all({ c: ['bare_c', true], n: ['bare_n'], o: ['bare_o'] })]), { body, shade } = A, sk = new THREE.Skeleton(body.bones, m.info.inverse), shape = plain({ value: null }), face = stuff('FACE', { map: T.c, detail: T.n, open: T.o, rough: 1, cold: 0.66, color: '#d6cfc0' }, shade), own = Object.entries({ face, cloth: A.M.mask, band: A.M.mask }).map(([n, mat]) => body.add({ ...m.parts[n], sk }, mat)), dark = own.slice(0, 2).map((o, i) => { const t = body.add({ ...m.parts[['face', 'cloth'][i]], sk }, shape); t.layers.set(OWN); return t; }), keys = [0, ...m.info.keys], END = keys[keys.length - 1];
   return { END, go(s) {
-    const on = s > 0, a = own[1].morphTargetInfluences, i = Math.max(0, keys.findIndex(k => k >= s) - 1), f = clamp((s - keys[i]) / (keys[i + 1] - keys[i])); for (const o of [...own, ...dark]) o.visible = on; body.near.mask.visible = body.dark.mask.visible = !on;
+    const on = s > 0, a = own[1].morphTargetInfluences, i = Math.max(0, keys.findIndex(k => k >= s) - 1), f = clamp((s - keys[i]) / (keys[i + 1] - keys[i]), 0, 1); for (const o of [...own, ...dark]) o.visible = on; body.near.mask.visible = body.dark.mask.visible = !on;
     a.fill(0); if (i) a[i - 1] = 1 - f; if (i < a.length) a[i] = f; dark[1].morphTargetInfluences = a; own[1].visible = dark[1].visible = on && s < END; } };
+}
+
+/* What a friend can wear on the hood, so that colour is not the only thing that tells people apart: 'feathers', a general's helmet with two pheasant feathers, or 'wings', a scholar's hat. A: a friend. Everything hangs on the head, and nothing of it has the player's color; on(true) puts it on.
+   tip: where the feathers end, or the middle between the wings, seen from the head */
+export const CROWNS = { feathers: { tip: [0, 0.62, 0.66], quick: 6.6, drag: 0.15, far: 0.24 }, wings: { tip: [0, 0.16, 0.05], quick: 17, drag: 0.10, far: 0.05 } };
+export async function crown(A, kind) {
+  const [m, T] = await Promise.all([model('crown_' + kind, {}), all({ weave: ['weave_silk', false, true], ...(kind === 'feathers' ? { plume: ['feather', true] } : {}) })]), { body, shade } = A, two = THREE.DoubleSide, wag = { value: new THREE.Vector3() }, sk = new THREE.Skeleton(body.bones, m.info.inverse), root = new THREE.Group();
+  const cloth = (kind, color, o) => stuff(kind + ' AO_VERTEX WAG', { color, detail: calm, wear: clean, weave: T.weave, tile: [9, 0.8, 0.3, 0], rough: 0.62, sheen: 0.5, side: two, wag, ...o }, shade);
+  const M = { cap: cloth('CLOTH', '#1b181c'), wing: cloth('CLOTH', '#1f1a18', { through: 0.35 }), gold: cloth('CLOTH GILT', '#8a5f26', { tile: [3, 0.35, 0.2, 0], rough: 0.42, sheen: 0 }), silk: cloth('CLOTH', '#2c1d20', { rough: 0.8 }), plume: cloth('PLUME', '#c9bda6', { map: T.plume, sheen: 0.3, through: 0.3 }) }, shape = plain({ value: null }, null, null, wag), near = {}, far = {};
+  for (const n in M) if (m.parts[n]) { near[n] = body.add({ ...m.parts[n], sk }, M[n], root); if (m.parts[n + '_far']) far[n] = body.add({ ...m.parts[n + '_far'], sk }, M[n], root); const t = body.add({ ...(m.parts[n + '_far'] || m.parts[n]), sk }, shape, root); t.layers.set(OWN); t.layers.enable(ROOM); }
+  body.root.add(root); root.visible = false;
+  return { kind, m, M, wag: wag.value, root, ...CROWNS[kind], on(yes) { root.visible = yes; for (const n in near) { if (yes) { body.near['crown_' + n] = near[n]; if (far[n]) body.far['crown_' + n] = far[n]; } else { delete body.near['crown_' + n]; delete body.far['crown_' + n]; } } const d = body.away ? 99 : 0; body.away = null; body.apart(d); } };
 }

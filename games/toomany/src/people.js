@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LIGHT, clamp, lerp, wrap } from './house.js';
 import { halo, label, cloth } from './cast.js';
-import { bare, friend, standIn } from './actors.js';
+import { bare, crown, friend, standIn } from './actors.js';
 import { Gait, LONG, ROBE, rigOf } from './gait.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -45,7 +45,9 @@ function sever(A, g) {
   const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; const { info, body } = A, D = new THREE.Matrix4().makeTranslation(info.places[0]).multiply(info.inverse[0]), high = (NECK - D.elements[13]) / D.elements[5], flesh = cloth('#ffffff', { map }), end = new THREE.CircleGeometry(0.056, 28).rotateX(-Math.PI / 2).scale(1, 1, 1.12);      // D: from the packed numbers of the file to metres
   const head = new THREE.Group(), M = A.top({ value: new THREE.Vector2(high, -1) }), stump = mesh(end, flesh, 0, g); stump.position.set(0, NECK, BACK); D.premultiply(new THREE.Matrix4().makeTranslation(0, -NECK, -BACK)); head.position.z = BACK;
   for (const n of TOP) { const m = mesh(body.m.parts[n].g, M[n], 0, head); m.matrixAutoUpdate = false; m.matrix.copy(D); m.layers.enable(1); } mesh(end, flesh, 0.001, head).rotation.x = Math.PI; g.add(head);
-  return { head, stump, cut(on) { A.cut.set(high, on ? 1 : 0); } };
+  let hat = null; return { head, stump, cut(on) { A.cut.set(high, on ? 1 : 0); }, wear(c) {      // the headdress falls with the head
+    if ((hat && hat.kind) === (c && c.kind)) return; if (hat) head.remove(hat.g); hat = null; if (!c) return; hat = { kind: c.kind, g: new THREE.Group() }; const E = new THREE.Matrix4().makeTranslation(0, -NECK, -BACK).multiply(new THREE.Matrix4().makeTranslation(info.places[0])).multiply(c.m.info.inverse[0]);
+    for (const n in c.M) if (c.m.parts[n]) { const m = mesh(c.m.parts[n].g, c.M[n], 0, hat.g); m.matrixAutoUpdate = false; m.matrix.copy(E); m.layers.enable(1); } head.add(hat.g); } };
 }
 export function figure(slot) {
   const sc = new THREE.Scene(), g = new THREE.Group(), at = V(); sc.userData.casts = true; sc.add(g); let A = null, L = null, dyed = null, loose = null;
@@ -54,8 +56,8 @@ export function figure(slot) {
   const gait = new Gait(0), fly = { at: null, v: V(), a: V(), x: 0, z: 0, vx: 0, vz: 0 }, tip = V(), now = V(); let anew = true, mine = [NaN, NaN];
   const f = { sc, g, on: false, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, z: 0, up: 0, tup: 0, lit: true, walk: 0, stride: 0, name: '', color: '', slot, bow: 0, fresh: true, flicker: true, tag, blow: 0, breath: 0.25,
     /* for its shadow (actors.js) */ body: null, shade: null, stale: false, dist: 5, middle: V(), reach: 1.0,
-    /* color: the color of the cloth itself. Without a name nothing is written over the head */
-    dress(name, color) { if (name === f.name && color === f.color) return; f.name = name; f.color = dyed = color; paint(); if (!(tag.visible = !!name)) return;
+    /* color: the color of the cloth itself. Without a name nothing is written over the head. hat: 'feathers', 'wings' (CROWNS in actors.js) or nothing */
+    dress(name, color, hat) { f.wear(hat); if (name === f.name && color === f.color) return; f.name = name; f.color = dyed = color; paint(); if (!(tag.visible = !!name)) return;
       if (tag.material.map) tag.material.map.dispose(); tag.material.map = label([{ t: name, size: 74, color }], { w: 512, h: 160, y: 22 }); tag.material.needsUpdate = true; },
     move(x, y, a) { f.tx = x; f.ty = y; f.ta = a; if (f.fresh || Math.hypot(x - f.x, y - f.y) > 6) { f.x = x; f.y = y; f.a = a; f.fresh = false; anew = true; } },
     /* follow the last place we heard of, about a fifth of a second behind, without a jerk; returns true when a foot comes down. free(x, y): where somebody can stand. Given, nobody cuts a corner through a table */
@@ -70,7 +72,7 @@ export function figure(slot) {
         const B = A.body, b = B.at, br = Math.sin(t * 1.45 + slot * 1.7), s = Math.sin(t * 0.53 + slot * 2.3), sh = Math.sin(gait.h), ch = Math.cos(gait.h); B.apart(e); B.pose({ walk: gait.amp * LONG / ROBE, stride: gait.phase, raise: f.up, breath: f.breath * (0.5 + 0.5 * br) }); gait.put(b, f.rig, gait.base); A.sway.set(gait.sx * ch - gait.sy * sh, -(gait.sx * sh + gait.sy * ch), -gait.st);
         add(b.spine, -0.36 * f.bow + 0.004 * s, 0.006 * s); add(b.chest, -0.22 * f.bow + 0.013 * br, 0.004 * s); add(b.head, 0.004 * br - 0.02, 0.010 * s); A.blow.set(f.blow, t + slot * 3);
         L.hold(0.42 + 0.10 * f.up, fly.x + 0.012 * Math.sin(t * 1.9 + slot), fly.z + 0.020 * Math.sin(t * 1.7 + slot * 2)); L.lamp.uniforms.glow.value = f.lit ? 1.05 * gut : 0; L.air.visible = f.lit; B.root.visible = e > 0.85;      // nobody wants to look out through a friend's hood
-        g.updateMatrixWorld(true); swing(dt, sh, ch);
+        g.updateMatrixWorld(true); swing(dt, sh, ch); if (hat && hat !== 'coming') trail(dt, t, sh, ch);
         L.flame.getWorldPosition(at); L.rod.visible = !eye || Math.hypot(at.x - eye.x, at.z + eye.y) > 0.5; f.middle.set(f.x, f.z + 0.95, -f.y); f.stale = true;
       } else { const s1 = Math.sin(f.a), c1 = Math.cos(f.a); at.set(f.x + 0.26 * c1 + 0.8 * s1, f.z + lerp(1.0, 1.47, f.up), -(f.y - 0.26 * s1 + 0.8 * c1)); }
       const l = LIGHT.lamp.value[slot]; if (f.on && f.lit) l.set(at.x, at.y, at.z, 4.6 * gut * (1 + 0.5 * f.up)); else l.w = 0;
@@ -82,7 +84,7 @@ export function figure(slot) {
     unmask(k, bare) {
       f.tagged = bare ? false : undefined; if (!A || !k && !loose) return; if (!loose) loose = sever(A, g); const { near } = A.body; loose.cut(k > 0); loose.stump.visible = k > 0;
       near.mask.material.visible = !k; for (const s of [...A.body.cast.top, A.body.dark.mask]) s.visible = !k; if (bare) A.dye.copy(near.robe.material.uniforms.uTrim.value); else paint();      // without a head nobody can tell whose body it was
-      loose.head.visible = k > 0 && !bare; loose.head.position.set(0.10 * k, lerp(NECK, 0.15, k), BACK - 0.44 * k); loose.head.rotation.set(-0.9 * k, 0.3 * k, 1.35 * k);
+      if (hat && hat !== 'coming') { hat.root.visible = !k; if (k) hat.wag.set(0, 0, 0); loose.wear(hat); } else loose.wear(null); loose.head.visible = k > 0 && !bare; loose.head.position.set(0.10 * k, lerp(NECK, 0.15, k), BACK - 0.44 * k); loose.head.rotation.set(-0.9 * k, 0.3 * k, 1.35 * k);
     } };
   /* The lantern hangs from the end of its rod: it stays behind when the rod moves off, and swings on when the rod stops */
   const swing = (dt, sh, ch) => {
@@ -90,9 +92,18 @@ export function figure(slot) {
     const v = now.clone().sub(tip).divideScalar(dt); tip.copy(now); fly.a.lerp(v.clone().sub(fly.v).divideScalar(dt).clampLength(0, 14), 1 - Math.exp(-dt / 0.05)); fly.v.copy(v); const ahead = fly.a.x * sh - fly.a.z * ch, right = fly.a.x * ch + fly.a.z * sh, W = 5.6, n = Math.ceil(dt / 0.02), q = dt / n;
     for (let i = 0; i < n; i++) { fly.vx += (-W * W * fly.x - 1.9 * fly.vx - ahead / 0.34) * q; fly.vz += (-W * W * fly.z - 1.9 * fly.vz - right / 0.34) * q; fly.x = clamp(fly.x + fly.vx * q, -0.5, 0.5); fly.z = clamp(fly.z + fly.vz * q, -0.4, 0.4); }
   };
+  /* What it wears on the hood is there as soon as it has arrived */
+  let hat = null, wants = null, hats = {}, still = true; const goal = V(), end = V(), pace = V();
+  f.wear = async kind => { wants = kind || null; if (!A) return; if (hat && hat.kind !== wants) { hat.on(false); hat = null; } if (!wants || hat) return; const c = await (hats[kind] = hats[kind] || crown(A, kind)); if (wants !== kind || hat) return; hat = c; still = true; c.on(true); f.stale = true; };
+  /* Its ends hang from the head like the tip of a rod: they stay behind when it turns or walks off, and swing on when it stops */
+  const trail = (dt, t, sh, ch) => {
+    const c = hat; goal.set(...c.tip); A.body.at.head.localToWorld(goal); if (still || !(dt > 0) || goal.distanceTo(end) > 1.5) { end.copy(goal); pace.set(0, 0, 0); c.wag.set(0, 0, 0); if (dt > 0) still = false; return; }
+    const n = Math.ceil(dt / 0.01), q = dt / n, W = c.quick; for (let i = 0; i < n; i++) { pace.addScaledVector(goal.clone().sub(end), W * W * q).multiplyScalar(Math.exp(-2 * c.drag * W * q)); end.addScaledVector(pace, q); }
+    const o = end.clone().sub(goal), l = o.length(); if (l > c.far) { o.multiplyScalar(c.far / l); end.copy(goal).add(o); } o.y += 0.010 * Math.sin(t * 2.3 + slot) * c.far * 4; c.wag.set(o.x * ch + o.z * sh, o.y, -o.x * sh + o.z * ch);
+  };
   /* what only looks like a friend: s seconds after the cloth over its face has come loose. Nobody is under it. The first call fetches what it takes; returns how long the cloth falls */
   let under = null; f.slip = async s => { if (!A) return 0; under = under || bare(A).then(u => (under.done = u)); const u = under.done || await under; u.go(s); f.stale = true; return u.END; };
-  friend().then(a => { A = a; f.rig = rigOf(a.info.bones, a.info.places); f.body = a.body; f.shade = a.shade; L = lantern(a.body, a.info, a.lantern, dyed || '#44100e'); f.L = L; g.add(a.root); a.shading(sc, f); paint(); }).catch(e => console.warn('no friend:', e.message));
+  friend().then(a => { A = a; f.rig = rigOf(a.info.bones, a.info.places); f.body = a.body; f.shade = a.shade; L = lantern(a.body, a.info, a.lantern, dyed || '#44100e'); f.L = L; g.add(a.root); a.shading(sc, f); paint(); if (wants) f.wear(wants); }).catch(e => console.warn('no friend:', e.message));
   return f;
 }
 

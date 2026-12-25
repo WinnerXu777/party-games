@@ -13,14 +13,12 @@ from build_player import NAMES, PARENT, POSES, SIZE, Rig, fingers, game, limb, s
 from paint_parts import hand_uv
 from dress import bake, frame, lighter, openness, tangent, _which
 from fast import Place, _fbm
-from flesh import Skin, eye, lashes
 from glb import Glb
-from hair import bands, drawing, fall, scalp_points
 from human import Human
 from paint import bleed, hexc, over, save, step
 from scan import EAST, EYES, Scan, triangles
 from tailor import Cloth, normals, piece
-from who import PLAYER, STAND_IN
+from who import PLAYER
 from scipy.spatial import cKDTree
 
 HERE = os.environ.get("WORK", os.path.dirname(os.path.abspath(__file__))); one = lambda n, b: np.eye(len(NAMES), dtype=np.float32)[[NAMES.index(b)]].repeat(n, 0)
@@ -113,6 +111,12 @@ def knot(at, size=(.030, .017, .027), seed=5):                                  
     m, n = 40, 28; a, b = np.meshgrid(np.linspace(0, 2 * np.pi, m, endpoint=False), np.linspace(.02, np.pi - .02, n)); d = np.stack([np.sin(b) * np.sin(a), -np.sin(b) * np.cos(a), np.cos(b)], -1); G = np.stack([d[..., 0] * .02 + d[..., 2] * .06, d[..., 2] * .008 - d[..., 0] * .02, d[..., 1] * .02], -1).astype(np.float32); f = _fbm(G.reshape(-1, 3), np.ones(m * n, bool), .012, .010, .02, seed, 3).reshape(n, m); r = .80 + .55 * np.abs(f - .5) * 2 + .22 * np.abs(d[..., 0]) + .12 * np.sin(d[..., 2] * 5 + d[..., 0] * 7); x = (at + d * r[..., None] * size).reshape(-1, 3); tr = np.array([q for j in range(n - 1) for i in range(m) for q in ((j * m + i, (j + 1) * m + i, (j + 1) * m + (i + 1) % m), (j * m + i, (j + 1) * m + (i + 1) % m, j * m + (i + 1) % m))]); nn = normals(x, tr); s = np.sign((nn * (x - at)).sum()); return x, nn * s, tr if s > 0 else tr[:, ::-1], np.stack([a.ravel() * .02, b.ravel() * .02], 1)
 
 
+def nobody_head(head, robe):                                                       # the front of a head without eyes, nose or mouth: what is under the cloth when it blows aside, and it leaves room for bare() of build_blank.py
+    from build_blank import Seat
+    from skull import pulled
+    _, M_, d = pulled("player"); P = M_.P / 1000; seat = Seat(head, robe); x = seat(d["calm"] / 1000, P); return x, normals(x, M_.t), M_.t[(P[M_.t, 2] > -.17).all(1)], seat.weights(P), P
+
+
 def covered(g, H, rig, head, robe, tris):
     """What everybody wears over the head: "hood" is dark (and holds a dark head without a face), "mask" is all that has the player's colour: the cloth over the face, the band, its knot and its two tails"""
     x, N = robe; P = head.scan.P; hu = np.unique(head.tris); hu = hu[P[hu, 2] > -.17]; bv = H.skin(rig.base); f = np.array([(q[0], q[a], q[a + 1]) for q in (H.f[i] for i in H.faces("body")) for a in range(1, len(q) - 1)]); bn = normals(bv, f); at = head.at; low = (bv[:, 2] < at[2] - .12) & (bv[:, 2] > at[2] - .55) & (np.abs(bv[:, 0]) < .30) & np.isin(np.arange(len(bv)), H.verts("body"))
@@ -125,7 +129,7 @@ def covered(g, H, rig, head, robe, tris):
     for i, (px, pn, pu, pt) in enumerate(parts):
         lt = lighter(px, pn, pt, keep[i], weight=.6, extra=[c["breath"]] if i == 0 else None) if keep[i] < len(pt) else pt; us = np.unique(lt); ao = openness(px[us], pn[us], soup, 120, 700, .003); z = np.clip((at[2] + (C.BROW if i == 0 else -.01) - px[us, 2]) / (.26 if i == 0 else .22), 0, 1); hang = z if i in (0, 3, 4) else 0 * z; X.append(px[us]); Nn.append(pn[us]); U.append(pu[us]); Tt.append(np.searchsorted(us, lt) + n0); n0 += len(us); W.append(one(len(us), "head") * (1 - hang)[:, None] + one(len(us), "drape") * hang[:, None]); O.append(np.stack([ao, hang if i == 0 else 0 * hang, np.clip(c["hem"][us] / .03, 0, 1) if i == 0 else 0 * z + 1], 1)); S.append((c["breath"] - c["x"])[us] if i == 0 else np.zeros((len(us), 3))); S[-1] = (S[-1], (bn_ - cn)[us] if i == 0 else np.zeros((len(us), 3)))
     g.mesh("mask", game(np.concatenate(X)) * SIZE, game(np.concatenate(Nn)), np.concatenate(Tt), np.concatenate(W), np.concatenate(U), np.concatenate(O), {"breath": (game(np.concatenate([q[0] for q in S])) * SIZE, game(np.concatenate([q[1] for q in S])))}); print("mask", sum(map(len, Tt)), "a breath moves it (mm):", 1000 * np.linalg.norm(c["breath"] - c["x"], axis=1).max(), flush=True)
-    lt = lighter(hx, hn, ht, 2600, weight=.6); us = np.unique(lt); ao = openness(hx[us], hn[us], soup, 120, 700, .003); inner = lighter(head.x, head.n, head.tris[(P[head.tris, 2] > -.17).all(1)], 900); iu = np.unique(inner); z = hx[us, 2] - at[2]; a_, b_ = step(-.075, -.135, z)[:, None], step(-.13, -.18, z)[:, None]; w = one(len(us), "head") * (1 - a_) + (one(len(us), "neck") * (1 - b_) + one(len(us), "chest") * b_) * a_; ao = np.concatenate([ao, np.full(len(iu), .12)]); g.mesh("hood", game(np.concatenate([hx[us], head.x[iu] - head.n[iu] * .0015])) * SIZE, game(np.concatenate([hn[us], head.n[iu]])), np.concatenate([np.searchsorted(us, lt), np.searchsorted(iu, inner) + len(us)]), np.concatenate([w, head.w(iu)]), np.concatenate([h["uv"][us], P[iu][:, [0, 2]]]), np.stack([ao, 0 * ao, 0 * ao], 1)); print("hood", len(lt), flush=True); import pickle
+    lt = lighter(hx, hn, ht, 2600, weight=.6); us = np.unique(lt); ao = openness(hx[us], hn[us], soup, 120, 700, .003); ix, iN, it, iw, iq = nobody_head(head, robe); inner = lighter(ix, iN, it, 900); iu = np.unique(inner); z = hx[us, 2] - at[2]; a_, b_ = step(-.075, -.135, z)[:, None], step(-.13, -.18, z)[:, None]; w = one(len(us), "head") * (1 - a_) + (one(len(us), "neck") * (1 - b_) + one(len(us), "chest") * b_) * a_; ao = np.concatenate([ao, np.full(len(iu), .12)]); g.mesh("hood", game(np.concatenate([hx[us], ix[iu] - iN[iu] * .003])) * SIZE, game(np.concatenate([hn[us], iN[iu]])), np.concatenate([np.searchsorted(us, lt), np.searchsorted(iu, inner) + len(us)]), np.concatenate([w, iw[iu]]), np.concatenate([h["uv"][us], iq[iu][:, [0, 2]]]), np.stack([ao, 0 * ao, 0 * ao], 1)); print("hood", len(lt), flush=True); import pickle
     return pickle.dumps(dict(cloth=c, hood=(hx, hn, ht), rest=[tuple(np.concatenate(q[1:]) for q in (X, Nn)), np.concatenate(Tt[1:]) - len(X[0]), *(np.concatenate(q[1:]) for q in (W, U, O))]))      # for the moment the cloth comes off (build_blank.py)
 
 

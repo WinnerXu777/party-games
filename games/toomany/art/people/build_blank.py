@@ -12,7 +12,7 @@ import moves as M
 from build import HERE, Head, collars, hairline, one, robe_weights, scalp
 from build_player import NAMES, PARENT, SIZE, Rig, fingers, game, limb
 from dress import _which, frame, lighter, openness, tangent
-from fast import Place, _cells, _fbm
+from fast import Place, _cells
 from flesh import Skin
 from glb import Glb
 from hair import bands, fall, scalp_points
