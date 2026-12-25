@@ -76,6 +76,7 @@ export function figure(slot) {
       const gut = f.flicker ? 0.93 + 0.05 * Math.sin(t * 9.1 + slot * 4) + 0.04 * Math.sin(t * 15.7 + slot) : 1; M.lamp.uniforms.glow.value = f.lit ? 1.15 * gut : 0; air.visible = f.lit;
       g.updateMatrixWorld(true); const L = LIGHT.lamp.value[slot]; if (f.on && f.lit) { const p = V(0, 0, 0).applyMatrix4(flame.matrixWorld); L.set(p.x, p.y, p.z, 4.6 * gut * (1 + 0.5 * f.up)); } else L.w = 0;
       const e = eye ? Math.hypot(f.x - eye.x, f.y - eye.y) : 5, s2 = clamp(e / 4.5, 0.55, 1.9); tag.scale.set(0.86 * s2, 0.27 * s2, 1); tag.position.y = 2.02 + 0.13 * s2; tag.material.opacity = f.tagged === false ? 0 : clamp((13 - e) / 4, 0, 1) * (f.lit ? 0.95 : 0.35);
+      body.visible = disc.visible = e > 0.85; if (eye && f.on) { const p = flame.matrixWorld.elements; hang.visible = Math.hypot(p[12] - eye.x, p[14] + eye.y) > 0.5; }     // nobody wants to look out through a friend's hat
       return Math.floor(f.stride / 0.78) !== was;
     },
     hide() { f.on = false; f.fresh = true; LIGHT.lamp.value[slot].w = 0; } };
