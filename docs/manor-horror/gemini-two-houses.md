@@ -626,3 +626,50 @@ Every puzzle below is tested against all six checks from the brief. Where an ear
 | `sec_title` | 子夜散场 | Midnight Ends |
 | `sec_merge` | 满堂金灯齐灭。黑暗里，朋友的灯笼出现在身旁。 | Every golden lamp goes out at once. In the dark, your friends' lanterns appear beside you. |
 | `sec_both` | 你们第一次并肩走出侧门。巷墙外天色微白。 | For the first time, you walk out the side door side by side. Pale dawn breaks. |
+
+---
+
+## 8. Endings
+
+### 1. Normal Win — *Out of the Manor (走出深宅)*
+
+- **How you reach it:** Solve Puzzle 6 (putting Old Master Shen's seal back onto his true tablet and clearing the Lit Side's names), then both sides walk out through the open `side_door` into the walled lane without touching the passage lamp.
+- **What Dark reads on their phone:**
+  > *"You step into the cold dark lane together. The side door shuts behind you."* (`你们一起踏进了冰冷的暗巷。身后大门合上。`)
+  > Lists every friend's name as **Returned (已归)**. The night looks over and safe.
+- **What Lit reads on their phone:**
+  > *"As the door shuts, through the crack, one lamp still burns behind the shrine."* (`门合上那刻，门缝里屏后那盏灯，竟然还亮着。`)
+  > Their warm golden lamps finally flicker out as they cross the sill—they made it out, **but** their screen closes on the narrow view of that single shelf lamp still glowing behind the shrine.
+- **What they find when they compare phones:** Dark thinks they beat the manor completely. Lit flips their phone around and says *"Wait—why did you not see the lamp still burning behind the shrine?"* That single mismatch makes players immediately realize there was something deeper inside the passage—sending them back for a second run to find the Secret Ending.
+
+---
+
+### 2. Loss — *Kept Inside (留客)*
+
+- **How you reach it:** Make a 3rd mistake on Puzzle 6 (the red ink dries permanently onto the Lit Side's tablets while the Debt-Bearer reaches the shrine), **OR** pull the Stuck-for-Good emergency latch `"Open Side Door Now"` on Dark without clearing the Lit Side's names.
+- **What Dark reads on their phone:**
+  > *"The side door opens. You run into the cold lane. Behind you, the hall glows warm."* (`侧门开了。你跑进冷巷，回头见祠堂灯火通明。`)
+  > Dark's screen shows the cold stone lane and the closed side door with warm golden light leaking under the threshold. On the Guest Book summary, **only the Dark players** are marked **Left (已离开)**.
+- **What Lit reads on their phone:**
+  > *"The door locks shut. The lamps are warm. Fresh tea pours. Your name stays carved."* (`侧门锁死了。灯很暖，院里新茶正热，牌位刻着你。`)
+  > Lit's phone never leaves the Ancestral Hall. The room is peaceful, golden, and bright; their own names sit permanently in red ink on the third step of tablets; distant opera strings begin tuning up again out in the courtyard.
+- **What they find when they compare phones:** Dark initially thinks *"Wait, we got out—did we win?"*—until they lean over to their friends on the sofa and see the warm, brightly lit shrine still glowing on the Lit phones with their friends' names carved into the wood. Half the room escaped; the other half stayed inside the Yin House to pay Old Master Shen's debt.
+
+---
+
+### 3. Hard-to-Find Secret Ending — *Midnight Ends (子夜散场)*
+
+- **Why it is fair—and why it is not printed as an instruction:**
+  1. In `shrine_drawer` (after Puzzle 4), Old Master Shen's note leaves one quiet line: *"While one lamp burns behind the screen, midnight stays."* (`屏后一灯不灭，子夜不散。`)
+  2. In Puzzle 6, Dark walks into the pitch-black passage and sees **one single burning oil lamp (`passage_lamp`)** on the wall shelf. If Lit also steps behind the left silk curtain to inspect the passage, Lit sees **every lamp in the manor burning—EXCEPT that exact shelf lamp, which is stone cold**.
+  3. Neither phone ever tells them to blow it out or touch it. Only a group that connects the note + the visual contradiction across the two nights discovers it.
+- **How to trigger it (impossible by accident):**
+  - *After* solving Puzzle 6 (so the Lit Side's names are cleared from the tablets and `passage_door` + `side_door` are open), **Lit** stands beside the cold `passage_lamp` and holds **"Hold the cold passage lamp (`按住冷灯`)"** while **Dark** looks at the burning `passage_lamp` on the exact same shelf and taps **"Blow out the passage lamp (`吹灭长明灯`)"**.
+- **What happens on BOTH phones:**
+  - Every golden lamp in the Lit House extinguishes at once with a soft rush of wind.
+  - Through the open passage, the bamboo-hatted Debt-Bearer stops dead in the center aisle, bows its head slightly, and dissolves like lantern smoke.
+  - **For the first time in the entire game, the two nights merge into one:** Lit's screen shifts to the cold, moonlit Ancestral Hall—and **every friend's lantern-bearing figure suddenly appears standing right beside them in the same room!**
+- **What both sides read on their phones:**
+  > *"Every golden lamp goes out at once. In the dark, your friends' lanterns appear beside you."* (`满堂金灯齐灭。黑暗里，朋友的灯笼出现在身旁。`)
+  > *"For the first time, you walk out the side door side by side. Pale dawn breaks."* (`你们第一次并肩走出侧门。巷墙外天色微白。`)
+- **What they find when they compare phones:** For the first time all night, **every phone shows the exact same picture**—the whole group standing together in the grey morning lane outside the walled Ancestral Hall, with the manor completely dark behind them.
