@@ -14,7 +14,8 @@ import { crew as puppets, leather } from './acts.js';
 import { createEnding } from './endings.js';
 import { createMinimap } from './minimap.js';
 import { createApproach } from './approach.js';
-import { signs, finds, burner, decor, closet, severed, signPicture } from './props.js';
+import { signs, finds, thing, burner, decor, closet, severed, signPicture } from './props.js';
+import { createBar, places, meant } from './bar.js';
 
 const E = window.GameEngine, P = E.PLACE, K = window.TooManyTasks, S = window.TooManyScares, W = window.TooManyWords, L = window.PGLang, $ = id => document.getElementById(id), body = document.body;
 const under = (big, k) => (T(k) === big ? '' : T(k));     // in Chinese the small word under a big character would only repeat it
@@ -32,19 +33,24 @@ const zh = () => !!L && L.get() === 'zh'; let skew = 0; const serverNow = () => 
 /* ---------------------------------------------------------------- the picture of the house */
 try { house = createHouse({ canvas: $('c'), scene: operaStage }); } catch (e) { $('fsay').textContent = T('noGl'); $('meter').hidden = true; throw e; }
 const H = house, cam = H.view, my = H.me;
-const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; const east = { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }; let loaded = false, eastTold = false;      // the way over the bridge to the Ancestral Hall: loaded, once this phone has the rooms there
-H.gates.push(door, east, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
-const lampAt = new THREE.Vector3(), green = {}, greenOf = i => i !== null && green[i] > now(), choked = i => !!v && i !== null && !!v.ash && v.ash[i] > serverNow(), bloody = i => !!v && i !== null && !!v.cut && v.cut[i] > serverNow(), paperOf = i => (greenOf(i) ? '#3dff6a' : bloody(i) ? '#c01208' : choked(i) ? '#7a5a44' : '#ff8a35');      // a call burns green, blood sticks to whoever broke something, and the ash of the burner clings to whoever fanned it: all three can be seen by anybody who looks
+let wept = 0; const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; const east = { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }; const back = { shut: true, x0: -3.6, y0: 10.35, x1: 3.6, y1: 10.9 }; let loaded = false, eastTold = false, backTold = false;      // the way over the bridge to the Ancestral Hall: loaded, once this phone has the rooms there
+H.gates.push(door, east, back, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
+const lampAt = new THREE.Vector3(), green = {}, greenOf = i => i !== null && green[i] > now(), paperOf = i => (greenOf(i) ? '#3dff6a' : '#ff8a35');
+const shiver = {}, tremor = i => (shiver[i] > now() ? clamp(0.62 + 0.30 * Math.sin(now() / 31 + i * 2) + 0.24 * Math.sin(now() / 19 + i) + 0.16 * Math.sin(now() / 11), 0.18, 1.1) : 1);      // near the ghost a living flame trembles. One that burns on without a movement belongs to somebody who is no longer alive
 function handLantern() {                                                          // the lantern you carry yourself, at the lower right of the picture, above the button that raises it
   const sc = new THREE.Scene(), g = new THREE.Group(), glow = paper(), dark = cloth('#1c120c'); sc.add(g);
   const add = (geo, m, x, y, z) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.frustumCulled = false; g.add(k); return k; };
   add(new THREE.SphereGeometry(0.085, 22, 16), glow, 0, -0.17, 0).scale.set(1, 1.15, 1); const air = halo(0.95); air.position.y = -0.17; g.add(air); add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 14), dark, 0, -0.065, 0); add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 14), dark, 0, -0.275, 0); add(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 5), dark, 0, -0.03, 0); const pole = add(new THREE.CylinderGeometry(0.006, 0.006, 0.7, 6), dark, 0.06, 0, 0.33); pole.rotation.x = Math.PI / 2; pole.rotation.z = -0.18;
+  /* the second part of a task: the thing is in both hands, and the lantern hangs low */
+  const load = new THREE.Group(); sc.add(load); let held = '', low = 0; const carry = kind => { if (kind === held) return; held = kind; while (load.children.length) load.remove(load.children[0]); if (kind) { thing(kind, load, faces); load.traverse(o => { o.frustumCulled = false; }); } }, L = new THREE.Vector3();
   let up = 0, sway = 0; const f = new THREE.Vector3(), at = new THREE.Vector3();
   return { sc, step(dt, t) {
+    const t0 = v && v.task && v.task.carries && phase === 'search' && !scene ? v.task.story : ''; if (t0 && !v.haunted || t0) carry(t0); else if (low < 0.03) carry(''); low += ((t0 ? 1 : 0) - low) * Math.min(1, dt * 3); load.visible = low > 0.03;
+    if (load.visible) { L.set(-0.13, -0.40 + 0.16 * low + 0.010 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.62).applyMatrix4(H.camera.matrixWorld); load.position.copy(L); load.rotation.set(-0.35, -cam.yaw + 0.25, 0.03 * Math.sin(t * 1.3), 'YXZ'); load.scale.setScalar(0.62); load.updateMatrixWorld(true); }
     up += ((raised ? 1 : 0) - up) * (1 - Math.exp(-dt / 0.13)); sway += (H.input.x * 0.12 - sway) * Math.min(1, dt * 4); const tall = clamp(1.25 - H.camera.aspect, 0, 0.7);
-    f.set(0.33 - 0.16 * tall, lerp(-0.30, 0.10, up) + 0.012 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.78); at.copy(f).applyMatrix4(H.camera.matrixWorld); g.position.copy(at); g.rotation.set(0, -cam.yaw, 0.05 * Math.sin(t * 1.6) + sway, 'YXZ');
-    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying(); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = (H.room ? 0.3 : 0.8) * dip;
-    LIGHT.lamp.value[0].set(at.x, at.y - 0.17, at.z, lit ? 5.2 * gut * dip * (1 + 0.5 * up) * (choked(me) ? 0.45 : 1) : 0); g.updateMatrixWorld(true); lampAt.copy(at); glow.uniforms.c.value.set(paperOf(me));
+    f.set(0.33 - 0.16 * tall, lerp(-0.30 - 0.10 * low, 0.10, up) + 0.012 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.78); at.copy(f).applyMatrix4(H.camera.matrixWorld); g.position.copy(at); g.rotation.set(0, -cam.yaw, 0.05 * Math.sin(t * 1.6) + sway, 'YXZ');
+    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying() * tremor(me); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = (H.room ? 0.3 : 0.8) * dip;
+    LIGHT.lamp.value[0].set(at.x, at.y - 0.17, at.z, lit ? 5.2 * gut * dip * (1 + 0.5 * up) * (1 - 0.45 * low) : 0); g.updateMatrixWorld(true); lampAt.copy(at); glow.uniforms.c.value.set(paperOf(me));
   } };
 }
 let gutter = 0; const dying = () => { const d = now() - gutter; return d < 1500 ? 0.12 + 0.88 * Math.abs(Math.sin(d / 47) * Math.sin(d / 131)) : 1; };        // the flame nearly dies for a moment
@@ -57,7 +63,7 @@ const quiet = on => body.classList.toggle('quiet', !!on);
 
 /* ---------------------------------------------------------------- the guest book */
 const SCRAWL = ['彡冫爿亍', '丬乂廴彳', '匸冂卩丨'];
-const goals = () => `<div class="goals"><h2>${T('goal')}</h2><p>${T('goal1')}</p><p>${T('goal2')}</p><p>${T('goal3')}</p><p>${T('goal4')}</p><p>${T('goal7')}</p><p>${T('goal5')}</p><p>${v.n === 2 ? T('goal6two') : T('goal6', { n: 2 })}</p></div>`;                 // what the group is here to do, and what it can lose
+const goals = () => `<div class="goals"><h2>${T('goal')}</h2>${['goal1', 'goal2', 'goal3', 'goal4', 'goal7', 'goal5', 'goal6'].map(k => `<p>${T(k)}</p>`).join('')}</div>`;                 // the whole game in seven sentences
 function bookPage(o) {
   const li = v.names.map((n, i) => `<li><b>${esc(real(i))}</b><span>${T(o.end ? (v.left[i] ? 'stayed' : 'gone') : v.signed[i] ? 'arrived' : 'notYet')}</span></li>`).join('');
   const odd = o.odd === false ? '' : `<li class="odd ${o.read ? 'read' : ''}"><b>${esc(o.odd || SCRAWL[(v.n + (me || 0)) % 3])}</b><span>${T(o.end ? 'gone' : 'arrived')}</span></li>`;
@@ -81,7 +87,7 @@ function wayTo() {
   if (!v || me === null || scene || !inside || over || mineOut()) return null; const c = asks().filter(a => a.seat !== me && !v.out[a.seat]).sort((a, b) => b.until - a.until)[0], d = c && (c.region === region() ? c : K.door(region(), c.region)); if (d && gap(d, my.x, my.y) > 2.2) return { x: d.x, y: d.y, z: H.floorZ(d.x, d.y) + 2.2, near: 2.2, name: c.name };      // where somebody has asked for help
   const q = v.haunted ? -1 : v.out.findIndex((o, i) => o && i !== me && !v.away[i]), f = q >= 0 && people.find(z => z.seat === q);
   const through = (p, r) => { const d = r === region() ? null : K.door(region(), r); return d ? { x: d.x, y: d.y, z: H.floorZ(d.x, d.y) + 2.0, near: 0.5 } : p; };      // the next door on the way there
-  if (live(f)) return through({ x: f.x, y: f.y, z: f.z + 2.2, near: 1.9 }, E.regionOf(f)); if (phase === 'gate' || phase === 'home') return through({ x: 0, y: -12.6, z: 1.9, near: 1.3 }, 'stage'); return null;
+  if (live(f)) return through({ x: f.x, y: f.y, z: f.z + 2.2, near: 1.9 }, E.regionOf(f)); if (phase === 'gate' || phase === 'home') return through({ x: 0, y: phase === 'home' ? -9.6 : -12.6, z: 1.9, near: 1.3 }, 'stage'); return null;
 }
 function showWay() {
   const q = wayTo(), d = q ? gap(q, my.x, my.y) : 0; way.hidden = !q || d < q.near; if (way.hidden) return;
@@ -93,10 +99,10 @@ function showWay() {
 let map = null, calledAt = 0; const region = () => E.regionOf(my), asks = () => (v && v.hunting ? v.asks.map((a, seat) => a && a.until > serverNow() && !v.away[seat] ? { seat, x: a.x, y: a.y, until: a.until, region: E.regionOf(a), name: name(seat), color: crew[seat].color } : null).filter(Boolean) : []);
 const mapWord = () => $('map').setAttribute('aria-label', T(map && map.big ? 'mapSmall' : 'mapBig'));
 /* you have found the thing of your errand and nobody lights it, or you stand in the dark: this is when somebody should come */
-const stuck = () => { const e = v.errand; return v.out[me] || !!e && !mineNow().length && K.TASKS[e.task].steps[e.step] !== 'open' && (K.TASKS[e.task].prop ? v.props : K.TASKS[e.task].on.map(id => ({ place: id }))).some(z => here(z.place)); };
+const stuck = () => { const e = v.errand; return v.out[me] || !!e && K.TASKS[e.task].steps[e.step] !== 'open' && (K.TASKS[e.task].prop ? v.props : K.TASKS[e.task].on.map(id => ({ place: id }))).some(z => here(z.place)); };
 function mapping() {
   const on = inside && !!v && me !== null && !scene && !over && ['search', 'home', 'gate'].includes(phase); if ($('map').hidden === on) { $('map').hidden = !on; body.classList.toggle('map', on); if (!on && map) map.setBig(false); } if (!map) { map = createMinimap({ button: $('map'), H, K, t: T, onSize: mapWord }); mapWord(); }
-  if (on) { map.step(now(), { me: { x: my.x, y: my.y, a: cam.yaw }, region: region(), asks: asks(), gate: phase === 'search' ? null : K.door(region(), 'stage') || { x: 0, y: -12.6 } }); $('map').classList.toggle('called', now() - calledAt < 5000 && calledAt > 0); }
+  if (on) { map.step(now(), { me: { x: my.x, y: my.y, a: cam.yaw }, region: region(), asks: asks(), gate: phase === 'search' ? null : K.door(region(), 'stage') || { x: 0, y: phase === 'home' ? -9.6 : -12.6 } }); $('map').classList.toggle('called', now() - calledAt < 5000 && calledAt > 0); }
   const b = $('ask'), can = on && phase === 'search' && now() >= doorBusy; b.hidden = !can; if (!can) return; const a = v.asks[me], s = a ? Math.max(0, Math.ceil((a.again - serverNow()) / 1000)) : 0, w = s ? T('waitS', { n: s }) : T('ask'); if (b.textContent !== w) b.textContent = w; b.disabled = !!s; b.classList.toggle('show', !s && stuck());
 }
 $('ask').addEventListener('click', () => { send(); act({ type: 'ask' }); });
@@ -107,15 +113,17 @@ const live = f => f && f.on, gap = (a, x, y) => Math.hypot(a.x - x, a.y - y), to
 function lampOf(f) { if (!f.paper) { f.sc.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.glow && !u.alpha && !f.paper) f.paper = u.c.value; }); } return f.paper; }
 function frame(dt, t) {
   const eye = { x: my.x, y: my.y }; sound.listener(my.x, my.y, cam.yaw); H.camera.updateMatrixWorld(true); my.low += ((my.sit ? 0.36 : 0) - my.low) * Math.min(1, dt * 3);
-  for (const f of people) if (live(f)) { f.lit = !(v.out[f.seat] || now() < darkUntil || f.snuffed); const c = lampOf(f); if (c) c.set(paperOf(f.seat)); if (f.step(dt, t, H.floorZ, eye) && f.walk > 0.25) sound.step(f, f.z > 0.3, 0.8); }
+  for (const f of people) if (live(f)) { f.lit = !(v.out[f.seat] || now() < darkUntil || f.snuffed); const c = lampOf(f); if (c) c.set(paperOf(f.seat)); const foot = f.step(dt, t, H.floorZ, eye); if (shiver[f.seat] > now() && f.lit) { const k = tremor(f.seat); LIGHT.lamp.value[f.slot].w *= k; if (f.L) f.L.lamp.uniforms.glow.value *= k; } if (foot && f.walk > 0.25) sound.step(f, f.z > 0.3, 0.8); }
   if (live(ghost)) { ghost.lit = ghost.wantLit && now() >= darkUntil; if (ghost.step(dt, t, H.floorZ, eye) && ghost.walk > 0.15 && v.hunting) sound.step(ghost, ghost.z > 0.3, 1.3); }
-  hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / 330000 : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
+  hand.step(dt, t); if (gate) { doorLamps(); gate.step(dt); } if (cards) cards.step(eye); if (about) about.step(dt, t, eye, cam.yaw); if (marks) { marks.step(dt, t, H.camera); things.step(dt, t, eye); incense.set(v.hunting ? left() / E.WATCH.ms[v.watch] : 1); incense.step(dt, t); } if (scene) scene(sceneTime(), dt, t);
   const u = H.post, near = live(ghost) ? gap(ghost, my.x, my.y) : 99, dark = mineOut(); u.uFear.value += (clamp((dark ? 0.75 : 0) + (near < 3 && v.hunting ? 0.22 : 0) + (v && v.haunted ? 0.16 : 0), 0, 1) - u.uFear.value) * Math.min(1, dt * 1.5); LIGHT.dim.value += ((dark ? 1.9 : 1) - LIGHT.dim.value) * Math.min(1, dt * 0.8);
-  if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.42, home: 0.6, count: 0.75 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'count' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
-  eastward(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
+  if (now() > moodAt && !scene) { moodAt = now() + 900; const late = v && v.hunting ? clamp(1 - left() / 90000, 0, 1) : 0, base = { book: 0.1, gate: 0.2, search: 0.38 + 0.09 * (v && v.watch || 0), home: 0.6, bar: 0.75, fall: 0.8 }[phase] || 0.15; sound.mood(clamp(base + 0.25 * late + (dark ? 0.35 : 0), 0, 1), near < 5.5 || spook.on || dark ? 0 : 1); sound.heart(hush > 0.12 ? 0 : Math.max(dark ? 0.8 : phase === 'bar' ? 0.5 : late > 0.6 ? 0.35 : 0)); }
+  eastward(); atBar(); oddities(eye); hunted(eye, dt); startled(); hushed(dt); hold(); hints(); context(); lessons(); showWay(); mapping(); timer(); send();
 }
 /* once every phone has the rooms beyond the bridge (engine.js WIDE), the way there is open */
 function eastward() {
+  if (back.shut && loaded && v && v.wide && v.watch > 0) { back.shut = false; H.family.open(); } if (loaded && v && v.weeps && H.family) { if (!wept) wept = now(); H.family.weep(now() - wept); }
+  if (!back.shut && !backTold && phase === 'search' && !scene && now() - phaseAt > 16000 && now() > sayUntil + 400) { backTold = true; say(T('houseOpen'), 6000); sound.creak({ x: 0, y: 11 }, 1.6); }
   if (east.shut && loaded && v && v.wide) east.shut = false; if (east.shut || eastTold || phase !== 'search' || scene || now() - phaseAt < 9000 || now() < sayUntil + 400) return;
   eastTold = true; say(T('wideOpen'), 5500); sound.creak({ x: 10.4, y: 1.8 }, 1.3);
 }
@@ -160,7 +168,7 @@ function startled() {
 }
 let flinchSent = -1e9, hush = 0, beatAt = 0, troupe = null, flinchAt = -1e9; const breath = createBreath({ now });
 function hushed(dt) {
-  const on = v && v.hunting && me !== null && !v.haunted, d = on && live(ghost) ? gap(ghost, my.x, my.y) : 99, still = !!(v && v.sniff), comes = on && !v.out[me] && v.flinch > serverNow() ? 0.62 + 0.3 * clamp((now() - flinchAt) / 3500, 0, 1) : 0, to = still ? 1 : Math.max(comes, clamp((7.4 - d) / 5.7, 0, 0.95)); hush += (to - hush) * Math.min(1, dt * (comes ? 3.5 : to > hush ? 1.5 : 0.6)); if (hush < 0.01 && !to) hush = 0; sound.thin(clamp(1 - hush * 2.2, 0, 1)); sound.song(phase === 'over' || phase === 'count' || scene ? 0 : 1);
+  const on = v && v.hunting && me !== null && !v.haunted, d = on && live(ghost) ? gap(ghost, my.x, my.y) : 99, still = !!(v && v.sniff), comes = on && !v.out[me] && v.flinch > serverNow() ? 0.62 + 0.3 * clamp((now() - flinchAt) / 3500, 0, 1) : 0, to = still ? 1 : Math.max(comes, clamp((7.4 - d) / 5.7, 0, 0.95)); hush += (to - hush) * Math.min(1, dt * (comes ? 3.5 : to > hush ? 1.5 : 0.6)); if (hush < 0.01 && !to) hush = 0; sound.thin(clamp(1 - hush * 2.2, 0, 1)); sound.song(phase === 'over' || phase === 'bar' || phase === 'fall' || scene ? 0 : 1);
   const u = H.post, room = sound.room; u.uDread.value = scene && !peeking || over ? 0 : hush; u.uShake.value = reduce ? 0 : soft ? 0.4 : 1; u.uBeat.value *= Math.exp(-dt * 5.5); if (room && (!troupe || troupe.ctx !== room.ctx)) { troupe = createApproach(room); troupe.ctx = room.ctx; }
   if (room) { troupe.setSoft(soft); troupe.step(room.ctx.currentTime, scene && !peeking || over ? 0 : hush, still && !scene, live(ghost) ? Math.sin(Math.atan2(ghost.x - my.x, ghost.y - my.y) - cam.yaw) : 0); }
   if (hush > 0.12 && !over && now() > beatAt) { beatAt = now() + lerp(1050, 430, hush); u.uBeat.value = 1; if (room) troupe.beat(room.ctx.currentTime, 0.25 + 0.6 * hush); }
@@ -169,47 +177,48 @@ function hushed(dt) {
 /* It listens beside you. The ring closes while you keep still; one tremble is a warning, the second is heard. */
 const holding = { on: false, at: 0, warned: 0, bad: 0, finger: null, x: 0, y: 0, sent: false, seen: 0 };
 function hold() {
-  if (v && v.sniff && scene && peeking) endScene(); const h = holding, el = $('hold'), ms = v && v.sniff && !scene ? v.sniff : 0, line = el.querySelector('p');
-  if (!ms) { if (h.on) { h.on = false; el.hidden = true; body.classList.remove('holding'); } return; }
-  if (!h.on) { Object.assign(h, { on: true, at: now(), warned: 0, bad: 0, finger: null, sent: false, byHand: breath.sensor }); h.seen++; el.hidden = false; el.className = h.byHand ? '' : 'finger'; body.classList.add('holding'); line.textContent = T(h.byHand ? 'hold' : 'holdFinger'); setRaise(false); if (director) director.rest(15000); setTimeout(() => sound.breath({ side: my.x % 1 > 0.5 ? 1 : -1 }, 1.1), 900); }
-  const t = now() - h.at - E.HUNT.grace, k = clamp(t / ms, 0, 1); $('ring').style.strokeDashoffset = String(1 - k); if (t < 0) return;
-  const shaking = h.byHand ? breath.level > breath.limit : h.finger === null; if (!shaking) { h.bad = 0; el.classList.toggle('warn', now() - h.warned < 700); return; }
+  if (v && v.sniff && scene && peeking) endScene(); const h = holding, el = $('hold'), late = phase === 'fall' && trial && !trial.over ? trial : null, ms = late ? v.bar.trial : v && v.sniff && !scene ? v.sniff : 0, line = el.querySelector('p');
+  if (!ms) { if (h.on) { h.on = false; el.hidden = true; el.style.transform = ''; body.classList.remove('holding'); } return; }
+  if (!h.on) { Object.assign(h, { on: true, at: late ? now() - (serverNow() - late.t0) : now(), warned: 0, bad: 0, finger: null, sent: false, byHand: breath.sensor }); h.seen++; el.hidden = false; el.className = h.byHand ? '' : 'finger'; body.classList.add('holding'); line.textContent = T(h.byHand ? 'hold' : late ? 'holdFollow' : 'holdFinger'); setRaise(false); if (director) director.rest(15000); setTimeout(() => sound.breath({ side: my.x % 1 > 0.5 ? 1 : -1 }, 1.1), 900); }
+  const t = now() - h.at - (late ? E.BAR.grace : E.HUNT.grace), k = clamp(t / ms, 0, 1), svg = el.querySelector('svg'); $('ring').style.strokeDashoffset = String(1 - k); if (late && !h.byHand) { const q = Math.max(0, t) / 1000, far = Math.min(1, q / 2) * (ms > 8000 ? 1.25 : 0.8), X = Math.min(innerWidth * 0.3, 118) * far * Math.sin(q * (ms > 8000 ? 1.5 : 1.0) + 0.5 * Math.sin(q * 1.9)), Y = -70 * far * Math.sin(q * (ms > 8000 ? 1.9 : 1.2)); svg.style.translate = `${X.toFixed(1)}px ${Y.toFixed(1)}px`; const r = svg.getBoundingClientRect(); h.lost = h.finger === null || Math.hypot(h.x - r.x - r.width / 2, h.y - r.y - r.height / 2) > 46; } else { svg.style.translate = ''; h.lost = h.finger === null; } if (t < 0 || late && k >= 1) return;
+  const shaking = h.byHand ? breath.level > breath.limit * (late && ms > 8000 ? 0.7 : 1) : h.lost; if (!shaking) { h.bad = 0; el.classList.toggle('warn', now() - h.warned < 700); return; }
   if (!h.bad) h.bad = now(); el.classList.add('warn'); if (!h.warned) { h.warned = now(); line.textContent = T('tremble'); sound.creak({ side: 0.4 }, 0.5); } else if (now() - h.warned > 1100 && now() - h.bad > 250 && !h.sent) { h.sent = true; send(true); }
 }
-{ const el = $('hold'), up = e => { if (e.pointerId === holding.finger) holding.finger = null; }; el.addEventListener('pointerdown', e => { e.preventDefault(); if (holding.finger !== null) return; try { el.setPointerCapture(e.pointerId); } catch { /* synthetic */ } holding.finger = e.pointerId; holding.x = e.clientX; holding.y = e.clientY; }); el.addEventListener('pointermove', e => { if (e.pointerId === holding.finger && Math.hypot(e.clientX - holding.x, e.clientY - holding.y) > 16) holding.finger = null; }); ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, up)); }
+{ const el = $('hold'), up = e => { if (e.pointerId === holding.finger) holding.finger = null; }; el.addEventListener('pointerdown', e => { e.preventDefault(); if (holding.finger !== null) return; try { el.setPointerCapture(e.pointerId); } catch { /* synthetic */ } holding.finger = e.pointerId; holding.x = e.clientX; holding.y = e.clientY; }); el.addEventListener('pointermove', e => { if (e.pointerId !== holding.finger) return; if (trial && !trial.over) { holding.x = e.clientX; holding.y = e.clientY; } else if (Math.hypot(e.clientX - holding.x, e.clientY - holding.y) > 16) holding.finger = null; }); ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, up)); }
 /* The question mark: what to do now, for the errand you have. The night goes on behind it. */
 let helpOpen = false;
 function help() {
   const el = $('help'), on = helpOpen && !!v && !over && !scene && !v.sniff; el.hidden = !on; $('how').setAttribute('aria-expanded', String(on)); if (!on) return; const e = v.errand, p = (...l) => l.map(x => `<p>${esc(x)}</p>`).join(''), out = me !== null && v.out[me]; let h = '';
-  if (phase === 'gate') h = p(T('helpGate'), T('helpWalk')); else if (phase === 'home') h = p(T('helpHome')); else if (phase === 'count') h = p(T('helpCount'));
-  else if (phase === 'search' && e) { const t = K.TASKS[e.task], step = t.steps[e.step]; h = `<h3>${esc(step === 'open' || !t.prop ? T('find', { thing: T('thing_' + e.task) }) : T('verb_' + step))}</h3>` + (out && !v.haunted ? p(T('helpOut')) : `<div class="sign"><img alt="" src="${signPicture(ICON(e.task, e.step), crew[me].color)}"><p>${esc(T(v.haunted ? 'helpSignEvil' : 'helpSign'))}</p></div>` + p(T('helpAsk')) + (v.haunted ? p(T('helpEvil'), v.n === 2 ? T('helpEvil2two') : T('helpEvil2')) : p(T('help_' + step), T(v.out.some((o, i) => o && !v.away[i]) ? 'helpLight' : 'helpGhost')))); } else h = p(T('helpWalk'));
+  if (phase === 'gate') h = p(T('helpGate'), T('helpWalk')); else if (phase === 'home') h = p(T('helpHome')); else if (phase === 'bar') h = p(T('helpBar1'), T('helpBar2'), T('helpBar3'));
+  else if (phase === 'search' && e) { const t = K.TASKS[e.task], step = t.steps[e.step]; h = `<h3>${esc(step === 'open' || !t.prop ? T('find', { thing: T('thing_' + e.task) }) : T('verb_' + step))}</h3>` + p(T('story_' + v.task.story + '_' + (v.task.part + 1))) + (out ? p(T('helpOut')) : `<div class="sign"><img alt="" src="${signPicture(ICON(e.task, e.step), crew[me].color)}"><p>${esc(T('helpSign'))}</p></div>` + p(T('help_' + step), T(v.haunted ? 'helpEvil' : v.out.some((o, i) => o && !v.away[i]) ? 'helpLight' : 'helpGhost'), T('helpAsk'))); }
+  else if (phase === 'search' && v.task) h = `<h3>${esc(T(v.task.done ? 'taskDone' : 'taskWait'))}</h3>` + p(T(v.task.done ? 'taskDone2' : 'taskWait2'), T(v.haunted ? 'helpEvil' : 'helpGhost')); else h = p(T('helpWalk'));
   h = `<h2>${T('helpNow')}</h2>${h}<button class="btn" id="rules">${T('helpRules')}</button><p class="speed">${T(H.room ? 'speed3d' : 'speedPics', { n: H.speed().perSecond, k: Math.round(H.speed().sharpness * 10) / 10 })}</p>`; if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 
 /* ---- the clock and the names */
 let warned = 0;
 function timer() {
-  if (!v || scene || !['search', 'home', 'count'].includes(phase)) return; const s = Math.ceil(left() / 1000); if (s !== timer.s) { timer.s = s; setTask(); life(); help(); if (phase === 'count' && s < 6 && s > 0) sound.clap({ side: 0 }, 0.7); }
+  if (!v || scene || !['search', 'home', 'bar'].includes(phase)) return; const s = Math.ceil(left() / 1000); if (s !== timer.s) { timer.s = s; setTask(); life(); help(); if (phase === 'bar' && s < 6 && s > 0) sound.clap({ side: 0 }, 0.7); }
   if (phase === 'search') { const w = s <= 30 ? 2 : s <= 60 ? 1 : 0; if (w > warned) { say(T(w === 2 ? 'incenseLast' : 'incenseLow'), 4500); sound.gong({ x: 0, y: 8 }, w === 2 ? 0.8 : 0.5); } warned = w; }
 }
 function life() {                                                                 // who is here, and whose lantern burns
-  const el = $('life'), on = ['search', 'home', 'count'].includes(phase) && !scene; el.hidden = !on; if (!on) return;
+  const el = $('life'), on = ['search', 'home', 'bar'].includes(phase) && !scene; el.hidden = !on; if (!on) return;
   const h = v.names.map((_, i) => i).sort((a, b) => v.outfits[a] - v.outfits[b]).map(i => (v.away[i] ? '' : `<span class="${v.out[i] ? 'dark ' : ''}${i === me ? 'me' : ''}"><i class="${v.out[i] ? 'off' : ''}"></i><b style="color:${crew[i].color}"><u>${wear(i).sign}</u> ${esc(name(i))}</b></span>`)).join(''); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 /* Tell the server where we are: four times a second while we move, at once when the lantern goes up or down. */
 function send(tremble) {
-  if (!game || me === null || !inside || over || film) return; const p = { x: +my.x.toFixed(2), y: +my.y.toFixed(2), a: +cam.yaw.toFixed(2), r: raised && !mineOut() ? 1 : 0, h: +Math.atan(Math.tan(cam.fov * Math.PI / 360) * H.camera.aspect).toFixed(2), s: tremble ? 1 : 0 }, key = JSON.stringify(p), t = now(), flip = sent && !sent.includes(`"r":${p.r},`);
+  if (!game || me === null || !inside || over || film || phase === 'bar') return; const p = { x: +my.x.toFixed(2), y: +my.y.toFixed(2), a: +cam.yaw.toFixed(2), r: raised && !mineOut() ? 1 : 0, h: +Math.atan(Math.tan(cam.fov * Math.PI / 360) * H.camera.aspect).toFixed(2), s: tremble ? 1 : 0 }, key = JSON.stringify(p), t = now(), flip = sent && !sent.includes(`"r":${p.r},`);
   if (tremble) { sent = ''; sentAt = t; game.room.where(p); return; }
   if (key === sent ? t - sentAt < 2500 : !flip && t - sentAt < 250) return; sent = key; sentAt = t; game.room.where(p);
   try { sessionStorage.setItem('toomany.at', JSON.stringify({ code: game.room.code, game: game.room.snapshot.game, x: p.x, y: p.y, a: p.a })); } catch { /* private mode */ }
 }
 let seen = [], aimed = null, scent = [];                                          // seen: the signs in somebody's light just now
 function heard(kind, d) {                                                         // where everybody else stands, and what the lanterns show
-  if (kind !== 'where' || !house || !v || film) return; const here = new Set(); if (d.t) { const k = d.t - Date.now(); skew = !skew || Math.abs(k - skew) > 1500 ? k : skew + (k - skew) * 0.1; }
+  if (kind !== 'where' || !house || !v || film || phase === 'bar' || phase === 'fall') return; const here = new Set(); if (d.t) { const k = d.t - Date.now(); skew = !skew || Math.abs(k - skew) > 1500 ? k : skew + (k - skew) * 0.1; }
   for (const [seat, x, y, a, r] of d.f) { const f = people.find(z => z.seat === seat); if (!f || v.away[seat]) continue; here.add(seat); if (!f.on) { f.fresh = true; f.on = true; } f.move(x, y, a); f.tup = r; }
   for (const f of people) if (f.on && !here.has(f.seat)) f.hide(); if (over) return;
   if (d.g && v.copyAs !== null && v.hunting) { const [x, y, a, r, lit] = d.g; if (!ghost.on) { ghost.fresh = true; ghost.on = true; } ghost.move(x, y, a); ghost.tup = r; ghost.wantLit = !!lit; ghost.tagged = !!lit; ghost.dress('', crew[v.copyAs].cloth); } else if (ghost.on) ghost.hide();
-  const e = d.e || {}; seen = (e.m || []).map(([id, who, k, x, y, z, p, wet, step]) => ({ id, who, task: E.KINDS[k], x, y, z, p, wet, step })); aimed = e.p || null; things.prints(e.k || [], H.floorZ); things.glimmer(e.s || []); scent = e.s || []; painted(); aiming(); drawList();
+  const e = d.e || {}; seen = (e.m || []).map(([id, who, k, x, y, z, p, wet, step]) => ({ id, who, task: E.KINDS[k], x, y, z, p, wet, step })); aimed = e.p || null; things.prints(e.k || [], H.floorZ); things.glimmer(e.s || []); scent = e.s || []; (e.v || []).forEach(i => { shiver[i] = now() + 700; }); painted(); aiming(); drawList();
 }
 /* what is painted where: signs in somebody's light, and a small golden seal on everything that has been finished */
 const ICON = (task, step) => { const t = K.TASKS[task], w = t.steps[step]; return w === 'strike' && t.n === 1 ? 'once' : w; };
@@ -219,12 +228,11 @@ function painted() {
 }
 const mineNow = () => seen.filter(z => z.who === me);
 /* a lantern held out at somebody, or at you */
-function aiming() {
-  const el = $('aim'), a = aimed && !scene && (phase === 'search' || phase === 'count') ? aimed : null; el.hidden = !a; if (!a) return; const on = a[0] === me, n = a[0] === 'ghost' ? name(v.copyAs) : name(a[0]); if (on && a[1] < 0.02) { el.hidden = true; return; }
-  el.className = on ? 'hud me' : 'hud'; el.querySelector('p').textContent = on ? T('aimMe') : T('aimAt', { name: n }) + (v.n > 2 && phase === 'search' && a[1] === 0 ? (zh() ? '。' : '. ') + T('aimMore') : ''); $('aimring').style.strokeDashoffset = String(1 - a[1]); el.querySelector('svg').style.visibility = phase === 'count' ? 'hidden' : '';
+function aiming() {                                                              // two lanterns on the ghost send it away. On a friend the ring stays empty
+  const el = $('aim'), a = aimed && !scene && phase === 'search' ? aimed : null; if (phase === 'bar') return; el.hidden = !a; if (!a) return; el.className = 'hud'; el.querySelector('p').textContent = T('aimAt', { name: a[0] === 'ghost' ? name(v.copyAs) : name(a[0]) }) + (v.n > 2 && a[1] === 0 ? (zh() ? '。' : '. ') + T('aimMore') : ''); $('aimring').style.strokeDashoffset = String(1 - a[1]); el.querySelector('svg').style.visibility = '';
 }
 function drawList() {
-  H.live.length = 0; if (peeking) return void H.live.push(box.sc); if (gate) H.live.push(gate.sc); if (cards) H.live.push(cards.sc); if (about) H.live.push(about.sc); if (incense) H.live.push(incense.sc, things.sc); for (const f of people) if (f.on) H.live.push(f.sc); if (ghost.on) H.live.push(ghost.sc); if (front.on) H.live.push(front.sc); if (spook.on) H.live.push(spook.sc); if (marks) H.live.push(marks.sc); H.live.push(hand.sc);
+  H.live.length = 0; if (peeking) return void H.live.push(box.sc); if (gate) H.live.push(gate.sc); if (bar && ['home', 'bar', 'fall'].includes(phase)) H.live.push(bar.sc); if (cards) H.live.push(cards.sc); if (about) H.live.push(about.sc); if (incense) H.live.push(incense.sc, things.sc); for (const f of people) if (f.on) H.live.push(f.sc); if (ghost.on) H.live.push(ghost.sc); if (front.on) H.live.push(front.sc); if (spook.on) H.live.push(spook.sc); if (marks) H.live.push(marks.sc); H.live.push(hand.sc);
 }
 
 /* ---------------------------------------------------------------- what you can do here: the buttons over the joystick */
@@ -234,7 +242,7 @@ const btn = (a, text, small, wait, kind = 'main') => `<button class="btn ${kind}
 $('do').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) act(JSON.parse(b.dataset.do)); });
 const closetWords = id => T(id.startsWith('chest') ? 'openChest' : id.startsWith('robes') ? 'openRobes' : 'openJudge'), here = (id, less = 0.1) => gap({ x: K.PLACES[id].at[0], y: K.PLACES[id].at[1] }, my.x, my.y) < K.PLACES[id].r - less;
 function context() {
-  if (!v || me === null || scene || !inside || !v.hunting || v.sniff || now() < doorBusy) return show(''); let h = ''; const out = v.out[me], e = v.errand;
+  if (phase === 'bar' && !scene) return; if (!v || me === null || scene || !inside || !v.hunting || v.sniff || now() < doorBusy) return show(''); let h = ''; const out = v.out[me], e = v.errand;
   const f = !out && people.find(f => live(f) && v.out[f.seat] && gap(f, my.x, my.y) < E.REACH * 0.95), shut = !out && Object.keys(K.PLACES).find(id => K.PLACES[id].closet && !v.opened.includes(id) && here(id));
   const hit = !out && mineNow().find(z => K.TASKS[z.task].steps[z.step] === 'strike' && gap(z, my.x, my.y) < E.REACH);
   if (f) h += btn({ type: 'relight', target: f.seat }, T('relight', { name: name(f.seat) }));
@@ -247,8 +255,8 @@ function context() {
 function evil() {
   const wait = k => Math.max(0, Math.ceil((v.ready[k] - serverNow()) / 1000)), l = [], add = (a, k, word, tip) => { const s = k ? wait(k) : 0; l.push(btn(a, T(word), s ? T('waitS', { n: s }) : tip, s, 'evil')); };
   const f = people.find(f => live(f) && !v.out[f.seat] && gap(f, my.x, my.y) < E.HARM.blowReach - 0.15 && Math.abs(wrap(Math.atan2(my.x - f.x, my.y - f.y) - f.a)) > 1.25); if (f) add({ type: 'blow', target: f.seat }, 'blow', 'doBlow', T('blowTip', { name: name(f.seat) }));
-  const near = z => gap(z, my.x, my.y) < K.PLACES[z.place].r - 0.1; if (v.breaks && v.props.some(near)) add({ type: 'wipe' }, 'wipe', 'doBreak', T('breakTip')); else if (v.breaks && scent.some(([x, y]) => gap({ x, y }, my.x, my.y) < 1.5)) add({ type: 'wipe' }, 'wipe', 'doBreak', T('secretTip')); else if (v.done.some(near)) add({ type: 'wipe' }, 'wipe', 'doWipe', T('wipeTip'));
-  if (v.lies && v.pool.length && Object.keys(K.TASKS).some(k => K.TASKS[k].steps[0] !== 'open' && K.TASKS[k].on.some(id => here(id) && !v.done.some(z => z.place === id)))) add({ type: 'lie' }, 'lie', 'doLie', T('lieTip'));
+  const near = z => gap(z, my.x, my.y) < K.PLACES[z.place].r - 0.1; if (v.breaks && v.props.some(near)) add({ type: 'wipe' }, 'wipe', 'doBreak', T('breakTip')); else if (v.breaks && scent.some(([x, y]) => gap({ x, y }, my.x, my.y) < 1.5)) add({ type: 'wipe' }, 'wipe', 'doBreak', T('secretTip')); else if (v.breaks && v.done.some(near)) add({ type: 'wipe' }, 'wipe', 'doWipe', T('wipeTip'));
+  if (v.lies && Object.keys(K.TASKS).some(k => K.TASKS[k].steps[0] !== 'open' && K.TASKS[k].on.some(id => here(id) && !v.done.some(z => z.place === id)))) add({ type: 'lie' }, 'lie', 'doLie', T('lieTip'));
   if (!v.burnt && gap(P.burner, my.x, my.y) < P.burner.r - 0.1) add({ type: 'burn' }, null, 'doBurn', T('burnTip')); add({ type: 'call' }, 'call', 'doCall', T('callTip')); return `<div class="row">${l.join('')}</div>`;
 }
 const show = h => { if (h !== doKey) { doKey = h; $('do').innerHTML = h; } };
@@ -256,8 +264,8 @@ const show = h => { if (h !== doKey) { doKey = h; $('do').innerHTML = h; } };
 const told = {}; const once = (k, text, ms) => { if (!told[k]) { told[k] = 1; say(text, ms); } };
 function hints() {
   if (!v || !v.hunting || scene || me === null || v.haunted || v.sniff || now() < doorBusy || now() < sayUntil) return; const t = now() - Math.max(phaseAt, doorBusy), e = v.errand;
-  if (t > 1500) once('i', T('incense', { n: String(Math.round(left() / 6000) / 10).replace('.0', '') }), 4500); if (t > 7500) once('a', T('first1'), 6000); if (t > 16000) once('b', T('first2'), 6000);
-  if (!v.out[me] && stuck()) { if (!litSince) litSince = now(); else if (now() - litSince > 2600) { litSince = now() + 9000; say(T('needLight'), 4500); } } else if (litSince < now()) litSince = 0;
+  if (t > 9000) once('a', T('first1'), 6000); if (t > 18000) once('b', T('first2'), 6000); if (v.task.waits) once('w' + v.watch, T('taskWait2'), 6000); if (v.task.carries) once('c', T('carrying'), 6000);
+  if (!v.out[me] && stuck()) { if (!litSince) litSince = now(); else if (now() - litSince > 2600) { litSince = now() + 9000; once('l', T('needLight'), 5500); } } else if (litSince < now()) litSince = 0;
 }
 
 /* ---------------------------------------------------------------- small wrong things, on this phone only */
@@ -315,12 +323,12 @@ function begin() {
 /* ---------------------------------------------------------------- how it ends, and what really happened */
 const list = a => a.map(name).join(zh() ? '、' : ', ');
 function verdict() {
-  const r = v.result, stay = r.left, bad = r.haunted.filter(i => !stay.includes(i)), blamed = stay.filter(i => !r.haunted.includes(i)), mine = me !== null && r.haunted.includes(me) ? T(r.won ? 'endHaunted2' : 'endHaunted') : '';
-  const [title, line] = r.won ? (stay.length ? [T('endSome'), blamed.length ? T('endWrongLine', { name: list(blamed) }) : T('endSomeLine', { name: list(stay) })] : [T('endWon'), T('endWonLine', { n: v.away.filter(x => !x).length })]) : r.why === 'time' ? [T('endTime'), T('endTimeLine')] : r.why === 'dark' ? [T('endDark'), T('endDarkLine')] : r.why === 'both' ? [T('endBoth'), T('endBothLine')] : [T('endMany'), T('endManyLine', { name: list(bad.length ? bad : r.haunted) })];
+  const r = v.result, bad = r.haunted.filter(i => !r.left.includes(i)), home = me !== null && !r.left.includes(me), evil = me !== null && r.haunted.includes(me), mine = me === null ? '' : evil ? T(home ? 'endEvilOut' : 'endEvilIn') : home ? '' : T(r.ready.includes(me) ? (r.choice[me] !== null && r.haunted.includes(r.choice[me]) ? 'endTrusted' : 'endCaught') : 'endUnfinished');
+  const [title, line] = bad.length ? [T('endMany'), T('endManyLine', { name: list(bad) })] : r.why === 'both' ? [T('endBoth'), T('endBothLine')] : r.why === 'time' ? [T('endTime'), T('endTimeLine')] : r.left.length ? [me === null || home ? T('endSome') : T('endStay'), T('endSomeLine', { name: list(r.left) })] : [T('endWon'), T('endWonLine', { n: v.away.filter(x => !x).length })];
   return { title, line, mine };
 }
 function truth() {
-  const r = v.result, rows = r.story.filter(x => W['t_' + x.k]).map(x => `<li><i>${clock(x.t)}</i><span>${esc(T('t_' + x.k, { a: x.seat === null ? '' : name(x.seat), b: x.by === undefined ? '' : name(x.by), thing: x.task ? T('thing_' + x.task) : '' }))}</span></li>`); if (!r.ever.some(Boolean)) rows.unshift(`<li><i></i><span>${T('calm')}</span></li>`);
+  const r = v.result, rows = r.story.filter(x => W['t_' + x.k]).map(x => `<li><i>${clock(x.t)}</i><span>${esc(T(x.k === 'break' && !(x.by >= 0) ? 't_housebreak' : 't_' + x.k, { a: x.seat === null ? '' : name(x.seat), b: x.by >= 0 ? name(x.by) : '', thing: x.task ? T('thing_' + x.task) : '' }))}</span></li>`); if (!r.ever.some(Boolean)) rows.unshift(`<li><i></i><span>${T('calm')}</span></li>`);
   return `<div class="page truth"><p class="wore">${v.names.map((_, i) => i).sort((a, b) => v.outfits[a] - v.outfits[b]).map(i => `<b style="color:${crew[i].color}">${wear(i).sign} ${esc(T('wore', { who: wearName(i), name: real(i) }))}</b>`).join('<br>')}</p><h2>${T('truth')}</h2><ul>${rows.join('')}</ul><p>${v.names.map((_, a) => (v.away[a] ? '' : esc(T('look', { a: name(a), b: name(r.wears[a]) })))).filter(Boolean).join(zh() ? '' : ' ')}</p></div>`;
 }
 /* What this phone sees of the end, and then the truth on the old stage (endings.js). what: only for the test page */
@@ -340,11 +348,15 @@ async function theEnd(replay) {
 /* ---------------------------------------------------------------- every change that comes from the server */
 let doorBusy = 0, pv = null;
 function setTask() {
-  if (scene || !v || over) return; if (now() < doorBusy) return task('', ''); if (phase === 'gate') return task('', T('gateTask'), T('gateRule')); const top = T('counted', { k: v.count, n: v.need }) + ' · ' + clock(left());
-  if (phase === 'home') return task(clock(left()), T('homeTask'), T('homeRule')); if (phase === 'count') return task(clock(left()), T('countTask'), T('countRule')); if (phase !== 'search' || me === null) return task('', '');
-  const e = v.errand; let main = '', small = []; if (e) { const t = K.TASKS[e.task], verb = t.steps[e.step], how = T(W['verb_' + verb + '_' + e.task] ? 'verb_' + verb + '_' + e.task : 'verb_' + verb), thing = T('thing_' + e.task); if (verb === 'open') { main = T('find', { thing }); small = [T('seek_' + e.task)]; } else if (t.prop) { main = how; small = [thing]; } else { main = T('find', { thing }); small = [T('where_' + e.task), how]; } }
-  if (v.haunted) return task(top, main, small[0], v.until ? T('evilTwo', { n: Math.max(0, Math.ceil((v.until - serverNow()) / 1000)) }) : T('evilTask'));      // the same shape as everybody else's, for whoever glances over
+  if (scene || !v || over) return; if (now() < doorBusy) return task('', ''); if (phase === 'gate') return task('', T('gateTask'), T('gateRule')); const top = T('watch_' + v.watch) + ' · ' + clock(left());
+  if (phase === 'home') return task(clock(left()), T('homeTask'), T('homeRule')); if (phase === 'bar') return task(clock(left()), T('bar_prompt'), v.task && !v.task.done ? T('bar_unfinished') : ''); if (phase !== 'search' || me === null || !v.task) return task('', ''); const evil = v.haunted ? T('evilTask') : '';
+  const e = v.errand; if (!e) return task(top, T(v.task.done ? 'taskDone' : 'taskWait'), evil || T(v.task.done ? 'taskDone2' : 'taskWait2')); let main = '', small = []; { const t = K.TASKS[e.task], verb = t.steps[e.step], how = T(W['verb_' + verb + '_' + e.task] ? 'verb_' + verb + '_' + e.task : 'verb_' + verb), it = T('thing_' + e.task); if (verb === 'open') { main = T('find', { thing: it }); small = [T('seek')]; } else if (t.prop) { main = how; small = [it]; } else { main = T('find', { thing: it }); small = [T('where_' + e.task), how]; } }
+  if (evil) return task(top, main, small[0], evil);                               // the same shape as everybody else's, for whoever glances over
   task(top, main, ...small);
+}
+let toldPart = '';
+function story() {                                                                // what one's task is about, said when a new part of it begins
+  if (!v || phase !== 'search' || me === null || !v.task || v.task.waits || v.task.done || scene || film) return; const k = v.task.story + '_' + (v.task.part + 1); if (k === toldPart) return; toldPart = k; setTimeout(() => { if (phase === 'search' && !scene) say(T('story_' + k), 7500); }, 7500);
 }
 function enter(p, first) {                                                        // a new part of the night. first: this phone comes in half way
   const was = phase; phase = p; phaseAt = now(); nextOdd = Math.max(nextOdd, now() + 25000);
@@ -353,17 +365,17 @@ function enter(p, first) {                                                      
   if (p === 'tale') { shutBook(); body.classList.remove('idle'); learn = 0; learnAt = 0; from = null; const gone = (serverNow() - (v.began || serverNow())) / 1000, start = v.options.level ? FILM.SHORT : 0; tale(start + (gone > 2 ? gone : 0)); }
   if (was === 'tale' && film) film.leave();
   if (p === 'search' && me !== null && was !== 'search') { const s = T('tonightYou', { who: wearName(me) }), at = () => (scene || film ? setTimeout(at, 500) : phase === 'search' && say(s, 6000)); setTimeout(at, 1200); }
-  if (p === 'home') { if (scene) endScene(); door.shut = false; gate.to = 1; if (was) { say(T('needMet'), 6000); sound.gong({ x: 0, y: -11 }, 1.4); sound.creak({ x: 0, y: -11.2 }, 1.3); } }
-  if (p === 'count') { if (scene) endScene(); sound.silence(0.3); sound.gong({ x: 0, y: -11 }, 1); } if (p === 'over') theEnd(first || !was);
+  if (p === 'home') { if (scene) endScene(); door.shut = true; gate.to = gate.open = 0; if (was) { say(T('bar_bell'), 6000); sound.bell({ x: 0, y: -11 }, 2); sound.gong({ x: 0, y: -11 }, 1.6); setTimeout(() => sound.gong({ x: 0, y: -11 }, 1.2), 1600); } drawList(); }
+  if (p === 'bar') { if (scene) endScene(); gather(); } if (p === 'fall') rise(first || !was); if (p === 'over') { if (scene) endScene(); theEnd(first || !was); }
 }
 function refresh(events, first) {
   pv = v; v = game.view(); me = game.watching ? null : game.me; crew = v.names.map((_, i) => ({ color: wear(i).ui, cloth: wear(i).cloth })); soft = v.options.scares === 'soft';
   if (!people.length) { let slot = 1; people = v.names.map((_, i) => i).filter(i => i !== me).slice(0, me === null ? 4 : 3).map(i => { const f = figure(slot++); f.seat = i; return f; }); ghost = figure(4); ghost.flicker = false; ghost.seat = -1; gate = gateDoor(v.guests); furnish(v.seed, v.n); }
-  people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', crew[f.seat].cloth));      // no name over anybody's head before the end
-  $('raise').classList.toggle('dead', me !== null && v.out[me]); painted();
+  if (!bar) bar = createBar(); people.forEach(f => f.dress(v.phase === 'over' ? real(f.seat) : '', crew[f.seat].cloth));      // no name over anybody's head before the end
+  $('raise').classList.toggle('dead', me !== null && v.out[me]); painted(); story();
   if (v.phase === 'book' && !first) bookNow(); if (inside && !first && pv && v.fright > pv.fright && v.phase !== 'over') frightened(v.haunted && !pv.haunted); if (v.phase !== phase && inside) enter(v.phase, first);
-  if (inside && !over) { for (const e of events || []) event(e); if (!first && pv && pv.haunted && !v.haunted) { say(T('freeMine'), 6500); sound.flare(null, 1.2); } }
-  if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T('flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); body.classList.toggle('haunted', !!v.haunted);
+  if (inside && !over) { for (const e of events || []) event(e); }
+  if (heldOff && !v.sniff && !(me !== null && v.out[me])) { say(T('passed'), 3200); const back = d => ({ x: my.x - Math.sin(cam.yaw) * d, y: my.y - Math.cos(cam.yaw) * d }); sound.step(back(3), false, 1.4); setTimeout(() => sound.step(back(5), false, 1.4), 620); } heldOff = !!v.sniff; if (v.flinch && !(pv && pv.flinch === v.flinch)) { flinchAt = now(); setTimeout(() => say(T('flinched'), 4500), scene ? 1500 : 0); } setTask(); life(); help(); if (phase === 'bar' && inside && !scene) { stand(); chips(); } body.classList.toggle('haunted', !!v.haunted);
 }
 let heldOff = false;
 /* tonight's things: the same on every phone, from the seed of the night */
@@ -377,16 +389,18 @@ function event(e) {
   if (e.type === 'doorOpens') { doorBusy = now() + 5200; task('', ''); setTimeout(setTask, 5300); say(T('gateOpens'), 3600); sound.silence(0.3); const l = gate.lamps[gate.lamps.length - 1]; gate.lamps.forEach(x => { if (x !== l) x.to = 1; }); setTimeout(() => { l.to = 1; sound.flare({ x: 0, y: -11.4 }, 1); }, 1100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.5 }, false, 2), 2100); setTimeout(() => sound.step({ x: my.x, y: my.y - 1.0 }, false, 2.4), 2700); setTimeout(() => { gate.to = 1; sound.creak({ x: 0, y: -11.2 }, 1.3); }, 3000); setTimeout(() => { door.shut = false; }, 4600); }
   if (e.type === 'opened') { const [x, y] = K.PLACES[e.place].at; if (!mine) e.place.startsWith('chest') ? sound.lid({ x, y }, 1.3) : sound.rustle({ x, y }, 1.3); else if (!scene) { const p = e.found && v.props.find(z => z.place === e.place); peek(e.place, e.bust ? 'splinters' : p ? p.prop : null, !!p && !!pv && !!pv.errand && pv.errand.step === 0 && !!v.errand && v.errand.step > 0 && v.errand.task === pv.errand.task); } }
   if (e.type === 'strike') { const at = mine ? null : near, k = mine ? 1 : 1.7; if (e.task === 'drum') sound.drum(at, k); else if (e.task === 'gong') sound.gong(at, k * 1.2); else if (e.task === 'zither') sound.pluck([1, 4, 7][Math.floor(rnd(0, 3))], at, k); else if (e.task === 'bell') { sound.bell(at, k * 1.4); sound.gong(at, k * 0.35); } else sound.knock(at, 1, k); }
-  if (e.type === 'mark') { sound.seal(near, 1); setTimeout(() => { if (phase === 'search' && !scene) say(mine ? T('nextOne') : T('doneOther', { name: name(e.seat) }), 3200); }, mine ? 0 : 300); }
+  if (e.type === 'mark') { sound.seal(near, 1); setTimeout(() => { if (phase === 'search' && !scene) say(!mine ? T('doneOther', { name: name(e.seat) }) : T(v.task.done ? 'taskDone' : v.task.waits ? 'taskWait' : 'nextOne'), 3200); }, mine ? 0 : 300); }
   if (e.type === 'lured') { sound.scrape(near, 1.2); if (mine) { say(T('lured'), 5500); sound.whisper({ side: 1 }, 0.9, 10); } }
   if (e.type === 'shattered') { sound.shatter(near, 1.6); const z = 1.3 + H.floorZ(e.x, e.y); things.shatter(e.x, e.y, z, H.floorZ(e.x, e.y), e.task); const lost = mine; setTimeout(() => say(T(lost ? 'shatteredMine' : 'shattered'), lost ? 6000 : 3500), 500); }
   if (e.type === 'crack' && gap(near, my.x, my.y) < 10) sound.shatter(near, 0.35);      // muffled: only somebody near hears it
   if (e.type === 'lost') setTimeout(() => { if (phase === 'search' && !scene) say(T(mine ? 'shatteredMine' : 'shattered'), 6000); }, scene ? 9000 : 400);
-  if (e.type === 'wiped') { sound.scrape(near, 1); setTimeout(() => say(T('wiped'), 4000), 600); }
-  if (e.type === 'green') { green[e.seat] = now() + E.HARM.green; sound.flare(mine ? null : f, 1.4); sound.whisper(f || { side: 0 }, 1, 12); }
+  if (e.type === 'wiped') { sound.scrape(near, 1); setTimeout(() => say(T(mine ? 'wipedMine' : 'wiped'), mine ? 6000 : 4000), 600); }
+  if (e.type === 'watch') { for (let i = 0; i < e.watch + 1; i++) setTimeout(() => { sound.drum({ x: 0, y: -8 }, 1.8); sound.clap({ x: 0, y: -8 }, 1); }, i * 900); if (e.watch === 2) setTimeout(() => sound.gong({ x: 0, y: 8 }, 1.4), 3000); say(T('drum_' + e.watch), 6000); nextOdd = now() + 20000; warned = 0; setTask(); }
+  if (e.type === 'called') { sound.flare(near, 0.8); sound.whisper(near, 1, 12); }
+  if (e.type === 'heard' && mine) heardMe();
   if (e.type === 'asked') { sound.bell(mine ? null : near, mine ? 0.5 : 1.3); if (!mine) { calledAt = now(); $('map').style.setProperty('--from', crew[e.seat].color); } if (!scene) say(mine ? T('askedMine') : T('asked', { name: name(e.seat), place: T('area_' + K.area(E.regionOf(near), near.x, near.y)) }), mine ? 3500 : 5000); }
   if (e.type === 'burn') { incense.flare(); sound.flare(P.burner, 2.4); say(T('lessTime'), 5000); } if (e.type === 'stoke') { sound.flare(P.burner, 1.2); if (!mine) say(T('stoked', { name: name(e.seat) }), 3500); }
-  if (e.type === 'saved') { sound.gong(near, 0.7); sound.flare(near, 1.6); if (!mine) say(T('freeOther', { name: name(e.seat) }), 6000); } if (e.type === 'wrong') { sound.gong({ x: 0, y: 8 }, 0.5); say(mine ? T('wrongMine') : T('wrong', { name: name(e.seat) }), 6000); } if (e.type === 'sent') { if (ghost.on) { sound.puff(ghost, 1.8); things.smoke(ghost.x, ghost.y, ghost.z + 1.2, null); ghost.hide(); drawList(); } sound.whisper({ side: 1 }, 0.7, 10); say(T('sentAway'), 5000); }
+  if (e.type === 'sent') { if (ghost.on) { sound.puff(ghost, 1.8); things.smoke(ghost.x, ghost.y, ghost.z + 1.2, null); ghost.hide(); drawList(); } sound.whisper({ side: 1 }, 0.7, 10); say(T('sentAway'), 5000); }
   if (e.type === 'lanternOut') { sound.puff(mine ? null : f, 1.2); if (mine) { things.smoke(lampAt.x, -lampAt.z, lampAt.y, e.dir); setRaise(false); jolt(120); setTimeout(() => { if (v.out[me]) sound.breath({ side: 1 }, 0.9); }, 6000); setTimeout(() => { if (v.out[me]) sound.whisper({ side: -1 }, 0.8, 12); }, 13000); } else if (f) { things.smoke(f.x + Math.sin(f.a) * 0.45, f.y + Math.cos(f.a) * 0.45, f.z + 1.0, e.dir); setTimeout(() => { if (v.out[e.seat] && !scene) say(T('outOther', { name: name(e.seat) }), 5000); }, 700); } }
   if (e.type === 'relit') { sound.flare(mine ? null : f, 0.9); if (mine) say(e.by === null ? T('glow') : T('relit', { by: name(e.by) })); }
   if (e.type === 'away') say(T('left', { name: name(e.seat) })); if (e.type === 'back' && !mine) say(T('came', { name: name(e.seat) }));
@@ -397,6 +411,41 @@ function bookNow() {
   if ($('sign')) $('sign').onclick = async () => { $('sign').disabled = true; breath.ask(); wake(); goIn(true); game.act(me, { type: 'sign' }); sound.pluck(0, null, 0.8); };
 }
 function goIn(silent) { inside = true; $('front').classList.add('gone'); if (!silent) body.classList.remove('idle'); if (me !== null && v.away[me]) game.act(me, { type: 'back' }); if (v.phase !== phase) enter(v.phase, !silent); setTask(); life(); }
+
+/* ---------------------------------------------------------------- the gate: for whom do you lift the bar?
+   Everybody stands in a circle just inside. You look at the friend you mean and hold the round button until the ring is full; with your back to all of them you choose the dark. Nobody else sees any of it: on their phones you stand there and look at the bar. */
+let bar = null, choosing = false, chosenAt = 0, choice = null, stood = null, rose = null; const HOLD = 2000;
+const ring = () => { const l = v.names.map((_, i) => i).filter(i => !v.away[i]).sort((a, b) => v.outfits[a] - v.outfits[b]), p = places(l.length); return l.map((seat, k) => ({ seat, ...p[k] })); };
+function stand() { const l = ring(); for (const q of l) { if (q.seat === me) { my.x = q.x; my.y = q.y; my.vx = my.vy = 0; my.glide = null; stood = q; continue; } const f = people.find(z => z.seat === q.seat); if (!f) continue; if (!f.on) { f.on = true; f.fresh = true; } f.move(q.x, q.y, Math.atan2(-q.x, -11 - q.y)); f.tup = 0; } return l; }
+function gather() {
+  door.shut = true; gate.to = gate.open = 0; if (ghost.on) ghost.hide(); my.still = true; my.stride = 0; choice = null; choosing = false; raised = false; $('raise').classList.remove('on'); stand(); cam.yaw = stood ? stood.a : Math.PI; cam.pitch = 0; bar.lay(); $('raise').textContent = T('barHold'); sound.knock({ x: 0, y: -11 }, 1, 2); sound.silence(0.5); drawList(); chips();
+}
+function chips() { show(me === null ? '' : `<div class="row pick">${ring().filter(q => q.seat !== me).map(q => `<button class="btn" data-look="${q.seat}"${v.choice === q.seat ? ' aria-pressed="true"' : ''} style="--of:${crew[q.seat].color}"><b>${wear(q.seat).sign} ${esc(name(q.seat))}</b></button>`).join('')}<button class="btn" data-look="-1"${v.choice === -1 ? ' aria-pressed="true"' : ''}><b>${esc(T('barNobody'))}</b></button></div>`); }
+$('do').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b || phase !== 'bar' || !stood) return; const q = ring().find(z => z.seat === +b.dataset.look), to = q ? Math.atan2(q.x - my.x, q.y - my.y) : wrap(stood.a + Math.PI); chipTo = { from: cam.yaw, to, at: now() }; });
+let chipTo = null;
+function atBar() {
+  if (phase !== 'bar' || scene || !v || me === null) return; my.still = true; if (stood) { my.x = stood.x; my.y = stood.y; } if (chipTo) { const k = clamp((now() - chipTo.at) / 450, 0, 1); if (ptr.size) chipTo = null; else { cam.yaw = wrap(chipTo.from + wrap(chipTo.to - chipTo.from) * k * k * (3 - 2 * k)); cam.pitch = 0; if (k >= 1) chipTo = null; } }
+  const on = ring().filter(q => q.seat !== me), who = chipTo ? null : meant(cam.yaw, my, on), open = now() - phaseAt > E.BAR.settle * 0.6, el = $('aim'); if (!choosing || who === null || who !== choice) chosenAt = now(); choice = who; const k = clamp((now() - chosenAt) / HOLD, 0, 1), locked = v.choice !== null && v.choice === who; el.hidden = who === null || !open; if (el.hidden) return;
+  el.className = who < 0 ? 'hud me' : 'hud'; const say2 = who < 0 ? T(locked ? 'bar_locked_dark' : 'bar_hold_dark') : T(locked ? 'bar_locked_friend' : 'bar_hold_friend', { name: name(who) }), pp = el.querySelector('p'); if (pp.textContent !== say2) pp.textContent = say2; $('aimring').style.strokeDashoffset = String(locked ? 0 : 1 - k); el.querySelector('svg').style.visibility = '';
+  if (k >= 1 && !locked && choosing) { chosenAt = now() + 1e6; jolt(60); sound.knock(null, 1, 0.6); act({ type: 'lift', target: who }); }
+}
+/* the bar rises. What happens to you has been decided; a phone that comes in late sees only the rest */
+function rise(late) {
+  choosing = false; $('raise').textContent = T('raise'); show(''); $('aim').hidden = true; if (me === null || !v.bar) { if (me === null) stand(); return; } const l = stand(), b = v.bar, f = people.find(z => z.seat === b.mate), skip = late ? 1e9 : 0; people.forEach(z => { if (z !== f && z.on) z.hide(); }); if (f && !f.on) { f.on = true; f.fresh = true; } if (!l.length) return;
+  const step = bar.scene(b.how, { my, cam, gate, sound, mate: f || null, gone: b.gone, black, words, T, home: { x: my.x, y: my.y } }); quiet(true); drawList(); sound.mood(0.8, 0, 1); if (skip) return alone();
+  play(t => { step(t / 1000); if (serverNow() >= v.bar.fell + E.BAR.fall) { scene = null; if (f) f.hide(); drawList(); alone(); } });
+}
+/* those who are left over or ran face it alone. It walks round them, and stops */
+let trial = null;
+function alone() {
+  words(); quiet(true); if (!v.bar || !v.bar.trial) return waiting(); if (v.bar.how === 'alone') { black(0); my.x = -0.36; my.y = -9.35; } my.still = true; black(0); const t0 = v.bar.fell + E.BAR.fall, ms = v.bar.trial + E.BAR.grace, a0 = rnd(0, 6), x = my.x, y = my.y; trial = { t0, ms, over: false }; sound.silence(0.3); sound.scrape({ side: 0.8 }, 0.8);
+  play(() => {
+    const t = serverNow() - t0, k = clamp(t / ms, 0, 1); if (trial.over) return; my.still = true; const ph = a0 + k * (ms > 8000 ? 9.5 : 5.2), d = lerp(3.6, ms > 8000 && k > 0.6 && k < 0.8 ? 2.4 : 1.05, Math.min(1, k * 1.6)); spook.on = true; spook.put(x + Math.sin(ph) * d, y + Math.cos(ph) * d, H.floorZ(x, y), Math.atan2(-Math.sin(ph), -Math.cos(ph)), 1); H.post.uFear.value = 0.4 + 0.4 * k; H.post.uDread.value = 0.5 + 0.4 * k; drawList(); for (let i = 1; i < 14; i++) cue(i * 720, t, () => { sound.step({ x: spook.x || x, y: spook.y || y }, false, 1.2); sound.heart(1); });
+    if (k >= 1) { trial.over = true; spook.on = false; sound.heart(0); H.post.uFear.value = H.post.uDread.value = 0; drawList(); waiting(T('bar_trial_pass')); }
+  });
+}
+function heardMe() { if (!trial || trial.over) return; trial.over = true; play(t => { if (!soft) { if (t < 300) black(clamp(t / 90, 0, 1)); cue(300, t, () => { face(0.70); shock(1, 0); }); if (t >= 300 && t < 1000) { black(0); face(0.66 - 0.2 * (t - 300) / 700); H.post.uFear.value = 1; } } else cue(0, t, () => sound.whisper({ side: 0 }, 0.9, 9)); cue(1000, t, () => { spook.on = false; LIGHT.lamp.value[1].w = 0; darkUntil = now() + 60000; drawList(); black(1); sound.silence(0.05); }); cue(1500, t, () => waiting(T('bar_trial_fail'))); }); }
+function waiting(line) { const t0 = now(); play(t => { my.still = true; black(1); cue(0, t, () => { if (line) words(line); }); cue(line ? 2600 : 0, t, () => words(...(line ? [line] : []), T('bar_wait_others'))); if (now() - t0 > 60000) endScene(); }); }
 
 /* ---------------------------------------------------------------- hands: look, walk, raise */
 const ptr = new Map(); let lastMove = 0;
@@ -409,12 +458,12 @@ const st = $('stick'), knob = st.querySelector('i'), stick = { id: null, cx: 0, 
 const push = e => { let dx = e.clientX - stick.cx, dy = e.clientY - stick.cy; const m = Math.hypot(dx, dy); if (m > SR) { dx *= SR / m; dy *= SR / m; } stick.x = dx / SR; stick.y = dy / SR; knob.style.transform = `translate(${dx}px,${dy}px)`; };
 st.addEventListener('pointerdown', e => { e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch { /* synthetic */ } stick.id = e.pointerId; const r = st.getBoundingClientRect(); stick.cx = r.left + r.width / 2; stick.cy = r.top + r.height / 2; push(e); st.classList.add('on'); }); st.addEventListener('pointermove', e => { if (e.pointerId === stick.id) push(e); });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => st.addEventListener(t, e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; st.classList.remove('on'); }));
-function setRaise(on) { on = on && !(v && me !== null && v.out[me]); if (raised === on) return; raised = on; $('raise').classList.toggle('on', on); $('raise').setAttribute('aria-pressed', String(on)); if (house && inside) send(); }
+function setRaise(on) { if (phase === 'bar') { choosing = on && !scene; $('raise').classList.toggle('on', choosing); raised = false; return; } on = on && !(v && me !== null && v.out[me]); if (raised === on) return; raised = on; $('raise').classList.toggle('on', on); $('raise').setAttribute('aria-pressed', String(on)); if (house && inside) send(); }
 const rb = $('raise'); rb.addEventListener('pointerdown', e => { e.preventDefault(); try { rb.setPointerCapture(e.pointerId); } catch { /* synthetic */ } setRaise(true); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => rb.addEventListener(t, () => setRaise(false))); rb.addEventListener('contextmenu', e => e.preventDefault());
 const steer = dt => { let x = stick.x, y = stick.y; if (keys.has('w')) y = -1; if (keys.has('s')) y = 1; if (keys.has('a')) x = -1; if (keys.has('d')) x = 1; H.input.x = x; H.input.y = y; if (keys.has('arrowleft')) cam.yaw -= 1.6 * dt; if (keys.has('arrowright')) cam.yaw += 1.6 * dt; if (keys.has('arrowup')) cam.pitch = Math.min(1.3, cam.pitch + dt); if (keys.has('arrowdown')) cam.pitch = Math.max(-1.3, cam.pitch - dt); if (!ptr.size && !reduce && !tilt.on) { cam.yaw = wrap(cam.yaw + cam.vy * dt); cam.pitch = clamp(cam.pitch + cam.vp * dt, -1.3, 1.3); const f = Math.pow(0.02, dt); cam.vy *= f; cam.vp *= f; } };
 /* look around by moving the phone */
 const tilt = { on: false, y0: null, base: 0, e: new THREE.Euler(), q: new THREE.Quaternion(), z: new THREE.Vector3(0, 0, 1), q1: new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)) };
-const onTilt = ev => { if (ev.alpha == null) return; const r = x => x * Math.PI / 180, so = r((screen.orientation && screen.orientation.angle) || 0); tilt.e.set(r(ev.beta), r(ev.alpha), -r(ev.gamma), 'YXZ'); tilt.q.setFromEuler(tilt.e).multiply(tilt.q1).multiply(new THREE.Quaternion().setFromAxisAngle(tilt.z, -so)); const u = new THREE.Euler().setFromQuaternion(tilt.q, 'YXZ'); if (tilt.y0 === null) { tilt.y0 = u.y; tilt.base = cam.yaw; } cam.yaw = wrap(tilt.base - (u.y - tilt.y0)); cam.pitch = clamp(u.x, -1.3, 1.3); };
+const onTilt = ev => { if (ev.alpha == null) return; const r = x => x * Math.PI / 180, so = r((screen.orientation && screen.orientation.angle) || 0); tilt.e.set(r(ev.beta), r(ev.alpha), -r(ev.gamma), 'YXZ'); tilt.q.setFromEuler(tilt.e).multiply(tilt.q1).multiply(new THREE.Quaternion().setFromAxisAngle(tilt.z, -so)); const u = new THREE.Euler().setFromQuaternion(tilt.q, 'YXZ'); if (tilt.y0 === null) { tilt.y0 = u.y; tilt.base = cam.yaw; } if (my.still && phase === 'fall') return; cam.yaw = wrap(tilt.base - (u.y - tilt.y0)); cam.pitch = clamp(u.x, -1.3, 1.3); };
 if ('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches) $('tilt').hidden = false;
 $('tilt').onclick = async () => { if (tilt.on) { tilt.on = false; removeEventListener('deviceorientation', onTilt); } else { try { if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return; } catch { return; } tilt.on = true; tilt.y0 = null; addEventListener('deviceorientation', onTilt); } $('tilt').setAttribute('aria-pressed', String(tilt.on)); };
 $('snd').onclick = async () => { if (!sound.ready) await sound.start(); sound.setOn(!sound.on); $('snd').setAttribute('aria-pressed', String(sound.on)); try { localStorage.setItem('toomany.sound', sound.on ? 'on' : 'off'); } catch { /* private mode */ } };
@@ -422,12 +471,12 @@ $('how').textContent = '?'; $('how').setAttribute('aria-label', T('how')); $('ho
 $('help').addEventListener('click', e => { if (e.target.id === 'rules') { helpOpen = false; help(); bookPage({ goals: 'only', lead: T('goalTip'), clear: true, button: T('gotIt') }); $('sign').onclick = shutBook; } else { helpOpen = false; help(); } });
 addEventListener('pointerup', () => { if (inside && !over && sound.on && !sound.ready) sound.start(); });      // a phone may stop the sound (a call, the lock screen); the next touch brings it back
 document.addEventListener('visibilitychange', () => (document.hidden ? sound.pause() : sound.resume()));
-const fixed = () => { mapWord(); $('raise').textContent = T('raise'); $('tilt').textContent = T('tilt'); if (!house._ready) $('fsay').textContent = T('loading'); }; fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); });
+const fixed = () => { mapWord(); $('raise').textContent = T(phase === 'bar' ? 'barHold' : 'raise'); $('tilt').textContent = T('tilt'); if (!house._ready) $('fsay').textContent = T('loading'); }; fixed(); if (L) L.onChange(() => { fixed(); if (game) refresh([], false); });
 
 /* ---------------------------------------------------------------- begin */
 const fonts = document.fonts ? Promise.race([Promise.all(['400 100px "Ma Shan Zheng"', '600 60px "Noto Serif SC"'].map(f => document.fonts.load(f, '梅兰竹菊虚席留座'))).catch(() => {}), wait(3500)]) : null;
 async function load(place) {
-  if (place) { const far = place.x > 9.9; my.x = far ? 9.2 : place.x; my.y = far ? 1.8 : place.y; cam.yaw = place.a || 0; }      // the hall is not there yet when the page starts again
+  if (place) { const far = place.x > 9.9, inside = place.y > 10.3; my.x = inside ? 2.6 : far ? 9.2 : place.x; my.y = inside ? 9.6 : far ? 1.8 : place.y; cam.yaw = place.a || 0; }      // the hall is not there yet when the page starts again
   try { const maps = await Promise.all(['calm', 'scare'].map(k => picture(`img/face-${k}.webp`))); await fonts; faces = maps; heads = maps.map(severed); front = audience(P.front, maps[0]); spook = stranger(maps); hand = handLantern(); theatre = createTheatre(H, { sheet: map => cloth('#fff', { map }), scare: maps[1].image }); yardFront = audience(P.front.filter(f => f.x), maps[0]); box = closet({ face: maps, head: heads }, (at, w) => { LIGHT.lamp.value[0].set(at.x, at.y, at.z, w); }, () => T(S.LINES[(v.seed + looks) % (S.LINES.length - 1)], { name: name(me === null ? 0 : (me + 1) % v.n) })); await H.begin(x => { $('meter').firstElementChild.style.width = 100 * x + '%'; }); } catch (e) { console.error(e); $('fsay').textContent = T('broken'); $('meter').hidden = true; throw e; }
   if (!H.room) setTimeout(async () => { const near = n => Math.min(...[[0, -14.5], [0.5, -9], [0, -2.5]].map(([x, y]) => Math.hypot(n.p[0] - x, n.p[1] - y)));      // the way of the opening first
     for (const n of [...operaStage.nodes].sort((a, b) => near(a) - near(b))) for (const u of [operaStage.pics(n.id), operaStage.depths(n.id)]) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch { /* it is asked for again when somebody walks there */ } } for (const id of ['courtyard', 'court_w', 'court_e', 'path']) fetch(operaStage.lit(id), { priority: 'low' }).catch(() => {}); }, 2500);     // the whole house, while they are still at the gate
@@ -446,7 +495,7 @@ const inRoom = window.RoomShell.boot('toomany', async g => {
 if (!inRoom) {
   $('meter').hidden = true; $('fsay').innerHTML = `<p>${T('needRoom')}</p>`; const a = document.createElement('a'), b = document.createElement('button'); a.className = 'btn main'; a.href = '../../lobby/?game=toomany'; a.textContent = T('toRoom'); b.className = 'btn'; b.textContent = T('alone'); $('fsay').after(a, b);
   b.onclick = async () => {
-    b.remove(); a.remove(); wake(); $('meter').hidden = false; $('fsay').textContent = T('loading'); me = 0; v = { n: 1, names: [''], guests: 2, out: [false], away: [false], done: [], props: [], opened: [], phase: 'alone', copyAs: null, options: {}, seed: Math.floor(Math.random() * 1e9) };
+    b.remove(); a.remove(); wake(); $('meter').hidden = false; $('fsay').textContent = T('loading'); me = 0; v = { n: 1, watch: 0, outfits: [0], names: [''], guests: 2, out: [false], away: [false], done: [], props: [], opened: [], phase: 'alone', copyAs: null, options: {}, seed: Math.floor(Math.random() * 1e9) };
     ghost = figure(4); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; furnish(v.seed, 1); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); say(T('walkHint'), 6000); task('', T('aloneTask'));
   };
 }

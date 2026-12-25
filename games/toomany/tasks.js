@@ -1,7 +1,7 @@
 /* The places and the errands of One Too Many. This is the file to change when a task should work differently, or when a new one is added: the rules (engine.js) and
    the page only follow what is written here. docs/manor-horror/tasks.md says the same in plain words. Checked in test-tasks.js: every night that can be drawn can be won.
 
-   REGIONS  parts of the manor. box: which ground belongs to it [x0, y0, x1, y1]; open: whether the game goes there yet; far: it is shut until every phone has loaded it (engine.js WIDE); doors: [where it leads, x, y]; hides: corners where the ghost may begin to walk
+   REGIONS  parts of the manor. box: which ground belongs to it [x0, y0, x1, y1]; open: whether the game goes there yet; far: it is shut until every phone has loaded it (engine.js WIDE); from: and not before this watch (0 is the first); doors: [where it leads, x, y]; hides: corners where the ghost may begin to walk
             map: the ground to draw on the small map, when it is more than the box; areas: [its word, box], the first one that fits is said when somebody asks for help
    PLACES   things that stand in the models. at: x, y, and how high a mark hangs (metres, x east, y north); r: how near you must be; closet: it can be opened, and something can be hidden in it
    TASKS    one errand each:
@@ -11,13 +11,16 @@
                 raise  hold your lantern up to it       still  stand beside it and do not move       back  turn your back on it
                 stare  look at it and nowhere else      strike touch it n times
      n        how many times to strike        loud  the ghost hears every stroke
-     prop     what comes to light once the closet is open        breaks  the haunted can shatter it then. Its owner gets another errand */
+     prop     what comes to light once the closet is open        breaks  the converted can shatter it. The house has another one, but its owner loses a step
+   STORIES  the one task of a player: three parts, one for each watch (find it, carry it, face it), each a row of errands. "a|b": b as long as the way to a is shut, or when there is no time left for it.
+            Its thing is found first. What the parts are about stands in words.js: story_<name>_1 to _3. There must be one for each of 8 players */
 (function (root) {
   "use strict";
   const REGIONS = {
-    stage: { open: true, box: [-10.3, -11.1, 10.3, 10.6], doors: [["garden", 9.9, 1.8]], map: [-10.6, -14.8, 10.6, 10.9], areas: [["left", [-11, 4.2, -4.2, 11]], ["right", [4.2, 4.2, 11, 11]], ["deck", [-4.2, 4.4, 4.2, 11]], ["front", [-11, -2, 11, 4.4]], ["tables", [-11, -8, 11, -2]], ["gate", [-11, -16, 11, -8]]], hides: [[-9.4, 7.7], [9.2, 7.6], [-2.8, 8.9], [2.8, 8.9], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0], [-6, -8], [6, -8]] },
+    stage: { open: true, box: [-10.3, -11.1, 10.3, 10.9], doors: [["garden", 9.9, 1.8], ["house", 2.85, 10.75]], map: [-10.6, -14.8, 10.6, 10.9], areas: [["left", [-11, 4.2, -4.2, 11]], ["right", [4.2, 4.2, 11, 11]], ["deck", [-4.2, 4.4, 4.2, 11]], ["front", [-11, -2, 11, 4.4]], ["tables", [-11, -8, 11, -2]], ["gate", [-11, -16, 11, -8]]], hides: [[-9.4, 7.7], [9.2, 7.6], [-2.8, 8.9], [2.8, 8.9], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0], [-6, -8], [6, -8]] },
     garden: { open: true, far: true, box: [10.3, -4, 30.2, 8], doors: [["stage", 10.5, 1.8], ["hall", 30.1, 1.8]], map: [9.6, -3, 31, 6.6], areas: [["bridge", [10, -5, 24.4, 9]], ["path", [24.4, -5, 31, 9]]], hides: [[11.2, 1.8], [15, 1.8], [20, 1.8], [24, 1.8], [28.5, 1.8]] },
     hall: { open: true, far: true, box: [30.2, -6, 48, 10], doors: [["garden", 30.4, 1.8]], map: [30, -4, 46.4, 7.7], areas: [["court2", [30, -6, 38.2, 10]], ["behind", [44.2, -6, 48, 10]], ["altar", [38, -6, 44.2, 10]]], hides: [[31.6, 6.6], [31.6, -3], [36.6, 6.4], [36.6, -2.8], [43.4, 6.4], [43.4, -2.9], [39.2, 6.4], [39.2, -3], [45.3, 1.8], [45.3, 6.3], [45.3, -2.8]] },
+    house: { open: true, far: true, from: 1, box: [-14.7, 10.9, 14.7, 31.7], doors: [["stage", 2.85, 11.05]], map: [-14.7, 11.2, 14.7, 31.7], areas: [["living", [-4, 23.05, 4, 29.4]], ["child", [9.2, 23.05, 14.7, 29.4]], ["alley", [-14.7, 29.4, 14.7, 31.8]], ["veranda", [-14.7, 21.55, 14.7, 23.05]], ["backyard", [-4.3, 10.8, 4.3, 21.55]]], hides: [[-14, 30.9], [13.6, 30.1], [-9.6, 31], [9.6, 31], [-13.9, 22.4], [13.9, 22.1], [0, 11.6], [0, 20.6], [-3.4, 28], [3.2, 27.2], [14, 28.7]] },      // the family house, through the two stage doors
     grotto: { open: false }, counting: { open: false }      // their rooms are still being built
   };
   const PLACES = {
@@ -31,12 +34,17 @@
     front1: { region: "stage", at: [-6.4, -0.2, 1.4], r: 2.1 }, front2: { region: "stage", at: [-3.2, -0.2, 1.4], r: 2.1 }, front3: { region: "stage", at: [0, -0.2, 1.4], r: 2.1 }, front4: { region: "stage", at: [3.2, -0.2, 1.4], r: 2.1 }, front5: { region: "stage", at: [6.4, -0.2, 1.4], r: 2.1 },
     treeW: { region: "stage", at: [-2.6, 3.9, 1.8], r: 1.9 }, treeE: { region: "stage", at: [2.6, 3.9, 1.8], r: 1.9 }, treeSW: { region: "stage", at: [-9, -9.6, 2.0], r: 1.9 }, treeSE: { region: "stage", at: [9, -9.6, 2.0], r: 1.9 }, treeNW: { region: "stage", at: [-9, 4, 1.7], r: 1.9 }, treeNE: { region: "stage", at: [9, 4, 1.7], r: 1.9 },
     tablets: { region: "hall", at: [43.35, 1.8, 2.35], r: 3.3 }, bowlBell: { region: "hall", at: [42.2, 2.68, 1.95], r: 1.9 }, rice: { region: "hall", at: [41.35, 1.8, 1.95], r: 1.9 }, coffin: { region: "hall", at: [41.4, -2.05, 1.95], r: 1.9 },
-    servantBoy: { region: "hall", at: [42.2, 4.45, 2.0], r: 1.9 }, servantGirl: { region: "hall", at: [42.0, -0.45, 2.0], r: 1.7 }, passageLamp: { region: "hall", at: [46.0, 1.8, 2.15], r: 1.8 }
+    servantBoy: { region: "hall", at: [42.2, 4.45, 2.0], r: 1.9 }, servantGirl: { region: "hall", at: [42.0, -0.45, 2.0], r: 1.7 }, passageLamp: { region: "hall", at: [46.0, 1.8, 2.15], r: 1.8 },
+    well: { region: "house", at: [-2.45, 17.25, 1.45], r: 2.0 }, washing: { region: "house", at: [2.75, 17.0, 1.9], r: 1.8 }, dinner: { region: "house", at: [0, 25.55, 1.75], r: 1.9 }, clock: { region: "house", at: [0, 27.2, 2.05], r: 1.6 },
+    portraitW: { region: "house", at: [-3.75, 24.05, 2.95], r: 2.2 }, portraitE: { region: "house", at: [3.75, 25.2, 2.95], r: 2.2 }, alleyLamp: { region: "house", at: [2.65, 31.4, 2.05], r: 1.8 },
+    horse: { region: "house", at: [12.95, 26.12, 1.5], r: 1.8 }, puppets: { region: "house", at: [11.38, 28.9, 1.75], r: 1.9 }, drawing: { region: "house", at: [14.4, 25.0, 2.0], r: 1.8 }
   };
   const CLOSETS = ["chestW", "chestE", "robesW", "robesE", "judge"];
   const TASKS = {
     mirror:  { on: CLOSETS, steps: ["open", "raise"], prop: "mirror", breaks: true },           // a bronze mirror, hidden. Find it, then hold your lantern up to it
     mask:    { on: CLOSETS, steps: ["open", "stare"], prop: "mask", breaks: true },             // the mask of the nameless actor, hidden. Find it, then look it in the eyes
+    shoe:    { on: CLOSETS, steps: ["open", "back"], prop: "shoe", breaks: true }, comb: { on: CLOSETS, steps: ["open", "still"], prop: "comb", breaks: true }, seal: { on: CLOSETS, steps: ["open", "raise"], prop: "seal", breaks: true },
+    flute:   { on: CLOSETS, steps: ["open", "still"], prop: "flute", breaks: true }, letter: { on: CLOSETS, steps: ["open", "raise"], prop: "letter", breaks: true }, fan: { on: CLOSETS, steps: ["open", "stare"], prop: "fan", breaks: true },
     drum:    { on: ["drum"], steps: ["strike"], n: 3, loud: true },
     gong:    { on: ["gong"], steps: ["strike"], n: 1, loud: true },
     zither:  { on: ["zither"], steps: ["strike"], n: 3, loud: true },
@@ -53,13 +61,33 @@
     coffin:  { on: ["coffin"], steps: ["strike"], n: 3, loud: true },                           // knock on the lid
     servant: { on: ["servantBoy", "servantGirl"], steps: ["back"] },                            // turn your back on a paper servant
     rice:    { on: ["rice"], steps: ["raise"] },                                                // light for the bowl of rice that was put there for the dead
-    lamp:    { on: ["passageLamp"], steps: ["still"] }                                          // the little lamp in the passage behind the altar
+    lamp:    { on: ["passageLamp"], steps: ["still"] },                                         // the little lamp in the passage behind the altar
+    // in the family house, from the second watch on
+    well:     { on: ["well"], steps: ["stare"] },                                               // look down into the well in the back yard
+    washing:  { on: ["washing"], steps: ["back"] },                                             // turn your back on the washing pole
+    dinner:   { on: ["dinner"], steps: ["raise"] },                                             // light for the sixth bowl on the family's table
+    clock:    { on: ["clock"], steps: ["strike"], n: 3, loud: true },                           // wind the clock that has stopped
+    portrait: { on: ["portraitW", "portraitE"], steps: ["stare"] },                             // look one of the dead in the eyes, which follow you
+    alley:    { on: ["alleyLamp"], steps: ["still"] },                                          // stand by the little lamp in the servants' alley
+    horse:    { on: ["horse"], steps: ["back"] },                                               // turn your back on the rocking horse
+    puppets:  { on: ["puppets"], steps: ["stare"] },                                            // look at the child's own shadow screen
+    drawing:  { on: ["drawing"], steps: ["raise"] }                                             // light for what the child drew on the wall
+  };
+  const STORIES = {
+    mirror: [["mirror", "robes", "screen"], ["front", "portrait|door", "horse|table"], ["tablets|tree", "lamp|curtain", "coffin|robes"]],
+    mask:   [["mask", "drum", "curtain"], ["table", "coffin|door", "servant|front"], ["puppets|screen", "clock|tree", "gong"]],
+    shoe:   [["shoe", "tree", "door"], ["curtain", "rice|table", "lamp|robes"], ["alley|front", "horse|screen", "drum"]],
+    comb:   [["comb", "table", "zither"], ["robes", "well|gong", "washing|front"], ["servant|curtain", "bell|tree", "door"]],
+    seal:   [["seal", "front", "gong"], ["screen", "dinner|table", "clock|tree"], ["coffin|drum", "rice|door", "curtain"]],
+    flute:  [["flute", "zither", "tree"], ["drum", "bell|table", "servant|robes"], ["drawing|curtain", "puppets|front", "door"]],
+    letter: [["letter", "curtain", "table"], ["door", "lamp|front", "tablets|tree"], ["well|robes", "portrait|screen", "gong"]],
+    fan:    [["fan", "screen", "robes"], ["zither", "drawing|front", "alley|curtain"], ["tree", "coffin|table", "servant|drum"]]
   };
   /* The door to take in one region on the way to another, through as few rooms as possible: { x, y }, or null when there is no way. */
   function door(from, to) {
     const first = {}, line = [from]; while (line.length) { const k = line.shift(); for (const [next, x, y] of (REGIONS[k] || {}).doors || []) if (next !== from && !first[next]) { first[next] = first[k] || { x, y }; line.push(next); } } return first[to] || null;
   }
   const area = (region, x, y) => ((REGIONS[region].areas || []).find(([, b]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) || [region])[0];
-  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, PLACES, TASKS, VERBS, door, area };
+  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, PLACES, TASKS, STORIES, VERBS, door, area };
   if (typeof module === "object" && module.exports) module.exports = api; else root.TooManyTasks = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
