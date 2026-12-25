@@ -107,6 +107,7 @@ node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json
 | `of`, `on` | belongs to that thing; stands on it and moves with it |
 | `state` | what the part follows: `leaf` (shut, open), `pose` (0, 1, 2), `whole` (whole, broken), `flame` (out, lit), or a name of your own. Without it, it follows from `can` |
 | `hinge=kit.turn_about(M, point, axis, angle)`, `slide=[x, y, z]` | how it moves. What a drawer `holds` is given with the drawer shut; it comes out with it. `by_hand=True`: it is lifted out, so only the end of the way has to be free |
+| `gaze`, `runs` | go into objects.json as they are, for a script of the room itself: where eyes may look and how a drop runs, see [living_room/live/eyes.js](../living_room/live/eyes.js) |
 | `poses={"0": F.pose(), "1": F.pose(M, axis, angle, move), "2": ...}` | instead of a hinge, for a thing with more than two positions, such as a rocking horse. It turns about its `pivot`. Build it in pose "0" and let the night begin there |
 | `places={"mirror_stand": [x, y, z]}` | a spot for one certain thing, if `things.py` does not find it by itself because it is too small |
 | `shown=["broken"]`, `hidden=True` | the states in which the part is there; not there when the night begins |

@@ -48,7 +48,7 @@ def node(p):
     if "hinge" in p: h = p["hinge"]; q.update(hinge=r3(h.get("at") or p["pivot"]), axis=r3(h["axis"]), turn=round(h["turn"], 3), ms=p.get("ms", 900))
     elif "slide" in p: q.update(slide=r3(p["slide"]), ms=p.get("ms", 900))
     elif "poses" in p: q.update(poses={v: dict(at=r3([a + b for a, b in zip(p["pivot"], w["move"])]), quat=[round(x, 4) for x in w["quat"]]) for v, w in p["poses"].items()}, ms=p.get("ms", 900))      # as in the Ancestral Hall: where its node stands and how it is turned
-    q.update({k: p[k] for k in ("shown", "on", "gaze") if k in p and (k != "on" or p.get("of", p["id"]) != p["id"])}); return q
+    q.update({k: p[k] for k in ("shown", "on", "gaze", "runs") if k in p and (k != "on" or p.get("of", p["id"]) != p["id"])}); return q
 
 def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument; [a(f, required=True) for f in ("--room", "--raw", "--walk", "--out")]; a("--zone", default="outside"); a("--about"); o = ap.parse_args(); d = np.load(o.room); P = Place(d, o.walk); zone = o.zone; known = json.load(open(os.path.join(o.raw, "things.json"))); about = json.load(open(o.about)) if o.about and os.path.exists(o.about) else {}
