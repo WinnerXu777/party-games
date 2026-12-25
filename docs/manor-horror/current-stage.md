@@ -17,7 +17,7 @@ Last updated: 25 December 2026.
 | Branch | Holds | In the game? |
 | --- | --- | --- |
 | `round-eleven-manor-horror` | The game, the design pages, these five files | It is the game |
-| `ag/round-eleven-manor-live` | The live courtyard being joined to the game. Not pushed yet | Soon |
+| `ag/round-eleven-manor-live` | The game with the courtyard in live 3D instead of pictures, and the finished room files in `experiments/manor-stage-3d/web/` | Ready to merge |
 | `ag/round-eleven-manor-look` | Courtyard in live 3D, the shared room tools, `ROOMS.md`, `MATERIALS.md` | No |
 | `ag/round-eleven-ancestral-hall` | Ancestral Hall 祠堂 | No |
 | `ag/round-eleven-counting-house` | Counting House 账房 | No |
@@ -42,6 +42,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, 3D thread, `ag/round-eleven-manor-live` 3528cb3: the courtyard of One Too Many is real 3D drawn live. Every lantern lights it and throws shadows, friends, the ghost, the gate and the audience stand in the same light, and the picture follows each step. The film's shadow play is unchanged. `?look=pictures` shows the old pictures, and a phone that cannot load the 3D falls back to them by itself. First visit: about 22 MB, later visits under 1 MB. `H.speed()` tells pictures a second. Tested in a simulated phone browser: a whole night with two players, the ghost coming near and all errands with three, the film, every ending; the rule, task, word and position tests. Not tested: a real phone (speed and heat above all), four players, Chinese. Whoever merges builds the bundle.
 - 2026-12-25, game thread, `round-eleven-manor-horror` 1439ff8: the ghost coming near has its own music and drains the picture; a flinch or a shaken phone calls it. Tested: rules, words, whole nights in a simulated phone browser. Not tested: a real phone's motion sensor, the music by ear.
 - 2026-12-25, collaboration docs thread, `round-eleven-manor-horror` cbb5550: these five files.
 - 2026-12-25, Antigravity, `ag/round-eleven-tasks-brainstorm` 71ccac0: task building blocks and 126 task ideas. A document only, waiting for review.
