@@ -9,6 +9,7 @@ Claim work here **before** you start ([rule.md](rule.md)). State is one of: work
 | Claude thread "Rebuild 3D model in realistic quality" | The same courtyard in the 3D Manor tour, on a test page, with the ponds and bridges added. Then a second room can be loaded next to the first | `ag/round-eleven-manor-tour` (not pushed yet) | `experiments/manor-stage-3d/` except `blender/<other rooms>/` | working | 2026-12-25 | |
 | Claude thread "Model the Rockery Grotto" | The Rockery Grotto model | `ag/round-eleven-rockery-grotto` | `experiments/manor-stage-3d/blender/rockery_grotto/` | working | 2026-12-25 | |
 | Claude thread "Make realistic horror characters" | New people. The full set waits for Caleb's answer on the look | `ag/round-eleven-characters` | `games/toomany/people/`, `art/` | waiting for Caleb | 2026-12-25 | |
+| Claude thread "Model the Ancestral Hall" | The finished files of the Ancestral Hall for the game: turned into the courtyard's coordinates, with walking area, list of things and the places of its doors. The 3D thread puts them into the loader | `ag/round-eleven-ancestral-hall` | `experiments/manor-stage-3d/blender/ancestral_hall/` | working | 2026-12-25 | |
 | Antigravity | Pool of task ideas, not reviewed and not the plan. The game thread is reviewing it now | `ag/round-eleven-tasks-brainstorm` | `antigravity-tasks-brainstorm.md` | waiting for review | 2026-12-25 | |
 
 ## Coming next, already spoken for
