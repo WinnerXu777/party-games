@@ -1,0 +1,8 @@
+{
+ "lamps": true,
+ "gain": 2.5,
+ "leave_out": ["moonlight", "hand_lantern", "court_glow"],
+ "moon": {"dir": [0.817, 0.416, -0.399], "color": [0.14, 0.178, 0.255]},
+ "horizon": [0.10, 0.12, 0.18],
+ "zenith": [0.03, 0.05, 0.10]
+}

@@ -1,0 +1,1 @@
+cd /home/user/work/liveout; time ../venv/bin/python ../T/mesh.py --raw raw --tex tex --rules raw/rules.json --node /home/user/work/node --walk /home/user/party-games/experiments/manor-stage-3d/blender/ancestral_hall/live/walk.json --parts raw/parts.json --materials /home/user/party-games/experiments/manor-stage-3d/blender/ancestral_hall/live/materials.json --out room.npz

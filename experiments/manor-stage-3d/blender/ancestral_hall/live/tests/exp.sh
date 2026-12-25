@@ -1,0 +1,1 @@
+cd /home/user/work/liveout; ../venv/bin/python /home/user/party-games/experiments/manor-stage-3d/blender/ancestral_hall/live/export.py --tools ../T --blend ancestral_hall.blend --objects objects.json --out raw 2>&1 | grep "meshes,\|rror" | cut -c1-300
