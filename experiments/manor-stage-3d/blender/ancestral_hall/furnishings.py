@@ -181,6 +181,16 @@ def register_table():
     put(g, "Hall furniture", (X, Y + 0.02, H), (0, 0, R + 0.08)); b = Builder("candle_stub"); b.add(revolve([(0, 0), (0.05, 0), (0.052, 0.006), (0.02, 0.012), (0.016, 0.02), (0.016, 0.055), (0.010, 0.060), (0, 0.055)], 24), "wax"); b.add(tube([(0, 0, 0.05), (0.002, 0, 0.068)], 0.0014, 5), "wick"); put(b, "Hall furniture", (X + 0.02, Y - 0.36, H))
     c = Builder("chair"); OP.armchair(c, np.eye(4), None); put(c, "Hall furniture", (-2.28, 3.52, 0.292), (PI / 2, 0.0, 2.55))
 
+def passage_stool():
+    """Somebody stood on this stool to watch the hall through the chipped joint in the boards."""
+    b = Builder("passage_stool"); h = 0.58; b.add(rbox(0.40, 0.27, 0.034, 0.007, 2), "elm", T(0, 0, h - 0.017))
+    for sx in (-1, 1):
+        for sy in (-1, 1): b.add(rbox(0.038, 0.034, h - 0.02, 0.005, 1, "z"), "elm", T(sx * 0.165, sy * 0.105, (h - 0.03) / 2) @ Rx(sy * 0.05) @ Ry(-sx * 0.07))
+        b.add(rbox(0.026, 0.21, 0.030, 0.004, 1, "y"), "elm", T(sx * 0.175, 0, 0.20))
+    for sy in (-1, 1): b.add(rbox(0.33, 0.024, 0.030, 0.004), "elm", T(0, sy * 0.110, 0.29))
+    put(b, "Hall furniture", (0.33, 8.06, 0.0), (0, 0, 0.13))
+
+
 def passage_lamp():
     """One oil lamp on a small wall shelf behind the shrine, left burning. It sits close to the wall, clear of the walking path."""
     x, y, z = 0.0, 9.765, 1.36; b = Builder("passage_shelf"); b.add(rbox(0.26, 0.15, 0.022, 0.004), "altar_wood", T(0, -0.075, 0)); b.add(rbox(0.22, 0.018, 0.15, 0.004), "altar_wood", T(0, -0.010, 0.085))
@@ -280,4 +290,4 @@ def webs():
 def build(out):
     drapery.OUT = os.path.join(out, "cloth")
     for n in ("Lamps", "Candles", "Altar", "Tablets"): C(n)
-    tablets(out); altar_table(); censer(); candles(); altar_dressing(); offering_table(); cushions(); coffin(); brazier(); register_table(); passage_lamp(); attendants(); boards(); lanterns(); coils(); silks(out); litter(); webs()
+    tablets(out); altar_table(); censer(); candles(); altar_dressing(); offering_table(); cushions(); coffin(); brazier(); register_table(); passage_lamp(); passage_stool(); attendants(); boards(); lanterns(); coils(); silks(out); litter(); webs()

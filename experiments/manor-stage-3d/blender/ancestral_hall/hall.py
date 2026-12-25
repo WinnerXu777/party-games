@@ -170,6 +170,14 @@ def doors():
 
 
 # ------------------------------------------------------------------ shrine and screen
+PEEP = (0.29, 2.19)                                                # x and height of the peephole in the boards behind the shrine
+
+def chipped(span, z0, z1):
+    """Outline of a board from span[0] to span[1] with its right (1) or left (-1) edge chipped away at the peephole, 2 cm deep and 20 cm tall."""
+    a, z, side = span; k = np.array([(0.0, -0.105), (0.011, -0.075), (0.019, -0.030), (0.016, 0.020), (0.021, 0.062), (0.007, 0.090), (0.0, 0.102)]); h = PEEP[1]
+    if side > 0: return [(a, z0), (z, z0)] + [(z - d, h + v) for d, v in k] + [(z, z1), (a, z1)]
+    return [(a, z0), (z, z0), (z, z1), (a, z1)] + [(a + d, h + v) for d, v in k[::-1]]
+
 def shrine():
     """神龛: carved and gilded shrine between the rear columns, open at the front, closed behind by the board screen (太师壁) that hides the passage."""
     c = C("Shrine"); b = Builder("shrine_case"); W = 3.94; y0, y1 = 6.42, 7.72; zt = 3.16; m = (y0 + y1) / 2; D = y1 - y0
@@ -182,11 +190,14 @@ def shrine():
         b.add(rbox(0.05, D - 0.2, zt - 0.6, 0.006, 1, "z"), "red_old", T(sx * (W / 2 - 0.05), m, (zt + 0.6) / 2)); b.add(relief("side", 2), "gilt", T(sx * (W / 2 - 0.29), y0 + 0.03, 1.70) @ S(1.0, 1.3, 1.02)); b.add(rbox(0.05, 0.06, zt - 0.6, 0.008), "frame", T(sx * (W / 2 - 0.47), y0 + 0.04, (zt + 0.6) / 2))
     b.add(relief("valance", 2, back=0.02), "gilt", T(0, y0 + 0.02, zt - 0.28) @ S(0.96, 1.5, 1.0)); b.add(rbox(W, D, 0.06, 0.01), "frame", T(0, m, zt + 0.03)); b.add(rbox(W - 0.2, 0.05, 0.05, 0.01), "gilt", T(0, y0 + 0.02, zt - 0.51))
     b.add(around(W / 2, D / 2, [(0.0, 0), (0.05, 0.02), (0.07, 0.07), (0.05, 0.10), (0.06, 0.13), (0.16, 0.20), (0.19, 0.26), (0.19, 0.30), (0.0, 0.32)], 1.0), "frame", T(0, m, zt + 0.02)); b.add(relief("valance", 2, back=0.02), "gilt_dark", T(0, y0 - 0.10, zt + 0.50) @ S(1.02, 1.5, 0.72))
-    b.add(rbox(W - 0.1, 0.05, zt - 0.6, 0.006, 1, "z"), "red_old", T(0, y1 - 0.03, (zt + 0.6) / 2)); b.build(c)
+    [b.add(extrude(chipped(q, 0.6, zt), 0.05, 0.004, "z"), "red_old", T(0, y1 - 0.03, 0)) for q in ((-W / 2 + 0.05, PEEP[0], 1), (PEEP[0], W / 2 - 0.05, -1))]; b.build(c)
     s = Builder("shrine_steps")
     for k, (z, y) in enumerate(TIERS): s.add(rbox(W - 0.24, y1 - y + 0.10, 0.035, 0.007, 2), "red_old", T(0, (y1 + y - 0.10) / 2, z - 0.018)); s.add(rbox(W - 0.24, 0.022, 0.27, 0.004), "red_old", T(0, y - 0.085, z - 0.17)); s.add(rbox(W - 0.24, 0.012, 0.014, 0.003), "gilt", T(0, y - 0.105, z - 0.018))
     s.build(c); p = Builder("back_screen"); n = 7; w = 2 * (XF - 0.17) / n
-    for k in range(n): p.add(rbox(w - 0.006, 0.045, 3.86, 0.005), "plank", T(-XF + 0.17 + (k + 0.5) * w, 7.80, 1.95))
+    for k in range(n):
+        x = -XF + 0.17 + k * w
+        if k in (3, 4): p.add(extrude(chipped((x + 0.003, x + w - 0.003, 1 if k == 3 else -1), 0.02, 3.88), 0.045, 0.004, "z"), "plank", T(0, 7.80, 0))
+        else: p.add(rbox(w - 0.006, 0.045, 3.86, 0.005), "plank", T(x + w / 2, 7.80, 1.95))
     for z in (0.09, 1.3, 2.6, 3.84): p.add(rbox(2 * XF - 0.3, 0.09, 0.13, 0.012), "timber", T(0, 7.83, z))
     p.build(c)
 

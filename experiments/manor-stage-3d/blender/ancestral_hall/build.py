@@ -24,7 +24,8 @@ PANO = {  # viewpoints for 360-degree pictures: x, y, eye height. The four corne
     "corner_fl": (-4.7, 2.6, 1.60), "corner_fr": (4.9, 2.6, 1.60), "corner_bl": (-4.55, 8.7, 1.60), "corner_br": (4.68, 8.7, 1.60),
     "left": (-4.7, 4.9, 1.60), "left_b": (-4.6, 6.9, 1.60), "right": (4.9, 5.0, 1.60), "right_b": (4.85, 7.0, 1.60), "passage": (0, 8.7, 1.60),
     "register": (-3.9, 3.05, 1.60), "mid_e": (1.95, 3.40, 1.60), "altar_w": (-1.12, 5.10, 1.60), "altar_e": (1.12, 5.10, 1.60),
-    "censer": (0, 5.36, 1.95), "coffin": (2.95, 3.55, 1.66), "coffin_in": (3.85, 4.00, 0.70)}
+    "censer": (0, 5.36, 1.95), "coffin": (2.95, 3.55, 1.66), "coffin_in": (3.85, 4.00, 0.70),
+    "passage_w": (-1.05, 8.78, 1.60), "passage_e": (1.05, 8.78, 1.60), "drawer": (1.35, 4.72, 0.80), "peephole": (0.29, 7.63, 2.19)}
 
 
 def build_scene(out):
@@ -38,12 +39,49 @@ def build_scene(out):
 
 
 PARTS = dict(coffin=("coffin_lid",), doors=("door_centre_3", "door_centre_4"), side=("side_door",), drawer=("shrine_drawer",), passage=("passage_door_3", "passage_door_4"))
+SHOWN = dict(cloth=("tablet_red_cloth",), lamp=("passage_flame", "passage_flame_light"))     # these are on or off
+
+def solid(without):
+    """Everything that can hide something, as one search tree: all single objects except the named ones. Tiles, leaves and other scattered copies are left out."""
+    from mathutils.bvhtree import BVHTree
+    import numpy as np
+    dg = bpy.context.evaluated_depsgraph_get(); V, F, n = [], [], 0
+    for i in dg.object_instances:
+        o = i.object
+        if i.is_instance or o.type != "MESH" or o.hide_render or o.name in without or o.name == "haze": continue
+        m = o.data; m.calc_loop_triangles(); v = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", v); f = np.empty(len(m.loop_triangles) * 3, np.int32); m.loop_triangles.foreach_get("vertices", f)
+        M = np.array(i.matrix_world); V.append(v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]); F.append(f.reshape(-1, 3) + n); n += len(m.vertices)
+    return BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(F).tolist(), all_triangles=True)
+
+def changed_region(spot, change, was, tree):
+    """Part of a 360-degree picture that differs once `change` is made to the state `was`: (left, right, bottom, top) as fractions, or None if this spot cannot see it.
+    Tests points of the moving objects in both positions against `tree`, then adds a margin for their shadows. left > right means that the part crosses the back seam."""
+    from mathutils import Vector
+    import numpy as np
+    what = change.split("=")[0]; eye = Vector(spot); hits = []
+    for spec in (was, change):
+        set_state(spec); bpy.context.view_layer.update()
+        for n in moving(what):
+            o = bpy.data.objects[n]
+            if o.hide_render: continue
+            v = o.data.vertices
+            for i in range(0, len(v), max(1, len(v) // 1500)):
+                d = o.matrix_world @ v[i].co - eye; far = d.length
+                if tree.ray_cast(eye, d / far, far - 0.02)[0] is None: hits.append((np.arctan2(d.x, d.y), np.arcsin(d.z / far), 0.06 + (0.9 if what == "doors" else 0.45) / max(far, 0.45)))
+    if len(hits) < 8: return None
+    lon, lat, m = np.array(hits).T; m = min(m.max(), 0.7); q = np.sort(lon); gap = np.diff(np.r_[q, q[0] + 2 * np.pi]); k = int(gap.argmax()); wide = 2 * np.pi - gap[k] + 2 * m / max(np.cos(np.abs(lat).max()), 0.3)
+    mid = q[(k + 1) % len(q)] + (2 * np.pi - gap[k]) / 2; lo, hi = max(0.0, 0.5 + (lat.min() - m) / np.pi), min(1.0, 0.5 + (lat.max() + m) / np.pi)
+    return (0.0, 1.0, lo, hi) if wide > 5.6 else ((0.5 + (mid - wide / 2) / (2 * np.pi)) % 1.0, (0.5 + (mid + wide / 2) / (2 * np.pi)) % 1.0, lo, hi)
+
+def moving(what): return [n for n in PARTS.get(what, ()) + SHOWN.get(what, ()) if bpy.data.objects[n].type == "MESH"]
 
 def set_state(spec):
     """Fixed states for the game, e.g. 'coffin=shut,doors=shut,side=open,drawer=open,passage=open,cloth=off'."""
     for item in filter(None, spec.split(",")):
         what, how = item.split("=")
-        if what == "cloth": bpy.data.objects["tablet_red_cloth"].hide_render = how == "off"; continue
+        if what in SHOWN:
+            for n in SHOWN[what]: bpy.data.objects[n].hide_render = how == "off"
+            continue
         for n in PARTS[what]: o = bpy.data.objects[n]; q = list(o["pose_" + how]); o.location, o.rotation_euler = q[:3], q[3:]
 
 def lamps_off(moon=0.4, watts=150):
@@ -55,12 +93,12 @@ def lamps_off(moon=0.4, watts=150):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--render", default=""); a("--pano", default="", help="360-degree pictures from PANO, or all"); a("--depth", default="", help="matching 16-bit depth"); a("--resume", action="store_true"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--hide", default="", help="collections or objects to leave out, e.g. 'Coffin,Paper attendants,Litter,tablet_3_04'"); a("--haze", action="store_true", help="add incense haze; slow and needs many samples"); a("--exposure", type=float); a("--tag", default=""); o = ap.parse_args(argv)
+    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--render", default=""); a("--pano", default="", help="360-degree pictures from PANO, or all"); a("--depth", default="", help="matching 16-bit depth"); a("--change", default="", help="second state, e.g. coffin=open: only the changed part is rendered, over the first pictures in OUT"); a("--spots", default="all", help="where to look for --change"); a("--resume", action="store_true"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--hide", default="", help="collections or objects to leave out, e.g. 'Coffin,Paper attendants,Litter,tablet_3_04'"); a("--haze", action="store_true", help="add incense haze; slow and needs many samples"); a("--exposure", type=float); a("--tag", default=""); o = ap.parse_args(argv)
     out = os.path.abspath(o.out); os.makedirs(out, exist_ok=True)
     if o.open: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.open))
     else: build_scene(out)
     if not o.open and not o.no_save: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "ancestral_hall.blend"), compress=True); print("saved", flush=True)
-    if not (o.render or o.pano or o.depth): return
+    if not (o.render or o.pano or o.depth or o.change): return
     from ancestral_hall.light import CAMERAS
     from mathutils import Vector
     sc = bpy.context.scene; sc.cycles.samples = o.samples; sc.render.resolution_x, sc.render.resolution_y = o.width, o.height
@@ -80,15 +118,37 @@ def main(argv):
     spots = lambda names, kind: [(p, q) for p in (PANO if names == "all" else filter(None, names.split(","))) for q in [os.path.join(out, f"{kind}_{p}{o.tag}.png")] if not (o.resume and os.path.exists(q))]
     def shoot(path, after=None): t = time.time(); part = path[:-4] + ".part.png"; sc.render.filepath = part; bpy.ops.render.render(write_still=True); after and after(part); os.replace(part, path); print(f"rendered {path} in {time.time() - t:.0f}s", flush=True)
     if o.pano:
-        pad = o.width // 32; cam = pano_camera(o.width, pad)
+        pad = o.width // 32; cam = pano_camera(o.width, pad); cam.data.clip_start = 0.02
         if o.lamps != "even": pano_look()
         for p, path in spots(o.pano, dict(on="pano", off="lantern", even="even")[o.lamps]):
             cam.location = PANO[p]
             if o.lamps == "even": light.even_inside(p == "coffin_in")
             if o.lamps == "off": bpy.data.objects["hand_lantern"].location = cam.location + Vector((0.42, 0.10, -0.50))
             shoot(path, lambda f: join_seam(f, pad))
+    if o.change:                                                    # second states: render the part that changes over the finished first picture
+        import numpy as np
+        from PIL import Image
+        cam = pano_camera(o.width, 0); cam.data.clip_start = 0.02; kind = dict(on="pano", even="even")[o.lamps]; name = "_" + o.change.replace("=", "_"); r = sc.render; r.use_border = True; r.use_crop_to_border = False; W, H = o.width, o.width // 2
+        if o.lamps != "even": pano_look()
+        tree = solid(moving(o.change.split("=")[0]))
+        for p in PANO if o.spots == "all" else o.spots.split(","):
+            path = os.path.join(out, f"{kind}_{p}{name}.png"); first = os.path.join(out, f"{kind}_{p}.png")
+            if o.resume and os.path.exists(path): continue
+            box = changed_region(PANO[p], o.change, o.state, tree)
+            if not box: print(f"{p} does not see {o.change}", flush=True); continue
+            cam.location = PANO[p]; pic = np.asarray(Image.open(first).convert("RGB"), np.float32).copy(); t = time.time(); f = W // 128
+            if o.lamps == "even": light.even_inside(p == "coffin_in")
+            turn = 0.0 if box[0] < box[1] else 0.5; a, b = (box[0] + turn) % 1.0, (box[1] + turn) % 1.0 or 1.0; cam.rotation_euler[2] = -2 * np.pi * turn          # a part across the seam: turn the camera round
+            r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = a, b, box[2], box[3]; part = path[:-4] + ".part.png"; r.filepath = part; bpy.ops.render.render(write_still=True)
+            new = np.asarray(Image.open(part).convert("RGB"), np.float32); x = (np.arange(W) + 0.5) / W; y = 1 - (np.arange(H) + 0.5) / H
+            soft = lambda q, lo, hi, n: np.clip(np.minimum((q - lo) * n / f if lo > 0 else 1.0, (hi - q) * n / f if hi < 1 else 1.0), 0, 1); k = (soft(y, box[2], box[3], H)[:, None] * soft(x, a, b, W)[None])[..., None]
+            if turn: new, k = np.roll(new, -W // 2, 1), np.roll(k, -W // 2, 1)
+            os.remove(part); Image.fromarray((pic * (1 - k) + new * k + 0.5).astype(np.uint8)).save(path); print(f"rendered {path} in {time.time() - t:.0f}s, {100 * (b - a) * (box[3] - box[2]):.0f}% of the picture", flush=True)
+        r.use_border = False; set_state(o.change)
+        if not o.depth: return
+        o.tag, o.depth = name, ",".join(p for p in PANO if os.path.exists(os.path.join(out, f"{kind}_{p}{name}.png")))
     if o.depth:
-        cam = pano_camera(o.width); d = depth_mode()
+        cam = pano_camera(o.width); cam.data.clip_start = 0.02; d = depth_mode()
         for p, path in spots(o.depth, "depth"): cam.location = PANO[p]; d.inputs[1].default_value = PANO[p]; shoot(path)
 
 

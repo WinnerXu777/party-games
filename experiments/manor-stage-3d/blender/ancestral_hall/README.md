@@ -15,8 +15,15 @@ venv/bin/python build.py --open ... --out ... --pano all --width 4096 --samples 
 venv/bin/python build.py --open ... --out ... --depth all --width 3072 --resume                              # matching distances; pack with ../pack_depth.py
 ```
 
-`--lamps even` uses the settings of `games/toomany/art/even_light.py`, so these pictures match the Opera Stage's. `--tag _coffin_open` adds an
-ending to the file names, for a second state from the same spot.
+A second state needs only the part that changes: `--change coffin=open` looks from every spot, renders that part over the first pictures in the same
+folder and saves complete pictures as `even_<spot>_coffin_open.png` (all six changes together cost about nine whole pictures).
+
+```
+venv/bin/python build.py --open ... --out ... --lamps even --width 3072 --samples 10 --resume --change coffin=open --depth all
+```
+
+`--lamps even` uses the settings of `games/toomany/art/even_light.py`, so these pictures match the Opera Stage's. `--tag` adds an ending
+to the file names.
 
 ## Layout
 
@@ -33,8 +40,9 @@ by -90 degrees: over the east bridge, through the moon gate (which fills the gar
 | y 7.8 to 9.6 | Passage behind the shrine: in on the left through the silk curtains, out by the side door (x -5.6, y 8.65) |
 | x -7.6 to -5.9, y 6.5 to 11.6 | Walled lane outside the side door |
 
-The 21 spots for 360-degree pictures are `PANO` in `build.py`. `corner_fl`, `corner_fr`, `corner_bl` and `corner_br` are the four corners.
-From `censer` a player looks down into the censer and sees all seven blank tablets; `coffin_in` lies in the coffin looking up.
+The 25 spots for 360-degree pictures are `PANO` in `build.py`. `corner_fl`, `corner_fr`, `corner_bl` and `corner_br` are the four corners.
+From `censer` a player looks down into the censer and sees all seven blank tablets; `coffin_in` lies in the coffin looking up. `drawer` crouches in front of the hidden drawer. `passage_w` and `passage_e` face the two halves of the boards
+behind the shrine, and `peephole` looks through the chipped joint in them, between two tablets, into the hall.
 
 ## Things a game can use
 
@@ -50,7 +58,9 @@ Every object has its own name and turns or slides about its own hinge or base.
 | `tablet_red_cloth` | `cloth=on/off`, over `name_tablet_2` |
 | `name_tablet_1` to `_7` | Large tablets with empty flat fronts, for names written in play |
 | `tablet_<step>_<n>`, `tablet_founder` | The other ancestors. Step 3 has a gap; `tablet_2_10` faces away; `tablet_4_09` has no name |
-| `passage_lamp`, `passage_flame` | One lamp left burning on a wall shelf behind the shrine |
+| `passage_lamp`, `passage_flame` | `lamp=on/off`: one lamp left burning on a wall shelf behind the shrine. Without it the passage is black at night |
+| `passage_stool` | Stands under the peephole, which is 2.2 m up because the steps of tablets block every lower view |
+| `back_screen` | Seven flat boards side by side, with rails at 1.3 m and 2.6 m |
 | `bronze_censer`, `incense_sticks` | The opening is 25 cm across |
 | `white_silk_sash`, `white_silk_swag` | The sash hangs over the right-hand beam |
 | `family_register` | One name is blacked out |
