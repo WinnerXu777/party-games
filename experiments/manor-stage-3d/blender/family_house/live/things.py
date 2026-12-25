@@ -47,6 +47,7 @@ def node(p):
     states = [STATE[c] for c in p.get("can", []) if c in STATE]; q = dict(node=p["id"], state=p.get("state") or (states or ["pose"])[0])
     if "hinge" in p: h = p["hinge"]; q.update(hinge=r3(h.get("at") or p["pivot"]), axis=r3(h["axis"]), turn=round(h["turn"], 3), ms=p.get("ms", 900))
     elif "slide" in p: q.update(slide=r3(p["slide"]), ms=p.get("ms", 900))
+    elif "poses" in p: q.update(poses={v: dict(at=r3([a + b for a, b in zip(p["pivot"], w["move"])]), quat=[round(x, 4) for x in w["quat"]]) for v, w in p["poses"].items()}, ms=p.get("ms", 900))      # as in the Ancestral Hall: where its node stands and how it is turned
     q.update({k: p[k] for k in ("shown", "on") if k in p and (k != "on" or p.get("of", p["id"]) != p["id"])}); return q
 
 def main():
@@ -69,6 +70,7 @@ def main():
         if look: x["faces_for_marks"] = look
         put = [q for p in L if not p.get("hidden") and p["hi"][2] - p["lo"][2] > 0.3 and min(p["hi"][0] - p["lo"][0], p["hi"][1] - p["lo"][1]) > 0.26 and "leaf" != p.get("state") for q in spots(P, p["k"], p)] + [q for p in L if p["id"].endswith(".lid") and p.get("state") == "leaf" for q in spots(P, p["k"], dict(p, lo=[*p["lo"][:2], p["lo"][2] - 1]))]
         if put: short = id.split(".", 1)[1]; x["spots"] = {f"{short}.{i + 1}": q for i, q in enumerate(put[:4])}
+        for p in L: "places" in p and x.setdefault("spots", {}).update({k: r3(q) for k, q in p["places"].items()})         # too small to be found, or meant for one thing only
         objects[id] = x
     for x in list(objects.values()):                                          # a bolted door does not open
         if x.get("locks") in objects: door = objects[x["locks"]]; door["needs"] = {**door.get("needs", {}), "open": {**door.get("needs", {}).get("open", {}), x["id"]: "0"}}

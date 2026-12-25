@@ -25,8 +25,13 @@ SOFT = ("house.shade", "house.stop", "tpl_", "bed_"); D = 0.05
 def turn(at, axis, a):
     x, y, z = np.array(axis, float) / np.linalg.norm(axis); K = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]); R = np.eye(4); R[:3, :3] = np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K; R[:3, 3] = np.array(at) - R[:3, :3] @ np.array(at); return R
 
-def way(t, k):
-    """Where a part is after k (0 to 1) of its way."""
+def spin(p, at, k):
+    """k (0 to 1) of the way from rest to one of `poses`: turned about the pivot, then moved. The way live.js goes."""
+    x, y, z, w = p["quat"]; a = 2 * np.arctan2(np.linalg.norm((x, y, z)), w); M = turn(at, (x, y, z), (a - 2 * np.pi * (a > np.pi)) * k) if abs(np.sin(a / 2)) > 1e-6 else np.eye(4); M[:3, 3] += np.array(p["move"]) * k; return M
+
+def way(t, k, pose=None):
+    """Where a part is after k (0 to 1) of its way. pose: which one, for a part that has more than two."""
+    if "poses" in t: return spin(t["poses"][pose or max(t["poses"])], t["pivot"], k)
     if "hinge" in t: return turn(t["hinge"].get("at", t["pivot"]), t["hinge"]["axis"], t["hinge"]["turn"] * k)
     M = np.eye(4); M[:3, 3] = np.array(t.get("slide", (0, 0, 0))) * k; return M
 
@@ -63,15 +68,15 @@ def riders(n): return [n] + [q for m, t in K.items() if t.get("on") == n and m !
 def moving(n):
     t = K[n]; mine = [m for m in dict.fromkeys(riders(n)) if m in S]; fam = {m for m in S if K.get(m, {}).get("of", m) == t.get("of", n)} | set(mine) | HID | {"#"}; fam |= {m for m in S if t.get("of") and K.get(m, {}).get("on") in fam}; out = []
     if "bolt" in n.rsplit(".", 1)[-1].lower(): fam |= {m for m in S if m.startswith(("walls#", "joinery"))}
-    first = {}; here = {m: S[m].v for m in mine}; steps = max(4, int(abs(t["hinge"]["turn"]) / 0.13)) if "hinge" in t else 4; worst = {}; ks = (0, 1) if t.get("by_hand") else np.linspace(0, 1, steps + 1)
-    for i, at in enumerate(ks):
-        M = way(t, at)
+    first = {}; here = {m: S[m].v for m in mine}; steps = max(4, int(abs(t["hinge"]["turn"]) / 0.13)) if "hinge" in t else 12 if "poses" in t else 4; worst = {}; ks = (0, 1) if t.get("by_hand") else np.linspace(0, 1, steps + 1)
+    for i, at, pose in [(0, 0.0, None)] + [(i, at, v) for v in t.get("poses", (None,)) for i, at in enumerate(ks) if i]:
+        M = way(t, at, pose)
         for m in mine:
             if m in HID: continue
             q = Solid(here[m], S[m].t).move(M); c, where = hits(q, fam)
             for k, v in c.items():
                 if i == 0: first[m, k] = v
-                elif v > 40 + 2 * first.get((m, k), 0) and v > worst.get(k, (0,))[0]: worst[k] = (v, round(float(at), 2), where[k])
+                elif v > 40 + 2 * first.get((m, k), 0) and v > worst.get(k, (0,))[0]: worst[k] = (v, f"{at:.2f}" + (f" of the way to pose {pose}" if pose else ""), where[k])
     return n, worst
 
 def state(n):
@@ -170,11 +175,12 @@ def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument; [a(f, required=True) for f in ("--raw", "--objects", "--walk")]; a("--own", default=""); a("only", nargs="*"); o = ap.parse_args(); S, K = load(o.raw); K = {k: v for k, v in K.items() if not k.startswith(SOFT)}; HID = {n for n, t in K.items() if t.get("hidden")}; L = json.load(open(o.objects))["objects"]; mine = lambda n: (not o.own or n.split(".")[0] == o.own) and (not o.only or any(k in n for k in o.only)); bad = 0
     def say(kind, name, what): nonlocal bad; bad += 1; print(f"{kind:7s} {name:42s} {what}", flush=True)
     for n, t in K.items():
-        if START(t): [S[m].move(way(t, 1.0)) for m in riders(n) if m in S]                 # what is open when the night begins
-    [s.bvh() for s in S.values()]; jobs = [("moving", n) for n, t in K.items() if n in S and ("hinge" in t or "slide" in t) and mine(n)] + [("state", n) for n in sorted(HID) if n in S and mine(n) and not n.endswith("torn")] + [("hiding", q) for q in L if q.get("holds") and mine(q["id"])]
+        q = str((t.get("start") or {}).get("pose") if isinstance(t.get("start"), dict) else t.get("start"))
+        if (q in t["poses"]) if "poses" in t else START(t): [S[m].move(way(t, 1.0, q)) for m in riders(n) if m in S]                 # what is open when the night begins
+    [s.bvh() for s in S.values()]; jobs = [("moving", n) for n, t in K.items() if n in S and any(k in t for k in ("hinge", "slide", "poses")) and mine(n)] + [("state", n) for n in sorted(HID) if n in S and mine(n) and not n.endswith("torn")] + [("hiding", q) for q in L if q.get("holds") and mine(q["id"])]
     with mp.get_context("fork").Pool(4) as pool:
         for (kind, _), (name, found) in zip(jobs, pool.imap(work, jobs, chunksize=2)):
-            if kind != "hiding": [say(kind, name, f"{k}: {v[0]} faces at {v[1]}{" of the way" if kind == "moving" else ""}, near {v[2]}") for k, v in sorted(found.items(), key=lambda q: -q[1][0])[:4]]
+            if kind != "hiding": [say(kind, name, f"{k}: {v[0]} faces at {v[1]}{" of the way" if kind == "moving" and "pose" not in str(v[1]) else ""}, near {v[2]}") for k, v in sorted(found.items(), key=lambda q: -q[1][0])[:4]]
             else: [say(kind, name, f"{b[0]} at {b[1]}") for b in found]
     W = Walk(o.walk); up = lambda q: q["at"][2] > 3.2
     for q in L: (r := "" if not mine(q["id"]) or up(q) or not q["can"] else reach(W, q)) and say("reach", q["id"], r)

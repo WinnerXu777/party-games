@@ -21,6 +21,12 @@ PI = math.pi
 r4 = lambda v: [round(float(q), 4) for q in v]
 
 
+def pose(M=None, axis=(0, 0, 1), angle=0.0, move=(0, 0, 0)):
+    """One position for `poses` of a part that has more than two: b.part(id, state="pose", poses={"0": pose(), "1": pose(M, (1, 0, 0), 0.18), "2": pose(M, (1, 0, 0), -0.18)}, start="0", values={...}).
+    It turns about the part's pivot (give `pivot=[x, y, z]`, otherwise the middle of its foot), then moves; axis and move are in the frame M. "0" is how the thing is built, and how the night should begin: live.js does not bring a part into another pose by itself."""
+    R = np.eye(3) if M is None else M[:3, :3]; a = R @ np.array(axis, float); a = a / np.linalg.norm(a) * math.sin(angle / 2); return dict(quat=[*r4(a), round(math.cos(angle / 2), 5)], move=r4(R @ np.array(move, float)))
+
+
 # ------------------------------------------------------------------ cloth
 def creases(seed, n=7, size=0.5):
     """Folds that run in a few directions across a cloth: a function of two positions in metres, between about -1 and 1, with sharp crests like real creases."""

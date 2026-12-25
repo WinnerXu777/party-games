@@ -107,6 +107,8 @@ node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json
 | `of`, `on` | belongs to that thing; stands on it and moves with it |
 | `state` | what the part follows: `leaf` (shut, open), `pose` (0, 1, 2), `whole` (whole, broken), `flame` (out, lit), or a name of your own. Without it, it follows from `can` |
 | `hinge=kit.turn_about(M, point, axis, angle)`, `slide=[x, y, z]` | how it moves. `by_hand=True`: it is lifted out, so only the end of the way has to be free |
+| `poses={"0": F.pose(), "1": F.pose(M, axis, angle, move), "2": ...}` | instead of a hinge, for a thing with more than two positions, such as a rocking horse. It turns about its `pivot`. Build it in pose "0" and let the night begin there |
+| `places={"mirror_stand": [x, y, z]}` | a spot for one certain thing, if `things.py` does not find it by itself because it is too small |
 | `shown=["broken"]`, `hidden=True` | the states in which the part is there; not there when the night begins |
 | `start` | the state in which the night begins |
 | `holds=[kit.room_in(M, middle, size)]`, `fits_a_person=True` | a hiding place |
@@ -121,7 +123,7 @@ Portraits, a scroll, the child's drawings, a page of the almanac: paint them on 
 P ../family_house/live/sheets.py --own sheets --tex TEX --node NPM --out OUT/tex       # half a minute, after every change of a sheet
 ```
 
-In `live/materials.json` a line for each sheet: `{"master_papers": {"col": "master_papers", "art": true, "bump": 0.3, "rough": [1.3, 0]}}`. In the room: `F.picture(b, T(7.6, 6.66, 1.5), 0.4, 0.5, "master_papers", at=(0, 0.5, 0.25, 1), curl=0.03)`, where `at` is the piece of the sheet: left, bottom, right, top. From then on give `OUT/tex` as `--tex` to build.py and phone.py, and as the last word to shoot.js: `node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json all 1280 720 2 OUT/tex`.
+In `live/materials.json` a line for each sheet: `{"master_papers": {"col": "master_papers", "art": true, "bump": 0.3, "rough": [1.3, 0]}}`. In the room: `F.picture(b, T(7.6, 6.66, 1.5), 0.4, 0.5, "master_papers", at=(0, 0.5, 0.25, 1), curl=0.03)`, where `at` is the piece of the sheet: left, bottom, right, top. Chalk or charcoal straight on the plaster: add `"cut": true`, then nothing is drawn where the PNG's alpha is 0. From then on give `OUT/tex` as `--tex` to build.py and phone.py, and as the last word to shoot.js: `node ../family_house/live/shoot.js OUT/phone/whole PICTURES live/pictures.json all 1280 720 2 OUT/tex`.
 
 `phone.py` puts the new layers into `phone/master/add/`, for the game. A picture that changes during the night (the hat comes closer) is one part for each state, with `shown`, as the quilts are. `opera_stage/fonts` has a free brush font for Chinese. Old papers run in columns from right to left without punctuation, and what is written must be right: somebody will read it.
 

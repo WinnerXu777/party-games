@@ -15,7 +15,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 import bpy  # noqa: E402
-from mathutils import Matrix, Vector  # noqa: E402
+from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
 
 def build_scene(tex, out, parts=("shell", "outside"), show=False, furnish=None, here=None):
@@ -39,8 +39,9 @@ def set_state(spec):
         for k in hit:
             o, a = things[k]; before = o.matrix_world.copy(); M = Matrix(json.loads(o.get("rest", "null")) or [list(r) for r in before]); o["rest"] = json.dumps([list(r) for r in M]); shown = a.get("shown")
             if how == "gone" or shown and {how, *shown} <= {"whole", "broken"} | set(a.get("values", {})): o.hide_render = how == "gone" or how not in shown
-            if how not in ("open", "shut", "0", "1"): continue
-            if "hinge" in a: at = Matrix.Translation(Vector(a["hinge"].get("at", a["pivot"]))); o.matrix_world = at @ Matrix.Rotation(a["hinge"]["turn"] * far, 4, Vector(a["hinge"]["axis"])) @ at.inverted() @ M
+            if how not in ("open", "shut", "0", "1", *a.get("poses", {})): continue
+            if "poses" in a: q = a["poses"].get(how) or dict(quat=[0, 0, 0, 1], move=[0, 0, 0]); at = Matrix.Translation(Vector(a["pivot"])); x, y, z, w = q["quat"]; o.matrix_world = Matrix.Translation(Vector(q["move"])) @ at @ Quaternion((w, x, y, z)).to_matrix().to_4x4() @ at.inverted() @ M
+            elif "hinge" in a: at = Matrix.Translation(Vector(a["hinge"].get("at", a["pivot"]))); o.matrix_world = at @ Matrix.Rotation(a["hinge"]["turn"] * far, 4, Vector(a["hinge"]["axis"])) @ at.inverted() @ M
             elif "slide" in a: o.matrix_world = Matrix.Translation(Vector(a["slide"]) * far) @ M
             else: continue
             bpy.context.view_layer.update(); D = o.matrix_world @ before.inverted(); todo, seen = [k], {k}

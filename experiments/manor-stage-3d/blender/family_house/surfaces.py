@@ -34,7 +34,7 @@ def picture(tex, out, kind, layer):
     """A scan as a small JPEG beside the scene, so that the packed file stays light."""
     from PIL import Image
     to = os.path.join(out, "textures", f"{kind}_{layer}.jpg"); os.makedirs(os.path.dirname(to), exist_ok=True)
-    if not os.path.exists(to): Image.open(os.path.join(tex, "png", f"{kind}_{layer}.png")).convert("RGB").save(to, quality=90)
+    if not os.path.exists(to): q = Image.open(os.path.join(tex, "png", f"{'a' if kind == 'h' else kind}_{layer}.png")); (q.getchannel(q.getbands()[-1]) if kind == "h" else q.convert("RGB")).save(to, quality=90)      # h: where a picture with "cut" has something
     im = bpy.data.images.load(to, check_existing=True); im.colorspace_settings.name = "sRGB" if kind == "c" else "Non-Color"; return im
 
 
@@ -53,6 +53,7 @@ def make(name, m, tex, out, metres, uv="scan"):
     b = g.node("BsdfPrincipled"); g.put(base, b.inputs["Base Color"]); g.put(r, b.inputs["Roughness"]); g.put(0.92 if L == "metal" else 0.0, b.inputs["Metallic"])
     if m.get("bump", 1) and not art: v = g.node("CombineColor"); g.put(q.outputs[0], v.inputs[0]); g.put(q.outputs[1], v.inputs[1]); g.put(1.0, v.inputs[2]); n = g.node("NormalMap", uv_map=uv); g.put(min(m.get("bump", 1), 2.0), n.inputs["Strength"]); g.put(v.outputs[0], n.inputs["Color"]); g.put(n.outputs[0], b.inputs["Normal"])
     if m.get("sheen"): g.put(m["sheen"] * 0.5, b.inputs["Sheen Weight"])
+    if m.get("cut"): h = g.node("TexImage", image=picture(tex, out, "h", L)); g.put(u, h.inputs[0]); g.put(g.math("GREATER_THAN", h.outputs[0], 0.08), b.inputs["Alpha"])
     if m.get("glow"): g.put([*lin(m["glow"][0]), 1], b.inputs["Emission Color"]); g.put(float(m["glow"][1]) if name == "flame" else 0.0, b.inputs["Emission Strength"])
     o = g.node("OutputMaterial"); end = b.outputs[0]
     if m.get("through"): t = g.node("BsdfTranslucent"); g.put(g.times(base, 1.6), t.inputs[0]); x = g.node("MixShader"); g.put(0.45, x.inputs[0]); g.put(end, x.inputs[1]); g.put(t.outputs[0], x.inputs[2]); end = x.outputs[0]
