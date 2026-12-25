@@ -26,6 +26,7 @@ by -90 degrees: over the east bridge, through the moon gate (which fills the gar
 | Where | What |
 |---|---|
 | y -6.2 to -0.9 | Forecourt: moon gate, wet paving, bamboo that throws its shadow on the paper doors |
+| y -16 to -6.4 | Collection `Beyond the gate`: a stand-in for the bridge and garden. Hide it when the Opera Stage is loaded beside the hall |
 | y 1.8 | Door wall: 14 lattice leaves; the middle pair stands open |
 | y 1.8 to 7.8, x -5.5 to 5.5 | The hall. Four corners are free to stand in, with at least 1 m to walk along the walls between them (the back wall by way of the passage) |
 | y 6.4 to 7.75 | Shrine with five steps of tablets, closed at the back by a board screen |

@@ -228,6 +228,10 @@ def forecourt():
     w.add(rbox(2 * X + 0.5, 0.62, 0.10, 0.02), "roof_tile", T(0, -6.2, g0 + h + 0.05)); w.add(rbox(2 * X + 0.5, 0.20, 0.30, 0.05, 2), "roof_tile", T(0, -6.2, g0 + h + 0.38)); tl = []
     for i in range(72):
         for sg in (-1, 1): F = T(-7.6 + i * 0.212, -6.2, g0 + h + 0.38) @ (np.eye(4) if sg < 0 else Rz(PI)) @ Rx(0.5); tl += [F @ T(0, -0.36 + 0.17 * q, 0.03) for q in range(2)]
+    for sx in (-1, 1):                                             # the side walls carry the same tiled coping
+        w.add(rbox(0.62, 9.0, 0.10, 0.02), "roof_tile", T(sx * X, -1.9, g0 + h + 0.05)); w.add(rbox(0.20, 9.0, 0.30, 0.05, 2), "roof_tile", T(sx * X, -1.9, g0 + h + 0.38))
+        for i in range(41):
+            for sg in (-1, 1): F = T(sx * X, -6.2 + i * 0.212, g0 + h + 0.38) @ Rz(sg * PI / 2) @ Rx(0.5); tl += [F @ T(0, -0.36 + 0.17 * q, 0.03) for q in range(2)]
     scatter("moon_gate_coping", OA.TPL["cover"], tl, c); w.build(c)
 
 def side_lane():
@@ -241,14 +245,26 @@ def side_lane():
     for y in (6.5, 11.6): b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(-6.7, y, 1.25))
     b.add(rbox(0.40, 1.10, 0.14, 0.014, 2), "bluestone", T(-6.06, 8.65, -0.09)); b.build(c)
 
+def beyond_gate():
+    """What shows through the moon gate when the Opera Stage is not loaded: the end of its east bridge, then a dark garden wall. Hide this collection once the two scenes are joined."""
+    c = C("Beyond the gate"); b = Builder("bridge_end"); r = np.random.default_rng(31); y = -6.45
+    while y > -13.0:
+        d = r.uniform(0.42, 0.60); x = -1.35
+        while x < 1.35: w = min(r.uniform(0.7, 1.1), 1.40 - x); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y - d / 2, -0.51 + r.normal(0, 0.003))); x += w
+        y -= d
+    for sx in (-1, 1):
+        for k in range(6): b.add(rbox(0.16, 0.16, 0.86, 0.02, 2), "bluestone", T(sx * 1.48, -7.0 - 1.15 * k, -0.02)); b.add(rbox(0.21, 0.21, 0.10, 0.03, 2), "bluestone", T(sx * 1.48, -7.0 - 1.15 * k, 0.45))
+        for k in range(5): b.add(rbox(0.07, 1.0, 0.36, 0.01), "bluestone", T(sx * 1.48, -7.575 - 1.15 * k, -0.18)); b.add(rbox(0.10, 1.0, 0.09, 0.02), "bluestone", T(sx * 1.48, -7.575 - 1.15 * k, 0.18))
+    b.add(rbox(30, 7.0, 0.1, 0.01), "soil", T(0, -16.3, -0.58)); b.add(rbox(26, 0.34, 3.2, 0.01), "plaster", T(0, -16.0, 1.1)); b.add(rbox(26.4, 0.62, 0.10, 0.02), "roof_tile", T(0, -16.0, 2.75)); b.add(rbox(26.4, 0.22, 0.26, 0.05, 2), "roof_tile", T(0, -16.0, 2.9)); b.build(c)
+
 def bamboo():
     """Bamboo against the left garden wall: the moon throws its shadow on the paper doors."""
     from opera_stage import garden
     import bpy
     tc = C("Templates"); K = garden.foliage_templates(tc); c = C("Forecourt")
-    for k, (x, y, s, a) in enumerate(((-5.6, -3.9, 0.92, 0.3), (-6.6, -2.6, 0.80, 2.0), (5.9, -4.6, 0.85, 4.0), (-7.05, 9.75, 0.62, 1.1))):
-        col = bpy.data.collections.new(f"bamboo_{k}"); tc.children.link(col); garden.bamboo_clump(f"bamboo_{k}", col, K, 71 + k, 13); place(f"bamboo_{k}", col, T(x, y, -0.45) @ Rz(a) @ S(s), c)
+    for k, (x, y, s, a) in enumerate(((-5.6, -3.9, 0.92, 0.3), (-6.6, -2.6, 0.80, 2.0), (5.9, -4.6, 0.85, 4.0), (-7.05, 9.75, 0.62, 1.1), (-2.7, -9.6, 0.95, 0.9), (3.0, -11.0, 1.05, 2.6), (0.4, -14.6, 1.0, 5.1))):
+        col = bpy.data.collections.new(f"bamboo_{k}"); tc.children.link(col); garden.bamboo_clump(f"bamboo_{k}", col, K, 71 + k, 13); place(f"bamboo_{k}", col, T(x, y, -0.45) @ Rz(a) @ S(s), c if y > -6 else C("Beyond the gate"))
 
 
 def build(art):
-    frames(); roof(); floors(); walls(); doors(); shrine(); partitions(); forecourt(); side_lane(); bamboo()
+    frames(); roof(); floors(); walls(); doors(); shrine(); partitions(); forecourt(); side_lane(); beyond_gate(); bamboo()

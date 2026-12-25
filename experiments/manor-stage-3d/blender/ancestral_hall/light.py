@@ -62,6 +62,8 @@ def even():
         for n in m.node_tree.nodes if m.node_tree else ():
             k = {"EMISSION": "Strength", "BSDF_PRINCIPLED": "Emission Strength"}.get(n.type)
             if k: [m.node_tree.links.remove(l) for l in list(n.inputs[k].links)]; n.inputs[k].default_value = 0.0
+            if n.type != "BSDF_PRINCIPLED": continue                # lacquer must not mirror the bright floor: the coffin would look like glass
+            for k, v in (("Coat Weight", 0.0), ("Specular IOR Level", 0.2)): [m.node_tree.links.remove(l) for l in list(n.inputs[k].links)]; n.inputs[k].default_value = min(v, n.inputs[k].default_value)
     sc = bpy.context.scene; nt = sc.world.node_tree; N = nt.nodes.new; L = nt.links.new; out = next(n for n in nt.nodes if n.type == "OUTPUT_WORLD"); night = out.inputs[0].links[0].from_socket
     path = N("ShaderNodeLightPath"); white = N("ShaderNodeBackground"); white.inputs[0].default_value = (1, 1, 1, 1); k = N("ShaderNodeMapRange"); L(path.outputs["Is Glossy Ray"], k.inputs[0]); k.inputs[3].default_value, k.inputs[4].default_value = 1.0, 0.25
     L(k.outputs[0], white.inputs[1]); mix = N("ShaderNodeMixShader"); L(path.outputs["Is Camera Ray"], mix.inputs[0]); L(white.outputs[0], mix.inputs[1]); L(night, mix.inputs[2]); L(mix.outputs[0], out.inputs[0])
