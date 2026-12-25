@@ -61,6 +61,20 @@ Open and shut positions are stored on each object as the custom properties `pose
 
 The family name 沈 and all names on the tablets are made up; change `FAMILY` in `artwork.py` to rename the house.
 
+## Making another room the same way
+
+- `opera_stage/kit.py` builds the meshes, `opera_stage/materials.py` and `surfaces.py` the shaders. Import them; do not copy them. `artwork.reliefs()` holds
+  the carvings, `drapery.py` the cloth. `surfaces.make_all` also makes a few materials that only the shared templates (bamboo, tiles) ask for.
+- `MANOR` in `build.py` places the room on the Opera Stage's axes. Keep local coordinates simple and give the new room its own `MANOR`.
+- Give each thing a player can use its own object with its origin at the hinge or base, and store its states with `hall.poses`.
+- `build.py` needs `PANO`, `pano_camera`, `join_seam` and `set_state` under those names: `games/toomany/art/even_light.py` and the commands above use them.
+- Draft every spot at `--width 1024 --samples 8 --lamps even` first (10 seconds each). It shows gaps, light leaks and things too near the camera.
+- In flat light, polished lacquer mirrors the bright floor and looks like glass. `light.even` takes the coat off and hides the flames.
+- Two faces in the same plane turn black. Let one stand a few centimetres proud, and run stone footings along the foot of outside walls against light leaks.
+- Show something behind every opening (gate, side door, window), or the picture ends in empty sky.
+- On 4 CPU cores a 3072-wide picture takes about 2 minutes in flat light with 10 samples (8 and 20 samples look the same after denoising), and
+  roughly 5 minutes or more lamp-lit with 16.
+
 ## Files
 
 `artwork.py` paints the pictures and the carving height fields, `surfaces.py` the materials, `hall.py` the building, `furnishings.py` the props,
