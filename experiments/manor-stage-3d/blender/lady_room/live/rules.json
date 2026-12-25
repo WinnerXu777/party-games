@@ -1,15 +1,16 @@
 {"pieces": [
  ["lady\\.(count_book|leave_slip|camphor_list|shrine_slip|shrine_tally|door_scratches|dressing_table\\.mirror\\.glass)", 0.0006, 9],
- ["lady\\.shrine_statue", 0.0011, 1],
+ ["lady\\.shrine_statue", 0.0005, 1],
  ["lady\\.(hairpin|earrings|jade_bangle|silver_comb|wooden_comb)", 0.0006, 1],
  ["lady\\.key_cupboard", 0.0016, 1],
  ["lady\\.(key_.*|petals|hair_string|brush)", 0.0009, 1],
  ["lady\\.(vase|cup.)\\.broken", 0.0020, 1],
  ["lady\\.(powder_box|hair_oil|cinnabar|cup.|offering|vase|jewel_box|incense|candlestick|shrine_shelf\\.(stick|candle))", 0.0012, 1],
- ["lady\\.dressing_table\\.mirror_cloth\\.open", 0.0030, 1],
- ["lady\\.dressing_table\\.mirror_cloth", 0.0030, 1],
+ ["lady\\.dressing_table\\.mirror_cloth\\.open", 0.0022, 1],
+ ["lady\\.dressing_table\\.mirror_cloth", 0.0024, 1],
  ["lady\\.dressing_table\\.mirror", 0.0020, 1],
- ["lady\\.(jacket|towel)", 0.0025, 1],
- ["lady\\.(washstand|shrine_shelf|folding_screen|stool)", 0.0032, 1],
+ ["lady\\.(jacket|towel)", 0.0016, 1],
+ ["lady\\.(washstand|shrine_shelf|folding_screen)", 0.0032, 1],
+ ["lady\\.stool", 0.0017, 1],
  ["lady\\.bed\\.", 0.0026, 1]
 ]}

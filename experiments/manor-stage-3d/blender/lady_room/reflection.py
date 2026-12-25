@@ -22,6 +22,7 @@ N, W, H = 1024, 386, 510                                           # the sheet a
 SLOTS = {"mirror0": (0, 0), "mirror1": (W, 0), "mirror2": (0, H)}
 EYE = (-5.36, 3.62, 1.65)                                          # a player one step from the table
 FIGURE = (-6.14, 2.715, 0.16)                                      # where the other one stands, and how far they have turned to the glass
+HAND = -1.0                                                        # how far the hand that one sees is turned, so that its back shows
 ON_TABLE = ("lady.dressing_table", "lady.jewel_box", "lady.candlestick", "lady.powder_box", "lady.hair_oil", "lady.wooden_comb", "lady.silver_comb", "lady.earrings", "lady.hair_string", "lady.jade_bangle", "lady.hairpin", "lady.stool")
 
 def camera(sc):
@@ -44,15 +45,16 @@ def surface(name, colour, rough, tone=None, relief=None, cut=None, sheen=0.0):
 def figure(people, node):
     """The Stand-In as it stands in the house."""
     plain = os.path.join(bpy.app.tempdir, "stand_in.glb"); subprocess.run(["node", os.path.join(HERE, "plain_glb.mjs"), node, os.path.join(people, "stand_in.glb"), plain], check=True)
-    import addon_utils; addon_utils.enable("io_scene_gltf2"); old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=plain); new = [o for o in bpy.data.objects if o not in old]; at = lambda f: os.path.join(people, f); robe = surface("robe", (0.0105, 0.0092, 0.0090), 0.9, at("stand_in_robe_d.webp"), at("stand_in_robe_n.webp"), sheen=0.0); skin = surface("skin", (0.135, 0.120, 0.100), 0.6, at("hands_c.webp")); hair = surface("hair", (0.0015, 0.0013, 0.0013), 0.75, cut=at("hair.webp")); under = surface("under", (0.06, 0.055, 0.047), 0.9)
+    import addon_utils; addon_utils.enable("io_scene_gltf2"); old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=plain); new = [o for o in bpy.data.objects if o not in old]; at = lambda f: os.path.join(people, f); robe = surface("robe", (0.0105, 0.0092, 0.0090), 0.9, at("stand_in_robe_d.webp"), at("stand_in_robe_n.webp"), sheen=0.0); skin = surface("skin", (0.080, 0.068, 0.054), 0.55, at("hands_c.webp")); hair = surface("hair", (0.0015, 0.0013, 0.0013), 0.75, cut=at("hair.webp")); under = surface("under", (0.06, 0.055, 0.047), 0.9)
     for o in new:
         if o.type == "ARMATURE": arm = o; continue
         keep = {"robe": robe, "hands": skin, "hair": hair, "under": under, "under2": under, "back": skin, "face": skin}.get(o.name.split(".")[0])
         if keep is None: o.hide_render = True; continue
         o.data.materials.clear(); o.data.materials.append(keep)
     x, y, turn = FIGURE; arm.matrix_world = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(-math.pi / 2 + turn, 4, "Z") @ arm.matrix_world; bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
     for o in new:                                                   # the arm inside the sleeve would stick out of its folds
-        if o.name.split(".")[0] == "hands": import bmesh; m = bmesh.new(); m.from_mesh(o.data); bmesh.ops.delete(m, geom=[v for v in m.verts if (o.matrix_world @ v.co).z > 0.90], context="VERTS"); m.to_mesh(o.data); m.free()
+        if o.name.split(".")[0] == "hands": import bmesh; e = o.evaluated_get(dg); high = {i for i, v in enumerate(e.to_mesh().vertices) if (e.matrix_world @ v.co).z > 0.865}; m = bmesh.new(); m.from_mesh(o.data); bmesh.ops.delete(m, geom=[v for v in m.verts if v.index in high], context="VERTS"); m.to_mesh(o.data); m.free()
     return arm
 
 def pose(arm, bone, axis, angle):
@@ -74,7 +76,7 @@ def main():
         for q in bpy.data.objects:
             if q.type == "LIGHT" and q.data.type != "SUN": q.hide_render = True
         l = bpy.data.lights.new("white lantern", "POINT"); l.energy = 95; l.color = (1, 0.94, 0.86); l.shadow_soft_size = 0.07; q = bpy.data.objects.new("white lantern", l); q.location = (EYE[0] + 0.30, EYE[1] + 0.33, 1.22); sc.collection.objects.link(q)
-        if k == 2: arm = figure(o.people, o.node); pose(arm, "head", (0, 1, 0), 0.10)
+        if k == 2: arm = figure(o.people, o.node); pose(arm, "head", (0, 1, 0), 0.10); pose(arm, "handL", (0, 0, 1), HAND)
         sc.render.engine = "CYCLES"; s = 1 if o.quick is not None else 2; sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W * s, H * s, 100; sc.cycles.samples = 32 if o.quick is not None else o.samples; sc.cycles.use_denoising = True; sc.view_settings.view_transform = "Raw"; sc.view_settings.look = "None"; sc.view_settings.exposure = 0; sc.use_nodes = False if hasattr(sc, "use_nodes") else None; sc.render.image_settings.file_format = "OPEN_EXR"; sc.render.image_settings.color_mode = "RGB"; sc.render.filepath = f = os.path.join(out, f"mirror{k}.exr"); bpy.ops.render.render(write_still=True)
         im = bpy.data.images.load(f, check_existing=False); v = np.array(im.pixels[:], np.float32).reshape(H * s, W * s, -1)[::-1, ::-1, :3]; print(k, "linear", np.percentile(v.mean(-1), [5, 50, 90, 99]).round(4)); np.save(os.path.join(out, f"mirror{k}.npy"), v)
     for k in todo:

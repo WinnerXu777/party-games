@@ -49,12 +49,12 @@ def table_shape(): return rbox(Y.TABLE_W + 0.004, Y.TABLE_D + 0.004, 0.10, 0.012
 
 
 def cloth_shut():
-    p, q = grid(-0.42, 0.42, -0.66, 0.66, 0.020); r = np.random.default_rng(1); s = p[:, 1] - 0.115; y, z = over(s, 0.045, 0.905); lean = Y.GLASS_Y + (z - Y.GLASS_Z) * math.tan(Y.TILT); k = 0.004 * np.sin(p[:, 0] * 30 + 0.6 * np.sin(s * 5)) + r.normal(0, 0.0004, len(p)); return p, q, np.stack([p[:, 0] * 0.985, np.where(y < 0, lean, Y.GLASS_Y + 0.0625) + y * 1.05 + (y < 0) * (k - 0.004), z], 1), mirror_shape(), dict(frames=110)
+    p, q = grid(-0.42, 0.42, -0.66, 0.66, 0.020); r = np.random.default_rng(1); s = p[:, 1] - 0.115; y, z = over(s, 0.045, 0.905); lean = Y.GLASS_Y + (z - Y.GLASS_Z) * math.tan(Y.TILT); k = 0.004 * np.sin(p[:, 0] * 30 + 0.6 * np.sin(s * 5)) + r.normal(0, 0.0004, len(p)); return p, q, np.stack([p[:, 0] * 0.985, np.where(y < 0, lean, Y.GLASS_Y + 0.0625) + y * 1.05 + (y < 0) * (k - 0.004), z], 1), mirror_shape(), dict(frames=110, iron=5)
 
 def cloth_open():
     """Pulled off by one corner: it lies in folds over the left end of the table. Laid by hand, not dropped."""
-    p, q = grid(-0.42, 0.42, -0.66, 0.66, 0.020); r = np.random.default_rng(2); L, across = 0.42 - p[:, 0], p[:, 1] / 1.32; ease = lambda u: u * u * (3 - 2 * u); down = ease(np.clip((L - 0.20) / 0.64, 0, 1)); n = 6; a = 2 * math.pi * n * (across + 0.5) + 0.7 * np.sin(across * 9 + 1) + 0.5 * np.sin(L * 5 + across * 4); tall = np.interp(across, np.linspace(-0.5, 0.5, 9), r.uniform(0.6, 1.15, 9)); high = (0.020 + 0.022 * down) * tall; lift = 0.004 + high * (1 + np.sin(a) + 0.18 * np.sin(2 * a + 1)); s = (L - 0.20) * (1 - 0.13 * across) - 0.012 * np.sin(across * 14) * down
-    t = np.clip(s / 0.014, 0, math.pi / 2); edge = -Y.TABLE_W / 2 + 0.012; x = np.where(s < 0, edge - s, edge - 0.014 * np.sin(t)); z = np.where(s < 0, 0.0, 0.014 * np.cos(t) - 0.014 - np.maximum(s - 0.022, 0)); f = Y.F.creases(5, 6, 0.22)(p[:, 0], p[:, 1]) * 0.004; w = 0.25 + 0.15 * down; return p, q, np.stack([x - np.sin(t) * (lift + f), -0.045 + across * w + 0.010 * np.cos(a) * tall, z + np.cos(t) * (lift + f)], 1), None, {}
+    p, q = grid(-0.42, 0.42, -0.66, 0.66, 0.020); r = np.random.default_rng(2); L, across = 0.42 - p[:, 0], p[:, 1] / 1.32; ease = lambda u: u * u * (3 - 2 * u); down = ease(np.clip((L - 0.20) / 0.64, 0, 1)); a = np.interp(across + 0.035 * np.sin(L * 6 + 2) * down, np.linspace(-0.5, 0.5, 8), 2 * math.pi * np.cumsum(np.r_[0, r.uniform(0.35, 1.0, 7)])); tall = np.interp(across, np.linspace(-0.5, 0.5, 8), r.uniform(0.45, 1.25, 8)); high = (0.009 + 0.029 * down ** 0.7) * tall; lift = 0.004 + high * (1 + np.sin(a) + 0.22 * np.sin(2 * a + 1 + 3 * L)); s = (L - 0.20) * (1 - 0.13 * across) - 0.012 * np.sin(across * 14) * down
+    t = np.clip(s / 0.014, 0, math.pi / 2); edge = -Y.TABLE_W / 2 + 0.012; x = np.where(s < 0, edge - s, edge - 0.014 * np.sin(t)); z = np.where(s < 0, 0.0, 0.014 * np.cos(t) - 0.014 - np.maximum(s - 0.022, 0)); f = np.maximum(Y.F.creases(5, 6, 0.30)(p[:, 0], p[:, 1]), -0.6) * 0.0075; w = 0.27 + 0.13 * down; return p, q, np.stack([x - np.sin(t) * (lift + f), -0.045 + across * w + 0.010 * np.cos(a) * tall, z + np.cos(t) * (lift + f)], 1), None, {}
 
 def jacket():
     """A coat laid over the top of the screen on its side: one sleeve hangs down in front."""
@@ -70,7 +70,8 @@ def towel():
 
 def settle(name):
     """One cloth, from its pattern to where it lies."""
-    pc, q, start, solids, k = globals()[name](); front = k.pop("front", None); rest = k.pop("rest", np.c_[pc, 0 * pc[:, 0]]); v = fall(rest, q, start, solids, **k) if solids else start
+    pc, q, start, solids, k = globals()[name](); front = k.pop("front", None); iron = k.pop("iron", 0); rest = k.pop("rest", np.c_[pc, 0 * pc[:, 0]]); v = fall(rest, q, start, solids, **k) if solids else start
+    for _ in range(iron): m = np.zeros_like(v); c = np.zeros(len(v)); e = np.vstack([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]]); e = np.vstack([e, e[:, ::-1]]); np.add.at(m, e[:, 0], v[e[:, 1]]); np.add.at(c, e[:, 0], 1); inner = c >= 7; v = np.where(inner[:, None], v * 0.5 + m / c[:, None] * 0.5, v)      # small crumples out, the folds stay
     if front is not None: f = np.unique(q[front:]); new = np.full(len(v), -1); new[f] = len(v) + np.arange(len(f)); q = np.vstack([q[:front], new[q[front:]]]); v = np.vstack([v, v[f]]); pc = np.vstack([pc, pc[f] + [2.0, 0.0]])      # the front of the coat gets its own place in the pattern, 2 m further on
     return name, v, q, pc
 
