@@ -55,7 +55,7 @@ const FRAG = `
   #ifdef TINT
   varying vec3 vTint;
   #endif
-  varying vec3 vW, vN, vC; varying vec2 vUv; uniform sampler2D tMap, tNormal, tWeave, tCrease; uniform vec3 uColor, uInner, uSheen; uniform float uRough, uF0, uTile, uCrease, uWeave, uBump, uAlpha, uShow;
+  varying vec3 vW, vN, vC; varying vec2 vUv; uniform sampler2D tMap, tNormal, tWeave, tCrease; uniform vec3 uColor, uInner, uSheen; uniform float uCut, uRough, uF0, uTile, uCrease, uWeave, uBump, uAlpha, uShow;
   #ifdef STRANDS
   float lock(float x){ float i = floor(x), f = x - i; f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 12.9898) * 43758.5453), fract(sin((i + 1.0) * 12.9898) * 43758.5453), f); }
   #endif
@@ -106,6 +106,7 @@ const FRAG = `
     vec3 st = normalize(vec3(0.0, 3.4, -7.0) - vW); vec3 M = vec3(1.0, 0.60, 0.32) * (0.13 + 0.75 * max(dot(n, st), 0.0) + 0.10 * max(n.y, 0.0) + 0.85 * pow(1.0 - nv, 2.6)) * ao; float level = 1.0 / (1.0 + 0.42 * all + 0.022 * all * all);                       // as an eye or a camera closes down for a bright lantern, whichever way the surface faces
     vec3 col = mix((c * D + S) * level, c * M, uMurder) * uShow; float alpha = uAlpha;
   #ifdef VEIL
+    if (vUv.y > uCut + 0.004 * sin(vUv.x * 60.0)) discard;
     alpha = clamp(1.0 - pow(1.0 - uAlpha, 1.0 / max(nv, 0.25)), 0.0, 0.99);                    // gauze seen at a slant is more threads deep
   #endif
     gl_FragColor = vec4(col, alpha);
@@ -115,7 +116,7 @@ export function stuff(o) {
   const defines = {}; for (const k of ['WEAVE', 'MAP', 'BUMP', 'SKIN', 'VEIL', 'TINT', 'TURN', 'STRANDS']) if (o[k]) defines[k] = 1;
   return new THREE.ShaderMaterial({ defines, vertexShader: VERT, fragmentShader: FRAG, side: o.side ?? THREE.FrontSide, transparent: !!o.VEIL,
     uniforms: { uLamp: LIGHT.lamp, uMurder: LIGHT.murder, uDim: LIGHT.dim, uColor: { value: new THREE.Color(o.color || '#ffffff') }, uInner: { value: new THREE.Color(o.inner || '#b9b2a4') }, uSheen: { value: new THREE.Color(o.sheen || '#000000') }, uRough: { value: o.rough ?? 0.7 }, uF0: { value: o.f0 ?? 0.04 },
-      uTile: { value: o.tile || 9 }, uWeave: { value: o.weave ?? 0.7 }, uBump: { value: o.bump ?? 1 }, uAlpha: { value: o.alpha ?? 1 }, uShow: { value: 1 }, aTurn: { value: 0 }, tMap: { value: o.MAP || blank }, tNormal: { value: o.BUMP || blank }, tWeave: { value: o.WEAVE || blank }, tCrease: { value: o.CREASE || blank }, uCrease: { value: o.crease || 1.1 } } });
+      uTile: { value: o.tile || 9 }, uWeave: { value: o.weave ?? 0.7 }, uBump: { value: o.bump ?? 1 }, uAlpha: { value: o.alpha ?? 1 }, uShow: { value: 1 }, uCut: { value: o.cut || 9 }, aTurn: { value: 0 }, tMap: { value: o.MAP || blank }, tNormal: { value: o.BUMP || blank }, tWeave: { value: o.WEAVE || blank }, tCrease: { value: o.CREASE || blank }, uCrease: { value: o.crease || 1.1 } } });
 }
 
 /* ---------------------------------------------------------------- files */
@@ -123,7 +124,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 async function tex(name, srgb, repeat) { const im = new Image(); im.src = DIR + name + '.webp'; await im.decode(); const t = new THREE.Texture(im); t.flipY = true; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; }
 async function model(name) {
   const [gltf, info] = await Promise.all([loader.loadAsync(DIR + name + '.glb'), fetch(DIR + name + '.json').then(r => r.json())]), parts = {};
-  gltf.scene.traverse(o => { if (o.isMesh) { const g = o.geometry; if (!g.getAttribute('color')) g.setAttribute('color', white(g)); parts[o.name] = { g, names: o.morphTargetDictionary || {}, n: g.morphAttributes.position ? g.morphAttributes.position.length : 0 }; } });
+  gltf.scene.traverse(o => { if (o.isMesh) { const g = o.geometry; if (!g.getAttribute('color')) g.setAttribute('color', white(g)); info.inverse = info.inverse || info.bones.map(b => o.skeleton.boneInverses[o.skeleton.bones.findIndex(q => q.name === b)]); parts[o.name] = { g, names: o.morphTargetDictionary || {}, n: g.morphAttributes.position ? g.morphAttributes.position.length : 0 }; } });
   const joints = info.bones.map(b => gltf.scene.getObjectByName(b)); info.places = joints.map(j => j.getWorldPosition(new THREE.Vector3())); info.parents = joints.map(j => info.bones.indexOf(j.parent.name));
   info.turns = {}; for (const [p, t] of Object.entries(info.poses)) info.turns[p] = Object.entries(t).map(([b, q]) => [info.bones.indexOf(b), new THREE.Quaternion(...q)]);
   return { parts, info };
@@ -135,12 +136,12 @@ export const files = { player: () => once('player', () => model('player')), tex:
 export class Body {
   constructor(m, dress) {                                                         // dress: name of a part -> its material; parts without one are left out
     this.m = m; const { info, parts } = m; this.bones = info.bones.map((n, i) => { const b = new THREE.Bone(); b.name = n; const p = info.parents[i]; b.position.copy(info.places[i]); if (p >= 0) b.position.sub(info.places[p]); return b; }); info.parents.forEach((p, i) => { if (p >= 0) this.bones[p].add(this.bones[i]); });
-    this.root = new THREE.Group(); this.root.add(this.bones[0]); this.at = Object.fromEntries(info.bones.map((n, i) => [n, this.bones[i]])); const sk = new THREE.Skeleton(this.bones, info.places.map(p => new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z))); this.meshes = {};
+    this.root = new THREE.Group(); this.root.add(this.bones[0]); this.at = Object.fromEntries(info.bones.map((n, i) => [n, this.bones[i]])); const sk = new THREE.Skeleton(this.bones, info.inverse); this.meshes = {};
     for (const [n, mat] of Object.entries(dress)) { const q = parts[n]; if (!q || !mat) continue; const s = new THREE.SkinnedMesh(q.g, mat); s.frustumCulled = false; s.bind(sk, new THREE.Matrix4()); s.names = q.names; if (q.n) s.morphTargetInfluences = new Array(q.n).fill(0); this.meshes[n] = s; this.root.add(s); }
     this.w = {}; this.hips = info.places[0];
   }
   once(n) {                                                                       // a see-through part shows only its nearest layer: its depth is drawn first
-    const m = this.meshes[n], d = new THREE.SkinnedMesh(m.geometry, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: 'void main(){ gl_FragColor = vec4(0.0); }', transparent: true, colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
+    const m = this.meshes[n], d = new THREE.SkinnedMesh(m.geometry, new THREE.ShaderMaterial({ vertexShader: VERT, uniforms: { uCut: { value: 9 } }, fragmentShader: 'uniform float uCut; varying vec2 vUv; void main(){ if (vUv.y > uCut + 0.004 * sin(vUv.x * 60.0)) discard; gl_FragColor = vec4(0.0); }', transparent: true, colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
     d.frustumCulled = false; d.bind(m.skeleton, m.bindMatrix); d.morphTargetInfluences = m.morphTargetInfluences; d.renderOrder = 1.9; m.renderOrder = 2; m.add(d); this.shadow = d; }
   show(n, on) { const m = this.meshes[n]; if (m) m.visible = on; }
   body(on) { if (this.seen === on) return; this.seen = on; for (const m of Object.values(this.meshes)) m.layers.set(on ? 0 : 1); if (this.shadow) this.shadow.layers.set(on ? 0 : 1); }
@@ -174,12 +175,14 @@ function paperStuff(tex) {                                                      
 export function friend() {                                                        // the materials and shapes every friend shares, loaded once
   return once('friend', async () => {
     const [m, weave, crease, hatC, hatN, handC, handN, faceC, faceN, eye, lantern] = await Promise.all([files.player(), files.tex('weave', false, true), files.tex('crease', false, true), files.tex('hat_c', true), files.tex('hat_n'), files.tex('hands_c', true), files.tex('hands_n'), files.tex('player_c', true), files.tex('player_n'), files.tex('eye', true), files.tex('lantern', false, true)]);
-    const W = { WEAVE: weave, CREASE: crease }; return { m, W, lantern, fixed: { hat: stuff({ MAP: hatC, BUMP: hatN, color: '#d8d0c4', rough: 0.62, side: THREE.DoubleSide }), hands: stuff({ MAP: handC, BUMP: handN, SKIN: 1, rough: 0.5, f0: 0.028 }), eyes: stuff({ MAP: eye, rough: 0.12, f0: 0.03 }), shoes: stuff({ ...W, color: '#0d0c0f', tile: 14, rough: 0.8 }), under: stuff({ ...W, color: '#b9b2a4', tile: 11, bump: 0.2, side: THREE.DoubleSide }), wood: stuff({ ...W, color: '#1d120a', tile: 3, rough: 0.5, bump: 0 }), string: stuff({ ...W, color: '#1a1210' }) }, faceC, faceN };
+    const W = { WEAVE: weave, CREASE: crease }; return { m, W, lantern, fixed: { hat: stuff({ MAP: hatC, BUMP: hatN, color: '#d8d0c4', rough: 0.62, side: THREE.DoubleSide }), black: stuff({ ...W, color: '#0b0a0b', inner: '#0b0a0b', tile: 8, bump: 0.1, rough: 0.36, f0: 0.05, side: THREE.DoubleSide }), straw: stuff({ STRANDS: 1, color: '#7a6238', rough: 0.8, side: THREE.DoubleSide }), hands: stuff({ MAP: handC, BUMP: handN, SKIN: 1, rough: 0.5, f0: 0.028 }), eyes: stuff({ MAP: eye, rough: 0.12, f0: 0.03 }), shoes: stuff({ ...W, color: '#0d0c0f', tile: 14, rough: 0.8 }), under: stuff({ ...W, color: '#b9b2a4', tile: 11, bump: 0.2, side: THREE.DoubleSide }), wood: stuff({ ...W, color: '#1d120a', tile: 3, rough: 0.5, bump: 0 }), string: stuff({ ...W, color: '#1a1210' }) }, faceC, faceN };
   });
 }
+/* Four outlines, so that friends can be told apart in the dark by shape alone: hat, how long the veil is, how tall they are, what lies over the shoulders. */
+export const OUTFITS = [{ hat: 'hat', veil: 9, tall: 1 }, { hat: 'hat1', veil: 0.30, tall: 1.035 }, { hat: 'hat2', veil: 0.245, tall: 0.95 }, { hat: 'hat3', veil: 0.215, tall: 0.985, straw: true }];
 export function dressed(k) {                                                      // what belongs to one friend alone: their colours
   const W = k.W, two = THREE.DoubleSide, M = { robe: stuff({ ...W, tile: 4.5, side: two, sheen: '#0b0c10', bump: 0.38 }), collar: stuff({ ...W, tile: 12, side: two, weave: 0.5, bump: 0.2 }), sash: stuff({ ...W, tile: 12, side: two, rough: 0.5, weave: 0.5, bump: 0.2 }), veil: stuff({ ...W, VEIL: 1, tile: 5, side: two, alpha: 0.62, weave: 0.2, bump: 0 }), face: stuff({ MAP: k.faceC, BUMP: k.faceN, SKIN: 1, rough: 0.5, f0: 0.028 }) }, F = k.fixed;
-  const b = new Body(k.m, { shoeL: F.shoes, shoeR: F.shoes, hands: F.hands, robe: M.robe, under: F.under, under2: F.under, collar: M.collar, collar2: M.collar, sash: M.sash, end0: M.sash, end1: M.sash, face: M.face, eyes: F.eyes, hat: F.hat, veil: M.veil }); b.once('veil'); b.M = M; return b;
+  const b = new Body(k.m, { shoeL: F.shoes, shoeR: F.shoes, hands: F.hands, robe: M.robe, under: F.under, under2: F.under, collar: M.collar, collar2: M.collar, sash: M.sash, end0: M.sash, end1: M.sash, face: M.face, eyes: F.eyes, hat: F.hat, hat1: F.black, hat2: F.hat, hat3: F.hat, straw: F.straw, veil: M.veil }); b.once('veil'); b.M = M; b.wear = i => { const o = OUTFITS[i % 4]; for (const n of ['hat', 'hat1', 'hat2', 'hat3']) b.meshes[n].visible = n === o.hat; b.meshes.straw.visible = !!o.straw; M.veil.uniforms.uCut.value = o.veil; b.shadow.material.uniforms.uCut.value = o.veil; b.root.scale.setScalar(o.tall); }; b.wear(0); return b;
 }
 export function carry(b, k) {                                                     // rod, string, lantern and tassel for a body's right hand
   const S = lampShapes(), F = k.fixed, rod = new THREE.Group(), hang = new THREE.Group(), add = (g, m, p, y = 0) => { const o = new THREE.Mesh(g, m); o.position.y = y; o.frustumCulled = false; p.add(o); return o; }, lamp = paperStuff(k.lantern);
@@ -198,9 +201,9 @@ export function figure(slot) {
   const sc = new THREE.Scene(), g = new THREE.Group(); sc.add(g); let b = null, c = null, colours = null;
   const disc = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), shade()); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.015; g.add(disc); const air = halo(1.25);
   const tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: true, depthWrite: false })); tag.scale.set(0.86, 0.27, 1); tag.position.y = 2.14; tag.renderOrder = 3; g.add(tag);
-  const paint = () => { if (!b || !colours) return; const { h, s } = colours, M = b.M; const C = (m, k, l) => m.uniforms.uColor.value.setHSL(h, Math.min(1, s * k), l, THREE.SRGBColorSpace); C(M.sash, 0.95, 0.36); C(M.robe, 0.34, 0.25); C(M.collar, 0.3, 0.085); C(M.veil, 0.16, 0.66); };
+  const paint = () => { if (!b || !colours) return; const { h, s } = colours, M = b.M; b.wear(f.outfit); const C = (m, k, l) => m.uniforms.uColor.value.setHSL(h, Math.min(1, s * k), l, THREE.SRGBColorSpace); C(M.sash, 0.95, 0.36); C(M.robe, 0.34, 0.25); C(M.collar, 0.3, 0.085); C(M.veil, 0.16, 0.66); };
   const f = { sc, g, on: false, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, z: 0, up: 0, tup: 0, lit: true, walk: 0, stride: 0, name: '', color: '', slot, seated: 0, bow: 0, fresh: true, flicker: true, tag, reach: 0, offer: 0, face: 1, look: null, twist: 0, still: false, head: 0, nod: 0, blow: 0,
-    dress(name, color) { if (name === f.name && color === f.color) return; f.name = name; f.color = color; const k = new THREE.Color(color); colours = {}; k.getHSL(colours); paint();
+    dress(name, color, outfit) { if (name === f.name && color === f.color) return; f.name = name; f.color = color; const k = new THREE.Color(color); colours = {}; k.getHSL(colours); f.outfit = outfit ?? seatOf(color); paint();
       if (tag.material.map) tag.material.map.dispose(); tag.material.map = label([{ t: name, size: 74, color }], { w: 512, h: 160, y: 22 }); tag.material.needsUpdate = true; },
     move(x, y, a) { f.tx = x; f.ty = y; f.ta = a; if (f.fresh || Math.hypot(x - f.x, y - f.y) > 6) { f.x = x; f.y = y; f.a = a; f.fresh = false; } },
     /* glide towards the last place we heard of; returns true when a foot comes down */
@@ -212,7 +215,7 @@ export function figure(slot) {
         const br = f.still ? 0 : Math.sin(t * 1.45 + slot * 1.7), B = b.at, s = f.still ? 0 : Math.sin(t * 0.53 + slot * 2.3); b.pose({ walk: f.walk * (1 - f.seated), stride: f.stride / (2 * STEP), sit: f.seated, raise: f.up, offer: f.offer, reach: f.reach, blow: f.blow });
         b.root.position.y = f.walk * (1 - f.seated) * 0.012 * Math.abs(Math.sin(f.stride * Math.PI / STEP)); tilt(B.spine, -0.36 * f.bow + 0.004 * s, 0.006 * s); tilt(B.chest, -0.22 * f.bow + 0.013 * br, 0.004 * s);
         let yaw = 0, nod = 0.05; if (f.look) { const dx = f.look.x - f.x, dy = f.look.y - f.y; yaw = clamp(wrap(Math.atan2(dx, dy) - f.a), -1.25, 1.25); nod = clamp(Math.atan2(f.z + 1.62 - SEAT * f.seated - (f.look.z ?? 1.6), Math.hypot(dx, dy)), -0.5, 0.6); } const q = f.still ? 1 : 1 - Math.exp(-dt / 0.28); f.head += (yaw - f.head) * q; f.nod += (nod - f.nod) * q;
-        const y = f.head + f.twist + 0.02 * s; turn(B.neck, -y * 0.42, -f.nod * 0.4 - 0.10 * f.bow); turn(B.head, -y * 0.58, -f.nod * 0.6 - 0.14 * f.bow + 0.004 * br);
+        const y = f.head + f.twist + 0.02 * s; turn(B.drape, -y, -f.nod * 0.25 - 0.06 * f.bow); turn(B.neck, -y * 0.42, -f.nod * 0.4 - 0.10 * f.bow); turn(B.head, -y * 0.58, -f.nod * 0.6 - 0.14 * f.bow + 0.004 * br);
         c.hold(0.42 + 0.10 * f.up - 0.12 * f.offer, f.still ? 0 : 0.10 * f.walk * Math.sin(f.stride * 5) + 0.012 * Math.sin(t * 1.9 + slot), f.still ? 0 : 0.035 * Math.sin(t * 1.7 + slot * 2)); c.lamp.uniforms.glow.value = f.lit ? 1.05 * gut : 0; air.visible = f.lit; air.material.opacity = 0.85 * clamp((e - 0.5) / 3, 0.12, 1);
         const M = b.M; M.veil.uniforms.uAlpha.value = lerp(0.80, 0.80 - 0.32 * f.face, f.up); M.face.uniforms.uShow.value = f.face; b.show('eyes', f.face > 0.5);
         const near = e > 0.85; b.body(near); disc.visible = near;                                                 // nobody wants to look out through a friend's hat
@@ -225,6 +228,7 @@ export function figure(slot) {
     hide() { f.on = false; f.fresh = true; LIGHT.lamp.value[slot].w = 0; } };
   f.ready = friend().then(k => { b = dressed(k); c = carry(b, k); c.flame.add(air); g.add(b.root); f.body = b; paint(); }).catch(e => console.error('the figures did not load', e)); return f;
 }
+const COLOURS = []; const seatOf = c => { let i = COLOURS.indexOf(c); if (i < 0) i = COLOURS.push(c) - 1; return i % 4; };            // whoever wears the same colour wears the same hat, the copy too
 const at = V(0, 0, 0), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _t = new THREE.Quaternion(), shade = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 u; void main(){ u = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 u; void main(){ float r = length(u); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.72 * pow(max(1.0 - r, 0.0), 1.25)); }' });
 const tilt = (b, x, z) => { _e.set(x, 0, z); b.quaternion.premultiply(_t.setFromEuler(_e)); }, turn = (b, y, x) => { _e.set(x, y, 0); b.quaternion.multiply(_t.setFromEuler(_e)); };
 
@@ -250,6 +254,6 @@ export function standIn() {
 }
 async function loadPlain(name) {
   const [gltf, info] = await Promise.all([loader.loadAsync(DIR + name + '.glb'), fetch(DIR + name + '.json').then(r => r.json())]), parts = {};
-  gltf.scene.traverse(o => { if (o.isMesh) { const g = o.geometry; if (!g.getAttribute('color')) g.setAttribute('color', white(g)); parts[o.name] = g; } }); return { parts, info };
+  gltf.scene.traverse(o => { if (o.isMesh) { const g = o.geometry, p = g.getAttribute('position'), q = new Float32Array(p.count * 3), v = new THREE.Vector3(); o.updateWorldMatrix(true, false); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(q, i * 3); g.setAttribute('position', new THREE.BufferAttribute(q, 3)); if (!g.getAttribute('color')) g.setAttribute('color', white(g)); parts[o.name] = g; } }); return { parts, info };
 }
 const white = g => new THREE.BufferAttribute(new Uint8Array(g.getAttribute('position').count * 3).map((v, i) => (i % 3 ? 0 : 255)), 3, true);          // no shadow, not white cloth, no dirt

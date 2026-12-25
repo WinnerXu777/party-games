@@ -19,13 +19,14 @@ from paint_parts import hand_uv
 SIZE = .955                                                                        # the base body is 1.80 m; the eyes of a player are at 1.65 m less the hat's stoop
 BONES = {"hips": ("root", None), "spine": ("spine03", "hips"), "chest": ("spine01", "spine"), "neck": ("neck01", "chest"), "head": ("head", "neck")}
 for s, S in (("L", ".L"), ("R", ".R")): BONES.update({"arm" + s: ("upperarm01" + S, "chest"), "fore" + s: ("lowerarm01" + S, "arm" + s), "hand" + s: ("wrist" + S, "fore" + s), "thigh" + s: ("upperleg01" + S, "hips"), "shin" + s: ("lowerleg01" + S, "thigh" + s), "foot" + s: ("foot" + S, "shin" + s)})
+BONES["drape"] = ("neck01", "chest")                                                # the veil turns with the head but does not nod with it
 NAMES = list(BONES); PARENT = [BONES[b][1] for b in NAMES]
 POSES = {"raise": M.RAISE, "offer": M.OFFER, "reach": M.REACH, "sit": M.SIT, **{f"walk{i}": M.walk(i / 8) for i in range(8)}}
 game = lambda v: np.stack([-v[..., 0], v[..., 2], v[..., 1]], -1)                   # Blender's axes -> the game's: y up, looking north (-z)
 
 
 def bone_of(H):                                                                    # which of our bones each bone of the base mesh belongs to
-    own = {BONES[b][0]: b for b in NAMES}; out = {}
+    own = {BONES[b][0]: b for b in NAMES if b != "drape"}; out = {}
     for b in H.order: out[b] = own.get(b) or out.get(H.bones[b]["parent"], "hips")
     return out
 
@@ -208,6 +209,32 @@ def clothes(g, H, rig, V, F, stand, X, POSES, ends=True):
         band(f"end{j}", [(x_ + .0, -.20, 1.055), (x_ + tilt, -.21, 1.0), (x_ + tilt * 1.5, -.215, .9), (x_ + tilt * 2, -.24, 1.055 - l)], .040, .013 + .005 * j, 26, 4)
 
 
+# one outline for each friend. (radius, height) from the crown to the rim and back up inside; top: how many of them are the outside
+HATS = (("hat", [(.036, 1.962), (.040, 1.950), (.030, 1.940), (.055, 1.928), (.12, 1.888), (.20, 1.838), (.28, 1.792), (.345, 1.762), (.352, 1.757), (.347, 1.752), (.28, 1.779), (.20, 1.824), (.12, 1.872), (.03, 1.905)], 9),                  # a wide bamboo cone
+        ("hat1", [(.030, 1.955), (.070, 1.945), (.100, 1.915), (.112, 1.870), (.114, 1.810), (.120, 1.792), (.20, 1.782), (.30, 1.768), (.392, 1.744), (.397, 1.738), (.390, 1.736), (.30, 1.756), (.20, 1.769), (.118, 1.778), (.108, 1.810), (.105, 1.870), (.05, 1.93)], 9),       # a flat brim round a black crown
+        ("hat2", [(.05, 1.930), (.12, 1.912), (.19, 1.876), (.245, 1.825), (.280, 1.765), (.298, 1.700), (.304, 1.655), (.298, 1.650), (.288, 1.700), (.270, 1.763), (.235, 1.818), (.18, 1.865), (.11, 1.900), (.03, 1.915)], 7),                       # a deep bell
+        ("hat3", [(.010, 2.120), (.028, 2.075), (.060, 2.005), (.105, 1.925), (.155, 1.855), (.215, 1.790), (.275, 1.742), (.280, 1.735), (.272, 1.735), (.21, 1.780), (.15, 1.843), (.10, 1.912), (.05, 1.995)], 7))                                   # a tall point
+
+
+def hat(g, name, prof, top, seg=48):
+    hv = []; hu = []; ho = []; R = max(r for r, _ in prof)
+    for j, (r, z) in enumerate([(.0005, prof[0][1] + .004)] + prof):
+        for i in range(seg + 1): t = 2 * np.pi * i / seg; w = 1 + .006 * np.sin(3 * t + 1) + .004 * np.sin(7 * t); hv.append((r * w * np.sin(t), -.045 - r * w * np.cos(t), z + .004 * np.sin(2 * t + .5) * r / .35)); hu.append((.5 + r * np.sin(t) / .72 * min(1, .355 / R), (.5 + r * np.cos(t) / .72 * min(1, .355 / R)) * .5 + (.5 if j <= top else 0))); ho.append(1 if j <= top + 1 else max(.1, .4 - .1 * (j - top - 2)))
+    n = len(prof); q = [(j * (seg + 1) + i, (j + 1) * (seg + 1) + i, (j + 1) * (seg + 1) + i + 1, j * (seg + 1) + i + 1) for j in range(n) for i in range(seg)]; hv = np.array(hv); w = np.zeros((len(hv), len(NAMES))); w[:, NAMES.index("head")] = 1; tr = quads2tris(q); sm = np.array([k - seg if k % (seg + 1) == seg else k for k in range(len(hv))]); ho = np.array(ho); g.mesh(name, game(hv) * SIZE, game(normals(hv, tr, sm)), tr, w, np.array(hu), np.stack([ho, 0 * ho, 0 * ho], 1))
+
+
+def straw(g, H, rig, Bs, nu=60, nv=7):
+    """A 蓑衣: three tiers of straw over the shoulders, open in front."""
+    body = H.verts("body"); tree = cKDTree(Bs[body]); shape = lambda z: (np.interp(z, [.95, 1.2, 1.36, 1.44, 1.50, 1.56], [.385, .355, .305, .240, .140, .074]), np.interp(z, [.95, 1.2, 1.36, 1.44, 1.50, 1.56], [.275, .235, .190, .150, .110, .080])); v = []; uv = []; q = []; ao = []; rng = np.random.default_rng(3)
+    for k, (z0, z1, out) in enumerate(((1.40, 1.00, 0), (1.49, 1.20, .016), (1.565, 1.37, .030))):
+        base = len(v); wob = rng.uniform(0, 6, 4)
+        for j in range(nv):
+            t = j / (nv - 1); z = z0 + (z1 - z0) * t; ax, ay = shape(z); gap = np.interp(z, [1.0, 1.35, 1.56], [.92, .50, .16])
+            for i in range(nu): u = i / (nu - 1); a = gap + (2 * np.pi - 2 * gap) * u; r = 1 + .035 * t * (np.sin(9 * a + wob[0]) + .6 * np.sin(17 * a + wob[1])); v.append((np.sin(a) * (ax * r + out + .035 * t), -.015 - np.cos(a) * (ay * r + out + .035 * t), z - .02 * t * np.sin(5 * a + wob[2]) + .03 * abs(np.sin(a)) * (z < 1.45) * 0)); uv.append((u, 1 - t)); ao.append(.45 + .55 * min(1, t * 1.6) if k < 2 else 1)
+        q += [(base + j * nu + i, base + j * nu + i + 1, base + (j + 1) * nu + i + 1, base + (j + 1) * nu + i) for j in range(nv - 1) for i in range(nu - 1)]
+    v = np.array(v); tr = quads2tris(q); d, i = tree.query(v, k=8); w = 1 / (d + .03) ** 2; w /= w.sum(1, keepdims=True); W = (rig.G[body][i] * w[..., None]).sum(1); legs = [NAMES.index(x + s) for x in ("thigh", "shin", "foot", "hand") for s in "LR"]; W[:, NAMES.index("chest")] += W[:, legs].sum(1); W[:, legs] = 0; W = W * .62; W[:, NAMES.index("chest")] += .38; n = normals(v, tr); s = np.sign((n * (v - [0, -.015, 1.3]) * [1, 1, .2]).sum()); ao = np.array(ao); g.mesh("straw", game(v) * SIZE, game(n * s), tr if s > 0 else tr[:, ::-1], W, np.array(uv), np.stack([ao, 0 * ao, 0 * ao], 1))
+
+
 def main(cut, a, b, c, veil, out):
     H = Human(CANON); rig = Rig(H); g = Glb(); g.skeleton(NAMES, PARENT, game(rig.places) * SIZE); body = H.faces("body"); r = np.load(cut); X = {k: v.astype(float) for f in (a, b, c) for k, v in np.load(f).items()}; stand = X.pop("stand"); Bs = H.skin(rig.base)
     clothes(g, H, rig, r["v"], r["f"], stand, X, {k: v for k, v in POSES.items() if k in X})
@@ -220,15 +247,10 @@ def main(cut, a, b, c, veil, out):
     hd = Head(CANON); m = rig.base["head"]; hw = rig.G[hd.of]; x = H.skin(rig.base)[hd.of]; tr = quads2tris([q + [-1] * (4 - len(q)) for q in hd.quads]); fs = {}; sm = np.array([fs.setdefault(a, n) for n, a in enumerate(hd.of)]); x = x + normals(x, tr, sm) * (.009 * scalp(hd.P, 0, .030))[:, None]; g.mesh("face", game(x) * SIZE, game(normals(x, tr, sm)), tr, hw, hd.uv)
     eyes(g, [(m @ np.r_[hd.eye * [k, 1, 1], 1])[:3] for k in (1, -1)])
 
-    # hat and veil turn with the head
-    c0 = np.array([0, -.045, 0]); prof = [(.036, 1.962), (.040, 1.950), (.030, 1.940), (.055, 1.928), (.12, 1.888), (.20, 1.838), (.28, 1.792), (.345, 1.762), (.352, 1.757), (.347, 1.752), (.28, 1.779), (.20, 1.824), (.12, 1.872), (.03, 1.905)]; seg = 56; hv = []; hu = []; s = 0
-    for j, (r_, z) in enumerate([(0.0005, 1.966)] + prof):
-        if j: s += np.hypot(r_ - pr_, z - pz)
-        pr_, pz = r_, z
-        for i in range(seg + 1): t = 2 * np.pi * i / seg; w_ = 1 + .006 * np.sin(3 * t + 1) + .004 * np.sin(7 * t); hv.append((c0[0] + r_ * w_ * np.sin(t), c0[1] - r_ * w_ * np.cos(t), z + .004 * np.sin(2 * t + .5) * r_ / .35)); hu.append((.5 + r_ * np.sin(t) / .72, (.5 + r_ * np.cos(t) / .72) * .5 + (.5 if j <= 9 else 0)))
-    q = [(j * (seg + 1) + i, (j + 1) * (seg + 1) + i, (j + 1) * (seg + 1) + i + 1, j * (seg + 1) + i + 1) for j in range(len(prof)) for i in range(seg)]; hv = np.array(hv); hw = np.zeros((len(hv), len(NAMES))); hw[:, NAMES.index("head")] = 1; tr = quads2tris(q); sm = np.array([n - seg if n % (seg + 1) == seg else n for n in range(len(hv))]); ho = np.repeat([1.0] * 11 + [.35, .25, .2, .1], seg + 1)[:len(hv)]
-    g.mesh("hat", game(hv) * SIZE, game(normals(hv, tr, sm)), tr, hw, np.array(hu), np.stack([ho, 0 * ho, 0 * ho], 1))
-    z = np.load(veil); x0 = z["stand"].astype(float); tr = quads2tris(z["f"]); n0 = normals(x0, tr); w2 = np.zeros((len(x0), len(NAMES))); k = np.clip((1.52 - x0[:, 2]) / .22, 0, 1) * .55; w2[:, NAMES.index("head")] = 1 - k; w2[:, NAMES.index("chest")] = k; nu = int((x0[:, 2] > 1.7515).sum()); a = np.arctan2(x0[:, 0], -(x0[:, 1] + .045)); y = z["blow"].astype(float); nn = int(z["nu"]); uv = np.stack([(np.arange(len(x0)) % nn) / nn * 1.5, (np.arange(len(x0)) // nn) * .0214], 1)
+    # hats and veil turn with the head
+    for name, prof, top in HATS: hat(g, name, prof, top)
+    straw(g, H, rig, Bs)
+    z = np.load(veil); x0 = z["stand"].astype(float); tr = quads2tris(z["f"]); n0 = normals(x0, tr); w2 = np.zeros((len(x0), len(NAMES))); k = np.clip((1.72 - x0[:, 2]) / .30, 0, 1); w2[:, NAMES.index("head")] = 1 - k; w2[:, NAMES.index("drape")] = k; nu = int((x0[:, 2] > 1.7515).sum()); a = np.arctan2(x0[:, 0], -(x0[:, 1] + .045)); y = z["blow"].astype(float); nn = int(z["nu"]); uv = np.stack([(np.arange(len(x0)) % nn) / nn * 1.5, (np.arange(len(x0)) // nn) * .0214], 1)
     va = occlusion(x0, n0, [BVHTree.FromPolygons(x0.tolist(), z["f"].tolist())], 32, .06)
     g.mesh("veil", game(x0) * SIZE, game(n0), tr, w2, uv, np.stack([va, 0 * va, 0 * va], 1), {"blow": (game(y - x0) * SIZE, game(normals(y, tr) - n0))})
     g.save(out); json.dump(dict(size=SIZE, grip=(game(grip) * SIZE).round(4).tolist(), along=(game(along) / np.linalg.norm(along)).round(4).tolist(), bones=NAMES, poses=rig.table(), eye=(game((rig.base["eye.L"] @ np.r_[H.head("eye.L"), 1])[:3]) * SIZE).round(4).tolist()), open(out[:-4] + ".json", "w"), separators=(",", ":")); print("written", out)
