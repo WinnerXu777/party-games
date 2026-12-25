@@ -332,8 +332,9 @@ function stepMove(dt) {
 }
 function ranked() { return NODES.map(n => ({ n, d: dist2(n) })).sort((a, b) => a.d - b.d); }
 function updateZone() {
-  const r = ranked(); r.slice(0, 5).forEach(x => want(x.n.id).catch(() => {})); if (r[0].d < dist2(nearest) - 0.6) nearest = r[0].n;
-  evict(new Set(r.slice(0, KEEP - 1).map(x => x.n.id)));
+  const r = ranked(), to = hooks.ahead, soon = to ? NODES.map(n => ({ n, d: Math.hypot(n.p[0] - to.x, n.p[1] - to.y) })).sort((a, b) => a.d - b.d).slice(0, 2) : [];
+  const l = [...new Set([...r.slice(0, 2), ...soon, ...r.slice(2)].map(x => x.n.id))]; l.slice(0, 5).forEach(id => want(id).catch(() => {})); if (r[0].d < dist2(nearest) - 0.6) nearest = r[0].n;
+  evict(new Set(l.slice(0, KEEP - 1)));
 }
 
 // ---------------------------------------------------------------- draw
@@ -365,7 +366,7 @@ function draw() {
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(postScene, postCam); if (hooks.over) hooks.over(renderer, camera);
 }
 const live = [];                                                                 // THREE.Scenes drawn into the place, in this order
-const hooks = { frame: null, step: null, over: null };                             // over: paints on top of the finished picture (theatre.js)
+const hooks = { frame: null, step: null, over: null, ahead: null };                             // over: paints on top of the finished picture (theatre.js)
 let lastT = 0, zoneT = 0, lastStep = 0, running = false;
 function advance(dt) {
   clock += dt; stepMove(dt); me.z += (floorZ(me.x, me.y) - me.z) * Math.min(1, dt * 10);
@@ -374,10 +375,11 @@ function advance(dt) {
   postMat.uniforms.uTime.value = clock; applyView(); if (hooks.frame) hooks.frame(dt, clock);
 }
 function frame(now) { if (!running) return; const dt = Math.min(0.05, (now - lastT) / 1000); pace(now - lastT, now); lastT = now; advance(dt); draw(); requestAnimationFrame(frame); }
+const ahead = place => { hooks.ahead = place; updateZone(); };                     // { x, y }: a place that will be shown soon, or null
 async function begin(progress) {
   WALK = await (await fetch(scene.walk)).json(); me.z = floorZ(me.x, me.y); applyView();
   const r = ranked().slice(0, 3); await want(r[0].n.id); if (progress) progress(0.6); await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {}))); if (progress) progress(1);
   resizeFov(); resize(); running = true; lastT = performance.now();
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; } };
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; } };
 }

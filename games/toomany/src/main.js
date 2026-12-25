@@ -6,7 +6,7 @@ import { figure, gateDoor, placeCards, audience, stranger, cloth, paper, halo, p
 import { createSound } from './sound.js';
 import { createDirector } from './director.js';
 import { createBreath } from './breath.js';
-import { createTheatre } from './theatre.js';
+import { createTheatre, SEAT } from './theatre.js';
 import { createPlaybill } from './playbill.js';
 import { createOpening, FILM } from './opening.js';
 import { filmSounds, player, openingScore } from './score.js';
@@ -389,8 +389,9 @@ const fonts = document.fonts ? Promise.race([Promise.all(['400 100px "Ma Shan Zh
 async function load(place) {
   if (place) { my.x = place.x; my.y = place.y; cam.yaw = place.a || 0; }
   try { const maps = await Promise.all(['calm', 'scare'].map(k => picture(`img/face-${k}.webp`))); await fonts; faces = maps; heads = maps.map(severed); front = audience(P.front, maps[0]); spook = stranger(maps); hand = handLantern(); theatre = createTheatre(H, { sheet: map => cloth('#fff', { map }), scare: maps[1].image }); yardFront = audience(P.front.filter(f => f.x), maps[0]); box = closet({ face: maps, head: heads }, (at, w) => { LIGHT.lamp.value[0].set(at.x, at.y, at.z, w); }, () => T(S.LINES[(v.seed + looks) % (S.LINES.length - 1)], { name: name(me === null ? 0 : (me + 1) % v.n) })); await H.begin(x => { $('meter').firstElementChild.style.width = 100 * x + '%'; }); } catch (e) { console.error(e); $('fsay').textContent = T('broken'); $('meter').hidden = true; throw e; }
-  setTimeout(async () => { for (const n of operaStage.nodes) for (const u of [operaStage.pics(n.id), operaStage.depths(n.id)]) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch { /* it is asked for again when somebody walks there */ } } for (const id of ['courtyard', 'court_w', 'court_e', 'path']) fetch(operaStage.lit(id), { priority: 'low' }).catch(() => {}); }, 2500);     // the whole house, while they are still at the gate
-  H.hooks.step = s => { sound.step(null, s === 'wood', 0.7); if (director) director.step({ x: my.x, y: my.y }, cam.yaw); }; H.hooks.frame = (dt, t) => { steer(dt); frame(dt, t); }; house._ready = true;
+  setTimeout(async () => { const near = n => Math.min(...[[0, -14.5], [0.5, -9], [0, -2.5]].map(([x, y]) => Math.hypot(n.p[0] - x, n.p[1] - y)));      // the way of the opening first
+    for (const n of [...operaStage.nodes].sort((a, b) => near(a) - near(b))) for (const u of [operaStage.pics(n.id), operaStage.depths(n.id)]) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch { /* it is asked for again when somebody walks there */ } } for (const id of ['courtyard', 'court_w', 'court_e', 'path']) fetch(operaStage.lit(id), { priority: 'low' }).catch(() => {}); }, 2500);     // the whole house, while they are still at the gate
+  H.hooks.step = s => { sound.step(null, s === 'wood', 0.7); if (director) director.step({ x: my.x, y: my.y }, cam.yaw); }; H.hooks.frame = (dt, t) => { steer(dt); frame(dt, t); }; house._ready = true; if (!phase || phase === 'book') H.ahead(SEAT);
 }
 const SPOTS = { book: [[-0.7, -14.6], [0.7, -14.6], [-0.7, -15.5], [0.7, -15.5]] };
 const inRoom = window.RoomShell.boot('toomany', async g => {

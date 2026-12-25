@@ -32,8 +32,9 @@ function hands() {
 
 /* g: { H, theatre, bill, score, t(key, values), gate, people, front, hand, extras(), colours: the four puppets, mine, others: names, players, night: 0..2, soft, watching, wait: ms, from: second of the film, seen(): called once when it is over here } */
 export function createOpening(g) {
-  const { H, theatre, bill, t } = g, me = H.me, cam = H.view, tan0 = Math.tan(cam.fov * Math.PI / 360), names = inBlood(g.mine, g.others), own = hands(), lampAt = i => (i < g.players ? 4.5 + i * 0.3 : 6.2); let f = g.from || 0, last = performance.now(), wall = 0, told = false, out = 0, outAt = 0, beat = 0, frozen = false, seen = false, late = 0; const waited = {};
-  g.score.seek(f); own.fresh(); theatre.open('');
+  const { H, theatre, bill, t } = g, me = H.me, cam = H.view, tan0 = Math.tan(cam.fov * Math.PI / 360), names = inBlood(g.mine, g.others), own = hands(), lampAt = i => (i < g.players ? 4.5 + i * 0.3 : 6.2); let f = g.from || 0, last = performance.now(), wall = 0, told = false, out = 0, outAt = 0, beat = 0, frozen = false, late = [0, 0]; const there = () => H.ranked().slice(0, 2).every(r => { const a = H.assets.get(r.n.id); return a && a.ready; });      // the film waits for its pictures, before it begins and before the stage lights up, 3 s each time
+  const waited = {};
+  g.score.seek(f); own.fresh(); theatre.open(''); H.ahead(SEAT);
   const tall = () => theatre.tall(H.camera.aspect), wide = k => { cam.fov = 2 * Math.atan(k) * 180 / Math.PI; };
   function run(dt) {                                                                // how far the film goes in dt seconds
     beat += dt; const m = MOVES.find(m => f >= m.a - 1e-6 && f < m.b), next = MOVES.find(m => f < m.a); if (!m) { f = Math.min(f + dt, next ? next.a : 1e9); if (MOVES.some(q => q.a === f)) { own.fresh(); beat = 0; } return; }
@@ -66,11 +67,11 @@ export function createOpening(g) {
     get f() { return f; }, get over() { return out > 0 && f >= END; }, MOVES,
     /* once for every picture, after the people, the lantern and the gate have been moved. Returns false when the yard can be shown again */
     step() {
-      const n = performance.now(), dt = frozen ? 0 : (n - last) / 1000; last = n; wall += dt; if (!frozen) { if (!out) { if (!seen) { const a = H.assets.get(H.ranked()[0].n.id); seen = !!(a && a.ready) || (late += dt) > 3; } else run(dt); if (f >= HOLD) { f = HOLD; if (!told) { told = true; g.seen(); } } } else if (f >= TITLE + 1) f += dt; else if (n - outAt > 450) return false; if (out && f >= END) return false; g.score.step(f); }
+      const n = performance.now(), dt = frozen ? 0 : (n - last) / 1000; last = n; wall += dt; if (!frozen) { if (!out) { const k = f < 3 || f >= SHORT ? 0 : 1; if ((f < 3 || f > 12.9 && f < S0 || f >= SHORT && f < SHORT + 0.1) && late[k] < 3 && !there()) late[k] += dt; else run(dt); if (f >= HOLD) { f = HOLD; if (!told) { told = true; g.seen(); } } } else if (f >= TITLE + 1) f += dt; else if (n - outAt > 450) return false; if (out && f >= END) return false; g.score.step(f); }
       me.still = true; if (f < S0) yard(); else if (f < DARK) stage(); else behind(); if (f < 3) { theatre.W.black = 1; } else if (f < S0) { theatre.W.black = 0; theatre.W.what = ''; } if (out && f < TITLE + 1) theatre.W.black = Math.max(theatre.W.black, (n - outAt) / 400); words(); if (out && f < TITLE + 1) { bill.say(''); bill.move(null); } H.post.uFear.value = 0; if (f >= S0 && f < DARK) theatre.lens(H.camera, theatre.W.shake); return true;
     },
     /* the whole team has skipped, or the time is up */
     leave() { if (!out) { out = 1; outAt = performance.now(); } }, freeze(at) { frozen = at !== null; if (frozen) { f = at; g.score.seek(at); } last = performance.now(); },
-    stop() { own.off(); bill.remove(); theatre.shut(); g.hand.sc.position.y = 0; cam.fov = 2 * Math.atan(tan0) * 180 / Math.PI; cam.pitch = 0; H.post.uBlack.value = 0; me.still = false; me.walk = 0; g.people.forEach(p => p.hide()); }
+    stop() { own.off(); H.ahead(null); bill.remove(); theatre.shut(); g.hand.sc.position.y = 0; cam.fov = 2 * Math.atan(tan0) * 180 / Math.PI; cam.pitch = 0; H.post.uBlack.value = 0; me.still = false; me.walk = 0; g.people.forEach(p => p.hide()); }
   };
 }

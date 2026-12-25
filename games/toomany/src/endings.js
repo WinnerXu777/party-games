@@ -76,7 +76,7 @@ export function createEnding(g, what) {
   const parts = [YARD[e.yard]], stage = (a, cap, first) => ({ len: a.len, on: true, cap, cues: a.cues.map(([s, f]) => [s, () => f(S, X, ST)]).concat(first ? [[0, () => { S.flare(ST, 1.5); S.drum(ST, 1.4); S.mood(0.3, 0, 1); }]] : [[0, () => S.flare(ST, 0.9)]]), step(s, wall, frozen) { at(SEAT.x, SEAT.y, 0); my.low = 0; my.walk = 0; g.dark(false); fov(theatre.tall(H.camera.aspect)); g.people.forEach(f => f.on && f.hide()); H.post.uFear.value = 0; const p = a.at(s); black(0); theatre.W.shake = p.red > 0.44 && s < 3 ? 7 * Math.sin(s * 90) : 0; theatre.show(wall, p, frozen); L[0].w *= lerp(0.5, 1, clamp(p.lamp)); L[0].y -= 0.9; g.scenes([]); } });
   const wait = { len: 0.8, step() { at(SEAT.x, SEAT.y, 0); my.low = 0; g.people.forEach(f => f.on && f.hide()); black(1); g.scenes([]); }, cap: () => '', cues: [[0.4, () => S.clap(ST, 1.4)]] }; parts.push(wait); play.forEach((a, i) => parts.push(stage(a, () => say(a.cap), i === 0))); const nm = had === null ? '' : g.names[had];
   parts.push(stage(last, s => (e.last === 'full' ? (s < 3.5 ? t('houseFull') : t('newGuests')) : e.last === 'ghost' ? t('stillFace', { name: nm }) : e.last === 'quiet' ? t('quietNight') : had !== null ? t('stillFace', { name: nm }) : t('youWin')), !play.length));
-  let i = 0, began = performance.now(), last0 = began, wall = 0, s = 0, frozen = null, quit = false, seen = false; let came = began; let pl = player(parts[0].cues); theatre.open('');
+  let i = 0, began = performance.now(), last0 = began, wall = 0, s = 0, frozen = null, quit = false, seen = false; let came = began; let pl = player(parts[0].cues); theatre.open(''); H.ahead(SEAT);
   return {
     what: what || e.yard, parts, get part() { return i; }, get s() { return s; },
     step() {
@@ -88,6 +88,6 @@ export function createEnding(g, what) {
       const p = parts[i]; if (!p.on) { theatre.W.what = ''; theatre.W.red = theatre.W.shake = 0; } p.step(s, wall, frozen !== null); bill.say(p.cap(s)); theatre.W.zoom = 1; if (g.tilt) H.camera.rotation.z = g.tilt; if (theatre.W.shake) theatre.lens(H.camera, theatre.W.shake); return true;
     },
     skip() { quit = true; }, freeze(at) { frozen = at; last0 = performance.now(); },
-    stop() { bill.remove(); theatre.shut(); g.dark(false); my.low = 0; my.still = false; fov(tan0); g.spook.on = false; g.people.forEach(f => { shed(f, 0); f.snuffed = false; f.hide(); }); H.post.uFear.value = 0; H.post.uBlack.value = 0; }
+    stop() { H.ahead(null); bill.remove(); theatre.shut(); g.dark(false); my.low = 0; my.still = false; fov(tan0); g.spook.on = false; g.people.forEach(f => { shed(f, 0); f.snuffed = false; f.hide(); }); H.post.uFear.value = 0; H.post.uBlack.value = 0; }
   };
 }
