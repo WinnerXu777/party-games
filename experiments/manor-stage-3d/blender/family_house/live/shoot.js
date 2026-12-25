@@ -1,0 +1,26 @@
+// Pictures by lantern light, taken with the phone's own renderer. Needs Playwright with Chromium.
+//
+//     node live/shoot.js PHONE/whole OUTDIR live/pictures.json [names,with,commas] [width height sharpness]
+//
+// PHONE/whole comes from phone.py --zones whole. A picture is { name, at: [x, y, z of the eye], to: [x, y, z], fov, set: { thing: state }, do: [[part, function, value]] }, in house axes. `set` uses the states of objects.md ("house.lady.frontDoor": "open"), `do` a single part.
+// Every picture starts from the state in which the night begins. Without a graphics card a picture takes about 2 seconds at sharpness 1 and 5 at 2.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const [web, out, spec, names = '', W = 1280, H = 720, Q = 1] = process.argv.slice(2), ROOT = path.join(__dirname, '..', '..', '..'), only = names && names !== 'all' ? names.split(',') : null;
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp' };
+const server = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = u.startsWith('/room/') ? path.join(web, u.slice(6)) : path.join(ROOT, u);
+  fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); });
+}).listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: +Q });
+  p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && console.log('page:', m.text())); p.on('pageerror', e => console.log('error:', e.message));
+  await p.goto(`http://localhost:${server.address().port}/live/trial.html?base=/room/&tex=/web/tex/v1/&basis=/web/basis/&walk=/room/walk.json&things=/room/objects.json&still&q=${Q}`); await p.waitForFunction(() => window.T, null, { timeout: 120000 }); await p.addStyleTag({ content: '#say,#info{display:none!important}' }); fs.mkdirSync(out, { recursive: true });
+  for (const s of JSON.parse(fs.readFileSync(spec)).filter(s => !only || only.includes(s.name))) {
+    const missing = await p.evaluate(s => {
+      const T = window.T, R = T.room, bad = []; for (const [thing, kinds] of window.start || (window.start = [...R.states].map(([k, v]) => [k, { ...v }]))) for (const v of Object.values(kinds)) if (!['home'].includes(v)) R.set(thing, v, 0);
+      for (const [thing, state] of Object.entries(s.set || {})) if (!R.set(thing, state, 0)) bad.push(thing); for (const [id, f, v] of s.do || []) { const q = R.part(id); q ? q[f](...[].concat(v), 0) : bad.push(id); }
+      R.step(5000); Object.defineProperty(T.view, 'z', { configurable: true, get: () => s.at[2] - 1.65, set() {} }); T.camera.fov = s.fov || 62; T.camera.updateProjectionMatrix(); const [x, y, z] = [0, 1, 2].map(i => s.to[i] - s.at[i]), yaw = Math.atan2(x, y), pitch = Math.atan2(z, Math.hypot(x, y)); Object.assign(T.view, { x: s.at[0], y: s.at[1], yaw, pitch }); T.shot({ x: s.at[0], y: s.at[1], yaw, pitch }); return bad;
+    }, s);
+    await p.screenshot({ path: path.join(out, `${s.name}.png`) }); console.log(s.name, missing.length ? `not found: ${missing}` : '');
+  }
+  await b.close(); server.close();
+});

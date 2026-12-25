@@ -1,0 +1,18 @@
+[
+  {"name": "bed_canopy", "at": [-5.6, 2.2, 1.55], "to": [-8.2, 2.9, 0.95], "fov": 62, "set": {}},
+  {"name": "bed_canopy_curtains_shut", "at": [-5.6, 2.2, 1.55], "to": [-8.2, 2.9, 0.95], "fov": 62, "set": {"lady.bed.curtainW": "shut", "lady.bed.curtainE": "shut"}},
+  {"name": "bed_canopy_quilt_spread", "at": [-6.75, 2.75, 1.6], "to": [-8.6, 2.75, 0.6], "fov": 70, "set": {"lady.bed.quilt": "spread", "lady.bed.pillow": "full"}},
+  {"name": "bed_canopy_quilt_back", "at": [-6.75, 2.75, 1.6], "to": [-8.6, 2.75, 0.6], "fov": 70, "set": {}},
+  {"name": "bed_canopy_under", "at": [-6.2, 2.6, 0.78], "to": [-8.5, 2.85, 0.05], "fov": 62, "set": {"lady.bed.step": "1"}},
+  {"name": "bed_plain_and_rolled_quilt", "at": [-12.1, 2.4, 1.55], "to": [-13.9, 3.7, 0.5], "fov": 66, "set": {}},
+  {"name": "bed_plain", "at": [-11.7, 4.2, 1.55], "to": [-10.1, 5.5, 0.45], "fov": 66, "set": {}},
+  {"name": "bed_plain_under", "at": [-11.7, 5.2, 0.78], "to": [-9.9, 5.5, 0.05], "fov": 62, "set": {}},
+  {"name": "shoes_away", "at": [-6.1, 2.7, 1.0], "to": [-6.75, 3.35, 0.0], "fov": 48, "set": {}},
+  {"name": "shoes_towards_the_bed", "at": [-6.1, 2.7, 1.0], "to": [-6.75, 3.35, 0.0], "fov": 48, "set": {"lady.shoes": "1"}},
+  {"name": "wardrobe_shut", "at": [-5.8, 4.3, 1.55], "to": [-5.8, 6.2, 1.0], "fov": 66, "set": {}},
+  {"name": "wardrobe_open", "at": [-5.8, 4.3, 1.55], "to": [-5.8, 6.2, 1.0], "fov": 66, "set": {"lady.wardrobe": "open"}},
+  {"name": "chest_shut", "at": [-5.6, 1.9, 1.45], "to": [-4.55, 2.6, 0.35], "fov": 62, "set": {}},
+  {"name": "chest_open", "at": [-5.6, 1.9, 1.45], "to": [-4.55, 2.6, 0.35], "fov": 62, "set": {"lady.chest": "open"}},
+  {"name": "stools_and_candle_stand", "at": [-6.4, 2.6, 1.5], "to": [-6.1, 4.6, 0.5], "fov": 70, "set": {}},
+  {"name": "stand_and_stool_pushed", "at": [-6.4, 2.6, 1.5], "to": [-6.1, 4.6, 0.5], "fov": 70, "set": {"lady.stand": "1", "lady.stool2": "1"}}
+]
