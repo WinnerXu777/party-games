@@ -51,11 +51,11 @@ const play = k => W => {
 const TASKS = { search: null, candles, carry, flame, guest, play };
 /* [how much of the task, how fast the ghost] for 2, 3 and 4 players, found by trying until ordinary players win about two normal nights in three in about three and a half minutes */
 const TUNE = {
-  search: { 2: [0.7, 0.6], 3: [1, 0.7], 4: [1, 1] }, candles: { 2: [2.7, 2.2], 3: [1.7, 1.6], 4: [1.8, 2.1] }, carry: { 2: [1, 2.6], 3: [1.35, 1.4], 4: [1.35, 1.2] },
-  flame: { 2: [1.4, 2.1], 3: [2.1, 2.6], 4: [2.1, 0.7] }, guest: { 2: [1, 1.7], 3: [1.35, 2.6], 4: [1.7, 1] }, play: { 2: [1.8, 0.9], 3: [2.5, 1], 4: [2.9, 1.3] }
+  search: { 2: [0.5, 0.7], 3: [0.9, 0.7], 4: [0.95, 1.6] }, candles: { 2: [2.4, 1.8], 3: [1.7, 1.3], 4: [2, 1.4] }, carry: { 2: [1, 1.8], 3: [1.2, 1.7], 4: [1.2, 1.9] },
+  flame: { 2: [1.4, 1.7], 3: [1.9, 1], 4: [2, 0.9] }, guest: { 2: [1, 0.8], 3: [1.4, 0.9], 4: [1.55, 0.7] }, play: { 2: [1.7, 0.6], 3: [2.4, 1], 4: [2.4, 0.9] }
 };
 const setup = (name, k, n) => { const R = { ...LEVEL(k), task: TASKS[name] && TASKS[name](k) }, [amount, ghost] = TUNE[name][n]; return { ...R, amount, sight: name === "play" ? 4 : 15, need: { [n]: Math.round(R.need[n] * amount) }, ghost: { [n]: R.ghost[n] * ghost } }; };
 module.exports = { TASKS, TUNE, setup };
-if (require.main === module) { const N = +process.argv[2] || 400, k = { easy: 0, normal: 1, hard: 2 }[process.argv[3] || "normal"];
-  for (const name of Object.keys(TASKS)) for (const n of [2, 3, 4]) { const r = Array.from({ length: N }, () => night(n, SKILL.usual, setup(name, k, n))), pc = (f, a = r) => String(Math.round(100 * a.filter(f).length / Math.max(1, a.length))).padStart(3) + "%", why = {}; r.forEach(x => { why[x.why] = (why[x.why] || 0) + 1; });
+if (require.main === module) { const N = +process.argv[2] || 400, k = { easy: 0, normal: 1, hard: 2 }[process.argv[3] || "normal"], plain = process.argv.includes("--no-sabotage");
+  for (const name of Object.keys(TASKS)) for (const n of [2, 3, 4]) { const r = Array.from({ length: N }, () => night(n, SKILL.usual, plain ? { ...setup(name, k, n), tools: false } : setup(name, k, n))), pc = (f, a = r) => String(Math.round(100 * a.filter(f).length / Math.max(1, a.length))).padStart(3) + "%", why = {}; r.forEach(x => { why[x.why] = (why[x.why] || 0) + 1; });
     console.log(`${name.padEnd(8)} ${n}p friends win ${pc(x => x.won)} · after somebody changed sides ${pc(x => x.won, r.filter(x => x.turned))} · ${(r.reduce((a, x) => a + x.t, 0) / N / 60).toFixed(1)} min · somebody changes sides ${pc(x => x.turned)} · haunted at the end ${pc(x => x.haunted)} · ${Object.entries(why).sort((a, b) => b[1] - a[1]).map(([a, c]) => a + " " + Math.round(100 * c / N) + "%").join(", ")}`); } }

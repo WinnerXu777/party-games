@@ -14,7 +14,7 @@ function night(n, sk, R, rnd = Math.random) {
   const W = { n, sk, R, rnd, P, dist, place, lit: q => q.lit && !q.haunted, friends: () => P.filter(p => !p.haunted), call: k => { g.angry = k; }, left: () => left, spend: k => { left -= k; } }, task = R.task ? R.task(W) : null;       // another night has another task: tasks.js
   const sign = (who, from) => { let q = place(); for (let k = 0; k < 20 && from && dist(q, from) < 9; k++) q = place(); return { who, ...q, done: false }; };
   if (!task) for (let i = 0; i < n; i++) S.push(sign(i, P[i]));                             // one hidden sign each at a time; the next one is somewhere else
-  const g = { ...place(), rest: R.first, sniff: null }; let t = 0, done = 0, calm = 0, stare = 0, log = { caught: 0, turned: 0, saved: 0, wrong: 0, firstTurn: null }, accuse = 0, left = R.time;
+  const g = { ...place(), rest: R.first, sniff: null }; let t = 0, done = 0, calm = 0, stare = 0, log = { caught: 0, turned: 0, saved: 0, wrong: 0, blown: 0, burnt: 0, wiped: 0, firstTurn: null }, accuse = 0, left = R.time;
   const friends = () => P.filter(p => !p.haunted), end = (won, why) => ({ won, why, t, ...log, haunted: P.filter(p => p.haunted).length, clean: P.filter(p => !p.everCaught).length });
   while (left > 0) {
     t += TICK; left -= TICK; if (task) task.tick(TICK); if (g.angry > 0) g.angry -= TICK;
@@ -24,7 +24,12 @@ function night(n, sk, R, rnd = Math.random) {
       if (!p.lit) { p.dark += TICK; if (p.dark > 45) { p.lit = true; p.dark = 0; } }
       let goal = p.to, stay = false;
       if (p.haunted) {                                                          // follows somebody, blows a light out when it can
-        const v = friends().filter(q => q.lit).sort((a, b) => dist(p, a) - dist(p, b))[0]; p.trick -= TICK; if (task && task.spoil) task.spoil(p, TICK, !P.some(q => q !== p && !q.haunted && q.sees && q.sees(p))); if (v) { goal = v; if (dist(p, v) < 2.5) stay = true; if (p.trick <= 0 && dist(p, v) < 2.5 && !P.some(q => q !== p && !q.haunted && q.sees && q.sees(p))) { if (rnd() < 0.5) { v.lit = false; v.dark = 0; left -= 0; } p.trick = 30; } }
+        const v = friends().filter(q => q.lit).sort((a, b) => dist(p, a) - dist(p, b))[0]; p.trick -= TICK; if (task && task.spoil) task.spoil(p, TICK, !P.some(q => q !== p && !q.haunted && q.sees && q.sees(p))); if (v) { goal = v; if (dist(p, v) < 2.5) stay = true; }
+        if (R.tools !== false) { p.suspect = Math.max(0, (p.suspect || 0) - TICK / 12); const unseen = !P.some(q => q !== p && !q.haunted && q.sees && q.sees(p)), ready = (k, wait) => { p.w = p.w || {}; if ((p.w[k] = (p.w[k] === undefined ? 12 + rnd() * 10 : p.w[k]) - TICK) > 0) return false; p.w[k] = wait; return true; }, clue = c => { p.suspect = Math.min(1, p.suspect + c * (unseen ? 0.5 : 1)); };      // every trick leaves something behind: smoke, wet footprints, a green flame, a bell
+          if (v && dist(p, v) < 2.5 && unseen && ready("blow", 25)) { v.lit = false; v.dark = 0; clue(0.25); log.blown++; }
+          if (ready("call", 50)) { g.angry = 8; clue(0.35); }
+          if (left < R.time - 60 && left > 40 && !p.burnt && unseen && rnd() < 0.02) { p.burnt = true; left -= R.burn || 40; clue(0.6); log.burnt++; }          // once a night: a hand on the incense. Everybody hears the bell
+          if (!task) { if (done > 0 && ready("wipe", 40) && rnd() < 0.6) { done--; clue(0.45); log.wiped++; } if ((p.lies || 0) < 3 && ready("lie", 30)) { p.lies = (p.lies || 0) + 1; const f = friends()[Math.floor(rnd() * friends().length)]; if (f) { f.to = { x: p.x, y: p.y }; g.angry = 5; clue(0.1); } } } }
         if (n === 2 && (p.until -= TICK) <= 0) { p.haunted = false; p.immune = R.immune; }
       } else {
         const dark = friends().find(q => !q.lit && q !== p) || P.find(q => q.haunted && !q.lit);
@@ -45,7 +50,7 @@ function night(n, sk, R, rnd = Math.random) {
       if (left < R.gate * 0.6) return end(false, "time"); const h = P.filter(p => p.haunted); t += R.gate; if (!h.length || n === 2) return end(true, "out"); const f = friends(), right = f.filter(() => rnd() < sk.count).length; return right * 2 > f.length || (right * 2 === f.length && rnd() < 0.5) ? end(true, "left it behind") : end(false, "one too many walked out");
     }
     /* seeing through a haunted friend, or an innocent one */
-    if (accuse > 0) accuse -= TICK; else if (R.save) for (const f of friends()) for (const q of P) if (q !== f && dist(f, q) < 8 && rnd() < (q.haunted ? sk.notice : sk.wrong) * TICK) {
+    if (accuse > 0) accuse -= TICK; else if (R.save) for (const f of friends()) for (const q of P) if (q !== f && dist(f, q) < 8 && rnd() < (q.haunted ? sk.notice * (R.tools === false ? 1 : 0.6 + 9 * (q.suspect || 0)) : sk.wrong) * TICK) {
       const need = n === 2 ? 1 : 2, by = friends().filter(z => z !== q && z.lit && dist(z, q) < 9); if (by.length < need) continue; accuse = 12;
       if (q.haunted) { q.haunted = false; q.immune = R.immune; log.saved++; } else { q.lit = false; q.dark = 0; left -= R.accuse; log.wrong++; } break;
     }
