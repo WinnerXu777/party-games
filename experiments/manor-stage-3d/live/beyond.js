@@ -18,7 +18,7 @@ export async function joinGarden(room, { base, basis, look, trees, far, width = 
 /* The Ancestral Hall. Until it is there, the wall of the garden is shut. */
 export async function joinHall(room, { base, look }) {
   await room.join({ base, light: look.light, keep: true, add: base + 'add/', gate: GATE, opens: true, sky: { url: base + look.picture, at: [32.4, 1.65, -1.8], top: look.sky } });
-  room.set('hall.sideDoor', 'shut'); for (const d of ['hall.passageDoor2', 'hall.passageDoor3']) room.set(d, 'open');      // no way to the grotto yet; and a way round behind the altar, so that nobody is trapped there
+  room.set('hall.sideDoor', 'shut'); for (const d of ['hall.passageDoor2', 'hall.passageDoor3']) room.set(d, 'open');      // the way to the grotto is shut until joinGrotto's open(); and a way round behind the altar, so that nobody is trapped there
 }
 /* The family house behind the stage (web/house), through the two stage doors. Its files are in axes of their own, PLACE moves them. The bedrooms that nobody has furnished yet are bolted. Shut until open() is called.
    Gives back: open(), the doors give way; step(eye, ms), in every frame before room.step: the curtains part for whoever comes near, and the portraits look at them; weep(ms), with the time since a portrait began to weep. */
@@ -48,4 +48,15 @@ export async function joinHouse(room, { base, look }) {
     },
     weep(ms) { if (!wept) wept = !cry('living.portrait2', ms); }
   };
+}
+
+/* The Rockery Grotto (web/grotto), at the end of the side lane beside the Ancestral Hall. It was built looking north and stands looking east. Shut until open() is called. */
+const CAVE = [48, -9, 73, 25], LANE = { x: 48, y0: 7.75, y1: 9.25, top: 2.6 };
+export async function joinGrotto(room, { base, look }) {
+  const before = room.zones.slice(), Z = await room.join({ base, light: look.light, keep: true, place: [48, 0.31, -8.5], turn: true, area: CAVE, add: base + 'add/', sharp: 128 }); let open = false; room.set('grotto.gateWest', 'shut'); room.part('beyond.west').show(false);
+  room.sights.push(p => {
+    const north = -p.z, inside = p.x > 48 && north > CAVE[1] && north < CAVE[3], lane = !inside && p.x > 42 && north > 7.4 && north < 9.6, see = open && (inside || lane) ? room.behind(LANE, p) : () => false, box = b => b.userData.reach || b.userData.box;
+    for (const b of Z.blocks) b.visible = inside || see(box(b)); if (inside) for (const z of before) for (const b of z.blocks) if (b.visible) b.visible = see(box(b)) || p.x < 53.5 && box(b).max.y > 3.2;
+  });
+  return { get isOpen() { return open; }, open() { if (open) return; open = true; room.set('hall.sideDoor', 'open', 900); room.set('grotto.gateWest', 'open', 900); room.part('side_lane_end').show(false); } };
 }

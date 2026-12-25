@@ -33,8 +33,8 @@ const zh = () => !!L && L.get() === 'zh'; let skew = 0; const serverNow = () => 
 /* ---------------------------------------------------------------- the picture of the house */
 try { house = createHouse({ canvas: $('c'), scene: operaStage }); } catch (e) { $('fsay').textContent = T('noGl'); $('meter').hidden = true; throw e; }
 const H = house, cam = H.view, my = H.me;
-let wept = 0; const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; const east = { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }; const back = { shut: true, x0: -3.6, y0: 10.35, x1: 3.6, y1: 10.9 }; let loaded = false, eastTold = false, backTold = false;      // the way over the bridge to the Ancestral Hall: loaded, once this phone has the rooms there
-H.gates.push(door, east, back, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
+let wept = 0; const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; const east = { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }; const back = { shut: true, x0: -3.6, y0: 10.35, x1: 3.6, y1: 10.9 }; let loaded = false, eastTold = false, backTold = false, caveTold = false; const side = { shut: true, x0: 44.3, y0: 6.95, x1: 45.8, y1: 7.6 };      // the way over the bridge to the Ancestral Hall: loaded, once this phone has the rooms there
+H.gates.push(door, east, back, side, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
 const lampAt = new THREE.Vector3(), green = {}, greenOf = i => i !== null && green[i] > now(), paperOf = i => (greenOf(i) ? '#3dff6a' : '#ff8a35');
 const shiver = {}, tremor = i => (shiver[i] > now() ? clamp(0.62 + 0.30 * Math.sin(now() / 31 + i * 2) + 0.24 * Math.sin(now() / 19 + i) + 0.16 * Math.sin(now() / 11), 0.18, 1.1) : 1);      // near the ghost a living flame trembles. One that burns on without a movement belongs to somebody who is no longer alive
 function handLantern() {                                                          // the lantern you carry yourself, at the lower right of the picture, above the button that raises it
@@ -123,6 +123,8 @@ function frame(dt, t) {
 /* once every phone has the rooms beyond the bridge (engine.js WIDE), the way there is open */
 function eastward() {
   if (back.shut && loaded && v && v.wide && v.watch > 0) { back.shut = false; H.family.open(); } if (loaded && v && v.weeps && H.family) { if (!wept) wept = now(); H.family.weep(now() - wept); }
+  if (side.shut && loaded && v && v.wide && v.watch > 1) { side.shut = false; H.cave.open(); }
+  if (!side.shut && !caveTold && phase === 'search' && !scene && now() - phaseAt > 16000 && now() > sayUntil + 400) { caveTold = true; say(T('grottoOpen'), 6000); sound.creak({ x: 45, y: 7.2 }, 1.2); }
   if (!back.shut && !backTold && phase === 'search' && !scene && now() - phaseAt > 16000 && now() > sayUntil + 400) { backTold = true; say(T('houseOpen'), 6000); sound.creak({ x: 0, y: 11 }, 1.6); }
   if (east.shut && loaded && v && v.wide) east.shut = false; if (east.shut || eastTold || phase !== 'search' || scene || now() - phaseAt < 9000 || now() < sayUntil + 400) return;
   eastTold = true; say(T('wideOpen'), 5500); sound.creak({ x: 10.4, y: 1.8 }, 1.3);

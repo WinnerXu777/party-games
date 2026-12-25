@@ -19,9 +19,10 @@
   const REGIONS = {
     stage: { open: true, box: [-10.3, -11.1, 10.3, 10.9], doors: [["garden", 9.9, 1.8], ["house", 2.85, 10.75]], map: [-10.6, -14.8, 10.6, 10.9], areas: [["left", [-11, 4.2, -4.2, 11]], ["right", [4.2, 4.2, 11, 11]], ["deck", [-4.2, 4.4, 4.2, 11]], ["front", [-11, -2, 11, 4.4]], ["tables", [-11, -8, 11, -2]], ["gate", [-11, -16, 11, -8]]], hides: [[-9.4, 7.7], [9.2, 7.6], [-2.8, 8.9], [2.8, 8.9], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0], [-6, -8], [6, -8]] },
     garden: { open: true, far: true, box: [10.3, -4, 30.2, 8], doors: [["stage", 10.5, 1.8], ["hall", 30.1, 1.8]], map: [9.6, -3, 31, 6.6], areas: [["bridge", [10, -5, 24.4, 9]], ["path", [24.4, -5, 31, 9]]], hides: [[11.2, 1.8], [15, 1.8], [20, 1.8], [24, 1.8], [28.5, 1.8]] },
-    hall: { open: true, far: true, box: [30.2, -6, 48, 10], doors: [["garden", 30.4, 1.8]], map: [30, -4, 46.4, 7.7], areas: [["court2", [30, -6, 38.2, 10]], ["behind", [44.2, -6, 48, 10]], ["altar", [38, -6, 44.2, 10]]], hides: [[31.6, 6.6], [31.6, -3], [36.6, 6.4], [36.6, -2.8], [43.4, 6.4], [43.4, -2.9], [39.2, 6.4], [39.2, -3], [45.3, 1.8], [45.3, 6.3], [45.3, -2.8]] },
+    hall: { open: true, far: true, box: [30.2, -6, 48, 10], doors: [["garden", 30.4, 1.8], ["grotto", 47.7, 8.5]], map: [30, -4, 46.4, 7.7], areas: [["lane", [42.5, 7.35, 48, 10]], ["court2", [30, -6, 38.2, 10]], ["behind", [44.2, -6, 48, 10]], ["altar", [38, -6, 44.2, 10]]], hides: [[31.6, 6.6], [31.6, -3], [36.6, 6.4], [36.6, -2.8], [43.4, 6.4], [43.4, -2.9], [39.2, 6.4], [39.2, -3], [45.3, 1.8], [45.3, 6.3], [45.3, -2.8]] },
     house: { open: true, far: true, from: 1, box: [-14.7, 10.9, 14.7, 31.7], doors: [["stage", 2.85, 11.05]], map: [-14.7, 11.2, 14.7, 31.7], areas: [["living", [-4, 23.05, 4, 29.4]], ["child", [9.2, 23.05, 14.7, 29.4]], ["alley", [-14.7, 29.4, 14.7, 31.8]], ["veranda", [-14.7, 21.55, 14.7, 23.05]], ["backyard", [-4.3, 10.8, 4.3, 21.55]]], hides: [[-14, 30.9], [13.6, 30.1], [-9.6, 31], [9.6, 31], [-13.9, 22.4], [13.9, 22.1], [0, 11.6], [0, 20.6], [-3.4, 28], [3.2, 27.2], [14, 28.7]] },      // the family house, through the two stage doors
-    grotto: { open: false }, counting: { open: false }      // their rooms are still being built
+    grotto: { open: true, far: true, from: 2, box: [48, -9, 73, 25], doors: [["hall", 48.3, 8.5]], map: [48, 4, 64.4, 18.6], areas: [["dressing", [61.4, 9.5, 64, 11.9]], ["cleft", [56, 12.95, 58, 18.6]], ["passage", [53.4, 10.6, 61.6, 13]], ["forecourt", [48, 4, 52.9, 11]], ["cave", [48, 4, 64, 13]]], hides: [[58.9, 12.1], [62.9, 10.8], [51, 7.3], [60.4, 7.2], [57, 17]] },      // the Rockery Grotto at the end of the lane, in the last watch
+    counting: { open: false }      // their rooms are still being built
   };
   const PLACES = {
     drum: { region: "stage", at: [-7.2, 6.6, 1.9], r: 2.2 }, gong: { region: "stage", at: [-8.9, 6.2, 2.2], r: 2.1 }, zither: { region: "stage", at: [7.3, 6.6, 1.5], r: 2.2 },
@@ -37,7 +38,8 @@
     servantBoy: { region: "hall", at: [42.2, 4.45, 2.0], r: 1.9 }, servantGirl: { region: "hall", at: [42.0, -0.45, 2.0], r: 1.7 }, passageLamp: { region: "hall", at: [46.0, 1.8, 2.15], r: 1.8 },
     well: { region: "house", at: [-2.45, 17.25, 1.45], r: 2.0 }, washing: { region: "house", at: [2.75, 17.0, 1.9], r: 1.8 }, dinner: { region: "house", at: [0, 25.55, 1.75], r: 1.9 }, clock: { region: "house", at: [0, 27.2, 2.05], r: 1.6 },
     portraitW: { region: "house", at: [-3.75, 24.05, 2.95], r: 2.2 }, portraitE: { region: "house", at: [3.75, 25.2, 2.95], r: 2.2 }, alleyLamp: { region: "house", at: [2.65, 31.4, 2.05], r: 1.8 },
-    horse: { region: "house", at: [12.95, 26.12, 1.5], r: 1.8 }, puppets: { region: "house", at: [11.38, 28.9, 1.75], r: 1.9 }, drawing: { region: "house", at: [14.4, 25.0, 2.0], r: 1.8 }
+    horse: { region: "house", at: [12.95, 26.12, 1.5], r: 1.8 }, puppets: { region: "house", at: [11.38, 28.9, 1.75], r: 1.9 }, drawing: { region: "house", at: [14.4, 25.0, 2.0], r: 1.8 },
+    chimes: { region: "grotto", at: [60.8, 12.3, 1.95], r: 1.7 }, gogame: { region: "grotto", at: [58.25, 7.78, 1.45], r: 1.9 }, blank: { region: "grotto", at: [54.95, 8.5, 1.9], r: 1.8 }, dressing: { region: "grotto", at: [63.8, 10.45, 1.75], r: 1.7 }
   };
   const CLOSETS = ["chestW", "chestE", "robesW", "robesE", "judge"];
   const TASKS = {
@@ -71,14 +73,19 @@
     alley:    { on: ["alleyLamp"], steps: ["still"] },                                          // stand by the little lamp in the servants' alley
     horse:    { on: ["horse"], steps: ["back"] },                                               // turn your back on the rocking horse
     puppets:  { on: ["puppets"], steps: ["stare"] },                                            // look at the child's own shadow screen
-    drawing:  { on: ["drawing"], steps: ["raise"] }                                             // light for what the child drew on the wall
+    drawing:  { on: ["drawing"], steps: ["raise"] },                                            // light for what the child drew on the wall
+    // in the Rockery Grotto, in the last watch
+    chimes:   { on: ["chimes"], steps: ["strike"], n: 3, loud: true },                          // the stone chimes in the back passage
+    gogame:   { on: ["gogame"], steps: ["still"] },                                             // wait beside the unfinished game
+    blank:    { on: ["blank"], steps: ["stare"] },                                              // the tablet without a name
+    dressing: { on: ["dressing"], steps: ["back"] }                                             // turn your back on the mirror in the hidden dressing place
   };
   const STORIES = {
-    mirror: [["mirror", "robes", "screen"], ["front", "portrait|door", "horse|table"], ["tablets|tree", "lamp|curtain", "coffin|robes"]],
-    mask:   [["mask", "drum", "curtain"], ["table", "coffin|door", "servant|front"], ["puppets|screen", "clock|tree", "gong"]],
+    mirror: [["mirror", "robes", "screen"], ["front", "portrait|door", "horse|table"], ["tablets|tree", "dressing|curtain", "coffin|robes"]],
+    mask:   [["mask", "drum", "curtain"], ["table", "coffin|door", "servant|front"], ["chimes|screen", "gogame|tree", "gong"]],
     shoe:   [["shoe", "tree", "door"], ["curtain", "rice|table", "lamp|robes"], ["alley|front", "horse|screen", "drum"]],
-    comb:   [["comb", "table", "zither"], ["robes", "well|gong", "washing|front"], ["servant|curtain", "bell|tree", "door"]],
-    seal:   [["seal", "front", "gong"], ["screen", "dinner|table", "clock|tree"], ["coffin|drum", "rice|door", "curtain"]],
+    comb:   [["comb", "table", "zither"], ["robes", "well|gong", "washing|front"], ["servant|curtain", "blank|tree", "door"]],
+    seal:   [["seal", "front", "gong"], ["screen", "dinner|table", "clock|tree"], ["coffin|drum", "gogame|door", "curtain"]],
     flute:  [["flute", "zither", "tree"], ["drum", "bell|table", "servant|robes"], ["drawing|curtain", "puppets|front", "door"]],
     letter: [["letter", "curtain", "table"], ["door", "lamp|front", "tablets|tree"], ["well|robes", "portrait|screen", "gong"]],
     fan:    [["fan", "screen", "robes"], ["zither", "drawing|front", "alley|curtain"], ["tree", "coffin|table", "servant|drum"]]

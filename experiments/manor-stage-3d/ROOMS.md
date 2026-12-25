@@ -172,7 +172,7 @@ room.moonShadow([[0, 0, 1], 31, 20]);                                           
 
 ## A second room behind a gate (the Ancestral Hall)
 
-Built on 25 December 2026, in the tour only. The game does not have it yet. The hall is its own set in `web/hall/v1/` (a copy of `blender/ancestral_hall/live/set/`), in the courtyard's axes, and `room.join()` takes it in while the visitor is already walking about:
+Built on 25 December 2026, in the tour and in the game. The hall is its own set in `web/hall/v1/` (a copy of `blender/ancestral_hall/live/set/`), in the courtyard's axes, and `room.join()` takes it in while the visitor is already walking about:
 
 ```js
 await room.join({ base: 'web/garden/v1/', ..., cut: [[29.45, -5.4, 31.2, 9.0, [71]]] });              // x0, y0, x1, y1, and materials that stay (71 is the ground)
@@ -192,6 +192,18 @@ Known flaws: the path from the bridge to the gate is much darker than the bridge
 **The Rockery Grotto** comes next and needs the same, plus turning: its place is (48.0, 8.5, 0.31), turned by -90 degrees. Its `walk.json` has no colliders yet.
 
 **For the game** the garden and its bridge are missing by night: `web/garden/v1/` has only the lamps, so it needs `light_moon.bin`, trees and far pictures in the night look.
+
+## Rooms in axes of their own: the family house and the grotto
+
+Joined on 25 December 2026, in the game only. All four calls are in [live/beyond.js](live/beyond.js): `joinGarden`, `joinHall`, `joinHouse`, `joinGrotto`.
+
+- **`place`** moves a part that counts from a corner of its own, **`turn: true`** gives it a quarter turn first (what looked north looks east). Shapes, light, things, hinges and poses all go along. `objects.json` and `walk.json` are not touched: `tools/toomany-ground.js` moves the ground, and `joinHouse` moves the places of the portraits' eyes.
+- **`area`** is the ground on which people stand in that room's light. `room.here(x, y)` finds the smallest area round a place. A room behind a `gate` does without.
+- **`room.sights`** is a list of functions that switch blocks off, called with the eye before every picture. `room.behind(gate, eye)` tells what can be seen through an opening; `gate` is `{ x, y0, y1, top }` or, for a wall that runs east and west, `{ y, x0, x1, top }`. In the house: from the stage the yard is there only while a curtain is open, and in a room there is only the room and the yard before it.
+- **`cut`** can take `{ only: [materials], top }` instead of the list of what stays, and a name. `CUT` uses both: the boards behind the two stage doors go, up to the lintel, when a part joins with `opens: 'house'`.
+- **`add/layers.json`**: `shared` may be one number for each sheet, and a sheet without new layers needs no file. The grotto was built with sheets of its own, so its `shared` is 0 everywhere.
+- **A bedroom that Winner has said yes to:** copy its `phone/<room>` and `live/walk.json` to `web/house/v1/<room>/`, move its name from `BEDROOMS` to `OPEN` in `live/beyond.js`, add it to `ROOMS` in `tools/toomany-ground.js`, and run that tool.
+- **Not tried:** any of this on a real phone. The whole manor is about 65 MB to load once and needs far more memory than the courtyard alone. If a phone gives up, throw away the rooms that are far off first.
 
 ## What it costs
 
