@@ -2,9 +2,9 @@
 
 Part 2 of [living-quarters.md](../../../../docs/manor-horror/living-quarters.md): the furnished living room of the family house. The walls, doors and floor come from [family_house](../family_house/README.md); everything that stands, lies and hangs in the room is here.
 
-A dinner for the family, left in a hurry. The round table is laid for five, and somebody has put down a sixth bowl with its chopsticks upright in the rice. One stool lies back from the table where a person jumped up, and one stands apart in the east, with scratches in the bricks between it and the table. Six portraits look down, and their eyes follow whoever walks past. One of them has no name on it.
+A dinner for the family, left in a hurry. The round table is laid for five, and somebody has put down a sixth bowl with its chopsticks upright in the rice. One stool lies back from the table where a person jumped up, and one stands apart in the east, with scratches in the bricks between it and the table. Six portraits look down, and their eyes follow whoever walks past. One of them has no name on it. Any of them can begin to weep blood.
 
-- **You only want to see it?** The pictures by lantern light, a clip of walking past the portraits and the full Blender file are in Caleb's Drive: [family-house / living_room](https://drive.google.com/drive/folders/1KugbeLGa9tM2GdY6pcbXxMS6_Y327ASX). It opens for the people Caleb has shared it with. The Blender file has 53 MB and lies there in nine parts; HOW_TO_JOIN.txt beside them has the one line that joins them.
+- **You only want to see it?** The pictures by lantern light, a clip of walking past the portraits, a clip of one that weeps and the full Blender file are in Caleb's Drive: [family-house / living_room](https://drive.google.com/drive/folders/1KugbeLGa9tM2GdY6pcbXxMS6_Y327ASX). It opens for the people Caleb has shared it with. The Blender file has 53 MB and lies there in nine parts; HOW_TO_JOIN.txt beside them has the one line that joins them.
 - **You put it into the game?** Read "For the game" and take [phone/living](phone/living).
 - **You change it?** Read "Build".
 
@@ -30,14 +30,15 @@ FOLDER holds Antigravity's paintings `living_portrait_*.png`. They are on branch
 
 | | Triangles | MB | MB with gzip | Limit |
 | --- | --- | --- | --- | --- |
-| Room and furniture | 144,345 | 2.05 | 1.55 | 160,000 / 2.3 |
+| Room and furniture | 147,340 | 2.17 | 1.61 | 160,000 / 2.3 |
 | Its own painted pictures, `add/` | | 0.99 | 0.99 | on top of it |
 
 `phone/living` takes the place of `family_house/phone/living`; it brings the same walls and doors. [objects.json](phone/living/objects.json) lists everything that can be done, in house axes and in the format of objects.md. [live/walk.json](live/walk.json) has the walking area and what stands in it. The free ways from door to door are 1.0 to 1.2 m wide.
 
-Five things the game has to do itself:
+Six things the game has to do itself:
 
 - **The eyes of the portraits.** See below.
+- **The tears of blood.** See below. They are hidden until the game switches them on.
 - **Flames.** `living.lantern1.candle`, `living.lantern2.candle` and `living.brazier.coals` are out when the night begins. `light` says where their light comes from and how strong it is. shoot.js shows how the pictures light them.
 - **The pendulum** hangs still. To let it swing, change `living.clock.pendulum` between pose 1 and pose 2.
 - **The sixth stool** has three poses: apart, closer, at the table. The scratches on the floor lie on its way. It starts apart.
@@ -61,9 +62,32 @@ look([x, y, z], ms);                          // in every frame, before room.ste
 - For another engine or a rule of your own, `gaze` in objects.json has the numbers: `at` the point between the eyes, `right` and `up` on the picture, `reach` how far the irises may slide to the left, right, up and down, `ball` the radius of the eyeball they seem to sit on, all in metres. With d the direction from `at` to the player, one metre long, they slide by `ball` times (d along `right`, d along `up`), but not further than `reach`.
 - To let them all look at one certain person or thing, call `look` with that point instead of the player's.
 
+### Tears of blood
+
+A sign for the players: from now on somebody among them is no longer one of them. Blood rises behind the lower lids, brims over, and from each eye a drop runs down over the face, by fits and starts, and leaves its track. One track ends at the collar, the other runs on over the robe, on every portrait a little differently. The eyes follow the player all the while.
+
+| Part | State | |
+| --- | --- | --- |
+| `living.portrait1.tears` to `living.portrait6.tears` | `"0"` | dry. So the night begins; nothing is there to see |
+| | `"1"` | weeping. Stays until the game says otherwise |
+
+```js
+room.set('living.portrait2.tears', '1');      // the finished tears at once, for a phone that joins late, or without any script
+
+import { weep, WEEPS } from '.../eyes.js';    // slowly:
+const cry = weep(room, objects);              // once
+cry('living.portrait2', ms);                  // in every frame: the ms since the game switched the tears on. After WEEPS (26 seconds) it returns false and need not be called again
+```
+
+- **All phones show the same** if they count from the same moment, which the server sends once. A phone that loads the room in the middle of it begins where the others are.
+- **Any of the six, or several.** The tears hang crooked with their portrait and swing with the first one when it is opened. The third portrait weeps only while it looks straight ahead: when it has turned its head, the tears are gone. So leave `living.portrait3.canvas` alone in a night in which it weeps, or let it weep only in others.
+- **From how far?** By a single hand lantern it is plain at 2 to 3 m.
+- **What it costs:** 14 small parts for each portrait, about 500 triangles, which are not drawn while it is dry. While a portrait weeps, something moves in about every sixth frame, 250 times in all, and `live.js` then draws the shadows anew. The blood is so thin that it throws no shadow worth having: leaving parts with `runs` out of the shadows would make it free. That is a change in `live.js`, so it is not made here.
+- For another engine, `runs` in objects.json says what each piece does, in house axes and metres: `.well` begins `rise` lower than it is built and comes up; `.dropW` and `.dropE` go along `path` and are built at its end; `.rim` and `.track1` to `.track10` are there as soon as the drops have done the share `from` of their way.
+
 ### What is in it
 
-87 things. `living.` is left out below.
+93 things. `living.` is left out below.
 
 | | |
 | --- | --- |
@@ -71,7 +95,7 @@ look([x, y, z], ms);                          // in every frame, before room.ste
 | Back screen 太师壁 | `back_screen` (its western window opens), `name_board`, `scroll`, `couplet.right`, `couplet.left` |
 | Long side table 条案 | `side_table` with a hidden drawer, `clock` (glass door, `clock.hands`, `clock.pendulum`), `vase`, `melon_tag`, `mirror_stand` |
 | In front of it | `armchair1`, `armchair2` (the master's), `footwarmer`, `lantern1`, `lantern2`, `brazier`, `charred_key` |
-| Walls | `portrait1` to `6`, their `eyes`, `portrait3.canvas`, `stool_slip`, `armchair3` to `5`, `small_table1`, `small_table2`, `flower_stand`, `plum`, `tea_table`, `teapot`, `teacup1`, `teacup2`, `cat_dish` |
+| Walls | `portrait1` to `6`, their `eyes` and `tears`, `portrait3.canvas`, `stool_slip`, `armchair3` to `5`, `small_table1`, `small_table2`, `flower_stand`, `plum`, `tea_table`, `teapot`, `teacup1`, `teacup2`, `cat_dish` |
 | Western pillar | `pillar_cuts`, `shavings`, `height_knife` on the sill behind the screen |
 | Behind the screen | `cupboard`, `umbrella_jar`, `umbrella1` to `3` |
 
@@ -95,12 +119,12 @@ Two pieces differ from the room sheet: the knife that cuts the pillar was not in
 
 ## Checked
 
-check.py: 56 movements and hiding places against 87 things around them, 0 to look at. 29 pictures in the phone's own renderer: from each of the four doors, every hiding place open, and the portraits from several places. A clip of 15 seconds, walking past them.
+check.py: 140 movements and hiding places against 93 things around them, 0 to look at. 35 pictures in the phone's own renderer: from each of the four doors, every hiding place open, the portraits from several places, and all six weeping. Two clips, walking past the portraits and one that weeps from dry to the end. The tears were switched on, off and on again, at once and slowly, and with the head of the third portrait turned.
 
 **Not tried:** a real phone, and the room inside the game. The renderer ran without a graphics card, so the pictures say how it looks and nothing about speed. The peephole was not looked through from the master's side.
 
 ## Files
 
-`dining.py` table, stools, dishes · `hall.py` everything else, and what stands in people's way · `portraits.py` cuts the six portraits and paints their eyes · `papers.py` paints the board, couplet, clock face and slips, and lays all of it on the three sheets in `sheets/` · `build.py` puts it together · `live/eyes.js` lets the portraits follow the player · `live/` numbers for the phone: materials, dark corners, walking area, pictures to take, how far each small thing may be simplified.
+`dining.py` table, stools, dishes · `hall.py` everything else, and what stands in people's way · `portraits.py` cuts the six portraits and paints their eyes · `papers.py` paints the board, couplet, clock face and slips, and lays all of it on the three sheets in `sheets/` · `build.py` puts it together · `live/eyes.js` lets the portraits follow the player and weep · `live/` numbers for the phone: materials, dark corners, walking area, pictures to take, how far each small thing may be simplified.
 
 The portraits are Antigravity's, made for this room with its own picture tool (see the README beside them); everything else painted is made by the scripts here. All materials are the CC0 scans of the family house.

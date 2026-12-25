@@ -1,4 +1,5 @@
 {"pieces": [
+  ["living\\.portrait\\d\\.tears", 0.0002, 1.0],
   ["living\\.portrait\\d\\.", 0.00025, 1.0],
   ["living\\.portrait", 0.0006, 1.0],
   ["living\\.(clock|charred_key|height_knife|mirror_stand)", 0.0005, 1.0],

@@ -11,6 +11,7 @@
 "living_dead1": {"col": "living_dead1", "art": true, "bump": 0.35, "rough": [1.5, 0]},
 "living_dead2": {"col": "living_dead2", "art": true, "bump": 0.35, "rough": [1.5, 0]},
 "living_dead3": {"col": "living_dead3", "art": true, "bump": 0.35, "rough": [1.5, 0]},
+"blood": {"col": "slab", "hex": "#4c0403", "sat": 0.15, "bump": 0.10, "rough": [0, 0.08]},
 "living_eyes": {"col": "living_dead3", "art": true, "bump": 0.0, "rough": [0, 0.16]},
 "lid": {"col": "slab", "hex": "#5a3322", "sat": 0.3, "bump": 0.2, "rough": [0, 0.7]},
 "silk_dull": {"col": "jacquard", "hex": "#5c5236", "sat": 0.35, "bump": 0.5, "rough": [1, 0]},
