@@ -83,6 +83,32 @@ The question at the gate only works if nobody can be sure. Four things keep it o
 
 One idea for a stronger clue: **the honest mirror.** One mirror in the manor shows who somebody is, but only to those who stand in front of it at that moment. "Come and look into the mirror with me" is a fine sentence to say in the dark. The converted player can refuse, break it, or look first and lie about you. Not needed for the first version.
 
+## The portrait that weeps 血泪
+
+Winner's idea of 25 December 2026, for the family house's living room: **a portrait weeps blood when somebody among you is no longer human.** Winner decided that it happens only with three or more players. With two it would name the other one. The timing below is a proposal, not built. The tears themselves are modelled with the living room.
+
+> At midnight one of the ancestors may begin to weep. Then it has already happened. It does not say to whom.
+
+1. **It weeps at the midnight bell, never at the moment it happens.** Otherwise it points at whoever screamed just before.
+2. **Only if the ghost has touched at least two different people by then,** and at least one of them is converted. With one scream before midnight the tears would name that person.
+3. **It never lies, but it does not know everything.** Whoever is converted after midnight, or alone before it, brings no tears. So dry eyes prove nothing.
+4. **It looks the same for one converted player or two.** No sound and no message on the phone: somebody has to go to the living room, look, and tell the others, who may believe it or not. It keeps weeping until the gate.
+5. Everybody sees it, the converted too.
+
+`sim/tears.js` tried five versions, with friends who judge as well as their clues allow. "Named": nights with somebody converted on which touches and tears alone make a friend 90 % sure of one person. "Calm": nights with nobody converted on which a friend can be nearly certain of that, which takes the fear out of the gate.
+
+| | 3 players: named, calm | 4 players: named, calm | converted player gets out, 3 and 4 players |
+| --- | --- | --- | --- |
+| no tears | 0, 0 % | 0, 0 % | 47, 41 % |
+| at once | 51, 70 % | 42, 70 % | 31, 31 % |
+| at the next bell | 34, 16 % | 10, 12 % | 37, 34 % |
+| next bell, two touched | 29, 10 % | 8, 8 % | 41, 34 % |
+| **midnight only, two touched (proposal)** | **19, 2 %** | **5, 1 %** | **43, 35 %** |
+
+**Weak spot:** with three players, somebody who was touched themselves, stayed human and heard the other touch knows who it is. That takes attention, so it may count as earned. If it happens too often, all three have to be touched first. How many touches there are in a night is a guess here and has to be set again when the night is built. Nothing was tried with real people.
+
+It changes one sentence of [the-gate.md](the-gate.md), "nobody is told when somebody changes": now they may learn at midnight **that** it happened, never who. In the game of today everybody whom the ghost catches is haunted, so the tears would say nothing new there. They belong to the long night.
+
 ## The converted player (proposal)
 
 Their page changes three lines and nothing that others could see:
