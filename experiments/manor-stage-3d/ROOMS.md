@@ -170,6 +170,18 @@ room.moonShadow([[0, 0, 1], 31, 20]);                                           
 
 `manor.js` does all this for the tour. A room with textures and things of its own cannot be joined this way yet.
 
+### Not built yet: the Ancestral Hall next to the courtyard
+
+Only planned, no code exists. The hall's files are finished (`ancestral-hall/game/v1/`, see "For the game" in `blender/ancestral_hall/live/README.md` on `ag/round-eleven-ancestral-hall`). What `join()` in `live/live.js` still needs for it:
+
+1. **Textures.** Colour and relief layers 0 to 16 are the courtyard's, higher ones are in the hall's `add/`. The idea: put both sets into one array and swap `tCol` and `tNrm`, so the shader stays as it is. `tArt` is the hall's own and goes into the joined material.
+2. **Things that move.** `tParts`, `parts`, `set()`, `step()` and `pick()` know one room only. Each joined part needs its own `tParts` and list. The shadow and tap materials (`depthOnly`, `ids`) are laid over the whole scene and must become one for each part.
+3. **Its own reflections and moon.** `uProbeAt`, `uBoxLo`, `uBoxHi`, the probe and a moon map for each part. The numbers are in the head of the hall's `room.bin` (`probe`, `box`, `moon`).
+4. **The sky.** `surroundings()` mixes the two nearest pictures. The hall's must switch at the moon gate (x 30.2) instead, seen from (32.4, 1.65, -1.8).
+5. **The gate.** `without` for the courtyard's garden wall at x 30.2, y -5.97 to 9.57, and for ground and plants from x 30. Draw the hall only when it shows through the round gate or above its wall. Add its `walk.json` to the walking area.
+
+The Rockery Grotto comes after it and needs the same, plus turning: its place is (48.0, 8.5, 0.31), turned by -90 degrees. Its `walk.json` has no colliders yet.
+
 ## What it costs
 
 Courtyard, night look, measured on the files and counted in the picture from its middle:
