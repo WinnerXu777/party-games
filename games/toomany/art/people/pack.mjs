@@ -7,7 +7,11 @@ const TRIS = {                                                                  
   guest: { robe: 2900, under: 80, under2: 80, collar: 110, collar2: 120, sash: 200, hands: 760, shoeL: 130, shoeR: 130, head: 1500, bun: 90 },
   stand_in: { robe: 5600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 400, hands: 2300, shoeL: 300, shoeR: 300, head: 4600, eyes: 364, hair: 2400, sleeveL: 1500, sleeveR: 1500 },
   friend: { under: 160, under2: 160, sash: 1100, knot: 400, end0: 200, end1: 200, hands: 3600, shoeL: 260, shoeR: 260, hat: 900, veil: 4400, eyeL: 200, eyeR: 200 },
-  ghost: { under: 180, under2: 180, wet: 0, eyeL: 200, eyeR: 200 }
+  ghost: { under: 160, under2: 160, wet: 0, eyeL: 130, eyeR: 130, back: 900, lash: 360 }
+};
+const FAR = {                                                                     // the same points with fewer triangles, for more than 8 metres away; 0: left out there
+  friend: { robe: 2200, under: 60, under2: 60, sash: 260, knot: 90, end0: 40, end1: 40, face: 900, back: 160, lash: 0, eyeL: 24, eyeR: 24, hands: 700, shoeL: 60, shoeR: 60, hat: 300, veil: 1100 },
+  ghost: { robe: 2600, under: 60, under2: 60, face: 1100, back: 160, lash: 0, eyeL: 24, eyeR: 24, hair: 3600 }
 };
 const [,, who, from, to] = process.argv; await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions([...KHRONOS_EXTENSIONS, EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }), doc = await io.read(from); doc.setLogger(new Logger(Logger.Verbosity.ERROR)); let sum = 0;
@@ -23,4 +27,16 @@ for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitiv
   p.getIndices().setArray(n < 65535 ? new Uint16Array(out) : out); compactPrimitive(p); sum += out.length / 3; console.log(name.padEnd(9), idx.length / 3, '->', out.length / 3);
 }
 await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizationVolume: 'scene', quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12 })); doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+if (FAR[who]) {
+  let far = 0; const buf = doc.getRoot().listBuffers()[0];
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh(), keep = mesh && FAR[who][mesh.getName()]; if (!keep) continue; const p = mesh.listPrimitives()[0], a = p.getAttribute('POSITION'), n = a.getCount(), P = new Float32Array(n * 3), N = new Float32Array(n * 3), el = []; for (let k = 0; k < n; k++) { a.getElement(k, el); P.set(el, k * 3); p.getAttribute('NORMAL').getElement(k, el); N.set(el, k * 3); }
+    const idx = new Uint32Array(p.getIndices().getArray()); let out;
+    if (mesh.getName() === 'hair') { const left = []; let run = 0; for (let q = 0; q < idx.length; q += 3) { left.push(Math.min(idx[q], idx[q + 1], idx[q + 2])); } const root = new Int32Array(n).map((_, k) => k), find = k => { while (root[k] !== k) k = root[k] = root[root[k]]; return k; }; for (let q = 0; q < idx.length; q += 3) { root[find(idx[q])] = find(idx[q + 1]); root[find(idx[q + 1])] = find(idx[q + 2]); } const locks = new Map(); for (let q = 0; q < idx.length; q += 3) { const k = find(idx[q]); if (!locks.has(k)) locks.set(k, locks.size); } out = Uint32Array.from([...idx].filter((_, q) => locks.get(find(idx[Math.floor(q / 3) * 3])) % Math.round(idx.length / 3 / keep) === 0)); }      // whole locks are left out
+    else out = MeshoptSimplifier.simplifyWithAttributes(idx, P, 3, N, 3, [0.05, 0.05, 0.05], null, keep * 3, 1, [])[0];
+    const f = doc.createPrimitive().setIndices(doc.createAccessor().setType('SCALAR').setArray(n < 65535 ? new Uint16Array(out) : out).setBuffer(buf)).setMaterial(p.getMaterial()); for (const s of p.listSemantics()) f.setAttribute(s, p.getAttribute(s)); for (const q of p.listTargets()) f.addTarget(q);
+    const m = doc.createMesh(mesh.getName() + '_far').addPrimitive(f).setExtras(mesh.getExtras()).setWeights(mesh.getWeights()), nd = doc.createNode(mesh.getName() + '_far').setMesh(m).setSkin(node.getSkin()); (node.getParentNode() || doc.getRoot().listScenes()[0]).addChild(nd); far += out.length / 3;
+  }
+  console.log(who, 'far', far, 'triangles');
+}
 await io.write(to, doc); const { statSync } = await import('fs'); console.log(who, sum, 'triangles', Math.round(statSync(to).size / 1024), 'KB');
