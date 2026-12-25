@@ -4,7 +4,7 @@ Proposal by Antigravity, 25 December 2026. **Plan only — no modelling yet.** B
 
 ## Three best points
 
-1. **Exact furniture coordinates with >= 1.3 m lanes:** Every "Must have" item in all three rooms has house-axis coordinates (`z = 4.15` floor), >= 1.3 m door-to-door clearance, and 8 low 1.45 m sheet rails so shadows work cleanly, nobody gets lost, and nothing looks like a hanging person.
+1. **Exact furniture coordinates with >= 1.3 m lanes:** Every "Must have" item in all three rooms has house-axis coordinates (`z = 4.15` floor), >= 1.3 m door-to-door clearance, and 8 wide `2.40 m` sheet rails at `1.90 m` height so large shadows hide figures cleanly, nobody gets lost, and nothing looks like a hanging person.
 2. **Separate region at the stair doors:** Both top stair doors act as region portals (`connected-manor.md`), giving a clear stair transition while preventing 2D distance clashes with players downstairs.
 3. **Full content inside 230k triangles / 3.3 MB:** 12 finds (Task 1 format, review rules applied), 6 scares (Task 2 format), and one 3-room **Hold the Bar** long task.
 
@@ -54,7 +54,7 @@ Shared materials only (`web/tex/v1/`); custom art (5 embroidery steps, 6 masks, 
 - Looks like: dried lotus petal on blue slip, 12 × 3 cm, two columns.
 - On the thing (Chinese): 莫让娘见 看完还哥
 - Line, English: Hide this from Mother. Return it to Elder Brother after.
-- Line, Chinese: 别叫娘看见，看完还给大少爷。
+- Line, Chinese: 别叫娘看见，看完还给哥哥。
 - Action: search, lift, read
 - What it tells: Sibling warmth sharing forbidden opera novels. No horror.
 
@@ -154,7 +154,7 @@ Shared materials only (`web/tex/v1/`); custom art (5 embroidery steps, 6 masks, 
 
 ## 8. Sheet loft 晾衣楼 (`loft.`)
 
-**Eight sheet rows (zero hanging-person look, zero disorientation):** Eight low bamboo poles rest on wooden floor trestles at **`z = 1.45 m` above floor** (`y = 1.9..4.6`, length `2.7 m`), each holding two broad rectangular white sheets (`1.25 × 1.10 m`, bottom hem `0.35 m` off floor — crisp wide squares, never narrow human shapes).
+**Eight sheet rows (large shadows, zero hanging-person look, zero disorientation):** Eight horizontal bamboo poles sit on tall wooden floor trestles at **`z = 1.90 m` above floor** (`y = 1.9..4.6`, length `2.7 m`), high enough that players cannot look over them and lantern shadows fill the cloth. Each pole carries one broad rectangular white sheet (**`2.40 m` wide** × `1.55 m` drop, bottom hem `0.35 m` off floor — a wide flat wall of cloth with square corners, never a narrow human shape).
 - **West 4 rows:** `x = -5.8, -4.3, -2.8, -1.3` (`1.35 m` clear between sheets).
 - **East 4 rows:** `x = 1.3, 2.8, 4.3, 5.8` (`1.35 m` clear between sheets).
 - **Clear landmarks:** Wide `1.80 m` north spine (`y = 4.7..6.5`) connects both bedroom side doors straight across; wide `2.60 m` center cross-aisle (`x = -1.3..1.3`) links front balcony (`y = 1.6`) to back door (`y = 6.7`) in moonlight.
@@ -190,7 +190,7 @@ Shared materials only (`web/tex/v1/`); custom art (5 embroidery steps, 6 masks, 
 - Action: search
 - What it tells: Someone walked straight up from the pond into the loft without wiping their boots.
 
-#### loft.chalk_mark: The numbered pole notch 竹竿刻号
+#### loft.pole_mark: The numbered pole notch 竹竿刻号
 - Kind: free choice
 - Where: carved on trestle end of row 5 (`x = 1.3, y = 4.6`); search and read.
 - Looks like: neat knife tally notches on bamboo, 10 cm, three carved characters.
@@ -202,52 +202,46 @@ Shared materials only (`web/tex/v1/`); custom art (5 embroidery steps, 6 masks, 
 
 #### loft.extra_shadow (Different on each phone · Builds on `living-quarters.md`)
 - **Room:** Sheet loft · **Loud:** no · **Phones:** one phone · **Freq:** twice/night
-- **Sees / hears:** Silent. Two players crossing the north spine cast two shadows on row 4 — plus a **third tall shadow** standing still between them on **one phone only**. Walk behind and nobody is there. Never tied to conversion.
+- **Sees / hears:** Silent. Two players crossing the north spine cast two large shadows on row 4 — plus a **third tall shadow** standing still between them on **one phone only**. Walk behind and nobody is there. Never tied to conversion.
 - **Parts & states:** `loft.sheet_row4.shadow_card` (local visibility toggle).
 - **Wrong belief:** Player A thinks a third figure hides behind row 4 while Player B finds nothing.
 
 #### loft.wind_rip (Stronger · Loud optional shock 2/2)
-- **Room:** Sheet loft · **Loud:** **yes** (optional, never for a task; silent fallback: sheets ripple silently) · **Phones:** all · **Freq:** once (`LOUD_GAP = 45 s`)
+- **Room:** Sheet loft · **Loud:** **yes** (optional, suppressed during `Face it`, never for a task; silent fallback: sheets ripple silently) · **Phones:** all · **Freq:** once (`LOUD_GAP = 45 s`)
 - **Sees / hears:** Balcony doors blow 15 cm ajar (`puff`+`rustle`), all 8 sheet rows billow (`pose 1`), lantern post dips 1 s.
 - **Wrong belief:** A friend opened the balcony door to sneak past or call the ghost.
 
 ## One long task across all three rooms: The Seventh Mask 第七张面具
 
-For **Hold the Bar** (`替人开门`). Walk between adjacent upstairs rooms: 8–14 m (4–7 s at 2.1 m/s).
+For **Hold the Bar** (`替人开门`). **6 steps**, 3 randomized hiding places, climax last. Walk between adjacent rooms: ~10–18 m (5–9 s at 2.1 m/s).
 
-**Find it (First watch — Daughter -> Loft)**
-1. Take the folded silk wrap from `daughter.wardrobe`.
-   - EN: Take the folded silk wrap from the daughter's wardrobe. / ZH: 从小姐房的衣柜里取出叠好的丝帕。
-2. Check `daughter.embroidery` by the south window.
-   - EN: Look at the embroidery frame by the south window. / ZH: 看看南窗边的绣绷，认清缺口在哪边。
-3. Search `loft.basket_e` for the missing wooden peg.
-   - EN: Search the east laundry basket in the sheet loft. / ZH: 翻开晾衣楼东头的洗衣筐，找出木夹。
+**Find it (First watch — Daughter / Loft / Eldest son)**
+1. Search the daughter's room (`daughter.wardrobe`, `daughter.thread_box`, or under `daughter.bed` mattress — house picks one) for the silk mask wrap.
+   - EN: Search the daughter's room for the silk mask wrap. / ZH: 在小姐房里找找包面具的丝帕。
+2. Search upstairs (one of three places: `loft.basket_w`, `loft.basket_e`, or under `son.loose_board`) for the blank practice mask.
+   - EN: Search the loft and eldest son's room for the blank mask. / ZH: 在晾衣楼和大少爷房找找那张素面具。
 
 **Bring it (Second watch — Loft -> Eldest son)**
-4. Carry the silk wrap through the sheet loft to the east door.
-   - EN: Carry the silk wrap across the sheet loft to the east door. / ZH: 捧着丝帕穿过晾衣楼，走到东边侧门。
-5. Move `son.loose_board` and lift the blank practice mask.
-   - EN: Move the loose floor board and take the practice mask. / ZH: 掀开大少爷房的松地板，取出里面的素面具。
-6. Hang the mask on the empty seventh hook of `son.mask_wall`.
+3. Carry the blank mask through the tall sheet rows across the loft to the eldest son's door.
+   - EN: Carry the blank mask through the sheet loft to the east door. / ZH: 护着素面具穿过晾衣楼，带去东边侧门。
+4. Hang the blank mask on the empty seventh hook of `son.mask_wall`.
    - EN: Hang the mask on the empty seventh hook. / ZH: 把面具挂到面具墙第七个空钩上。
 
-**Face it (Third watch, midnight — Eldest son -> Loft)**
-7. Light both candle ends on `son.mirror`.
+**Face it (Third watch, midnight — Eldest son)**
+5. Light both candle ends beside the cracked practice mirror (`son.mirror`).
    - EN: Light both candle ends beside the practice mirror. / ZH: 点亮裂纹镜两旁的残烛。
-8. Turn your back on `son.costume` and keep still (20 s alone, 10 s with a friend).
+6. Turn your back on the costume stand (`son.costume`) and keep still until its sleeves settle behind you (20 s alone, 10 s with a friend — **frightening climax last**).
    - EN: Turn your back on the costume stand and keep still. / ZH: 背对戏服架站稳，别动。
-9. Step into the loft and put out `loft.lantern_post`.
-   - EN: Put out the loft lantern post and wait in the dark. / ZH: 熄灭晾衣楼的灯柱，在暗处停住。
 
-- **With a friend:** Halves the costume wait, watches loft shadows, lets both check if flames shiver when the ghost comes upstairs.
-- **Converted spoils it:** Breaks the practice mask or mirror, shifts costume pose early, or snuffs mirror candles.
-- **Honest clumsy friend:** Walks through the loft casting a startling shadow, or bumps the wardrobe door while searching.
-- **If broken:** A spare cloth mask appears in `daughter.thread_box`, adding a 14 m walk across the loft without blocking completion.
+- **With a friend:** Halves the costume wait to 10 s, watches the tall loft shadows while you carry, and lets both check if flames shiver when the ghost climbs upstairs.
+- **Converted spoils it:** Breaks the blank mask or mirror, shifts costume pose early, or snuffs the mirror candles.
+- **Honest clumsy friend:** Walks through the sheet loft casting a giant shadow behind you, or bumps the wardrobe door while searching.
+- **If broken:** A spare cloth mask appears in `daughter.thread_box`, adding an 18 m walk across the loft without blocking completion.
 
 ## What I checked and what I am unsure of
 
-**Checked:** All boxes, doors, floor height (`4.15 m`), and "Must have" lists kept unchanged from `living-quarters.md`; >= 1.3 m lanes verified; 8 low `1.45 m` sheet poles (no hanging-person look); `<= 230,000` tris / `3.30 MB`; 12 finds (4 per room, all 4 kinds, zero commas on old paper, <= 12 Chinese chars, <= 12 English words), 6 scares (2 loud optional max), 1 3-room task (9 steps); under 3,000 words.
+**Checked (A5):** Applied all four review points — sheet rails raised to `1.90 m` with `2.40 m` wide sheets (`>= 2.2 m`); `daughter.book_marker` uses `哥哥`; renamed `loft.pole_mark`; reworked the upstairs long task to 6 steps, 3 randomized hiding places, climax strictly last. Boxes, doors, `4.15 m` floor, `>= 1.3 m` lanes, `<= 230k` tris / `3.30 MB`, 12 finds, and 6 scares verified; under 3,000 words.
 
 **Unsure of:**
-1. **Stair top landings:** `living-quarters.md` puts "both stairs" in Part 1 without exact coordinates yet; this plan aligns top portals with daughter's and son's back doors (`x = -12.2..-11.2` and `11.2..12.2`, `y = 6.7`) — adjust once Part 1 lands.
+1. **Stair top landings:** `family_house` (`2021f88`) places both alley stairs at `x = ±4.6..±9.2, y = 8.0..8.9` with top doors at `x = ±9.98, y = 8.45`; align Part 7 upstairs back landings to those exact door coordinates when Part 7 is built.
 2. **Balcony ghost movement:** Confirm with Caleb's game thread whether the ghost enters upstairs only through the stair doors or can also appear on the front balcony.
