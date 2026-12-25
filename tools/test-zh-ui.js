@@ -13,6 +13,13 @@ assert.strictEqual(t("Which animal says moo?"), null, "game contents stay Englis
 assert.strictEqual(t("开始游戏 Start Game"), null, "text already in two languages is left alone");
 assert.strictEqual(t("123"), null);
 assert.strictEqual(t("I am 玩家 1 — Continue"), "我是 玩家 1，继续");
+/* a word with another meaning on one button: its data-zh line wins, and only for that word */
+assert.strictEqual(t("Draw", "Draw=拉弓"), "拉弓");
+assert.strictEqual(t("Let go", "Draw=拉弓"), t("Let go"));
+assert.strictEqual(t("Draw!", "Draw=平局"), "平局!");
+assert.strictEqual(t("Round", "Round=圆形"), "圆形");
+for (const [page, line] of [["bumpisland", "round: \"圆形\", long: \"长形\""], ["breeze", "Draw=拉弓"], ["drop", "Draw=平局"], ["dial", "Pass=传手机"], ["blackjack", "Play=行动"], ["lantern", "Hold=原地"], ["eights", "Person=真人"], ["scramble", "Print=提交"]])
+  assert(fs.readFileSync(path.join(__dirname, "../games", page, "index.html"), "utf8").includes(line), page + " says " + line);
 for (const [en, zh] of Z.PATTERNS) assert.strictEqual((en.match(/\{\}/g) || []).length, (zh.match(/\{\}/g) || []).length, "holes match: " + en);
 for (const [en, zh] of Z.DICT) assert(/[一-鿿]/.test(zh), "Chinese line for " + en);
 /* every playable game page loads it, after the language setting */

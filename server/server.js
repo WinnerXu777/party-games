@@ -495,12 +495,16 @@ const PER_ADDRESS = 60, PER_PLAYER = 240;
 const hits = new Map(), used = new Map();                       // address -> times, player token -> times
 function limited(map, key, max) { const t = now(), a = (map.get(key) || []).filter(x => t - x < 60000); const over = a.length >= max; if (!over) a.push(t); map.set(key, a); return over; }
 function seated(code, tok) { const room = rooms.get(String(code || "").toUpperCase()); return !!(room && typeof tok === "string" && tok && room.players.concat(room.watchers).some(p => p.token === tok)); }
-/* What a host's proxy really sends has to be seen before X-Forwarded-For can be trusted (a visitor can fake it): write it to the log a few times. */
-let addressSamples = 3;
-function sampleAddress(req) { if (addressSamples > 0 && req.headers["x-forwarded-for"]) { addressSamples--; console.log("address sample: remote " + req.socket.remoteAddress + ", x-forwarded-for " + String(req.headers["x-forwarded-for"]).slice(0, 200)); } }
+/* On the host the socket is its own proxy, the same for every visitor. X-Forwarded-For there reads: whatever the visitor sent, then the visitor,
+   Cloudflare and Render (seen in the live log). Only the entry that many places from the right was written by someone we trust. */
+const PROXY_HOPS = Number(process.env.PROXY_HOPS || (process.env.RENDER ? 3 : 0)) || 0;
+function clientAddress(req) {
+  const chain = String(req.headers["x-forwarded-for"] || "").split(",").map(x => x.trim()).filter(Boolean);
+  return (PROXY_HOPS > 0 && chain[chain.length - PROXY_HOPS]) || req.socket.remoteAddress || "?";
+}
 
 async function handleApi(req, res, u) {
-  const ip = req.socket.remoteAddress || "?";
+  const ip = clientAddress(req);
   if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": ALLOWED_ORIGIN, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" }); return res.end(); }
   const parts = u.pathname.split("/").filter(Boolean);                 // ["api", "rooms", CODE, action]
   const raceCall = req.method === "POST" && parts[1] === "rooms" && parts[3] === "arcade" && Arcade.known(parts[2], u.query.token);   // a player of a live race: counted per token by server/arcade.js, not per address
@@ -510,7 +514,7 @@ async function handleApi(req, res, u) {
     const tok = req.method === "GET" ? u.query.token : b.token;
     if (raceCall || (req.method === "GET" && parts[1] === "health")) { /* not counted */ }
     else if (parts[3] !== "join" && seated(parts[2], tok)) { if (limited(used, tok, PER_PLAYER)) return tooMany(); }
-    else { sampleAddress(req); if (limited(hits, ip, PER_ADDRESS)) return tooMany(); }
+    else if (limited(hits, ip, PER_ADDRESS)) return tooMany();
     if (req.method === "GET" && parts[1] === "health") return json(res, 200, { ok: true, games: listGames(), rooms: rooms.size });
     if (parts[1] !== "rooms") bad("Not found.", 404);
     if (req.method === "GET" && parts[3] === "stream") return openStream(req, res, parts[2], u.query);
