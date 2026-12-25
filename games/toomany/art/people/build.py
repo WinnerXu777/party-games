@@ -22,7 +22,7 @@ from tailor import Cloth, normals, piece
 from who import PLAYER, STAND_IN
 from scipy.spatial import cKDTree
 
-HERE = os.environ.get("WORK", "/home/user/w"); one = lambda n, b: np.eye(len(NAMES), dtype=np.float32)[[NAMES.index(b)]].repeat(n, 0)
+HERE = os.environ.get("WORK", os.path.dirname(os.path.abspath(__file__))); one = lambda n, b: np.eye(len(NAMES), dtype=np.float32)[[NAMES.index(b)]].repeat(n, 0)
 
 
 def hairline(P): y, z = P[..., 1], P[..., 2]; return z - np.interp(y, [-.02, -.005, .012, .030, .045, .055, .061, .100, .112, .130, .150], [.071, .067, .058, .047, .034, .002, .046, .046, -.020, -.060, -.076])
