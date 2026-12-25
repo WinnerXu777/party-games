@@ -366,12 +366,21 @@ function applyView() {
 const sound = createSound();
 const dist2 = n => Math.hypot(n.p[0] - me.x, n.p[1] - me.y);
 function glide(x, y, yaw) {
-  if (me.glide) return; dismissHint();
-  const d = Math.hypot(x - me.x, y - me.y);
-  me.glide = { x0: me.x, y0: me.y, x1: x, y1: y, ya: view.yaw, yb: yaw == null ? null : view.yaw + wrap(yaw - view.yaw), t0: performance.now(), ms: reduce ? 1 : clamp(400 + d * 110, 500, 2200) };
+  if (me.glide && me.glide.t0 != null) return; dismissHint();
+  const d = Math.hypot(x - me.x, y - me.y), to = NODES.reduce((a, b) => Math.hypot(b.p[0] - x, b.p[1] - y) < Math.hypot(a.p[0] - x, a.p[1] - y) ? b : a);
+  want(to.id).catch(() => {}); busy(to);                                         // fetch the picture of the place first and set off once it is here, so you never arrive in a half-drawn view
+  me.glide = { to, asked: performance.now(),  x0: me.x, y0: me.y, x1: x, y1: y, ya: view.yaw, yb: yaw == null ? null : view.yaw + wrap(yaw - view.yaw), t0: null, ms: reduce ? 1 : clamp(400 + d * 110, 500, 2200) };
+}
+function busy(to) {                                                               // the chip (or the map) pulses while its picture is on the way
+  chips.querySelectorAll('.btn').forEach(b => b.classList.toggle('busy', !!to && b.dataset.id === to.id)); map.classList.toggle('busy', !!to && !to.main);
 }
 function stepMove(dt) {
-  if (me.glide) {                                                                // a glide (chips, map): fly along a straight line, no collision
+  if (me.glide && me.glide.t0 == null) {
+    const g = me.glide, a = assets.get(g.to.id);
+    if (keyWalk.size || Math.hypot(stick.x, stick.y) > 0.12) { me.glide = null; busy(null); }                        // you would rather walk
+    else if ((a && (a.ready || a.failed)) || performance.now() - g.asked > 15000) { g.t0 = performance.now(); g.x0 = me.x; g.y0 = me.y; g.ya = view.yaw; if (g.yb != null) g.yb = g.ya + wrap(g.yb - g.ya); busy(null); }
+  }
+  if (me.glide && me.glide.t0 != null) {                                                                // a glide (chips, map): fly along a straight line, no collision
     const g = me.glide, t = clamp((performance.now() - g.t0) / g.ms, 0, 1), e = ease(t), px = me.x, py = me.y;
     me.x = lerp(g.x0, g.x1, e); me.y = lerp(g.y0, g.y1, e); if (g.yb != null) view.yaw = wrap(lerp(g.ya, g.yb, e));
     me.stride += Math.hypot(me.x - px, me.y - py); me.walk += (1 - me.walk) * Math.min(1, dt * 6); me.vx = me.vy = 0;
@@ -394,9 +403,11 @@ function stepSounds() { if (me.stride - lastStep > 0.78) { lastStep = me.stride;
 function ranked() { return NODES.map(n => ({ n, d: dist2(n) })).sort((a, b) => a.d - b.d); }
 function updateZone() {
   const r = ranked(), first = r[0].n;
-  r.slice(0, 5).forEach(x => want(x.n.id).catch(() => {}));
+  const to = me.glide && me.glide.to, keep = r.slice(0, KEEP - 1).map(x => x.n.id);
+  if (!to) r.slice(0, 5).forEach(x => want(x.n.id).catch(() => {}));              // on the way somewhere, nothing you only fly past gets in the way of the picture you need
+  else { want(to.id).catch(() => {}); keep.splice(3, keep.length, to.id); }
   if (first !== nearest && r[0].d < dist2(nearest) - 0.6) { const prev = zoneOf(nearest); nearest = first; if (zoneOf(first) !== prev) { sound.setScene(zoneOf(first).snd); onZone(); } }
-  evict(new Set(r.slice(0, KEEP - 1).map(x => x.n.id)));
+  evict(new Set(keep));
 }
 function onZone() {
   const z = zoneOf(nearest);
@@ -409,7 +420,7 @@ function onZone() {
 const chips = $('chips');
 MAIN.forEach((n, i) => {
   const b = document.createElement('button'); b.className = 'btn'; b.dataset.id = n.id; b.title = `${n.en} (${i + 1})`;
-  b.innerHTML = `<b>${n.zh}</b><small>${n.en}</small>`; b.onclick = () => glide(n.p[0], n.p[1], n.yaw); chips.appendChild(b);
+  b.innerHTML = `<b>${n.zh}</b><small>${n.en}</small>`; b.onclick = e => { glide(n.p[0], n.p[1], n.yaw); if (e.detail) canvas.focus({ preventScroll: true }); }; chips.appendChild(b);        // after a click or tap (not the Enter key) W A S D keep working
 });
 const map = $('map'), mctx = map.getContext('2d'), MB = { x0: -27, x1: 27, y0: -19, y1: 15 };
 const mx = x => (x - MB.x0) / (MB.x1 - MB.x0) * map.width, my = y => (1 - (y - MB.y0) / (MB.y1 - MB.y0)) * map.height;
