@@ -2,13 +2,14 @@
 /* Where people stand, for games in which everybody walks through the same place (games/toomany). Not part of the game's state: it changes several
    times a second, nobody needs its history, and a lost message does not matter because the next one replaces it.
 
-   A game takes part when its engine has `where: { ms, copy?, tick? }`:
+   A game takes part when its engine has `where: { ms, copy?, tick?, extra? }`:
      copy(state, world, dt, rng) -> { x, y, a, r: [per seat], lit } | null     one more figure that is nobody's phone
      tick(state, world, dt)      -> action | null                              something that happened because people stand somewhere; played as seat null
+     extra(state, world, seat)   -> plain JSON | null                          whatever else this phone may see just now (sent as `e`)
    world = { t, pos: [{ x, y, a, r, h?, s? } | null], trail: [[{ t, x, y }]], g, mem }. The functions may keep what they need in world.mem.
 
      POST /api/rooms/:code/where { token, x, y, a, r, h?, s? }     your own position (metres), the way you look (radians), lantern held up (0 or 1), half the width of your view (radians), s: 1 while the hand trembles
-     the stream event `where` { t, f: [[seat, x, y, a, r], ...], g: [x, y, a, r, lit] | null }     everybody else, every `ms` while something moves
+     the stream event `where` { t, f: [[seat, x, y, a, r], ...], g: [x, y, a, r, lit] | null, e? }     everybody else, every `ms` while something moves
 
    server.js calls: init() once; attach() when a game starts; stamp() inside applyAct; known() and handle() for the endpoint. */
 const BUCKET_MAX = 40, BUCKET_PER_MS = 8 / 1000;            // a phone sends 4 a second, and at once when the lantern goes up or down
@@ -37,14 +38,15 @@ function beat(room, w) {
   room.players.concat(room.watchers).forEach((p, i) => {
     if (!p.streams.size) return;
     const seat = i < room.players.length ? i : null, f = all.filter((q, j) => q && j !== seat), c = g ? [r2(g.x), r2(g.y), r2(g.a), seat !== null && g.r && g.r[seat] ? 1 : 0, g.lit ? 1 : 0] : null;
-    const key = JSON.stringify([f, c]), old = w.sent[i]; if (old && old.key === key && t - old.t < QUIET_MS) return;
-    w.sent[i] = { key, t }; p.streams.forEach(res => { try { ctx.send(res, "where", { t, f, g: c }); } catch (e) {} });
+    let e = null; if (E.where.extra && seat !== null) try { e = E.where.extra(room.state, W, seat); } catch (x) { console.error("where.extra failed:", E.id, x.message); }
+    const key = JSON.stringify([f, c, e]), old = w.sent[i]; if (old && old.key === key && t - old.t < QUIET_MS) return;
+    w.sent[i] = { key, t }; p.streams.forEach(res => { try { ctx.send(res, "where", e ? { t, f, g: c, e } : { t, f, g: c }); } catch (e) {} });
   });
 }
-/* Every action gets everybody's position from here; whatever a phone says about it is thrown away. */
+/* Every action gets everybody's position and the time from here; whatever a phone says about them is thrown away. */
 function stamp(room, action) {
   if (!room.where || !action || typeof action !== "object" || Array.isArray(action)) return action;
-  return Object.assign({}, action, { at: room.where.world.pos.map(q => q && { x: q.x, y: q.y }) });
+  return Object.assign({}, action, { at: room.where.world.pos.map(q => q && { x: q.x, y: q.y, a: q.a, r: q.r }), clock: ctx.now() });
 }
 function known(code, tok) { const room = ctx.rooms.get(String(code || "").toUpperCase()); return !!(room && room.where && typeof tok === "string" && room.players.some(p => p.token === tok)); }
 function handle(code, b) {
