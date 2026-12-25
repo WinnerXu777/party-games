@@ -10,6 +10,7 @@ self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET") return;
   if (url.origin === location.origin && url.pathname.startsWith("/api/")) return;                     // rooms: network only
+  if (/\/manor-stage-3d\/web\/.+\/v\d+\/[^/]+\.(bin|ktx2)$/.test(url.pathname)) return;                // rooms in real 3D: big, and the page keeps them itself (live/live.js)
   const media = /\.(png|webp|jpe?g|svg|gif|ico|woff2?)$/i.test(url.pathname) || /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   if (media) {

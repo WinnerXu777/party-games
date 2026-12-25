@@ -21,7 +21,7 @@ Claude is building the first version now. Claude will review what you push, and 
 - The setting: the manor of 子夜深宅 at night, with its six suspects.
 - The game: One Too Many. Two to four friends on their own phones, and one figure among them who is not a friend.
 - The limits in `scenes.md`. In the first version everything happens on the Opera Stage.
-- No blood, no bodies, no gore, no paper bride or ghost wedding.
+- (Changed on 25 December 2026: blood and bones are allowed, see setting.md.) No blood, no bodies, no gore, no paper bride or ghost wedding.
 - Original story, names and words. Do not borrow a plot from an existing game, film or book.
 
 Everything else is yours to change: the seventh guest, the puzzles and their order, how the copy behaves, what a mistake costs, the endings, the link to Two Houses. When you change something, say what it replaces and why yours is better. If a change would throw away a puzzle, also say what the smallest version of your idea is, because the first version is already being built.

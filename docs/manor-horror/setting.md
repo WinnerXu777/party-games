@@ -33,6 +33,6 @@ A Jiangnan garden mansion on a moonless-feeling night: lacquer black, vermilion 
 ## Tone
 
 - Quiet dread first. The fear comes from customs people half believe: the empty front row, the ghost doors of a stage, the four-corner game, blowing out a lamp.
-- No blood, no bodies, no gore, and no paper bride or ghost wedding (it is the most used image in Chinese horror games).
+- Blood writing, bones, skulls and severed heads are allowed since 25 December 2026 (Caleb). Loud shocks can be switched off, so no puzzle may depend on one. Still no paper bride or ghost wedding (it is the most used image in Chinese horror games), and nobody ever says who the killer was.
 - Never explain too much and never show it clearly.
 - Original story, names and words only.
