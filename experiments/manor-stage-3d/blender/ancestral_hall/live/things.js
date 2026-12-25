@@ -8,7 +8,7 @@ export async function things(room, url) {
   const J = await (await fetch(url)).json(), byId = new Map(J.objects.map(t => [t.id, t])), all = new Map(), gone = new Set(), now = t => room.states.get(t.id) || {};
   for (const p of room.parts.values()) { if (!all.has(p.spec.thing)) all.set(p.spec.thing, []); all.get(p.spec.thing).push(p); }
   const mine = t => all.get(t.id) || [], ms = t => Math.max(0, ...(t.parts || []).map(p => p.ms || 0)), there = p => !p.spec.shown || p.spec.shown.every(v => Object.values(now(byId.get(p.spec.thing))).map(String).includes(v));
-  const burns = t => now(t).flame === 'lit' && now(t).whole !== 'broken' && !gone.has(t.id), glow = t => { if (now(t).flame) for (const p of mine(t)) if (p.lit !== (burns(t) ? 1.6 : 0)) p.glow(burns(t) ? 1.6 : 0); };
+  const burns = t => now(t).flame === 'lit' && now(t).whole !== 'broken' && !gone.has(t.id), glow = t => { if (now(t).flame) for (const p of mine(t)) if (p.state.glow !== (burns(t) ? 1.6 : 0)) p.glow(burns(t) ? 1.6 : 0); };
   const along = p => [p, ...p.load.flatMap(along)];                    // a thing takes along what lies on it
   const set = (t, v, quick) => { room.set(t.id, v, quick ? 0 : ms(t)); glow(t); }, values = t => { const s = new Set(); for (const p of t.parts || []) if ((p.state || '') === 'pose') { if (p.poses) Object.keys(p.poses).forEach(v => s.add(v)); else ['0', '1'].forEach(v => s.add(v)); } return [...s].sort(); };
   const missing = (t, v) => Object.entries((t.needs || {})[v] || {}).filter(([id, want]) => !Object.values(now(byId.get(id))).includes(want)).map(([id, want]) => `${byId.get(id).name[0]} ${want}`);

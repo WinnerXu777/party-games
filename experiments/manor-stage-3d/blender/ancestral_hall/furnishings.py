@@ -207,7 +207,7 @@ def brazier():
     for _ in range(90):
         a = r.uniform(0, 6.28); q = 0.20 * math.sqrt(r.random()); s = r.uniform(0.014, 0.045); g = sheet(lambda U, V: ((U - 0.5) * s * 2, (V - 0.5) * s * 1.5, 0.010 * np.sin(U * r.uniform(2, 5)) + 0.008 * np.cos(V * 4)), 4, 3); b.add(g, "char" if r.random() < 0.72 else "straw", T(q * math.cos(a), q * math.sin(a), 0.226 + 0.02 * r.random() - 0.05 * q), Rz(r.uniform(0, 6)), Rx(r.normal(0, 0.5)), Ry(r.normal(0, 0.5)))
     for _ in range(26): a = r.uniform(0, 6.28); q = 0.13 * math.sqrt(r.random()); b.add(ball(r.uniform(0.005, 0.012), None, 0.004, 8, 5), "ember", T(q * math.cos(a), q * math.sin(a), 0.231), Rz(a))
-    x, y = -1.98, 5.02; hot = Builder("brazier_embers"); hot.items = [i for i in b.items if i[1] == "ember"]; b.items = [i for i in b.items if i[1] != "ember"]; ob = put(b, "Hall furniture", (x, y, 0)); put(hot, "Candles", (x, y, 0), parent=ob, shown="lit"); LIGHTS.append(("brazier_glow", x, y, 0.29, 2.0, 0.10, "Candles"))
+    x, y = -1.98, 5.02; hot = Builder("brazier_embers"); [hot.add(g, m, rnd=r) for g, m, r in b.items if m == "ember"]; b.items = [i for i in b.items if i[1] != "ember"]; ob = put(b, "Hall furniture", (x, y, 0)); put(hot, "Candles", (x, y, 0), parent=ob, shown="lit"); LIGHTS.append(("brazier_glow", x, y, 0.29, 2.0, 0.10, "Candles"))
 
 def register_table():
     """族谱: the family register lies open on a small table; one name has been blacked out. The chair has gone over."""

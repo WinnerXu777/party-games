@@ -131,7 +131,7 @@ def main():
     total = 0; used = set()
     for k, (d, mats) in data.items():
         d, mats = indoors(soft(d) if SOFT.match(k) else d, mats); d = mend(k, dict(d), mats, inst[k]); used |= {mats[i] for i in np.unique(d["mat"])}; np.savez(os.path.join(o.out, k + ".npz"), M=np.array(inst[k], np.float32), mats=np.array(mats), **d); total += len(inst[k]) * len(d["tri"])
-    parts = part_list(things, box, obs, hidden); dump = lambda a, f: json.dump(a, open(os.path.join(o.out, f), "w"), ensure_ascii=False); dump(parts, "parts.json"); dump(dict(pieces=rules(box)), "rules.json"); mine = json.load(open(os.path.join(HERE, "materials.json"))) | json.load(open(os.path.join(o.tools, "materials.json")))
+    parts = part_list(things, box, obs, hidden); dump = lambda a, f: json.dump(a, open(os.path.join(o.out, f), "w"), ensure_ascii=False); dump(parts, "parts.json"); dump(dict(pieces=rules(box), turn="groups"), "rules.json"); mine = json.load(open(os.path.join(HERE, "materials.json"))) | json.load(open(os.path.join(o.tools, "materials.json")))
     solid = [[*b[0][:2].round(3).tolist(), *b[1][:2].round(3).tolist()] for k, b in box.items() if k not in hidden and b[0][2] < 0.7 and b[1][2] > 0.35 and max(b[1][:2] - b[0][:2]) > 0.2 and k.startswith(("hall.", "coffin_trestle")) and not re.search(r"door|sash|heap|web|curtain|tile|brick|panel|cloth|Hat|niche", k, re.I)]; dump(solid, "solid.json")
     print(f"{len(data)} meshes, {total:,} triangles, {len(parts)} parts ({sum('hidden' in p for p in parts)} out of sight, {sum('on' in p for p in parts)} ride on another), nodes without a part: {[k for k in box if k.startswith('hall.') and k not in {p['id'] for p in parts}]}, materials without an entry: {sorted(used - set(mine))}")
 

@@ -46,8 +46,11 @@ function pose(dt = 0) {
   camera.rotation.set(view.pitch, -view.yaw, 0); camera.position.set(view.x, view.z + 1.65 + Math.abs(Math.sin(stride * Math.PI / 0.78)) * 0.02, -view.y); camera.updateMatrixWorld(); hang(dt);
   hand.position.set(spot.x, spot.y + 0.17 + 0.006 * Math.sin(stride * 4), spot.z); hand.rotation.set(0, -view.yaw, 0.04 * Math.sin(clock * 1.6), 'YXZ'); const k = (0.95 + 0.035 * Math.sin(clock * 8.3) + 0.03 * Math.sin(clock * 14.9)) * lit; U.uLamp.value.set(spot.x, spot.y, spot.z, LOOK.lamp * k); silk.uniforms.on.value = Math.max(k, 0.02);
 }
-let dark = 0; const adapt = dt => { dark += ((lit ? 0 : 1) - dark) * (1 - Math.exp(-dt * (lit ? 5 : 0.8))); U.uExposure.value = LOOK.exposure * (1 + 3.2 * dark); };      // without the lantern your eyes get used to the dark
-function draw(ms = 0) { adapt(ms / 1000); room.others(T.lights(spot.x, spot.y, spot.z));  renderer.info.reset(); room.step(ms); room.update(camera, { sides: TOUCH && !Q.has('still') ? 2 : 6 }); renderer.setRenderTarget(rt); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(flat, ortho); post.uniforms.time.value = clock; }
+let dark = 0; const adapt = dt => {      // flames flicker; without the lantern your eyes get used to the dark, less so near a candle that burns
+  const L = T.lights(spot.x, spot.y, spot.z); L.forEach((l, i) => { l.w *= 0.94 + 0.04 * Math.sin(clock * (7.1 + i * 1.3) + i * 2) + 0.03 * Math.sin(clock * (13.7 + i * 2.1)); }); room.others(L);
+  const goal = lit ? 0 : 1 - Math.min(1, L.reduce((q, l) => q + 6 * l.w / (0.5 + (l.x - spot.x) ** 2 + (l.y - spot.y) ** 2 + (l.z - spot.z) ** 2), 0)); dark += (goal - dark) * (1 - Math.exp(-dt * (goal < dark ? 5 : 0.8))); U.uExposure.value = LOOK.exposure * (1 + 3.2 * dark);
+};
+function draw(ms = 0) { adapt(ms / 1000);  renderer.info.reset(); room.step(ms); room.update(camera, { sides: TOUCH && !Q.has('still') ? 2 : 6 }); renderer.setRenderTarget(rt); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(flat, ortho); post.uniforms.time.value = clock; }
 
 // walking: inside the marked ground, round the furniture, and not through a shut door
 const doors = T.list.filter(t => typeof t.blocks === 'object' && t.blocks.shut).map(t => { const { lo, hi } = (room.part(t.id + '.leaf') || room.part(t.id)).spec; return { t, x0: lo[0], x1: hi[0], y0: -hi[2], y1: -lo[2] }; });      // where the leaf stands when it is shut

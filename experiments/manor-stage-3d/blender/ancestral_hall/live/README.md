@@ -1,10 +1,10 @@
 # The Ancestral Hall drawn live
 
-Turns the Blender scene into the small files that the shared `experiments/manor-stage-3d/live/live.js` draws (branch `ag/round-eleven-manor-look`, 6c780cf; the standard for all
-rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 327 parts, 3,478,943 triangles down to 494,000 (578,000 once large faces are divided for the baked light), 19.7 MB with textures.
+Turns the Blender scene into the small files that the shared `experiments/manor-stage-3d/live/live.js` draws (branch `ag/round-eleven-manor-look`, c6e665f or later; the standard for all
+rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 327 parts, 3,478,943 triangles down to 480,000 (565,000 once large faces are divided for the baked light), 19.5 MB with textures.
 
 ```
-cp -r ../../../live T && patch -p1 -d T < shared_tools.patch                                  # T: the shared tools with what this room added
+# T: experiments/manor-stage-3d/live of the branch ag/round-eleven-manor-look, c6e665f or later
 python ../carvings.py  --out LIVE                                                             # carvings photographed onto three sheets
 python ../build.py     --live --out LIVE                                                      # the hall with its carvings kept coarse
 python export.py   --tools T --blend LIVE/ancestral_hall.blend --objects LIVE/objects.json --out raw       # 20 s
@@ -25,17 +25,13 @@ lamp-lit evening (`--set lamps`). The finished files are in the project files un
 
 - `things.js` drives the room from `objects.json`: open, shut, move, light, take, break, mend, put back, and `missing` for what has to come first. It answers the same calls as the
   Counting House's `things.js`, whose `objects.json` describes states in another way (`broken`, `whole`, `to` there; `shown`, `poses`, `start` here).
-- `page.js`: the Counting House's page with this room's doors and flames. Every shut leaf blocks its own width. Lit candles and lamps give light through `room.others` (the nearest four).
+- `page.js`: the Counting House's page with this room's doors and flames. Every shut leaf blocks its own width. Lit candles and lamps give light through `room.others` (the nearest four) and flicker.
 - `layout.py`, `textures.py`: painted pictures on eight sheets, carvings on three, scans for the rest. `materials.json` lies over the shared table.
 
-## What was added to the shared tools (`shared_tools.patch`)
+## Settings this room uses
 
-- `live.js`: `room.set(thing, value, ms)` and `room.states`; `part.pose(name, ms)` for positions that are more than one hinge or slide; `part.glow(v)`, one lit flame among many that are out;
-  `h.moonDir` for a room that stands turned against the courtyard; the Counting House's `room.pick` with the picture's own aspect (without that, the view is stretched after the first tap);
-  things start in the state of `start`.
-- `"cut": true` in a material: the last channel of the picture's relief says where there is something, so cobwebs have holes. They throw no shadow and keep no light away.
-- `"loose": 2.5`: carvings whose depth is in their picture may be made much simpler than the rest.
-- `mesh.py`: finds faces that are inside out one group at a time; parts that start hidden keep no light away. `bake.py`: `"gain"` in a look makes the lamps stronger.
+All of them are in the shared tools since c6e665f and explained in `ROOMS.md`: `"cut"` (holes, for the cobwebs), `"loose"` (carvings whose depth is in their picture may be made much simpler), `"moonDir"` (the hall stands
+turned a quarter against the courtyard), `"gain"` (stronger lamps), and `"turn": "groups"` in the mesh rules, written by `export.py`: here single pieces have faces that disagree, so each connected bit of surface is judged by itself.
 
 ## Checks
 
