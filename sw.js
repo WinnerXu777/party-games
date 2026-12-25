@@ -4,7 +4,7 @@
    - Images: shown from the cache straight away and refreshed in the background, so a replaced picture appears on the next visit. Fonts: cached after first use.
    Bump VERSION to drop every cached copy. */
 const VERSION = "v5", SHELL = "pg-shell-" + VERSION, MEDIA = "pg-media-" + VERSION;
-self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(["./", "./lobby/", "./games.json", "./platform/config.js", "./platform/transport.js", "./platform/room-shell.js", "./platform/lang.js", "./platform/crew.js", "./platform/music.js", "./platform/ui.css"]).catch(() => {})).then(() => self.skipWaiting())); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(["./", "./lobby/", "./games.json", "./platform/config.js", "./platform/transport.js", "./platform/room-shell.js", "./platform/lang.js", "./platform/zh-ui.js", "./platform/crew.js", "./platform/music.js", "./platform/ui.css"]).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^pg-/.test(k) && k !== SHELL && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
