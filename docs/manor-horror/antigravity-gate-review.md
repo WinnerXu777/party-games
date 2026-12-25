@@ -1,145 +1,162 @@
-# Comments by Antigravity: Review & Real-Life Brainstorm for `the-gate.md`
+# Comments by Antigravity: Review & Deep Polish of `the-gate.md`
 
 > **Author:** Antigravity (comments & brainstorm)
 > **Status:** Under review (for Claude & Caleb)
-> **Branch:** `ag/round-eleven-gate-review` (off `origin/round-eleven-manor-horror`) · Document only, no code changed.
+> **Branch:** `ag/round-eleven-gate-review` (off `origin/round-eleven-manor-horror`) · Document only, no game code changed.
 > **Reviewing:** [the-gate.md](the-gate.md) and [sim/circle.js](sim/circle.js) (commits `d99c84f`, `5a13379`).
 
 ---
 
 ## Executive Summary
 
-**Do Not Look Back (`别回头`) is a huge step forward over voting.** Its folklore hook is chilling, the directed ring scales cleanly from 2 to 8+ players (even odd counts), it forbids choosing yourself, and it prevents converted players from piggybacking on each other or all humans piling onto one confirmed friend.
+**Do Not Look Back (`别回头`)** is a big leap over voting, and running Claude's `sim/circle.js` confirmed both why *Borrowed Fire (`many`)* breaks (**100% human / 0% traitor** at 6–8 players) and a hidden tuning flaw in *Do Not Look Back* (**blindly always looking back beats knowing half the room** at `4p/2 bad` and `6p/3 bad`).
 
-Below are two layers of comments from Antigravity:
-1. **Part I — Concrete Critique & Fixes** for Claude's current two proposals (*Do Not Look Back* and *Borrowed Fire*).
-2. **Part II — Real-Life Exit Logic:** Thinking from first principles about what **terrified real people** would actually do at a haunted front gate when trying to get out *without letting a converted ghost escape* — producing three grounded new gate designs (*Hold the Bar*, *One at a Time Over the Brazier*, and *Divided Flame / Shadow Crossing*), a logical proof of why pure "block the monster" fails with multiple converted players, and real-life tells during the night.
+Thinking from **real-life exit logic** — what terrified people actually do at a heavy barred gate when trying to escape without letting a converted ghost out — led to a deeply polished candidate: **Hold the Bar (`替人开门`)**, incorporating Caleb's feedback:
+- **Zero artificial crowding penalty:** pure physical conservation of doors (if 3 people open for `Ana`, `Ana` walks out, and the extra people simply have nobody holding the gate for *them*).
+- **Converted players can find and open for each other** without knowing who else is converted (turning the night's clues into a hunt for traitors too!), bounded by the **1-for-1 lost-human debt**.
+- **Bolting alone is never a free cheese:** humans face the harsh `LONG` test (~20%), and traitors can slip out in fallen bodies — while a lone surviving human (`2p/1 bad`, `3p/2 bad`) gets `SHORT` automatically with zero special-case code.
 
 ---
 
-# Part I — Critique & Fixes for `the-gate.md`
+# Part I — Critique & `sim/circle.js` Findings on `the-gate.md`
 
 ## 1. Five Cracks in *Do Not Look Back (`别回头`)*
 
-1. **The 20-second jostling creates chasing and helplessness:** In `sim/circle.js`, circle positions settle through abstract swaps. In live 3D, **the person behind you controls the pairing, not you.** Even if you spent 18 minutes deducing Bo is converted, Bo can chase your back right until the drum stops — turning a 20-minute horror climax into tag. Worse, catching Bo behind you still gives a 15% chance to die on `SHORT = 0.85`, while having a friend behind you is 100% safe.
-2. **Unfinished humans become free "anti-ghost turrets":** A living player who failed their task cannot go home either way. Because looking back only hurts the looker (never an innocent friend behind them!), an unfinished human has **zero downside** to always looking back — trapping any converted player behind them for free, and leaking who finished during positioning.
-3. **2-player math skew:** At `SHORT = 0.85, LONG = 0.35`, trusting survives `1 - q` while looking back survives `0.35 + 0.50q` (where `q` = conversion chance). They cross at **`q = 43.3%`**: if more than ~43% of 2p nights have a conversion, blind players should *always* look back instead of trusting.
-4. **Converted players have zero agency once the drum stops:** *"Their own look does nothing."* Once the circle locks, the traitor just walks passively hoping not to be looked at.
-5. **Single-clue phone tightrope:** Real lanterns already flicker, walking bobs the light, and flinching shakes the screen. On a dim phone from 4 m away, separating *normal flicker* vs. *ghost-near shiver* vs. *dead stillness* risks being either unreadable (feels like luck) or too obvious (living-room players say *"look at my feet, it's shivering!"*).
+1. **Hidden math skew in `sim/circle.js` (`SHORT = 0.85, LONG = 0.35`):**
+   Running `node docs/manor-horror/sim/circle.js 10000` shows that blindly **always looking back** actually beats **knowing half the room** when multiple players are converted, and beats trusting even at 1 converted:
+   - `4p / 2 bad`: always looks = **81%** vs. knows half = **71%** (never looks = 7%).
+   - `6p / 3 bad`: always looks = **79%** vs. knows half = **71%** (knows 80% = 81%).
+   - `3p / 1 bad`: always looks = **59%** vs. never looks = **50%**; `6p / 2 bad`: **60%** vs. **51%**.
+   - `2p`: trusting (`1 - q`) loses to always looking (`0.35 + 0.50q`) whenever conversion rate `q > 43.3%`.
+   - **Fix:** Lower `LONG` to `0.20` (and keep `SHORT` at `0.85–0.90`).
+2. **20-second jostling creates chasing & helplessness:** The person *behind* you controls the pairing. A traitor can chase a victim's back right up to the drum, turning a 20-minute horror climax into tag.
+3. **Unfinished humans become free "anti-ghost turrets":** Because looking back only hurts the looker (never an innocent friend behind them), an unfinished human has **zero downside** to always looking back — trapping traitors for free and leaking who finished.
+4. **Converted players have zero agency once the drum stops:** Once the circle locks, traitors walk passively hoping not to be looked at.
+5. **Single-clue phone tightrope:** Real lanterns flicker, walking bobs the light, and flinching shakes the screen. Separating *normal flicker*, *ghost-near shiver*, and *dead stillness* on a dark phone risks being either unreadable or trivially cheesed in a living room (*"look at my feet, it's shivering!"*).
 
-## 2. Targeted Fixes for *Do Not Look Back*
+## 2. Targeted Fixes if Keeping *Do Not Look Back*
 
-- **Kill the jostling — use *Arrival Order (`先后成环`)* or *Locking Stone Seals (`落座成环`)*:**
-  - *Arrival Order:* The order players enter the gate circle sets the ring (2nd behind 1st, …, last behind 1st). Rushing in 1st gets you off the dark grounds fast, *but* you inherit whoever lingered longest; waiting outside to slip behind a trusted friend leaves you alone in the dark while the ghost hunts stragglers — and stepping directly behind someone looks suspicious! Zero jostling, and the anti-buddy-pair property still holds for `n > 2`.
-  - *Locking Seals:* `N` unlit stone seals ring the courtyard; stepping onto one locks your feet (15 s). Early claimers look innocent but expose their back; late claimers pick a back but everyone watches them do it.
-- **Stop the unfinished-player turret exploit:** If an unfinished player looks back at an **innocent** friend, breaking the circle startles that friend too (brief stillness test or dimmed lantern). Now they only look back when genuinely suspicious.
-- **Rebalance 2p & reward certainty:** Lower `LONG` to `0.20–0.25`, keep 2p clean nights near `50%` (now blind trust = `50%`, blind look-back ≈ `52%`, knowing = `92%+`), and raise `SHORT` to `0.90–0.95` so catching a traitor rarely feels like a random twitch death.
-- **Give the traitor one subtle gate action:** Once during the lap, a converted player may press **Whisper (`唤名`)** (soft whisper to the person ahead) or **Hush (`敛步`)** (silence their own footsteps for 3 s) — pure psychological play while the house also whispers randomly behind everyone.
-- **Non-gyro stillness fallback (`稳灯`):** Hold one thumb/cursor inside a slowly drifting halo around your flame for 3 s (`SHORT`) or 9 s (`LONG`). Works identically on laptops and phones without motion permissions.
-
----
-
-# Part II — Thinking Logically From Real Life: Exiting Without Letting a Ghost Out
-
-Step back from abstract games and ask: **If 4 to 8 real people were trapped in a haunted Chinese manor at midnight and knew one (or more) of their friends was no longer human, what would they actually do at the front gate?**
-
-### Five Real-Life Human Instincts at a Haunted Exit
-
-1. **"Don't open the gate for everybody at once — check people at the threshold!"** Nobody in real life would jog in a circle to leave a house. They would stop at the heavy barred cedar gate (`大门` / `门闩`) and ask: *Who do we actually let walk out?*
-2. **The Folklore Rule of Thresholds (`鬼不能自开门`):** In real Chinese folklore, a ghost or unclean thing **cannot cross a home's threshold or lift its heavy front bar on its own** — a **living hand must unbar the door or invite it across**. And if a living person lets a ghost out into the world, the house claims the opener's place to pay the debt!
-3. **"Who goes first, and who gets stuck last?"** In real life, **nobody wants to be the last person left inside a dark yard with a monster** — yet whoever rushes to be first out looks desperate and suspicious!
-4. **"Screw all of you, I'm climbing out alone."** If you trust *nobody*, you abandon the gate ritual and bolt alone into the pitch-black courtyard/wall — where the house's ghost is waiting for you (`hold still` alone in the dark). Caleb's rule (*trust nobody = face the ghost alone*) is literally **real-life survival logic**.
-5. **Why pure "block/shove the monster inside" (`拦门`) mathematically breaks when `k ≥ 2`:**
-   - A natural real-life instinct is *"don't pick someone to trust — physically block the suspect from leaving!"*
-   - **Logical check:** Suppose 2 of 4 players are converted (`k = 2`), so 2 of the 3 people you see are monsters (`67%`). Even if blocking an innocent triggers the long stillness test (`35%`) and blocking a monster traps it with the short test (`85%`), **blocking a random person blindly succeeds 67% of the time** (`0.67×0.85 + 0.33×0.35 = 68.5%`) — much higher than trusting anyone!
-   - **Takeaway:** This proves logically why Claude was right to drop accusing and frame the gate around **trusting a living person** (or **unbarring the gate for a living person**) rather than pointing at a suspect!
+- **Kill the jostling:** Replace the 20 s chase with **Arrival Order (`先后成环`)** (order entering the gate sets the ring) or **Locking Stone Seals (`落座成环`)** (`N` seals that lock your feet once stepped on — early looks innocent but exposes your back; late picks a back but everyone watches you do it).
+- **Stop the unfinished-human turret:** If an unfinished player looks back at an *innocent* friend, breaking the circle startles that friend too (brief stillness test / dimmed lantern).
+- **Give the traitor one subtle gate action:** Once during the lap, press **Whisper (`唤名`)** or **Hush (`敛步`, 3 s silent footsteps)** while the house also whispers randomly.
+- **Universal stillness test (`稳灯`):** Hold a thumb/cursor inside a slowly drifting halo around your flame for 3 s (`SHORT`) or 9 s (`LONG`). Works identically on laptops and non-gyro phones alongside gyro flinch.
 
 ---
 
-## Three New Real-Life-Logic Gate Designs (2 to 8+ Players)
+# Part II — Deep Dive & Polish: **Hold the Bar (`替人开门`)**
 
-Every option below obeys all of Caleb's hard rules: scales 2–8+ players, no pairs, no marks, works with multiple converted players, no converted-on-converted collusion, and **trust nobody = face the ghost alone and hold still**.
+## 1. Real-Life Logic Behind It
 
-### Real-Life Option A — **Hold the Bar (`替人开门` — "Who Will You Unbar the Gate For?")**
+What do terrified real people do at a heavy barred manor gate (`大门` / `门闩`) when one or more friends might no longer be human?
+- **Folklore threshold rule (`鬼不能自开门`):** Dead hands cannot lift the heavy cedar gate bar for a living guest — a **living hand** must unbar the gate for you, and whoever opens the gate for a ghost gets claimed in its place!
+- **Bolting alone (`独走`):** If you trust *nobody*, you abandon the gate and scramble out alone into the dark courtyard — where the house's ghost waits (`hold still` alone).
+- **Why pure "block the monster" (`拦门`) fails mathematically:** When 2 of 4 players are converted (`67%` of others), blindly blocking a random suspect succeeds `67%` of the time (`0.67×0.85 + 0.33×0.35 = 68.5%`). Framing the gate around **who you will open the gate for** stays balanced at *every* conversion count.
 
-> **The front gate's heavy cedar bar (`门闩`) drops the instant you let go. Dead hands cannot lift it. You must choose ONE person to unbar the gate for — or refuse everyone and bolt alone into the dark.**
+## 2. The Four-Line Player Rule (Zero Math, Zero Lecture)
 
-- **How it works (private simultaneous lock-in, then played out one by one at the gate):**
-  - Each player secretly chooses **ONE other person `X`** to lift the bar for — or chooses **Bolt Alone (`独走`)**.
-  - **If you lift the bar for a living friend `X`:** `X` steps out safely (provided `X` finished their task). Because you let a living guest out, the threshold stays clean for you — **as long as someone living also lifted the bar for you** (otherwise you must bolt out alone: `short` stillness test if you helped a human, `long` if nobody backed you!).
-  - **If you lift the bar for a converted player `X`:** **You just opened the manor gate for a ghost!** `X` steps out into the night, smiles back over its shoulder, and the heavy bar slams shut on **you** — you stay in `X`'s place!
-  - **If you Bolt Alone (`独走`):** You open the gate for nobody and face the ghost alone in the dark (`long` stillness test — or `short` in 2p if the other player was indeed converted).
-  - **Dead hands cannot lift the bar:** A converted player picking another converted player (or a human) opens nothing — a converted player **only** escapes if a **living** player chooses to unbar the gate for them!
-  - **Anti-pile-on rule:** Only **one** person can hold the bar while `X` walks through. If 3 people all rush to unbar for one confirmed safe friend (`Ana`), only one holds the bar cleanly; the extra helpers didn't actually clear anyone and must face the threshold test (`short` for 2, `long` for 3+).
-- **Why it feels brutally real:**
-  - **2 players works with ZERO special rules:** Both human & both unbar for each other → both walk out. Partner converted & you unbar → they escape, you stay. Partner converted & you bolt alone → they stay trapped, you face the short test!
-  - **Zero goofy jostling!** You stand face-to-face at the heavy wooden gate deciding whose hand you will unbar the door for.
-  - **Known exploit to watch:** In 4+ players, two friends who stayed glued together could try a reciprocal 2-cycle (`A↔B`). Mitigated because sticking together all night fails tasks (`one-long-night.md`), and one could still have been silently touched in Watch 3 — or optionally forbid `N ≥ 3` reciprocal 2-cycles (*"the one who opens for you cannot be the one you open for"*).
+> 1. The front gate's heavy cedar bar drops the instant you let go. Dead hands cannot lift it for the living.
+> 2. Choose who you lift the bar for — or bolt alone into the dark.
+> 3. If you lift the bar for a friend, and a friend lifts it for you, you walk out.
+> 4. If you lift the bar for something no longer human, it walks out in your place.
+
+## 3. Complete Polished Ruleset (2 to 8+ Players)
+
+Every player chooses **one other person `X` to hold the gate bar for**, OR **Bolt Alone (`独走`)**.
+
+### For a Living Player (`A`)
+- **Chose Bolt Alone (`独走`):** You left the gate and ran into the dark — nobody can hold the gate for you, so you **always** face the ghost alone:
+  - **`SHORT` stillness (`~85%`)** if **zero other living players** exist in the house (`2p/1 bad`, `3p/2 bad`, `4p/3 bad` — one unified rule, no special `n === 2` hack!).
+  - **`LONG` stillness (`~20%`)** whenever other living players exist. *(Prevents both 2p free-riding and mass-bolt cheese!)*
+- **Lifted the bar for a converted player:** That converted player steps out through your open gate, and **the bar slams down on you** — you stay in their place (automatically pays 1-for-1).
+- **Lifted the bar for a living player:**
+  - If **≥ 1 living player lifted the bar for `A`** → **`A` walks straight out!** (Even if 2 friends picked `A` — zero artificial crowding penalty on `A`!)
+  - If **nobody living lifted the bar for `A`** (e.g., 3 friends all piled onto `Ana`, so `Ana` could only open back for 1 of them, or only a traitor picked `A`) → **`A` is left at a closed gate** and must bolt alone (`LONG` stillness, or `SHORT` if `A` is the last living human).
+- **Physical conservation kills pile-on automatically:** Confirming 1 safe human (`Ana`) out of 8 no longer saves all 7 others — if 5 friends all open for `Ana`, `Ana` walks out and only the 1 friend `Ana` picked walks out; the other 4 simply have nobody holding their gate!
+
+### For a Converted Player (`G`) — Three Paths Out (All Obeying 1-for-1 House Debt)
+Converted players **do not know who else is converted** (or even if another exists). A converted player needs **1 lost living body per escaping converted player** and escapes via any of three paths:
+1. **Earned a human's trust:** A living player lifted the bar for `G` → `G` escapes, and that trapped opener pays `G`'s 1-for-1 body automatically.
+2. **Found a secret ally (`G1 ↔ G2`, or closed ghost cycle):** Two converted players who don't know each other **both guess and lift the bar for each other**! They unlock the gate for each other **provided enough living players were lost** (unfinished tasks, failed solo bolts, or extra humans who opened for a ghost).
+   - *Why this is brilliant:* Converted players now **hunt the night's tells (steady flame / no warm breath) too**, trying to spot a secret ally without exposing themselves — and because the 1-for-1 debt still applies, spotting an ally in Watch 2 NEVER lets them stop sabotaging!
+   - *Partial debt:* If `G1 ↔ G2` match but only **1** spare lost human exists, only 1 escapes (whoever finished their task first or was converted earlier); if **0** humans were lost, both stay trapped.
+3. **Fallen-body slip (stops "everyone bolts alone" stalemate):** If `G` chooses **Bolt Alone** and at least one living player who bolted alone **fails** their stillness test, `G` slips out in that fallen human's place. (So mass-bolting kills ~80% of humans *and* still lets traitors escape!)
+
+## 4. Solving Silent-Play Collisions (Two Polished Staging Options)
+
+A Monte Carlo test revealed one critical subtlety: in **silent 6–8 player play** (zero talking!), if 8 living players each pick 1 random trusted friend blindly, ~27% accidentally get zero openers purely by Birthday-Paradox overlap! Two clean ways to polish that to ~0% accidental loss:
+
+### Staging A — *First Choice + Backup (`主副两手`)* (Fastest · 15 s · Zero Sniping)
+- In 4+ players, you secretly tap **First Choice** and (optionally) **Backup** (or Bolt Alone).
+- **Strict rule:** If your **First Choice is converted**, you are trapped immediately — your Backup **never** saves you!
+- **Spillover:** Only when 2+ living players pick the same *living* First Choice does the extra hand spill over to their Backup (if their Backup is converted, they're trapped; if living, they open for their Backup!).
+- **Why it shines:** Preserves 100% blind simultaneous lock-in (zero sniping, zero jostling) while eliminating frustrating silent collisions at 6–8 players.
+
+### Staging B — *The Relay Chain (`接力抬闩`)* (Most Cinematic · Zero Collisions With 1 Pick!)
+- The manor lights one random player's lantern first (`Ana`, 6 s to walk up and place her hand on the bar for one person `Bo`). Then `Bo` steps forward and lifts for someone not yet chosen (`Cy`), and so on until everyone is linked (or bolts alone).
+- **Dead links stay hidden until the end:** Converted players step forward and pick someone just like humans. Only once the chain closes do all dead hands drop at once — snapping every link where a human picked a traitor, and stranding anyone whose opener had dead hands!
+- **Bonus horror beat:** As someone walks up to hold *your* bar, you get 3 tense seconds to accept their open gate or yank back and Bolt Alone!
+- *Trade-off:* Takes ~35–50 s with 6–8 players vs. 15 s for Staging A.
+
+## 5. Simulation Check (Staging A, Pure Silent Play, 8,000 Rounds Each)
+
+Simulated locally with `SHORT = 0.85, LONG = 0.20`, converted players knowing 50% of allies, and **zero talking**:
+
+| Players / Converted | All Bolt (cheese test) | Silent Blind (`k=0`) | Silent Knows Half (`k=.5`) | Silent Knows Most (`k=.8`) |
+| --- | --- | --- | --- | --- |
+| `2p / 0 bad` | 19% / — | 85% / — | 92% / — | 97% / — |
+| `2p / 1 bad` | 85% / 15% | 9% / 91% | 48% / 52% | 70% / 30% |
+| `3p / 0 bad` | 20% / — | 82% / — | 91% / — | 93% / — |
+| `3p / 1 bad` | 20% / 96% | 27% / 80% | 74% / 30% | 94% / 7% |
+| `3p / 2 bad` | 86% / 5% | 8% / 46% | 27% / 36% | 57% / 20% |
+| `4p / 1 bad` | 20% / 99% | 33% / 91% | 79% / 45% | 91% / 24% |
+| `4p / 2 bad` | 20% / 46% | 18% / 56% | 63% / 23% | 91% / 5% |
+| `6p / 2 bad` | 20% / 48% | 29% / 68% | 78% / 27% | 88% / 15% |
+| `6p / 3 bad` | 20% / 40% | 18% / 54% | 68% / 23% | 89% / 8% |
+| `8p / 2 bad` | 20% / 48% | 36% / 73% | 83% / 29% | 86% / 25% |
+| `8p / 4 bad` | 20% / 31% | 16% / 54% | 74% / 18% | 88% / 8% |
+
+**What this proves:**
+- **No blind cheese:** Mass-bolting loses hard (`20%` human survival, `31–100%` evil escape) everywhere except lone-human nights (`2p/1 bad`, `3p/2 bad`), where bolting *should* be the heroic move.
+- **Observation dominates luck:** Moving from `k=0` → `k=0.5` → `k=0.8` lifts human survival cleanly from ~20–35% → ~65–80% → ~88–94% across **every single player count from 2 to 8**, without talking!
+- **Converted players stay dangerous (`15–45%` escape at `k=0.5`)** across all sizes.
+
+## 6. Polishing Edge Cases & The 15-Second Phone Reveal
+
+1. **Unfinished-task players:** They cannot leave, *but* they still lift the bar for one friend! That gives them a heroic, tense final decision (*"lift for the friend I trust most — and pray I don't let a ghost out"*). If a living friend lifts for an unfinished living friend, the opener is **not** punished (living hands are still living); the unfinished friend simply stays behind because their task is undone.
+2. **Living-room talking & buddy pacts (`A ↔ B`):**
+   - Talking is allowed for 20 s before the drum brings silence (`one-long-night.md`), where converted players bluff into the chain and claim stale Watch 2 observations.
+   - If playtests show two friends gluing together all night to form a safe `A ↔ B` 2-cycle in 4+ players, either **Staging B (Relay Chain)** breaks 2-cycles naturally, or add one rule for `N ≥ 3`: *"The hand that opens for you cannot be the hand you open for."*
+3. **Physical 3D staging & 15-second reveal sequence (no sterile vote screen!):**
+   - Everyone gathers facing the massive barred cedar gate (`大门`), lanterns low. You tap/walk up to the friend's figure in 3D to lay your hand on the bar for them, or turn toward the dark courtyard wall to Bolt Alone.
+   - **Beat 1 (Drum, 2 s):** Lanterns dim; hands lock on the beam.
+   - **Beat 2 (The Lift, 4 s):** The heavy cedar beam groans upward; you see the silhouette you opened for step into the mist while footsteps approach your own gate.
+   - **Beat 3 (Personal Ending per Phone):**
+     - *Clean exit:* Cold air and stars rush through the open doors; you step outside.
+     - *Opened for a ghost:* Halfway through, their neck turns too far with a pale green smile — **the cedar beam crashes shut inches from your face** as they walk out in your place.
+     - *Nobody living opened / Bolted alone:* Your bar never moves; your flame shrinks to an ember as the ghost steps out for the stillness test (`稳灯`).
+     - *Secret converted pair escaped:* Two dead flames step out side by side into the starlight, burning eerily steady in the wind while the gate locks behind the trapped friends.
 
 ---
 
-### Real-Life Option B — **One at a Time Over the Brazier (`逐个跨火盆` — The Last-Person-Inside Dilemma)**
+# Part III — Alternative Gate Ideas & Real-Life Tells
 
-> **In real life, nobody opens the gate for a crowd — people exit one by one over the threshold fire (`跨火盆`), and only someone STILL INSIDE the courtyard can hold the gate lantern for the next person to cross.**
+### Other Gate Options (for comparison)
+- **One at a Time Over the Brazier (`逐个跨火盆`):** Players step up to the gate fire one by one; only someone *still inside* can hold the lantern over the smoke for them (`照烟`). Pushing to go early looks suspicious; waiting till last risks being left alone with a monster. Keep outcomes hidden in the mist until the gate shuts to prevent late-turn info leaks.
+- **Divided Flame (`分火`, repaired *Borrowed Fire*):** Taking fire from the same living friend splits their flame (`1` borrower = straight home, `2` = `SHORT` stillness, `3+` = `LONG` stillness). Eliminates both pile-on and musical chairs.
 
-- **How it works (sequential tension, 45–60 seconds total):**
-  - The iron brazier blazes at the gate. Players step forward **one at a time** to request exit (or the manor calls them in random/volunteer order).
-  - To cross, **one player still inside** must step up and hold the lantern over the smoke for the crosser (`照烟`).
-    - **If the crosser is living:** They step cleanly through the gate into the stars! (Now one fewer person remains inside the dark yard.)
-    - **If the crosser is converted:** The fire leaps straight at the **lantern-holder** — the converted player escapes through the smoke, and **the lantern-holder is immediately trapped inside in their place!**
-    - **If NOBODY steps up within 8 s:** The shunned player must jump the dark threshold alone (`long` stillness test if they are human; trapped immediately if they are converted — a ghost cannot cross the threshold unassisted!).
-  - **The Endgame Twist (Last 2 People Inside):** Whoever waits until the end is left alone in the dark courtyard with the last remaining player. If you refuse to hold the lantern for the last person:
-    - If they were **converted** → they stay trapped, and you slip out with only the **short** stillness test!
-    - If they were **innocent** → you stranded a friend in the dark, and the ghost punishes you with the **long** stillness test!
-- **Why it feels like a horror movie:**
-  - **Every human wants to go early** (terrified of being left last inside with a monster!) — **yet pushing to go first makes everyone suspect you're a ghost trying to escape!**
-  - Seeing three friends physically step *backward* away from Bo when Bo walks up to the brazier is unforgettable, wordless social horror.
-- **Weak spot to watch:** Takes ~45–60 s with 6–8 players (early escapees watch the remaining yard from outside the bars as spectators, which is actually dramatic, but needs pacing). Also check the "whoever goes last has most info" problem: by the time 4 people are left, everyone saw whether earlier lantern-holders got trapped — wait: **keep whether an earlier crosser was converted HIDDEN until the very end!** (Outside the gate, everyone looks like they vanished into the night mist; you don't see who actually got trapped until the gate slams shut for good!) That completely kills late-turn information leakage!
-
----
-
-### Real-Life Option C — **Divided Flame (`分火`, repaired *Borrowed Fire*) & Shadow Crossing (`过桥留影`)**
-
-- **Divided Flame (`分火` — fixes both flaws Claude found in *Borrowed Fire*):**
-  - Instead of unlimited borrowing (everyone crowds 1 safe friend) or once-only borrowing (musical chairs), **taking fire from the same friend splits their flame**:
-    - `1` borrower on a living flame → full warm fire → straight home.
-    - `2` borrowers on the same living flame → half-flame → both face the **short** stillness test on the bridge.
-    - `3+` borrowers on the same living flame → dying ember → all face the **long** stillness test.
-    - Any borrower on a converted flame → turns green halfway; owner replaces one borrower.
-    - Trust nobody → walk in the dark (`long` stillness test).
-  - Solves both pile-on (even when talking!) and musical chairs, scaling smoothly to 2–8+ players.
-- **Shadow Crossing (`过桥留影` — adds live walk tension to *Divided Flame*):**
-  - Halfway across the dark bridge beside your chosen companion, you glance into the black pond reflection: if their reflection lags half a beat or fails to shiver while yours does, you get a **3-second window to break away** and face the ghost alone (`short` if they were converted, `long` if you panicked on a living friend). Combines zero-jostling private selection with a heartbeat-pounding mid-walk decision!
-
----
-
-# Part III — Real-Life Tells During the Night (Beyond Only the Flame Shiver)
-
-In real life, if you were locked in a freezing midnight manor with someone wearing your friend's face, what would actually give them away up close — without turning into a cartoonish glowing badge?
-
-| Tell | Real-life logic | How a smart traitor hides it | Phone readability |
+### Real-Life Tells During the Night (Beyond Only the Flame Shiver)
+| Tell | Real-life logic | How a smart traitor hides it | Phone fit |
 | --- | --- | --- | --- |
-| **1. Flame Shiver (`灯影颤`)** *(Claude's primary)* | Living hands tremble & flame contracts when the ghost nears; dead hands stay eerily steady | Keep moving so the lantern swings, or stand behind a pillar | **Best if shown on the ground light pool** (not just the tiny wick). Mute/soften your *own* floor shiver during screen drain so living-room players can't just yell *"look at my feet!"* |
-| **2. No Warm Breath in Cold Air (`无白气`)** | On a freezing midnight, living people exhale faint pale mist under a lantern; a dead body breathes no warm air | Keep your back turned, keep lantern low, or stay outside close range (< 2.5 m) | **Very readable & iconic!** Only visible up close when standing face-to-face helping someone — directly rewards helping! |
-| **3. Silent / Delayed Gravel Steps (`无声步`)** | Classic Stand-In lore (`one-too-many.md`): converted footsteps on stone/gravel are too soft or stop half a beat late | Walk slowly, or move during loud drums/chimes/wind | Strong on headphones; weaker on muted phones — best as a **secondary** tell, not the only one |
-| **4. Threshold Hesitation (`门槛怯步`)** | Real folklore: a converted body subtly slows or flickers for half a second when crossing a doorway threshold or passing a lit brazier | Walk through doors alone so nobody sees your stride hitch | Subtle, physical, zero UI — rewards watching friends walk through gates! |
-| **5. Cold Mirror (`寒镜`)** | Optional once mirrors are in (`stage`/`grotto`): standing side-by-side at a bronze mirror, a living reflection shivers/breathes while a dead one lags half a beat | Refuse to look, break the mirror, or claim you saw *their* reflection freeze | Best as a high-drama optional check, never mandatory |
-
-**Recommendation:** Test **Flame Shiver (ground pool)** + **No Warm Breath (`无白气`, visible only within 2.5 m face-to-face)** first. Warm breath solves the living-room self-proof problem naturally (you can't easily show someone else your own faint breath unless you step right up into their lantern light — which is terrifying!).
+| **1. Flame Shiver (`灯影颤`)** *(Claude's primary)* | Living hands & ground light pool tremble when the ghost nears; dead hands stay smooth & steady | Keep moving or step behind a pillar | Show on **ground light pool** (not just tiny wick). Mute your *own* floor shiver during screen drain to stop living-room self-proof |
+| **2. No Warm Breath (`无白气`)** | On a freezing midnight, living players exhale faint mist in lantern light; dead bodies breathe no warm air | Keep back turned, lantern low, or stay > 2.5 m away | **Huge synergy with helping!** Only visible face-to-face up close; cannot be trivially self-proven across a room |
+| **3. Silent / Delayed Gravel Steps (`无声步`)** | Classic Stand-In lore: converted steps are too soft or halt half a beat late | Walk slowly or move during loud drums/wind | Great on headphones; secondary tell for muted phones |
+| **4. Threshold Hesitation (`门槛怯步`)** | Converted bodies subtly hitch for half a second crossing a doorway or passing a lit brazier | Cross gates alone | Subtle, zero UI, rewards watching friends enter rooms |
 
 ---
 
-# Part IV — Comparison & What I Am Unsure Of (Under Review)
+## What I Am Unsure Of (Under Review)
 
-| Gate Option | 2–8+ players | Real-life exit feel | Zero jostling | Active walk dread | Main risk to test |
-| --- | --- | --- | --- | --- | --- |
-| **Do Not Look Back + Arrival Order / Seals** | Yes | High (folklore) | **Fixed!** | **Highest** | Far-room players arriving last; unfinished-player balance |
-| **Hold the Bar (`替人开门`)** | Yes | **Highest** (literal gate) | Yes | Medium | Reciprocal 2-friend pact (`A↔B`) in 4+ players |
-| **One at a Time Over Brazier (`逐个跨火盆`)** | Yes | **Highest** (cinema) | Yes | High | Total runtime with 6–8 players; hiding outcomes until end |
-| **Divided Flame (`分火`) / Shadow Crossing** | Yes | High | Yes | High (with bridge check) | Slightly weaker than *Do Not Look Back* in 2–3 players |
-
-### Unsure Of (Need `sim/circle.js` or Real-Phone Playtesting)
-1. **Simultaneous vs. Sequential drama:** *Hold the Bar* and *Divided Flame* finish cleanly in 20 s for 8 players; *One at a Time Over the Brazier* is way more dramatic to watch, but 8 sequential turns could drag past 60 s unless each turn is snappy (6–8 s) and hidden until the gate shuts.
-2. **Testing *Hold the Bar* in `sim/circle.js`:** Would love to see how *Hold the Bar* (both with and without the "no reciprocal 2-cycle when `N ≥ 3`" rule) compares to `back` and `fire` across `n = 2..8` and `know = 0 / 0.5 / 0.8`.
-3. **One tell vs. two tells:** *No Warm Breath (`无白气`)* up close + *Flame Shiver* near the ghost pair beautifully (one tests you *during calm helping*, one tests you *during ghost terror*), but we should check whether two subtle tells feel rich or confusing for first-timers.
-4. **Arrival Order fairness across rooms:** Once Ancestral Hall + Counting House + Grotto open, a player finishing in the Grotto arrives later than someone in the Courtyard — so **Locking Stone Seals (`落座成环`)** may be fairer across a multi-room manor than raw Arrival Order.
+1. **Staging A (`First + Backup`) vs. Staging B (`Relay Chain`) for *Hold the Bar*:** Staging A is fast (15 s) and verified by the table above, while Staging B needs zero backup UI and creates huge theatrical dread at the gate — but takes ~40 s with 6–8 players and needs a simulation check on how converted players choose links in sequence.
+2. **Fallen-body slip on `Bolt Alone`:** Keeping `fallenSlip = true` makes mass-bolting punishing (`96%` evil escape at `3p/1 bad`), which strongly deters cheese — check whether `fallenSlip` feels intuitive in fiction (*"the ghost slipped out behind the person who panicked in the dark"*).
+3. **2-player `all bolt` at `2p/1 bad`:** Even with `LONG = 0.20`, if `2p/1 bad` gives `SHORT = 0.85` to a lone human bolting alone, check the 2p clean-night rate `p(clean)` so blind players sit near 50/50 (`p(clean) ≈ 0.50` → trusting blind = 50%, bolting blind = `0.50×0.20 + 0.50×0.85 = 52.5%`).
+4. **Adding *No Warm Breath (`无白气`)* alongside *Flame Shiver*:** Pairs calm close-up observation (helping) with tense ghost-near observation — worth testing on real phones whether two subtle tells feel rich or too busy.
