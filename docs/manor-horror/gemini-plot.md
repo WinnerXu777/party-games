@@ -152,3 +152,152 @@ Two sentences on screen at the very start—letting real friends stay completely
   > The gate shut behind you—and the guest book already holds your names.
 
 *(Design note: This replaces the open placeholder in `setting.md` with something every friend group immediately buys—urban exploration on a midnight dare—while making the pre-filled Guest Book hit in the very first ten seconds.)*
+
+---
+
+### 3. The Game, Moment by Moment
+
+#### Key Changes From the Draft (`one-too-many.md`)
+
+1. **Every puzzle is a beat of the unfinished Replacement Opera (`替命戏`).**
+   - *Replaces:* Generic haunted-house locks at the gate, courtyard, and stage.
+   - *Why better:* Players believe they are following house rules to escape—until Step 4 flips the meaning of everything they just did: they restarted Master Pei's unfinished swap.
+   - *Smallest v1 version:* No new mechanics needed—just the rewritten on-screen prompts and Guest Book progression.
+2. **The Stand-In's delay shrinks to near-zero by the finale, and every phone sees a different friend doubled.**
+   - *Replaces:* A fixed "raise your lantern to spot the lagging copy" endgame that gets trivial once learned.
+   - *Why better:* Forces players to talk across phones to triangulate **the one figure whose identity nobody agrees on**, and lock eyes on it (since it moves when nobody looks).
+   - *Smallest v1 version:* Shrink copy lag from 1.5 s (Step 2) → 0.8 s (Step 3) → 0.15 s (Step 4); assign each phone a cyclic doubled friend (`A` sees two `B`s, `B` sees two `C`s, `C` sees two `A`s; in 2-player, `A` sees two `B`s and `B` sees two `A`s).
+3. **False Relight Trap (`借火`) when a lantern goes out.**
+   - *Replaces:* Safe, predictable relighting after every mistake.
+   - *Why better:* Creates the deepest friend-to-friend paranoia in the game when a darkened player says *"Thanks, you lit me"* while their real friend is still across the courtyard.
+   - *Smallest v1 version:* Once per game, show a silent friend-silhouette walk just to the edge of the darkened player's vision and vanish before the real friend arrives.
+4. **Hidden Closing Gong (`补锣`) path for the Rare Secret Ending.**
+   - *Replaces:* A single binary win/loss ending.
+   - *Why better:* Rewards groups who piece together *why* the Stand-In is trapped, using only the existing drum-wing gong and lantern-lower action.
+5. **Four Corners spot-count fix for 2–4 players (Full Game).**
+   - *Replaces:* Always using 4 corners (which breaks when 4 players fill all 4 corners on Round 1).
+   - *Why better:* Always keeps `N + 1` stations (4 corners for 2–3 players; 4 corners + center censer for 4 players) so Round 1 always has an empty station and Round 3 always loses it.
+
+---
+
+#### Part A — First Version (Opera Stage Only, ~10 Minutes)
+
+**Tension arc at a glance:**
+`Quiet curiosity (Gate)` → `First chill (Extra lamp)` → `Valley: playful teamwork (Seats)` → `Sharp spike (Front row turns round)` → `Valley: focused co-op rhythm (Wings)` → `Creeping paranoia (Wing visitor + blackout)` → `Climax dread (Doubled names, zero lag, cross-phone standoff)` → `Release or lingering chill (Ending)`.
+
+##### Step 1 — The Roll Call at the Gate (`点卯 · 门前`) | Minutes 0:00–2:00
+- **Where:** Garden gate and entry path, facing the dark courtyard and stone bridges.
+- **What players do:** Walk up to the Guest Book (`名册`) lying on the stone table by the gate. Read it, tap to confirm/sign their names, then step onto the threshold together and raise their hand lanterns at the same time to light the row of gate lamps above the arch.
+- **What each phone shows or hears:**
+  - All phones see their own real friends' names *already* written in dry ink in the Guest Book, followed by one thick, wet black ink blot at the bottom line.
+  - **Asymmetry:** On **one phone only**, the wet ink blot slowly drips downward—and a faint brush-scratching sound plays from that phone alone.
+  - When everyone raises their lanterns, `N` gate lamps light one by one (`2`, `3`, or `4`). One extra lamp hangs dark at the end of the row.
+- **Why they need each other:** Every living player must stand on the threshold and hold up their lantern simultaneously for the gate bar to lift.
+- **What they learn about the story:** The manor was expecting them—and someone else's name has been blotted out of the roll.
+- **What frightens them:** A beat of silence after all `N` lamps are lit. Then, with a soft breath of wind, the **`N + 1`th lamp lights by itself**—and the courtyard gate swings open. Nobody is standing under that lamp.
+- **Tension:** **Low → First Cold Spike.**
+
+##### Step 2 — Take Your Seats (`入席 · 戏台院`) | Minutes 2:00–4:30
+- **Where:** The courtyard with nine tea tables—a **front row of five** facing the Opera Stage and a **back row of four** marked with paper flower tags (`梅` Plum, `兰` Orchid, `竹` Bamboo, `菊` Chrysanthemum, shuffled each game).
+- **What players do:** Read the posted seating rule (*Front row is kept for the dead; sit only in the back row*), then talk out loud to figure out which back-row table belongs to whom and sit down together.
+- **What each phone shows or hears:**
+  - Each player's phone displays a paper slip naming **another player's** required seat (never their own)—and **one** slip mentions a small fragment from that night (e.g., *"Shopkeeper Jin counted twice; the Plum table is never nearest the pond"*).
+  - **The Stand-In appears for the first time:** Once players cross the stone bridge, an extra robed figure with a lantern quietly trails **1.5 seconds behind** a player's path, making **no footsteps**. On `Alice`'s phone it wears `Bob`'s robe; on `Bob`'s phone it wears `Carol`'s; on `Carol`'s it wears `Alice`'s.
+  - **Mistake cost:** If anyone sits in the empty front row—or sits at the wrong back-row table when locking in—that player's lantern snaps out. They hear slow scraping of stools in the dark until a friend walks over to relight them.
+- **Why they need each other:** Nobody can read their own seat clue; everyone must guide each other to the right back-row table.
+- **What they learn about the story:** The front row is kept empty for the dead—just as on the night of a midnight *yin* opera. They also notice the extra figure lagging behind someone's steps, and start testing it (*"Wait, Bob, why are you following me?"*).
+- **What frightens them:** *(Valley first)* Banter and relief as they solve the seats and sit down together. *(Sharp spike)* The instant the last player sits, **every stage lamp blazes up in warm gold**, recreating the night of the murder. The **five front-row tables are completely full** of robed figures facing the stage. Slowly, in unison, **every head in the front row turns 180 degrees to stare straight at the players**. One beat. Then total darkness—and the stage curtains rustle open.
+- **Tension:** **Valley (warm co-op) → High Spike → Brief Reset.**
+
+##### Step 3 — Play Them In (`开台 · 鼓房与琴房`) | Minutes 4:30–7:30
+- **Where:** Drum wing (great drum, gong, costume rack of six colored robes), String wing (zither, pipa, fiddle, stools), and the Opera Stage between the two curtained ghost doors (`出将` Enter / `入相` Exit) in front of the golden screen (`戏台小天地，天地大戏台`).
+- **What players do:** Complete three short rhythm rounds to advance the opera.
+  - **3–4 players:** One stands in the **String Wing** (hears two rhythms—one soft, one sharp—linked to `出将` and `入相`), one stands on the **Stage** (watches which ghost-door curtain stirs, plus a pale sleeve peeking through for a heartbeat), and one stands in the **Drum Wing** (beats the true rhythm on the great drum). (A 4th player guards the courtyard/costume rack and watches the Stand-In's movements, calling out warnings.) Jobs rotate each round.
+  - **2 players:** Player 1 starts on Stage to spot the stirring curtain, then steps into the String Wing to hear the rhythm and call it out; Player 2 beats the drum in the Drum Wing; they swap after Round 2.
+- **What each phone shows or hears:**
+  - Only the String Wing phone plays the zither phrase (spatialized left/right toward the matching door).
+  - Only the Stage phone sees the ghost-door curtain billow and a faint line of chalk text appear on the golden screen between rounds:
+    - Round 1: *"The drum invites the guest in."* (`开台请客入。`)
+    - Round 2: *"Without the closing gong, no guest may leave."* (`未敲散场锣，客不得归。`) — **the fair clue for the Rare Secret Ending!**
+    - Round 3: *"One seat in the back row is still unpaid."* (`后排尚欠一席。`)
+  - **The Stand-In's lag shrinks to 0.8 seconds.** During Round 2, the player in the Drum Wing sees a friend walk calmly past the costume rack (where the six suspects' colored robes hang) and stand inches beside them—while that real friend's voice in the room is calling out zither beats from the opposite wing!
+  - **Mistake cost & False Relight:** If the drummer misses the beat, the drummer's lantern goes out. On the first blackout of Step 3, **the Stand-In silently approaches out of the dark wearing a friend's robe** and hovers at relight distance (or relights the lamp early in the full mechanic), triggering *"Wait—I'm still in the string wing!"*
+- **Why they need each other:** Strict three-way information split (one hears, one sees, one plays), physically separated across the wings so nobody can check their friends directly.
+- **What they learn about the story:** **The Reversal hits during Round 3.** They didn't unlock an exit—they just played the **opening cue of the interrupted midnight opera**, calling the dead back into the manor and giving the Stand-In the beat it needed to finish learning their timing.
+- **What frightens them:** The quiet dread of the figure standing inches away in the Drum Wing while your real friend insists they aren't there—followed by the climax of Round 3: the final drumbeat echoes, **every lantern in the manor goes out at once**, and each phone hears **a different quiet sound right beside their ear in the dark** (footsteps stopping behind them, wet ink scratching, a low hum matching the zither).
+- **Tension:** **Valley (focused teamwork) → Rising Dread → Sudden Blackout.**
+
+##### Step 4 — Blow Out One Lantern (`吹灯 · 院中对质`) | Minutes 7:30–10:00
+- **Where:** Back in the courtyard, with the Guest Book lying open again on the stone table—now glowing faintly under a single overhead lantern.
+- **What players do:** Read the Guest Book, realize the smeared ink blot has resolved into **one friend's name written twice**, identify which figure in the courtyard is the Stand-In, and blow out its lantern together (`吹灯`)—**OR** discover the secret path (`补锣`).
+- **What each phone shows or hears:**
+  - **The Multi-Phone Twist:** On **every player's phone**, the smeared line in the Guest Book has turned into a **different friend's name written twice**!
+    - `Alice`'s phone shows `Bob` written twice, and two `Bob`s in the courtyard.
+    - `Bob`'s phone shows `Carol` written twice, and two `Carol`s in the courtyard.
+    - `Carol`'s phone shows `Alice` written twice, and two `Alice`s in the courtyard.
+    - *(2 players: `Alice` sees two `Bob`s; `Bob` sees two `Alice`s.)*
+  - **The Lag Trap:** If players try their old trick (*"Raise your lantern now!"*), **the Stand-In raises its lantern almost simultaneously (`~0.15 s`)**, indistinguishable from normal network delay.
+  - **The Fair Solution:** The Stand-In is still physically **one single figure** in the courtyard—and it is the **only figure whose robe/name changes depending on who looks at it**, AND it still **makes no footsteps** when walking, AND it **moves quietly to a new spot whenever zero phones are looking at it**.
+    - Players must talk aloud (*"I'm standing by the Plum table—who is standing by the stone steps?"*), realize one figure looks like `Bob` to `Alice` and like `Alice` to `Bob`, keep **at least one player staring directly at that figure** so it cannot slip away, and all tap **Blow Out (`吹灯`)** on that same figure together.
+  - **Mistake cost:** Blow out a real friend's lantern once → that friend's lantern dies and their phone goes dark (hearing *"Your name fits me well"* in the dark), requiring a quick relight before the second try. Blow out a real friend's lantern a **second time** → **Losing Ending (`顶名`)**.
+  - **Secret path (`补锣` / Closing Gong):** If players remember the Round 2 stage screen line (*"Without the closing gong, no guest may leave"*) and, instead of blowing out any lantern, send one player up to the Drum Wing to tap the **Gong** while every other player faces the stage and **lowers their lantern** → **Rare Secret Ending (`补锣`)**!
+- **Why they need each other:** Mathematically impossible to solve on a single phone—each screen lies consistently, so only live human conversation reveals the contradiction.
+- **What they learn about the story:** The Stand-In had no face of its own; it was auditioning to replace *all* of them at once.
+- **What frightens them:** The sickening moment everyone yells a *different* friend's name (*"There are two Bobs!" / "No, there are two Carols!"*), realizing the lag test no longer works, and watching the figure vanish the split second nobody keeps eyes on it.
+- **Tension:** **Peak Paranoia → Breath-Holding Choice → Quiet Aftershock.**
+
+---
+
+#### Part B — Full Game (Opera Stage + Ancestral Hall, 25–30 Minutes)
+
+The Full Game keeps **Steps 1–3** of the Opera Stage (building the mystery and dread), then **inserts Steps 4–6 in the Ancestral Hall** between Step 3 and the Finale—deepening the story of the six suspects and the nameless Stand-In before returning to the courtyard for the final confrontation.
+
+##### Step 4 (Full) — The Ghost Doors (`鬼门道 · 戏台后`) | Minutes 9:00–12:00
+- **Where:** The Opera Stage, in front of the two curtained ghost doors (`出将` left, `入相` right).
+- **What players do:** After the Step 3 blackout, the courtyard gate does not open; instead, faint red lantern glow bleeds through the curtains of `出将` and `入相`, and footsteps echo behind the golden screen. Two players must step through `出将` and `入相` **at the exact same moment** (in 3–4 players, pairs go through together or the others wait with eyes on the courtyard so the Stand-In cannot slip through uncounted).
+- **What each phone shows or hears:**
+  - The player entering `出将` hears the opening drumbeat fading behind them; the player entering `入相` hears muffled knocking from wood ahead (the Ancestral Hall coffin).
+  - The moment they pass through the curtains into the Ancestral Hall, **every lantern snaps out for three silent seconds**, then reignites dim and cold.
+  - **Asymmetry:** One player briefly sees **their own back** walking five paces ahead through the curtain before it vanishes.
+- **Why they need each other:** Both doors must be parted simultaneously (`出将` opens the way, `入相` balances it); entering alone bounces you back into the dark stage with your lamp blown out.
+- **What they learn about the story:** Passing through the ghost doors crosses from the "front of the stage" (the performance) to the "backstage" of the manor's secret—the Ancestral Hall where the murder was buried.
+- **Tension:** **Spike (Crossing into total dark) → Slow, heavy dread.**
+
+##### Step 5 (Full) — The Six Oaths and the Cloth (`祠堂 · 蒙布牌位`) | Minutes 12:00–17:30
+- **Where:** The Ancestral Hall (`祠堂`): rows of wooden spirit tablets with blank fronts, **one tablet draped in a white mourning cloth**, a heavy wooden **coffin**, a bronze **censer**, and a barred side door.
+- **What players do:** Walk among the tablets with lanterns raised. As a player's lantern light falls on blank tablets, ink characters slowly surface on the wood—revealing short one-line confessions from the six suspects of `子夜深宅`. Players must compare the six fragments across their phones to identify **which three incense sticks / offerings** belong at the censer to lift the cloth on the hidden tablet (or tap the censer together once all six confessions have been read aloud).
+- **What each phone shows or hears:**
+  - **Asymmetry:** Each phone only reveals **2 or 3 of the 6 suspects' confessions** (e.g., `Alice` sees Lady Hongxiu and Shopkeeper Jin; `Bob` sees Secretary Bai and Doctor Qingzhu; `Carol` sees Captain Lan and Scholar Zishan)—on the other players' phones, those same tablets remain completely blank!
+  - Together, the six confessions spell out the truth: six guests arrived, six weapons were hidden in six rooms, **seven lamps lit at the gate**, someone died in the dark wearing a borrowed robe and bamboo hat, and **nobody knew their name**.
+  - When the cloth lifts off the seventh tablet (using `scenes.md`'s two-state image swap: covered → uncovered), the tablet underneath is **completely blank**—and then, slowly, **black ink begins writing the players' own names on it, stopping halfway through one letter**.
+  - Anyone standing near the **coffin** hears a single soft, polite tap from inside—*not frantic, just rhythmic, matching the opera drumbeat from Step 3*.
+- **Why they need each other:** No single phone can read all six suspects' confessions; players have to read them aloud in the dark and piece together that **the victim was the nameless seventh guest**.
+- **What they learn about the story:** Everything clicks into place! They learn why the Stand-In has no face, why its line was blotted out, why the board game's killer is never fixed, and **why they must never finish the Replacement Opera without striking the closing gong**.
+- **What frightens them:** *(Valley first)* Quiet detective focus as they trade clues across phones. *(Slow, icy dread)* Lifting the cloth expecting a monster's name, seeing **blank wood**, and watching their own friend's name start to form in wet ink while the coffin taps the exact rhythm they just played on the stage.
+- **Tension:** **Valley (Investigation) → Deep Narrative Dread.**
+
+##### Step 6 (Full) — The Four Corners (`四角游戏 · 子夜点卯`) | Minutes 17:30–23:00
+- **Where:** The four clear corners of the Ancestral Hall (plus the center censer station when playing with 4 players, so there are always `N + 1` stations).
+- **What players do:** Every lantern goes out—pitch dark. The hall demands a **Roll Call (`点卯`)** to open the side door back to the courtyard.
+  - Each player takes a station (leaving **one station empty**).
+  - One at a time (prompted clockwise), a player walks slowly along the wall to the next station and taps whoever is standing there. If the station is occupied, the tapped player takes the next turn. If the station is **empty**, the walker **knocks twice** on the wall and walks on to the next station.
+  - **Round 1:** One station is empty → someone knocks twice → one seal on the side door breaks (or one tablet turns over).
+  - **Round 2:** Same rhythm, tension building; footsteps sound closer; one player swears they heard a soft brush of silk behind them right after knocking twice.
+  - **Round 3:** **Nobody knocks twice.** Every single station has someone standing in it. Every tap lands on a shoulder. The circle goes round and round without ever hitting an empty corner.
+  - **How to break the loop:** Players realize aloud that **the Stand-In has stepped into the empty corner**. To catch it—just like the old folklore game—all living players must **agree out loud to stand completely still on their next turn and NOT walk**.
+- **What each phone shows or hears:**
+  - Total darkness except a faint glow when tapping a shoulder. Directional audio (left/right) plays footsteps approaching along the wall—and in Round 3, one player hears **no footsteps at all**, only a cold tap on their shoulder out of silence!
+  - When every living player stands still for five seconds, **one set of silent rustling / a faint lantern ember** keeps moving from corner to corner on its own—exposing itself as the extra one, snapping the side door open back to the courtyard!
+- **Why they need each other:** If even one panicked player walks instead of standing still, the loop continues and the Stand-In gets closer (shrinking its finale tell to zero!). Requires calm verbal coordination in total darkness.
+- **What they learn about the story:** The Stand-In cannot stop playing its role—even when the living stop moving, it keeps stepping through the cue it was hired to perform.
+- **What frightens them:** The sheer, breathless realization on Round 3 when four people wait for the double-knock... and **nobody knocks**. Pure, silent folk horror with zero jumpscares.
+- **Tension:** **Slow Burn → Suffocating Peak → Sharp Release as the Side Door Opens.**
+
+##### Step 7 (Full) — Return to the Courtyard: Blow Out or Close the Curtain (`吹灯 / 补锣`) | Minutes 23:00–28:00
+- **Where:** Back in the Opera Stage courtyard through the Ancestral Hall side door.
+- **What players do:** Same multi-phone standoff as **v1 Step 4**—every phone sees a different friend doubled, the lag is gone, and the Stand-In shifts whenever nobody watches it.
+- **Added Full-Game Weight:** Having seen the blank cloth-covered tablet and heard the coffin tap the drumbeat, players now understand BOTH choices viscerally:
+  1. **Extinguish (`吹灯`):** Triangulate the figure nobody agrees on, lock eyes on it, and blow out its lantern together → **Winning Ending (`散场`)**.
+  2. **Fail twice:** Blow out a real friend's lantern twice → **Losing Ending (`顶名`)**.
+  3. **Close the Opera (`补锣`):** Having uncovered the blank tablet in the Ancestral Hall AND read the Round 2 stage clue, choose mercy and ritual order instead of panic—one player returns to the Drum Wing to strike the **closing gong (`散场锣`)** while the others face the stage and lower their lanterns → **Rare Secret Ending (`补锣`)**!
+- **Tension:** **Maximum Paranoia → Cathartic Resolution (or Haunting Aftertaste).**
