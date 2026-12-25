@@ -10,6 +10,8 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 |---|---|
 | [setting.md](setting.md) | The manor, the six suspects, the tone. Shared with the board game |
 | [one-too-many.md](one-too-many.md) | Game 1, **One Too Many 多一个人**, room by room. Being built now |
+| [one-long-night.md](one-long-night.md) | **The plan:** one long night instead of three, a pool of tasks, everybody survives for themselves, one vote at the end. Not built yet |
+| [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md) | What of Antigravity's 126 task ideas is worth using, and as what |
 | [tasks.md](tasks.md) | Every errand, played now or planned, room by room |
 | [connected-manor.md](connected-manor.md) | How the regions become one manor |
 | [objects.md](objects.md) | What can be touched, and how a room says so |

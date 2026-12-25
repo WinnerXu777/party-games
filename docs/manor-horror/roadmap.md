@@ -10,7 +10,7 @@ The order of work. What works today is in [current-stage.md](current-stage.md), 
 | 4 | The Ancestral Hall as a second region: gates, loading, the ghost's way through, names with places | Hall modelled, not in the game |
 | 5 | The Counting House | Modelled, not in the game |
 | 6 | The Rockery Grotto, which closes the ring of regions | Modelled, not in the game |
-| 7 | Three nights with different tasks and places, points, ghost habits, house rules | Designed in part |
+| 7 | **One long night** in three watches instead of three nights (Caleb, 25 December): a pool of tasks, own survival, one vote at the end. First its rules on the stage as a short night, then with the hall | Plan written and simulated ([one-long-night.md](one-long-night.md)). Waits for Caleb's yes. If yes, its rules come before step 4 |
 | Any time | Realistic characters in place of the present figures | Two shown to Caleb, waiting for an answer |
 | Later | Two Houses 阴阳宅, which ends in the Ancestral Hall. The Sutra Pavilion | Two Houses rules started, then set aside |
 | Later | The computer version ([computer-version.md](computer-version.md)) | Nothing built |

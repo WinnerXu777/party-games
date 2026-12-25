@@ -18,6 +18,8 @@ The three rooms in the east are built side by side: the hall and the Counting Ho
 
 ## Settled
 
+**Changed on 25 December:** Caleb wants one long night instead of three. The rows on length and open regions below will follow [one-long-night.md](one-long-night.md): the stage first, a second place drawn for the second watch, all that is open in the third.
+
 | Question | Answer |
 | --- | --- |
 | How do friends find each other without talking? | The names at the top show a small picture of the region each friend is in. From another region you see the glow of their lantern over the wall, as high as they hold it. Holding your lantern up means "come here" |
