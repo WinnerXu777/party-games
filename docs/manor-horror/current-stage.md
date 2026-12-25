@@ -34,7 +34,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **How a night ends** ([the-gate.md](the-gate.md)): one of three gates. After that the clues of the night, then the rules can be built on the stage.
+- **How a night ends** ([the-gate.md](the-gate.md)): "Do not look back" or "Borrowed fire". After that the clues of the night, then the rules can be built on the stage.
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
