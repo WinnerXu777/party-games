@@ -1987,7 +1987,7 @@
    "reach": 1.5,
    "size": [0.111, 0.11, 0.439],
    "can": ["light", "lift", "break"],
-   "start": {"flame": "lit", "whole": "whole"},
+   "start": {"whole": "whole", "flame": "lit"},
    "parts": [
     {"node": "hall.candleW.wax", "shown": ["whole"]},
     {"node": "hall.candleW.pieces", "shown": ["broken"]},
@@ -2045,7 +2045,7 @@
    "reach": 1.5,
    "size": [0.111, 0.11, 0.329],
    "can": ["light", "lift", "break"],
-   "start": {"flame": "lit", "whole": "whole"},
+   "start": {"whole": "whole", "flame": "lit"},
    "parts": [
     {"node": "hall.candleE.wax", "shown": ["whole"]},
     {"node": "hall.candleE.pieces", "shown": ["broken"]},
@@ -3383,7 +3383,7 @@
    "can": ["move", "mark"],
    "start": {"pose": "0"},
    "parts": [
-    {"node": "hall.motto", "state": "pose", "hinge": [1.0, 6.059, 4.421], "axis": [-0.115, -0.328, 0.938], "turn": 0.524, "ms": 900}
+    {"node": "hall.motto", "state": "pose", "hinge": [1.0, 6.059, 4.421], "axis": [-0.139, -0.362, 0.922], "turn": 0.468, "ms": 900}
    ],
    "values": {"0": "straight", "1": "one hook has pulled out"},
    "loud": true,
@@ -3436,7 +3436,7 @@
    "faces": 1.571,
    "size": [0.048, 1.105, 2.178],
    "can": ["open", "search", "read", "mark", "break"],
-   "start": {"leaf": "shut", "whole": "whole"},
+   "start": {"whole": "whole", "leaf": "shut"},
    "parts": [
     {"node": "hall.portraitA.hung", "shown": ["shut", "whole"]},
     {"node": "hall.portraitA.slashed", "shown": ["shut", "broken"]},
@@ -3459,7 +3459,7 @@
    "faces": 1.571,
    "size": [0.048, 1.08, 2.172],
    "can": ["open", "search", "read", "mark", "break"],
-   "start": {"leaf": "shut", "whole": "whole"},
+   "start": {"whole": "whole", "leaf": "shut"},
    "parts": [
     {"node": "hall.portraitB.hung", "shown": ["shut", "whole"]},
     {"node": "hall.portraitB.slashed", "shown": ["shut", "broken"]},
@@ -3479,7 +3479,7 @@
    "faces": 4.712,
    "size": [0.048, 1.171, 2.193],
    "can": ["open", "search", "read", "mark", "break"],
-   "start": {"leaf": "shut", "whole": "whole"},
+   "start": {"whole": "whole", "leaf": "shut"},
    "parts": [
     {"node": "hall.portraitC.hung", "shown": ["shut", "whole"]},
     {"node": "hall.portraitC.slashed", "shown": ["shut", "broken"]},

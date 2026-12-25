@@ -105,7 +105,7 @@ def install():
     """Last build step: rename the Blender objects after the table, note on each what it belongs to, and put everything in its first state."""
     for id_, t in table().items():
         for part, name in list(t["parts"].items()): o = bpy.data.objects[name]; o["thing"], o["was"] = id_, name; o.name = "hall." + id_ + ("." + part if part else ""); t["parts"][part] = o.name
-        if t.get("light"): o = bpy.data.objects[t["light"]]; o["thing"], o["shown"] = id_, "lit"
+        if t.get("light"): o = bpy.data.objects[t["light"]]; f = t["parts"].get("flame"); o["thing"], o["shown"] = id_, bpy.data.objects[f].get("shown", "lit") if f else "lit"
     first = {id_: started(id_) for id_ in THINGS}; bpy.context.scene["things"] = json.dumps(first)
     for id_, st in first.items(): show(id_, *st.values())
 

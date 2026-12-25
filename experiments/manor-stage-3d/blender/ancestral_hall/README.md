@@ -44,30 +44,36 @@ The 25 spots for 360-degree pictures are `PANO` in `build.py`. `corner_fl`, `cor
 From `censer` a player looks down into the censer and sees all seven blank tablets; `coffin_in` lies in the coffin looking up. `drawer` crouches in front of the hidden drawer. `passage_w` and `passage_e` face the two halves of the boards
 behind the shrine, and `peephole` looks through the chipped joint in them, between two tablets, into the hall.
 
-## Things a game can use
+## Everything can be touched
 
-Every object has its own name and turns or slides about its own hinge or base.
+Every thing a person would call by its own name is its own object, every moving piece turns on its own hinge, and there is something finished behind and inside
+everything that opens (see `docs/manor-horror/objects.md` for the agreement with the game). Nodes are named `hall.<thing>.<part>`, for example `hall.coffin.lid`.
 
-| Object | States or use |
+`objects.py` holds one table of all things. The build uses it to name the nodes, measures hinges, sizes and free space on the finished model, and writes
+`objects.json` beside the blend; a copy of the latest one is in this folder. 222 things, 327 parts. To add a thing: build it, then add one line to the table.
+
+| Action | Things |
 |---|---|
-| `door_centre_3`, `door_centre_4` | `--state doors=open/shut` |
-| `side_door` | `side=open/shut` |
-| `passage_door_3`, `passage_door_4` | `passage=open/shut`, the right-hand way behind the shrine |
-| `coffin_lid` | `coffin=open/shut`. The coffin is hollow and empty |
-| `shrine_drawer` | `drawer=open/shut`, hidden behind the middle carving under the shrine |
-| `tablet_red_cloth` | `cloth=on/off`, over `name_tablet_2` |
-| `name_tablet_1` to `_7` | Large tablets with empty flat fronts, for names written in play |
-| `tablet_<step>_<n>`, `tablet_founder` | The other ancestors. Step 3 has a gap; `tablet_2_10` faces away; `tablet_4_09` has no name |
-| `passage_lamp`, `passage_flame` | `lamp=on/off`: one lamp left burning on a wall shelf behind the shrine. Without it the passage is black at night |
-| `passage_stool` | Stands under the peephole, which is 2.2 m up because the steps of tablets block every lower view |
-| `back_screen` | Seven flat boards side by side, with rails at 1.3 m and 2.6 m |
-| `bronze_censer`, `incense_sticks` | The opening is 25 cm across |
-| `white_silk_sash`, `white_silk_swag` | The sash hangs over the right-hand beam |
-| `family_register` | One name is blacked out |
-| `candle_left`, `candle_right`, `oil_lamp_1` to `_4`, `lantern_left`, `lantern_right` | Flames and their lamps are apart, in the collections `Candles` and `Lamps` |
-| `cushion_1` to `_3`, `chair`, `brazier`, `paper_boy`, `paper_girl`, `wine_cup_*`, `dish_*`, `rice_bowl` | Loose props |
+| open, search | 14 front door leaves, 4 passage doors, side door, coffin, shrine drawer, 2 shrine cupboards, flap in the board screen with two pigeonholes, 2 register table drawers, 6 loose floor tiles, 2 loose wall panels, 2 loose bricks, both halves of the altar cloth, 2 passage curtains, 3 portraits that roll up (a niche is behind `portraitA`), red cloth, 7 name tablets whose front slides up |
+| lift | 119 things: every bun, orange, cup, incense stick, tablet, candle, lamp, note, the bell, wooden fish, moon blocks, fortune sticks, tongs, brush, hats and banners |
+| move | cushions (tile C lies under the middle one), chair, stool, door bar, 13 paper heaps, great board, 2 couplets, sash, the paper children's heads |
+| break | door papers, 2 vases, bowl, 3 cups, 2 candles, 3 incense sticks, 7 name tablets, 3 portraits, 20 cobwebs |
+| light | 2 candles, stub, 4 oil lamps, passage lamp, 2 lanterns, brazier, 3 incense sticks, 4 coils |
+| strike | bell, wooden fish, doors, coffin, walls, screen, tables and more; `loud` marks the ones everybody hears |
 
-Open and shut positions are stored on each object as the custom properties `pose_open` and `pose_shut`.
+What `objects.json` says beyond the agreement: `start` (the states when the night begins), `shown` (the node is there only in these states, so a vase is two nodes and
+a rolled scroll is another node than a hanging one), `poses` (every position, when a movement is more than one hinge or slide), `on` (goes along with another node),
+`needs` (a state that must come first, such as shut doors before the bar), `covers`, `home`, `values` (what each pose means in words) and `fits_a_person`.
+
+States for rendering take the same names: `--state coffin=shut,vaseW=broken,paperGirl=3,portraitA=open,oilLamp2=out`. Short names for groups are in `GROUPS` in `build.py`
+(`doors`, `side`, `drawer`, `passage`, `cloth=on/off`, `lamp=on/off`).
+
+`check.py OUT/ancestral_hall.blend` puts everything in every state and lists parts that run into each other, hiding places that are too small, spots that are not
+free, writing faces that are not flat and things nobody can stand at, then compares the room with the game's minimum. Contacts of about a centimetre and
+overlapping paper are fine.
+
+Helpers for other rooms: `touch.shards` (a turned vessel in pieces), `touch.snap` (anything broken across), `touch.slashed` and `hall.torn` (cuts and tears with clean edges),
+`touch.gathered` (a curtain tied back), `drapery.heap` (cloth on the floor), `hall.hollow` (a lined hole), `hall.brick_patch` (bare bricks with one missing), `objects.Room.free_box` (measures a hiding place).
 
 The family name 沈 and all names on the tablets are made up; change `FAMILY` in `artwork.py` to rename the house.
 
@@ -89,7 +95,7 @@ Move a table and build again: the dust follows. File names carry a hash of the l
 - `opera_stage/kit.py` builds the meshes, `opera_stage/materials.py` and `surfaces.py` the shaders. Import them; do not copy them. `artwork.reliefs()` holds
   the carvings, `drapery.py` the cloth. `surfaces.make_all` also makes a few materials that only the shared templates (bamboo, tiles) ask for.
 - `MANOR` in `build.py` places the room on the Opera Stage's axes. Keep local coordinates simple and give the new room its own `MANOR`.
-- Give each thing a player can use its own object with its origin at the hinge or base, and store its states with `hall.poses`.
+- Give each thing a player can use its own object with its origin at the hinge or base, and store its states with `hall.poses` and `shown=`. `objects.py` and `check.py` need only a new table.
 - `build.py` needs `PANO`, `pano_camera`, `join_seam` and `set_state` under those names: `games/toomany/art/even_light.py` and the commands above use them.
 - Draft every spot at `--width 1024 --samples 8 --lamps even` first (10 seconds each). It shows gaps, light leaks and things too near the camera.
 - In flat light, polished lacquer mirrors the bright floor and looks like glass. `light.even` takes the coat off and hides the flames.
@@ -101,4 +107,5 @@ Move a table and build again: the dust follows. File names carry a hash of the l
 ## Files
 
 `artwork.py` paints the pictures and the carving height fields, `surfaces.py` the materials, `hall.py` the building, `furnishings.py` the props,
-`drapery.py` settles the cloth with Blender's solver and caches it, `light.py` the light and cameras, `build.py` the command line.
+`drapery.py` settles the cloth with Blender's solver and caches it, `touch.py` second states and small things, `objects.py` the table of touchable things, `check.py` its test,
+`light.py` the light and cameras, `build.py` the command line.
