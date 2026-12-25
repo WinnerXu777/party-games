@@ -35,7 +35,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **How a night ends** ([the-gate.md](the-gate.md)): "Do not look back" or "Borrowed fire". After that the clues of the night, then the rules can be built on the stage.
+- **For Caleb to know, nothing to answer:** Winner's side has taken over how a night ends and decided it: "Do not look back", with three changes ([the-gate.md](the-gate.md), at the top). Winner's side also drives everything nobody has claimed. What your threads have claimed stays yours, and so does all game code. Next for the game thread: the clues of the night, then the rules on the stage.
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
@@ -46,6 +46,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` 1feb4a0: how a night ends is decided ("Do not look back", see the top of `the-gate.md`), twelve of the 126 task ideas recommended, and two more tasks for Antigravity: a plan for upstairs, and the cellar and well as a model (`picks-from-winners-side.md`, `antigravity-task-list.md`). `sim/circle.js` was run with other numbers. Documents only, nothing tried with real people.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` cff7c2e: `antigravity-task-list.md`, eight writing and review tasks for Antigravity, the finds in the family house first. A document only.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` e61b82c: `brief-family-house-finds.md`, the brief for 20 things to find in the family house, in English and Chinese. A document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-gate-review` b7cbca1: comments by Antigravity reviewing `the-gate.md` (`docs/manor-horror/antigravity-gate-review.md`, under review): `sim/circle.js` findings (*always looks* beating *knows half* at `4p/2` & `6p/3`), fixes for *Do Not Look Back*, and a full deep polish + 2–8p simulation of *Hold the Bar (`替人开门`)* (physical door conservation, converted-guessing-converted secret allies with 1-for-1 debt, fallen-body slip, *First + Backup* and *Relay Chain* staging, 15 s phone reveal) plus real-life tells (*No Warm Breath / `无白气`*). Document only, no game code changed.

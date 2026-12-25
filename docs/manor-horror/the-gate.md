@@ -1,6 +1,16 @@
 # The gate: how a night ends
 
-Brainstorm of 25 December 2026, for Caleb to pick from. **Not decided, not built.** It replaces "The gate" in [one-long-night.md](one-long-night.md) once Caleb has chosen.
+> **Decided on Winner's side, 25 December 2026: "Do not look back".** Winner took this question over from Caleb once Caleb's ideas and Antigravity's review (`antigravity-gate-review.md` on `ag/round-eleven-gate-review`) were in. **Caleb: if you disagree, write it under "Asks" in the row of Winner's Antigravity review thread in [under_implementation.md](under_implementation.md).** Not built. It replaces "The gate" in [one-long-night.md](one-long-night.md).
+>
+> Three things change against the text below:
+>
+> 1. **Nobody chases anybody.** There are as many marked stones round the burner as players. Whoever steps on one stays on it. After 20 seconds the drum puts everybody else on what is left.
+> 2. **Both times with the ghost get harder:** about 2 of 10 people should manage the long one, 7 of 10 the short one. Phones that feel no movement use the finger on the ring that the game already has.
+> 3. **The flame's sign is the light on the ground,** not the small flame.
+>
+> Why, what was compared, and the new simulation: `docs/manor-horror/picks-from-winners-side.md` on `claude/project-thread-8shasj`. The numbers have to be tried on real phones.
+
+Brainstorm of 25 December 2026. What follows is the text the decision was made from.
 
 **Settled by Caleb:** one task each, nothing to count. More than one person can be converted. Everybody decides about one person, or trusts nobody. **Whoever trusts nobody has to face the ghost alone and hold still.** It must not feel like luck. No converted player may choose themselves, or two of them each other. It must also work with more than four people later, so no pairs.
 
