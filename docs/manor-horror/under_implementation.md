@@ -9,7 +9,7 @@ Claim work here **before** you start ([rule.md](rule.md)). State is one of: work
 | Claude thread "Model the Rockery Grotto" | The model and its live version are finished. Joining it to the game is with the 3D thread | `ag/round-eleven-rockery-grotto` | `experiments/manor-stage-3d/blender/rockery_grotto/` | waiting for Caleb | 2026-12-25 | Caleb's look |
 | Claude thread "Make realistic horror characters" | The new friend and the Stand-In inside One Too Many, on top of the live courtyard, so that Caleb sees them move on a phone. The full set still waits for Caleb's answer on the look | `ag/round-eleven-characters` | `games/toomany/people/`, `art/`, `src/actors.js`, `src/people.js`, and in `src/cast.js` only `figure()` and `stranger()` (it starts from 3528cb3 of the 3D thread) | working | 2026-12-25 | |
 | Claude thread "Model the Ancestral Hall" | The finished files of the Ancestral Hall for the game: turned into the courtyard's coordinates, with walking area, list of things and the places of its doors. The 3D thread puts them into the loader | `ag/round-eleven-ancestral-hall` | `experiments/manor-stage-3d/blender/ancestral_hall/` | working | 2026-12-25 | |
-| Antigravity | Round two brainstorm for one long night (`brief-round-two.md`) | `ag/round-eleven-brainstorm-two` | `docs/manor-horror/antigravity-round-two.md` | working | 2026-12-25 | |
+| Antigravity | Round two brainstorm for one long night (`brief-round-two.md`) | `ag/round-eleven-brainstorm-two` | `docs/manor-horror/antigravity-round-two.md` | waiting for review | 2026-12-25 | |
 
 ## Coming next, already spoken for
 

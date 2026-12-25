@@ -44,6 +44,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Antigravity, `ag/round-eleven-brainstorm-two` cb62a98: `docs/manor-horror/antigravity-round-two.md` answering `brief-round-two.md` (three voting schemes, 2/3/4p conversion arithmetic, plausible-deniability sabotage, helping dilemma, eight new Stage/Hall multi-step tasks, 20-minute watch escalation, 18-second opening coda). Document only, no code changed or tested.
 - 2026-12-25, 3D thread and game thread, `round-eleven-manor-horror` 3a30f37: the courtyard in live 3D is in the game, and the ? panel shows its speed. Tested in a simulated phone browser: whole nights with 4 players in Chinese and with 2 sideways, rules, words, positions. Not tested: a real phone.
 - 2026-12-25, game thread: list of new rooms that a friend can model ([new-rooms.md](new-rooms.md)).
 - 2026-12-25, grotto thread, `ag/round-eleven-rockery-grotto` c00b494: the Rockery Grotto is now drawn live with the manor's shared tools (new `rockery_grotto/live/`, the old `live.py` is gone). Not merged to `main`, not tried on a real phone.
