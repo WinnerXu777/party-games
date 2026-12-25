@@ -2,7 +2,7 @@
 
 Branch `ag/round-eleven-characters`, not for main. State, 25 December 2026: the friend and the Stand-In are in One Too Many, on top of the live courtyard. Caleb has seen pictures of them but has not yet seen them move, and has not said whether this is the look for everyone. The full set (more friends, seated guests, loose parts) waits for that. No real phone has been tried.
 
-Pictures: `/mnt/project-files/manor-characters/` (`early/` is the version Caleb called fake, `better/` the new figures in the old picture rooms, `new-courtyard/` and `latest/` in the manor's live courtyard, `in-game/` from the game itself).
+Pictures: `/mnt/project-files/manor-characters/` (`early/` is the version Caleb called fake, `better/` the new figures in the old picture rooms, `new-courtyard/` and `latest/` in the manor's live courtyard, `in-game/` from the game itself, with a short film).
 
 ## What made the first ones look fake
 
