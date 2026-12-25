@@ -47,6 +47,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Antigravity, `ag/round-eleven-cellar-plan` 722a54b: A3 repair — moved 30 mm slits + four 9–12 cm holes outside stage carpet with viewing-angle math, split `y = 7.0` beam around trapdoor, replaced flat yard doors with upright `2.165 m` arch door + open-sky steps from `y = 11.10`, aligned to `family_house/` (`2021f88`). Document only.
 - 2026-12-25, Winner's family house thread, `round-eleven-family-house` 1bc354d: rooms of the family house can bring painted pictures of their own (portraits, drawings, an almanac), with a tool, a helper and a section in the README. The house itself has not changed. Tried with one sheet of pictures in a trial room, in a simulated browser. Not tested: a real phone, the extra layers in the game.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-review` 6ae2c67: `docs/manor-horror/antigravity-family-house-review.md`, numeric audit of `family_house/` (`d9fae8d`/`2021f88`): zero blockers for Parts 2–6, five "should be fixed" findings (`outside` 1.44 MB > 1.2 MB, doors missing bolt `needs`, four perimeter doors missing `blocks`, `sound="wax"` in `furniture.py`, veranda collider walkway `0.98 m`), and three small notes. Checked by script; document only.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` 9b55e7f: Antigravity's list for round two now has the yard and the well as built, for the cellar plan. A document only.
