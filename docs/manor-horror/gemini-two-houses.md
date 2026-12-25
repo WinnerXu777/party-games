@@ -80,3 +80,16 @@ Status: in progress
 5. **Attack 5 — Could someone misunderstand "Burn It to Send It" if they don't know Chinese funerary customs?**
    - *Vulnerability:* Players unfamiliar with burning joss paper (*烧纸*) might not grasp why fire reaching the Lit Side proves the Lit Side is in the Yin House.
    - *Repair:* State the rule cleanly in one short, chilling line carved on the censer right when the fourth slip arrives: *"Paper burned in the censer only reaches the dead."* (`焚纸入炉，唯亡者得收。`) Both English-only and Chinese-only players feel the chill immediately, with zero cultural homework required.
+
+---
+
+## 2. The rules between the nights
+
+1. **Two nights, one house:** The Dark Side stands in tonight's cold, empty manor (*yang*); the Lit Side stands in the warm, lamp-lit murder night (*yin*). Neither side can see or touch the other inside the game.
+2. **Sight of the seam:** You can never see the Debt-Bearer (*笠客*) when it stalks your own night—only the *other* side sees where it stands and which way it faces.
+3. **Fire sends one way (Dark → Lit):** Paper burned in a flame or censer on the Dark Side arrives whole on the Lit Side, as offerings to the dead do; burning paper on the Lit Side sends nothing back.
+4. **Sound crosses both ways:** Instruments, knocks, and footsteps pass across the seam from the exact direction they came (left, right, behind, or beneath); voices never cross in-game—only your real speech in the room.
+5. **Shadows and light bleed through:** Raised lanterns on the Dark Side stir or dim lamps on the Lit Side; figures and flames behind paper screens on the Lit Side cast silhouettes onto the Dark Side.
+6. **Locks are paired:** Heavy doors, drawers, latches, and the coffin lid will not open until both nights meet their half of the lock; solid objects and living people cannot cross between nights on their own.
+7. **Mistakes draw the Debt-Bearer:** Each wrong answer moves the Debt-Bearer one step closer to the side that erred (seen only by the other side) and briefly dims one light; nobody is ever knocked out of the game.
+8. **The passage lamp holds the seam:** While Old Master Shen's single lamp behind the shrine burns on the Dark Side (and sits cold on the Lit Side), the two nights stay open and separate.
