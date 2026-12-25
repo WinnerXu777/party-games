@@ -19,7 +19,8 @@ Last updated: 25 December 2026.
 | Branch | Holds | In the game? |
 | --- | --- | --- |
 | `round-eleven-manor-horror` | The game, the design pages, these five files | It is the game |
-| `ag/round-eleven-manor-live` | The game with the courtyard in live 3D instead of pictures, and the finished room files in `experiments/manor-stage-3d/web/` | Ready to merge |
+| `ag/round-eleven-manor-live` | The game with the courtyard in live 3D instead of pictures, and the finished room files in `experiments/manor-stage-3d/web/` | Yes |
+| `ag/round-eleven-manor-tour` | The 3D Manor tour in live 3D with garden, ponds and trees (`manor.js`, `web/garden/`), and the newest room tools | Ready to merge. It does not change the game |
 | `ag/round-eleven-manor-look` | Courtyard in live 3D, the shared room tools, `ROOMS.md`, `MATERIALS.md` | No |
 | `ag/round-eleven-ancestral-hall` | Ancestral Hall 祠堂, live 3D, with a set of files for the game | Ready to join, not yet in the game |
 | `ag/round-eleven-counting-house` | Counting House 账房 | No |
@@ -45,6 +46,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, 3D thread, `ag/round-eleven-manor-tour` 96895f0: the 3D Manor tour draws the courtyard, the stage and the wings live, and round them the garden with both bridges, ponds that mirror, 53 trees and distant hills. The 360 degree pictures stay as the fallback and behind `?look=pictures`. First visit about 27 MB, later visits 0.1 MB. Moonlight no longer makes grass and earth shine, which leaves the game's courtyard as it was (compared from three places). Up to date with `round-eleven-manor-horror`. Tested with `experiments/manor-stage-3d/check.js` in a simulated phone browser: every button, walking, railings, the map, a second visit, both looks and the fallback; and the game's rule tests. Not tested: a real phone. Close to a pond it draws up to 1.1 million triangles, so that is the place to watch the speed.
 - 2026-12-25, game thread, `round-eleven-manor-horror` 124af68: the ghost walks round tables, pillars and walls instead of through them (`ground.js`, written from walk.json). Tested: rules, errands, positions, 180 simulated nights with as many lanterns lost as before, and one whole night with 2 players in the simulated phone just before a last fix to how a start of fright calls it. Not tested: a real phone.
 - 2026-12-25, Winner's family house thread, `round-eleven-manor-horror`: the plan of the family house corrected with Caleb. Bedroom front doors, up- and downstairs, now lie between two pillars, the pillars stand 0.75 m further forward and the veranda is 0.1 m deeper ([living-quarters.md](living-quarters.md), map of the rooms). Part 1 is claimed. Documents only.
 - 2026-12-25, game thread, `round-eleven-manor-horror`: the plan without points, `sim/one-task.js`. The version with five marks below no longer counts.

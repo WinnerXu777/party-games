@@ -6,8 +6,8 @@ The order of work. What works today is in [current-stage.md](current-stage.md), 
 | --- | --- | --- |
 | 1 | First night on the Opera Stage: errands, the ghost, changing sides, endings | Built. Caleb played it once and asked for four changes, all built on 25 December: the map, asking for help, the ghost's own music and picture, a flinch that calls the ghost. Caleb plays again |
 | 2 | Opening film and endings | Built. Caleb has not judged it on real phones yet |
-| 3 | Rooms in live 3D with scanned materials, used by the game. Courtyard first, then the tour on a test page | Decided by Caleb on 25 December for every room. Courtyard modelled and joined to the game on a branch, ready to merge. The tour is being joined now |
-| 4 | The Ancestral Hall as a second region: gates, loading, the ghost's way through, names with places | The hall is ready in live 3D, in the courtyard's coordinates; not in the game yet |
+| 3 | Rooms in live 3D with scanned materials, used by the game. Courtyard first, then the tour on a test page | Decided by Caleb on 25 December for every room. The courtyard is in the game and on the test site. The tour with its garden is finished on `ag/round-eleven-manor-tour`, ready to merge |
+| 4 | The Ancestral Hall as a second region: gates, loading, the ghost's way through, names with places | The hall is ready in live 3D, in the courtyard's coordinates. The 3D thread is now teaching the loader to show it next to the courtyard |
 | 5 | The Counting House | Modelled, not in the game |
 | 6 | The Rockery Grotto, which closes the ring of regions | Modelled, not in the game |
 | 7 | **One long night** (Caleb, 25 December): one task each, one answer at the gate, no points. First its rules on the stage as a short night, then with the hall | Plan rewritten and simulated ([one-long-night.md](one-long-night.md)). Waits for Caleb's yes. If yes, its rules come before step 4 |
