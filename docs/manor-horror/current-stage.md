@@ -14,6 +14,40 @@ Last updated: 25 December 2026.
 - New to try: **the courtyard in live 3D.** The first visit loads about 22 MB. The ? button shows how many pictures a second the phone draws. `?look=pictures` goes back to the old version and `?look=live` to the new one.
 - Still to judge from the build before: the map, "Ask for help", the music and picture when the ghost comes near, and flinching or shaking the phone.
 
+## Handed over to Winner's side (Caleb, 25 December 2026)
+
+Caleb hands One Too Many over to Winner's side and keeps only the characters. The end of a night is "Hold the Bar" ([the-gate.md](the-gate.md)). Each of Caleb's threads adds its own part here.
+
+### The game and the plan for one long night (from "Design how the manor horror game plays")
+
+| What | Branch | Works | Unfinished or broken | Next step |
+| --- | --- | --- | --- | --- |
+| The game: rules, page, server positions, tests | `round-eleven-manor-horror` (last change to the game af23dcf) | One short night on the Opera Stage for 2 to 4 people, with film, seven endings, map, asking for help, flinching and the live courtyard. All four rule tests pass on 25 December. This is what the test site runs | Not tried on a real phone since the live courtyard and the new people came in: speed, motion sensor, sound. The ghost still steps into furniture about once in 800 steps | Play a night on real phones. ? shows the pictures per second |
+| One long night | same branch, `one-long-night.md`, `sim/long.js`, `sim/one-task.js` | A plan and simulations | **No code yet.** The page still tells of accusing at the gate; its parts on "at most one converted", the gate, the three sentences and the opening are out of date | Rewrite those parts for Hold the Bar, then build the rules on the stage as a short night |
+| The gate | same branch, `the-gate.md`, `sim/circle.js` | Ideas and a simulation | The playable try-out of "Do not look back" was called off before anything was written | Hold the Bar, by Winner's side |
+| Check that the ghost walks round furniture | `round-eleven-ghost-check` | `node docs/manor-horror/sim/ghost-ways.js 60 234` | One new file, not on the game branch | Take it over if it is useful |
+
+**Good to know**
+
+- After any change in `games/toomany/src/`: `npm i && npm run build` in `games/toomany`. After a change to the ground or furniture of the courtyard: `node tools/toomany-ground.js`.
+- A whole night in a simulated phone: `node tools/toomany-ui.js 4 390 664 --zh --quick`, 5 to 8 minutes, with Playwright installed.
+- The test site runs on Caleb's Render account and is deployed by hand from the game branch. Winner's side cannot deploy it, so agree with Caleb who does, or set up another one.
+- Left undone because Caleb asked for no merges: `ag/round-eleven-manor-tour` is ready, but it changes `live/live.js`, so rebuild the game's bundle when you merge it.
+- The game needs no file that is not in the repo. Films and pictures made for Caleb to look at are only in Caleb's project files.
+
+**Decided by Caleb for the long night**
+
+- One long night instead of three. One harder task with steps for each player, and more tasks than players. If a task is broken, its owner gets another one.
+- No points, no counting, no percentages shown to players. No win as a team: everybody survives for themselves.
+- One decision, at the very end. Nobody who is converted is found out early. More than one can be converted, and they do not know how many there are.
+- Everybody chooses one person they believe, or nobody. Nobody can choose themselves, and two converted players cannot get each other out. Whoever trusts nobody faces the ghost alone and holds still. It must not feel like luck and has to work for more than four later, so no pairs.
+- A task can be done alone. Help makes it easier and usually brings the helper nothing. Converted players can pretend to help, waste time and break things.
+- A converted player leaves only in the place of somebody who stays. Whoever is lost becomes the new ghost. If nobody stays, the converted player is stuck.
+- The opening gets longer and tells the rules. The shadow play in it stays as it is, Caleb likes it.
+- The ghost has no face of its own. Loud shocks can be switched off, so no rule may depend on one.
+
+**Files the character work keeps changing, please stay out of them:** `games/toomany/people/`, `games/toomany/art/`, `src/actors.js`, `src/people.js`, in `src/cast.js` only the line that passes on `figure()` and `stranger()`, and in `src/main.js` the two `step()` calls in `frame()` that move the friends and the ghost (they get `H.standable` as a fifth argument). The character thread corrects this list if it is wrong.
+
 ## Which branch holds what
 
 | Branch | Holds | In the game? |
