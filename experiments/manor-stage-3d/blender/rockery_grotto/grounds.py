@@ -13,7 +13,7 @@ from ancestral_hall.hall import poses
 from opera_stage import architecture as OA, garden, kit
 from opera_stage.kit import Builder, Geo, T, S, Rx, Ry, Rz, ball, extrude, join, place, rbox, revolve, scatter, sheet, tube
 from . import rock, stones
-from .wear import weather
+from .wear import lay_flat, weather
 from .surfaces import NAME
 
 PI = math.pi
@@ -21,6 +21,7 @@ C = kit.collection
 WATER = rock.WATER
 SLAB, SLAB_N = np.array(rock.SLAB), np.array(rock.SLAB_N)
 GATE_X, GATE_Z = -9.30, 0.42
+SPOTS = []                                                         # viewpoints of the 360-degree pictures, filled in by build.py
 TREE = SKIN = PL = CRUMBS = None                                                        # the rock as a search tree, for setting things on its surface
 
 
@@ -47,7 +48,7 @@ def wall(w, p0, p1, h, tiles, z0=-0.5, t=0.30, gap=None):
     for s0, s1, b, top in parts[:2] if gap else parts: w.add(rbox(s1 - s0, t + 0.08, 0.26, 0.014, 2), "bluestone", T(*(p0 + u * (s0 + s1) / 2), 0.02) @ Rz(a))
     coping(w, p0, p1, h, tiles)
 
-def plank_leaf(name, w, h, coll, loc, sg=1, ring=True):
+def plank_leaf(name, w, h, coll, loc, sg=1, ring=True, lip=False):
     """Plank door leaf turning on its own hinge at the origin; it reaches along +X (sg = 1) or -X."""
     d = Builder(name); n = 4 if w > 0.7 else 3
     for k in range(n): d.add(rbox(w / n - 0.003, 0.050, h, 0.006), "plank", T(sg * w * (k + 0.5) / n, 0, h / 2))
@@ -55,24 +56,25 @@ def plank_leaf(name, w, h, coll, loc, sg=1, ring=True):
         d.add(rbox(w - 0.04, 0.036, 0.10, 0.008), "plank", T(sg * w / 2, 0.042, z))
         for k in range(n): [d.add(ball(0.015, 0.015, 0.010, 10, 5), "iron", T(sg * w * (k + 0.5) / n, -0.026, z + q)) for q in (-0.02, 0.02)]
     if ring: x = sg * (w - 0.10); z = 0.52 * h; [d.add(revolve([(0, 0), (0.050, 0), (0.054, 0.006), (0.022, 0.022), (0, 0.025)], 20).at(Rx(f * PI / 2)), "iron", T(x, -f * 0.026, z)) for f in (1, -1)]; [d.add(tube([(x + 0.055 * math.sin(t), -f * 0.052, z - 0.05 + 0.055 * math.cos(t)) for t in np.linspace(0, 2 * PI, 24)], 0.007, 8), "iron") for f in (1, -1)]
+    if lip: d.add(rbox(0.055, 0.020, h - 0.02, 0.005, 1, "z"), "plank", T(sg * w, 0.034, h / 2))                      # covers the crack between two leaves
     o = d.build(coll); o.location = loc; return o
 
 def doors():
     c = C("Garden walls"); w = Builder("garden_walls"); tl = []; D = C("Doors"); OA.tile_templates(C("Templates"))
     wall(w, (-9.45, 0), (22.0, 0), 3.30, tl, gap=(9.45 - 0.60, 9.45 + 0.60, 2.22)); wall(w, (GATE_X, -0.1), (GATE_X, 18.4), 3.30, tl, gap=(9.10 - 0.68, 9.10 + 0.68, GATE_Z + 2.30)); wall(w, (22.0, 0), (22.0, 24.0), 3.6, tl, -1.0); wall(w, (22.0, 24.0), (4.0, 24.0), 3.6, tl, -1.0)
-    scatter("wall_coping", OA.TPL["cover"], tl, c); w.build(c); f = Builder("door_frames")
+    scatter("wall_coping", OA.TPL["cover"], tl, c); lay_flat(w.build(c)); f = Builder("door_frames")
     for sx in (-1, 1): f.add(rbox(0.13, 0.40, 2.30, 0.014, 2, "z"), "granite", T(sx * 0.565, 0, 1.10)); f.add(rbox(0.13, 0.40, 2.36, 0.014, 2, "z"), "granite", T(GATE_X, 9.0 + sx * 0.645, GATE_Z + 1.13) @ Rz(PI / 2))
     f.add(rbox(1.50, 0.42, 0.18, 0.016, 2), "granite", T(0, 0, 2.20)); f.add(rbox(1.24, 0.44, 0.14, 0.016, 2), "bluestone", T(0, 0, -0.045)); f.add(rbox(1.66, 0.42, 0.18, 0.016, 2), "granite", T(GATE_X, 9.0, GATE_Z + 2.32) @ Rz(PI / 2)); f.add(rbox(1.40, 0.44, 0.16, 0.016, 2), "bluestone", T(GATE_X, 9.0, GATE_Z - 0.055) @ Rz(PI / 2)); weather(f.build(D), 0.06, 0.003, 0.012)
     o = plank_leaf("west_door", 0.99, 2.06, D, (-0.495, 0.13, 0.035)); poses(o, open=(o.location, (0, 0, 1.78)), shut=(o.location, (0, 0, 0))); o.rotation_euler = (0, 0, 1.78)
-    for tag, sy in (("l", -1), ("r", 1)): o = plank_leaf(f"north_gate_{tag}", 0.572, 2.16, D, (GATE_X + 0.13, 9.0 + sy * 0.575, GATE_Z + 0.035), -sy); poses(o, open=(o.location, (0, 0, PI / 2 + sy * 1.75)), shut=(o.location, (0, 0, PI / 2))); o.rotation_euler = (0, 0, PI / 2)
+    for tag, sy in (("l", -1), ("r", 1)): o = plank_leaf(f"north_gate_{tag}", 0.572, 2.16, D, (GATE_X + 0.13, 9.0 + sy * 0.575, GATE_Z + 0.035), -sy, lip=sy < 0); poses(o, open=(o.location, (0, 0, PI / 2 + sy * 1.75)), shut=(o.location, (0, 0, PI / 2))); o.rotation_euler = (0, 0, PI / 2)
 
 def hidden_slab():
     """The way to the Apothecary: a dressed slab with a gourd on it (the doctor's sign), which slides sideways into the rock."""
     c = C("Hidden way"); a = math.atan2(SLAB_N[1], SLAB_N[0]) + PI / 2; M = T(*SLAB, 0) @ Rz(a); b = Builder("tunnel_frame"); r = np.random.default_rng(3)
     for sx in (-1, 1): b.add(rbox(0.30, 0.44, 2.10, 0.035, 2, "z"), "slab", M, T(sx * 0.635, 0.08, 1.02))
     b.add(rbox(1.70, 0.46, 0.36, 0.04, 2), "slab", M, T(0, 0.08, 2.14)); b.add(rbox(1.10, 0.36, 0.12, 0.02, 2), "bluestone", M, T(0, 0.06, -0.055)); weather(b.build(c), 0.045, 0.008, 0.022)
-    g = artwork.Relief(0.50, 0.86, 0.003); g.dome(0, -0.17, 0.165, 0.165, 0, 0, 0.022); g.dome(0, 0.075, 0.105, 0.105, 0, 0, 0.020); g.stem([(0, 0.17), (0.01, 0.23), (0.05, 0.28), (0.11, 0.27)], 0.012, 0.007); g.leaf(0.04, 0.27, 0.13, 2.6); g.leaf(0.03, 0.26, 0.12, 0.2); g.curl(-0.11, 0.21, 0.045, 0.3, 1.4, 0.006); g.ring(0, -0.02, 0.36, 0.006); hall.REL["gourd"] = g
-    s = Builder("tunnel_slab"); s.add(rbox(1.02, 0.11, 1.95, 0.016, 2, "z"), "slab", T(0, 0, 0.98), rnd=0.35); s.add(hall.relief("gourd", 2), "slab", T(0, -0.054, 1.22), rnd=0.35); o = weather(s.build(c), 0.03, 0.004, 0.014, lambda x, y, z: np.hypot(x, z - 1.2) < 0.42); shut = SLAB + 0.02 * SLAB_N; side = np.array([math.cos(a), math.sin(a)]); op = shut - side * 0.86; rot = (0, 0, a); poses(o, shut=((*shut, 0.0), rot), open=((*op, 0.0), rot)); o.location = (*shut, 0.0); o.rotation_euler = rot
+    g = artwork.Relief(0.50, 0.86, 0.003); g.dome(0, -0.17, 0.165, 0.165, 0, 0, 0.046); g.dome(0, 0.075, 0.105, 0.105, 0, 0, 0.038); g.stem([(0, 0.17), (0.01, 0.23), (0.05, 0.28), (0.11, 0.27)], 0.014, 0.014); g.leaf(0.04, 0.27, 0.13, 2.6); g.leaf(0.03, 0.26, 0.12, 0.2); g.curl(-0.11, 0.21, 0.045, 0.3, 1.4, 0.006); g.ring(0, -0.02, 0.36, 0.010); hall.REL["gourd"] = g
+    s = Builder("tunnel_slab"); s.add(rbox(1.02, 0.11, 1.95, 0.016, 2, "z"), "slab", T(0, 0, 0.98), rnd=0.35); s.add(hall.relief("gourd", 2), "touched", T(0, -0.050, 1.22), rnd=0.35); o = weather(s.build(c), 0.03, 0.004, 0.014, lambda x, y, z: np.hypot(x, z - 1.2) < 0.42); shut = SLAB + 0.02 * SLAB_N; side = np.array([math.cos(a), math.sin(a)]); op = shut - side * 0.86; rot = (0, 0, a); poses(o, shut=((*shut, 0.0), rot), open=((*op, 0.0), rot)); o.location = (*shut, 0.0); o.rotation_euler = rot
     t = Builder("tunnel_steps"); P = rock.CURVES["tunnel"]; n = 7; q = np.linspace(0.36, 0.80, n + 1)
     for k in range(n): i = int(q[k] * (len(P) - 1)); u = P[min(i + 3, len(P) - 1), :2] - P[i, :2]; t.add(rbox(1.5, 0.44, 0.30, 0.02, 2), "bluestone", T(P[i, 0], P[i, 1], -0.165 * (k + 1) - 0.15) @ Rz(math.atan2(u[1], u[0]) + PI / 2) @ Rx(r.normal(0, 0.01)))
     t.build(c)
@@ -92,7 +94,7 @@ def floors():
     for k in range(2): [p.add(rbox(0.31, 1.15, 0.18, 0.016, 2, "y"), "bluestone", T(-7.90 - 0.28 * k, 9.0 + sy * 0.58, 0.14 * (k + 1) - 0.09 + r.normal(0, 0.002))) for sy in (-1, 1)]
     for i in range(2): [p.add(rbox(0.50, 0.80, 0.18, 0.016, 2), "bluestone", T(-8.54 - 0.505 * i, 9.0 + sy * 0.81, GATE_Z - 0.09 + r.normal(0, 0.002))) for sy in (-1, 0, 1)]
     weather(p.build(c), 0.05, 0.004, 0.018); n = 0.07; X, Y = np.meshgrid(np.arange(-7.9, 3.2, n), np.arange(0.12, 16.6, n), indexing="ij"); ok = rock.inside(X, Y, 0.55) | ((np.abs(X) < 1.2) & (Y < 0.9)); Z = -0.013 + 0.007 * rock.sample(rock.FINE, np.column_stack([X.ravel(), Y.ravel(), 0 * X.ravel()]), 1.1).reshape(X.shape)
-    i = np.arange(X.size).reshape(X.shape); q = ok[:-1, :-1] & ok[1:, :-1] & ok[1:, 1:] & ok[:-1, 1:]; s = Builder("floor_bed"); s.add(Geo(np.stack([X, Y, Z], -1).reshape(-1, 3), np.stack([i[:-1, :-1][q], i[1:, :-1][q], i[1:, 1:][q], i[:-1, 1:][q]], 1)), "bed", rnd=0.0); s.build(c, 80)
+    i = np.arange(X.size).reshape(X.shape); q = ok[:-1, :-1] & ok[1:, :-1] & ok[1:, 1:] & ok[:-1, 1:]; s = Builder("floor_bed"); s.add(Geo(np.stack([X, Y, Z], -1).reshape(-1, 3), np.stack([i[:-1, :-1][q], i[1:, :-1][q], i[1:, 1:][q], i[:-1, 1:][q]], 1)), "bed", rnd=0.0); s.add(rbox(1.06, 2.6, 0.30, 0.02), "bed", T(-8.82, 9.0, GATE_Z - 0.172)); lay_flat(s.build(c, 80))
 
 def shore(B):
     """Rounded stones along the water's edge, with a flat landing stone where the boat lies."""
@@ -143,7 +145,9 @@ def greenery(K, I, species):
     """Ivy and ferns where the sky reaches the rock, roots through the hole in the roof, and bamboo in the forecourt."""
     c = C("Greenery"); r = np.random.default_rng(23); P, N, A = SKIN; q = r.choice(len(P), 200000, p=A / A.sum()); P, N = P[q], N[q]
     court = (np.hypot((P[:, 0] - 0.2) / 2.9, (P[:, 1] - 1.7) / 2.5) < 1) & (P[:, 1] > 0.3); cl = (P[:, 0] < -4.5) & (np.abs(P[:, 1] - 9.0) < 1.6); sk = np.hypot(P[:, 0] - 0.75, P[:, 1] - 10.1) < 1.15; gate = (P[:, 0] > 5.6) & (np.abs(P[:, 1] - 10.5) < 2.4); M = {k: [] for k in ("ivy_0", "ivy_1", "ivy_2", "fern")}
+    near = [q[:2] for q in SPOTS]
     def hang(mask, count, lens):
+        D = np.min([np.hypot(P[:, 0] - a, P[:, 1] - b) for a, b in near], 0); mask = mask & (D > 0.62)                       # never right before somebody's eyes
         for i in np.flatnonzero(mask)[:count]: k = int(r.choice(3, p=lens)); M[f"ivy_{k}"].append(T(*(P[i] + N[i] * 0.03)) @ Rz(r.uniform(0, 6)) @ Rx(r.normal(0, 0.06)) @ S(r.uniform(0.8, 1.25)))
     hang(court & (P[:, 2] > 2.0) & (N[:, 2] < 0.7), 150, (0.45, 0.4, 0.15)); hang(cl & (P[:, 2] > 2.6), 130, (0.4, 0.4, 0.2)); hang(sk & (P[:, 2] > 3.75) & (P[:, 2] < 5.0), 42, (0.3, 0.45, 0.25)); hang(gate & (P[:, 2] > 1.7) & (P[:, 2] < 3.2), 90, (0.45, 0.4, 0.15))
     ledge = (N[:, 2] > 0.45) & (P[:, 2] > 0.12) & (P[:, 2] < 3.4)
@@ -172,19 +176,19 @@ def beyond(species):
         while x < 0.84: w = min(r.uniform(0.55, 0.95), 0.90 - x); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, min(y + d / 2, -0.45 + d / 2), -0.06 + r.normal(0, 0.003))); x += w
         y += d
     for x in (-0.90, 1.0): b.add(rbox(0.34, 5.0, 3.4, 0.01), "plaster", T(x, -2.66, 1.4)); b.add(rbox(0.62, 5.0, 0.10, 0.02), "roof_tile", T(x, -2.66, 3.15)); b.add(rbox(0.22, 5.0, 0.26, 0.05, 2), "roof_tile", T(x, -2.66, 3.3))
-    b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(0, -5.1, 1.4)); b.build(c)
+    b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(0, -5.1, 1.4)); lay_flat(b.build(c))
     c = C("Beyond the north gate"); b = Builder("path_stub"); y = 4.0
     while y < 14.0:
         d = r.uniform(0.42, 0.62); x = -12.3
         while x < -9.5: w = min(r.uniform(0.6, 1.1), -9.44 - x); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y + d / 2, GATE_Z - 0.075 + r.normal(0, 0.003))); x += w
         y += d
-    b.add(rbox(6.5, 14.0, 0.1, 0.01), "earth", T(-12.8, 9.0, GATE_Z - 0.16)); w = Builder("path_wall"); tl = []; wall(w, (-14.6, 2.0), (-14.6, 16.0), 3.7, tl, 0.0); [w.add(rbox(5.2, 0.3, 3.4, 0.01), "plaster", T(-12.0, y, 2.0)) for y in (2.0, 16.0)]; w.build(c); b.build(c); scatter("path_wall_coping", OA.TPL["cover"], tl, c)
+    b.add(rbox(6.5, 14.0, 0.1, 0.01), "earth", T(-12.8, 9.0, GATE_Z - 0.16)); w = Builder("path_wall"); tl = []; wall(w, (-14.6, 2.0), (-14.6, 16.0), 3.7, tl, 0.0); [w.add(rbox(5.2, 0.3, 3.4, 0.01), "plaster", T(-12.0, y, 2.0)) for y in (2.0, 16.0)]; lay_flat(w.build(c)); lay_flat(b.build(c)); scatter("path_wall_coping", OA.TPL["cover"], tl, c)
     for sp, x, y, s in (("bamboo_0", -13.6, 7.4, 0.8), ("bamboo_1", -13.5, 11.3, 0.9)): place("path_" + sp, species[sp], T(x, y, GATE_Z - 0.1) @ Rz(y) @ S(s), c)
 
 
 def eyes():
     """Points people look from: a net over the floor at two heights, plus the boat and the ground outside the gate."""
-    x, y = [q.ravel() for q in np.meshgrid(np.arange(-8.4, 3.2, 0.45), np.arange(0.3, 16.2, 0.45), indexing="ij")]; k = rock.inside(x, y, -0.36); p = [(a, b, h) for a, b in zip(x[k], y[k]) for h in (0.75, 1.62)]; return np.array(p + [(4.4, 11.4, 0.95), (4.9, 10.4, 0.6), (5.6, 10.5, 0.8), (0, -0.8, 1.6), (-8.6, 9.0, 2.0), (-8.0, 9.0, 1.8), (-4.0, 5.0, 1.2)])
+    x, y = [q.ravel() for q in np.meshgrid(np.arange(-8.4, 3.2, 0.45), np.arange(0.3, 16.2, 0.45), indexing="ij")]; k = rock.inside(x, y, -0.36); p = [(a, b, h) for a, b in zip(x[k], y[k]) for h in (0.75, 1.62)]; return np.array(p + [(4.4, 11.4, 0.95), (4.9, 10.4, 0.6), (5.6, 10.5, 0.8), (0, -0.8, 1.6), (-8.6, 9.0, 2.0), (-8.0, 9.0, 1.8), (-4.0, 5.0, 1.2), (-4.4, 4.5, 0.8), (-4.9, 4.0, 0.0)])
 
 def build(step=0.05, cache=None):
     global TREE, SKIN, PL, CRUMBS

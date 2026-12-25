@@ -65,7 +65,7 @@ def stack(shape, keep, views, seed=4, cache=None):
         if str(z["key"]) == key: PLACED.extend((int(k), M) for k, M in zip(z["scan"], z["place"])); print(f"  {len(PLACED)} stones as before", flush=True); return PLACED
     r = np.random.default_rng(seed); q = shape.d[::2, ::2, ::2]; q = np.pad(q, 1, constant_values=1.0); s = 2 * shape.step; v, f, n, _ = marching_cubes(q, 0.0); v = (v - 1) * s + shape.lo; tree = BVHTree.FromPolygons(v.tolist(), f.tolist(), all_triangles=True)
     e = 0.03; n = np.stack([shape(v + e * u) - shape(v - e * u) for u in np.eye(3)], 1); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
-    near = cKDTree(views); ok = np.zeros(len(v), bool); todo = np.flatnonzero(~((n[:, 2] > 0.8) & (v[:, 2] < 0.2)) & (keep(v) < 0.10) & (v[:, 2] > -0.75))
+    near = cKDTree(views); ok = np.zeros(len(v), bool); todo = np.flatnonzero(~((n[:, 2] > 0.8) & (v[:, 2] < 0.2)) & (keep(v) < 0.10) & (v[:, 2] > np.where(v[:, 0] < -3.2, -1.2, -0.75)))
     dist, who = near.query(v[todo], k=min(60, len(views)))
     for i, dd, ww in zip(todo, dist, who):                          # only what somebody can see is worth a stone
         a = Vector(v[i] + 0.05 * n[i])

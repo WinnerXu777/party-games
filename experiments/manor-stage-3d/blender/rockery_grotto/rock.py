@@ -13,7 +13,7 @@ from opera_stage import kit
 from opera_stage.kit import Geo
 
 WATER = -0.34                                                      # level of the pond
-BOX = ((-9.25, 8.6), (0.02, 17.7), (-1.45, 6.3))                   # the volume that holds stone: x, y, z
+BOX = ((-9.25, 8.6), (0.02, 17.7), (-2.0, 6.3))                    # the volume that holds stone: x, y, z
 SKY = 30.0                                                         # ceiling height of a passage that is open to the sky
 
 # x, y, half width, ceiling height, floor level
@@ -132,7 +132,7 @@ def shape(step=0.05):
     for k in ("court", "chamber"):                                  # and level ground in the open places
         cx, cy, rx, ry = ROOMS[k][:4]; e = (np.hypot((X3 - cx) / (rx - 0.30), (Y3 - cy) / (ry - 0.30)) - 1) * (ry - 0.30); free = -np.maximum(np.maximum(e, X3 - shoreline(Y3)), np.maximum(0.02 - Z, Z - 1.9)); d = smax(d, free, 0.07); np.maximum(keep, free, out=keep)
     D = X3 - SLAB[0], Y3 - SLAB[1]; across = D[0] * SLAB_N[1] - D[1] * SLAB_N[0]; out = D[0] * SLAB_N[0] + D[1] * SLAB_N[1]; np.maximum(keep, -np.maximum(np.maximum(np.abs(across) - 0.74, Z - 2.22), np.maximum(-0.12 - out, out - 0.8)), out=keep)     # the slab and its frame stay in view
-    np.maximum(keep, np.maximum(-0.02 - Y3, -9.20 - X3), out=keep); d = np.maximum(d, -(Z + 1.40)); return d.astype(np.float32), keep, ax
+    np.maximum(keep, np.maximum(-0.02 - Y3, -9.20 - X3), out=keep); d = np.maximum(d, -(Z + 1.90)); return d.astype(np.float32), keep, ax
 
 
 def core(name, coll, d, ax):
@@ -140,7 +140,7 @@ def core(name, coll, d, ax):
     import bpy
     from skimage.measure import marching_cubes
     q = d[::2, ::2, ::2]; a = [k[::2] for k in ax]; idx = np.argwhere(np.abs(q) < 0.6); P = np.column_stack([a[k][idx[:, k]] for k in range(3)]).astype(np.float64); f, _, _ = SCOOPS.at(bend(P)); g, _, _ = CHIPS.at(P); q = q + 0.10; q[tuple(idx.T)] += 0.07 * (np.clip(f / 0.6, 0, 1) ** 2 - 0.5) + 0.03 * (np.clip(g / 0.6, 0, 1) ** 2 - 0.5) + 0.03 * sample(FINE, P, 1.6)
-    q = np.pad(q, 1, constant_values=1.0); step = float(a[0][1] - a[0][0]); v, f, _, _ = marching_cubes(q, 0.0); v = (v - 1) * step + np.array([k[0] for k in a]); f = f[:, ::-1]; c = v[f].mean(1); f = f[~((c[:, 2] < -0.30) & (c[:, 0] < 2.4) & (np.hypot(c[:, 0] + 4.2, c[:, 1] - 4.6) > 2.6))]; used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); v, f = v[used], re[f]
+    q = np.pad(q, 1, constant_values=1.0); step = float(a[0][1] - a[0][0]); v, f, _, _ = marching_cubes(q, 0.0); v = (v - 1) * step + np.array([k[0] for k in a]); f = f[:, ::-1]; c = v[f].mean(1); f = f[~((c[:, 2] < -0.30) & (c[:, 0] < 2.4) & (np.hypot(c[:, 0] + 4.6, c[:, 1] - 4.2) > 3.4))]; used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); v, f = v[used], re[f]
     me = bpy.data.meshes.new(name); me.vertices.add(len(v)); me.vertices.foreach_set("co", v.astype(np.float32).ravel()); me.loops.add(len(f) * 3); me.loops.foreach_set("vertex_index", f.astype(np.int32).ravel()); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(len(f), dtype=np.int32) * 3); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool)); me.update(calc_edges=True)
     me.materials.append(kit.MATERIALS["rubble"]); me.validate(); ob = bpy.data.objects.new(name, me); coll.objects.link(ob); print(f"  core of the rockery: {len(f):,} faces", flush=True); return ob
 

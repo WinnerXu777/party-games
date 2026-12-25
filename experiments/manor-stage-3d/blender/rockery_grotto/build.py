@@ -35,7 +35,7 @@ def build_scene(out, step):
     from opera_stage import kit
     from rockery_grotto import furnishings, grounds, light, surfaces
     t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); surfaces.make_all(surfaces.paint_all(os.path.join(out, "textures"))); print(f"materials {time.time() - t:.0f}s", flush=True)
-    grounds.build(step, os.path.join(out, "stones.npz")); print(f"rock and garden {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True)
+    grounds.SPOTS[:] = PANO.values(); grounds.build(step, os.path.join(out, "stones.npz")); print(f"rock and garden {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True)
     light.world(); light.moonlight(); light.lamps(hall_things.LIGHTS); light.cameras(); light.finish()
     for m in ("flame", "lantern_paper"): kit.MATERIALS[m].cycles.emission_sampling = "NONE"
     bpy.context.view_layer.layer_collection.children["Templates"].exclude = True; print(f"built in {time.time() - t:.0f}s: {len(bpy.data.objects)} objects, {sum(len(m.polygons) for m in bpy.data.meshes):,} unique faces", flush=True)

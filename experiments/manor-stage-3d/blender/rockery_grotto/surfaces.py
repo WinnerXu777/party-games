@@ -82,7 +82,7 @@ def dressed(name, scan, size, tint=(1, 1, 1), sat=0.7, val=1.0, spread=0.25, rou
     return n.finish(n.principled(color=c, rough=rr, spec=0.5, normal=n.bump(n.mul(fine, n.add(0.2, n.mul(mo, 1.0))), 0.004, 1.0, nm.outputs[0])))
 
 def soil(name, moss=0.5, size=2.2):
-    n = Nodes(name); W = n.world(); c, rg, nm = tiled(n, "mud_forest", size); g, _, _ = tiled(n, "concrete_moss", 1.3); f = n.rng(n.add(n.mul(n.noise(W, 2.2, 6.0, 0.68), 0.7), n.mul(n.noise(W, 30.0, 3.0), 0.3)), 0.60 - 0.2 * moss, 0.70 - 0.2 * moss); c = n.mix(n.value(c, 1.5), n.value(g, 0.5, 0.75), f); return n.finish(n.principled(color=c, rough=n.lerp(0.55, 0.95, f), normal=n.bump(n.noise(W, 45.0, 4.0, 0.7), 0.012, 1.0, nm.outputs[0])))
+    n = Nodes(name); W = n.world(); c, rg, nm = tiled(n, "mud_forest", size); g, _, _ = tiled(n, "concrete_moss", 1.3); f = n.rng(n.add(n.mul(n.noise(W, 2.2, 6.0, 0.68), 0.7), n.mul(n.noise(W, 30.0, 3.0), 0.3)), 0.60 - 0.2 * moss, 0.70 - 0.2 * moss); c = n.mix(n.value(c, 1.15, 0.55), n.value(g, 0.5, 0.75), f); return n.finish(n.principled(color=c, rough=n.lerp(0.55, 0.95, f), normal=n.bump(n.noise(W, 45.0, 4.0, 0.7), 0.012, 1.0, nm.outputs[0])))
 
 def old_plaster(name="plaster"):
     """Limewash gone grey, with green damp climbing from the ground and black runs under the coping."""
@@ -122,6 +122,7 @@ def make_all(art):
     grotto_rock(); rubble(); pond_water(); carved_red(); mirror(); footprint(); bronze("old_bronze"); taihu(); ground(); old_plaster(); clay()
     dressed("paver", "rock_08", 1.5, (0.80, 0.92, 1.10), 0.55, 0.95, 0.30, (0.40, 1.0), 0.45, 1.0); dressed("bluestone", "rock_08", 1.5, (0.74, 0.90, 1.12), 0.55, 0.85, 0.15, (0.35, 0.95), 0.35, 0.45); dressed("granite", "rock_01", 1.2, (0.98, 1.0, 1.08), 0.5, 1.15, 0.15, (0.4, 1.0), 0.5)
     dressed("table_stone", "rock_01", 1.1, (0.95, 1.0, 1.10), 0.5, 1.10, 0.10, (0.35, 0.95), 0.12, worn=0.75); dressed("slab", "rock_boulder_dry", 1.7, (0.92, 0.94, 0.92), 0.7, 0.62, 0.05, (0.45, 1.0), 0.25); dressed("stele_stone", "rock_boulder_dry", 1.7, (0.90, 0.97, 1.06), 0.55, 0.62, 0.05, (0.4, 1.0), 0.35)
+    dressed("touched", "rock_boulder_dry", 1.7, (1.0, 0.98, 0.90), 0.7, 1.05, 0.05, (0.15, 0.55), 0.0)                                            # carving that hands have polished
     stone("ink_stone", "#2f3334", "#191c1d", rough=0.30, moss=0.0, polish=0.2, stain=0.25, tone=0.05); stone("chime_stone", "#6f7f7a", "#3c4947", rough=0.30, moss=0.06, polish=0.2, stain=0.2); soil("bed", 0.45); soil("soil", 0.3)
     wood("plank", "#5f4734", "#261a11", 0.62, dust=0.10, bump=0.0014, tone=0.4, wear="#8b6c4e"); wood("frame", "#3c2015", "#170b07", 0.50, dust=0.10, wear="#6b4a30"); wood("boat_wood", "#4d4034", "#1d1712", 0.66, bump=0.0018, tone=0.35, wear="#7d6a55"); wood("rack_wood", "#5a2f1c", "#210d07", 0.40, coat=0.12, wear="#8a5a38"); wood("bamboo_pole", "#8a7a48", "#4d4324", 0.45, fig=4.0, coat=0.1, tone=0.18, wear="#b8a878", bump=0.0004); wood("hat_straw", "#a58a58", "#5b4626", 0.85, tone=0.25, bump=0.0014)
     metal("iron", "#34302e", "#5a2f1a", 0.55, 0.75); metal("brass", "#a87f3e", "#46351c", 0.34, 0.65); metal("gold", "#c8923e", "#4a2f12", 0.34, 0.7); lacquer("box_red", "#74170f", "#3f0c08", "#2a120b", 0.28, 0.6, 0.45, 0.7); lacquer("lacquer_black", "#16110f", "#0a0808", "#40220f", 0.26, 0.6, 0.35)
