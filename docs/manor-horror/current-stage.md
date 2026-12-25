@@ -4,7 +4,7 @@ Last updated: 25 December 2026.
 
 ## What works
 
-- The first night of One Too Many on the Opera Stage, for 2 to 4 players, in English and Chinese. Opening film, seven endings, a small map and asking for help. Details: [one-too-many.md](one-too-many.md).
+- The first night of One Too Many on the Opera Stage, for 2 to 4 players, in English and Chinese. Opening film, seven endings, a small map, asking for help, music and picture that follow the ghost, and a flinch that calls it. Details: [one-too-many.md](one-too-many.md).
 - Tested by the engine, task, word and position tests and in a simulated phone browser. Caleb has played a night. Sound has not been judged by ear, and the motion sensor and the speed, including the newer 3D, have not been checked on a real phone.
 - A test site runs `round-eleven-manor-horror`. It is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
 
@@ -37,5 +37,6 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, game thread, `round-eleven-manor-horror` 1439ff8: the ghost coming near has its own music and drains the picture; a flinch or a shaken phone calls it. Tested: rules, words, whole nights in a simulated phone browser. Not tested: a real phone's motion sensor, the music by ear.
 - 2026-12-25, Antigravity, `ag/round-eleven-tasks-brainstorm` 71ccac0: task building blocks and 126 task ideas. A document only, waiting for review.
 - 2026-12-25, game thread, `round-eleven-manor-horror` dd2f7a4: small map at the top left, asking for help.
