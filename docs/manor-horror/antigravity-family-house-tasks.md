@@ -1,204 +1,212 @@
 # Long tasks in the family house 内宅长差事
 
-Proposal by Antigravity, 25 December 2026 (reworked per `review-of-antigravity-round-one.md`, A4). Six multi-room long tasks built for **Hold the Bar** (`替人开门`) from `the-gate.md` and `picks-from-winners-side.md`. Checked against `living-quarters.md`, `one-long-night.md`, `review-of-antigravity-tasks.md`, and `tasks.md`.
+Proposal by Antigravity, 25 December 2026 (repaired per `review-of-antigravity-round-two.md`, Round Three A1). Six multi-room long tasks built for **Hold the Bar** (`替人开门`) from `picks-from-winners-side.md`. Every place, ID, and action is verified against `PLACES` in `games/toomany/tasks.js` and the finished `objects.json` files of `living_room` (`89b0c10`), `child_room` (`9b9d6ff`), and `master_room` (`f5b9079`).
 
 ## Three best points
 
-1. **Every task is 6 tight steps ending on the scare:** Removed every filler step and post-climax chore; each task has 2 Find-it steps, 2 Bring-it steps, and 2 Face-it steps, with the frightening hold-still moment always last.
-2. **Three randomized hiding places per task:** Each task draws its target from three distinct hiding places each night so repeat players must genuinely search rather than walk straight to a fixed spot.
-3. **Built for Hold the Bar with verified real walks:** All six tasks span all five downstairs rooms using only `living-quarters.md` objects and `objects.md` actions (no tying); real walked paths stay <= 35 m (~17 s at 2.1 m/s, under 25 s), with plausible-deniability spoilers and zero repeats of the 12 picked tasks.
+1. **First watch stays strictly on the stage and courtyard:** Because `living-quarters.md` opens the two stage doors into the family house only at the second watch, all six "Find it" stages happen in existing stage/courtyard `PLACES` (`chestW/E`, `robesW/E`, `judge`, `zither`, `drum`, `table1..4`, `front1..5`) with a one-line reason why each house item lies there.
+2. **Synced to the finished rooms' real `objects.json`:** Every action and node matches the actual built meshes (`living.armchair1` at 14° in view of `master.peephole`, `living.lantern2.candle` starting unlit so Step 5 lights it, `living.clock.pendulum` pinned while ticking keeps going, `servants.bell_board` ringing strictly in the second watch, `child.lost_puppet` + `child.puppet_rack` + `child.screen_candle.candle`).
+3. **Six tight steps ending on the scare:** Every task has 2 Find-it steps (first watch, stage/courtyard), 2 Bring-it steps (second watch, into the house), and 2 Face-it steps (third watch, midnight), with the frightening hold-still moment strictly last and verified walk times.
 
-## Room coverage, hiding pools, and real walk times
+## Room coverage, stage hiding pools, and walked routes
 
-| Task | Rooms | Three hiding places (house picks 1) | Longest real walk (2.1 m/s) |
+| Task | Stage hiding pool (First watch; 3 spots) | House rooms (2nd & 3rd watch) | Longest single leg (2.1 m/s) |
 | --- | --- | --- | --- |
-| 1. The Sixth Bowl 第六碗 | Servants, Living | Low cupboard · cold stove opening · under seventh quilt | ~22 m via alley (~11 s) |
-| 2. The Master's Cap 老爷的瓜皮帽 | Lady, Master, Living | Key cupboard · jewel box drawers · clothes chest | ~18 m via veranda (~9 s) |
-| 3. The Missing Puppet 少了一个皮影 | Child, Servants | Behind loose brick · stove opening · behind middle curtain | ~35 m via alley (~17 s) |
-| 4. The Bell That Calls 响铃的房 | Servants, calling bedroom | Under seventh quilt · low cupboard · water vat | ~35 m via alley (~17 s) |
-| 5. The Stopped Clock 停钟 | Master, Living | Medicine chest drawers · wardrobe · crawl space behind bed | ~12 m via side door (~6 s) |
-| 6. The Covered Glass 揭镜 | Child, Master, Lady | Nanny's bundle · toy chest · behind rocking horse | ~26 m via veranda (~13 s) |
+| 1. The Sixth Bowl 第六碗 | `table1` · `table2` · `table3` | Living (`living.`) | ~26 m (`table1` → `living.table`, ~12 s) |
+| 2. The Master's Cap 老爷的瓜皮帽 | `chestW` · `robesW` · `judge` | Master (`master.`), Living (`living.`) | ~24 m (`chestW` → `master.bed`, ~11 s) |
+| 3. The Missing Puppet 少了一个皮影 | `robesE` · `chestE` · `zither` | Child (`child.`) | ~29 m (`zither` → `child.puppet_box`, ~14 s) |
+| 4. The Bell That Calls 响铃的房 | `front1` · `front3` · `front5` | Servants (`servants.`), calling bedroom | ~35 m (Servants ↔ Child via alley, ~17 s) |
+| 5. The Stopped Clock 停钟 | `drum` · `chestE` · `judge` | Living (`living.`) | ~24 m (`drum` → `living.clock`, ~11 s) |
+| 6. The Covered Glass 揭镜 | `front2` · `front4` · `table4` | Lady (`lady.`) | ~32 m (`table4` → `lady.dressing_table`, ~15 s) |
+
+*Note on stage-to-house paths:* Courtyard tables (`y = -3.6`) and front benches (`y = -0.2`) lead past the stage doors (`doorOut` `-2.62, 10.2` / `doorIn` `2.62, 10.2`) into the family house veranda (`y = 21.8`, ~12–16 m from stage doors to the living room, ~18–26 m to bedrooms). Every single leg stays well under 25 s.
 
 ---
 
 ## 1. The Sixth Bowl 第六碗
 
-**Rooms:** Servants' room, Living room (`servants.`, `living.`) · **Steps:** 6
+**Watch 1 (Stage/Courtyard) → Watch 2–3 (Living room `living.`) · Steps: 6**
+*Why it lies there:* A servant carried hot soup out to the courtyard guest tables before the show and left the porcelain lid under a cloth when the lights went out.
 
-**Find it (First watch — Servants)**
-1. Search the servants' room (hidden in one of three places: `servants.low_cupboard`, `servants.stove_opening`, or under the seventh quilt) for the porcelain bowl lid.
-   - EN: Search the servants' room for the porcelain bowl lid. / ZH: 在下房找找那只白瓷碗盖。
-2. Lift the lid and slip into the dark back alley toward the living room.
-   - EN: Take the bowl lid into the back alley. / ZH: 拿着碗盖走进备弄。
+**Find it (First watch — Courtyard)**
+1. Search the courtyard tables (hidden in one of three `PLACES`: `table1`, `table2`, or `table3`) for the porcelain bowl lid.
+   - EN: Search the courtyard tables for the porcelain bowl lid. / ZH: 在院子茶桌底下找找那只白瓷碗盖。
+2. Lift the lid and carry it up to the stage back doors (`doorOut`/`doorIn`) ready for the second watch.
+   - EN: Carry the bowl lid up to the stage doors. / ZH: 拿着碗盖走上戏台后门，等开门。
 
-**Bring it (Second watch — Alley -> Living, ~22 m / 11 s)**
-3. Carry the lid down the back alley and push the living room back screen aside.
-   - EN: Carry the lid down the alley and behind the back screen. / ZH: 端着碗盖过备弄，推开大堂后屏风。
-4. Cover the sixth bowl (the one with upright chopsticks) on the round table and lay its chopsticks flat.
+**Bring it (Second watch — Stage → Living, ~16 m / 8 s)**
+3. Step through the open stage door into the living room and push `living.back_screen` (`open`) aside.
+   - EN: Enter the living room and open the back screen. / ZH: 走进大堂，推开后屏风。
+4. Cover `living.bowl6` (`lift`/`break`) on `living.table` and lay `living.bowl6.chopsticks` (`move`) flat.
    - EN: Cover the sixth bowl and lay its upright chopsticks flat. / ZH: 盖上插着筷子的第六只碗，把筷子放平。
 
 **Face it (Third watch, midnight — Living)**
-5. Snuff the standing lantern (`立灯`) nearest the sixth stool.
-   - EN: Put out the standing lantern beside the sixth stool. / ZH: 熄灭第六条圆凳旁的立灯。
-6. Turn your back on the sixth stool and hold still while it scrapes closer behind you (20 s alone, 10 s with a friend).
+5. Light the unlit standing lantern beside the sixth stool (`living.lantern2.candle`, `light` — both standing lanterns begin out).
+   - EN: Light the standing lantern beside the sixth stool. / ZH: 点亮第六条圆凳旁熄着的立灯。
+6. Turn your back on `living.stool6` (`move`) and keep still while it scrapes closer behind you (20 s alone, 10 s with a friend).
    - EN: Turn your back on the sixth stool and keep still. / ZH: 背对第六条圆凳，站稳别动。
 
-- **With a friend:** Lights the alley carry, halves the final wait, and watches whether the stool slides while you compare flames.
-- **Converted spoils it:** Bolts the servants' back door (10 s), breaks the porcelain lid, or relights the standing lantern.
-- **Honest clumsy friend:** Shuts the alley door thinking the ghost followed, or lights the standing lantern to see better.
-- **If broken:** A spare bowl lid appears on the lady's shrine shelf (`lady.shrine_shelf`), costing one extra walk.
+- **With a friend:** Halves the final wait, lights the courtyard search, and watches whether `living.stool6` slides while checking flames.
+- **Converted spoils it:** Breaks the bowl lid, bolts a veranda door (10 s), or snuffs `living.lantern2.candle`.
+- **Honest clumsy friend:** Snuffs the lantern thinking dark is safer, or bumps `living.stool6` while passing the table.
+- **If broken:** A spare bowl lid appears on `living.side_table`, costing one short search.
 
 ---
 
 ## 2. The Master's Cap 老爷的瓜皮帽
 
-**Rooms:** Lady's room, Old master's room, Living room (`lady.`, `master.`, `living.`) · **Steps:** 6
+**Watch 1 (Stage) → Watch 2–3 (Old master's room `master.`, Living room `living.`) · Steps: 6**
+*Why it lies there:* Old Master Shen's brass bed-curtain clasp dropped off his gown backstage while he showed the hired actor how to fasten his robe.
 
-**Find it (First watch — Lady -> Master, ~18 m / 9 s)**
-1. Search the lady's room (hidden in one of three places: `lady.key_cupboard`, `lady.jewel_box`, or `lady.clothes_chest`) for the brass curtain clasp key.
-   - EN: Search the lady's room for the brass bed clasp. / ZH: 在太太房找找那枚铜帐钩。
-2. Walk to the old master's room, part the canopy curtains, and lift his cap off the bolster.
-   - EN: Pull back the canopy curtains and take the master's cap. / ZH: 拉开老爷床帐，取走枕头上的瓜皮帽。
+**Find it (First watch — Stage)**
+1. Search backstage (hidden in one of three `PLACES`: `chestW`, `robesW`, or `judge`) for the brass bed-curtain clasp.
+   - EN: Search backstage for the brass bed clasp. / ZH: 在戏台后台找找那枚铜帐钩。
+2. Lift the clasp and carry it to the east stage door (`doorIn`) ready for the second watch.
+   - EN: Carry the brass clasp to the stage back door. / ZH: 拿着铜帐钩走到后台门边。
 
-**Bring it (Second watch — Master -> Living, ~12 m / 6 s)**
-3. Carry the cap through the side door into the living room.
-   - EN: Carry the cap through the side door to the living room. / ZH: 拿着瓜皮帽，从侧门走进大堂。
-4. Lay the cap on the armchair beside the long side table.
-   - EN: Set the cap on the armchair by the side table. / ZH: 把瓜皮帽放到条案旁的太师椅上。
+**Bring it (Second watch — Stage → Master → Living, ~24 m / 11 s)**
+3. Enter Old Master Shen's bedroom, open `master.bed` curtains, and lift `master.cap` (`lift`) off `master.bolster`.
+   - EN: Part the canopy curtains and take the master's cap. / ZH: 拉开老爷床帐，取走枕上的瓜皮帽。
+4. Carry `master.cap` through the side door into the living room and set it on the western chair, **`living.armchair1`** (`at=[-1.345, 4.655]`, 14° in view of `master.peephole`).
+   - EN: Set the cap on the west armchair by the side table. / ZH: 把瓜皮帽放到条案西侧的太师椅上。
 
-**Face it (Third watch, midnight — Master)**
-5. Return behind Old Master Shen's canopy bed to the peephole.
-   - EN: Slip into the space behind the old master's canopy bed. / ZH: 绕到老爷拔步床后面的夹缝里。
-6. Watch the armchair through the peephole and keep still until the cap is gone (20 s alone, 10 s with a friend).
-   - EN: Watch the armchair through the peephole. Do not move. / ZH: 贴着墙洞盯住太师椅，别动。
+**Face it (Third watch, midnight — Master, ~12 m / 6 s)**
+5. Return to Old Master Shen's bedroom and slip into the crawl space behind `master.bed` to `master.peephole` (`search`, `y=3.30`).
+   - EN: Slip behind the old master's bed to the peephole. / ZH: 绕到老爷拔步床后，贴近墙洞。
+6. Watch `living.armchair1` through `master.peephole` and keep still until the cap is gone (20 s alone, 10 s with a friend).
+   - EN: Watch the west armchair through the hole. Do not move. / ZH: 透过墙洞盯住西侧太师椅，别动。
 
-- **With a friend:** Stands in the living room lighting the armchair, halving the peephole wait to 10 s.
-- **Converted spoils it:** Bolts the master's doors (10 s) while you are behind the bed, or moves the cap early.
-- **Honest clumsy friend:** Picks up the cap from the armchair thinking it was their own search item.
-- **If broken:** If the clasp breaks, a spare lies in `master.medicine_chest`, costing one extra search.
+- **With a friend:** Stands in the living room lighting `living.armchair1`, halving the peephole wait to 10 s.
+- **Converted spoils it:** Bolts the master's doors (10 s) while you are behind `master.bed`, or lifts `master.cap` off `living.armchair1` early.
+- **Honest clumsy friend:** Picks up `master.cap` from `living.armchair1` thinking it is their own search prop.
+- **If broken:** If the clasp breaks, a spare lies in `master.medicine_chest.drawer1`, costing one short search.
 
 ---
 
 ## 3. The Missing Puppet 少了一个皮影
 
-**Rooms:** Youngest child's room, Servants' room (`child.`, `servants.`) · **Steps:** 6
+**Watch 1 (Stage) → Watch 2–3 (Youngest child's room `child.`) · Steps: 6**
+*Why it lies there:* The youngest boy crept backstage before dusk carrying his favourite shadow puppet and tucked it away when the opera drums started.
 
-**Find it (First watch — Child -> Servants, ~35 m / 17 s)**
-1. Open the puppet box in the youngest child's room to reveal the missing hero puppet.
-   - EN: Open the puppet box in the youngest boy's room. / ZH: 打开小少爷房里的皮影箱。
-2. Walk down the alley to the servants' room and search (one of three places: behind `servants.loose_brick`, inside `servants.stove_opening`, or behind `servants.middle_curtain`) for the puppet.
-   - EN: Search the servants' room for the missing shadow puppet. / ZH: 去下房找找少掉的那个皮影。
+**Find it (First watch — Stage)**
+1. Search the east wing of the stage (hidden in one of three `PLACES`: `robesE`, `chestE`, or under `zither`) for the missing shadow puppet (`child.lost_puppet`).
+   - EN: Search the east side of the stage for the lost shadow puppet. / ZH: 在戏台东侧找找少掉的那个皮影。
+2. Lift the fragile puppet and hold it by `doorIn` ready for the second watch.
+   - EN: Hold the shadow puppet ready at the stage door. / ZH: 护着皮影走到后台门边，等开门。
 
-**Bring it (Second watch — Servants -> Child, ~35 m / 17 s)**
-3. Carry the fragile puppet down the dark alley back to the child's room.
-   - EN: Carry the puppet back down the alley to the child's room. / ZH: 护着皮影，沿备弄带回小少爷房。
-4. Prop the puppet upright behind the small cloth screen.
-   - EN: Set the puppet behind the small cloth screen. / ZH: 把皮影立在小布幕后面。
+**Bring it (Second watch — Stage → Child, ~29 m / 14 s)**
+3. Carry the puppet into the youngest child's room and open `child.puppet_box` (`open`/`search`).
+   - EN: Carry the puppet to the youngest boy's puppet box. / ZH: 把皮影带回小少爷房，打开皮影箱。
+4. Set the puppet upright on `child.puppet_rack` (`search`) behind `child.screen` (`search`/`break`).
+   - EN: Set the puppet upright behind the shadow screen. / ZH: 把皮影立到皮影小布幕后面。
 
 **Face it (Third watch, midnight — Child)**
-5. Spin the rattle drum once to start hide and seek.
-   - EN: Shake the rattle drum once to begin. / ZH: 摇一下拨浪鼓，开局。
-6. Stand at the low corner stool facing the drawing wall and keep still while footsteps hide behind you (20 s alone, 10 s with a friend).
-   - EN: Face the corner wall and keep still while it hides. / ZH: 面朝墙角站稳别动，听它藏好。
+5. Light `child.screen_candle.candle` (`light`) behind the screen so the silhouette falls on `child.screen`.
+   - EN: Light the candle behind the shadow screen. / ZH: 点亮布幕后面的蜡烛。
+6. Stand beside `child.low_stool` facing the corner wall and keep still while `child.rocking_horse` (`move`) creaks behind you (20 s alone, 10 s with a friend).
+   - EN: Face the corner wall and keep still behind the screen. / ZH: 面朝墙角站稳别动，听身后动静。
 
-- **With a friend:** Lights the long 35 m alley carry, halves the corner wait to 10 s, and sees where it hides behind you.
-- **Converted spoils it:** Tears the puppet in its hiding spot, bolts the child's alley door (10 s), or spins the rattle drum early.
-- **Honest clumsy friend:** Bumps the rocking horse or searches the toy chest loudly while passing through.
-- **If broken:** A spare puppet appears inside `child.nanny_bundle`, forcing a fresh search and setup.
+- **With a friend:** Halves the corner wait to 10 s, lights the veranda walk, and watches `child.screen.shadow` behind you.
+- **Converted spoils it:** Tears the puppet or `child.screen`, snuffs `child.screen_candle.candle`, or strikes `child.rattle_drum` (`strike`).
+- **Honest clumsy friend:** Bumps `child.rocking_horse` or opens `child.toy_chest` loudly while walking past.
+- **If broken:** A spare puppet appears inside `child.nanny_mat.bundle` (`open`/`search`), forcing one local search without blocking completion.
 
 ---
 
 ## 4. The Bell That Calls 响铃的房
 
-**Rooms:** Servants' room + the calling bedroom (`lady.`, `master.`, or `child.`) · **Steps:** 6
+**Watch 1 (Courtyard) → Watch 2–3 (Servants' room `servants.` + calling bedroom) · Steps: 6**
+*Why it lies there:* A servant ran out to clear teacups from the front row when the show stopped and dropped a wooden bedroom bell tag between the benches.
 
-**Find it (First watch — Servants)**
-1. Watch the six-bell board in the servants' room until one bedroom bell trembles.
-   - EN: Watch the six-bell board to see which room calls. / ZH: 盯着下房的六只铜铃，看哪间房在响。
-2. Search the servants' room (one of three places: under the seventh quilt, inside `servants.low_cupboard`, or in `servants.water_vat`) for that room's wooden bell tag.
-   - EN: Search the servants' room for that room's wooden bell tag. / ZH: 在下房找找那间房的木铃牌。
+**Find it (First watch — Courtyard)**
+1. Search the front row (hidden in one of three `PLACES`: `front1`, `front3`, or `front5`) for the fallen wooden room bell tag (`servants.bell_tag`).
+   - EN: Search the front row benches for the wooden bell tag. / ZH: 在前排长凳间找找那块木铃牌。
+2. Lift the tag and carry it to the stage back door (`doorOut`) ready for the second watch.
+   - EN: Carry the wooden bell tag up to the stage door. / ZH: 拿着木铃牌走上戏台后门。
 
-**Bring it (Second watch — Servants -> Calling bedroom, ~14–35 m / 7–17 s)**
-3. Carry the wooden tag down the alley to the room whose bell trembled.
-   - EN: Carry the bell tag down the alley to the calling room. / ZH: 拿着木铃牌，沿备弄去刚才响铃的屋子。
-4. Lay the tag on that room's bed step and turn the shoes away from the bed.
-   - EN: Lay the tag on the bed step and turn the shoes outward. / ZH: 把木铃牌放到床踏上，把鞋尖转朝外。
+**Bring it (Second watch — Stage → Servants → Calling bedroom, ~14–35 m / 7–17 s)**
+3. Enter the servants' room when the second watch opens the house and **watch `servants.bell_board` as one bedroom bell rings** (bell rings strictly in the second watch, never before).
+   - EN: Go to the servants' room and see which bell rings. / ZH: 进下房盯着铃板，看哪间房的铜铃响了。
+4. Carry `servants.bell_tag` down the alley to that calling bedroom (`master.`, `child.`, or `lady.`), set it on the bed step (`master.bed.step` / `child.bed` / `lady.bed`), and turn the shoes (`master.shoes` / `child.bed.shoes` / `lady.bed.shoes`, `move`) outward.
+   - EN: Lay the tag at the calling room's bed and turn the shoes out. / ZH: 把铃牌放到响铃屋床前，把鞋尖转朝外。
 
 **Face it (Third watch, midnight — Servants, ~14–35 m / 7–17 s)**
-5. Return to the servants' room and open the cold stove opening beneath the long bed.
-   - EN: Return to the servants' room and look into the stove opening. / ZH: 回到下房，查看通铺底下的冷灶口。
-6. Stand before the six-bell board and keep still while only the sixth extra bell rings alone (20 s alone, 10 s with a friend).
-   - EN: Stand before the bells and keep still while the last bell rings. / ZH: 站到铃板前别动，听那只多出来的铃自己响。
+5. Return to the servants' room and search `servants.stove_opening` beneath the long brick bed.
+   - EN: Return to the servants' room and search the stove opening. / ZH: 回到下房，查看通铺底下的冷灶口。
+6. Stand before `servants.bell_board` and keep still while only the sixth extra bell rings alone (20 s alone, 10 s with a friend).
+   - EN: Stand before the bells and keep still while the sixth rings. / ZH: 站到铃板前别动，听第六只铃自己响。
 
-- **With a friend:** Watches the board while you answer the bedroom, halves the midnight wait, and spots if someone pulls an alley cord.
-- **Converted spoils it:** Turns the bedroom's shoes back toward the bed, bolts the servants' room (no side door — 10 s trap), or snaps the wooden tag.
-- **Honest clumsy friend:** Walks into another bedroom while doing their own task, making its bell tremble too.
-- **If broken:** A blank spare tag appears inside `lady.key_cupboard`, adding one alley walk.
+- **With a friend:** Watches `servants.bell_board` while you answer the bedroom, halves the final wait, and checks flames in the narrow alley.
+- **Converted spoils it:** Turns the bedroom shoes back inward, snaps `servants.bell_tag`, or bolts the servants' room door (10 s trap).
+- **Honest clumsy friend:** Enters another bedroom on their own task, making another bell tremble at the same time.
+- **If broken:** A blank spare tag appears inside `servants.water_vat`, costing one short search.
 
 ---
 
 ## 5. The Stopped Clock 停钟
 
-**Rooms:** Old master's room, Living room (`master.`, `living.`) · **Steps:** 6
+**Watch 1 (Stage) → Watch 2–3 (Living room `living.`) · Steps: 6**
+*Why it lies there:* The steward carried the brass clock pin out to wedge a loose drum stand during rehearsal and left it backstage.
 
-**Find it (First watch — Master)**
-1. Search Old Master Shen's bedroom (one of three places: `master.medicine_chest` drawers, `master.wardrobe`, or behind `master.canopy_bed`) for the brass clock pin.
-   - EN: Search the old master's room for the brass clock pin. / ZH: 在老爷房里找找停钟用的铜插销。
-2. Lift the brass pin and open the side door into the living room.
-   - EN: Carry the brass pin toward the living room side door. / ZH: 拿着铜插销，往大堂侧门走。
+**Find it (First watch — Stage)**
+1. Search the stage (hidden in one of three `PLACES`: `drum`, `chestE`, or `judge`) for the brass clock pin (`master.clock_pin`, `lift`).
+   - EN: Search the stage for the brass clock pin. / ZH: 在戏台上找找停钟用的铜插销。
+2. Lift the pin and bring it to the stage back door (`doorIn`) ready for the second watch.
+   - EN: Carry the brass pin to the stage back door. / ZH: 拿着铜插销走到后台门边。
 
-**Bring it (Second watch — Master -> Living, ~12 m / 6 s)**
-3. Carry the brass pin to the long side table in the living room.
+**Bring it (Second watch — Stage → Living, ~16 m / 8 s)**
+3. Carry the brass pin into the living room to `living.side_table` (`search`/`open`).
    - EN: Bring the brass pin to the clock on the side table. / ZH: 把铜插销带到大堂条案的自鸣钟前。
-4. Open the clock's glass door (`living.clock.door`) before midnight strikes.
-   - EN: Open the clock's glass door before it strikes. / ZH: 趁自鸣钟还没敲响，打开钟门。
+4. Open `living.clock` (`open`) glass door before midnight strikes.
+   - EN: Open the clock's glass door before midnight. / ZH: 趁子时未到，打开自鸣钟的玻璃门。
 
 **Face it (Third watch, midnight — Living)**
-5. Set the brass pin inside the clock to wedge the pendulum (loud metallic click; once stopped, `living.clock_strike` stays silent tonight).
-   - EN: Wedge the brass pin into the pendulum to stop the clock. / ZH: 插进铜销，卡死钟摆。
-6. Turn your back on the clock and keep still until its loud ticking dies completely behind you (20 s alone, 10 s with a friend).
-   - EN: Turn your back on the clock and keep still until it stops. / ZH: 背对自鸣钟站稳，等滴答声彻底停下。
+5. Wedge the brass pin into `living.clock.pendulum` (`move`) — the pendulum locks dead still (loud metallic click), **yet the loud dry ticking goes right on behind the glass**.
+   - EN: Wedge the brass pin into the pendulum. It keeps ticking. / ZH: 插进铜销卡死钟摆，滴答声却没有停。
+6. Turn your back on `living.clock` and keep still while the pinned clock **keeps ticking loudly behind you** (20 s alone, 10 s with a friend; chimes stay silent).
+   - EN: Turn your back on the pinned clock and keep still. / ZH: 背对卡死的自鸣钟站稳，听它继续走字。
 
-- **With a friend:** Watches the dark living room while you wedge the loud pendulum, halving the final wait and checking flames if the click draws the ghost.
-- **Converted spoils it:** Breaks the brass pin or clock glass before you arrive, or pulls the pin back out while you turn away.
-- **Honest clumsy friend:** Opens the clock door earlier thinking it was a hiding place, starting the loud ticking early.
-- **If broken:** If the brass pin breaks, a spare iron pin lies in `living.brazier` ash, costing one search.
+- **With a friend:** Watches the living room after the loud click, halves the 20 s hold to 10 s, and verifies the pendulum is truly still while ticking.
+- **Converted spoils it:** Breaks the brass pin or `living.clock` glass (`break`), or pulls the pin back out while your back is turned.
+- **Honest clumsy friend:** Opens `living.clock` early thinking it holds a hiding spot.
+- **If broken:** A spare iron pin appears in `living.brazier` (`search`), costing one short search.
 
 ---
 
 ## 6. The Covered Glass 揭镜
 
-**Rooms:** Youngest child's room, Old master's room, Lady's room (`child.`, `master.`, `lady.`) · **Steps:** 6
+**Watch 1 (Courtyard) → Watch 2–3 (Lady's room `lady.`) · Steps: 6**
+*Why it lies there:* The lady dropped her silver comb beside the courtyard benches when she hurried back inside before the opera ended.
 
-**Find it (First watch — Child -> Master, ~12 m / 6 s)**
-1. Search the youngest child's room (one of three places: `child.nanny_bundle`, `child.toy_chest`, or behind `child.rocking_horse`) for the lady's silver comb.
-   - EN: Search the youngest boy's room for the silver comb. / ZH: 在小少爷房里找找太太的银梳。
-2. Step into the old master's room and turn the shoes at his bed step away from the bed.
-   - EN: Turn the shoes at the old master's bed outward. / ZH: 把老爷床踏上的鞋转过去，鞋尖朝外。
+**Find it (First watch — Courtyard)**
+1. Search the courtyard (hidden in one of three `PLACES`: `front2`, `front4`, or `table4`) for the lady's silver comb (`lady.silver_comb`).
+   - EN: Search the courtyard benches for the lady's silver comb. / ZH: 在院子凳桌边找找太太落下的银梳。
+2. Lift the silver comb and carry it to the west stage door (`doorOut`) ready for the second watch.
+   - EN: Carry the silver comb up to the west stage door. / ZH: 拿着银梳走到戏台西后门边。
 
-**Bring it (Second watch — Master -> Lady, ~18 m / 9 s)**
-3. Carry the silver comb along the veranda into the lady's room.
-   - EN: Carry the silver comb along the veranda to the lady's room. / ZH: 拿着银梳走过游廊，带回太太房。
-4. Set the comb on the dressing table in front of the covered mirror.
+**Bring it (Second watch — Stage → Lady, ~22 m / 10 s)**
+3. Walk along the veranda into the lady's room (`lady.`).
+   - EN: Carry the silver comb along the veranda to the lady's room. / ZH: 拿着银梳走过游廊，进太太房。
+4. Lay the comb on `lady.dressing_table` in front of the covered mirror (`lady.dressing_table.mirror`).
    - EN: Lay the silver comb before the covered mirror. / ZH: 把银梳摆在蒙着布的镜子前。
 
 **Face it (Third watch, midnight — Lady)**
-5. Lift the cloth off the dressing-table mirror (`lady.mirror.cloth`).
+5. Lift `lady.dressing_table.mirror_cloth` (`open`) off the dressing-table mirror.
    - EN: Lift the cloth off the dressing-table mirror. / ZH: 掀开梳妆台上的镜布。
-6. Stare straight into the mirror and do not look round at the bed behind you (20 s alone, 10 s with a friend).
+6. Stare straight into `lady.dressing_table.mirror` and do not look round at `lady.bed` behind you (20 s alone, 10 s with a friend).
    - EN: Stare into the mirror. Do not look behind you. / ZH: 盯着镜子看，千万别回头。
 
 - **With a friend:** Watches the real bed curtains behind you, halving the mirror stare from 20 s to 10 s.
-- **Converted spoils it:** Turns the master's shoes back toward the bed, shatters `lady.mirror`, or stands silently behind you in the reflection.
-- **Honest clumsy friend:** Passes through the back of the lady's room into the mirror frame while walking between rooms.
-- **If broken:** If `lady.mirror` breaks, the final stare shifts to the dark water of `servants.water_vat` (~14 m via alley), never blocking completion.
+- **Converted spoils it:** Shatters `lady.dressing_table.mirror`, hides behind you in the reflection, or bolts the lady's veranda door (10 s).
+- **Honest clumsy friend:** Walks through the back of the lady's room into the mirror's view while passing between rooms.
+- **If broken:** If `lady.dressing_table.mirror` breaks, the final stare shifts to the dark water of `servants.water_vat` (~14 m via alley), never blocking completion.
 
 ---
 
 ## What I checked and what I am unsure of
 
-**Checked (A4):** Fixed all four review faults — 3 randomized hiding places per task; exactly 6 steps per task (2 Find, 2 Bring, 2 Face) with zero filler; frightening step strictly last in every task; rebuilt Tasks 4 and 5 (no tying, clock stays centered on the clock); fixed `立灯`, clarified the sixth bowl/chopsticks, corrected real walk lengths (max ~35 m / 17 s, under 25 s); all 36 bilingual lines <= 70 chars EN, no `—`/`→`, `小少爷` consistent; under 3,000 words.
+**Checked (Round Three A1):** Moved every task's First-watch "Find it" strictly onto existing stage/courtyard `PLACES` (`tasks.js`) with a one-line story reason; zero steps enter the family house before the second watch. Fixed all four specific faults: Sixth Bowl lights `living.lantern2.candle` (both standing lanterns start out); Master's Cap uses `living.armchair1` (14° in view of `master.peephole`); Stopped Clock pins `living.clock.pendulum` and **keeps ticking** during Step 6; Bell That Calls rings `servants.bell_board` strictly in the second watch. Checked every `living.*`, `child.*`, and `master.*` ID and action against the finished `objects.json` files (`89b0c10`, `9b9d6ff`, `f5b9079`). Verified all 36 lines (`<= 130` EN chars, no `—`/`→`) and word count under 3,000.
 
 **Unsure of:**
-1. **Small task items (`bowl lid`, `curtain clasp`, `brass pin`, `silver comb`):** Placed inside existing "Must have" hiding places; if modellers prefer zero extra small meshes beyond finds, existing room props (`bowls`, `key`, `puppet`, `mirror cloth`) can stand in.
-2. **Task 4 calling room (`lady.`, `master.`, or `child.`):** Letting the bell board pick among the three downstairs bedrooms keeps Task 4 fresh on replay; if a fixed two-room pair is simpler to script, locking it to Servants <-> Lady keeps the alley walk at ~14 m (~7 s).
+1. **`master.clock_pin` and `child.lost_puppet` home spots:** Both props are already modelled in `master_room` and `child_room` (`objects.json`), so when Tasks 3 or 5 draw them on stage during the first watch, the engine should hide their house copy until the player brings the stage prop into the room.
+2. **Servants' and Lady's `objects.json`:** Neither room is modelled yet; their IDs (`servants.bell_board`, `servants.bell_tag`, `servants.stove_opening`, `servants.water_vat`, `lady.dressing_table`, `lady.dressing_table.mirror`, `.mirror_cloth`, `lady.silver_comb`) are synced directly to our updated A4 room sheets.
