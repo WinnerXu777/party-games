@@ -20,6 +20,7 @@
     tables: [{ x: -4.8, y: -3.6 }, { x: -1.6, y: -3.6 }, { x: 1.6, y: -3.6 }, { x: 4.8, y: -3.6 }],       // the back row, west to east
     sides: { stage: { x: 0, y: 1.36 }, gate: { x: 0, y: -1.36 }, drums: { x: -1.36, y: 0 }, strings: { x: 1.36, y: 0 } },
     front: [-6.4, -3.2, 0, 3.2, 6.4].map(x => ({ x, y: -0.2 })),                                          // the front row is for the dead
+    waits: [-6, -3, 0, 3, 6].map(x => ({ x, y: -8 })),                                                   // open ground between the gate and the tables
     drum: { x: -7.0, y: 6.75, r: 2.7 }, zither: { x: 7.35, y: 6.55, r: 2.4 }, deck: { x0: -3.95, y0: 5.0, x1: 3.95, y1: 10.3 }
   };
   const SIDES = ["stage", "gate", "drums", "strings"], FLOWERS = ["plum", "orchid", "bamboo", "mum"];
@@ -224,8 +225,15 @@
     if (mem.lead !== wish || mem.phase !== s.phase) {                           // it can only change over where the two paths meet, or while nobody can see it (far from everybody; it gets less careful the longer it has to wait)
       const tr = world.trail[wish] || []; let best = -1, bd = 2.2;
       if (g) tr.forEach((q, i) => { const d = Math.hypot(q.x - g.x, q.y - g.y); if (d < bd) { bd = d; best = i; } });
-      if (best < 0 && (!g || gapTo(g.x, g.y) > 7 || !alive.includes(mem.lead))) { for (let i = tr.length - 1; i >= 0; i--) if (gapTo(tr[i].x, tr[i].y) > Math.max(2.6, 7 - (world.t - (mem.since || 0)) / 4000)) { best = i; break; } if (best >= 0) g = { x: tr[best].x, y: tr[best].y, a: 0 }; }
-      if (best >= 0) { mem.lead = wish; mem.phase = s.phase; mem.next = tr[best].t; }
+      const far = Math.max(2.6, 7 - (world.t - (mem.since || 0)) / 4000), unseen = (t, d = far) => { for (let i = t.length - 1; i >= 0; i--) if (gapTo(t[i].x, t[i].y) > d) return i; return -1; };
+      let from = tr; if (best < 0 && (!g || gapTo(g.x, g.y) > 7 || (mem.lead !== -1 && !alive.includes(mem.lead)))) {
+        best = unseen(tr); if (best < 0 && !g) for (const i of alive) if ((best = unseen(world.trail[i] || [])) >= 0) { wish = mem.wish = i; from = world.trail[i]; break; }
+        if (best >= 0) g = { x: from[best].x, y: from[best].y, a: 0 };
+      }
+      if (best >= 0) { mem.lead = wish; mem.phase = s.phase; mem.next = from[best].t; }
+      else if (!g && s.phase === "last" && world.t - (mem.since || 0) > 4000 && alive.every(i => unseen(world.trail[i] || [], 2.6) < 0)) {  // nobody has left a trail to stand on, and without it the last room could not be won: it waits in the courtyard, away from everybody, until a path comes by
+        const q = PLACE.waits.slice().sort((a, b) => gapTo(b.x, b.y) - gapTo(a.x, a.y))[0]; g = { x: q.x, y: q.y, a: 0 }; mem.lead = -1; mem.phase = s.phase; mem.next = world.t;
+      }
     }
     if (!g || mem.lead == null) return g || null;
     g = Object.assign({}, g); const tr = world.trail[mem.lead] || []; let go = 2.0 * dt / 1000, moved = false;

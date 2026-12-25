@@ -92,6 +92,15 @@ test("the copy only treads where somebody walked, keeps its distance, and has le
   }
   assert(seen > 400, "seen " + seen); assert(nearest > 0.9, "came as close as " + nearest);
 });
+test("in the last room it always turns up, even when nobody has walked anywhere", () => {
+  for (let k = 2; k <= 4; k++) for (let seed = 1; seed < 20; seed++) {
+    const g = night(k, seed); toLast(g); const w = world(k), rng = mulberry32(seed); w.mem.since = 0; let first = null, last = null;
+    for (w.t = 0; w.t < 60000; w.t += 250) { for (let p = 0; p < k; p++) { if (!w.pos[p]) w.pos[p] = { x: 5 + p * 0.4, y: -8, a: 0, r: false }; w.pos[p].r = w.t > 30000; } w.g = E.where.copy(g.s, w, 250, rng); if (w.g && first === null) first = w.t; if (w.g && last) assert(Math.hypot(w.g.x - last.x, w.g.y - last.y) < 0.6); last = w.g; }
+    assert(first !== null && first < 5000, "first seen " + first); assert(w.g.lit && w.g.r.every(Boolean)); assert(Math.hypot(w.g.x - 5, w.g.y + 8) > 2.6);
+  }
+  const g = night(3, 4); toLast(g); const w = world(3); w.pos = [6, 6.4, 6.8].map(x => ({ x, y: -8, a: 0, r: false })); for (let i = 0; i < 40; i++) w.trail[2].push({ t: i * 100, x: -4 + i * 0.25, y: -8 }); w.t = 4000;
+  for (let i = 0; i < 20; i++) { const h = world(3); h.pos = w.pos; h.trail = w.trail; h.t = 26000; assert(E.where.copy(g.s, h, 250, mulberry32(i)), "one trail is enough, whoever it belongs to"); }
+});
 test("it learns: every tune makes it quicker with its lantern", () => {
   const lag = g => { const w = world(3), rng = mulberry32(5); let up = null; for (w.t = 0; w.t < 90000; w.t += 250) { for (let p = 0; p < 3; p++) { const a = w.t / 9000 + p * 2.1; walk(w, p, Math.cos(a) * 7, -5 + Math.sin(a) * 4, w.t >= 80000); } w.g = E.where.copy(g.s, w, 250, rng); if (w.t >= 80000 && w.g && w.g.r[0] && up === null) up = w.t - 80000; } return up; };
   const g = night(3, 11), seen = []; toDrum(g); playTune(g); seen.push(lag(g)); playTune(g); seen.push(lag(g)); playTune(g); g.do(null, { type: "time" }); seen.push(lag(g)); assert(seen[0] > seen[1] && seen[1] > seen[2] && seen[2] === 0, seen.join());

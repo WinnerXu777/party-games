@@ -148,10 +148,11 @@ function showScene(late) {                                                      
 }
 function darkScene(late) {                                                        // every lantern goes out; it knocks once for every guest
   target = null; quiet(true); task(''); if (late > 8000) return endScene(); darkUntil = now() + 9000 - late; say(T('allDark'), 2600); sound.puff(null, 1);
+  let faceAt = Infinity;                                                          // half a second from the moment it is really on the screen, however slow the phone is
   play(t => {
     t += late; cue(0, t, () => { sound.silence(0.3); sound.heart(1); }); black(clamp(t / 500, 0, 0.55)); cue(1500, t, () => say(T('darkCount'), 2400));
     for (let i = 0; i < v.guests; i++) cue(2300 + i * 850, t, () => { const last = i === v.guests - 1; sound.knock(last ? { side: 0 } : { side: [-1, 1, -0.6, 0.6][i % 4] }, 1, last ? 1.5 : 1); });
-    const f = 2300 + v.guests * 850 + 500; cue(f - 200, t, () => sound.silence(0.02)); if (!soft) { cue(f + 300, t, () => { my.still = true; black(0); face(); sound.sting(1); if (navigator.vibrate) navigator.vibrate([200, 40, 200]); }); if (t > f + 300 && t < f + 820) { const k = (t - f - 300) / 520; face(0.66 - 0.16 * k); H.post.uFear.value = 1; } cue(f + 820, t, () => { spook.on = false; LIGHT.lamp.value[1].w = 0; drawList(); black(1); }); } else cue(f + 300, t, () => { sound.whisper({ side: 1 }, 0.8, 9); black(1); });
+    const f = 2300 + v.guests * 850 + 500; cue(f - 200, t, () => sound.silence(0.02)); if (!soft) { cue(f + 300, t, () => { faceAt = t; my.still = true; black(0); face(); sound.sting(1); if (navigator.vibrate) navigator.vibrate([200, 40, 200]); }); const k = (t - faceAt) / 520; if (k > 0 && k < 1) { face(0.66 - 0.16 * k); H.post.uFear.value = 1; } if (k >= 1) cue(-1, t, () => { spook.on = false; LIGHT.lamp.value[1].w = 0; drawList(); black(1); }); } else cue(f + 300, t, () => { sound.whisper({ side: 1 }, 0.8, 9); black(1); });
   });
 }
 async function lastBook() { bookPage({ clear: true, lead: T('lastBook') }); await wait(1400); const li = document.querySelector('#book .odd'); if (li && v.copyAs !== null) { li.querySelector('b').textContent = name(v.copyAs); li.classList.add('read'); sound.whisper({ side: 1 }, 0.4, 5); } await wait(3600); shutBook(); say(T('twice', { name: name(v.copyAs) }), 5000); }
