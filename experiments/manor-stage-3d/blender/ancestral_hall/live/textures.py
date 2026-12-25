@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 from layout import ATLAS, CARVED, FILES, SHEETS  # noqa: E402
 SCANS = {"old_plaster": ("grey_plaster_02", 2.4, 0), "old_wood": ("old_wood_floor", 2.2, 1), "linen": ("rough_linen", 0.30, 0), "paper": ("own_paper", 0.62, 0)}
 ROUGH = {"hall_round": .5, "hall_tablets": .38, "hall_boards": .5, "hall_silk_b": .75}             # the rest is paper and cloth
-GOLD = {"motto", "couplet_l", "couplet_r", "founder", "tablet_face", "tablet_blank", "spirit_money"}       # pictures whose fourth channel marks gold leaf
+GOLD = {"motto", "couplet_l", "couplet_r", "founder", "tablet_face", "tablet_blank", "spirit_money", "cobweb"}       # pictures whose fourth channel marks gold leaf, or the threads of the web
 
 
 def paper(folder, S=1024):
@@ -39,6 +39,18 @@ def table_tops(blend, out):
         for o in bpy.data.objects: o.hide_render = o is not ob
         cam.matrix_world = ob.matrix_world.copy(); cam.location = ob.matrix_world @ __import__("mathutils").Vector((0, 0, H + 1)); cam.data.ortho_scale = max(W, D); sc.render.resolution_x, sc.render.resolution_y = 2048, round(2048 * D / W); photograph(m, "colour", os.path.join(out, name + "_top.png"), 8, [ob])
 
+def web(path, S=1024):
+    """A dusty cobweb: left is the corner it hangs from, right its open edge. The fourth channel says where there is thread (`"cut"` in materials.json)."""
+    rng = np.random.default_rng(12); i = Image.new("L", (S * 2, S * 2), 0); d = ImageDraw.Draw(i); q = 2 * S; ray = np.sort(np.r_[0.01, (np.arange(1, 13) + rng.uniform(-.3, .3, 12)) / 13, 0.99]); at = lambda u, v: (u * q, (1 - v) * q)
+    for v in ray: w = rng.normal(0, .006, 9); d.line([at(u, v + w[j]) for j, u in enumerate(np.linspace(0, 1, 9))], fill=int(rng.integers(150, 235)), width=int(rng.integers(5, 10)))
+    for u in np.cumsum(rng.uniform(.028, .060, 40)) + .05:
+        for a, b in zip(ray[:-1], ray[1:]):
+            if u > 1.02 or rng.random() < .10 + .25 * u: continue
+            p, r = u + rng.normal(0, .006, 2); s = rng.uniform(.012, .030) * (1 + u); t = np.linspace(0, 1, 9); d.line([at(p + (r - p) * k - s * 4 * k * (1 - k), a + (b - a) * k) for k in t], fill=int(rng.integers(90, 200)), width=int(rng.integers(3, 7)))
+    m = np.asarray(i.resize((S, S), Image.BOX), np.float32) / 255; n = lambda s: (lambda a: (a - a.mean()) / a.std())(gaussian_filter(rng.standard_normal((S, S)), s)); m = np.clip(m + gaussian_filter(m, 5) * .55 + np.clip(n(16) + .5 * n(4) - 1.0, 0, 1) * .30 * (gaussian_filter(m, 9) > .05), 0, 1); c = np.array([.60, .57, .51]) * (1 + .10 * n(12))[..., None]
+    Image.fromarray((np.clip(np.dstack([c, m]), 0, 1) * 255 + .5).astype(np.uint8), "RGBA").save(path)
+
+
 def pictures(art, out, S=2048):
     """Put the painted pictures where layout.py says. The fourth channel says where there is gold."""
     os.makedirs(out, exist_ok=True)
@@ -46,7 +58,7 @@ def pictures(art, out, S=2048):
         c = Image.new("RGB", (S, S), (70, 60, 46)); g = Image.new("L", (S, S), 0); m = S // 128
         for k, (n, x, y, w, h) in ATLAS.items():
             if n != t: continue
-            i = Image.open(os.path.join(out if k.endswith("_top") else art, FILES.get(k, k) + ".png")); a, b, p, q = round(x * S), round(y * S), round(w * S), round(h * S); rgb = i.convert("RGB").resize((p, q), Image.LANCZOS); sx = 0 if x == 0 else m; sy = 0 if y == 0 else m
+            i = Image.open(os.path.join(out if k.endswith("_top") or k == "cobweb" else art, FILES.get(k, k) + ".png")); a, b, p, q = round(x * S), round(y * S), round(w * S), round(h * S); rgb = i.convert("RGB").resize((p, q), Image.LANCZOS); sx = 0 if x == 0 else m; sy = 0 if y == 0 else m
             c.paste(rgb.resize((p + 2 * sx, q + 2 * sy), Image.BILINEAR), (a - sx, b - sy)); c.paste(rgb, (a, b)); k in GOLD and i.mode == "RGBA" and g.paste(i.getchannel("A").resize((p, q), Image.LANCZOS), (a, b))
         Image.merge("RGBA", (*c.split(), g)).save(os.path.join(out, t + ".png"))
 
@@ -56,7 +68,7 @@ def main():
     M.SCANS.update(SCANS); M.ART = {t: t for t in (*SHEETS, *CARVED)}; M.HARD = {t: ROUGH.get(t, .85) for t in SHEETS}; P = os.path.join(o.out, "pictures"); os.makedirs(P, exist_ok=True)
     if not os.path.exists(os.path.join(o.scans, "own_paper")): paper(os.path.join(o.scans, "own_paper"))
     if not os.path.exists(os.path.join(P, "altar_table_top.png")): table_tops(o.blend, P)
-    pictures(o.art, P); [Image.open(os.path.join(o.carved, k + ".png")).save(os.path.join(P, k + ".png")) for k in CARVED]; plain = M.save
+    web(os.path.join(P, "cobweb.png")); pictures(o.art, P); [Image.open(os.path.join(o.carved, k + ".png")).save(os.path.join(P, k + ".png")) for k in CARVED]; plain = M.save
     def save(a, path):                                                # the carvings bring their own directions, measured on the full relief
         k = os.path.basename(path)[2:-4]
         if os.path.basename(path).startswith("a_") and k in CARVED: Image.merge("RGBA", [c.resize((512, 512), Image.BOX) for c in Image.open(os.path.join(o.carved, k + "_n.png")).split()]).save(path)

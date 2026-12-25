@@ -1,7 +1,7 @@
 # Ancestral Hall (祠堂)
 
 The room east of the Opera Stage on the Midnight Manor map, modelled for Blender 5.2 in the same style and with the same mesh kit
-(`../opera_stage`). First version: the model is complete enough to walk through, the look is still being tuned.
+(`../opera_stage`).
 
 ```
 python3 -m venv venv && venv/bin/pip install "bpy==5.2.*" numpy scipy scikit-image pillow
@@ -76,6 +76,10 @@ Helpers for other rooms: `touch.shards` (a turned vessel in pieces), `touch.snap
 `touch.gathered` (a curtain tied back), `drapery.heap` (cloth on the floor), `hall.hollow` (a lined hole), `hall.brick_patch` (bare bricks with one missing), `objects.Room.free_box` (measures a hiding place).
 
 The family name 沈 and all names on the tablets are made up; change `FAMILY` in `artwork.py` to rename the house.
+
+## Drawn live, for phones
+
+`live/` makes a light copy for the browser: walk round with a lantern, touch everything. The model here keeps all its detail. See `live/README.md`.
 
 ## Wear and age
 

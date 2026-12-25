@@ -9,7 +9,7 @@ _PLACES = {
     "hall_silk_a": dict(portrait_a=(0, 0, .5, 1), portrait_b=(.5, 0, .5, 1)),
     "hall_silk_b": dict(portrait_c=(0, 0, .5, 1), couplet_l=(.5, 0, .125, 1), couplet_r=(.625, 0, .125, 1), soul_boy=(.75, 0, .125, 1), soul_girl=(.875, 0, .125, 1)),
     "hall_boards": dict(motto=(0, 0, 1, .315), altar_table_top=(0, .315, 1, .155), offering_table_top=(0, .47, .58, .53), register_table_top=(.58, .47, .42, .235), ledger=(.58, .705, .42, .295)),
-    "hall_cloth": dict(altar_cloth=(0, 0, 1, .41), founder=(0, .41, .165, .59), spirit_money=(.165, .41, .30, .30)),
+    "hall_cloth": dict(altar_cloth=(0, 0, 1, .41), founder=(0, .41, .165, .59), spirit_money=(.165, .41, .30, .30), cobweb=(.47, .41, .53, .59)),
     "hall_tablets": dict(tablet_face=(0, 0, 1, 1), tablet_blank=(0, 0, 1, 1)),
 }
 def _in(k, s, x, y, w, h):

@@ -29,7 +29,7 @@ def relief(name, step=2, pierce=True, back=0.012, scale=1.0, seg=None, segz=None
     if seg: k = (x >= seg[0]) & (x <= seg[1]); H, x = H[:, k], x[k]
     if segz: k = (z >= segz[0]) & (z <= segz[1]); H, z = H[k], z[k]
     nz, nx = H.shape; solid = H > 2e-4 if pierce else np.ones_like(H, bool); X, Z = np.meshgrid(x, z); idx = np.arange(nx * nz).reshape(nz, nx); q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1); keep = solid[:-1, :-1] & solid[:-1, 1:] & solid[1:, 1:] & solid[1:, :-1]
-    front = np.stack([X, -H, Z], -1).reshape(-1, 3); e = np.sqrt(np.clip(H / max(H.max(), 1e-6), 0, 1)).ravel(); F = q[keep]; vs, qs, es = [front], [F], [e]                       # the root lifts stems and leaves out of the dark ground, so they are gilded too
+    front = np.stack([X, -H, Z], -1).reshape(-1, 3); g = H.min(); e = np.sqrt(np.clip((H - g) / max(H.max() - g, 1e-6), 0, 1)).ravel(); F = q[keep]; vs, qs, es = [front], [F], [e]                       # the root lifts stems and leaves out of the dark ground, so they are gilded too
     if pierce:                                                     # walls round every hole, down to the back
         E = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); key = np.sort(E, 1); u, inv, cnt = np.unique(key[:, 0] * nx * nz + key[:, 1], return_inverse=True, return_counts=True); B = E[cnt[inv.ravel()] == 1]; bk = front.copy(); bk[:, 1] = back; vs.append(bk); es.append(e * 0); m = len(front); qs.append(np.stack([B[:, 1], B[:, 0], B[:, 0] + m, B[:, 1] + m], 1))
     v, f, e = np.vstack(vs), np.vstack(qs), np.concatenate(es); used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); return Geo(v[used], re[f], edge=e[used], uv=on_sheet(name, v[used]))
