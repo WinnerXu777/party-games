@@ -43,6 +43,16 @@ The present game does not use them yet: `figure()` in `people.js` still draws th
 
 Both with all textures: 3.2 MB. For comparison, Epic gives its MetaHumans on phones a head of 2,500 points and hair made of flat cards ([Epic's table](https://dev.epicgames.com/documentation/en-us/metahuman/platform-support-and-lod-specifications-for-metahumans)); ours are of the same order.
 
+### What the full set has to offer
+
+The opening and the endings (`opening.js`, `endings.js` on branch `claude/project-thread-l4ybcg`) already drive the earlier figures. The new ones must answer to the same calls:
+
+- A friend: `move(x, y, a)`, `tup` 0 or 1 (lantern held up), `lit`, `walk` 0 to 1, `slot` (its lamp in `LIGHT.lamp`), `on`, `fresh`, `sc` (its scene), `hide()`.
+- New: `unmask(k, bare)`. In two endings a friend's head falls and the body stays standing. `k` from 0 to 1 is the fall, `bare = true` shows the body without a head, `unmask(0)` puts it back. Head, eyes, lashes, hat and veil are separate parts already; the neck needs an end that can be seen from above. Until a figure has `unmask`, `endings.js` hides the old hat and veil itself.
+- The front row in the yard: `turn(k, eye)`, the heads turn by `k` from 0 to 1 towards `eye = { x, y }`.
+- The stranger: `put(x, y, z, a, style)`.
+- The puppets on the cloth stay exactly as they are (Caleb).
+
 ## What light does for them
 
 - A lantern at one side, low, at the height of the hand. Never from the front.
