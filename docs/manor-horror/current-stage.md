@@ -20,7 +20,7 @@ Last updated: 25 December 2026.
 | `round-eleven-manor-horror` | The game, the design pages, these five files | It is the game |
 | `ag/round-eleven-manor-live` | The game with the courtyard in live 3D instead of pictures, and the finished room files in `experiments/manor-stage-3d/web/` | Ready to merge |
 | `ag/round-eleven-manor-look` | Courtyard in live 3D, the shared room tools, `ROOMS.md`, `MATERIALS.md` | No |
-| `ag/round-eleven-ancestral-hall` | Ancestral Hall 祠堂 | No |
+| `ag/round-eleven-ancestral-hall` | Ancestral Hall 祠堂, live 3D, with a set of files for the game | Ready to join, not yet in the game |
 | `ag/round-eleven-counting-house` | Counting House 账房 | No |
 | `ag/round-eleven-rockery-grotto` | Rockery Grotto 假山 | No |
 | `ag/round-eleven-characters` | New people (Stand-In and one friend). Also changes files under `games/toomany/` | No |
@@ -45,6 +45,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Ancestral Hall thread, `ag/round-eleven-ancestral-hall` 4148d91: the hall for the game. It stands in the courtyard's coordinates and brings the path from the east bridge, its moon gate and its wall. One set of files, 12 MB (the room, moonlight, lamp light, only the textures the courtyard does not have, walking area, 222 things, the places of four doors); the files are in the project folder, the scripts and notes on the branch. Tested in a simulated phone browser on its own: every thing opens, moves and breaks, every place can be reached, the pictures match the hall's own page. Not tested: together with the courtyard in one page, a real phone.
 - 2026-12-25, living quarters thread, `round-eleven-manor-horror`: plan and maps for the family house with living room and bedrooms ([living-quarters.md](living-quarters.md)). Documents only, nothing is modelled. The game and 3D threads have not agreed to the joins yet.
 - 2026-12-25, Antigravity, `ag/round-eleven-brainstorm-two` cb62a98: `docs/manor-horror/antigravity-round-two.md` answering `brief-round-two.md` (three voting schemes, 2/3/4p conversion arithmetic, plausible-deniability sabotage, helping dilemma, eight new Stage/Hall multi-step tasks, 20-minute watch escalation, 18-second opening coda). Document only, no code changed or tested.
 - 2026-12-25, 3D thread and game thread, `round-eleven-manor-horror` 3a30f37: the courtyard in live 3D is in the game, and the ? panel shows its speed. Tested in a simulated phone browser: whole nights with 4 players in Chinese and with 2 sideways, rules, words, positions. Not tested: a real phone.
