@@ -21,7 +21,7 @@ Proposal by Antigravity, 25 December 2026. Fifty-two sounds across the five down
 9. **`child.rattle_beat`** — Crisp rattle-drum double-beat (unmistakable child-room signature).
 10. **`lady.shrine_exhale`** — Wet exhale snuffing the shrine candle (signature lady-room shock).
 
-*Legend:* `Dist` = max audible distance via `hear(at)`. `Phones` = `all` (server-synced) or `one` (local phone). `Source` = existing `sound.js` call, `new synth` (Web Audio), or `CC0 rec` (free CC0 recording, licence noted, not downloaded; each also has a synth fallback). Loud shocks (`loud` + wrong) switch off cleanly when `soft` is enabled.
+*Legend:* `Dist` = max audible distance via `hear(at)`. `Phones` = `all` (server-synced) or `one` (local phone). `Source` = existing `sound.js` call, `new synth` (Web Audio), or `CC0 rec` (free CC0 1.0 recording only, not downloaded; each has a synth fallback). Loud shocks (`loud` + wrong) switch off when `soft` is enabled and never trigger during a player's `Face it` task part.
 
 ---
 
@@ -35,7 +35,7 @@ Proposal by Antigravity, 25 December 2026. Fifty-two sounds across the five down
 | `living.clock_door`: clock glass opened/stopped | use | 0.9 | normal | 8 m | all | Clock glass swings; pendulum halts | `sound.js`: `lid` + `clap` |
 | `living.screen_move`: back screen or portrait | use | 0.8 | normal | 9 m | all | Screen slides / portrait shifts out | `sound.js`: `scrape` + `rustle` |
 | `living.lantern_flame`: standing lantern lit/out | use | 0.5 | quiet | 6 m | all | Room light warms up or dims half | `sound.js`: `flare` / `puff` |
-| ★ `living.clock_chime`: unwound clock strikes | wrong | 2.6 | loud | 18 m | all | Door snaps open, hands jerk 12:00, lamps dip | `CC0 rec` brass clock chime (Freesound CC0; fallback high `gong`) |
+| ★ `living.clock_chime`: unwound clock strikes (silent once stopped) | wrong | 2.6 | loud | 18 m | all | Door snaps open, hands jerk 12:00, lamps dip | `CC0 rec` brass clock chime (Freesound CC0; fallback high `gong`) |
 
 ## 2. Old Master Shen's bedroom 老爷房 (7 sounds)
 
@@ -66,12 +66,12 @@ Proposal by Antigravity, 25 December 2026. Fifty-two sounds across the five down
 | ID / Makes it | Kind | Sec | Loud | Dist | Phones | Seen at the same moment | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `servants.amb`: damp brick & slow vat drip | ambient | loop | quiet | room | all | Faint ripple sheen on water vat | `sound.js`: `drone` + `new synth` drip |
-| ★ `servants.bell_single`: one bedroom bell | use | 1.1 | normal | 9 m | all | Named room's brass bell trembles | `sound.js`: `bell` (single ring) |
+| ★ `servants.bell_single`: one of six bells rings | use | 1.1 | normal | 9 m | all | Named room's brass bell trembles | `sound.js`: `bell` (single ring) |
 | `servants.quilt_curtain`: quilt or mid curtain | use | 0.7 | quiet | 5 m | all | Quilt rolls up or curtain slides | `sound.js`: `rustle` |
 | `servants.brick`: loose brick pulled out | use | 0.7 | normal | 7 m | all | Brick slides out leaving dark cavity | `sound.js`: low `scrape` |
 | `servants.vat`: searching/dipping water vat | use | 0.8 | quiet | 6 m | all | Water surface ripples in lantern beam | `CC0 rec` crock water splash (CC0; fallback bandpass `hiss`) |
 | `servants.stove_cup`: stove ash or cupboard | use | 0.6 | quiet | 6 m | all | Cupboard leaf opens / ash stirs | `sound.js`: `lid` + short `hiss` |
-| ★ `servants.bell_burst`: all bells then extra | wrong | 3.2 | loud | 16 m | all | All bells swing hard, stop; extra swings on | `sound.js`: layered `bell` |
+| ★ `servants.bell_burst`: all six bells then sixth | wrong | 3.2 | loud | 16 m | all | All six bells swing hard, stop; sixth swings on | `sound.js`: layered `bell` |
 
 ## 5. Lady's bedroom 太太房 (7 sounds)
 
@@ -119,9 +119,9 @@ Proposal by Antigravity, 25 December 2026. Fifty-two sounds across the five down
 
 ---
 
-## Optional free recordings (none downloaded or added)
+## Optional free recordings (CC0 only — none downloaded or added)
 
-Only 5 sounds gain real texture from recordings; every one has a working `sound.js` synth fallback so the game ships with zero external files if preferred. All recordings, if added later, must come from Freesound.org or Wikimedia Commons under **CC0 1.0 Public Domain** (or **CC-BY 4.0** with attribution written in `docs/manor-horror/LICENCES.md`), compressed to mono OGG/MP3 under 30 KB each:
+Only 5 sounds gain real texture from recordings; every one has a working `sound.js` synth fallback so the game ships with zero external files if preferred. Any recording added later must be strictly **CC0 1.0 Public Domain** (no CC-BY), compressed to mono OGG/MP3 under 30 KB each:
 
 1. `living.clock_chime` — single antique mantle-clock brass chime (CC0).
 2. `child.rattle_beat` — wooden pellet drum double-tap (CC0).
