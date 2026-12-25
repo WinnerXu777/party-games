@@ -40,7 +40,7 @@ function handLantern() {                                                        
   return { sc, step(dt, t) {
     up += ((raised ? 1 : 0) - up) * (1 - Math.exp(-dt / 0.13)); sway += (H.input.x * 0.12 - sway) * Math.min(1, dt * 4); const tall = clamp(1.25 - H.camera.aspect, 0, 0.7);
     f.set(0.33 - 0.16 * tall, lerp(-0.30, 0.10, up) + 0.012 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.78); at.copy(f).applyMatrix4(H.camera.matrixWorld); g.position.copy(at); g.rotation.set(0, -cam.yaw, 0.05 * Math.sin(t * 1.6) + sway, 'YXZ');
-    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying(); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = 0.8 * dip;
+    const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying(); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = (H.room ? 0.3 : 0.8) * dip;
     LIGHT.lamp.value[0].set(at.x, at.y - 0.17, at.z, lit ? 5.2 * gut * dip * (1 + 0.5 * up) * (choked(me) ? 0.45 : 1) : 0); g.updateMatrixWorld(true); lampAt.copy(at); glow.uniforms.c.value.set(paperOf(me));
   } };
 }
@@ -415,7 +415,7 @@ const fonts = document.fonts ? Promise.race([Promise.all(['400 100px "Ma Shan Zh
 async function load(place) {
   if (place) { my.x = place.x; my.y = place.y; cam.yaw = place.a || 0; }
   try { const maps = await Promise.all(['calm', 'scare'].map(k => picture(`img/face-${k}.webp`))); await fonts; faces = maps; heads = maps.map(severed); front = audience(P.front, maps[0]); spook = stranger(maps); hand = handLantern(); theatre = createTheatre(H, { sheet: map => cloth('#fff', { map }), scare: maps[1].image }); yardFront = audience(P.front.filter(f => f.x), maps[0]); box = closet({ face: maps, head: heads }, (at, w) => { LIGHT.lamp.value[0].set(at.x, at.y, at.z, w); }, () => T(S.LINES[(v.seed + looks) % (S.LINES.length - 1)], { name: name(me === null ? 0 : (me + 1) % v.n) })); await H.begin(x => { $('meter').firstElementChild.style.width = 100 * x + '%'; }); } catch (e) { console.error(e); $('fsay').textContent = T('broken'); $('meter').hidden = true; throw e; }
-  setTimeout(async () => { const near = n => Math.min(...[[0, -14.5], [0.5, -9], [0, -2.5]].map(([x, y]) => Math.hypot(n.p[0] - x, n.p[1] - y)));      // the way of the opening first
+  if (!H.room) setTimeout(async () => { const near = n => Math.min(...[[0, -14.5], [0.5, -9], [0, -2.5]].map(([x, y]) => Math.hypot(n.p[0] - x, n.p[1] - y)));      // the way of the opening first
     for (const n of [...operaStage.nodes].sort((a, b) => near(a) - near(b))) for (const u of [operaStage.pics(n.id), operaStage.depths(n.id)]) { try { await (await fetch(u, { priority: 'low' })).blob(); } catch { /* it is asked for again when somebody walks there */ } } for (const id of ['courtyard', 'court_w', 'court_e', 'path']) fetch(operaStage.lit(id), { priority: 'low' }).catch(() => {}); }, 2500);     // the whole house, while they are still at the gate
   H.hooks.step = s => { sound.step(null, s === 'wood', 0.7); if (director) director.step({ x: my.x, y: my.y }, cam.yaw); }; H.hooks.frame = (dt, t) => { steer(dt); frame(dt, t); }; house._ready = true; if (!phase || phase === 'book') H.ahead(SEAT);
 }

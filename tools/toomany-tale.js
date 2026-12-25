@@ -29,7 +29,7 @@ if (require.main === module) server.listen(0, async () => { const B = "http://lo
   await p.waitForTimeout(1200);
   for (const at of opt("at", "5").split(",")) {
     const [a, s] = at.includes(":") ? at.split(":") : [null, +at]; await p.evaluate(([a, s, r]) => { const T = __toomany; if (a) { if (!T.closing || T.closing.key !== a) { T.rehearse(r); T.closing.key = a; } T.closing.freeze(+s); } else { if (!T.film) T.tale(0); T.film.freeze(s); } }, [a, s, a && RESULT[a](n)]);
-    await p.waitForTimeout(500); await p.waitForFunction(() => __toomany.H.ranked().slice(0, 2).every(r => { const a = __toomany.H.assets.get(r.n.id); return a && a.ready; }), null, { timeout: 30000 }).catch(() => console.log("pictures late")); await p.waitForTimeout(900); const f = `${DIR}/tale-${opt("name", "a")}-${at.replace(":", "-")}.jpg`; await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log(f);
+    await p.waitForTimeout(500); await p.waitForFunction(() => __toomany.H.ranked().slice(0, 2).every(r => { const a = __toomany.H.assets.get(r.n.id); return a && a.ready; }), null, { timeout: 30000 }).catch(() => console.log("pictures late")); await p.evaluate(() => new Promise(done => { let n = 14; const f = () => (--n ? requestAnimationFrame(f) : done()); f(); })); const f = `${DIR}/tale-${opt("name", "a")}-${at.replace(":", "-")}.jpg`; await p.screenshot({ path: f, type: "jpeg", quality: 85 }); console.log(f);
   }
   console.log(errs.length ? "ERRORS " + errs.length : "ok"); await b.close(); process.exit(errs.length ? 1 : 0);
 } catch (e) { console.error(e); process.exit(1); } });

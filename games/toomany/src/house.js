@@ -3,7 +3,10 @@
 //   - the pictures are lit evenly (art/even_light.py) and every lantern is a light in the shader, so carrying it about really lights the place;
 //   - live figures and objects (cast.js) are drawn into the same scene, and the furniture in the pictures hides them correctly;
 //   - for a few seconds the place can look as it did on the night of the murder (`murder`), with the lamp-lit pictures of the tour.
+// With scene.room the place is real 3D instead (yard.js) and only the walking, the lanterns, the figures and the finishing pass of this file are used. ?look=pictures or ?look=live
+// chooses, and the phone remembers it; a phone that cannot load the 3D starts again with the pictures.
 import * as THREE from 'three';
+import { createYard } from './yard.js';
 import { dreadUniforms, DREAD_GLSL } from './dread.js';
 
 export const EYE = 1.65, LAMPS = 5;
@@ -15,17 +18,22 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t * t * (3 - 2 * t);
 
 // Shared by the pictures and by everything live: where the lanterns are (xyz, strength), how much of the murder night shows, and how dark it is otherwise.
-export const LIGHT = { lamp: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4()) }, murder: { value: 0 }, dim: { value: 1 } };
-export const lampGlsl = `
+// Whatever stands in the place asks LIGHT.glsl how much light falls on it, lampLight(place, facing, wrap), and what that looks like, seen(color, light, place); LIGHT.uniforms goes with it.
+export const LIGHT = { lamp: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4()) }, murder: { value: 0 }, dim: { value: 1 }, glsl: '', uniforms: {} };
+LIGHT.uniforms = { uLamp: LIGHT.lamp, uMurder: LIGHT.murder, uDim: LIGHT.dim };
+const lampGlsl = LIGHT.glsl = `
   uniform vec4 uLamp[${LAMPS}]; uniform float uMurder, uDim;
   vec3 lampLight(vec3 w, vec3 n, float wrapAround){
     vec3 L = vec3(0.0135, 0.0195, 0.0345) * uDim * (0.75 + 0.25 * n.y);                          // what the clouds let through
     for (int i = 0; i < ${LAMPS}; i++) { if (uLamp[i].w <= 0.0) continue; vec3 v = uLamp[i].xyz - w; float d2 = dot(v, v), c = dot(n, v) / sqrt(d2);
       L += vec3(1.0, 0.55, 0.235) * uLamp[i].w * (wrapAround + (1.0 - wrapAround) * max(c, 0.0)) / (0.55 + d2 * (1.0 + 0.035 * d2)); }
     return L / (1.0 + 0.42 * max(L.r, L.g));                                                   // close to a lantern the light levels off instead of burning out
-  }`;
+  }
+  vec3 seen(vec3 a, vec3 L, vec3 w){ return a * min(L, vec3(1.6)); }`;
 
-/* scene = { nodes: [{ id, p: [x, y], cz }], pics: id => url, depths: id => url, lit: id => url | null, walk: url, start: id } */
+const KEY = 'party-games.toomany.look.v1';
+function chosen() { const q = new URLSearchParams(location.search).get('look'); try { if (q) localStorage.setItem(KEY, q); return q || sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch { return q; } }
+/* scene = { nodes: [{ id, p: [x, y], cz }], pics: id => url, depths: id => url, lit: id => url | null, walk: url, start: id, room: { base, tex, basis } | null } */
 export function createHouse({ canvas, scene }) {
 const NODES = scene.nodes;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -33,6 +41,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.autoClear
 const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000); camera.rotation.order = 'YXZ';
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, samples: 0,
   generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+const yard = scene.room && chosen() !== 'pictures' ? createYard({ renderer, camera, room: scene.room, LIGHT }) : null; if (yard) { rt.samples = 4; camera.near = 0.06; camera.far = 220; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); }
 
 
 // The geometry: every depth sample becomes its own small tile of surface (a "patch"). Neighbours that belong to the same surface share corners, neighbours across an
@@ -140,10 +149,10 @@ function aim(L, h, alpha) {                                                     
 
 // The finishing pass on the whole picture: halation, mist, vignette, grain, and what fear does to the eyes (uFear), the blackouts (uBlack) and the white of a shock (uFlash).
 const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture }, uTime: { value: 0 }, uAnim: { value: reduce ? 0 : 1 }, uAspect: { value: 1 }, uTan: { value: 1 },
-    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) }, uFear: { value: 0 }, uBlack: { value: 0 }, uMurder: LIGHT.murder, ...dreadUniforms() },
+    uRot: { value: new THREE.Matrix3() }, uRes: { value: new THREE.Vector2(1, 1) }, uFear: { value: 0 }, uBlack: { value: 0 }, uMist: { value: yard ? 0 : 1 }, uEyes: { value: yard ? 1 : 0 }, uMurder: LIGHT.murder, ...dreadUniforms() },
   vertexShader: `varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; uniform float uFear, uBlack, uMurder; varying vec2 vUv;
+    uniform sampler2D tRT; uniform float uTime, uAnim, uAspect, uTan; uniform mat3 uRot; uniform vec2 uRes; uniform float uFear, uBlack, uMist, uEyes, uMurder; varying vec2 vUv;
     ${DREAD_GLSL}
     const float PI = 3.14159265359;
     float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -153,12 +162,13 @@ const postMat = new THREE.ShaderMaterial({ uniforms: { tRT: { value: rt.texture 
       vec2 at = dreadUv(vUv, uTime), off = (vUv - 0.5) * (uFear * 0.012 * (1.0 + 0.4 * sin(uTime * 3.0)) + uDread * uBeat * uShake * 0.02);                  // colours part a little at the edges
       vec3 col = vec3(texture2D(tRT, at + off).r, texture2D(tRT, at).g, texture2D(tRT, at - off).b);
       vec3 glow = textureLod(tRT, at, 3.0).rgb * 0.6 + textureLod(tRT, at, 5.0).rgb * 0.4;
+      col *= pow(min(1.0, 0.15 / dot(textureLod(tRT, vec2(0.5), 12.0).rgb, vec3(0.3, 0.59, 0.11))), 0.6 * uEyes);      // eyes in a bright corner shut a little: a pale wall close to a lantern stays a wall
       vec2 nd = vUv * 2.0 - 1.0; vec3 d = normalize(uRot * normalize(vec3(nd.x * uAspect * uTan, nd.y * uTan, -1.0)));
       vec2 uv = vec2(0.5 + atan(d.x, -d.z) / (2.0 * PI), 0.5 + asin(clamp(d.y, -1.0, 1.0)) / PI); float lat = asin(clamp(d.y, -1.0, 1.0));
       col += max(glow - 0.30, 0.0) * vec3(0.40, 0.24, 0.12);                                   // halation round the flames
       float band = exp(-pow((lat - 0.03) / 0.13, 2.0));
       float m = vn(vec2(uv.x * 14.0 + uTime * 0.012 * uAnim, uv.y * 40.0)) * 0.6 + vn(vec2(uv.x * 31.0 - uTime * 0.02 * uAnim, uv.y * 70.0)) * 0.4;
-      col += (vec3(0.0035, 0.0045, 0.008) + glow * 0.10) * m * band * (1.0 - uMurder);             // mist, seen where a lantern is
+      col += (vec3(0.0035, 0.0045, 0.008) + glow * 0.10) * m * band * uMist * (1.0 - uMurder);     // mist, seen where a lantern is; the live yard has its own
       vec2 sc = gl_FragCoord.xy / uRes - 0.5; col *= 1.0 - (0.8 + 1.1 * uFear) * dot(sc, sc);   // vignette
       col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), uFear * 0.45); col = dreadColor(col, vUv) * (1.0 - uBlack);
       gl_FragColor = vec4(max(col, 0.0), 1.0);
@@ -275,7 +285,7 @@ function want(id) {
   a.p.catch(() => {});
   return a.p;
 }
-canvas.addEventListener('webglcontextrestored', () => assets.clear());            // a phone may drop the GPU copies in the background: load them again
+canvas.addEventListener('webglcontextrestored', () => { if (!yard) assets.clear(); });            // a phone may drop the GPU copies in the background: load them again
 function evict(keep) {
   if (assets.size <= KEEP) return;
   for (const [id, a] of assets) if ((a.ready || a.failed) && !keep.has(id) && assets.size > KEEP) { if (a.ready) { a.color.dispose(); a.depth.dispose(); if (a.lit) a.lit.dispose(); } assets.delete(id); }
@@ -332,8 +342,10 @@ function stepMove(dt) {
   const d = Math.hypot(me.x - px, me.y - py), sp = d / Math.max(dt, 1e-4);
   me.stride += d; me.walk += (clamp(sp / SPEED, 0, 1) - me.walk) * Math.min(1, dt * 8);
 }
-function ranked() { return NODES.map(n => ({ n, d: dist2(n) })).sort((a, b) => a.d - b.d); }
+const WHOLE = { id: 'yard', p: [0, 0] };                                         // real 3D is one piece: there or not
+function ranked() { if (yard) return [{ n: WHOLE, d: 0 }]; return NODES.map(n => ({ n, d: dist2(n) })).sort((a, b) => a.d - b.d); }
 function updateZone() {
+  if (yard) return;
   const r = ranked(), to = hooks.ahead, soon = to ? NODES.map(n => ({ n, d: Math.hypot(n.p[0] - to.x, n.p[1] - to.y) })).sort((a, b) => a.d - b.d).slice(0, 2) : [];
   const l = [...new Set([...r.slice(0, 2), ...soon, ...r.slice(2)].map(x => x.n.id))]; l.slice(0, 5).forEach(id => want(id).catch(() => {})); if (r[0].d < dist2(nearest) - 0.6) nearest = r[0].n;
   evict(new Set(l.slice(0, KEEP - 1)));
@@ -341,20 +353,23 @@ function updateZone() {
 
 // ---------------------------------------------------------------- draw
 // An older phone that cannot keep up first gets a coarser canvas, then two blended viewpoints instead of three.
-const quality = { layers: 3, auto: true, ms: 16, since: 0 };
+const quality = { layers: 3, auto: true, ms: 16, since: 0 }; let pictureMs = 16;
 function pace(ms, now) {
+  if (ms < 1000) pictureMs += (ms - pictureMs) * 0.05;
   if (!quality.auto || ms > 250) { quality.since = now; return; }                 // a pause (tab hidden, picture arriving) is not slowness
   quality.ms += (ms - quality.ms) * 0.05;
   if (quality.ms < 36) { quality.since = now; return; }
   if (now - quality.since < 3000) return;
   quality.since = now; quality.ms = 16;
-  if (renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); } else if (quality.layers > 2) quality.layers = 2;
+  const sharp = renderer.getPixelRatio();
+  if (yard) { const next = [1.5, 1.2, 1, 0.8].find(x => x < sharp - 0.01); if (sharp > 1.5 || !yard.slower()) { if (next) { renderer.setPixelRatio(next); resize(); } } }
+  else if (sharp > 1) { renderer.setPixelRatio(1); resize(); } else if (quality.layers > 2) quality.layers = 2;
 }
 const _rot = new THREE.Matrix3();
-function draw() {
+function pictures() {
   // up to three viewpoints near enough to have assets, blended by distance (nearest on top) over the nearest one drawn as a closed skin
   const r = ranked(), have = []; for (const x of r) { const a = assets.get(x.n.id); if (a && a.ready) have.push({ n: x.n, a, w: 1 / Math.pow(0.4 + x.d, 12) }); if (have.length === quality.layers) break; }
-  if (!have.length) return;
+  if (!have.length) return false;
   const h0 = have[0]; if (Math.hypot(camera.position.x - h0.n.p[0], camera.position.y - h0.n.cz, camera.position.z + h0.n.p[1]) < 0.03) have.length = 1;   // standing exactly where a picture was taken: it has no gaps to fill
   renderer.setRenderTarget(rt); renderer.setClearColor(0x080a12, 1); renderer.clear(true, true, true);
   camera.updateMatrixWorld(); _fr.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
@@ -364,6 +379,10 @@ function draw() {
     const L = layers[li++]; sum += h.w; aim(L, h, h.w / sum); renderer.clearDepth(); renderer.render(L.sc, camera);
   }
   for (const s of live) renderer.render(s, camera);                              // figures and objects, against the depth of the nearest picture
+  return true;
+}
+function draw() {
+  if (yard) { camera.updateMatrixWorld(); yard.draw(rt, live); } else if (!pictures()) return;
   _rot.setFromMatrix4(camera.matrixWorld); postMat.uniforms.uRot.value.copy(_rot); postMat.uniforms.uTan.value = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(postScene, postCam); if (hooks.over) hooks.over(renderer, camera);
 }
@@ -380,8 +399,12 @@ function frame(now) { if (!running) return; const dt = Math.min(0.05, (now - las
 const ahead = place => { hooks.ahead = place; updateZone(); };                     // { x, y }: a place that will be shown soon, or null
 async function begin(progress) {
   WALK = await (await fetch(scene.walk)).json(); me.z = floorZ(me.x, me.y); applyView();
-  const r = ranked().slice(0, 3); await want(r[0].n.id); if (progress) progress(0.6); await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {}))); if (progress) progress(1);
-  resizeFov(); resize(); running = true; lastT = performance.now();
+  if (yard) {
+    const a = { ready: false, failed: 0 }; assets.set(WHOLE.id, a);
+    try { await yard.load(x => progress && progress(0.96 * x)); a.ready = true; } catch (e) { console.warn('no live 3D, pictures instead', e); if (new URLSearchParams(location.search).get('look') === 'live') throw e; sessionStorage.setItem(KEY, 'pictures'); location.reload(); await new Promise(() => {}); }
+  } else { const r = ranked().slice(0, 3); await want(r[0].n.id); if (progress) progress(0.6); await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {}))); }
+  if (progress) progress(1);
+  resizeFov(); resize(); if (yard) draw(); running = true; lastT = performance.now();      // the first picture is slow (the phone prepares its shaders), so it is drawn behind the curtain
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; } };
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; }, get room() { return yard && yard.room; }, speed: () => ({ look: yard ? 'live' : 'pictures', perSecond: Math.round(1000 / pictureMs), sharpness: renderer.getPixelRatio() }) };
 }

@@ -266,9 +266,10 @@ def baluster_rail(b, p0, p1, h=0.92, z=0.0, posts=True, mat="lacquer_red", gap=1
 
 
 # ------------------------------------------------------------------ the scene's structures
+LOOSE = {"stage.slabW": (-8.6, -2.4), "stage.slabE": (8.5, -6.2)}      # slabs that can be lifted
 def paving(coll):
     """Courtyard of hand-cut slabs in broken bond, each a little different in height, tilt and tone, with a kerb and joints of soil."""
-    b = Builder("paving"); r = np.random.default_rng(3); X0, X1, Y0, Y1 = -10.72, 10.72, -11.72, 12.22; y = Y0; row = 0
+    b = Builder("paving"); r = np.random.default_rng(3); X0, X1, Y0, Y1 = -10.72, 10.72, -11.72, 12.22; y = Y0; row = 0; holes = []
     while y < Y1 - 0.05:
         d = min(r.uniform(0.44, 0.56), Y1 - y); x = X0 - r.uniform(0, 0.6)
         while x < X1:
@@ -277,9 +278,16 @@ def paving(coll):
             if y > 5.4 and abs((a + c) / 2) < 10 and y < 10.4: continue                       # under the buildings
             cx, cy = (a + c) / 2, y + d / 2; g = rbox(c - a - 0.014, d - 0.014, 0.12, 0.010, 2, "x"); j = r.normal(0, 0.0045, 4)
             g = g.warp(lambda v: v + np.stack([j[0] * np.sign(v[:, 1]) * (np.abs(v[:, 0]) / 0.5) ** 2, j[1] * np.sign(v[:, 0]) * 0.8 * (np.abs(v[:, 1]) / 0.25) ** 2, 0 * v[:, 0]], 1))
-            b.add(g, "paver", T(cx, cy, -0.060 + r.normal(0, 0.0022)), Rx(r.normal(0, 0.0035)), Ry(r.normal(0, 0.0025)), rnd=r.random())
+            loose = next((k for k, (hx, hy) in LOOSE.items() if a < hx < c and y < hy < y + d), None)
+            if loose: holes.append((loose, a + 0.05, y + 0.05, c - 0.05, y + d - 0.05)); b.part(loose, name=["loose slab", "松动的石板"], can=["open", "search", "mark"], sound="stone", holds=[kit.room_in(T(cx, cy, -0.225), (0, 0, 0), (c - a - 0.16, d - 0.16, 0.18))], hinge=kit.turn_about(np.eye(4), (cx, y + d, 0.0), (-1, 0, 0), 1.2))
+            b.add(g, "paver", T(cx, cy, -0.060 + r.normal(0, 0.0022)), Rx(r.normal(0, 0.0035)), Ry(r.normal(0, 0.0025)), rnd=r.random()); b.part()
         y += d; row += 1
-    b.add(rbox(22.0, 24.5, 0.30, 0.02), "soil", T(0, 0.25, -0.165)); b.add(rbox(3.30, 4.40, 0.30, 0.02), "soil", T(0, -14.20, -0.165))          # soil bed that fills the joints
+    bed = [(-11.0, -12.0, 11.0, 12.5)]; r0 = float(kit.RNG.random())    # soil bed, cut round the hollows
+    for id, x0, y0, x1, y1 in holes:
+        bed = [q for a0, b0, a1, b1 in bed for q in ([(a0, b0, x0, b1), (x1, b0, a1, b1), (x0, b0, x1, y0), (x0, y1, x1, b1)] if a0 < x0 and x1 < a1 and b0 < y0 and y1 < b1 else [(a0, b0, a1, b1)])]; u, v = x1 - x0, y1 - y0; C = T((x0 + x1) / 2, (y0 + y1) / 2, -0.24); b.part(id + ".hollow", name=["hollow under the slab", "石板下的暗格"], sound="stone")
+        for q, m in ((rbox(u, v, 0.03, 0.004), T(0, 0, -0.10)), *((rbox(u, 0.03, 0.22, 0.004, 1, "x"), T(0, s_ * v / 2, 0)) for s_ in (-1, 1)), *((rbox(0.03, v, 0.22, 0.004, 1, "y"), T(s_ * u / 2, 0, 0)) for s_ in (-1, 1))): b.add(q, "granite", C, m, rnd=0.37)
+        b.part()
+    [b.add(rbox(a1 - a0, b1 - b0, 0.30, 0.004), "soil", T((a0 + a1) / 2, (b0 + b1) / 2, -0.165), rnd=r0) for a0, b0, a1, b1 in bed]; b.add(rbox(3.30, 4.40, 0.30, 0.02), "soil", T(0, -14.20, -0.165))          # soil bed that fills the joints
     def kerb(p0, p1):
         p0, p1 = np.array(p0, float), np.array(p1, float); L = np.linalg.norm(p1 - p0); n = max(1, round(L / 1.7)); a = math.atan2(*(p1 - p0)[::-1])
         for i in range(n): c = p0 + (p1 - p0) * (i + 0.5) / n; b.add(rbox(L / n - 0.010, 0.34, 0.40, 0.022, 2, "x"), "granite", T(c[0], c[1], -0.185 + r.normal(0, 0.002)), Rz(a))
@@ -395,17 +403,17 @@ def stage_frame(coll, tcoll, H):
         g = sheet(lambda U, V: ((U - 0.5) * 0.86, np.full_like(U, -0.031), (V - 0.5) * 0.344), 1, 1); w.add(g, "sign_l" if sx < 0 else "sign_r", T(x, y - 0.12, H + 3.02), Rx(0.10)); w.add(rbox(0.94, 0.055, 0.42, 0.014, 2), "gold", T(x, y - 0.12, H + 3.02), Rx(0.10))
         def drape(U, V):                                            # door curtain with soft hanging folds
             f = (1 - V) ** 0.8; return (U - 0.5) * 1.10 * (1 - 0.05 * (1 - V)), -0.05 + (0.030 * np.sin(U * 5 * 2 * PI + 0.6) + 0.014 * np.sin(U * 11 * 2 * PI)) * (0.35 + 0.65 * f), V * 2.46
-        g = sheet(drape, 90, 30); w.add(g, "door_cloth_l" if sx < 0 else "door_cloth_r", T(x, y - 0.03, H + 0.04)); w.add(revolve([(0.018, 0), (0.018, 1.12)], 10).at(Ry(PI / 2)), "brass", T(x - 0.56, y - 0.08, H + 2.52))
+        w.part("stage.door" + ("Out" if sx < 0 else "In"), name=["stage door", "出将门" if sx < 0 else "入相门"], can=["open", "search", "strike", "mark"], sound="cloth", holds=[kit.room_in(T(x, y + 0.14, H), (0, 0, 1.2), (0.9, 0.2, 2.0))], hinge=kit.turn_about(T(x, y - 0.08, H + 2.50), (0, 0, 0), (1, 0, 0), -0.75)); g = sheet(drape, 90, 30); w.add(g, "door_cloth_l" if sx < 0 else "door_cloth_r", T(x, y - 0.03, H + 0.04)); w.part(); w.add(revolve([(0.018, 0), (0.018, 1.12)], 10).at(Ry(PI / 2)), "brass", T(x - 0.56, y - 0.08, H + 2.52))
     w.build(coll)
 
 
 def plaque_and_couplets(coll, H):
-    b = Builder("plaque"); M = T(0, 4.93, 4.40) @ Rx(0.16); w, h = 2.05, 0.76
+    b = Builder("plaque"); M = T(0, 4.93, 4.40) @ Rx(0.16); w, h = 2.05, 0.76; b.part("stage.plaque", name=["name board", "匾额"], can=["move", "mark", "read"], sound="wood", hinge=kit.turn_about(M, (0, 0, h / 2 + 0.1), (1, 0, 0), 0.3))
     g = sheet(lambda U, V: ((U - 0.5) * w, np.full_like(U, -0.046), (V - 0.5) * h), 1, 1); b.add(g, "plaque", M); b.add(rbox(w + 0.02, 0.08, h + 0.02, 0.01), "lacquer_black", M)
     for sg in (-1, 1): b.add(rbox(w + 0.26, 0.13, 0.115, 0.03, 3), "gold", M, T(0, -0.01, sg * (h / 2 + 0.05))); b.add(rbox(0.115, 0.13, h + 0.05, 0.03, 3), "gold", M, T(sg * (w / 2 + 0.05), -0.01, 0)); b.add(scrollwork(w, 0.095, 14, 0.010, 6), "gold", M, T(0, -0.075, sg * (h / 2 + 0.05))); b.add(scrollwork(h, 0.095, 5, 0.010, 6), "gold", M, T(sg * (w / 2 + 0.05), -0.075, 0), Ry(PI / 2))
     b.add(join([scrollwork(0.9, 0.17, 4, 0.015, 6), ball(0.07, 0.04, 0.07).at(T(0, 0, 0.04))]), "gold", M, T(0, -0.02, h / 2 + 0.18))
     for sx in (-1, 1):                                              # couplet boards curve round the front columns
-        R = 0.255; L = 2.0; n = 16; an = 0.62; name = "couplet_l" if sx < 0 else "couplet_r"
+        b.part("stage.couplet" + "_EW"[sx], name=["couplet board", "楹联"], can=["read", "mark", "search"], sound="wood", pivot="top", slide=[0, -0.12, 0]); R = 0.255; L = 2.0; n = 16; an = 0.62; name = "couplet_l" if sx < 0 else "couplet_r"
         f = lambda r: (lambda U, V: (r * np.sin((U - 0.5) * 2 * an), -r * np.cos((U - 0.5) * 2 * an), (V - 0.5) * L)); face = sheet(f(R), n, 6); back = sheet(f(R - 0.028), n, 6); back.q = back.q[:, ::-1]; Mc = T(sx * 4.15, 5.25, H + 1.92); b.add(face, name, Mc); b.add(back, "lacquer_black", Mc)
         for zz in (-L / 2, L / 2): b.add(tube([(0.262 * math.sin(a), -0.262 * math.cos(a) + 0.012, zz) for a in np.linspace(-an, an, 14)], 0.020, 8), "gold", Mc)
         for s_ in (-1, 1): b.add(rbox(0.024, 0.036, L, 0.008), "gold", Mc, Rz(s_ * an), T(0, -R + 0.012, 0))

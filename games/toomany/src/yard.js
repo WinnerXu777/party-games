@@ -1,0 +1,55 @@
+// The house as real 3D, drawn live, instead of the 360-degree pictures: house.js hands over the lanterns and the live scenes, this draws the room with them in it.
+// The room itself, its loader and its look are shared with the 3D Manor: experiments/manor-stage-3d/live (how it is made: ROOMS.md there).
+import * as THREE from 'three';
+import { loadRoom, throws, lampPars, morePars, fogPars, tonePars } from '../../../experiments/manor-stage-3d/live/live.js';
+import { NIGHT, wear } from '../../../experiments/manor-stage-3d/live/look.js';
+
+const TOUCH = matchMedia('(pointer:coarse)').matches, OWN = NIGHT.lamp / 5.2, THEIRS = 0.45 / 4.6;      // LIGHT.lamp gives your lantern 5.2 and a friend's 4.6. The room counts the same light in another unit
+
+/* The light of the room for everything that is not part of it (LIGHT.glsl, used by cast.js): the moon and your lantern with their shadows, the lanterns of the others, the mist and the film. */
+const GLSL = `${lampPars} ${morePars} ${fogPars} ${tonePars}
+  uniform float uMurder, uDim; uniform sampler2DShadow tMoon; uniform mat4 uMoonMatrix; uniform vec3 uMoonDir, uMoonColor;
+  vec3 lampLight(vec3 w, vec3 n, float around){                                      // how much light falls here. around: cloth and skin let some of it past the edge
+    vec3 L = vec3(0.0032, 0.0044, 0.0068) * uDim * (0.75 + 0.25 * n.y); float m = dot(n, uMoonDir);
+    if (m > 0.0) { vec3 p = (uMoonMatrix * vec4(w + n * 0.04, 1.0)).xyz; float s = 0.0; for (int i = 0; i < 4; i++) s += texture(tMoon, vec3(p.xy + (vec2(i & 1, i >> 1) - 0.5) / 1400.0, p.z - 0.001)); L += uMoonColor * m * s * 0.25; }
+    if (uLamp.w > 0.0) { vec3 v = uLamp.xyz - w; float d2 = dot(v, v), c = dot(n, v) / sqrt(d2), k = around + (1.0 - around) * c; L += uLampColor * uLamp.w * ((k > 0.0 ? k * lampShadow(w, n) / (d2 + 0.03) : 0.0) + 0.055 / (d2 + 2.0) * (0.75 + 0.25 * c)); }
+    for (int i = 0; i < 4; i++) if (uMore[i].w > 0.0) { vec3 v = uMore[i].xyz - w; float d2 = dot(v, v), c = dot(n, v) / sqrt(d2); L += uLampColor * uMore[i].w * (max(around + (1.0 - around) * c, 0.0) / (d2 + 0.03) + 0.055 / (d2 + 2.0)); }
+    return L / (1.0 + 0.32 * uExposure * L.r); }                                      // close to a lantern cloth keeps its colour instead of turning white: friends are told apart by it
+  vec3 seen(vec3 a, vec3 L, vec3 w){ return film(inAir(a * L, w, uLamp, uLampColor)); }`;
+const SHARED = ['uLamp', 'uLampColor', 'uLampAt', 'tLamp', 'uLampClip', 'uMore', 'uPaneAt', 'uPaneX', 'uPaneY', 'uPaneColor', 'uFogColor', 'uFog', 'uGlow', 'uExposure', 'uFlash', 'tMoon', 'uMoonMatrix', 'uMoonDir', 'uMoonColor'];
+
+/* room: { base, tex, basis }, where its files are (opera-stage.js). LIGHT: the lanterns of house.js. */
+export function createYard({ renderer, camera, room: files, LIGHT }) {
+  const all = new THREE.Scene(), seen = new WeakSet(), others = [0, 1, 2, 3].map(() => new THREE.Vector4()); let room = null, eyes = 1, sides = TOUCH ? 2 : 6, near = 9, last = 0, dim = -1; const was = new THREE.Vector3(1e3, 0, 0);
+  const shared = Object.fromEntries(SHARED.map(k => [k, { value: null }])); LIGHT.glsl = GLSL; LIGHT.uniforms = { ...shared, uMurder: LIGHT.murder, uDim: LIGHT.dim };      // figures are made before the room has arrived: they get its numbers later
+  renderer.domElement.addEventListener('webglcontextrestored', () => { if (room) { room.moonShadow(); room.mirror(); } });      // a phone may drop the shadows and reflections in the background
+
+  /* Your own light, or if it is out the strongest of the others, throws the shadows. Gives back how much light of the others is round you. */
+  function lamps() {
+    const L = LIGHT.lamp.value; let k = 0; if (L[0].w <= 0) L.forEach((l, i) => { if (l.w > L[k].w) k = i; });
+    const l = L[k]; room.uniforms.uLamp.value.set(l.x, l.y, l.z, Math.max(0, l.w) * (k ? THEIRS : OWN)); let i = 0, near = 0; L.forEach((m, j) => { if (j === k || i > 3) return; const q = others[i++].set(m.x, m.y, m.z, Math.max(0, m.w) * THEIRS); near += q.w / (1 + camera.position.distanceToSquared(q) / 4); }); room.others(others); return near;
+  }
+  /* Whoever sits down brings a seat: the stools of the room that stand there are out of sight as long as the scene is drawn (userData.seats, a list of [x, y]). */
+  let away = [], sat = null;
+  function stools(scenes) {
+    const s = scenes.find(q => q.userData.seats) || null; if (s === sat) return; sat = s; away.forEach(p => p.show(true)); away = [];
+    if (s) for (const [id, p] of room.parts) if (/stool/.test(id) && p.state.show) { const a = p.at; if (s.userData.seats.some(([x, y]) => Math.hypot(a.x - x, -a.z - y) < 0.4)) { p.show(false); away.push(p); } }
+  }
+  return {
+    get room() { return room; },
+    async load(progress) {
+      room = await loadRoom({ renderer, ...files, light: NIGHT.light, sky: NIGHT.picture, shadow: TOUCH ? 512 : 1024, keep: true, progress }); wear(room, NIGHT); room.moonShadow(); room.mirror(); for (const k of SHARED) Object.defineProperty(shared[k], 'value', { get: () => room.uniforms[k].value });
+    },
+    /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
+    draw(target, scenes) {
+      const now = performance.now(), ms = Math.min(100, now - last), casters = room.casters; last = now; if (dim !== LIGHT.dim.value) wear(room, NIGHT, dim = LIGHT.dim.value);
+      const want = 1 / (1 + 1.1 * lamps()); eyes += (want - eyes) * Math.min(1, ms / 350); room.uniforms.uExposure.value = NIGHT.exposure * eyes;      // among many lanterns the eyes shut a little, and the dark beyond gets darker
+      stools(scenes); casters.length = 0; for (const s of scenes) if (s.userData.casts) { if (!seen.has(s)) { seen.add(s); throws(s); } casters.push(s); }
+      const l = room.uniforms.uLamp.value, jump = Math.hypot(l.x - was.x, l.y - was.y, l.z - was.z) > 0.4; was.set(l.x, l.y, l.z);      // a cut in the film, or a scene that puts you somewhere else: all the shadows at once
+      room.step(ms); room.update(camera, { sides: jump ? 6 : sides, near }); all.children = [room.group, ...scenes]; room.group.parent = all;      // one picture in one go: every pass more costs a phone dearly
+      renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(true, true, true); renderer.render(all, camera);
+    },
+    /* the phone cannot keep up: fewer sides of the shadow a frame, and the rougher shapes from closer by. false: nothing left to save here */
+    slower() { if (sides > 2) sides = 2; else if (near > 5) { sides = 1; near = 5; } else return false; return true; }
+  };
+}

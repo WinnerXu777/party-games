@@ -1,0 +1,249 @@
+// The manor as real 3D, drawn live: scanned materials, baked moonlight, and lanterns that throw real shadows.
+//
+//   const room = await loadRoom({ renderer, base, tex, basis, light: 'moon', sky: 'sky_moon.webp' });
+//   scene.add(room.group); room.lamp.position.set(...); each frame: room.update(camera); renderer.render(scene, camera);
+//
+// The files come from mesh.py, bake.py, pack.py, materials.py and backdrop.py in this folder. x east, y up, z south, metres.
+// One shader draws every surface of the room. What a surface is made of is one row of numbers in a small table (materials.json).
+import * as THREE from 'three';
+import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+
+// Files on the web are big and never change in place (a new version gets a new folder, v1, v2 ...), so with `keep` the page stores them itself and a second visit downloads nothing.
+const STORE = 'manor-rooms', plain = u => u.replace(/\/v\d+\//, '/');
+async function grab(url, tell, keep) {
+  const full = new URL(url, location.href).href; let box = null, b; if (keep) try { box = await caches.open(STORE); } catch { /* private window, or an old browser */ }
+  const had = box && await box.match(full); if (had) b = new Uint8Array(await had.arrayBuffer());
+  else {
+    const r = await fetch(full); if (!r.ok) throw new Error('missing ' + url); const all = +r.headers.get('content-length') || 0, bits = [], from = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await from.read(); if (done) break; bits.push(value); n += value.length; tell(all ? n / all : 0.5); }
+    b = new Uint8Array(n); n = 0; for (const q of bits) { b.set(q, n); n += q.length; }
+    if (box) box.put(full, new Response(b.slice())).then(async () => { for (const k of await box.keys()) if (k.url !== full && plain(k.url) === plain(full)) box.delete(k); }).catch(() => {});      // no room left on the phone: it is downloaded again next time
+  }
+  tell(1); if (b[0] === 0x1f && b[1] === 0x8b && b[2] === 8) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return b;
+}
+async function read(url, tell, keep) {
+  const b = await grab(url, tell, keep), n = new DataView(b.buffer).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + n))), at = 4 + n;
+  return { head, part: k => b.subarray(at + head.parts[k][0], at + head.parts[k][0] + head.parts[k][1]) };
+}
+const unpack = (n, stride, src) => { const out = new Uint8Array(n * stride); MeshoptDecoder.decodeVertexBuffer(out, n, stride, src); return out; };
+
+// ------------------------------------------------------------------ shared by the room and by anything else that stands in it
+export const lampPars = `
+  uniform vec4 uLamp; uniform vec3 uLampColor, uLampAt[6]; uniform highp samplerCubeShadow tLamp; uniform vec2 uLampClip;      // the lantern you carry: xyz, strength
+  float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+  float lampShadow(vec3 w, vec3 n){                                                    // 1 = lit. Eight taps, each already smoothed over four texels by the hardware
+    vec3 v = w - uLamp.xyz, g = abs(v); v = w - uLampAt[g.x >= g.y && g.x >= g.z ? (v.x > 0.0 ? 0 : 1) : g.y >= g.z ? (v.y > 0.0 ? 2 : 3) : (v.z > 0.0 ? 4 : 5)]; float d = length(v);      // each side of the shadow cube remembers where the lantern was when it was drawn
+     v += n * (0.006 + 0.012 * d); vec3 dir = normalize(v), t = normalize(cross(dir, abs(dir.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), b = cross(dir, t);
+    float far = uLampClip.y, near = uLampClip.x, len = length(v), a = far / (far - near), k = -near * far / ((far - near) * len), phi = noise(gl_FragCoord.xy) * 6.2831853, s = 0.0; if (len > far * 0.98) return 1.0;
+    for (int i = 0; i < 8; i++) { float r = sqrt((float(i) + 0.5) / 8.0) * 0.016, f = float(i) * 2.399963 + phi; vec3 q = dir + (t * cos(f) + b * sin(f)) * r, m = abs(q); s += texture(tLamp, vec4(q, a + k / max(max(m.x, m.y), m.z))); }
+    return s / 8.0;
+  }`;
+export const morePars = `
+  uniform vec4 uMore[4]; uniform vec3 uPaneAt, uPaneX, uPaneY, uPaneColor;              // other people's lanterns (xyz, strength; no shadows of their own), and one glowing sheet such as a lit paper screen: middle, half its width, half its height
+  vec3 lampLight(vec3 at, float power, vec3 w, vec3 N, vec3 n, vec3 V, vec3 diff, vec3 F0, float a, float ao){ vec3 L = at - w; float d2 = dot(L, L), d = sqrt(d2); L /= d; float nl = dot(n, L); vec3 c = diff * power * 0.055 / (d2 + 2.0) * ao * (0.75 + 0.25 * nl);
+    if (nl <= 0.0) return c; float al = min(1.0, a + 0.10 / (2.5 * d + 0.1)), nh = max(dot(n, normalize(V + L)), 0.0), q = nh * nh * (al * al - 1.0) + 1.0; return c + power / (d2 + 0.03) * nl * smoothstep(-0.05, 0.12, dot(N, L)) * mix(ao, 1.0, 0.5) * (diff + F0 * (a * a) / (q * q) * 0.25 / (nl * 0.5 + 0.5)); }
+  vec3 paneLight(vec3 w, vec3 n, vec3 V, vec3 diff, vec3 F0, float a, float ao, float shade){                     // a rectangle that shines to both sides
+    vec3 z = normalize(cross(uPaneX, uPaneY)), c = uPaneAt - w, p0 = normalize(c - uPaneX - uPaneY), p1 = normalize(c + uPaneX - uPaneY), p2 = normalize(c + uPaneX + uPaneY), p3 = normalize(c - uPaneX + uPaneY), f = vec3(0.0);
+    #define SIDE(A, B) { vec3 x = cross(A, B); float k = length(x); f += k > 1e-5 ? x / k * acos(clamp(dot(A, B), -1.0, 1.0)) : vec3(0.0); }
+    SIDE(p0, p1) SIDE(p1, p2) SIDE(p2, p3) SIDE(p3, p0) f *= 0.15915494; if (dot(f, c) < 0.0) f = -f; float l = length(f), form = max((l * l + dot(f, n)) / (l + 1.0), 0.0);
+    vec3 r = reflect(-V, n); float t = dot(c, z) / (abs(dot(r, z)) < 1e-4 ? 1e-4 : dot(r, z)), seen = 0.0; if (t > 0.0) { vec3 q = r * t - c; float hx = length(uPaneX), hy = length(uPaneY), b = 0.02 + a * t * 1.6; vec2 u = abs(vec2(dot(q, uPaneX) / hx, dot(q, uPaneY) / hy)), h = vec2(hx, hy); vec2 e = smoothstep(h + b, h - b, u) * min(vec2(1.0), h / b); seen = e.x * e.y; }
+    return uPaneColor * (diff * form * mix(ao, 1.0, 0.25) * shade + (F0 + (1.0 - F0) * pow(1.0 - max(dot(n, V), 0.0), 5.0) * (1.0 - a)) * seen * sqrt(ao) * mix(shade, 1.0, 0.5)); }`;
+export const fogPars = `
+  uniform vec3 uFogColor; uniform float uFog, uGlow;
+  vec3 inAir(vec3 c, vec3 w, vec4 lamp, vec3 lampColor){                               // mist between you and the surface, and the light of the lantern hanging in it
+    vec3 r = w - cameraPosition; float d = length(r); r /= d; vec3 q = lamp.xyz - cameraPosition; float b = dot(q, r), h = sqrt(max(dot(q, q) - b * b, 1e-4) + 0.004);
+    return mix(uFogColor, c, exp(-uFog * d)) + lampColor * lamp.w * uGlow * (atan((d - b) / h) + atan(b / h)) / h;
+  }`;
+export const tonePars = `
+  uniform float uExposure, uFlash;
+  vec3 agx(vec3 v){                                                                    // AgX (Troy Sobotka), as in three.js: bright light fades to white the way film does
+    const mat3 IN = mat3(0.856627153315983, 0.137318972929847, 0.11189821299995, 0.0951212405381588, 0.761241990602591, 0.0767994186031903, 0.0482516061458583, 0.101439036467562, 0.811302368396859);
+    const mat3 OUT = mat3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826, -0.11060664309660323, 1.157823702216272, -0.11060664309660294, -0.016493938717834573, -0.016493938717834257, 1.2519364065950405);
+    const mat3 TO = mat3(0.6274, 0.0691, 0.0164, 0.3293, 0.9195, 0.0880, 0.0433, 0.0113, 0.8956), FROM = mat3(1.6605, -0.1246, -0.0182, -0.5876, 1.1329, -0.1006, -0.0728, -0.0083, 1.1187);
+    v = IN * (TO * v); v = clamp((log2(max(v, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0); vec3 a = v * v, b = a * a;
+    v = 15.5 * b * a - 40.14 * b * v + 31.96 * b - 6.868 * a * v + 0.4298 * a + 0.1191 * v - 0.00232;
+    float l = dot(v, vec3(0.2126, 0.7152, 0.0722)); v = pow(max(v, 0.0), vec3(1.10)); v = l + (v - l) * 1.12;                      // a little more contrast and colour than plain AgX
+    return clamp(FROM * pow(max(OUT * v, 0.0), vec3(2.2)), 0.0, 1.0);
+  }
+  vec3 film(vec3 c){ return agx(c * uExposure); }`;
+
+// A thing that can move is not a separate mesh: its vertices carry its number, and this looks up where the thing is now (a turn and a shift, three rows of four).
+const PARTS = `
+  uniform highp sampler2D tParts;
+  mat4 partAt(float id){ int p = int(id + 0.5); vec4 a = texelFetch(tParts, ivec2(0, p), 0), b = texelFetch(tParts, ivec2(1, p), 0), c = texelFetch(tParts, ivec2(2, p), 0); return transpose(mat4(a, b, c, texelFetch(tParts, ivec2(3, p), 0))); }`;
+const VERT = `${PARTS}
+  in float aMat, aPart; in vec3 aUvw; in vec4 aNor, aLight, aSide; uniform float uUv, uLightScale, uEmit; uniform vec3 uAmbient; uniform sampler2D tTable;
+  out vec3 vW, vR, vN, vT, vE, vD; out vec2 vEdge; flat out int vMat; flat out float vRnd, vLit;
+  vec3 s8(vec3 v){ v = floor(v * 255.0 + 0.5); return (v - step(127.5, v) * 256.0) / 127.0; }
+  void main(){
+    vec4 w = modelMatrix * vec4(position, 1.0); vR = w.xyz; float m = mod(aMat, 256.0); vMat = int(m + 0.5); vRnd = floor(aMat / 256.0) / 255.0; vT = aUvw * uUv; vEdge = aNor.zw; vLit = uEmit;
+    vec2 o = s8(vec3(aNor.xy, 0.0)).xy; vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y)); if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0); vN = n;
+    vE = aLight.rgb * aLight.rgb * uLightScale; vD = s8(aSide.xyz) * 2.0;
+    if (aPart > 0.5) { mat4 m = partAt(aPart); float moved = m[3].w; vLit += m[0].w; m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; if (vLit < 0.01 && texelFetch(tTable, ivec2(4, vMat), 0).r > 10.0) w.xyz = m[3].xyz; vN = mat3(m) * vN; vD = mat3(m) * vD * (1.0 - moved); vE = mix(vE, uAmbient, moved); }      // light that was baked where it stood fades out as it moves away; a flame that is out is not drawn
+    vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
+  }`;
+const FRAG = `
+  precision highp sampler2DArray; precision highp samplerCubeShadow; precision highp sampler2DShadow;
+  in vec3 vW, vR, vN, vT, vE, vD; in vec2 vEdge; flat in int vMat; flat in float vRnd, vLit; layout(location = 0) out vec4 frag;
+  uniform samplerCube tProbe; uniform vec3 uProbeAt, uBoxLo, uBoxHi; uniform sampler2DArray tCol, tNrm, tArt; uniform sampler2D tTable, tSky; uniform sampler2DShadow tMoon; uniform mat4 uMoonMatrix; uniform vec3 uMoonDir, uMoonColor; uniform float uSkyScale, uSkyGain, uBaked, uEmit, uWet, uOpen; uniform int uView;
+  ${lampPars} ${morePars} ${fogPars} ${tonePars} uniform float uPaneShade;
+  const vec3 LUM = vec3(0.2126, 0.7152, 0.0722); const float STONE = 0.0, MOSS = 16.0;
+  vec3 sky(vec3 d, float lod){ vec2 uv = vec2(0.5 + atan(d.x, -d.z) / 6.2831853, 0.5 - asin(clamp(d.y, -1.0, 1.0)) / 3.14159265); vec3 c = textureLod(tSky, uv, lod).rgb; return c * c * uSkyScale * uSkyGain; }
+  vec3 around(vec3 r, float rough){                                                    // what the wet stone and the lacquer mirror: the courtyard as seen from its middle, its walls taken as a box
+    vec3 a = (uBoxHi - vW) / r, b = (uBoxLo - vW) / r, m = max(a, b); float k = min(min(m.x, m.y), m.z); vec3 d = vW + r * k - uProbeAt; return textureLod(tProbe, vec3(-d.x, d.yz), rough * 7.5).rgb; }
+  float ggx(float nh, float a){ float d = nh * nh * (a * a - 1.0) + 1.0; return a * a / (3.14159265 * d * d); }
+  float vis(float nl, float nv, float a){ return 0.5 / (mix(2.0 * nl * nv, nl + nv, a) + 1e-4); }
+  float moonShadow(vec3 w, vec3 n){ vec3 p = (uMoonMatrix * vec4(w + n * 0.03, 1.0)).xyz; if (any(greaterThan(abs(p - 0.5), vec3(0.5)))) return 1.0; float s = 0.0, f = noise(gl_FragCoord.xy) * 6.2831853;
+    for (int i = 0; i < 4; i++) { float a = f + float(i) * 1.5707963; s += texture(tMoon, vec3(p.xy + vec2(cos(a), sin(a)) * (0.35 + 0.25 * float(i & 1)) / 1024.0, p.z - 0.0008)); } return s * 0.25; }
+  void main(){
+    vec4 m0 = texelFetch(tTable, ivec2(0, vMat), 0), m1 = texelFetch(tTable, ivec2(1, vMat), 0), m2 = texelFetch(tTable, ivec2(2, vMat), 0), m3 = texelFetch(tTable, ivec2(3, vMat), 0), m4 = texelFetch(tTable, ivec2(4, vMat), 0);
+    vec3 N = normalize(vN), V = cameraPosition - vW; float dist = length(V); V /= dist; if (!gl_FrontFacing) N = -N;
+
+    // the surface: which way does it face in its own coordinates? The scan is laid on from that side
+    vec3 tx = dFdx(vT), ty = dFdy(vT), c = abs(cross(tx, ty)); vec2 uv, gx, gy;
+    if (c.z >= c.x && c.z >= c.y) { uv = vT.xy; gx = tx.xy; gy = ty.xy; } else if (c.x >= c.y) { uv = vT.yz; gx = tx.yz; gy = ty.yz; } else { uv = vT.xz; gx = tx.xz; gy = ty.xz; }
+    vec3 px = dFdx(vW), py = dFdy(vW), a1 = cross(py, N), a2 = cross(N, px), T = a1 * gx.x + a2 * gy.x, B = a1 * gx.y + a2 * gy.y; float inv = 1.0 / sqrt(max(max(dot(T, T), dot(B, B)), 1e-20)); if (dot(cross(px, py), N) < 0.0) inv = -inv; T *= inv; B *= inv;
+    // cut: the last channel of the picture's relief says where there is something (cobwebs, pierced paper) instead of where there is metal
+    vec2 at = vec2(uv.x, 1.0 - uv.y), hx = vec2(gx.x, -gx.y), hy = vec2(gy.x, -gy.y); bool art = m0.z > 0.5, cut = m0.z > 2.5; float turnU = at.x;
+    if (m0.z > 1.5 && !cut) { float u4 = fract(at.x) * 4.0, q = min(floor(u4), 3.0); at = vec2((8.0 + (u4 - q) * 1008.0) / 1024.0, (q * 256.0 + 8.0 + fract(at.y) * 240.0) / 1024.0); hx *= vec2(3.9375, 0.234375); hy *= vec2(3.9375, 0.234375); }      // a long beam, stored as four rows
+    vec3 t = textureGrad(tCol, vec3(at, m0.x), hx, hy).rgb; vec4 s = art ? textureGrad(tArt, vec3(at, m0.y), hx, hy) : textureGrad(tNrm, vec3(at, m0.y), hx, hy);
+    float l = dot(t, LUM), rough = clamp(s.b * m2.x + m2.y, 0.045, 1.0), metal = cut ? 0.0 : s.a, ao = vEdge.y; if (cut && s.a < 0.04) discard; vec3 base = mix(vec3(l), t, m1.w) * m1.rgb; vec2 nxy = (s.xy * 2.0 - 1.0) * m0.w;
+
+    // age: every piece a little different, broad stains, dirt in the corners, paint gone from the edges, moss where it stays damp
+    vec3 big = textureLod(tCol, vec3(vR.xz * 0.11 + vR.y * vec2(0.07, 0.19), STONE), 1.0).rgb, mid = textureLod(tCol, vec3(vR.xz * 0.43 + vR.y * vec2(0.31, 0.53), STONE + 1.0), 1.0).rgb; float n1 = clamp(big.g * 2.0, 0.0, 1.0), n2 = clamp(mid.g * 2.0, 0.0, 1.0);
+    if (!art) base *= (0.78 + 0.44 * vRnd) * (0.72 + 0.56 * n1);
+    float wear = smoothstep(0.45, 0.8, vEdge.x * (0.45 + 1.7 * l + 0.5 * n2)) * m3.w; base = mix(base, m3.rgb * (0.6 + 1.6 * l), wear); rough = mix(rough, 0.8, wear); metal *= 1.0 - wear;
+    float dirt = smoothstep(0.62, 0.12, ao + 0.35 * (n2 - 0.5)) * (1.0 - 0.6 * m4.w); base *= mix(1.0, 0.42, dirt); rough = mix(rough, 0.92, dirt * 0.7); metal *= 1.0 - 0.5 * dirt;
+    float damp = 0.55 * (0.80 - ao) + 0.38 * (n1 - 0.5) + 0.22 * (n2 - 0.5) + 0.9 * (0.42 - l) + 0.10 * N.y, moss = m2.z * smoothstep(0.02, 0.42, damp);      // in the joints and hollows first
+    if (moss > 0.02) { vec3 q = vec3(at * 0.8, MOSS); base = mix(base, textureGrad(tCol, q, hx * 0.8, hy * 0.8).rgb * vec3(0.34, 0.44, 0.20), moss); vec4 g = textureGrad(tNrm, q, hx * 0.8, hy * 0.8); nxy = mix(nxy, (g.xy * 2.0 - 1.0) * 1.3, moss); rough = mix(rough, 0.95, moss); }
+    float wet = m2.w * uWet * smoothstep(0.7, 0.95, N.y), pool = 0.0;
+    if (wet > 0.0) { pool = wet * smoothstep(0.46, 0.68, 1.0 - n1 + 0.35 * (0.5 - l) + 0.25 * (0.75 - ao)); base *= 1.0 - 0.35 * wet - 0.25 * pool; rough = mix(rough * (1.0 - 0.35 * wet), 0.06, pool); nxy *= 1.0 - 0.93 * pool; }
+    vec3 n = normalize(T * nxy.x + B * nxy.y + N * sqrt(max(1.0 - dot(nxy, nxy), 0.08))); if (dot(n, V) < 0.02) n = normalize(n + V * (0.02 - dot(n, V)));
+    vec3 dn = fwidth(n); rough = min(1.0, sqrt(rough * rough + min(dot(dn, dn) * 0.35, 0.18)));                  // far away the relief is finer than a pixel: rougher instead of glittering
+
+    // light: baked sky and bounce, the moon with its own shadows, reflections, and the lantern
+    vec3 F0 = mix(vec3(0.04), base, metal), diff = base * (1.0 - metal), E = vE * uBaked; float nv = max(dot(n, V), 1e-3), a = rough * rough;
+    vec3 c1 = diff * E * max(0.12, 1.0 + dot(vD, n - N)); float nm = dot(n, uMoonDir), gm = dot(N, uMoonDir);
+    if (nm > 0.0 && gm > 0.0 && uMoonColor.b > 0.0) { float sh = moonShadow(vW, N); vec3 h = normalize(V + uMoonDir); float am = max(a, 0.02); c1 += uMoonColor * nm * sh * (diff + 3.14159265 * F0 * ggx(max(dot(n, h), 0.0), am) * vis(nm, nv, am) * (1.0 + 20.0 * pow(1.0 - max(dot(V, h), 0.0), 5.0))); }
+    vec4 k = rough * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04); float a4 = min(k.x * k.x, exp2(-9.28 * nv)) * k.x + k.y; vec2 ab = vec2(-1.04, 1.04) * a4 + k.zw;      // split-sum approximation (Karis)
+    vec3 r = reflect(-V, n); vec2 in2 = step(uBoxLo.xz, vW.xz) * step(vW.xz, uBoxHi.xz); float open = mix(clamp(dot(E, LUM) / uOpen, 0.0, 1.0), 1.0, in2.x * in2.y); if (uView != 9) c1 += around(r, sqrt(rough)) * (F0 * ab.x + ab.y) * open * sqrt(ao);
+    if (uLamp.w > 0.0) {
+      vec3 L = uLamp.xyz - vW; float d2 = dot(L, L), d = sqrt(d2); L /= d; float nl = dot(n, L), gl = dot(N, L), I = uLamp.w / (d2 + 0.03); vec3 lit = vec3(0.0);
+      if (nl > 0.0 && gl > -0.05) { float sh = lampShadow(vW, N) * smoothstep(-0.05, 0.12, gl), al = min(1.0, a + 0.10 / (2.5 * d + 0.1)); vec3 h = normalize(V + L); vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(V, h), 0.0), 5.0); lit = I * nl * sh * (diff + 3.14159265 * F * ggx(max(dot(n, h), 0.0), al) * vis(nl, nv, al) * (a * a) / (al * al) * (1.0 + 2.0 * (al - a))); }
+      lit += diff * uLamp.w * 0.055 / (d2 + 2.0) * ao * (0.75 + 0.25 * nl);                                       // light that comes back off the walls and the floor
+      if (m4.w > 0.0) lit += diff * I * m4.w * 0.35 * pow(1.0 - nv, 3.0) * clamp(gl + 0.5, 0.0, 1.0);              // velvet and silk catch the light at the rim
+      c1 += lit * uLampColor;
+    }
+    for (int i = 0; i < 4; i++) if (uMore[i].w > 0.0) c1 += lampLight(uMore[i].xyz, uMore[i].w, vW, N, n, V, diff, F0, a, ao) * uLampColor;
+    if (uPaneColor.r > 0.0) c1 += paneLight(vW, n, V, diff, F0, a, ao, uPaneShade > 0.0 ? mix(1.0, lampShadow(vW, N), uPaneShade) : 1.0);
+    c1 += m4.rgb * vLit * (art ? (t * 1.6 + 0.03) * (0.22 + 1.1 * nv * nv) * (0.45 + 0.55 * smoothstep(0.0, 0.5, abs(sin(turnU * 75.398)))) : vec3(1.0));      // a lit silk lantern: brightest in the middle, dark along its 24 ribs
+    if (uView == 1) c1 = base; else if (uView == 2) c1 = vec3(ao); else if (uView == 3) c1 = n * 0.5 + 0.5; else if (uView == 4) c1 = E; else if (uView == 5) c1 = vec3(rough);
+    if (uView == 9) { frag = vec4(min(inAir(c1, vW, vec4(0.0), vec3(0.0)), vec3(60.0)), 1.0); return; }
+    if (uView > 0) { frag = linearToOutputTexel(vec4(c1, 1.0)); return; }
+    frag = linearToOutputTexel(vec4(film(inAir(c1, vW, uLamp, uLampColor)), 1.0)); frag.rgb += (noise(gl_FragCoord.xy + 17.0) - 0.5) / 255.0; frag.a = cut ? s.a : 1.0;
+  }`;
+const SKYV = `out vec3 vP; void main(){ vP = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`;
+const SKYF = `
+  in vec3 vP; layout(location = 0) out vec4 frag; uniform sampler2D tSky; uniform float uSkyScale, uSkyGain; uniform vec3 uSkyAt; uniform int uView; ${fogPars.replace(/uFog, /, 'uFog, ')} ${tonePars} uniform vec4 uLamp; uniform vec3 uLampColor;
+  float h21(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+  void main(){                                                                        // the picture hangs on a sphere of 45 m round the place it was taken from, so it shifts a little as you walk
+    vec3 d = normalize(vP), o = cameraPosition - uSkyAt; float b = dot(o, d), r = 45.0; vec3 q = normalize(o + d * (-b + sqrt(max(b * b - dot(o, o) + r * r, 0.0)))); vec2 uv = vec2(0.5 + atan(q.x, -q.z) / 6.2831853, 0.5 - asin(clamp(q.y, -1.0, 1.0)) / 3.14159265), gx = dFdx(uv), gy = dFdy(uv); if (abs(gx.x) > 0.5) gx.x -= sign(gx.x); if (abs(gy.x) > 0.5) gy.x -= sign(gy.x);
+    vec3 c = textureGrad(tSky, uv, gx, gy).rgb; c *= c * uSkyScale * uSkyGain; if (uView == 9) { frag = vec4(c, 1.0); return; } frag = linearToOutputTexel(vec4(film(inAir(c, cameraPosition + d * 14.0, uLamp, uLampColor)), 1.0)); frag.rgb += (h21(gl_FragCoord.xy) - 0.5) / 255.0;
+  }`;
+
+const CAST = 1; export const throws = scene => { scene.traverse(m => { if (m.isMesh && m.material.depthWrite && !m.material.transparent && !m.material.userData.glows) m.layers.enable(CAST); }); return scene; };
+const DIR = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024, keep = false, progress = null }) {
+  await MeshoptDecoder.ready; const ktx = new KTX2Loader().setTranscoderPath(basis).detectSupport(renderer), share = [0.35, 0.2, 0.22, 0.18, 0.05], done = share.map(() => 0), tell = i => x => { done[i] = x; if (progress) progress(share.reduce((a, s, k) => a + s * done[k], 0)); }, scan = async (f, i) => { const b = await grab(tex + f, tell(i), keep); return new Promise((yes, no) => ktx.parse(b.buffer, yes, no)); };      // the shares are about how big the five files are
+  const [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin', tell(0), keep), light ? read(`${base}light_${light}.bin`, tell(1), keep) : null, scan('col.ktx2', 2), scan('nrm.ktx2', 3), scan('art.ktx2', 4), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
+  ktx.dispose(); const h = room.head, n = h.vertices, most = renderer.capabilities.getMaxAnisotropy();
+  for (const t of [col, nrm, art]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, most); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } nrm.colorSpace = art.colorSpace = THREE.NoColorSpace; col.colorSpace = THREE.SRGBColorSpace;
+  const table = new Float32Array(h.materials.length * 20); h.materials.forEach((r, i) => table.set(r.flat(), i * 20)); const tTable = new THREE.DataTexture(table, 5, h.materials.length, THREE.RGBAFormat, THREE.FloatType); tTable.needsUpdate = true;
+  let S = skyT; if (S) { S.flipY = false; S.wrapS = THREE.RepeatWrapping; S.colorSpace = THREE.NoColorSpace; S.anisotropy = 2; } else { S = new THREE.DataTexture(new Uint8Array([60, 70, 90, 255]), 1, 1); S.needsUpdate = true; }
+
+  // where every movable thing is: row 0 is the room itself and never moves
+  const parts = h.things || [], P = parts.length + 1, where = new Float32Array(P * 16), tParts = new THREE.DataTexture(where, 4, P, THREE.RGBAFormat, THREE.FloatType); for (let i = 0; i < P; i++) where.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], i * 16); tParts.needsUpdate = true;
+
+  // geometry: one set of vertices for the whole room, one draw per block of 4 x 4 m
+  const inter = (a, k) => new THREE.InterleavedBuffer(a, k), attr = (b, k, o, u) => new THREE.InterleavedBufferAttribute(b, k, o, u), index = new Uint32Array(h.indices); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(index.buffer), h.indices, 4, room.part('idx'));
+  const geo = inter(new Uint16Array(unpack(n, 16, room.part('geo')).buffer), 8), nor = inter(unpack(n, 4, room.part('nor')), 4), lit = inter(baked ? unpack(n, 8, baked.part(light)) : new Uint8Array(n * 8).fill(90), 8), idx = new THREE.BufferAttribute(index, 1);
+  if (!baked) for (let i = 0; i < n * 8; i++) if (i % 8 > 3) lit.array[i] = 0;
+  const A = { position: attr(geo, 3, 0, false), aMat: attr(geo, 1, 3, false), aUvw: attr(geo, 3, 4, false), aPart: attr(geo, 1, 7, false), aNor: attr(nor, 4, 0, true), aLight: attr(lit, 4, 0, true), aSide: attr(lit, 4, 4, true) };
+  const U = {
+    tCol: { value: col }, tNrm: { value: nrm }, tArt: { value: art }, tTable: { value: tTable }, tParts: { value: tParts }, tProbe: { value: null }, uProbeAt: { value: new THREE.Vector3(...(h.probe || [0, 1.7, 3])) }, uBoxLo: { value: new THREE.Vector3(...(h.box ? h.box[0] : [-10.4, -0.05, -4.6])) }, uBoxHi: { value: new THREE.Vector3(...(h.box ? h.box[1] : [10.4, 7, 11.4])) }, uAmbient: { value: new THREE.Color(0.0008, 0.0011, 0.0017) }, tSky: { value: S }, uSkyScale: { value: 1 }, uSkyGain: { value: 1 }, uSkyAt: { value: new THREE.Vector3(0, 1.65, 3) }, uUv: { value: h.uv }, uLightScale: { value: baked ? baked.head.scale : 0.02 }, uBaked: { value: 1 }, uOpen: { value: 0.05 },
+    uEmit: { value: 0 }, uWet: { value: 1 }, uView: { value: 0 }, uExposure: { value: 1 }, uFlash: { value: 0 }, uFogColor: { value: new THREE.Color(0, 0, 0) }, uFog: { value: 0.012 }, uGlow: { value: 0.004 },
+    uLamp: { value: new THREE.Vector4(0, 2, 0, 0) }, uLampColor: { value: new THREE.Color(1, 0.5, 0.19) }, tLamp: { value: null }, uLampAt: { value: DIR.map(() => new THREE.Vector3(1e3, 0, 0)) }, uLampClip: { value: new THREE.Vector2(0.09, 26) },
+    uMore: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)) }, uPaneAt: { value: new THREE.Vector3() }, uPaneX: { value: new THREE.Vector3(1, 0, 0) }, uPaneY: { value: new THREE.Vector3(0, 1, 0) }, uPaneColor: { value: new THREE.Color(0, 0, 0) }, uPaneShade: { value: 0 },
+    uMoonDir: { value: new THREE.Vector3(-0.416, 0.399, -0.817).normalize() }, uMoonColor: { value: new THREE.Color(0, 0, 0) }, tMoon: { value: null }, uMoonMatrix: { value: new THREE.Matrix4() },
+  };
+  if (h.moonDir) U.uMoonDir.value.set(...h.moonDir).normalize();      // a room that stands turned against the courtyard
+  const surface = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, alphaToCoverage: h.materials.some(r => r[0][2] > 2.5) }), depthOnly = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts, tTable: U.tTable }, vertexShader: `${PARTS} uniform highp sampler2D tTable; in float aPart, aMat; void main(){ if (texelFetch(tTable, ivec2(0, int(mod(aMat, 256.0) + 0.5)), 0).z > 2.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'layout(location = 0) out vec4 frag; void main(){ frag = vec4(1.0); }', side: THREE.DoubleSide, colorWrite: false });
+  const group = new THREE.Group(), place = new THREE.Matrix4().makeScale(h.size / 65535, h.size / 65535, h.size / 65535).setPosition(...h.lo), blocks = [];
+  for (const c of h.cells) {
+    const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(idx); g.setDrawRange(c.start, c.count); const box = new THREE.Box3(new THREE.Vector3(...c.min), new THREE.Vector3(...c.max)); g.boundingBox = box.clone().applyMatrix4(place.clone().invert()); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+    const m = new THREE.Mesh(g, surface); m.matrixAutoUpdate = false; m.matrix.copy(place); Object.assign(m.userData, { box, full: [c.start, c.count], far: c.far || [c.start, c.count] }); group.add(m); blocks.push(m);
+  }
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: SKYV, fragmentShader: SKYF, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth })); dome.frustumCulled = false; dome.renderOrder = 1; group.add(dome);
+
+  const range = (m, k) => m.geometry.setDrawRange(...m.userData[k]);      // 'full', or the rougher version of the same block
+
+  // what casts shadows: the room itself, plus any scenes put into `casters` (people, a gate). Of those only what throws(scene) has marked counts: no glow, no veil, no name tag
+  const casters = [], shape = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }); let still = '';      // shape: their own materials may look at the very shadows that are being drawn
+  function depth(target, face, cam, near = null) {
+    const keep = [renderer.getRenderTarget(), renderer.autoClear], hidden = []; if (near) for (const b of blocks) if (b.visible && b.userData.box.distanceToPoint(near.p) > near.r) { b.visible = false; hidden.push(b); }
+    dome.visible = false; for (const b of blocks) if (b.visible) range(b, 'far'); const sc = depth.scene || (depth.scene = new THREE.Scene()), up = group.parent; sc.overrideMaterial = depthOnly; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(target, face); renderer.render(sc, cam); renderer.autoClear = false; if (casters.length) { cam.layers.set(CAST); for (const s of casters) { const was = s.overrideMaterial; s.overrideMaterial = shape; renderer.render(s, cam); s.overrideMaterial = was; } cam.layers.set(0); }
+    if (up) up.add(group); else sc.remove(group); dome.visible = true; hidden.forEach(b => { b.visible = true; }); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1];
+  }
+  const compare = t => { t.format = THREE.DepthFormat; t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
+  const cube = new THREE.WebGLCubeRenderTarget(shadow, { generateMipmaps: false, format: THREE.RedFormat }); cube.depthTexture = compare(new THREE.CubeDepthTexture(shadow, THREE.UnsignedIntType)); U.tLamp.value = cube.depthTexture;
+  let count = 0; const drawn = [0, 0, 0, 0, 0, 0], UP = [[0, -1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, -1, 0]], eye = DIR.map(() => new THREE.PerspectiveCamera(90, 1, U.uLampClip.value.x, U.uLampClip.value.y)), v = new THREE.Vector3();
+  const lampShadow = (sides = 6, reach = 11) => { const L = U.uLamp.value, p = v.set(L.x, L.y, L.z).clone(), was = U.uLampAt.value; [0, 1, 2, 3, 4, 5].sort((a, b) => was[b].distanceToSquared(p) - was[a].distanceToSquared(p) || drawn[a] - drawn[b]).slice(0, sides).forEach(i => { const c = eye[i]; was[i].copy(p); drawn[i] = ++count; c.position.copy(p); c.up.set(...UP[i]); c.lookAt(p.x + DIR[i][0], p.y + DIR[i][1], p.z + DIR[i][2]); c.updateMatrixWorld(); depth(cube, i, c, { p, r: reach }); }); };
+  // the picture for reflections, taken once from the middle of the place with your own lantern out
+  const probe = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), probeCam = new THREE.CubeCamera(0.1, 120, probe), blank = new THREE.WebGLCubeRenderTarget(1), stage = new THREE.Scene(); U.tProbe.value = blank.texture;
+  const mirror = () => { const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear]; if (!still) lampShadow(); for (const b of blocks) range(b, 'full'); U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; probeCam.position.copy(U.uProbeAt.value); probeCam.update(renderer, stage); U.uView.value = v; U.uLamp.value.w = w; U.tProbe.value = probe.texture; if (up) up.add(group); else stage.remove(group); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; };
+  const moon = new THREE.WebGLRenderTarget(2048, 2048, { format: THREE.RedFormat, depthTexture: compare(new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType)) }); U.tMoon.value = moon.depthTexture;
+  const moonShadow = () => {
+    const d = U.uMoonDir.value, [at, wide, high] = h.moon || [[0, 2, 2], 24, 15], mid = new THREE.Vector3(...at), c = new THREE.OrthographicCamera(-wide, wide, high, -high, 1, 90); c.position.copy(mid).addScaledVector(d, 45); c.lookAt(mid); c.updateMatrixWorld(); c.updateProjectionMatrix(); depth(moon, 0, c);
+    U.uMoonMatrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+  };
+
+  // what is under this point of the picture? x, y from -1 to 1. Gives the part (null: the room itself) and how far away it is
+  const ids = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts }, vertexShader: `${PARTS} in float aPart; flat out float vId; out vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } vId = aPart; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'flat in float vId; in vec3 vP; layout(location = 0) out vec4 frag; void main(){ float d = clamp(distance(vP, cameraPosition) / 25.0, 0.0, 0.999) * 255.0; frag = vec4(mod(vId, 256.0) / 255.0, floor(vId / 256.0) / 255.0, floor(d) / 255.0, fract(d)); }', side: THREE.DoubleSide }), dot = new THREE.WebGLRenderTarget(1, 1), four = new Uint8Array(4);
+  const pick = (camera, x, y) => {
+    const up = group.parent, sc = pick.scene || (pick.scene = new THREE.Scene()), keep = [renderer.getRenderTarget(), renderer.autoClear], K = 4096, aspect = camera.aspect, wide = Math.round(K * aspect); camera.setViewOffset(wide, K, Math.floor((x + 1) / 2 * wide), Math.floor((1 - y) / 2 * K), 1, 1); dome.visible = false; sc.overrideMaterial = ids; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(dot); renderer.render(sc, camera); renderer.readRenderTargetPixels(dot, 0, 0, 1, 1, four);      // three.js takes the aspect from these numbers
+    camera.aspect = aspect; camera.clearViewOffset(); if (up) up.add(group); else sc.remove(group); dome.visible = true; renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; const id = four[0] + four[1] * 256, spec = parts[id - 1]; return { part: spec ? byId.get(spec.id) : null, far: (four[2] + four[3] / 255) / 255 * 25 };
+  };
+
+  // things that move; what lies on them or in them (spec.on) goes with them, out of sight too. part('stage.table1.stool2').turn(0.4) | .slide(1) | .move(dx, dy, dz) in the axes of part.at (y up, z south) | .show(false) | .glow(0.5), a flame, or a lantern's paper, lit by itself; a second number is the time it takes in ms. .pose('1') goes to one of spec.poses, for positions that are more than one hinge or slide. part.at tells where its middle is now
+  const byId = new Map(), going = new Set(); let moonOld = false; const mat = new THREE.Matrix4(), to = new THREE.Matrix4(), axis = new THREE.Vector3(), turned = new THREE.Quaternion(), ease = t => t * t * (3 - 2 * t);
+  parts.forEach((spec, i) => {
+    const lo = new THREE.Vector3(...spec.lo), hi = new THREE.Vector3(...spec.hi), mid = lo.clone().add(hi).multiplyScalar(0.5), block = blocks.find(b => b.userData.box.containsPoint(mid) && b.userData.box.intersectsBox(new THREE.Box3(lo, hi))) || blocks[0], s = { turn: 0, slide: 0, x: 0, y: 0, z: 0, pose: 1, glow: 0, show: spec.hidden ? 0 : 1 }, own = new THREE.Matrix4(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qn = new THREE.Quaternion(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vn = new THREE.Vector3(), pv = spec.pivot, run = new Map(), rest = new THREE.Box3(lo, hi), now = new THREE.Box3();
+    const put = () => {
+      axis.set(...(spec.hinge ? spec.hinge.axis : [0, 1, 0])).normalize(); qn.slerpQuaternions(qa, qb, s.pose); vn.lerpVectors(va, vb, s.pose); mat.makeRotationFromQuaternion(turned.setFromAxisAngle(axis, s.turn).premultiply(qn)); const d = spec.slide || [0, 0, 0];
+      to.makeTranslation(pv[0] + vn.x + s.x + d[0] * s.slide, pv[1] + vn.y + s.y + d[1] * s.slide, pv[2] + vn.z + s.z + d[2] * s.slide).multiply(mat).multiply(mat.makeTranslation(-pv[0], -pv[1], -pv[2])); if (me.under) to.premultiply(me.under.own); own.copy(to); me.gone = s.show <= 0 || !!(me.under && me.under.gone); if (me.gone) to.multiply(mat.makeScale(1e-6, 1e-6, 1e-6)); const e = to.elements, o = (i + 1) * 16; now.copy(rest).applyMatrix4(to);
+      where[o + 12] = s.glow; tParts.needsUpdate = true; let same = true; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const q = o + r * 4 + c, was = where[q]; where[q] = e[c * 4 + r]; same &&= where[q] === was; } if (same) return; where[o + 15] = Math.min(1, now.min.distanceTo(rest.min) / 0.6); moonOld = true; still = '';
+      const all = block.userData.box.clone().union(now); block.userData.reach = (block.userData.reach || block.userData.box.clone()).union(all); block.geometry.boundingBox = block.userData.reach.clone().applyMatrix4(place.clone().invert()); block.geometry.boundingBox.getBoundingSphere(block.geometry.boundingSphere); for (const k of me.load) k.put();
+    };
+    const go = (k, v, ms) => { if (!ms) { run.delete(k); s[k] = v; put(); } else { run.set(k, { a: s[k], b: v, t: 0, ms }); going.add(me); } return me; };
+    const aim = (p, ms) => { qa.slerp(qb, s.pose); va.lerp(vb, s.pose); qb.set(...p.quat); vb.set(...p.move); s.pose = 0; return go('pose', 1, ms); };
+    const me = { id: spec.id, spec, state: s, own, put, under: null, gone: false, load: [], turn: (v, ms) => go('turn', v, ms), slide: (v, ms) => go('slide', v, ms), pose: (name, ms) => spec.poses && spec.poses[name] ? aim(spec.poses[name], ms) : me, show: v => go('show', v ? 1 : 0), glow: (v, ms) => go('glow', v, ms), move: (x, y, z, ms) => { go('x', x, ms); go('y', y, ms); return go('z', z, ms); }, on(other) { if (me.under) me.under.load.splice(me.under.load.indexOf(me), 1); me.under = other || null; if (other) other.load.push(me); put(); return me; }, home: ms => { if (spec.poses) aim({ quat: [0, 0, 0, 1], move: [0, 0, 0] }, ms); for (const k of ['turn', 'slide', 'x', 'y', 'z']) go(k, 0, ms); return go('show', 1); },
+      get at() { return mid.clone().applyMatrix4(to.set(...where.slice((i + 1) * 16, (i + 1) * 16 + 12), 0, 0, 0, 1)); }, step(ms) { for (const [k, r] of run) { r.t += ms; s[k] = r.a + (r.b - r.a) * ease(Math.min(1, r.t / r.ms)); if (r.t >= r.ms) run.delete(k); } put(); return run.size; } };
+    byId.set(spec.id, me);
+  });
+  // whole things and their states (docs/manor-horror/objects.md): set('hall.vaseW', 'broken') | set('hall.door3', 'open', 1500). A part is there only in the states of its `shown`
+  const REST = new Set(['shut', 'whole', 'out', '0']), KIND = { shut: 'leaf', open: 'leaf', whole: 'whole', broken: 'whole', lit: 'flame', out: 'flame' }, states = new Map(); for (const p of byId.values()) if (p.spec.thing && !states.has(p.spec.thing)) states.set(p.spec.thing, { ...p.spec.start });
+  const set = (thing, value, ms) => { const now = states.get(thing); if (!now) return null; const kind = KIND[value] || 'pose'; now[kind] = String(value); const all = Object.values(now); for (const p of byId.values()) { const c = p.spec; if (c.thing !== thing) continue; if (c.shown) { const on = c.shown.every(v => all.includes(v)); if (on !== !!p.state.show) p.show(on); } if ((c.state || 'leaf') !== kind) continue; if (c.hinge) p.turn(REST.has(now[kind]) ? 0 : c.hinge.turn, ms); if (c.slide) p.slide(REST.has(now[kind]) ? 0 : 1, ms); if (c.poses) p.pose(value, ms); } return now; };
+  const rides = (a, b) => { for (; b; b = b.under) if (b === a) return true; return false; };
+  for (const p of byId.values()) { const q = byId.get(p.spec.on); if (q && !rides(p, q)) { p.under = q; q.load.push(p); } } for (const p of byId.values()) if (p.spec.hidden) p.put(); for (const p of byId.values()) { const v = p.spec.start && p.spec.start[p.spec.state || 'leaf']; if (v !== undefined && !REST.has(String(v)) && (p.spec.hinge || p.spec.slide)) set(p.spec.thing, v); }
+  return { group, blocks, uniforms: U, parts: byId, part: id => byId.get(id), states, set, step(ms) { for (const p of going) if (!p.step(ms)) going.delete(p); if (moonOld && U.uMoonColor.value.b > 0) { moonOld = false; this.moonShadow(); } }, casters, surface, mirror, moonShadow, lampShadow, pick, head: h,
+    // the lanterns of the others: up to four of { x, y, z, w } (w = strength, 0 = out), as in LIGHT.lamp of the game
+    others(list) { U.uMore.value.forEach((m, i) => { const l = list[i]; if (l) m.set(l.x, l.y, l.z, l.w); else m.w = 0; }); },
+    // a glowing sheet, for example the paper screen of the shadow play. at: its middle; w, h: its size; color: [r, g, b], how bright one patch of it is; turn: radians round the vertical. shade 0..1: the shadows of `uLamp` are used for it as well, for a scene in which the lantern hangs in the middle of the sheet. pane(null) puts it out
+    pane(o) { if (!o) { U.uPaneColor.value.setRGB(0, 0, 0); return; } const { at, w, h, color, turn = 0, shade = 0 } = o; U.uPaneAt.value.set(...at); U.uPaneX.value.set(Math.cos(turn) * w / 2, 0, -Math.sin(turn) * w / 2); U.uPaneY.value.set(0, h / 2, 0); U.uPaneColor.value.setRGB(...color); U.uPaneShade.value = shade; },
+    // call this before drawing each frame. `sides`: how many of the six sides of the lantern's shadow to draw anew this time (2 is enough on a phone); blocks further than `near` metres are drawn in their rougher version
+    update(camera = null, { sides = 6, near = 9 } = {}) {
+      const L = U.uLamp.value, p = v.set(L.x, L.y, L.z); if (!still) { lampShadow(); still = 'yes'; } else if (L.w > 0 && (casters.length || U.uLampAt.value.some(a => a.distanceToSquared(p) > 2.5e-5))) lampShadow(sides);
+      for (const b of blocks) range(b, camera && b.userData.box.distanceToPoint(camera.position) > near ? 'far' : 'full');
+    },
+    dispose() { for (const t of [col, nrm, art, tTable, tParts, S, cube, moon, probe, blank, dot]) t.dispose(); ids.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); shape.dispose(); } };
+}

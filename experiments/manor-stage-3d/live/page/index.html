@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manor courtyard, before and after</title>
+<meta name="claude:search" content="A before and after comparison of a 3D courtyard with an old Chinese opera stage, seen at phone size, with a slider to drag between the two versions. It also holds a live 3D version to walk round by touch or keyboard, either by moonlight with a hand lantern or on a lamp-lit evening, and a short table of what each version costs a phone.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1019;--ink:#ece4d4;--soft:#a9adb8;--lac:#a3241a;--lamp:#f3a552;--line:#2a3344}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1120px;margin:0 auto;padding:22px 16px 56px;display:grid;gap:26px}
+h1{font:700 clamp(32px,7vw,50px)/1.08 Alegreya,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 10px}p{margin:0 0 10px;max-width:62ch}
+.top{display:grid;gap:22px}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:48px;align-items:center}.top .pic{order:0}}
+.pic{position:relative;aspect-ratio:390/760;max-height:84vh;width:100%;margin:0 auto;overflow:hidden;background:#05070c;touch-action:pan-y;cursor:ew-resize;border-radius:6px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none;-webkit-user-select:none;user-select:none}
+.pic .old{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.pic i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:var(--lamp);transform:translateX(-1px)}
+.pic i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--lamp);box-shadow:0 2px 14px #000a;background-image:linear-gradient(#0b1019,#0b1019),linear-gradient(#0b1019,#0b1019);background-size:2px 16px;background-repeat:no-repeat;background-position:18px 14px,24px 14px}
+.pic b{position:absolute;bottom:12px;font-weight:700;font-size:15px;padding:3px 10px;background:#0b1019cc;border-radius:4px}.pic b:first-of-type{left:12px}.pic b:last-of-type{right:12px}
+.pic input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}.pic input:focus-visible~i::after{outline:3px solid var(--ink)}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+button{font:inherit;color:inherit;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:#141c2a;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:#0b1019;border-color:var(--ink)}button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.go{display:grid;gap:10px;max-width:420px}.go button{background:var(--lac);border-color:var(--lac);font-weight:700;font-size:18px;min-height:54px;text-align:left}.go small{color:var(--soft);font-size:15px}
+section{border-top:1px solid var(--line);padding-top:22px}a{color:var(--lamp)}
+table{border-collapse:collapse;width:100%;max-width:760px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--soft);font-weight:500}tbody th{font-weight:500;width:34%}td:last-child{color:var(--lamp);font-weight:700}
+ul{margin:0;padding-left:1.1em;max-width:66ch}li{margin-bottom:7px}
+.two{display:grid;gap:26px}@media(min-width:900px){.two{grid-template-columns:1fr 1fr;gap:48px}}
+#live{position:fixed;inset:0;background:#05060a;display:none;touch-action:none;-webkit-user-select:none;user-select:none;z-index:5}#live.on{display:block}#c{position:absolute;inset:0;width:100%;height:100%}
+#say{position:absolute;left:0;right:0;top:40%;text-align:center;padding:0 24px;transition:opacity .8s;pointer-events:none}#bar{width:200px;height:4px;background:#333;margin:14px auto;border-radius:2px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--lamp);transition:width .3s}
+#info{position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top));font-size:13px;line-height:1.35;opacity:.75;white-space:pre;pointer-events:none}#leave{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));background:#0b1019cc}
+#stick{position:absolute;width:104px;height:104px;border-radius:50%;border:1px solid #fff3;display:none;pointer-events:none}#stick i{position:absolute;left:32px;top:32px;width:40px;height:40px;border-radius:50%;background:#fff3}
+#how{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:15px;opacity:.8;transition:opacity 1s;pointer-events:none}
+</style></head><body>
+<main>
+<div class="top">
+  <div class="pic" id="pic"><img class="new" id="new" alt="The new courtyard"><img class="old" id="old" alt="The courtyard as it is now"><input type="range" min="0" max="100" value="50" id="cut" aria-label="Slide between before and after"><i></i><b>Before</b><b>After</b></div>
+  <div>
+    <h1>The courtyard is now real 3D, not photos</h1>
+    <p>Drag across the picture. Both sides are what a phone screen shows, at full sharpness.</p>
+    <div class="views" id="views"></div>
+    <div class="go"><button id="night">Walk round at night, with the lantern</button><button id="evening">Walk round on the lamp-lit evening</button><small>Downloads about 26 MB, so Wi-Fi is best. Left thumb walks, right thumb looks, and a tap on a thing shows what you can do with it. On a computer: W A S D, drag and click.</small></div>
+  </div>
+</div>
+<section><h2>What it costs a phone</h2>
+<table><thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><th>Download, once</th><td>14 MB</td><td>26 MB (about 21 MB on our own site)</td></tr>
+<tr><th>Graphics memory</th><td>about 200 MB</td><td>about 155 MB</td></tr>
+<tr><th>Work in every picture</th><td>a photo bent over a rough shape</td><td>about 680,000 triangles, plus the lantern's shadows</td></tr>
+<tr><th>Making it again after a change</th><td>every photo spot rendered again</td><td>about 5 minutes, or 15 if the garden outside changes too</td></tr>
+</tbody></table>
+<p style="margin-top:12px;color:var(--soft)">Speed is not measured on a real phone yet. While you walk, the top left corner shows pictures a second: 50 or more is smooth, under 30 means it needs to be lighter.</p></section>
+<div class="two">
+<section><h2>What changed</h2><ul><li>Walk freely and look at things up close. Nothing tears between photo spots any more.</li><li>The stone, wood, lacquer, plaster and cloth come from scans of real surfaces.</li><li>Your lantern throws real shadows and shines on wet stone, brass and lacquer.</li><li>Moonlight falls into the yard with sharp shadows of the roofs.</li><li>Nearly everything is a separate thing. Tap to open chests, stage doors, curtains and loose slabs, slide robes, fold screens, light candles and lanterns, take or break the china.</li></ul></section>
+<section><h2>Still to do here</h2><ul><li>Instruments and doors make no sound yet, and the walk does not know that an open lid is in the way.</li><li>The horror game's own table cards, sounds and figures are not in this version.</li><li>The other rooms still have to be made this way.</li></ul></section>
+</div>
+</main>
+<div id="live"><canvas id="c"></canvas><div id="say"><span id="what">Lighting the lantern</span><div id="bar"><i></i></div></div><div id="info"></div><div id="how">Left thumb walks, right thumb looks, tap a thing to use it</div><button id="leave">Back</button><div id="stick"><i></i></div></div>
+<script>
+{
+const $ = id => document.getElementById(id), V = [['Evening, by the steps', 'tour_courtwalk'], ['Evening, front of the stage', 'tour_court'], ['Evening, from the gate', 'tour_gate'], ['Night, by the steps', 'tm_courtwalk'], ['Night, front of the stage', 'tm_court'], ['Night, on stage', 'tm_stage']];
+const pick = i => { $('old').src = `img/${V[i][1]}_old.jpg`; $('new').src = `img/${V[i][1]}_new.jpg`; [...$('views').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); };
+V.forEach(([t], i) => { const b = document.createElement('button'); b.id = 'view' + i; b.textContent = t; b.onclick = () => pick(i); $('views').append(b); }); pick(0);
+$('cut').oninput = e => $('pic').style.setProperty('--x', e.target.value + '%');
+const start = look => {
+  $('live').classList.add('on'); document.body.style.overflow = 'hidden'; $('what').textContent = look === 'tour' ? 'Lighting the lamps' : 'Lighting the lantern'; window.LIVE = { base: 'data/', tex: 'data/', basis: 'data/basis/', query: 'look=' + look };
+  addEventListener('error', () => { $('what').textContent = 'This device could not open it. Please tell me which phone it is.'; }); addEventListener('unhandledrejection', e => { $('what').textContent = 'This could not load: ' + String(e.reason && e.reason.message || e.reason).slice(0, 120); });
+  const s = document.createElement('script'); s.type = 'module'; s.src = 'trial.bundle.js'; document.body.append(s); setTimeout(() => { $('how').style.opacity = 0; }, 16000);
+};
+$('night').onclick = () => { history.replaceState(null, '', '#night'); start('night'); }; $('evening').onclick = () => { history.replaceState(null, '', '#evening'); start('tour'); };
+$('leave').onclick = () => { history.replaceState(null, '', '#start'); location.reload(); };
+if (location.hash === '#night') start('night'); if (location.hash === '#evening') start('tour');
+}
+</script></body></html>

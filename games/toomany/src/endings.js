@@ -11,7 +11,7 @@ import { player } from './score.js';
 const OUT = -15.35, PI = Math.PI;
 /* the figures of cast.js: hat, veil and head come off, and a stump stays */
 export function shed(f, k, bare) {
-  if (f.unmask) return f.unmask(k, bare); let c = f.shed; if (!c) { const body = f.g.children.find(x => x.children && x.children.length > 6); if (!body) return; const l = body.children, top = [l[2], l[l.length - 2], l[l.length - 1]], neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.05, 20), l[1].material.clone()); neck.material.uniforms.c.value.set('#5d0d09'); Object.assign(neck.material.uniforms, { uLamp: LIGHT.lamp, uMurder: LIGHT.murder, uDim: LIGHT.dim }); neck.position.y = 1.565; neck.frustumCulled = false; body.add(neck); c = f.shed = { top, at: top.map(m => m.position.clone()), neck, sash: l[1] }; }
+  if (f.unmask) return f.unmask(k, bare); let c = f.shed; if (!c) { const body = f.g.children.find(x => x.children && x.children.length > 6); if (!body) return; const l = body.children, top = [l[2], l[l.length - 2], l[l.length - 1]], neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.05, 20), l[1].material.clone()); neck.material.uniforms.c.value.set('#5d0d09'); Object.assign(neck.material.uniforms, LIGHT.uniforms); neck.position.y = 1.565; neck.frustumCulled = false; body.add(neck); c = f.shed = { top, at: top.map(m => m.position.clone()), neck, sash: l[1] }; }
   c.neck.visible = k > 0; c.sash.visible = !bare; f.tagged = bare ? false : undefined; c.top.forEach((m, i) => { m.visible = !bare; m.position.copy(c.at[i]); m.position.y -= k * (i ? 1.68 : 1.5); m.position.z = c.at[i].z - 0.42 * k; m.rotation.set(-0.5 * k, 0, 0.35 * k); });
 }
 
