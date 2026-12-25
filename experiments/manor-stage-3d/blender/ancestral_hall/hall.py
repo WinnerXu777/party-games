@@ -239,11 +239,11 @@ def cavities(c, b):
         if tag == "niche": b.add(hollow(w, z1 - z0, d), "plaster", M); b.add(rbox(w - 0.01, d + 0.01, 0.022, 0.004), "altar_wood", M @ T(0, d / 2 - 0.004, -(z1 - z0) / 2 + 0.011))
         elif tag.startswith("dado"):
             b.add(hollow(w, z1 - z0, d), "dado_brick", M); p = Builder("panel_" + tag); boards_across(p, w - 0.006, z1 - z0 - 0.008, 0.026, "plank", 3, T(0, 0, (z1 - z0) / 2)); [p.add(rbox(w - 0.03, 0.018, 0.045, 0.004), "plank", T(0, 0.021, z_)) for z_ in (0.10, z1 - z0 - 0.10)]; p.add(revolve([(0, 0), (0.009, 0.001), (0.010, 0.005), (0.005, 0.009), (0, 0.010)], 12).at(Rx(PI / 2)), "iron", T(0, -0.013, z1 - z0 - 0.05)); o = p.build(c); loc = (sx * 5.573, (y0 + y1) / 2, z0 + 0.004); poses(o, shut=(loc, (0, 0, -sx * PI / 2)), open=(loc, (1.50, 0, -sx * PI / 2))); o.location, o.rotation_euler = loc, (0, 0, -sx * PI / 2)
-        else: loose_brick(c, b, "brick_E", w, z1 - z0, M, (1, 1), 14, (sx * 5.36, (y0 + y1) / 2 + 0.08, 0.052), 1.2)
+        else: loose_brick(c, b, "brick_E", w, z1 - z0, M, (1, 1), 14, (sx * 5.36, (y0 + y1) / 2 + 0.08, 0.052), 1.2, 0.20)
     x, z, w, h = BRICK_N; loose_brick(c, b, "brick_N", w, h, T(x, 9.77, z), (1, 1), 15, (x + 0.16, 9.50, 0.052), 0.35)
 
-def loose_brick(c, b, tag, w, h, M, which, seed, floor, turn):
-    x, z, bw, bh = brick_patch(b, which, w, h, M, seed); b.add(hollow(bw, bh, 0.17), "dado_brick", M @ T(x, 0.038, z)); p = Builder("loose_" + tag); p.add(rbox(bw - 0.006, 0.135, bh - 0.006, 0.006, 2), "dado_brick", T(0, 0.0675, 0)); o = p.build(c); at = (M @ np.array([x, 0.010, z, 1.0]))[:3]; a = math.atan2(M[1, 0], M[0, 0]); poses(o, shut=(at, (0, 0, a)), open=(floor, (0, 0, a + turn))); o.location, o.rotation_euler = at, (0, 0, a)
+def loose_brick(c, b, tag, w, h, M, which, seed, floor, turn, deep=0.17):
+    x, z, bw, bh = brick_patch(b, which, w, h, M, seed); b.add(hollow(bw, bh, deep), "dado_brick", M @ T(x, 0.038, z)); p = Builder("loose_" + tag); p.add(rbox(bw - 0.006, 0.100, bh - 0.006, 0.006, 2), "dado_brick", T(0, 0.050, 0)); o = p.build(c); at = (M @ np.array([x, 0.010, z, 1.0]))[:3]; a = math.atan2(M[1, 0], M[0, 0]); poses(o, shut=(at, (0, 0, a)), open=(floor, (0, 0, a + turn))); o.location, o.rotation_euler = at, (0, 0, a)
 
 
 # ------------------------------------------------------------------ lattice doors
@@ -260,6 +260,8 @@ def leaf(name, w, h, pattern, coll, loc, angle=0.0, sg=1, lattice_h=0.60):
         M = T(X, -0.010, z) @ S((w - 2 * f + 0.004) / W0, 1.0, (H_ + 0.004) / H0); b.add(g, "carved_dark", M); b.add(g, "carved_dark", T(X, 0.010, z) @ Rz(PI) @ S((w - 2 * f + 0.004) / W0, 1.0, (H_ + 0.004) / H0))
     for z in (h * 0.44,): b.add(revolve([(0, 0.0), (0.022, 0.0), (0.024, 0.004), (0.010, 0.010), (0, 0.012)], 16).at(Rx(PI / 2)), "iron", T(sg * (w - f / 2), -d / 2, z)); b.add(tube([(sg * (w - f / 2) + 0.032 * math.sin(t), -d / 2 - 0.012, z - 0.032 + 0.032 * math.cos(t)) for t in np.linspace(0, 2 * PI, 18)], 0.0035, 6), "iron")
     if name in ("door_centre_3", "door_centre_4"): staple(b, sg * (w - 0.17), 1.02)
+    pin = (sg * 0.026, 0.026, 0.0); loc = tuple(np.add(loc, pin)); parts = [b, p, q]                # it turns on a pin at its inner face, so it clears its neighbour
+    for k in parts: k.items = [(g.at(T(*(-np.array(pin)))), m, r_) for g, m, r_ in k.items]
     ob = b.build(coll, 40); ob.location = loc; ob.rotation_euler = (0, 0, angle); poses(ob, open=(loc, (0, 0, angle if abs(angle) > 0.5 else 1.25 * sg)), shut=(loc, (0, 0, 0)))
     for g, when in ((p, "whole"), (q, "broken")): o = g.build(coll, 180); o.parent = ob; o["shown"] = when; o.hide_render = when != "whole"
     return ob
@@ -306,14 +308,15 @@ def shrine():
         b.add(rbox(0.05, D - 0.2, zt - 0.6, 0.006, 1, "z"), "red_old", T(sx * (W / 2 - 0.05), m, (zt + 0.6) / 2)); b.add(relief("side", 2), "gilt", T(sx * (W / 2 - 0.29), y0 + 0.03, 1.70) @ S(1.0, 1.3, 1.02)); b.add(rbox(0.05, 0.06, zt - 0.6, 0.008), "frame", T(sx * (W / 2 - 0.47), y0 + 0.04, (zt + 0.6) / 2))
     b.add(relief("valance", 2, back=0.02), "gilt", T(0, y0 + 0.02, zt - 0.28) @ S(0.96, 1.5, 1.0)); b.add(rbox(W, D, 0.06, 0.01), "frame", T(0, m, zt + 0.03)); b.add(rbox(W - 0.2, 0.05, 0.05, 0.01), "gilt", T(0, y0 + 0.02, zt - 0.51))
     b.add(around(W / 2, D / 2, [(0.0, 0), (0.05, 0.02), (0.07, 0.07), (0.05, 0.10), (0.06, 0.13), (0.16, 0.20), (0.19, 0.26), (0.19, 0.30), (0.0, 0.32)], 1.0), "frame", T(0, m, zt + 0.02)); b.add(relief("valance", 2, back=0.02), "gilt_dark", T(0, y0 - 0.10, zt + 0.50) @ S(1.02, 1.5, 0.72))
-    [b.add(extrude(chipped(q, 0.6, zt), 0.05, 0.004, "z"), "red_old", T(0, y1 - 0.03, 0)) for q in ((-W / 2 + 0.05, PEEP[0], 1), (PEEP[0], W / 2 - 0.05, -1))]; b.build(c)
+    [b.add(extrude(chipped(q, 0.6, zt), 0.05, 0.004, "z"), "red_old", T(0, y1 - 0.03, 0)) for q in ((-W / 2 + 0.05, PEEP[0], 1), (PEEP[0], 0.885, -1))]
+    [b.add(rbox(x1 - x0, 0.05, z1 - z0, 0.004, 1, "z"), "red_old", T((x0 + x1) / 2, y1 - 0.03, (z0 + z1) / 2)) for x0, x1, z0, z1 in ((0.887, 1.433, 0.6, 1.372), (0.887, 1.433, 1.955, zt), (1.435, W / 2 - 0.05, 0.6, zt))]; [b.add(rbox(0.018, y1 - 0.05 - y, z1 - z0, 0.003), "plank", T(x, (y1 - 0.05 + y) / 2, (z0 + z1) / 2)) for x in (0.873, 1.447) for y, z0, z1 in ((TIERS[3][1] - 0.07, 1.362, 1.634), (TIERS[4][1] - 0.07, 1.672, 1.944))]; b.build(c)      # two pigeonholes behind the steps, reached through the flap in the board screen
     s = Builder("shrine_steps")
-    for k, (z, y) in enumerate(TIERS): s.add(rbox(W - 0.24, y1 - y + 0.10, 0.035, 0.007, 2), "red_old", T(0, (y1 + y - 0.10) / 2, z - 0.018)); s.add(rbox(W - 0.24, 0.022, 0.27, 0.004), "red_old", T(0, y - 0.085, z - 0.17)); s.add(rbox(W - 0.24, 0.012, 0.014, 0.003), "gilt", T(0, y - 0.105, z - 0.018))
+    for k, (z, y) in enumerate(TIERS): s.add(rbox(W - 0.24, y1 - y + 0.10, 0.035, 0.007, 2), "red_old", T(0, (y1 + y - 0.10) / 2, z - 0.018)); s.add(rbox(W - 0.24, 0.022, 0.27 if k else 0.125, 0.004), "red_old", T(0, y - 0.085, z - 0.17 if k else z - 0.0975)); s.add(rbox(W - 0.24, 0.012, 0.014, 0.003), "gilt", T(0, y - 0.105, z - 0.018))
     s.build(c); p = Builder("back_screen"); n = 7; w = 2 * (XF - 0.17) / n
     for k in range(n):
         x = -XF + 0.17 + k * w
         if k in (3, 4): p.add(extrude(chipped((x + 0.003, x + w - 0.003, 1 if k == 3 else -1), 0.02, 3.88), 0.045, 0.004, "z"), "plank", T(0, 7.80, 0))
-        elif k == 5:                                               # the middle of this board is a flap: a shallow hiding place between screen and shrine
+        elif k == 5:                                               # the middle of this board is a flap: it gives on to the pigeonholes behind the shrine steps
             for z0, z1 in ((0.02, 1.372), (2.528, 3.88)): p.add(rbox(w - 0.006, 0.045, z1 - z0, 0.005, 1, "z"), "plank", T(x + w / 2, 7.80, (z0 + z1) / 2))
             f = Builder("screen_flap"); f.add(rbox(w - 0.010, 0.024, 1.146, 0.004, 1, "z"), "plank", T((w - 0.010) / 2, -0.012, 0.573)); [f.add(rbox(w - 0.06, 0.018, 0.06, 0.004), "plank", T((w - 0.010) / 2, -0.033, z)) for z in (0.16, 0.99)]; o = f.build(c); loc = (x + 0.005, 7.8225, 1.377); poses(o, shut=(loc, (0, 0, 0)), open=(loc, (0, 0, 1.85))); o.location = loc
         else: p.add(rbox(w - 0.006, 0.045, 3.86, 0.005), "plank", T(x + w / 2, 7.80, 1.95))
@@ -332,10 +335,12 @@ def partitions():
                 for k in range(3): b.add(rbox(0.284, 0.04, 2.86, 0.005), "plank", T(x0 + 0.143 + k * 0.287, y, 1.45))
                 b.add(rbox(0.08, 0.12, 2.90, 0.010), "frame", T(x1 if x0 == a else x0, y, 1.45))
         else:
+            for q in (a + 0.065, z - 0.045): b.add(rbox(0.13 if q < m else 0.09, 0.11, 2.86, 0.008), "frame", T(q, y, 1.46))      # jambs, clear of the column bases
+            a, z = a + 0.13, z - 0.09; L = z - a
             for i in range(4):
                 o = leaf(f"passage_door_{i + 1}", L / 4 - 0.004, 2.80, "grid", c, (a + i * L / 4 + (0.002 if i % 2 == 0 else L / 4 - 0.002), y, 0.06), 0.0, 1 if i % 2 == 0 else -1)
-                poses(o, open=(o.location, (0, 0, 2.95 if i % 2 == 0 else -1.48)))                              # folded back flat, so nothing sticks into the passage
-            b.add(rbox(L, 0.10, 0.06, 0.01), "frame", T(m, y, 0.03))
+                poses(o, open=(o.location, (0, 0, 1.50 if i % 2 == 0 else -1.50)))                              # square to the wall: half of the passage stays free
+            b.add(rbox(L + 0.22, 0.10, 0.06, 0.01), "frame", T(m, y, 0.03))
     b.build(c)
 
 
@@ -372,7 +377,8 @@ def side_lane():
         while x < -5.9: w = min(r.uniform(0.55, 0.95), -5.86 - x); b.add(rbox(w - 0.012, d - 0.012, 0.12, 0.012, 2), "paver", T(x + w / 2, y + d / 2, -0.20 + r.normal(0, 0.003)) @ Rx(r.normal(0, 0.003))); x += w
         y += d
     b.add(rbox(1.9, 5.4, 0.1, 0.01), "soil", T(-6.7, 9.0, -0.27)); b.add(rbox(0.34, 9.6, 3.4, 0.01), "plaster", T(-7.6, 7.4, 1.25)); b.add(rbox(0.62, 9.6, 0.10, 0.02), "roof_tile", T(-7.6, 7.4, 3.0)); b.add(rbox(0.22, 9.6, 0.26, 0.05, 2), "roof_tile", T(-7.6, 7.4, 3.16))
-    for y in (6.5, 11.6): b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(-6.7, y, 1.25))
+    b.add(rbox(1.9, 0.30, 3.4, 0.01), "plaster", T(-6.7, 6.5, 1.25)); [b.add(rbox(w, 0.30, h, 0.006), "plaster", T(x, 11.6, z)) for w, h, x, z in ((0.10, 3.4, -7.60, 1.25), (0.10, 3.4, -5.80, 1.25), (1.72, 1.10, -6.7, 2.40))]        # an opening 1.70 m wide for the Rockery Grotto's west gate
+    p = Builder("side_lane_end"); p.add(rbox(1.72, 0.24, 2.42, 0.006), "plaster", T(-6.7, 11.62, 0.65)); p.build(C("Beyond the gate"))       # stands in for that gate while the grotto is not loaded
     b.add(rbox(0.40, 1.10, 0.14, 0.014, 2), "bluestone", T(-6.06, 8.65, -0.09)); b.build(c)
 
 def beyond_gate():

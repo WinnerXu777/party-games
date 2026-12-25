@@ -29,17 +29,17 @@ PANO = {  # viewpoints for 360-degree pictures: x, y, eye height. The four corne
 
 
 def build_scene(out):
-    from ancestral_hall import artwork, furnishings, hall, light, papercraft, portraits, surfaces, touch
+    from ancestral_hall import artwork, furnishings, hall, light, objects, papercraft, portraits, surfaces, touch
     from opera_stage import kit
     t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); tex = os.path.join(out, "textures"); art = artwork.paint_all(tex) | portraits.paint(tex) | dict(altar_cloth=touch.altar_cloth_art(os.path.join(tex, "altar_cloth.png"))); surfaces.make_all(art); papercraft.materials(tex); hall.REL.update(artwork.reliefs()); print(f"artwork and materials {time.time() - t:.0f}s", flush=True)
     hall.build(art); print(f"hall {time.time() - t:.0f}s", flush=True); furnishings.build(out); print(f"furnishings {time.time() - t:.0f}s", flush=True); surfaces.settle_dust(tex); print(f"wear {time.time() - t:.0f}s", flush=True)
-    light.world(); light.moonlight(); light.lamps(furnishings.LIGHTS); light.cameras(); light.haze(); light.finish()
+    light.world(); light.moonlight(); light.lamps(furnishings.LIGHTS); light.cameras(); light.haze(); light.finish(); objects.install()
     kit.MATERIALS["flame"].cycles.emission_sampling = "NONE"; bpy.context.view_layer.layer_collection.children["Templates"].exclude = True
     print(f"built in {time.time() - t:.0f}s: {len(bpy.data.objects)} objects, {sum(len(m.polygons) for m in bpy.data.meshes):,} unique faces", flush=True)
 
 
-PARTS = dict(coffin=("coffin_lid",), doors=("door_centre_3", "door_centre_4"), side=("side_door",), drawer=("shrine_drawer",), passage=("passage_door_3", "passage_door_4"))
-SHOWN = dict(cloth=("tablet_red_cloth",), lamp=("passage_flame", "passage_flame_light"))     # these are on or off
+GROUPS = dict(doors=("door3", "door4"), side=("sideDoor",), drawer=("shrineDrawer",), passage=("passageDoor3", "passageDoor4"), cloth=("redCloth",), lamp=("passageLamp",))     # short names for --state
+WORDS = dict(on="shut", off="open")
 
 def solid(without):
     """Everything that can hide something, as one search tree: all single objects except the named ones. Tiles, leaves and other scattered copies are left out."""
@@ -73,16 +73,17 @@ def changed_region(spot, change, was, tree):
     mid = q[(k + 1) % len(q)] + (2 * np.pi - gap[k]) / 2; lo, hi = max(0.0, 0.5 + (lat.min() - m) / np.pi), min(1.0, 0.5 + (lat.max() + m) / np.pi)
     return (0.0, 1.0, lo, hi) if wide > 5.6 else ((0.5 + (mid - wide / 2) / (2 * np.pi)) % 1.0, (0.5 + (mid + wide / 2) / (2 * np.pi)) % 1.0, lo, hi)
 
-def moving(what): return [n for n in PARTS.get(what, ()) + SHOWN.get(what, ()) if bpy.data.objects[n].type == "MESH"]
+def members(what): return GROUPS.get(what) or ((what.removeprefix("hall."),) if what != "all" else tuple(json.loads(bpy.context.scene["things"])))
+
+def moving(what): return [o.name for m in members(what) for o in bpy.data.objects if o.get("thing") == m and o.type == "MESH" and (o.get("shown") or any(k.startswith("pose_") for k in o.keys()))]
 
 def set_state(spec):
-    """Fixed states for the game, e.g. 'coffin=shut,doors=shut,side=open,drawer=open,passage=open,cloth=off'."""
+    """Put things in fixed states, e.g. 'coffin=shut,doors=shut,vaseW=broken,oilLamp2=out,chair=1'. Names are those in objects.json, or one of GROUPS."""
+    from ancestral_hall import objects
     for item in filter(None, spec.split(",")):
         what, how = item.split("=")
-        if what in SHOWN:
-            for n in SHOWN[what]: bpy.data.objects[n].hide_render = how == "off"
-            continue
-        for n in PARTS[what]: o = bpy.data.objects[n]; q = list(o["pose_" + how]); o.location, o.rotation_euler = q[:3], q[3:]
+        if what in ("cloth", "lamp") and how in WORDS: how = WORDS[how] if what == "cloth" else dict(on="lit", off="out")[how]
+        for m in members(what): objects.show(m, how)
 
 def lamps_off(moon=0.4, watts=150):
     """The state the game needs: no lamp or candle burns, the moon is faint, the player's own light is just right of the camera at hand height."""
@@ -97,6 +98,9 @@ def main(argv):
     out = os.path.abspath(o.out); os.makedirs(out, exist_ok=True)
     if o.open: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.open))
     else: build_scene(out)
+    if not o.open:
+        from ancestral_hall import objects
+        doc = objects.export(os.path.join(out, "objects.json"), MANOR); print(f"objects.json: {len(doc['objects'])} things, {sum(len(x['parts']) for x in doc['objects'])} parts", flush=True)
     if not o.open and not o.no_save: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "ancestral_hall.blend"), compress=True); print("saved", flush=True)
     if not (o.render or o.pano or o.depth or o.change): return
     from ancestral_hall.light import CAMERAS

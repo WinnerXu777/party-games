@@ -16,13 +16,13 @@ C = kit.collection
 
 def put(b, coll, loc=(0, 0, 0), rot=(0, 0, 0), angle=48.0, pivot=None, parent=None, shown=None):
     """Build an object. pivot: the point of the model it hinges or hangs from, which becomes its origin (loc still says where the model's own zero lies).
-    parent: it goes wherever that object goes. shown: the state in which it is there, such as 'broken'; second states start hidden."""
+    parent: it goes wherever that object goes. shown: the state in which it is there, such as 'broken' (or two, 'shut broken'); second states start hidden."""
     from mathutils import Euler, Matrix, Vector
     if pivot is not None: b.items = [(g.at(T(*(-np.asarray(pivot, float)))), m, r) for g, m, r in b.items]
     ob = b.build(C(coll), angle); M = Matrix.LocRotScale(Vector(loc), Euler(rot), None) @ Matrix.Translation(Vector(pivot or (0, 0, 0)))
     if parent is not None: M = parent.matrix_basis.inverted() @ M; ob.parent = parent
     ob.location, ob.rotation_euler = M.to_translation(), M.to_euler()
-    if shown: ob["shown"] = shown; ob.hide_render = shown in LATER
+    if shown: ob["shown"] = shown; ob.hide_render = any(v in LATER for v in shown.split())
     return ob
 
 LATER = ("broken", "open", "1", "2")                               # second states: hidden until somebody acts
@@ -31,9 +31,9 @@ def bent(*p, n=26):
     from scipy.interpolate import CubicSpline
     p = np.array(p, float); return CubicSpline(np.arange(len(p)), p)(np.linspace(0, len(p) - 1, n))
 
-def flame(name, x, y, z, watts, s=1.0, coll="Candles", parent=None):
+def flame(name, x, y, z, watts, s=1.0, coll="Candles", parent=None, lit=True):
     """A flame is a small bright body plus the lamp that does the lighting; both sit in the same switchable group."""
-    b = Builder(name); b.add(revolve([(0, 0.0), (0.0048, 0.006), (0.0062, 0.015), (0.0046, 0.030), (0.0018, 0.045), (0, 0.054)], 12), "flame", S(s)); ob = put(b, coll, (x, y, z), parent=parent, shown="lit"); ob.visible_shadow = False; LIGHTS.append((name + "_light", x, y, z + 0.022 * s, watts, 0.012 * s, coll)); return ob
+    b = Builder(name); b.add(revolve([(0, 0.0), (0.0048, 0.006), (0.0062, 0.015), (0.0046, 0.030), (0.0018, 0.045), (0, 0.054)], 12), "flame", S(s)); ob = put(b, coll, (x, y, z), parent=parent, shown="lit"); ob.visible_shadow = False; LIGHTS.append((name + "_light", x, y, z + 0.022 * s, watts, 0.012 * s, coll)); ob.hide_render = not lit; return ob
 
 
 # ------------------------------------------------------------------ tablets
@@ -59,10 +59,10 @@ def tablets(out):
             k += 1
             if (t, i) == GAP: continue                             # one ancestor is missing
             hh = h * rng.uniform(0.95, 1.05); loc = (x + rng.normal(0, 0.006), y + 0.045 + rng.normal(0, 0.006), z); empty = t == 0 or (t, i) == BLANK; face = "tablet_blank" if empty else "tablet_face"
-            front = Builder(f"name_tablet_{i + 1}_front") if t == 0 else None; turn = (0, 0, PI + 0.12 if (t, i) == FACING_AWAY else rng.normal(0, 0.045)); ob = put(tablet(f"name_tablet_{i + 1}" if t == 0 else f"tablet_{t + 1}_{i + 1:02d}", 63 if empty else k - 1, hh, w, bodies[int(rng.integers(4))], face, front), "Tablets", loc, turn)
-            if front: f = put(front, "Tablets", loc, turn, parent=ob); poses(f, shut=((0, 0, 0), (0, 0, 0)), open=((0.004, -0.0165, 0.62 * hh), (0, 0.03, 0)))
+            front = Builder(f"name_tablet_{i + 1}_front") if t == 0 else None; wood = bodies[int(rng.integers(4))]; turn = (0, 0, PI + 0.12 if (t, i) == FACING_AWAY else rng.normal(0, 0.045)); ob = put(tablet(f"name_tablet_{i + 1}" if t == 0 else f"tablet_{t + 1}_{i + 1:02d}", 63 if empty else k - 1, hh, w, wood, face, front), "Tablets", loc, turn, shown="whole" if front else None)
+            if front: f = put(front, "Tablets", loc, turn, parent=ob, shown="whole"); touch.snap(tablet(f"name_tablet_{i + 1}_pieces", 63, hh, w, wood, face), "Tablets", loc, turn, 0.20 + 0.012 * (i % 3), T({0: 0.19, 6: -0.19}.get(i, 0.02 * (-1) ** i), -0.255, -0.126) @ Rz(0.10 * (-1) ** i) @ Rx(-0.56) @ Ry(-0.12) @ T(0, 0, -0.20 - 0.012 * (i % 3)), seed=i); poses(f, shut=((0, 0, 0), (0, 0, 0)), open=((0.004, -0.0165, 0.62 * hh), (0, 0.03, 0)))
             if (t, i) == COVERED:                                  # red cloth: the tablet of someone who is still alive
-                g = drapery.fall("red_cloth_long", 0.62, 0.98, 48, 72, (0.0, 0.0, hh + 0.04), [rbox(w * 1.16, 0.060, hh, 0.012, 2).at(T(0, 0, hh / 2)), rbox(w * 1.64, 0.112, 0.074, 0.010, 2).at(T(0, 0, 0.037)), rbox(1.2, 0.60, 0.02, 0.004).at(T(0, 0, -0.012))], 80, bend=0.10, gap=0.004); b = Builder("tablet_red_cloth"); b.add(g, "red_cloth"); put(b, "Tablets", loc, (0, 0, 0.05), 180, shown="shut"); g = drapery.heap("red_cloth_heap", 0.98, 0.62, 0.36, 7); b = Builder("tablet_red_cloth_off"); b.add(g, "red_cloth"); put(b, "Tablets", (-1.80, 6.10, 0.0), (0, 0, 1.9), 180, shown="open")
+                g = drapery.fall("red_cloth_long", 0.62, 0.98, 48, 72, (0.0, 0.0, hh + 0.04), [rbox(w * 1.16, 0.060, hh, 0.012, 2).at(T(0, 0, hh / 2)), rbox(w * 1.64, 0.112, 0.074, 0.010, 2).at(T(0, 0, 0.037)), rbox(1.2, 0.60, 0.02, 0.004).at(T(0, 0, -0.012))], 80, bend=0.10, gap=0.004); b = Builder("tablet_red_cloth"); b.add(g, "red_cloth"); put(b, "Tablets", loc, (0, 0, 0.05), 180, shown="shut"); g = drapery.heap("red_cloth_heap", 0.98, 0.62, 0.36, 7); b = Builder("tablet_red_cloth_off"); b.add(g, "red_cloth"); put(b, "Tablets", (-1.88, 5.98, 0.0), (0, 0, 1.9), 180, shown="open")
     b = Builder("tablet_founder"); w, h = 0.235, 0.62               # the first ancestor, on the top step
     for sx, sy, z, sz, m in ((1.9, 0.17, 0.014, 0.028, "lacquer_black"), (1.7, 0.15, 0.040, 0.024, "gilt"), (1.55, 0.13, 0.068, 0.032, "lacquer_black"), (1.72, 0.15, 0.094, 0.020, "gilt"), (1.8, 0.16, 0.114, 0.020, "lacquer_black")): b.add(rbox(w * sx, sy, sz, 0.006, 2), m, T(0, 0, z))
     b.add(rbox(w + 0.05, 0.036, h, 0.006, 2, "z"), "lacquer_black", T(0, 0, 0.12 + h / 2)); b.add(sheet(lambda U, V: ((U - 0.5) * w, 0 * U - 0.0186, 0.135 + V * (h - 0.03)), 1, 1), "founder"); side = relief("side", 2)
@@ -94,8 +94,8 @@ def censer():
     b.add(sheet(lambda U, V: (0.146 * U * np.cos(V * 2 * PI), 0.146 * U * np.sin(V * 2 * PI), z + 0.172 + 0.020 * (1 - U ** 2) + 0.004 * np.sin(U * 13 + 3 * np.cos(V * 2 * PI)) ), 14, 40), "ash"); put(b, "Altar", (0, 5.80, 1.02), (0, 0, 0.06))
     b = Builder("incense_stubs"); r = np.random.default_rng(4)
     for k in range(3):
-        c = Builder(f"incense_stick_{k + 1}"); L = 0.24 - 0.02 * k; at, lean = (0.034 * (k - 1), 5.80, 1.315), (0, 0.05 * (k - 1), 0); c.add(tube([(0, 0, -0.05), (0, 0, 0.10)], 0.0016, 6), "incense_stick"); c.add(tube([(0, 0, 0.02), (0, 0, L)], 0.0030, 7), "straw"); c.add(revolve([(0.0031, 0), (0.0026, 0.004), (0, 0.006)], 8), "ash", T(0, 0, L - 0.001)); ob = put(c, "Altar", at, lean)
-        e = Builder(f"incense_stick_{k + 1}_ember"); e.add(ball(0.0036, 0.0036, 0.006, 8, 5), "ember", T(0, 0, L + 0.003)); put(e, "Altar", at, lean, parent=ob, shown="lit")
+        c = Builder(f"incense_stick_{k + 1}"); L = 0.24 - 0.02 * k; at, lean = (0.034 * (k - 1), 5.80, 1.315), (0, 0.05 * (k - 1), 0); c.add(tube([(0, 0, -0.05), (0, 0, 0.10)], 0.0016, 6), "incense_stick"); c.add(tube([(0, 0, 0.02), (0, 0, L)], 0.0030, 7), "straw"); c.add(revolve([(0.0031, 0), (0.0026, 0.004), (0, 0.006)], 8), "ash", T(0, 0, L - 0.001)); ob = put(c, "Altar", at, lean, shown="whole"); c.name += "_pieces"; touch.snap(c, "Altar", at, lean, 0.075, T(0.03 * (k - 1), -0.045 + 0.02 * k, 0.012) @ Rz(0.5 * k) @ Ry(PI / 2) @ T(0, 0, -0.15), "straw", splinters=0, jag=0.001)
+        e = Builder(f"incense_stick_{k + 1}_ember"); e.add(ball(0.0036, 0.0036, 0.006, 8, 5), "ember", T(0, 0, L + 0.003)); put(e, "Altar", at, lean, parent=ob, shown="lit whole")
     for _ in range(26): a = r.uniform(0, 6.28); q = 0.12 * math.sqrt(r.random()); b.add(tube([(0, 0, -0.03), (0, 0, r.uniform(0.012, 0.06))], 0.0015, 5), "incense_stick", T(q * math.cos(a), q * math.sin(a), 0), Rx(r.normal(0, 0.25)), Ry(r.normal(0, 0.25)))
     put(b, "Altar", (0, 5.80, 1.02 + 0.105 + 0.190))
 
@@ -105,16 +105,16 @@ def candles():
         x, y, z = sx * 0.66, 5.80, 1.02; b = Builder(f"candlestick_{tag}"); b.add(revolve([(0, 0), (0.088, 0), (0.090, 0.010), (0.070, 0.022), (0.044, 0.040), (0.026, 0.064), (0.020, 0.090), (0.034, 0.108), (0.040, 0.122), (0.030, 0.138), (0.018, 0.156), (0.016, 0.215), (0.028, 0.232), (0.032, 0.246), (0.024, 0.262), (0.018, 0.282), (0.030, 0.300), (0.066, 0.312), (0.074, 0.322), (0.074, 0.328), (0.050, 0.322), (0.0, 0.318)], 44), "pewter"); put(b, "Altar", (x, y, z))
         c = Builder(f"candle_{tag}"); r = np.random.default_rng(5 + sx); q = 0.024; c.add(revolve([(q * 1.05, 0), (q * 1.02, 0.02), (q, h * 0.5), (q * 0.99, h - 0.012), (q * 0.90, h - 0.002), (q * 0.72, h - 0.004), (q * 0.45, h - 0.014), (0, h - 0.016)], 30, wob=lambda t: 1 + 0.03 * np.sin(3 * t + 1) + 0.02 * np.sin(7 * t)), "wax")
         for k in range(11): a = r.uniform(0, 6.28); L = r.uniform(0.04, 0.9 * h); t = np.linspace(0, 1, 9); e = q * 1.02; c.add(tube(np.stack([(e + 0.001) * np.cos(a + 0.10 * np.sin(t * 3)), (e + 0.001) * np.sin(a + 0.10 * np.sin(t * 3)), h - 0.006 - L * t], 1), 0.0042 * (0.7 + 0.5 * t ** 2) * r.uniform(0.8, 1.3), 8), "wax"); c.add(ball(0.0068, 0.0062, 0.010, 10, 7), "wax", T((e + 0.001) * math.cos(a + 0.01), (e + 0.001) * math.sin(a + 0.01), h - 0.008 - L))
-        c.add(revolve([(0, 0), (0.052, 0), (0.049, 0.007), (0.030, 0.016), (0, 0.020)], 30, wob=lambda t: 1 + 0.10 * np.sin(4 * t) + 0.07 * np.sin(9 * t + 1)), "wax"); c.add(tube([(0, 0, h - 0.018), (0.001, 0, h), (0.003, 0.001, h + 0.010)], 0.0016, 6), "wick"); ob = put(c, "Altar", (x, y, z + 0.320)); flame(f"candle_flame_{tag}", x + 0.002, y, z + 0.320 + h + 0.006, 20, 1.35, parent=ob)
+        c.add(revolve([(0, 0), (0.052, 0), (0.049, 0.007), (0.030, 0.016), (0, 0.020)], 30, wob=lambda t: 1 + 0.10 * np.sin(4 * t) + 0.07 * np.sin(9 * t + 1)), "wax"); c.add(tube([(0, 0, h - 0.018), (0.001, 0, h), (0.003, 0.001, h + 0.010)], 0.0016, 6), "wick"); ob = put(c, "Altar", (x, y, z + 0.320), shown="whole"); c.name += "_pieces"; touch.snap(c, "Altar", (x, y, z + 0.320), (0, 0, 0), 0.075, T(sx * 0.02, -0.165, -0.320 + 0.031) @ Rz(0.25 * sx) @ Ry(PI / 2) @ T(0, 0, -(h + 0.075) / 2), "wax", splinters=4, jag=0.003); flame(f"candle_flame_{tag}", x + 0.002, y, z + 0.320 + h + 0.006, 20, 1.35, parent=ob)["shown"] = "lit whole"
 
 def altar_dressing():
     for sx, tag in ((-1, "left"), (1, "right")):                   # vases with dead branches
-        P0 = [(0, 0), (0.052, 0), (0.055, 0.012), (0.060, 0.03), (0.088, 0.12), (0.094, 0.17), (0.080, 0.22), (0.045, 0.262), (0.036, 0.30), (0.038, 0.33), (0.054, 0.352)]; at = (sx * 1.10, 5.86, 1.02); b = Builder(f"vase_{tag}"); b.add(revolve(P0 + [(0.050, 0.353), (0.034, 0.33), (0.031, 0.29), (0.040, 0.262), (0.074, 0.22), (0.088, 0.17), (0.082, 0.12), (0.054, 0.03), (0, 0.02)], 48), "bluewhite"); put(b, "Altar", at, shown="whole"); b = Builder(f"vase_{tag}_pieces"); [b.add(g, m, rnd=0.5) for g, m in touch.shards(P0, "bluewhite", 72, 9, 41 + sx, (0.19, 0.115), 0.0055, 0.10, shift=0.10 * sx)]; put(b, "Altar", at, shown="broken"); b = Builder(f"vase_{tag}_branches"); r = np.random.default_rng(20 + sx)
+        P0 = [(0, 0), (0.052, 0), (0.055, 0.012), (0.060, 0.03), (0.088, 0.12), (0.094, 0.17), (0.080, 0.22), (0.045, 0.262), (0.036, 0.30), (0.038, 0.33), (0.054, 0.352)]; at = (sx * 1.10, 5.86, 1.02); b = Builder(f"vase_{tag}"); b.add(revolve(P0 + [(0.050, 0.353), (0.034, 0.33), (0.031, 0.29), (0.040, 0.262), (0.074, 0.22), (0.088, 0.17), (0.082, 0.12), (0.054, 0.03), (0, 0.02)], 48), "bluewhite"); put(b, "Altar", at, shown="whole"); b = Builder(f"vase_{tag}_pieces"); [b.add(g, m, rnd=0.5) for g, m in touch.shards(P0, "bluewhite", 72, 9, 41 + sx, (0.19, 0.115), 0.0055, 0.10, shift=0.135 * sx)]; put(b, "Altar", at, shown="broken"); b = Builder(f"vase_{tag}_branches"); r = np.random.default_rng(20 + sx)
         for k in range(6):
             a = r.uniform(0, 6.28); P = [np.array([0.0, 0, 0.29])]; d = np.array([0.22 * math.cos(a), 0.14 * math.sin(a), 1.0])
             for q in range(7): d = d + r.normal(0, 0.16, 3) + np.array([0.05 * math.cos(a), 0.03 * math.sin(a), -0.05]); P.append(P[-1] + 0.062 * d / np.linalg.norm(d)); q > 1 and b.add(tube([P[-1], P[-1] + r.normal(0, 0.035, 3) + [0, 0, 0.03], P[-1] + r.normal(0, 0.05, 3) + [0, 0, 0.07]], [0.0022, 0.0016, 0.0008], 5), "char")
             b.add(tube(P, np.linspace(0.0042, 0.0016, len(P)), 6), "char")
-        a = r.uniform(0, 3); ob = put(b, "Altar", at, (0, 0, a), pivot=(0, 0, 0.02)); poses(ob, whole=(ob.location, ob.rotation_euler), broken=((sx * 0.93, 5.79, 1.034), (0, sx * PI / 2, a)))
+        a = r.uniform(0, 3); ob = put(b, "Altar", at, (0, 0, a), pivot=(0, 0, 0.02)); poses(ob, whole=(ob.location, ob.rotation_euler), broken=((sx * 0.98, 5.77, 1.040), (0, sx * (PI / 2 - 0.17), a)))
     for k, x in enumerate((-0.40, -0.27, 0.27, 0.40)):              # small oil lamps
         b = Builder(f"oil_lamp_{k + 1}"); b.add(revolve([(0, 0), (0.026, 0), (0.028, 0.006), (0.014, 0.016), (0.012, 0.030), (0.030, 0.040), (0.040, 0.054), (0.041, 0.060), (0.036, 0.056), (0.0, 0.046)], 28), "brass"); b.add(revolve([(0, 0.0535), (0.0355, 0.0535)], 28), "oil"); b.add(tube([(0.006, 0, 0.052), (0.024, 0, 0.056), (0.034, 0, 0.064)], 0.0018, 6), "wick"); y = 5.70 + 0.012 * (k % 2); ob = put(b, "Altar", (x, y, 1.02), (0, 0, -PI / 2)); flame(f"oil_flame_{k + 1}", x, y - 0.033, 1.02 + 0.062, 3.2, 0.62, parent=ob)
 
@@ -219,7 +219,7 @@ def register_table():
     g = Builder("family_register"); g.add(rbox(0.50, 0.33, 0.006, 0.002), "robe_cover", T(0, 0, 0.003))
     for s in (-1, 1): g.add(sheet(lambda U, V: (s * 0.240 * U, (V - 0.5) * 0.32, 0.007 + 0.024 * np.sin(np.clip(U * 1.15, 0, 1) * PI) ** 0.7 * (1 - 0.55 * U)), 24, 2) if s > 0 else (lambda q: Geo(q.v, q.q[:, ::-1], uv=q.uv))(sheet(lambda U, V: (-0.240 * U, (V - 0.5) * 0.32, 0.007 + 0.024 * np.sin(np.clip(U * 1.15, 0, 1) * PI) ** 0.7 * (1 - 0.55 * U)), 24, 2)), "ledger")
     for it in g.items[1:]: it[0].uv = np.stack([0.5 + it[0].v[:, 0] / 0.48, it[0].v[:, 1] / 0.32 + 0.5], 1)
-    put(g, "Hall furniture", (X, Y + 0.02, H), (0, 0, R + 0.08), shown="open").hide_render = False; b = Builder("candle_stub"); b.add(revolve([(0, 0), (0.05, 0), (0.052, 0.006), (0.02, 0.012), (0.016, 0.02), (0.016, 0.055), (0.010, 0.060), (0, 0.055)], 24), "wax"); b.add(tube([(0, 0, 0.05), (0.002, 0, 0.068)], 0.0014, 5), "wick"); put(b, "Hall furniture", (X + 0.02, Y - 0.36, H))
+    put(g, "Hall furniture", (X, Y + 0.02, H), (0, 0, R + 0.08), shown="open").hide_render = False; b = Builder("candle_stub"); b.add(revolve([(0, 0), (0.05, 0), (0.052, 0.006), (0.02, 0.012), (0.016, 0.02), (0.016, 0.055), (0.010, 0.060), (0, 0.055)], 24), "wax"); b.add(tube([(0, 0, 0.05), (0.002, 0, 0.068)], 0.0014, 5), "wick"); ob = put(b, "Hall furniture", (X + 0.02, Y - 0.36, H)); flame("stub_flame", X + 0.022, Y - 0.36, H + 0.064, 9.0, 0.8, parent=ob, lit=False)
     c = Builder("chair"); OP.armchair(c, np.eye(4), None); q = ((-2.28, 3.52, 0.292), (PI / 2, 0.0, 2.55)); poses(put(c, "Hall furniture", *q), **{"0": q, "1": ((-2.08, 3.93, 0.0), (0, 0, -PI / 2 + 0.12))})
 
 def passage_stool():
@@ -244,7 +244,7 @@ def passage_lamp():
 def attendants():
     """The heads are set on loosely and turn; hat and spirit banner come off."""
     for tag in papercraft.WHO:
-        x, y, a = papercraft.WHO[tag]["at"]; made = touch.loose(papercraft.figure(tag), "Paper attendants", T(x, y, 0) @ Rz(a), 40); head = made[f"paper_{tag}_head"]; poses(head, **{"0": (head.location, (0, 0, 0)), "1": (head.location, (0.05, 0, 0.95 * papercraft.WHO[tag]["side"])), "2": (head.location, (0, 0, PI))})
+        x, y, a = papercraft.WHO[tag]["at"]; made = touch.loose(papercraft.figure(tag), "Paper attendants", T(x, y, 0) @ Rz(a), 40); head = made[f"paper_{tag}_head"]; poses(head, **{"0": (head.location, (0, 0, 0)), "1": (head.location, (0.05, 0, 0.95 * papercraft.WHO[tag]["side"])), "2": (head.location, (0, 0, PI)), "3": ((-0.30 * papercraft.WHO[tag]["side"], -0.34, 0.118), (0.35, PI / 2 - 0.12, 0.6))})
 
 
 # ------------------------------------------------------------------ hung things
@@ -252,12 +252,14 @@ def boards():
     b = Builder("motto_board"); w, h = 2.45, 0.77; b.add(sheet(lambda U, V: ((U - 0.5) * w, 0 * U - 0.036, (V - 0.5) * h), 1, 1), "motto"); b.add(rbox(w + 0.02, 0.06, h + 0.02, 0.008), "lacquer_black")
     v = relief("valance", 3, False)
     for s in (-1, 1): b.add(rbox(w + 0.22, 0.10, 0.10, 0.024, 3), "gilt", T(0, -0.01, s * (h / 2 + 0.045)), rnd=0.2); b.add(rbox(0.10, 0.10, h + 0.04, 0.024, 3), "gilt", T(s * (w / 2 + 0.045), -0.01, 0), rnd=0.2)
-    ob = put(b, "Boards and scrolls", (0, 6.12, 4.02), (0.20, 0, 0), pivot=(1.0, 0.02, h / 2 + 0.02)); poses(ob, **{"0": (ob.location, ob.rotation_euler), "1": (ob.location, (0.16, -0.20, 0.36))})      # one hook has pulled out: it hangs by the other
+    ob = put(b, "Boards and scrolls", (0, 6.12, 4.02), (0.20, 0, 0), pivot=(1.0, 0.02, h / 2 + 0.02)); poses(ob, **{"0": (ob.location, ob.rotation_euler), "1": (ob.location, (0.10, -0.15, 0.44))})      # one hook has pulled out: it hangs by the other
     b = Builder("board_hangers"); [b.add(tube([(s * 1.0, 6.04, 4.38), (s * 1.0, 6.28, 5.20)], 0.008, 6), "iron") for s in (-1, 1)]; put(b, "Boards and scrolls")
     for s, tag in ((-1, "couplet_l"), (1, "couplet_r")): b = Builder(tag); w, h = 0.27, 2.12; b.add(sheet(lambda U, V: ((U - 0.5) * w, 0 * U - 0.019, (V - 0.5) * h), 1, 1), tag); b.add(rbox(w + 0.03, 0.035, h + 0.03, 0.007, 2, "z"), "lacquer_black"); b.add(tube([(0, 0, h / 2), (0, 0.0, h / 2 + 0.32)], 0.005, 6), "iron"); ob = put(b, "Boards and scrolls", (s * 2.16, 6.20, 2.42), (0, 0, 0.0), pivot=(0, 0, h / 2 + 0.32)); poses(ob, **{"0": (ob.location, (0, 0, 0)), "1": (ob.location, (0, -s * 0.20, 0))})
     for tag, x, y, a, w, tilt in (("portrait_b", -5.43, 5.56, PI / 2, 0.84, 0.0), ("portrait_a", -5.43, 7.06, PI / 2, 0.84, 0.012), ("portrait_c", 5.43, 4.05, -PI / 2, 0.84, -0.045)):
-        b = Builder(tag); h = w * 1800 / 1100; c = lambda g_, U, V: g_; warp = lambda U, V: 0.006 * np.sin(V * 9 + x) + 0.004 * np.sin(U * 7)
-        b.add(sheet(lambda U, V: ((U - 0.5) * w, -0.010 + warp(U, V), (V - 0.5) * h), 10, 24), tag); b.add(sheet(lambda U, V: ((U - 0.5) * (w + 0.14), -0.004 + warp(U, V), (V - 0.5) * (h + 0.62) + 0.06), 10, 24), "scroll_silk"); [b.add(revolve([(0.020, -w / 2 - 0.12), (0.024, -w / 2 - 0.11), (0.024, -w / 2 - 0.075), (0.014, -w / 2 - 0.07), (0.014, w / 2 + 0.07), (0.024, w / 2 + 0.075), (0.024, w / 2 + 0.11), (0.020, w / 2 + 0.12)], 16).at(Ry(PI / 2)), "altar_wood", T(0, -0.004, z)) for z in (-(h + 0.62) / 2 + 0.05, (h + 0.62) / 2 + 0.07)]; b.add(tube([(-0.22, 0, (h + 0.62) / 2 + 0.07), (0, 0.01, (h + 0.62) / 2 + 0.20), (0.22, 0, (h + 0.62) / 2 + 0.07)], 0.003, 5), "rope"); top = (0, 0.01, (h + 0.62) / 2 + 0.20); ob = put(b, "Boards and scrolls", (x, y, 1.98), (0, tilt, a), pivot=top, shown="shut")
+        h = w * 1800 / 1100; warp = lambda U, V: 0.006 * np.sin(V * 9 + x) + 0.004 * np.sin(U * 7); top = (0, 0.01, (h + 0.62) / 2 + 0.20); claws = [(-0.13 + 0.115 * k + 0.02 * (k == 1), 0.30 - 0.05 * k, 0.66 - 0.10 * abs(k - 1), 0.016 + 0.004 * (k == 1), -0.42 + 0.05 * k) for k in range(3)]
+        for state in ("whole", "broken"):                          # as painted, and slashed three times across the face
+            b = Builder(tag + ("_slashed" if state == "broken" else "")); n = (10, 24) if state == "whole" else (84, 200); cut = (lambda g: g) if state == "whole" else (lambda g: touch.slashed(g, claws))
+            b.add(cut(sheet(lambda U, V: ((U - 0.5) * w, -0.010 + warp(U, V), (V - 0.5) * h), *n)), tag); b.add(cut(sheet(lambda U, V: ((U - 0.5) * (w + 0.14), -0.004 + warp(U, V), (V - 0.5) * (h + 0.62) + 0.06), *n)), "scroll_silk"); [b.add(revolve([(0.020, -w / 2 - 0.12), (0.024, -w / 2 - 0.11), (0.024, -w / 2 - 0.075), (0.014, -w / 2 - 0.07), (0.014, w / 2 + 0.07), (0.024, w / 2 + 0.075), (0.024, w / 2 + 0.11), (0.020, w / 2 + 0.12)], 16).at(Ry(PI / 2)), "altar_wood", T(0, -0.004, z)) for z in (-(h + 0.62) / 2 + 0.05, (h + 0.62) / 2 + 0.07)]; b.add(tube([(-0.22, 0, (h + 0.62) / 2 + 0.07), (0, 0.01, (h + 0.62) / 2 + 0.20), (0.22, 0, (h + 0.62) / 2 + 0.07)], 0.003, 5), "rope"); put(b, "Boards and scrolls", (x, y, 1.98), (0, tilt, a), pivot=top, shown="shut " + state)
         z0 = (h + 0.62) / 2 + 0.07; b = Builder(tag + "_rolled"); L = 0.52; b.add(sheet(lambda U, V: ((U - 0.5) * (w + 0.14), -0.004 - 0.030 * (1 - V) ** 2 + warp(U, V) * V, z0 - (1 - V) * L), 10, 14), "scroll_silk"); t = np.linspace(0, 7.2 * 2 * PI, 260); sp = 0.018 + 0.0042 * t / (2 * PI); P = np.stack([sp * np.cos(t), sp * np.sin(t)], 1); g = Geo(np.vstack([np.stack([0 * t + e_ * (w + 0.14) / 2, P[:, 0], P[:, 1]], 1) for e_ in (-1, 1)]), [(i, i + 1, i + 261, i + 260) for i in range(259)]); C_ = T(0, -0.034 - 0.005, z0 - L - 0.018); b.add(g, "scroll_silk", C_)
         for sg in (-1, 1): b.add(revolve([(0.0, 0.0), (0.014, 0.0), (0.014, 0.010), (0.024, 0.014), (0.024, 0.050), (0.018, 0.056), (0, 0.056)], 16).at(Ry(sg * PI / 2)), "altar_wood", C_ @ T(sg * (w / 2 + 0.066), 0, 0))
         b.add(revolve([(0.020, -w / 2 - 0.12), (0.024, -w / 2 - 0.11), (0.024, -w / 2 - 0.075), (0.014, -w / 2 - 0.07), (0.014, w / 2 + 0.07), (0.024, w / 2 + 0.075), (0.024, w / 2 + 0.11), (0.020, w / 2 + 0.12)], 16).at(Ry(PI / 2)), "altar_wood", T(0, -0.004, z0)); b.add(tube([(-0.22, 0, z0), (0, 0.01, z0 + 0.13), (0.22, 0, z0)], 0.003, 5), "rope")
@@ -274,7 +276,7 @@ def lanterns():
         for k in range(3): a = k * PI / 3; b.add(tube([(r0 * math.cos(a), r0 * math.sin(a), 0.44), (0, 0, 0.53), (-r0 * math.cos(a), -r0 * math.sin(a), 0.44)], 0.003, 5), "iron")
         b.add(tube([(0, 0, 0.52), (0, 0, roof_z(y) - z - 0.1)], 0.005, 6), "rope"); b.add(rbox(2 * r0, 0.02, 0.012, 0.003), "bamboo_split", T(0, 0, -0.42)); b.add(revolve([(0.020, -0.41), (0.020, -0.31), (0, -0.31)], 14), "wax")
         for k in range(46): a = rng.uniform(0, 6.28); q = 0.028 * math.sqrt(rng.random()); L = rng.uniform(0.30, 0.36); b.add(tube([(q * math.cos(a), q * math.sin(a), -0.47), (1.3 * q * math.cos(a) + rng.normal(0, 0.006), 1.3 * q * math.sin(a), -0.47 - L)], 0.0022, 3, caps=False), "tassel_white")
-        b.add(ball(0.030, 0.030, 0.026, 16, 10), "tassel_white", T(0, 0, -0.462)); put(b, "Lanterns", (x, y, z), rot); LIGHTS.append((f"lantern_{tag}_light", x, y, z - 0.10, 30 if sx < 0 else 0.0, 0.05, "Lamps"))     # the right one has burnt out
+        b.add(ball(0.030, 0.030, 0.026, 16, 10), "tassel_white", T(0, 0, -0.462)); put(b, "Lanterns", (x, y, z), rot); LIGHTS.append((f"lantern_{tag}_light", x, y, z - 0.10, 30, 0.05, "Lamps"))     # the right one has burnt out
 
 def coils():
     """盘香: great spiral incense coils hanging from the purlins."""
@@ -313,8 +315,9 @@ def litter():
     white, mixed, burnt = (0.5, 0.28, 0.17, 0.03, 0.02, 0), (0.22, 0.2, 0.1, 0.03, 0.27, 0.18), (0.08, 0.14, 0.10, 0.40, 0.14, 0.14)
     heaps = [((-1.72, 4.70), (0.24, 0.20), 30, 0.020, burnt), ((-2.02, 4.62), (0.34, 0.22), 16, 0.010, mixed), ((-0.95, 5.42), (0.20, 0.10), 26, 0.024, mixed), ((0.92, 5.50), (0.24, 0.09), 18, 0.018, mixed), ((0.1, 4.44), (0.42, 0.13), 14, 0.006, white), ((3.20, 4.62), (0.11, 0.55), 26, 0.016, white), ((4.52, 4.5), (0.10, 0.5), 12, 0.010, white), ((-5.18, 7.35), (0.10, 0.26), 18, 0.022, white), ((-3.95, 7.62), (0.45, 0.05), 14, 0.014, white), ((5.18, 2.2), (0.09, 0.20), 14, 0.022, white), ((-1.4, 2.02), (0.7, 0.05), 12, 0.008, white), ((-2.55, 3.3), (0.35, 0.3), 8, 0.004, white), ((-5.1, 9.2), (0.16, 0.12), 9, 0.012, white)]
     def lay(x, y, z, p, wild, into=None): k = int(r.choice(6, p=np.array(p) / sum(p))); (M[k].append if into is None else lambda m: into.append((k, m)))(T(x, y, z) @ Rz(r.uniform(0, 6.28)) @ Rx(r.normal(0, wild)) @ Ry(r.normal(0, wild)) @ S(r.uniform(0.82, 1.12)))
-    aside = ((0.3, -1), (-1, 0.1), (0.1, -1), (0.2, -1), (0, -1), (-1, 0.2), (0.6, 0.8), (1, -0.2), (0.1, -1), (-0.1, 1), (0, 1), (0.2, -1), (1, -0.1))      # which way a foot or a broom sends them
-    def pile(name, notes, shown): b = Builder(name); [b.add(sheets[k][0], sheets[k][1], m, rnd=0) for k, m in notes]; return put(b, "Litter", angle=180, pivot=(x, y, 0), shown=shown)
+    aside = ((0.3, -1), (-1, 0.35), (0.1, -1), (0.2, -1), (0, -1), (-1, 0.2), (1, 0.1), (1, -0.2), (0.1, -1), (-0.1, 1), (0, 1), (0.2, -1), (1, -0.1))      # which way a foot or a broom sends them
+    def pile(name, notes, shown):                                  # no corner may dip into the floor
+        b = Builder(name); [b.add(g.at(T(0, 0, max(0.0, 0.0006 - g.v[:, 2].min()))), sheets[k][1], rnd=0) for k, m in notes for g in [sheets[k][0].at(m)]]; return put(b, "Litter", angle=180, pivot=(x, y, 0), shown=shown)
     for i, ((x, y), (sx, sy), n, h, p) in enumerate(heaps):       # every heap is one object, lying or swept aside
         notes, swept = [], []; u = np.array(aside[i]) / np.hypot(*aside[i]); reach = 0.30 + 1.1 * abs(u[0] * sx + u[1] * sy)
         for _ in range(n):
@@ -334,14 +337,15 @@ def litter():
     M += [T(r.uniform(-5.5, 5.5), r.uniform(-0.7, 1.7), 0.004) @ Rz(r.uniform(0, 6)) @ S(r.uniform(0.6, 1.3)) for _ in range(90)] + [T(r.uniform(-7, 7), r.uniform(-6, -2), -0.445) @ Rz(r.uniform(0, 6)) @ S(r.uniform(0.6, 1.3)) for _ in range(160)]; scatter("dry_leaves", lf, M, C("Litter"))
 
 def webs():
-    """Dusty webs slung across the corners of the frame."""
-    b = Builder("cobwebs"); r = np.random.default_rng(9)
+    """Dusty webs slung across the corners of the frame. Each is its own object: a whole web says that nobody has passed there tonight."""
+    r = np.random.default_rng(9); count = 0
     def web(p, q, s, sag=0.16):                                    # corner p with two arms p + q and p + s
-        p, q, s = (np.array(k, float) for k in (p, q, s)); b.add(sheet(lambda U, V: tuple((p[i] + (q[i] * (1 - V) + s[i] * V) * U * (1 - sag * np.sin(V * PI)) - (0.10 * np.sin(U * PI) * (i == 2))) for i in range(3)), 10, 10), "cobweb")
+        nonlocal count; count += 1; b = Builder(f"cobweb_{count}")
+        q, s = np.array(q, float), np.array(s, float); b.add(sheet(lambda U, V: tuple(((q[i] * (1 - V) + s[i] * V) * U * (1 - sag * np.sin(V * PI)) - (0.10 * np.sin(U * PI) * (i == 2))) for i in range(3)), 10, 10), "cobweb"); put(b, "Litter", p, angle=180, shown="whole")
     for sx in (-1, 1):
         for y in (1.98, 7.6): d = 1 if y < 5 else -1; web((sx * 2.2, y, 4.0), (0, d * r.uniform(0.6, 1.0), 0.02), (0, 0, -r.uniform(0.7, 1.1))); web((sx * 2.36, y, 3.86), (sx * r.uniform(0.6, 0.9), 0, 0), (0, 0, -r.uniform(0.5, 0.9))); web((sx * 5.45, y, 3.28), (0, d * 0.9, 0), (-sx * 0.9, 0, 0.1))
         web((sx * 2.2, 3.55, 4.42), (0, 0.9, 0.0), (0, 0.1, 0.45)); web((sx * 1.90, 6.42, 3.10), (-sx * 0.42, 0, 0), (0, 0, -0.42)); web((sx * 5.45, 1.98, 2.55), (0, 0.7, 0), (-sx * 0.8, 0, 0.0))
-    put(b, "Litter", angle=180)
+    web((3.41, 3.48, 0.40), (0.86, 0.0, 0.0), (0.05, 0.02, -0.38), 0.10); web((-1.16, 5.66, 0.70), (0.0, 0.36, 0.0), (0.0, 0.04, -0.60), 0.10)      # low down: between the coffin's trestles, and under the altar table
 
 
 def build(out):

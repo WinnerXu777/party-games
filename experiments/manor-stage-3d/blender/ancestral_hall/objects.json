@@ -1,0 +1,3852 @@
+{
+ "room": "hall",
+ "units": "metres; x east, y north, z up, measured from the hall's own middle front: the front doors stand at y = 1.8 and look south",
+ "place": {"location": [36.4, 1.8, 0.45], "rotation_z_degrees": -90},
+ "faces": "compass direction the front looks, in radians clockwise from north",
+ "parts": "hinge + axis + turn: from shut to open; slide: from shut to open; poses: every position; shown: the node is there only in these states",
+ "objects": [
+  {
+   "id": "hall.door3",
+   "name": ["front door", "正门"],
+   "at": [-0.498, 2.099, 1.634],
+   "reach": 1.6,
+   "faces": 4.983,
+   "size": [0.233, 0.62, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "open", "whole": "whole"},
+   "parts": [
+    {"node": "hall.door3.leaf", "state": "leaf", "hinge": [-0.609, 1.826, 0.204], "axis": [0.0, 0.0, 1.0], "turn": 1.3, "ms": 1500},
+    {"node": "hall.door3.paper", "on": "hall.door3.leaf", "shown": ["whole"]},
+    {"node": "hall.door3.torn", "on": "hall.door3.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "loud": true,
+   "faces_for_marks": [
+    {"at": [-0.523, 2.092, 2.149], "normal": [-0.964, 0.267, 0.0], "size": [0.608, 1.757]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.door4",
+   "name": ["front door", "正门"],
+   "at": [0.45, 2.076, 1.634],
+   "reach": 1.6,
+   "faces": 1.12,
+   "size": [0.335, 0.587, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "open", "whole": "whole"},
+   "parts": [
+    {"node": "hall.door4.leaf", "state": "leaf", "hinge": [0.609, 1.826, 0.204], "axis": [0.0, 0.0, -1.0], "turn": 1.12, "ms": 1500},
+    {"node": "hall.door4.paper", "on": "hall.door4.leaf", "shown": ["whole"]},
+    {"node": "hall.door4.torn", "on": "hall.door4.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "loud": true,
+   "faces_for_marks": [
+    {"at": [0.47, 2.086, 2.149], "normal": [0.9, 0.436, 0.0], "size": [0.596, 1.757]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.door1",
+   "name": ["lattice door", "槅扇"],
+   "at": [-1.589, 1.8, 1.634],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.637, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.door1.leaf", "state": "leaf", "hinge": [-1.882, 1.826, 0.204], "axis": [0.0, 0.0, 1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.door1.paper", "on": "hall.door1.leaf", "shown": ["whole"]},
+    {"node": "hall.door1.torn", "on": "hall.door1.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [-1.551, 1.813, 1.92], "normal": [0.0, 1.0, 0.0], "size": [0.538, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.door2",
+   "name": ["lattice door", "槅扇"],
+   "at": [-0.957, 1.8, 1.634],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.637, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.door2.leaf", "state": "leaf", "hinge": [-0.665, 1.826, 0.204], "axis": [0.0, 0.0, -1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.door2.paper", "on": "hall.door2.leaf", "shown": ["whole"]},
+    {"node": "hall.door2.torn", "on": "hall.door2.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [-0.957, 1.814, 1.92], "normal": [0.0, 1.0, 0.0], "size": [0.612, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.door5",
+   "name": ["lattice door", "槅扇"],
+   "at": [0.957, 1.8, 1.634],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.637, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.door5.leaf", "state": "leaf", "hinge": [0.665, 1.826, 0.204], "axis": [0.0, 0.0, 1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.door5.paper", "on": "hall.door5.leaf", "shown": ["whole"]},
+    {"node": "hall.door5.torn", "on": "hall.door5.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [0.995, 1.813, 1.92], "normal": [0.0, 1.0, 0.0], "size": [0.538, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.door6",
+   "name": ["lattice door", "槅扇"],
+   "at": [1.589, 1.8, 1.634],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.637, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.door6.leaf", "state": "leaf", "hinge": [1.882, 1.826, 0.204], "axis": [0.0, 0.0, -1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.door6.paper", "on": "hall.door6.leaf", "shown": ["whole"]},
+    {"node": "hall.door6.torn", "on": "hall.door6.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [1.589, 1.814, 1.92], "normal": [0.0, 1.0, 0.0], "size": [0.612, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorW1",
+   "name": ["lattice door", "槅扇"],
+   "at": [-4.955, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorW1.leaf", "state": "leaf", "hinge": [-5.282, 1.826, 0.144], "axis": [0.0, 0.0, 1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorW1.paper", "on": "hall.doorW1.leaf", "shown": ["whole"]},
+    {"node": "hall.doorW1.torn", "on": "hall.doorW1.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [-4.955, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorW2",
+   "name": ["lattice door", "槅扇"],
+   "at": [-4.255, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorW2.leaf", "state": "leaf", "hinge": [-3.928, 1.826, 0.144], "axis": [0.0, 0.0, -1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorW2.paper", "on": "hall.doorW2.leaf", "shown": ["whole"]},
+    {"node": "hall.doorW2.torn", "on": "hall.doorW2.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [-4.255, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorW3",
+   "name": ["lattice door", "槅扇"],
+   "at": [-3.545, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorW3.leaf", "state": "leaf", "hinge": [-3.872, 1.826, 0.144], "axis": [0.0, 0.0, 1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorW3.paper", "on": "hall.doorW3.leaf", "shown": ["whole"]},
+    {"node": "hall.doorW3.torn", "on": "hall.doorW3.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [-3.545, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorW4",
+   "name": ["lattice door", "槅扇"],
+   "at": [-2.845, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorW4.leaf", "state": "leaf", "hinge": [-2.518, 1.826, 0.144], "axis": [0.0, 0.0, -1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorW4.paper", "on": "hall.doorW4.leaf", "shown": ["whole"]},
+    {"node": "hall.doorW4.torn", "on": "hall.doorW4.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [-2.845, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorE1",
+   "name": ["lattice door", "槅扇"],
+   "at": [2.845, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorE1.leaf", "state": "leaf", "hinge": [2.518, 1.826, 0.144], "axis": [0.0, 0.0, 1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorE1.paper", "on": "hall.doorE1.leaf", "shown": ["whole"]},
+    {"node": "hall.doorE1.torn", "on": "hall.doorE1.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [2.845, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorE2",
+   "name": ["lattice door", "槅扇"],
+   "at": [3.545, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorE2.leaf", "state": "leaf", "hinge": [3.872, 1.826, 0.144], "axis": [0.0, 0.0, -1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorE2.paper", "on": "hall.doorE2.leaf", "shown": ["whole"]},
+    {"node": "hall.doorE2.torn", "on": "hall.doorE2.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [3.545, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorE3",
+   "name": ["lattice door", "槅扇"],
+   "at": [4.255, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorE3.leaf", "state": "leaf", "hinge": [3.928, 1.826, 0.144], "axis": [0.0, 0.0, 1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorE3.paper", "on": "hall.doorE3.leaf", "shown": ["whole"]},
+    {"node": "hall.doorE3.torn", "on": "hall.doorE3.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [4.255, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorE4",
+   "name": ["lattice door", "槅扇"],
+   "at": [4.955, 1.8, 1.574],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.705, 0.131, 2.86],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.doorE4.leaf", "state": "leaf", "hinge": [5.282, 1.826, 0.144], "axis": [0.0, 0.0, -1.0], "turn": 1.25, "ms": 800},
+    {"node": "hall.doorE4.paper", "on": "hall.doorE4.leaf", "shown": ["whole"]},
+    {"node": "hall.doorE4.torn", "on": "hall.doorE4.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [4.955, 1.814, 1.86], "normal": [0.0, 1.0, 0.0], "size": [0.677, 2.196]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.passageDoor1",
+   "name": ["passage door", "后廊门"],
+   "at": [2.857, 7.8, 1.46],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.71, 0.131, 2.8],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.passageDoor1.leaf", "state": "leaf", "hinge": [2.528, 7.826, 0.06], "axis": [0.0, 0.0, 1.0], "turn": 1.5, "ms": 800},
+    {"node": "hall.passageDoor1.paper", "on": "hall.passageDoor1.leaf", "shown": ["whole"]},
+    {"node": "hall.passageDoor1.torn", "on": "hall.passageDoor1.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [2.857, 7.814, 1.74], "normal": [0.0, 1.0, 0.0], "size": [0.682, 2.15]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.passageDoor2",
+   "name": ["passage door", "后廊门"],
+   "at": [3.563, 7.8, 1.46],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.71, 0.131, 2.8],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.passageDoor2.leaf", "state": "leaf", "hinge": [3.892, 7.826, 0.06], "axis": [0.0, 0.0, -1.0], "turn": 1.5, "ms": 800},
+    {"node": "hall.passageDoor2.paper", "on": "hall.passageDoor2.leaf", "shown": ["whole"]},
+    {"node": "hall.passageDoor2.torn", "on": "hall.passageDoor2.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [3.563, 7.814, 1.74], "normal": [0.0, 1.0, 0.0], "size": [0.682, 2.15]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.passageDoor3",
+   "name": ["passage door", "后廊门"],
+   "at": [4.277, 7.8, 1.46],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.71, 0.131, 2.8],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.passageDoor3.leaf", "state": "leaf", "hinge": [3.948, 7.826, 0.06], "axis": [0.0, 0.0, 1.0], "turn": 1.5, "ms": 800},
+    {"node": "hall.passageDoor3.paper", "on": "hall.passageDoor3.leaf", "shown": ["whole"]},
+    {"node": "hall.passageDoor3.torn", "on": "hall.passageDoor3.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [4.277, 7.814, 1.74], "normal": [0.0, 1.0, 0.0], "size": [0.682, 2.15]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.passageDoor4",
+   "name": ["passage door", "后廊门"],
+   "at": [4.983, 7.8, 1.46],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.71, 0.131, 2.8],
+   "can": ["open", "break", "mark", "strike"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.passageDoor4.leaf", "state": "leaf", "hinge": [5.312, 7.826, 0.06], "axis": [0.0, 0.0, -1.0], "turn": 1.5, "ms": 800},
+    {"node": "hall.passageDoor4.paper", "on": "hall.passageDoor4.leaf", "shown": ["whole"]},
+    {"node": "hall.passageDoor4.torn", "on": "hall.passageDoor4.leaf", "shown": ["broken"]}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "faces_for_marks": [
+    {"at": [4.983, 7.814, 1.74], "normal": [0.0, 1.0, 0.0], "size": [0.682, 2.15]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.sideDoor",
+   "name": ["side door", "侧门"],
+   "at": [-5.36, 8.566, 1.12],
+   "reach": 1.7,
+   "faces": 1.571,
+   "size": [0.58, 0.771, 2.0],
+   "can": ["open", "mark", "strike"],
+   "start": {"leaf": "open"},
+   "parts": [
+    {"node": "hall.sideDoor.leaf", "state": "leaf", "hinge": [-5.62, 8.19, 0.12], "axis": [0.0, 0.0, -1.0], "turn": 0.62, "ms": 1500}
+   ],
+   "blocks": {"shut": true, "open": false},
+   "loud": true,
+   "faces_for_marks": [
+    {"at": [-5.084, 8.905, 1.12], "normal": [1.0, 0.0, 0.0], "size": [0.089, 1.92]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.doorBar",
+   "name": ["door bar", "门闩"],
+   "at": [3.66, 2.1, 0.044],
+   "reach": 1.5,
+   "size": [1.621, 0.131, 0.087],
+   "can": ["move", "lift", "strike"],
+   "start": {"pose": "0"},
+   "parts": [
+    {
+     "node": "hall.doorBar",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [3.66, 2.1, 0.029], "quat": [0.707, 0.0124, 0.0124, 0.707]},
+      "1": {"at": [0.0, 1.866, 1.23], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 1200
+    }
+   ],
+   "values": {"0": "leans in the corner", "1": "lies across the front doors"},
+   "needs": {
+    "1": {"hall.door3": "shut", "hall.door4": "shut"}
+   },
+   "loud": true,
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tileA",
+   "name": ["loose floor tile", "松动的方砖"],
+   "at": [-3.96, 2.671, -0.023],
+   "reach": 1.4,
+   "size": [0.432, 0.412, 0.042],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.tileA",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [-3.744, 2.671, 0.004], "quat": [0.0, 0.9992, 0.0, 0.0408]},
+      "shut": {"at": [-3.744, 2.671, -0.002], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "holds": [
+    {"at": [-3.96, 2.671, -0.127], "size": [0.427, 0.407, 0.156]}
+   ],
+   "faces_for_marks": [
+    {"at": [-3.96, 2.671, 0.0], "normal": [0.0, 0.0, 1.0], "size": [0.4, 0.38]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.tileB",
+   "name": ["loose floor tile", "松动的方砖"],
+   "at": [2.64, 2.671, -0.022],
+   "reach": 1.4,
+   "size": [0.431, 0.411, 0.042],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.tileB",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [2.424, 2.671, 0.004], "quat": [-0.9992, -0.0, 0.0408, -0.0]},
+      "shut": {"at": [2.424, 2.671, -0.001], "quat": [-0.0, 0.0, 1.0, -0.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "holds": [
+    {"at": [2.64, 2.671, -0.127], "size": [0.427, 0.407, 0.157]}
+   ],
+   "faces_for_marks": [
+    {"at": [2.64, 2.671, 0.0], "normal": [0.0, 0.0, 1.0], "size": [0.4, 0.38]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.tileC",
+   "name": ["loose floor tile", "松动的方砖"],
+   "at": [0.0, 3.511, -0.023],
+   "reach": 1.4,
+   "size": [0.429, 0.409, 0.042],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.tileC",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.0, 3.716, 0.004], "quat": [-0.7065, 0.7065, 0.0288, 0.0288]},
+      "shut": {"at": [0.0, 3.716, -0.002], "quat": [0.0, 0.0, 0.7071, 0.7071]}
+     },
+     "ms": 800
+    }
+   ],
+   "under": "hall.cushion2",
+   "holds": [
+    {"at": [0.0, 3.512, -0.128], "size": [0.427, 0.407, 0.157]}
+   ],
+   "faces_for_marks": [
+    {"at": [0.0, 3.511, 0.0], "normal": [0.0, 0.0, 1.0], "size": [0.4, 0.38]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.tileD",
+   "name": ["loose floor tile", "松动的方砖"],
+   "at": [-1.76, 8.554, -0.021],
+   "reach": 1.4,
+   "size": [0.432, 0.413, 0.042],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.tileD",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [-1.544, 8.554, 0.004], "quat": [0.0, 0.9992, 0.0, 0.0408]},
+      "shut": {"at": [-1.544, 8.554, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "holds": [
+    {"at": [-1.76, 8.554, -0.126], "size": [0.427, 0.407, 0.156]}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.76, 8.554, 0.0], "normal": [0.0, 0.0, 1.0], "size": [0.4, 0.38]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.tileE",
+   "name": ["loose floor tile", "松动的方砖"],
+   "at": [3.08, 8.974, -0.024],
+   "reach": 1.4,
+   "size": [0.432, 0.412, 0.042],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.tileE",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [2.864, 8.974, 0.004], "quat": [-0.9992, -0.0, 0.0408, -0.0]},
+      "shut": {"at": [2.864, 8.974, -0.003], "quat": [-0.0, 0.0, 1.0, -0.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "holds": [
+    {"at": [3.08, 8.974, -0.129], "size": [0.427, 0.407, 0.157]}
+   ],
+   "faces_for_marks": [
+    {"at": [3.08, 8.974, 0.0], "normal": [0.0, 0.0, 1.0], "size": [0.4, 0.38]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.tileF",
+   "name": ["loose floor tile", "松动的方砖"],
+   "at": [-3.52, 5.613, -0.022],
+   "reach": 1.4,
+   "size": [0.432, 0.413, 0.042],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.tileF",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [-3.304, 5.612, 0.004], "quat": [0.0, 0.9992, 0.0, 0.0408]},
+      "shut": {"at": [-3.304, 5.612, -0.001], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "holds": [
+    {"at": [-3.52, 5.612, -0.128], "size": [0.427, 0.407, 0.157]}
+   ],
+   "faces_for_marks": [
+    {"at": [-3.52, 5.612, 0.0], "normal": [0.0, 0.0, 1.0], "size": [0.4, 0.38]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.brickN",
+   "name": ["loose brick", "松动的墙砖"],
+   "at": [-1.334, 9.83, 1.263],
+   "reach": 1.5,
+   "faces": 3.142,
+   "size": [0.279, 0.1, 0.092],
+   "can": ["open", "search"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.brickN",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [-1.16, 9.5, 0.052], "quat": [0.0, 0.0, 0.1741, 0.9847]},
+      "shut": {"at": [-1.334, 9.78, 1.264], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "holds": [
+    {"at": [-1.334, 9.929, 1.264], "size": [0.273, 0.086, 0.086]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.brickE",
+   "name": ["loose brick", "松动的墙砖"],
+   "at": [5.66, 5.729, 1.523],
+   "reach": 1.6,
+   "faces": 4.712,
+   "size": [0.1, 0.279, 0.092],
+   "can": ["open", "search"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {
+     "node": "hall.brickE",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [5.36, 5.884, 0.052], "quat": [0.0, 0.0, -0.1843, 0.9829]},
+      "shut": {"at": [5.61, 5.729, 1.524], "quat": [0.0, 0.0, -0.7071, 0.7071]}
+     },
+     "ms": 800
+    }
+   ],
+   "holds": [
+    {"at": [5.774, 5.729, 1.523], "size": [0.116, 0.273, 0.086]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.panelW",
+   "name": ["loose wall panel", "活动护墙板"],
+   "at": [-5.576, 2.713, 0.554],
+   "reach": 1.5,
+   "faces": 1.571,
+   "size": [0.053, 0.432, 0.652],
+   "can": ["open", "search", "mark", "strike"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.panelW", "state": "leaf", "hinge": [-5.573, 2.712, 0.224], "axis": [0.0, 1.0, 0.0], "turn": 1.5, "ms": 800}
+   ],
+   "holds": [
+    {"at": [-5.693, 2.712, 0.554], "size": [0.202, 0.43, 0.403]}
+   ],
+   "faces_for_marks": [
+    {"at": [-5.56, 2.713, 0.554], "normal": [1.0, 0.0, 0.0], "size": [0.414, 0.626]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.panelE",
+   "name": ["loose wall panel", "活动护墙板"],
+   "at": [5.576, 4.479, 0.554],
+   "reach": 1.5,
+   "faces": 4.712,
+   "size": [0.053, 0.432, 0.652],
+   "can": ["open", "search", "mark", "strike"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.panelE", "state": "leaf", "hinge": [5.573, 4.479, 0.224], "axis": [0.0, -1.0, 0.0], "turn": 1.5, "ms": 800}
+   ],
+   "holds": [
+    {"at": [5.693, 4.479, 0.554], "size": [0.202, 0.43, 0.403]}
+   ],
+   "faces_for_marks": [
+    {"at": [5.56, 4.479, 0.554], "normal": [-1.0, 0.0, 0.0], "size": [0.414, 0.626]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.wallW",
+   "name": ["west wall", "西墙"],
+   "at": [-5.6, 2.6, 1.75],
+   "reach": 1.8,
+   "can": ["mark", "strike"],
+   "parts": [],
+   "faces_for_marks": [
+    {"at": [-5.6, 2.6, 1.75], "normal": [1.0, 0.0, 0.0], "size": [1.0, 1.0]},
+    {"at": [-5.6, 4.05, 1.75], "normal": [1.0, 0.0, 0.0], "size": [1.0, 1.0]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.wallE",
+   "name": ["east wall", "东墙"],
+   "at": [5.6, 2.6, 1.75],
+   "reach": 1.8,
+   "can": ["mark", "strike"],
+   "parts": [],
+   "faces_for_marks": [
+    {"at": [5.6, 2.6, 1.75], "normal": [-1.0, 0.0, 0.0], "size": [1.0, 1.0]},
+    {"at": [5.6, 7.0, 1.75], "normal": [-1.0, 0.0, 0.0], "size": [1.0, 1.0]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.wallN",
+   "name": ["back wall of the passage", "后廊北墙"],
+   "at": [-3.55, 9.77, 1.55],
+   "reach": 1.8,
+   "can": ["mark", "strike"],
+   "parts": [],
+   "faces_for_marks": [
+    {"at": [-3.55, 9.77, 1.55], "normal": [0.0, -1.0, 0.0], "size": [1.5, 1.5]},
+    {"at": [0.95, 9.77, 1.6], "normal": [0.0, -1.0, 0.0], "size": [1.0, 1.5]},
+    {"at": [3.55, 9.77, 1.55], "normal": [0.0, -1.0, 0.0], "size": [1.5, 1.5]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.floor",
+   "name": ["floor", "地面"],
+   "at": [0.0, 2.35, 0.0],
+   "reach": 1.8,
+   "can": ["mark"],
+   "parts": [],
+   "faces_for_marks": [
+    {"at": [0.0, 2.35, 0.0], "normal": [0.0, 0.0, 1.0], "size": [1.4, 0.8]},
+    {"at": [-3.6, 5.6, 0.0], "normal": [0.0, 0.0, 1.0], "size": [1.2, 0.8]},
+    {"at": [2.55, 3.1, 0.0], "normal": [0.0, 0.0, 1.0], "size": [1.0, 0.6]},
+    {"at": [4.3, 7.0, 0.0], "normal": [0.0, 0.0, 1.0], "size": [1.2, 0.8]},
+    {"at": [2.6, 8.75, 0.0], "normal": [0.0, 0.0, 1.0], "size": [1.2, 0.7]}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.shrineDrawer",
+   "name": ["shrine drawer", "神龛抽屉"],
+   "at": [0.0, 6.591, 0.32],
+   "reach": 1.6,
+   "faces": 3.142,
+   "size": [1.2, 0.484, 0.275],
+   "can": ["open", "search", "strike"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.shrineDrawer", "state": "leaf", "slide": [0.0, -0.284, 0.0], "ms": 800}
+   ],
+   "holds": [
+    {"at": [0.0, 6.616, 0.346], "size": [1.07, 0.386, 0.236], "moves_with": "hall.shrineDrawer"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.shrineCupboardW",
+   "name": ["shrine cupboard", "神龛西柜"],
+   "at": [-1.293, 6.402, 0.321],
+   "reach": 1.6,
+   "faces": 3.142,
+   "size": [1.205, 0.079, 0.286],
+   "can": ["open", "search", "mark", "strike"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.shrineCupboardW", "state": "leaf", "hinge": [-1.292, 6.416, 0.176], "axis": [1.0, 0.0, 0.0], "turn": 1.47, "ms": 800}
+   ],
+   "holds": [
+    {"at": [-1.293, 6.693, 0.32], "size": [1.203, 0.491, 0.288]}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.534, 6.403, 0.395], "normal": [0.0, -1.0, 0.0], "size": [0.324, 0.132]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.shrineCupboardE",
+   "name": ["shrine cupboard", "神龛东柜"],
+   "at": [1.293, 6.402, 0.321],
+   "reach": 1.6,
+   "faces": 3.142,
+   "size": [1.205, 0.079, 0.286],
+   "can": ["open", "search", "mark", "strike"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.shrineCupboardE", "state": "leaf", "hinge": [1.292, 6.416, 0.176], "axis": [1.0, 0.0, 0.0], "turn": 1.47, "ms": 800}
+   ],
+   "holds": [
+    {"at": [1.293, 6.693, 0.32], "size": [1.203, 0.491, 0.288]}
+   ],
+   "faces_for_marks": [
+    {"at": [1.052, 6.403, 0.395], "normal": [0.0, -1.0, 0.0], "size": [0.324, 0.132]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.screenFlap",
+   "name": ["flap in the board screen", "板壁暗门"],
+   "at": [1.16, 7.802, 1.95],
+   "reach": 1.6,
+   "faces": 0.0,
+   "size": [0.57, 0.042, 1.146],
+   "can": ["open", "search", "mark", "strike"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.screenFlap", "state": "leaf", "hinge": [0.875, 7.822, 1.377], "axis": [0.0, 0.0, 1.0], "turn": 1.85, "ms": 800}
+   ],
+   "holds": [
+    {"at": [1.16, 7.468, 1.497], "size": [0.544, 0.383, 0.263]},
+    {"at": [1.16, 7.642, 1.807], "size": [0.544, 0.3, 0.263]}
+   ],
+   "faces_for_marks": [
+    {"at": [1.16, 7.823, 1.95], "normal": [0.0, 1.0, 0.0], "size": [0.547, 1.1]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.screen",
+   "name": ["board screen", "板壁"],
+   "at": [-0.62, 7.823, 0.75],
+   "reach": 1.8,
+   "faces": 0.0,
+   "can": ["mark", "strike"],
+   "parts": [],
+   "peephole": [0.29, 7.8, 2.19],
+   "loud": true,
+   "faces_for_marks": [
+    {"at": [-0.62, 7.823, 0.75], "normal": [0.0, 1.0, 0.0], "size": [1.0, 0.9]},
+    {"at": [-1.1, 7.823, 1.95], "normal": [0.0, 1.0, 0.0], "size": [0.9, 1.1]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.name1",
+   "name": ["tablet with a hidden name", "神主牌（内函）"],
+   "at": [-1.491, 6.761, 0.984],
+   "reach": 1.9,
+   "faces": 3.112,
+   "size": [0.351, 0.11, 0.488],
+   "can": ["open", "lift", "read", "mark", "break"],
+   "start": {"whole": "whole", "leaf": "shut"},
+   "parts": [
+    {"node": "hall.name1.body", "shown": ["whole"]},
+    {
+     "node": "hall.name1.front",
+     "on": "hall.name1.body",
+     "shown": ["whole"],
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.004, -0.017, 0.3], "quat": [0.0, 0.015, 0.0, 0.9999]},
+      "shut": {"at": [0.0, 0.0, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {"node": "hall.name1.pieces", "shown": ["broken"]}
+   ],
+   "writing": "slip behind the front",
+   "faces_for_marks": [
+    {"at": [-1.491, 6.748, 1.014], "normal": [0.03, -1.0, 0.0], "size": [0.204, 0.375]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.name2",
+   "name": ["tablet with a hidden name", "神主牌（内函）"],
+   "at": [-0.994, 6.751, 0.975],
+   "reach": 1.9,
+   "faces": 3.223,
+   "size": [0.355, 0.127, 0.47],
+   "can": ["open", "lift", "read", "mark", "break"],
+   "start": {"whole": "whole", "leaf": "shut"},
+   "parts": [
+    {"node": "hall.name2.body", "shown": ["whole"]},
+    {
+     "node": "hall.name2.front",
+     "on": "hall.name2.body",
+     "shown": ["whole"],
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.004, -0.017, 0.288], "quat": [0.0, 0.015, 0.0, 0.9999]},
+      "shut": {"at": [0.0, 0.0, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {"node": "hall.name2.pieces", "shown": ["broken"]}
+   ],
+   "needs": {
+    "open": {"hall.redCloth": "open"},
+    "broken": {"hall.redCloth": "open"}
+   },
+   "writing": "slip behind the front",
+   "faces_for_marks": [
+    {"at": [-0.995, 6.739, 1.003], "normal": [-0.082, -0.997, 0.0], "size": [0.21, 0.361]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.name3",
+   "name": ["tablet with a hidden name", "神主牌（内函）"],
+   "at": [-0.497, 6.755, 0.984],
+   "reach": 1.9,
+   "faces": 3.101,
+   "size": [0.352, 0.114, 0.489],
+   "can": ["open", "lift", "read", "mark", "break"],
+   "start": {"whole": "whole", "leaf": "shut"},
+   "parts": [
+    {"node": "hall.name3.body", "shown": ["whole"]},
+    {
+     "node": "hall.name3.front",
+     "on": "hall.name3.body",
+     "shown": ["whole"],
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.004, -0.017, 0.3], "quat": [0.0, 0.015, 0.0, 0.9999]},
+      "shut": {"at": [0.0, 0.0, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {"node": "hall.name3.pieces", "shown": ["broken"]}
+   ],
+   "writing": "slip behind the front",
+   "faces_for_marks": [
+    {"at": [-0.496, 6.743, 1.014], "normal": [0.04, -0.999, 0.0], "size": [0.205, 0.375]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.name4",
+   "name": ["tablet with a hidden name", "神主牌（内函）"],
+   "at": [-0.007, 6.751, 0.986],
+   "reach": 1.9,
+   "faces": 3.17,
+   "size": [0.351, 0.11, 0.492],
+   "can": ["open", "lift", "read", "mark", "break"],
+   "start": {"whole": "whole", "leaf": "shut"},
+   "parts": [
+    {"node": "hall.name4.body", "shown": ["whole"]},
+    {
+     "node": "hall.name4.front",
+     "on": "hall.name4.body",
+     "shown": ["whole"],
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.004, -0.017, 0.302], "quat": [0.0, 0.015, 0.0, 0.9999]},
+      "shut": {"at": [0.0, 0.0, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {"node": "hall.name4.pieces", "shown": ["broken"]}
+   ],
+   "writing": "slip behind the front",
+   "faces_for_marks": [
+    {"at": [-0.008, 6.738, 1.016], "normal": [-0.028, -1.0, 0.0], "size": [0.204, 0.378]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.name5",
+   "name": ["tablet with a hidden name", "神主牌（内函）"],
+   "at": [0.5, 6.732, 0.986],
+   "reach": 1.9,
+   "faces": 3.146,
+   "size": [0.349, 0.101, 0.493],
+   "can": ["open", "lift", "read", "mark", "break"],
+   "start": {"whole": "whole", "leaf": "shut"},
+   "parts": [
+    {"node": "hall.name5.body", "shown": ["whole"]},
+    {
+     "node": "hall.name5.front",
+     "on": "hall.name5.body",
+     "shown": ["whole"],
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.004, -0.017, 0.302], "quat": [0.0, 0.015, 0.0, 0.9999]},
+      "shut": {"at": [0.0, 0.0, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {"node": "hall.name5.pieces", "shown": ["broken"]}
+   ],
+   "writing": "slip behind the front",
+   "faces_for_marks": [
+    {"at": [0.5, 6.719, 1.016], "normal": [-0.004, -1.0, 0.0], "size": [0.228, 0.378]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.name6",
+   "name": ["tablet with a hidden name", "神主牌（内函）"],
+   "at": [0.988, 6.745, 0.968],
+   "reach": 1.9,
+   "faces": 3.172,
+   "size": [0.351, 0.11, 0.457],
+   "can": ["open", "lift", "read", "mark", "break"],
+   "start": {"whole": "whole", "leaf": "shut"},
+   "parts": [
+    {"node": "hall.name6.body", "shown": ["whole"]},
+    {
+     "node": "hall.name6.front",
+     "on": "hall.name6.body",
+     "shown": ["whole"],
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.004, -0.017, 0.28], "quat": [0.0, 0.015, 0.0, 0.9999]},
+      "shut": {"at": [0.0, 0.0, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {"node": "hall.name6.pieces", "shown": ["broken"]}
+   ],
+   "writing": "slip behind the front",
+   "faces_for_marks": [
+    {"at": [0.987, 6.732, 0.996], "normal": [-0.03, -1.0, 0.0], "size": [0.204, 0.351]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.name7",
+   "name": ["tablet with a hidden name", "神主牌（内函）"],
+   "at": [1.488, 6.753, 0.975],
+   "reach": 1.9,
+   "faces": 3.159,
+   "size": [0.35, 0.106, 0.47],
+   "can": ["open", "lift", "read", "mark", "break"],
+   "start": {"whole": "whole", "leaf": "shut"},
+   "parts": [
+    {"node": "hall.name7.body", "shown": ["whole"]},
+    {
+     "node": "hall.name7.front",
+     "on": "hall.name7.body",
+     "shown": ["whole"],
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [0.004, -0.017, 0.288], "quat": [0.0, 0.015, 0.0, 0.9999]},
+      "shut": {"at": [0.0, 0.0, 0.0], "quat": [0.0, 0.0, 0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {"node": "hall.name7.pieces", "shown": ["broken"]}
+   ],
+   "writing": "slip behind the front",
+   "faces_for_marks": [
+    {"at": [1.488, 6.74, 1.003], "normal": [-0.018, -1.0, 0.0], "size": [0.203, 0.361]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_01",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.595, 6.963, 1.259],
+   "reach": 2.2,
+   "faces": 3.13,
+   "size": [0.208, 0.102, 0.417],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_01"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.595, 6.95, 1.275], "normal": [0.011, -1.0, 0.0], "size": [0.137, 0.305]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_02",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.305, 6.965, 1.259],
+   "reach": 2.2,
+   "faces": 3.096,
+   "size": [0.211, 0.109, 0.417],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_02"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.305, 6.953, 1.267], "normal": [0.046, -0.999, 0.0], "size": [0.124, 0.288]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_03",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.023, 6.951, 1.255],
+   "reach": 2.2,
+   "faces": 3.157,
+   "size": [0.209, 0.103, 0.41],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_03"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.023, 6.938, 1.28], "normal": [-0.015, -1.0, 0.0], "size": [0.137, 0.315]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_04",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.73, 6.953, 1.258],
+   "reach": 2.2,
+   "faces": 3.11,
+   "size": [0.21, 0.106, 0.416],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_04"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.729, 6.94, 1.274], "normal": [0.032, -0.999, 0.0], "size": [0.139, 0.303]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_05",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.435, 6.964, 1.26],
+   "reach": 2.2,
+   "faces": 3.109,
+   "size": [0.21, 0.106, 0.42],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_05"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.434, 6.951, 1.277], "normal": [0.032, -0.999, 0.0], "size": [0.139, 0.307]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_06",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.146, 6.958, 1.252],
+   "reach": 2.2,
+   "faces": 3.13,
+   "size": [0.208, 0.102, 0.405],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_06"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.146, 6.946, 1.268], "normal": [0.011, -1.0, 0.0], "size": [0.137, 0.295]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_07",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.141, 6.96, 1.255],
+   "reach": 2.2,
+   "faces": 3.142,
+   "size": [0.207, 0.1, 0.411],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_07"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.141, 6.947, 1.272], "normal": [-0.001, -1.0, 0.0], "size": [0.135, 0.3]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_08",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.44, 6.964, 1.245],
+   "reach": 2.2,
+   "faces": 3.086,
+   "size": [0.212, 0.111, 0.39],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_08"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.441, 6.951, 1.268], "normal": [0.056, -0.998, 0.0], "size": [0.126, 0.269]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_09",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.727, 6.962, 1.261],
+   "reach": 2.2,
+   "faces": 3.125,
+   "size": [0.209, 0.103, 0.422],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_09"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.727, 6.95, 1.287], "normal": [0.016, -1.0, 0.0], "size": [0.137, 0.324]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_10",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.017, 6.958, 1.258],
+   "reach": 2.2,
+   "faces": 6.163,
+   "size": [0.217, 0.123, 0.415],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_10"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.015, 6.97, 1.283], "normal": [-0.12, 0.993, 0.0], "size": [0.133, 0.319]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_11",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.308, 6.966, 1.259],
+   "reach": 2.2,
+   "faces": 3.08,
+   "size": [0.213, 0.112, 0.418],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_11"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.309, 6.953, 1.276], "normal": [0.062, -0.998, 0.0], "size": [0.126, 0.305]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet2_12",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.598, 6.968, 1.26],
+   "reach": 2.2,
+   "faces": 3.132,
+   "size": [0.208, 0.102, 0.42],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet2_12"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.598, 6.955, 1.277], "normal": [0.009, -1.0, 0.0], "size": [0.137, 0.307]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_01",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.599, 7.183, 1.566],
+   "reach": 2.2,
+   "faces": 3.101,
+   "size": [0.211, 0.108, 0.413],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_01"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.599, 7.17, 1.583], "normal": [0.04, -0.999, 0.0], "size": [0.14, 0.27]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_02",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.338, 7.173, 1.576],
+   "reach": 2.2,
+   "faces": 3.11,
+   "size": [0.21, 0.106, 0.433],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_02"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.338, 7.16, 1.594], "normal": [0.032, -1.0, 0.0], "size": [0.139, 0.316]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_03",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.059, 7.168, 1.56],
+   "reach": 2.2,
+   "faces": 3.095,
+   "size": [0.211, 0.109, 0.399],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_03"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.058, 7.156, 1.584], "normal": [0.047, -0.999, 0.0], "size": [0.125, 0.276]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_04",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.801, 7.18, 1.559],
+   "reach": 2.2,
+   "faces": 3.089,
+   "size": [0.212, 0.11, 0.398],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_04"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.801, 7.168, 1.583], "normal": [0.053, -0.999, 0.0], "size": [0.125, 0.275]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_05",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.536, 7.169, 1.578],
+   "reach": 2.2,
+   "faces": 3.194,
+   "size": [0.212, 0.11, 0.435],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_05"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.537, 7.157, 1.595], "normal": [-0.053, -0.999, 0.0], "size": [0.125, 0.318]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_06",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.268, 7.165, 1.567],
+   "reach": 2.2,
+   "faces": 3.171,
+   "size": [0.21, 0.106, 0.414],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_06"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.269, 7.153, 1.583], "normal": [-0.029, -1.0, 0.0], "size": [0.139, 0.302]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_07",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.002, 7.167, 1.572],
+   "reach": 2.2,
+   "faces": 3.181,
+   "size": [0.211, 0.108, 0.424],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_07"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.001, 7.155, 1.581], "normal": [-0.04, -0.999, 0.0], "size": [0.14, 0.293]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_08",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.268, 7.172, 1.559],
+   "reach": 2.2,
+   "faces": 3.128,
+   "size": [0.209, 0.103, 0.397],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_08"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.268, 7.16, 1.582], "normal": [0.013, -1.0, 0.0], "size": [0.137, 0.275]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_10",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.8, 7.177, 1.561],
+   "reach": 2.2,
+   "faces": 3.084,
+   "size": [0.212, 0.111, 0.401],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_10"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.801, 7.164, 1.577], "normal": [0.057, -0.998, 0.0], "size": [0.126, 0.293]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_11",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.066, 7.173, 1.572],
+   "reach": 2.2,
+   "faces": 3.142,
+   "size": [0.207, 0.1, 0.423],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_11"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.066, 7.161, 1.589], "normal": [-0.001, -1.0, 0.0], "size": [0.135, 0.309]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_12",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.324, 7.176, 1.574],
+   "reach": 2.2,
+   "faces": 3.151,
+   "size": [0.208, 0.102, 0.427],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_12"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.324, 7.163, 1.591], "normal": [-0.009, -1.0, 0.0], "size": [0.137, 0.312]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet3_13",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.601, 7.165, 1.573],
+   "reach": 2.2,
+   "faces": 3.122,
+   "size": [0.209, 0.104, 0.427],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet3_13"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.602, 7.153, 1.599], "normal": [0.019, -1.0, 0.0], "size": [0.138, 0.328]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_01",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.6, 7.386, 1.886],
+   "reach": 2.2,
+   "faces": 3.132,
+   "size": [0.208, 0.102, 0.432],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_01"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.6, 7.374, 1.903], "normal": [0.01, -1.0, 0.0], "size": [0.137, 0.315]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_02",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.308, 7.38, 1.874],
+   "reach": 2.2,
+   "faces": 3.14,
+   "size": [0.207, 0.1, 0.407],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_02"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.308, 7.367, 1.89], "normal": [0.001, -1.0, 0.0], "size": [0.136, 0.297]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_03",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.02, 7.39, 1.89],
+   "reach": 2.2,
+   "faces": 3.161,
+   "size": [0.209, 0.104, 0.44],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_03"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.02, 7.377, 1.916], "normal": [-0.019, -1.0, 0.0], "size": [0.138, 0.338]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_04",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.722, 7.391, 1.88],
+   "reach": 2.2,
+   "faces": 3.106,
+   "size": [0.21, 0.107, 0.42],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_04"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.721, 7.378, 1.897], "normal": [0.035, -0.999, 0.0], "size": [0.14, 0.307]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_05",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.437, 7.388, 1.883],
+   "reach": 2.2,
+   "faces": 3.078,
+   "size": [0.213, 0.112, 0.426],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_05"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.436, 7.375, 1.9], "normal": [0.063, -0.998, 0.0], "size": [0.126, 0.311]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_06",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.137, 7.388, 1.873],
+   "reach": 2.2,
+   "faces": 3.155,
+   "size": [0.209, 0.103, 0.405],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_06"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.137, 7.375, 1.889], "normal": [-0.014, -1.0, 0.0], "size": [0.137, 0.296]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_07",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.153, 7.385, 1.881],
+   "reach": 2.2,
+   "faces": 3.085,
+   "size": [0.212, 0.111, 0.422],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_07"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.154, 7.372, 1.898], "normal": [0.056, -0.998, 0.0], "size": [0.126, 0.308]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_08",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.436, 7.391, 1.877],
+   "reach": 2.2,
+   "faces": 3.227,
+   "size": [0.214, 0.117, 0.414],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_08"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.435, 7.378, 1.902], "normal": [-0.085, -0.996, 0.0], "size": [0.129, 0.318]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_09",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.713, 7.384, 1.882],
+   "reach": 2.2,
+   "faces": 3.235,
+   "size": [0.215, 0.118, 0.424],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_09"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.712, 7.371, 1.891], "normal": [-0.093, -0.996, 0.0], "size": [0.13, 0.293]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_10",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.011, 7.386, 1.881],
+   "reach": 2.2,
+   "faces": 3.122,
+   "size": [0.209, 0.104, 0.421],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_10"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.011, 7.373, 1.906], "normal": [0.019, -1.0, 0.0], "size": [0.138, 0.324]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_11",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.312, 7.393, 1.891],
+   "reach": 2.2,
+   "faces": 3.09,
+   "size": [0.212, 0.11, 0.443],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_11"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.313, 7.381, 1.909], "normal": [0.052, -0.999, 0.0], "size": [0.125, 0.323]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet4_12",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.601, 7.39, 1.887],
+   "reach": 2.2,
+   "faces": 3.163,
+   "size": [0.209, 0.104, 0.433],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet4_12"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.601, 7.377, 1.913], "normal": [-0.021, -1.0, 0.0], "size": [0.138, 0.333]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_01",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.596, 7.595, 2.205],
+   "reach": 2.2,
+   "faces": 3.176,
+   "size": [0.21, 0.107, 0.45],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_01"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.596, 7.583, 2.223], "normal": [-0.034, -0.999, 0.0], "size": [0.14, 0.328]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_02",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.305, 7.606, 2.209],
+   "reach": 2.2,
+   "faces": 3.152,
+   "size": [0.208, 0.102, 0.459],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_02"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.306, 7.594, 2.237], "normal": [-0.01, -1.0, 0.0], "size": [0.137, 0.352]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_03",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-1.019, 7.613, 2.198],
+   "reach": 2.2,
+   "faces": 3.173,
+   "size": [0.21, 0.106, 0.436],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_03"}
+   ],
+   "faces_for_marks": [
+    {"at": [-1.019, 7.6, 2.224], "normal": [-0.031, -1.0, 0.0], "size": [0.139, 0.335]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_04",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.734, 7.604, 2.198],
+   "reach": 2.2,
+   "faces": 3.143,
+   "size": [0.207, 0.1, 0.435],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_04"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.735, 7.592, 2.215], "normal": [-0.001, -1.0, 0.0], "size": [0.136, 0.318]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_05",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [-0.442, 7.598, 2.209],
+   "reach": 2.2,
+   "faces": 3.155,
+   "size": [0.209, 0.103, 0.458],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_05"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.443, 7.585, 2.236], "normal": [-0.014, -1.0, 0.0], "size": [0.137, 0.352]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_06",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.441, 7.601, 2.208],
+   "reach": 2.2,
+   "faces": 3.171,
+   "size": [0.21, 0.106, 0.455],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_06"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.441, 7.589, 2.235], "normal": [-0.03, -1.0, 0.0], "size": [0.139, 0.35]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_07",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [0.73, 7.6, 2.197],
+   "reach": 2.2,
+   "faces": 3.101,
+   "size": [0.211, 0.108, 0.434],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_07"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.73, 7.587, 2.206], "normal": [0.041, -0.999, 0.0], "size": [0.14, 0.3]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_08",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.012, 7.606, 2.204],
+   "reach": 2.2,
+   "faces": 3.135,
+   "size": [0.208, 0.101, 0.448],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_08"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.012, 7.593, 2.222], "normal": [0.007, -1.0, 0.0], "size": [0.136, 0.327]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_09",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.299, 7.613, 2.21],
+   "reach": 2.2,
+   "faces": 3.203,
+   "size": [0.213, 0.112, 0.461],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_09"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.298, 7.6, 2.238], "normal": [-0.061, -0.998, 0.0], "size": [0.126, 0.354]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.tablet5_10",
+   "name": ["ancestor tablet", "神主牌"],
+   "at": [1.606, 7.608, 2.194],
+   "reach": 2.2,
+   "faces": 3.126,
+   "size": [0.209, 0.103, 0.427],
+   "can": ["lift", "read", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.tablet5_10"}
+   ],
+   "faces_for_marks": [
+    {"at": [1.606, 7.596, 2.219], "normal": [0.016, -1.0, 0.0], "size": [0.137, 0.328]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.founder",
+   "name": ["founder's tablet", "始祖牌位"],
+   "at": [0.0, 7.61, 2.412],
+   "reach": 2.4,
+   "faces": 3.142,
+   "size": [0.447, 0.17, 0.865],
+   "can": ["read", "mark", "lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.founder"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.0, 7.591, 2.412], "normal": [0.0, -1.0, 0.0], "size": [0.257, 0.565]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.redCloth",
+   "name": ["red cloth over a tablet", "盖牌位的红布"],
+   "at": [-1.008, 6.748, 0.98],
+   "reach": 1.9,
+   "size": [0.427, 0.233, 0.471],
+   "can": ["open"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.redCloth.over", "shown": ["shut"]},
+    {"node": "hall.redCloth.off", "shown": ["open"]}
+   ],
+   "covers": "hall.name2",
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.altarTable",
+   "name": ["altar table", "供案"],
+   "at": [0.0, 5.84, 0.553],
+   "reach": 1.6,
+   "faces": 3.142,
+   "size": [3.382, 0.48, 1.105],
+   "can": ["mark", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.altarTable"}
+   ],
+   "fits_a_person": true,
+   "spots": {"altarTable.west": [-1.36, 5.84, 1.02], "altarTable.east": [1.36, 5.84, 1.02]},
+   "holds": [
+    {"at": [0.0, 6.032, 0.35], "size": [2.2, 0.584, 0.68]}
+   ],
+   "faces_for_marks": [
+    {"at": [0.0, 5.84, 1.02], "normal": [0.0, 0.0, 1.0], "size": [2.987, 0.424]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.altarClothW",
+   "name": ["altar cloth", "桌围（左）"],
+   "at": [-0.6, 5.709, 0.425],
+   "reach": 1.5,
+   "faces": 3.142,
+   "size": [1.208, 0.067, 0.749],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.altarClothW.hung", "shown": ["shut"]},
+    {"node": "hall.altarClothW.tied", "shown": ["open"]}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.58, 5.68, 0.42], "normal": [0.0, -1.0, 0.0], "size": [0.95, 0.6]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.altarClothE",
+   "name": ["altar cloth", "桌围（右）"],
+   "at": [0.596, 5.707, 0.425],
+   "reach": 1.5,
+   "faces": 3.142,
+   "size": [1.198, 0.05, 0.75],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.altarClothE.hung", "shown": ["shut"]},
+    {"node": "hall.altarClothE.tied", "shown": ["open"]}
+   ],
+   "faces_for_marks": [
+    {"at": [0.58, 5.68, 0.42], "normal": [0.0, -1.0, 0.0], "size": [0.95, 0.6]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.censer",
+   "name": ["bronze censer", "铜香炉"],
+   "at": [0.0, 5.804, 1.23],
+   "reach": 1.5,
+   "size": [0.456, 0.356, 0.435],
+   "can": ["lift", "search", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.censer.body"},
+    {"node": "hall.censer.stubs"}
+   ],
+   "note": "something small can be buried in the ash",
+   "loud": true,
+   "spots": {"censer.ash1": [-0.034, 5.8, 1.315], "censer.ash2": [0.0, 5.8, 1.315], "censer.ash3": [0.034, 5.8, 1.315]},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.incense1",
+   "name": ["incense stick", "香"],
+   "at": [-0.04, 5.8, 1.414],
+   "reach": 1.5,
+   "size": [0.02, 0.007, 0.299],
+   "can": ["light", "lift", "break"],
+   "start": {"whole": "whole", "flame": "lit"},
+   "parts": [
+    {"node": "hall.incense1.stick", "shown": ["whole"]},
+    {"node": "hall.incense1.pieces", "shown": ["broken"]},
+    {"node": "hall.incense1.ember", "on": "hall.incense1.stick", "shown": ["lit", "whole"]}
+   ],
+   "home": "hall.censer.ash1",
+   "sound": "wood"
+  },
+  {
+   "id": "hall.incense2",
+   "name": ["incense stick", "香"],
+   "at": [0.0, 5.8, 1.405],
+   "reach": 1.5,
+   "size": [0.007, 0.007, 0.279],
+   "can": ["light", "lift", "break"],
+   "start": {"whole": "whole", "flame": "lit"},
+   "parts": [
+    {"node": "hall.incense2.stick", "shown": ["whole"]},
+    {"node": "hall.incense2.pieces", "shown": ["broken"]},
+    {"node": "hall.incense2.ember", "on": "hall.incense2.stick", "shown": ["lit", "whole"]}
+   ],
+   "home": "hall.censer.ash2",
+   "sound": "wood"
+  },
+  {
+   "id": "hall.incense3",
+   "name": ["incense stick", "香"],
+   "at": [0.039, 5.8, 1.394],
+   "reach": 1.5,
+   "size": [0.018, 0.007, 0.259],
+   "can": ["light", "lift", "break"],
+   "start": {"whole": "whole", "flame": "lit"},
+   "parts": [
+    {"node": "hall.incense3.stick", "shown": ["whole"]},
+    {"node": "hall.incense3.pieces", "shown": ["broken"]},
+    {"node": "hall.incense3.ember", "on": "hall.incense3.stick", "shown": ["lit", "whole"]}
+   ],
+   "home": "hall.censer.ash3",
+   "sound": "wood"
+  },
+  {
+   "id": "hall.candlestickW",
+   "name": ["candlestick", "锡烛台（左）"],
+   "at": [-0.66, 5.8, 1.184],
+   "reach": 1.5,
+   "size": [0.18, 0.18, 0.328],
+   "can": ["lift", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.candlestickW"}
+   ],
+   "spots": {"candlestickW.top": [-0.66, 5.8, 1.342]},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.candleW",
+   "name": ["white candle", "白烛（左）"],
+   "at": [-0.66, 5.798, 1.559],
+   "reach": 1.5,
+   "size": [0.111, 0.11, 0.439],
+   "can": ["light", "lift", "break"],
+   "start": {"flame": "lit", "whole": "whole"},
+   "parts": [
+    {"node": "hall.candleW.wax", "shown": ["whole"]},
+    {"node": "hall.candleW.pieces", "shown": ["broken"]},
+    {"node": "hall.candleW.flame", "on": "hall.candleW.wax", "shown": ["lit", "whole"]}
+   ],
+   "home": "hall.candlestickW.top",
+   "light": {"at": [-0.658, 5.8, 1.736], "watts": 20.0},
+   "sound": "paper"
+  },
+  {
+   "id": "hall.vaseW",
+   "name": ["vase with dead branches", "花瓶（左）"],
+   "at": [-1.077, 5.823, 1.438],
+   "reach": 1.6,
+   "size": [0.449, 0.409, 0.835],
+   "can": ["break", "lift", "search"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.vaseW.whole", "shown": ["whole"]},
+    {"node": "hall.vaseW.pieces", "shown": ["broken"]},
+    {
+     "node": "hall.vaseW.branches",
+     "state": "whole",
+     "poses": {
+      "broken": {"at": [-0.98, 5.77, 1.04], "quat": [0.1689, -0.622, 0.2004, 0.7379]},
+      "whole": {"at": [-1.1, 5.86, 1.04], "quat": [0.0, 0.0, 0.2621, 0.965]}
+     },
+     "ms": 800
+    }
+   ],
+   "loud": true,
+   "holds": [
+    {"at": [-1.1, 5.86, 1.163], "size": [0.124, 0.037, 0.176]}
+   ],
+   "sound": "china"
+  },
+  {
+   "id": "hall.candlestickE",
+   "name": ["candlestick", "锡烛台（右）"],
+   "at": [0.66, 5.8, 1.184],
+   "reach": 1.5,
+   "size": [0.18, 0.18, 0.328],
+   "can": ["lift", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.candlestickE"}
+   ],
+   "spots": {"candlestickE.top": [0.66, 5.8, 1.342]},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.candleE",
+   "name": ["white candle", "白烛（右）"],
+   "at": [0.66, 5.798, 1.504],
+   "reach": 1.5,
+   "size": [0.111, 0.11, 0.329],
+   "can": ["light", "lift", "break"],
+   "start": {"flame": "lit", "whole": "whole"},
+   "parts": [
+    {"node": "hall.candleE.wax", "shown": ["whole"]},
+    {"node": "hall.candleE.pieces", "shown": ["broken"]},
+    {"node": "hall.candleE.flame", "on": "hall.candleE.wax", "shown": ["lit", "whole"]}
+   ],
+   "home": "hall.candlestickE.top",
+   "light": {"at": [0.662, 5.8, 1.626], "watts": 20.0},
+   "sound": "paper"
+  },
+  {
+   "id": "hall.vaseE",
+   "name": ["vase with dead branches", "花瓶（右）"],
+   "at": [1.173, 5.93, 1.408],
+   "reach": 1.6,
+   "size": [0.433, 0.379, 0.776],
+   "can": ["break", "lift", "search"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.vaseE.whole", "shown": ["whole"]},
+    {"node": "hall.vaseE.pieces", "shown": ["broken"]},
+    {
+     "node": "hall.vaseE.branches",
+     "state": "whole",
+     "poses": {
+      "broken": {"at": [0.98, 5.77, 1.04], "quat": [-0.636, 0.1045, 0.7545, 0.124]},
+      "whole": {"at": [1.1, 5.86, 1.04], "quat": [0.0, 0.0, 0.9868, 0.1621]}
+     },
+     "ms": 800
+    }
+   ],
+   "loud": true,
+   "holds": [
+    {"at": [1.1, 5.86, 1.163], "size": [0.124, 0.037, 0.176]}
+   ],
+   "sound": "china"
+  },
+  {
+   "id": "hall.oilLamp1",
+   "name": ["oil lamp", "油灯"],
+   "at": [-0.4, 5.7, 1.068],
+   "reach": 1.5,
+   "size": [0.082, 0.082, 0.095],
+   "can": ["light", "lift"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.oilLamp1.lamp"},
+    {"node": "hall.oilLamp1.flame", "on": "hall.oilLamp1.lamp", "shown": ["lit"]}
+   ],
+   "light": {"at": [-0.4, 5.667, 1.096], "watts": 3.2},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.oilLamp2",
+   "name": ["oil lamp", "油灯"],
+   "at": [-0.27, 5.712, 1.068],
+   "reach": 1.5,
+   "size": [0.082, 0.082, 0.095],
+   "can": ["light", "lift"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.oilLamp2.lamp"},
+    {"node": "hall.oilLamp2.flame", "on": "hall.oilLamp2.lamp", "shown": ["lit"]}
+   ],
+   "light": {"at": [-0.27, 5.679, 1.096], "watts": 3.2},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.oilLamp3",
+   "name": ["oil lamp", "油灯"],
+   "at": [0.27, 5.7, 1.068],
+   "reach": 1.5,
+   "size": [0.082, 0.082, 0.095],
+   "can": ["light", "lift"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.oilLamp3.lamp"},
+    {"node": "hall.oilLamp3.flame", "on": "hall.oilLamp3.lamp", "shown": ["lit"]}
+   ],
+   "light": {"at": [0.27, 5.667, 1.096], "watts": 3.2},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.oilLamp4",
+   "name": ["oil lamp", "油灯"],
+   "at": [0.4, 5.712, 1.068],
+   "reach": 1.5,
+   "size": [0.082, 0.082, 0.095],
+   "can": ["light", "lift"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.oilLamp4.lamp"},
+    {"node": "hall.oilLamp4.flame", "on": "hall.oilLamp4.lamp", "shown": ["lit"]}
+   ],
+   "light": {"at": [0.4, 5.679, 1.096], "watts": 3.2},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.bell",
+   "name": ["bronze bowl bell", "铜磬"],
+   "at": [-0.88, 5.8, 1.092],
+   "reach": 1.5,
+   "size": [0.145, 0.145, 0.093],
+   "can": ["strike", "lift", "search"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bell.bell"}
+   ],
+   "loud": true,
+   "sound": "metal"
+  },
+  {
+   "id": "hall.bellCushion",
+   "name": ["bell cushion", "磬垫"],
+   "at": [-0.88, 5.8, 1.035],
+   "reach": 1.5,
+   "size": [0.138, 0.138, 0.029],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bellCushion"}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.bellStriker",
+   "name": ["bell striker", "磬槌"],
+   "at": [-0.887, 5.69, 1.031],
+   "reach": 1.5,
+   "size": [0.193, 0.033, 0.021],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bellStriker"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.woodenFish",
+   "name": ["wooden fish", "木鱼"],
+   "at": [0.881, 5.805, 1.084],
+   "reach": 1.5,
+   "size": [0.141, 0.129, 0.1],
+   "can": ["strike", "lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.woodenFish"}
+   ],
+   "loud": true,
+   "sound": "wood"
+  },
+  {
+   "id": "hall.fishCushion",
+   "name": ["wooden fish cushion", "木鱼垫"],
+   "at": [0.88, 5.8, 1.033],
+   "reach": 1.5,
+   "size": [0.146, 0.146, 0.026],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.fishCushion"}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.fishMallet",
+   "name": ["wooden fish mallet", "木鱼槌"],
+   "at": [0.88, 5.686, 1.033],
+   "reach": 1.5,
+   "size": [0.219, 0.034, 0.025],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.fishMallet"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.offeringTable",
+   "name": ["offering table", "供桌"],
+   "at": [0.0, 5.05, 0.406],
+   "reach": 1.5,
+   "faces": 3.142,
+   "size": [1.16, 0.86, 0.827],
+   "can": ["mark", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.offeringTable"}
+   ],
+   "spots": {"offeringTable.back": [-0.46, 5.37, 0.82], "offeringTable.middle": [0.21, 4.92, 0.82]},
+   "faces_for_marks": [
+    {"at": [0.0, 5.05, 0.82], "normal": [0.0, 0.0, 1.0], "size": [1.114, 0.826]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.dishBuns",
+   "name": ["dish of buns", "馒头碟"],
+   "at": [-0.33, 5.11, 0.856],
+   "reach": 1.4,
+   "size": [0.228, 0.228, 0.072],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.dishBuns"}
+   ],
+   "sound": "china"
+  },
+  {
+   "id": "hall.bun1",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.261, 5.11, 0.909],
+   "reach": 1.4,
+   "size": [0.07, 0.069, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun1"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun2",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.296, 5.169, 0.909],
+   "reach": 1.4,
+   "size": [0.07, 0.069, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun2"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun3",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.364, 5.169, 0.909],
+   "reach": 1.4,
+   "size": [0.07, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun3"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun4",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.399, 5.11, 0.909],
+   "reach": 1.4,
+   "size": [0.07, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun4"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun5",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.364, 5.051, 0.909],
+   "reach": 1.4,
+   "size": [0.069, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun5"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun6",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.296, 5.051, 0.909],
+   "reach": 1.4,
+   "size": [0.07, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun6"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun7",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.309, 5.143, 0.958],
+   "reach": 1.4,
+   "size": [0.069, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun7"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun8",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.37, 5.112, 0.958],
+   "reach": 1.4,
+   "size": [0.07, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun8"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun9",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.312, 5.075, 0.958],
+   "reach": 1.4,
+   "size": [0.07, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun9"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.bun10",
+   "name": ["steamed bun", "馒头"],
+   "at": [-0.33, 5.11, 1.008],
+   "reach": 1.4,
+   "size": [0.07, 0.07, 0.058],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.bun10"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.dishOranges",
+   "name": ["dish of oranges", "橘子碟"],
+   "at": [0.33, 5.11, 0.856],
+   "reach": 1.4,
+   "size": [0.228, 0.228, 0.072],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.dishOranges"}
+   ],
+   "sound": "china"
+  },
+  {
+   "id": "hall.orange1",
+   "name": ["orange", "橘子"],
+   "at": [0.388, 5.11, 0.906],
+   "reach": 1.4,
+   "size": [0.066, 0.067, 0.063],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange1"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange2",
+   "name": ["orange", "橘子"],
+   "at": [0.348, 5.166, 0.906],
+   "reach": 1.4,
+   "size": [0.067, 0.063, 0.067],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange2"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange3",
+   "name": ["orange", "橘子"],
+   "at": [0.283, 5.144, 0.906],
+   "reach": 1.4,
+   "size": [0.067, 0.068, 0.062],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange3"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange4",
+   "name": ["orange", "橘子"],
+   "at": [0.283, 5.076, 0.906],
+   "reach": 1.4,
+   "size": [0.065, 0.065, 0.067],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange4"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange5",
+   "name": ["orange", "橘子"],
+   "at": [0.348, 5.054, 0.906],
+   "reach": 1.4,
+   "size": [0.066, 0.066, 0.063],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange5"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange6",
+   "name": ["orange", "橘子"],
+   "at": [0.351, 5.143, 0.955],
+   "reach": 1.4,
+   "size": [0.066, 0.064, 0.067],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange6"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange7",
+   "name": ["orange", "橘子"],
+   "at": [0.29, 5.112, 0.955],
+   "reach": 1.4,
+   "size": [0.067, 0.065, 0.064],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange7"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange8",
+   "name": ["orange", "橘子"],
+   "at": [0.348, 5.075, 0.955],
+   "reach": 1.4,
+   "size": [0.067, 0.066, 0.062],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange8"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.orange9",
+   "name": ["orange", "橘子"],
+   "at": [0.33, 5.11, 1.005],
+   "reach": 1.4,
+   "size": [0.067, 0.064, 0.065],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.orange9"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.riceBowl",
+   "name": ["bowl of rice for the dead", "倒头饭"],
+   "at": [0.0, 4.95, 0.953],
+   "reach": 1.4,
+   "size": [0.148, 0.148, 0.265],
+   "can": ["break", "lift", "search"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.riceBowl.whole", "shown": ["whole"]},
+    {"node": "hall.riceBowl.pieces", "shown": ["broken"]},
+    {
+     "node": "hall.riceBowl.chopstick1",
+     "state": "whole",
+     "poses": {
+      "broken": {"at": [-0.1, 5.16, 0.824], "quat": [0.5734, 0.4137, 0.4137, 0.5734]},
+      "whole": {"at": [-0.006, 4.95, 0.87], "quat": [-0.009, -0.001, -0.0, 1.0]}
+     },
+     "ms": 800
+    },
+    {
+     "node": "hall.riceBowl.chopstick2",
+     "state": "whole",
+     "poses": {
+      "broken": {"at": [-0.09, 5.19, 0.824], "quat": [0.5125, 0.4871, 0.4871, 0.5125]},
+      "whole": {"at": [0.006, 4.95, 0.87], "quat": [-0.009, 0.019, 0.0002, 0.9998]}
+     },
+     "ms": 800
+    }
+   ],
+   "loud": true,
+   "sound": "china"
+  },
+  {
+   "id": "hall.cup1",
+   "name": ["wine cup", "酒盅"],
+   "at": [-0.105, 4.75, 0.839],
+   "reach": 1.4,
+   "size": [0.058, 0.058, 0.038],
+   "can": ["break", "lift"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.cup1.whole", "shown": ["whole"]},
+    {"node": "hall.cup1.pieces", "shown": ["broken"]}
+   ],
+   "sound": "china"
+  },
+  {
+   "id": "hall.cup2",
+   "name": ["wine cup", "酒盅"],
+   "at": [0.0, 4.75, 0.839],
+   "reach": 1.4,
+   "size": [0.058, 0.058, 0.038],
+   "can": ["break", "lift"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.cup2.whole", "shown": ["whole"]},
+    {"node": "hall.cup2.pieces", "shown": ["broken"]}
+   ],
+   "sound": "china"
+  },
+  {
+   "id": "hall.cup3",
+   "name": ["wine cup", "酒盅"],
+   "at": [0.153, 4.761, 0.847],
+   "reach": 1.4,
+   "size": [0.058, 0.057, 0.058],
+   "can": ["break", "lift"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.cup3.whole", "shown": ["whole"]},
+    {"node": "hall.cup3.pieces", "shown": ["broken"]}
+   ],
+   "sound": "china"
+  },
+  {
+   "id": "hall.moonBlock1",
+   "name": ["moon block", "筊杯"],
+   "at": [-0.4, 4.807, 0.831],
+   "reach": 1.4,
+   "size": [0.1, 0.062, 0.02],
+   "can": ["move", "lift", "strike"],
+   "start": {"pose": "0"},
+   "parts": [
+    {
+     "node": "hall.moonBlock1",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [-0.4, 4.8, 0.821], "quat": [0.0, 0.0, 0.1987, 0.9801]},
+      "1": {"at": [-0.4, 4.8, 0.841], "quat": [0.9801, 0.1987, -0.0, -0.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "values": {"0": "flat side down", "1": "round side down"},
+   "sound": "wood"
+  },
+  {
+   "id": "hall.moonBlock2",
+   "name": ["moon block", "筊杯"],
+   "at": [-0.296, 4.747, 0.831],
+   "reach": 1.4,
+   "size": [0.076, 0.092, 0.02],
+   "can": ["move", "lift", "strike"],
+   "start": {"pose": "1"},
+   "parts": [
+    {
+     "node": "hall.moonBlock2",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [-0.3, 4.745, 0.821], "quat": [0.0, 0.0, 0.8912, 0.4536]},
+      "1": {"at": [-0.3, 4.745, 0.841], "quat": [0.4536, 0.8912, -0.0, -0.0]}
+     },
+     "ms": 800
+    }
+   ],
+   "values": {"0": "flat side down", "1": "round side down"},
+   "sound": "wood"
+  },
+  {
+   "id": "hall.fortuneCup",
+   "name": ["cup of fortune sticks", "签筒"],
+   "at": [0.0, 5.36, 0.919],
+   "reach": 1.4,
+   "size": [0.08, 0.08, 0.198],
+   "can": ["lift", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.fortuneCup.cup"},
+    {"node": "hall.fortuneCup.sticks"}
+   ],
+   "loud": true,
+   "sound": "wood"
+  },
+  {
+   "id": "hall.fortuneStick",
+   "name": ["drawn fortune stick", "灵签"],
+   "at": [0.026, 5.348, 0.96],
+   "reach": 1.4,
+   "size": [0.036, 0.013, 0.193],
+   "can": ["lift", "read"],
+   "start": {},
+   "parts": [
+    {"node": "hall.fortuneStick"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.spiritMoney",
+   "name": ["bundle of spirit money", "一刀纸钱"],
+   "at": [0.433, 4.81, 0.858],
+   "reach": 1.4,
+   "size": [0.182, 0.179, 0.076],
+   "can": ["lift", "search"],
+   "start": {},
+   "parts": [
+    {"node": "hall.spiritMoney"}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.note1",
+   "name": ["sheet of spirit money", "纸钱"],
+   "at": [-0.17, 5.31, 0.87],
+   "reach": 1.4,
+   "size": [0.139, 0.139, 0.094],
+   "can": ["lift", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.note1"}
+   ],
+   "faces_for_marks": [
+    {"at": [-0.178, 5.307, 0.825], "normal": [0.0, 0.0, 1.0], "size": [0.043, 0.086]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.note2",
+   "name": ["sheet of spirit money", "纸钱"],
+   "at": [0.129, 5.33, 0.826],
+   "reach": 1.4,
+   "size": [0.08, 0.08, 0.005],
+   "can": ["lift", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.note2"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.129, 5.33, 0.829], "normal": [0.0, 0.0, 1.0], "size": [0.064, 0.064]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.note3",
+   "name": ["sheet of spirit money", "纸钱"],
+   "at": [0.399, 5.31, 0.832],
+   "reach": 1.4,
+   "size": [0.082, 0.082, 0.017],
+   "can": ["lift", "mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.note3"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.399, 5.31, 0.841], "normal": [0.0, 0.0, 1.0], "size": [0.066, 0.066]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.cushion1",
+   "name": ["kneeling cushion", "蒲团"],
+   "at": [-0.896, 3.402, 0.04],
+   "reach": 1.4,
+   "size": [0.641, 0.655, 0.09],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {
+     "node": "hall.cushion1",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [-0.88, 3.42, 0.0], "quat": [0.0, 0.0, 0.0998, 0.995]},
+      "1": {"at": [-1.02, 2.86, 0.0], "quat": [0.0, 0.0, 0.435, 0.9004]}
+     },
+     "ms": 800
+    }
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.cushion2",
+   "name": ["kneeling cushion", "蒲团"],
+   "at": [-0.011, 3.351, 0.04],
+   "reach": 1.4,
+   "size": [0.639, 0.653, 0.09],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {
+     "node": "hall.cushion2",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [0.0, 3.38, 0.0], "quat": [0.0, 0.0, 0.5227, 0.8525]},
+      "1": {"at": [0.22, 2.62, 0.0], "quat": [0.0, 0.0, 0.8912, 0.4536]}
+     },
+     "ms": 800
+    }
+   ],
+   "covers": "hall.tileC",
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.cushion3",
+   "name": ["kneeling cushion", "蒲团"],
+   "at": [1.066, 3.524, 0.04],
+   "reach": 1.4,
+   "size": [0.658, 0.653, 0.09],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {
+     "node": "hall.cushion3",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [1.05, 3.54, 0.0], "quat": [0.0, 0.0, 0.9128, 0.4085]},
+      "1": {"at": [1.42, 3.02, 0.0], "quat": [-0.0, 0.0, 0.9969, -0.0791]}
+     },
+     "ms": 800
+    }
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.brazier",
+   "name": ["iron brazier", "火盆"],
+   "at": [-1.98, 5.022, 0.136],
+   "reach": 1.4,
+   "size": [0.55, 0.55, 0.28],
+   "can": ["light", "search", "strike"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.brazier.pan"},
+    {"node": "hall.brazier.embers", "on": "hall.brazier.pan", "shown": ["lit"]}
+   ],
+   "loud": true,
+   "light": {"at": [-1.98, 5.02, 0.29], "watts": 2.0},
+   "spots": {"brazier.fire": [-1.98, 5.02, 0.235]},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.fireTongs",
+   "name": ["fire tongs", "火钳"],
+   "at": [-1.578, 5.503, 0.006],
+   "reach": 1.4,
+   "size": [0.509, 0.215, 0.01],
+   "can": ["lift", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.fireTongs"}
+   ],
+   "sound": "metal"
+  },
+  {
+   "id": "hall.paperHeap1",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-1.794, 4.73, 0.067],
+   "reach": 1.4,
+   "size": [1.08, 0.885, 0.132],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap1.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap1.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap2",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-1.779, 4.659, 0.049],
+   "reach": 1.4,
+   "size": [1.408, 0.632, 0.097],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap2.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap2.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap3",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-1.053, 5.389, 0.048],
+   "reach": 1.4,
+   "size": [0.757, 0.457, 0.094],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap3.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap3.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap4",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [0.948, 5.55, 0.057],
+   "reach": 1.4,
+   "size": [0.775, 0.395, 0.112],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap4.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap4.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap5",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-0.128, 4.514, 0.019],
+   "reach": 1.4,
+   "size": [1.301, 0.448, 0.036],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap5.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap5.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap6",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [3.239, 4.764, 0.023],
+   "reach": 1.4,
+   "size": [0.425, 1.758, 0.044],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap6.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap6.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap7",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [4.631, 4.217, 0.02],
+   "reach": 1.4,
+   "size": [0.402, 2.175, 0.038],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap7.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap7.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap8",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-5.176, 7.371, 0.02],
+   "reach": 1.4,
+   "size": [0.387, 0.865, 0.039],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap8.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap8.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap9",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-4.143, 7.634, 0.021],
+   "reach": 1.4,
+   "size": [1.934, 0.279, 0.04],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap9.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap9.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap10",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [5.177, 2.133, 0.023],
+   "reach": 1.4,
+   "size": [0.323, 0.307, 0.044],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap10.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap10.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap11",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-1.029, 2.017, 0.024],
+   "reach": 1.4,
+   "size": [1.653, 0.209, 0.046],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap11.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap11.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap12",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-2.718, 3.056, 0.013],
+   "reach": 1.4,
+   "size": [0.588, 1.236, 0.026],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap12.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap12.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperHeap13",
+   "name": ["heap of paper money", "一堆纸钱"],
+   "at": [-5.137, 9.104, 0.021],
+   "reach": 1.4,
+   "size": [0.386, 0.423, 0.042],
+   "can": ["move", "search"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperHeap13.lying", "shown": ["0"]},
+    {"node": "hall.paperHeap13.swept", "shown": ["1"]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.coffin",
+   "name": ["empty coffin", "寿材"],
+   "at": [3.868, 5.033, 0.918],
+   "reach": 1.9,
+   "faces": 4.712,
+   "size": [0.96, 3.115, 0.956],
+   "can": ["open", "search", "mark", "strike"],
+   "start": {"leaf": "open"},
+   "parts": [
+    {"node": "hall.coffin.body"},
+    {
+     "node": "hall.coffin.lid",
+     "state": "leaf",
+     "poses": {
+      "open": {"at": [3.91, 5.34, 1.04], "quat": [-0.025, 0.0007, -0.03, 0.9992]},
+      "shut": {"at": [3.85, 4.6, 1.072], "quat": [-0.028, 0.0, 0.0, 0.9996]}
+     },
+     "ms": 1900
+    }
+   ],
+   "fits_a_person": true,
+   "loud": true,
+   "marks_on": "hall.coffin.lid",
+   "holds": [
+    {"at": [3.85, 4.222, 0.851], "size": [0.538, 1.274, 0.401]}
+   ],
+   "faces_for_marks": [
+    {"at": [3.85, 4.6, 1.078], "normal": [0.0, 0.0, -1.0], "size": [0.55, 1.5]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.coffinPillow",
+   "name": ["coffin pillow", "寿枕"],
+   "at": [3.85, 3.8, 0.57],
+   "reach": 1.7,
+   "size": [0.384, 0.151, 0.1],
+   "can": ["lift", "search"],
+   "start": {},
+   "parts": [
+    {"node": "hall.coffinPillow"}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.registerTable",
+   "name": ["register table", "族谱桌"],
+   "at": [-3.02, 3.95, 0.4],
+   "reach": 1.4,
+   "faces": 1.571,
+   "size": [0.52, 0.96, 0.8],
+   "can": ["mark", "strike"],
+   "start": {},
+   "parts": [
+    {"node": "hall.registerTable"}
+   ],
+   "faces_for_marks": [
+    {"at": [-3.02, 3.95, 0.8], "normal": [0.0, 0.0, 1.0], "size": [0.499, 0.922]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.registerDrawerS",
+   "name": ["table drawer", "抽屉"],
+   "at": [-2.991, 3.75, 0.701],
+   "reach": 1.4,
+   "faces": 1.571,
+   "size": [0.379, 0.366, 0.088],
+   "can": ["open", "search"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.registerDrawerS", "state": "leaf", "slide": [0.25, 0.0, 0.0], "ms": 800}
+   ],
+   "holds": [
+    {"at": [-3.004, 3.75, 0.717], "size": [0.322, 0.32, 0.082], "moves_with": "hall.registerDrawerS"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.registerDrawerN",
+   "name": ["table drawer", "抽屉"],
+   "at": [-2.991, 4.15, 0.701],
+   "reach": 1.4,
+   "faces": 1.571,
+   "size": [0.379, 0.366, 0.088],
+   "can": ["open", "search"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.registerDrawerN", "state": "leaf", "slide": [0.25, 0.0, 0.0], "ms": 800}
+   ],
+   "holds": [
+    {"at": [-3.004, 4.15, 0.717], "size": [0.322, 0.32, 0.082], "moves_with": "hall.registerDrawerN"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.register",
+   "name": ["family register", "族谱"],
+   "at": [-3.02, 3.97, 0.821],
+   "reach": 1.4,
+   "size": [0.349, 0.276, 0.041],
+   "can": ["open", "read", "lift", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.register.open", "shown": ["open"]},
+    {"node": "hall.register.shut", "shown": ["shut"]}
+   ],
+   "writing": "open pages",
+   "faces_for_marks": [
+    {"at": [-3.02, 3.97, 0.841], "normal": [0.0, 0.0, 1.0], "size": [0.308, 0.223]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.inkStone",
+   "name": ["ink stone", "砚台"],
+   "at": [-2.89, 4.345, 0.81],
+   "reach": 1.4,
+   "size": [0.095, 0.133, 0.021],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.inkStone"}
+   ],
+   "sound": "stone"
+  },
+  {
+   "id": "hall.inkBrush",
+   "name": ["writing brush", "毛笔"],
+   "at": [-3.085, 4.369, 0.805],
+   "reach": 1.4,
+   "size": [0.21, 0.057, 0.01],
+   "can": ["lift"],
+   "start": {},
+   "parts": [
+    {"node": "hall.inkBrush"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.candleStub",
+   "name": ["candle stub", "残烛"],
+   "at": [-3.0, 3.59, 0.854],
+   "reach": 1.4,
+   "size": [0.104, 0.104, 0.107],
+   "can": ["light", "lift"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.candleStub.wax"},
+    {"node": "hall.candleStub.flame", "on": "hall.candleStub.wax", "shown": ["lit"]}
+   ],
+   "light": {"at": [-2.998, 3.59, 0.882], "watts": 9.0},
+   "sound": "paper"
+  },
+  {
+   "id": "hall.chair",
+   "name": ["armchair", "太师椅"],
+   "at": [-1.946, 4.006, 0.315],
+   "reach": 1.4,
+   "size": [1.196, 1.326, 0.569],
+   "can": ["move", "strike"],
+   "start": {"pose": "0"},
+   "parts": [
+    {
+     "node": "hall.chair",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [-2.28, 3.52, 0.292], "quat": [0.2061, 0.6764, 0.6764, 0.2061]},
+      "1": {"at": [-2.08, 3.93, 0.0], "quat": [0.0, 0.0, -0.6634, 0.7482]}
+     },
+     "ms": 800
+    }
+   ],
+   "values": {"0": "fallen over", "1": "stands at the table"},
+   "loud": true,
+   "sound": "wood"
+  },
+  {
+   "id": "hall.stool",
+   "name": ["stool", "方凳"],
+   "at": [0.33, 8.06, 0.287],
+   "reach": 1.4,
+   "size": [0.437, 0.32, 0.586],
+   "can": ["move", "strike"],
+   "start": {"pose": "0"},
+   "parts": [
+    {
+     "node": "hall.stool",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [0.33, 8.06, 0.0], "quat": [0.0, 0.0, 0.065, 0.9979]},
+      "1": {"at": [0.62, 8.42, 0.15], "quat": [0.5876, 0.3602, 0.3787, 0.6177]}
+     },
+     "ms": 800
+    }
+   ],
+   "values": {"0": "stands under the peephole", "1": "knocked over"},
+   "loud": true,
+   "spots": {"stool.top": [0.33, 8.06, 0.58]},
+   "sound": "wood"
+  },
+  {
+   "id": "hall.passageShelf",
+   "name": ["small wall shelf", "壁架"],
+   "at": [0.0, 9.69, 1.372],
+   "reach": 1.5,
+   "faces": 3.142,
+   "size": [0.26, 0.15, 0.296],
+   "can": ["mark"],
+   "start": {},
+   "parts": [
+    {"node": "hall.passageShelf"}
+   ],
+   "faces_for_marks": [
+    {"at": [0.0, 9.681, 1.371], "normal": [0.0, 0.0, 1.0], "size": [0.25, 0.127]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.passageLamp",
+   "name": ["passage lamp", "后廊油灯"],
+   "at": [0.0, 9.68, 1.434],
+   "reach": 1.5,
+   "size": [0.098, 0.098, 0.127],
+   "can": ["light", "lift"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.passageLamp.lamp"},
+    {"node": "hall.passageLamp.flame", "on": "hall.passageLamp.lamp", "shown": ["lit"]}
+   ],
+   "light": {"at": [0.0, 9.638, 1.474], "watts": 14.0},
+   "sound": "metal"
+  },
+  {
+   "id": "hall.curtainW",
+   "name": ["passage curtain", "白幔（左）"],
+   "at": [-4.433, 7.705, 1.483],
+   "reach": 1.6,
+   "faces": 3.142,
+   "size": [0.809, 0.102, 2.754],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.curtainW.hung", "shown": ["shut"]},
+    {"node": "hall.curtainW.tied", "shown": ["open"]}
+   ],
+   "blocks": {"shut": false, "open": false},
+   "lets_see_through": {"shut": false, "open": true},
+   "faces_for_marks": [
+    {"at": [-4.675, 7.697, 1.759], "normal": [0.0, -1.0, 0.0], "size": [0.186, 1.903]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.curtainE",
+   "name": ["passage curtain", "白幔（右）"],
+   "at": [-3.648, 7.693, 1.482],
+   "reach": 1.6,
+   "faces": 3.142,
+   "size": [0.782, 0.11, 2.755],
+   "can": ["open", "search", "mark"],
+   "start": {"leaf": "shut"},
+   "parts": [
+    {"node": "hall.curtainE.hung", "shown": ["shut"]},
+    {"node": "hall.curtainE.tied", "shown": ["open"]}
+   ],
+   "blocks": {"shut": false, "open": false},
+   "lets_see_through": {"shut": false, "open": true},
+   "faces_for_marks": [
+    {"at": [-3.335, 7.698, 1.482], "normal": [0.0, -1.0, 0.0], "size": [0.15, 2.645]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.paperBoy",
+   "name": ["paper boy", "纸扎童男"],
+   "at": [-2.62, 5.796, 0.638],
+   "reach": 1.4,
+   "faces": 2.722,
+   "size": [0.564, 0.521, 1.277],
+   "can": ["move", "search", "mark"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperBoy.body"},
+    {
+     "node": "hall.paperBoy.head",
+     "on": "hall.paperBoy.body",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [0.0, -0.002, 0.985], "quat": [0.0, 0.0, 0.0, 1.0]},
+      "1": {"at": [0.0, -0.002, 0.985], "quat": [0.0222, -0.0114, -0.4572, 0.889]},
+      "2": {"at": [0.0, -0.002, 0.985], "quat": [-0.0, 0.0, 1.0, -0.0]},
+      "3": {"at": [0.3, -0.34, 0.118], "quat": [-0.0686, 0.6626, 0.1074, 0.738]}
+     },
+     "ms": 800
+    }
+   ],
+   "values": {"0": "looks ahead", "1": "looks to the side", "2": "has turned right round", "3": "the head lies on the floor"},
+   "faces_for_marks": [
+    {"at": [-2.583, 5.713, 0.689], "normal": [0.408, -0.913, 0.0], "size": [0.14, 0.441]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperBoyBanner",
+   "name": ["spirit banner", "引魂幡"],
+   "at": [-2.77, 5.524, 0.977],
+   "reach": 1.4,
+   "size": [0.246, 0.165, 1.854],
+   "can": ["lift", "read"],
+   "start": {},
+   "parts": [
+    {"node": "hall.paperBoyBanner", "on": "hall.paperBoy.body"}
+   ],
+   "on": "hall.paperBoy.body",
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperGirl",
+   "name": ["paper girl", "纸扎童女"],
+   "at": [2.34, 5.614, 0.646],
+   "reach": 1.4,
+   "faces": 3.522,
+   "size": [0.558, 0.514, 1.293],
+   "can": ["move", "search", "mark"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.paperGirl.body"},
+    {
+     "node": "hall.paperGirl.head",
+     "on": "hall.paperGirl.body",
+     "state": "pose",
+     "poses": {
+      "0": {"at": [0.0, -0.002, 0.985], "quat": [0.0, 0.0, 0.0, 1.0]},
+      "1": {"at": [0.0, -0.002, 0.985], "quat": [0.0222, 0.0114, 0.4572, 0.889]},
+      "2": {"at": [0.0, -0.002, 0.985], "quat": [-0.0, 0.0, 1.0, -0.0]},
+      "3": {"at": [-0.3, -0.34, 0.118], "quat": [-0.0686, 0.6626, 0.1074, 0.738]}
+     },
+     "ms": 800
+    }
+   ],
+   "values": {"0": "looks ahead", "1": "looks to the side", "2": "has turned right round", "3": "the head lies on the floor"},
+   "faces_for_marks": [
+    {"at": [2.306, 5.529, 0.646], "normal": [-0.371, -0.929, 0.0], "size": [0.136, 0.447]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperGirlBanner",
+   "name": ["spirit banner", "引魂幡"],
+   "at": [2.501, 5.356, 0.977],
+   "reach": 1.4,
+   "size": [0.254, 0.145, 1.854],
+   "can": ["lift", "read"],
+   "start": {},
+   "parts": [
+    {"node": "hall.paperGirlBanner", "on": "hall.paperGirl.body"}
+   ],
+   "on": "hall.paperGirl.body",
+   "sound": "paper"
+  },
+  {
+   "id": "hall.paperBoyHat",
+   "name": ["paper cap", "纸瓜皮帽"],
+   "at": [-2.621, 5.795, 1.246],
+   "reach": 1.4,
+   "size": [0.233, 0.234, 0.14],
+   "can": ["lift", "search"],
+   "start": {},
+   "parts": [
+    {"node": "hall.paperBoyHat", "on": "hall.paperBoy.head"}
+   ],
+   "on": "hall.paperBoy.head",
+   "sound": "paper"
+  },
+  {
+   "id": "hall.motto",
+   "name": ["great board 慎终追远", "匾额 慎终追远"],
+   "at": [0.0, 6.11, 4.018],
+   "reach": 2.6,
+   "faces": 3.142,
+   "size": [2.67, 0.28, 0.952],
+   "can": ["move", "mark"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.motto", "state": "pose", "hinge": [1.0, 6.059, 4.421], "axis": [-0.115, -0.328, 0.938], "turn": 0.524, "ms": 900}
+   ],
+   "values": {"0": "straight", "1": "one hook has pulled out"},
+   "loud": true,
+   "faces_for_marks": [
+    {"at": [0.0, 6.141, 3.732], "normal": [0.0, -1.0, 0.0], "size": [2.358, 0.366]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.coupletW",
+   "name": ["couplet board", "楹联"],
+   "at": [-2.16, 6.199, 2.573],
+   "reach": 1.8,
+   "faces": 3.142,
+   "size": [0.3, 0.036, 2.455],
+   "can": ["move", "read", "mark"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.coupletW", "state": "pose", "hinge": [-2.16, 6.2, 3.8], "axis": [0.0, 1.0, 0.0], "turn": 0.2, "ms": 800}
+   ],
+   "values": {"0": "straight", "1": "pushed aside"},
+   "faces_for_marks": [
+    {"at": [-2.16, 6.181, 2.425], "normal": [0.0, -1.0, 0.0], "size": [0.288, 2.074]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.coupletE",
+   "name": ["couplet board", "楹联"],
+   "at": [2.16, 6.199, 2.573],
+   "reach": 1.8,
+   "faces": 3.142,
+   "size": [0.3, 0.036, 2.455],
+   "can": ["move", "read", "mark"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.coupletE", "state": "pose", "hinge": [2.16, 6.2, 3.8], "axis": [0.0, -1.0, 0.0], "turn": 0.2, "ms": 800}
+   ],
+   "values": {"0": "straight", "1": "pushed aside"},
+   "faces_for_marks": [
+    {"at": [2.16, 6.181, 2.425], "normal": [0.0, -1.0, 0.0], "size": [0.288, 2.074]}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.portraitA",
+   "name": ["ancestor portrait", "祖宗影像"],
+   "at": [-5.426, 7.061, 2.091],
+   "reach": 1.7,
+   "faces": 1.571,
+   "size": [0.048, 1.105, 2.178],
+   "can": ["open", "search", "read", "mark", "break"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.portraitA.hung", "shown": ["shut", "whole"]},
+    {"node": "hall.portraitA.slashed", "shown": ["shut", "broken"]},
+    {"node": "hall.portraitA.rolled", "shown": ["open"]}
+   ],
+   "values": {"shut": "hangs", "open": "rolled up"},
+   "holds": [
+    {"at": [-5.613, 7.129, 1.971], "size": [0.361, 0.43, 0.446]}
+   ],
+   "faces_for_marks": [
+    {"at": [-5.424, 7.061, 2.048], "normal": [1.0, 0.0, 0.0], "size": [0.891, 2.007]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.portraitB",
+   "name": ["ancestor portrait", "祖宗影像"],
+   "at": [-5.426, 5.56, 2.094],
+   "reach": 1.7,
+   "faces": 1.571,
+   "size": [0.048, 1.08, 2.172],
+   "can": ["open", "search", "read", "mark", "break"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.portraitB.hung", "shown": ["shut", "whole"]},
+    {"node": "hall.portraitB.slashed", "shown": ["shut", "broken"]},
+    {"node": "hall.portraitB.rolled", "shown": ["open"]}
+   ],
+   "values": {"shut": "hangs", "open": "rolled up"},
+   "faces_for_marks": [
+    {"at": [-5.6, 5.56, 1.95], "normal": [1.0, 0.0, 0.0], "size": [0.9, 0.7]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.portraitC",
+   "name": ["ancestor portrait", "祖宗影像"],
+   "at": [5.426, 4.053, 2.082],
+   "reach": 1.7,
+   "faces": 4.712,
+   "size": [0.048, 1.171, 2.193],
+   "can": ["open", "search", "read", "mark", "break"],
+   "start": {"leaf": "shut", "whole": "whole"},
+   "parts": [
+    {"node": "hall.portraitC.hung", "shown": ["shut", "whole"]},
+    {"node": "hall.portraitC.slashed", "shown": ["shut", "broken"]},
+    {"node": "hall.portraitC.rolled", "shown": ["open"]}
+   ],
+   "values": {"shut": "hangs", "open": "rolled up"},
+   "faces_for_marks": [
+    {"at": [5.6, 4.05, 1.95], "normal": [-1.0, 0.0, 0.0], "size": [0.9, 0.7]}
+   ],
+   "sound": "paper"
+  },
+  {
+   "id": "hall.lanternW",
+   "name": ["mourning lantern", "白灯笼（左）"],
+   "at": [-1.62, 4.45, 4.157],
+   "reach": 2.2,
+   "size": [0.49, 0.49, 3.935],
+   "can": ["light"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.lanternW.frame"},
+    {"node": "hall.lanternW.paper"}
+   ],
+   "light": {"at": [-1.62, 4.45, 2.92], "watts": 30.0},
+   "sound": "paper"
+  },
+  {
+   "id": "hall.lanternE",
+   "name": ["mourning lantern", "白灯笼（右）"],
+   "at": [1.62, 4.45, 4.157],
+   "reach": 2.2,
+   "size": [0.49, 0.49, 3.934],
+   "can": ["light"],
+   "start": {"flame": "out"},
+   "parts": [
+    {"node": "hall.lanternE.frame"},
+    {"node": "hall.lanternE.paper"}
+   ],
+   "light": {"at": [1.62, 4.45, 2.92], "watts": 30.0},
+   "sound": "paper"
+  },
+  {
+   "id": "hall.coil1",
+   "name": ["incense coil", "盘香"],
+   "at": [-0.72, 4.773, 5.09],
+   "reach": 3.0,
+   "size": [0.778, 0.758, 2.45],
+   "can": ["light"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.coil1"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.coil2",
+   "name": ["incense coil", "盘香"],
+   "at": [0.722, 4.461, 5.095],
+   "reach": 3.0,
+   "size": [0.701, 0.704, 2.02],
+   "can": ["light"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.coil2"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.coil3",
+   "name": ["incense coil", "盘香"],
+   "at": [-3.724, 5.185, 4.461],
+   "reach": 3.0,
+   "size": [0.709, 0.727, 2.917],
+   "can": ["light"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.coil3"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.coil4",
+   "name": ["incense coil", "盘香"],
+   "at": [3.96, 6.076, 4.179],
+   "reach": 3.0,
+   "size": [0.692, 0.675, 2.52],
+   "can": ["light"],
+   "start": {"flame": "lit"},
+   "parts": [
+    {"node": "hall.coil4"}
+   ],
+   "sound": "wood"
+  },
+  {
+   "id": "hall.sash",
+   "name": ["white silk over the beam", "白绫"],
+   "at": [2.203, 5.023, 2.854],
+   "reach": 1.8,
+   "size": [0.425, 0.237, 3.224],
+   "can": ["move", "lift"],
+   "start": {"pose": "0"},
+   "parts": [
+    {"node": "hall.sash.hung", "shown": ["0"]},
+    {"node": "hall.sash.fallen", "shown": ["1"]}
+   ],
+   "values": {"0": "over the beam", "1": "on the floor"},
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web1",
+   "name": ["cobweb", "蛛网"],
+   "at": [-2.2, 2.454, 3.603],
+   "reach": 1.6,
+   "size": [0.0, 0.948, 0.835],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web1", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web10",
+   "name": ["cobweb", "蛛网"],
+   "at": [2.2, 2.285, 3.573],
+   "reach": 1.6,
+   "size": [0.0, 0.611, 0.895],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web10", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web11",
+   "name": ["cobweb", "蛛网"],
+   "at": [2.733, 1.98, 3.597],
+   "reach": 1.6,
+   "size": [0.745, 0.0, 0.526],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web11", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web12",
+   "name": ["cobweb", "蛛网"],
+   "at": [5.0, 2.43, 3.28],
+   "reach": 1.6,
+   "size": [0.9, 0.9, 0.2],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web12", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web13",
+   "name": ["cobweb", "蛛网"],
+   "at": [2.2, 7.299, 3.494],
+   "reach": 1.6,
+   "size": [0.0, 0.602, 1.052],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web13", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web14",
+   "name": ["cobweb", "蛛网"],
+   "at": [2.807, 7.6, 3.453],
+   "reach": 1.6,
+   "size": [0.895, 0.0, 0.814],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web14", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web15",
+   "name": ["cobweb", "蛛网"],
+   "at": [5.0, 7.15, 3.28],
+   "reach": 1.6,
+   "size": [0.9, 0.9, 0.2],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web15", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web16",
+   "name": ["cobweb", "蛛网"],
+   "at": [2.2, 4.0, 4.595],
+   "reach": 1.6,
+   "size": [0.0, 0.9, 0.55],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web16", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web17",
+   "name": ["cobweb", "蛛网"],
+   "at": [1.69, 6.42, 2.89],
+   "reach": 1.6,
+   "size": [0.42, 0.0, 0.42],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web17", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web18",
+   "name": ["cobweb", "蛛网"],
+   "at": [5.05, 2.33, 2.5],
+   "reach": 1.6,
+   "size": [0.8, 0.7, 0.1],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web18", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web19",
+   "name": ["cobweb", "蛛网"],
+   "at": [3.84, 3.49, 0.21],
+   "reach": 1.6,
+   "size": [0.86, 0.02, 0.38],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web19", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web2",
+   "name": ["cobweb", "蛛网"],
+   "at": [-2.75, 1.98, 3.454],
+   "reach": 1.6,
+   "size": [0.781, 0.0, 0.811],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web2", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web20",
+   "name": ["cobweb", "蛛网"],
+   "at": [-1.16, 5.84, 0.4],
+   "reach": 1.6,
+   "size": [0.0, 0.36, 0.6],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web20", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web3",
+   "name": ["cobweb", "蛛网"],
+   "at": [-5.0, 2.43, 3.28],
+   "reach": 1.6,
+   "size": [0.9, 0.9, 0.2],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web3", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web4",
+   "name": ["cobweb", "蛛网"],
+   "at": [-2.2, 7.157, 3.477],
+   "reach": 1.6,
+   "size": [0.0, 0.886, 1.086],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web4", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web5",
+   "name": ["cobweb", "蛛网"],
+   "at": [-2.789, 7.6, 3.426],
+   "reach": 1.6,
+   "size": [0.858, 0.0, 0.867],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web5", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web6",
+   "name": ["cobweb", "蛛网"],
+   "at": [-5.0, 7.15, 3.28],
+   "reach": 1.6,
+   "size": [0.9, 0.9, 0.2],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web6", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web7",
+   "name": ["cobweb", "蛛网"],
+   "at": [-2.2, 4.0, 4.595],
+   "reach": 1.6,
+   "size": [0.0, 0.9, 0.55],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web7", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web8",
+   "name": ["cobweb", "蛛网"],
+   "at": [-1.69, 6.42, 2.89],
+   "reach": 1.6,
+   "size": [0.42, 0.0, 0.42],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web8", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  },
+  {
+   "id": "hall.web9",
+   "name": ["cobweb", "蛛网"],
+   "at": [-5.05, 2.33, 2.5],
+   "reach": 1.6,
+   "size": [0.8, 0.7, 0.1],
+   "can": ["break"],
+   "start": {"whole": "whole"},
+   "parts": [
+    {"node": "hall.web9", "shown": ["whole"]}
+   ],
+   "sound": "cloth"
+  }
+ ]
+}

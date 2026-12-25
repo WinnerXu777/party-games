@@ -7,19 +7,15 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as ndi
 from opera_stage.kit import Builder, Geo, T, S, Rx, Ry, Rz, ball, extrude, frame, join, rbox, revolve, sheet, tube
 from . import drapery
-from .hall import hollow, poses
+from .hall import hollow, poses, trim
 
 PI = math.pi
 G = np.linspace
 
 
 def put(b, coll, loc=(0, 0, 0), rot=(0, 0, 0), angle=48.0, shown=None, parent=None):
-    """Build an object. shown: the state in which it is there, such as 'broken'; anything but the first state starts hidden."""
     from . import furnishings
-    ob = furnishings.put(b, coll, loc, rot, angle)
-    if shown: ob["shown"] = shown; ob.hide_render = shown in ("broken", "open", "1", "off")
-    if parent: ob.parent = parent
-    return ob
+    return furnishings.put(b, coll, loc, rot, angle, None, parent, shown)
 
 def loose(parts, coll, place, angle=48.0, first=None):
     """Objects made in one shared space but each with its own pivot. parts: {name: (Builder, pivot, parent name)}; place: 4x4 of the whole."""
@@ -53,6 +49,34 @@ def shards(profile, mat, seg=72, n=8, seed=0, spread=(0.13, 0.10), thick=0.0045,
         else: M = np.eye(4)
         out += [(Geo(v, F, uv=uv).at(M), mat), (Geo(back, F[:, ::-1], uv=uv).at(M), inside), (Geo(np.vstack([v[B], back[B]]).reshape(2, -1, 3).reshape(-1, 3), [(2 * i + 1, 2 * i, 2 * i + 2 * len(B), 2 * i + 1 + 2 * len(B)) for i in range(len(B))]).at(M), inside)]
     return out
+
+
+def snap(b, coll, loc, rot, z, lay, cut="raw_wood", lean=0.12, jag=0.005, angle=48.0, splinters=5, seed=1):
+    """The thing in b broken across at height z: the lower part stands where it stood, the upper part lies at `lay` (a 4x4 in the thing's own space). The break shows fresh material."""
+    import bmesh
+    import bpy
+    from mathutils import Matrix, Vector
+    from opera_stage import kit
+    r = np.random.default_rng(seed); ob = put(b, coll, loc, rot, angle, "broken"); me = ob.data; me.materials.append(kit.MATERIALS[cut]); raw = len(me.materials) - 1; n = Vector((math.sin(lean), 0, math.cos(lean))); whole = bmesh.new()
+    for keep in (-1, 1):
+        bm = bmesh.new(); bm.from_mesh(me); g = bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=(0, 0, z), plane_no=n, clear_outer=keep < 0, clear_inner=keep > 0)["geom_cut"]; made = bmesh.ops.triangle_fill(bm, edges=[e for e in g if isinstance(e, bmesh.types.BMEdge)], use_beauty=True)["geom"]
+        for f in made:
+            if isinstance(f, bmesh.types.BMFace): f.material_index = raw; f.smooth = False
+        for v in g:
+            if isinstance(v, bmesh.types.BMVert): v.co += n * jag * (math.sin(v.co.x * 310 + 2) + 0.6 * math.sin(v.co.x * 830 + v.co.y * 500))
+        if keep > 0: bm.transform(Matrix(lay.tolist()))
+        t = bpy.data.meshes.new("half"); bm.to_mesh(t); bm.free(); whole.from_mesh(t); bpy.data.meshes.remove(t)
+    base = min(v.co.z for v in whole.verts if v.co.z > -1) if splinters else 0; foot = lay[:3, 3]
+    for _ in range(splinters):
+        L, w = r.uniform(0.010, 0.032), r.uniform(0.0012, 0.0030); M = T(foot[0] + r.normal(0, 0.05), foot[1] + r.normal(0, 0.03), lay[2, 3] + w) @ Rz(r.uniform(0, 6)); c = [whole.verts.new((M @ np.array([*p, 1.0]))[:3]) for p in ((-L, -w, 0), (-L * 0.8, w, 0), (L, 0, 0), (-L * 0.7, 0, w))]
+        for f in ((0, 1, 2), (0, 2, 3), (2, 1, 3), (1, 0, 3)): whole.faces.new([c[i] for i in f]).material_index = raw
+    whole.to_mesh(me); whole.free(); me.update(); return ob
+
+def slashed(g, cuts, curl=0.018):
+    """A sheet with long cuts in it: (x, z, length, half width, lean). The lips of each cut stand away from the sheet."""
+    x, z = g.v[:, 0], g.v[:, 2]; d = np.full(len(x), 9.0)
+    for cx, cz, L, w, lean in cuts: c, s_ = math.cos(lean), math.sin(lean); u, v = (x - cx) * c + (z - cz) * s_, -(x - cx) * s_ + (z - cz) * c; d = np.minimum(d, np.hypot(u / (w * (1 + 0.35 * np.sin(v * 37 + cx * 50) * np.sin(v * 13))), v / (L / 2)))
+    o = trim(Geo(g.v.copy(), g.q, uv=g.uv), d - 1); o.v[:, 1] -= curl * np.exp(-((d - 1) / 0.9) ** 2) * np.sin(x * 60 + z * 7) ** 2; return o
 
 
 # ------------------------------------------------------------------ cloth in its second position
@@ -105,6 +129,6 @@ def ritual():
 def hand_things():
     """Fire tongs by the brazier, brush and ink stone on the register table, a pillow in the coffin, the bar for the front doors."""
     b = Builder("fire_tongs"); [b.add(tube([(0, s * 0.004, 0), (0.10, s * 0.012, 0), (0.30, s * 0.020, 0), (0.46, s * 0.010, 0), (0.50, s * 0.016, 0)], [0.0050, 0.0046, 0.0042, 0.0040, 0.0052], 8), "iron") for s in (-1, 1)]; b.add(tube([(0.015 * math.cos(a) - 0.014, 0.015 * math.sin(a), 0) for a in G(0.3, 2 * PI - 0.3, 20)], 0.0045, 8), "iron"); put(b, "Hall furniture", (-1.80, 5.42, 0.0062), (0, 0, 0.35))
-    x, y, z = -3.02, 3.95, 0.80; b = Builder("ink_stone"); b.add(rbox(0.082, 0.125, 0.018, 0.004, 2), "slate", T(0, 0, 0.009)); b.add(revolve([(0.020, 0.0), (0.030, 0.0), (0.030, 0.004), (0.020, 0.004)], 24), "slate", T(0, -0.018, 0.0165)); b.add(revolve([(0, 0.0192), (0.022, 0.0192)], 24), "lacquer_black", T(0, -0.018, 0)); put(b, "Hall furniture", (x + 0.14, y + 0.36, z), (0, 0, 0.12)); b = Builder("ink_brush"); b.add(tube([(0, 0, 0), (0.175, 0, 0)], [0.0042, 0.0040], 12), "bamboo_split"); b.add(revolve([(0.0, -0.040), (0.0022, -0.030), (0.0050, -0.014), (0.0046, 0.0)], 12).at(Ry(PI / 2)), "tassel_white"); b.add(revolve([(0.0, -0.041), (0.0024, -0.030), (0.0040, -0.022)], 12).at(Ry(PI / 2)), "lacquer_black"); put(b, "Hall furniture", (x + 0.05, y + 0.42, z + 0.0050), (0, 0, -1.25))
+    x, y, z = -3.02, 3.95, 0.80; b = Builder("ink_stone"); b.add(rbox(0.082, 0.125, 0.018, 0.004, 2), "slate", T(0, 0, 0.009)); b.add(revolve([(0.020, 0.0), (0.030, 0.0), (0.030, 0.004), (0.020, 0.004)], 24), "slate", T(0, -0.018, 0.0165)); b.add(revolve([(0, 0.0192), (0.022, 0.0192)], 24), "lacquer_black", T(0, -0.018, 0)); put(b, "Hall furniture", (x + 0.13, y + 0.395, z), (0, 0, 0.12)); b = Builder("ink_brush"); b.add(tube([(0, 0, 0), (0.175, 0, 0)], [0.0042, 0.0040], 12), "bamboo_split"); b.add(revolve([(0.0, -0.040), (0.0022, -0.030), (0.0050, -0.014), (0.0046, 0.0)], 12).at(Ry(PI / 2)), "tassel_white"); b.add(revolve([(0.0, -0.041), (0.0024, -0.030), (0.0040, -0.022)], 12).at(Ry(PI / 2)), "lacquer_black"); put(b, "Hall furniture", (x - 0.13, y + 0.40, z + 0.0050), (0, 0, 0.25))
     b = Builder("coffin_pillow"); g = ball(0.19, 0.075, 0.050, 36, 18); g.v[:, 2] = np.sign(g.v[:, 2]) * np.abs(g.v[:, 2] / 0.05) ** 0.7 * 0.05 + 0.016 * np.exp(-((np.abs(g.v[:, 0]) - 0.16) / 0.03) ** 2) * (g.v[:, 2] > 0); b.add(g, "curtain_silk"); [b.add(revolve([(0, 0.0), (0.046, 0.0), (0.050, 0.006), (0.046, 0.012), (0, 0.012)], 24).at(Ry(PI / 2)), "craft_red", T(s * 0.184 - 0.006, 0, 0.0)) for s in (-1, 1)]; put(b, "Coffin", (3.85, 3.80, 0.44 + 0.130), (0, 0, 0.05))
     b = Builder("door_bar"); b.add(rbox(1.62, 0.055, 0.075, 0.009, 2, "x"), "elm"); b.add(rbox(0.05, 0.034, 0.05, 0.005), "elm", T(0.0, 0.042, 0.0)); home, across = ((3.66, 2.10, 0.0285), (PI / 2, 0, 0.035)), ((0.0, 1.8 + 0.066, 0.20 + 0.004 + 1.02 + 0.006), (0, 0, 0)); ob = put(b, "Doors", *home); poses(ob, **{"0": home, "1": across})
