@@ -405,7 +405,7 @@
      "ms": 1200
     }
    ],
-   "values": {"0": "leans in the corner", "1": "lies across the front doors"},
+   "values": {"0": "lies along the wall", "1": "lies across the front doors"},
    "needs": {
     "1": {"hall.door3": "shut", "hall.door4": "shut"}
    },
