@@ -4,7 +4,7 @@ Part 1 of [living-quarters.md](../../../../docs/manor-horror/living-quarters.md)
 
 - **You build a room?** Read "Set up", "Build and look", "A new room", "Shared furniture" and "What makes it look good". That is all you need, and nothing in this folder has to be changed.
 - **You put the house into the game?** Read "For the game".
-- **You only want to see it?** The pictures by lantern light and the full Blender file are in Caleb's Drive: [family-house / family_house](https://drive.google.com/drive/folders/1oMRsbpmzxKFGUvn4NBg0Jz0NxMUXaft3). It opens for the people Caleb has shared it with.
+- **You only want to see it?** The pictures by lantern light are in Caleb's Drive: [family-house / family_house](https://drive.google.com/drive/folders/1oMRsbpmzxKFGUvn4NBg0Jz0NxMUXaft3), four PDFs. It opens for the people Caleb has shared it with. The full Blender file, `family_house.blend`, has 46 MB, too much for our connection to the Drive (7 MB a file), so it is uploaded there by hand. `build.py` makes the same file in 7 seconds.
 
 ## Set up
 
