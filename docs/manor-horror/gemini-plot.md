@@ -1,4 +1,4 @@
-Status: in progress
+Status: ready for review
 
 # Manor Horror Plot Redesign — One Too Many (多一个人)
 
@@ -440,3 +440,33 @@ Summary: **8 quiet, 2 loud** (cap: ≤ 2 loud). **7 work directly because two ph
 - Tonight, the Ancestral Hall traps the players in the same dark headcount across `N + 1` stations (**4 corners** for 2–3 players; **4 corners + the center censer** for 4 players, so Round 1 always begins with at least one empty station).
 - Rounds 1 and 2 have an empty station (double knock). On Round 3, **the Stand-In steps quietly into the empty station**, so every tap hits a shoulder and **nobody knocks twice**.
 - **Why standing still beats it:** Living friends can talk and choose to stop moving. The Stand-In is bound to an unfinished stage cue—it cannot stop walking the roll call. When every living player stands completely still for five seconds, the Stand-In keeps gliding from corner to corner alone in the dark, exposing itself and breaking the seal on the side door back to the courtyard.
+
+---
+
+### 8. A Bridge to Two Houses (`阴阳宅`)
+
+1. *One Too Many* ends (unless players strike the closing gong) with one front-row lantern still burning—or one friend's name stolen—leaving the Replacement Opera open.
+2. *Two Houses* begins the next time friends cross the gate: the unfinished opera splits the group across the two sides of the golden stage screen (`戏台小天地，天地大戏台`).
+3. The **Dark Side** walks tonight's empty manor; the **Lit Side** walks the warm, tea-steaming night of the murder, moments before the lanterns blow out.
+4. **"She" / the pursuer** is the same **Nameless Stand-In**, stepping one room closer whenever either side errs—visible only to the opposite side because it straddles both nights.
+5. Every puzzle in `two-houses.md` now fits our lore directly: hanging the **six colored robes** of the six suspects, burning paper in the **censer** to cross between nights, and lying in **Master Pei's coffin**—where the knocking from underneath is the Stand-In trapped inside the wood.
+6. **Redesign of the ending (replaces "the lit side have been dead since that night"):** Living friends didn't secretly die ten years ago—instead, crossing the gate cast the **Lit Side** into the Stand-In's empty seats on the night of the murder.
+7. At the side door, the **Dark Side** reads the Lit Side's names carved onto the covered tablet in ten-year-old ink, while the **Lit Side** reads *"Still waiting for the closing gong."*
+8. To pull both sides back into tonight, the Dark Side must burn the Guest Book page in the censer—giving up the roll so the Lit Side isn't left behind when the midnight lamps blow out.
+
+---
+
+### 9. Playing It Twice
+
+Even after a group knows the secret—that the extra figure is a nameless Stand-In trying to steal a name, and that the Drum Wing gong ends the opera—a second playthrough stays genuinely unsettling through four changes:
+
+1. **The house remembers your last visit (local/room flag):**
+   - After a previous **Win (`散场`)**, the Guest Book greets returning phones with *"One front-row lamp never went out."* After a previous **Loss (`顶名`)**, the previous victim's name appears **crossed out** on line 1 and rewritten in wet ink at the bottom.
+2. **The Stand-In starts already trained (faster adaptation):**
+   - Its initial delay drops from `1.5 s` to `0.6 s` right at Step 2, and it can take a back-row seat *before* a player reaches it—breaking the comfortable rhythm returning players expect.
+3. **Turning the veteran into the suspect:**
+   - When a returning player plays with newcomers, the Stand-In deliberately prioritizes wearing **the returning player's robe** on the newcomers' phones, while slipping one private line onto the veteran's phone alone: *"Don't tell them about the gong."* (`别告诉他们铜锣的事。`) Because the veteran already knows too much about the manor, the newcomers start doubting their real friend in the room.
+4. **Adaptive finale and anti-shortcut scare:**
+   - In Step 4, whenever nobody is looking at the Stand-In, it shifts not only its **position** but **which friend's robe** it wears on each phone—forcing fresh cross-phone triangulation every run.
+   - If a returning player tries to sprint straight to the Drum Wing gong *before* Step 4 to shortcut the game, the Stand-In is **already standing silently beside the gong**, refusing to let it ring until the final standoff.
+   - If players replay *after* unlocking the Rare Secret Ending (`补锣`), the seventh line stays peacefully closed (`戏毕`)—yet a fresh **eighth** line of wet ink slowly forms underneath, teasing *Two Houses (`阴阳宅`)*.
