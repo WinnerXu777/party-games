@@ -108,8 +108,8 @@ def reliefs():
     for s in (-1, 1): a.cloud(s * 0.17, 0.20, 0.065, flip=s); a.cloud(s * 0.17, -0.22, 0.065, flip=s); a.leaf(s * 0.10, 0.04, 0.12, 0.5 if s > 0 else math.pi - 0.5); a.leaf(s * 0.05, -0.16, 0.12, -1.0 if s > 0 else math.pi + 1.0)
     a.border(0.005, 0.012); R["door_skirt"] = a.ground()
     a = Relief(0.56, 0.17, 0.0026); a.scroll(4, 0.18, r=0.0045, flowers=False); a.border(0.004, 0.010); R["door_waist"] = a.ground()
-    a = Relief(2.62, 0.17, 0.0028); a.scroll(15, 0.20, r=0.0055, seed=31); a.border(0.006, 0.006); R["altar_apron"] = a
-    a = Relief(0.98, 0.15, 0.0026); a.scroll(6, 0.20, r=0.005, flowers=False); a.border(0.005, 0.005); R["table_apron"] = a
+    a = Relief(2.30, 0.098, 0.0021); a.scroll(19, 0.20, r=0.0034, seed=31); R["altar_apron"] = a
+    a = Relief(0.90, 0.086, 0.0019); a.scroll(9, 0.20, r=0.0032, seed=8); R["table_apron"] = a; a = Relief(0.61, 0.086, 0.0019); a.scroll(5, 0.20, r=0.0032, seed=9); R["table_apron_side"] = a
     a = Relief(0.70, 0.40, 0.0028)                                 # sparrow brace: filled from the corner outwards, trimmed below
     a.peony(-0.17, 0.06, 0.12, 0.0, 41); a.cloud(0.05, 0.08, 0.075); a.curl(0.20, 0.11, 0.06, 0.0, 1.4, 0.007); a.curl(-0.24, -0.09, 0.07, 1.0, 1.4, 0.007); a.curl(-0.08, -0.06, 0.05, 2.0, 1.3, 0.006)
     for q in np.linspace(0, 1, 9): a.leaf(-0.30 + 0.56 * q, 0.13 - 0.20 * (1 - q) ** 1.5, 0.10, -0.9 + 0.5 * q)
@@ -225,21 +225,6 @@ def ledger(w=1500, h=1000):
             if g: a.line([(xs[0], y - 78), (xs[-1], y - 78)], 4, "#a3301f", False)
     a.gm = Image.new("L", (w, h), 0); return a.save("ledger.png", 1, lambda q: aged(q, 0.5, 51, "#6a5030"))
 
-def paper_face(name, girl, n=1024):
-    """Face of a paper attendant, wrapped round the head (u = 0.5 is the nose). By custom the eyes are left without pupils."""
-    a = Art(n * 2, n, "#e8dfcf"); m = n; K = "#1d1719"; a.rect(0, 0, 2 * n, int(n * 0.36), K); a.rect(0, 0, int(n * 0.44), n, K); a.rect(int(n * 1.56), 0, 2 * n, n, K)
-    a.poly(smooth([(m - 430, 300), (m, 250), (m + 430, 300), (m + 460, 560), (m + 330, 900), (m, 1010), (m - 330, 900), (m - 460, 560)]), "#e8dfcf")
-    im = np.asarray(a.im, np.float32) / 255; Y, X_ = np.mgrid[0:n, 0:2 * n].astype(np.float32)
-    for sg in (-1, 1): k = ss(np.hypot((X_ - m - sg * 215) / 105, (Y - 655) / 88), 1.0, 0.62)[..., None] * 0.88; im = im * (1 - k) + k * rgbf("#c5382c")
-    a.im = Image.fromarray((im * 255).astype(np.uint8)); a.d = ImageDraw.Draw(a.im)
-    t = np.linspace(0, 1, 24)
-    for sg in (-1, 1):                                             # long narrow eyes, whites only
-        x = m + sg * (78 + 176 * t); up = 545 - 40 * np.sin(t * math.pi) ** 0.8 - 16 * t; lo = 545 + 15 * np.sin(t * math.pi) - 16 * t; a.poly(list(zip(x, up)) + list(zip(x[::-1], lo[::-1])), "#f6f1e6"); a.line(list(zip(x, up)), 11, K, False); a.line(list(zip(x, lo)), 3, "#5a4438", False); a.line([(x[-1], up[-1]), (x[-1] + sg * 22, up[-1] - 14)], 7, K, False)
-        a.line(list(zip(m + sg * (84 + 170 * t), 452 - 34 * np.sin(t * math.pi * 0.8))), 12, K, False)
-    a.line([(m - 8, 590), (m - 26, 672), (m, 690), (m + 26, 676)], 5, "#a8785c", False); a.poly(smooth([(m - 62, 768), (m - 24, 750), (m, 760), (m + 24, 750), (m + 62, 768), (m, 806)]), "#a81e18"); a.line([(m - 70, 768), (m, 776), (m + 70, 768)], 4, "#4a0c08", False)
-    if girl: a.disc(m, 372, 17, "#a81e18")
-    a.gm = Image.new("L", (2 * n, n), 0); return a.save(name, 1, lambda q: aged(q, 0.28, 61, "#8a7a60"))
-
 def spirit_money(n=512):
     """Joss paper: rough straw sheet with a rubbed foil square and a red stamp."""
     a = Art(n, n, "#c79f58"); a.rect(120, 120, n - 120, n - 120, "#d9b65a", True); a.text(n / 2, n / 2, "福", 230, "#a8321e", False); g = np.asarray(a.gm, np.float32); a.gm = Image.fromarray((g * (fbm(n, n, 1.6, 71) > 0.35)).astype(np.uint8))
@@ -252,5 +237,5 @@ def paint_all(folder):
         "tablets": ("tablets.png", tablet_atlas), "founder": ("founder.png", founder), "motto": ("motto.png", lambda: plaque(MOTTO, "motto.png")), "name_board": ("name_board.png", lambda: plaque(FAMILY + "氏宗祠", "name_board.png")),
         "couplet_r": ("hall_couplet_r.png", lambda: couplet(COUPLET[0], "hall_couplet_r.png")), "couplet_l": ("hall_couplet_l.png", lambda: couplet(COUPLET[1], "hall_couplet_l.png")), "lantern": ("mourning_lantern.png", mourning_lantern),
         "portrait_a": ("portrait_a.png", lambda: portrait("portrait_a.png", "#26365a", "#8a2f22", False, None, 1)), "portrait_b": ("portrait_b.png", lambda: portrait("portrait_b.png", "#7a231a", "#23406a", True, "stained", 2)), "portrait_c": ("portrait_c.png", lambda: portrait("portrait_c.png", "#2c4a3e", "#7a2a1c", False, "scratched", 3)),
-        "ledger": ("ledger.png", ledger), "face_boy": ("face_boy.png", lambda: paper_face("face_boy.png", False)), "face_girl": ("face_girl.png", lambda: paper_face("face_girl.png", True)), "money": ("spirit_money.png", spirit_money), "porcelain": ("porcelain.png", X.porcelain)}
+        "ledger": ("ledger.png", ledger), "money": ("spirit_money.png", spirit_money), "porcelain": ("porcelain.png", X.porcelain)}
     return {k: os.path.join(folder, f) if os.path.exists(os.path.join(folder, f)) else make() for k, (f, make) in J.items()}

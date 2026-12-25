@@ -33,10 +33,12 @@ def as_geo(v, nu, nv, w, h):
     """Settled sheet as a smooth surface whose piece coordinates follow the weave (so stains run with the cloth)."""
     U, V = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing="ij"); uv = np.stack([U, V], -1).reshape(-1, 2); return Geo(v, grid(nu, nv), pc=np.stack([uv[:, 0] * w, 0 * uv[:, 0], uv[:, 1] * h], 1), uv=uv)
 
-def curtain(name, width, height, cloth=2.0, folds=7, nu=110, nv=46, depth=0.055, seed=0, hem=0.0):
-    """Hanging length gathered along its top edge: X across, hangs down from Z = 0."""
-    r = np.random.default_rng(seed); U, V = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing="ij"); ph = np.cumsum(np.r_[0, r.uniform(0.7, 1.3, nu)]); ph = ph / ph[-1] * folds * 2 * PI; Y = depth * np.sin(ph)[:, None] * (1 + 0 * V)
-    pose = np.stack([(U - 0.5) * width, Y + r.normal(0, 0.002, U.shape), -(1 - V) * height], -1).reshape(-1, 3); rest = np.stack([(U - 0.5) * width * cloth, 0 * U, -(1 - V) * height], -1).reshape(-1, 3); return as_geo(settle(name, pose, rest, nu, nv, (V > 0.999).ravel(), 60), nu, nv, width * cloth, height)
+def curtain(name, width, height, cloth=2.0, folds=5, nu=96, nv=72, depth=0.07, seed=0):
+    """Hanging length tied to a rod at a few points only, so the top sags between the ties and no two folds match. X across, hangs down from Z = 0."""
+    r = np.random.default_rng(seed); u = np.linspace(0, 1, nu + 1); V = np.linspace(0, 1, nv + 1); ties = np.r_[0, np.cumsum(r.uniform(0.55, 1.45, folds))]; ties /= ties[-1]; at = np.r_[0, np.cumsum(r.uniform(0.65, 1.35, folds))]; at /= at[-1]; ph = np.interp(u, ties, np.arange(folds + 1)); big = np.interp(u, ties, r.uniform(0.6, 1.4, folds + 1))
+    x = np.interp(u, ties, at) - 0.5; y = -depth * big * np.sin(ph * PI) ** 2 * np.where(np.floor(ph) % 2 < 1, 1, -0.7); pin = np.zeros((nu + 1, nv + 1), bool); pin[[int(round(t * nu)) for t in ties], -1] = True; pin[0, -1] = pin[-1, -1] = True
+    down = -(1 - V) * height; sway = 0.05 * (1 - V) ** 1.5; pose = np.stack([(x * width)[:, None] + sway * math.sin(seed) + 0 * V, y[:, None] * (0.7 + 0.5 * (1 - V)) + r.normal(0, 0.003, (nu + 1, nv + 1)), np.broadcast_to(down, (nu + 1, nv + 1))], -1); rest = np.stack([np.broadcast_to(((u - 0.5) * width * cloth)[:, None], (nu + 1, nv + 1)), np.zeros((nu + 1, nv + 1)), np.broadcast_to(down, (nu + 1, nv + 1))], -1)
+    return as_geo(settle(name, pose.reshape(-1, 3), rest.reshape(-1, 3), nu, nv, pin.ravel(), 70, bend=0.12, damping=1.2), nu, nv, width * cloth, height)
 
 def swag(name, points, slack=1.22, width=0.95, tail=(1.6, 1.6), nu_per=34, nv=26, seed=0):
     """Length of silk tied up at the given points with loops between them and a tail falling at each end."""

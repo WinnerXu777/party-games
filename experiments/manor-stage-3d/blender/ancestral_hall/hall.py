@@ -32,6 +32,16 @@ def relief(name, step=2, pierce=True, back=0.012, scale=1.0, seg=None):
         E = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); key = np.sort(E, 1); u, inv, cnt = np.unique(key[:, 0] * nx * nz + key[:, 1], return_inverse=True, return_counts=True); B = E[cnt[inv.ravel()] == 1]; bk = front.copy(); bk[:, 1] = back; vs.append(bk); es.append(e * 0); m = len(front); qs.append(np.stack([B[:, 1], B[:, 0], B[:, 0] + m, B[:, 1] + m], 1))
     v, f, e = np.vstack(vs), np.vstack(qs), np.concatenate(es); used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); return Geo(v[used], re[f], edge=e[used])
 
+def raised(name, step=1, sink=0.0008):
+    """Carving that stands out of a solid board: only the motifs, their rims sunk a hair below the face so no edge shows. Front face at -Y."""
+    R = REL[name]; H = R.H[::step, ::step]; x, z = R.x[::step], R.z[::step]; nz, nx = H.shape; X, Z = np.meshgrid(x, z); idx = np.arange(nx * nz).reshape(nz, nx); q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1); on = H > 2e-4
+    f = q[on[:-1, :-1] | on[:-1, 1:] | on[1:, 1:] | on[1:, :-1]]; used = np.unique(f); re = np.zeros(nx * nz, np.int64); re[used] = np.arange(len(used)); return Geo(np.stack([X, sink - H, Z], -1).reshape(-1, 3)[used], re[f], edge=np.clip(H / max(H.max(), 1e-6), 0, 1).ravel()[used])
+
+def apron(name, W, h, t=0.022):
+    """牙板: the board under a table top. Cusped lower edge with a rounded bead, scrollwork on the face. Top edge at Z = 0, front at -Y."""
+    u = np.linspace(-1, 1, 141); q = np.abs(u); k = np.clip((q - 0.91) / 0.09, 0, 1); low = -h * (0.62 + 0.38 * k * k * (3 - 2 * k) + 0.07 * np.sin(np.clip((q - 0.74) / 0.17, 0, 1) * PI) ** 2 + 0.13 * np.exp(-(u * W / 2 / 0.045) ** 2)); P = np.stack([u * W / 2, low], 1)
+    bead = tube(np.stack([P[:, 0] * (1 - 0.006 / W), 0 * u - t / 2, low + 0.006], 1), 0.0034, 6); return [extrude([*map(tuple, P), (W / 2, 0), (-W / 2, 0)], t, 0.0025, "x"), bead, raised(name).at(T(0, -t / 2, -0.31 * h))]
+
 def moon_beam(L, h, d, crown=0.05):
     """月梁: crescent beam along X, back arched, ends drawn down and rounded, a carved groove at each shoulder."""
     t = np.linspace(-1, 1, 33); top = h / 2 + crown * (1 - np.abs(t) ** 2.6) - 0.16 * h * np.clip((np.abs(t) - 0.86) / 0.14, 0, 1) ** 2; low = -h / 2 + crown * 1.3 * (1 - np.abs(t) ** 6) ; pts = [(a * L / 2, b) for a, b in zip(t, low)] + [(a * L / 2, b) for a, b in zip(t[::-1], top[::-1])]; G = [extrude(pts, d, 0.022)]
@@ -102,14 +112,23 @@ def roof():
 
 # ------------------------------------------------------------------ floor and walls
 def floors():
+    """Every tile gets its own corner of the painted tile sheet, turned at random, and has settled a little differently from its neighbours."""
     c = C("Hall shell"); b = Builder("floor_bricks"); s = 0.44; nx, ny = 25, 22; r = np.random.default_rng(6)
+    def paint(g, w, d):                                            # sheet: four tiles across, two up
+        k, turn = r.integers(0, 8), r.integers(0, 4); u, v = g.v[:, 0] / w, g.v[:, 1] / d
+        for _ in range(turn): u, v = -v, u
+        g.uv = np.stack([(k % 4 + 0.5 + np.clip(u, -0.499, 0.499)) / 4, (k // 4 + 0.5 + np.clip(v, -0.499, 0.499)) / 2], 1); return g
+    sag = [(r.uniform(-5, 5), r.uniform(1, 9), r.uniform(0.5, 1.3), r.uniform(-0.004, 0.002)) for _ in range(16)]; low = lambda x, y: sum(h * math.exp(-((x - u) ** 2 + (y - v) ** 2) / q ** 2) for u, v, q, h in sag)
     for i in range(nx):
         for j in range(ny):
-            x = (i - (nx - 1) / 2) * s; y = 0.36 + (j + 0.5) * s * 0.955; M = T(x, y, -0.03 + r.normal(0, 0.0013)) @ Rx(r.normal(0, 0.0018)) @ Ry(r.normal(0, 0.0018)); w, d = s - 0.004, s * 0.955 - 0.004
-            if r.random() < 0.10:                                  # cracked across: two or three pieces a hair apart
-                a = r.uniform(-0.35, 0.35); n = 7; t = np.linspace(-0.5, 0.5, n); k = a * t * 2 * d / 2 + r.normal(0, 0.012, n); L = [(t_ * w, k_) for t_, k_ in zip(t, k)]
-                for sg in (-1, 1): pts = [(px, pz + sg * 0.0016) for px, pz in L] + ([(w / 2, d / 2), (-w / 2, d / 2)] if sg > 0 else [(w / 2, -d / 2), (-w / 2, -d / 2)]); g = extrude(pts, 0.06, 0.003); b.add(g.at(Rx(-PI / 2) @ S(1, 1, -1)), "floor_brick", M, T(0, 0, r.normal(0, 0.0012)), Rx(r.normal(0, 0.004)))
-            else: b.add(rbox(w, d, 0.06, 0.0035, 2), "floor_brick", M)
+            x = (i - (nx - 1) / 2) * s; y = 0.36 + (j + 0.5) * s * 0.955; gap = 0.0035 + abs(r.normal(0, 0.0014)); w, d = s - gap, s * 0.955 - gap; e = 0.2; tx, ty = (low(x, y + e) - low(x, y - e)) / (2 * e), -(low(x + e, y) - low(x - e, y)) / (2 * e)
+            M = T(x + r.normal(0, 0.0007), y + r.normal(0, 0.0007), -0.03 + low(x, y) + min(r.normal(0, 0.0014), 0.0022)) @ Rx(tx + r.normal(0, 0.0026)) @ Ry(ty + r.normal(0, 0.0026)) @ Rz(r.normal(0, 0.0022))
+            if r.random() < 0.10:                                  # cracked across: two pieces a hair apart
+                a = r.uniform(-0.35, 0.35); n = 48; t = np.linspace(-0.5, 0.5, n); k = a * t * d + 0.0052 * np.cumsum(r.normal(0, 0.62, n)) + r.normal(0, 0.0006, n); k -= k.mean(); L = [(t_ * w, k_) for t_, k_ in zip(t, k)]; g = []; st = r.bit_generator.state
+                for sg in (-1, 1): pts = [(px, pz + sg * 0.0005) for px, pz in L] + ([(w / 2, d / 2), (-w / 2, d / 2)] if sg > 0 else [(w / 2, -d / 2), (-w / 2, -d / 2)]); r.bit_generator.state = st; g.append(paint(extrude(pts, 0.06, 0.0010).at(Rx(-PI / 2) @ S(1, 1, -1)), w, d))
+                q = float(r.random()); [b.add(p, "floor_brick", M, T(0, 0, r.normal(0, 0.0012)), Rx(r.normal(0, 0.004)), rnd=q) for p in g]
+            else: b.add(paint(rbox(w, d, 0.06, 0.0022, 2), w, d), "floor_brick", M)
+    n = lambda x, y: 0.0016 * np.sin(x * 23 + 3 * np.sin(y * 7)) * np.sin(y * 19 + 2 * np.sin(x * 5)) + 0.0010 * np.sin(x * 61) * np.sin(y * 57); lows = np.vectorize(low); b.add(sheet(lambda U, V: ((U - 0.5) * 11.0, 0.36 + V * 9.24, lows((U - 0.5) * 11.0, 0.36 + V * 9.24) - 0.0042 + n(U * 11.0, V * 9.24)), 130, 110), "joint")      # sand and dust in the joints
     b.add(rbox(11.2, 9.6, 0.05, 0.01), "soil", T(0, 4.9, -0.066)); b.build(c)
     p = Builder("veranda_and_steps")
     for i in range(7): p.add(rbox(1.62, 0.60, 0.16, 0.014, 2), "bluestone", T(-4.92 + i * 1.64, 0.02, -0.080 + r.normal(0, 0.001))); p.add(rbox(1.62, 0.56, 0.16, 0.014, 2), "bluestone", T(-4.92 + i * 1.64, -0.57, -0.082 + r.normal(0, 0.001)))
