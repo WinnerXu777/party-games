@@ -1,8 +1,45 @@
 # One Too Many 多一个人
 
-**2 to 4 players** (3 or 4 is best), each on their own phone, talking out loud in one room or on a call.
+**2 to 4 players** (3 or 4 is best), each on their own phone. No talking is needed, so it also works online and across languages.
 
-**In one line:** one of the lanterns beside you is not a friend.
+**In one line:** one of the lanterns beside you is not a friend, and sometimes a friend is no longer a friend.
+
+The rules are in `games/toomany/engine.js`, the errands in `games/toomany/tasks.js` (in words: [tasks.md](tasks.md)), the scares in `games/toomany/scares.js`, all texts in `games/toomany/words.js`.
+
+## A night (state: 25 December 2026, on the test site)
+
+1. **Gate.** Everybody signs the guest book. There is one name too many in it. (An opening film will take the place of this part.)
+2. **Search, about five minutes.** Everybody has a secret errand: find a thing, then do something with it. **You only see your sign in a friend's light,** so nobody can finish alone.
+3. **The ghost** looks like one of your friends, and like somebody else on another phone. It walks only while nobody looks at it, and goes for the loneliest. When it stands beside you the music thins and the screen goes dim: keep the phone still.
+4. **Whoever is caught is haunted.** Only their own phone says so. They work for the ghost from now on. With 2 players it wears off after 45 seconds.
+5. **Home.** Once enough signs are done, everybody meets at the gate. With 3 or 4 players there is a head count: hold your lantern out at whoever you think is haunted. The most lanterns stay behind.
+6. **The truth.** The last page tells what really happened, minute by minute.
+
+**Won:** enough signs, and nobody haunted goes home with you. **Lost:** the incense burns out, every lantern is out, a haunted friend leaves with you, or with 2 players it has you both.
+
+## What the haunted can do
+
+| | What | Clue |
+| --- | --- | --- |
+| Blow out | a friend's lantern, from behind | the smoke drifts away from whoever breathed |
+| Break in secret | a mirror or mask that is still hidden. A red glimmer shows it from 5 m. Its owner only learns of it when the closet is opened | splinters, wet footprints, blood on the breaker's lantern for 45 seconds, a dull sound for anybody within 10 m |
+| Shatter | the same thing after it was found | everybody hears it, and the same traces |
+| Wipe out | a finished sign | wet footprints |
+| Call | the ghost comes to where you are | your lantern burns green for two seconds |
+| False sign | a sign that calls the ghost | the paint is wet |
+| Burn | 40 seconds of the incense, once | ash on your lantern for a minute |
+
+A broken thing is lost for the whole night. The friends need one sign more and its owner gets another errand at once. At most 2 things a night can be broken, 1 with 2 players. In 12,000 simulated nights, once somebody had changed sides, the friends won 49, 48 and 56 of 100 nights (2, 3 and 4 players) when nothing was broken, and 42, 26 and 38 when one thing was. Part of that gap is not the broken thing itself: things break more often when the haunted have more time. Two broken things were rare (37 nights) and mostly lost. Real players will show whether two is too many.
+
+**Winning a friend back:** two lanterns held out at them for four seconds (one with 2 players). A wrong guess costs 15 seconds and that friend's light.
+
+## Why no two nights are alike
+
+Nine of twelve errands are drawn, hiding places change, whom the ghost looks like changes, and the house lays out other scares each night. Later: three nights with points, more regions ([connected-manor.md](connected-manor.md)), habits of the ghost, house rules.
+
+---
+
+# The first draft (24 December 2026, replaced)
 
 ## The idea
 

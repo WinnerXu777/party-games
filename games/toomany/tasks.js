@@ -14,7 +14,7 @@
 (function (root) {
   "use strict";
   const REGIONS = {
-    stage: { open: true, box: [-10.3, -11.1, 10.3, 10.6], doors: [["grotto", 9.9, 1.8], ["counting", -9.9, 1.8]], hides: [[-9, 7], [9.2, 7.6], [-3.1, 9.3], [3.1, 9.3], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0], [-6, -8], [6, -8]] },
+    stage: { open: true, box: [-10.3, -11.1, 10.3, 10.6], doors: [["hall", 9.9, 1.8]], hides: [[-9, 7], [9.2, 7.6], [-3.1, 9.3], [3.1, 9.3], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0], [-6, -8], [6, -8]] },
     hall: { open: false }, grotto: { open: false }, counting: { open: false }      // their rooms are still being built
   };
   const PLACES = {

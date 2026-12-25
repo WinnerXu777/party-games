@@ -4,7 +4,7 @@ Caleb's wish (25 December 2026): furniture, walls and everything else in the man
 
 This page says what the game needs from a room and what a room can count on from the game. A room thread builds the objects. The game thread decides what they are used for tonight. Tasks, hiding places, scares and sabotage all use the same objects, so a room never contains anything made for one task only.
 
-Status: draft from the game's side. To be agreed with the thread that owns the room standard.
+Status: agreed. The Ancestral Hall (222 things), the Rockery Grotto (201) and the Counting House (836) follow it.
 
 ## Eight actions
 
@@ -75,6 +75,23 @@ One file for each room, `objects.json`, made by the same script that builds the 
 - `blocks`: whether you can walk through it in each state. Opening something must never lock a player in.
 - `sound`: wood, metal, paper, cloth, stone or china.
 
+### Fields the rooms added
+
+The game reads all of these. A new room should use the names on the left.
+
+| Field | Meaning | Also written as |
+| --- | --- | --- |
+| `start` | the states when the night begins | `now` on a part (grotto) |
+| `on` | what a thing stands on or moves along with | |
+| `needs` | a state that must come first, for example shut doors before the bar | `blocked_while` (Counting House) |
+| `covers` | the thing behind it | `hides` (Counting House) |
+| `shown` | the node is there only in these states, for example the broken vase | |
+| `poses`, `values` | every position when there are more than two, and what each one means in words | |
+| `fits_a_person` | somebody can hide in it | |
+| `place` | where the room stands in the manor, in the Opera Stage's axes | `placed` (grotto) |
+
+Pieces of a broken thing must fit into the hiding place of the whole one, because a haunted player can break a thing while it is still hidden.
+
 ## Rules for the models
 
 1. **One thing, one object.** Never join two things that a person would call by different names. A table, its cloth, the teapot and each cup are separate.
@@ -109,4 +126,4 @@ These numbers are a proposal. They come from the first task list: nine errands a
 
 ## What exists today
 
-The Opera Stage has 26 places in `games/toomany/tasks.js`. The rules know open, search, break, strike and mark for them. Its pictures are baked, so an opened chest is shown as a close-up view into it and not as a lid that moves in the room. Lift, move, light and read, and the shared table of states, are the next step in the rules, after the first night can be played.
+The Opera Stage has 28 places in `games/toomany/tasks.js`. The rules know open, search, break, strike and mark for them. Its pictures are baked, so an opened chest is shown as a close-up view into it and not as a lid that moves in the room. Lift, move, light and read, and the shared table of states, are the next step in the rules, after the first night can be played.
