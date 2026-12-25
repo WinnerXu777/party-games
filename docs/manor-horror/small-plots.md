@@ -141,7 +141,7 @@ Sorted by what can be tested first. The living room and the child's room are mod
 | --- | --- | --- | --- | --- |
 | **The lesson** (new) | the bronze mirror | He practised in front of this. Set it up again. | lift your lantern three times before the painted screen. A shadow does it after you, each time sooner. The third time it is first | two pairs of feet have worn the floor here |
 | **The actor's costume** (T3-S3, picked) | the white mask | He was dressed for the part. Dress him again. | turn your back until the cloth is quiet | the sleeves have been let out |
-| **The master's cap** (Antigravity 2) | the cap | A copy needs the real one. Put him back in his chair. | watch it through the hole until it is gone | the hole was made to watch this chair |
+| **The master's cap** (Antigravity 2) | the cap | A copy needs the real one. Set his cap where you can watch it. | watch it through the hole until it is gone | the hole shows the guest's chair, not his own |
 | **Father's tea** (from "Tea for the dead") | his cup | The son served him first. Serve him again. | set it at his armchair, turn your back, wait until it is empty | the other cup is full and cold |
 | **The stopped clock** (Antigravity 5) | the brass pin | They had until midnight to learn it. Stop the clock. | turn your back until it is silent | its key lies burnt in the brazier |
 
@@ -244,6 +244,8 @@ The rules and the task list were handed over to Winner's side on 25 December ([c
 | tests | every plot can be finished with 2, 3 and 4 players, also with broken things. Length of all lines in both languages |
 
 **It has to wait for:** the long night in code, "carry and put down", the shared table of states, and the two stage doors to the house. None of these is started. "The tiger cap" also needs "climb in".
+
+**The master's cap** goes on `living.armchair1`, the guest's chair. His own chair cannot be seen through the hole (found in the review of Antigravity's tasks).
 
 **The rooms need no change.** The new things are small: charm, dice, second boot, snuffer. The charm and one boot are modelled or planned already.
 
