@@ -1,0 +1,14 @@
+{"pieces": [
+  ["cellar\\.valve", 0.0008, 0.30],
+  ["cellar\\.jar", 0.0008, 0.25],
+  ["cellar\\.rope", 0.0010, 0.25],
+  ["cellar\\.lantern", 0.0010, 0.30],
+  ["cellar\\.stage_lamp", 0.0015, 0.40],
+  ["cellar\\.crate", 0.0015, 0.50],
+  ["cellar_nw_masonry", 0.0020, 0.60],
+  ["cellar_nw_floor", 0.0015, 0.60],
+  ["cellar_nw_water", 0.0015, 0.60],
+  ["cellar_ceiling", 0.0025, 0.80],
+  ["cellar_ladder", 0.0018, 0.50],
+  ["cellar_blockout", 0.0080, 2.00]
+]}

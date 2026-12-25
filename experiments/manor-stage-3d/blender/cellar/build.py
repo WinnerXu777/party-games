@@ -1,23 +1,41 @@
-"""Cellar under the Opera Stage (台下地窖) — Step A sample.
+"""Cellar under the Opera Stage (台下地窖) — Step A sample (repaired for live game renderer).
 
-Whole cellar in rough blockout with exact repaired A3 courtyard-axis measures
-(docs/manor-horror/antigravity-cellar-plan.md), plus one finished corner
-(NW: x = -4.00..-1.60, y = 7.80..10.30) using shared Poly Haven CC0 scans.
-Nothing is built in the back yard or outside experiments/manor-stage-3d/blender/cellar/.
+Built with opera_stage.kit, family_house.wear, and family_house.surfaces so it exports
+directly through family_house/live/phone.py and renders in the game's own Three.js
+renderer via family_house/live/shoot.js (no Cycles fallback, zero new texture downloads).
+
+Exact courtyard-axis measures from repaired A3 plan (antigravity-cellar-plan.md):
+  - Interior: x = -4.00..4.00, y = 5.25..10.30, floor z = -1.40
+  - Headroom: joist underside z = 0.765 (2.165 m clear), deck top z = 1.020
+  - Split mid joist at y = 7.00 around trapdoor shaft (x = -0.50..0.50, y = 6.30..8.10)
+  - North upright arch door: x = -0.60..0.60, y = 10.30..10.94, clear h = 2.165 m
+    (nothing built in the back yard beyond y = 10.94)
+  - 30 mm plank slits & 4 broken-board holes strictly outside stage carpet
 
 Usage:
-  /tmp/cellar_venv/bin/python build.py --scans /tmp/cellar_scans --out /tmp/cellar_out --render all
+  P build.py --tex /tmp/fh_tex --out /tmp/cellar_out
 """
 
 import argparse
-import glob
 import math
 import os
+import sys
 import bpy
-import bmesh
-from mathutils import Euler, Matrix, Vector
+import numpy as np
 
-# ---- Exact courtyard-axis dimensions from repaired A3 plan (722a54b) ----
+HERE = os.path.dirname(os.path.abspath(__file__))
+BLENDER_ROOT = os.path.dirname(HERE)
+if BLENDER_ROOT not in sys.path:
+    sys.path.insert(0, BLENDER_ROOT)
+
+from opera_stage import kit
+from opera_stage.kit import Builder, Geo, S, T, Rx, Ry, Rz, ball, beam, extrude, join, rbox, revolve, sheet, tube
+from family_house import surfaces
+from family_house.wear import R as WR, chunk, column, hewn, slab
+
+PI = math.pi
+
+# ---- Exact courtyard-axis measures from repaired A3 plan ----
 X_MIN, X_MAX = -4.00, 4.00
 Y_MIN, Y_MAX = 5.25, 10.30
 Z_FLOOR = -1.40
@@ -30,13 +48,13 @@ WALL_T = 0.42
 DECK_X0, DECK_X1 = -4.49, 4.49
 DECK_Y0, DECK_Y1 = 4.76, 10.74
 NUM_PLANKS = 34
-SLIT_W = 0.030  # 30 mm gap outside stage carpet
+SLIT_W = 0.030
 
 # Stage carpet (opaque above deck; all slits & holes stay strictly outside!)
 CARPET_X0, CARPET_X1 = -2.35, 2.35
 CARPET_Y0, CARPET_Y1 = 5.60, 8.70
 
-# Four broken-board holes (strictly outside carpet): (cx, cy, hx, hy)
+# Four broken-board holes strictly outside carpet: (name, cx, cy, hx, hy)
 BROKEN_HOLES = [
     ("nw_hole", -2.70, 9.20, 0.06, 0.15),   # 12 x 30 cm directly over finished NW corner
     ("ne_hole",  2.75, 9.15, 0.055, 0.14),
@@ -44,25 +62,24 @@ BROKEN_HOLES = [
     ("e_hole",   3.10, 7.35, 0.06, 0.13),
 ]
 
-# Trapdoor shaft & split mid joist
+# Trapdoor shaft
 TRAP_X0, TRAP_X1 = -0.50, 0.50
 TRAP_Y0, TRAP_Y1 = 6.30, 8.10
 
-# North upright arch & door (interior only; nothing in back yard beyond y = 10.94)
+# North upright arch & door (interior only; nothing beyond y = 10.94)
 ARCH_X0, ARCH_X1 = -0.60, 0.60
 ARCH_Y0, ARCH_Y1 = 10.30, 10.94
-ARCH_Z_TOP = 0.765  # 2.165 m clear headroom
+ARCH_Z_TOP = 0.765
 
 # Finished NW corner boundary
-FIN_X1 = -1.60
-FIN_Y0 = 7.80
+FIN_X1 = -1.20
+FIN_Y0 = 7.40
 
 
 def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    scene = bpy.context.scene
-    scene.unit_settings.system = "METRIC"
-    scene.unit_settings.scale_length = 1.0
+    bpy.context.scene.unit_settings.system = "METRIC"
+    bpy.context.scene.unit_settings.scale_length = 1.0
 
 
 def ensure_col(name, parent=None):
@@ -73,701 +90,652 @@ def ensure_col(name, parent=None):
     return col
 
 
-def link_obj(obj, col):
-    for c in list(obj.users_collection):
-        c.objects.unlink(obj)
-    col.objects.link(obj)
-    return obj
+def stone_mat_for_z(z, along=0.0, leak_boost=0.0):
+    """Organic dampness & moss rising higher near the valve and NW corner (no flat stripe or green slab)."""
+    ze = z - leak_boost - 0.14 * math.sin(along * 1.45 + 0.6)
+    if ze < -1.04:
+        return "cellar_stone_wet"
+    if ze < -0.42:
+        return "cellar_stone_damp"
+    return "cellar_stone_dry"
 
 
-def set_box_uv(bm, scale=1.0):
-    uv_layer = bm.loops.layers.uv.verify()
-    for f in bm.faces:
-        n = f.normal
-        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
-        for loop in f.loops:
-            co = loop.vert.co
-            if az >= ax and az >= ay:
-                u, v = co.x, co.y
-            elif ax >= ay:
-                u, v = co.y, co.z
-            else:
-                u, v = co.x, co.z
-            loop[uv_layer].uv = (u * scale, v * scale)
+def build_nw_masonry(coll):
+    """Laid running-bond stone block walls with deep recessed mortar joints & damp lower courses."""
+    rng = np.random.default_rng(1042)
+    b = Builder("cellar_nw_masonry")
+
+    wall_h = Z_JOIST_TOP - Z_FLOOR  # 2.365 m
+    z0 = Z_FLOOR - 0.03
+    course_h = 0.215
+    n_courses = int(math.ceil((Z_JOIST_TOP - z0) / course_h))
+    joint = 0.011
+
+    # Recessed dark damp mortar backing planes (18 mm behind nominal inner face)
+    b.add(rbox(0.06, Y_MAX - FIN_Y0 + 0.06, wall_h + 0.12, 0.002), "cellar_mortar",
+          T(X_MIN - 0.048, 0.5 * (FIN_Y0 + Y_MAX), 0.5 * (Z_FLOOR + Z_JOIST_TOP)))
+    b.add(rbox(FIN_X1 - X_MIN + 0.06, 0.06, wall_h + 0.12, 0.002), "cellar_mortar",
+          T(0.5 * (X_MIN + FIN_X1), Y_MAX + 0.048, 0.5 * (Z_FLOOR + Z_JOIST_TOP)))
+
+    # West wall: inner face at x = X_MIN (-4.00), facing +X, spanning y = FIN_Y0..Y_MAX
+    for c in range(n_courses):
+        zc = z0 + (c + 0.5) * course_h
+        if zc - 0.5 * course_h > Z_JOIST_TOP + 0.02:
+            break
+        bh = min(course_h - joint, (Z_JOIST_TOP + 0.02) - (zc - 0.5 * course_h))
+        y = FIN_Y0 + (0.24 if c % 2 else 0.0)
+        if c % 2:
+            bw0 = 0.24 - joint
+            g = slab(bw0, bh, 0.055, ch=0.008, chip=0.42, crack=0.0, size=0.65, step=0.22)[0]
+            depth_jit = float(rng.normal(0.0, 0.0035))
+            M = T(X_MIN + depth_jit, FIN_Y0 + 0.12, zc) @ Ry(PI / 2) @ Rz(PI / 2)
+            b.add(g, stone_mat_for_z(zc + float(rng.uniform(-0.18, 0.18)), FIN_Y0 + 0.12, 0.05), M, rnd=float(rng.uniform(0.15, 0.90)))
+        while y < Y_MAX - 0.08:
+            step = float(rng.uniform(0.40, 0.56))
+            y1 = min(y + step, Y_MAX)
+            bw = (y1 - y) - joint
+            if bw < 0.14:
+                break
+            ym = 0.5 * (y + y1)
+            leak = 0.32 * math.exp(-((ym - 8.92) / 0.85) ** 2)
+            g = slab(bw, bh, 0.055, ch=0.008, chip=0.48, crack=0.08 if bw > 0.36 else 0.0, size=0.70, step=0.22)
+            depth_jit = float(rng.normal(0.0, 0.0040))
+            M = T(X_MIN + depth_jit, ym, zc) @ Ry(PI / 2) @ Rz(PI / 2)
+            mat = stone_mat_for_z(zc + float(rng.uniform(-0.20, 0.20)), ym, leak)
+            k = float(rng.uniform(0.10, 0.92))
+            for piece in g:
+                b.add(piece, mat, M, rnd=k)
+            y = y1
+
+    # North wall: inner face at y = Y_MAX (10.30), facing -Y, spanning x = X_MIN..FIN_X1
+    for c in range(n_courses):
+        zc = z0 + (c + 0.5) * course_h
+        if zc - 0.5 * course_h > Z_JOIST_TOP + 0.02:
+            break
+        bh = min(course_h - joint, (Z_JOIST_TOP + 0.02) - (zc - 0.5 * course_h))
+        x = X_MIN + (0.0 if c % 2 else 0.25)
+        if not (c % 2):
+            bw0 = 0.25 - joint
+            g = slab(bw0, bh, 0.055, ch=0.008, chip=0.42, crack=0.0, size=0.65, step=0.22)[0]
+            depth_jit = float(rng.normal(0.0, 0.0035))
+            M = T(X_MIN + 0.125, Y_MAX + depth_jit, zc) @ Rx(PI / 2)
+            b.add(g, stone_mat_for_z(zc + float(rng.uniform(-0.18, 0.18)), X_MIN + 0.125, 0.22), M, rnd=float(rng.uniform(0.15, 0.90)))
+        while x < FIN_X1 - 0.08:
+            step = float(rng.uniform(0.40, 0.58))
+            x1 = min(x + step, FIN_X1)
+            bw = (x1 - x) - joint
+            if bw < 0.14:
+                break
+            xm = 0.5 * (x + x1)
+            leak = 0.22 * math.exp(-((xm - X_MIN) / 1.15) ** 2)
+            g = slab(bw, bh, 0.055, ch=0.008, chip=0.48, crack=0.08 if bw > 0.36 else 0.0, size=0.70, step=0.22)
+            depth_jit = float(rng.normal(0.0, 0.0040))
+            M = T(xm, Y_MAX + depth_jit, zc) @ Rx(PI / 2)
+            mat = stone_mat_for_z(zc + float(rng.uniform(-0.20, 0.20)), xm, leak)
+            k = float(rng.uniform(0.10, 0.92))
+            for piece in g:
+                b.add(piece, mat, M, rnd=k)
+            x = x1
+
+    # Small fallen stone & mortar crumbs along the damp wall-floor angle (natural decay, no skirting slab)
+    for cx, cy in [(-3.91, 8.22), (-3.89, 8.58), (-3.92, 9.30), (-3.76, 10.19), (-2.64, 10.21), (-2.12, 10.18)]:
+        for _ in range(3):
+            s = float(rng.uniform(0.016, 0.036))
+            dx, dy = float(rng.uniform(-0.07, 0.07)), float(rng.uniform(-0.07, 0.07))
+            b.add(chunk(s, seg=7, rings=4, flat=0.55), "cellar_stone_wet",
+                  T(cx + dx, cy + dy, Z_FLOOR + s * 0.25), Rz(float(rng.uniform(0, 2 * PI))), rnd=float(rng.random()))
+
+    b.build(coll)
 
 
-def make_box(name, x0, x1, y0, y1, z0, z1, mat, col, bevel=0.0, uv_scale=0.5, subdiv=0):
-    bm = bmesh.new()
-    cx, cy, cz = 0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1)
-    sx, sy, sz = (x1 - x0), (y1 - y0), (z1 - z0)
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((cx, cy, cz)) @ Matrix.Diagonal((sx, sy, sz, 1.0)))
-    if subdiv > 0:
-        bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=subdiv, use_grid_fill=True)
-    if bevel > 0.0:
-        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=2, affect="EDGES", clamp_overlap=True)
-    bm.normal_update()
-    set_box_uv(bm, uv_scale)
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    obj = bpy.data.objects.new(name, mesh)
-    if mat:
-        obj.data.materials.append(mat)
-    return link_obj(obj, col)
+def build_nw_floor_and_puddle(coll):
+    """Worn staggered flagstones with recessed dark joints and mirror-gloss water pooling inside the joints."""
+    rng = np.random.default_rng(2088)
+    bf = Builder("cellar_nw_floor")
+    bw = Builder("cellar_nw_water")
 
+    # Damp dark mud/mortar bed beneath all recessed joints
+    bf.add(rbox(FIN_X1 - X_MIN + 0.12, Y_MAX - FIN_Y0 + 0.12, 0.024, 0.002), "soil",
+           T(0.5 * (X_MIN + FIN_X1), 0.5 * (FIN_Y0 + Y_MAX), Z_FLOOR - 0.032))
 
-def make_cyl(name, center, radius, depth, mat, col, segs=20, rot=(0, 0, 0), uv_scale=1.0):
-    bm = bmesh.new()
-    bmesh.ops.create_cone(
-        bm,
-        cap_ends=True,
-        cap_tris=False,
-        segments=segs,
-        radius1=radius,
-        radius2=radius,
-        depth=depth,
+    # Puddle basin centered beneath NW broken hole & sluice drain drip zone
+    px, py = -3.05, 8.95
+
+    def floor_sag(x, y):
+        d2 = ((x - px) / 0.72) ** 2 + ((y - py) / 0.68) ** 2
+        return -0.0075 * math.exp(-d2)
+
+    row_d = 0.44
+    col_w = 0.54
+    joint = 0.018
+    y = FIN_Y0
+    r_idx = 0
+    while y < Y_MAX - 0.05:
+        y1 = min(y + row_d, Y_MAX)
+        sd = (y1 - y) - joint
+        x = X_MIN + (0.24 if r_idx % 2 else 0.0)
+        if r_idx % 2:
+            sw0 = 0.24 - joint
+            cx0, cy0 = X_MIN + 0.12, 0.5 * (y + y1)
+            dist = math.hypot(cx0 - px, cy0 - py)
+            mat = "cellar_flag_wet" if dist < 1.15 else "cellar_flag_dry"
+            for piece in slab(sw0, sd, 0.038, ch=0.006, chip=0.40, crack=0.0, size=0.65, step=0.22):
+                bf.add(piece, mat, T(cx0, cy0, Z_FLOOR + floor_sag(cx0, cy0) + float(rng.normal(0, 0.0014))),
+                       rnd=float(rng.uniform(0.15, 0.90)))
+        while x < FIN_X1 - 0.05:
+            x1 = min(x + col_w, FIN_X1)
+            sw = (x1 - x) - joint
+            if sw < 0.12:
+                break
+            cx, cy = 0.5 * (x + x1), 0.5 * (y + y1)
+            dist = math.hypot(cx - px, cy - py)
+            mat = "cellar_flag_wet" if dist < 1.18 else "cellar_flag_dry"
+            z_top = Z_FLOOR + floor_sag(cx, cy) + float(rng.normal(0, 0.0015))
+            k = float(rng.uniform(0.12, 0.92))
+            for piece in slab(sw, sd, 0.038, ch=0.006, chip=0.42, crack=0.14 if sw > 0.36 else 0.0, size=0.72, step=0.24):
+                bf.add(piece, mat, T(cx, cy, z_top), rnd=k)
+            x = x1
+        y = y1
+        r_idx += 1
+
+    # Continuous dark mirror-gloss water film sitting INSIDE the recessed flagstone joints (z = Z_FLOOR - 0.0095):
+    # Every stone face stays visible (wet & glossy around the drip zone) while the 18 mm recessed joints
+    # and chipped stone corners pool with dark glossy water that mirrors the lantern light!
+    water_z = Z_FLOOR - 0.0095
+    g_water = sheet(
+        lambda U, V: (
+            -3.98 + U * 2.15,
+            7.85 + V * 2.25,
+            np.full_like(U, water_z),
+        ),
+        14, 14,
     )
-    rot_m = Euler(rot, "XYZ").to_matrix().to_4x4()
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(center) @ rot_m, verts=bm.verts)
-    bm.normal_update()
-    set_box_uv(bm, uv_scale)
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    obj = bpy.data.objects.new(name, mesh)
-    if mat:
-        obj.data.materials.append(mat)
-    return link_obj(obj, col)
+    bw.add(g_water, "cellar_water")
+
+    bf.build(coll)
+    bw.build(coll)
 
 
-def make_torus(name, center, major_r, minor_r, mat, col, major_seg=28, minor_seg=12, rot=(0, 0, 0)):
-    bm = bmesh.new()
-    rings = []
-    for i in range(major_seg):
-        theta = 2.0 * math.pi * i / major_seg
-        ct, st = math.cos(theta), math.sin(theta)
-        ring = []
-        for j in range(minor_seg):
-            phi = 2.0 * math.pi * j / minor_seg
-            r = major_r + minor_r * math.cos(phi)
-            v = bm.verts.new((r * ct, r * st, minor_r * math.sin(phi)))
-            ring.append(v)
-        rings.append(ring)
-    for i in range(major_seg):
-        r0 = rings[i]
-        r1 = rings[(i + 1) % major_seg]
-        for j in range(minor_seg):
-            jn = (j + 1) % minor_seg
-            bm.faces.new((r0[j], r1[j], r1[jn], r0[jn]))
-    rot_m = Euler(rot, "XYZ").to_matrix().to_4x4()
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(center) @ rot_m, verts=bm.verts)
-    bm.normal_update()
-    set_box_uv(bm, 2.0)
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    obj = bpy.data.objects.new(name, mesh)
-    if mat:
-        obj.data.materials.append(mat)
-    return link_obj(obj, col)
+def build_sluice_valve(coll):
+    """Late-Qing / early-Republic forged-iron & bronze pond sluice valve (水闸铁轮) on the west wall."""
+    b = Builder("cellar_valve")
+    vy, vz = 8.92, -0.78
+
+    # Carved dark bluestone conduit collar mortared into west masonry wall
+    for piece in slab(0.36, 0.36, 0.055, ch=0.010, chip=0.35, crack=0.0, size=0.6):
+        b.add(piece, "cellar_stone_damp", T(X_MIN + 0.032, vy, vz) @ Ry(PI / 2))
+
+    # Main cast-iron inlet pipe emerging +X from west wall, with bolted flange collar
+    pipe_prof = [
+        (0.060, 0.00), (0.062, 0.04), (0.092, 0.045), (0.092, 0.072),
+        (0.060, 0.076), (0.056, 0.255), (0.088, 0.260), (0.088, 0.285),
+        (0.058, 0.290), (0.058, 0.340), (0.0, 0.340),
+    ]
+    b.add(revolve(pipe_prof, seg=24), "cellar_iron", T(X_MIN + 0.01, vy, vz) @ Ry(PI / 2))
+
+    # 8 forged hex bolts around the inner wall flange
+    for i in range(8):
+        ang = i * PI / 4.0
+        by = vy + 0.076 * math.cos(ang)
+        bz = vz + 0.076 * math.sin(ang)
+        b.add(revolve([(0.010, 0.0), (0.010, 0.036), (0.0, 0.036)], seg=6), "cellar_iron",
+              T(X_MIN + 0.052, by, bz) @ Ry(PI / 2))
+
+    # Vertical gate-valve body & lower drain elbow dropping into the wet floor gully
+    body_x = X_MIN + 0.32
+    body_prof = [
+        (0.052, -0.58), (0.058, -0.45), (0.062, -0.18), (0.086, -0.14),
+        (0.086, 0.14), (0.064, 0.17), (0.042, 0.20), (0.042, 0.24), (0.0, 0.24),
+    ]
+    b.add(revolve(body_prof, seg=24), "cellar_iron", T(body_x, vy, vz))
+
+    # Forged-iron arched yoke + bronze packing nut & threaded rising stem
+    for sy in (-1, 1):
+        pts = [(body_x, vy + sy * 0.065, vz + 0.16),
+               (body_x, vy + sy * 0.082, vz + 0.27),
+               (body_x, vy + sy * 0.052, vz + 0.37),
+               (body_x, vy, vz + 0.40)]
+        b.add(tube(pts, 0.013, seg=8), "cellar_iron")
+    # Bronze packing gland & bridge nut
+    b.add(revolve([(0.036, 0.0), (0.036, 0.048), (0.026, 0.052), (0.026, 0.072), (0.0, 0.072)], seg=6),
+          "cellar_bronze", T(body_x, vy, vz + 0.22))
+    b.add(revolve([(0.032, 0.0), (0.032, 0.036), (0.0, 0.036)], seg=6),
+          "cellar_bronze", T(body_x, vy, vz + 0.382))
+    # Threaded spindle rising to the handwheel hub
+    b.add(revolve([(0.015, 0.0), (0.015, 0.25), (0.0, 0.25)], seg=16),
+          "cellar_bronze", T(body_x, vy, vz + 0.22))
+
+    # Interactive forged-iron 6-spoke handwheel (horizontal on top of gate valve + wooden turning peg)
+    wx, wy, wz = body_x, vy, vz + 0.465
+    wheel_r = 0.175
+    b.part("cellar.valve", name=["pond sluice valve", "放水闸轮"], can=["move"], sound="metal",
+           hinge=dict(at=[wx, wy, wz], axis=[0, 0, 1], turn=2.094))
+    # Outer iron rim (32-segment closed tube)
+    ring_pts = [(wheel_r * math.cos(2 * PI * i / 32), wheel_r * math.sin(2 * PI * i / 32), 0.0) for i in range(32)]
+    b.add(tube(ring_pts, 0.016, seg=10, closed=True), "cellar_iron", T(wx, wy, wz))
+    # 6 tapered forged spokes
+    for i in range(6):
+        ang = i * PI / 3.0
+        p0 = (0.026 * math.cos(ang), 0.026 * math.sin(ang), -0.008)
+        p1 = ((wheel_r - 0.006) * math.cos(ang), (wheel_r - 0.006) * math.sin(ang), 0.0)
+        b.add(tube([p0, p1], [0.014, 0.010], seg=8), "cellar_iron", T(wx, wy, wz))
+    # Central bronze hub & lock nut
+    b.add(revolve([(0.036, -0.024), (0.036, 0.018), (0.022, 0.030), (0.0, 0.030)], seg=18),
+          "cellar_bronze", T(wx, wy, wz))
+    # Turned hardwood turning grip peg on one side of rim (traditional Chinese wheel grip)
+    grip_prof = [(0.0, 0.0), (0.011, 0.0), (0.013, 0.025), (0.016, 0.055), (0.014, 0.088), (0.008, 0.096), (0.0, 0.096)]
+    b.add(revolve(grip_prof, seg=14), "door_wood", T(wx + wheel_r * 0.92, wy, wz + 0.010))
+    b.part()
+
+    b.build(coll)
 
 
-def find_tex(scans_dir, scan_name, keys):
-    if not scans_dir:
-        return None
-    d = os.path.join(scans_dir, scan_name)
-    if not os.path.isdir(d):
-        return None
-    for k in keys:
-        hits = sorted(glob.glob(os.path.join(d, f"*{k}*")))
-        if hits:
-            return hits[0]
-    return None
+def build_crate_jar_rope(coll):
+    """Chinese opera troupe prop trunk (戏箱), glazed stoneware paint jar (油彩瓷罐), and coiled hemp rope."""
+    # ---- 1. Opera prop trunk (cellar.crate) ----
+    bc = Builder("cellar_crate")
+    M = T(-3.36, 9.76, Z_FLOOR) @ Rz(-0.07)
+    W, D, H = 0.96, 0.54, 0.48
+    skid_h = 0.042
+
+    # Two worn wooden skids keeping trunk off wet flagstones
+    for sx in (-0.36, 0.36):
+        bc.add(hewn(0.075, D + 0.02, skid_h, 0.006, 0.001, 0.0015, step=0.25, grain="y"),
+               "board_dark", M, T(sx, 0.0, skid_h / 2))
+
+    z_base = skid_h
+    z_top = z_base + H
+
+    # Hollow trunk box: bottom plank + 4 framed recessed walls (real mortised stiles + sunken side boards)
+    bc.add(hewn(W - 0.04, D - 0.04, 0.026, 0.004, 0.0008, 0.001, step=0.35, grain="x"),
+           "cellar_crate", M, T(0, 0, z_base + 0.013))
+    # Four corner stiles
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bc.add(hewn(0.055, 0.055, H, 0.006, 0.001, 0.001, step=0.25, grain="z"),
+                   "door_wood", M, T(sx * (W / 2 - 0.028), sy * (D / 2 - 0.028), z_base + H / 2))
+    # Top & bottom horizontal rails on front/back and sides
+    for sy in (-1, 1):
+        for zr in (z_base + 0.032, z_top - 0.032):
+            bc.add(hewn(W - 0.08, 0.042, 0.055, 0.005, 0.001, 0.001, step=0.30, grain="x"),
+                   "door_wood", M, T(0, sy * (D / 2 - 0.022), zr))
+        # Recessed horizontal panel boards (3 planks per face, set 14 mm inward!)
+        for k in range(3):
+            zp = z_base + 0.08 + (k + 0.5) * ((H - 0.16) / 3.0)
+            bc.add(hewn(W - 0.10, 0.018, (H - 0.17) / 3.0 - 0.005, 0.003, 0.0008, 0.001, step=0.35, grain="x"),
+                   "cellar_crate", M, T(0, sy * (D / 2 - 0.036), zp), rnd=0.2 + 0.25 * k)
+    for sx in (-1, 1):
+        for zr in (z_base + 0.032, z_top - 0.032):
+            bc.add(hewn(0.042, D - 0.08, 0.055, 0.005, 0.001, 0.001, step=0.25, grain="y"),
+                   "door_wood", M, T(sx * (W / 2 - 0.022), 0, zr))
+        for k in range(3):
+            zp = z_base + 0.08 + (k + 0.5) * ((H - 0.16) / 3.0)
+            bc.add(hewn(0.018, D - 0.10, (H - 0.17) / 3.0 - 0.005, 0.003, 0.0008, 0.001, step=0.25, grain="y"),
+                   "cellar_crate", M, T(sx * (W / 2 - 0.036), 0, zp), rnd=0.3 + 0.2 * k)
+
+    # Forged iron corner straps (L-brackets) & brass lock plate on front (-Y)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for zs in (z_base + 0.05, z_top - 0.05):
+                bc.add(rbox(0.095, 0.008, 0.036, 0.002), "cellar_iron", M,
+                       T(sx * (W / 2 - 0.046), sy * (D / 2 + 0.003), zs))
+                bc.add(rbox(0.008, 0.095, 0.036, 0.002), "cellar_iron", M,
+                       T(sx * (W / 2 + 0.003), sy * (D / 2 - 0.046), zs))
+    # Traditional round brass lock plate (铜面叶) on front face
+    bc.add(revolve([(0.0, 0.0), (0.068, 0.0), (0.068, 0.005), (0.0, 0.005)], seg=24),
+           "cellar_bronze", M, T(0.0, -D / 2 - 0.004, z_top - 0.055), Rx(PI / 2))
+    # Side iron carrying bails
+    for sx in (-1, 1):
+        bail = [(sx * (W / 2 + 0.010), -0.085, z_base + H * 0.58),
+                (sx * (W / 2 + 0.022), -0.075, z_base + H * 0.44),
+                (sx * (W / 2 + 0.022),  0.075, z_base + H * 0.44),
+                (sx * (W / 2 + 0.010),  0.085, z_base + H * 0.58)]
+        bc.add(tube(bail, 0.0075, seg=8), "cellar_iron", M)
+
+    # Folded opera brocade tucked inside the slightly ajar trunk
+    bc.add(rbox(0.46, 0.34, 0.14, 0.025, k=2), "robe_red", M, T(-0.14, 0.02, z_base + 0.12), Rz(0.08))
+    bc.add(rbox(0.32, 0.28, 0.09, 0.020, k=2), "silk_gold", M, T(0.22, -0.02, z_base + 0.10), Rz(-0.14))
+
+    # Hinged trunk lid (closed flat so the greasepaint jar sits solidly on its right half)
+    bc.part("cellar.crate.lid", of="cellar.crate", name=["prop trunk lid", "戏箱盖"], can=["open", "search"],
+            sound="wood", hinge=dict(at=[float((M @ [0, D / 2, z_top, 1])[0]),
+                                         float((M @ [0, D / 2, z_top, 1])[1]),
+                                         z_top], axis=[1, 0, 0], turn=-1.45))
+    bc.add(hewn(W + 0.02, D + 0.02, 0.032, 0.006, 0.001, 0.0015, step=0.35, grain="x"),
+           "door_wood", M, T(0, 0, z_top + 0.016))
+    for sx in (-0.34, 0.34):
+        bc.add(rbox(0.034, D + 0.03, 0.008, 0.002), "cellar_iron", M, T(sx, 0, z_top + 0.034))
+    bc.part()
+    bc.build(coll)
+
+    # ---- 2. Glazed stoneware greasepaint jar (cellar.jar) ----
+    # Sitting on the crate's front-right corner, clearly visible in closeup!
+    bj = Builder("cellar_jar")
+    J = M @ T(0.22, -0.08, z_top + 0.032)
+    bj.part("cellar.jar", name=["greasepaint jar", "油彩瓷罐"], can=["lift", "break"], sound="china")
+    # Unglazed stoneware foot ring
+    foot_prof = [(0.0, 0.004), (0.048, 0.004), (0.056, 0.0), (0.062, 0.0), (0.065, 0.016)]
+    bj.add(revolve(foot_prof, seg=32), "clay_pot", J)
+    # Rounded glazed porcelain/stoneware belly, tapered shoulder, and rolled lip rim (32 segments)
+    jar_prof = [
+        (0.065, 0.016), (0.082, 0.052), (0.090, 0.098), (0.085, 0.142),
+        (0.066, 0.174), (0.054, 0.188), (0.062, 0.200), (0.060, 0.212),
+        (0.050, 0.212), (0.046, 0.194), (0.044, 0.155), (0.0, 0.155),
+    ]
+    bj.add(revolve(jar_prof, seg=32), "cellar_jar", J)
+    # Dried vermilion opera greasepaint residue crusted inside the open jar mouth
+    bj.add(revolve([(0.0, 0.160), (0.044, 0.160), (0.046, 0.178), (0.042, 0.178), (0.0, 0.164)], seg=24),
+           "cellar_pigment", J)
+    # Separate domed stoneware lid with pinched finial resting beside the jar on the crate top
+    L = M @ T(0.04, -0.11, z_top + 0.032) @ Ry(0.10)
+    lid_prof = [
+        (0.046, 0.0), (0.046, 0.008), (0.064, 0.012), (0.064, 0.022),
+        (0.052, 0.034), (0.024, 0.044), (0.012, 0.048), (0.017, 0.060),
+        (0.012, 0.070), (0.0, 0.072),
+    ]
+    bj.add(revolve(lid_prof, seg=28), "cellar_jar", L)
+    bj.part()
+    bj.build(coll)
+
+    # ---- 3. Genuine helical coiled hemp rope (cellar.rope) ----
+    # Resting on the wet flagstones between the valve and crate, with loose tail draping out!
+    br = Builder("cellar_rope")
+    rx, ry = -3.44, 9.24
+    br.part("cellar.rope", name=["coiled hemp rope", "麻绳卷"], can=["lift"], sound="cloth")
+    # Build a true continuous 2-layer 6-turn spiral-helical path (NOT disconnected torus rings!)
+    r_rope = 0.0145
+    pts = []
+    # Bottom spiral layer: 3.5 turns spiraling outward from r = 0.11 to 0.195
+    n1 = 140
+    for i in range(n1):
+        t = i / (n1 - 1)
+        ang = t * 3.5 * 2 * PI
+        rad = 0.108 + 0.088 * t + 0.004 * math.sin(ang * 2.3)
+        z = Z_FLOOR + r_rope + 0.002 * math.sin(ang * 3.0)
+        pts.append((rx + rad * math.cos(ang), ry + rad * math.sin(ang), z))
+    # Climb smoothly onto second layer and spiral inward for 2.5 turns
+    n2 = 100
+    for i in range(1, n2):
+        t = i / (n2 - 1)
+        ang = (3.5 + t * 2.5) * 2 * PI
+        rad = 0.188 - 0.068 * t + 0.004 * math.cos(ang * 1.9)
+        z = Z_FLOOR + r_rope + (2.0 * r_rope * 0.90) * min(1.0, t * 4.5) + 0.002 * math.sin(ang * 2.0)
+        pts.append((rx + rad * math.cos(ang), ry + rad * math.sin(ang), z))
+    # Loose rope tail spilling down off the coil onto the damp flagstones toward the valve
+    tail_start = pts[-1]
+    tail = [
+        (tail_start[0] - 0.06, tail_start[1] - 0.08, Z_FLOOR + 0.032),
+        (rx - 0.16, ry - 0.18, Z_FLOOR + r_rope + 0.002),
+        (rx - 0.08, ry - 0.27, Z_FLOOR + r_rope),
+        (rx + 0.06, ry - 0.29, Z_FLOOR + r_rope),
+    ]
+    pts.extend(tail)
+    br.add(tube(pts, r_rope, seg=9, closed=False, caps=True), "rope")
+    br.part()
+    br.build(coll)
 
 
-def make_pbr_mat(name, scans_dir, scan_name, tint=(1, 1, 1), tint_fac=0.0,
-                 rough_mul=1.0, rough_add=0.0, metallic=0.0, normal_str=1.0, uv_scale=1.0, fallback=(0.35, 0.32, 0.28)):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
+def build_lanterns(coll):
+    """Traditional Chinese timber-and-paper cellar wall sconce & glowing stage lantern above NW hole."""
+    bl = Builder("cellar_lantern")
 
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Metallic"].default_value = metallic
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    # 1. Cellar hanging wooden paper lantern on north stone wall (-3.42, 10.22, -0.05)
+    lx, ly, lz = -3.42, Y_MAX - 0.02, -0.05
+    # Forged-iron wall scroll bracket
+    bl.add(rbox(0.044, 0.014, 0.18, 0.003), "cellar_iron", T(lx, ly - 0.005, lz + 0.26))
+    bl.add(tube([(lx, ly, lz + 0.30), (lx, ly - 0.14, lz + 0.33), (lx, ly - 0.24, lz + 0.28)], 0.008, seg=6), "cellar_iron")
 
-    diff_p = find_tex(scans_dir, scan_name, ["_diff_", "_col_"])
-    nor_p = find_tex(scans_dir, scan_name, ["_nor_gl_"])
-    rough_p = find_tex(scans_dir, scan_name, ["_rough_"])
-    arm_p = find_tex(scans_dir, scan_name, ["_arm_"])
+    C = T(lx, ly - 0.24, lz)
+    bl.part("cellar.lantern", name=["cellar wall lantern", "地窖壁灯"], can=["light"], sound="wood",
+            light=dict(at=[lx, ly - 0.24, lz], strength=0.45, glow=1.6))
+    bl.add(tube([(0, 0, 0.28), (0, 0, 0.18)], 0.0035, seg=5), "cellar_iron", C)
+    # Tiered carved wood cap & bottom tray
+    bl.add(extrude([(-0.115, 0.145), (0.115, 0.145), (0.042, 0.195), (-0.042, 0.195)], 0.18, 0.004), "frame", C)
+    for zz in (-0.145, 0.140):
+        bl.add(rbox(0.185, 0.185, 0.020, 0.003), "frame", C, T(0, 0, zz))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bl.add(rbox(0.018, 0.018, 0.285, 0.003, 1, "z"), "frame", C, T(sx * 0.075, sy * 0.075, 0.0))
+    # Four warm translucent oiled-paper panes
+    for k in range(4):
+        bl.add(rbox(0.134, 0.003, 0.260, 0.0005), "lantern_paper", C, Rz(k * PI / 2), T(0, -0.074, 0.0))
+        bl.add(rbox(0.136, 0.010, 0.010, 0.002), "frame", C, Rz(k * PI / 2), T(0, -0.079, 0.03))
+    bl.add(revolve([(0.0, -0.135), (0.015, -0.135), (0.014, -0.055), (0.0, -0.055)], seg=10), "candle", C)
+    bl.add(revolve([(0.0, -0.055), (0.007, -0.042), (0.005, -0.025), (0.0, -0.005)], seg=8), "flame", C)
+    bl.part()
+    bl.build(coll)
 
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (uv_scale, uv_scale, uv_scale)
-    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
-
-    if diff_p:
-        tex_d = nt.nodes.new("ShaderNodeTexImage")
-        tex_d.image = bpy.data.images.load(diff_p, check_existing=True)
-        nt.links.new(mp.outputs["Vector"], tex_d.inputs["Vector"])
-        col_out = tex_d.outputs["Color"]
-        if tint_fac > 0.0:
-            mix = nt.nodes.new("ShaderNodeMix")
-            mix.data_type = "RGBA"
-            mix.blend_type = "MULTIPLY"
-            mix.inputs["Factor"].default_value = tint_fac
-            mix.inputs["B"].default_value = (*tint, 1.0)
-            nt.links.new(col_out, mix.inputs["A"])
-            col_out = mix.outputs["Result"]
-        nt.links.new(col_out, bsdf.inputs["Base Color"])
-    else:
-        bsdf.inputs["Base Color"].default_value = (*fallback, 1.0)
-
-    if rough_p:
-        tex_r = nt.nodes.new("ShaderNodeTexImage")
-        tex_r.image = bpy.data.images.load(rough_p, check_existing=True)
-        tex_r.image.colorspace_settings.name = "Non-Color"
-        nt.links.new(mp.outputs["Vector"], tex_r.inputs["Vector"])
-        m_mul = nt.nodes.new("ShaderNodeMath")
-        m_mul.operation = "MULTIPLY_ADD"
-        m_mul.use_clamp = True
-        m_mul.inputs[1].default_value = rough_mul
-        m_mul.inputs[2].default_value = rough_add
-        nt.links.new(tex_r.outputs["Color"], m_mul.inputs[0])
-        nt.links.new(m_mul.outputs["Value"], bsdf.inputs["Roughness"])
-    elif arm_p:
-        tex_a = nt.nodes.new("ShaderNodeTexImage")
-        tex_a.image = bpy.data.images.load(arm_p, check_existing=True)
-        tex_a.image.colorspace_settings.name = "Non-Color"
-        nt.links.new(mp.outputs["Vector"], tex_a.inputs["Vector"])
-        sep = nt.nodes.new("ShaderNodeSeparateColor")
-        nt.links.new(tex_a.outputs["Color"], sep.inputs["Color"])
-        m_mul = nt.nodes.new("ShaderNodeMath")
-        m_mul.operation = "MULTIPLY_ADD"
-        m_mul.use_clamp = True
-        m_mul.inputs[1].default_value = rough_mul
-        m_mul.inputs[2].default_value = rough_add
-        nt.links.new(sep.outputs["Green"], m_mul.inputs[0])
-        nt.links.new(m_mul.outputs["Value"], bsdf.inputs["Roughness"])
-    else:
-        bsdf.inputs["Roughness"].default_value = min(1.0, max(0.05, 0.75 * rough_mul + rough_add))
-
-    if nor_p:
-        tex_n = nt.nodes.new("ShaderNodeTexImage")
-        tex_n.image = bpy.data.images.load(nor_p, check_existing=True)
-        tex_n.image.colorspace_settings.name = "Non-Color"
-        nt.links.new(mp.outputs["Vector"], tex_n.inputs["Vector"])
-        nmap = nt.nodes.new("ShaderNodeNormalMap")
-        nmap.inputs["Strength"].default_value = normal_str
-        nt.links.new(tex_n.outputs["Color"], nmap.inputs["Color"])
-        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
-
-    return mat
+    # 2. Glowing opera-stage lantern sitting on stage deck right beside/over the NW broken hole (-2.70, 9.36, 1.38)
+    # Offset slightly north and open-framed underneath so looking straight up through the broken hole & 30 mm slits
+    # shows warm glowing paper panels and golden light spilling down onto the rough board edges (not a dark bottom block!)
+    bs = Builder("cellar_stage_lamp")
+    S0 = T(-2.72, 9.34, Z_DECK_TOP + 0.40)
+    bs.part("cellar.stage_lamp", name=["stage floor lantern", "戏台地灯"], can=["light"], sound="wood",
+            light=dict(at=[-2.72, 9.24, Z_DECK_TOP + 0.30], strength=2.8, glow=2.6))
+    # Wooden top crown & slim corner stiles (no opaque solid floor plate blocking the view from below)
+    bs.add(rbox(0.30, 0.30, 0.024, 0.004), "frame", S0, T(0, 0, 0.22))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bs.add(rbox(0.022, 0.022, 0.44, 0.004, 1, "z"), "frame", S0, T(sx * 0.125, sy * 0.125, 0.0))
+    for k in range(4):
+        bs.add(rbox(0.23, 0.004, 0.40, 0.001), "lantern_paper", S0, Rz(k * PI / 2), T(0, -0.122, 0.0))
+    # Glowing lantern silk underside & warm flame directly visible up through the broken board hole
+    bs.add(rbox(0.24, 0.24, 0.004, 0.001), "lantern_paper", S0, T(0, 0, -0.195))
+    bs.add(revolve([(0.0, -0.14), (0.040, -0.04), (0.028, 0.08), (0.0, 0.16)], seg=10), "flame", S0)
+    bs.part()
+    bs.build(coll)
 
 
-def make_simple_mat(name, color, roughness=0.85, metallic=0.0, emission=None, emit_str=0.0):
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    bsdf = mat.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
-    bsdf.inputs["Roughness"].default_value = roughness
-    bsdf.inputs["Metallic"].default_value = metallic
-    if emission is not None and emit_str > 0.0:
-        bsdf.inputs["Emission Color"].default_value = (*emission, 1.0)
-        bsdf.inputs["Emission Strength"].default_value = emit_str
-    return mat
+def build_ceiling_and_deck(coll):
+    """Worn timber joists (split mid joist around trapdoor) + stage planks with 30 mm slits & 4 broken holes."""
+    rng = np.random.default_rng(3033)
+    b = Builder("cellar_ceiling")
 
+    joist_h = Z_JOIST_TOP - Z_JOIST_BOT  # 0.20 m
+    joist_z = 0.5 * (Z_JOIST_BOT + Z_JOIST_TOP)
 
-def build_materials(scans_dir):
-    return {
-        # Real Poly Haven CC0 PBR materials for the finished NW corner
-        "stone_damp": make_pbr_mat(
-            "cellar_stone_damp", scans_dir, "stone_wall_03",
-            tint=(0.58, 0.60, 0.56), tint_fac=0.50, rough_mul=0.88, normal_str=1.35, uv_scale=0.32,
-            fallback=(0.24, 0.25, 0.23),
-        ),
-        "stone_moss": make_pbr_mat(
-            "cellar_stone_moss", scans_dir, "concrete_moss",
-            tint=(0.55, 0.62, 0.48), tint_fac=0.55, rough_mul=0.72, normal_str=1.25, uv_scale=0.7,
-            fallback=(0.18, 0.22, 0.16),
-        ),
-        "floor_wet": make_pbr_mat(
-            "cellar_floor_wet", scans_dir, "concrete_floor_02",
-            tint=(0.45, 0.47, 0.45), tint_fac=0.6, rough_mul=0.52, normal_str=1.1, uv_scale=0.75,
-            fallback=(0.20, 0.21, 0.20),
-        ),
-        "timber_rough": make_pbr_mat(
-            "cellar_timber_rough", scans_dir, "rough_wood",
-            tint=(0.52, 0.38, 0.26), tint_fac=0.6, rough_mul=0.92, normal_str=1.25, uv_scale=0.9,
-            fallback=(0.22, 0.15, 0.10),
-        ),
-        "crate_wood": make_pbr_mat(
-            "cellar_crate_wood", scans_dir, "wood_table_worn",
-            tint=(0.68, 0.50, 0.34), tint_fac=0.5, rough_mul=0.85, normal_str=1.1, uv_scale=1.1,
-            fallback=(0.30, 0.21, 0.14),
-        ),
-        "iron_rust": make_pbr_mat(
-            "cellar_iron_rust", scans_dir, "rust_coarse_01",
-            tint=(0.52, 0.42, 0.36), tint_fac=0.45, rough_mul=0.75, metallic=0.82, normal_str=1.1, uv_scale=1.6,
-            fallback=(0.22, 0.16, 0.14),
-        ),
-        "rope_hessian": make_pbr_mat(
-            "cellar_rope_hessian", scans_dir, "hessian_230",
-            tint=(0.74, 0.64, 0.48), tint_fac=0.45, rough_mul=0.95, normal_str=1.2, uv_scale=2.2,
-            fallback=(0.42, 0.34, 0.22),
-        ),
-        "puddle": make_simple_mat("cellar_puddle", (0.04, 0.05, 0.05), roughness=0.04, metallic=0.05),
-        "dark_throat": make_simple_mat("cellar_dark_throat", (0.012, 0.014, 0.015), roughness=0.95),
-        "jar_clay": make_simple_mat("cellar_jar_clay", (0.58, 0.54, 0.46), roughness=0.35),
-        "lantern_paper": make_simple_mat(
-            "stage_lantern_paper", (0.98, 0.68, 0.30), roughness=0.6,
-            emission=(1.0, 0.58, 0.18), emit_str=18.0,
-        ),
-        "carpet_under": make_simple_mat("stage_carpet_block", (0.14, 0.05, 0.04), roughness=0.95),
-        # Clean matte clay blockout materials for the rough parts of Step A
-        "rough_wall": make_simple_mat("rough_blockout_wall", (0.28, 0.27, 0.25), roughness=0.92),
-        "rough_wood": make_simple_mat("rough_blockout_wood", (0.24, 0.19, 0.14), roughness=0.88),
-        "rough_prop": make_simple_mat("rough_blockout_prop", (0.34, 0.31, 0.27), roughness=0.85),
-    }
+    # Full-span longitudinal joists at y = 5.45, 8.60, 10.10 (hewn worn timbers!)
+    for jy in (5.45, 8.60, 10.10):
+        b.add(hewn(X_MAX - X_MIN, 0.18, joist_h, 0.012, 0.0018, 0.003, step=0.65, chips=3, checks=2, grain="x"),
+              "cellar_joist", T(0.0, jy, joist_z), rnd=float(rng.uniform(0.2, 0.85)))
 
+    # Mid joist at y = 7.00 SPLIT cleanly around the trapdoor shaft (x = -0.50..0.50)
+    b.add(hewn(TRAP_X0 - X_MIN, 0.18, joist_h, 0.012, 0.0018, 0.0025, step=0.60, chips=2, checks=1, grain="x"),
+          "cellar_joist", T(0.5 * (X_MIN + TRAP_X0), 7.00, joist_z), rnd=0.35)
+    b.add(hewn(X_MAX - TRAP_X1, 0.18, joist_h, 0.012, 0.0018, 0.0025, step=0.60, chips=2, checks=1, grain="x"),
+          "cellar_joist", T(0.5 * (TRAP_X1 + X_MAX), 7.00, joist_z), rnd=0.65)
 
-def build_shell_and_blockout(mats):
-    c_shell = ensure_col("Rough_Cellar_Shell")
-    c_props = ensure_col("Rough_Props_Blockout")
+    # Trapdoor trimmer headers & side bearers
+    for ty in (TRAP_Y0 - 0.07, TRAP_Y1 + 0.07):
+        b.add(hewn(TRAP_X1 - TRAP_X0 + 0.28, 0.14, joist_h, 0.010, 0.0015, 0.002, step=0.45, grain="x"),
+              "cellar_joist", T(0.0, ty, joist_z))
+    for tx in (TRAP_X0 - 0.07, TRAP_X1 + 0.07):
+        b.add(hewn(0.14, TRAP_Y1 - TRAP_Y0, joist_h, 0.010, 0.0015, 0.002, step=0.45, grain="y"),
+              "cellar_joist", T(tx, 0.5 * (TRAP_Y0 + TRAP_Y1), joist_z))
 
-    # Floor: rough east + south sections (finished NW corner builds real flagstones)
-    make_box("floor_rough_east", FIN_X1, X_MAX, Y_MIN, Y_MAX, Z_FLOOR - 0.12, Z_FLOOR, mats["rough_wall"], c_shell)
-    make_box("floor_rough_sw", X_MIN, FIN_X1, Y_MIN, FIN_Y0, Z_FLOOR - 0.12, Z_FLOOR, mats["rough_wall"], c_shell)
+    # Transverse joists in the NW corner so looking up shows rich authentic Chinese floor framing
+    for jx in (-3.35, -2.10):
+        b.add(hewn(0.14, Y_MAX - 8.60 - 0.18, 0.15, 0.010, 0.0015, 0.002, step=0.45, chips=1, checks=1, grain="y"),
+              "cellar_joist", T(jx, 0.5 * (8.60 + Y_MAX), Z_JOIST_TOP - 0.075), rnd=float(rng.uniform(0.2, 0.8)))
 
-    # South wall (full rough)
-    make_box("wall_south", X_MIN - WALL_T, X_MAX + WALL_T, Y_MIN - WALL_T, Y_MIN, Z_FLOOR, Z_JOIST_TOP, mats["rough_wall"], c_shell)
-    # East wall (full rough)
-    make_box("wall_east", X_MAX, X_MAX + WALL_T, Y_MIN, Y_MAX, Z_FLOOR, Z_JOIST_TOP, mats["rough_wall"], c_shell)
-    # West wall south half (y = 5.25..FIN_Y0 rough; north half finished)
-    make_box("wall_west_south", X_MIN - WALL_T, X_MIN, Y_MIN, FIN_Y0, Z_FLOOR, Z_JOIST_TOP, mats["rough_wall"], c_shell)
-
-    # North wall east of finished NW corner & flanking the north arch (x = -0.60..0.60)
-    make_box("wall_north_mid_w", FIN_X1, ARCH_X0, Y_MAX, Y_MAX + WALL_T, Z_FLOOR, Z_JOIST_TOP, mats["rough_wall"], c_shell)
-    make_box("wall_north_east", ARCH_X1, X_MAX + WALL_T, Y_MAX, Y_MAX + WALL_T, Z_FLOOR, Z_JOIST_TOP, mats["rough_wall"], c_shell)
-    # Lintel above arch opening (z = 0.765..0.965)
-    make_box("arch_lintel", ARCH_X0, ARCH_X1, Y_MAX, ARCH_Y1, ARCH_Z_TOP, Z_JOIST_TOP, mats["rough_wall"], c_shell)
-
-    # North archway tunnel walls (y = 10.30..10.94) + upright cellar.arch_door at y = 10.94
-    make_box("arch_jamb_w", ARCH_X0 - 0.24, ARCH_X0, Y_MAX, ARCH_Y1, Z_FLOOR, Z_JOIST_TOP, mats["rough_wall"], c_shell, bevel=0.015)
-    make_box("arch_jamb_e", ARCH_X1, ARCH_X1 + 0.24, Y_MAX, ARCH_Y1, Z_FLOOR, Z_JOIST_TOP, mats["rough_wall"], c_shell, bevel=0.015)
-    make_box("arch_floor", ARCH_X0 - 0.24, ARCH_X1 + 0.24, Y_MAX, ARCH_Y1, Z_FLOOR - 0.12, Z_FLOOR, mats["rough_wall"], c_shell)
-    # Upright cellar.arch_door (leaves a 1.5 cm moonlit crack at east edge for visual reading)
-    make_box("cellar.arch_door", ARCH_X0 + 0.02, ARCH_X1 - 0.02, ARCH_Y1 - 0.07, ARCH_Y1, Z_FLOOR + 0.01, ARCH_Z_TOP - 0.01, mats["rough_wood"], c_shell, bevel=0.01)
-    make_box("cellar.arch_door_bar", ARCH_X0 + 0.08, ARCH_X1 - 0.08, ARCH_Y1 - 0.13, ARCH_Y1 - 0.07, -0.35, -0.25, mats["iron_rust"], c_shell, bevel=0.006)
-
-    # Rough ceiling joists (outside finished NW corner: y=5.60 full; split y=7.00; east parts of y=8.40 & y=9.80)
-    make_box("joist_560", X_MIN, X_MAX, 5.52, 5.68, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.01)
-    # SPLIT y = 7.00 joist: ends cleanly at x = ±0.55 around trapdoor!
-    make_box("joist_700_west", X_MIN, -0.55, 6.92, 7.08, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.01)
-    make_box("joist_700_east",  0.55, X_MAX, 6.92, 7.08, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.01)
-    # Trapdoor framing trimmers & headers
-    make_box("trap_trimmer_s", -0.55, 0.55, 6.20, 6.30, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.008)
-    make_box("trap_trimmer_n", -0.55, 0.55, 8.10, 8.20, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.008)
-    make_box("trap_header_w", -0.63, -0.55, 6.20, 8.20, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.008)
-    make_box("trap_header_e",  0.55,  0.63, 6.20, 8.20, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.008)
-    # East halves of north joists (west halves built with finished timber in NW corner)
-    make_box("joist_840_east", FIN_X1, X_MAX, 8.32, 8.48, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.01)
-    make_box("joist_980_east", FIN_X1, X_MAX, 9.72, 9.88, Z_JOIST_BOT, Z_JOIST_TOP, mats["rough_wood"], c_shell, bevel=0.01)
-
-    # Trapdoor leaf slightly propped ajar + 10-rung wooden ladder along south shaft edge (y = 6.36)
-    make_box("cellar.trapdoor_leaf", -0.48, 0.48, 6.34, 8.06, Z_DECK_TOP + 0.01, Z_DECK_TOP + 0.055, mats["rough_wood"], c_shell, bevel=0.008)
-    for sx in (-0.28, 0.28):
-        make_box(f"ladder_rail_{sx:.2f}", sx - 0.03, sx + 0.03, 6.34, 6.42, Z_FLOOR, Z_DECK_TOP - 0.04, mats["rough_wood"], c_shell, bevel=0.006)
-    for i in range(10):
-        rz = Z_FLOOR + 0.20 + i * 0.23
-        make_box(f"ladder_rung_{i}", -0.26, 0.26, 6.35, 6.41, rz - 0.02, rz + 0.02, mats["rough_wood"], c_shell, bevel=0.005)
-
-    # Rough blockout props for remaining cellar zones (exact A3 footprints)
-    # Central worktable (cellar.work_table)
-    make_box("cellar.work_table_top", -0.90, 0.90, 8.55, 9.25, Z_FLOOR + 0.72, Z_FLOOR + 0.78, mats["rough_prop"], c_props, bevel=0.008)
-    for lx in (-0.84, 0.84):
-        for ly in (8.61, 9.19):
-            make_box(f"work_table_leg_{lx:.2f}_{ly:.2f}", lx - 0.035, lx + 0.035, ly - 0.035, ly + 0.035, Z_FLOOR, Z_FLOOR + 0.72, mats["rough_prop"], c_props)
-    # East tall costume trunk (cellar.trunk_tall, fits_a_person: 1.00 x 0.75 x 1.85 m)
-    make_box("cellar.trunk_tall", 3.15, 3.92, 8.60, 9.60, Z_FLOOR, Z_FLOOR + 1.85, mats["rough_prop"], c_props, bevel=0.015)
-    # East hat crate (cellar.crate_hats)
-    make_box("cellar.crate_hats", 3.00, 3.85, 6.40, 7.20, Z_FLOOR, Z_FLOOR + 0.62, mats["rough_prop"], c_props, bevel=0.012)
-    # Leaning painted backdrop roll along south-east wall (cellar.backdrop_roll)
-    make_box("cellar.backdrop_roll", 1.10, 2.75, 5.32, 5.56, Z_FLOOR, Z_FLOOR + 1.65, mats["rough_prop"], c_props, bevel=0.01)
-    # Damp clay floor brazier (cellar.floor_brazier)
-    make_cyl("cellar.floor_brazier", (1.65, 7.65, Z_FLOOR + 0.18), 0.24, 0.36, mats["rough_prop"], c_props, segs=16)
-
-
-def build_stage_deck_with_gaps(mats):
-    """34 stage deck planks with 30 mm slits + 4 broken holes strictly outside stage carpet."""
-    c_deck = ensure_col("Stage_Deck_And_Gaps")
-    pitch = (DECK_X1 - DECK_X0) / NUM_PLANKS
-
-    # Stage carpet above deck (blocks light cleanly over x=-2.35..2.35, y=5.60..8.70)
-    make_box("stage_carpet_blocker", CARPET_X0, CARPET_X1, CARPET_Y0, CARPET_Y1, Z_DECK_TOP + 0.002, Z_DECK_TOP + 0.022, mats["carpet_under"], c_deck)
+    # 34 stage deck planks running along Y with 30 mm slits outside carpet & 4 broken-board holes
+    plank_pitch = (DECK_X1 - DECK_X0) / NUM_PLANKS
+    plank_thick = Z_DECK_TOP - Z_JOIST_TOP  # 0.055 m
+    plank_z = 0.5 * (Z_JOIST_TOP + Z_DECK_TOP)
 
     for i in range(NUM_PLANKS):
-        px0 = DECK_X0 + i * pitch
-        px1 = px0 + pitch
-        cx = 0.5 * (px0 + px1)
+        px0 = DECK_X0 + i * plank_pitch
+        px1 = px0 + plank_pitch
+        pcx = 0.5 * (px0 + px1)
 
-        # In finished NW corner use real weathered timber; elsewhere rough wood
-        in_nw = (cx < FIN_X1 + 0.3)
-        mat = mats["timber_rough"] if in_nw else mats["rough_wood"]
+        # Build slit-free over carpet x-band; 30 mm gap (15 mm each side) outside carpet!
+        outside_carpet_x = (px1 <= CARPET_X0) or (px0 >= CARPET_X1)
+        gap = SLIT_W if outside_carpet_x else 0.004
+        w = max(0.08, plank_pitch - gap)
 
-        # Inside carpet X span? Keep slit closed inside carpet Y, open outside carpet Y!
-        overlaps_carpet_x = (px1 > CARPET_X0 and px0 < CARPET_X1)
-        overlaps_trap_x = (px1 > TRAP_X0 and px0 < TRAP_X1)
+        # Split plank along Y around trapdoor shaft and any broken hole overlapping its X band
+        cuts = []
+        if px1 > TRAP_X0 and px0 < TRAP_X1:
+            cuts.append((TRAP_Y0, TRAP_Y1))
+        for _, hcx, hcy, hhx, hhy in BROKEN_HOLES:
+            if px1 > hcx - hhx and px0 < hcx + hhx:
+                cuts.append((hcy - hhy, hcy + hhy))
+        # Outside carpet Y band (y > CARPET_Y1 or y < CARPET_Y0) gets full 30 mm slits even inside carpet X
+        if not outside_carpet_x:
+            # Split into under-carpet tight section and north/south slit sections
+            segs = [(DECK_Y0, CARPET_Y0, SLIT_W), (CARPET_Y0, CARPET_Y1, 0.004), (CARPET_Y1, DECK_Y1, SLIT_W)]
+        else:
+            segs = [(DECK_Y0, DECK_Y1, SLIT_W)]
 
-        # Determine Y segments for this plank to cut out trapdoor & any broken hole
-        y_cuts = [(DECK_Y0, DECK_Y1)]
-
-        def subtract_y(segs, ya, yb):
-            out = []
-            for a, b in segs:
-                if yb <= a or ya >= b:
-                    out.append((a, b))
-                else:
-                    if a < ya:
-                        out.append((a, ya))
-                    if b > yb:
-                        out.append((yb, b))
-            return out
-
-        if overlaps_trap_x:
-            y_cuts = subtract_y(y_cuts, TRAP_Y0, TRAP_Y1)
-
-        for hname, hx, hy, hwx, hwy in BROKEN_HOLES:
-            if px1 > hx - hwx and px0 < hx + hwx:
-                y_cuts = subtract_y(y_cuts, hy - hwy, hy + hwy)
-
-        for seg_idx, (ya, yb) in enumerate(y_cuts):
-            # Split around carpet Y if overlaps_carpet_x so uncovered north/south aprons still have 30 mm slits
-            sub_segs = []
-            if overlaps_carpet_x:
-                if ya < CARPET_Y0:
-                    sub_segs.append((ya, min(yb, CARPET_Y0), True))
-                if yb > CARPET_Y0 and ya < CARPET_Y1:
-                    sub_segs.append((max(ya, CARPET_Y0), min(yb, CARPET_Y1), False))
-                if yb > CARPET_Y1:
-                    sub_segs.append((max(ya, CARPET_Y1), yb, True))
-            else:
-                sub_segs.append((ya, yb, True))
-
-            for k, (sa, sb, has_slit) in enumerate(sub_segs):
-                if sb - sa < 0.02:
+        for sy0, sy1, sgap in segs:
+            sw = max(0.08, plank_pitch - sgap)
+            spans = [(sy0, sy1)]
+            for cy0, cy1 in cuts:
+                nxt = []
+                for a, c in spans:
+                    if cy1 <= a or cy0 >= c:
+                        nxt.append((a, c))
+                    else:
+                        if cy0 > a + 0.04:
+                            nxt.append((a, cy0))
+                        if cy1 < c - 0.04:
+                            nxt.append((cy1, c))
+                spans = nxt
+            for a, c in spans:
+                L = c - a
+                if L < 0.05:
                     continue
-                inset = 0.5 * SLIT_W if has_slit else 0.002
-                make_box(
-                    f"deck_plank_{i:02d}_{seg_idx}_{k}",
-                    px0 + inset, px1 - inset, sa, sb,
-                    Z_JOIST_TOP, Z_DECK_TOP,
-                    mat, c_deck,
-                    bevel=0.004 if in_nw else 0.0,
-                    uv_scale=0.6,
-                )
+                # Use worn hewn boards in the visible NW quadrant, clean rbox elsewhere
+                in_nw = (pcx < -0.8 and c > 7.2)
+                if in_nw:
+                    g = hewn(sw, L, plank_thick, 0.005, 0.0012, 0.0020, step=0.55, chips=1, grain="y")
+                else:
+                    g = rbox(sw, L, plank_thick, 0.004, grain="y")
+                b.add(g, "cellar_plank", T(pcx, 0.5 * (a + c), plank_z + float(rng.normal(0, 0.0012))),
+                      rnd=float(rng.uniform(0.15, 0.90)))
 
-    # Jagged splintered wood teeth framing the NW broken-board hole (-2.70, 9.20)
-    hx, hy = -2.70, 9.20
-    splinters = [
-        (hx - 0.09, hx - 0.04, hy - 0.17, hy - 0.10, 0.04),
-        (hx + 0.03, hx + 0.09, hy + 0.09, hy + 0.17, -0.05),
-        (hx - 0.08, hx - 0.03, hy + 0.08, hy + 0.16, 0.03),
-    ]
-    for idx, (x0, x1, y0, y1, dz) in enumerate(splinters):
-        make_box(f"nw_hole_splinter_{idx}", x0, x1, y0, y1, Z_JOIST_TOP - 0.015, Z_DECK_TOP - 0.01, mats["timber_rough"], c_deck, bevel=0.003, uv_scale=1.5)
+    # Opaque stage carpet above deck (only inside CARPET bounds) so no light ever leaks through carpet
+    b.add(rbox(CARPET_X1 - CARPET_X0, CARPET_Y1 - CARPET_Y0, 0.014, 0.003), "velvet_red",
+          T(0.5 * (CARPET_X0 + CARPET_X1), 0.5 * (CARPET_Y0 + CARPET_Y1), Z_DECK_TOP + 0.008))
 
-    # Stage standing lantern standing just north-west of the NW broken hole (clearly visible looking up, never blocking downward rays!)
-    lx, ly = -2.76, 9.42
-    lb = make_box("stage_lantern_base", lx - 0.13, lx + 0.13, ly - 0.13, ly + 0.13, Z_DECK_TOP, Z_DECK_TOP + 0.035, mats["timber_rough"], c_deck, bevel=0.005)
-    body = make_box("stage_lantern_body", lx - 0.11, lx + 0.11, ly - 0.11, ly + 0.11, Z_DECK_TOP + 0.035, Z_DECK_TOP + 0.46, mats["lantern_paper"], c_deck, bevel=0.008)
-    cap = make_box("stage_lantern_cap", lx - 0.15, lx + 0.15, ly - 0.15, ly + 0.15, Z_DECK_TOP + 0.46, Z_DECK_TOP + 0.51, mats["timber_rough"], c_deck, bevel=0.008)
-    for o in (lb, body, cap):
-        o.visible_shadow = False
-    # Four slender timber lantern corner posts for crisp silhouette looking up
-    for sx in (-0.115, 0.115):
-        for sy in (-0.115, 0.115):
-            p = make_box(f"stage_lantern_post_{sx:.2f}_{sy:.2f}", lx + sx - 0.012, lx + sx + 0.012, ly + sy - 0.012, ly + sy + 0.012, Z_DECK_TOP + 0.03, Z_DECK_TOP + 0.47, mats["timber_rough"], c_deck)
-            p.visible_shadow = False
-    # Subtle dark silhouette wooden shoes standing beside stage lantern above NW slits
-    make_box("stage_shoe_hint_l", lx - 0.34, lx - 0.24, ly - 0.30, ly - 0.08, Z_DECK_TOP, Z_DECK_TOP + 0.09, mats["iron_rust"], c_deck, bevel=0.01)
-    make_box("stage_shoe_hint_r", lx - 0.20, lx - 0.10, ly - 0.28, ly - 0.06, Z_DECK_TOP, Z_DECK_TOP + 0.09, mats["iron_rust"], c_deck, bevel=0.01)
+    # Timber support posts under the outer joists (hewn columns)
+    for px, py in [(-3.82, 8.60), (-3.82, 10.10), (-1.55, 8.60), (3.82, 8.60), (3.82, 10.10), (-3.82, 5.45), (3.82, 5.45)]:
+        b.add(hewn(0.16, 0.16, Z_JOIST_BOT - Z_FLOOR, 0.010, 0.0018, 0.0025, step=0.55, chips=2, checks=1, grain="z"),
+              "post", T(px, py, 0.5 * (Z_FLOOR + Z_JOIST_BOT)), rnd=float(rng.uniform(0.2, 0.8)))
+
+    b.build(coll)
 
 
-def build_finished_nw_corner(mats):
-    """Museum-grade finished NW corner: x = -4.00..-1.60, y = 7.80..10.30."""
-    c_fin = ensure_col("Finished_NW_Corner")
+def build_ladder(coll):
+    """Worn wooden ladder descending from the trapdoor shaft to the cellar floor."""
+    b = Builder("cellar_ladder")
+    # Ladder leans slightly south from trapdoor north edge (y = 6.50, z = 0.96) to floor (y = 6.85, z = -1.40)
+    z0, z1 = Z_FLOOR, Z_JOIST_TOP
+    y0, y1 = 6.95, 6.45
+    h = z1 - z0
+    dy = y1 - y0
+    L = math.hypot(h, dy)
+    tilt = math.atan2(-dy, h)
+    M = T(0.0, 0.5 * (y0 + y1), 0.5 * (z0 + z1)) @ Rx(tilt)
 
-    # 1. Damp stone walls with recessed damp plinth & individual chamfered quoins
-    # West wall finished (y = 7.80..10.30)
-    make_box("nw_wall_west_upper", X_MIN - WALL_T, X_MIN, FIN_Y0, Y_MAX, Z_FLOOR + 0.50, Z_JOIST_TOP, mats["stone_damp"], c_fin, bevel=0.012, uv_scale=0.55)
-    make_box("nw_wall_west_plinth", X_MIN - WALL_T, X_MIN + 0.03, FIN_Y0, Y_MAX, Z_FLOOR, Z_FLOOR + 0.50, mats["stone_moss"], c_fin, bevel=0.012, uv_scale=0.65)
-    # North wall finished (x = -4.00..-1.60), cut cleanly around well grate (x = -2.80..-2.10, z = -1.10..-0.10)
-    make_box("nw_wall_north_left", X_MIN - WALL_T, -2.80, Y_MAX, Y_MAX + WALL_T, Z_FLOOR, Z_JOIST_TOP, mats["stone_damp"], c_fin, bevel=0.012, uv_scale=0.55)
-    make_box("nw_wall_north_right", -2.10, FIN_X1, Y_MAX, Y_MAX + WALL_T, Z_FLOOR, Z_JOIST_TOP, mats["stone_damp"], c_fin, bevel=0.012, uv_scale=0.55)
-    make_box("nw_wall_north_above_grate", -2.80, -2.10, Y_MAX, Y_MAX + WALL_T, -0.10, Z_JOIST_TOP, mats["stone_damp"], c_fin, bevel=0.012, uv_scale=0.55)
-    make_box("nw_wall_north_below_grate", -2.80, -2.10, Y_MAX, Y_MAX + WALL_T, Z_FLOOR, -1.10, mats["stone_moss"], c_fin, bevel=0.012, uv_scale=0.65)
-    # Damp mossy stone baseboard along north wall flanks
-    make_box("nw_baseboard_n1", X_MIN, -2.80, Y_MAX - 0.03, Y_MAX, Z_FLOOR, Z_FLOOR + 0.34, mats["stone_moss"], c_fin, bevel=0.01, uv_scale=0.7)
-    make_box("nw_baseboard_n2", -2.10, FIN_X1, Y_MAX - 0.03, Y_MAX, Z_FLOOR, Z_FLOOR + 0.34, mats["stone_moss"], c_fin, bevel=0.01, uv_scale=0.7)
+    for sx in (-0.23, 0.23):
+        b.add(hewn(0.055, 0.085, L, 0.008, 0.0012, 0.002, step=0.45, chips=1, grain="z"), "door_wood", M, T(sx, 0, 0))
+    n_rungs = 8
+    for i in range(n_rungs):
+        rz = -L / 2 + 0.24 + i * (L - 0.44) / (n_rungs - 1)
+        b.add(hewn(0.46, 0.042, 0.036, 0.006, 0.001, 0.001, step=0.25, grain="x"), "plank", M, T(0, 0, rz))
 
-    # Corner stone quoins at (-4.00, 10.30) for rich grazing lantern relief
-    for qi in range(7):
-        qz0 = Z_FLOOR + 0.06 + qi * 0.30
-        qz1 = qz0 + 0.27
-        long_x = 0.26 if (qi % 2 == 0) else 0.16
-        long_y = 0.16 if (qi % 2 == 0) else 0.26
-        make_box(f"nw_quoin_{qi}", X_MIN, X_MIN + long_x, Y_MAX - long_y, Y_MAX, qz0, qz1,
-                 mats["stone_moss"] if qi < 2 else mats["stone_damp"], c_fin, bevel=0.014, uv_scale=0.8)
-
-    # 2. Flagstone floor grid (5 x 5 slabs with recessed dark grout seams + organic glossy puddle under NW hole!)
-    make_box("nw_subfloor_grout", X_MIN, FIN_X1, FIN_Y0, Y_MAX, Z_FLOOR - 0.12, Z_FLOOR - 0.012, mats["dark_throat"], c_fin)
-    nx, ny = 5, 5
-    dx = (FIN_X1 - X_MIN) / nx
-    dy = (Y_MAX - FIN_Y0) / ny
-    for ix in range(nx):
-        for iy in range(ny):
-            sx0 = X_MIN + ix * dx + 0.012
-            sx1 = X_MIN + (ix + 1) * dx - 0.012
-            sy0 = FIN_Y0 + iy * dy + 0.012
-            sy1 = FIN_Y0 + (iy + 1) * dy - 0.012
-            dz = ((ix * 7 + iy * 13) % 5 - 2) * 0.0025
-            mat_tile = mats["stone_moss"] if (ix == 0 or iy == ny - 1) else mats["floor_wet"]
-            make_box(f"nw_flagstone_{ix}_{iy}", sx0, sx1, sy0, sy1, Z_FLOOR - 0.04, Z_FLOOR + dz, mat_tile, c_fin, bevel=0.008, uv_scale=0.75)
-
-    # Organic glossy puddle directly beneath the NW broken-board hole (-2.70, 9.20)
-    bm_p = bmesh.new()
-    pts = []
-    for k in range(20):
-        ang = 2.0 * math.pi * k / 20.0
-        r = 0.42 + 0.10 * math.sin(3 * ang + 0.4) + 0.06 * math.cos(5 * ang)
-        pts.append(bm_p.verts.new((-2.64 + r * 1.15 * math.cos(ang), 9.10 + r * 0.85 * math.sin(ang), Z_FLOOR + 0.004)))
-    bm_p.faces.new(pts)
-    bm_p.normal_update()
-    me_p = bpy.data.meshes.new("nw_puddle")
-    bm_p.to_mesh(me_p)
-    bm_p.free()
-    ob_p = bpy.data.objects.new("nw_puddle", me_p)
-    ob_p.data.materials.append(mats["puddle"])
-    link_obj(ob_p, c_fin)
-
-    # 3. Finished weathered ceiling joists (y = 8.40 and y = 9.80 across NW bay) + wrought-iron hanger straps
-    for jy in (8.40, 9.80):
-        make_box(f"nw_joist_{jy:.2f}", X_MIN, FIN_X1, jy - 0.085, jy + 0.085, Z_JOIST_BOT, Z_JOIST_TOP, mats["timber_rough"], c_fin, bevel=0.012, uv_scale=0.75)
-        # Wall iron hanger strap & bolts
-        make_box(f"nw_joist_strap_{jy:.2f}", X_MIN + 0.01, X_MIN + 0.22, jy - 0.095, jy + 0.095, Z_JOIST_BOT - 0.01, Z_JOIST_BOT + 0.09, mats["iron_rust"], c_fin, bevel=0.004)
-        # Timber corbel bracket under west end of joist
-        make_box(f"nw_corbel_{jy:.2f}", X_MIN, X_MIN + 0.28, jy - 0.065, jy + 0.065, Z_JOIST_BOT - 0.16, Z_JOIST_BOT, mats["timber_rough"], c_fin, bevel=0.01)
-
-    # 4. Sub-grade well grate (cellar.sump_grate: x = -2.80..-2.10, y = 10.30, z = -1.10..-0.10)
-    # Stone lintel, sill, jambs, pitch-black throat receding 0.55 m north, and 7 rusted iron bars!
-    make_box("grate_sill", -2.88, -2.02, Y_MAX - 0.06, Y_MAX + 0.36, -1.18, -1.10, mats["stone_moss"], c_fin, bevel=0.012)
-    make_box("grate_lintel", -2.88, -2.02, Y_MAX - 0.06, Y_MAX + 0.36, -0.10, 0.02, mats["stone_damp"], c_fin, bevel=0.012)
-    make_box("grate_jamb_l", -2.88, -2.80, Y_MAX - 0.04, Y_MAX + 0.36, -1.10, -0.10, mats["stone_damp"], c_fin, bevel=0.01)
-    make_box("grate_jamb_r", -2.10, -2.02, Y_MAX - 0.04, Y_MAX + 0.36, -1.10, -0.10, mats["stone_damp"], c_fin, bevel=0.01)
-    # Deep dark culvert throat behind bars
-    make_box("grate_throat_back", -2.85, -2.05, Y_MAX + 0.42, Y_MAX + 0.48, -1.15, -0.05, mats["dark_throat"], c_fin)
-    make_box("grate_throat_bot", -2.85, -2.05, Y_MAX + 0.02, Y_MAX + 0.44, -1.16, -1.10, mats["dark_throat"], c_fin)
-    make_box("grate_throat_top", -2.85, -2.05, Y_MAX + 0.02, Y_MAX + 0.44, -0.10, -0.04, mats["dark_throat"], c_fin)
-    # Rusted wrought-iron grate frame + 7 vertical bars + 2 crossbars
-    for bi in range(7):
-        bx = -2.74 + bi * 0.097
-        make_cyl(f"cellar.sump_grate_bar_{bi}", (bx, Y_MAX + 0.04, -0.60), 0.013, 0.98, mats["iron_rust"], c_fin, segs=10)
-    for bz in (-0.86, -0.34):
-        make_box(f"cellar.sump_grate_cross_{bz:.2f}", -2.80, -2.10, Y_MAX + 0.01, Y_MAX + 0.07, bz - 0.018, bz + 0.018, mats["iron_rust"], c_fin, bevel=0.004)
-
-    # 5. Pond sluice valve & cast-iron pipe (cellar.pond_valve on west wall at y = 8.20, z = -0.68)
-    vy, vz = 8.22, -0.68
-    # Stone culvert collar & drainage trough at base
-    make_box("sluice_collar", X_MIN, X_MIN + 0.09, vy - 0.28, vy + 0.28, vz - 0.28, vz + 0.28, mats["stone_moss"], c_fin, bevel=0.014)
-    make_cyl("sluice_pipe", (X_MIN + 0.14, vy, vz), 0.075, 0.28, mats["iron_rust"], c_fin, segs=18, rot=(0, math.pi / 2, 0))
-    make_cyl("sluice_flange", (X_MIN + 0.11, vy, vz), 0.115, 0.035, mats["iron_rust"], c_fin, segs=18, rot=(0, math.pi / 2, 0))
-    make_cyl("sluice_stem", (X_MIN + 0.27, vy, vz), 0.022, 0.14, mats["iron_rust"], c_fin, segs=12, rot=(0, math.pi / 2, 0))
-    # 6-spoke wrought-iron handwheel
-    make_torus("cellar.pond_valve_rim", (X_MIN + 0.34, vy, vz), 0.19, 0.018, mats["iron_rust"], c_fin, rot=(0, math.pi / 2, 0))
-    for si in range(6):
-        ang = si * math.pi / 3.0
-        bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.010, radius2=0.010, depth=0.37)
-        m = Matrix.Translation((X_MIN + 0.34, vy, vz)) @ Euler((ang, 0, 0), "XYZ").to_matrix().to_4x4()
-        bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
-        bm.normal_update()
-        set_box_uv(bm, 2.0)
-        mesh = bpy.data.meshes.new(f"valve_spoke_{si}")
-        bm.to_mesh(mesh)
-        bm.free()
-        obj = bpy.data.objects.new(f"valve_spoke_{si}", mesh)
-        obj.data.materials.append(mats["iron_rust"])
-        link_obj(obj, c_fin)
-    # Resting iron sluice wrench (cellar.valve_key) leaning beneath valve
-    make_cyl("cellar.valve_key", (X_MIN + 0.16, vy + 0.34, Z_FLOOR + 0.28), 0.014, 0.56, mats["iron_rust"], c_fin, segs=10, rot=(0.24, 0.16, 0))
-
-    # 6. West wall oil sconce (cellar.sconce_w at y = 9.05, z = 0.05)
-    make_box("sconce_w_plate", X_MIN, X_MIN + 0.03, 8.99, 9.11, -0.05, 0.16, mats["iron_rust"], c_fin, bevel=0.005)
-    make_box("sconce_w_arm", X_MIN + 0.02, X_MIN + 0.18, 9.035, 9.065, -0.02, 0.01, mats["iron_rust"], c_fin, bevel=0.003)
-    make_cyl("sconce_w_cup", (X_MIN + 0.17, 9.05, 0.03), 0.048, 0.045, mats["iron_rust"], c_fin, segs=14)
-
-    # 7. Planked wooden puppet prop crate (cellar.crate_puppets: x=-3.68..-2.96, y=9.25..9.88, z=-1.40..-0.86)
-    cx0, cx1, cy0, cy1, cz0, cz1 = -3.68, -2.96, 9.25, 9.88, Z_FLOOR, Z_FLOOR + 0.54
-    # Main body + recessed horizontal plank slats & corner battens
-    make_box("cellar.crate_puppets_core", cx0 + 0.02, cx1 - 0.02, cy0 + 0.02, cy1 - 0.02, cz0 + 0.02, cz1 - 0.04, mats["crate_wood"], c_fin, bevel=0.006, uv_scale=1.1)
-    for pi in range(4):
-        pz0 = cz0 + 0.02 + pi * 0.125
-        pz1 = pz0 + 0.115
-        make_box(f"crate_plank_s_{pi}", cx0, cx1, cy0, cy0 + 0.025, pz0, pz1, mats["crate_wood"], c_fin, bevel=0.004, uv_scale=1.2)
-        make_box(f"crate_plank_e_{pi}", cx1 - 0.025, cx1, cy0, cy1, pz0, pz1, mats["crate_wood"], c_fin, bevel=0.004, uv_scale=1.2)
-    # Corner battens & iron straps
-    for bx in (cx0, cx1 - 0.05):
-        for by in (cy0, cy1 - 0.05):
-            make_box(f"crate_post_{bx:.2f}_{by:.2f}", bx, bx + 0.05, by, by + 0.05, cz0, cz1 - 0.03, mats["timber_rough"], c_fin, bevel=0.005)
-    # Slightly askew wooden lid (suggesting somebody opened it)
-    lid = make_box("cellar.crate_puppets_lid", cx0 - 0.01, cx1 + 0.01, cy0 - 0.01, cy1 + 0.01, cz1 - 0.03, cz1 + 0.015, mats["crate_wood"], c_fin, bevel=0.006, uv_scale=1.1)
-    lid.location = (0.0, 0.0, 0.0)
-    # Iron front clasp on crate
-    make_box("crate_iron_clasp", 0.5 * (cx0 + cx1) - 0.035, 0.5 * (cx0 + cx1) + 0.035, cy0 - 0.012, cy0 + 0.005, cz1 - 0.10, cz1 + 0.01, mats["iron_rust"], c_fin, bevel=0.003)
-
-    # 8. Coiled hemp rope (hessian_230) stacked on crate corner + chipped white greasepaint jar (cellar.paint_jar)
-    for ri in range(3):
-        make_torus(f"nw_rope_coil_{ri}", (-3.18, 9.48, cz1 + 0.035 + ri * 0.032), 0.13 - ri * 0.015, 0.018, mats["rope_hessian"], c_fin, major_seg=24, minor_seg=10)
-    make_cyl("cellar.paint_jar_body", (-3.48, 9.46, cz1 + 0.085), 0.055, 0.14, mats["jar_clay"], c_fin, segs=18)
-    make_cyl("cellar.paint_jar_neck", (-3.48, 9.46, cz1 + 0.165), 0.036, 0.03, mats["jar_clay"], c_fin, segs=16)
+    b.build(coll)
 
 
-def setup_lighting_and_world():
-    c_light = ensure_col("Lights")
+def build_blockout_shell(coll):
+    """Rough cellar enclosure outside the finished NW corner + north upright arch (y <= 10.94 only!)."""
+    b = Builder("cellar_blockout")
+    h = Z_JOIST_TOP - Z_FLOOR
+    zc = 0.5 * (Z_FLOOR + Z_JOIST_TOP)
 
-    # Pitch-dark damp underground world (tiny cool bounce so shadowed blockout remains readable)
-    world = bpy.data.worlds.new("CellarWorld")
-    bpy.context.scene.world = world
-    world.use_nodes = True
-    bg = world.node_tree.nodes["Background"]
-    bg.inputs["Color"].default_value = (0.010, 0.013, 0.018, 1.0)
-    bg.inputs["Strength"].default_value = 0.25
+    # Rest of floor outside finished NW corner
+    b.add(rbox(X_MAX - FIN_X1, Y_MAX - Y_MIN, 0.08, 0.004), "cellar_blockout",
+          T(0.5 * (FIN_X1 + X_MAX), 0.5 * (Y_MIN + Y_MAX), Z_FLOOR - 0.04))
+    b.add(rbox(FIN_X1 - X_MIN, FIN_Y0 - Y_MIN, 0.08, 0.004), "cellar_blockout",
+          T(0.5 * (X_MIN + FIN_X1), 0.5 * (Y_MIN + FIN_Y0), Z_FLOOR - 0.04))
 
-    def add_point(name, loc, energy, color, radius=0.05):
-        ld = bpy.data.lights.new(name, type="POINT")
-        ld.energy = energy
-        ld.color = color
-        ld.shadow_soft_size = radius
-        lo = bpy.data.objects.new(name, ld)
-        lo.location = loc
-        link_obj(lo, c_light)
-        return lo
+    # South wall (y = Y_MIN)
+    b.add(rbox(X_MAX - X_MIN + 2 * WALL_T, WALL_T, h + 0.10, 0.004), "cellar_blockout",
+          T(0.0, Y_MIN - WALL_T / 2, zc))
+    # East wall (x = X_MAX)
+    b.add(rbox(WALL_T, Y_MAX - Y_MIN + 2 * WALL_T, h + 0.10, 0.004), "cellar_blockout",
+          T(X_MAX + WALL_T / 2, 0.5 * (Y_MIN + Y_MAX), zc))
+    # West wall south of finished NW corner (y = Y_MIN..FIN_Y0) + backing behind NW corner
+    b.add(rbox(WALL_T, FIN_Y0 - Y_MIN, h + 0.10, 0.004), "cellar_blockout",
+          T(X_MIN - WALL_T / 2, 0.5 * (Y_MIN + FIN_Y0), zc))
+    b.add(rbox(WALL_T - 0.08, Y_MAX - FIN_Y0 + 0.08, h + 0.10, 0.004), "cellar_blockout",
+          T(X_MIN - 0.08 - (WALL_T - 0.08) / 2, 0.5 * (FIN_Y0 + Y_MAX), zc))
 
-    # 1. Stage lantern ABOVE the deck planks at (-2.72, 9.28, 1.32) — throws crisp golden bars through 30 mm slits & NW hole!
-    add_point("stage_lantern_nw_above", (-2.72, 9.28, 1.32), 950.0, (1.0, 0.54, 0.16), radius=0.025)
-    # Second softer stage lantern above east/north slits so east ceiling slits also glow faintly
-    add_point("stage_lantern_ne_above", (2.60, 9.10, 1.30), 260.0, (1.0, 0.58, 0.22), radius=0.04)
+    # North wall east of FIN_X1, leaving upright arch doorway open at x = ARCH_X0..ARCH_X1 (-0.60..0.60)
+    # Segment between FIN_X1 (-1.20) and ARCH_X0 (-0.60)
+    b.add(rbox(ARCH_X0 - FIN_X1, WALL_T, h + 0.10, 0.004), "cellar_blockout",
+          T(0.5 * (FIN_X1 + ARCH_X0), Y_MAX + WALL_T / 2, zc))
+    # Backing behind NW north wall
+    b.add(rbox(FIN_X1 - X_MIN + 0.08, WALL_T - 0.08, h + 0.10, 0.004), "cellar_blockout",
+          T(0.5 * (X_MIN + FIN_X1), Y_MAX + 0.08 + (WALL_T - 0.08) / 2, zc))
+    # Segment east of ARCH_X1 (+0.60..+4.00)
+    b.add(rbox(X_MAX - ARCH_X1, WALL_T, h + 0.10, 0.004), "cellar_blockout",
+          T(0.5 * (ARCH_X1 + X_MAX), Y_MAX + WALL_T / 2, zc))
 
-    # 2. Cool faint moonlight outside the north upright arch door (peeking through crack)
-    add_point("moon_outside_arch", (0.25, 11.25, 0.35), 65.0, (0.45, 0.62, 0.95), radius=0.15)
+    # North upright arch jambs, lintel & shut double door (strictly within y = 10.30..10.94, clear h = 2.165 m!)
+    arch_d = ARCH_Y1 - ARCH_Y0  # 0.64 m
+    arch_yc = 0.5 * (ARCH_Y0 + ARCH_Y1)
+    b.add(rbox(ARCH_X1 - ARCH_X0 + 0.24, arch_d, Z_JOIST_TOP - ARCH_Z_TOP, 0.004), "bluestone",
+          T(0.0, arch_yc, 0.5 * (ARCH_Z_TOP + Z_JOIST_TOP)))
+    for sx in (-1, 1):
+        b.add(rbox(0.12, arch_d, ARCH_Z_TOP - Z_FLOOR, 0.004), "bluestone",
+              T(sx * (0.60 + 0.06), arch_yc, 0.5 * (Z_FLOOR + ARCH_Z_TOP)))
+    # Shut double wooden door inside arch at y = 10.90 (never protruding past 10.94!)
+    b.add(rbox(ARCH_X1 - ARCH_X0 - 0.02, 0.06, ARCH_Z_TOP - Z_FLOOR - 0.02, 0.004), "door_wood",
+          T(0.0, ARCH_Y1 - 0.04, 0.5 * (Z_FLOOR + ARCH_Z_TOP)))
 
-    # 3. Handheld player lantern (repositioned per camera view before rendering!)
-    hand = add_point("player_hand_lantern", (-0.65, 7.65, -0.10), 65.0, (1.0, 0.66, 0.30), radius=0.06)
-    return hand
+    # Dark stage interior enclosure above the deck (y <= 10.94) so moon/sky never leaks blue through the 30 mm slits
+    b.add(rbox(9.2, 6.1, 0.04, 0.002), "soot", T(0.0, 7.80, 2.35))
+    b.add(rbox(9.2, 0.04, 1.40, 0.002), "soot", T(0.0, 10.85, 1.70))
+    b.add(rbox(0.04, 6.1, 1.40, 0.002), "soot", T(-4.55, 7.80, 1.70))
 
-
-def configure_cycles(samples=64, width=1280, height=720):
-    scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = samples
-    scene.cycles.use_denoising = True
-    scene.cycles.max_bounces = 6
-    scene.cycles.diffuse_bounces = 3
-    scene.cycles.glossy_bounces = 2
-    scene.render.resolution_x = width
-    scene.render.resolution_y = height
-    scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = 0.55
-
-
-def point_camera(cam, eye, target, lens=24.0):
-    cam.location = Vector(eye)
-    direction = Vector(target) - Vector(eye)
-    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-    cam.data.lens = lens
-    cam.data.clip_start = 0.05
-    cam.data.clip_end = 50.0
+    b.build(coll)
 
 
-def render_views(out_dir, pic_dir, hand_lamp, which, samples=64):
-    c_cam = ensure_col("Cameras")
-    cam_data = bpy.data.cameras.new("CellarCam")
-    cam = bpy.data.objects.new("CellarCam", cam_data)
-    link_obj(cam, c_cam)
-    bpy.context.scene.camera = cam
+def build_all(tex, out):
+    clear_scene()
+    os.makedirs(out, exist_ok=True)
+    surfaces.make_all(tex, out, here=HERE)
 
-    views = {
-        # 1. From the trapdoor foot looking NW toward the finished corner, well grate, valve, crate & ceiling gaps
-        "view_trapdoor": {
-            "eye": (-0.25, 7.65, 0.10),
-            "target": (-3.05, 9.35, -0.52),
-            "lens": 22.0,
-            "lamp": (-0.75, 7.85, 0.00),
-            "lamp_energy": 68.0,
-        },
-        # 2. From the north arch looking S-SW across the whole cellar (trapdoor ladder, split y=7 beam, finished NW corner on right)
-        "view_arch": {
-            "eye": (0.12, 10.22, 0.14),
-            "target": (-1.30, 7.50, -0.45),
-            "lens": 21.0,
-            "lamp": (0.35, 9.75, -0.05),
-            "lamp_energy": 88.0,
-        },
-        # 3. Standing in the finished NW corner looking steeply UP at the 30 mm slits & jagged broken hole with the glowing stage lantern above!
-        "view_gaps": {
-            "eye": (-2.55, 8.68, -0.35),
-            "target": (-2.74, 9.34, 1.15),
-            "lens": 20.0,
-            "lamp": (-2.15, 8.55, -0.55),
-            "lamp_energy": 34.0,
-        },
-    }
+    root = ensure_col("Cellar")
+    build_nw_masonry(root)
+    build_nw_floor_and_puddle(root)
+    build_sluice_valve(root)
+    build_crate_jar_rope(root)
+    build_lanterns(root)
+    build_ceiling_and_deck(root)
+    build_ladder(root)
+    build_blockout_shell(root)
 
-    configure_cycles(samples=samples)
-    os.makedirs(pic_dir, exist_ok=True)
-    targets = list(views.keys()) if which == "all" else [w.strip() for w in which.split(",") if w.strip()]
-    for name in targets:
-        v = views[name]
-        point_camera(cam, v["eye"], v["target"], lens=v["lens"])
-        hand_lamp.location = Vector(v["lamp"])
-        hand_lamp.data.energy = v["lamp_energy"]
-        out_png = os.path.join(pic_dir, f"{name}.png")
-        bpy.context.scene.render.filepath = out_png
-        bpy.ops.render.render(write_still=True)
-        print(f"RENDERED: {out_png}")
+    # Apply family_house scan UVs to every mesh so grain & stone scans match the phone renderer
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            surfaces.scan_uv(obj.data)
+
+    blend_path = os.path.join(out, "cellar.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=blend_path)
+    tri_total = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
+    print(f"Saved {blend_path} ({len(bpy.data.objects)} objects, ~{tri_total:,} faces)")
+    return blend_path
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scans", default="/tmp/cellar_scans", help="Folder with Poly Haven CC0 scan folders")
-    ap.add_argument("--out", default="/tmp/cellar_out", help="Output folder outside repo for .blend")
-    ap.add_argument("--pics", default=None, help="Output folder for PNG renders (default: script folder)")
-    ap.add_argument("--render", default="none", help="'all', comma list, or 'none'")
-    ap.add_argument("--samples", type=int, default=64)
+    ap.add_argument("--tex", required=True, help="TEX folder produced by live/materials.py")
+    ap.add_argument("--out", required=True, help="Output folder outside the repo for cellar.blend")
     args = ap.parse_args()
-
-    clear_scene()
-    mats = build_materials(args.scans)
-    build_shell_and_blockout(mats)
-    build_stage_deck_with_gaps(mats)
-    build_finished_nw_corner(mats)
-    hand_lamp = setup_lighting_and_world()
-
-    os.makedirs(args.out, exist_ok=True)
-    blend_path = os.path.join(args.out, "cellar_sample.blend")
-    bpy.ops.file.pack_all()
-    bpy.ops.wm.save_as_mainfile(filepath=blend_path)
-    print(f"SAVED: {blend_path}")
-
-    if args.render != "none":
-        pic_dir = args.pics or os.path.dirname(os.path.abspath(__file__))
-        render_views(args.out, pic_dir, hand_lamp, args.render, samples=args.samples)
+    build_all(args.tex, args.out)
 
 
 if __name__ == "__main__":

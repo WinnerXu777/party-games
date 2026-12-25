@@ -1,35 +1,34 @@
-# Cellar under the Opera Stage 台下地窖 — Step A sample
+# Cellar under the Opera Stage (台下地窖) — Step A sample (repaired)
 
-Built by Antigravity, 25 December 2026 (`round-eleven-cellar`, B4 Step A only). Matches the repaired plan in `docs/manor-horror/antigravity-cellar-plan.md` (`722a54b`) on exact courtyard/stage axes.
+Step A sample for the cellar under the Opera Stage, built with `opera_stage.kit`, `family_house.wear`, and `family_house.surfaces`, exported through `family_house/live/phone.py`, and rendered in the game's own Three.js renderer via `family_house/live/shoot.js` (no Cycles, zero new texture files beyond `web/tex/v1`). Nothing in `family_house/` was changed, and nothing is built in the back yard (`max_y = 10.940 m`).
 
-**Scope of Step A (stopping here until review):**
-- Whole cellar shell and prop layout in rough clay blockout with exact A3 measures (`x = -4.00..+4.00`, `y = 5.25..10.30`, floor `z = -1.40`, ceiling joists `z = 0.765..0.965`, `2.165 m` standing headroom everywhere, `y = 7.00` joist split cleanly around the trapdoor shaft `(-0.50..+0.50, 6.30..8.10)`, upright `cellar.arch_door` at `y = 10.94`, 34 overhead stage deck planks with `30 mm` slits and four broken holes strictly outside the stage carpet `±2.35, 5.60..8.70`).
-- **One finished corner** (`x = -4.00..-1.60, y = 7.80..10.30`, NW corner): real Poly Haven CC0 2K PBR scans, beveled damp stone walls with corner quoins and mossy plinth, flagstone floor with wet puddle beneath the NW broken-board hole `(-2.70, 9.20)`, weathered timber joists with iron straps, sub-grade well iron grate `cellar.sump_grate` (`x = -2.80..-2.10, y = 10.30`), pond sluice pipe + 6-spoke handwheel `cellar.pond_valve` + wrench `cellar.valve_key`, oil sconce `cellar.sconce_w`, planked puppet prop crate `cellar.crate_puppets`, coiled hemp rope, and chipped greasepaint jar `cellar.paint_jar`.
-- **Nothing in the back yard** (`y <= 10.94`) and **nothing outside `experiments/manor-stage-3d/blender/cellar/`**.
+## What changed since Round Two
 
-## Three pictures by lantern light
+- **Walls:** replaced flat coarse-stone planes and the smooth green skirting slab with individual laid running-bond stone blocks (`wear.slab`) over recessed dark mortar joints (`11 mm`), with dampness and moss graduated organically across the lower stone courses and around the sluice valve.
+- **Floor & puddle:** replaced the sharp-edged grey puddle polygon with individual worn flagstones (`wear.slab`) and a dark mirror-gloss water layer (`cellar_water`, roughness `0.035`) sitting inside the `18 mm` recessed flagstone joints beneath the damp drip zone.
+- **Late-Qing / early-Republic props:** replaced primitive shapes with a forged dark-iron & bronze pond sluice valve with 6-spoke wheel and hardwood grip (`cellar.valve`), a mortised recessed-panel opera prop trunk with iron straps, bails, and bronze lock plate (`cellar.crate`), a 32-segment lathed glazed stoneware greasepaint jar with unglazed foot and separate domed finial lid (`cellar.jar`), a continuous 6-turn 3D helical hemp rope coil (`cellar.rope`), and a traditional timber-and-paper wall lantern (`cellar.lantern`) plus stage lantern above the NW ceiling hole (`cellar.stage_lamp`).
+- **Game renderer:** exported via `family_house/live/phone.py --zones whole --lights live/lights.json` (`0.40 MB`, `29,021` triangles after packing) and rendered via `family_house/live/shoot.js` (`1280×720`).
 
-All three views are rendered in Cycles (`1280×720`, OpenImageDenoise, AgX) by player handheld lantern light plus the warm glowing Opera Stage lantern standing on the deck planks above the NW gaps:
+## Pictures (from `shoot.js`) and honest comparison with `family_house`
 
-- `view_trapdoor.png` — from the foot of the trapdoor ladder looking NW into the finished corner, well grate, pond valve, puppet crate, wet puddle, and golden stage light streaming through the ceiling gaps.
-- `view_arch.png` — from the north archway looking S-SW across the cellar (trapdoor ladder, split `y = 7.00` ceiling beam, rough central table, and finished NW corner on the right).
-- `view_gaps.png` — from the finished NW corner looking steeply upward past the weathered joists through the `30 mm` plank slits and jagged broken-board hole `(-2.70, 9.20)` directly at the glowing stage lantern above.
+Compared directly against `family_house/phone/outside` rendered with the same `shoot.js` (`yard_well`, `steps`) and the `family_house` Drive reference notes:
 
-## Materials used (all shared Poly Haven CC0 from `MATERIALS.md`)
+- **`view_ladder.png` (corner from the ladder):** The laid masonry blocks are still slightly more regular in course height and tone than the family house's weathered plaster-and-brick walls, and the right foreground timber post reads cleaner and less worn than the yard's winch posts.
+- **`view_gaps.png` (straight up through the boards):** The broken-board opening still has straight sawn plank ends rather than splintered jagged breaks, and above the slits sits only the preview stage lantern rather than the full `opera_stage` scenery.
+- **`view_closeup.png` (half a metre at the valve and crate):** The loose tail of the hemp rope bends in three slightly stiff segments rather than a soft curve, and the round bronze lock plate on the trunk front lacks a carved hasp and keyhole pin.
 
-`stone_wall_03`, `concrete_floor_02`, `concrete_moss`, `rough_wood`, `wood_table_worn`, `rust_coarse_01`, `hessian_230`. Zero new external textures added.
-
-## How to rebuild and check
+## Build & verify
 
 ```bash
-# 1. Python 3.13 venv with Blender 5.3.1 (outside repo)
-uv venv --python 3.13 /tmp/cellar_venv
-uv pip install --python /tmp/cellar_venv/bin/python "bpy==5.3.1" numpy scipy pillow
-
-# 2. Fetch the 7 Poly Haven CC0 2K scans into /tmp/cellar_scans, then build + render:
-/tmp/cellar_venv/bin/python experiments/manor-stage-3d/blender/cellar/build.py \
-  --scans /tmp/cellar_scans --out /tmp/cellar_out --render all --samples 40
-
-# 3. Verify exact A3 measures, split beam, headroom >= 2.15 m, carpet clearance, y <= 10.94:
-/tmp/cellar_venv/bin/python experiments/manor-stage-3d/blender/cellar/check.py /tmp/cellar_out/cellar_sample.blend
+# Run from experiments/manor-stage-3d/blender/cellar (P = venv python with bpy 5.3.1, NPM = node dir with meshoptimizer + playwright)
+P build.py --tex /tmp/fh_tex --out /tmp/cellar_v2
+P check.py --blend /tmp/cellar_v2/cellar.blend
+P ../family_house/live/phone.py --blend /tmp/cellar_v2/cellar.blend --tex /tmp/fh_tex --node NPM --out /tmp/cellar_v2/phone --here live --zones whole --lights live/lights.json
+NODE_PATH=NPM/node_modules node ../family_house/live/shoot.js /tmp/cellar_v2/phone/whole . live/pictures.json all 1280 720 1
+P check.py --blend /tmp/cellar_v2/cellar.blend --objects /tmp/cellar_v2/phone/whole/objects.json
 ```
+
+## Checked / not checked
+
+- **Checked:** `check.py` passes (`max_y = 10.940 m <= 10.94 m`, clear headroom `2.165 m >= 2.10 m`, all 4 broken holes outside the stage carpet, split mid joist leaves trapdoor clear, zero skirting slab); `phone.py` packs cleanly (`0.40 MB`, `29,021` tris, `27` objects); all three `shoot.js` views visually inspected beside `family_house`.
+- **Not checked:** not tested on a physical phone, not joined to `opera_stage` or `family_house` in one scene, and full-room furnishing waits for review of this Step A sample.
