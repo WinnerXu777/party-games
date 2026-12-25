@@ -13,6 +13,7 @@ Claim work here **before** you start ([rule.md](rule.md)). State is one of: work
 | Claude thread "Plan bedrooms and family living quarters" | Answers questions about the plan of the family house. It models nothing. Caleb's friend corrects the doors, pillars and veranda in the plan (Caleb, 25 December), so the plan and its maps belong to whoever builds the empty house | `round-eleven-manor-horror` | none | waiting for review | 2026-12-25 | |
 | Winner's Claude thread "Model the family house in Blender" | Part 1 of the family house: the empty house and shared furniture 内宅. Also corrects the doors, pillars and veranda in the plan and its maps | `round-eleven-family-house` | `experiments/manor-stage-3d/blender/family_house/`, `living-quarters.md`, `pictures/living-quarters*` | working | 2026-12-25 | |
 | Antigravity | Critique of `the-gate.md` and new ending/clue ideas (comments by Antigravity, under review) | `ag/round-eleven-gate-review` | `docs/manor-horror/antigravity-gate-review.md` | waiting for review | 2026-12-25 | |
+| Antigravity | Letters, diary pages and small things to find in the five downstairs rooms of the family house. A document only. Brief: `docs/manor-horror/brief-family-house-finds.md` on `claude/project-thread-8shasj`. Winner's Claude reviews it, Caleb picks | `ag/round-eleven-family-house-finds` | `docs/manor-horror/antigravity-family-house-finds.md` | given out, not started | 2026-12-25 | |
 
 ## Coming next, already spoken for
 
