@@ -46,6 +46,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, Antigravity, `ag/round-eleven-family-house-tasks` bf2f336: `docs/manor-horror/antigravity-family-house-tasks.md`, six 3-part multi-room long tasks (54 bilingual step lines) across all five family-house rooms built for Hold the Bar, max walk ~12 s. Checked counts and rules by script; document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-finds` d423f57: revised `docs/manor-horror/antigravity-family-house-finds.md` per `review-of-family-house-finds.md` (all 9 changes + replacement `lady.leave_slip`, punctuation-free vertical columns on old paper, show-don't-explain lines, only `child.hat_puppet` moves). Verified counts and limits by script; document only.
 - 2026-12-25, Antigravity, `ag/round-eleven-family-house-scares` 618fb16: `docs/manor-horror/antigravity-family-house-scares.md`, 15 scares across the five downstairs rooms (3 per room, 5 loud max, 5 upgrades max) with discrete `objects.md` nodes and states. Checked counts and limits by script; document only, no game code changed.
 - 2026-12-25, Winner's Antigravity review thread, `claude/project-thread-8shasj` 98d0fc1: review of the 20 finds for the family house (`review-of-family-house-finds.md`): 10 to use, 9 to change, 1 to replace. A document only.
