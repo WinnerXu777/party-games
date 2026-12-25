@@ -18,7 +18,7 @@
     const from = near(a), goal = near(b); if (from < 0 || goal < 0) return null; if (!free(k, a.x, a.y)) return at(from);      // it stands in something: out first
     const next = new Int32Array(W * H).fill(-1), line = [goal]; next[goal] = goal;
     for (let h = 0; h < line.length && next[from] < 0; h++) { const c = line[h], i = c % W; for (const e of [i ? c - 1 : -1, i < W - 1 ? c + 1 : -1, c - W, c + W]) if (e >= 0 && e < W * H && ok[e] && next[e] < 0) { next[e] = c; line.push(e); } }
-    if (next[from] < 0) return null; let best = at(from); for (let c = from; ; c = next[c]) { const p = at(c); if (!clear(k, a, p)) { if (c !== from) break; } else best = p; if (c === goal) break; } return best;
+    if (next[from] < 0) return null; let best = at(from); for (let c = from; ; c = next[c]) { const p = at(c); if (!clear(k, a, p)) { if (c !== from) break; } else best = p; if (c === goal) break; } return Math.hypot(best.x - a.x, best.y - a.y) > 0.01 ? best : at(next[from]);      // always at least one step on
   }
   const api = { GROUND, RADIUS, free, clear, toward };
   if (typeof module === "object" && module.exports) module.exports = api; else root.TooManyGround = api;
