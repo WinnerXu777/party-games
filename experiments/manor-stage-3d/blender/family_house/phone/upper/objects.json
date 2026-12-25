@@ -1,0 +1,4 @@
+{"room": "upper", "name": ["family house", "内宅"], "units": "metres, x east, y north, z up, from the middle of the family house's front, as in walk.json", "place": {"location": [0.0, 22.6, 0.2], "rotation_z_degrees": 0},
+"objects": [
+
+]}

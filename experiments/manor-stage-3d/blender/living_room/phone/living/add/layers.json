@@ -1,0 +1,16 @@
+{
+ "shared": {
+  "col": 36,
+  "art": 19
+ },
+ "col": [
+  "living_dead1",
+  "living_dead2",
+  "living_dead3"
+ ],
+ "art": [
+  "living_dead1",
+  "living_dead2",
+  "living_dead3"
+ ]
+}
