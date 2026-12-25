@@ -1,0 +1,18 @@
+# Roadmap
+
+The order of work. What works today is in [current-stage.md](current-stage.md), and who is on what is in [under_implementation.md](under_implementation.md).
+
+| Step | What | State |
+| --- | --- | --- |
+| 1 | First night on the Opera Stage: errands, the ghost, changing sides, endings | Built. Caleb has played it once and asked for changes |
+| 2 | Opening film and endings | Built. Caleb has not judged it on real phones yet |
+| 3 | Rooms in live 3D with scanned materials, used by the game. Courtyard first, then the tour on a test page | Decided. Courtyard built, not yet in the game |
+| 4 | The Ancestral Hall as a second region: gates, loading, the ghost's way through, names with places | Hall modelled, not in the game |
+| 5 | The Counting House | Modelled, not in the game |
+| 6 | The Rockery Grotto, which closes the ring of regions | Modelled, not in the game |
+| 7 | Three nights with different tasks and places, points, ghost habits, house rules | Designed in part |
+| Any time | Realistic characters in place of the present figures | Two shown to Caleb, waiting for an answer |
+| Later | Two Houses 阴阳宅, which ends in the Ancestral Hall. The Sutra Pavilion | Two Houses rules started, then set aside |
+| Later | The computer version ([computer-version.md](computer-version.md)) | Nothing built |
+
+Between steps, real people play, and what they find dull or unfair is fixed before more is added.
