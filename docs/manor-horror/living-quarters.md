@@ -141,7 +141,7 @@ Sizes are estimated from the hall and the Counting House, which take 12 to 16 by
 
 ## Building it
 
-Caleb leaves all of the modelling to a friend with their own Claude, including the empty house. Read [rule.md](rule.md) and [new-rooms.md](new-rooms.md) first: they say how to claim, which tools to use and how to get the materials without Caleb's Drive.
+Caleb leaves all of the modelling to a friend with their own Claude, including the empty house. Read [rule.md](rule.md) and [new-rooms.md](new-rooms.md) first: they say how to claim, which tools to use and how to get the materials.
 
 | Order | Part | Branch | Folder in `experiments/manor-stage-3d/blender/` | Names begin with |
 | --- | --- | --- | --- | --- |
@@ -177,13 +177,27 @@ Part 1 comes first. Parts 2 to 6 start from its branch and do not wait for each 
 
 These stay with Caleb's threads: opening the wall behind the stage doors, loading the rooms in the game, the passage to the grotto, sounds, errands and scares. Please do not change `opera_stage/`, `live/` or `games/toomany/`. If something there is in your way, write it under "Asks" in your row.
 
+### Where the finished files go
+
+| What | Where |
+| --- | --- |
+| Build script, README, `objects.json`, floor list, finished files for the phone | the repo, in the part's own folder and branch |
+| The full Blender file with every part, and the pictures by lantern light | Caleb's Google Drive: `partgameassets/family-house/<part>/`, with the same folder names as in the table above, for example `family-house/living_room/` |
+
+- Caleb has given the friend editor access (25 December). Create `family-house` if it is not there yet.
+- Put the Drive link into the part's README. It opens only for people Caleb has shared the folder with. **Do not change who can see the folder.**
+- Leave everything else in `partgameassets` as it is: do not move, rename or delete anything.
+- A Blender file is large (the Counting House has 49 MB, the Ancestral Hall 229 MB). Our own Drive connection took only about 7 MB a file. If yours refuses the file, upload it by hand in the browser, or split it into a zip of several parts and say in the README how to join them.
+- If saving to the Drive does not work, finish the part anyway and say so in your row. The build script can make the Blender file again.
+
 ### A part is done when
 
 1. Its folder has the build script, a README and `objects.json`, and the list of the floor people can walk on.
 2. The finished files for the phone are there and within the sizes above. The README says how many triangles and megabytes.
 3. There are pictures by lantern light: from each door, and of each hiding place open.
 4. Somebody has checked that every door and lid moves without running into something, and that there is 1 m of free way from door to door.
-5. `current-stage.md` and `under_implementation.md` say so, and also what has not been tried.
+5. The Blender file and the pictures are in Caleb's Drive, and the README has the link.
+6. `current-stage.md` and `under_implementation.md` say so, and also what has not been tried.
 
 ### The boxes
 

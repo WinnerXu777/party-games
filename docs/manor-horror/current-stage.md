@@ -23,7 +23,7 @@ Last updated: 25 December 2026.
 | `ag/round-eleven-ancestral-hall` | Ancestral Hall 祠堂, live 3D, with a set of files for the game | Ready to join, not yet in the game |
 | `ag/round-eleven-counting-house` | Counting House 账房 | No |
 | `ag/round-eleven-rockery-grotto` | Rockery Grotto 假山 | No |
-| `ag/round-eleven-characters` | New people (Stand-In and one friend). Also changes files under `games/toomany/` | No |
+| `ag/round-eleven-characters` | The game with the new people (friends, the copy, the Stand-In) and how they are made | Ready to merge |
 | `ag/round-eleven-tasks-brainstorm` | Antigravity's pool of task ideas, reviewed | Ideas only |
 | `ag/round-eleven-manor-plot`, `ag/round-eleven-two-houses` | Gemini's story drafts. Their reviews are on the game branch | Story used or kept for Two Houses |
 
@@ -37,13 +37,14 @@ None of this is on `main`.
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
-- Do the new characters set the look for everyone?
+- Do the new characters set the look for everyone? To be judged on a phone, once they are on the test site.
 - How the opening film and endings look and sound on real phones.
 
 ## Pushed lately
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, characters thread, `ag/round-eleven-characters` 1ffb19d: the friends, the ghost that copies them and the stranger in white are the new people: scanned heads, sewn robes that swing in a walk, veil, own shadows. In the ending a friend's head really comes off. Under 25,000 triangles each, a rougher copy beyond 8 m, about 4 MB more on the first visit. It holds round-eleven-manor-horror up to c8efeda and merges cleanly; the bundle is not in it. Tested in a simulated phone browser: a whole night with three players including the ghost, being caught and every kind of sabotage (before the last merge), a short night with four, two endings, `?look=pictures`; the rule, task, word and position tests. Not tested: a real phone (speed above all). The seated guests, the sleeve and the face in the closet are still the old ones. How it works: `characters.md` on that branch.
 - 2026-12-25, game thread, `round-eleven-manor-horror`: plan for one long night rewritten: five marks, who wins when a converted player walks out, the accusation at the gate, two players, more of the opening. About 5,000 more simulated nights (`sim/long.js`). No game code changed.
 - 2026-12-25, living quarters thread, `round-eleven-manor-horror`: plan and maps for the family house with living room and bedrooms ([living-quarters.md](living-quarters.md)). It is split into seven parts that are free to claim. Documents only, nothing is modelled.
 - 2026-12-25, Ancestral Hall thread, `ag/round-eleven-ancestral-hall` 4148d91: the hall for the game. It stands in the courtyard's coordinates and brings the path from the east bridge, its moon gate and its wall. One set of files, 12 MB (the room, moonlight, lamp light, only the textures the courtyard does not have, walking area, 222 things, the places of four doors); the files are in the project folder, the scripts and notes on the branch. Tested in a simulated phone browser on its own: every thing opens, moves and breaks, every place can be reached, the pictures match the hall's own page. Not tested: together with the courtyard in one page, a real phone.

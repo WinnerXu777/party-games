@@ -38,9 +38,11 @@ All of it is on `round-eleven-manor-horror`:
 
 It is done when the room has a README, its `objects.json`, a list of the floor people can walk on, the finished live files, and pictures by lantern light. Say what has not been tried.
 
-## Materials without Caleb's Drive
+**The full Blender file and the pictures** go to Caleb's Google Drive if you have access, not to the repo: `partgameassets/family-house/<part>/` for the family house, as described in [living-quarters.md](living-quarters.md#where-the-finished-files-go). For a single room, ask Caleb for the folder. Put the link into the room's README, leave everything else in the shared folder alone, and do not change who can see it.
 
-The links to Google Drive and `/mnt/project-files` in MATERIALS.md only work for Caleb. You do not need them: all 34 materials are free (CC0) on Poly Haven, and all 34 were checked there on 25 December 2026. This fetches them into the folders that `live/materials.py --scans` expects:
+## Materials: no Drive needed
+
+The links to Google Drive and `/mnt/project-files` in MATERIALS.md may not open for you, also if you can save models in Caleb's Drive. You do not need them: all 34 materials are free (CC0) on Poly Haven, and all 34 were checked there on 25 December 2026. This fetches them into the folders that `live/materials.py --scans` expects:
 
 ```python
 # python fetch_scans.py scans fine_grained_wood rough_wood ...      names as in MATERIALS.md
