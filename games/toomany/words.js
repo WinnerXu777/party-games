@@ -12,6 +12,9 @@
 
     /* the guest book */
     bookTitle: ["Guest book", "名册"], bookLead: ["You came to see if the old stage really lights itself. Your names are already in the book.", "听说这戏台子夜自己会亮，你们来看看。名字却已经在册上了。"],
+    goal: ["Tonight", "今晚"], goal1: ["Take your seats. Play three tunes.", "先入座，再为戏台奏三段。"], goal2: ["One lantern is not a friend. Find it.", "有一盏灯不是朋友，找出来。"], goal3: ["Choose wrong twice and one stays.", "认错两次，就有一个人留下。"],
+    goalTip: ["Talk all the time. Not sure who is standing there? Ask them to raise their lantern.", "一直说话。不确定站着的是谁？让他举一下灯。"], how: ["How to play", "怎么玩"], gotIt: ["Back to the house", "回到宅子里"],
+    part: ["Part {i} of 4: ", "第 {i} 步，共 4 步："], partGate: ["The gate", "进门"], partSeats: ["The seats", "入座"], partTunes: ["Three tunes", "奏三段"], partLast: ["The last lantern", "最后一盏灯"],
     bookExtra: ["Somebody blotted out the last line.", "最后一行，被人用墨涂掉了。"], arrived: ["arrived", "已到"], gone: ["left", "已离开"], notYet: ["at the gate", "在门外"],
     sign: ["Sign your name", "签下名字"], signed: ["Signed. Waiting for the others.", "已签名。等其他人。"],
     warn: ["Best in the dark, with headphones or loud phones. Stay within hearing of each other.", "关灯玩，声音开大。大家要能听见彼此说话。"], back: ["You were gone for a while. The others are still inside.", "你离开了一会儿。其他人还在里面。"], goIn: ["Go back in", "回到宅子里"],
@@ -19,7 +22,7 @@
     /* the gate */
     gateTask: ["Stand together at the gate and hold up your lanterns.", "一起站到门前，举起灯笼。"], gateRule: ["One lamp for every guest", "一客一灯，客齐开门"],
     gateOne: ["All of you are lit. One lamp is still dark.", "你们都亮了。还有一盏是黑的。"], gateOpens: ["The last lamp lights by itself.", "最后一盏，自己亮了。"],
-    raise: ["Raise", "举灯"], raiseHint: ["Hold to raise your lantern", "按住举起灯笼"], walkHint: ["Push the circle to walk. Drag to look.", "推动圆盘走路，拖动画面转头。"],
+    raise: ["Raise", "举灯"], raiseHint: ["Hold Raise to lift your lantern. Friends see it.", "按住「举灯」，朋友能看见你的灯。"], walkHint: ["Push the circle on the left to walk.", "推左边的圆盘走路。"], lookHint: ["Drag anywhere to look around.", "拖动画面，四处看看。"], followHint: ["Follow the golden mark.", "跟着金色的记号走。"],
 
     /* the seats */
     seatTask: ["Take your seats. Read each other your slips.", "各就各位。把纸条念给对方听。"], seatRule: ["The front row stays empty. It is kept for them.", "前排不能坐，是留给他们的。"],
@@ -36,6 +39,8 @@
     round: ["Tune {i} of {n}.", "第 {i} 段，共 {n} 段。"], listen: ["Listen", "听"], drum: ["Drum", "鼓"], clapper: ["Clapper", "板"], gong: ["Gong", "锣"], leftDoor: ["Left door, 出将", "左门 出将"], rightDoor: ["Right door, 入相", "右门 入相"], onlyTune: ["The tune", "这一段"],
     stage1: ["The drum invites the guests in.", "开台鼓响，请客入席。"], stage2: ["Without the closing gong, no guest may leave.", "未敲散场锣，客不得归。"], tuneWrong: ["Wrong. A lantern went out.", "敲错了。一盏灯灭了。"], stillThere: ["{hear} is at the zither. {beat} is at the drum.", "{hear}在古筝旁，{beat}在大鼓旁。"],
 
+    tooMany: ["There are {n} of you. Count the lanterns.", "你们有 {n} 个人。数一数灯笼。"], tooMany2: ["Ask each other to raise a lantern. Watch who is late.", "让彼此举一下灯。看谁慢了。"],
+
     /* lanterns */
     outMine: ["Your lantern is out. Call a friend to you.", "你的灯灭了。喊一个朋友过来。"], outOther: ["{name}'s lantern is out. Go and light it.", "{name}的灯灭了，快去点上。"], relight: ["Light {name}'s lantern", "给{name}点灯"], relit: ["{by} lit your lantern again.", "{by}替你点亮了灯。"], allDark: ["Every lantern is out. Do not move.", "灯全灭了。不要动。"],
     left: ["{name} is no longer here.", "{name}不在了。"], came: ["{name} is back. Is it really {name}?", "{name}回来了。真的是{name}吗？"],
@@ -43,7 +48,7 @@
     /* the last lantern */
     darkCount: ["Count the knocks.", "数一数敲门声。"], lastBook: ["You have played its show to the end. Now it only needs a name.", "你们替它把戏唱完了。它只差一个名字。"], twice: ["{name} is written twice.", "{name}写了两遍。"],
     lastTask: ["One lantern here is not a friend. Tap it and blow it out.", "有一盏灯不是朋友。点它，吹灭它。"], lastHint: ["It is not late any more. Ask each other where you stand.", "它已经不慢了。问问彼此站在哪里。"], lastHint2: ["It thinks it has won. Raise your lanterns again and watch who is late.", "它得意了。再举一次灯，看谁慢了。"], gongDead: ["The gong gives no sound. The audience is not seated.", "锣没有响。看戏的人还没坐下。"], lastWait: ["You have chosen. {k} of {n} have.", "你选好了。{n} 人里有 {k} 人选好了。"],
-    ask: ["Is this really {name}?", "这真的是{name}吗？"], blow: ["No. Blow it out", "不是。吹灭"], leave: ["Yes. Leave it", "是。放过"], change: ["Choose again", "重新选"], blewWrong: ["That was {name}. The real one.", "那是{name}。真的那个。"], lastTry: ["Once more. You will not get a third.", "再选一次。没有第三次了。"],
+    ask: ["Is this really {name}?", "这真的是{name}吗？"], blow: ["No. Blow it out", "不是。吹灭"], leave: ["Yes. Leave it", "是。放过"], change: ["Choose again", "重新选"], blewWrong: ["That was {name}. The real one.", "那是{name}。真的那个。"], lastStake: ["You may be wrong once. Not twice.", "可以错一次。不能错第二次。"], lastTry: ["Once more. You will not get a third.", "再选一次。没有第三次了。"],
 
     /* the ways out */
     wonTitle: ["Nobody was holding it", "没有人提着那盏灯"], wonLine: ["You leave with everyone you came with.", "来了几个人，走了几个人。"], wonOne: ["Before the gate shut, one lantern was still burning in the front row.", "门合上之前，前排还有一盏灯亮着。"], closed1: ["The closing gong. It stops copying you, and bows.", "散场锣响了。它不再学你们，深深一揖。"], closed2: ["It leaves by the way out.", "它从入相门走了。"], closedTitle: ["The show is over", "戏毕"], closedLine: ["Everyone leaves. This time nobody is left behind.", "人都走了。这一次，没有谁被留下。"], lostTitle: ["{n} guests have left", "{n} 位客人已离开"], lostLine: ["You came with {k}. Count again.", "来的时候是 {k} 位。再数一遍。"], lostMine: ["They walked out together. The one beside them moves just like you.", "他们走出去了。跟着走的那个，很像你。"], onPhone: ["On {a}'s phone it looked like {b}.", "在{a}的手机上，它长得像{b}。"], leaveHouse: ["Leave the house", "离开宅子"],

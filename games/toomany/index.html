@@ -36,13 +36,20 @@
   #do .card { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; text-align: center; max-width: 21rem; } #do .card p { margin: 0 0 10px; font-size: 1.15rem; }
   #tune { position: fixed; inset: 0; z-index: 4; pointer-events: none; display: grid; place-content: center; text-align: center; } #tune b { display: block; font: 400 6.4rem/1 "Ma Shan Zheng", "Noto Serif SC", serif; color: #ffd58a; text-shadow: 0 0 34px rgba(255,140,40,.8), 0 0 6px #000; min-height: 6.6rem; } #tune b.pop { animation: pop .5s ease-out both; } #tune span { font-size: 1.15rem; text-shadow: 0 0 8px #000, 0 0 3px #000; } @keyframes pop { from { transform: scale(1.35); opacity: 0; } 30% { opacity: 1; } to { transform: none; opacity: .25; } }
   #tools { right: calc(6px + env(safe-area-inset-right)); top: calc(1px + env(safe-area-inset-top)); display: flex; flex-direction: row-reverse; gap: 4px; } #tools button { width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: .82rem; } #tools button[aria-pressed="false"] { opacity: .55; }
+  #task em { display: block; font-style: normal; font-size: .82rem; letter-spacing: .02em; color: var(--gold); margin-bottom: 2px; }
+  #how { left: calc(6px + env(safe-area-inset-left)); top: calc(1px + env(safe-area-inset-top)); width: 44px; height: 44px; min-height: 44px; padding: 0; } body.idle #how, body:not(.rs-room) #how { display: none; }
+  .page #sign { position: sticky; bottom: 0; box-shadow: 0 -10px 18px 6px #e6d6b2; }
+  #way { left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; } #way i { position: absolute; left: -9px; top: -22px; width: 18px; height: 18px; border: solid #ffd27a; border-width: 0 4px 4px 0; transform: rotate(45deg); filter: drop-shadow(0 0 6px #000) drop-shadow(0 0 8px rgba(255,170,60,.8)); animation: way 1.6s ease-in-out infinite; } #way span { position: absolute; left: -30px; top: -52px; width: 60px; text-align: center; font-size: .86rem; color: #ffe2ab; text-shadow: 0 0 5px #000, 0 1px 3px #000; }
+  #way[data-to="right"] i { transform: rotate(-45deg); } #way[data-to="left"] i { transform: rotate(135deg); } @keyframes way { 50% { opacity: .45; } } body.quiet #way { display: none; }
+  #stick.show, #raise.show { animation: showme 1.2s ease-in-out infinite; } @keyframes showme { 50% { box-shadow: 0 0 0 7px rgba(255,190,90,.35), 0 0 26px rgba(255,170,60,.6); border-color: #ffd27a; } }
+  .goals + .btn { margin-top: 14px; } .goals { text-align: left; border-top: 1px solid rgba(90,50,20,.35); margin-top: 10px; padding-top: 8px; } .goals h2 { font-size: 1.05rem; margin: 0 0 4px; color: #8f1d16; } .goals p { margin: 0 0 6px; padding-left: 1.3em; position: relative; line-height: 1.28; } .goals p::before { content: ""; position: absolute; left: .2em; top: .42em; width: .5em; height: .5em; border-radius: 50%; background: #a5281e; }
   body.idle #stick, body.idle #raise { display: none; }
 
   .cover { position: fixed; inset: 0; z-index: 20; background: #0a0709; display: grid; place-items: center; padding: calc(56px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); transition: opacity .9s; overflow: auto; } .cover.gone { opacity: 0; pointer-events: none; }
   #book.clear { background: rgba(6,4,5,.72); }
-  .page { width: min(100%, 25rem); background: linear-gradient(90deg, #cdbb92, #e8d9b6 9%, #e6d6b2 88%, #c8b58a); color: #24140e; padding: 20px 22px 22px; border-radius: 3px; box-shadow: 0 20px 70px #000, inset 0 0 50px rgba(90,50,20,.32); }
+  .page { width: min(100%, 25rem); background: linear-gradient(90deg, #cdbb92, #e8d9b6 9%, #e6d6b2 88%, #c8b58a); color: #24140e; padding: 16px 20px 20px; border-radius: 3px; box-shadow: 0 20px 70px #000, inset 0 0 50px rgba(90,50,20,.32); }
   .page h1 { margin: 0; font: 400 2.5rem/1 "Ma Shan Zheng", "Noto Serif SC", serif; color: #7a1712; text-align: center; } .page h1 small { display: block; font: 400 1.05rem/1.4 "Crimson Pro", serif; color: #4a2c1c; } .page .lead { text-align: center; margin: 10px 0 12px; text-wrap: balance; }
-  .page ol { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid rgba(90,40,20,.4); } .page li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 48px; padding: 8px 4px 4px; border-bottom: 1px solid rgba(90,40,20,.4); } .page li b { font: 400 1.7rem/1.1 "Ma Shan Zheng", "Crimson Pro", "Noto Serif SC", serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .page li span { font-size: .95rem; opacity: .75; white-space: nowrap; }
+  .page ol { list-style: none; margin: 0 0 14px; padding: 0; border-top: 1px solid rgba(90,40,20,.4); } .page li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 38px; padding: 5px 4px 2px; border-bottom: 1px solid rgba(90,40,20,.4); } .page li b { font: 400 1.7rem/1.1 "Ma Shan Zheng", "Crimson Pro", "Noto Serif SC", serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .page li span { font-size: .95rem; opacity: .75; white-space: nowrap; }
   .page li.odd b { filter: blur(3.2px) contrast(1.3); letter-spacing: .06em; animation: crawl 5s steps(5) infinite; transition: filter 3.5s; } .page li.odd.read b { filter: none; animation: none; color: #8e1a14; } .page li.odd span { color: #8e1a14; opacity: 1; } @keyframes crawl { 0% { transform: skewX(6deg); } 25% { transform: skewX(-9deg) scaleX(.96); } 50% { transform: translateX(3px) skewX(12deg); } 75% { transform: skewX(-3deg) scaleY(1.1); } }
   .page .btn { width: 100%; color: #F4EBD9; } .page .fine { margin: 10px 0 0; font-size: .92rem; text-align: center; opacity: .8; text-wrap: balance; }
   #front h1 { font: 400 3.6rem/1 "Ma Shan Zheng", "Noto Serif SC", serif; color: var(--gold); margin: 0; } #front { text-align: center; } #front div { display: grid; gap: 14px; max-width: 24rem; justify-items: center; } #front p { margin: 0; text-wrap: balance; } #meter { width: 200px; height: 3px; background: #33231f; border-radius: 3px; overflow: hidden; } #meter i { display: block; height: 100%; width: 4%; background: var(--gold); transition: width .5s; }
@@ -53,7 +60,7 @@
   #fin .pgf-more, #fin .pg-fin-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #raise { bottom: calc(56px + env(safe-area-inset-bottom)); } #head { top: 8px; } }
-  @media (prefers-reduced-motion: reduce) { .page li.odd b { animation: none; } #tune b.pop { animation: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #way i, #stick.show, #raise.show { animation: none; } #stick.show, #raise.show { border-color: #ffd27a; } .page li.odd b { animation: none; } #tune b.pop { animation: none; opacity: 1; } }
 </style>
 </head>
 <body class="idle">
@@ -61,7 +68,9 @@
 <a class="btn" id="games" href="../../">‹ Games</a>
 <div class="hud" id="head"><div id="task" hidden></div><div id="slips" hidden role="button" tabindex="0"></div><div id="say" role="status" aria-live="polite"></div></div>
 <div id="tune" hidden><b></b><span></span></div>
+<div class="hud" id="way" hidden aria-hidden="true"><i></i><span></span></div>
 <div class="hud" id="do"></div>
+<button class="btn hud" id="how"></button>
 <div class="hud" id="tools"><button class="btn" id="snd" aria-pressed="true" aria-label="Sound">♪</button><button class="btn" id="tilt" aria-pressed="false" hidden></button></div>
 <button class="hud" id="raise" aria-pressed="false"></button>
 <div class="hud" id="stick" role="application" aria-label="Walk: hold and push"><i></i></div>
