@@ -1,201 +1,185 @@
 # Scares for the five rooms of the family house 内宅异象
 
-Proposal by Antigravity, 25 December 2026. Fifteen self-running house scares across the five downstairs rooms (three per room: one quiet, one different on each phone, one stronger). Checked against `living-quarters.md`, `scenes.md`, `objects.md`, and `games/toomany/scares.js` on `origin/round-eleven-manor-horror`.
+Proposal by Antigravity, 25 December 2026. Fifteen self-running scares across the five downstairs rooms (three per room: quiet, different on each phone, stronger). Built against `living-quarters.md`, `scenes.md`, `objects.md`, and `games/toomany/scares.js` on `origin/round-eleven-manor-horror`.
 
 ## Three best points
 
-1. **Per-phone scares fuel suspicion without ever naming the converted player:** In every room, one scare shows a different truth on two phones standing side by side (a turning portrait, a breathing bolster, a rocking horse, feet under a curtain, a mismatching mirror) — creating honest arguments between friends without ever leaking who is converted.
-2. **Every scare maps to discrete `objects.md` nodes and states (zero physics):** Modellers get an exact list of separate hinges, slides, poses, and flat swap planes needed in parts 2–6, and every state looks right on its own for late-joining phones.
-3. **Silent-phone and toggle-safe by design:** Exactly five scares are loud (`LOUD_GAP = 45 s`, matching `scares.js`), none matters for a task, and every sound has a simultaneous visual cue so players on silent phones never miss a scare.
+1. **Per-phone scares breed suspicion without proving conversion:** Every room has one scare showing different truth on two phones side by side (turning portrait, breathing bolster, rocking horse, feet under a curtain, mismatching mirror), sparking honest arguments without leaking roles.
+2. **Discrete `objects.md` nodes and states only (zero physics):** Every scare names exact movable parts, hinges, slides, poses, and flat swap planes so modellers in parts 2–6 know what to separate, and every state reads cleanly on its own.
+3. **Silent-phone and toggle-safe:** Exactly five scares are loud (`LOUD_GAP = 45 s`, matching `scares.js`), none matters for a task, and every loud scare has a visual cue and quiet fallback when shocks are switched off.
 
-## Upgrades to existing `living-quarters.md` scares (5 of 5 allowed)
+## Upgrades to `living-quarters.md` scares (5 of 5 allowed)
 
-| Existing scare in `living-quarters.md` | Upgraded here as | What is improved |
+| Existing scare | Upgraded as | Improvement |
 | --- | --- | --- |
-| Moving chair (living room) | `living.sixth_stool` | Two silent slide steps + chopsticks shifting upright while backs are turned |
-| Breathing bolster (old master) | `master.bolster_breath` | One phone only, freezes the instant the curtain is pulled wide open |
-| Rocking horse (youngest child) | `child.rocking_horse` | Rocks only on the trailing player's phone while staying dead still for the leader |
-| The bells (servants' room) | `servants.all_bells` | All bells ring together then stop dead, leaving only the extra bell still swinging |
-| Covered mirror (lady's room) | `lady.mirror_curtain` | Two phones beside the mirror see different painted reflections of the bed behind them |
-
----
+| Moving chair (living) | `living.sixth_stool` | Two silent slide steps + chopsticks rising upright while backs turn |
+| Breathing bolster (master) | `master.bolster_breath` | One phone only; freezes flat the instant the curtain opens wide |
+| Rocking horse (child) | `child.rocking_horse` | Rocks only on the trailing player's phone while still for the leader |
+| The bells (servants) | `servants.all_bells` | All bells ring together then stop dead, leaving only the extra bell swaying |
+| Covered mirror (lady) | `lady.mirror_curtain` | Two phones beside the glass see different painted reflections of the bed |
 
 ## 1. Living room 大堂
 
 ### living.sixth_stool (Quiet · Upgrades moving chair)
-- **Room:** Living room (`living.`) · **Loud:** no
-- **Sees / hears:** Silent. The sixth stool at the round table slides 0.18 m closer to the table edge each time nobody looks, and the chopsticks in the sixth bowl stand upright (`pose 1`). Most players only notice on their second pass when the aisle beside the table feels narrower.
-- **When:** A player enters, turns away > 110° for >= 3 s, or leaves and returns after > 20 s.
-- **Phones:** All phones (shared server `pose`).
-- **Model parts & states:** `living.stool6` (`pose 0` pulled out, `pose 1` halfway, `pose 2` tucked against table rim, slide `[0, 0.18, 0]`); `living.bowl6.chopsticks` (`pose 0` flat, `pose 1` upright).
-- **How often:** Up to 2 steps per night (never resets).
+- **Room:** Living (`living.`) · **Loud:** no
+- **Sees / hears:** Silent. The sixth stool slides 0.18 m closer to the round table while nobody looks, and chopsticks in the sixth bowl stand upright. Noticed on the second pass when the gap feels tighter.
+- **When:** Player turns away > 110° for >= 3 s, or leaves and returns after > 20 s.
+- **Phones:** All phones (shared `pose`).
+- **Parts & states:** `living.stool6` (`pose 0..2`, slide `[0, 0.18, 0]` toward table); `living.bowl6.chopsticks` (`pose 0` flat, `pose 1` upright).
+- **Frequency:** Up to 2 steps per night (no reset).
 - **Wrong belief:** A friend who passed through earlier nudged the stool or sat down in the dark.
 
 ### living.portrait_gaze (Different on each phone · New)
-- **Room:** Living room (`living.`) · **Loud:** no
-- **Sees / hears:** Silent. As Phone A's lantern sweeps across the six hanging portraits, one portrait's painted face swaps to look sideways straight toward whichever friend stands nearest the back screen (or toward a random player in the room). On Phone B, the portrait looks straight ahead as normal.
-- **When:** Two players are in the living room, second watch or later, when Phone A illuminates the portraits.
-- **Phones:** One phone only (chosen at random; never tied to conversion).
-- **Model parts & states:** `living.portrait1..6.canvas` (flat swap plane, `pose 0` straight gaze, `pose 1` eyes/head angled left/right).
-- **How often:** Once per night per phone.
-- **Wrong belief:** Player A thinks the house is warning them that Player B is converted, when the target is purely random.
+- **Room:** Living (`living.`) · **Loud:** no
+- **Sees / hears:** Silent. As Phone A's lantern sweeps the six portraits, one painted face turns sideways toward a friend standing in the room. On Phone B it looks straight ahead.
+- **When:** Two players in the living room, second watch or later, when Phone A lights the portraits.
+- **Phones:** One phone only (random target; never tied to conversion).
+- **Parts & states:** `living.portrait1..6.canvas` (flat swap plane: `pose 0` straight, `pose 1` eyes/head turned side).
+- **Frequency:** Once per night per phone.
+- **Wrong belief:** Player A assumes the house is warning them that Player B is converted.
 
 ### living.clock_strike (Stronger · New · Loud 1/5)
-- **Room:** Living room (`living.`) · **Loud:** **yes** (optional shock, never tied to a task; when loud shocks are off, door opens and pendulum swings silently).
-- **Sees / hears:** The unwound clock on the long side table lets out one harsh brass chime (`metal`, loud) while its glass door snaps open, hands jerk to midnight, pendulum swings hard for 4 s then freezes, and both standing lanterns dip briefly.
-- **When:** Second or third watch, when a player stands within 3 m of the long side table with their back to it.
-- **Phones:** All phones in the living room (muffled in adjacent bedrooms).
-- **Model parts & states:** `living.clock.door` (`leaf: shut/open`, left vertical hinge); `living.clock.pendulum` (`pose 0` still, `pose 1` swing ±0.25 rad); `living.clock.hands` (`pose 0` 11:55, `pose 1` 12:00).
-- **How often:** Once per night (`LOUD_GAP = 45 s`).
-- **Wrong belief:** A friend tripped a trap or rang the clock to summon the ghost.
-
----
+- **Room:** Living (`living.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: door opens, pendulum swings quietly).
+- **Sees / hears:** The unwound side-table clock lets out one harsh brass chime (`metal`, loud); its door snaps open, hands jerk to 12:00, pendulum swings hard 4 s then freezes, and standing lanterns dip briefly.
+- **When:** Second or third watch, player within 3 m of side table with back turned.
+- **Phones:** All phones in living room (muffled next door).
+- **Parts & states:** `living.clock.door` (`leaf: shut/open`, left hinge); `living.clock.pendulum` (`pose 0` still, `pose 1` ±0.25 rad); `living.clock.hands` (`pose 0` 11:55, `pose 1` 12:00).
+- **Frequency:** Once per night (`LOUD_GAP = 45 s`).
+- **Wrong belief:** A friend failed a task or rang the clock to summon the ghost.
 
 ## 2. Old Master Shen's bedroom 老爷房
 
 ### master.medicine_drawer (Quiet · New)
 - **Room:** Old master (`master.`) · **Loud:** no
-- **Sees / hears:** Silent. On the first visit all drawers of the medicine chest sit flush (`shut`). After the player searches behind the canopy bed or wardrobe and turns back, the top drawer stands eased open by 0.08 m (`pose 1`) with an unopened herbal packet slid onto the top edge.
-- **When:** Player looks away from the medicine chest for >= 4 s after touching another object in the room.
+- **Sees / hears:** Silent. All medicine-chest drawers start flush (`shut`). After searching behind the bed or wardrobe, the top drawer stands eased open 0.08 m (`pose 1`) with one unopened herb packet resting on the chest top.
+- **When:** Player looks away from the chest >= 4 s after touching another object.
 - **Phones:** All phones (shared `pose`).
-- **Model parts & states:** `master.medicine_chest.drawer1` (`leaf: shut/open`, plus `pose 1` ajar slide `[0, -0.08, 0]`); `master.herb_packet1` (`place: drawer1` / `chest_top`).
-- **How often:** Once per night.
-- **Wrong belief:** A friend slipped in behind them to search the medicine chest or hide a task piece.
+- **Parts & states:** `master.medicine_chest.drawer1` (`leaf: shut/open`, ajar slide `[0, -0.08, 0]`); `master.herb_packet1` (`place: drawer1` / `chest_top`).
+- **Frequency:** Once per night.
+- **Wrong belief:** A friend slipped in behind them to search or hide a task piece.
 
 ### master.bolster_breath (Different on each phone · Upgrades breathing bolster)
 - **Room:** Old master (`master.`) · **Loud:** no
-- **Sees / hears:** Through half-parted canopy curtains, the bolster in Old Master Shen's robe and cap slowly rises and falls (`0.03 m` cycle every 3.5 s) with a dry quiet wheeze — **only on one phone**. Pull the curtain wide open and the bolster freezes flat immediately. On all other phones it is visibly a stiff pillow roll.
-- **When:** Two players are in the room, or one player approaches the canopy bed while its curtain is half-open.
-- **Phones:** One phone only (local animation + local quiet sound).
-- **Model parts & states:** `master.bolster` (`pose 0` still, `pose 1` breathing scale/lift cycle on center pivot); `master.cap` (`on: master.bolster`); shared canopy `curtain` (`shut` / `open`).
-- **How often:** Up to twice per night.
-- **Wrong belief:** Player A swears someone is hiding in the bed while Player B sees nothing and suspects Player A is stalling or lying.
+- **Sees / hears:** Through half-parted canopy curtains, the bolster in robe and cap slowly rises and falls (`0.03 m`, 3.5 s cycle) with a faint dry wheeze — **one phone only**. Pull the curtain wide open and it freezes flat. Other phones see a still bolster.
+- **When:** Two players in the room, or one peering through half-open canopy curtains.
+- **Phones:** One phone only (local loop + quiet sound).
+- **Parts & states:** `master.bolster` (`pose 0` still, `pose 1` breathing scale/lift pivot); `master.cap` (`on: master.bolster`); shared canopy `curtain` (`shut`/`open`).
+- **Frequency:** Up to twice per night.
+- **Wrong belief:** Player A swears someone is in the bed while Player B sees nothing and thinks Player A is stalling.
 
 ### master.peephole_eye (Stronger · New · Loud 2/5)
-- **Room:** Old master (`master.`) · **Loud:** **yes** (optional shock, never tied to a task; when loud shocks are off, replaces close eye + knock with a silent silhouette across the living room).
-- **Sees / hears:** On the second look through the peephole behind the canopy bed, the hole goes black for 0.5 s, then a pale eye and wide hat brim fill the far side right against the plaster, paired with a single sharp knock (`wood`, loud) on the living-room side of the wall while the night lamp flickers.
-- **When:** Second time a player uses the peephole, second watch or later.
-- **Phones:** Peeking phone sees the eye and hears the close knock; any friend in the living room hears only a knock from an empty wall.
-- **Model parts & states:** `master.peephole.view` (flat swap plane behind the hole: `pose 0` empty living room, `pose 1` figure across room, `pose 2` close eye); `master.night_lamp` (`flame: lit/out`).
-- **How often:** Once per night (`LOUD_GAP = 45 s`).
-- **Wrong belief:** The peeker thinks a friend in the living room banged the wall to spook them — or realizes nobody was actually standing where their friend claimed to be.
-
----
+- **Room:** Old master (`master.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: distant silhouette across the living room, no knock).
+- **Sees / hears:** On the second peep behind the canopy bed, the hole blacks out for 0.5 s, then a pale eye and wide hat brim press right against the far side, paired with one sharp knock (`wood`, loud) and a night-lamp flicker.
+- **When:** Second peephole look, second watch or later.
+- **Phones:** Peeker gets eye + knock; any friend in the living room hears a knock from an empty wall.
+- **Parts & states:** `master.peephole.view` (flat swap plane: `pose 0` empty room, `pose 1` far figure, `pose 2` close eye); `master.night_lamp` (`flame: lit/out`).
+- **Frequency:** Once per night (`LOUD_GAP = 45 s`).
+- **Wrong belief:** The peeker thinks a friend in the living room banged the wall — or wasn't actually in the room they claimed.
 
 ## 3. The youngest child's bedroom 小少爷房
 
-*(Nothing here shows a child hurt or dead; the fear is about who came to play.)*
+*(No child hurt or dead; dread comes from who came to play.)*
 
 ### child.wall_hat (Quiet · New)
-- **Room:** Youngest child (`child.`) · **Loud:** no
-- **Sees / hears:** Silent. The chalk drawings on the plaster wall advance one frame between visits: the wide-brimmed hat steps closer to the five family figures until, by the third watch, the family is gone and the wall holds `N + 1` figures (matching players in the room, plus one).
-- **When:** Advances once per watch, or after the room is empty for >= 25 s.
-- **Phones:** All phones (shared `pose` state).
-- **Model parts & states:** `child.drawing_wall.panel` (flat swap plane on plaster wall, `pose 0..3`, 4 frames fitting one square texture).
-- **How often:** Up to 3 advances across the night.
-- **Wrong belief:** A friend used `mark` on the wall as a prank, or the extra figure proves one friend in the room is converted.
+- **Room:** Child (`child.`) · **Loud:** no
+- **Sees / hears:** Silent. Chalk drawings on the plaster wall advance one frame between visits: the wide hat steps closer to the five family figures until the third watch shows `N + 1` figures (players in room plus one).
+- **When:** Once per watch, or after room stays empty >= 25 s.
+- **Phones:** All phones (shared `pose`).
+- **Parts & states:** `child.drawing_wall.panel` (flat swap plane, `pose 0..3`, 4 textures on one square sheet).
+- **Frequency:** Up to 3 advances per night.
+- **Wrong belief:** A friend used `mark` as a prank, or the extra figure proves someone in the room is converted.
 
 ### child.rocking_horse (Different on each phone · Upgrades rocking horse)
-- **Room:** Youngest child (`child.`) · **Loud:** no
-- **Sees / hears:** Just after two players pass the rocking horse, it rocks gently three times (`±0.18 rad`) with soft dry wood creaks — **only on the trailing player's phone**. On the leading player's phone, the horse never moves.
-- **When:** Two players walk within 2 m of the rocking horse, or a solo player passes while facing the child's bed.
-- **Phones:** One phone only (local pose cycle + local creak).
-- **Model parts & states:** `child.rocking_horse` (`pose 0` level, `pose 1` forward +0.18 rad, `pose 2` back -0.18 rad, pivot on rocker floor contact `z = 0`).
-- **How often:** Up to twice per night.
-- **Wrong belief:** The trailing player thinks their friend brushed the horse on purpose, or that the ghost just slipped past behind them while their friend claims nothing moved.
+- **Room:** Child (`child.`) · **Loud:** no
+- **Sees / hears:** Right after two players pass the rocking horse, it rocks three cycles (`±0.18 rad`) with soft dry wood creaks — **trailing player's phone only**. For the leading player it stays motionless.
+- **When:** Two players walk within 2 m of the horse, or solo player walks past facing the bed.
+- **Phones:** One phone only (local cycle + quiet creak).
+- **Parts & states:** `child.rocking_horse` (`pose 0` level, `pose 1` +0.18 rad, `pose 2` -0.18 rad, floor pivot `z = 0`).
+- **Frequency:** Up to twice per night.
+- **Wrong belief:** The trailing player thinks their friend brushed it on purpose or is lying about nothing moving.
 
 ### child.rattle_lid (Stronger · New · Loud 3/5)
-- **Room:** Youngest child (`child.`) · **Loud:** **yes** (optional shock, never tied to a task; when loud shocks are off, chest lid lifts 0.04 m and settles shut silently).
-- **Sees / hears:** While the toy chest is shut, the rattle drum (`拨浪鼓`) beats twice sharply (`wood` + `paper`, loud) from *inside* the closed chest, and the lid jolts upward 0.06 m and drops shut with a clack — even while the rattle drum sits visibly outside on the floor or bed. Opening the chest shows it empty.
-- **When:** Second or third watch, while a player has their back to the toy chest (e.g., facing the corner stool or wall drawings).
+- **Room:** Child (`child.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: lid lifts 0.04 m and settles shut silently).
+- **Sees / hears:** While the toy chest is shut, the rattle drum beats twice sharply (`wood`+`paper`, loud) from *inside* the closed box and the lid jolts 0.06 m and clacks shut — even while the real rattle drum sits visibly outside. Opening shows the box empty.
+- **When:** Second or third watch, player's back turned to toy chest.
 - **Phones:** All phones in the child's room.
-- **Model parts & states:** `child.toy_chest.lid` (`leaf: shut/open`, rear hinge, plus `pose 1` brief 0.08 rad jolt); `child.rattle_drum` (`pose 0` still, `pose 1` rotated 0.5 rad on handle).
-- **How often:** Once per night (`LOUD_GAP = 45 s`).
-- **Wrong belief:** Something small is hiding inside the toy chest right now, or a friend behind them just slammed the lid after sabotaging the box.
-
----
+- **Parts & states:** `child.toy_chest.lid` (`leaf: shut/open`, rear hinge + `pose 1` 0.08 rad jolt); `child.rattle_drum` (`pose 0` still, `pose 1` spun 0.5 rad).
+- **Frequency:** Once per night (`LOUD_GAP = 45 s`).
+- **Wrong belief:** Something small hides in the chest, or a friend just slammed the lid after sabotaging it.
 
 ## 4. The servants' room 下房
 
 ### servants.seventh_quilt (Quiet · New)
-- **Room:** Servants' room (`servants.`) · **Loud:** no
-- **Sees / hears:** Silent. After a player rolls up the seventh quilt on the long brick bed, leaving the room empty for 30 s causes the seventh quilt to spread flat again with a fresh hollow in its pillow and shoes turned inward toward the bed.
-- **When:** Room empty >= 30 s after the quilt was rolled, or at watch change.
+- **Room:** Servants (`servants.`) · **Loud:** no
+- **Sees / hears:** Silent. After a player rolls the seventh quilt neatly, leaving the room empty for 30 s spreads it flat again with a fresh pillow hollow and shoes turned toward the bed.
+- **When:** Room empty >= 30 s after rolling, or at watch change.
 - **Phones:** All phones (shared state).
-- **Model parts & states:** Shared `quilt` (`rolled` / `spread` / `thrown_back`); shared `pillow` (`flat` / `hollow`); shared `shoes` (`pose 0` away, `pose 1` pointing at bed).
-- **How often:** Up to twice per night.
-- **Wrong belief:** A converted friend came through the back alley and deliberately undid their errand.
+- **Parts & states:** Shared `quilt` (`rolled`/`spread`/`thrown_back`), `pillow` (`flat`/`hollow`), `shoes` (`pose 0` away, `pose 1` toward bed).
+- **Frequency:** Up to twice per night.
+- **Wrong belief:** A converted friend slipped down the alley and deliberately undid their step.
 
 ### servants.curtain_shadow (Different on each phone · New)
-- **Room:** Servants' room (`servants.`) · **Loud:** no
-- **Sees / hears:** Silent. When lantern light hits the closed middle curtain dividing the long bed, **one phone only** sees the tips of a pair of black opera boots resting flat on the floor 0.10 m below the curtain hem, pointing straight at them (nothing hanging). Pull the curtain open and the floor is bare. Other phones see only empty brick beneath the hem.
-- **When:** Player approaches within 2.5 m of the shut middle curtain with lantern lit, second watch or later.
+- **Room:** Servants (`servants.`) · **Loud:** no
+- **Sees / hears:** Silent. Lantern light hitting the shut middle curtain shows two black opera-boot toes resting flat on the floor 0.10 m beneath the hem (nothing hanging) — **one phone only**. Pull the curtain open and the brick floor is bare.
+- **When:** Player approaches within 2.5 m of shut curtain with lit lantern, second watch or later.
 - **Phones:** One phone only (local visibility toggle while `leaf == shut`).
-- **Model parts & states:** `servants.middle_curtain` (`leaf: shut/open`, slide along rail); `servants.curtain_feet` (low floor boot tips, `shown` only on local trigger while curtain is `shut`).
-- **How often:** Once per night per phone.
-- **Wrong belief:** Player A backs away convinced someone is hiding behind the curtain, while Player B opens it to an empty bed and thinks Player A cried wolf to stall them.
+- **Parts & states:** `servants.middle_curtain` (`leaf: shut/open`, rail slide); `servants.curtain_feet` (floor boot tips, `shown` locally while shut).
+- **Frequency:** Once per night per phone.
+- **Wrong belief:** Player A backs away insisting someone hides behind the curtain while Player B opens it to an empty bed and thinks Player A stalled them.
 
 ### servants.all_bells (Stronger · Upgrades the bells · Loud 4/5)
-- **Room:** Servants' room (`servants.`) · **Loud:** **yes** (optional shock, never tied to a task; when loud shocks are off, only the extra unnamed bell swings hard in silence).
-- **Sees / hears:** Every bell on the bell board rings together in a rising brass burst (`metal`, loud) for 3 s, then cuts dead all at once — leaving **only the extra nameless bell** swaying slowly for another 5 s.
-- **When:** Second or third watch, while a player is near the bell board or searching the stove opening under the bed.
-- **Phones:** All phones in the servants' room (faint rattle audible in the back alley).
-- **Model parts & states:** `servants.bell_board.bell1..7` (each bell a separate child node hinged at its top loop: `pose 0` still, `pose 1` gentle tremble ±0.10 rad, `pose 2` violent swing ±0.35 rad).
-- **How often:** Once per night (`LOUD_GAP = 45 s`).
-- **Wrong belief:** Someone in the back alley pulled all the bell cords at once to blind the room's warning system.
-
----
+- **Room:** Servants (`servants.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: only the extra bell swings hard in silence).
+- **Sees / hears:** Every bell on the board clatters together (`metal`, loud) for 3 s, then stops dead — leaving **only the extra nameless bell** swinging slowly for 5 s more.
+- **When:** Second or third watch, player near bell board or stove opening.
+- **Phones:** All phones in servants' room (faint rattle in alley).
+- **Parts & states:** `servants.bell_board.bell1..7` (each bell a separate child hinged at top loop: `pose 0` still, `pose 1` ±0.10 rad, `pose 2` ±0.35 rad).
+- **Frequency:** Once per night (`LOUD_GAP = 45 s`).
+- **Wrong belief:** A converted friend in the alley yanked all cords to ruin the bells as a tracking tool.
 
 ## 5. The lady's bedroom 太太房
 
 ### lady.key_swing (Quiet · New)
-- **Room:** Lady's room (`lady.`) · **Loud:** no
-- **Sees / hears:** Open the key cupboard and every tagged key hangs dead still — except the single untagged key, which sways gently (±0.12 rad) with a faint quiet tap (`metal`, quiet) as if just hung back up seconds ago. On a later visit it is absent from the hook, then back again.
-- **When:** Key cupboard door opened after the first watch.
+- **Room:** Lady (`lady.`) · **Loud:** no
+- **Sees / hears:** Open the key cupboard and all tagged keys hang still — except the untagged key, which sways gently (±0.12 rad) with a faint tap (`metal`, quiet) as if just hung back. On a later visit it is gone, then back again.
+- **When:** Key cupboard opened after the first watch.
 - **Phones:** All phones (shared `pose`).
-- **Model parts & states:** `lady.key_cupboard.door` (`leaf: shut/open`, side hinge); `lady.key_untagged` (`pose 0` still, `pose 1` gentle sway ±0.12 rad on hook pivot, `pose 2` hidden).
-- **How often:** Up to twice per night.
-- **Wrong belief:** Another player was just in the key cupboard moments earlier and pocketed a key without telling anyone.
+- **Parts & states:** `lady.key_cupboard.door` (`leaf: shut/open`); `lady.key_untagged` (`pose 0` still, `pose 1` ±0.12 rad sway on hook pivot, `pose 2` hidden).
+- **Frequency:** Up to twice per night.
+- **Wrong belief:** Another player was just in the cupboard and took a key without saying so.
 
 ### lady.mirror_curtain (Different on each phone · Upgrades the mirror)
-- **Room:** Lady's room (`lady.`) · **Loud:** no
-- **Sees / hears:** Silent. Lift the cloth off the dressing-table mirror: Phone A sees the bed behind them with its curtain pulled wide open and a hollowed pillow (turn round and the real curtain is shut). Phone B standing right beside them sees the curtain shut, or sees a dark shoulder behind the shut curtain.
-- **When:** Whenever `lady.mirror.cloth` is lifted or moved off the glass.
-- **Phones:** Different on each phone (painted reflection texture selected per phone; never tied to conversion).
-- **Model parts & states:** `lady.mirror.cloth` (`leaf: shut/open`); `lady.mirror.glass` (flat swap plane, `pose 0` shut curtain, `pose 1` open curtain + hollow pillow, `pose 2` shut curtain + shoulder shadow); shared bed `curtain` (`shut` / `open`).
-- **How often:** Up to 3 times per night (once per uncover).
-- **Wrong belief:** Two friends argue over what the glass showed and suspect one another of lying to hide being converted.
+- **Room:** Lady (`lady.`) · **Loud:** no
+- **Sees / hears:** Silent. Uncover the dressing-table mirror: Phone A sees the bed curtain behind them pulled wide open with a hollowed pillow (turn round: real curtain is shut). Phone B beside them sees the curtain shut, or a dark shoulder behind it.
+- **When:** Whenever `lady.mirror.cloth` is uncovered.
+- **Phones:** Different painted reflection per phone (never tied to conversion).
+- **Parts & states:** `lady.mirror.cloth` (`leaf: shut/open`); `lady.mirror.glass` (flat swap plane: `pose 0` shut, `pose 1` open + hollow pillow, `pose 2` shut + shoulder); shared bed `curtain` (`shut`/`open`).
+- **Frequency:** Up to 3 times per night.
+- **Wrong belief:** Two friends argue over what the glass showed and suspect each other of lying to hide conversion.
 
 ### lady.shrine_flame (Stronger · New · Loud 5/5)
-- **Room:** Lady's room (`lady.`) · **Loud:** **yes** (optional shock, never tied to a task; when loud shocks are off, candle lights and dies silently and drawer eases open without the exhale).
-- **Sees / hears:** The cold shrine candle flares tall by itself (`flame: lit`) while the player faces the clothes chest; 2 s later a sharp exhale (`cloth`, loud) sweeps past their ear, snuffing the shrine candle, briefly dipping their lantern brightness for 1 s (never extinguishing it), and sliding the jewel box's bottom drawer 0.12 m open.
-- **When:** Second or third watch, while a player stands between the dressing table and shrine shelf.
-- **Phones:** All phones in the room see candle + drawer; sharp exhale plays loudest on the player closest to the shrine.
-- **Model parts & states:** `lady.shrine_candle` (`flame: out/lit`, light node); `lady.jewel_box.drawer3` (`leaf: shut/open`, slide `[0, -0.12, 0]`).
-- **How often:** Once per night (`LOUD_GAP = 45 s`).
-- **Wrong belief:** A converted friend is right behind them in the dark trying to blow out their lantern.
+- **Room:** Lady (`lady.`) · **Loud:** **yes** (optional shock, never tied to a task; silent fallback: candle lights and dies silently and drawer eases open).
+- **Sees / hears:** The cold shrine candle flares tall (`flame: lit`) while the player faces the clothes chest; 2 s later a sharp exhale (`cloth`, loud) blows past their ear, snuffing the candle, dipping their lantern brightness for 1 s (never extinguishing it), and sliding the jewel box's bottom drawer 0.12 m open.
+- **When:** Second or third watch, player between dressing table and shrine shelf.
+- **Phones:** All phones in the room see candle + drawer; exhale plays loudest on nearest player.
+- **Parts & states:** `lady.shrine_candle` (`flame: out/lit`, light node); `lady.jewel_box.drawer3` (`leaf: shut/open`, slide `[0, -0.12, 0]`).
+- **Frequency:** Once per night (`LOUD_GAP = 45 s`).
+- **Wrong belief:** A converted friend is standing right behind them blowing at their lantern.
 
----
+## Moving parts summary for modellers
 
-## Summary of moving parts for the room modellers
-
-| Room | Parts that must be separate nodes | Pivot / slide / swap |
-| --- | --- | --- |
-| Living (`living.`) | `stool6`, `bowl6.chopsticks`, `portrait1..6.canvas`, `clock.door`, `clock.pendulum`, `clock.hands` | Slide stool; swap canvas plane; door hinge + pendulum/hand pivots |
-| Old master (`master.`) | `medicine_chest.drawer1`, `herb_packet1`, `bolster`, `cap`, `peephole.view`, `night_lamp` | Slide drawer; center pivot on bolster; flat swap plane behind peephole |
-| Youngest child (`child.`) | `drawing_wall.panel`, `rocking_horse`, `toy_chest.lid`, `rattle_drum` | Flat swap plane on wall; floor-contact pivot on horse; rear hinge on chest lid |
-| Servants (`servants.`) | Shared `quilt`/`pillow`/`shoes`, `middle_curtain`, `curtain_feet`, `bell_board.bell1..7` | Slide curtain; toggle floor boot tips; individual top-loop hinge on each bell |
-| Lady (`lady.`) | `key_cupboard.door`, `key_untagged`, `mirror.cloth`, `mirror.glass`, `shrine_candle`, `jewel_box.drawer3` | Door hinge + key hook pivot; flat swap mirror plane; flame light + slide drawer |
+| Room | Separate movable / swap nodes needed |
+| --- | --- |
+| Living | `stool6` (slide), `bowl6.chopsticks` (pose), `portrait1..6.canvas` (swap), `clock.door`/`pendulum`/`hands` (hinge/pivots) |
+| Master | `medicine_chest.drawer1` (slide), `herb_packet1` (place), `bolster` (breath pivot), `cap`, `peephole.view` (swap), `night_lamp` (flame) |
+| Child | `drawing_wall.panel` (swap), `rocking_horse` (floor pivot), `toy_chest.lid` (hinge+jolt), `rattle_drum` (spin) |
+| Servants | Shared `quilt`/`pillow`/`shoes`, `middle_curtain` (slide), `curtain_feet` (floor toggle), `bell_board.bell1..7` (top pivots) |
+| Lady | `key_cupboard.door` (hinge), `key_untagged` (hook pivot), `mirror.cloth` (leaf), `mirror.glass` (swap), `shrine_candle` (flame), `jewel_box.drawer3` (slide) |
 
 ## What I checked and what I am unsure of
 
-**Checked:**
-- **Counts & tiers:** Exactly 15 scares (3 per room: 1 quiet, 1 different on each phone, 1 stronger).
-- **Loud shock cap:** Exactly 5 loud scares (`living.clock_strike`, `master.peephole_eye`, `child.rattle_lid`, `servants.all_bells`, `lady.shrine_flame`); none affects a task or gameplay state; all respect `LOUD_GAP = 45 s` and have silent/visual fallbacks.
-- **Upgrades cap:** Exactly 5 upgrades of `living-quarters.md` scares (`living.sixth_stool`, `master.bolster_breath`, `child.rocking_horse`, `servants.all_bells`, `lady.mirror_curtain`).
-- **Inventory & rules:** Every object named is in `living-quarters.md` ("Must have" or shared furniture); zero scares prove who is converted; no child hurt/dead; nothing hanging like a person; no killer named; no bolts explained; no closing gong; under 3,000 words.
+**Checked:** 15 scares (3 per room: quiet, per-phone, stronger); 5 loud shocks max (none tied to tasks, `LOUD_GAP = 45 s`, silent fallbacks); 5 upgrades of `living-quarters.md` scares max; all parts exist in `living-quarters.md` "Must have" or shared furniture; zero scares prove conversion; no child hurt/dead; nothing hanging like a person; no killer named, no bolts explained, no closing gong; under 3,000 words.
 
 **Unsure of:**
-1. **`servants.curtain_feet` asset:** The tips of two black boots peeking beneath the middle curtain are a tiny local scare prop (not a new furniture piece, and resting flat on the floor). If modellers prefer zero extra scare geometry, the shared `shoes` prop from Part 1 can be reused locally behind the hem instead.
-2. **Exact count of bells on `servants.bell_board`:** `living-quarters.md` says "one little bell for each bedroom" plus one extra bell. Downstairs has four bedrooms (master, lady, child, servants) plus living room, and upstairs has two bedrooms (daughter, eldest son) — so whether the board holds 5, 6, or 7 bells depends on whether the modeller counts downstairs bedrooms only or the whole house. I labelled them `bell1..7` as a placeholder for the family-house modeller to fix.
-3. **Peephole view (`master.peephole_eye`):** In live 3D, players might actually see the real live living room through a true cut hole rather than a flat swap plane. If the hole is real geometry, `pose 2` simply pops a close flat eye/brim billboard directly on the living-room side of the opening (`shown` only to the peeking phone).
+1. **`servants.curtain_feet` prop:** If modellers want zero extra geometry, shared `shoes` from Part 1 can sit locally behind the curtain hem instead.
+2. **Exact bell count on `servants.bell_board`:** Downstairs has 4 bedrooms (+ living room) and upstairs has 2 bedrooms, so the board could have 5, 6, or 7 bells including the extra one; `bell1..7` is a placeholder until Part 5 fixes the count.
+3. **Peephole geometry (`master.peephole_eye`):** If live 3D uses a true cut hole into the living room rather than a flat swap plane, `pose 2` simply toggles a flat close-eye card directly on the living-room face of the hole for the peeking phone only.
