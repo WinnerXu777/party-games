@@ -1,7 +1,8 @@
 // A page to walk round the live courtyard: left thumb walks, right thumb looks. ?look=tour shows it lamp-lit, ?q=1..3 sets the sharpness.
+// Another page can use it too (page/index.html): it sets window.LIVE = { base, tex, basis, query } before loading this.
 import * as THREE from 'three';
 import { loadRoom } from './live.js';
-const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id), cfg = window.LIVE || { base: Q.get('base') || 'data/', tex: Q.get('tex') || 'data/', basis: Q.get('basis') || 'data/basis/' }, tour = Q.get('look') === 'tour', clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TOUCH = matchMedia('(pointer:coarse)').matches;
+const Q = new URLSearchParams(window.LIVE?.query ?? location.search), $ = id => document.getElementById(id), cfg = window.LIVE || { base: Q.get('base') || 'data/', tex: Q.get('tex') || 'data/', basis: Q.get('basis') || 'data/basis/' }, tour = Q.get('look') === 'tour', clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TOUCH = matchMedia('(pointer:coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); renderer.autoClear = false; renderer.info.autoReset = false;
 const camera = new THREE.PerspectiveCamera(75, 1, 0.06, 200); camera.rotation.order = 'YXZ'; const scene = new THREE.Scene();
 let ratio = Math.min(devicePixelRatio || 1, +Q.get('q') || 2); const rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
@@ -41,7 +42,7 @@ let last = 0, ms = 16, slow = 0, said = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000), real = now - last; last = now; clock += dt; let x = stick.x, y = stick.y; if (keys.has('w') || keys.has('arrowup')) y = -1; if (keys.has('s') || keys.has('arrowdown')) y = 1; if (keys.has('a')) x = -1; if (keys.has('d')) x = 1; if (keys.has('arrowleft')) view.yaw -= 1.6 * dt; if (keys.has('arrowright')) view.yaw += 1.6 * dt;
   const v = 2.1 * dt, nx = view.x + (Math.sin(view.yaw) * -y + Math.cos(view.yaw) * x) * v, ny = view.y + (Math.cos(view.yaw) * -y - Math.sin(view.yaw) * x) * v, ox = view.x, oy = view.y; if (ok(nx, ny)) { view.x = nx; view.y = ny; } else if (ok(nx, view.y)) view.x = nx; else if (ok(view.x, ny)) view.y = ny; stride += Math.hypot(view.x - ox, view.y - oy); view.z += (floor(view.x, view.y) - view.z) * Math.min(1, dt * 10); pose(); draw(real);
-  if (real < 250) { ms += (real - ms) * 0.05; if (ms < 24) slow = now; if (now - slow > 2500 && ratio > 1 && !Q.get('q')) { ratio = ratio > 1.5 ? 1.5 : 1; slow = now; ms = 16; size(); } }
+  if (real < 2000 && !document.hidden) { ms += (real - ms) * (real > 100 ? 0.3 : 0.05); if (ms < 24) slow = now; if (now - slow > 2500 && ratio > 1 && !Q.get('q')) { ratio = ratio > 1.5 ? 1.5 : 1; slow = now; ms = 16; size(); } }
   if (now - said > 500) { said = now; $('info').textContent = `${(1000 / ms).toFixed(0)} pictures a second\nsharpness ${ratio} of ${devicePixelRatio}, ${(renderer.info.render.triangles / 1e6).toFixed(2)} million triangles`; } requestAnimationFrame(frame);
 }
 window.T = { room, U, view, LOOK, look, renderer, camera, size, set ratio(r) { ratio = r; size(); }, shot(v) { Object.assign(view, v); view.z = floor(view.x, view.y); pose(); draw(); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; } };
