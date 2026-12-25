@@ -48,7 +48,7 @@ export function createYard({ renderer, camera, room: files, beyond = null, LIGHT
     async further() {
       const got = await joinGarden(room, { base: beyond.garden, basis: files.basis, look: NIGHT, trees: 'trees_moon', far: FAR, width: TOUCH ? 420 : 640, opens: true }); garden = got.garden; pond = got.pond; look = { ...NIGHT, sky: 1 }; wear(room, look, LIGHT.dim.value); settle();
       await joinHall(room, { base: beyond.hall, look: NIGHT }); settle();
-      house = await joinHouse(room, { base: beyond.house, look: NIGHT }); cave = await joinGrotto(room, { base: beyond.grotto, look: NIGHT }); settle();
+      house = await joinHouse(room, { base: beyond.house, look: NIGHT }); cave = await joinGrotto(room, { base: TOUCH ? beyond.grottoPhone : beyond.grotto, look: NIGHT }); settle();
     },
     /* scenes: what else is there, all in the same light and depth. Those with userData.casts throw a shadow */
     draw(target, scenes) {

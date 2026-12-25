@@ -202,7 +202,11 @@ Joined on 25 December 2026, in the game only. All four calls are in [live/beyond
 - **`room.sights`** is a list of functions that switch blocks off, called with the eye before every picture. `room.behind(gate, eye)` tells what can be seen through an opening; `gate` is `{ x, y0, y1, top }` or, for a wall that runs east and west, `{ y, x0, x1, top }`. In the house: from the stage the yard is there only while a curtain is open, and in a room there is only the room and the yard before it.
 - **`cut`** can take `{ only: [materials], top }` instead of the list of what stays, and a name. `CUT` uses both: the boards behind the two stage doors go, up to the lintel, when a part joins with `opens: 'house'`.
 - **`add/layers.json`**: `shared` may be one number for each sheet, and a sheet without new layers needs no file. The grotto was built with sheets of its own, so its `shared` is 0 everywhere.
-- **A bedroom that Winner has said yes to:** copy its `phone/<room>` and `live/walk.json` to `web/house/v1/<room>/`, move its name from `BEDROOMS` to `OPEN` in `live/beyond.js`, add it to `ROOMS` in `tools/toomany-ground.js`, and run that tool.
+- **Two sizes of the grotto.** `web/grotto/v1` is the full one, for computers. `web/grotto-phone/v1` is made from it by [live/lighter.mjs](live/lighter.mjs), for everything with a touch screen: 313,000 triangles instead of 563,000, 26 picture layers of its own instead of 52, 12 MB instead of 21. Both have the same things at the same places, and there is only one `grotto.json` with the ground, so people on different devices walk the same ways and use the same hiding places. After a change to the full one, make the light one again:
+
+```
+NODE_MODULES_AT=N node live/lighter.mjs web/grotto/v1 web/grotto-phone/v1 --col=0:0,2:2,3:3,4:4,7:7,9:9,10:6,11:11,12:12,13:13,14:14,15:15,16:16 --nrm=0:0,2:2,3:3,4:4,7:7,9:9,10:5,11:11,12:12,13:13,14:14,15:15,16:16
+```
 - **Not tried:** any of this on a real phone. The whole manor is about 65 MB to load once and needs far more memory than the courtyard alone. If a phone gives up, throw away the rooms that are far off first.
 
 ## What it costs

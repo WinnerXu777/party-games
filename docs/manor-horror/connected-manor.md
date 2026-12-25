@@ -1,6 +1,6 @@
 # One connected manor
 
-Caleb's wish (25 December 2026): players walk through the whole manor, and an errand may lead to any part of it. The first night uses the Opera Stage only. This page settles how the other regions are added.
+Caleb's wish (25 December 2026): players walk through the whole manor, and an errand may lead to any part of it. On `claude/project-thread-hbl56k` the garden, the Ancestral Hall, the family house and the grotto are joined (25 December); the Counting House and the way round are not. This page settles how the other regions are added.
 
 ## How the regions join
 

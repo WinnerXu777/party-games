@@ -20,15 +20,14 @@ export async function joinHall(room, { base, look }) {
   await room.join({ base, light: look.light, keep: true, add: base + 'add/', gate: GATE, opens: true, sky: { url: base + look.picture, at: [32.4, 1.65, -1.8], top: look.sky } });
   room.set('hall.sideDoor', 'shut'); for (const d of ['hall.passageDoor2', 'hall.passageDoor3']) room.set(d, 'open');      // the way to the grotto is shut until joinGrotto's open(); and a way round behind the altar, so that nobody is trapped there
 }
-/* The family house behind the stage (web/house), through the two stage doors. Its files are in axes of their own, PLACE moves them. The bedrooms that nobody has furnished yet are bolted. Shut until open() is called.
+/* The family house behind the stage (web/house), through the two stage doors. Its files are in axes of their own, PLACE moves them. Shut until open() is called.
    Gives back: open(), the doors give way; step(eye, ms), in every frame before room.step: the curtains part for whoever comes near, and the portraits look at them; weep(ms), with the time since a portrait began to weep. */
-const PLACE = [0, 0.2, -22.6], NORTH = 22.6, BACK = 10.9, DOORS = [['stage.doorOut', -2.85, 'house.yard.stageDoorW', 'house.stop.stageW'], ['stage.doorIn', 2.85, 'house.yard.stageDoorE', 'house.stop.stageE']], BEDROOMS = ['servants', 'lady', 'master'], OPEN = ['living', 'child'];
+const PLACE = [0, 0.2, -22.6], NORTH = 22.6, BACK = 10.9, DOORS = [['stage.doorOut', -2.85, 'house.yard.stageDoorW', 'house.stop.stageW'], ['stage.doorIn', 2.85, 'house.yard.stageDoorE', 'house.stop.stageE']], ROOMS = ['servants', 'lady', 'living', 'master', 'child'];
 const AREA = { outside: [-14.6, 10.95, 14.6, 31.6], servants: [-14.5, 23.1, -9.4, 29.4], lady: [-9.2, 23.1, -4.1, 29.4], living: [-3.9, 23.1, 3.9, 29.4], master: [4.1, 23.1, 9.2, 29.4], child: [9.4, 23.1, 14.5, 29.4] };
 export async function joinHouse(room, { base, look }) {
   const Z = {}, common = { light: look.light, keep: true, place: PLACE, sharp: 128 };
   Z.outside = await room.join({ ...common, base: base + 'outside/', area: AREA.outside, opens: 'house' }); Z.upper = await room.join({ ...common, base: base + 'upper/' });
-  for (const k of [...BEDROOMS, ...OPEN]) Z[k] = await room.join({ ...common, base: `${base}${k}/`, area: AREA[k], moonSize: 512, add: OPEN.includes(k) ? `${base}${k}/add/` : null });
-  for (const k of BEDROOMS) for (const d of ['front', 'back']) room.set(`house.${k}.${d}Door.bolt`, '1');
+  for (const k of ROOMS) Z[k] = await room.join({ ...common, base: `${base}${k}/`, area: AREA[k], moonSize: 512, add: `${base}${k}/add/` });
   const objects = await fetch(base + 'living/objects.json').then(r => r.json()); for (const o of objects.objects) for (const p of o.parts) if (p.gaze) p.gaze.at = [p.gaze.at[0], p.gaze.at[1] + NORTH, p.gaze.at[2] + PLACE[1]];
   const eyes = stare(room, objects), cry = weep(room, objects), curtains = DOORS.map(([id, x]) => ({ id, x, open: false })), house = Object.values(Z), rest = room.zones.filter(z => !house.includes(z)); let open = false, wept = false;
   const DOORWAY = DOORS.map(([, x]) => ({ y: BACK, x0: x - 0.62, x1: x + 0.62, top: 3.75 })), roomAt = p => { for (const k in AREA) if (k !== 'outside') { const [a, b, c, d] = AREA[k]; if (p.x > a && p.x < c && -p.z > b && -p.z < d) return k; } return null; };
@@ -40,7 +39,7 @@ export async function joinHouse(room, { base, look }) {
     if (south && !open) return; for (const b of Z.upper.blocks) if (!south && at) b.visible = false;
   });
   return {
-    open() { if (open) return; open = true; for (const [, , leaf, stop] of DOORS) { room.set(leaf, 'open', 900); const s = room.part(stop); if (s) s.show(false); } for (const k of OPEN) for (const d of ['front', 'back']) room.set(`house.${k}.${d}Door`, 'open'); },
+    open() { if (open) return; open = true; for (const [, , leaf, stop] of DOORS) { room.set(leaf, 'open', 900); const s = room.part(stop); if (s) s.show(false); } for (const k of ROOMS) for (const d of ['front', 'back']) room.set(`house.${k}.${d}Door`, 'open'); },
     get isOpen() { return open; },
     step(eye, ms) {
       const x = eye.x, y = -eye.z; for (const c of curtains) { const near = open && Math.hypot(x - c.x, y - 10.6) < 2.4; if (near !== c.open) { c.open = near; room.part(c.id).turn(near ? -1.4 : 0, 600); } }
