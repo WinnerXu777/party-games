@@ -5,10 +5,12 @@
  },
  "col": [
   "master_papers",
+  "master_sleeper",
   "master_views"
  ],
  "art": [
   "master_papers",
+  "master_sleeper",
   "master_views"
  ]
 }

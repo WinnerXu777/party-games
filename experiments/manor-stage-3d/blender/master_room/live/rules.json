@@ -1,6 +1,11 @@
 {"pieces": [
-  ["master\\.(spectacles|spectacle_case|water_pipe|cap|night_lamp|wax_plug|ink_|trip_bells|tinder|almanac|jar|medicine_bowl|candlestick|herb_packet)", 0.0006, 0.6],
+  ["master\\.(cap|water_pipe|night_lamp)", 0.0009, 0.6],
+  ["master\\.bed\\.(back\\.)?curtain", 0.0036, 1.0],
+  ["master\\.(spectacles|spectacle_case|wax_plug|ink_|trip_bells|tinder|almanac|jar|candlestick|herb_packet)", 0.0006, 0.6],
   ["master\\.(actor_receipt|peephole|talisman)", 0.0004, 0.6],
   ["master\\.medicine_chest\\.drawer", 0.0010, 0.6],
-  ["master\\.bolster", 0.0015, 0.5]
+  ["master\\.medicine_bowl", 0.0012, 0.6],
+  ["master\\.bolster\\.head", 0.0016, 0.35],
+  ["master\\.bolster", 0.0040, 0.6],
+  ["master\\.bed\\.quilt", 0.0045, 0.6]
 ]}

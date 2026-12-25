@@ -1,7 +1,7 @@
 """The things that only the old master's room has: medicine chest, desk and chair, folding screen, the bolster in his robe, night lamp, water pipe, spectacles, almanac, packets, scroll and what he keeps behind the bed.
 
 Same rules as family_house/furniture.py: every function takes the builder, the name of the thing and a frame M whose origin lies on the floor (or on what the thing stands on) under its middle; the thing looks along -Y, its back is at +Y."""
-import math
+import math, os
 import numpy as np
 from family_house import furniture as F
 from family_house.shell import RING
@@ -155,51 +155,37 @@ def jar(b, id, M, on):
 
 
 # ------------------------------------------------------------------ the one who lies in the bed
-def sleeper(b, id, M, cap="master.cap"):
-    """A bolster in the master's robe, on its side with its face to the wall (+Y). M: on the mattress, +X towards the head. It breathes by turning a little about the edge at the wall: at 1 the shoulder is 2.5 cm higher. Its cap is a thing of its own.
-    Returns the height of the body at (x, y), for the quilt that lies on it."""
-    from scipy.interpolate import PchipInterpolator as I
-    X = np.array([-0.66, -0.62, -0.50, -0.34, -0.20, -0.06, 0.06, 0.17, 0.28, 0.38, 0.46, 0.53, 0.585, 0.635]); top = np.array([0.090, 0.170, 0.225, 0.285, 0.335, 0.345, 0.305, 0.262, 0.300, 0.362, 0.392, 0.358, 0.292, 0.252]); low = np.array([0.0] * 11 + [0.028, 0.078, 0.108]); wide = np.array([0.20, 0.25, 0.28, 0.31, 0.33, 0.33, 0.29, 0.255, 0.275, 0.295, 0.290, 0.245, 0.180, 0.150]); mid = np.array([0.13, 0.13, 0.12, 0.11, 0.10, 0.10, 0.105, 0.11, 0.105, 0.10, 0.10, 0.105, 0.11, 0.11])
-    ft, fl, fw, fy = (I(X, q) for q in (top, low, wide, mid)); e = 0.84
-    def skin(x, a, out=0.0):
-        """A point of the body at x, seen from its middle under the angle a: 0 the wall, a quarter turn up."""
-        c, s, z0 = np.cos(a), np.sin(a), fl(x); h = ft(x) - z0; return fy(x) + np.sign(c) * np.abs(c) ** e * fw(x) / 2 + c * out, z0 + np.where(s >= 0, h * (0.40 + 0.60 * np.abs(s) ** e), h * 0.40 * (1 - np.abs(s) ** 0.7)) + s * out
-    b.part(id, name=["somebody in the bed", "床上的人"], state="pose", can=["search", "move"], sound="cloth", hinge=turn_about(M, (0, 0.31, 0.0), (1, 0, 0), -0.075), values={"0": "still", "1": "breathed in"})
-    waist = 0.165; xs = np.r_[-0.66, -0.645, np.linspace(-0.62, 0.54, 36), 0.565, 0.59, 0.615, 0.635]; n = 30; a = np.arange(n + 1) * 2 * PI / n - PI / 2; XX, A = np.meshgrid(xs, a, indexing="ij"); f, big = F.creases(41, 7, 0.26), F.creases(42, 4, 0.7); near = lambda x, w: np.exp(-((XX - x) / w) ** 2)
-    fold = 0.017 * f(XX * 1.5, A * 0.17) + 0.014 * big(XX, A * 0.2)
-    fold = fold + 0.017 * np.sin(A * 9 + 2.2 * np.sin(XX * 7)) * near(waist, 0.13) * (1 - near(waist, 0.030)) - 0.014 * near(waist, 0.022)                    # gathered by the sash
-    fold = fold + 0.016 * np.abs(np.sin((XX * 0.9 + (A - PI) * 0.16) * 24)) ** 0.7 * near(0.38, 0.11) * np.clip(np.sin(A - 0.9), 0, 1)                                       # pulled from the shoulder
-    edge = lambda x: np.interp(x, [-0.40, 0.33, 0.57], [0.42, 0.55, 1.05]); soft = np.clip(np.minimum(XX + 0.66, 0.635 - XX) / 0.08, 0, 1) * (1 - 0.95 * np.exp(-((A - edge(XX)) / 0.16) ** 2) * (np.abs(XX - waist) > 0.035)); Y, Z = skin(XX, A, fold * soft); Z = np.maximum(Z, 0.002); P = np.stack([XX, Y, Z], -1); g = F._grid(P); g.uv = np.stack([A * 0.19 / 0.42, XX / 0.42 + 0.31], -1).reshape(-1, 2)
-    v = g.v[g.q[len(g.q) // 2 + 6]]; g.q = g.q if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), v.mean(0) - [v[:, 0].mean(), 0.10, 0.15]) > 0 else g.q[:, ::-1]; b.add(g, "master_robe", M, rnd=0.5)
-    ring = lambda x, out: np.stack([0 * a[:-1] + x, skin(x, a[:-1], out)[0], np.maximum(skin(x, a[:-1], out)[1], 0.004)], 1)
-    b.add(tube(ring(waist, -0.006), 0.017, 6, closed=True, squash=0.45, up=(0, 0, 1)), "robe_black", M)                                                          # the sash, knotted at the back
-    y, z = skin(waist, 2.75, 0.016); b.add(ball(0.021, 0.015, 0.019, 9, 6), "robe_black", M, T(waist, y, z)); [b.add(tube([(waist, y - 0.004, z), (waist + s * 0.020, y - 0.022, z - 0.030), (waist + s * 0.034, y - 0.027, z - 0.085), (waist + s * 0.030, y - 0.028, z - 0.140 - 0.03 * s)], [0.010, 0.015, 0.017, 0.018], 6, squash=0.30, up=(0, 1, 0)), "robe_black", M) for s in (-1, 1)]
-    # an empty sleeve has slid down the back
-    t = np.linspace(0, 1, 19); sx = I([0, 0.18, 0.5, 0.8, 1], [0.500, 0.440, 0.300, 0.130, 0.010])(t); sa = I([0, 0.18, 0.5, 0.8, 1], [1.45, 1.72, 2.18, 2.48, 2.62])(t); r = np.interp(t, [0, 0.14, 0.5, 1], [0.050, 0.080, 0.090, 0.100]); lift = np.interp(t, [0, 0.12, 0.5, 0.8, 1], [-0.030, 0.010, 0.020, 0.020, 0.018])
-    y, z = skin(sx, sa, lift); C = np.stack([sx, y, z], 1); y1, z1 = skin(sx, sa, lift + 0.05); N = np.stack([0 * sx, y1 - y, z1 - z], 1); N /= np.linalg.norm(N, axis=1, keepdims=True); K = np.gradient(C, axis=0); K /= np.linalg.norm(K, axis=1, keepdims=True); N -= K * (N * K).sum(1, keepdims=True); N /= np.linalg.norm(N, axis=1, keepdims=True); B = np.cross(K, N); m = 16; q = np.arange(m + 1) * 2 * PI / m; hq = F.creases(43, 7, 0.16)
-    TT, Q = np.meshgrid(t, q, indexing="ij"); over = np.sin(Q); w = r[:, None] * np.cos(Q); thick = r[:, None] * np.where(over > 0, 0.40 - 0.24 * np.clip((TT - 0.6) / 0.4, 0, 1), 0.16) * over + np.clip(over, 0, 1) * (0.020 * hq(TT * 0.8, w) + 0.016 * (np.abs(np.sin(TT * 15 + w * 14)) ** 0.7 - 0.5) * np.exp(-((TT - 0.50) / 0.24) ** 2)); g = F._grid(C[:, None] + B[:, None] * w[..., None] + N[:, None] * thick[..., None]); g.uv = np.stack([(w + 0.12) / 0.42, TT * 0.62 / 0.42], -1).reshape(-1, 2); v = g.v[g.q[8 * m + 4]]; g.q = g.q if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), N[8]) > 0 else g.q[:, ::-1]; b.add(g, "master_robe", M, rnd=0.5)
-    end = g.v[-(m + 1):-1]; b.add(tube(end, 0.0045, 5, closed=True), "linen_grey", M); b.add(Geo(np.vstack([end, [end.mean(0) + K[-1] * -0.05]]), t=[(i, (i + 1) % m, m) for i in range(m)] + [((i + 1) % m, i, m) for i in range(m)]), "robe_black", M)     # the cuff, nothing in it
-    # standing collar; on the side of the wall the overlap with its knotted buttons
-    k = np.array([0.598, 0.606, 0.655, 0.662, 0.655]); g = F._grid(np.stack([np.stack([0 * a + x + 0.010 * np.sin(a), skin(0.632, a, o)[0], skin(0.632, a, o)[1]], 1) for x, o in zip(k, (0.004, 0.010, 0.004, 0.0, -0.006))])); v = g.v[g.q[n + 7]]; g.q = g.q if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), v.mean(0) - [v[:, 0].mean(), 0.11, 0.18]) > 0 else g.q[:, ::-1]; b.add(g, "robe_black", M)
-    ex = np.linspace(0.57, -0.40, 26); seam = np.stack([ex, *skin(ex, edge(ex), 0.002)], 1); b.add(tube(seam, 0.0055, 5), "silk_gold", M); [b.add(ball(0.0085, seg=8, rings=5), "silk_gold", M, T(*seam[i])) for i in (3, 7, 14, 19)]
-    # where a head should be: a roll of old linen, tied off at the neck and at the crown, on the pillow
-    hx = np.array([0.612, 0.632, 0.648, 0.674, 0.708, 0.748, 0.788, 0.828, 0.863, 0.888, 0.903]); hr = np.array([0.060, 0.056, 0.062, 0.078, 0.0875, 0.0900, 0.0870, 0.0790, 0.0600, 0.0340, 0.0060]); hz = 0.182; H, Q = np.meshgrid(np.arange(len(hx)), np.arange(23) * 2 * PI / 22 - PI / 2, indexing="ij"); c, s = np.cos(Q), np.sin(Q); g1 = F.creases(44, 6, 0.10); d = 0.0045 * g1(hx[H] * 1.4, Q * 0.085) * np.clip(hr[H] / 0.07, 0, 1) + 0.0035 * np.sin(Q * 11) * np.exp(-((hx[H] - 0.640) / 0.028) ** 2); R = hr[H] + d
-    g = F._grid(np.stack([hx[H], 0.110 + c * R * 0.94, hz + np.where(s < 0, 0.88, 1.0) * s * R], -1)); g.pc = np.stack([Q * 0.085, 0 * Q, hx[H]], -1).reshape(-1, 3); v = g.v[g.q[22 * 5 + 5]]; g.q = g.q if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), v.mean(0) - [v[:, 0].mean(), 0.110, hz]) > 0 else g.q[:, ::-1]; b.add(g, "linen_grey", M, rnd=0.5); b.add(tube(np.stack([0 * a[:-1] + 0.654, 0.110 + 0.064 * np.cos(a[:-1]), hz + 0.066 * np.sin(a[:-1])], 1), 0.0042, 5, closed=True), "string", M)
-    b.add(tube([(0.674 + 0.010 * i, 0.110 + 0.0865 - 0.00012 * (i - 7) ** 2, hz + 0.010 + 0.0045 * (-1) ** i) for i in range(15)], 0.0012, 4), "string", M); b.part()
-    # 瓜皮帽: skullcap of six pieces, a red knob on top
-    b.part(cap, name=["the master's cap", "瓜皮帽"], can=["lift"], sound="cloth", on=id); C = M @ T(0.770, 0.110, hz + 0.007) @ Ry(PI / 2 - 0.20); six = lambda t: 1 - 0.022 * np.abs(np.cos(3 * t)) ** 6; W = S(1.075, 1.075, 1.22)
-    b.add(revolve([(0.0905, 0.002), (0.0915, 0.020), (0.0905, 0.036), (0.084, 0.062), (0.069, 0.084), (0.042, 0.099), (0.0, 0.104)], 36, wob=six), "cap_silk", C, W); b.add(revolve([(0.0, 0.099), (0.040, 0.094), (0.066, 0.080), (0.081, 0.059), (0.0870, 0.035), (0.0875, 0.004)], 24), "robe_black", C, W); b.add(revolve([(0.0870, 0.001), (0.0885, -0.0015), (0.0935, -0.001), (0.0945, 0.004), (0.0940, 0.017), (0.0915, 0.019)], 32), "robe_black", C, W); b.add(ball(0.0125, 0.0125, 0.0105, 12, 8), "tassel_red", C, W @ T(0, 0, 0.109)); b.add(rbox(0.020, 0.005, 0.015, 0.002, 1), "jade", C, W @ T(0, 0.0945, 0.013)); b.part()
-    legs = I([-0.99, -0.95, -0.80, -0.60, -0.40, -0.30], [0.0, 0.130, 0.150, 0.195, 0.262, 0.30])                                                               # only pillows, but under the quilt they pass for legs
-    def over(x, y):
-        x = np.asarray(x, float); body = (x > -0.99) & (x < 0.635); q = np.clip(x, -0.66, 0.635); h = np.where(x < -0.30, legs(np.clip(x, -0.99, -0.30)), ft(q)); c = np.where(x < -0.30, 0.10 + 0.05 * np.clip((x + 0.30) / -0.6, 0, 1), fy(q)); w = np.where(x < -0.30, np.interp(x, [-0.95, -0.30], [0.24, 0.31]), fw(q)); return np.where(body, h * np.sqrt(np.clip(1 - ((y - c) / (w / 2 * 1.30)) ** 2, 0, 1)), 0.0)
-    return over
+def figure():
+    """The one in the bed as sleeper/finish.py leaves him. Whole numbers with a sign are tenths of a millimetre."""
+    z = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sleeper", "figure.npz")); return {k: z[k] * 1e-4 if z[k].dtype == np.int16 else z[k].astype(float) if z[k].dtype.kind == "f" else z[k] for k in z.files}
 
-def quilt_over(b, id, M, over, x0, x1, d, cloth, lining, seed=5, thick=0.045, gap=0.020):
-    """The quilt spread over somebody: it follows the body `over`(x, y) and falls off it in long folds. The thrown back shape comes from the shared quilt, at the foot of the bed."""
-    F.quilt(b, id, M @ T(x0 + 0.38, 0, 0), w=0.76, d=d, cloth=cloth, lining=lining, start="spread", hang=0.0, shapes=("back",), seed=seed, thick=0.05); about = dict(b.things[f"{id}.back"], values={k: F.QUILT[k] for k in ("spread", "back")}); b.things[f"{id}.back"] = dict(about, hidden=True); b.part(f"{id}.spread", **{**{k: v for k, v in about.items() if k != "hidden"}, "shown": ["spread"], "can": ["move", "mark"]})
-    def base(x, y):
-        soft = sum(over(x + q, y + r) for q in (-0.05, 0, 0.05) for r in (-0.05, 0, 0.05)) / 9; h = np.maximum(soft, over(x, y)); return h + gap * np.clip(h / 0.05, 0, 1) + 0.012 * np.clip(h / 0.1, 0, 1) * np.sin(x * 34 + y * 9) * np.clip(1 - h / 0.24, 0, 1) + 0.020 * np.clip(h / 0.12, 0, 1) * (np.abs(np.sin((x * 0.8 - y * 1.1) * 13 + 1.5 * np.sin(y * 7))) ** 0.6 - 0.6)
-    r = np.random.default_rng(seed); P, C = F.pad(lambda v: x0 + 0.02 * v, lambda v: x1 + 0.05 * (v - .5) + 0.02 * np.sin(v * 6), [(d / 2, 0.0), (-d / 2, 0.0)], thick, seed + 2, base=base, amp=0.020, nu=34, nv=28); band = np.repeat((C[:-1, :, 0].mean(1) > x1 - 0.17)[:, None], P.shape[1] - 1, 1); F.laid(b, M, P, C, (cloth, ~band), (lining, band)); b.part()
+def sleeper(b, id, M, z, cap="master.cap"):
+    """An old man on his side with his face to the wall (+Y), or what has been made to look like one. M: on the mattress, +X towards the head; z: figure(). At 1 his shoulder is a centimetre higher: he turns a little about a line under him, his head lies still. In front his sleeves are empty, and where a face should be there is only linen, sewn on.
+    His cap is a thing of its own."""
+    add = lambda g, mat, *m: b.add(g, mat, M, *m, rnd=0.5); at, axis, turn = z["breath"][:3], z["breath"][3:6], float(z["breath"][6]); has = lambda k: [z[q] for q in sorted(q for q in z if q.startswith(k))]
+    b.part(id, name=["somebody in the bed", "床上的人"], state="pose", can=["search", "move"], sound="cloth", hinge=turn_about(M, at, axis, turn), values={"0": "still", "1": "breathed in"})
+    add(Geo(z["robe.v"], t=z["robe.t"], uv=z["robe.uv"]), "master_robe"); [add(tube(p, 0.0028, 5), "robe_black") for p in has("piping.")]; add(Geo(z["sash.v"], q=z["sash.q"]), "robe_black"); k, n = z["knot"]
+    d = np.cross(n, [0, 0, 1.0]); d /= np.linalg.norm(d); K = np.eye(4); K[:3, :3] = np.stack([d, np.cross(n, d), n], 1); K[:3, 3] = k + n * 0.010; add(ball(0.019, 0.022, 0.012, 10, 7), "robe_black", K); [add(tube(p, np.interp(np.arange(len(p)), [0, 3, len(p) - 1], [0.007, 0.014, 0.018]), 6, squash=0.16, up=tuple(n)), "robe_black") for p in has("tail.")]
+    add(Geo(z["trousers.v"], q=z["trousers.q"]), "robe_black"); add(Geo(z["socks.v"], t=z["socks.t"]), "linen"); [add(tube(z[f"ties.{q}"], 0.0030, 4), "string") for q in "ab"]
+    b.part(f"{id}.head", of=id, name=["his head", "他的头"], can=["search"], sound="cloth"); [add(Geo(z[f"{q}.v"], **{f: z[f"{q}.{f}"]}, uv=z[f"{q}.uv"]), "master_skin") for q, f in (("skin", "q"), ("ears", "q"), ("braid", "t"))]; add(Geo(z["locks.v"], t=z["locks.t"], uv=z["locks.uv"]), "master_strands"); add(tube(z["tie.line"], float(z["tie.r"][0]), 7), "tassel_red")
+    add(Geo(z["collar.v"], q=z["collar.q"]), "linen"); add(Geo(z["linen.v"], q=z["linen.q"], pc=z["linen.pc"]), "linen_grey"); add(tube(z["hem.ring"][::2], float(z["hem.r"]), 5, closed=True), "linen_grey"); [add(tube(list(p), 0.0011, 4, caps=False), "string") for p in zip(z["stitch.a"], z["stitch.b"], z["stitch.c"])]
+    # 瓜皮帽: skullcap of six pieces, a red knob on top
+    b.part(cap, name=["the master's cap", "瓜皮帽"], can=["lift"], sound="cloth", on=f"{id}.head"); C = M @ z["cap.M"] @ Rz(PI); six = lambda t: 1 - 0.022 * np.abs(np.cos(3 * t)) ** 6; W = S((z["cap.half"][0] + 0.007) / 0.087, (z["cap.half"][1] + 0.006) / 0.087, 1.05)
+    b.add(revolve([(0.0905, 0.002), (0.0915, 0.020), (0.0905, 0.036), (0.084, 0.062), (0.069, 0.084), (0.042, 0.099), (0.0, 0.104)], 36, wob=six), "cap_silk", C, W); b.add(revolve([(0.0, 0.099), (0.040, 0.094), (0.066, 0.080), (0.081, 0.059), (0.0870, 0.035), (0.0875, 0.004)], 24), "robe_black", C, W); b.add(revolve([(0.0870, 0.001), (0.0885, -0.0015), (0.0935, -0.001), (0.0945, 0.004), (0.0940, 0.017), (0.0915, 0.019)], 32), "robe_black", C, W); b.add(ball(0.0125, 0.0125, 0.0105, 12, 8), "tassel_red", C, W @ T(0, 0, 0.109)); b.add(rbox(0.020, 0.005, 0.015, 0.002, 1), "jade", C, W @ T(0, 0.0945, 0.013)); b.part()
+
+def dented(b, id, M, z):
+    """His head lies in the pillow `id`, not on it: the pillow, already there, gives way below him. M: that of the sleeper."""
+    I = np.linalg.inv(M); x0, y0, g = z["under.at"]; H = z["under"]
+    def give(v):
+        p = v @ I[:3, :3].T + I[:3, 3]; i, j = (np.clip((p[:, k] - o) / g - 0.5, 0, n - 1.001) for k, o, n in ((0, x0, H.shape[0]), (1, y0, H.shape[1]))); a, c = i.astype(int), j.astype(int); s, t = i - a, j - c; h = (H[a, c] * (1 - s) + H[a + 1, c] * s) * (1 - t) + (H[a, c + 1] * (1 - s) + H[a + 1, c + 1] * s) * t; p[:, 2] = np.where(p[:, 2] > 0.02, np.maximum(np.minimum(p[:, 2], h - 0.002), 0.02), p[:, 2]); return p @ M[:3, :3].T + M[:3, 3]
+    b.items = [(q.warp(give), *r) if w == id else (q, *r) for (q, *r), w in zip(b.items, b.whose)]
+
+def quilt_over(b, id, M, z, cloth, lining):
+    """His quilt as it fell on him, or drawn down to his feet (sleeper/drape.py). Its lining is turned over at the head end and tacked down."""
+    for shape, k in (("spread", "quilt"), ("back", "thrown")):
+        b.part(f"{id}.{shape}", of=id, name=["quilt", "被子"], state="pose", can=["move", "mark"] if shape == "spread" else ["move"], sound="cloth", shown=[shape], start="spread", values={q: F.QUILT[q] for q in ("spread", "back")}, **(dict(hidden=True) if shape != "spread" else {}))
+        w = z[f"{k}.white"].astype(bool); [b.add(Geo(z[f"{k}.v"], q=z[f"{k}.q"][m], pc=z[f"{k}.pc"]), mat, M, rnd=0.5) for mat, m in ((cloth, ~w), (lining, w))]; [b.add(tube(list(p), 0.0011, 4, caps=False), "string", M) for p in z[f"{k}.stitch"]]
+    b.part()
 
 def drape(b, id, M, x0, x1, z0, z1, cloth, tie, start="shut", seed=0, name=("bed curtain", "床帐")):
     """One curtain for one side of the bed, drawn from the post at x0 to x1, or tied to that post."""

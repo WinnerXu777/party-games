@@ -37,7 +37,7 @@ def furnish(coll):
     for s, k in ((-1, "S"), (1, "N")): b.add(H.tube([(s * (hx - 0.050), -hy + 0.03, rail), (s * (hx - 0.050), hy - 0.03, rail)], 0.010, 7), "bed_wood", BED); H.drape(b, f"master.bed.curtain{k}", BED @ T(s * (hx - 0.050), 0, 0) @ Rz(s * pi / 2), s * (hy - 0.035), -s * (hy - 0.085), rail, top + 0.030, "master_curtain", 1.18, seed=20 + s)
     b.add(H.tube([(-hx + 0.02, hy - 0.048, rail), (hx - 0.02, hy - 0.048, rail)], 0.010, 7), "bed_wood", BED); F.curtains(b, "master.bed.back", BED @ T(0, hy - 0.048, 0) @ Rz(pi), 2 * hx - 0.066, rail, top + 0.030, "master_curtain", 1.18, "shut", 31)
     H.ease(b, ["master.bed.curtainE.open", "master.bed.curtainW.open"], BED, 0.034, rail); H.ease(b, ["master.bed.back.curtainE.open", "master.bed.back.curtainW.open"], BED, -0.034, rail); [H.ease(b, [f"master.bed.curtain{k}.open"], BED @ Rz(s * pi / 2), 0.034, rail) for s, k in ((-1, "S"), (1, "N"))]
-    over = H.sleeper(b, "master.bolster", BED @ T(-0.04, 0.03, top - 0.006)); H.quilt_over(b, "master.bed.quilt", BED @ T(-0.04, 0.03, top), over, -0.92, 0.06, D - 0.27, "master_quilt", "linen")
+    him = H.figure(); LIES = BED @ T(-0.04, 0.03, top - 0.006); H.sleeper(b, "master.bolster", LIES, him); H.dented(b, "master.bed.pillow.full", LIES, him); H.quilt_over(b, "master.bed.quilt", LIES, him, "master_quilt", "linen")
     F.shoes(b, "master.shoes", BED @ T(0.16, -D / 2 - 0.245, 0.150), cloth="shoe_cloth", seed=6); b.things["master.shoes"]["on"] = "master.bed.step"
 
     # beside its head: the night lamp, and what he stopped his ears with
