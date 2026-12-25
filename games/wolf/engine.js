@@ -294,7 +294,7 @@ function awards(s) {
   const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
   top(seats.map(i => nights.filter(r => r.savedBy === i).length), 1, "Guardian angel", "Saved a life in the night");
   top(seats.map(i => nights.filter(r => r.seerFound === i).length), 1, "Second sight", "Saw through a werewolf");
-  top(seats.map(i => s.roles[i] === "wolf" ? 0 : votes.filter(r => r.votes[i] != null && s.roles[r.votes[i]] === "wolf").length), 1, "Wolf hunter", "Voted against a wolf {n} times");
+  top(seats.map(i => s.roles[i] === "wolf" ? 0 : votes.filter(r => r.votes[i] != null && s.roles[r.votes[i]] === "wolf").length), 1, "Wolf hunter", "Votes against a wolf: {n}");
   seats.forEach(i => { if (s.roles[i] === "wolf" && s.alive[i]) out.push({ seat: i, title: "Sheep's clothing", detail: "A wolf who was never caught", vars: {} }); });
   top(seats.map(i => s.roles[i] === "wolf" ? 0 : votes.reduce((t, r) => t + Object.values(r.votes).filter(x => x === i).length, 0)), 3, "Wrongly suspected", "Took {n} votes while innocent");
   top(seats.map(i => (s.whispers || []).filter(w => w.seat === i).length), 2, "Restless spirit", "Whispered {n} times from beyond");

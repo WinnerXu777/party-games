@@ -292,10 +292,10 @@ function awards(s) {
   const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
   const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
   const mine = (i, fn) => h.reduce((t, r) => t + r.clues.filter(c => c.by === i && fn(c, r)).length, 0);
-  top(seats.map(i => h.filter(r => r.guesser === i && r.correct).length), 1, "Mind reader", "Guessed {n} words right");
+  top(seats.map(i => h.filter(r => r.guesser === i && r.correct).length), 1, "Mind reader", "Words guessed right: {n}");
   top(seats.map(i => mine(i, (c, r) => !c.crossedOut && r.correct)), 1, "Signal flare", "{n} clues led to the answer");
   top(seats.map(i => mine(i, c => !c.crossedOut)), 2, "One of a kind", "Kept {n} clues on the board");
-  top(seats.map(i => mine(i, c => c.crossedOut)), 1, "Great minds", "Cancelled out {n} times");
+  top(seats.map(i => mine(i, c => c.crossedOut)), 1, "Great minds", "Clues cancelled out: {n}");
   return out;
 }
 

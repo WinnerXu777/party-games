@@ -322,7 +322,7 @@ function awards(s) {
   const h = s.history || [], out = [], seats = Array.from({ length: s.n }, (_, i) => i);
   if (!h.length) return out;
   const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
-  top(seats.map(i => h.filter(r => r.odd !== i && r.votes[i] === r.odd).length), 1, "Sharp eye", "Voted for the odd one {n} times");
+  top(seats.map(i => h.filter(r => r.odd !== i && r.votes[i] === r.odd).length), 1, "Sharp eye", "Odd one spotted: {n}");
   top(seats.map(i => h.filter(r => r.odd === i && !r.caught).length), 1, "Deep cover", "Slipped away as the odd one");
   top(seats.map(i => h.filter(r => r.odd === i && r.guessed).length), 1, "Last-second escape", "Guessed the word after being caught");
   top(seats.map(i => h.reduce((t, r) => t + (r.odd === i ? 0 : r.votes.filter(x => x === i).length), 0)), 2, "Usual suspect", "Took {n} votes while innocent");

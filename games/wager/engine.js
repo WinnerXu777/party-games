@@ -372,7 +372,7 @@ function awards(s) {
   const out = [], h = s.history || [], seats = Array.from({ length: s.n }, (_, i) => i);
   if (!h.length) return out;
   const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
-  top(seats.map(i => h.filter(r => r.exact[i]).length), 1, "Spot on", "Guessed the exact answer {n} times");
+  top(seats.map(i => h.filter(r => r.exact[i]).length), 1, "Spot on", "Exact answers guessed: {n}");
   top(seats.map(i => h.filter(r => r.closest.includes(i)).length), 2, "Sharp guesser", "Had the winning guess {n} times");
   top(seats.map(i => h.filter(r => r.won[i]).length), 3, "Lucky chips", "Bet on the right square {n} times");
   top(seats.map(i => Math.max(...h.map(r => r.deltas[i]))), 6, "Big payday", "Won {n} chips in one round");

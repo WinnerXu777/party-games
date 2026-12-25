@@ -270,7 +270,7 @@
     const out = [], h = state.history || [], seats = Array.from({ length: state.n }, (_, i) => i);
     if (!h.length) return out;
     const top = (val, least, title, detail) => { const m = Math.max(...val); if (m >= least) val.forEach((x, i) => { if (x === m) out.push({ seat: i, title, detail, vars: { n: m } }); }); };
-    top(seats.map(i => h.filter(r => r.off[i] === 0).length), 1, "Bullseye", "Exactly right {n} times");
+    top(seats.map(i => h.filter(r => r.off[i] === 0).length), 1, "Bullseye", "Exactly right answers: {n}");
     top(seats.map(i => Math.max(...h.map(r => r.streak[i]))), 3, "Hot streak", "Scored {n} rounds in a row");
     top(seats.map(i => h.filter(r => r.over[i] > 0).length), 3, "Big thinker", "Guessed too high {n} times");
     top(seats.map(i => h.filter(r => r.over[i] < 0).length), 3, "Playing it small", "Guessed too low {n} times");
