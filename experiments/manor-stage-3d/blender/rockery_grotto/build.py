@@ -46,7 +46,7 @@ def set_state(spec):
     O = bpy.data.objects
     def show(o, on):
         o.hide_render = not on
-        for c in o.children: show(c, on)
+        for c in o.children: "state" in c and on or show(c, on)                # the pieces of a broken thing stay hidden
     for item in filter(None, spec.split(",")):
         what, how = item.split("="); names = PARTS.get(what) or (LOOSE.get(what, what),)
         for n in names:

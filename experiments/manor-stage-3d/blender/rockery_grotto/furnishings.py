@@ -145,13 +145,13 @@ def chimes():
 
 # ------------------------------------------------------------------ the nook: a dressing place nobody was told about
 def broken_mirror(at, rot, R, top):
-    """The mirror's face in seven pieces: five still hang in the frame, a little out of line, two have dropped on the table."""
+    """The mirror's face in seven pieces: five still hang in the frame, a little out of line, two have dropped on its lower bar, so that the broken mirror fits wherever the whole one did."""
     r = np.random.default_rng(21); a = np.linspace(0, 2 * PI, 241)[:-1]; rays = np.sort(np.linspace(0, 2 * PI, 8)[:-1] + r.normal(0, 0.14, 7)); mid = np.array([0.035, 0.045])
     for k in range(7):
         a0, a1 = rays[k], rays[(k + 1) % 7] + (2 * PI if k == 6 else 0); t = np.linspace(a0, a1, 14); rim = np.column_stack([np.cos(t), np.sin(t)]) * R
         def crack(p, seed): q = np.random.default_rng(seed); s = np.linspace(0, 1, 7)[1:-1, None]; u = p - mid; return mid + s * u + np.array([-u[1], u[0]]) * (q.normal(0, 0.05, 5)[:, None])
         o = np.vstack([mid, crack(rim[0], 100 + k), rim, crack(rim[-1], 100 + (k + 1) % 7)[::-1]]); c = o.mean(0); o = c + (o - c) * 0.985; b = Builder(f"mirror_piece_{k + 1}"); b.add(extrude(o - c, 0.0025, 0.0004), "mirror_face"); q = b.build(C("Dressing place"))
-        if k in (4, 5): q.location, q.rotation_euler = (at[0] + (-0.05, 0.11)[k - 4], at[1] - (0.17, 0.20)[k - 4], top + 0.004), (-PI / 2 + 0.02, 0, r.uniform(0, 6))
+        if k in (4, 5): q.location, q.rotation_euler = (at[0] + (-0.075, 0.085)[k - 4], at[1] - (0.080, 0.105)[k - 4], top + 0.107 + 0.004 * (k - 4)), (-PI / 2 + 0.02, 0, (0.5, 2.4)[k - 4])
         else: M = T(*at) @ Rx(rot[0]) @ T(c[0], -0.0110, c[1]) @ Rx(r.normal(0, 0.035)) @ Rz(r.normal(0, 0.035)); q.matrix_world = Matrix(M.tolist())
         q.hide_render = True
 

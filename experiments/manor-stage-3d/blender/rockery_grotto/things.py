@@ -274,7 +274,7 @@ def finish():
         for p, n in parts.items():
             o = O[n]
             if o is not main and o.parent is None and f"{i}.{p}" not in on and "" in parts: hang(o, main)
-        for n in more.get("pieces", ()): O[n]["state"] = "broken"
+        for n in more.get("pieces", ()): O[n]["state"] = "broken"; hang(O[n], main)
     for k, c in on.items(): hang(find(k), find(c))
     for i, (parts, more, main) in done.items():
         if "breaks" in more: main["breaks"] = node(i, more["breaks"])
