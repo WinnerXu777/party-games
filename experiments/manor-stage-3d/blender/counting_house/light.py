@@ -47,7 +47,7 @@ def finish(): HL.finish(1.5)                                       # a low, dark
 
 def even_inside(spot):
     """For the spot inside the cupboard: its boards let the even light through, or the picture with the doors shut would be black."""
-    for n in ("cupboard", "cupboard_door_left", "cupboard_door_right"): o = bpy.data.objects[n]; o.visible_shadow = o.visible_diffuse = spot not in ("cupboard_in", "cupboard_inside")
+    for n in ("cupboard", "cupboard.door_left", "cupboard.door_right"): o = bpy.data.objects["counting." + n]; o.visible_shadow = o.visible_diffuse = spot not in ("cupboard_in", "cupboard_inside")
 
 def cameras():
     HL.CAMERAS.clear(); HL.CAMERAS.update(CAMERAS); HL.cameras()

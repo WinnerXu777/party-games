@@ -1,18 +1,19 @@
 # Counting House (账房)
 
 The room north of the Ancestral Hall on the Midnight Manor map, across the lane from the hall's side door. Modelled for Blender 5.2 with the mesh kit of
-`../opera_stage` and the materials and lane of `../ancestral_hall`; neither folder is changed. First version: the model is complete, the materials will be
-replaced by the project's shared set of scanned ones.
+`../opera_stage` and the materials and lane of `../ancestral_hall`; neither folder is changed. The model is complete and every thing in it can be touched; the
+materials will be replaced by the project's shared set of scanned ones.
 
 ```
 python3 -m venv venv && venv/bin/pip install "bpy==5.2.*" numpy scipy scikit-image pillow
-venv/bin/python build.py --out /tmp/ch                                                       # half a minute: counting_house.blend, textures packed
+venv/bin/python build.py --out /tmp/ch                                                       # half a minute: counting_house.blend, textures packed, and objects.json
 venv/bin/python build.py --open /tmp/ch/counting_house.blend --out /tmp/ch --render enter,clerks
 venv/bin/python build.py --open ... --out ... --render gowns --lamps off                     # hand lantern and faint moon only
 venv/bin/python build.py --open ... --out ... --render enter --lamps even                    # flat neutral light, no flames: for a game that lights the picture itself
-venv/bin/python build.py --open ... --out ... --render strongbox --state box=open,cupboard=ajar,abacus=1307
+venv/bin/python build.py --open ... --out ... --render strongbox --state strongbox=open,cupboard=ajar,abacus=1307
 venv/bin/python build.py --open ... --out ... --pano all --lamps even --width 3072 --samples 10 --resume     # 360-degree pictures for a game
 venv/bin/python build.py --open ... --out ... --depth all --width 3072 --resume              # matching distances; pack with ../pack_depth.py
+venv/bin/python check.py /tmp/ch/counting_house.blend                                        # what does not open, fit or stand free
 venv/bin/python build.py --out /tmp/ch_night --age 0.25                                      # the same room on the night of the murder: whole plaster, cleaner wood
 ```
 
@@ -47,32 +48,34 @@ none of which names a culprit or a victim:
 - All six abacuses show 7. Every account ends with `客七位` (seven guests) and a stroke where the brush was dragged away. The head clerk's ends with `雇替角一名` (one stand-in hired).
 - The couplet: 进一笔记一笔笔笔有主，来一人算一人人人留名 (every sum that comes in is written down and has an owner; everyone who comes is counted and leaves a name).
 - One account is missing from the wall. Pages have been burnt in the brazier. Somebody has been sleeping in the loft, and somebody stood in the cupboard long enough to cut tallies (正) into its boards.
+- The fourth blank board, the middle one of seven, hides a hole in the wall.
 
 ## Things a game can use
 
-Every object has its own name and turns or slides about its own hinge or base. Positions are stored as `pose_<name>` custom properties.
+The build writes `objects.json` beside the blend, in the format of `docs/manor-horror/objects.md` (branch `round-eleven-manor-horror`): 836 things, 108 moving
+parts, 83 hiding places. Every thing is its own object called `counting.<object>`, and every moving part `counting.<object>.<part>` with its origin on the hinge.
+Positions are stored on the object as `pose_shut` and `pose_open`, or `pose_0`, `pose_1` and so on. Nothing in the JSON is typed twice: it is measured from the scene.
 
-| Object | States or use |
+`--state` takes the same names, and a star matches many: `--state "cash_drawer_*=open,tally_board_4=1,tea_cup=broken,gown_7=gone,abacus=1307,balance=2"`.
+
+| Kind | Which |
 |---|---|
-| `front_door_1`, `front_door_2` | `front=open/shut`; shut, no light shows in the lane |
-| `back_door`, `yard_gate`, `counter_gate` | `back=`, `yard=`, `gate=open/shut` |
-| `window_centre_2` | `window=open/shut` |
-| `strongbox_lid`, `strongbox_lock` | `box=open/shut`; inside are `strongbox_silver` and `strongbox_note` (blank) |
-| `desk_drawer` | `drawer=open/shut`; `tally_half_1` lies in it and fits `tally_half_2` on the fifth hook of the key board |
-| `cupboard_door_left`, `cupboard_door_right` | `cupboard=open/shut/ajar`; a hiding place, seen out of through slats |
-| `loft_hatch`, `loft_ladder` | `hatch=open/shut` |
-| `loose_floorboard`, `floor_packet` | `floor=open/shut`; something wrapped in cloth lies under it |
-| `balance_beam`, `balance_pan_left`, `balance_pan_right`, `silver_weights` | `balance=level/left/right` |
-| `iron_abacus`, `abacus_bead_RR_N` | `abacus=<number>` slides the beads; one of the six weapons |
-| `gown_1` to `_7`, `cap_*`, `gown_tag_*`, `shoes_*` | `gown=off` takes the seventh gown away: somebody is wearing it |
-| `clerk_ledger_1` to `_7`, `head_ledger`, `visitor_book`, `tally_board_1` to `_7` | Pages and boards to write on; `clerk_ledger_7`, the visitor book and the boards are blank |
-| `key_1` to `_4`, `key_6`, `key_7`, `house_seal`, `coin_board`, `coin_strings`, `door_bell`, `umbrella`, `burnt_pages` | Loose props |
-| `lantern_*`, `candle_*`, `desk_lamp` | Flames and their lamps are apart, in the collections `Candles` and `Lamps` |
+| Opens, with a real inside | 9 `cash_drawer_*`, 8 `counter_cupboard_*`, 7 `desk_drawer_*`, 3 `balance_drawer_*`, `strongbox`, `cupboard` (a person fits), 5 `loft_trunk_*`, `pillow_box`, `seal_paste_box`, `water_vat` |
+| Hides something | `strongbox_floor` (false bottom), `cupboard_floor`, 4 `loose_floorboard_*`, 3 `loose_floor_brick_*`, 3 `loose_wall_brick_*`, `wall_niche` behind `tally_board_4`, `motto_board`, `couplet_l`, `couplet_r`, under `bench`, `sleeping_mat`, `folded_robe` and `bamboo_hat`, in the ash of the `brazier`, in every gown and shoe |
+| Moves | stools, `bench`, `head_chair`, `counter_stool`, `loft_ladder` (up, or laid along the wall: then nobody gets up or down), 2 `loose_bar_*`, the boards on the wall, `balance`, the weight of the `steelyard` |
+| Breaks | `tea_cup`, `rice_bowl`, `scroll_jar`, `house_seal`, 6 `clerk_abacus_*` (pieces, already lying where they fall); the paper of 7 windows and 3 lanterns (a torn sheet takes its place); 8 cobwebs |
+| Burns | 3 lanterns, the lamps and candles |
+| Taken in the hand | 253 account books on the wall and 92 in the loft, 78 rolled deeds, 46 loose pages, 54 coins, 8 strings and 5 rows of coins, 6 keys, 5 weights, ingots, brushes, ink stones, caps, name tags, 14 shoes, hangers |
+| Doors | `front_door` and `back_door`, each with a bolt (`front_door.bolt=1` bars it), `counter_gate`, `yard_gate`, `loft_hatch`. Shut, no light shows in the lane |
+
+Four fields go beyond the shared format. `on`: what a loose thing stands on, so that the thing underneath is not opened or taken away from under it. `blocked_while`: two
+drawers and two cupboards at the west end of the counter lie behind the open counter gate. `hides`: the thing behind. `start`: the position in which the scene is saved.
 
 The spots for 360-degree pictures are `PANO` in `build.py`. `cupboard_in` looks out of the cupboard and `loft` puts a head through the hatch.
 
 ## Files
 
 `artwork.py` paints the writing, `surfaces.py` makes every material by name in one function, `wear.py` models age (broken plaster over brick, waney and cracked
-timber, chipped paving, dust), `house.py` builds the building, `furnishings.py` the props, `tailor.py` hangs the gowns with Blender's cloth solver and caches them,
+timber, chipped paving, dust), `house.py` builds the building, `furnishings.py` the props, `joinery.py` drawers, doors and trunks
+with an inside, `things.py` keeps the list of things and breaks them, `check.py` looks for collisions, `tailor.py` hangs the gowns with Blender's cloth solver and caches them,
 `light.py` holds the light and cameras, `build.py` the command line.

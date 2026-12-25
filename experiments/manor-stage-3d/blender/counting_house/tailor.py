@@ -35,6 +35,14 @@ def _sleeve(s, r):
     a = np.arange(SU) / SU * 2 * PI; v = np.linspace(0, 1, SV + 1); A, V = np.meshgrid(a, v, indexing="ij"); ph = r.uniform(0, 6.28, 3); c = s * (0.192 + 0.052 * np.clip(V * 9, 0, 1) ** 0.6 + 0.050 * np.sin(np.clip(V * 1.6, 0, 1) * PI / 2)); t = 0.030 + 0.020 * np.clip(V * 5, 0, 1); q = 0.070 + 0.010 * V + 0.010 * np.sin(2 * A + ph[0])
     return np.stack([c + t * np.cos(A) * (1 + 0.2 * np.sin(3 * A + ph[1])), q * np.sin(A) + 0.006 - 0.045 * V ** 2, -0.112 - 0.55 * V - 0.055 * np.cos(A) * s * (1 - V) ** 3], -1).reshape(-1, 3)
 
+def _clear(g, body, s):
+    """Lay a sleeve against the front of the gown instead of through it."""
+    G, B = g.reshape(SU, SV + 1, 3), body.reshape(NU, NV + 1, 3); front = B[NU // 2:]; v = np.linspace(0, 1, SV + 1)
+    G[:, :, 0] += s * 0.035 * v; need = np.zeros(SV + 1)
+    for j in range(3, SV + 1):                                     # how far this ring reaches behind the cloth under it
+        z = G[:, j, 2].mean(); row = front[:, int(np.argmin(np.abs(front[:, :, 2].mean(0) - z)))]; o = np.argsort(row[:, 0]); x = G[:, j, 0]; k = (x > row[:, 0].min()) & (x < row[:, 0].max()); need[j] = max(0.0, float((G[k, j, 1] - np.interp(x[k], row[o, 0], row[o, 1])).max()) + 0.010) if k.any() else 0.0
+    need = np.convolve(np.pad(np.maximum.accumulate(need), 3, "edge"), np.ones(7) / 7, "valid"); G[:, :, 1] -= need; return G.reshape(-1, 3)
+
 def drape(folder, variants=4):
     """[(body, left sleeve, right sleeve)] with each piece as vertices in grid order (round, down)."""
     path = os.path.join(folder, "gowns.npz")
@@ -43,6 +51,6 @@ def drape(folder, variants=4):
         for k in range(variants):
             r = np.random.default_rng(300 + k); top = [i * (NV + 1) for i in range(NU)]; out[f"body_{k}"] = _hang("gown", _body(r), faces(NU, NV, int(NV * SLIT)), top + [t + 1 for t in top], k); rim = [i * (SV + 1) for i in range(SU)]
             a = np.sin((np.arange(NU) + 0.5) / NU * 2 * PI); v = np.linspace(0, 1, NV + 1); gap = (0.004 + 0.030 * np.clip(v * 4, 0, 1) + 0.020 * v)[None] * (np.sign(a) * np.abs(a) ** 0.5)[:, None]; b = out[f"body_{k}"]; y = b[:, 1].reshape(NU, NV + 1); sg = np.sign(a)[:, None]; y = sg * np.logaddexp(0, (sg * y + 0.004) / 0.012) * 0.012 + gap; b[:, 1] = y.ravel()      # the wearer is gone but front and back do not touch
-            for s, n in ((-1, "l"), (1, "r")): out[f"{n}_{k}"] = _hang("sleeve", _sleeve(s, r), faces(SU, SV), rim, k, 34, bend=0.6)
+            for s, n in ((-1, "l"), (1, "r")): g = _hang("sleeve", _sleeve(s, r), faces(SU, SV), rim, k, 34, bend=0.6); out[f"{n}_{k}"] = _clear(g, b, s)
         np.savez_compressed(path, **out)
     d = np.load(path); return [(d[f"body_{k}"], d[f"l_{k}"], d[f"r_{k}"]) for k in range(variants)]

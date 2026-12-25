@@ -105,7 +105,7 @@ def _fill(outline, holes, extra):
     for h in holes: keep &= ~inside(c, h)
     return v, f[keep]
 
-def render(b, M, W, z0, z1, openings=(), patches=(), lime="plaster", mud="mud_plaster", brick="wall_brick", top=None, cell=0.30, seed=0, wave=0.0035):
+def render(b, M, W, z0, z1, openings=(), patches=(), lime="plaster", mud="mud_plaster", brick="wall_brick", top=None, cell=0.30, seed=0, wave=0.0035, skip=()):
     """The plastered face of a wall in the XZ plane of M, seen from -Y; y = 0 is the finished surface, the masonry behind it starts 24 mm further in.
     openings: (x0, x1, z0, z1). patches: (x, z, radius x, radius z, how much of it is down to the brick). top: function giving the height of the wall at x (gables)."""
     r = np.random.default_rng(seed); zt = top or (lambda x: np.full(np.shape(x), z1)); xs = np.linspace(0, W, max(2, int(W / cell)) + 1); edge = lambda p: _dense(np.array(p, float), cell); outline = edge([(0, z0), (W, z0), *[(x, float(zt(np.array(x)))) for x in xs[::-1]]]); holes = [edge([(a, c), (d, c), (d, e), (a, e)]) for a, d, c, e in openings]
@@ -131,8 +131,13 @@ def render(b, M, W, z0, z1, openings=(), patches=(), lime="plaster", mud="mud_pl
         for c in range(int(lo[1] // course), int(hi[1] // course) + 1):          # real bricks, laid in courses that run through the whole wall
             for s in range(int(lo[0] // 0.25) - 1, int(hi[0] // 0.25) + 2):
                 X = (s + 0.5 * (c % 2)) * 0.25 + 0.125; Z = (c + 0.5) * course
-                if X + 0.12 < lo[0] or X - 0.12 > hi[0]: continue
+                if X + 0.12 < lo[0] or X - 0.12 > hi[0] or (c, s) in skip: continue
                 g = Geo([(x_ * (0.119 - e), y_, z_ * (0.027 - e)) for y_, e in ((-0.015, 0.005), (-0.010, 0.0), (0.012, 0.0)) for x_, z_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3), *[(4 * k_ + 4 + i_, 4 * k_ + 4 + (i_ + 1) % 4, 4 * k_ + (i_ + 1) % 4, 4 * k_ + i_) for k_ in range(2) for i_ in range(4)]], edge=np.repeat([0.3, 1.0, 0.0], 4)); g.v += r.normal(0, 0.0014, g.v.shape); b.add(g, brick, M, T(X + r.normal(0, 0.002), 0.0345 + r.normal(0, 0.0022), Z + r.normal(0, 0.001)))
+
+def torn(w, h, wave, seed):
+    """A window pane's paper with a fist-sized hole in it and two slits; centred, in the XZ plane."""
+    r = np.random.default_rng(seed); q = blotch(r.uniform(-0.12, 0.12) * w, r.uniform(-0.05, 0.22) * h, 0.17 * w, 0.115 * h, 30, 0.42, r); q2 = blotch(r.uniform(-0.2, 0.2) * w, -0.33 * h, 0.07 * w, 0.028 * h, 14, 0.45, r); box = _dense(np.array([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]), 0.07); gx, gz = np.meshgrid(np.linspace(-0.44, 0.44, 8) * w, np.linspace(-0.46, 0.46, 15) * h); v, f = _fill(box, [q, q2], np.stack([gx.ravel(), gz.ravel()], 1)); near = np.min(np.linalg.norm(v[:, None] - q[None], axis=2), 1); p = np.stack([v[:, 0], wave(v[:, 0], v[:, 1]) + 0.022 * np.exp(-(near / 0.022) ** 2) * (0.5 + 0.5 * np.sin(np.arctan2(v[:, 1] - q[:, 1].mean(), v[:, 0] - q[:, 0].mean()) * 5)), v[:, 1]], 1)
+    return Geo(p, t=f, uv=np.stack([v[:, 0] / w + 0.5, v[:, 1] / h + 0.5], 1))
 
 def _dense(p, cell):
     out = []
