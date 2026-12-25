@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), assert = require('assert');
 const B = process.env.BASE || 'http://localhost:8791';
 const play = async (pages, limit = 160) => {                           // each page clicks a random empty hex when the bar says it is its turn
   for (let i = 0; i < limit; i++) {
-    for (const p of pages) { if (await p.locator('#rs-sheet.open').count()) return true;
+    for (const p of pages) { if (await p.locator('.pg-fin').count()) return true;
       if (/Your turn/.test(await p.locator('#rs-bar').innerText().catch(() => ''))) { const c = p.locator('.hex-cell.empty'), n = await c.count(); if (n) await c.nth(Math.floor(Math.random() * n)).click({ force: true }).catch(() => {}); } }
     await pages[0].waitForTimeout(450);
   }
@@ -23,14 +23,13 @@ const asHost = (p, body) => p.evaluate(async b => { const r = await PartyGames.r
   await asHost(a, { total: 1, pool: ['hex'], order: 'random' }); await a.waitForSelector('#series-table');
   await a.click('[data-a="start"]'); await a.waitForSelector('#rs-bar');
   assert(await play([a]), 'the game ended');
-  const sheet = await a.locator('#rs-sheet').innerText();
-  assert(/Final scores/.test(await a.locator('#rs-sheet h3').innerText()), 'the last game\'s sheet is titled Final scores, got: ' + sheet.slice(0, 60));
-  assert(/Winner: /.test(sheet) || /Winners: /.test(sheet), 'the sheet names the winner: ' + sheet);
-  const tots = (await a.locator('#rs-sheet .rs-tot').allInnerTexts()).map(Number); assert(tots[0] >= tots[1], 'ordered by total: ' + tots);
-  assert(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll on the final sheet');
+  await a.locator('.pgf-tot').waitFor({ timeout: 10000 }); const end = await a.locator('.pg-fin').innerText();
+  assert(/wins|share first|ties/i.test(await a.locator('.pgf-win').innerText()), 'the ending names the winner: ' + end.slice(0, 120));
+  const tots = (await a.locator('.pgf-tot tbody tr').allInnerTexts()).map(t => +t.trim().split(/\s+/).pop()); assert(tots.length === 2 && tots[0] >= tots[1], 'ordered by total: ' + tots);
+  assert(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll on the final ending');
   await a.screenshot({ path: require('os').tmpdir() + '/series_final.png' });
-  assert(/Final scores/.test(await a.locator('#rs-sheet .rs-go').innerText()), 'host button says Final scores');
-  await a.click('#rs-sheet .rs-go'); await a.waitForSelector('#series-panel2', { timeout: 6000 });
+  assert(/Final scores/.test(await a.locator('.pg-fin [data-rs="lobby"]').innerText()), 'host button says Final scores');
+  await a.click('.pg-fin [data-rs="lobby"]'); await a.waitForSelector('#series-panel2', { timeout: 6000 });
   const lob = await a.locator('#series-panel2').innerText(); assert(/Final standings/.test(lob) && /wins the series|tie for the win/.test(lob), 'the lobby shows the final standings and the winner: ' + lob.slice(0, 120));
   console.log('A ok: final table and standings'); await ca.close();
 
@@ -43,10 +42,10 @@ const asHost = (p, body) => p.evaluate(async b => { const r = await PartyGames.r
   assert(joined); await g.goto(B + '/lobby/?room=' + code); await h.waitForFunction(() => document.querySelectorAll('.who').length >= 2);
   await asHost(h, { total: 3, pool: ['hex'], order: 'random' }); await h.waitForSelector('#series-table'); await h.click('[data-a="start"]'); await h.waitForSelector('#rs-bar'); await g.waitForSelector('#rs-bar');
   assert(await play([h, g]), 'game 1 ended');
-  assert.strictEqual(await h.locator('#rs-sheet .rs-row').count(), 2, 'two players on the sheet');
-  h.once('dialog', d => d.accept()); await h.click('#rs-sheet [data-rs="close"]'); await h.click('#rs-pill'); await h.click('#rs-panel [data-rs="leave"]');
-  await g.waitForFunction(() => /Next game/.test((document.querySelector('#rs-sheet.open [data-rs="lobby"]') || {}).innerText || ''), null, { timeout: 8000 });   // the new host's sheet offers Next game
-  await g.click('#rs-sheet.open [data-rs="lobby"]'); await g.waitForSelector('#series-table', { timeout: 6000 });
+  await h.locator('.pgf-tot').waitFor({ timeout: 10000 }); assert.strictEqual(await h.locator('.pgf-tot tbody tr').count(), 2, 'two players in the running total');
+  h.once('dialog', d => d.accept()); await h.click('.pg-fin [data-rs="leave"]');
+  await g.waitForFunction(() => /Next game/.test((document.querySelector('.pg-fin [data-rs="lobby"]') || {}).innerText || ''), null, { timeout: 8000 });   // the new host's ending offers Next game
+  await g.click('.pg-fin [data-rs="lobby"]'); await g.waitForSelector('#series-table', { timeout: 6000 });
   assert(/Game 2 of 3/.test(await g.locator('.sr-progress').innerText()), 'the new host sees game 2 of 3');
   const names = await g.locator('#series-table').innerText(); assert(/Gus/.test(names) && !/Hal/.test(names), 'the table keeps Gus and drops the leaver: ' + names.replace(/\s+/g, ' '));
   assert(await g.locator('[data-a="start"]').count(), 'the new host can start game 2');

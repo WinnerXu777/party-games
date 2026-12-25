@@ -24,24 +24,25 @@ const B = process.env.BASE || 'http://localhost:8791', SP = require('os').tmpdir
   await p.waitForTimeout(500); await p.screenshot({ path: SP + '/series_lobby.png', fullPage: true }); await noSideScroll('lobby with series');
   await p.click('[data-a="start"]'); await p.waitForSelector('#rs-bar');
   assert(/Game 1\/3/.test(await p.locator('#rs-bar').innerText()), 'bar shows the game number');
-  for (let i = 0; i < 120 && !(await p.locator('#rs-sheet.open').count()); i++) {
+  for (let i = 0; i < 120 && !(await p.locator('.pg-fin').count()); i++) {
     const c = p.locator('.hex-cell.empty'), n = await c.count();
     if (n && /Your turn/.test(await p.locator('#rs-bar').innerText())) await c.nth(Math.floor(Math.random() * n)).click({ force: true }).catch(() => {});
     await p.waitForTimeout(450);
   }
-  assert(await p.locator('#rs-sheet.open').count(), 'results sheet opens when the game ends');
-  const sheet = await p.locator('#rs-sheet').innerText(); assert(/Points/.test(sheet), 'sheet says Points'); assert.strictEqual(await p.locator('#rs-sheet .rs-row').count(), 2, 'one row per player');
-  await p.screenshot({ path: SP + '/series_sheet.png' }); await noSideScroll('results sheet');
+  assert(await p.locator('.pg-fin').count(), 'the ending comes up when the game ends');   // Hex Chain uses platform/finish.js: the running total is part of that screen
+  await p.locator('.pgf-tot').waitFor({ timeout: 10000 }); assert.strictEqual(await p.locator('.pgf-tot tbody tr').count(), 2, 'one row per player');
+  await p.screenshot({ path: SP + '/series_end.png' }); await noSideScroll('the ending');
+  await p.click('#rs-pill'); await p.click('#rs-panel [data-rs="scores"]'); await p.waitForSelector('#rs-sheet.open');
+  const sheet = await p.locator('#rs-sheet').innerText(); assert(/Points/.test(sheet), 'sheet says Points'); assert.strictEqual(await p.locator('#rs-sheet .rs-row').count(), 2, 'one row per player on the sheet');
+  await noSideScroll('results sheet');
   const inSheet = () => p.evaluate(() => !!document.activeElement && !!document.activeElement.closest('#rs-sheet'));
   assert(await inSheet(), 'focus moves into the sheet when it opens');
   for (let i = 0; i < 6; i++) { await p.keyboard.press('Tab'); assert(await inSheet(), 'Tab stays inside the open sheet (press ' + (i + 1) + ')'); }
   await p.keyboard.press('Shift+Tab'); assert(await inSheet(), 'Shift+Tab stays inside the open sheet');
   await p.keyboard.press('Escape'); assert.strictEqual(await p.locator('#rs-sheet.open').count(), 0, 'Escape closes the sheet');
-  assert.strictEqual(await p.evaluate(() => document.activeElement && document.activeElement.dataset.rs), 'panel', 'focus returns to the room pill');
-  await p.click('#rs-pill'); await p.click('#rs-panel [data-rs="scores"]'); await p.waitForSelector('#rs-sheet.open');
-  await p.click('#rs-sheet [data-rs="close"]'); assert.strictEqual(await p.locator('#rs-sheet.open').count(), 0, 'sheet closes');
-  assert(/Next game/.test(await p.locator('#rs-end [data-rs="lobby"]').innerText()), 'host button says Next game');
-  await p.click('#rs-end [data-rs="lobby"]'); await p.waitForSelector('#series-table');
+  if (await p.locator('#rs-panel:not([hidden])').count()) await p.click('#rs-pill');
+  assert(/Next game/.test(await p.locator('.pg-fin [data-rs="lobby"]').innerText()), 'host button says Next game');
+  await p.click('.pg-fin [data-rs="lobby"]'); await p.waitForSelector('#series-table');
   assert(/Game 2 of 3/.test(await p.locator('.sr-progress').innerText()), 'second game announced');
   const pts = (await p.locator('#series-table .sr-pts').allInnerTexts()).map(Number); assert.strictEqual(pts.length, 2); assert.strictEqual(pts[0] + pts[1], 3, 'a two-player game is worth 2 + 1 points');
   await p.waitForTimeout(500); await p.screenshot({ path: SP + '/series_standings.png', fullPage: true }); await noSideScroll('standings');
