@@ -1,0 +1,22 @@
+{
+ "child_marks":  {"col":"child_wall","art":true,"cut":true,"bump":0,"rough":[0,0.95]},
+ "child_chalk":  {"col":"child_things","art":true,"cut":true,"bump":0,"rough":[0,0.95]},
+ "child_things": {"col":"child_things","art":true,"bump":0.25,"rough":[1.2,0]},
+ "horse_paint":  {"col":"lacquer_grey","hex":"#7a6d58","sat":0.75,"bump":1.0,"rough":[0.75,0.1],"scale":0.42,"edge":["#6b4a30",0.8]},
+ "toy_red":      {"col":"lacquer_grey","hex":"#561410","sat":0.6,"bump":1.0,"rough":[0.8,0.05],"scale":0.42,"edge":["#8a6644",0.75]},
+ "toy_green":    {"col":"lacquer_grey","hex":"#263f32","sat":0.6,"bump":1.0,"rough":[0.8,0.05],"scale":0.42,"edge":["#8a6644",0.75]},
+ "toy_wood":     {"col":"timber","hex":"#5a3f27","sat":0.45,"bump":0.8,"rough":[0.75,0],"scale":0.5,"edge":["#a88458",0.5]},
+ "horse_hair":   {"col":"hessian","hex":"#1f1a17","sat":0.1,"bump":1.4,"rough":[1,0],"sheen":0.3},
+ "charcoal":     {"col":"slab","hex":"#151312","sat":0,"bump":1.2,"rough":[1,0.1]},
+ "red_chalk":    {"col":"slab","hex":"#7a2416","sat":0.1,"bump":1.0,"rough":[1,0.2]},
+ "bamboo_dry":   {"col":"furniture","hex":"#8f7343","sat":0.25,"bump":0.3,"rough":[0.7,0]},
+ "screen_cloth": {"col":"hessian","hex":"#6e6349","sat":0.15,"bump":0.6,"rough":[1,0],"through":0.9,"glow":["#ff9a40",0.42]},
+ "lantern_paper":{"col":"hessian","hex":"#93866a","sat":0.15,"bump":0.15,"scale":0.22,"rough":[0.9,0],"through":0.7,"glow":["#ff9a40",1.2]},
+ "straw_round":  {"col":"hessian","hex":"#6f5a34","sat":0.35,"bump":1.6,"rough":[1,0]},
+ "bundle_cloth": {"col":"hessian","hex":"#2b3f54","sat":0.1,"bump":0.9,"rough":[1,0],"sheen":0.25,"twoSided":true},
+ "patch_ochre":  {"col":"jacquard","hex":"#80602a","sat":0,"bump":0.9,"rough":[0.9,0],"sheen":0.35},
+ "patch_plum":   {"col":"jacquard","hex":"#48263c","sat":0,"bump":0.9,"rough":[0.9,0],"sheen":0.35},
+ "patch_rose":   {"col":"hessian","hex":"#6a473b","sat":0.1,"bump":0.9,"rough":[1,0],"sheen":0.3},
+ "patch_dark":   {"col":"jacquard","hex":"#22242b","sat":0,"bump":0.9,"rough":[0.9,0],"sheen":0.35},
+ "patch_sky":    {"col":"hessian","hex":"#4d6677","sat":0.1,"bump":0.9,"rough":[1,0],"sheen":0.3}
+}

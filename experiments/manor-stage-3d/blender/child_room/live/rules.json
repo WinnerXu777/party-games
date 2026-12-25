@@ -1,0 +1,11 @@
+{"pieces": [
+ ["child\\.(drawing_wall|drawn_|hands|chest_chalk|new_year_print)", 0.0006, 9],
+ ["child\\.(puppet_(general|lady|old|scholar|clown)|hat_puppet|lost_puppet|kite|screen\\.shadow)", 0.0008, 9],
+ ["child\\.(wooden_top|rattle_drum|bed\\.shoes|sewing_basket|charcoal|nanny_charm|paper.|cloth_tiger|rabbit_lantern)", 0.0007, 1],
+ ["child\\.(rocking_horse|nanny_mat\\.bundle)", 0.0007, 1],
+ ["child\\.(tiger_cap)", 0.0004, 1],
+ ["child\\.(puppet_rack|puppet_box|screen|ball|cushion.|puppet_table|low_stool)", 0.0010, 1],
+ ["child\\.nanny_mat", 0.0009, 1],
+ ["child\\.bed\\.quilt", 0.0032, 1],
+ ["child\\.bed", 0.0022, 1]
+]}
