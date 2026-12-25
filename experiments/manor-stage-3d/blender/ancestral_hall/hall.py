@@ -32,6 +32,15 @@ def relief(name, step=2, pierce=True, back=0.012, scale=1.0, seg=None):
         E = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); key = np.sort(E, 1); u, inv, cnt = np.unique(key[:, 0] * nx * nz + key[:, 1], return_inverse=True, return_counts=True); B = E[cnt[inv.ravel()] == 1]; bk = front.copy(); bk[:, 1] = back; vs.append(bk); es.append(e * 0); m = len(front); qs.append(np.stack([B[:, 1], B[:, 0], B[:, 0] + m, B[:, 1] + m], 1))
     v, f, e = np.vstack(vs), np.vstack(qs), np.concatenate(es); used = np.unique(f); re = np.zeros(len(v), np.int64); re[used] = np.arange(len(used)); return Geo(v[used], re[f], edge=e[used])
 
+def slab(w, d, h, ch=0.0022):
+    """Floor tile or roof brick seen from one side only: face at Z = h / 2, bevelled rim and sides, no back. 18 triangles."""
+    a, b = w / 2, d / 2; ring = lambda i, z: [(-a + i, -b + i, z), (a - i, -b + i, z), (a - i, b - i, z), (-a + i, b - i, z)]; v = ring(ch, h / 2) + ring(0, h / 2 - ch) + ring(0, -h / 2)
+    return Geo(v, [(0, 1, 2, 3)] + [(i + k, i + (k + 1) % 4, i - 4 + (k + 1) % 4, i - 4 + k) for i in (4, 8) for k in range(4)], edge=[0.0] * 4 + [1.0] * 4 + [0.3] * 4)
+
+def plate(P, h):
+    """Flat piece with any outline (counter-clockwise), top at Z = h / 2, no back."""
+    n = len(P); return Geo([(x, y, h / 2) for x, y in P] + [(x, y, -h / 2) for x, y in P], [(n + k, n + (k + 1) % n, (k + 1) % n, k) for k in range(n)], g=[range(n)])
+
 def raised(name, step=1, sink=0.0008):
     """Carving that stands out of a solid board: only the motifs, their rims sunk a hair below the face so no edge shows. Front face at -Y."""
     R = REL[name]; H = R.H[::step, ::step]; x, z = R.x[::step], R.z[::step]; nz, nx = H.shape; X, Z = np.meshgrid(x, z); idx = np.arange(nx * nz).reshape(nz, nx); q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1); on = H > 2e-4
@@ -95,7 +104,7 @@ def roof():
         m = int(L / 0.108)
         for i in range(m):
             for x in xs[:-1] + pitch / 2: bricks.append(M0 @ T(x + rng.normal(0, 0.003), (i + 0.5) * L / m, lift + 0.053 + abs(rng.normal(0, 0.0016))) @ Rz(rng.normal(0, 0.012)) @ Ry(rng.normal(0, 0.012)))
-    b.build(c); t = Builder("tpl_roof_brick"); t.add(rbox(pitch - 0.006, 0.104, 0.018, 0.003), "roof_brick", rnd=0); tb = t.build(C("Templates")); scatter("roof_bricks", tb, bricks, c)
+    b.build(c); t = Builder("tpl_roof_brick"); t.add(slab(pitch - 0.006, 0.104, 0.018, 0.003).at(Rx(PI)), "roof_brick", rnd=0); tb = t.build(C("Templates")); scatter("roof_bricks", tb, bricks, c)
     s = Builder("roof_deck")                                       # mortar bed above the bricks keeps the sky out
     for k in range(len(P) - 1): (y0, z0), (y1, z1) = P[k], P[k + 1]; s.add(sheet(lambda U, V: ((U - 0.5) * 11.5, y0 + (y1 - y0) * V, z0 + (z1 - z0) * V + lift + 0.085), 1, 1), "lime")
     s.build(c); OA.tile_templates(C("Templates")); cov, pan, cap, drp = [], [], [], []; q = np.linspace(P[0, 0] - 0.10, 4.8, 200); z = roof_z(np.maximum(q, P[0, 0])) + 0.32 - 0.41 * np.clip(P[0, 0] - q, 0, 1); A = np.r_[0, np.cumsum(np.hypot(np.diff(q), np.diff(z)))]
@@ -125,10 +134,10 @@ def floors():
             M = T(x + r.normal(0, 0.0007), y + r.normal(0, 0.0007), -0.03 + low(x, y) + min(r.normal(0, 0.0014), 0.0022)) @ Rx(tx + r.normal(0, 0.0026)) @ Ry(ty + r.normal(0, 0.0026)) @ Rz(r.normal(0, 0.0022))
             if r.random() < 0.10:                                  # cracked across: two pieces a hair apart
                 a = r.uniform(-0.35, 0.35); n = 48; t = np.linspace(-0.5, 0.5, n); k = a * t * d + 0.0052 * np.cumsum(r.normal(0, 0.62, n)) + r.normal(0, 0.0006, n); k -= k.mean(); L = [(t_ * w, k_) for t_, k_ in zip(t, k)]; g = []; st = r.bit_generator.state
-                for sg in (-1, 1): pts = [(px, pz + sg * 0.0005) for px, pz in L] + ([(w / 2, d / 2), (-w / 2, d / 2)] if sg > 0 else [(w / 2, -d / 2), (-w / 2, -d / 2)]); r.bit_generator.state = st; g.append(paint(extrude(pts, 0.06, 0.0010).at(Rx(-PI / 2) @ S(1, 1, -1)), w, d))
+                for sg in (-1, 1): pts = [(px, pz + sg * 0.0005) for px, pz in L] + ([(w / 2, d / 2), (-w / 2, d / 2)] if sg > 0 else [(w / 2, -d / 2), (-w / 2, -d / 2)]); r.bit_generator.state = st; g.append(paint(plate(pts[::sg], 0.06), w, d))
                 q = float(r.random()); [b.add(p, "floor_brick", M, T(0, 0, r.normal(0, 0.0012)), Rx(r.normal(0, 0.004)), rnd=q) for p in g]
-            else: b.add(paint(rbox(w, d, 0.06, 0.0022, 2), w, d), "floor_brick", M)
-    n = lambda x, y: 0.0016 * np.sin(x * 23 + 3 * np.sin(y * 7)) * np.sin(y * 19 + 2 * np.sin(x * 5)) + 0.0010 * np.sin(x * 61) * np.sin(y * 57); lows = np.vectorize(low); b.add(sheet(lambda U, V: ((U - 0.5) * 11.0, 0.36 + V * 9.24, lows((U - 0.5) * 11.0, 0.36 + V * 9.24) - 0.0042 + n(U * 11.0, V * 9.24)), 130, 110), "joint")      # sand and dust in the joints
+            else: b.add(paint(slab(w, d, 0.06), w, d), "floor_brick", M)
+    n = lambda x, y: 0.0016 * np.sin(x * 23 + 3 * np.sin(y * 7)) * np.sin(y * 19 + 2 * np.sin(x * 5)) + 0.0010 * np.sin(x * 61) * np.sin(y * 57); lows = np.vectorize(low); b.add(sheet(lambda U, V: ((U - 0.5) * 11.0, 0.36 + V * 9.24, lows((U - 0.5) * 11.0, 0.36 + V * 9.24) - 0.0042 + n(U * 11.0, V * 9.24)), 74, 62), "joint")      # sand and dust in the joints
     b.add(rbox(11.2, 9.6, 0.05, 0.01), "soil", T(0, 4.9, -0.066)); b.build(c)
     p = Builder("veranda_and_steps")
     for i in range(7): p.add(rbox(1.62, 0.60, 0.16, 0.014, 2), "bluestone", T(-4.92 + i * 1.64, 0.02, -0.080 + r.normal(0, 0.001))); p.add(rbox(1.62, 0.56, 0.16, 0.014, 2), "bluestone", T(-4.92 + i * 1.64, -0.57, -0.082 + r.normal(0, 0.001)))

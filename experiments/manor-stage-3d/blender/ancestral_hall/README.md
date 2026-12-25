@@ -71,6 +71,19 @@ Open and shut positions are stored on each object as the custom properties `pose
 
 The family name 沈 and all names on the tablets are made up; change `FAMILY` in `artwork.py` to rename the house.
 
+## Wear and age
+
+Smooth noise makes everything look equally cloudy, so wear is painted where it has a reason to be (`wear.py`). The last step of a build, `surfaces.settle_dust`,
+looks at what really stands where and paints from that:
+
+- `floor_wear_*.png`: red is dust (along walls, round every foot, under furniture), green is polish along the walking lines in `wear.WALK`, blue is damp. `floor_marks_*.png` has soot, ash, wax, drag marks and footprints with alpha. Both cover `wear.FLOOR` in hall metres, so they can be laid over any floor material, also in a live 3D engine.
+- `<table>_marks_*.png` and `<table>_data_*.png`: dust with a clean ring under each thing on the table, wax and ash beside the candles and censer, scratches, and wood worn bare along the front.
+- `tile_color.png`, `tile_data.png`: eight floor tiles with chips, pits, scratches and hairline cracks. Each tile on the floor takes one at random and turns it.
+
+Move a table and build again: the dust follows. File names carry a hash of the layout, so old ones can be deleted at any time.
+
+`papercraft.py` makes the paper boy and girl (moulded heads, printed robes torn open over bamboo hoops, soul banners). `portraits.py` paints the three ancestor portraits.
+
 ## Making another room the same way
 
 - `opera_stage/kit.py` builds the meshes, `opera_stage/materials.py` and `surfaces.py` the shaders. Import them; do not copy them. `artwork.reliefs()` holds
