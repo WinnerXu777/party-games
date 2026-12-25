@@ -18,14 +18,14 @@ const now = () => performance.now(), name = i => (game ? game.names[i] : ''), na
 try { house = createHouse({ canvas: $('c'), scene: operaStage }); } catch (e) { $('fsay').textContent = T('noGl'); $('meter').hidden = true; throw e; }
 const H = house, cam = H.view, my = H.me;
 const door = { shut: true, x0: -2.1, y0: -11.42, x1: 2.1, y1: -11.1 }; H.gates.push(door, { shut: true, x0: 9.95, y0: 0.5, x1: 11, y1: 3 }, { shut: true, x0: -11, y0: 0.5, x1: -9.95, y1: 3 });
-function handLantern() {                                                          // the lantern you carry yourself, at the lower left of the picture
+function handLantern() {                                                          // the lantern you carry yourself, at the lower right of the picture, above the button that raises it
   const sc = new THREE.Scene(), g = new THREE.Group(), glow = paper(), dark = cloth('#1c120c'); sc.add(g);
   const add = (geo, m, x, y, z) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.frustumCulled = false; g.add(k); return k; };
-  add(new THREE.SphereGeometry(0.085, 22, 16), glow, 0, -0.17, 0).scale.set(1, 1.15, 1); const air = halo(0.95); air.position.y = -0.17; g.add(air); add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 14), dark, 0, -0.065, 0); add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 14), dark, 0, -0.275, 0); add(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 5), dark, 0, -0.03, 0); const pole = add(new THREE.CylinderGeometry(0.006, 0.006, 0.7, 6), dark, -0.06, 0, 0.33); pole.rotation.x = Math.PI / 2; pole.rotation.z = 0.18;
+  add(new THREE.SphereGeometry(0.085, 22, 16), glow, 0, -0.17, 0).scale.set(1, 1.15, 1); const air = halo(0.95); air.position.y = -0.17; g.add(air); add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 14), dark, 0, -0.065, 0); add(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 14), dark, 0, -0.275, 0); add(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 5), dark, 0, -0.03, 0); const pole = add(new THREE.CylinderGeometry(0.006, 0.006, 0.7, 6), dark, 0.06, 0, 0.33); pole.rotation.x = Math.PI / 2; pole.rotation.z = -0.18;
   let up = 0, sway = 0; const f = new THREE.Vector3(), at = new THREE.Vector3();
   return { sc, step(dt, t) {
     up += ((raised ? 1 : 0) - up) * (1 - Math.exp(-dt / 0.13)); sway += (H.input.x * 0.12 - sway) * Math.min(1, dt * 4); const tall = clamp(1.25 - H.camera.aspect, 0, 0.7);
-    f.set(-0.33 + 0.16 * tall, lerp(-0.30, 0.10, up) + 0.012 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.78); at.copy(f).applyMatrix4(H.camera.matrixWorld); g.position.copy(at); g.rotation.set(0, -cam.yaw, 0.05 * Math.sin(t * 1.6) + sway, 'YXZ');
+    f.set(0.33 - 0.16 * tall, lerp(-0.30, 0.10, up) + 0.012 * Math.sin(my.stride * Math.PI / 0.78) * my.walk, -0.78); at.copy(f).applyMatrix4(H.camera.matrixWorld); g.position.copy(at); g.rotation.set(0, -cam.yaw, 0.05 * Math.sin(t * 1.6) + sway, 'YXZ');
     const lit = !mineOut(), gut = 0.93 + 0.05 * Math.sin(t * 8.3) + 0.04 * Math.sin(t * 14.9), dip = dying(); glow.uniforms.glow.value = lit ? 1.1 * gut * dip : 0; air.visible = lit; air.material.opacity = 0.8 * dip;
     LIGHT.lamp.value[0].set(at.x, at.y - 0.17, at.z, lit ? 5.2 * gut * dip * (1 + 0.5 * up) : 0); g.updateMatrixWorld(true);
   } };
