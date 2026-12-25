@@ -2,7 +2,7 @@
 
 Part 4 of [living-quarters.md](../../../../docs/manor-horror/living-quarters.md): a boy of about six, his nanny, and somebody nobody else saw. The empty room comes from [family_house](../family_house/README.md), everything that stands in it is built here.
 
-- **You only want to see it?** The pictures by lantern light are in Caleb's Drive: [family-house / child_room](https://drive.google.com/drive/folders/1LoBM8XxdYGNdwHBEwFRkOJyYw9DTdse5). It opens for the people Caleb has shared it with. The full Blender file, `child_room.blend`, is too big for our connection to the Drive (7 MB a file) and is uploaded there by hand; `build.py` makes the same file in 15 seconds.
+- **You only want to see it?** The pictures by lantern light are in Caleb's Drive: [family-house / child_room](https://drive.google.com/drive/folders/1LoBM8XxdYGNdwHBEwFRkOJyYw9DTdse5). It opens for the people Caleb has shared it with. The full Blender file, `child_room.blend`, lies there in 8 parts (`child_room.blend.001` to `.008`), because our connection to the Drive takes 7 MB a file. `HOW_TO_JOIN.txt` next to them has the one line that joins them. `build.py` makes the same room in 15 seconds.
 - **You put it into the game?** Read "For the game".
 
 | | |
