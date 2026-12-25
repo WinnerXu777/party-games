@@ -305,8 +305,10 @@ class Builder:
 
     def build(self, coll, angle=48.0, loc=None):
         first = None
+        whose = self.whose if self.things else [None] * len(self.items)                 # a room may set items by hand, but not once things are named
+        if len(whose) != len(self.items): raise ValueError(f"{self.name}: items were changed by hand after part(); use add()")
         for id in [None, *self.things]:
-            items = [i for i, w in zip(self.items, self.whose) if w == id]
+            items = [i for i, w in zip(self.items, whose) if w == id]
             if not items: continue
             me = self.mesh(angle, items); ob = bpy.data.objects.new(id or self.name, me); coll.objects.link(ob); first = first or ob
             if id:                                                  # its origin is the point it turns about, or the middle of its foot
