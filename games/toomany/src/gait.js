@@ -14,7 +14,7 @@ const basis = (m, down, side) => { t3.copy(down).normalize(); t4.copy(side).addS
 export class Gait {
   constructor(seed = 0) { this.seed = seed; this.time = seed * 7.3; this.feet = [0, 1].map(i => ({ i, s: i ? 1 : -1, x: 0, y: 0, z: 0, a: 0, pitch: 0, up: 0, age: 9 })); this.reset(0, 0, 0); }      // 0: left, 1: right
   reset(x, y, a, floor) {
-    Object.assign(this, { x, y, h: a, look: a, vx: 0, vy: 0, ax: 0, ay: 0, c: 0, swing: -1, next: 0, amp: 0, phase: 0, turning: false, going: false, side: 0, high: -0.008, py: 0, list: 0, lean: 0, high0: 0, fell: false, speed: 0, still: 9, base: floor ? floor(x, y) : 0 });
+    for (const f of this.feet) f.shown = undefined; Object.assign(this, { x, y, h: a, look: a, vx: 0, vy: 0, ax: 0, ay: 0, c: 0, swing: -1, next: 0, amp: 0, phase: 0, turning: false, going: false, side: 0, high: -0.008, py: 0, list: 0, lean: 0, high0: 0, fell: false, speed: 0, still: 9, base: floor ? floor(x, y) : 0 });
     for (const f of this.feet) { this.rest(f, x, y, a, t2); f.x = t2.x; f.y = t2.y; f.a = a + f.s * 0.13; f.z = this.base; f.pitch = f.up = 0; f.age = 9; } this.sx = this.sy = this.swx = this.swy = this.st = this.sw = 0; this.old = { vx: 0, vy: 0, h: a, vh: 0 };
   }
   rest(f, x, y, h, out) { const k = f.i === (Math.floor(this.seed) & 1) ? 0.028 : -0.012, r = f.s * 0.108, u = k - BACK; return out.set(x + Math.cos(h) * r + Math.sin(h) * u, y - Math.sin(h) * r + Math.cos(h) * u, 0); }      // where a foot is when nobody moves
@@ -40,7 +40,7 @@ export class Gait {
     if (this.swing >= 0) {
       const f = F[this.swing], o = F[1 - this.swing]; this.c += dt / T; const c = this.c; o.age = o.age > 1 ? c : Math.min(o.age + dt / T, 1); f.age = 1 + Math.min(c, both);
       if (c >= both) {
-        if (f.down) { f.down = false; f.px = f.x; f.py = f.y; f.pa = f.a; f.pz = f.z; f.p0 = f.pitch; f.tx = f.x; f.ty = f.y; f.ta = f.a; f.tz = f.z; }
+        if (f.down) { f.down = false; f.px = f.x; f.py = f.y; f.pa = f.a; f.pz = f.z; f.p0 = f.shown === undefined ? f.pitch : f.shown; f.tx = f.x; f.ty = f.y; f.ta = f.a; f.tz = f.z; }
         const u = clamp((c - both) / (1 - both)); if (u < 0.8) {
           const left = (1 - c) * T; if (go) { const w = f.s * clamp(0.092 - 0.016 * v, 0.055, 0.09), a = L * 0.5; f.tx = x + this.vx * left + dx * a + ch * w - sh * BACK; f.ty = y + this.vy * left + dy * a - sh * w - ch * BACK; } else { this.rest(f, x + this.vx * left, y + this.vy * left, h, t2); f.tx = t2.x; f.ty = t2.y; }
           f.ta = f.pa + wrap(h + wrap(want - h) * 0.5 + f.s * (go ? 0.09 : 0.13) - f.pa); f.tz = floor ? floor(f.tx, f.ty) : 0; }
@@ -64,11 +64,12 @@ export class Gait {
   /* Writes hips and legs into the bones. at: the bones by name; rig: where each one is in the plain pose. The root stands at x, y on the ground z, turned by the hips (h) */
   put(at, rig, z = 0) {
     const h = this.h, sh = Math.sin(h), ch = Math.cos(h), P = rig, legs = []; at.hips.quaternion.setFromEuler(E.set(-this.lean * 0.35, -this.py, this.list, 'YXZ'));
-    for (const f of this.feet) {                                                   // the ankle: a foot turns on its heel or on its ball
-      const S = f.i ? 'R' : 'L', ex = f.x - this.x, ey = f.y - this.y, r = ex * ch - ey * sh, u = ex * sh + ey * ch, a = P['foot' + S].y, p = f.pitch, o = p > 0 ? HEEL : -BALL, turn = f.a - h; const du = -o + Math.cos(p) * o - Math.sin(p) * a, up = Math.sin(p) * o + Math.cos(p) * a; legs.push({ S, f, turn, p, x: r + Math.sin(turn) * du, y: f.z - z + f.up + up, z: -(u + Math.cos(turn) * du) });
-    }
-    let y = this.high0 + this.base - z; const reach = P.reach, hip = (l, y) => t1.copy(P['thigh' + l.S]).sub(P.hips).applyQuaternion(at.hips.quaternion).add(P.hips).add(t2.set(this.side, y, 0)); for (const l of legs) { const j = hip(l, 0), d2 = (j.x - l.x) ** 2 + (j.z - l.z) ** 2, top = l.y + Math.sqrt(Math.max(reach * reach * 0.997 - d2, 0.2)) - j.y; if (l.f.i !== this.swing || this.c < this.both || this.c > 0.92) y = Math.min(y, Math.max(top, y - 0.075)); }
+    const place = (l, p) => { const f = l.f, S = l.S, ex = f.x - this.x, ey = f.y - this.y, r = ex * ch - ey * sh, u = ex * sh + ey * ch, a = P['foot' + S].y, o = p > 0 ? HEEL : -BALL, du = -o + Math.cos(p) * o - Math.sin(p) * a; l.p = p; l.x = r + Math.sin(l.turn) * du; l.y = f.z - z + f.up + Math.sin(p) * o + Math.cos(p) * a; l.z = -(u + Math.cos(l.turn) * du); return l; };      // the ankle: a foot turns on its heel or on its ball
+    for (const f of this.feet) { const l = place({ S: f.i ? 'R' : 'L', f, turn: f.a - h }, f.pitch); l.late = f.i === this.swing ? this.c < this.both : f.age > 0.45 && f.age < 9; legs.push(l); }
+    let y = this.high0 + this.base - z; const reach = P.reach * 0.9985, hip = (l, y) => t1.copy(P['thigh' + l.S]).sub(P.hips).applyQuaternion(at.hips.quaternion).add(P.hips).add(t2.set(this.side, y, 0)), far = (l, y) => { const j = hip(l, y); return Math.hypot(j.x - l.x, j.y - l.y, j.z - l.z); };
+    for (const l of legs) { if (l.late) place(l, Math.min(l.p, -0.95)); const j = hip(l, 0), d2 = (j.x - l.x) ** 2 + (j.z - l.z) ** 2, top = l.y + Math.sqrt(Math.max(reach * reach - d2, 0.2)) - j.y; if (l.f.i !== this.swing || this.c < this.both || this.c > 0.92) y = Math.min(y, Math.max(top, y - 0.075)); if (l.late) place(l, l.f.pitch); }
     this.high += (y - this.high) * (1 - Math.exp(-this.dt / (y < this.high ? 0.012 : 0.035))); at.hips.position.copy(P.hips).add(t2.set(this.side, this.high, 0));
+    for (const l of legs) { if (l.late && far(l, this.high) > reach) { let a = l.p, b = -1.05; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (far(place(l, m), this.high) > reach) a = m; else b = m; } place(l, b); } l.f.shown = l.p; }      // a leg that is too short lifts its heel sooner: the foot itself stays where it is
     for (const l of legs) {
       const S = l.S, th = P['thigh' + S], kn = P['shin' + S], an = P['foot' + S], a = th.distanceTo(kn), b = kn.distanceTo(an), j = hip(l, this.high).clone(), to = V(l.x, l.y, l.z).sub(j), d = Math.min(to.length(), (a + b) * 0.9995); to.normalize(); const side = V(Math.cos(l.turn * 0.6), 0, Math.sin(l.turn * 0.6)), front = V().crossVectors(side, to).normalize(); if (front.z > 0) front.negate(); const x = (a * a - b * b + d * d) / (2 * d), up = Math.sqrt(Math.max(a * a - x * x, 0)), knee = V().addScaledVector(to, x).addScaledVector(front, up), low = V().addScaledVector(to, d).sub(knee), one = V(1, 0, 0);
       basis(M, knee, side); basis(M2, t2.copy(kn).sub(th), one); const T = Q().setFromRotationMatrix(M.multiply(M2.invert())); basis(M, low, side); basis(M2, t2.copy(an).sub(kn), one); const Sh = Q().setFromRotationMatrix(M.multiply(M2.invert())), Ft = Q().setFromEuler(E.set(l.p, -l.turn, 0, 'YXZ'));

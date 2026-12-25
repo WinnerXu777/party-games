@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LIGHT, clamp, lerp, wrap } from './house.js';
 import { halo, label, cloth } from './cast.js';
-import { friend, standIn } from './actors.js';
+import { friend, standIn, vanish } from './actors.js';
 
 const STEP = 0.78, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);       // the length of a step in metres
 const mesh = (geo, mat, y = 0, parent) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.frustumCulled = false; if (parent) parent.add(m); return m; };
@@ -77,6 +77,8 @@ export function figure(slot) {
       for (const n of ['eye', 'lash', 'hat', 'veil']) near[n].material.visible = !k; for (const s of A.body.cast.top) s.visible = !k; if (bare) near.sash.material.uniforms.uColor.value.copy(near.robe.material.uniforms.uTrim.value); else paint();      // without a head nobody can tell whose body it was
       loose.head.visible = k > 0 && !bare; loose.head.position.set(0.10 * k, lerp(NECK, 0.15, k), BACK - 0.44 * k); loose.head.rotation.set(-0.9 * k, 0.3 * k, 1.35 * k);
     } };
+  /* what only looks like a friend: the gauze lifts (veil), the eyes close (shut), and the face goes (gone), each 0 to 1. The first call fetches what it takes */
+  let gone = null; f.unface = async (veil, shut, gone_) => { if (!A) return; if (!gone) { gone = vanish(A); gone.then(g => { gone.done = g; }); } if (!gone.done) await gone; gone.done.go(shut, gone_); A.M.veil.uniforms.uOpen.value = lerp(0.60, 0.05, veil); f.tagged = gone_ > 0.02 ? false : undefined; f.stale = true; };
   friend().then(a => { A = a; f.body = a.body; f.shade = a.shade; L = lantern(a.body, a.info, a.lantern, '#44100e'); f.L = L; g.add(a.root); a.shading(sc, f); paint(); }).catch(e => console.warn('no friend:', e.message));
   return f;
 }
@@ -87,6 +89,7 @@ export function stranger() {
   const f = { sc, g, on: false, body: null, shade: null, middle: V(), reach: 1.0, get dist() { return Math.min(99, ...LIGHT.lamp.value.map(l => (l.w > 0 ? Math.hypot(l.x - g.position.x, l.z - g.position.z) : 99))); },
     get stale() { const now = LIGHT.lamp.value.map(l => l.toArray().map(x => x.toFixed(3))).join() + g.position.toArray() + g.rotation.y + how; if (now === seen) return false; seen = now; if (A) A.body.apart(f.dist > 90 ? 0 : f.dist); return true; }, set stale(_) {},      // it stands still: a new shadow only when it or a lantern has moved
     put(x, y, z, a, face) { f.on = true; f.x = x; f.y = y; how = face; g.position.set(x, z, -y); g.rotation.y = -a + (face ? 0 : Math.PI); pose(); f.middle.set(x, z + 0.95, -y); g.updateMatrixWorld(true); } };
+  f.strain = (...k) => { if (A) { A.strain(...k); seen = ''; } };                    // the jaw drops under the skin (0..1), the skin tears (0..1)
   const pose = () => { if (!A) return; A.turn(...[[0, 0.10], [0, -0.14], [0, 0.02]][how]); A.body.at.head.rotation.z = how === 2 ? 0.16 : how === 1 ? 0.05 : 0; };
   standIn().then(a => { A = a; f.body = a.body; f.shade = a.shade; g.add(a.root); a.shading(sc, f); pose(); g.updateMatrixWorld(true); }).catch(e => console.warn('no Stand-In:', e.message)); return f;
 }

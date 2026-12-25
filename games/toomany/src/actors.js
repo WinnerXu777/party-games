@@ -75,12 +75,16 @@ const FRAG = `
   #ifdef ROOM
   float moonOn(vec3 w){ vec3 p = (uMoonMatrix * vec4(w, 1.0)).xyz; if (any(greaterThan(abs(p - 0.5), vec3(0.5)))) return 1.0; float s = 0.0; for (int i = 0; i < 4; i++) { float a = float(i) * 1.5708 + 0.6; s += texture(tMoon, vec3(p.xy + vec2(cos(a), sin(a)) / 1400.0, p.z - 0.001)); } return s * 0.25; }
   #endif
-  uniform sampler2D tMap, tDetail, tWear, tWeave, tOpen; uniform vec3 uColor, uInner, uTrim; uniform float uRough, uSheen, uThrough, uShow, uOpen, uBump; uniform vec2 uSize; uniform vec4 uTile;
+  uniform sampler2D tMap, tDetail, tWear, tWeave, tOpen; uniform vec3 uColor, uInner, uTrim; uniform float uRough, uSheen, uThrough, uShow, uOpen, uBump, uCold; uniform vec2 uSize; uniform vec4 uTile;
   #ifdef AO_VERTEX
   varying vec3 vC;
   #endif
   #ifdef CUT
   varying float vHigh; uniform vec2 uCut;                                                      // where a neck ends: a height, and which side of it is gone (1 above, -1 below)
+  #endif
+  #ifdef MELT
+  uniform sampler2D tMap2, tDetail2, tOpen2; uniform vec3 uMelt;                               // x: how much of the second skin there is, y: how far it has torn, z: 1 if it creeps over the first one
+  float murmur(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(grain(i), grain(i + vec2(1, 0)), f.x), mix(grain(i + vec2(0, 1)), grain(i + vec2(1, 1)), f.x), f.y); }
   #endif
   #ifdef HAIR
   vec3 hairShine(vec3 t, vec3 l, vec3 e, float shift, float p){ vec3 h = normalize(l + e); float th = dot(t, h) + shift, s = sqrt(max(1.0 - th * th, 0.0)); return vec3(smoothstep(-1.0, 0.0, dot(t, h)) * pow(s, p)); }
@@ -96,14 +100,19 @@ const FRAG = `
     float thread = t.b * 2.0; c = mix(uColor, uTrim, w.b); c *= mix(1.0, thread, 0.8) * (0.45 + 1.1 * w.r); c = mix(c, mix(vec3(0.050, 0.037, 0.025), c * 0.45, 0.35) * (0.6 + 0.8 * t.b), w.g * 0.80); rough = mix(rough, 0.98, w.g); if (!gl_FrontFacing) { c = mix(uInner, c, 0.25) * 0.55; ao *= 0.45; }
   #endif
   #ifdef FACE
-    vec3 d = texture2D(tDetail, vUv).rgb; c = texture2D(tMap, vUv).rgb * uColor; ao = texture2D(tOpen, vUv).r; axes(g, vUv, T, B); vec2 s = (d.rg - 0.5) * uBump; n = normalize(g + T * s.x + B * s.y); vec3 soft = normalize(g + (T * s.x + B * s.y) * 0.45); rough = clamp(d.b * uRough, 0.12, 1.0);
+    vec3 d = texture2D(tDetail, vUv).rgb; c = texture2D(tMap, vUv).rgb * uColor; ao = texture2D(tOpen, vUv).r;
+  #ifdef MELT
+    { float k = uMelt.x; vec3 o2 = texture2D(tOpen2, vUv).rgb; if (uMelt.z > 0.5) { vec2 q = abs(vUv - vec2(0.5, 0.56)); float w = clamp(0.42 * murmur(vUv * 7.0 + 3.0) + 0.16 * murmur(vUv * 23.0) + 0.95 * length(q * vec2(1.0, 0.8)), 0.0, 1.0); k = smoothstep(w * 0.7, w * 0.7 + 0.3, k); } d = mix(d, texture2D(tDetail2, vUv).rgb, k); c = mix(c, texture2D(tMap2, vUv).rgb * uInner, k); ao = mix(ao, o2.r, k);
+      if (uMelt.y > 0.0 && o2.g > 0.02) { float t = o2.g - (1.0 - uMelt.y); if (t > 0.0) discard; float rim = smoothstep(-0.10, 0.0, t); c = mix(c, vec3(0.16, 0.022, 0.018), 0.85 * rim); d.b = mix(d.b, 0.22, rim); } }
+  #endif
+    axes(g, vUv, T, B); vec2 s = (d.rg - 0.5) * uBump; n = normalize(g + T * s.x + B * s.y); vec3 soft = normalize(g + (T * s.x + B * s.y) * 0.45); rough = clamp(d.b * uRough, 0.12, 1.0);
   #endif
   #ifdef MAPPED
     vec3 d = texture2D(tDetail, vUv).rgb; c = texture2D(tMap, vUv).rgb * uColor; axes(g, vUv, T, B); n = normalize(g + (T * (d.r - 0.5) + B * (d.g - 0.5)) * uBump);
   #endif
   #ifdef VEIL
     vec2 m = vUv * uTile.x; float dist = distance(cameraPosition, vW), hole = texture2D(tWeave, m).b * 2.0; float see = max(abs(dot(g, e)), 0.16); alpha = 1.0 - pow(1.0 - uOpen, 1.0 / see); alpha = clamp(alpha * mix(1.0, 0.35 + 0.8 * hole, 0.7 * (1.0 - smoothstep(0.8, 2.5, dist))), 0.0, 0.985); c *= 0.6 + 0.6 * hole; ao = 0.85;
-    float rim = min(vUv.x, uSize.x - vUv.x); if (min(rim, vUv.y + uSize.y) < 0.005) alpha = max(alpha, 0.80);                                                      // its hem is folded over
+    float rim = min(vUv.x, uSize.x - vUv.x); if (min(rim, vUv.y + uSize.y) < 0.005) alpha = max(alpha, 0.80 * min(1.0, uOpen * 1.67));                                                      // its hem is folded over
   #endif
   #ifdef AO_VERTEX
   #ifndef HAIR
@@ -157,6 +166,11 @@ const FRAG = `
       float sn = 1.0 - nh * nh; S += c * L * uSheen * pow(max(sn, 0.01), 1.6) * clamp((nl + 0.25) / 1.25, 0.0, 1.0) * mix(sh, 1.0, 0.1) / (4.0 * (nv + 0.30)) * ao;                       // loose fibres that catch the light at the edges
   #endif
     }
+    if (uCold > 0.0) { float k = uCold;                                                         // nothing warm comes back from it
+  #ifdef MELT
+      if (uMelt.z > 0.5) k *= smoothstep(0.1, 0.9, uMelt.x);
+  #endif
+      const vec3 grey = vec3(0.36, 0.50, 0.14), pale = vec3(0.94, 1.0, 1.03); D = mix(D, dot(D, grey) * pale, k); S = mix(S, dot(S, grey) * pale, k); }
     vec3 st = normalize(vec3(0.0, 3.4, -7.0) - vW); vec3 M = vec3(1.0, 0.60, 0.32) * (0.13 + 0.75 * max(dot(n, st), 0.0) + 0.10 * max(n.y, 0.0) + 0.85 * pow(1.0 - nv, 2.6)) * ao;
   #ifdef ROOM
     float level = 1.0 / (1.0 + 0.32 * uExposure * D.r); D *= level; S *= level;                    // close to a lantern cloth and skin keep their colour instead of turning white (as in yard.js)
@@ -185,8 +199,8 @@ export class Shade {
 function stuff(kind, o, shade) {
   const defines = {}; for (const k of kind.split(' ')) defines[k] = 1; const v = (x, d) => ({ value: x ?? d });
   const m = new THREE.ShaderMaterial({ defines, vertexShader: VERT, fragmentShader: prelude() + FRAG, side: o.side ?? THREE.FrontSide, alphaToCoverage: !!defines.HAIR, transparent: !!defines.VEIL, depthWrite: !defines.VEIL,
-    uniforms: { ...LIGHT.uniforms, ...shade.u, uColor: { value: new THREE.Color(o.color || '#ffffff') }, uInner: { value: new THREE.Color(o.inner || o.color || '#ffffff') }, uTrim: { value: new THREE.Color(o.trim || o.color || '#ffffff') }, uRough: v(o.rough, 0.85), uSheen: v(o.sheen, 0.5), uThrough: v(o.through, 0), uShow: v(1), uOpen: v(o.cover, 1), uBump: v(o.bump, 4.2), uPull: v(o.pull, 0), uSize: { value: new THREE.Vector2(...(o.size || [1, 1])) }, uTile: { value: new THREE.Vector4(...(o.tile || [4, 1, 0.4, 0])) },
-      uCut: o.cut || { value: new THREE.Vector2() }, uBlow: o.blow || { value: new THREE.Vector2() }, tMap: v(o.map, white), tDetail: v(o.detail, blank), tWear: v(o.wear, blank), tWeave: v(o.weave, blank), tOpen: v(o.open, white) } });
+    uniforms: { ...LIGHT.uniforms, ...shade.u, uColor: { value: new THREE.Color(o.color || '#ffffff') }, uInner: { value: new THREE.Color(o.inner || o.color || '#ffffff') }, uTrim: { value: new THREE.Color(o.trim || o.color || '#ffffff') }, uRough: v(o.rough, 0.85), uSheen: v(o.sheen, 0.5), uThrough: v(o.through, 0), uShow: v(1), uCold: v(o.cold, 0), uOpen: v(o.cover, 1), uBump: v(o.bump, 4.2), uPull: v(o.pull, 0), uSize: { value: new THREE.Vector2(...(o.size || [1, 1])) }, uTile: { value: new THREE.Vector4(...(o.tile || [4, 1, 0.4, 0])) },
+      uCut: o.cut || { value: new THREE.Vector2() }, uBlow: o.blow || { value: new THREE.Vector2() }, tMap: v(o.map, white), tDetail: v(o.detail, blank), tWear: v(o.wear, blank), tWeave: v(o.weave, blank), tOpen: v(o.open, white), ...(defines.MELT ? { tMap2: v(o.map2, white), tDetail2: v(o.detail2, blank), tOpen2: v(o.open2, white), uMelt: { value: new THREE.Vector3(0, 0, o.creeps ? 1 : 0) } } : {}) } });
   m.userData.hole = defines.HAIR ? (defines.LASH ? 'm.r' : 'm.a') : null; m.userData.glows = true; return m;                                  // glows: the room makes no shadow of it by itself. The rough shapes below do that, for a fraction of the triangles
 }
 
@@ -202,7 +216,7 @@ const model = (name, join) => once(name + '.glb', async () => {
   g.scene.traverse(o => { if (!o.isSkinnedMesh) return; info.inverse = info.inverse || info.bones.map(b => o.skeleton.boneInverses[o.skeleton.bones.findIndex(q => q.name === b)]); P[o.name] = { g: o.geometry, names: o.morphTargetDictionary || {} }; });
   const as = (from, only) => { const l = from.map(n => P[n]).filter(Boolean).map(p => { const q = new THREE.BufferGeometry(); q.setIndex(p.g.index); for (const [k, a] of Object.entries(p.g.attributes)) if (!only || only.includes(k)) q.setAttribute(k, numbers(a)); return q; }); return l.length ? { g: mergeGeometries(l), names: {} } : null; };
   for (const far of ['', '_far']) for (const [to, from] of Object.entries(join)) { const p = as(from.map(n => n + far)); from.forEach(n => delete P[n + far]); if (p) P[to + far] = p; }
-  for (const far of ['', '_far']) for (const [to, from] of Object.entries(SHAPES)) { const p = as(from.map(n => n + far), ['position', 'skinIndex', 'skinWeight']); if (p) P[to + far] = p; }
+  for (const far of ['', '_far']) for (const [to, from] of Object.entries(SHAPES)) { const p = as(from.filter(n => !Object.keys((P[n + far] || {}).names || {}).length).map(n => n + far), ['position', 'skinIndex', 'skinWeight']); if (p) P[to + far] = p; }
   const J = info.bones.map(b => g.scene.getObjectByName(b)); info.places = J.map(j => j.getWorldPosition(new THREE.Vector3())); info.parents = J.map(j => info.bones.indexOf(j.parent.name)); info.turns = {}; for (const [p, t] of Object.entries(info.poses)) info.turns[p] = Object.entries(t).map(([b, q]) => [info.bones.indexOf(b), new THREE.Quaternion(...q)]);
   return { parts: P, info };
 });
@@ -217,21 +231,21 @@ class Body {
     for (const [n, mat] of Object.entries(dress)) {
       if (!parts[n]) continue; const a = this.near[n] = this.add(parts[n], mat), f = parts[n + '_far'] && (this.far[n] = this.add(parts[n + '_far'], mat));
       if (n === 'veil') { for (const s of [a, f]) if (s) { s.renderOrder = 3; const d = this.add({ g: s.geometry, names: {} }, new THREE.ShaderMaterial({ defines: { VEIL: 1 }, vertexShader: VERT, uniforms: { uPull: solid, uBlow: mat.uniforms.uBlow }, fragmentShader: 'void main(){ gl_FragColor = vec4(0.0); }', colorWrite: false, transparent: true, side: THREE.DoubleSide }), s); d.renderOrder = 2; d.material.userData.glows = true; } continue; }      // only its nearest layer is drawn: first the depth, then the gauze
-      if (n === 'robe' || n === 'hair') { const t = this.add(parts[n], n === 'hair' ? plain(mat.uniforms.tMap, mat.userData.hole) : shape); t.layers.set(OWN); f.layers.enable(ROOM); }
+      if (n === 'robe' || n === 'hair') { const t = this.add(parts[n], n === 'hair' ? plain(mat.uniforms.tMap, mat.userData.hole) : shape); t.layers.set(OWN); (f || a).layers.enable(ROOM); } else if (Object.keys(parts[n].names).length) { const t = this.add(parts[n], shape); t.layers.set(OWN); }
     }
-    for (const n in SHAPES) if (parts[n]) this.cast[n] = [[parts[n], OWN], [parts[n + '_far'], ROOM]].map(([p, layer]) => { const t = this.add(p, shape); t.layers.set(layer); return t; });
+    for (const n in SHAPES) if (parts[n]) this.cast[n] = [[parts[n], OWN], [parts[n + '_far'] || parts[n], ROOM]].map(([p, layer]) => { const t = this.add(p, shape); t.layers.set(layer); return t; });
     this.pose({}); this.apart(0);
   }
-  add(p, mat, to = this.root) { const s = new THREE.SkinnedMesh(p.g, mat); s.frustumCulled = false; s.bind(this.sk, new THREE.Matrix4()); s.names = p.names; if (p.g.morphAttributes.position) { s.morphTargetInfluences = new Array(p.g.morphAttributes.position.length).fill(0); this.shaped.push(s); } to.add(s); return s; }
+  add(p, mat, to = this.root) { const s = new THREE.SkinnedMesh(p.g, mat); s.frustumCulled = false; s.bind(p.sk || this.sk, new THREE.Matrix4()); s.names = p.names; if (p.g.morphAttributes.position) { s.morphTargetInfluences = new Array(p.g.morphAttributes.position.length).fill(0); this.shaped.push(s); } to.add(s); return s; }
   /* d: metres to the eye. Beyond 8 the rough copy is drawn */
-  apart(d) { const away = this.away ? d > 7.6 : d > 8.2; if (away === this.away) return; this.away = away; for (const [n, s] of Object.entries(this.near)) s.visible = !away; for (const s of Object.values(this.far)) if (away) s.layers.enable(0); else s.layers.disable(0); if (this.far.veil) this.far.veil.visible = away; }
+  apart(d) { if (!this.far.robe) return; const away = this.away ? d > 7.6 : d > 8.2; if (away === this.away) return; this.away = away; for (const [n, s] of Object.entries(this.near)) s.visible = !away; for (const s of Object.values(this.far)) if (away) s.layers.enable(0); else s.layers.disable(0); if (this.far.veil) this.far.veil.visible = away; }
   /* w: { raise, offer, reach: 0..1, walk: 0..1, stride: 0..1 through two steps } */
   pose(w) {
     const B = this.bones, T = this.m.info.turns, inf = {}; for (const b of B) b.quaternion.identity(); const go = (name, k) => { if (k > 0.001 && T[name]) for (const [i, q] of T[name]) B[i].quaternion.slerp(q, k); };
     const s = (((w.stride || 0) % 1) + 1) % 1 * 8, i = Math.floor(s) % 8, j = (i + 1) % 8, f = s - Math.floor(s), wk = clamp(w.walk || 0, 0, 1);
     if (wk > 0.001 && T.walk0) { go('walk' + i, wk); for (const [n, q] of T['walk' + j]) { _q.identity().slerp(q, wk); B[n].quaternion.slerp(_q, f); } inf['walk' + i] = wk * (1 - f); inf['walk' + j] = wk * f; }
     for (const p of ['reach', 'offer', 'raise']) { go(p, w[p] || 0); if (w[p]) inf[p] = w[p]; }
-    for (const m of this.shaped) { const a = m.morphTargetInfluences; a.fill(0); for (const p in inf) if (p in m.names) a[m.names[p]] = inf[p]; }
+    for (const m of this.shaped) { if ('gone' in m.names) continue; const a = m.morphTargetInfluences; a.fill(0); for (const p in inf) if (p in m.names) a[m.names[p]] = inf[p]; }
   }
 }
 /* Before a figure is drawn its own shadow is, once in every picture and only close to the eye. In the live rooms the first who look at the scene are the shadows of the room */
@@ -240,11 +254,18 @@ function shading(scene, f) { scene.onBeforeRender = (renderer, s, cam) => { if (
 const flesh = (T, n, shade, o = {}) => ({ face: stuff('FACE' + (o.cut ? ' CUT' : ''), { map: T.fc, detail: T.fn, open: T.fo, rough: 1, ...o }, shade), back: stuff('FACE' + (o.cut ? ' CUT' : ''), { map: T.bc, detail: T.bn, open: T.bo, rough: 1, ...o }, shade), eye: stuff('EYE', { map: T.eye, sheen: n }, shade), lash: stuff('HAIR LASH', { map: T.lash, color: '#050404', side: THREE.DoubleSide, sheen: 0.2, pull: 0.0004 }, shade) });
 const skins = n => ({ rn: [n + '_robe_n'], rd: [n + '_robe_d'], fc: [n + '_face_c', true], fn: [n + '_face_n'], fo: [n + '_face_o'], bc: [n + '_back_c', true], bn: [n + '_back_n'], bo: [n + '_back_o'], eye: ['eye', true], lash: ['lash'] });
 
-/* 无名替角, the Stand-In: grave robe closed the wrong way round, opera make-up wiped off one half of the face, hair down */
+/* the skin that takes a face away: two pairs of textures, one calm and one pulled over the bone, and when it tears (files x_a_*, x_b_*) */
+const nobody = n => ({ ac: [n + '_a_c', true], an: [n + '_a_n'], ao: [n + '_a_o'], bc: [n + '_b_c', true], bn: [n + '_b_n'], bo: [n + '_b_o'] });
+const mouth = shade => ({ teeth: stuff('MAPPED AO_VERTEX', { cold: 0.55, color: '#8f8468', map: white, detail: flat(128, 128, 255), rough: 0.30, sheen: 0, side: THREE.DoubleSide }, shade), gums: stuff('MAPPED AO_VERTEX', { cold: 0.3, color: '#22080a', map: white, detail: flat(128, 128, 255), rough: 0.25, sheen: 0, side: THREE.DoubleSide }, shade) });
+/* how far the jaw has dropped under the skin, and how far the skin has torn: 0 to 1 */
+function straining(body, uMelt) { const { near } = body; return (wail, tear = 0, second = wail) => { for (const m of body.shaped) if ('wail' in m.names) m.morphTargetInfluences[m.names.wail] = wail; uMelt.x = second; uMelt.y = tear; near.teeth.material.visible = near.gums.material.visible = tear > 0; }; }
+
+/* 无名替角, the Stand-In: grave robe closed the wrong way round, wet hair down to the hips, hands that hang too low, and nobody's face */
 export async function standIn() {
-  const [m, T] = await Promise.all([model('stand_in', { under: ['under', 'under2'], eye: ['eyeL', 'eyeR'] }), all({ ...skins('stand_in'), weave: ['weave_silk', false, true], hair: ['hair'] })]), shade = new Shade(), two = THREE.DoubleSide;
-  const M = { robe: stuff('CLOTH', { color: '#b9ad98', inner: '#8f8472', trim: '#c2b8a6', detail: T.rn, wear: T.rd, weave: T.weave, size: m.info.robe, tile: [5, 1.1, 0.5, 0], rough: 0.78, sheen: 0.35, through: 0.10, side: two, pull: 0.008 }, shade), under: stuff('CLOTH', { color: '#cfc6b6', detail: calm, wear: clean, weave: T.weave, tile: [7, 0.9, 0.3, 0], rough: 0.8, sheen: 0.3, side: two }, shade), ...flesh(T, 1.1, shade), hair: stuff('HAIR AO_VERTEX', { map: T.hair, color: '#080605', sheen: 1, side: two, pull: 0.009 }, shade) };
-  const body = new Body(m, M); return { root: body.root, body, shade, M, info: m.info, shading, turn(a, nod = 0) { body.at.neck.rotation.set(nod * 0.4, a * 0.35, 0); body.at.head.rotation.set(nod * 0.6, a * 0.65, 0); } };
+  const [m, T] = await Promise.all([model('stand_in', { under: ['under', 'under2'] }), all({ rn: ['stand_in_robe_n'], rd: ['stand_in_robe_d'], ...nobody('stand_in_face'), kc: ['stand_in_back_c', true], kn: ['stand_in_back_n'], ko: ['stand_in_back_o'], weave: ['weave_silk', false, true], hair: ['hair'], handC: ['hands_c', true], handN: ['hands_n'] })]), shade = new Shade(), two = THREE.DoubleSide;
+  const M = { robe: stuff('CLOTH', { cold: 0.5, color: '#8f8b80', inner: '#3a362f', trim: '#96917f', detail: T.rn, wear: T.rd, weave: T.weave, size: m.info.robe, tile: [5, 1.1, 0.5, 0], rough: 0.78, sheen: 0.35, through: 0.08, side: two, pull: 0.008 }, shade), under: stuff('CLOTH', { cold: 0.5, color: '#8f8b80', detail: calm, wear: clean, weave: T.weave, tile: [7, 0.9, 0.3, 0], rough: 0.8, sheen: 0.3, side: two }, shade),
+    face: stuff('FACE MELT', { map: T.ac, detail: T.an, open: T.ao, map2: T.bc, detail2: T.bn, open2: T.bo, rough: 1, bump: 3.0, cold: 0.72, inner: '#ffffff' }, shade), back: stuff('FACE', { map: T.kc, detail: T.kn, open: T.ko, rough: 1, cold: 0.72 }, shade), ...mouth(shade), hands: stuff('FACE', { map: T.handC, detail: T.handN, rough: 0.6, bump: 5, color: '#7f8580', cold: 0.72 }, shade), hair: stuff('HAIR AO_VERTEX', { map: T.hair, color: '#070505', sheen: 0.9, side: two, pull: 0.009 }, shade) };
+  const body = new Body(m, M), strain = straining(body, M.face.uniforms.uMelt.value); strain(0); return { root: body.root, body, shade, M, info: m.info, shading, strain, turn(a, nod = 0) { body.at.neck.rotation.set(nod * 0.4, a * 0.35, 0); body.at.head.rotation.set(nod * 0.6, a * 0.65, 0); } };
 }
 
 /* A friend. cut: where the neck ends when the head comes off (people.js, unmask) */
@@ -255,4 +276,13 @@ export async function friend() {
   const top = cut => ({ ...flesh(T, 2.6, shade, { cut }), hat: stuff('MAPPED AO_VERTEX', { map: T.hatC, detail: T.hatN, bump: 2.0, color: '#b8ab95', rough: 0.62, sheen: 0.2, side: two }, shade), veil: stuff('VEIL', { color: '#0d0b0a', weave: T.weave, cover: 0.60, tile: [16, 0, 0, 0], size: [2.106, 0.47], rough: 0.9, sheen: 0.8, through: 0.5, side: two, blow }, shade) });
   const M = { robe: cloth('#3b2824', [4.2, 2.4, 1.0, 0], { detail: T.rn, wear: T.rd, size: m.info.robe, inner: '#3a2f28', trim: '#1b1210', sheen: 0.7, pull: 0.008 }), under: cloth('#a89d8c', [6, 1.2, 0.5, 0]), sash: cloth('#44100e', [7, 1.1, 0.6, 0], { kind: 'CLOTH AO_VERTEX', rough: 0.7, pull: 0.009 }), hands: stuff('FACE', { map: T.handC, detail: T.handN, rough: 0.52, bump: 3.2, color: '#d3bcae', pull: 0.008 }, shade), shoe: cloth('#0d0c0f', [9, 1, 0.3, 0]), ...top(cut) };
   const body = new Body(m, M); return { root: body.root, body, shade, M, info: m.info, shading, cut: cut.value, blow: blow.value, top, lantern: T.lantern };
+}
+
+/* A friend's face that can go away. Only the one who is not a friend wears it, in place of the friend's own: shut closes the eyes, gone takes away everything that made it a face (0 to 1) */
+export async function vanish(A) {
+  const [m, T] = await Promise.all([model('vanish', { eye: ['eyeL', 'eyeR'] }), all({ lc: ['friend_face_c', true], ln: ['vanish_l_n'], lo: ['vanish_l_o'], ac: ['vanish_a_c', true], an: ['vanish_a_n'], ao: ['vanish_a_o'], eye: ['eye', true], lash: ['lash'] })]), { body, shade } = A, { near, cast } = body, own = {}, sk = new THREE.Skeleton(body.bones, m.info.inverse), shape = plain({ value: null });
+  const M = { face: stuff('FACE CUT MELT', { map: T.lc, detail: T.ln, open: T.lo, map2: T.ac, detail2: T.an, open2: T.ao, rough: 1, creeps: true, cold: 0.66, inner: '#d6cfc0', cut: A.M.face.uniforms.uCut }, shade), eye: stuff('EYE', { map: T.eye, sheen: 2.6 }, shade), lash: A.M.lash }, dark = (g, k) => { const t = body.add({ g, names: {}, ...k }, shape); t.layers.set(OWN); return t; };
+  for (const n in M) { own[n] = body.add({ ...m.parts[n], sk }, M[n]); near[n].visible = false; near[n] = own[n]; } cast.top[0].visible = false; cast.top = [dark(m.parts.face.g, { names: m.parts.face.names, sk }), dark(body.m.parts.back.g), dark(body.m.parts.hat.g), cast.top[1]];
+  const plug = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: '#050304' })), eye = A.info.eye, h = A.info.places[A.info.bones.indexOf('head')]; plug.scale.set(0.050, 0.082, 0.052); plug.position.set(eye[0] - h.x, eye[1] - h.y - 0.040, eye[2] - h.z + 0.046); body.at.head.add(plug);      // lids and lips part for a moment on their way: nothing is behind them
+  return { own, M, go(shut, gone, spread = gone) { for (const s of [...Object.values(own), cast.top[0]]) for (const [n, k] of [['shut', shut * (1 - gone)], ['gone', gone]]) if (n in s.names) s.morphTargetInfluences[s.names[n]] = k; M.face.uniforms.uMelt.value.x = spread; own.eye.visible = shut < 0.97 && gone < 0.02; own.lash.visible = gone < 0.5; } };
 }
