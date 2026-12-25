@@ -26,7 +26,9 @@
 
     /* the night */
     counted: ["Signs {k} of {n}", "记号 {k} / {n}"], first1: ["Find the thing on your errand. Your own light will not show the sign.", "先找到差事里的东西。你自己的灯照不出记号。"], first2: ["Stand near a friend. Your light may be showing theirs.", "站到朋友身边。你的灯也许正照着他的记号。"],
-    needLight: ["You found it. Now you need a friend's light.", "找到了。还要朋友的灯来照。"], nextOne: ["Done. Something else is waiting for you.", "做好了。还有别的等着你。"], doneOther: ["{name} has finished a sign.", "{name}做好了一个记号。"], needMet: ["Enough. Go back to the gate.", "够了。回大门去。"],
+    needLight: ["You found it. A friend's light has to show the sign. Press Ask for help.", "找到了。要朋友的灯来照。按「求助」。"], ask: ["Ask for help", "求助"], askedMine: ["Everybody sees this place on the map now.", "大家都在地图上看见这里了。"], asked: ["{name} asks for help: {place}", "{name}求助：{place}"], mapBig: ["Map: make it bigger", "放大地图"], mapSmall: ["Map: make it smaller", "缩小地图"],
+    area_left: ["Left wing", "左侧台"], area_right: ["Right wing", "右侧台"], area_deck: ["The stage", "戏台"], area_front: ["Front row", "前排"], area_tables: ["Tea tables", "茶桌"], area_gate: ["The gate", "大门"],
+    helpAsk: ["Nobody near? Press Ask for help: this place lights up on everybody's map at the top left. Press the map to make it bigger.", "身边没人？按「求助」：这里会在每个人左上角的地图上亮起。按地图可以放大。"], nextOne: ["Done. Something else is waiting for you.", "做好了。还有别的等着你。"], doneOther: ["{name} has finished a sign.", "{name}做好了一个记号。"], needMet: ["Enough. Go back to the gate.", "够了。回大门去。"],
     find: ["Find {thing}", "找到{thing}"],
 
     /* errands: the thing, where to look for it, and what to do there */
@@ -45,7 +47,7 @@
 
     /* haunted */
     youAre: ["You are haunted.", "鬼上了你的身。"], youAre2: ["You look the same. Nobody knows.", "你的样子没变。没有人知道。"], youAre3: ["Your light shows nothing now. Stop the others, and do not get caught.", "你的灯照不出记号了。阻止他们，别被发现。"], evilTask: ["Stop them, and look busy.", "拖垮他们，装作很忙。"], evilTwo: ["It lets go of you in {n} s.", "{n} 秒后它会放开你。"],
-    doBlow: ["Breathe", "吹气"], doWipe: ["Wipe", "抹"], doBreak: ["Smash", "砸碎"], doCall: ["Call", "招"], doLie: ["Paint", "画"], doBurn: ["Fan", "扇火"], blowTip: ["Blow out {name}'s lantern", "吹灭{name}的灯"], wipeTip: ["Wipe away this sign", "抹掉这个记号"], breakTip: ["Break it before it is used", "趁没用上，砸碎它"], secretTip: ["Something lies hidden here. Break it quietly", "这里藏着东西。悄悄弄碎它"], callTip: ["Call the ghost here", "把鬼招到这里"], lieTip: ["Paint a false sign", "画一个假记号"], burnTip: ["Make the incense burn faster", "让香烧得更快"], waitS: ["{n} s", "{n} 秒"],
+    doBlow: ["Breathe", "吹气"], doWipe: ["Wipe", "抹"], doBreak: ["Smash", "砸碎"], doCall: ["Lure", "招"], doLie: ["Paint", "画"], doBurn: ["Fan", "扇火"], blowTip: ["Blow out {name}'s lantern", "吹灭{name}的灯"], wipeTip: ["Wipe away this sign", "抹掉这个记号"], breakTip: ["Break it before it is used", "趁没用上，砸碎它"], secretTip: ["Something lies hidden here. Break it quietly", "这里藏着东西。悄悄弄碎它"], callTip: ["Call the ghost here", "把鬼招到这里"], lieTip: ["Paint a false sign", "画一个假记号"], burnTip: ["Make the incense burn faster", "让香烧得更快"], waitS: ["{n} s", "{n} 秒"],
     freeMine: ["It has let go of you. You are yourself again.", "它放开你了。你又是你自己了。"], freeOther: ["The light drove the ghost out of {name}.", "灯光把鬼从{name}身上赶走了。"], wrong: ["{name} was not haunted. Their lantern is out.", "{name}没有鬼上身。灯却灭了。"], wrongMine: ["They thought you were haunted. Your lantern is out.", "他们以为你鬼上身。你的灯灭了。"],
     aimAt: ["Hold your light on {name}", "把灯照住{name}"], aimMe: ["They are holding a light on you.", "有人用灯照着你。"], aimMore: ["One more lantern is needed.", "还差一盏灯。"],
 

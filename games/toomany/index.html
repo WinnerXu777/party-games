@@ -35,19 +35,25 @@
   #words { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: grid; place-content: center; gap: 14px; padding: 0 28px; text-align: center; } #words p { margin: 0; font-size: 1.5rem; text-wrap: balance; color: #d9cfbd; text-shadow: 0 0 10px #000; } #words p:first-child { font-size: 2rem; color: #d2402f; } #words p.new { animation: come 1.2s ease-out both; } @keyframes come { from { opacity: 0; } } body.peek .hud { opacity: 0; pointer-events: none; } body.peek .hud * { pointer-events: none !important; }
   #tools { right: calc(6px + env(safe-area-inset-right)); top: calc(1px + env(safe-area-inset-top)); display: flex; flex-direction: row-reverse; gap: 4px; } #tools button { width: 44px; height: 44px; min-height: 44px; padding: 0; font-size: .82rem; } #tools button[aria-pressed="false"] { opacity: .55; }
   #task em { display: block; font-style: normal; font-size: .82rem; letter-spacing: .02em; color: var(--gold); margin-bottom: 2px; }
-  #tools { right: calc(54px + env(safe-area-inset-right)); } #tilt { position: fixed; left: calc(6px + env(safe-area-inset-left)); top: calc(1px + env(safe-area-inset-top)); } #how { right: calc(6px + env(safe-area-inset-right)); top: calc(1px + env(safe-area-inset-top)); width: 44px; height: 44px; min-height: 44px; padding: 0; font-weight: 600; font-size: 1.15rem; border-color: var(--gold); color: #ffe2ab; } body.idle #how, body:not(.rs-room) #how { display: none; }
+  #tools { right: calc(54px + env(safe-area-inset-right)); } #how { right: calc(6px + env(safe-area-inset-right)); top: calc(1px + env(safe-area-inset-top)); width: 44px; height: 44px; min-height: 44px; padding: 0; font-weight: 600; font-size: 1.15rem; border-color: var(--gold); color: #ffe2ab; } body.idle #how, body:not(.rs-room) #how { display: none; }
   #help { position: fixed; z-index: 7; right: 8px; top: calc(52px + env(safe-area-inset-top)); width: min(calc(100% - 16px), 23rem); max-height: calc(100% - 250px); overflow: auto; background: rgba(14,9,10,.93); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 16px 14px; line-height: 1.32; } #help[hidden] { display: none; } #help h2 { margin: 0; font-size: .9rem; font-weight: 400; color: var(--gold); } #help h3 { margin: 2px 0 8px; font-size: 1.3rem; line-height: 1.2; } #help p { margin: 0 0 9px; } #help .sign { display: flex; gap: 12px; align-items: center; margin-bottom: 9px; } #help .sign p { margin: 0; } #help img { width: 58px; height: 58px; flex: none; } #help .btn { width: 100%; min-height: 44px; }
   .page #sign { position: sticky; bottom: 0; box-shadow: 0 -10px 18px 6px #e6d6b2; }
+  #map { left: calc(6px + env(safe-area-inset-left)); top: calc(5px + env(safe-area-inset-top)); width: 84px; height: 102px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass); cursor: pointer; touch-action: manipulation; } #map canvas { display: block; width: 100%; height: 100%; }
+  #tilt { position: fixed; left: calc(6px + env(safe-area-inset-left)); top: calc(5px + env(safe-area-inset-top)); } body.map #tilt { top: calc(112px + env(safe-area-inset-top)); width: 84px !important; height: 38px !important; min-height: 38px !important; }
+  #map.big { z-index: 6; top: calc(52px + env(safe-area-inset-top)); width: min(calc(100vw - 12px), calc((100vh - 270px) * .83), 25rem); height: auto; padding: 8px; background: rgba(14,9,10,.93); border-color: var(--gold); } #map.big canvas { height: auto; aspect-ratio: 21.2 / 25.7; }
+  #map.called { animation: called .8s ease-in-out infinite; } @keyframes called { 50% { border-color: var(--from, #ffd27a); box-shadow: 0 0 0 4px var(--from, #ffd27a); } }
+  body.map #head { left: calc(98px + env(safe-area-inset-left)); }
+  #ask { left: calc(50% + 13px); bottom: calc(30px + env(safe-area-inset-bottom)); width: 74px; height: 74px; margin-left: -37px; padding: 0 6px; border-radius: 50%; border: 2px solid var(--line); background: radial-gradient(circle, rgba(217,164,65,.16), rgba(16,10,12,.6) 70%); cursor: pointer; font-size: .92rem; font-weight: 600; line-height: 1.05; touch-action: manipulation; } #ask[disabled] { opacity: .5; } #ask.show { animation: showme 1.2s ease-in-out infinite; }
   #way { left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; } #way i { position: absolute; left: -9px; top: -22px; width: 18px; height: 18px; border: solid #ffd27a; border-width: 0 4px 4px 0; transform: rotate(45deg); filter: drop-shadow(0 0 6px #000) drop-shadow(0 0 8px rgba(255,170,60,.8)); animation: way 1.6s ease-in-out infinite; } #way span { position: absolute; left: -30px; top: -52px; width: 60px; text-align: center; font-size: .86rem; color: #ffe2ab; text-shadow: 0 0 5px #000, 0 1px 3px #000; }
   #way[data-to="right"] i { transform: rotate(-45deg); } #way[data-to="left"] i { transform: rotate(135deg); } @keyframes way { 50% { opacity: .45; } } body.quiet #way { display: none; }
   #stick.show, #raise.show { animation: showme 1.2s ease-in-out infinite; } @keyframes showme { 50% { box-shadow: 0 0 0 7px rgba(255,190,90,.35), 0 0 26px rgba(255,170,60,.6); border-color: #ffd27a; } }
   .goals + .btn { margin-top: 14px; } .goals { text-align: left; border-top: 1px solid rgba(90,50,20,.35); margin-top: 10px; padding-top: 8px; } .goals h2 { font-size: 1.05rem; margin: 0 0 4px; color: #8f1d16; } .goals p { margin: 0 0 6px; padding-left: 1.3em; position: relative; line-height: 1.28; } .goals p::before { content: ""; position: absolute; left: .2em; top: .42em; width: .5em; height: .5em; border-radius: 50%; background: #a5281e; }
   #hold { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 24px calc(150px + env(safe-area-inset-bottom)); touch-action: none; } #hold[hidden] { display: none; } #hold:not(.finger) { pointer-events: none; }
   #hold svg { width: 132px; height: 132px; transform: rotate(-90deg); } #hold circle { fill: none; stroke: rgba(240,217,164,.22); stroke-width: 3; } #hold #ring { stroke: #f0d9a4; stroke-dasharray: 1; stroke-dashoffset: 1; } #hold.warn #ring { stroke: #e5533f; } #hold.finger circle:first-child { fill: rgba(240,217,164,.10); } #hold p { margin: 0; font-size: 1.15rem; text-align: center; text-wrap: balance; text-shadow: 0 0 8px #000; max-width: 20rem; }
-  body.holding #head, body.holding #stick, body.holding #raise, body.holding #do, body.holding #way { opacity: 0; pointer-events: none; }
+  body.holding #head, body.holding #map, body.holding #ask, body.holding #stick, body.holding #raise, body.holding #do, body.holding #way { opacity: 0; pointer-events: none; }
   #life { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: .92rem; text-shadow: 0 0 4px #000, 0 1px 3px #000; } #life span { display: inline-flex; align-items: center; gap: 5px; } #life b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 7rem; } #life i { flex: none; width: 9px; height: 11px; border-radius: 45%; background: #ffae57; box-shadow: 0 0 7px #ff8a35; } #life i.off { background: #3a2a24; box-shadow: none; border: 1px solid #8a6a55; } #life .dark { opacity: .6; }
   body.idle #life { display: none; }
-  body.idle #stick, body.idle #raise { display: none; }
+  body.idle #stick, body.idle #raise, body.idle #map, body.idle #ask { display: none; }
 
   .cover { position: fixed; inset: 0; z-index: 20; background: #0a0709; display: grid; place-items: center; padding: calc(56px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); transition: opacity .9s; overflow: auto; } .cover.gone { opacity: 0; pointer-events: none; }
   #book.clear { background: rgba(6,4,5,.72); }
@@ -63,14 +69,15 @@
   #fin h2, #fin .pgf-stage, #fin .pgf-rest, #fin .pgf-win { display: none; } #rs-end { display: none !important; }
   #fin .pgf-more, #fin .pg-fin-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #raise { bottom: calc(56px + env(safe-area-inset-bottom)); } #head { top: 8px; } }
-  @media (prefers-reduced-motion: reduce) { #way i, #stick.show, #raise.show { animation: none; } #stick.show, #raise.show { border-color: #ffd27a; } .page li.odd b { animation: none; } #words p.new { animation: none; } }
+  @media (max-height: 520px) and (orientation: landscape) { #do { bottom: 18px; } #raise { bottom: calc(56px + env(safe-area-inset-bottom)); } #head { top: 8px; } body.map #head { left: 100px; right: 100px; } #ask { left: auto; margin: 0; right: calc(126px + env(safe-area-inset-right)); bottom: calc(67px + env(safe-area-inset-bottom)); } #map.big { left: calc(150px + env(safe-area-inset-left)); top: 6px; width: calc((100vh - 12px) * .83); } }
+  @media (prefers-reduced-motion: reduce) { #way i, #stick.show, #raise.show, #ask.show, #map.called { animation: none; } #map.called { border-color: var(--from, #ffd27a); } #stick.show, #raise.show, #ask.show { border-color: #ffd27a; } .page li.odd b { animation: none; } #words p.new { animation: none; } }
 </style>
 </head>
 <body class="idle">
 <canvas id="c" tabindex="0" aria-label="The manor at night. Drag or use the arrow keys to look around, W A S D to walk."></canvas>
 <a class="btn" id="games" href="../../">‹ Games</a>
 <div class="hud" id="head"><div id="task" hidden></div><div id="life" hidden></div><div id="say" role="status" aria-live="polite"></div></div>
+<button class="hud" id="map" aria-expanded="false" hidden><canvas></canvas></button>
 <div class="hud" id="way" hidden aria-hidden="true"><i></i><span></span></div>
 <div class="hud" id="do"></div>
 <div class="hud" id="aim" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="aimring" cx="60" cy="60" r="52" pathLength="1"/></svg><p></p></div>
@@ -80,6 +87,7 @@
 <div id="help" hidden></div>
 <div class="hud" id="tools"><button class="btn" id="snd" aria-pressed="true" aria-label="Sound">♪</button><button class="btn" id="tilt" aria-pressed="false" hidden></button></div>
 <button class="hud" id="raise" aria-pressed="false"></button>
+<button class="hud" id="ask" hidden></button>
 <div class="hud" id="stick" role="application" aria-label="Walk: hold and push"><i></i></div>
 <div class="cover" id="book" hidden></div>
 <div class="cover" id="front"><div><h1>多一个人</h1><p id="fsay"></p><div id="meter"><i></i></div></div></div>

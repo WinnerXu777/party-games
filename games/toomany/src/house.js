@@ -381,5 +381,5 @@ async function begin(progress) {
   const r = ranked().slice(0, 3); await want(r[0].n.id); if (progress) progress(0.6); await Promise.all(r.slice(1).map(x => want(x.n.id).catch(() => {}))); if (progress) progress(1);
   resizeFov(); resize(); running = true; lastT = performance.now();
 }
-return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; } };
+return { THREE, renderer, camera, view, me, input, gates, live, hooks, quality, assets, post: postMat.uniforms, begin, ahead, run: () => requestAnimationFrame(frame), advance, draw, glide, standable, ground: inWalk, floorZ, want, wantLit, dropLit, ranked, get clock() { return clock; }, get nearest() { return nearest; } };
 }

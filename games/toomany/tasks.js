@@ -2,6 +2,7 @@
    the page only follow what is written here. docs/manor-horror/tasks.md says the same in plain words. Checked in test-tasks.js: every night that can be drawn can be won.
 
    REGIONS  parts of the manor. box: which ground belongs to it [x0, y0, x1, y1]; open: whether the game goes there yet; doors: [where it leads, x, y]; hides: corners where the ghost may begin to walk
+            map: the ground to draw on the small map, when it is more than the box; areas: [its word, box], the first one that fits is said when somebody asks for help
    PLACES   things that stand in the models. at: x, y, and how high a mark hangs (metres, x east, y north); r: how near you must be; closet: it can be opened, and something can be hidden in it
    TASKS    one errand each:
      on       the places where it can be. One of them is drawn
@@ -14,7 +15,7 @@
 (function (root) {
   "use strict";
   const REGIONS = {
-    stage: { open: true, box: [-10.3, -11.1, 10.3, 10.6], doors: [["hall", 9.9, 1.8]], hides: [[-9, 7], [9.2, 7.6], [-3.1, 9.3], [3.1, 9.3], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0], [-6, -8], [6, -8]] },
+    stage: { open: true, box: [-10.3, -11.1, 10.3, 10.6], doors: [["hall", 9.9, 1.8]], map: [-10.6, -14.8, 10.6, 10.9], areas: [["left", [-11, 4.2, -4.2, 11]], ["right", [4.2, 4.2, 11, 11]], ["deck", [-4.2, 4.4, 4.2, 11]], ["front", [-11, -2, 11, 4.4]], ["tables", [-11, -8, 11, -2]], ["gate", [-11, -16, 11, -8]]], hides: [[-9, 7], [9.2, 7.6], [-3.1, 9.3], [3.1, 9.3], [-9.4, -8.5], [9.4, -8.5], [0, 6], [-9.3, 0], [9.3, 0], [-6, -8], [6, -8]] },
     hall: { open: false }, grotto: { open: false }, counting: { open: false }      // their rooms are still being built
   };
   const PLACES = {
@@ -43,6 +44,11 @@
     front:   { on: ["front1", "front2", "front3", "front4", "front5"], steps: ["raise"] },      // light for the front row, which is kept for the dead
     tree:    { on: ["treeW", "treeE", "treeSW", "treeSE", "treeNW", "treeNE"], steps: ["stare"] }
   };
-  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, PLACES, TASKS, VERBS };
+  /* The door to take in one region on the way to another, through as few rooms as possible: { x, y }, or null when there is no way. */
+  function door(from, to) {
+    const first = {}, line = [from]; while (line.length) { const k = line.shift(); for (const [next, x, y] of (REGIONS[k] || {}).doors || []) if (next !== from && !first[next]) { first[next] = first[k] || { x, y }; line.push(next); } } return first[to] || null;
+  }
+  const area = (region, x, y) => ((REGIONS[region].areas || []).find(([, b]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) || [region])[0];
+  const VERBS = ["open", "raise", "still", "back", "stare", "strike"], api = { REGIONS, PLACES, TASKS, VERBS, door, area };
   if (typeof module === "object" && module.exports) module.exports = api; else root.TooManyTasks = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
