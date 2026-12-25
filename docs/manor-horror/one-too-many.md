@@ -8,7 +8,7 @@
 
 Players see each other as robed figures with a hat and a lantern. So the game can add one more. **The copy looks like one of your friends on your phone, and like somebody else on another phone.** Nobody can tell from their own screen alone. They find out by talking: "Ana, are you next to me?" "I'm at the gate."
 
-Fixed rules of the copy:
+Rules of the copy in this draft:
 
 - It walks where a player walked a moment ago. The delay shrinks as the game goes on.
 - It does everything **a moment late**. Raise your lantern and it raises its own just after.
@@ -19,7 +19,7 @@ Fixed rules of the copy:
 
 ## The first version (being built)
 
-Opera Stage only, about ten minutes. These four puzzles are fixed; their **words and reasons** are open.
+Opera Stage only, about ten minutes. This is what is being built now. It is a first draft: the plot may change it.
 
 | # | Place | Puzzle | Why you need each other | The scare |
 |---|---|---|---|---|

@@ -23,4 +23,4 @@ A co-op horror escape room for 2 to 4 friends, each on their own phone, inside t
 - Opera Stage (戏台): the 3D scene is finished and live as the 3D Manor tour.
 - Ancestral Hall (祠堂): being modelled on `ag/round-eleven-ancestral-hall`.
 - One Too Many: the first version (Opera Stage only, about ten minutes) is being built in `games/toomany/`.
-- Plot: the skeleton is here. Gemini is asked for ideas in the brief above; Claude reviews them and Caleb picks.
+- Plot: a first draft is here. Gemini is asked to expand or redesign it; Claude reviews that and Caleb picks.
