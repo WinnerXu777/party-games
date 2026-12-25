@@ -9,7 +9,8 @@ Last updated: 25 December 2026.
 
 ## On the test site
 
-- Build: `3a30f37`, since 25 December 2026, 11:31 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
+- Build: `01b963b`, since 25 December 2026, 12:11 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
+- New to try: **the new friends and the Stand-In.** About 4 MB more on the first visit.
 - New to try: **the courtyard in live 3D.** The first visit loads about 22 MB. The ? button shows how many pictures a second the phone draws. `?look=pictures` goes back to the old version and `?look=live` to the new one.
 - Still to judge from the build before: the map, "Ask for help", the music and picture when the ghost comes near, and flinching or shaking the phone.
 
@@ -23,7 +24,7 @@ Last updated: 25 December 2026.
 | `ag/round-eleven-ancestral-hall` | Ancestral Hall 祠堂, live 3D, with a set of files for the game | Ready to join, not yet in the game |
 | `ag/round-eleven-counting-house` | Counting House 账房 | No |
 | `ag/round-eleven-rockery-grotto` | Rockery Grotto 假山 | No |
-| `ag/round-eleven-characters` | The game with the new people (friends, the copy, the Stand-In) and how they are made | Ready to merge |
+| `ag/round-eleven-characters` | The game with the new people (friends, the copy, the Stand-In) and how they are made | Yes |
 | `ag/round-eleven-tasks-brainstorm` | Antigravity's pool of task ideas, reviewed | Ideas only |
 | `ag/round-eleven-manor-plot`, `ag/round-eleven-two-houses` | Gemini's story drafts. Their reviews are on the game branch | Story used or kept for Two Houses |
 
@@ -33,7 +34,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **The plan for one long night** ([one-long-night.md](one-long-night.md)), rewritten with Caleb's rule for how the converted win: what does a wrong accusation cost, and may its rules be built on the stage now? The long tasks and helping ideas come after that ([review-of-antigravity-tasks.md](review-of-antigravity-tasks.md)).
+- **The plan for one long night** ([one-long-night.md](one-long-night.md)), without points: one task each, one answer at the gate. May its rules be built on the stage now?
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
@@ -44,6 +45,8 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, game thread, `round-eleven-manor-horror`: the plan without points, `sim/one-task.js`. The version with five marks below no longer counts.
+- 2026-12-25, characters thread and game thread, `round-eleven-manor-horror` 01b963b: the new friend and the Stand-In are in One Too Many. Tested in a simulated phone: a whole night with 4 players in Chinese, rules, words, positions. The characters thread also ran 3 players and two endings. Not tested: a real phone.
 - 2026-12-25, characters thread, `ag/round-eleven-characters` 1ffb19d: the friends, the ghost that copies them and the stranger in white are the new people: scanned heads, sewn robes that swing in a walk, veil, own shadows. In the ending a friend's head really comes off. Under 25,000 triangles each, a rougher copy beyond 8 m, about 4 MB more on the first visit. It holds round-eleven-manor-horror up to c8efeda and merges cleanly; the bundle is not in it. Tested in a simulated phone browser: a whole night with three players including the ghost, being caught and every kind of sabotage (before the last merge), a short night with four, two endings, `?look=pictures`; the rule, task, word and position tests. Not tested: a real phone (speed above all). The seated guests, the sleeve and the face in the closet are still the old ones. How it works: `characters.md` on that branch.
 - 2026-12-25, game thread, `round-eleven-manor-horror`: plan for one long night rewritten: five marks, who wins when a converted player walks out, the accusation at the gate, two players, more of the opening. About 5,000 more simulated nights (`sim/long.js`). No game code changed.
 - 2026-12-25, living quarters thread, `round-eleven-manor-horror`: plan and maps for the family house with living room and bedrooms ([living-quarters.md](living-quarters.md)). It is split into seven parts that are free to claim. Documents only, nothing is modelled.

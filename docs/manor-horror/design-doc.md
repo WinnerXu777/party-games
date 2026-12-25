@@ -8,7 +8,7 @@ The short version, and where the full design lives. Each fact is written in one 
 
 - Really, really scary, and scariness is never traded for more tasks or replay.
 - Several players working together, escape room style, played without talking.
-- A different night each time, drawn from one connected manor. Since 25 December: **one long night** instead of three, with a pool of tasks, some with several steps, everybody surviving for themselves, and one vote at the very end. A converted player wins only if enough friends stay in the house to take their place ([one-long-night.md](one-long-night.md), not built yet).
+- A different night each time, drawn from one connected manor. Since 25 December: **one long night** instead of three, with one long task for each player and one answer at the gate: who is no longer human, or nobody? Right, you go home. Wrong, you stay and it goes home in your place. No points ([one-long-night.md](one-long-night.md), not built yet).
 - Phone first. Ideas too big for a phone are kept for a computer version.
 
 ## The pages

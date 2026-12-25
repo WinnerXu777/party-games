@@ -1,6 +1,6 @@
 # Review of Antigravity's 126 task ideas
 
-**Changed on 25 December, 11:50:** five marks let you leave, not three ([one-long-night.md](one-long-night.md)). What a task is worth stays the same: one, two or three.
+**Changed on 25 December, 12:20:** there are no marks any more. Everybody has one long task in three parts ([one-long-night.md](one-long-night.md)). Long tasks below are the raw material for it, short ones become single steps, and what this page says about marks no longer counts.
 
 25 December 2026. Reviewed: `antigravity-tasks-brainstorm.md` on `ag/round-eleven-tasks-brainstorm` (71ccac0), against our rules, the lists of objects in the four rooms, and [one long night](one-long-night.md). **These are proposals. Caleb has not picked any of them yet.**
 
