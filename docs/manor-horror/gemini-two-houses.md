@@ -93,3 +93,40 @@ Status: in progress
 6. **Locks are paired:** Heavy doors, drawers, latches, and the coffin lid will not open until both nights meet their half of the lock; solid objects and living people cannot cross between nights on their own.
 7. **Mistakes draw the Debt-Bearer:** Each wrong answer moves the Debt-Bearer one step closer to the side that erred (seen only by the other side) and briefly dims one light; nobody is ever knocked out of the game.
 8. **The passage lamp holds the seam:** While Old Master Shen's single lamp behind the shrine burns on the Dark Side (and sits cold on the Lit Side), the two nights stay open and separate.
+
+---
+
+## 3. The story
+
+### The whole truth (one page)
+
+On the night of the midnight opera, **Old Master Shen (沈老爷)** knew fate was coming for him. He hired a nameless opera understudy—the **Stand-In (替角)**—to take his seat in the courtyard while six guests arrived, each hiding a grudge and a weapon. In the dark, a blow fell on the wrong guest, and all six suspects lied in circles, each blaming another room so no one ever learned who struck the blow or where.
+
+While the Stand-In died out front, **Old Master Shen hid in the narrow passage behind the Ancestral Hall shrine.** To make the house skip him, he broke four funeral customs at once: he left his own coffin empty (tossing only a bamboo hat inside), pulled a red cloth over his tablet (`name_tablet_2`), blotted his name out of the Family Register, and lit a single **life-lamp (`passage_lamp`)** on the wall shelf behind the screen so midnight would never finish.
+
+Even if the Stand-In bowed and left in peace in *One Too Many*, **Old Master Shen's cheat is still running.** The manor remains split along the stroke of midnight into two superimposed houses: tonight's cold, abandoned **Yang House (Dark Side)**, and the warm, lamp-lit **Yin House (Lit Side)**—an unfinished funeral banquet waiting for living names to fill Shen's unpaid seat.
+
+### Why the group is split
+
+Tonight, two to four friends walk through the Shen garden gate to see whether the old stage really lights itself. As they step across the threshold, the house divides them cleanly to balance its broken ledger: half stay in the **Dark Side** (tonight's empty living manor, holding hand lanterns), and half step into the **Lit Side** (the warm, steaming banquet of the murder night). Neither side was already dead—both walked in alive. Crossing the threshold simply dropped the Lit Side into **Old Master Shen's empty Yin seats**, while the Dark Side became the living mourners outside.
+
+### Who follows them
+
+It is **not** the Stand-In, and **never** one of the six suspects. It is the **Debt-Bearer (笠客)**—a tall, silent figure in a dark mourning robe and a wide bamboo hat, carrying an unlit lantern. It is the unpaid midnight debt that came for Old Master Shen and was cheated of its body. Because it walks on the seam between Yin and Yang, it is invisible to whichever night it is currently stalking; only the *other* night can see where it stands and warn their friends.
+
+### Why this works after all three endings of *One Too Many* (and standalone)
+
+- **After *One Too Many* — Secret Ending (Stand-In left via closing gong):** The Stand-In is at peace, and the stage gong still hangs silent. What remains broken is Old Master Shen's own unfinished burial behind the Ancestral Hall shrine.
+- **After *One Too Many* — Won or Lost:** The house is still open and hungry; the split simply shows the deeper engine behind the opera.
+- **For brand-new players:** Zero backstory is needed. Within five minutes, any player grasps the premise: *half of us are in the dark present, half are in the lit past, and something only the other side can see is stalking us.*
+
+### The turn nobody sees coming (and why it beats the earlier options)
+
+- **Why not "the lit side have been dead since that night" (`two-houses.md`)?** If your friends were already dead for years before walking in with you, it contradicts the opening and turns half the players into passive ghosts with nothing to fight for in the second half.
+- **Why our earlier "empty seats" idea needed sharpening:** Being "put in empty seats" is good, but unless the players *themselves* unknowingly act on the secret, it feels told rather than discovered.
+- **The chosen turn — The Yin-House Inversion (阳灯是阴宅):** Throughout the first half (Courtyard, Stage, Bridge), players naturally assume **Dark = haunted/dead** and **Lit = warm/safe past**. In Puzzle 4 (Ancestral Hall), the Dark Side burns three paper offerings in the bronze censer to send clues across to the Lit Side—and it works! Moments later, a **fourth** burned slip rises in the Lit censer bearing the Lit players' own names, their names appear in red ink on the blank shrine tablets, and the censer's inscription hits home: *"Paper burned in the censer only reaches the dead."*
+- **How it changes everything they just did:**
+  1. The warm, brightly lit house was **never the living past**—it is the **Yin House**, a death-feast kept burning for the dead.
+  2. In Puzzle 1, the Lit Side wasn't "helping set the banquet"—they were laying place cards in the **front row kept for the dead**.
+  3. In Puzzle 4, every time the Dark Side burned paper in the censer to help their friends, **they were burning funerary offerings (`烧纸`) to them**, teaching the house to ink the Lit Side's names onto the ancestral tablets.
+  4. The side door in the Ancestral Hall opens into the living lane **for the Dark Side alone**—unless, in Act II (Puzzles 5–6), both sides climb into Shen's empty coffin, pull the red cloth off his hidden tablet, move Old Master Shen's name back onto the shrine, and clear the Lit Side's names before the door shuts.
