@@ -6,7 +6,8 @@ from family_house import furniture as F, plan as P
 from family_house.shell import RING, bar, lattice
 from family_house.wear import hewn
 from living_room.dining import F_spline as spline, W, DARK, glaze
-from living_room.papers import HEAD, SHEET, cut
+from living_room import portraits as FACES
+from living_room.papers import SHEET, cut
 from opera_stage import kit, props
 from opera_stage.kit import Geo, S, T, Rx, Ry, Rz, around, ball, extrude, frame, join, rbox, revolve, room_in, scrollwork, sheet, tube, turn_about
 
@@ -170,20 +171,45 @@ def footwarmer(b):
 
 
 # ------------------------------------------------------------------ the six portraits
+def silk(b, k, G, w, h):
+    """A portrait on its silk with real openings for the eyes. Behind them, 3 mm deep, the whites. `turned`: portrait 3 with the piece round its head exchanged."""
+    from mathutils.geometry import delaunay_2d_cdt; from mathutils import Vector
+    s = FACES.SITTERS[k]; at = lambda p: ((p[0] / 512 - 0.5) * w, (0.5 - p[1] / 720) * h); lids = [[[at(FACES.on_sheet(k, q)) for q in spline([(*p, 0.0) for p in lid], 3)] for lid in e[:2]] for e in s["eyes"]]; holes = [np.array(a + c[-2:0:-1]) for a, c in lids]
+    x0, y0, a, c = FACES.HEAD; (hx0, hy0), (hx1, hy1) = (at(FACES.on_sheet(3, q)) for q in ((x0, y0), (x0 + a, y0 + c))); box = [(hx0, hy0), (hx1, hy0), (hx1, hy1), (hx0, hy1)]; turned = k == "turned"
+    P_, E_ = [], []; ring = lambda L: (E_.extend((len(P_) + i, len(P_) + (i + 1) % len(L)) for i in range(len(L))), P_.extend(L)); ring([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]); [ring([tuple(q) for q in o]) for o in holes]; turned and ring(box)
+    P_ += [(x, z) for x in np.linspace(-w / 2, w / 2, 7) for z in np.linspace(-h / 2, h / 2, 9) if all(np.hypot(*(o - (x, z)).T).min() > 0.02 for o in holes) and not (turned and min(abs(x - hx0), abs(x - hx1), abs(z - hy0), abs(z - hy1)) < 0.012)]
+    V, _, F_, *_ = delaunay_2d_cdt([Vector(p) for p in P_], E_, [], 0, 1e-6); V = np.array([tuple(v) for v in V]); F_ = np.array([f for f in F_]); m = V[F_].mean(1); inside = lambda o, q: np.sum([((o[i, 1] > q[:, 1]) != (o[i - 1, 1] > q[:, 1])) & (q[:, 0] < (o[i - 1, 0] - o[i, 0]) * (q[:, 1] - o[i, 1]) / (o[i - 1, 1] - o[i, 1] + 1e-12) + o[i, 0]) for i in range(len(o))], 0) % 2 == 1
+    keep = ~np.any([inside(o, m) for o in holes], 0); head = inside(np.array(box), m) if turned else np.zeros(len(m), bool); name = "p3" if turned else f"p{k}"; p, q = V[F_[:, 1]] - V[F_[:, 0]], V[F_[:, 2]] - V[F_[:, 0]]; n = p[:, 0] * q[:, 1] < p[:, 1] * q[:, 0]; F_[n] = F_[n][:, ::-1]
+    for part, tile in ((keep & ~head, name), (keep & head, "turned")):
+        if not part.any(): continue
+        u0, v0, u1, v1 = cut(tile, 0.6); U, Z = ((V[:, 0] / w + 0.5), (V[:, 1] / h + 0.5)) if tile == name else ((hy0 - V[:, 1]) / (hy0 - hy1), 1 - (V[:, 0] - hx0) / (hx1 - hx0)); b.add(Geo(np.stack([V[:, 0], 0.0004 * np.sin(V[:, 0] * 9 + 1) * np.sin(V[:, 1] * 7) - (0.0002 if tile == "turned" else 0), V[:, 1]], 1), t=F_[part], uv=np.stack([u0 + U * (u1 - u0), v0 + Z * (v1 - v0)], 1)), SHEET[tile][0], G, rnd=0.7 if tile == "turned" else 0.5)      # apart from each other, or simplifying mixes the two pictures up at the seam
+    for (up, low), o in zip(lids, holes): lo, hi = o.min(0) - 0.004, o.max(0) + 0.004; F.picture(b, G @ T((lo[0] + hi[0]) / 2, 0.0034, (lo[1] + hi[1]) / 2), hi[0] - lo[0], hi[1] - lo[1], "living_eyes", cut("white"), wave=0.0); L = np.linspace(0, 1, len(up)); b.add(tube([(x, 0.0001, z + 0.0002) for x, z in up], 0.0004 + 0.0010 * np.sin(PI * (0.10 + 0.82 * L)), 5), "cut_old", G); b.add(tube([(x, 0.0004, z) for x, z in low], 0.0005, 4), "lid", G)
+
+def gaze(b, k, G, w, h):
+    """The two irises of a portrait. They slide behind the lids, both by the same amount. What the game needs for it: the point between the eyes, which way is right and up on the picture, how far they may go (left, right, up, down) and the radius of the eyeball they seem to sit on."""
+    s = FACES.SITTERS[k]; mm = w / 512; q = 512 / s["cut"][2] * mm; at = lambda p: (lambda x, y: ((x / 512 - 0.5) * w, (0.5 - y / 720) * h))(*FACES.on_sheet(k, p)); u0, v0, u1, v1 = cut("iris", 1.5); eyes = [e[2] for e in s["eyes"]]; n = 20
+    for x, y, r in eyes:
+        c = at((x, y)); r *= q; R_ = 1.7 * r; a = np.arange(n) * 2 * PI / n; rings = [0.0, 0.45, 0.78, 1.0]; P_ = [(0.0, 0.0)] + [(t * math.cos(i), t * math.sin(i)) for t in rings[1:] for i in a]; P_ = np.array(P_); d = R_ - np.sqrt(R_ ** 2 - (P_ ** 2).sum(1) * r * r); i = np.arange(n); j = (i + 1) % n
+        b.add(Geo(np.stack([P_[:, 0] * r, d, P_[:, 1] * r], 1), np.vstack([np.stack([1 + m * n + i, 1 + (m + 1) * n + i, 1 + (m + 1) * n + j, 1 + m * n + j], 1) for m in range(2)]), np.stack([0 * i, 1 + i, 1 + j], 1), uv=np.stack([u0 + (P_[:, 0] / 2 + 0.5) * (u1 - u0), v0 + (P_[:, 1] / 2 + 0.5) * (v1 - v0)], 1)), "living_eyes", G, T(c[0], 0.0006, c[1]), rnd=0.5)
+    reach = [min(x - e[0][0][0] for e, (x, _, r) in zip(s["eyes"], eyes)), min(e[0][-1][0] - x for e, (x, _, r) in zip(s["eyes"], eyes))]; r = eyes[0][2]; mid = G @ np.array([*np.mean([at(p[:2]) for p in eyes], 0)[[0]], 0.0, np.mean([at(p[:2])[1] for p in eyes]), 1.0])
+    return dict(at=[round(float(v), 4) for v in mid[:3]], right=[round(float(v), 4) for v in G[:3, 0]], up=[round(float(v), 4) for v in G[:3, 2]], reach=[round(v * q, 4) for v in (reach[0] - 0.9 * r, reach[1] - 0.9 * r, 0.30 * r, 0.42 * r)], ball=round(2.0 * r * q, 4))
+
 def portraits(b):
-    """Five of the family's dead and a sixth without a name. Number 1 hides the hole in the wall and opens like a door; all the others can hang crooked; number 3 can turn its head."""
+    """Five of the family's dead and a sixth without a name. Number 1 hides the hole in the wall and opens like a door; all the others can hang crooked; number 3 can turn its head. The eyes of all of them can follow whoever stands in the room (live/eyes.js)."""
     pw, ph = 0.600, 0.600 * 720 / 512
     for k, (x, y) in PORTRAIT.items():
         M = T(x, y, HANG) @ Rz(PI / 2 if x < 0 else -PI / 2); hidden = k == 1; lean = 0.0 if hidden else 0.045; G = M @ T(0, -0.0165 if hidden else -0.018, -ph / 2 - 0.05) @ Rx(lean) @ T(0, 0, ph / 2 + 0.05); id = f"living.portrait{k}"; f = 0.052; W2, H2 = pw / 2 + f / 2, ph / 2 + f / 2; more = dict(name=[f"portrait of an ancestor", "祖先画像"] if k != 3 else ["portrait without a name", "无名画像"], sound="wood", pivot="top")
         if hidden: b.part(id, state="leaf", can=["open", "strike"], hinge=turn_about(G, (-W2 - f / 2, 0.012, 0), (0, 0, 1), -1.9), values={"shut": "hangs straight", "open": "swung away from the wall"}, **more)
         else: b.part(id, state="pose", can=["move", "strike"], hinge=turn_about(G, (0, 0, ph / 2 + 0.11), (0, 1, 0), 0.10 * (-1) ** k), values={"0": "hangs straight", "1": "hangs crooked"}, **more)
-        b.add(rbox(pw + 0.02, 0.010, ph + 0.02, 0.001, 1, "z"), "plank", G, T(0, 0.008, 0))
+        b.add(rbox(pw + 0.02, 0.007, ph + 0.02, 0.001, 1, "z"), "plank", G, T(0, 0.0115, 0)); C = G @ T(0, 0.0015, 0); look = dict(name=["eyes of the portrait", "画中人的眼睛"], can=[], state="pose", sound="paper")
         for s in (-1, 1):
             b.add(rbox(f, 0.032, ph + 2 * f, 0.009, 2, "z"), DARK, G, T(s * W2, 0.0, 0)); b.add(rbox(pw, 0.031, f, 0.009, 2, "x"), DARK, G, T(0, 0.0, s * H2)); b.add(rbox(0.010, 0.010, ph + 0.004, 0.003, 1, "z"), "gold_old", G, T(s * (pw / 2 - 0.003), -0.0105, 0)); b.add(rbox(pw, 0.010, 0.010, 0.003, 1, "x"), "gold_old", G, T(0, -0.0105, s * (ph / 2 - 0.003)))
-        if k != 3: F.picture(b, G @ T(0, 0.0015, 0), pw, ph, wave=0.0006, **on(f"p{k}"))
+        if k != 3: silk(b, k, C, pw, ph)
         [b.add(RING(0.012, 0.0022, 10, 5), "brass", G, T(s * 0.16, 0.0, ph / 2 + f + 0.008)) for s in (-1, 1)]
         if k == 3:                                                  # the face is a piece of its own, a hair in front of the picture, there in one state only
-            b.part(f"{id}.canvas", of=f"{id}.canvas", name=["face of the portrait", "画中人的脸"], can=["mark"], state="pose", sound="paper", shown=["0"], on=id, start="0", values={"0": "looks straight ahead", "1": "has turned its head"}); F.picture(b, G @ T(0, 0.0015, 0), pw, ph, wave=0.0006, **on("p3")); b.part(f"{id}.canvas.turned", of=f"{id}.canvas", state="pose", sound="paper", shown=["1"], hidden=True, on=id); F.picture(b, G @ T(0, 0.0015, 0), pw, ph, wave=0.0006, **on("p3")); s = pw / 512; x0, y0, a, c = HEAD; F.picture(b, G @ T((x0 + a / 2) * s - pw / 2, -0.0002, ph / 2 - (y0 + c / 2) * s), a * s, c * s, wave=0.0, **on("turned"))
+            b.part(f"{id}.canvas", of=f"{id}.canvas", name=["face of the portrait", "画中人的脸"], can=["mark"], state="pose", sound="paper", shown=["0"], on=id, start="0", values={"0": "looks straight ahead", "1": "has turned its head"}); silk(b, 3, C, pw, ph); b.part(f"{id}.canvas.turned", of=f"{id}.canvas", state="pose", sound="paper", shown=["1"], hidden=True, on=id); silk(b, "turned", C, pw, ph)
+            for q, n, v in ((3, "eyes", "0"), ("turned", "eyes.turned", "1")): b.part(f"{id}.{n}", of=f"{id}.canvas", on=id, shown=[v], **(dict(hidden=True) if v == "1" else {}), **look); b.things[f"{id}.{n}"]["gaze"] = gaze(b, q, C, pw, ph)
+        else: b.part(f"{id}.eyes", of=f"{id}.eyes", on=id, **look); b.things[f"{id}.eyes"]["gaze"] = gaze(b, k, C, pw, ph)
         b.part(); out = 0.020 if hidden else 0.064; [b.add(tube([(s * 0.16, 0.0, ph / 2 + f + 0.020), (s * 0.16, -out, ph / 2 + f + 0.018), (s * 0.16, -out - 0.004, ph / 2 + f + 0.030)], 0.0032, 6), "iron", M) for s in (-1, 1)]
     N = T(WEST - 0.070, 2.62, P.NICHE["at"][2] - 0.150) @ Rz(PI / 2); b.part("living.stool_slip", name=["torn slip of paper", "撕下的纸条"], can=["read", "lift"], sound="paper", note="外头六人争吵 堂里凳响"); F.picture(b, N @ Rx(-0.22), 0.060, 0.140, wave=0.001, curl=0.006, back="linen", **on("stool_slip")); b.part()
 

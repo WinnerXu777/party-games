@@ -1,4 +1,6 @@
 {"pieces": [
+  ["living\\.portrait\\d\\.", 0.00025, 1.0],
+  ["living\\.portrait", 0.0006, 1.0],
   ["living\\.(clock|charred_key|height_knife|mirror_stand)", 0.0005, 1.0],
   ["living\\.(cup|teacup|teapot|wine_pot|chopsticks|bowl\\d.chop|footwarmer|umbrella\\d|fish)", 0.0008, 1.0],
   ["living\\.(vase|tureen|bowl|meat|plum|umbrella_jar|cat_dish|brazier|lantern)", 0.0012, 1.0],

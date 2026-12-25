@@ -1,6 +1,6 @@
-"""The room's own pictures, on three sheets of 1024 x 1024 (sheets/*.png): the six portraits, the name board, the couplet, the clock's face and three slips of paper.
+"""The room's own pictures, on three sheets of 1024 x 1024 (sheets/*.png): the six portraits, their eyes, the name board, the couplet, the clock's face and two slips of paper.
 
-    python papers.py OUT [part ...]                         # 40 s on 4 cores. OUT = sheets
+    PORTRAITS=folder python papers.py OUT [part ...]        # 6 s on 4 cores. OUT = sheets. PORTRAITS: where the paintings of the ancestors are, see portraits.py
 
 SHEET says where each piece lies; furnish.py cuts it out from there. What is written, and nothing else is: 五福堂 (from right to left), 入座皆亲眷 / 开门是故人, the labels of the portraits, 外头六人争吵 堂里凳响, 五香瓜子二斤 别给小少爷.
 """
@@ -13,8 +13,7 @@ N = 1024
 SHEET = {  # name: (sheet, x, y, width, height) in pixels from the top left
     "p1": ("living_dead1", 0, 0, 512, 720), "p2": ("living_dead1", 512, 0, 512, 720), "p4": ("living_dead2", 0, 0, 512, 720), "p5": ("living_dead2", 512, 0, 512, 720), "p6": ("living_dead3", 0, 0, 512, 720), "p3": ("living_dead3", 512, 0, 512, 720),
     "board": ("living_dead1", 0, 722, 1024, 302), "right": ("living_dead2", 0, 722, 1024, 150), "left": ("living_dead2", 0, 874, 1024, 150),
-    "turned": ("living_dead3", 0, 722, 300, 300), "clock": ("living_dead3", 304, 722, 300, 300), "stool_slip": ("living_dead3", 608, 722, 128, 300), "melon_tag": ("living_dead3", 740, 722, 200, 286), "red": ("living_dead3", 944, 722, 80, 300)}
-HEAD = (106, 24, 300, 300)                                          # the piece of portrait 3 that changes when it turns its head
+    "turned": ("living_dead3", 0, 722, 392, 220), "iris": ("living_dead3", 0, 944, 78, 78), "white": ("living_dead3", 80, 944, 120, 78), "clock": ("living_dead3", 394, 722, 300, 300), "stool_slip": ("living_dead3", 695, 722, 128, 300), "melon_tag": ("living_dead3", 824, 722, 200, 286)}
 
 def cut(name, inset=1.0):
     """Its place on the sheet as furniture.picture wants it: left, bottom, right, top from 0 to 1."""
@@ -70,16 +69,16 @@ def dial(n=300):
     for x, y in ((-44, 34), (44, 34)): e = np.hypot(X - n / 2 - x, Y - n / 2 - y); c = blend(c, "#a87f3c", step(np.abs(e - 9), 3, 1.6)); c = blend(c, "#0c0908", step(e, 8, 7))
     e = np.hypot(X - n / 2 - 58, Y - n / 2 - 40) + 3 * a; c = blend(c, "#3a3230", step(e, 9, 7)); c = blend(c, "#7a6a4c", 0.35 * step(a + 0.8 * step(r, 110, 150), 1.1, 1.9)); return np.clip(c, 0, 255), 0 * m
 
-def portrait(k, turn=0.0):
-    from living_room import portraits as P
-    s = P.sitter(P.SITTERS[k], turn); return np.asarray(Image.fromarray(np.clip(s.c + 0.5, 0, 255).astype(np.uint8)).resize((512, 720), Image.LANCZOS), np.float32), np.zeros((720, 512), np.float32)
-
 def make(name):
-    if name == "turned": c, g = portrait(3, 0.40); x, y, w, h = HEAD; return c[y:y + h, x:x + w], g[y:y + h, x:x + w]
-    if name[0] == "p" and name[1:].isdigit(): return portrait(int(name[1:]))
+    from living_room import portraits as P
+    if name == "turned":                                            # both paintings are the same outside the head: towards the edge the first one takes over, so that no seam shows
+        (x0, y0), (x1, y1) = (P.on_sheet(3, q) for q in (P.HEAD[:2], (P.HEAD[0] + P.HEAD[2], P.HEAD[1] + P.HEAD[3]))); _, _, _, h, w = SHEET["turned"]; a, b = (np.asarray(Image.fromarray((P.paint(k)[0] + 0.5).astype(np.uint8)).transform((w, h), Image.AFFINE, ((x1 - x0) / w, 0, x0, 0, (y1 - y0) / h, y0), Image.BICUBIC), np.float32) for k in (3, "turned"))
+        Y, X = np.mgrid[0:h, 0:w].astype(np.float32); c = P.blend(a, b, P.step(np.minimum(np.minimum(X, w - 1 - X), np.minimum(Y, h - 1 - Y)), 2, 11)); return c.transpose(1, 0, 2), np.zeros((w, h), np.float32)      # it lies on its side to save room: down is to the right
+    if name in ("iris", "white"): return getattr(P, name)()
+    if name[0] == "p" and name[1:].isdigit(): return P.paint(int(name[1:]))
     slip = dict(columns=[("外头六人争吵", 88, 34, 38, 46), ("堂里凳响", 38, 40, 38, 46)], ink="#26211d", smear=0.35)
     return {"board": board, "right": lambda: lying(line("入座皆亲眷", 11)), "left": lambda: lying(line("开门是故人", 12)), "clock": dial, "stool_slip": lambda: paper((128, 300), "#a8946c", 21, **slip),
-            "melon_tag": lambda: paper((200, 286), "#b59c6e", 22, [("五香瓜子二斤", 140, 36, 36, 43), ("别给小少爷", 66, 36, 36, 43)], rule="#8a2a1c"), "red": lambda: paper((80, 300), "#8a2218", 23)}[name]()
+            "melon_tag": lambda: paper((200, 286), "#b59c6e", 22, [("五香瓜子二斤", 140, 36, 36, 43), ("别给小少爷", 66, 36, 36, 43)], rule="#8a2a1c")}[name]()
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); todo = sys.argv[2:] or list(SHEET); sheets = {}

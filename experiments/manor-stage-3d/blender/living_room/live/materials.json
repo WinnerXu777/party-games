@@ -11,6 +11,8 @@
 "living_dead1": {"col": "living_dead1", "art": true, "bump": 0.35, "rough": [1.5, 0]},
 "living_dead2": {"col": "living_dead2", "art": true, "bump": 0.35, "rough": [1.5, 0]},
 "living_dead3": {"col": "living_dead3", "art": true, "bump": 0.35, "rough": [1.5, 0]},
+"living_eyes": {"col": "living_dead3", "art": true, "bump": 0.0, "rough": [0, 0.16]},
+"lid": {"col": "slab", "hex": "#5a3322", "sat": 0.3, "bump": 0.2, "rough": [0, 0.7]},
 "silk_dull": {"col": "jacquard", "hex": "#5c5236", "sat": 0.35, "bump": 0.5, "rough": [1, 0]},
 "gold_old": {"col": "metal", "hex": "#7d5c2c", "sat": 0.8, "bump": 0.6, "rough": [1, 0.18]},
 "marble_dream": {"col": "limestone", "hex": "#5e5c55", "sat": 0.35, "bump": 0.15, "rough": [0, 0.3], "scale": 0.35},
