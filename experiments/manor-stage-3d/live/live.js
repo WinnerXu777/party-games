@@ -18,10 +18,11 @@ const unpack = (n, stride, src) => { const out = new Uint8Array(n * stride); Mes
 
 // ------------------------------------------------------------------ shared by the room and by anything else that stands in it
 export const lampPars = `
-  uniform vec4 uLamp; uniform vec3 uLampColor; uniform highp samplerCubeShadow tLamp; uniform vec2 uLampClip;      // the lantern you carry: xyz, strength
+  uniform vec4 uLamp; uniform vec3 uLampColor, uLampAt[6]; uniform highp samplerCubeShadow tLamp; uniform vec2 uLampClip;      // the lantern you carry: xyz, strength
   float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
   float lampShadow(vec3 w, vec3 n){                                                    // 1 = lit. Eight taps, each already smoothed over four texels by the hardware
-    vec3 v = w - uLamp.xyz; float d = length(v); v += n * (0.006 + 0.012 * d); vec3 dir = normalize(v), t = normalize(cross(dir, abs(dir.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), b = cross(dir, t);
+    vec3 v = w - uLamp.xyz, g = abs(v); v = w - uLampAt[g.x >= g.y && g.x >= g.z ? (v.x > 0.0 ? 0 : 1) : g.y >= g.z ? (v.y > 0.0 ? 2 : 3) : (v.z > 0.0 ? 4 : 5)]; float d = length(v);      // each side of the shadow cube remembers where the lantern was when it was drawn
+     v += n * (0.006 + 0.012 * d); vec3 dir = normalize(v), t = normalize(cross(dir, abs(dir.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), b = cross(dir, t);
     float far = uLampClip.y, near = uLampClip.x, len = length(v), a = far / (far - near), k = -near * far / ((far - near) * len), phi = noise(gl_FragCoord.xy) * 6.2831853, s = 0.0; if (len > far * 0.98) return 1.0;
     for (int i = 0; i < 8; i++) { float r = sqrt((float(i) + 0.5) / 8.0) * 0.016, f = float(i) * 2.399963 + phi; vec3 q = dir + (t * cos(f) + b * sin(f)) * r, m = abs(q); s += texture(tLamp, vec4(q, a + k / max(max(m.x, m.y), m.z))); }
     return s / 8.0;
@@ -81,7 +82,8 @@ const FRAG = `
     vec3 tx = dFdx(vT), ty = dFdy(vT), c = abs(cross(tx, ty)); vec2 uv, gx, gy;
     if (c.z >= c.x && c.z >= c.y) { uv = vT.xy; gx = tx.xy; gy = ty.xy; } else if (c.x >= c.y) { uv = vT.yz; gx = tx.yz; gy = ty.yz; } else { uv = vT.xz; gx = tx.xz; gy = ty.xz; }
     vec3 px = dFdx(vW), py = dFdy(vW), a1 = cross(py, N), a2 = cross(N, px), T = a1 * gx.x + a2 * gy.x, B = a1 * gx.y + a2 * gy.y; float inv = 1.0 / sqrt(max(max(dot(T, T), dot(B, B)), 1e-20)); if (dot(cross(px, py), N) < 0.0) inv = -inv; T *= inv; B *= inv;
-    vec2 at = vec2(uv.x, 1.0 - uv.y), hx = vec2(gx.x, -gx.y), hy = vec2(gy.x, -gy.y); bool art = m0.z > 0.5;
+    vec2 at = vec2(uv.x, 1.0 - uv.y), hx = vec2(gx.x, -gx.y), hy = vec2(gy.x, -gy.y); bool art = m0.z > 0.5; float turnU = at.x;
+    if (m0.z > 1.5) { float u4 = fract(at.x) * 4.0, q = min(floor(u4), 3.0); at = vec2((8.0 + (u4 - q) * 1008.0) / 1024.0, (q * 256.0 + 8.0 + fract(at.y) * 240.0) / 1024.0); hx *= vec2(3.9375, 0.234375); hy *= vec2(3.9375, 0.234375); }      // a long beam, stored as four rows
     vec3 t = textureGrad(tCol, vec3(at, m0.x), hx, hy).rgb; vec4 s = art ? textureGrad(tArt, vec3(at, m0.y), hx, hy) : textureGrad(tNrm, vec3(at, m0.y), hx, hy);
     float l = dot(t, LUM), rough = clamp(s.b * m2.x + m2.y, 0.045, 1.0), metal = s.a, ao = vEdge.y; vec3 base = mix(vec3(l), t, m1.w) * m1.rgb; vec2 nxy = (s.xy * 2.0 - 1.0) * m0.w;
 
@@ -93,7 +95,7 @@ const FRAG = `
     float damp = 0.55 * (0.80 - ao) + 0.38 * (n1 - 0.5) + 0.22 * (n2 - 0.5) + 0.9 * (0.42 - l) + 0.10 * N.y, moss = m2.z * smoothstep(0.02, 0.42, damp);      // in the joints and hollows first
     if (moss > 0.02) { vec3 q = vec3(at * 0.8, MOSS); base = mix(base, textureGrad(tCol, q, hx * 0.8, hy * 0.8).rgb * vec3(0.34, 0.44, 0.20), moss); vec4 g = textureGrad(tNrm, q, hx * 0.8, hy * 0.8); nxy = mix(nxy, (g.xy * 2.0 - 1.0) * 1.3, moss); rough = mix(rough, 0.95, moss); }
     float wet = m2.w * uWet * smoothstep(0.7, 0.95, N.y), pool = 0.0;
-    if (wet > 0.0) { pool = wet * smoothstep(0.50, 0.62, 1.0 - n1 + 0.35 * (0.5 - l) + 0.25 * (0.75 - ao)); base *= 1.0 - 0.35 * wet - 0.25 * pool; rough = mix(rough * (1.0 - 0.35 * wet), 0.06, pool); nxy *= 1.0 - 0.93 * pool; }
+    if (wet > 0.0) { pool = wet * smoothstep(0.46, 0.68, 1.0 - n1 + 0.35 * (0.5 - l) + 0.25 * (0.75 - ao)); base *= 1.0 - 0.35 * wet - 0.25 * pool; rough = mix(rough * (1.0 - 0.35 * wet), 0.06, pool); nxy *= 1.0 - 0.93 * pool; }
     vec3 n = normalize(T * nxy.x + B * nxy.y + N * sqrt(max(1.0 - dot(nxy, nxy), 0.08))); if (dot(n, V) < 0.02) n = normalize(n + V * (0.02 - dot(n, V)));
     vec3 dn = fwidth(n); rough = min(1.0, sqrt(rough * rough + min(dot(dn, dn) * 0.35, 0.18)));                  // far away the relief is finer than a pixel: rougher instead of glittering
 
@@ -110,7 +112,7 @@ const FRAG = `
       if (m4.w > 0.0) lit += diff * I * m4.w * 0.35 * pow(1.0 - nv, 3.0) * clamp(gl + 0.5, 0.0, 1.0);              // velvet and silk catch the light at the rim
       c1 += lit * uLampColor;
     }
-    c1 += m4.rgb * uEmit * (art ? (t * 1.5 + 0.22) * (0.35 + 0.65 * nv) : vec3(1.0));
+    c1 += m4.rgb * uEmit * (art ? (t * 1.6 + 0.03) * (0.22 + 1.1 * nv * nv) * (0.45 + 0.55 * smoothstep(0.0, 0.5, abs(sin(turnU * 75.398)))) : vec3(1.0));      // a lit silk lantern: brightest in the middle, dark along its 24 ribs
     if (uView == 1) c1 = base; else if (uView == 2) c1 = vec3(ao); else if (uView == 3) c1 = n * 0.5 + 0.5; else if (uView == 4) c1 = E; else if (uView == 5) c1 = vec3(rough);
     if (uView == 9) { frag = vec4(min(inAir(c1, vW, vec4(0.0), vec3(0.0)), vec3(60.0)), 1.0); return; }
     if (uView > 0) { frag = linearToOutputTexel(vec4(c1, 1.0)); return; }
@@ -125,6 +127,7 @@ const SKYF = `
     vec3 c = textureGrad(tSky, uv, gx, gy).rgb; c *= c * uSkyScale * uSkyGain; if (uView == 9) { frag = vec4(c, 1.0); return; } frag = linearToOutputTexel(vec4(film(inAir(c, cameraPosition + d * 14.0, uLamp, uLampColor)), 1.0)); frag.rgb += (h21(gl_FragCoord.xy) - 0.5) / 255.0;
   }`;
 
+const DIR = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky = null, shadow = 1024 }) {
   await MeshoptDecoder.ready; const ktx = new KTX2Loader().setTranscoderPath(basis).detectSupport(renderer);
   const [room, baked, col, nrm, art, skyT] = await Promise.all([read(base + 'room.bin'), light ? read(`${base}light_${light}.bin`) : null, ktx.loadAsync(tex + 'col.ktx2'), ktx.loadAsync(tex + 'nrm.ktx2'), ktx.loadAsync(tex + 'art.ktx2'), sky ? new THREE.TextureLoader().loadAsync(base + sky) : null]);
@@ -144,28 +147,30 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
   const U = {
     tCol: { value: col }, tNrm: { value: nrm }, tArt: { value: art }, tTable: { value: tTable }, tParts: { value: tParts }, tProbe: { value: null }, uProbeAt: { value: new THREE.Vector3(...(h.probe || [0, 1.7, 3])) }, uBoxLo: { value: new THREE.Vector3(...(h.box ? h.box[0] : [-10.4, -0.05, -4.6])) }, uBoxHi: { value: new THREE.Vector3(...(h.box ? h.box[1] : [10.4, 7, 11.4])) }, uAmbient: { value: new THREE.Color(0.0008, 0.0011, 0.0017) }, tSky: { value: S }, uSkyScale: { value: 1 }, uSkyGain: { value: 1 }, uSkyAt: { value: new THREE.Vector3(0, 1.65, 3) }, uUv: { value: h.uv }, uLightScale: { value: baked ? baked.head.scale : 0.02 }, uBaked: { value: 1 }, uOpen: { value: 0.05 },
     uEmit: { value: 0 }, uWet: { value: 1 }, uView: { value: 0 }, uExposure: { value: 1 }, uFlash: { value: 0 }, uFogColor: { value: new THREE.Color(0, 0, 0) }, uFog: { value: 0.012 }, uGlow: { value: 0.004 },
-    uLamp: { value: new THREE.Vector4(0, 2, 0, 0) }, uLampColor: { value: new THREE.Color(1, 0.5, 0.19) }, tLamp: { value: null }, uLampClip: { value: new THREE.Vector2(0.09, 26) },
+    uLamp: { value: new THREE.Vector4(0, 2, 0, 0) }, uLampColor: { value: new THREE.Color(1, 0.5, 0.19) }, tLamp: { value: null }, uLampAt: { value: DIR.map(() => new THREE.Vector3(1e3, 0, 0)) }, uLampClip: { value: new THREE.Vector2(0.09, 26) },
     uMoonDir: { value: new THREE.Vector3(-0.416, 0.399, -0.817).normalize() }, uMoonColor: { value: new THREE.Color(0, 0, 0) }, tMoon: { value: null }, uMoonMatrix: { value: new THREE.Matrix4() },
   };
   const surface = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide }), depthOnly = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tParts: U.tParts }, vertexShader: `${PARTS} in float aPart; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); if (aPart > 0.5) { mat4 m = partAt(aPart); m[3].w = 1.0; m[0].w = m[1].w = m[2].w = 0.0; w = m * w; } gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: 'layout(location = 0) out vec4 frag; void main(){ frag = vec4(1.0); }', side: THREE.DoubleSide, colorWrite: false });
   const group = new THREE.Group(), place = new THREE.Matrix4().makeScale(h.size / 65535, h.size / 65535, h.size / 65535).setPosition(...h.lo), blocks = [];
   for (const c of h.cells) {
     const g = new THREE.BufferGeometry(); for (const k in A) g.setAttribute(k, A[k]); g.setIndex(idx); g.setDrawRange(c.start, c.count); const box = new THREE.Box3(new THREE.Vector3(...c.min), new THREE.Vector3(...c.max)); g.boundingBox = box.clone().applyMatrix4(place.clone().invert()); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
-    const m = new THREE.Mesh(g, surface); m.matrixAutoUpdate = false; m.matrix.copy(place); m.userData.box = box; group.add(m); blocks.push(m);
+    const m = new THREE.Mesh(g, surface); m.matrixAutoUpdate = false; m.matrix.copy(place); Object.assign(m.userData, { box, full: [c.start, c.count], far: c.far || [c.start, c.count] }); group.add(m); blocks.push(m);
   }
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: U, vertexShader: SKYV, fragmentShader: SKYF, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth })); dome.frustumCulled = false; dome.renderOrder = 1; group.add(dome);
+
+  const range = (m, k) => m.geometry.setDrawRange(...m.userData[k]);      // 'full', or the rougher version of the same block
 
   // what casts shadows: the room itself, plus any scenes put into `casters` (people, furniture that moves)
   const casters = []; let still = '';
   function depth(target, face, cam, near = null) {
     const keep = [renderer.getRenderTarget(), renderer.autoClear], hidden = []; if (near) for (const b of blocks) if (b.visible && b.userData.box.distanceToPoint(near.p) > near.r) { b.visible = false; hidden.push(b); }
-    dome.visible = false; group.overrideMaterial = depthOnly; const sc = depth.scene || (depth.scene = new THREE.Scene()), up = group.parent; sc.overrideMaterial = depthOnly; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(target, face); renderer.render(sc, cam); renderer.autoClear = false; for (const s of casters) renderer.render(s, cam);
+    dome.visible = false; for (const b of blocks) if (b.visible) range(b, 'far'); const sc = depth.scene || (depth.scene = new THREE.Scene()), up = group.parent; sc.overrideMaterial = depthOnly; sc.add(group); renderer.autoClear = true; renderer.setRenderTarget(target, face); renderer.render(sc, cam); renderer.autoClear = false; for (const s of casters) renderer.render(s, cam);
     if (up) up.add(group); else sc.remove(group); dome.visible = true; hidden.forEach(b => { b.visible = true; }); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1];
   }
   const compare = t => { t.format = THREE.DepthFormat; t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
   const cube = new THREE.WebGLCubeRenderTarget(shadow, { generateMipmaps: false, format: THREE.RedFormat }); cube.depthTexture = compare(new THREE.CubeDepthTexture(shadow, THREE.UnsignedIntType)); U.tLamp.value = cube.depthTexture;
-  const DIR = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], UP = [[0, -1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, -1, 0]], eye = DIR.map(() => new THREE.PerspectiveCamera(90, 1, U.uLampClip.value.x, U.uLampClip.value.y)), v = new THREE.Vector3();
-  const lampShadow = (reach = 13) => { const L = U.uLamp.value, p = v.set(L.x, L.y, L.z).clone(); eye.forEach((c, i) => { c.position.copy(p); c.up.set(...UP[i]); c.lookAt(p.x + DIR[i][0], p.y + DIR[i][1], p.z + DIR[i][2]); c.updateMatrixWorld(); depth(cube, i, c, { p, r: reach }); }); };
+  let count = 0; const drawn = [0, 0, 0, 0, 0, 0], UP = [[0, -1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0, -1, 0]], eye = DIR.map(() => new THREE.PerspectiveCamera(90, 1, U.uLampClip.value.x, U.uLampClip.value.y)), v = new THREE.Vector3();
+  const lampShadow = (sides = 6, reach = 11) => { const L = U.uLamp.value, p = v.set(L.x, L.y, L.z).clone(), was = U.uLampAt.value; [0, 1, 2, 3, 4, 5].sort((a, b) => was[b].distanceToSquared(p) - was[a].distanceToSquared(p) || drawn[a] - drawn[b]).slice(0, sides).forEach(i => { const c = eye[i]; was[i].copy(p); drawn[i] = ++count; c.position.copy(p); c.up.set(...UP[i]); c.lookAt(p.x + DIR[i][0], p.y + DIR[i][1], p.z + DIR[i][2]); c.updateMatrixWorld(); depth(cube, i, c, { p, r: reach }); }); };
   // the picture for reflections, taken once from the middle of the place with your own lantern out
   const probe = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), probeCam = new THREE.CubeCamera(0.1, 120, probe), blank = new THREE.WebGLCubeRenderTarget(1), stage = new THREE.Scene(); U.tProbe.value = blank.texture;
   const mirror = () => { const up = group.parent, v = U.uView.value, w = U.uLamp.value.w, keep = [renderer.getRenderTarget(), renderer.autoClear]; if (!still) lampShadow(); U.tProbe.value = blank.texture; U.uView.value = 9; U.uLamp.value.w = 0; stage.add(group); renderer.autoClear = true; probeCam.position.copy(U.uProbeAt.value); probeCam.update(renderer, stage); U.uView.value = v; U.uLamp.value.w = w; U.tProbe.value = probe.texture; if (up) up.add(group); else stage.remove(group); renderer.setRenderTarget(keep[0]); renderer.autoClear = keep[1]; };
@@ -191,6 +196,10 @@ export async function loadRoom({ renderer, base, tex, basis, light = 'moon', sky
     byId.set(spec.id, me);
   });
   return { group, blocks, uniforms: U, parts: byId, part: id => byId.get(id), step(ms) { for (const p of going) if (!p.step(ms)) going.delete(p); if (moonOld && U.uMoonColor.value.b > 0) { moonOld = false; this.moonShadow(); } }, casters, surface, mirror, moonShadow, lampShadow, head: h,
-    update() { const L = U.uLamp.value, k = L.w > 0 ? [L.x, L.y, L.z].map(x => Math.round(x * 200)).join() + casters.length : 'off'; if ((L.w > 0 || !still) && (k !== still || casters.length)) { still = k; lampShadow(); } },
+    // call this before drawing each frame. `sides`: how many of the six sides of the lantern's shadow to draw anew this time (2 is enough on a phone); blocks further than `near` metres are drawn in their rougher version
+    update(camera = null, { sides = 6, near = 9 } = {}) {
+      const L = U.uLamp.value, p = v.set(L.x, L.y, L.z); if (!still) { lampShadow(); still = 'yes'; } else if (L.w > 0 && (casters.length || U.uLampAt.value.some(a => a.distanceToSquared(p) > 2.5e-5))) lampShadow(sides);
+      for (const b of blocks) range(b, camera && b.userData.box.distanceToPoint(camera.position) > near ? 'far' : 'full');
+    },
     dispose() { for (const t of [col, nrm, art, tTable, tParts, S, cube, moon, probe, blank]) t.dispose(); blocks.forEach(b => b.geometry.dispose()); surface.dispose(); depthOnly.dispose(); } };
 }

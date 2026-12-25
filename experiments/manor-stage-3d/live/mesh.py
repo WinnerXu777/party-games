@@ -35,6 +35,20 @@ def texture(p, metres, tiling):
     c = np.where(til[:, None, None], c, np.dstack([uv[:, :, 0], zero, uv[:, :, 1]])); lo = np.full((len(cnt), 3), 1e9); np.minimum.at(lo, g, c.min(1)); return c - np.floor(lo)[g][:, None]
 
 
+def narrow(p):
+    """Worn edges are painted on narrow bevels. Where the simpler shape has lost its bevel the wear would cover a whole face, so it is taken off there."""
+    t = p["tri"]; P = p["pos"][t]; k = p["edge"][t].min(1) > 0.4; L = np.linalg.norm(P - np.roll(P, -1, 1), axis=2).max(1); h = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / np.maximum(L, 1e-9); w = np.zeros(len(p["pos"])); np.maximum.at(w, t[k].ravel(), np.repeat(h[k], 3)); s = np.clip((w - 0.010) / 0.03, 0, 1); p["edge"] = (p["edge"] * (1 - 0.8 * s)).astype(np.float32)
+
+
+def thin(d, keep=1.0, widen=1.0, copies=1.0, grow=1.0):
+    """Fewer needles and blades, each a little wider: from a few steps away the plant looks the same. Also fewer copies of a tuft, each a little bigger."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    rng = np.random.default_rng(7); t = d["tri"]; n = len(d["pos"]); at = np.unique(np.round(d["pos"] * 1e5).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); a = at[t]; m = at.max() + 1; _, lab = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[a[:, 0], a[:, 1]], np.r_[a[:, 1], a[:, 2]])), shape=(m, m)), directed=False); lab = lab[at]
+    c = lab.max() + 1; s = rng.random(c) < keep; f = s[lab[t[:, 0]]]; d["tri"], d["mat"] = t[f], d["mat"][f]; pos = d["pos"].copy()
+    for i in np.flatnonzero(s): v = lab == i; q = pos[v]; mid = q.mean(0); ax = np.linalg.svd(q - mid, full_matrices=False)[2][0]; along = ((q - mid) @ ax)[:, None] * ax; pos[v] = mid + along + (q - mid - along) * widen
+    d["pos"] = pos; M = d["M"]; M = M[rng.random(len(M)) < copies].copy(); M[:, :3, :3] *= grow; d["M"] = M
+
+
 def split(V, T, M, limit):
     """Halve the edges longer than `limit` (one length per triangle) until none is left. Shared edges are split the same way on both sides."""
     for _ in range(9):
@@ -74,12 +88,13 @@ def main():
     for f in sorted(glob.glob(os.path.join(o.raw, "*.npz"))):
         k = os.path.basename(f)[:-4]; d = dict(np.load(f)); err = rule(k)[1]
         if err is None: continue
+        if len(rule(k)) > 3 and len(d["tri"]): thin(d, **rule(k)[3])
         bad = [m for m in d["mats"] if str(m) not in mats]; ids = np.array([names.index(str(m)) if str(m) in mats else -1 for m in d["mats"]] or [-1]); keep = ids[d["mat"]] >= 0
         if bad: print("left out", k, bad)
         if not keep.any(): continue
         if "crop" in rules and re.match(rules["crop"][0], k): c = d["pos"][d["tri"]].mean(1); b = rules["crop"][1]; keep &= (c[:, 0] > b[0]) & (c[:, 0] < b[2]) & (c[:, 1] > b[1]) & (c[:, 1] < b[3])
         d["tri"], d["mat"] = d["tri"][keep], ids[d["mat"][keep]]; d.update(error=err, nw=min(0.02, err * 4), art=not tiling[d["mat"]].any()); pieces[k] = d
-    simplify(pieces, o.node); VV, TT, MM, LL, OO, off = [], [], [], [], [], 0; bits, where = [], []; rng = np.random.default_rng(4)
+    simplify(pieces, o.node); [narrow(p) for p in pieces.values() if len(p["tri"])]; VV, TT, MM, LL, OO, off = [], [], [], [], [], 0; bits, where = [], []; rng = np.random.default_rng(4)
     for oi, (k, p) in enumerate(pieces.items()):
         if not len(p["tri"]): continue
         uv = texture(p, metres, tiling); t = p["tri"].ravel(); key = np.column_stack([t, np.round(uv.reshape(-1, 3) * 2048).astype(np.int64), np.repeat(p["mat"], 3)]); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); vi = t[first]; T = inv.reshape(-1, 3)

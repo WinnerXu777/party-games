@@ -11,11 +11,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def points(d, k, seed=0):
+def points(d, k, seed=0, near=0.04, far=0.34):
     """k measuring points per vertex: on the faces round it, a little inside each face and 4 mm above, so that they do not sit in a joint."""
     rng = np.random.default_rng(seed); T = d["tri"].astype(np.int64); V = d["pos"]; n = len(V); corner = T.ravel(); order = rng.permutation(len(corner)); order = order[np.argsort(corner[order], kind="stable")]; start = np.searchsorted(corner[order], np.arange(n)); cnt = np.bincount(corner, minlength=n); out = []
     for i in range(k):
-        c = order[start + i % np.maximum(cnt, 1)]; t = T[c // 3]; b = rng.random((n, 2)) * 0.30 + 0.04; p = V[t[:, 0]] * 0; w = np.zeros((n, 3)); w[np.arange(n), c % 3] = 1 - b.sum(1); w[np.arange(n), (c + 1) % 3] = b[:, 0]; w[np.arange(n), (c + 2) % 3] = b[:, 1]
+        c = order[start + i % np.maximum(cnt, 1)]; t = T[c // 3]; b = rng.random((n, 2)) * (far - near) + near; p = V[t[:, 0]] * 0; w = np.zeros((n, 3)); w[np.arange(n), c % 3] = 1 - b.sum(1); w[np.arange(n), (c + 1) % 3] = b[:, 0]; w[np.arange(n), (c + 2) % 3] = b[:, 1]
         P = V[t]; p = (P * w[:, :, None]).sum(1); g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-12); s = np.sign((g * d["nor"]).sum(1, keepdims=True)); out.append((p + g * np.where(s == 0, 1, s) * 0.004).astype(np.float32))
     return out
 
@@ -37,7 +37,12 @@ def ao(o):
     d = dict(np.load(o.room)); t0 = time.time(); K = 2; res = []; n = len(d["pos"]); cut = np.array_split(np.arange(n), 4); N = d["nor"].astype(np.float32)
     with Pool(4) as pool:
         for k, P in enumerate(points(d, K)): r = pool.map(ao_part, [(d["solidV"], d["solidT"], P[c], N[c], k * 9 + i, o.rays, o.far) for i, c in enumerate(cut)]); res.append((np.concatenate([x[0] for x in r]), np.concatenate([x[1] for x in r])))
-    a = np.array([x[0] for x in res]); ok = np.array([x[1] < 0.45 for x in res]).astype(float); v = np.where(ok.sum(0) > 0, (a * ok).sum(0) / np.maximum(ok.sum(0), 1), a.min(0)); bad = ok.sum(0) == 0; v[bad] = fill(d, v, ~bad)[bad]; d["ao"] = v.astype(np.float32); d["inside"] = bad; np.savez(o.room, **d); print(f"ambient occlusion for {n:,} vertices in {time.time() - t0:.0f}s, mean {v.mean():.2f}, {bad.sum():,} hidden points filled in")
+    a = np.array([x[0] for x in res]); ok = np.array([x[1] < 0.45 for x in res]).astype(float)
+    with Pool(4) as pool:                                           # ends that are buried in another piece: measure further along the same face, where it comes into view
+        lost = np.flatnonzero(ok.sum(0) == 0); d["rescue"] = np.full((n, 3), np.nan, np.float32); more = np.zeros((2, n))
+        for k, P in enumerate(points(d, 6, 77, 0.05, 0.48)):
+            r = pool.map(ao_part, [(d["solidV"], d["solidT"], P[c], N[c], 200 + k * 9 + i, 16, o.far) for i, c in enumerate(np.array_split(lost, 4))]); x, y = (np.concatenate([q[j] for q in r]) for j in (0, 1)); g = y < 0.3; more[0, lost[g]] += x[g]; more[1, lost[g]] += 1; new = lost[g]; new = new[np.isnan(d["rescue"][new, 0])]; d["rescue"][new] = P[new]
+    got = more[1] > 0; ok[:, got] = 0; ok[0, got] = 1; a[0, got] = more[0, got] / more[1, got]; print(f"{len(lost):,} buried points, {got.sum():,} measured further along"); v = np.where(ok.sum(0) > 0, (a * ok).sum(0) / np.maximum(ok.sum(0), 1), a.min(0)); bad = ok.sum(0) == 0; v[bad] = fill(d, v, ~bad)[bad]; d["ao"] = v.astype(np.float32); d["inside"] = bad; np.savez(o.room, **d); print(f"ambient occlusion for {n:,} vertices in {time.time() - t0:.0f}s, mean {v.mean():.2f}, {bad.sum():,} hidden points filled in")
 
 
 def fill(d, v, good, rounds=6):
@@ -104,7 +109,7 @@ def light(o):
     sun = dict(kind="sun", name="moon", dir=look["moon"]["dir"], color=look["moon"]["color"], power=1.0, pos=[0, 0, 0]); parts = lambda n: np.array_split(np.arange(n), 4); N = d["nor"].astype(np.float32); inside = d["inside"]
     with Pool(4) as pool:
         S = (C + G * 0.004).astype(np.float32); r = pool.map(direct_part, [(V, T, S[c], G[c], lamps + [sun], i, 1) for i, c in enumerate(parts(len(S)))]); lit = np.concatenate([x[0] for x in r]); amb = np.array(look["zenith"]) * 0.35 + lit.mean(0) * 0.25; B = (col[m] * (lit + amb)).astype(np.float32); print(f"{len(T):,} surfaces lit at {time.time() - t0:.0f}s", flush=True)
-        P = points(d, 2, 3); E = D = 0
+        P = points(d, 2, 3); E = D = 0; k = ~np.isnan(d["rescue"][:, 0]); [p.__setitem__(k, d["rescue"][k]) for p in P]
         for k, p in enumerate(P):
             r = pool.map(gather_part, [(V, T, B, p[c], N[c], look, 10 * k + i, o.rays // 2) for i, c in enumerate(parts(len(p)))]); E = E + np.concatenate([x[0] for x in r]) / 2; D = D + np.concatenate([x[1] for x in r]) / 2
             if lamps: r = pool.map(direct_part, [(V, T, p[c], N[c], lamps, 50 + 10 * k + i, 2) for i, c in enumerate(parts(len(p)))]); E = E + np.concatenate([x[0] for x in r]) / 2; D = D + np.concatenate([x[1] for x in r]) / 2

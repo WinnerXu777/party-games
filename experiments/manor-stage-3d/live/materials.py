@@ -19,6 +19,8 @@ SCANS = {  # layer: (scan, metres per repeat, quarter turns so that the grain ru
 }
 ART = dict(beam_art="beam_painting", coffer="coffer", landscape="landscape", rug="rug", brocade_red="brocade_red", brocade_gold="brocade_gold", brocade_blue="brocade_blue", skirt="skirt", chair_cover="chair_cover",
            door_cloth_l="door_l", door_cloth_r="door_r", lantern_silk="lantern_skin", drum_skin="drum_face", bluewhite="porcelain", plaque="plaque", couplet_l="couplet_l", couplet_r="couplet_r", sign_l="sign_l", sign_r="sign_r")
+CALM = {"stone": 0.55, "slab": 0.8, "granite": 0.8, "timber": 0.85}
+STRIP = {"beam_art"}
 HARD = {"beam_art": .45, "coffer": .45, "landscape": .6, "drum_skin": .6, "bluewhite": .12, "plaque": .3, "couplet_l": .3, "couplet_r": .3, "sign_l": .3, "sign_r": .3}   # roughness; everything else is cloth
 lin = lambda s: np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
 srgb = lambda l: np.where(l <= 0.0031308, l * 12.92, 1.055 * np.clip(l, 0, 1) ** (1 / 2.4) - 0.055)
@@ -40,6 +42,10 @@ def normals(n, turns):
 
 def pack(x, y, rough, metal): return np.dstack([x * .5 + .5, y * .5 + .5, rough, metal])
 
+def strip(im):
+    """A long painted beam, cut into four and stacked, so that it uses all of the square (materials.json: "strip"). Each row has a border of 8 pixels of its neighbour."""
+    W, H, B = 1008, 240, 8; a = np.dstack([np.asarray(c.resize((W * 4, H), Image.LANCZOS)) for c in im.split()]); a = np.pad(a, ((B, B), (B, B), (0, 0)), mode="edge"); return Image.fromarray(np.vstack([a[:, i * W:i * W + W + 2 * B] for i in range(4)]))
+
 def save(a, path): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(path)
 
 def main():
@@ -54,11 +60,13 @@ def main():
             paint = hexlin("#8f1a10") if k == "lacquer_red" else np.full(3, 0.25, np.float32); ground = hexlin("#7d6a55") if k == "lacquer_red" else np.array([.30, .24, .19], np.float32)
             c = (paint * (1 - bare[..., None]) + ground * bare[..., None]) * d; rough = (0.34 + (rough - rough.mean()) * 0.5) * (1 - bare) + 0.86 * bare
         elif k == "metal":                                         # where the rust scan is dark, the gilding or bronze is tarnished
-            d = level(c) @ LUM; t = np.clip((0.27 - d) / 0.16, 0, 1); c = np.repeat((0.30 - 0.17 * t)[..., None], 3, 2) * np.array([1.0, 0.98, 0.94]); rough = 0.26 + 0.42 * t + 0.10 * (rough - rough.mean()); metal = 1 - 0.55 * t
-        else: c = level(c)
+            d = level(c) @ LUM; t = np.clip((0.27 - d) / 0.16, 0, 1); c = np.repeat((0.29 - 0.11 * t)[..., None], 3, 2) * np.array([1.0, 0.98, 0.94]); rough = 0.28 + 0.30 * t + 0.10 * (rough - rough.mean()); metal = 1 - 0.35 * t
+        else:
+            c = level(c)
+            if k in CALM: g = (c @ LUM)[..., None]; c = c * ((0.25 + (g - 0.25) * CALM[k]) / np.maximum(g, 1e-3))      # a floor looks camouflaged if the scan's own light and dark patches are too strong
         save(srgb(c), f"{T}/c_{k}.png"); save(pack(x, y, rough, metal), f"{T}/n_{k}.png")
     for k, name in ART.items():
-        im = Image.open(os.path.join(o.art, name + ".png")); fit = lambda i, q: np.asarray(i.resize((q, q), Image.LANCZOS), np.float32) / 255; save(fit(im.convert("RGB"), S), f"{T}/c_{k}.png"); col.append(k)       # the alpha channel says where gold is: colour and gold are resized apart
+        im = Image.open(os.path.join(o.art, name + ".png")); fit = lambda i, q: np.asarray(i.resize((q, q), Image.LANCZOS), np.float32) / 255; im = strip(im) if k in STRIP else im; save(fit(im.convert("RGB"), S), f"{T}/c_{k}.png"); col.append(k)       # the alpha channel says where gold is: colour and gold are resized apart
         s = S // 2; g = fit(im.convert("RGB"), s); gold = fit(im.getchannel("A"), s) if im.mode == "RGBA" else np.zeros((s, s), np.float32); h = gold * 0.8 + 0.2 * (g[..., :3] @ LUM); amt = 1.6 if k not in HARD else 0.9
         x = -sobel(h, 1, mode="wrap") * amt; y = sobel(h, 0, mode="wrap") * amt; l = np.sqrt(x * x + y * y + 1); r = np.full((s, s), HARD.get(k, 0.62)); save(pack(x / l, y / l, r * (1 - gold) + 0.32 * gold, gold * (0.85 if k not in ("drum_skin", "bluewhite", "landscape") else 0)), f"{T}/a_{k}.png"); art.append(k)
     run = lambda out, files, *a: subprocess.run([o.basisu, "-ktx2", "-tex_array", "-tex_type", "2darray", "-mipmap", *a, "-output_file", os.path.join(o.out, out), *sum((["-file", f] for f in files), [])], check=True, stdout=subprocess.DEVNULL)
