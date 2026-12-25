@@ -1,5 +1,5 @@
 /* Page test for One Too Many: one real phone page and one to three friends played from here go through a whole night. Pictures of every part land in $TMPDIR.
-     PORT=8787 node server/server.js &   BASE=http://localhost:8787 NODE_PATH=$(npm root -g) node tools/toomany-ui.js [players] [width] [height] [--lose] [--soft] [--zh] [--quick]
+     PORT=8787 node server/server.js &   BASE=http://localhost:8787 NODE_PATH=$(npm root -g) node tools/toomany-ui.js [players] [width] [height] [--lose] [--gong] [--soft] [--zh] [--quick]
    --quick goes straight to the performance: no wrong seats and no pictures before it.
    The page is slow without a graphics chip, so the walking is done by setting its position. */
 "use strict";
@@ -29,7 +29,7 @@ function rightSeats(views) {                                                    
   const on = (f, a, ms = 60000) => p.waitForFunction(f, a === undefined ? null : a, { timeout: ms, polling: 100 }), phase = x => on(q => __toomany.phase === q, x), put = async (x, y, a, pitch = 0) => { await p.evaluate(([x, y, a, q]) => { const m = __toomany.H.me, c = __toomany.H.view; m.x = x; m.y = y; m.glide = null; c.yaw = a; c.pitch = q; }, [x, y, a, pitch]); await sleep(500); await on(() => { const H = __toomany.H; return H.ranked().slice(0, 3).every(r => { const a = H.assets.get(r.n.id); return a && a.ready; }); }, undefined, 30000).catch(() => log('the pictures here are slow')); await sleep(600); }, V = () => p.evaluate(() => __toomany.v);
   const F = []; for (let i = 1; i < N; i++) { F[i] = friend(code, tok[i], [0, 0.9, -0.9, 0.3][i], [0, -14.6, -15.3, -15.6][i]); F[i].seat = i; }
   const fr = F.filter(Boolean), every = f => Promise.all(fr.map(f)), views = async () => [await V(), ...fr.map(f => f.v)];
-  await p.goto(B + "/games/toomany/?room=" + code); await on(() => window.__toomany && __toomany.H._ready, undefined, 90000); await sleep(1500); await shot("book");
+  await p.goto(B + "/games/toomany/?room=" + code); await on(() => window.__toomany && __toomany.H._ready, undefined, 90000); if (flag("quick")) await p.evaluate(() => { __toomany.H.quality.auto = false; __toomany.H.quality.layers = 1; }); await sleep(1500); await shot("book");
   const covered = await p.evaluate(() => { const r = document.querySelector("#sign").getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e && e.id !== "sign" ? e.id || e.className : ""; }); assert.equal(covered, "", "the Sign button is covered by " + covered);
   await p.click("#sign"); await every(f => f.act({ type: "sign" })); await phase("gate"); await sleep(2500); await shot("gate");
   await every(f => f.go(f.x, -12.4)); await put(-0.9, -13.4, 0.35); fr.forEach(f => { f.a = 3; f.r = 1; }); await sleep(1500); await shot("friends-raise"); await p.evaluate(() => __toomany.setRaise(true));
@@ -55,10 +55,15 @@ function rightSeats(views) {                                                    
   await phase("dark"); const d0 = Date.now(); await sleep(1500); await shot("dark"); if (!flag("soft")) { await on(() => __toomany.spook.on, undefined, 12000); await shot("face"); log("face at", Date.now() - d0); }
   await phase("last"); await sleep(3400); await shot("book-again"); await sleep(3500); const spots = [[2.4, -1.4], [-2.2, -1.6], [0.2, -4.6]]; await every((f, i) => f.go(...spots[f.seat - 1])); await put(0, -8.2, 0); await sleep(2000);
   await on(() => __toomany.ghost.on, undefined, 45000); await sleep(1500); const g = await p.evaluate(() => { const T = __toomany, g = T.ghost, m = T.H.me; return { x: g.x, y: g.y, mx: m.x, my: m.y }; }), ga = Math.atan2(g.x - g.mx, g.y - g.my), gd = Math.hypot(g.x - g.mx, g.y - g.my); log("the copy stands", gd.toFixed(1), "m away"); await put(g.mx, g.my, ga); fr.forEach(f => { f.r = 1; }); await shot("last-one"); await sleep(2500); await shot("last-two");
+  if (flag("gong")) {                                                               // the ending nobody is told about
+    await every((f, i) => sitF(f.seat, { table: f.seat, side: "gate" })); await put(P.drum.x + 1, P.drum.y - 1, -0.7); await p.waitForSelector("#do .pad", { timeout: 9000 }); await shot("gong"); await p.click("#b1"); await on(() => __toomany.v.phase === "over");
+    for (const [ms, what] of [[5000, "closed-lights"], [6500, "closed-bow"], [10800, "closed-leaves"]]) { await on(q => __toomany.sceneT >= q, ms, 25000); await shot(what); }
+  } else {
   const who = flag("lose") ? "friend" : "ghost"; for (let i = 0; i < 12; i++) { const ok = await p.evaluate(w => { const T = __toomany, f = w === "ghost" ? T.ghost : T.people[0], m = T.H.me; T.H.view.yaw = Math.atan2(f.x - m.x, f.y - m.y); return new Promise(r => setTimeout(() => { T.tapFigure(innerWidth / 2, innerHeight / 2 + 20); setTimeout(() => r(!!document.querySelector("#do .card #b1")), 700); }, 700)); }, who); if (ok) break; await sleep(500); }
   await shot("ask"); await p.click("#b1"); await sleep(1200); await shot("chosen");
   if (flag("lose")) { await every(f => f.act({ type: "mark", who: 0 })); await on(() => __toomany.v.triesLeft < 2 || __toomany.v.phase === "over"); await sleep(1500); await shot("wrong"); if ((await V()).phase !== "over") { await every(f => f.act({ type: "mark", who: 0 })); await on(() => { const T = __toomany; T.game.act(T.me, { type: "mark", who: T.people[0].seat }); return true; }); } } else await every(f => f.act({ type: "mark", who: "copy" }));
-  await on(() => __toomany.v.phase === "over"); await sleep(1700); await shot("end-1"); await sleep(3200); await shot("end-2"); await p.waitForSelector("#end .pg-fin", { timeout: 30000 }); await sleep(1500); await shot("results"); log("result", JSON.stringify((await V()).result));
+  await on(() => __toomany.v.phase === "over"); await sleep(1700); await shot("end-1"); await sleep(3200); await shot("end-2"); }
+  await p.waitForSelector("#end .pg-fin", { timeout: 30000 }); await sleep(1500); await shot("results"); log("result", JSON.stringify((await V()).result));
   assert.equal((await V()).result.won, !flag("lose")); const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(wide <= 0, "the results page scrolls sideways by " + wide);
   assert.deepEqual(errs, [], "page errors"); log("ok"); fr.forEach(f => clearInterval(f.timer)); await b.close(); process.exit(0);
 })().catch(e => { console.error("FAIL", e.message.slice(0, 900)); process.exit(1); });

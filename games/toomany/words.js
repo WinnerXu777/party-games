@@ -11,8 +11,8 @@
     toRoom: ["Make a room", "创建房间"], alone: ["Look around alone", "一个人先看看"], aloneTask: ["Nobody is here. Walk wherever you like.", "这里没有人。随便走走吧。"],
 
     /* the guest book */
-    bookTitle: ["Guest book", "名册"], bookLead: ["Midnight. You have not signed yet, but your names are already here.", "子夜。你们还没签名，名字却已经在册上了。"],
-    bookExtra: ["This line cannot be read.", "这一行，谁也看不清。"], arrived: ["arrived", "已到"], notYet: ["at the gate", "在门外"],
+    bookTitle: ["Guest book", "名册"], bookLead: ["You came to see if the old stage really lights itself. Your names are already in the book.", "听说这戏台子夜自己会亮，你们来看看。名字却已经在册上了。"],
+    bookExtra: ["Somebody blotted out the last line.", "最后一行，被人用墨涂掉了。"], arrived: ["arrived", "已到"], notYet: ["at the gate", "在门外"],
     sign: ["Sign your name", "签下名字"], signed: ["Signed. Waiting for the others.", "已签名。等其他人。"],
     warn: ["Best in the dark, with headphones or loud phones. Stay within hearing of each other.", "关灯玩，声音开大。大家要能听见彼此说话。"], back: ["You were gone for a while. The others are still inside.", "你离开了一会儿。其他人还在里面。"], goIn: ["Go back in", "回到宅子里"],
 
@@ -31,25 +31,25 @@
     wrongSeats: ["{right} of {of} sit in the right place. Somebody blew out a lantern.", "{of} 人里有 {right} 人坐对了。有人吹灭了一盏灯。"],
 
     /* the drum and the strings */
-    hearTask: ["You are the ears. Go to the zither on the right and listen.", "你来听。去右边弦乐厢的古筝旁。"], beatTask: ["You are the hands. Go to the great drum on the left.", "你来敲。去左边鼓乐厢的大鼓旁。"], watchTask: ["You are the eyes. Stand on the stage and watch the two curtains.", "你来看。站到戏台上，盯住两道门帘。"],
+    hearTask: ["You are the ears. Go to the zither on the right and listen.", "你来听。去右边弦乐厢的古筝旁。"], beatTask: ["You are the hands. Go to the great drum on the left.", "你来敲。去左边鼓乐厢的大鼓旁。"], watchTask: ["You are the eyes. Stand before the stage and watch both doors.", "你来看。站到戏台前，盯住左右两道门。"],
     hearHow: ["Two tunes, one behind each door. Tell the drummer the true one.", "两道门后各有一段。把真的那段告诉鼓手。"], hearHow2: ["Tell the drummer what you hear.", "把听到的告诉鼓手。"], beatHow: ["Beat what you are told: {n} beats.", "照他说的敲，一共 {n} 下。"], watchHow: ["When the strings play, one curtain stirs. That tune is the true one.", "琴响时有一道帘子会动。那一段才是真的。"],
-    round: ["Tune {i} of {n}", "第 {i} 段，共 {n} 段"], listen: ["Listen", "听"], drum: ["Drum", "鼓"], gong: ["Gong", "锣"], leftDoor: ["Left door, 出将", "左门 出将"], rightDoor: ["Right door, 入相", "右门 入相"], onlyTune: ["The tune", "这一段"],
-    tuneRight: ["The house is listening.", "宅子在听。"], tuneWrong: ["Wrong. A lantern went out.", "敲错了。一盏灯灭了。"], stillThere: ["{hear} is at the zither. {beat} is at the drum.", "{hear}在古筝旁，{beat}在大鼓旁。"],
+    round: ["Tune {i} of {n}", "第 {i} 段，共 {n} 段"], listen: ["Listen", "听"], drum: ["Drum", "鼓"], clapper: ["Clapper", "板"], gong: ["Gong", "锣"], leftDoor: ["Left door, 出将", "左门 出将"], rightDoor: ["Right door, 入相", "右门 入相"], onlyTune: ["The tune", "这一段"],
+    stage1: ["The drum invites the guests in.", "开台鼓响，请客入席。"], stage2: ["Without the closing gong, no guest may leave.", "未敲散场锣，客不得归。"], tuneWrong: ["Wrong. A lantern went out.", "敲错了。一盏灯灭了。"], stillThere: ["{hear} is at the zither. {beat} is at the drum.", "{hear}在古筝旁，{beat}在大鼓旁。"],
 
     /* lanterns */
     outMine: ["Your lantern is out. Call a friend to you.", "你的灯灭了。喊一个朋友过来。"], outOther: ["{name}'s lantern is out. Go and light it.", "{name}的灯灭了，快去点上。"], relight: ["Light {name}'s lantern", "给{name}点灯"], relit: ["{by} lit your lantern again.", "{by}替你点亮了灯。"], allDark: ["Every lantern is out. Do not move.", "灯全灭了。不要动。"],
     left: ["{name} is no longer here.", "{name}不在了。"], came: ["{name} is back. Is it really {name}?", "{name}回来了。真的是{name}吗？"],
 
     /* the last lantern */
-    darkCount: ["Count the knocks.", "数一数敲门声。"], lastBook: ["Now you can read the last line.", "最后一行，看得清了。"], twice: ["{name} is written twice.", "{name}写了两遍。"],
-    lastTask: ["One lantern here is not a friend. Tap it and blow it out.", "有一盏灯不是朋友。点它，吹灭它。"], lastHint: ["It does what you do, a moment late.", "它会学你们，但总慢一步。"], lastWait: ["You have chosen. {k} of {n} have.", "你选好了。{n} 人里有 {k} 人选好了。"],
+    darkCount: ["Count the knocks.", "数一数敲门声。"], lastBook: ["You have played its show to the end. Now it only needs a name.", "你们替它把戏唱完了。它只差一个名字。"], twice: ["{name} is written twice.", "{name}写了两遍。"],
+    lastTask: ["One lantern here is not a friend. Tap it and blow it out.", "有一盏灯不是朋友。点它，吹灭它。"], lastHint: ["It is not late any more. Ask each other where you stand.", "它已经不慢了。问问彼此站在哪里。"], gongDead: ["The gong gives no sound. The audience is not seated.", "锣没有响。看戏的人还没坐下。"], lastWait: ["You have chosen. {k} of {n} have.", "你选好了。{n} 人里有 {k} 人选好了。"],
     ask: ["Is this really {name}?", "这真的是{name}吗？"], blow: ["No. Blow it out", "不是。吹灭"], leave: ["Yes. Leave it", "是。放过"], change: ["Choose again", "重新选"], blewWrong: ["That was {name}. The real one.", "那是{name}。真的那个。"], lastTry: ["Once more. You will not get a third.", "再选一次。没有第三次了。"],
 
     /* the ways out */
-    wonTitle: ["Nobody was holding it", "没有人提着那盏灯"], wonLine: ["You leave with everyone you came with.", "来了几个人，走了几个人。"], lostTitle: ["{n} guests have left", "{n} 位客人已离开"], lostLine: ["You came with {k}. Count again.", "来的时候是 {k} 位。再数一遍。"], onPhone: ["On {a}'s phone it looked like {b}.", "在{a}的手机上，它长得像{b}。"], leaveHouse: ["Leave the house", "离开宅子"],
+    wonTitle: ["Nobody was holding it", "没有人提着那盏灯"], wonLine: ["You leave with everyone you came with.", "来了几个人，走了几个人。"], wonOne: ["Before the gate shut, one lantern was still burning in the front row.", "门合上之前，前排还有一盏灯亮着。"], closed1: ["The closing gong. It stops copying you, and bows.", "散场锣响了。它不再学你们，深深一揖。"], closed2: ["It leaves by the way out.", "它从入相门走了。"], closedTitle: ["The show is over", "戏毕"], closedLine: ["Everyone leaves. This time nobody is left behind.", "人都走了。这一次，没有谁被留下。"], lostTitle: ["{n} guests have left", "{n} 位客人已离开"], lostLine: ["You came with {k}. Count again.", "来的时候是 {k} 位。再数一遍。"], lostMine: ["They walked out together. The one beside them moves just like you.", "他们走出去了。跟着走的那个，很像你。"], onPhone: ["On {a}'s phone it looked like {b}.", "在{a}的手机上，它长得像{b}。"], leaveHouse: ["Leave the house", "离开宅子"],
     sound: ["Sound", "声音"], tilt: ["Tilt", "体感"], close: ["Close", "收起"], open: ["Open", "展开"]
   };
   const pairs = {}; Object.keys(W).forEach(k => { pairs[W[k][0]] = W[k][1]; });
-  if (root.PGLang && root.PGLang.add) root.PGLang.add(Object.assign(pairs, { "Keeper of the flame": "护灯人", "Relit {n} lanterns": "重新点亮了 {n} 盏灯", "Never fooled": "没被骗过", "Knew the copy at the first try": "第一次就认出了它", "Followed by a draught": "阴风跟着走", "Stood in the dark {n} times": "在黑暗里站了 {n} 次", "Woke the house": "敲醒了宅子", "Struck the drum and gong {n} times": "敲了 {n} 下鼓和锣" }));
+  if (root.PGLang && root.PGLang.add) root.PGLang.add(Object.assign(pairs, { "Keeper of the flame": "护灯人", "Relit {n} lanterns": "重新点亮了 {n} 盏灯", "Never fooled": "没被骗过", "Knew the copy at the first try": "第一次就认出了它", "Followed by a draught": "阴风跟着走", "Stood in the dark {n} times": "在黑暗里站了 {n} 次", "Woke the house": "敲醒了宅子", "Beat the drum {n} times": "敲了 {n} 下鼓" }));
   root.TooManyWords = W; if (typeof module !== "undefined" && module.exports) module.exports = W;
 })(typeof window !== "undefined" ? window : globalThis);

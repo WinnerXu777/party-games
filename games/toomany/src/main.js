@@ -77,7 +77,7 @@ function heard(kind, d) {                                                       
   if (kind !== 'where' || !house || !v) return; const seen = new Set();
   for (const [seat, x, y, a, r] of d.f) { const f = people.find(z => z.seat === seat); if (!f || v.away[seat]) continue; seen.add(seat); if (!f.on) { f.fresh = true; f.on = true; } f.move(x, y, a); f.tup = r; }
   for (const f of people) if (f.on && !seen.has(f.seat)) f.hide();
-  if (d.g && v.copyAs !== null && phase !== 'over') { const [x, y, a, r, lit] = d.g; if (!ghost.on) { ghost.fresh = true; ghost.on = true; } ghost.move(x, y, a); ghost.tup = r; ghost.wantLit = !!lit; ghost.tagged = !!lit; ghost.dress(name(v.copyAs), crew[v.copyAs].color); } else if (ghost.on) ghost.hide();
+  if (over) return; if (d.g && v.copyAs !== null && phase !== 'over') { const [x, y, a, r, lit] = d.g; if (!ghost.on) { ghost.fresh = true; ghost.on = true; } ghost.move(x, y, a); ghost.tup = r; ghost.wantLit = !!lit; ghost.tagged = !!lit; ghost.dress(name(v.copyAs), crew[v.copyAs].color); } else if (ghost.on) ghost.hide();
   drawList();
 }
 function drawList() {
@@ -91,17 +91,18 @@ const act = a => { if (game && !busy) game.act(me, a); };
 function context() {
   if (!v || me === null || scene || !inside) return buttons('', ''); const out = v.out[me];
   if (!out) for (const f of people) if (live(f) && v.out[f.seat] && gap(f, my.x, my.y) < E.REACH * 0.95) return buttons('relight' + f.seat, `<button class="btn main" id="b1">${esc(T('relight', { name: name(f.seat) }))}</button>`, () => { $('b1').onclick = () => act({ type: 'relight', target: f.seat }); });
-  if (phase === 'seats') {
+  if (phase === 'seats' || phase === 'last' && !target) {
     if (v.taken[me]) return buttons('stand', `<button class="btn" id="b1">${T('stand')}</button>`, () => { $('b1').onclick = () => act({ type: 'stand' }); });
     let best = null, bd = 0.95; P.tables.forEach((_, table) => E.SIDES.forEach(side => { const s = E.seatSpot({ table, side }), d = gap(s, my.x, my.y); if (d < bd) { bd = d; best = { table, side }; } }));
     if (best) return buttons('sit' + best.table + best.side, `<button class="btn main" id="b1">${T('sit')}</button>`, () => { $('b1').onclick = () => act(Object.assign({ type: 'sit' }, best)); });
-    if (P.front.some(f => gap(f, my.x, my.y) < 1.6)) return buttons('front', `<div class="card" style="padding:8px 16px">${T('frontRow')}</div>`);
+    if (phase === 'seats' && P.front.some(f => gap(f, my.x, my.y) < 1.6)) return buttons('front', `<div class="card" style="padding:8px 16px">${T('frontRow')}</div>`);
   }
   if (phase === 'drum' && v.jobs) {
     if (v.jobs.hear === me && gap(P.zither, my.x, my.y) < P.zither.r - 0.1) return buttons('listen' + playing, playing ? '' : `<button class="btn main" id="b1">${T('listen')}</button>`, () => { if ($('b1')) $('b1').onclick = () => act({ type: 'listen' }); });
-    if (v.jobs.beat === me && gap(P.drum, my.x, my.y) < P.drum.r - 0.1) return buttons('beat' + v.got + '/' + v.round, `<div class="dots">${Array.from({ length: v.need }, (_, i) => `<i class="${i < v.got ? 'on' : ''}"></i>`).join('')}</div><div class="row"><button class="btn pad" id="b0"><b>鼓</b>${T('drum')}</button><button class="btn pad" id="b1"><b>锣</b>${T('gong')}</button></div>`, () => { [0, 1].forEach(b => { $('b' + b).onpointerdown = e => { e.preventDefault(); act({ type: 'beat', b }); }; $('b' + b).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') act({ type: 'beat', b }); }; }); });
+    if (v.jobs.beat === me && gap(P.drum, my.x, my.y) < P.drum.r - 0.1) return buttons('beat' + v.got + '/' + v.round, `<div class="dots">${Array.from({ length: v.need }, (_, i) => `<i class="${i < v.got ? 'on' : ''}"></i>`).join('')}</div><div class="row"><button class="btn pad" id="b0"><b>鼓</b>${T('drum')}</button><button class="btn pad" id="b1"><b>板</b>${T('clapper')}</button></div>`, () => { [0, 1].forEach(b => { $('b' + b).onpointerdown = e => { e.preventDefault(); act({ type: 'beat', b }); }; $('b' + b).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') act({ type: 'beat', b }); }; }); });
   }
   if (phase === 'last') {
+    if (!target && gap(P.drum, my.x, my.y) < P.drum.r - 0.1) return buttons('gong', `<button class="btn pad" id="b1"><b>锣</b>${T('gong')}</button>`, () => { $('b1').onclick = () => act({ type: 'gong' }); });
     if (target && (!target.on || gap(target, my.x, my.y) > 14)) target = null;
     if (target) return buttons('ask' + target.slot, `<div class="card"><p>${esc(T('ask', { name: target.name }))}</p><div class="row"><button class="btn main" id="b1">${T('blow')}</button><button class="btn" id="b2">${T('leave')}</button></div></div>`, () => { $('b1').onclick = () => { act({ type: 'mark', who: target === ghost ? 'copy' : target.seat }); target = null; }; $('b2').onclick = () => { target = null; }; });
     if (v.mark !== null) { const k = v.marked.filter(Boolean).length, n = v.away.filter(x => !x).length; return buttons('marked' + k, `<div class="card"><p>${T('lastWait', { k, n })}</p><button class="btn" id="b1">${T('change')}</button></div>`, () => { $('b1').onclick = () => act({ type: 'unmark' }); }); }
@@ -155,22 +156,41 @@ function darkScene(late) {                                                      
 async function lastBook() { bookPage({ clear: true, lead: T('lastBook') }); await wait(1400); const li = document.querySelector('#book .odd'); if (li && v.copyAs !== null) { li.querySelector('b').textContent = name(v.copyAs); li.classList.add('read'); sound.whisper({ side: 1 }, 0.4, 5); } await wait(3600); shutBook(); say(T('twice', { name: name(v.copyAs) }), 5000); }
 async function theEnd(replay) {
   over = true; const r = v.result; target = null; task(''); quiet(true); darkUntil = 0; sound.heart(0);
-  const line = r.won ? T('wonLine') : T('lostLine', { k: v.n }), title = r.won ? T('wonTitle') : T('lostTitle', { n: v.guests });
+  if (r.closed) return closing(replay);
+  const line = r.won ? T(v.tags.indexOf('plum') % v.n === me ? 'wonOne' : 'wonLine') : r.gone === me ? T('lostMine') : T('lostLine', { k: v.n }), title = r.won ? T('wonTitle') : T('lostTitle', { n: v.guests });
   if (!replay) {
     if (r.won) { if (live(ghost)) { ghost.wantLit = false; sound.puff(ghost, 1.4); } sound.silence(0.05); await wait(1500); if (!soft) { play(t => { cue(0, t, () => { sound.sting(1); if (navigator.vibrate) navigator.vibrate(300); }); if (t < 420) face(0.7 - t / 3000); else { spook.on = false; LIGHT.lamp.value[1].w = 0; black(1); drawList(); } }); } await wait(1300); }
     else { darkUntil = now() + 60000; sound.puff(null, 1); sound.silence(0.2); await wait(1800); sound.creak({ x: 0, y: -11 }, 1); await wait(2600); sound.knock({ side: 0 }, v.guests, 1); await wait(600 + v.guests * 420); }
     bookPage({ clear: true, end: true, lead: title, odd: r.won ? false : name(r.gone !== null ? r.gone : v.wearsMine || 0), read: true, fine: line }); black(r.won ? 0 : 0.7); await wait(4600);
   }
+  finish(r, title, line);
+}
+function finish(r, title, line) {
   shutBook(); body.classList.add('ending', 'idle'); $('end').hidden = false; H.pause && H.pause(); sound.setOn(false);
   const details = v.names.map((_, a) => `<p>${esc(T('onPhone', { a: name(a), b: name(r.wears[a]) }))}</p>`).join('');
   window.PGFinish.show($('end'), { game, title, together: { won: r.won, line }, details, quiet: true });
+}
+
+/* The closing gong was struck and everybody sits: the lights come up once more, softly. It bows to the front row and leaves by the right-hand door. */
+async function closing(replay) {
+  if (!replay) {
+    const d = { x: 2.62, y: 10.0 }, seat = [-0.9, 0.9, -2.4, 2.4][me === null ? 0 : me % 4]; my.still = true; H.wantLit(3);
+    await new Promise(done => play(t => {
+      if (t < 1500) black(clamp(t / 1300, 0, 1)); cue(1500, t, () => { my.sit = true; my.x = seat; my.y = -4.9; cam.yaw = Math.atan2(-seat, 12); cam.pitch = 0; H.glide(my.x, my.y, cam.yaw, 10); people.forEach(f => { f.on = false; }); if (!ghost.on) { ghost.on = true; } ghost.fresh = true; ghost.move(0, 6.6, Math.PI); ghost.tup = 0; ghost.wantLit = true; ghost.tagged = false; ghost.dress(' ', '#8d8677'); front.on = true; front.turn(0, my); drawList(); });
+      if (t > 2300 && t < 14500) { black(clamp(1 - (t - 2300) / 1800, 0, 1)); LIGHT.murder.value = clamp((t - 2300) / 2600, 0, 0.62); }
+      cue(3600, t, () => say(T('closed1'), 4200)); if (t > 4600 && t < 8400) ghost.bow = Math.sin(clamp((t - 4600) / 3800, 0, 1) * Math.PI); cue(8400, t, () => { ghost.bow = 0; });
+      if (t > 8600 && t < 12600) { const k = clamp((t - 8600) / 3600, 0, 1); ghost.move(d.x * k, 6.6 + (d.y - 6.6) * k, Math.atan2(d.x, d.y - 6.6)); } cue(9400, t, () => say(T('closed2'), 3600));
+      cue(12400, t, () => { ghost.hide(); front.on = false; drawList(); sound.puff({ x: 2.6, y: 10 }, 0.4); }); if (t > 14500) black(clamp((t - 14500) / 1500, 0, 1)); cue(16200, t, done);
+    }));
+  }
+  finish(v.result, T('closedTitle'), T('closedLine'));
 }
 
 /* ---------------------------------------------------------------- the tune, heard and seen by the listener only */
 let playing = false, doorBusy = 0;
 async function playTune() {
   playing = true; const el = $('tune'), b = el.querySelector('b'), s = el.querySelector('span'), beat = 640, tunes = v.tunes || [], r = v.round; el.hidden = false; H.live.length || 0;
-  for (let k = 0; k < tunes.length; k++) { if (phase !== 'drum' || v.round !== r) break; s.textContent = tunes.length > 1 ? T(k ? 'rightDoor' : 'leftDoor') : T('onlyTune'); b.textContent = ''; await wait(900); sound.tune(tunes[k], tunes.length > 1 ? (k ? 0.95 : -0.95) : 0, beat / 1000); for (const n of tunes[k]) { b.classList.remove('pop'); void b.offsetWidth; b.textContent = n ? '锣' : '鼓'; b.classList.add('pop'); await wait(beat); } await wait(500); }
+  for (let k = 0; k < tunes.length; k++) { if (phase !== 'drum' || v.round !== r) break; s.textContent = tunes.length > 1 ? T(k ? 'rightDoor' : 'leftDoor') : T('onlyTune'); b.textContent = ''; await wait(900); sound.tune(tunes[k], tunes.length > 1 ? (k ? 0.95 : -0.95) : 0, beat / 1000); for (const n of tunes[k]) { b.classList.remove('pop'); void b.offsetWidth; b.textContent = n ? '板' : '鼓'; b.classList.add('pop'); await wait(beat); } await wait(500); }
   el.hidden = true; playing = false; doKey = '?';
 }
 
@@ -200,7 +220,7 @@ function refresh(events, first) {
   people.forEach(f => f.dress(name(f.seat), crew[f.seat].color)); $('raise').classList.toggle('dead', me !== null && v.out[me]);
   if (v.phase === 'book' && !first) bookNow(); if (v.phase !== phase && inside) { const left = game.clockLeft ? game.clockLeft() : null, full = { show: 11000, dark: 9000 }[v.phase]; enter(v.phase, first && full && left !== null ? Math.max(0, full - left) : 0); }
   if (inside) for (const e of events || []) event(e);
-  if (phase === 'seats' && me !== null) { const s = v.taken[me]; if (s && !my.sit) { const p = E.seatSpot(s); my.sit = my.still = true; H.glide(p.x, p.y, clamp(Math.atan2(-p.x, 7 - p.y), -0.6, 0.6), 900); sound.scrape(p, 0.6); H.wantLit(2); setTimeout(() => { if (my.sit && phase === 'seats') sound.scrape({ x: my.x + rnd(-1, 1), y: my.y - 1.8 }, 0.9); }, rnd(5000, 9000)); } else if (!s && my.sit && !scene) { my.sit = my.still = false; } }
+  if ((phase === 'seats' || phase === 'last') && me !== null) { const s = v.taken[me]; if (s && !my.sit) { const p = E.seatSpot(s); my.sit = my.still = true; H.glide(p.x, p.y, clamp(Math.atan2(-p.x, 7 - p.y), -0.6, 0.6), 900); sound.scrape(p, 0.6); H.wantLit(2); setTimeout(() => { if (my.sit && phase === 'seats') sound.scrape({ x: my.x + rnd(-1, 1), y: my.y - 1.8 }, 0.9); }, rnd(5000, 9000)); } else if (!s && my.sit && !scene) { my.sit = my.still = false; } }
   setSlips(); setTask(); doKey = '?';
 }
 function event(e) {
@@ -213,8 +233,9 @@ function event(e) {
   if (e.type === 'relit') { sound.flare(mine ? null : f, 0.9); if (mine) say(T('relit', { by: name(e.by) })); }
   if (e.type === 'allDark') { darkUntil = now() + 6000; say(T('allDark'), 5000); sound.whisper({ side: -1 }, 0.9, 14); }
   if (e.type === 'listen') { if (mine) playTune(); else if (v.door !== null) { setTimeout(() => { cloak.start(v.door); sound.scrape({ x: v.door ? 2.6 : -2.6, y: 10 }, 0.25); }, 1200); } }
-  if (e.type === 'beat') { if (e.b) sound.gong(mine ? null : P.drum, mine ? 0.9 : 1.6); else sound.drum(mine ? null : P.drum, mine ? 1 : 1.8); }
-  if (e.type === 'tuneRight' && e.round < 3) { setTimeout(() => { say(T('tuneRight'), 3000); sound.clap({ x: 0, y: 6 }, 1.2); }, 700); } if (e.type === 'tuneWrong') setTimeout(() => say(T('tuneWrong'), 3200), 200);
+  if (e.type === 'beat') { if (e.b) sound.clap(mine ? null : P.drum, mine ? 1.1 : 2.2); else sound.drum(mine ? null : P.drum, mine ? 1 : 1.8); }
+  if (e.type === 'gong') { sound.gong(mine ? null : P.drum, e.standing ? 0.12 : 2.4); if (e.standing) say(T('gongDead'), 5000); }
+  if (e.type === 'tuneRight' && e.round < 3) { setTimeout(() => { say(T(e.round === 1 ? 'stage1' : 'stage2'), 5200); sound.clap({ x: 0, y: 6 }, 1.2); }, 700); } if (e.type === 'tuneWrong') setTimeout(() => say(T('tuneWrong'), 3200), 200);
   if (e.type === 'blewWrong') { say(T('blewWrong', { name: name(e.seat) }), 4000); sound.sting(0.35); if (e.left > 0) setTimeout(() => say(T('lastTry'), 5000), 4300); }
   if (e.type === 'away') say(T('left', { name: name(e.seat) })); if (e.type === 'back' && !mine) say(T('came', { name: name(e.seat) }));
 }
@@ -271,4 +292,4 @@ if (!inRoom) {
   $('meter').hidden = true; $('fsay').innerHTML = `<p>${T('needRoom')}</p>`; const a = document.createElement('a'), b = document.createElement('button'); a.className = 'btn main'; a.href = '../../lobby/?game=toomany'; a.textContent = T('toRoom'); b.className = 'btn'; b.textContent = T('alone'); $('fsay').after(a, b);
   b.onclick = async () => { b.remove(); a.remove(); wake(); $('meter').hidden = false; $('fsay').textContent = T('loading'); me = 0; v = { n: 1, names: [''], guests: 2, out: [false], away: [false], taken: [null], clues: [], phase: 'alone', copyAs: null, options: {}, tags: E.FLOWERS }; ghost = figure(4); await load({ x: 0, y: -14.6, a: 0 }); door.shut = false; gate = gateDoor(2); gate.to = 1; cards = placeCards(P.front.map(f => ({ x: f.x, y: f.y, big: W.keptBig[0], small: T('kept'), red: true }))); phase = 'alone'; inside = true; drawList(); $('front').classList.add('gone'); body.classList.remove('idle'); H.run(); say(T('walkHint'), 6000); task(T('aloneTask')); };
 }
-window.__toomany = { get v() { return v; }, get me() { return me; }, get phase() { return phase; }, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? now() - sceneAt : -1; }, get playing() { return playing; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, get cloak() { return cloak; }, H, LIGHT, setRaise, tapFigure, stick, face, sound, get game() { return game; } };
+window.__toomany = { get v() { return v; }, get me() { return me; }, get phase() { return phase; }, play, endScene, get people() { return people; }, get ghost() { return ghost; }, get scene() { return !!scene; }, get sceneT() { return scene ? now() - sceneAt : -1; }, get playing() { return playing; }, get inside() { return inside; }, get spook() { return spook; }, get front() { return front; }, get cloak() { return cloak; }, H, LIGHT, setRaise, tapFigure, stick, face, sound, get game() { return game; } };

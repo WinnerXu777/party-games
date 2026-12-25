@@ -95,7 +95,7 @@
       lanternOut(s, gone, events);
     }
   }
-  function finish(s, won, events, gone) { s.phase = "over"; s.out.fill(false); s.result = { won, gone: gone == null ? null : gone }; events.push({ type: "over", won }); }
+  function finish(s, won, events, gone, closed) { s.phase = "over"; s.out.fill(false); s.result = { won, gone: gone == null ? null : gone, closed: !!closed }; events.push({ type: "over", won }); }
 
   function act(state, p, action, rng) {
     if (!action || typeof action.type !== "string") fail("Choose a valid action.");
@@ -103,6 +103,7 @@
     const s = JSON.parse(JSON.stringify(state)), events = [], t = action.type, at = Array.isArray(action.at) ? action.at : [];
     if (p === null) {                                                                                             // the house itself: the round clock, or something that happened because people stood somewhere
       if (t === "doorOpens" && s.phase === "gate") { s.phase = "seats"; events.push({ type: "doorOpens" }, { type: "phase", phase: "seats" }); }
+      else if (t === "falseLight" && !s.falseLit && s.out[action.target]) { const q = action.target; s.falseLit = true; s.out[q] = false; events.push({ type: "relit", seat: q, by: copyAs(s, q) }); }      // it looks like any other help. Only the friend it names knows better
       else if (t === "time" && s.phase === "show") { s.phase = "drum"; s.round = 0; s.taken.fill(null); newTune(s, rng); events.push({ type: "phase", phase: "drum" }); }
       else if (t === "time" && s.phase === "dark") { s.phase = "last"; s.out.fill(false); events.push({ type: "phase", phase: "last" }); }
       else if (t === "time" && s.phase === "last") finish(s, false, events);
@@ -135,14 +136,14 @@
       if (!at[p] || !at[q] || !near(at[p], at[q], REACH)) fail("Walk closer to them first.");
       s.out[q] = false; s.count.relit[p]++; events.push({ type: "relit", seat: q, by: p });
     } else if (t === "sit") {
-      if (s.phase !== "seats") fail("This is not the time to sit down.");
+      if (s.phase !== "seats" && s.phase !== "last") fail("This is not the time to sit down.");
       const q = { table: action.table, side: action.side };
       if (!PLACE.tables[q.table] || !SIDES.includes(q.side)) fail("Choose a stool in the back row.");
       if (!near(at[p], seatSpot(q), SIT_REACH)) fail("Walk up to the stool first.");
       if (s.taken.some((x, i) => i !== p && x && x.table === q.table && x.side === q.side)) fail("Somebody sits there already.");
       s.taken[p] = q; events.push({ type: "sat", seat: p }); settle(s, events, rng);
     } else if (t === "stand") {
-      if (s.phase !== "seats" || !s.taken[p]) fail("You are not sitting.");
+      if ((s.phase !== "seats" && s.phase !== "last") || !s.taken[p]) fail("You are not sitting.");
       s.taken[p] = null; events.push({ type: "stood", seat: p });
     } else if (t === "listen") {
       if (s.phase !== "drum") fail("The strings are silent.");
@@ -164,6 +165,11 @@
       if (s.phase !== "last") fail("Not yet.");
       const q = action.who; if (q !== "copy" && !(Number.isInteger(q) && q >= 0 && q < s.n && q !== p && !s.away[q])) fail("Point at one of the figures.");
       s.marks[p] = q; events.push({ type: "marked", seat: p }); settle(s, events, rng);
+    } else if (t === "gong") {                                                                                     // nobody tells the players: a show ends when the audience sits and somebody strikes the closing gong
+      if (s.phase !== "last") fail("The gong hangs still. It is not time yet.");
+      if (!near(at[p], PLACE.drum, PLACE.drum.r)) fail("Go to the gong in the drum wing.");
+      const up = here(s).filter(i => i !== p && !s.taken[i]).length; events.push({ type: "gong", seat: p, standing: up });
+      if (!up) finish(s, true, events, null, true);
     } else if (t === "unmark") {
       if (s.phase !== "last") fail("Not yet.");
       s.marks[p] = null; events.push({ type: "unmarked", seat: p });
@@ -201,7 +207,8 @@
   const MANNER = {                                                             // how close it dares to come, how long it waits before it follows, whether it carries a light
     seats: { wait: 8000, stop: 4.6, lit: false }, drum: { wait: 3500, stop: 1.7, lit: true }, last: { wait: 2300, stop: 1.5, lit: true }
   };
-  const late = s => (s.tries ? 600 : 950);                                      // it lifts its lantern this much after the friend it looks like
+  /* It lifts its lantern this much after the friend it looks like. It learns: less with every tune, not at all in the end. After a wrong choice it is so pleased with itself that it slips. */
+  const late = s => (s.phase === "last" ? (s.tries ? 700 : 0) : [1500, 1300, 800, 400][s.round] || 0), FALSE_MS = 7000;
   function copy(s, world, dt, rng) {
     const m = MANNER[s.phase], mem = world.mem; if (!m || (s.phase === "drum" && s.round === 0)) { mem.lead = null; mem.since = world.t; return null; }
     const alive = here(s).filter(i => world.pos[i]); if (!alive.length) return world.g;
@@ -234,9 +241,27 @@
   }
   /* Something that happens because people stand somewhere: the gate opens once everybody has stood on the doorstep for a while with their lantern held up. */
   function tick(s, world, dt) {
+    if (s.phase === "drum" && !s.falseLit && world.g) {                         // once a night it is the first to reach somebody in the dark
+      const q = here(s).find(i => s.out[i] && world.pos[i]), d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const alone = q !== undefined && d(world.g, world.pos[q]) < 2.4 && !here(s).some(i => i !== q && world.pos[i] && d(world.pos[i], world.pos[q]) < 4);
+      world.mem.near = alone ? (world.mem.near || 0) + dt : 0; if (world.mem.near >= FALSE_MS) { world.mem.near = 0; return { type: "falseLight", target: q }; }
+    }
     if (s.phase !== "gate") return null;
     const a = here(s), all = a.length > 0 && a.every(i => world.pos[i] && world.pos[i].r && inside(world.pos[i], PLACE.doorstep));
     world.mem.hold = all ? (world.mem.hold || 0) + dt : 0; return world.mem.hold >= HOLD_MS ? { type: "doorOpens" } : null;
+  }
+
+  /* The next step a night could take, for tests that play every game to its end (tools/test-engines.js, tools/test-table.js). */
+  function rehearse(s, rng) {
+    const a = here(s), stand = spot => range(s.n).map(() => spot), step = (seat, action) => ({ seat, action }), lit = a.filter(i => !s.out[i]), dark = a.filter(i => s.out[i]), j = jobs(s), p = pick(a, rng);
+    if (s.phase === "book") { const w = a.filter(i => !s.signed[i]); return step(pick(w, rng), { type: "sign" }); }
+    if (s.phase === "gate") return step(null, { type: "doorOpens" });
+    if (s.phase === "show" || s.phase === "dark") return step(null, { type: "time" });
+    if (dark.length && lit.length && rng() < 0.5) return step(lit[0], { type: "relight", target: dark[0], at: stand(PLACE.drum) });
+    if (s.phase === "seats") { const w = pick(a.filter(i => !s.taken[i]), rng), free = q => !s.taken.some(x => x && x.table === q.table && x.side === q.side); let q = s.right[w]; if (rng() < 0.2 || !free(q)) do q = { table: Math.floor(rng() * 4), side: pick(SIDES, rng) }; while (!free(q)); return step(w, Object.assign({ type: "sit", at: stand(seatSpot(q)) }, q)); }
+    if (s.phase === "drum") return rng() < 0.2 ? step(j.hear, { type: "listen", at: stand(PLACE.zither) }) : step(j.beat, { type: "beat", b: rng() < 0.05 ? 0 : wanted(s)[s.got.length], at: stand(PLACE.drum) });
+    if (rng() < 0.1) return step(p, { type: "gong", at: stand(PLACE.drum) });
+    return step(p, pick(actions(s, p), rng));
   }
 
   return {
@@ -250,9 +275,9 @@
       top(c.relit, 1).forEach(([seat, n]) => out.push({ seat, title: "Keeper of the flame", detail: "Relit {n} lanterns", vars: { n } }));
       c.saw.forEach((x, seat) => { if (x) out.push({ seat, title: "Never fooled", detail: "Knew the copy at the first try", vars: {} }); });
       top(c.lost, 2).forEach(([seat, n]) => out.push({ seat, title: "Followed by a draught", detail: "Stood in the dark {n} times", vars: { n } }));
-      top(c.beats, 5).forEach(([seat, n]) => out.push({ seat, title: "Woke the house", detail: "Struck the drum and gong {n} times", vars: { n } }));
+      top(c.beats, 5).forEach(([seat, n]) => out.push({ seat, title: "Woke the house", detail: "Beat the drum {n} times", vars: { n } }));
       return out;
     },
-    where: { ms: 250, copy, tick }, PLACE, SIDES, FLOWERS, REACH, SIT_REACH, HOLD_MS, seatSpot, jobs
+    where: { ms: 250, copy, tick }, PLACE, SIDES, FLOWERS, REACH, SIT_REACH, HOLD_MS, seatSpot, jobs, rehearse
   };
 });

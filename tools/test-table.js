@@ -39,8 +39,8 @@ for (const dir of fs.readdirSync(ROOT)) {
         const x = E.autoNext && E.autoNext(st); if (x) { autos++; assert(!over, "autoNext after the end"); assert(x.key != null && x.action && x.action.type, "autoNext needs key and action"); E.act(st, x.seat == null ? null : x.seat, x.action, rngOf(1)); }
         if (E.used) assert(E.used(st).every(Number.isInteger), "used() gives whole numbers");
         if (over) { if (E.awards) { const before = J(st), list = E.awards(st); assert.strictEqual(J(st), before, "awards() changed the state"); list.forEach(a => assert(a.seat >= 0 && a.seat < n && typeof a.title === "string" && a.title && a.title.length <= 28 && typeof a.detail === "string" && a.detail, "award: " + J(a))); const got = Finish.pickAwards(list, n); assert.strictEqual(new Set(got.map(a => a.seat)).size, got.length); aw += got.length; } break; }
-        const p = pick(E.waitingOn(st)); let a = null;
-        if (E.botDecide && E.botLevels) a = E.botDecide(E.view(st, p), pick(E.botLevels), mem[p], rng); if (!a) a = E.autoplay(st, p, rng); if (!a) a = pick(E.actions(st, p));
+        const next = E.rehearse && E.rehearse(st, rng), p = next ? next.seat : pick(E.waitingOn(st)); let a = next ? next.action : null;
+        if (!a && E.botDecide && E.botLevels) a = E.botDecide(E.view(st, p), pick(E.botLevels), mem[p], rng); if (!a) a = E.autoplay(st, p, rng); if (!a) a = pick(E.actions(st, p));
         const r = E.act(st, p, a, rng); if (E.botObserve) for (let q = 0; q < n; q++) E.botObserve(E.view(r.state, q), r.events, "medium", mem[q]); st = r.state;
       }
     }

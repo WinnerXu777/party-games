@@ -63,7 +63,7 @@ export function figure(slot) {
   const hang = new THREE.Group(); hang.position.set(0, 0, -0.50); rod.add(hang); const flame = mesh(GEO.lamp, M.lamp, 0, -0.19, 0, hang), air = halo(1.25); flame.add(air); mesh(GEO.cap, M.dark, 0, -0.05, 0, hang); mesh(GEO.cap, M.dark, 0, -0.33, 0, hang); const tas = mesh(GEO.tassel, M.sash, 0, -0.42, 0, hang); tas.rotation.x = Math.PI;
   mesh(GEO.hat, M.hat, 0, 0, 0, body); const veil = mesh(GEO.veil, M.veil, 0, 0, 0, body); veil.renderOrder = 2;
   const tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: true, depthWrite: false })); tag.scale.set(0.86, 0.27, 1); tag.position.y = 2.14; tag.renderOrder = 3; g.add(tag);
-  const f = { sc, g, on: false, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, z: 0, up: 0, tup: 0, lit: true, walk: 0, stride: 0, name: '', color: '', slot, seated: 0, fresh: true, flicker: true, tag,
+  const f = { sc, g, on: false, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, z: 0, up: 0, tup: 0, lit: true, walk: 0, stride: 0, name: '', color: '', slot, seated: 0, bow: 0, fresh: true, flicker: true, tag,
     dress(name, color) { if (name === f.name && color === f.color) return; f.name = name; f.color = color; const c = new THREE.Color(color), h = {}; c.getHSL(h); M.sash.uniforms.c.value.setHSL(h.h, Math.min(1, h.s * 1.05), 0.40); M.robe.uniforms.c.value.setHSL(h.h, h.s * 0.42, 0.17); M.veil.uniforms.c.value.setHSL(h.h, h.s * 0.22, 0.40);
       if (tag.material.map) tag.material.map.dispose(); tag.material.map = label([{ t: name, size: 74, color }], { w: 512, h: 160, y: 22 }); tag.material.needsUpdate = true; },
     move(x, y, a) { f.tx = x; f.ty = y; f.ta = a; if (f.fresh || Math.hypot(x - f.x, y - f.y) > 6) { f.x = x; f.y = y; f.a = a; f.fresh = false; } },
@@ -71,7 +71,7 @@ export function figure(slot) {
     step(dt, t, floorZ, eye) {
       const k = 1 - Math.exp(-dt / 0.19), px = f.x, py = f.y; f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; f.a = wrap(f.a + wrap(f.ta - f.a) * k); f.up += (f.tup - f.up) * (1 - Math.exp(-dt / 0.13));
       const d = Math.hypot(f.x - px, f.y - py), v = clamp(d / Math.max(dt, 1e-3) / 2, 0, 1); f.walk += (v - f.walk) * Math.min(1, dt * 7); const was = Math.floor(f.stride / 0.78); f.stride += d; f.z = floorZ(f.x, f.y);
-      g.position.set(f.x, f.z - 0.42 * f.seated, -f.y); g.rotation.y = -f.a; body.position.y = Math.abs(Math.sin(f.stride * Math.PI / 0.78)) * 0.028 * f.walk; body.rotation.z = Math.sin(f.stride * Math.PI / 0.78) * 0.022 * f.walk; body.rotation.x = -0.05 * f.walk;
+      g.position.set(f.x, f.z - 0.42 * f.seated, -f.y); g.rotation.y = -f.a; body.position.y = Math.abs(Math.sin(f.stride * Math.PI / 0.78)) * 0.028 * f.walk; body.rotation.z = Math.sin(f.stride * Math.PI / 0.78) * 0.022 * f.walk; body.rotation.x = -0.05 * f.walk - 0.62 * f.bow;
       arm.rotation.set(lerp(0.62, 2.35, f.up) + 0.05 * Math.sin(t * 1.3 + slot), 0, lerp(0.16, 0.05, f.up)); rod.rotation.x = -arm.rotation.x + lerp(0.15, 0.55, f.up); hang.rotation.x = -rod.rotation.x - arm.rotation.x + 0.10 * f.walk * Math.sin(f.stride * 5); hang.rotation.z = 0.05 * Math.sin(t * 1.7 + slot * 2);
       const gut = f.flicker ? 0.93 + 0.05 * Math.sin(t * 9.1 + slot * 4) + 0.04 * Math.sin(t * 15.7 + slot) : 1; M.lamp.uniforms.glow.value = f.lit ? 1.15 * gut : 0; air.visible = f.lit;
       g.updateMatrixWorld(true); const L = LIGHT.lamp.value[slot]; if (f.on && f.lit) { const p = V(0, 0, 0).applyMatrix4(flame.matrixWorld); L.set(p.x, p.y, p.z, 4.6 * gut * (1 + 0.5 * f.up)); } else L.w = 0;
@@ -121,10 +121,10 @@ export function audience(tables, faceMap) {
 
 /* A tall figure in white with long hair, for the moments when somebody stands where nobody should. face: 0 none (seen from behind), 1 shut eyes, 2 open eyes */
 export function stranger(maps) {
-  const sc = new THREE.Scene(), g = new THREE.Group(); sc.add(g); const robe = cloth('#d9d5ca'), hair = cloth('#0a0809'); mesh(GEO.robe, robe, 0, 0, 0, g).scale.set(0.95, 1.05, 0.95);
+  const sc = new THREE.Scene(), g = new THREE.Group(); sc.add(g); const robe = cloth('#d9d5ca', { folds: 0.9 }), hair = cloth('#0a0809'); mesh(GEO.robe, robe, 0, 0, 0, g).scale.set(0.95, 1.05, 0.95);
   for (const s of [-1, 1]) { const m = mesh(GEO.sleeve, robe, s * 0.23, 1.10, 0, g); m.scale.set(1.1, 1.5, 1.1); m.rotation.z = s * 0.06; }
   const back = mesh(lathe([[0.20, 0.95], [0.19, 1.25], [0.15, 1.5], [0.142, 1.7], [0.10, 1.81], [0, 1.84]], 26, 0.1), hair, 0, 0.02, 0.05, g), fm = cloth('#fff', { map: maps[0] }), f = mesh(new THREE.PlaneGeometry(0.40, 0.50), fm, 0, 1.60, -0.155, g); f.rotation.y = Math.PI; back.scale.x = 1.0;
-  return { sc, g, on: false, put(x, y, z, a, face) { this.on = true; this.x = x; this.y = y; g.position.set(x, z, -y); g.rotation.y = -a; f.visible = face > 0; if (face) fm.uniforms.map.value = maps[face - 1]; g.updateMatrixWorld(true); } };
+  return { sc, g, on: false, put(x, y, z, a, face) { this.on = true; this.x = x; this.y = y; g.position.set(x, z, -y); g.rotation.y = -a; f.visible = face > 0; if (face) fm.uniforms.map.value = maps[face - 1]; robe.uniforms.c.value.set(face === 2 ? '#1d1a1c' : '#d9d5ca'); g.updateMatrixWorld(true); } };
 }
 
 export async function picture(url) { const im = new Image(); im.src = url; await im.decode(); const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; }

@@ -49,6 +49,19 @@ test("the last choice: more than half must see it, two tries, then the bad endin
   assert.throws(() => g.do(0, { type: "mark", who: 0 }), /figures/);
   [1, 0, 0, 0].forEach((who, p) => g.do(p, { type: "mark", who })); assert(E.isOver(g.s) && !g.s.result.won); assert.equal(g.s.result.gone, 0); assert.throws(() => g.do(0, { type: "mark", who: 1 }), /over/);
 });
+test("the closing gong: everybody else sits, and the show ends for good", () => {
+  for (const k of [2, 3, 4]) { const g = night(k, 8); assert.throws(() => g.do(0, { type: "gong", at: [P.drum] }), /not time/); toLast(g); assert.throws(() => g.do(0, { type: "gong", at: [far] }), /drum wing/);
+    g.do(0, { type: "gong", at: [P.drum] }); assert.equal(g.s.phase, "last"); assert.equal(g.events.find(e => e.type === "gong").standing, k - 1);
+    for (let p = 1; p < k; p++) sit(g, p, { table: p - 1, side: "gate" }); assert.equal(g.s.phase, "last"); g.do(0, { type: "gong", at: [P.drum] }); assert(g.s.result.won && g.s.result.closed); }
+  const h = night(2, 8); toLast(h); [0, 1].forEach(p => h.do(p, { type: "mark", who: "copy" })); assert(h.s.result.won && !h.s.result.closed);
+});
+test("once a night something else lights the lantern, and only while no friend is near", () => {
+  const g = night(3, 4); toDrum(g); playTune(g); const j = E.jobs(g.s), b = j.beat; playTune(g, true); assert(g.s.out[b]);
+  const w = { t: 0, pos: [far, far, far].slice(), trail: [], g: { x: P.drum.x + 1, y: P.drum.y }, mem: {} }; w.pos[b] = P.drum; const run = ms => { let a = null; for (let t = 0; t < ms && !a; t += 250) a = E.where.tick(g.s, w, 250); return a; };
+  w.pos[j.hear] = { x: P.drum.x + 2, y: P.drum.y }; assert.equal(run(20000), null); w.pos[j.hear] = far; const a = run(8000); assert.deepEqual(a, { type: "falseLight", target: b });
+  g.do(null, a); assert(!g.s.out[b]); const e = g.events.filter(x => x.type === "relit").pop(); assert.equal(e.by, E.view(g.s, b).copyAs); assert.deepEqual(Object.keys(e).sort(), ["by", "seat", "type"]); assert(!JSON.stringify(E.view(g.s, 0)).includes("falseLit"));
+  playTune(g, true); assert.equal(run(20000), null); assert.throws(() => g.do(null, a), /Nothing/);
+});
 test("time runs out in the last room", () => { const g = night(2, 6); toLast(g); assert(E.deadline(g.s).ms > 0); g.do(null, { type: "time" }); assert(!g.s.result.won); });
 test("somebody leaves: the night goes on in every phase", () => {
   for (let seed = 1; seed < 30; seed++) {
@@ -66,7 +79,7 @@ test("the gate opens after everybody has held up a lantern on the doorstep", () 
   const g = night(2, 1); seats(g).forEach(p => g.do(p, { type: "sign" })); const w = world(2); walk(w, 0, 0, -12.5, true); walk(w, 1, 1, -12.5, false); let a = null;
   for (let i = 0; i < 40; i++) a = a || E.where.tick(g.s, w, 250); assert.equal(a, null); w.pos[1].r = true; for (let i = 0; i < 11; i++) a = a || E.where.tick(g.s, w, 250); assert.deepEqual(a, { type: "doorOpens" }); g.do(null, a); assert.equal(E.where.tick(g.s, w, 250), null);
 });
-test("the copy only treads where somebody walked, keeps its distance, and lifts its lantern late", () => {
+test("the copy only treads where somebody walked, keeps its distance, and has learned to be on time", () => {
   const g = night(3, 11); toLast(g); const w = world(3), rng = mulberry32(7); let seen = 0, nearest = 99;
   const path = (p, t) => { const a = t / 9000 + p * 2.1; return [Math.cos(a) * 7, -5 + Math.sin(a) * 4]; };
   for (w.t = 0; w.t < 120000; w.t += 250) {
@@ -74,9 +87,14 @@ test("the copy only treads where somebody walked, keeps its distance, and lifts 
     const old = w.g; w.g = E.where.copy(g.s, w, 250, rng); if (!w.g) continue; seen++;
     const step = old && Math.hypot(old.x - w.g.x, old.y - w.g.y); if (step > 0.6) assert(Math.min(...w.pos.map(q => Math.hypot(q.x - w.g.x, q.y - w.g.y))) > 2.5, "jumped in sight");
     const off = Math.min(...w.trail.flat().map(q => Math.hypot(q.x - w.g.x, q.y - w.g.y))); assert(off < 1.2, "left the path: " + off); if (step > 0.01) nearest = Math.min(nearest, ...w.pos.map(q => Math.hypot(q.x - w.g.x, q.y - w.g.y)));                // people may walk up to it; it never walks up closer than this
-    if (w.t === 60250) assert(!w.g.r[0]); if (w.t === 61500) assert(w.g.r.every(Boolean)); if (w.t === 63500) assert(w.g.r.every(Boolean)); if (w.t === 64500) assert(w.g.r.every(x => !x));
+    if (w.t === 60250 || w.t === 62500) assert(w.g.r.every(Boolean), "by now it is as quick as a friend"); if (w.t === 63250) assert(w.g.r.every(x => !x));
   }
   assert(seen > 400, "seen " + seen); assert(nearest > 0.9, "came as close as " + nearest);
+});
+test("it learns: every tune makes it quicker with its lantern", () => {
+  const lag = g => { const w = world(3), rng = mulberry32(5); let up = null; for (w.t = 0; w.t < 90000; w.t += 250) { for (let p = 0; p < 3; p++) { const a = w.t / 9000 + p * 2.1; walk(w, p, Math.cos(a) * 7, -5 + Math.sin(a) * 4, w.t >= 80000); } w.g = E.where.copy(g.s, w, 250, rng); if (w.t >= 80000 && w.g && w.g.r[0] && up === null) up = w.t - 80000; } return up; };
+  const g = night(3, 11), seen = []; toDrum(g); playTune(g); seen.push(lag(g)); playTune(g); seen.push(lag(g)); playTune(g); g.do(null, { type: "time" }); seen.push(lag(g)); assert(seen[0] > seen[1] && seen[1] > seen[2] && seen[2] === 0, seen.join());
+  g.do(0, { type: "mark", who: 1 }); g.do(1, { type: "mark", who: 0 }); g.do(2, { type: "mark", who: 0 }); assert(lag(g) > 0, "after a wrong choice it slips");
 });
 test("the copy stays away before the show and has no light then", () => { const g = night(2, 3); toSeats(g); const w = world(2), rng = mulberry32(3); let seen = 0; for (w.t = 0; w.t < 90000; w.t += 250) { const a = w.t / 7000; walk(w, 0, Math.cos(a) * 8, -5 + Math.sin(a) * 4.5); walk(w, 1, 0, -9); w.g = E.where.copy(g.s, w, 250, rng); if (w.g) { seen++; assert.equal(w.g.lit, false); } } assert(seen > 100); });
 console.log(n + " tests passed");
