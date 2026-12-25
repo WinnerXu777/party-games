@@ -4,7 +4,7 @@ Caleb's wish (25 December 2026): furniture, walls and everything else in the man
 
 This page says what the game needs from a room and what a room can count on from the game. A room thread builds the objects. The game thread decides what they are used for tonight. Tasks, hiding places, scares and sabotage all use the same objects, so a room never contains anything made for one task only.
 
-Status: agreed. The Ancestral Hall (222 things), the Rockery Grotto (201) and the Counting House (836) follow it.
+Status: agreed. The Opera Stage with its courtyard (327 things, in the live 3D version), the Ancestral Hall (222), the Rockery Grotto (201) and the Counting House (836) follow it.
 
 ## Eight actions
 
@@ -82,11 +82,13 @@ The game reads all of these. A new room should use the names on the left.
 | Field | Meaning | Also written as |
 | --- | --- | --- |
 | `start` | the states when the night begins | `now` on a part (grotto) |
-| `on` | what a thing stands on or moves along with | |
+| `on` | what a thing stands on or moves along with. It can also name a part, such as a chest lid | |
 | `needs` | a state that must come first, for example shut doors before the bar | `blocked_while` (Counting House) |
 | `covers` | the thing behind it | `hides` (Counting House) |
 | `shown` | the node is there only in these states, for example the broken vase | |
 | `poses`, `values` | every position when there are more than two, and what each one means in words | |
+| `light` | where a flame is and how strong | |
+| `shards` | the spare broken pieces that are moved to where a cup, plate or pot breaks (courtyard) | |
 | `fits_a_person` | somebody can hide in it | |
 | `place` | where the room stands in the manor, in the Opera Stage's axes | `placed` (grotto) |
 
