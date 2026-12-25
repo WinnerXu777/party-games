@@ -192,6 +192,23 @@ For a first game or a short evening there is a **short night**: the first two wa
 - Simulated people had their marks after about 11 of 16 minutes. They never get lost or stop out of fear. Only real people can show how long the watches must be.
 - Not in the simulation: other places, the ideas for helping and pretending, undoing a step, and fear.
 
+## From Antigravity's second list
+
+[antigravity-round-two.md](antigravity-round-two.md) was read on 25 December, before the marks went up to five. Where it differs from this page, this page counts.
+
+| Idea | |
+| --- | --- |
+| Secret choices at the gate, shown together | taken |
+| With two players often nobody is converted | taken |
+| The extra pictures after the opening film | taken, with other numbers |
+| Undoing a step while its owner is away | taken, built after the first rules |
+| Barring a door for a while, putting a tool elsewhere in the same room | good, once there is a second place |
+| A helper's own next step goes at double speed, now and then | good for Caleb's "nice to have", later |
+| Who keeps quiet can be taken along by an escaping converted player | not taken: then the converted would always have a replacement, and Caleb's rule would mean nothing |
+| The converted need marks of their own to leave | open. It gives them a reason to work, but also one more thing to explain |
+| One friend rings the gate bell early | not now, one nervous person could end the night for all |
+| Eight new long tasks for the stage and the hall | go into the sorted list when tasks are picked |
+
 ## What speaks against it
 
 - **Twenty minutes in one courtyard is too long.** The long night needs a second place, so it should not go live before the Ancestral Hall is in. The rules can be built and tried on the stage first, as a short night.
