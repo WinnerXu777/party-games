@@ -159,6 +159,7 @@ const FRAG = `
     }
     vec3 st = normalize(vec3(0.0, 3.4, -7.0) - vW); vec3 M = vec3(1.0, 0.60, 0.32) * (0.13 + 0.75 * max(dot(n, st), 0.0) + 0.10 * max(n.y, 0.0) + 0.85 * pow(1.0 - nv, 2.6)) * ao;
   #ifdef ROOM
+    float level = 1.0 / (1.0 + 0.32 * uExposure * D.r); D *= level; S *= level;                    // close to a lantern cloth and skin keep their colour instead of turning white (as in yard.js)
     gl_FragColor = vec4(film(inAir(mix(c * D + S, c * M, uMurder) * uShow, vW, uLamp, uLampColor)), alpha);
   #else
     gl_FragColor = vec4(film(mix(c * D + S, c * M, uMurder) * uShow), alpha);
