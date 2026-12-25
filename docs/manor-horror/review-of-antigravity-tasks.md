@@ -1,5 +1,7 @@
 # Review of Antigravity's 126 task ideas
 
+**Changed on 25 December, 11:50:** five marks let you leave, not three ([one-long-night.md](one-long-night.md)). What a task is worth stays the same: one, two or three.
+
 25 December 2026. Reviewed: `antigravity-tasks-brainstorm.md` on `ag/round-eleven-tasks-brainstorm` (71ccac0), against our rules, the lists of objects in the four rooms, and [one long night](one-long-night.md). **These are proposals. Caleb has not picked any of them yet.**
 
 **In short:** good and careful work. It knows our rooms: every object it names in the stage, hall and grotto exists, and only one name in the Counting House does not. The quick ideas are its best part. The big puzzles ask for too much reading and arithmetic for a dark house, a small screen and people who may not talk.

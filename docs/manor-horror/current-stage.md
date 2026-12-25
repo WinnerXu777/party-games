@@ -33,7 +33,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **The plan for one long night** ([one-long-night.md](one-long-night.md)): build its rules on the stage now? And which of the sorted tasks and helping ideas ([review-of-antigravity-tasks.md](review-of-antigravity-tasks.md))?
+- **The plan for one long night** ([one-long-night.md](one-long-night.md)), rewritten with Caleb's rule for how the converted win: what does a wrong accusation cost, and may its rules be built on the stage now? The long tasks and helping ideas come after that ([review-of-antigravity-tasks.md](review-of-antigravity-tasks.md)).
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
@@ -44,6 +44,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, game thread, `round-eleven-manor-horror`: plan for one long night rewritten: five marks, who wins when a converted player walks out, the accusation at the gate, two players, more of the opening. About 5,000 more simulated nights (`sim/long.js`). No game code changed.
 - 2026-12-25, living quarters thread, `round-eleven-manor-horror`: plan and maps for the family house with living room and bedrooms ([living-quarters.md](living-quarters.md)). It is split into seven parts that are free to claim. Documents only, nothing is modelled.
 - 2026-12-25, Ancestral Hall thread, `ag/round-eleven-ancestral-hall` 4148d91: the hall for the game. It stands in the courtyard's coordinates and brings the path from the east bridge, its moon gate and its wall. One set of files, 12 MB (the room, moonlight, lamp light, only the textures the courtyard does not have, walking area, 222 things, the places of four doors); the files are in the project folder, the scripts and notes on the branch. Tested in a simulated phone browser on its own: every thing opens, moves and breaks, every place can be reached, the pictures match the hall's own page. Not tested: together with the courtyard in one page, a real phone.
 - 2026-12-25, Antigravity, `ag/round-eleven-brainstorm-two` cb62a98: `docs/manor-horror/antigravity-round-two.md` answering `brief-round-two.md` (three voting schemes, 2/3/4p conversion arithmetic, plausible-deniability sabotage, helping dilemma, eight new Stage/Hall multi-step tasks, 20-minute watch escalation, 18-second opening coda). Document only, no code changed or tested.

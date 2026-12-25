@@ -7,7 +7,7 @@
    - `sham`: their light does not make anything faster. They can break `breaks` tasks in one night. `sure`: they break one this often, half of the time one that somebody is busy with. What is finished cannot be undone.
    - The gate (Caleb: a haunted player needs somebody who stays in their place, and a wrong accusation backfires). Everybody accuses one person or nobody. `rule`: "marks": right brings a mark, wrong costs one; "strict": wrong and you stay, right brings nothing.
      `catch`: how many right accusations it takes. A haunted player who walks out wins when at least as many friends stay as haunted players walk out.
-     How sure friends are is a guess: between `sure2` [least, most], and they are right as often as they are sure. `dare`: how sure somebody with nothing to spare must be. `spare`: marks people collect on top. `refill`: the house adds a task when fewer are left than are still needed.
+     How sure friends are is a guess: between `sure2` [least, most], and they are right as often as they are sure. `only`: a right one brings its mark only when enough others said the same. `dare`: how sure somebody with nothing to spare must be. `spare`: marks people collect on top. `refill`: "none": the house adds a short task when somebody who needs marks finds nothing to do; true: when fewer are left than are still needed.
    - When all lanterns are out the night goes on: one glows again after `dark` ms.
    Left out: other rooms (their walk is added as time), and what people feel. Simulated people are quicker than real ones. */
 "use strict";
@@ -20,8 +20,8 @@ const fs = require("fs"), path = require("path"), Module = require("module"), fi
 const { night, SKILL } = require("./real.js"), E = require(file), R = Math.random, pick = a => a[Math.floor(R() * a.length)], range = n => Array.from({ length: n }, (_, i) => i), LAST = E.TURN.last;
 const PLAN = {
   ends: [300e3, 660e3, 960e3], board: { 2: [2, 3], 3: [3, 4], 4: [4, 5] }, steps: 4, big: { 2: [2, 1], 3: [2, 2], 4: [2, 2] },      // when each watch is over at the latest; short tasks, longer ones; the big one: steps side by side, then one after the other
-  goal: 3, worth: [1, 2, 3], breaks: { 2: 1, 3: 2, 4: 3 }, ghost: [0.75, 0.9, 1.1], harm: [1.5, 1.2, 1], turn: 1, carry: 0.75, help: 0.5, thanks: 0, alone: 20000, faster: 2, sham: true, sure: 90e3, walk: 25e3, dark: 8e3,
-  many: { 2: [0.4, 0.6, 0], 3: [0, 1, 0], 4: [0, 0.6, 0.4] }, rule: "marks", catch: 1, sure2: [0.25, 0.95], dare: 0.8, spare: 1, refill: true
+  goal: 5, worth: [1, 2, 3], breaks: { 2: 1, 3: 2, 4: 3 }, ghost: [0.75, 0.9, 1.1], harm: [1.5, 1.2, 1], turn: 1, carry: 0.75, help: 0.5, thanks: 0, alone: 20000, faster: 2, sham: true, sure: 90e3, walk: 25e3, dark: 8e3,
+  many: { 2: [0.4, 0.6, 0], 3: [0.2, 0.8, 0], 4: [0, 0.5, 0.5] }, rule: "marks", catch: { 2: 1, 3: 2, 4: 2 }, only: true, sure2: [0.25, 0.95], dare: 0.8, spare: 1, refill: false
 };
 const QUIET = ["screen", "curtain", "robes", "table", "front", "tree"], LOUD = ["drum", "gong", "zither", "door"], HID = ["mirror", "mask"];
 function long(n, sk, o = {}) {
@@ -41,7 +41,7 @@ function long(n, sk, o = {}) {
     for (const t of board) if (live(t) && t.rounds[0].every(z => z.did)) { t.rounds.shift(); if (!t.rounds.length) { t.done = true; if (t.at) out.took.push((T - t.at) / 60000); t.by.forEach(i => { marks[i] += P.worth[t.big ? 2 : t.part && !t.extra ? 1 : 0]; if (!lacks(i) && out.ready[i] === undefined) out.ready[i] = T / 60000; }); t.aid.forEach(i => { if (!t.by.has(i)) marks[i] += P.thanks; }); } }
     if (bad >= 0 && P.sure && out.broken < of(P.breaks) && T / 60000 > out.turned + (hurt + 1) * P.sure / 60000) { hurt++; const l = board.filter(t => live(t) && !t.big), busy = l.filter(t => job.some(j => j && j.t === t)), t = pick(busy.length && R() < 0.5 ? busy : l.length ? l : [null]); if (t) { t.lost = true; out.broken++; for (let k = 0; k < 1; k++) s.broken.push("-"); } }
     /* nobody can be left without a task: when there are fewer than are still needed, the house adds one */
-    const good = range(n).filter(i => !s.haunted[i]), need = good.reduce((a, i) => a + Math.max(0, Math.ceil(goal - marks[i])), 0); if (P.refill && part && board.filter(t => !t.done && !t.lost && !t.big).reduce((a, t) => a + P.worth[t.part && !t.extra ? 1 : 0], 0) < need) { const t = { part, rounds: [[hid()], [step()]], by: new Set(), aid: new Set(), fresh: true, extra: true }; board.push(t); }
+    const good = range(n).filter(i => !s.haunted[i]), need = good.reduce((a, i) => a + Math.max(0, Math.ceil(goal - marks[i])), 0); const none = P.refill === "none" && part && good.some(i => marks[i] < goal && !job[i]) && !board.some(t => live(t) && !t.big && !good.some(j => job[j] && job[j].t === t)); if ((none || P.refill === true) && part && (none || board.filter(t => !t.done && !t.lost && !t.big).reduce((a, t) => a + P.worth[t.part && !t.extra ? 1 : 0], 0) < need)) { const t = { part, rounds: [[hid()], [step()]], by: new Set(), aid: new Set(), fresh: true, extra: true }; board.push(t); }
     for (let i = 0; i < n; i++) if (job[i] && (s.haunted[i] || (job[i].t ? !live(job[i].t) || job[i].z.did : !job[job[i].with] || !job[job[i].with].t || job[job[i].with].t !== job[i].of))) { if (job[i].t && job[i].z.did && live(job[i].t) && !job[i].t.big && !s.haunted[i]) { const z = now(job[i].t)[0]; if (z) { job[i] = { t: job[i].t, z, till: W.t + 150e3 }; continue; } } job[i] = null; }
     for (const i of good) {
       if (!job[i]) {
@@ -56,13 +56,13 @@ function long(n, sk, o = {}) {
   };
   const told = i => { const q = job[i]; return !q ? null : q.with !== undefined ? at0.pos && at0.pos[q.with] : q.t.fresh && !q.t.big ? null : q.z.place; };
   const r = night(n, sk, { state: s, part: true, trust: true, each, told, pace: i => (job[i] && job[i].z && job[i].z.carry ? P.carry : 1) }); s = r.state; Object.assign(LV, keep); E.NIGHT.breaks[n] = B0; E.TURN.last = LAST; E.NIGHT.work = W0;
-  const bad = range(n).filter(i => s.haunted[i]), good = range(n).filter(i => !s.haunted[i]), caught = Array(n).fill(0), end = marks.slice(), wrong = []; let right = 0;
+  const bad = range(n).filter(i => s.haunted[i]), good = range(n).filter(i => !s.haunted[i]), caught = Array(n).fill(0), end = marks.slice(), wrong = [], named = {}; let right = 0;
   for (const i of good) {
     const sure = P.sure2[0] + (P.sure2[1] - P.sure2[0]) * R(), dares = P.rule === "marks" ? (marks[i] >= goal + 1 ? sure > 0.4 : marks[i] >= goal ? sure > P.dare : true) : marks[i] >= goal ? sure > P.dare : true; if (!dares) continue;
-    if (bad.length && R() < sure) { caught[pick(bad)]++; right++; end[i]++; } else { wrong.push(i); if (P.rule === "marks") end[i]--; else end[i] = -9; }
+    if (bad.length && R() < sure) { const b = pick(bad); caught[b]++; right++; named[i] = b; } else { wrong.push(i); if (P.rule === "marks") end[i]--; else end[i] = -9; }
   }
-  if (P.rule !== "marks") good.forEach(i => { if (end[i] > marks[i]) end[i] = marks[i]; });
-  const free = good.filter(i => end[i] >= goal), lost = good.length - free.length, walk = bad.filter(i => caught[i] < P.catch), win = walk.length && lost >= walk.length;
+  if (P.rule === "marks") for (const i in named) if (!P.only || caught[named[i]] >= of(P.catch)) end[i]++;
+  const free = good.filter(i => end[i] >= goal), lost = good.length - free.length, walk = bad.filter(i => caught[i] < of(P.catch)), win = walk.length && lost >= walk.length;
   return Object.assign(out, { mins: r.mins + 2 * P.walk / 60000, why: s.phase === "home" ? "" : s.result ? s.result.why : "slow", enough: good.filter(i => !lacks(i)).length / good.length, live: free.length / good.length, bad: bad.length, walk: walk.length, win: win ? 1 : 0, lost, right, wrong: wrong.length, tasks: board.filter(t => t.done).length, of: board.length, ev: r.ev });
 }
 const at0 = {}; { const copy = E.where.copy; E.where.copy = (s, W, dt, rng) => { at0.pos = W.pos; return copy(s, W, dt, rng); }; }

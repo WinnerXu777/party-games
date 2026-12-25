@@ -10,6 +10,10 @@ Caleb's idea of 25 December 2026: one long night instead of three short ones, wi
 - The friends do not win as a team. Whoever finished their tasks survives.
 - Most tasks can be done by one person. Help makes them easier. The converted player can pretend to help, waste time or sabotage.
 - Helping mostly brings the helper nothing for their own tasks. A small step forward is nice to have, and rare. People should hesitate, and that makes it more frightening.
+- **A converted player wins only if two things are true:** they walk out without being voted out, and enough friends stay behind to take their place. A friend who is lost becomes the new ghost of this manor, and the converted player goes on to haunt the next house. If too few are lost, the converted player is stuck here and has lost too.
+- The converted do not know how many of them there are. So they keep breaking things until the end.
+- A wrong accusation comes back to the one who made it. That stops people from simply accusing everybody.
+- The opening gets longer and tells people these rules. How it says that is open.
 
 ## The night (proposal)
 
@@ -18,26 +22,28 @@ About 20 minutes: film 1, three watches 5 + 6 + 5, the walks between places, the
 | Watch | Open | What is on the board | The ghost |
 | --- | --- | --- | --- |
 | First 一更 | courtyard and stage | the short tasks | slow. It takes light, not people |
-| Second 二更 | one more place, another one each night | the tasks with steps | from now on whoever it catches is converted, one person in the whole night |
-| Third 三更, midnight | everything that is open | what is left, and one big task for two or more | fastest |
-| The gate | | everybody points once, then the gate opens | gone |
+| Second 二更 | one more place, another one each night | the tasks with steps | from now on whoever it catches may be converted |
+| Third 三更, midnight | everything that is open | what is left, and one big task for two or more | fastest. It may convert a second one with 4 players |
+| The gate | | everybody chooses once in secret, then the gate opens | gone |
 
 Between two watches there are ten quiet seconds. Fear wears off when nothing changes, so every watch changes the place, the light and what the ghost may do.
 
 ## Marks and the board (proposal)
 
-**Three marks on your lantern let you leave.** A short task gives one, a task with steps two, the big one three to everybody who took part. Most people will do one short and one long task, or take the risk of the big one.
+**Five marks on your lantern let you leave.** A short task gives one, a task with steps two, the big one three to everybody who took part. For example two with steps and one short, or the big one and one with steps.
 
-| Players | Short | With steps | Big | Together |
-| --- | --- | --- | --- | --- |
-| 2 | 2 | 3 | 1 | 6 |
-| 3 | 3 | 4 | 1 | 8 |
-| 4 | 4 | 5 | 1 | 10 |
+| Players | Short | With steps | Big | Together | Marks to be had | Marks needed if nobody is converted |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 2 | 3 | 1 | 6 | 14 | 10 |
+| 3 | 3 | 4 | 1 | 8 | 17 to 20 | 15 |
+| 4 | 4 | 5 | 1 | 10 | 20 to 26 | 20 |
 
+- **There is enough for everybody, but only just.** That is new, and it is what makes Caleb's rule work. With three marks each, as in the first version of this page, nearly everybody finished, nobody was lost, and the converted won 3 to 6 of 100 nights.
+- So a friend who takes the task you wanted, or asks for help while your time runs, is a real question even when nobody is converted.
 - You take a task by walking up to it. Your own page shows its next step. Others see that it is taken, not by whom.
-- What is finished stays finished. What is broken is gone for everybody, and whoever was busy with it takes another one.
-- The house adds a task if ever fewer are left than people still need. So nobody can be locked out by bad luck or by sabotage.
+- What is finished stays finished. What is broken is gone for everybody, and whoever was busy with it takes another one. Nobody is stopped by it, but there is less for all.
 - Your own marks are shown to you only. At the gate everybody finds out who has enough.
+- A sixth mark is worth having: it pays for a mistake at the gate.
 
 ## Alone or with a friend (proposal)
 
@@ -51,11 +57,22 @@ This changes the present rule that only a friend's light shows your sign.
 | carry | both hands are full: your lantern hangs low and you see two steps far | they light the way |
 | make a noise | the ghost comes to you | it has two to choose from |
 
-Twice as fast is enough. In a harder trial (3 players, four marks each) 91 of 100 friends got their marks with help at double speed, 67 when help made nothing faster, and 93 at three times the speed.
+Twice as fast is enough. In an earlier trial (3 players, four marks each) 91 of 100 friends got their marks with help at double speed, 67 when help made nothing faster, and 93 at three times the speed.
+
+## The opening tells the rule (proposal)
+
+The shadow play itself does not change. After it, before the search starts, come about 18 seconds more on the same cloth, four pictures and three short lines. The idea is Antigravity's; numbers and words are fitted to the rules above.
+
+1. **Marks.** Puppets reach the gate. Lanterns with five red seals go through, one with four stays behind the bars. *五印方得出门。 Five seals to leave.*
+2. **A wrong name.** One shadow has the long sleeves of the actor. A friend points at the wrong one. A seal on the friend's own lantern goes out, and the gate shuts in front of them. *指错人，灭一印。 Name the wrong one and lose a seal.*
+3. **One for one.** The long-sleeved shadow walks out, away over the hills to the next house. Behind the bars the friend's lantern turns green. *走一个，留一个。 For one that leaves, one must stay.*
+4. **Not enough.** The same again, but every friend goes through. The gate pulls the long sleeves back in. No line.
+
+It needs new endings as well: you are the new ghost, you walk on to the next house, you are stuck because too few were lost. All of this is agreed with the thread that made the film once Caleb has said yes to the rule.
 
 ## Helping: ideas
 
-A helper gets no mark. What makes helping a real question is what it costs and what it might bring. The four in bold are the ones I would build first.
+A helper gets no mark. One reason to help is there from the start: **every friend who does not finish is a replacement for a converted player.** What makes helping a real question is what it costs and what it might bring. The four in bold are the ones I would build first.
 
 **When you call**
 
@@ -100,25 +117,52 @@ Everything here also happens to an honest, clumsy friend. That is the rule for t
 
 ## The converted player (proposal)
 
+- **How many:** drawn by the house, and never told to anybody, the converted included.
+
+| Players | Nobody | One | Two |
+| --- | --- | --- | --- |
+| 2 | 40 nights in 100 | 60 | never |
+| 3 | 20 | 80 | never, one friend alone could not be enough for two |
+| 4 | never | 50 | 50 |
+
+- Everybody reads the same line: "Nobody knows how many. It may be nobody." The ghost has to catch somebody first, so the real numbers are a little lower. The first is caught in the second watch, a second one in the third.
 - They keep their lantern, and it lights signs like any other. Today it shows nothing, and in a long night that would give them away after a few minutes.
-- They keep a board and may do tasks. It counts for nothing, except for how they look.
-- They can break things: 1, 2 or 3 in a night with 2, 3 or 4 players. They also keep blowing out a lantern, calling the ghost and the false sign.
+- They keep a board and may do tasks. Their marks count for nothing, but each task they take is one less for the others.
+- They can break things: 1, 2 or 3 in a night with 2, 3 or 4 players. They also keep blowing out a lantern, calling the ghost and the false sign. Next to build: **undoing a step** while its owner fetches the next thing (a snuffed candle, a chest that is shut again). It costs time, looks like clumsiness, and comes from Antigravity's second list.
 - **Traces say what and where, no longer who.** Splinters, smoke, footprints and wet paint stay. Blood on the lantern, ash on the lantern and the green light go, because each of them names a person.
 - Nobody can be freed or accused before the gate. Pointing two lanterns at the ghost still sends it away.
-- They win if they walk out through the gate.
 
 ## The gate (proposal)
 
 1. The gate bell rings. Everybody walks there.
 2. For thirty seconds the wall of the gate shows what happened: which things were broken, where and in which watch, and who called without being answered. No names. Everybody compares it with what they saw.
-3. Everybody lifts their lantern at one person, or keeps it down.
-4. Whoever more than half of the others point at stays in the house, guilty or not.
-5. Whoever has three marks walks out.
-6. If the converted player walks out too, they take one person along: **one of those who did not point at them.** So everybody's own judgement protects themselves, even when the others are wrong.
+3. Everybody chooses in secret: name one person, or keep the lantern down. All choices are shown at the same moment, so nobody can follow the crowd.
+4. **An accusation is between two people.**
+   - **Wrong:** it costs the accuser one mark. Whoever had exactly five now has four and stays. The person who was accused loses nothing.
+   - **Right:** a converted player stays in the house when two friends name them (with 2 players one is enough). Both friends then get one mark.
+5. Whoever has five marks walks out.
+6. **The count.** If at least as many friends stay behind as converted players walk out, those converted win. If fewer stay, all converted who reached the door are pulled back and have lost. A converted player who was named is not a replacement for another one.
+
+What this does to people:
+
+| You have | Then |
+| --- | --- |
+| six marks | you can afford to be wrong once. The others need you |
+| exactly five | you are safe if you keep quiet. Speaking up can cost you everything |
+| four | naming the right one is your last chance to get home, but somebody else has to name them too |
+| fewer | you are lost. If a converted player is stopped, at least nobody leaves in your place |
+
+So accusing everybody does not work: each person has one accusation, and most cannot pay for a wrong one.
+
+**Harder choice, tried as well:** a wrong accusation always keeps you in the house, however many marks you have, and a right one brings nothing. Fewer friends survive and people speak up less.
+
+An example with 4 players. Ana has five marks, Bo four, Cy six, Dee is converted. Cy and Bo name Dee: Dee stays, Bo gets the fifth mark, all three friends walk out. If Bo names Ana instead, Dee needs two names and has one. Dee walks out, Bo stays behind, one for one: Dee has won, and Bo is the new ghost.
 
 ## Two players
 
-One converted friend out of two would be known at once. So with two it stays as it is today: it wears off after 45 seconds, and there is no vote. Caleb may want something better here. One idea: both choose in secret whether to wait for the other at the gate.
+With two, the one who is not converted would always know. So here the house often converts nobody (40 nights in 100), and being converted no longer wears off after 45 seconds. At the gate each of the two decides alone: is that still my friend? One right name is enough. If you keep quiet and have five marks you walk out in any case, and a converted friend has nobody to take their place. So the converted one has to make sure that you do not finish, or that you name a friend.
+
+With two the converted player still wins rarely. This number is for real people to correct.
 
 ## How a night stays different
 
@@ -128,22 +172,25 @@ For a first game or a short evening there is a **short night**: the first two wa
 
 ## What was tried
 
-`sim/long.js`: about 10,000 nights with simulated people on top of the real rules. The numbers below are 400 nights each, with 20 seconds for a quiet step alone and 10 with help.
+`sim/long.js`: simulated people on top of the real rules, about 20,000 nights in all. The table is 400 nights for each number of players with exactly the rules above (200 for people new to the game).
 
 | | 2 players | 3 | 4 |
 | --- | --- | --- | --- |
-| Friends with three marks | 92 % | 97 % | 100 % |
-| Friends who survive | 92 % | 55 % | 79 % |
-| All friends survive | 85 % | 30 % | 52 % |
-| The converted player walks out | | 68 % | 45 % |
-| The same with people new to the game (200 nights): survive | 76 % | 44 % | 63 % |
+| Friends with five marks before the gate | 78 % | 76 % | 63 % |
+| Friends who survive | 80 % | 79 % | 65 % |
+| All friends survive | 76 % | 55 % | 27 % |
+| **The converted win,** of the nights that have one | 11 % | 29 % | 30 % |
+| People new to the game: friends survive / the converted win | 72 / 14 % | 68 / 38 % | 52 / 42 % |
 
-- **Breaking things no longer decides a night.** With 4 players 82 % survived when nothing could be broken and 80 % when five things could.
-- **The vote decides most**, above all with 3, where both friends have to point at the right one. This number rests on a guess: that a friend points at the right person 55 times in 100.
-- **Nobody helping at all** costs 3 to 6 of 100 friends their marks, so people can really refuse. If three marks turn out too easy, four are the next step (91 % with 3 players).
-- Somebody was converted in every night with 3 or 4, soon after the second watch began.
-- Simulated people had their marks after 8 or 9 minutes. They never get lost or stop out of fear, so real people will need longer. How much longer decides the length of the watches, and only real people can show it.
-- Not in the simulation: other places, the ideas for helping and pretending, and fear.
+- **The number of marks decides.** With 3 and 4 players the converted won 3 and 6 % of their nights when three marks were enough, 13 and 16 % with four, 29 and 30 % with five. If real people are slower than simulated ones, four is the number to go back to.
+- **Breaking things matters again.** With 4 players 79 % survived when nothing could be broken, 65 % with three things broken. The converted won 19 and 30 %.
+- **Two names or one:** when one right name was enough, the converted won 11 instead of 29 % with 3 players, and 21 instead of 30 % with 4.
+- **The harder rule** (wrong always keeps you in the house, right brings nothing): 71 % survive with 3 and 59 % with 4, and the converted win 39 and 41 %.
+- **When people with exactly five marks accuse without being sure,** 3 players lose 5 more friends in 100, and the converted win 34 instead of 29 %. Naming somebody without a reason helps the converted.
+- **If the house adds tasks when somebody finds nothing to do,** the converted win 8 % with 4 players. So the board stays as it is dealt.
+- A guess decides a lot: how often friends name the right one. It lies between 25 and 95 in 100 here, and people are right as often as they are sure.
+- Simulated people had their marks after about 11 of 16 minutes. They never get lost or stop out of fear. Only real people can show how long the watches must be.
+- Not in the simulation: other places, the ideas for helping and pretending, undoing a step, and fear.
 
 ## What speaks against it
 
@@ -158,7 +205,9 @@ For a first game or a short evening there is a **short night**: the first two wa
 | Today | One long night |
 | --- | --- |
 | three nights, each harder | three watches in one night |
-| the friends need a number of signs together | three marks each |
+| the friends need a number of signs together | five marks each |
+| a haunted friend who walks out makes everybody lose | they win if enough friends stay, everybody else's result is their own |
+| the haunted friend wins alone | only with a replacement |
 | only a friend's light shows your sign | your own does too, slower |
 | two lanterns free a haunted friend | nothing before the gate |
 | finished signs can be wiped out | finished is finished |
