@@ -1925,7 +1925,7 @@
    "reach": 1.5,
    "size": [0.02, 0.007, 0.299],
    "can": ["light", "lift", "break"],
-   "start": {"whole": "whole", "flame": "lit"},
+   "start": {"flame": "lit", "whole": "whole"},
    "parts": [
     {"node": "hall.incense1.stick", "shown": ["whole"]},
     {"node": "hall.incense1.pieces", "shown": ["broken"]},
@@ -1941,7 +1941,7 @@
    "reach": 1.5,
    "size": [0.007, 0.007, 0.279],
    "can": ["light", "lift", "break"],
-   "start": {"whole": "whole", "flame": "lit"},
+   "start": {"flame": "lit", "whole": "whole"},
    "parts": [
     {"node": "hall.incense2.stick", "shown": ["whole"]},
     {"node": "hall.incense2.pieces", "shown": ["broken"]},
@@ -1957,7 +1957,7 @@
    "reach": 1.5,
    "size": [0.018, 0.007, 0.259],
    "can": ["light", "lift", "break"],
-   "start": {"whole": "whole", "flame": "lit"},
+   "start": {"flame": "lit", "whole": "whole"},
    "parts": [
     {"node": "hall.incense3.stick", "shown": ["whole"]},
     {"node": "hall.incense3.pieces", "shown": ["broken"]},
@@ -1987,7 +1987,7 @@
    "reach": 1.5,
    "size": [0.111, 0.11, 0.439],
    "can": ["light", "lift", "break"],
-   "start": {"whole": "whole", "flame": "lit"},
+   "start": {"flame": "lit", "whole": "whole"},
    "parts": [
     {"node": "hall.candleW.wax", "shown": ["whole"]},
     {"node": "hall.candleW.pieces", "shown": ["broken"]},
@@ -2045,7 +2045,7 @@
    "reach": 1.5,
    "size": [0.111, 0.11, 0.329],
    "can": ["light", "lift", "break"],
-   "start": {"whole": "whole", "flame": "lit"},
+   "start": {"flame": "lit", "whole": "whole"},
    "parts": [
     {"node": "hall.candleE.wax", "shown": ["whole"]},
     {"node": "hall.candleE.pieces", "shown": ["broken"]},
@@ -2258,7 +2258,7 @@
    "name": ["steamed bun", "馒头"],
    "at": [-0.261, 5.11, 0.909],
    "reach": 1.4,
-   "size": [0.07, 0.069, 0.058],
+   "size": [0.07, 0.07, 0.058],
    "can": ["lift"],
    "start": {},
    "parts": [
@@ -2271,7 +2271,7 @@
    "name": ["steamed bun", "馒头"],
    "at": [-0.296, 5.169, 0.909],
    "reach": 1.4,
-   "size": [0.07, 0.069, 0.058],
+   "size": [0.07, 0.07, 0.058],
    "can": ["lift"],
    "start": {},
    "parts": [
@@ -2310,7 +2310,7 @@
    "name": ["steamed bun", "馒头"],
    "at": [-0.364, 5.051, 0.909],
    "reach": 1.4,
-   "size": [0.069, 0.07, 0.058],
+   "size": [0.07, 0.07, 0.058],
    "can": ["lift"],
    "start": {},
    "parts": [
@@ -2336,7 +2336,7 @@
    "name": ["steamed bun", "馒头"],
    "at": [-0.309, 5.143, 0.958],
    "reach": 1.4,
-   "size": [0.069, 0.07, 0.058],
+   "size": [0.07, 0.07, 0.058],
    "can": ["lift"],
    "start": {},
    "parts": [
