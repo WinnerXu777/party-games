@@ -2,7 +2,7 @@
 
 Caleb's wish (25 December 2026): the manor needs a living room and several bedrooms for different people (the old owner, his children, his servants), so that it feels like a real house when players explore it.
 
-**Status: a plan. Caleb has not said yes yet, and nothing is modelled.** Everything here is a proposal, except Caleb's wish itself.
+**Status: ready to model.** Caleb leaves the modelling to a friend with their own Claude (25 December). Start at [Building it](#building-it). Nothing is modelled yet. The errands are ideas, not picked.
 
 **In short:** the family lived in the two-storey house that already stands behind the stage as scenery. Players walk in through the stage doors. Downstairs are the living room, the old master, his wife, the youngest child and the servants. Upstairs, as a second step, the daughter, the eldest son and a loft full of white sheets. Two things make it one frightening house: **every bedroom can be bolted from the outside, and somebody has been sleeping in every bed.**
 
@@ -89,7 +89,6 @@ The room where the family ate and sat. It takes the place of the Grand Hall on t
 - **Scary:** the mirror is covered with a cloth. Take the cloth off and you see the bed behind you with its curtain open. Turn round: the curtain is shut.
 - **Must have:** bed with curtains, dressing table with a mirror and a cloth, jewel box with three small drawers, key cupboard, chest of clothes, shrine shelf with a candle.
 - **Errands:** fetch the key for a locked thing in another room (step of a long task). Take the cloth off the mirror and do not look away (short).
-- **To check with the 3D thread:** the mirror needs one picture that does not match the room. It can be painted, a real reflection is not needed.
 
 ### 6. Daughter's room 小姐房 (upstairs)
 
@@ -110,12 +109,12 @@ Eight rows of white sheets hang there, left on the day the family went. Your lan
 ### The veranda, the alley and the yard
 
 - **Servants' alley 备弄:** 2 m wide, without windows. Large houses in the south really had these dark side passages, so that servants and the women of the family could move about without meeting guests, 0.8 to 2.2 m wide with lamps in niches ([study](https://scholar.uc.edu/downloads/ft848q61x?locale=fr)). They ran along the side of the house. Ours runs along the back, because that is where it joins all rooms. It is the short way from any room to any other, and the worst one.
-- **Back yard 后院:** washing poles, the well. If the cellar under the stage is built, its second way out can be here.
+- **Back yard 后院:** washing poles, the well. The cellar under the stage, if it is built, has its second way out here.
 - **Order of the rooms:** in northern courtyard houses the heads of the family had the main house in the north, with the wife at its east end, and unmarried daughters and maids lived at the back ([overview](https://en.wikipedia.org/wiki/Siheyuan)). We follow the idea, not the letter.
 
 ## How it joins the manor
 
-- **Through the stage.** The doors 出将 and 入相 are called ghost doors on old stages. Today there is a wall behind them. Now they lead down a few steps into the back yard. About 13 seconds from the middle of the courtyard to the living room.
+- **Through the stage.** The doors 出将 and 入相 are called ghost doors on old stages. Today there is a wall behind them. Now they lead down a few steps into the back yard. They start the night shut, so that knocking at them stays an errand, and open with the second watch. About 13 seconds from the middle of the courtyard to the living room.
 - **From the grotto.** The passage that [connected-manor.md](connected-manor.md) plans to close the ring ends at this house, at the veranda and at the alley. About 23 seconds. It needs a door in the garden wall at x = 30.
 - **Not over the west bridge.** That way would take about 35 seconds. The bridge stays shut.
 - Until the passage exists, the house still has two ways out: the two stage doors, 5.7 m apart.
@@ -135,29 +134,56 @@ Times are worked out from the plans at the walking speed of the game, 2.1 m a se
 
 Sizes are estimated from the hall and the Counting House, which take 12 to 16 bytes for each triangle. New pictures, such as the drawings and the embroidery, come on top.
 
-- **Shared materials only.** What the courtyard uses is on the phone already. Every material beyond that costs about 0.6 MB, also one of the other 34 scans.
+- **Shared materials only.** What the courtyard uses is on the phone already. Every material beyond that costs about 0.5 MB, also one of the other 34 scans.
 - **Shared furniture.** Beds, wardrobes, stools, quilts and shoes are made once and changed for each room. This saves work and download.
 - **Doors are walls for the phone.** Behind a shut door nothing is drawn. Room, alley and one neighbour are the most that should be open to view.
 - The scenery house in the courtyard stays as it is for the view from far away. The new house has to match it from outside: 11 bays of 2.65 m, two floors.
 
-## How the work is split
+## Building it
 
-Each part is its own folder and branch, as in [new-rooms.md](new-rooms.md), and can be made by one of our threads or by a friend with their own Claude.
+Caleb leaves all of the modelling to a friend with their own Claude, including the empty house. Read [rule.md](rule.md) and [new-rooms.md](new-rooms.md) first: they say how to claim, which tools to use and how to get the materials without Caleb's Drive.
 
-| | Part | Branch | Needs | For whom |
+| Order | Part | Branch | Folder in `experiments/manor-stage-3d/blender/` | Names begin with |
 | --- | --- | --- | --- | --- |
-| 0 | **Shell and shared furniture:** walls, pillars, doors with bolts, veranda, alley, back yard; canopy bed, plain bed, quilt, pillow, shoes, wardrobe, stool | `round-eleven-family-house` | nothing | one of our threads, first |
-| 1 | Living room | `round-eleven-living-room` | 0 | anybody |
-| 2 | Old master | `round-eleven-master-room` | 0 | anybody |
-| 3 | Youngest child | `round-eleven-child-room` | 0 | anybody, a good first one for a friend |
-| 4 | Servants | `round-eleven-servants-room` | 0 | anybody |
-| 5 | Lady of the house | `round-eleven-lady-room` | 0 | anybody |
-| 6 | Upstairs: daughter, eldest son, sheet loft, stairs | `round-eleven-upstairs` | 0, and rules that know two floors | later |
-| | Opening the stage doors, loading the rooms, the passage to the grotto | | | our 3D and game threads |
+| 1 | **The empty house and shared furniture** | `round-eleven-family-house` | `family_house/` | `house.` |
+| 2 | Living room | `round-eleven-living-room` | `living_room/` | `living.` |
+| 3 | Old master | `round-eleven-master-room` | `master_room/` | `master.` |
+| 4 | Youngest child | `round-eleven-child-room` | `child_room/` | `child.` |
+| 5 | Servants | `round-eleven-servants-room` | `servants_room/` | `servants.` |
+| 6 | Lady of the house | `round-eleven-lady-room` | `lady_room/` | `lady.` |
+| 7 | Upstairs: daughter, eldest son, sheet loft | `round-eleven-upstairs` | `upstairs/` | `upstairs.` |
 
-Rooms 1 to 5 do not wait for each other. With the boxes below they can even begin before the shell is finished.
+Part 1 comes first. Parts 2 to 6 start from its branch and do not wait for each other. **Part 7: ask first.** The game knows one floor height for each spot today, and its rules measure distance without height, so two people above each other would count as standing together. The game will treat the upper floor as a place of its own, with the stairs as its door, and that comes later (agreed with the game thread).
 
-**Order I would take:** shell, then living room, old master, child and servants together. With these four it already feels like a house where people lived. Then the lady's room, then upstairs.
+### Part 1, the empty house
+
+- Pillars, beams, floors and plaster walls downstairs, for all five rooms, with the doors and boxes below. Ceiling at 3.3. One paper window beside each front door.
+- **Every bedroom door that leads outside** (to the veranda or the alley) has a wooden bolt on its outer side. The old master's have three more inside. Door leaf and bolt are parts of their own.
+- The veranda, the alley with lamp niches and both stairs. The stairs are shut off by a door at the top for now.
+- The front from outside, as you see it from the yard: 11 bays of 2.65 m, two floors, windows, balcony, roof. It takes the place of `far_hall` in `opera_stage/architecture.py`, so look at that function for its measures. Upstairs is only a front with nothing behind it.
+- The back yard between the stage and the house, x -4 to 4, y 11 to 22.6 in the courtyard's axes: paving, well, washing poles, walls to both sides. Two flights of steps lead up to the stage doors at (-2.85, 10.94) and (2.85, 10.94), where the stage floor is at 1.02. Leave the floor list open there, because the game's own one ends at y 10.2 and Caleb's threads join the two.
+- **Shared furniture** in one file that the rooms import, never copy: canopy bed with curtains, plain bed, quilt (spread, thrown back, rolled), pillow with and without a hollow, a pair of shoes that can turn round, wardrobe with an inside, clothes chest, stool, candle stand.
+
+### Parts 2 to 6, the rooms
+
+- Each room is built in the house axes below and holds only its own things. Walls, doors and shared furniture come from part 1.
+- "Must have" in the room's section is the least. Everything else a person would touch is a part of its own too ([objects.md](objects.md)).
+- The living room gives the full list of objects.md. For a bedroom of 5 by 6 m about half is enough: 3 hiding places of at least 2 kinds, 2 things to lift, 2 places to put them down, 1 thing that breaks, 1 flame, 1 thing that moves and shows something behind it, 3 clear surfaces for writing, 1 loud thing, 1 dark corner where the ghost can begin. At least every second bedroom has one hiding place big enough for a person. All rooms together must reach the full list twice (agreed with the game thread).
+- **Bed curtains are tied to the bed posts** or drawn along their rail. Nothing may look like cloth or a person hanging from above: hanging is an image we leave out. The sheets in the loft hang on low washing lines.
+- **Model the thing, not the scare.** The bed that breathes, the drawing that changes, the chair that moves by itself: the game does that later. The room gives the parts and their positions, such as a rocking horse with three poses or a wall that is clear for drawings.
+- Put pictures that change (drawings, embroidery, what the mirror shows) on their own flat piece, so that the game can swap them.
+
+### Not part of the modelling
+
+These stay with Caleb's threads: opening the wall behind the stage doors, loading the rooms in the game, the passage to the grotto, sounds, errands and scares. Please do not change `opera_stage/`, `live/` or `games/toomany/`. If something there is in your way, write it under "Asks" in your row.
+
+### A part is done when
+
+1. Its folder has the build script, a README and `objects.json`, and the list of the floor people can walk on.
+2. The finished files for the phone are there and within the sizes above. The README says how many triangles and megabytes.
+3. There are pictures by lantern light: from each door, and of each hiding place open.
+4. Somebody has checked that every door and lid moves without running into something, and that there is 1 m of free way from door to door.
+5. `current-stage.md` and `under_implementation.md` say so, and also what has not been tried.
 
 ### The boxes
 
@@ -178,13 +204,9 @@ House axes in metres: the middle of the front is (0, 0, 0), x east, y north, z u
 
 Upstairs the floor is at 4.15. Two people must be able to pass each other in every room: at least 1 m free from door to door.
 
-### What each room must give the game
-
-The living room follows the full list in [objects.md](objects.md). For a bedroom of 5 by 6 m about half is enough (**proposed, not agreed with the game thread yet**): 3 hiding places of different kinds, one of them big enough for a person if possible, 2 things to lift, 2 places to put them down, 1 thing that breaks, 1 flame, 1 thing that moves and shows something behind it, 3 clear surfaces for writing, 1 loud thing, 1 dark corner where the ghost can begin.
-
 ## Still open
 
-1. Caleb: is this the house and are these the people? See the question in the thread.
-2. Game thread: the way through the stage doors, the smaller list for bedrooms, two floors in the rules and on the small map.
-3. 3D thread: the stage doors with steps behind them, loading several small rooms, the mirror.
+1. The passage from the house to the grotto. Until it exists, the two stage doors are the ways out.
+2. The mirror in the lady's room needs one picture that does not match the room. It can be painted, a real reflection is not needed.
+3. The errands on this page are ideas. Caleb picks them later.
 4. A kitchen and rooms for the six guests are not in this plan. There is space for them west of the house.

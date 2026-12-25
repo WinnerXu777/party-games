@@ -20,7 +20,7 @@ The short version, and where the full design lives. Each fact is written in one 
 | Setting, suspects, tone | [setting.md](setting.md) |
 | Errands, room by room | [tasks.md](tasks.md). Antigravity's larger pool (branch `ag/round-eleven-tasks-brainstorm`) is sorted in [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md), proposals until Caleb picks |
 | How the regions join | [connected-manor.md](connected-manor.md) |
-| Living room, bedrooms and servants' room: who lived here, map, rooms, how the work is split | [living-quarters.md](living-quarters.md), a proposal until Caleb says yes |
+| Living room, bedrooms and servants' room: who lived here, map, rooms, how the work is split | [living-quarters.md](living-quarters.md), ready to model |
 | What can be touched, and the data a room must give | [objects.md](objects.md) |
 | What the 3D scenes can and cannot do | [scenes.md](scenes.md) |
 | Ideas kept for a computer version | [computer-version.md](computer-version.md) |

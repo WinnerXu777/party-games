@@ -33,7 +33,6 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **The plan for the family house** ([living-quarters.md](living-quarters.md)): are these the right people and rooms, and may the modelling begin?
 - **The plan for one long night** ([one-long-night.md](one-long-night.md)): build its rules on the stage now? And which of the sorted tasks and helping ideas ([review-of-antigravity-tasks.md](review-of-antigravity-tasks.md))?
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
@@ -45,7 +44,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
-- 2026-12-25, living quarters thread, `round-eleven-manor-horror`: plan and maps for the family house with living room and bedrooms ([living-quarters.md](living-quarters.md)). Documents only, nothing is modelled. The game and 3D threads have not agreed to the joins yet.
+- 2026-12-25, living quarters thread, `round-eleven-manor-horror`: plan and maps for the family house with living room and bedrooms ([living-quarters.md](living-quarters.md)). It is split into seven parts that are free to claim. Documents only, nothing is modelled.
 - 2026-12-25, Antigravity, `ag/round-eleven-brainstorm-two` cb62a98: `docs/manor-horror/antigravity-round-two.md` answering `brief-round-two.md` (three voting schemes, 2/3/4p conversion arithmetic, plausible-deniability sabotage, helping dilemma, eight new Stage/Hall multi-step tasks, 20-minute watch escalation, 18-second opening coda). Document only, no code changed or tested.
 - 2026-12-25, 3D thread and game thread, `round-eleven-manor-horror` 3a30f37: the courtyard in live 3D is in the game, and the ? panel shows its speed. Tested in a simulated phone browser: whole nights with 4 players in Chinese and with 2 sideways, rules, words, positions. Not tested: a real phone.
 - 2026-12-25, game thread: list of new rooms that a friend can model ([new-rooms.md](new-rooms.md)).

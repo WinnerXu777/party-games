@@ -4,18 +4,21 @@ For a friend with their own Claude (Caleb, 25 December 2026). Read [rule.md](rul
 
 **One room, one branch, one folder:** branch `round-eleven-<room>` from `round-eleven-manor-horror`, folder `experiments/manor-stage-3d/blender/<room>/`. Do not change other folders. Joining the room to the game stays with Caleb's own threads.
 
-## The rooms
+## The family house 内宅
 
-The suggestions and the best thing in each come from Antigravity's list. More of it in [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md). Take the first one if you have no favourite.
+A living room, bedrooms for the old master, his wife and the children, and the servants' room (Caleb, 25 December). It has its own page with maps, measures and the order of work: **[living-quarters.md](living-quarters.md)**. It comes in parts, and the empty house is the first one. The Grand Hall 大堂 is its living room now, so it is no longer in the list below.
+
+## Single rooms
+
+The suggestions and the best thing in each come from Antigravity's list. More of it in [review-of-antigravity-tasks.md](review-of-antigravity-tasks.md). If you do not build the family house, take the first one.
 
 | | Room | What it is | What must be in it | Where it joins |
 | --- | --- | --- | --- | --- |
-| 1 | **Cellar and well** 台下地窖、古井 | A low, damp cellar under the opera stage, and a small yard with a well. You see the lanterns of your friends through the gaps in the boards above you | gaps in the ceiling, beams, prop boxes with old puppets, a well with a winch and a bucket, a valve for the pond, a place to hide | A trapdoor in the stage, under the carpet at (0, 7.2). The boards are at a height of 1.02 m, so the cellar floor lies at about -1.4 m. A second way out through the well yard, so that nobody is trapped |
+| 1 | **Cellar and well** 台下地窖、古井 | A low, damp cellar under the opera stage, and a small yard with a well. You see the lanterns of your friends through the gaps in the boards above you | gaps in the ceiling, beams, prop boxes with old puppets, a well with a winch and a bucket, a valve for the pond, a place to hide | A trapdoor in the stage, under the carpet at (0, 7.2). The boards are at a height of 1.02 m, so the cellar floor lies at about -1.4 m. The second way out goes up into the back yard of the family house, beside its well, so that nobody is trapped. Whoever builds the family house makes that yard and the well's rim |
 | 2 | **Apothecary** 药房 | Bitter herbs, a hundred small drawers, a pot that still steams | the drawer cabinet (at least 24 drawers open), a bronze figure with needles, a mortar, a stove, cups, a linen curtain | The tunnel behind the slab with the gourd in the Rockery Grotto, and a door to the side lane |
-| 3 | **Sutra Pavilion** 藏经阁 | High shelves, hanging banners, a floor that cries out under the wrong step | the turning octagonal bookcase, loose floor boards, scroll boxes, a printing table | The north gate of the grotto, and the gate of the Counting House yard. It lies on the way that closes the ring back to the courtyard |
+| 3 | **Sutra Pavilion** 藏经阁 | High shelves, hanging banners, a floor that cries out under the wrong step | the turning octagonal bookcase, loose floor boards, scroll boxes, a printing table | The north gate of the grotto, and the gate of the Counting House yard. The passage from the grotto to the family house runs past it |
 | 4 | **Tea Room** 茶室 | Quiet, over the pond. Somebody's shadow stands behind the paper screen | folding screens that let light through, a stove with a kettle, a round moon window to the pond, a table with a zither | Between the courtyard and the hall, at the pond |
-| 5 | **Grand Hall** 大堂 | Seven places laid at a long table. A closed sedan chair stands indoors | table and seven chairs, chopsticks upright in one bowl, the sedan chair (somebody fits inside), six hanging portraits, a spirit screen | The main gate side of the courtyard. Ask before you fix the place |
-| 6 | **Star Tower** 观星楼 | Cold wind, a narrow stair, the whole manor below | roof shutters, a bronze sphere of rings, a telescope, a bell rope | Ask first: from up here the phone would have to draw every other room |
+| 5 | **Star Tower** 观星楼 | Cold wind, a narrow stair, the whole manor below | roof shutters, a bronze sphere of rings, a telescope, a bell rope | Ask first: from up here the phone would have to draw every other room |
 
 Places are in the courtyard's axes: metres, x east, y north, z up. Exact neighbours: `walk.json` and the README of each room.
 

@@ -10,7 +10,7 @@ Claim work here **before** you start ([rule.md](rule.md)). State is one of: work
 | Claude thread "Make realistic horror characters" | The new friend and the Stand-In inside One Too Many, on top of the live courtyard, so that Caleb sees them move on a phone. The full set still waits for Caleb's answer on the look | `ag/round-eleven-characters` | `games/toomany/people/`, `art/`, `src/actors.js`, `src/people.js`, and in `src/cast.js` only `figure()` and `stranger()` (it starts from 3528cb3 of the 3D thread) | working | 2026-12-25 | |
 | Claude thread "Model the Ancestral Hall" | The finished files of the Ancestral Hall for the game: turned into the courtyard's coordinates, with walking area, list of things and the places of its doors. The 3D thread puts them into the loader | `ag/round-eleven-ancestral-hall` | `experiments/manor-stage-3d/blender/ancestral_hall/` | working | 2026-12-25 | |
 | Antigravity | Round two brainstorm for one long night (`brief-round-two.md`) | `ag/round-eleven-brainstorm-two` | `docs/manor-horror/antigravity-round-two.md` | waiting for review | 2026-12-25 | |
-| Claude thread "Plan bedrooms and family living quarters" | The plan and maps for the family house are written ([living-quarters.md](living-quarters.md)). Nothing is modelled before Caleb says yes. The Grand Hall becomes its living room, so please do not start that one | `round-eleven-manor-horror` | `living-quarters.md`, `pictures/living-quarters*` | waiting for Caleb | 2026-12-25 | |
+| Claude thread "Plan bedrooms and family living quarters" | Looks after the plan of the family house and answers questions about it. It models nothing | `round-eleven-manor-horror` | `living-quarters.md`, `new-rooms.md` together with the game thread, `pictures/living-quarters*` | working | 2026-12-25 | |
 
 ## Coming next, already spoken for
 
@@ -18,15 +18,26 @@ The game thread: test site, merging the live courtyard, the Ancestral Hall as th
 
 ## Free to claim
 
-**New rooms to model,** for a friend with their own Claude (Caleb, 25 December). What each one is, what must be in it, where it joins and where to get the materials: [new-rooms.md](new-rooms.md). Take one, move its row up into the table with your name, push, then start. Joining a room to the game stays with Caleb's threads.
+**The family house,** for Caleb's friend, in this order: [living-quarters.md](living-quarters.md). Take one part, move its row up into the table with your name, push, then start.
+
+| Part | Branch | Folder | Note |
+| --- | --- | --- | --- |
+| 1. The empty house and shared furniture 内宅 | `round-eleven-family-house` | `experiments/manor-stage-3d/blender/family_house/` | first, the rooms start from its branch |
+| 2. Living room 大堂 | `round-eleven-living-room` | `.../blender/living_room/` | |
+| 3. Old master 老爷房 | `round-eleven-master-room` | `.../blender/master_room/` | |
+| 4. Youngest child 小少爷房 | `round-eleven-child-room` | `.../blender/child_room/` | |
+| 5. Servants 下房 | `round-eleven-servants-room` | `.../blender/servants_room/` | |
+| 6. Lady of the house 太太房 | `round-eleven-lady-room` | `.../blender/lady_room/` | |
+| 7. Upstairs: daughter, eldest son, sheet loft | `round-eleven-upstairs` | `.../blender/upstairs/` | ask first, the game knows only one floor today |
+
+**Single rooms,** for a friend with their own Claude (Caleb, 25 December). What each one is, what must be in it, where it joins and where to get the materials: [new-rooms.md](new-rooms.md). Take one, move its row up into the table with your name, push, then start. Joining a room to the game stays with Caleb's threads.
 
 | Room | Branch | Folder | Note |
 | --- | --- | --- | --- |
 | Cellar and well 台下地窖、古井 | `round-eleven-cellar` | `experiments/manor-stage-3d/blender/cellar/` | suggested first: it lies under the stage that is played today |
 | Apothecary 药房 | `round-eleven-apothecary` | `.../blender/apothecary/` | behind the grotto's slab |
-| Sutra Pavilion 藏经阁 | `round-eleven-sutra-pavilion` | `.../blender/sutra_pavilion/` | on the way that closes the ring |
+| Sutra Pavilion 藏经阁 | `round-eleven-sutra-pavilion` | `.../blender/sutra_pavilion/` | beside the passage from the grotto to the family house |
 | Tea Room 茶室 | `round-eleven-tea-room` | `.../blender/tea_room/` | at the pond |
-| Grand Hall 大堂 | `round-eleven-grand-hall` | `.../blender/grand_hall/` | ask where it stands before you start |
 | Star Tower 观星楼 | `round-eleven-star-tower` | `.../blender/star_tower/` | ask first, it may be too much for phones |
 
 For anything else from [roadmap.md](roadmap.md), ask Caleb before you start.
