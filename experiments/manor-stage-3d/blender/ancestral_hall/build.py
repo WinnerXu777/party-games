@@ -29,7 +29,7 @@ def build_scene(out):
     print(f"built in {time.time() - t:.0f}s: {len(bpy.data.objects)} objects, {sum(len(m.polygons) for m in bpy.data.meshes):,} unique faces", flush=True)
 
 
-PARTS = dict(coffin=("coffin_lid",), doors=("door_centre_3", "door_centre_4"), side=("side_door",), drawer=("shrine_drawer",), passage=("passage_door_2", "passage_door_3"))
+PARTS = dict(coffin=("coffin_lid",), doors=("door_centre_3", "door_centre_4"), side=("side_door",), drawer=("shrine_drawer",), passage=("passage_door_3", "passage_door_4"))
 
 def set_state(spec):
     """Fixed states for the game, e.g. 'coffin=shut,doors=shut,side=open,drawer=open,passage=open,cloth=off'."""
@@ -47,7 +47,7 @@ def lamps_off(moon=0.4, watts=150):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--render"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--haze", action="store_true", help="add incense haze; slow and needs many samples"); a("--exposure", type=float); a("--tag", default=""); o = ap.parse_args(argv)
+    ap = argparse.ArgumentParser(); a = ap.add_argument; a("--out", required=True); a("--open"); a("--render"); a("--lamps", default="on", choices=["on", "off", "even"], help="off: hand lantern and faint moon; even: flat neutral light for a game that lights the picture itself"); a("--width", type=int, default=1920); a("--height", type=int, default=1080); a("--samples", type=int, default=160); a("--no-save", action="store_true"); a("--state", default=""); a("--hide", default="", help="collections or objects to leave out, e.g. 'Coffin,Paper attendants,Litter,tablet_3_04'"); a("--haze", action="store_true", help="add incense haze; slow and needs many samples"); a("--exposure", type=float); a("--tag", default=""); o = ap.parse_args(argv)
     out = os.path.abspath(o.out); os.makedirs(out, exist_ok=True)
     if o.open: bpy.ops.wm.open_mainfile(filepath=os.path.abspath(o.open))
     else: build_scene(out)
@@ -57,6 +57,7 @@ def main(argv):
     from mathutils import Vector
     sc = bpy.context.scene; sc.cycles.samples = o.samples; sc.render.resolution_x, sc.render.resolution_y = o.width, o.height
     set_state(o.state)
+    for n in filter(None, o.hide.split(",")): (bpy.data.collections.get(n) or bpy.data.objects[n]).hide_render = True
     bpy.data.collections["Haze"].hide_render = not o.haze
     if o.exposure is not None: sc.view_settings.exposure = o.exposure
     if o.lamps == "off": lamps_off()

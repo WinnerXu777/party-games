@@ -201,7 +201,11 @@ def partitions():
             for x0, x1 in ((a, a + 0.86), (z - 0.86, z)):
                 for k in range(3): b.add(rbox(0.284, 0.04, 2.86, 0.005), "plank", T(x0 + 0.143 + k * 0.287, y, 1.45))
                 b.add(rbox(0.08, 0.12, 2.90, 0.010), "frame", T(x1 if x0 == a else x0, y, 1.45))
-        else: [leaf(f"passage_door_{i + 1}", L / 4 - 0.004, 2.80, "grid", c, (a + i * L / 4 + (0.002 if i % 2 == 0 else L / 4 - 0.002), y, 0.06), 0.0, 1 if i % 2 == 0 else -1) for i in range(4)]; b.add(rbox(L, 0.10, 0.06, 0.01), "frame", T(m, y, 0.03))
+        else:
+            for i in range(4):
+                o = leaf(f"passage_door_{i + 1}", L / 4 - 0.004, 2.80, "grid", c, (a + i * L / 4 + (0.002 if i % 2 == 0 else L / 4 - 0.002), y, 0.06), 0.0, 1 if i % 2 == 0 else -1)
+                poses(o, open=(o.location, (0, 0, 2.95 if i % 2 == 0 else -1.48)))                              # folded back flat, so nothing sticks into the passage
+            b.add(rbox(L, 0.10, 0.06, 0.01), "frame", T(m, y, 0.03))
     b.build(c)
 
 

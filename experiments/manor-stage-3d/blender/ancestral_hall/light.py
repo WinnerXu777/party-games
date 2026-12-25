@@ -9,7 +9,7 @@ from opera_stage.materials import Nodes
 WARM = (1.0, 0.58, 0.27)
 MOON = Vector((-0.817, -0.416, 0.399)).normalized()                # towards the moon: the Opera Stage's moon, turned into this hall's axes
 CAMERAS = {  # name: position, target, focal length mm, f-stop, focus target
-    "enter":    ((0.10, 2.55, 1.58), (0.0, 7.0, 1.76), 17, None, None),
+    "enter":    ((0.10, 2.52, 1.58), (0.0, 7.0, 1.86), 16, None, None),
     "altar":    ((-1.15, 3.55, 1.45), (0.25, 7.0, 1.55), 30, 4.0, (0.0, 5.75, 1.3)),
     "tablets":  ((-0.62, 5.05, 1.62), (0.18, 7.1, 1.38), 45, 2.8, (0.1, 6.95, 1.35)),
     "coffin":   ((0.35, 2.75, 1.60), (4.6, 5.1, 0.95), 24, 5.6, (3.8, 4.4, 1.0)),
@@ -20,10 +20,10 @@ CAMERAS = {  # name: position, target, focal length mm, f-stop, focus target
     "approach": ((-1.3, -5.3, 1.15), (0.25, 1.8, 1.75), 22, None, None),
     "censer_above": ((0.0, 5.42, 1.95), (0.0, 5.82, 1.18), 28, None, None),
     "altar_near":   ((0.0, 5.02, 1.50), (0.0, 6.60, 1.30), 24, None, None),
-    "coffin_near":  ((2.75, 4.05, 1.62), (3.80, 4.75, 0.90), 24, None, None),
-    "coffin_inside": ((3.75, 4.05, 0.66), (3.75, 4.62, 2.60), 15, None, None),
-    "face":     ((2.05, 4.70, 1.38), (2.66, 5.72, 1.06), 42, 2.8, (2.62, 5.62, 1.13)),
-    "chair":    ((-2.4, 3.6, 1.5), (-4.2, 4.6, 0.5), 28, None, None),
+    "coffin_near":  ((2.95, 3.55, 1.66), (3.92, 4.55, 0.86), 24, None, None),
+    "coffin_inside": ((3.85, 4.00, 0.66), (3.85, 4.57, 2.60), 15, None, None),
+    "face":     ((1.80, 4.60, 1.38), (2.34, 5.62, 1.06), 42, 2.8, (2.30, 5.52, 1.13)),
+    "register": ((-3.95, 3.10, 1.60), (-2.75, 4.05, 0.62), 28, None, None),
     "roof":     ((0.6, 2.5, 1.5), (-1.0, 6.0, 5.2), 20, None, None),
 }
 
@@ -45,6 +45,10 @@ def hand_lantern(at, watts=150):
     """The player's lantern: one warm light at hand height."""
     OL.lamp("hand_lantern", "POINT", at, watts, (1.0, 0.60, 0.30), 0.06, coll="Hand lantern")
 
+def kit_ember():
+    """The glowing tips of incense and ash; they go out with the flames."""
+    m = bpy.data.materials.get("ember"); return m and next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+
 SHELL = ("roof_deck", "roof_bricks", "rafters", "hall_", "gable_walls", "wall_timbers", "moon_gate")
 
 def even(strength=2.6):
@@ -53,7 +57,7 @@ def even(strength=2.6):
     w = bpy.data.worlds.new("Even light"); nt = w.node_tree; bg = next(x for x in nt.nodes if x.type == "BACKGROUND"); bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = strength; bpy.context.scene.world = w
     for o in bpy.data.objects:
         if o.name.startswith(SHELL): o.visible_shadow = o.visible_diffuse = False
-    sc = bpy.context.scene; sc.compositing_node_group = None; sc.view_settings.look = "None"; sc.view_settings.exposure = 0.0
+    e = kit_ember(); e and setattr(e.inputs["Emission Strength"], "default_value", 0.0); sc = bpy.context.scene; sc.compositing_node_group = None; sc.view_settings.look = "None"; sc.view_settings.exposure = 0.0
 
 def cameras():
     c = kit.collection("Cameras")

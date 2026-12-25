@@ -21,7 +21,7 @@ by -90 degrees: over the east bridge, through the moon gate (which fills the gar
 |---|---|
 | y -6.2 to -0.9 | Forecourt: moon gate, wet paving, bamboo that throws its shadow on the paper doors |
 | y 1.8 | Door wall: 14 lattice leaves; the middle pair stands open |
-| y 1.8 to 7.8, x -5.5 to 5.5 | The hall. Four corners are free to stand in; 1.2 m to pass between the coffin and the right wall |
+| y 1.8 to 7.8, x -5.5 to 5.5 | The hall. Four corners are free to stand in, with at least 1 m to walk along the walls between them (the back wall by way of the passage) |
 | y 6.4 to 7.75 | Shrine with five steps of tablets, closed at the back by a board screen |
 | y 7.8 to 9.6 | Passage behind the shrine: in on the left through the silk curtains, out by the side door (x -5.6, y 8.65) |
 
@@ -33,7 +33,7 @@ Every object has its own name and turns or slides about its own hinge or base.
 |---|---|
 | `door_centre_3`, `door_centre_4` | `--state doors=open/shut` |
 | `side_door` | `side=open/shut` |
-| `passage_door_2`, `passage_door_3` | `passage=open/shut`, the right-hand way behind the shrine |
+| `passage_door_3`, `passage_door_4` | `passage=open/shut`, the right-hand way behind the shrine |
 | `coffin_lid` | `coffin=open/shut`. The coffin is hollow and empty |
 | `shrine_drawer` | `drawer=open/shut`, hidden behind the middle carving under the shrine |
 | `tablet_red_cloth` | `cloth=on/off`, over `name_tablet_2` |

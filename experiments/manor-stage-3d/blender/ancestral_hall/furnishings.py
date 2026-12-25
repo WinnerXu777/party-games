@@ -109,7 +109,7 @@ def offering_table():
     b = Builder("offering_table"); W, D, H = 1.16, 0.86, 0.82; M = "altar_wood"; b.add(rbox(W, D, 0.045, 0.012, 2, "x"), M, T(0, 0, H - 0.0225)); b.add(around(W / 2 - 0.05, D / 2 - 0.05, [(0, 0), (-0.012, 0.012), (-0.012, 0.045), (0.0, 0.055)], 2), M, T(0, 0, H - 0.10)); ap = relief("table_apron", 2, back=0.014)
     for sx in (-1, 1):
         for sy in (-1, 1): x, y = sx * (W / 2 - 0.085), sy * (D / 2 - 0.085); b.add(tube([(x, y, H - 0.10), (x, y, 0.20), (x - sx * 0.004, y - sy * 0.004, 0.08), (x + sx * 0.012, y + sy * 0.012, 0.0)], [0.036, 0.032, 0.029, 0.037], 4), M)
-    b.add(ap, "carved", T(0, -(D / 2 - 0.052), H - 0.180) @ S(0.98, 1.2, 1)); b.add(ap, "carved", T(0, D / 2 - 0.052, H - 0.180) @ Rz(PI) @ S(0.98, 1.2, 1)); [b.add(ap, "carved", T(sx * (W / 2 - 0.052), 0, H - 0.180) @ Rz(sx * PI / 2) @ S(0.68, 1.2, 1)) for sx in (-1, 1)]; X, Y = 0.0, 4.92; put(b, "Altar", (X, Y, 0)); r = np.random.default_rng(15)
+    b.add(ap, "carved", T(0, -(D / 2 - 0.052), H - 0.180) @ S(0.98, 1.2, 1)); b.add(ap, "carved", T(0, D / 2 - 0.052, H - 0.180) @ Rz(PI) @ S(0.98, 1.2, 1)); [b.add(ap, "carved", T(sx * (W / 2 - 0.052), 0, H - 0.180) @ Rz(sx * PI / 2) @ S(0.68, 1.2, 1)) for sx in (-1, 1)]; X, Y = 0.0, 5.05; put(b, "Altar", (X, Y, 0)); r = np.random.default_rng(15)
     b = Builder("rice_bowl"); b.add(revolve([(0, 0), (0.030, 0), (0.030, 0.010), (0.050, 0.028), (0.070, 0.060), (0.074, 0.070), (0.071, 0.070), (0.046, 0.032), (0, 0.02)], 40), "bluewhite"); b.add(join([ball(0.0034, 0.0034, 0.0062, 6, 4).at(T(0.066 * math.sqrt(q) * math.cos(a), 0.066 * math.sqrt(q) * math.sin(a), 0.066 + 0.036 * (1 - q)), Rx(c), Ry(d)) for q, a, c, d in zip(r.random(620), r.uniform(0, 6.28, 620), r.uniform(-1.6, 1.6, 620), r.uniform(-1.6, 1.6, 620))]), "rice"); b.add(revolve([(0.068, 0.060), (0.05, 0.082), (0, 0.098)], 24), "rice")
     for s in (-1, 1): b.add(tube([(s * 0.006, 0, 0.05), (s * 0.010 + 0.004, 0.004, 0.265)], [0.0030, 0.0040], 8), "lacquer_black")   # chopsticks standing in rice: food for the dead
     put(b, "Altar", (X, Y - 0.10, H), (0, 0, 0.3))
@@ -127,7 +127,7 @@ def offering_table():
 
 # ------------------------------------------------------------------ hall furniture
 def cushions():
-    for k, (x, y, a, tilt) in enumerate(((-0.88, 3.72, 0.2, 0.0), (0.0, 3.62, 1.1, 0.0), (1.12, 3.30, 2.3, 0.0))):
+    for k, (x, y, a, tilt) in enumerate(((-0.88, 3.42, 0.2, 0.0), (0.0, 3.38, 1.1, 0.0), (1.05, 3.54, 2.3, 0.0))):
         b = Builder(f"cushion_{k + 1}"); R = 0.265
         for z, r1 in ((0.022, R), (0.062, R * 0.985)):              # braided rush rope wound flat
             turns = 9; t = np.linspace(0, 1, 860); an = t * turns * 2 * PI; q = 0.018 + (r1 - 0.028) * t; P = np.stack([q * np.cos(an), q * np.sin(an), z + 0.002 * np.sin(an * 0.5)], 1); b.add(tube(P, 0.0165 * (1 + 0.13 * np.abs(np.sin(np.cumsum(q) * 0.36))), 7, squash=1.25), "rush")
@@ -135,7 +135,7 @@ def cushions():
 
 def coffin():
     """An empty coffin kept ready in the side bay (寿材). Body, lid and trestles are separate; the lid is pushed back to show that nothing is inside."""
-    L = 2.25; X, Y, Z = 3.75, 4.60, 0.44; n = 34; b = Builder("coffin")
+    L = 2.25; X, Y, Z = 3.85, 4.60, 0.44; n = 34; b = Builder("coffin")
     A = lambda v: 0.395 - 0.085 * v; Hh = lambda v: 0.66 - 0.13 * v + 0.05 * np.abs(2 * v - 1) ** 5
     def ring(inset, floor):                                         # section from the left rim, down, across, up to the right rim
         def f(U, V):
@@ -170,20 +170,20 @@ def brazier():
     for _ in range(90):
         a = r.uniform(0, 6.28); q = 0.20 * math.sqrt(r.random()); s = r.uniform(0.014, 0.045); g = sheet(lambda U, V: ((U - 0.5) * s * 2, (V - 0.5) * s * 1.5, 0.010 * np.sin(U * r.uniform(2, 5)) + 0.008 * np.cos(V * 4)), 4, 3); b.add(g, "char" if r.random() < 0.72 else "straw", T(q * math.cos(a), q * math.sin(a), 0.226 + 0.02 * r.random() - 0.05 * q), Rz(r.uniform(0, 6)), Rx(r.normal(0, 0.5)), Ry(r.normal(0, 0.5)))
     for _ in range(26): a = r.uniform(0, 6.28); q = 0.13 * math.sqrt(r.random()); b.add(ball(r.uniform(0.005, 0.012), None, 0.004, 8, 5), "ember", T(q * math.cos(a), q * math.sin(a), 0.231), Rz(a))
-    x, y = -1.42, 4.35; put(b, "Hall furniture", (x, y, 0)); LIGHTS.append(("brazier_glow", x, y, 0.29, 2.0, 0.10, "Candles"))
+    x, y = -1.98, 5.02; put(b, "Hall furniture", (x, y, 0)); LIGHTS.append(("brazier_glow", x, y, 0.29, 2.0, 0.10, "Candles"))
 
 def register_table():
     """族谱: the family register lies open on a small table; one name has been blacked out. The chair has gone over."""
-    b = Builder("register_table"); W, D, H = 0.96, 0.52, 0.80; b.add(rbox(W, D, 0.036, 0.010, 2, "x"), "altar_wood", T(0, 0, H - 0.018)); [b.add(rbox(0.05, 0.05, H - 0.036, 0.008, 2), "altar_wood", T(sx * (W / 2 - 0.07), sy * (D / 2 - 0.06), (H - 0.036) / 2)) for sx in (-1, 1) for sy in (-1, 1)]; [b.add(rbox(W - 0.18, 0.022, 0.06, 0.005), "altar_wood", T(0, sy * (D / 2 - 0.06), H - 0.075)) for sy in (-1, 1)]; [b.add(rbox(0.022, D - 0.16, 0.05, 0.005), "altar_wood", T(sx * (W / 2 - 0.07), 0, 0.16)) for sx in (-1, 1)]; X, Y = -4.98, 3.98; R = PI / 2; put(b, "Hall furniture", (X, Y, 0), (0, 0, R))
+    b = Builder("register_table"); W, D, H = 0.96, 0.52, 0.80; b.add(rbox(W, D, 0.036, 0.010, 2, "x"), "altar_wood", T(0, 0, H - 0.018)); [b.add(rbox(0.05, 0.05, H - 0.036, 0.008, 2), "altar_wood", T(sx * (W / 2 - 0.07), sy * (D / 2 - 0.06), (H - 0.036) / 2)) for sx in (-1, 1) for sy in (-1, 1)]; [b.add(rbox(W - 0.18, 0.022, 0.06, 0.005), "altar_wood", T(0, sy * (D / 2 - 0.06), H - 0.075)) for sy in (-1, 1)]; [b.add(rbox(0.022, D - 0.16, 0.05, 0.005), "altar_wood", T(sx * (W / 2 - 0.07), 0, 0.16)) for sx in (-1, 1)]; X, Y = -3.02, 3.95; R = PI / 2; put(b, "Hall furniture", (X, Y, 0), (0, 0, R))
     g = Builder("family_register"); g.add(rbox(0.50, 0.33, 0.006, 0.002), "robe_cover", T(0, 0, 0.003))
     for s in (-1, 1): g.add(sheet(lambda U, V: (s * 0.240 * U, (V - 0.5) * 0.32, 0.007 + 0.024 * np.sin(np.clip(U * 1.15, 0, 1) * PI) ** 0.7 * (1 - 0.55 * U)), 24, 2) if s > 0 else (lambda q: Geo(q.v, q.q[:, ::-1], uv=q.uv))(sheet(lambda U, V: (-0.240 * U, (V - 0.5) * 0.32, 0.007 + 0.024 * np.sin(np.clip(U * 1.15, 0, 1) * PI) ** 0.7 * (1 - 0.55 * U)), 24, 2)), "ledger")
     for it in g.items[1:]: it[0].uv = np.stack([0.5 + it[0].v[:, 0] / 0.48, it[0].v[:, 1] / 0.32 + 0.5], 1)
     put(g, "Hall furniture", (X, Y + 0.02, H), (0, 0, R + 0.08)); b = Builder("candle_stub"); b.add(revolve([(0, 0), (0.05, 0), (0.052, 0.006), (0.02, 0.012), (0.016, 0.02), (0.016, 0.055), (0.010, 0.060), (0, 0.055)], 24), "wax"); b.add(tube([(0, 0, 0.05), (0.002, 0, 0.068)], 0.0014, 5), "wick"); put(b, "Hall furniture", (X + 0.02, Y - 0.36, H))
-    c = Builder("chair"); OP.armchair(c, np.eye(4), None); put(c, "Hall furniture", (-3.62, 4.72, 0.292), (PI / 2, 0.0, 2.25))
+    c = Builder("chair"); OP.armchair(c, np.eye(4), None); put(c, "Hall furniture", (-2.28, 3.52, 0.292), (PI / 2, 0.0, 2.55))
 
 def attendants():
     """纸扎童男童女: a pair of paper attendants holding soul banners. Their eyes are left without pupils, as custom asks."""
-    for sx, tag, robe, trim, face, x, y, a in ((-1, "boy", "craft_green", "craft_gold", "face_boy", -2.66, 5.72, 0.42), (1, "girl", "craft_red", "craft_blue", "face_girl", 2.66, 5.72, -0.42)):
+    for sx, tag, robe, trim, face, x, y, a in ((-1, "boy", "craft_green", "craft_gold", "face_boy", -2.62, 5.80, 0.42), (1, "girl", "craft_red", "craft_blue", "face_girl", 2.34, 5.62, -0.38)):
         b = Builder(f"paper_{tag}"); b.add(rbox(0.46, 0.36, 0.05, 0.008, 2), "plank", T(0, 0, 0.025))
         for s in (-1, 1): b.add(ball(0.040, 0.075, 0.034, 16, 10), "craft_black", T(s * 0.062, -0.055, 0.075))
         def body(z0, z1, rx0, rx1, ry0, ry1, pl, mat, n=96, seed=0.0, m=14):
@@ -247,11 +247,11 @@ def litter():
     r = np.random.default_rng(33); tc = C("Templates"); b = Builder("tpl_paper_coin"); a = np.linspace(0, 2 * PI, 25); R = 0.040; q = 0.0115
     def sq(t): c, s = math.cos(t), math.sin(t); k = q / max(abs(c), abs(s)); return c * k, s * k
     bow = lambda x, y: 0.0022 + 3.2 * x * x + 0.8 * x * y; v = [(R * math.cos(t), R * math.sin(t)) for t in a] + [(0.6 * R * math.cos(t), 0.6 * R * math.sin(t)) for t in a] + [sq(t) for t in a]; b.add(Geo([(x, y, bow(x, y)) for x, y in v], [(m * 25 + k, m * 25 + k + 1, m * 25 + k + 26, m * 25 + k + 25) for m in range(2) for k in range(24)]), "white_paper", rnd=0); coin = b.build(tc); M = []
-    clear = lambda x, y: not (abs(x) < 0.66 and 4.45 < y < 5.4) and not (abs(x) < 1.95 and y > 5.6)
+    clear = lambda x, y: not (abs(x) < 0.66 and 4.55 < y < 5.55) and not (abs(x) < 1.95 and y > 5.6)
     while len(M) < 150:
         x, y = (r.normal(0, 1.1), r.uniform(1.9, 5.5)) if r.random() < 0.62 else (r.uniform(-5.2, 5.2), r.uniform(2.0, 9.2))
         if clear(x, y) and abs(x) < 5.3: M.append(T(x, y, 0.001 + 0.002 * r.random()) @ Rz(r.uniform(0, 6.28)) @ Rx(r.normal(0, 0.10)) @ S(r.uniform(0.8, 1.15)))
-    M += [T(r.uniform(-0.45, 0.45), 4.92 + r.uniform(-0.36, 0.36), 0.823) @ Rz(r.uniform(0, 6)) for _ in range(3)]; scatter("paper_coins", coin, M, C("Litter"))
+    M += [T(r.uniform(-0.45, 0.45), 5.05 + r.uniform(-0.36, 0.36), 0.823) @ Rz(r.uniform(0, 6)) for _ in range(3)]; scatter("paper_coins", coin, M, C("Litter"))
     from opera_stage.garden import leaf_blade
     b = Builder("tpl_dry_leaf"); b.add(leaf_blade(0.075, 0.018, -0.35, 5, 0.5), "dry_leaf", rnd=0); lf = b.build(tc); M = []
     for _ in range(150): x = r.normal(0, 0.9); y = 1.95 + abs(r.exponential(0.8)); clear(x, y) and y < 5.4 and M.append(T(x, y, 0.004) @ Rz(r.uniform(0, 6)) @ Rx(r.normal(0, 0.15)) @ S(r.uniform(0.6, 1.2)))
