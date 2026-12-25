@@ -90,5 +90,6 @@
  "spirit_money": {"col":"hall_cloth","art":true,"bump":0.3,"rough":[1,0]},
  "tablet_face":  {"col":"hall_tablets","art":true,"bump":0.7,"rough":[1,0]},
  "tablet_blank": {"col":"hall_tablets","art":true,"bump":0.7,"rough":[1,0]},
- "cobweb":       {"col":"hall_cloth","art":true,"cut":true,"bump":0.6,"rough":[1,0.05]}
+ "cobweb":       {"col":"hall_cloth","art":true,"cut":true,"bump":0.6,"rough":[1,0.05]},
+ "flame":        {"col":"slab","hex":"#ffb050","sat":0,"bump":0,"rough":[0,1],"glow":["#ff8226",1.1]}
 }

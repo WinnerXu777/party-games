@@ -13,7 +13,7 @@ from mathutils import Euler, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(os.path.dirname(HERE))]
 from layout import ATLAS, CARVED  # noqa: E402
 SKIP = re.compile(r"^(tpl_|haze|side_lane_end)"); FAR = re.compile(r"^bamboo")               # templates only through their copies; the bamboo stands in the picture all the way round
-SOFT = re.compile(r"hall\.(cushion|riceBowl)")                                                # plaited rush and heaped rice
+SOFT = re.compile(r"hall\.cushion")                                                           # plaited rush
 INSIDE = (-5.75, 0.0, 5.75, 9.9, 4.6)                                  # plaster within these walls has seen smoke, not rain
 
 
@@ -82,9 +82,9 @@ def mend(k, d, mats, M):
 def rules(box):
     """How much each object may be simplified (metres) and how long its edges may stay for the baked light. Small things keep their shape: the error follows their size."""
     out = [["(gable_walls|partitions|wall_)", 0.004, 0.35], ["floor_bricks", 0.004, 0.40], ["(beams|purlins_and_ties|columns)", 0.007, 0.6], ["(rafters|roof_bricks|roof_deck)", 0.012, 0.9], [r"hall\.(door|passageDoor|sideDoor|sash).*", 0.003, 0.35], ["(shrine_case|shrine_steps|back_screen|door_frames)", 0.004, 0.35],
-           ["(white_silk_swag|curtain)", 0.005, 0.30], ["tpl_(cover|pan|drip|eave_cover)", 0.024, 9], ["tpl_roof_brick", 0.02, 9], ["tpl_(coin|money)", 0.003, 9], ["tpl_dry_leaf", 0.008, 9], [r"hall\.cushion", 0.009, 0.35], [r"hall\.riceBowl", 0.003, 0.35], ["tpl_", 0.01, 9], ["(hall_ridge|hall_tiles|moon_gate|forecourt|side_lane|veranda|bridge)", 0.012, 0.8]]; groups = {}
+           ["(white_silk_swag|curtain)", 0.005, 0.30], ["tpl_(cover|pan|drip|eave_cover)", 0.024, 9], ["tpl_roof_brick", 0.02, 9], ["tpl_(coin|money)", 0.003, 9], ["tpl_dry_leaf", 0.008, 9], [r"hall\.cushion", 0.009, 0.35], [r"hall\.riceBowl", 0.0009, 0.35], ["tpl_", 0.01, 9], ["(hall_ridge|hall_tiles|moon_gate|forecourt|side_lane|veranda|bridge)", 0.012, 0.8]]; groups = {}
     for k, (lo, hi) in box.items():
-        if k.startswith("hall."): e = min(max(float(np.linalg.norm(hi - lo)) * 0.005, 0.0005), 0.004); groups.setdefault(round(e, 4), []).append(re.escape(k))
+        if k.startswith("hall."): e = min(max(float(np.linalg.norm(hi - lo)) * 0.0022, 0.00018), 0.004); groups.setdefault(round(e, 4), []).append(re.escape(k))
     return out + [["(" + "|".join(sorted(v, key=len, reverse=True)) + ")$", e, 0.35] for e, v in sorted(groups.items())]
 
 def part_list(things, box, obs, hidden):

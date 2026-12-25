@@ -1,7 +1,7 @@
 # The Ancestral Hall drawn live
 
 Turns the Blender scene into the small files that the shared `experiments/manor-stage-3d/live/live.js` draws (branch `ag/round-eleven-manor-look`, 6c780cf; the standard for all
-rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 327 parts, 3,470,143 triangles down to 473,000, 18.7 MB with textures.
+rooms is `ROOMS.md` there). The scene itself keeps its full detail; only the copy made here is light: 327 parts, 3,478,943 triangles down to 494,000 (578,000 once large faces are divided for the baked light), 19.7 MB with textures.
 
 ```
 cp -r ../../../live T && patch -p1 -d T < shared_tools.patch                                  # T: the shared tools with what this room added
@@ -40,6 +40,6 @@ lamp-lit evening (`--set lamps`). The finished files are in the project files un
 ## Checks
 
 All 217 things that can change were put into every state they have (278 values) and back; 261 actions through `things.js`; every place in `walk.json` can be reached from the yard, and none
-inside while the doors are shut. Not measured yet: speed on a real phone. A picture from the door counts about 1.3 million triangles with all six sides of the lantern's shadow; a phone draws two sides at a time.
+inside while the doors are shut. Not measured yet: speed on a real phone.
 
 Not in the live version: the bamboo inside the yard (it stands in the sky picture instead) and the shadow it throws on the paper doors.
