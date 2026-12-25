@@ -11,7 +11,7 @@ The order of work. What works today is in [current-stage.md](current-stage.md), 
 | 5 | The Counting House | Modelled, not in the game |
 | 6 | The Rockery Grotto, which closes the ring of regions | Modelled, not in the game |
 | 7 | **One long night** (Caleb, 25 December): one task each, one answer at the gate, no points. First its rules on the stage as a short night, then with the hall | Plan rewritten and simulated ([one-long-night.md](one-long-night.md)). Waits for Caleb's yes. If yes, its rules come before step 4 |
-| Any time | Realistic characters in place of the present figures | Friends, the copy and the Stand-In are built and ready to merge. The others wait for Caleb's answer on the look |
+| Any time | Realistic characters in place of the present figures | Players in robe, cloth, sash and headdress, the ghost that copies them, the Stand-In and the catch are built and ready to merge. The seated guests and real faces come later |
 | Any time | New rooms, modelled by a friend: cellar and well, Apothecary, Sutra Pavilion, Tea Room, Star Tower ([new-rooms.md](new-rooms.md)) | Free to claim |
 | Any time | The family house: living room and bedrooms for the old master, his wife, the children and the servants (asked for by Caleb, 25 December) | Plan ready ([living-quarters.md](living-quarters.md)). Modelled by Caleb's friend: the empty house first, then living room, old master, child, servants, lady. Upstairs later |
 | Later | Two Houses 阴阳宅, which ends in the Ancestral Hall. The Sutra Pavilion | Two Houses rules started, then set aside |
