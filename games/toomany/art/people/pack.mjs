@@ -1,14 +1,17 @@
 // Makes the built figures small enough for a phone: fewer triangles where nobody sees them, then packed numbers.
 //   npm i --no-save @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer      (in games/toomany)
-//   node art/people/pack.mjs player|guest|stand_in RAW.glb OUT.glb
+//   node art/people/pack.mjs player|guest|stand_in|friend|ghost RAW.glb OUT.glb      (friend, ghost: the figures of build.py; 0 leaves a part out)
 import { NodeIO, Logger } from '@gltf-transform/core'; import { KHRONOS_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions'; import { quantize, reorder, compactPrimitive } from '@gltf-transform/functions'; import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 const TRIS = {                                                                    // how many triangles each part may keep
   player: { robe: 6600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 420, end0: 100, end1: 100, hands: 2300, shoeL: 300, shoeR: 300, face: 2300, eyes: 168, hat: 900, hat1: 900, hat2: 900, hat3: 850, straw: 1700, veil: 2300 },
   guest: { robe: 2900, under: 80, under2: 80, collar: 110, collar2: 120, sash: 200, hands: 760, shoeL: 130, shoeR: 130, head: 1500, bun: 90 },
-  stand_in: { robe: 5600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 400, hands: 2300, shoeL: 300, shoeR: 300, head: 4600, eyes: 364, hair: 2400, sleeveL: 1500, sleeveR: 1500 }
+  stand_in: { robe: 5600, under: 160, under2: 160, collar: 200, collar2: 220, sash: 400, hands: 2300, shoeL: 300, shoeR: 300, head: 4600, eyes: 364, hair: 2400, sleeveL: 1500, sleeveR: 1500 },
+  friend: { under: 160, under2: 160, sash: 1100, knot: 400, end0: 200, end1: 200, hands: 2600, shoeL: 260, shoeR: 260, hat: 900, veil: 4400, eyeL: 200, eyeR: 200 },
+  ghost: { under: 180, under2: 180, wet: 0, eyeL: 200, eyeR: 200 }
 };
 const [,, who, from, to] = process.argv; await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions([...KHRONOS_EXTENSIONS, EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }), doc = await io.read(from); doc.setLogger(new Logger(Logger.Verbosity.ERROR)); let sum = 0;
+for (const n of doc.getRoot().listNodes()) if (n.getMesh() && TRIS[who][n.getMesh().getName()] === 0) { n.getMesh().dispose(); n.dispose(); }
 for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
   const name = mesh.getName(), idx = new Uint32Array(p.getIndices().getArray()), keep = TRIS[who][name], pos = p.getAttribute('POSITION').getArray(), n = pos.length / 3; let out = idx;
   if (keep && keep * 3 < idx.length) {                                            // a corner counts by its shape, its normal, its shading, and by where it goes in the other poses

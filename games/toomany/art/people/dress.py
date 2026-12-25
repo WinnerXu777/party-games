@@ -96,7 +96,7 @@ def weld(x, pairs):                                                             
 def smooth_normals(x, tris, same): f = np.cross(x[tris[:, 1]] - x[tris[:, 0]], x[tris[:, 2]] - x[tris[:, 0]]); n = np.zeros_like(x); [np.add.at(n, same[tris[:, k]], f) for k in range(3)]; n = n[same]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
 
-def bake(d, keep, n=2048, others=(), poses=(), seed=1, mud=.22, slope=2.0, collar=.055):
+def bake(d, keep, n=2048, others=(), poses=(), seed=1, mud=.22, slope=2.0, collar=.055, crumple=8e-4):
     """d: what robe.py saved. Returns the light mesh (which points of the heavy one it keeps, its triangles, normals, texture places) and the textures: slopes x and y with openness, and wear, dirt, trim."""
     x, same = weld(d["x"].astype(float), d["pairs"]); tris = d["tris"]; N = smooth_normals(x, tris, same); out = np.sign((N * (x - x.mean(0)) * [1, 1, 0]).sum()); tris = tris if out > 0 else tris[:, ::-1]; N = N * out
     # the cloth shades itself from both sides; what counts is the outer one
@@ -105,7 +105,7 @@ def bake(d, keep, n=2048, others=(), poses=(), seed=1, mud=.22, slope=2.0, colla
     N3 = lambda size, k, o=4: pl.fbm(size, seed * 31 + k, o); z = X[..., 2]
     # sewing: a groove where two pieces meet with the folded edge under it, a turned hem with its row of stitches, a band along the neck
     wob = (N3(.02, 1) - .5) * .003; h = -1.1e-3 * np.exp(-(seam / .0016) ** 2) + 7e-4 * step(.0125, .010, seam + wob) * step(.001, .004, seam); h += 6e-4 * step(.0265, .0235, hem + wob); run = (M[..., 0] + M[..., 1]) / .0062 % 1; st = np.exp(-((hem - .0225) / .0009) ** 2) * step(.25, .35, run) * step(.95, .85, run); h -= 5e-4 * st; band = step(collar + .0012, collar - .0012, col + wob * .4); h += 1.5e-3 * band - 9e-4 * np.exp(-((col - collar - .001) / .0014) ** 2)
-    h += 9e-4 * (N3(.011, 2, 3) - .5) + 2.4e-4 * (N3((.004, .004, .004), 3, 2) - .5); px = at.size / n; gy, gx = np.gradient(h); s[..., 0] += -gx / px[0] * m; s[..., 1] += gy / px[1] * m
+    h += 9e-4 * (N3(.011, 2, 3) - .5) + 2.4e-4 * (N3((.004, .004, .004), 3, 2) - .5); rid = lambda s_, k: (1 - np.abs(2 * N3(s_, k, 3) - 1)) ** 5; much = .35 + 1.3 * step(.42, .66, N3(.16, 21)); h += crumple * much * (rid((.020, .060, .03), 22) + .8 * rid((.055, .020, .03), 23) - .5 * rid((.035, .035, .03), 24)); px = at.size / n; gy, gx = np.gradient(h); s[..., 0] += -gx / px[0] * m; s[..., 1] += gy / px[1] * m
     # wear: faded where it rubs, dark with damp and mud at the bottom, greasy at the neck and the cuffs, stains
     ridge = np.clip((ao - gaussian_filter(ao, 14)) * 3, -1, 1); fade = .50 + .22 * (N3(.25, 4) - .5) + .30 * (N3(.045, 5) - .5) + .10 * (N3(.006, 6, 2) - .5) + .10 * ridge + .16 * np.exp(-np.minimum(hem, edge) / .004) - .10 * np.exp(-(seam / .003) ** 2) - .14 * st + .06 * step(1.30, 1.42, z)
     low_z = z - z.min(); dirt = step(mud, .0, low_z + (N3(.05, 7) - .5) * mud * 1.1 + (N3(.012, 8, 3) - .5) * .05) * (.65 + .6 * N3(.02, 9)); splash = pl.cells(.028, seed * 31 + 10); dirt = np.maximum(dirt, .8 * step(.30, .16, splash[0]) * (splash[2] > .66) * step(mud * 3.0, mud * .6, low_z)); stain = .6 * N3(.13, 11) + .4 * N3(.03, 12); dirt = np.maximum(dirt, .34 * step(.54, .74, stain)); dirt = np.maximum(dirt, .5 * np.exp(-(col / .02) ** 2) * (.3 + N3(.02, 13)))
