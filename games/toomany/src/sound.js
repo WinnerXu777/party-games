@@ -1,0 +1,64 @@
+// The sound of the house: wind, a low drone, crickets that fall silent when something is wrong, and single sounds that come from a direction.
+// Everything is synthesised, no audio files. `at` is a place { x, y } in the world; hear() turns it into left/right and near/far for this phone.
+const rnd = (a, b) => a + Math.random() * (b - a);
+const SCALE = [146.83, 164.81, 185, 220, 246.94, 293.66, 329.63, 369.99, 440, 493.88, 587.33];
+
+export function createSound() {
+  let ctx = null, master, dry, wet, wind, cric, drone, droneG, noise, KS = {}, soft = false, on = true, me = { x: 0, y: 0, yaw: 0 }, cricTimer = 0, lub = 0, beat = 0;
+  const now = () => ctx.currentTime, ok = () => ctx && ctx.state === 'running' && on;
+  const ramp = (p, v, s) => { p.cancelScheduledValues(now()); p.setValueAtTime(p.value, now()); p.linearRampToValueAtTime(v, now() + s); };
+  function buildNoise(sec) { const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function hall(sec) { const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += ((Math.random() * 2 - 1) - l) * 0.35; d[i] = l * Math.pow(1 - i / n, 2.6); } } return b; }
+  /* where a sound comes from, as seen by this phone: an output that is panned, quieter with distance and more muffled behind you */
+  function hear(at, vel = 1, reverb = 0.35) {
+    const g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(), lp = ctx.createBiquadFilter(), send = ctx.createGain(); lp.type = 'lowpass'; let k = 1, side = 0, f = 14000;
+    if (at && at.side != null) side = at.side;                                    // at your ear: -1 left, 1 right
+    else if (at) { const dx = at.x - me.x, dy = at.y - me.y, d = Math.hypot(dx, dy), a = Math.atan2(dx, dy) - me.yaw; k = 1 / (1 + 0.16 * d * d / (1 + 0.12 * d)); side = d < 0.4 ? 0 : Math.sin(a) * 0.9; f = (Math.cos(a) < 0 ? 5200 : 13000) / (1 + d * 0.05); }
+    g.gain.value = vel * k; if (p.pan) p.pan.value = side; lp.frequency.value = f; send.gain.value = reverb; g.connect(lp); lp.connect(p); p.connect(dry); p.connect(send); send.connect(wet); return g;
+  }
+  const env = (g, t, peak, a, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  function tone(out, t, type, f0, f1, dur, peak, a = 0.004) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6); env(g, t, peak, a, dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + a + dur + 0.1); return o; }
+  function hiss(out, t, type, f0, f1, q, dur, peak, a = 0.004) { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.linearRampToValueAtTime(f1, t + a + dur); env(g, t, peak, a, dur); s.connect(f); f.connect(g); g.connect(out); s.start(t, rnd(0, 1.5)); s.stop(t + a + dur + 0.1); }
+  function string(f) {                                                            // Karplus-Strong
+    if (KS[f]) return KS[f]; const sr = ctx.sampleRate, N = Math.round(sr / f), n = Math.floor(sr * 2.6), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0), l = new Float32Array(N); let p = 0, k = 0;
+    for (let i = 0; i < N; i++) { p += ((Math.random() * 2 - 1) - p) * 0.55; l[i] = p; } for (let i = 0; i < n; i++) { const a = l[k]; d[i] = a * 1.4; l[k] = 0.5 * (a + l[(k + 1) % N]) * 0.997; k = (k + 1) % N; } return (KS[f] = b);
+  }
+  function build() {
+    noise = buildNoise(3); master = ctx.createGain(); master.gain.value = 0.9; const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; master.connect(lim); lim.connect(ctx.destination);
+    dry = ctx.createGain(); dry.connect(master); wet = ctx.createGain(); const cv = ctx.createConvolver(); cv.buffer = hall(2.4); wet.connect(cv); const wg = ctx.createGain(); wg.gain.value = 0.7; cv.connect(wg); wg.connect(master);
+    const w = ctx.createBufferSource(), wf = ctx.createBiquadFilter(); w.buffer = noise; w.loop = true; wf.type = 'lowpass'; wf.frequency.value = 320; wind = ctx.createGain(); wind.gain.value = 0; w.connect(wf); wf.connect(wind); wind.connect(dry); w.start();
+    const lf = ctx.createOscillator(), lg = ctx.createGain(); lf.frequency.value = 0.09; lg.gain.value = 150; lf.connect(lg); lg.connect(wf.frequency); lf.start();
+    droneG = ctx.createGain(); droneG.gain.value = 0; const df = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 210; droneG.connect(df); df.connect(dry); drone = [55, 55.7, 82.1, 116.9].map((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = i > 1 ? 'triangle' : 'sawtooth'; o.frequency.value = f; g.gain.value = [0.5, 0.5, 0.2, 0.14][i]; o.connect(g); g.connect(droneG); o.start(); return o; });
+    cric = ctx.createGain(); cric.gain.value = 0; cric.connect(dry); setInterval(chirps, 400); setInterval(heart, 100);
+  }
+  function chirps() { if (!ok() || now() < cricTimer) return; const t = now() + 0.02, p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(); if (p.pan) p.pan.value = rnd(-0.9, 0.9); p.connect(cric); const f = rnd(4100, 4700), n = 3 + Math.floor(rnd(0, 3)); for (let i = 0; i < n; i++) tone(p, t + i * 0.055, 'sine', f, 0, 0.035, 0.5, 0.008); cricTimer = now() + rnd(0.5, 1.5); }
+  function heart() { if (!ok() || beat <= 0 || now() < lub) return; const t = now() + 0.02, o = hear(null, 0.9 * Math.min(1, beat), 0); tone(o, t, 'sine', 62, 38, 0.16, 1); tone(o, t + 0.24, 'sine', 54, 34, 0.18, 0.7); lub = now() + 1.15 - 0.5 * Math.min(1, beat); }
+
+  const S = {
+    get on() { return on; }, get ready() { return !!ctx && ctx.state === 'running'; },
+    async start() { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; if (!ctx) { ctx = new AC(); build(); } try { await ctx.resume(); } catch { /* the next tap tries again */ } S.mood(0.15, 1); return ctx.state === 'running'; },
+    setOn(v) { on = !!v; if (ctx) ramp(master.gain, on ? 0.9 : 0, 0.2); }, setSoft(v) { soft = !!v; }, listener(x, y, yaw) { me = { x, y, yaw }; },
+    pause() { if (ctx) ctx.suspend().catch(() => {}); }, resume() { if (ctx && on) ctx.resume().catch(() => {}); },
+    mood(tension, crickets, s = 2) { if (!ctx) return; ramp(wind.gain, 0.10 + 0.10 * tension, s); ramp(droneG.gain, 0.012 + 0.16 * tension * tension, s); ramp(cric.gain, crickets * 0.028, crickets ? s : 0.12); },
+    silence(s = 0.05) { if (!ctx) return; [wind, droneG, cric].forEach(g => ramp(g.gain, 0, s)); beat = 0; },
+    heart(v) { beat = v; },
+    drum(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel * 1.1); tone(o, t, 'sine', 128, 58, 0.55, 1); tone(o, t, 'triangle', 210, 90, 0.10, 0.4); hiss(o, t, 'lowpass', 900, 200, 0.7, 0.07, 0.5); },
+    gong(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel * 0.5, 0.6); [[196, 1], [271, .7], [388, .6], [533, .45], [742, .35], [1011, .2]].forEach(([f, a], i) => tone(o, t, 'sine', f * 1.015, f, 2.4 - i * 0.25, a * 0.5, 0.006)); hiss(o, t, 'bandpass', 2600, 1200, 0.8, 0.25, 0.35); },
+    pluck(i, at, vel = 1, when = 0) { if (!ok()) return; const s = ctx.createBufferSource(), o = hear(at, vel); s.buffer = string(SCALE[i % SCALE.length]); s.connect(o); s.start(now() + when + 0.01); },
+    /* the tune as the listener hears it: a low string for the drum, a high one for the gong. Returns its length in seconds */
+    tune(notes, side, beatS = 0.62, when = 0) { notes.forEach((b, i) => { S.pluck(b ? 9 : 1, { side }, b ? 0.95 : 1.15, when + i * beatS); if (b) S.pluck(7, { side }, 0.4, when + i * beatS + 0.03); }); return notes.length * beatS; },
+    clap(at, vel = 1, when = 0) { if (!ok()) return; const t = now() + when + 0.01, o = hear(at, vel); tone(o, t, 'sine', 950, 780, 0.06, 0.9, 0.001); tone(o, t, 'triangle', 1700, 1400, 0.03, 0.5, 0.001); },
+    step(at, wood, vel = 1) { if (!ok()) return; const t = now() + 0.01, o = hear(at, vel * 0.5, 0.2); hiss(o, t, wood ? 'bandpass' : 'lowpass', wood ? 1000 : 700, 0, 1, 0.08, 0.5); tone(o, t, 'sine', wood ? 150 : 95, wood ? 85 : 52, 0.11, 0.6, 0.003); },
+    knock(at, n = 2, vel = 1) { if (!ok()) return; const o = hear(at, vel, 0.25); for (let i = 0; i < n; i++) { const t = now() + 0.02 + i * 0.42; tone(o, t, 'sine', 190, 120, 0.10, 1, 0.002); hiss(o, t, 'bandpass', 700, 0, 2, 0.05, 0.5); } },
+    scrape(at, vel = 1) { if (!ok()) return; const t = now() + 0.02, o = hear(at, vel * 5); for (let i = 0; i < 9; i++) hiss(o, t + i * 0.055 + rnd(0, 0.02), 'bandpass', rnd(300, 520), 0, 7, 0.05, 1); hiss(o, t, 'bandpass', 380, 620, 5, 0.55, 0.9, 0.06); },
+    creak(at, vel = 1) { if (!ok()) return; const o = hear(at, vel * 2.4, 0.5), t0 = now() + 0.02; let t = t0; while (t < t0 + 2.4) { const k = (t - t0) / 2.4; tone(o, t, 'sawtooth', 160 + 120 * Math.sin(k * 5), 0, 0.03, 0.25, 0.002); t += 0.018 + 0.05 * Math.abs(Math.sin(k * 7)) + rnd(0, 0.012); } tone(o, t0 + 2.5, 'sine', 70, 40, 0.5, 0.35); },
+    puff(at, vel = 1) { if (!ok()) return; const t = now() + 0.01, o = hear(at, vel); hiss(o, t, 'bandpass', 900, 300, 0.8, 0.35, 0.7, 0.05); },
+    flare(at, vel = 1) { if (!ok()) return; const t = now() + 0.01, o = hear(at, vel); hiss(o, t, 'bandpass', 1500, 3200, 0.9, 0.5, 0.45, 0.02); S.pluck(5, at, 0.4, 0.1); S.pluck(8, at, 0.35, 0.2); },
+    breath(at, vel = 1) { if (!ok()) return; const t = now() + 0.02, o = hear(at, vel * 3, 0.1); hiss(o, t, 'bandpass', 700, 1500, 1.4, 1.0, 0.35, 0.7); hiss(o, t + 1.9, 'bandpass', 1300, 500, 1.4, 1.3, 0.45, 0.25); },
+    whisper(at, vel = 1, len = 9) { if (!ok()) return; const o = hear(at, vel * 2.6, 0.15); let t = now() + 0.03; for (let i = 0; i < len; i++) { const f = [900, 1300, 1900, 2500][Math.floor(rnd(0, 4))], d = rnd(0.05, 0.16); hiss(o, t, 'bandpass', f, f * rnd(0.7, 1.35), 5, d, 0.55, 0.02); hiss(o, t, 'highpass', 5200, 0, 0.7, d * 0.5, 0.10, 0.01); t += d + rnd(0.02, i % 4 === 3 ? 0.35 : 0.09); } },
+    /* the opera starts: clappers, drum and gong getting faster, for `sec` seconds */
+    overture(at, sec) { if (!ok()) return; let t = 0, gap = 0.42; while (t < sec) { S.drum(at, 1.3, t); S.clap(at, 0.7, t + gap / 2); if (Math.round(t * 10) % 3 === 0) S.gong(at, 1.2, t); gap = Math.max(0.12, gap * 0.955); t += gap; } S.gong(at, 2, sec); },
+    sting(vel = 1) { if (!ok()) return; const k = vel * (soft ? 0.12 : 0.7), t = now() + 0.005, o = hear(null, k, 0.5); [311, 329, 466, 493, 698, 740, 1047, 1109].forEach((f, i) => tone(o, t, 'sawtooth', f * rnd(0.97, 1.03), f * (i % 2 ? 1.12 : 0.9), 1.1, 0.24, 0.004)); hiss(o, t, 'bandpass', 2400, 900, 0.6, 0.6, 0.9, 0.003); tone(o, t, 'sine', 75, 30, 1.4, 1.6, 0.004); }
+  };
+  return S;
+}

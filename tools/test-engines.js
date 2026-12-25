@@ -33,8 +33,9 @@ function play(E, n, seed, options, useBots) {
     }
     const waiting = E.waitingOn ? E.waitingOn(st) : [];
     assert(waiting.length, "waitingOn is empty while the game is not over (step " + step + ")");
-    const p = pick(waiting);
-    const legal = E.actions(st, p);
+    const next = E.rehearse && E.rehearse(st, rng);                // a game where things happen because people stand somewhere, or because time passes, names the next step itself
+    const p = next ? next.seat : pick(waiting);
+    const legal = next ? [next.action] : E.actions(st, p);
     assert(legal.length, "seat " + p + " is waited on but has no legal action (step " + step + ")");
     let a;
     if (useBots && E.botDecide && rng() < 0.7) { a = E.botDecide(E.view(st, p), lv[p], mem[p], rng); assert(a, "bot returned nothing"); }

@@ -41,7 +41,7 @@
     gomoku: "still", hex: "still", mancala: "still", claim: "still", fence: "still", drop: "still", ultgrid: "still", circuit: "still", ladder: "still", timeline: "still", fleet: "still", c24: "still", muse: "still", chain: "still",
     wolf: "night", lantern: "night", odd: "night", skull: "night", missions: "night", manor: "guqin", deepsea: "cave",
     hottake: "show", quiz: "show", caption: "show", auction: "show", ballpark: "show", likely: "show", fib: "show", fakenews: "show", dial: "show", draw: "show", doodle: "show", char: "show", spies: "show", clue: "show", lonely: "show", scramble: "show", m24: "show",
-    potato: null, clock: null, quickdraw: null, beat: null, echo: null, manor3d: null
+    potato: null, clock: null, quickdraw: null, beat: null, echo: null, manor3d: null, toomany: null
   };
 
   /* ================================================================ small maths ================================================================ */
