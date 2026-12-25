@@ -9,7 +9,7 @@ Last updated: 25 December 2026.
 
 ## On the test site
 
-- Build: `01b963b`, since 25 December 2026, 12:11 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
+- Build: `124af68`, since 25 December 2026, 12:31 Toronto time. The test site is deployed by hand, so it can lag behind the branch. Ask Caleb for the link.
 - New to try: **the new friends and the Stand-In.** About 4 MB more on the first visit.
 - New to try: **the courtyard in live 3D.** The first visit loads about 22 MB. The ? button shows how many pictures a second the phone draws. `?look=pictures` goes back to the old version and `?look=live` to the new one.
 - Still to judge from the build before: the map, "Ask for help", the music and picture when the ghost comes near, and flinching or shaking the phone.
@@ -34,7 +34,7 @@ None of this is on `main`.
 
 ## Waiting for Caleb
 
-- **The plan for one long night** ([one-long-night.md](one-long-night.md)), without points: one task each, one answer at the gate. May its rules be built on the stage now?
+- **How a night ends** ([the-gate.md](the-gate.md)): one of three gates. After that the clues of the night, then the rules can be built on the stage.
 - On a real phone: does a flinch call the ghost, and does walking about not call it? Is the ghost's music scary enough?
 - Play a night with a friend and say what is dull, unfair or not scary. Go through the errands in [tasks.md](tasks.md).
 - The look of the Ancestral Hall, and the speed of the live courtyard on a real phone.
@@ -45,6 +45,7 @@ None of this is on `main`.
 
 Newest first. One entry for each push: date, who, branch and commit, what changed, what was and was not tested.
 
+- 2026-12-25, game thread, `round-eleven-manor-horror` 124af68: the ghost walks round tables, pillars and walls instead of through them (`ground.js`, written from walk.json). Tested: rules, errands, positions, 180 simulated nights with as many lanterns lost as before, and one whole night with 2 players in the simulated phone just before a last fix to how a start of fright calls it. Not tested: a real phone.
 - 2026-12-25, Winner's family house thread, `round-eleven-manor-horror`: the plan of the family house corrected with Caleb. Bedroom front doors, up- and downstairs, now lie between two pillars, the pillars stand 0.75 m further forward and the veranda is 0.1 m deeper ([living-quarters.md](living-quarters.md), map of the rooms). Part 1 is claimed. Documents only.
 - 2026-12-25, game thread, `round-eleven-manor-horror`: the plan without points, `sim/one-task.js`. The version with five marks below no longer counts.
 - 2026-12-25, characters thread and game thread, `round-eleven-manor-horror` 01b963b: the new friend and the Stand-In are in One Too Many. Tested in a simulated phone: a whole night with 4 players in Chinese, rules, words, positions. The characters thread also ran 3 players and two endings. Not tested: a real phone.

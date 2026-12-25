@@ -1,5 +1,7 @@
 # One long night
 
+> **Changed by Caleb on 25 December, 12:22 to 12:35:** more than one person can be converted. Accusing feels like luck, so everybody chooses about one person they believe, and nobody may choose themselves. The new gate is still open: [the-gate.md](the-gate.md). Until it is settled, the parts below on "at most one", the gate, the three sentences and the opening are out of date.
+
 Caleb's idea of 25 December 2026: one long night instead of three short ones. This page is the plan. **Nothing of it is built yet.** An earlier version counted marks. Caleb took that out at 12:06: points and counting make it less frightening.
 
 ## The whole game in three sentences
