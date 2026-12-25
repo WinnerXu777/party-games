@@ -4,7 +4,7 @@
 
 The "Rules for all of them" in `antigravity-task-list.md` still hold. Work in this order, push each piece, and go on without waiting. If Winner pastes a review, do its changes first. Caleb's claimed work, the game code and `main` stay untouched.
 
-**One thing can jump the queue:** the review of the empty family house (task 8 of the first list). Before each new piece, fetch and look for `README.md` and `objects.json` in `experiments/manor-stage-3d/blender/family_house/` on `origin/round-eleven-family-house`. As soon as both are there, do it next.
+**One thing can jump the queue:** the review of the empty family house (task 8 of the first list). Before each new piece, fetch and look for `README.md` and `objects.json` in `experiments/manor-stage-3d/blender/family_house/` on `origin/round-eleven-family-house`. As soon as both are there, do it next. **They are there now (2021f88), so do it next.**
 
 ## Part A: repairs
 
@@ -14,11 +14,18 @@ Each on the branch the document is on already. Change only what the review names
 | --- | --- | --- |
 | A1 | finds | the English line of `lady.leave_slip` |
 | A2 | scares | the three scares, the rule for loud ones, six bells |
-| A3 | cellar plan | the four faults. Show the new numbers for the gaps, the beam and the door, and work out from where in the cellar a lantern on the stage can be seen |
+| A3 | cellar plan | the four faults. Show the new numbers for the gaps, the beam and the door, and work out from where in the cellar a lantern on the stage can be seen. Fit it to the yard as built, see below |
 | A4 | long tasks | all four faults, in all six tasks. Tasks 4 and 5 get a new middle or are replaced by better ones. Six or seven steps, three hiding places each, the frightening step last |
 | A5 | upstairs plan | the four points, and its long task by the same rules as A4 |
 | A6 | line check | the four lines |
 | A7 | sounds | CC0 only. Match the changed scares |
+
+**The yard as built, for A3** (courtyard axes, from "Layout" in the README of the empty house):
+
+- The middle of the well is at (-2.45, 17.25), not at (2.00, 13.20). Rim 1.26 m across and 0.50 m high, shaft 0.86 m wide.
+- **The winch is part of the family house already** (posts, roller, rope; x -3.45 to -1.28). The cellar does not build one. It only names the winch and the bucket as things its tasks may use, and moves its grate to the side where the well really is.
+- The stage's back wall and its foot reach to about y 11.1. The open steps begin there, not at 11.0. The ground is free on x -2.05 to 2.05, y 11.1 to 16.
+- The house has a dark corner for the ghost at (0, 11.5), where your steps come up. Say in the plan where it should go instead. The family house moves it, not you.
 
 The test evening sheet is finished.
 

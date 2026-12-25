@@ -66,7 +66,7 @@ Careful work, and the numbers for the stage are right. Checked against `opera_st
 3. **The beam at y 7.0 runs right through the trapdoor and its stairs** (y 6.3 to 8.1). It has to end on both sides of the opening.
 4. **Under the shut doors in the yard you cannot stand.** They lie flat at height 0, the floor below is at -1.4. Put one upright door into the arch instead, and leave the steps behind it open to the sky.
 
-Answers to its questions: the cellar is a region of its own for the game. The light through the gaps is a cheap moving strip of light, not real shadows. The well follows the yard of the empty house once that is pushed. Until then nothing in the yard is built.
+Answers to its questions: the cellar is a region of its own for the game. The light through the gaps is a cheap moving strip of light, not real shadows. The well and its winch stand in the yard of the empty house already, at another place than in the plan. The measures are in the list for round two.
 
 ## 9. Upstairs
 
