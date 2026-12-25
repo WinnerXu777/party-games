@@ -10,6 +10,7 @@ Claim work here **before** you start ([rule.md](rule.md)). State is one of: work
 | Claude thread "Make realistic horror characters" | The new friend and the Stand-In are merged and on the test site. The full set waits until Caleb has seen them on a phone | `ag/round-eleven-characters` | `games/toomany/people/`, `art/`, `src/actors.js`, `src/people.js`, and in `src/cast.js` only the line that passes on `figure()` and `stranger()` | waiting for Caleb | 2026-12-25 | |
 | Claude thread "Model the Ancestral Hall" | The finished files of the Ancestral Hall for the game, in the courtyard's coordinates, with walking area, list of things and the places of its doors. How to use them: "For the game" in `ancestral_hall/live/README.md` on the branch. The 3D thread puts them into the loader | `ag/round-eleven-ancestral-hall` | `experiments/manor-stage-3d/blender/ancestral_hall/` | ready to merge | 2026-12-25 | 3D thread: leave out the courtyard's garden wall where the hall brings its own (x 30.2, y -5.97 to 9.57). Caleb's look |
 | Claude thread "Plan bedrooms and family living quarters" | Answers questions about the plan of the family house. It models nothing. Caleb's friend corrects the doors, pillars and veranda in the plan (Caleb, 25 December), so the plan and its maps belong to whoever builds the empty house | `round-eleven-manor-horror` | none | waiting for review | 2026-12-25 | |
+| Winner's Claude thread "Model the family house in Blender" | Part 1 of the family house: the empty house and shared furniture 内宅. Also corrects the doors, pillars and veranda in the plan and its maps | `round-eleven-family-house` | `experiments/manor-stage-3d/blender/family_house/`, `living-quarters.md`, `pictures/living-quarters*` | working | 2026-12-25 | |
 
 ## Coming next, already spoken for
 
@@ -21,7 +22,6 @@ The game thread: test site, merging the live courtyard, the Ancestral Hall as th
 
 | Part | Branch | Folder | Note |
 | --- | --- | --- | --- |
-| 1. The empty house and shared furniture 内宅 | `round-eleven-family-house` | `experiments/manor-stage-3d/blender/family_house/` | first, the rooms start from its branch |
 | 2. Living room 大堂 | `round-eleven-living-room` | `.../blender/living_room/` | |
 | 3. Old master 老爷房 | `round-eleven-master-room` | `.../blender/master_room/` | |
 | 4. Youngest child 小少爷房 | `round-eleven-child-room` | `.../blender/child_room/` | |
